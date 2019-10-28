@@ -6,10 +6,9 @@ public class Tack extends CPJP2State {
 
 	}
 	
-	//KEITH- is this method required or does this happen externally in AWPPSS?
-	//Do we need CPJ to take actions on the Tack check Technique Weld Sheet?  (if so applies to previous routing as well
-
-	private void saveTackFillerMaterialValues() {
+	//KEITH- Do we need CPJ to take actions on the Tack check Technique Weld Sheet?  or does this happen externally in AWPPSS?
+	//(if so applies to previous routing as well
+	private void saveTackFillerMaterialFields() {
 	// TODO Auto-generated method stub
 		
 	}

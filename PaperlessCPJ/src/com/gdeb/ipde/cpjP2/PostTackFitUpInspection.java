@@ -9,7 +9,7 @@ public class PostTackFitUpInspection extends CPJP2State {
 	
 	//Save any values that came from the client.  
 	// Do we allow incomplete saves or wait until completely populated
-	private void saveBuddyCheckFieldsFields() {
+	private void saveBuddyCheckFields() {
 		// TODO Auto-generated method stub
 		
 	}
@@ -17,9 +17,9 @@ public class PostTackFitUpInspection extends CPJP2State {
 	//KEITH- any sign quals?
 	@Override
     public void sign(String arg) {
-		//2. Validate BuddyCheckFields
-		//3. Get new state from transition rules table based on arg 
-		//4. One Transaction- Update CpjP2Manager to new state and  Save signature 
+		//1. Validate BuddyCheck data
+		//2. Get new state from transition rules table based on arg 
+		//3. One Transaction- Update CpjP2Manager to new state and  Save signature 
     }
 	
     @Override

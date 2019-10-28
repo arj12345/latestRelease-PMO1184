@@ -4,7 +4,6 @@ import java.util.HashMap;
 
 public class Fit extends CPJP2State {
 
-
 	public Fit() {
 		
 	}
@@ -15,7 +14,6 @@ public class Fit extends CPJP2State {
 		// TODO Auto-generated method stub
 		
 	}
-
 	
 	@Override
     public void sign(String arg) {

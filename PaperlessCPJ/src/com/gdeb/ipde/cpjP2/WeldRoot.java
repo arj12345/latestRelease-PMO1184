@@ -3,12 +3,13 @@ package com.gdeb.ipde.cpjP2;
 public class WeldRoot extends CPJP2State {
 	
 	public WeldRoot() {
-		
+		//Check prevs.  If this list contains WeldRoot, 
+		// then Get new state from transition rules table and Update CpjP2Manager to new state 
 	}
 	
 	//Save any values that came from the client.  
 	// Do we allow incomplete saves or wait until completely populated
-	private void saveWeldRootFields() {
+	private void saveWeldRootFields(String args) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -23,12 +24,5 @@ public class WeldRoot extends CPJP2State {
     public void unsign() {
  
     }
-
-    @Override
-    public boolean prev() {
-          // TODO Auto-generated method stub
-          return false;
-    }
-
 
 }

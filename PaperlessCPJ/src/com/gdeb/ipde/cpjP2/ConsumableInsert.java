@@ -3,12 +3,13 @@ package com.gdeb.ipde.cpjP2;
 public class ConsumableInsert extends CPJP2State {
 
 	public ConsumableInsert() {
-
+		//Check prevs.  If this list contains ConsumableInsert, 
+		// then Get new state from transition rules table and Update CpjP2Manager to new state 
 	}
 	
 	//Save any values that came from the client.  
 	// Do we allow incomplete saves or wait until completely populated
-	private void saveCIFields() {
+	private void saveCIFields(String args) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -28,9 +29,4 @@ public class ConsumableInsert extends CPJP2State {
     	//
     }
 
-    @Override
-    public boolean prev() {
-          // TODO Auto-generated method stub
-          return false;
-    }
 }

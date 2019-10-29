@@ -3,12 +3,14 @@ package com.gdeb.ipde.cpjP2;
 public class AddFillerRoot extends CPJP2State {
 	
 	public AddFillerRoot() {
-		
+		//Check prevs.  If this list contains AddFillerRoot, 
+		// then Get new state from transition rules table and Update CpjP2Manager to new state 
+
 	}
 	
 	//Save any values that came from the client.  
 	// Do we allow incomplete saves or wait until completely populated
-	private void saveAddFillerRootFields() {
+	private void saveAddFillerRootFields(String args) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -23,12 +25,6 @@ public class AddFillerRoot extends CPJP2State {
     @Override
     public void unsign() {
  
-    }
-
-    @Override
-    public boolean prev() {
-          // TODO Auto-generated method stub
-          return false;
     }
 
 

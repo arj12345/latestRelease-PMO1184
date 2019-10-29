@@ -3,11 +3,13 @@ package com.gdeb.ipde.cpjP2;
 public class AddFillerTack extends CPJP2State {
 
 	public AddFillerTack() {
+		//Check prevs.  If this list contains AddFillerTack, 
+		// then Get new state from transition rules table and Update CpjP2Manager to new state 
 
 	}
 	
 
-	private void saveAddFillerTackFields() {
+	private void saveAddFillerTackFields(String args) {
 	// TODO Auto-generated method stub
 
 	}
@@ -28,10 +30,5 @@ public class AddFillerTack extends CPJP2State {
     	//
     }
 
-    @Override
-    public boolean prev() {
-          // TODO Auto-generated method stub
-          return false;
-    }
 
 }

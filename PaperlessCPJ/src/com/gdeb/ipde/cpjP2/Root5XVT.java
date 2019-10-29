@@ -3,7 +3,8 @@ package com.gdeb.ipde.cpjP2;
 public class Root5XVT extends CPJP2State {
 	
 	public Root5XVT() {
-		
+		//Check prevs.  If this list contains Root5XVT, 
+		// then Get new state from transition rules table and Update CpjP2Manager to new state 		
 	}
 	
 
@@ -17,12 +18,5 @@ public class Root5XVT extends CPJP2State {
     public void unsign() {
  
     }
-
-    @Override
-    public boolean prev() {
-          // TODO Auto-generated method stub
-          return false;
-    }
-
 
 }

@@ -5,12 +5,13 @@ import java.util.HashMap;
 public class Fit extends CPJP2State {
 
 	public Fit() {
-		
+		//Check prevs.  If this list contains Fit, 
+		// then Get new state from transition rules table and Update CpjP2Manager to new state 
 	}
 	
 	//Save any values that came from the client.  
 	// Do we allow incomplete saves or wait until completely populated
-	private void saveFitFields() {
+	private void saveFitFields(String args) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -25,13 +26,7 @@ public class Fit extends CPJP2State {
 	
     @Override
     public void unsign() {
- 
-    }
-
-    @Override
-    public boolean prev() {
-          // TODO Auto-generated method stub
-          return false;
+    	// NA for FIT.  Cannot unsign intial state
     }
 
 

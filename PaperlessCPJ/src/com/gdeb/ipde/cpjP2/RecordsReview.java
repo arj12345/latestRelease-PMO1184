@@ -5,11 +5,12 @@ import java.util.HashMap;
 public class RecordsReview extends CPJP2State {
 	
 	public RecordsReview() {
-		
+		//Check prevs.  If this list contains RecordsReview, 
+		// then Get new state from transition rules table and Update CpjP2Manager to new state 
 	}
 	
 	//Save potential ERS comments.  
-	private void saveRecordsReviewFields() {
+	private void saveRecordsReviewFields(String args) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -30,13 +31,6 @@ public class RecordsReview extends CPJP2State {
     public void unsign() {
  
     }
-
-    @Override
-    public boolean prev() {
-          // NO PREV for RECORDS REVIEW
-          return false;
-    }
-
 
 }
 

@@ -4,12 +4,14 @@ public class PostTackFitUpInspection extends CPJP2State {
 
 
 	public PostTackFitUpInspection() {
-		
+		//Check prevs.  If this list contains PostTackFitUpInspection, 
+		// then Get new state from transition rules table and Update CpjP2Manager to new state 
+
 	}
 	
 	//Save any values that came from the client.  
 	// Do we allow incomplete saves or wait until completely populated
-	private void saveBuddyCheckFields() {
+	private void saveBuddyCheckFields(String args) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -27,11 +29,6 @@ public class PostTackFitUpInspection extends CPJP2State {
  
     }
 
-    @Override
-    public boolean prev() {
-          // TODO Auto-generated method stub
-          return false;
-    }
 
 
 }

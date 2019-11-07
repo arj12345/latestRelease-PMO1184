@@ -1,0 +1,15 @@
+plugins {
+	id 'seg.java-project-plugin' version '0.1.13'
+}
+
+dependencies {
+	compile project(path: ':PaperlessCPJDB')
+	compileOnly group: 'oracle.weblogic', name: 'weblogic', version: '12.2.1'
+	compile group: 'org.eclipse.persistence', name: 'eclipselink', version: '2.6.1'
+	compile group: 'gdeb.seg', name: 'Chason', version: '3.0-SNAPSHOT'
+	compile group: 'com.google.code.gson', name: 'gson', version: '2.8.5'
+	compile group: 'org.apache.logging.log4j', name: 'log4j-api', version: '2.8.2'
+	compile group: 'org.apache.logging.log4j', name: 'log4j-core', version: '2.8.2'
+	compile group: 'gdeb.seg', name: 'EBRestClient', version: '2.0-SNAPSHOT'
+
+}

@@ -1,0 +1,25 @@
+plugins {
+    id 'seg.java-project-plugin' version '0.1.13'
+    id 'war'
+}
+
+version '0.0.0'
+
+segArtifact {
+    showVersion = false
+}
+
+war {
+}
+
+
+
+
+
+
+dependencies {
+    compileOnly project(path: ':PaperlessCPJEJB')
+
+    compileOnly group: 'oracle.weblogic', name: 'weblogic', version: '12.2.1'
+    compile group: 'org.tuckey', name: 'urlrewritefilter', version: '4.0.3'
+}

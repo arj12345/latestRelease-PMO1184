@@ -1,0 +1,46 @@
+plugins {
+	id 'ear'
+	id 'seg.weblogic-deployment-plugin' version '0.2.3'
+}
+
+ear {
+	deploymentDescriptor {
+		applicationName = "PaperlessCPJEAR"
+		displayName = "PaperlessCPJ EAR"
+
+		webModule(project("PaperlessCPJWAR").getName() + ".war", "PaperlessCPJ")
+	}
+}
+
+weblogicDeploymentLocations {
+	local {
+		username = 'weblogic'
+		password =  'welcome1'
+		hostname =  'localhost'
+		port =  '7001'
+	}
+
+	stable {
+		username = 'weblogic'
+		password =  'welcome1'
+		hostname =  'localhost'
+		port =  '7001'
+		targets = ['Stable']
+	}
+
+	fakeDev {
+		username = 'weblogic'
+		password =  'welcome1'
+		hostname =  'AH886129EB'
+		port =  '7001'
+	}
+}
+
+dependencies {
+	deploy project(path: ':PaperlessCPJBackend')
+	deploy project(path: ':PaperlessCPJWAR', configuration: 'archives')
+	earlib project(path: ':PaperlessCPJDB')
+	earlib project(path: ':PaperlessCPJEJB')
+}
+
+

@@ -1,0 +1,7 @@
+
+rootProject.name = 'PaperlessCPJEAR'
+
+include 'PaperlessCPJDB'
+include 'PaperlessCPJBackend'
+include 'PaperlessCPJEJB'
+include 'PaperlessCPJWAR'

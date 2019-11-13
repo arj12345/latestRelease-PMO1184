@@ -1,5 +1,5 @@
 plugins {
-	id 'seg.java-project-plugin' version '0.1.13'
+	id 'seg.java-project-plugin' version '0.0.5'
 }
 
 dependencies {

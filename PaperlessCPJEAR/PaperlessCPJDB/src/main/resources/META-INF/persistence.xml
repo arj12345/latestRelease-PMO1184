@@ -3,7 +3,9 @@
 	<persistence-unit name="PPLSCPJ_DB">
 		<provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
 		<jta-data-source>PPLSCPJDS</jta-data-source>
-		<class><!--com.gdeb.ipde.owl.db.newmodel.Plan--></class>
+		<class>com.gdeb.pplscpj.db.model.StateTransition</class>
+	   	<class>com.gdeb.pplscpj.db.model.StateTransitionPK</class>
+
 
 		
 		

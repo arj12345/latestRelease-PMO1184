@@ -1,6 +1,12 @@
 plugins {
 	id 'ear'
-	id 'seg.weblogic-deployment-plugin' version '0.2.3'
+	id 'seg.weblogic-deployment-plugin' version '0.0.5'
+}
+
+repositories {
+	mavenLocal()
+	maven { url 'file://\\\\us-ct-eb01\\ebprograms\\ITMaven\\Library\\External\\Java' }
+	maven { url 'file://\\\\us-ct-eb01\\ebprograms\\ITMaven\\Library\\Internal\\Java' }
 }
 
 ear {

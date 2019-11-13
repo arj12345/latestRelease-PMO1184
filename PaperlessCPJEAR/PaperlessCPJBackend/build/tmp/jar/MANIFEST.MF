@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Built-Status: integration
+Gradle-Version: 5.4.1
+Built-OS: Windows 7
+Built-Java-Version: 1.8.0_191
+Built-By: cluzzi
+Built-Date: 2019-11-13 @ 11:58:18
+Created-By: 1.8.0_191-b12 (Oracle Corporation)
+

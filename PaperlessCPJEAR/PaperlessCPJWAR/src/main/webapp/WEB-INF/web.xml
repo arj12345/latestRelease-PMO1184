@@ -6,7 +6,7 @@
 	<display-name>PPLSCPJ</display-name> <!-- From weblogic.xml to be safe.... might not matter -->
   <welcome-file-list>
     <welcome-file>index.html</welcome-file>
-  </welcome-file-list> 
+  </welcome-file-list>
 	
 	<security-role>
 		<role-name>PPLSCPJ_Users</role-name>
@@ -19,7 +19,7 @@
 		<servlet-class>org.glassfish.jersey.servlet.ServletContainer</servlet-class>
 		<init-param>
 			<param-name>javax.ws.rs.Application</param-name>
-			<param-value>com.gdeb.mmap.server.entrypoint.app.MMAPApplication</param-value> <!-- This does not exist yet!  PLACEHOLDER -->
+			<param-value>com.gdeb.mmap.server.entrypoint.app.PPLSCPJApplication</param-value> <!-- This does not exist yet!  PLACEHOLDER -->
 		</init-param>
 		<load-on-startup>1</load-on-startup>
 	</servlet>

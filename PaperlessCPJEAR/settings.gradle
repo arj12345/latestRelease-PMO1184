@@ -1,11 +1,3 @@
-pluginManagement {
-    repositories {
-        mavenLocal()
-        maven { url 'file://\\\\us-ct-eb01\\ebprograms\\ITMaven\\Library\\External\\Java' }
-        maven { url 'file://\\\\us-ct-eb01\\ebprograms\\ITMaven\\Library\\Internal\\GradlePlugins2' }
-    }
-}
-
 rootProject.name = 'PaperlessCPJEAR'
 
 include 'PaperlessCPJDB'

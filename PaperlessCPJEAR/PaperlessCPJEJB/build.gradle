@@ -1,5 +1,6 @@
 plugins {
-    id 'seg.java-project-plugin' version '0.0.5'
+	id 'seg.project-plugin'
+    id 'seg.java-project-plugin' version '0.1.13'
 }
 
 version '0.0.0'

@@ -16,31 +16,31 @@
 		<dependent-module deploy-path="/lib" handle="module:/resource/PaperlessCPJDB/PaperlessCPJDB">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Library/External/Java/org/eclipse/persistence/eclipselink/2.7.4/eclipselink-2.7.4.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/eclipse/persistence/eclipselink/2.7.4/eclipselink-2.7.4.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Library/Internal/Java/gdeb/seg/Chason/3.0-SNAPSHOT/Chason-3.0-20190906.205541-1.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Snapshot-Library/Internal/Java/gdeb/seg/Chason/3.0-SNAPSHOT/Chason-3.0-20190906.205541-1.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Library/External/Java/org/eclipse/persistence/javax.persistence/2.2.1/javax.persistence-2.2.1.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/eclipse/persistence/javax.persistence/2.2.1/javax.persistence-2.2.1.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Library/External/Java/com/google/code/gson/gson/2.8.5/gson-2.8.5.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/com/google/code/gson/gson/2.8.5/gson-2.8.5.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Library/External/Java/org/apache/logging/log4j/log4j-core/2.8.2/log4j-core-2.8.2.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/apache/logging/log4j/log4j-core/2.8.2/log4j-core-2.8.2.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Library/External/Java/org/apache/logging/log4j/log4j-api/2.8.2/log4j-api-2.8.2.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/apache/logging/log4j/log4j-api/2.8.2/log4j-api-2.8.2.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Library/External/Java/org/eclipse/persistence/jakarta.persistence/2.2.2/jakarta.persistence-2.2.2.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/eclipse/persistence/jakarta.persistence/2.2.2/jakarta.persistence-2.2.2.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Library/External/Java/org/eclipse/persistence/commonj.sdo/2.1.1/commonj.sdo-2.1.1.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/eclipse/persistence/commonj.sdo/2.1.1/commonj.sdo-2.1.1.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Library/Internal/Java/gdeb/seg/EBRestClient/2.0-SNAPSHOT/EBRestClient-2.0-20190508.220621-1.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Snapshot-Library/Internal/Java/gdeb/seg/EBRestClient/2.0-SNAPSHOT/EBRestClient-2.0-20190508.220621-1.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
 	</wb-module>

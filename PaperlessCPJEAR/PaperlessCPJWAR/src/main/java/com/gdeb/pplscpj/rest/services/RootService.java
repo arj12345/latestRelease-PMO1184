@@ -6,22 +6,20 @@ import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.SecurityContext;
-import javax.xml.ws.Response;
+import javax.ws.rs.core.Response;
 
 import com.gdeb.pplscpj.ejb.PPLSCPJLocal;
 import com.gdeb.pplscpj.rest.app.PPLSCPJApplication;
 
-//@Path("/")
+@Path("/")
 public class RootService {
-//
+
 	
-	
-	
-	
-	public static final String GET_NEXT_STATE = "getNextState";
+	public static final String GET_NEXT_STATE = "/getNextState/{currentState}/{transition}";
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -39,13 +37,12 @@ public class RootService {
 		}
 	}
 	
-	//OLPB
 	@POST
 	@Path(GET_NEXT_STATE)
 	@Produces("application/json")
-	public Response getNextState(){
-		//return call(resource, "getNextState");
-		return null;
+	public Response getNextState(@PathParam("currentState") String currentState, @PathParam("transition") String transition){
+		
+		return resource.getNextState(currentState, transition);
 	}
 }
 

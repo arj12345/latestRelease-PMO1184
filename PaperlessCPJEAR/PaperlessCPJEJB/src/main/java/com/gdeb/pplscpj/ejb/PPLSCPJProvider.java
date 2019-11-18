@@ -1,5 +1,94 @@
 package com.gdeb.pplscpj.ejb;
 
-public class PPLSCPJProvider {
+import java.io.PrintWriter;
+import java.io.StringWriter;
 
+import javax.annotation.Resource;
+import javax.annotation.Resource.AuthenticationType;
+import javax.annotation.security.DeclareRoles;
+import javax.ejb.EJBAccessException;
+import javax.ejb.Local;
+import javax.ejb.SessionContext;
+import javax.ejb.Stateless;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.ws.rs.BadRequestException;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.core.Response;
+
+import com.gdeb.chason.Chason;
+import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
+import com.gdeb.pplscpj.backend.transaction.Transaction;
+
+
+@DeclareRoles({})
+@Stateless
+@Local(PPLSCPJLocal.class)
+public class PPLSCPJProvider implements PPLSCPJLocal{
+
+	private static final String GENERIC_FAILURE = "Unable to process your request.";
+	private static final String GENERIC_UNAUTH = "You are not authorized to use this function.";
+
+	private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
+	
+	@Resource(authenticationType=AuthenticationType.CONTAINER)
+	private SessionContext sc;
+	
+	@PersistenceContext(unitName = "PPLSCPJ_DB")
+	protected EntityManager em;
+	
+	@Override
+	public Response getNextState(String currentState, String transition) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getNextState");
+		
+		GetNextStateTransaction transaction = new GetNextStateTransaction(em, sc, currentState, transition);
+		
+		return executeTransaction(transaction);
+	}
+	
+	
+	//--------------------------------------------------------------------------------------------
+	private String getGenericFailure() {
+		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());
+	}
+	
+	private Response executeTransaction(Transaction transaction) {
+		try{
+			transaction.execute();
+			return Response.ok().entity(transaction.getOutput()).build();
+		} catch (BadRequestException e){
+			transaction.setRollback();
+			return Response.status(400).entity(getBadRequest(e)).build();
+		} catch (EJBAccessException e){
+			transaction.setRollback();
+			return Response.status(403).entity(getUnauth()).build();
+		} catch (NotFoundException e){
+			transaction.setRollback();
+			return Response.status(404).entity(getNotFound(e)).build();	
+		} catch (Throwable e){
+			transaction.setRollback();
+			StringWriter sw = new StringWriter();
+			PrintWriter pw = new PrintWriter(sw);
+			e.printStackTrace(pw);
+			String sStackTrace = sw.toString(); // stack trace as a string
+			logger.error(sStackTrace);
+			return Response.status(500).entity(getGenericFailure()).build();
+		}
+	}
+
+	private String getNotFound(NotFoundException e) {
+		return Chason.toString(new SimpleResponse(false, e.getMessage(), null).generateJson());
+
+	}
+
+	private String getBadRequest(BadRequestException e) {
+		return Chason.toString(new SimpleResponse(false, e.getMessage(), null).generateJson());
+
+	}
+
+	private String getUnauth() {
+		return Chason.toString(new SimpleResponse(false, GENERIC_UNAUTH).generateJson());
+	}
+	
 }

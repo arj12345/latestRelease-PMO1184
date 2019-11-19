@@ -1,7 +1,9 @@
 package com.gdeb.pplscpj.ejb;
 
+import javax.ejb.Local;
 import javax.ws.rs.core.Response;
 
+@Local
 public interface PPLSCPJLocal {
 
 	Response getNextState(String currentState, String transition);

@@ -9,7 +9,7 @@
   </welcome-file-list>
 	
 	<security-role>
-		<role-name>PPLSCPJ_Users</role-name>
+		<role-name>eDT_ViewOnly</role-name>
 	</security-role>
 	
 	
@@ -19,7 +19,7 @@
 		<servlet-class>org.glassfish.jersey.servlet.ServletContainer</servlet-class>
 		<init-param>
 			<param-name>javax.ws.rs.Application</param-name>
-			<param-value>com.gdeb.mmap.server.entrypoint.app.PPLSCPJApplication</param-value> <!-- This does not exist yet!  PLACEHOLDER -->
+			<param-value>com.gdeb.pplscpj.rest.app.PPLSCPJApplication</param-value> <!-- This does not exist yet!  PLACEHOLDER -->
 		</init-param>
 		<load-on-startup>1</load-on-startup>
 	</servlet>
@@ -37,7 +37,7 @@
 		</web-resource-collection>
 		
 		<auth-constraint>
-			<role-name>PPLSCPJ_Users</role-name>
+			<role-name>eDT_ViewOnly</role-name>
 		</auth-constraint> 
 		<user-data-constraint>
 			<!-- In production environment it is advised to set the guarantee as CONFIDENTIAL -->

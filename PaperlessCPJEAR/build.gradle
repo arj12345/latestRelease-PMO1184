@@ -8,7 +8,7 @@ plugins {
 ear {
 	deploymentDescriptor {
 		applicationName = "PaperlessCPJEAR"
-		displayName = "PaperlessCPJ EAR"
+		displayName = "PaperlessCPJEAR"
 
 		webModule(project(":PaperlessCPJWAR").war.archiveName, "PaperlessCPJ")
 	}
@@ -21,13 +21,20 @@ weblogicDeploymentLocations {
 		hostname =  'localhost'
 		port =  '7001'
 	}
+	
+	callhan {
+		username = 'weblogic'
+		password =  'welcome1'
+		hostname =  'AH886215EB'
+		port =  '7001'
+	}
 }
 
 dependencies {
-	deploy project(path: ':PaperlessCPJBackend')
 	deploy project(path: ':PaperlessCPJWAR', configuration: 'archives')
+	deploy project(path: ':PaperlessCPJEJB')
 	earlib project(path: ':PaperlessCPJDB')
-	earlib project(path: ':PaperlessCPJEJB')
+	earlib project(path: ':PaperlessCPJBackend')
 }
 
 

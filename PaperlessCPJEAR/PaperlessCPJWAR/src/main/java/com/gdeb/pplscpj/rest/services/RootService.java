@@ -4,13 +4,13 @@ import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
-import javax.ws.rs.POST;
+import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
-import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 
 import com.gdeb.pplscpj.ejb.PPLSCPJLocal;
 import com.gdeb.pplscpj.rest.app.PPLSCPJApplication;
@@ -23,6 +23,7 @@ public class RootService {
 
 	@EJB
 	PPLSCPJLocal resource;
+	
 	@Context
 	private SecurityContext securityContext;
 
@@ -37,7 +38,7 @@ public class RootService {
 		}
 	}
 	
-	@POST
+	@GET
 	@Path(GET_NEXT_STATE)
 	@Produces("application/json")
 	public Response getNextState(@PathParam("currentState") String currentState, @PathParam("transition") String transition){

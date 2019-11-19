@@ -25,7 +25,7 @@ public class AccessRoles {
 		return _roles.contains(role);
 	}
 
-	public final static String PPLSCPJ_USER = "PPLSCPJ_Users";
+	public final static String PPLSCPJ_USER = "eDT_ViewOnly";
 
 	private static List<String> _allRoles = new ArrayList<String>();
 	

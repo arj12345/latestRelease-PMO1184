@@ -5,6 +5,10 @@ plugins {
 
 version '0.0.0'
 
+jar {
+	archiveName="PaperlessCPJEJB.jar"
+}
+
 segArtifact {
     showVersion = false
 }

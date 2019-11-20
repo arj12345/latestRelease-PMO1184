@@ -10,7 +10,7 @@ ear {
 		applicationName = "PaperlessCPJEAR"
 		displayName = "PaperlessCPJEAR"
 
-		webModule(project(":PaperlessCPJWAR").war.archiveName, "PaperlessCPJ")
+		webModule(project(":PaperlessCPJWAR").war.archiveName, "PPLSCPJ")
 	}
 }
 

@@ -31,23 +31,26 @@ public class GetNextStateTransaction extends Transaction{
 	@Override
 	public void execute() {
 		Query query = em.createNativeQuery(getNextState);
-		List<StateTransition> resultList = query.getResultList();
-		List<StateTransitionJson> converted = convert(resultList);
+		query.setParameter(1, currentState);
+		query.setParameter(2, transition);
+		
+		List<String> resultList = query.getResultList();
+		List<String> converted = convert(resultList);
 		SimpleResponse response = createResponse(converted);
 		setOutput(response);
 		
 	}
 
-	private List<StateTransitionJson> convert(List<StateTransition> results) {
-		List<StateTransitionJson> output = new ArrayList<>();
-		for(StateTransition stateTransition : results){
-			output.add(new StateTransitionJson(stateTransition));
+	private List<String> convert(List<String> results) {
+		List<String> output = new ArrayList<>();
+		for(String stateTransition : results){
+			output.add(stateTransition);
 		}
 		
 		return output;
 	}
 
-	private SimpleResponse createResponse(List<StateTransitionJson> results) {
+	private SimpleResponse createResponse(List<String> results) {
 		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
 	}
 

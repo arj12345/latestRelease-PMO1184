@@ -18,6 +18,7 @@ import javax.ws.rs.core.Response;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.backend.transaction.GetAllJointHullsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 
@@ -47,6 +48,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 	
+	@Override
+	public Response getAllJointHulls() {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getAllJointHulls");
+		
+		GetAllJointHullsTransaction transaction = new GetAllJointHullsTransaction(em,sc);
+		
+		return executeTransaction(transaction);
+	}
 	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {

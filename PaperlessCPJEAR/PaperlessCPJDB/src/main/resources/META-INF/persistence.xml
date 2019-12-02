@@ -5,6 +5,8 @@
 		<jta-data-source>PPLSCPJDS</jta-data-source>
 		<class>com.gdeb.pplscpj.db.model.StateTransition</class>
 	   	<class>com.gdeb.pplscpj.db.model.StateTransitionPK</class>
+	   	<class>com.gdeb.pplscpj.db.model.MmapJointHull</class>
+	   	<class>com.gdeb.pplscpj.db.model.MmapJointHullPK</class>
 
 
 		

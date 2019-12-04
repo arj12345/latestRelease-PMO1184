@@ -114,9 +114,18 @@ class XREF extends Component {
                 self.getAllJointHullRecords(response.data);
             })
             .catch(function (error) {
-                console.log(error);
+
+                if (error.response) {
+                    // console.log(error.response);
+                    self.showAlert(error)
+
+                }
             });
 
+    }
+
+    showAlert = (error) => {
+        window.alert(error);
 
     }
 

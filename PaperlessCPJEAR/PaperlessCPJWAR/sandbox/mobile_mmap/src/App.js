@@ -12,8 +12,9 @@ class App extends React.Component {
     return (
       <div className="App">
       <PrimarySearchAppBar/>
-      {/* <UserInfo/> */}
-      <JointHulls/>
+      <UserInfo/>
+      <XREF/>
+      {/* <JointHulls/> */}
     </div>
   );
 }

@@ -7,6 +7,8 @@
 	   	<class>com.gdeb.pplscpj.db.model.StateTransitionPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.MmapJointHull</class>
 	   	<class>com.gdeb.pplscpj.db.model.MmapJointHullPK</class>
+	   	<class>com.gdeb.pplscpj.db.model.JITOrderStatus</class>
+	   	<class>com.gdeb.pplscpj.db.model.JITOrderStatusPK</class>
 
 
 		

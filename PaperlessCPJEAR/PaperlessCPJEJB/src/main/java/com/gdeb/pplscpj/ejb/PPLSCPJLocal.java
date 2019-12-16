@@ -9,4 +9,6 @@ public interface PPLSCPJLocal {
 	Response getNextState(String currentState, String transition);
 	
 	Response getAllJointHulls();
+	
+	Response getAllOrderStatus();
 }

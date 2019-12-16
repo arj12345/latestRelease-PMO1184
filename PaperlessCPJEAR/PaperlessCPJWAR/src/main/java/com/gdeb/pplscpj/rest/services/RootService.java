@@ -21,6 +21,7 @@ public class RootService {
 	
 	public static final String GET_NEXT_STATE = "/getNextState/{currentState}/{transition}";
 	public static final String GET_ALL_JOINT_HULLS = "/getAllJointHulls";
+	public static final String GET_ORDER_STATUS = "/getAllOrderStatus";
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -53,6 +54,14 @@ public class RootService {
 	public Response getAllJointHulls(){
 		
 		return resource.getAllJointHulls();
+	}
+	
+	@GET
+	@Path(GET_ORDER_STATUS)
+	@Produces("application/json")
+	public Response getAllOrderStatus(){
+		
+		return resource.getAllOrderStatus();
 	}
 }
 

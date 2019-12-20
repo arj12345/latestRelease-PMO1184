@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import './App.css';
 import MERSNavBar from './components/MERSNavBar';
 import XREFInfoPage from './pages/XREFInfoPage';
+import XREF from './components/XREF';
 
 class App extends React.Component {
   render() {
@@ -9,7 +10,8 @@ class App extends React.Component {
     return (
       <div className="App">
         <MERSNavBar />
-        <XREFInfoPage />
+        {/* <XREFInfoPage /> */}
+        <XREF />
       </div>
     );
   }

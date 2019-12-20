@@ -1,33 +1,34 @@
-import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Button from '@material-ui/core/Button';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import InboxIcon from '@material-ui/icons/MoveToInbox';
-import DraftsIcon from '@material-ui/icons/Drafts';
-import PictureAsPdf from '@material-ui/icons/PictureAsPdf';
-import SendIcon from '@material-ui/icons/Send';
-import Help from '@material-ui/icons/Help';
-
+import Button from "@material-ui/core/Button";
+import ListItem from "@material-ui/core/ListItem";
+import ListItemIcon from "@material-ui/core/ListItemIcon";
+import ListItemText from "@material-ui/core/ListItemText";
+import Menu from "@material-ui/core/Menu";
+import MenuItem from "@material-ui/core/MenuItem";
+import { withStyles } from "@material-ui/core/styles";
+import Help from "@material-ui/icons/Help";
+import PictureAsPdf from "@material-ui/icons/PictureAsPdf";
+import React from "react";
+import {
+  GDEB_ERROR_MESSAGE,
+  SHIPYARD_SP_22_01_URL,
+  MOBILE_ERS_TRAINING_GUIDE
+} from "../Constants";
 
 const StyledMenu = withStyles({
   paper: {
-    border: '1px solid #d3d4d5',
-  },
+    border: "1px solid #d3d4d5"
+  }
 })(props => (
   <Menu
     elevation={0}
     getContentAnchorEl={null}
     anchorOrigin={{
-      vertical: 'bottom',
-      horizontal: 'center',
+      vertical: "bottom",
+      horizontal: "center"
     }}
     transformOrigin={{
-      vertical: 'top',
-      horizontal: 'center',
+      vertical: "top",
+      horizontal: "center"
     }}
     {...props}
   />
@@ -35,13 +36,13 @@ const StyledMenu = withStyles({
 
 const StyledMenuItem = withStyles(theme => ({
   root: {
-    '&:focus': {
+    "&:focus": {
       backgroundColor: theme.palette.primary.main,
-      '& .MuiListItemIcon-root, & .MuiListItemText-primary': {
-        color: theme.palette.common.white,
-      },
-    },
-  },
+      "& .MuiListItemIcon-root, & .MuiListItemText-primary": {
+        color: theme.palette.common.white
+      }
+    }
+  }
 }))(MenuItem);
 
 export default function CustomizedMenus() {
@@ -55,24 +56,25 @@ export default function CustomizedMenus() {
     setAnchorEl(null);
   };
 
-  const openShipYardProc = () => {
-    const url = 'https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_081816.pdf?form_id=10003426885338&access_id=11290426920850&application_id=10101202541506';
-    var win = window.open(url, '_blank');
+  const openShipYard_SP_22_01 = () => {
+
+    var win = window.open(SHIPYARD_SP_22_01_URL, "_blank");
+
     if (win) {
       win.focus();
     } else {
-      alert('Please allow popups for this site');
+      alert(GDEB_ERROR_MESSAGE);
     }
-
   };
 
   const openMobileERSTrainingGuide = () => {
-    const url = 'X:\\Eng.604\\Production_Apps\\Electronic_Desktop_Help\\Mobile ERS Web App Training Guide.pdf';
-    var win = window.open(url, '_blank');
+
+    var win = window.open(MOBILE_ERS_TRAINING_GUIDE, "_blank");
+
     if (win) {
       win.focus();
     } else {
-      alert('Please allow popups for this site');
+      alert(GDEB_ERROR_MESSAGE);
     }
   };
 
@@ -95,9 +97,8 @@ export default function CustomizedMenus() {
         open={Boolean(anchorEl)}
         onClose={handleClose}
       >
-
         <StyledMenuItem>
-          <ListItem button onClick={openShipYardProc}>
+          <ListItem button onClick={openShipYard_SP_22_01}>
             <ListItemIcon>
               <PictureAsPdf fontSize="small" />
             </ListItemIcon>
@@ -113,7 +114,6 @@ export default function CustomizedMenus() {
             <ListItemText primary="Mobile ERS Web App Training Guide" />
           </ListItem>
         </StyledMenuItem>
-
       </StyledMenu>
     </div>
   );

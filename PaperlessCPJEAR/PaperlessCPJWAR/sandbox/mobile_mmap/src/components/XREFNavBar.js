@@ -40,7 +40,7 @@ export class XREF extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            xrefValue: '31T7D',
+            xrefValue: '',
             jointNumber: ' ',
             weldSpec: '',
             part1: '',

@@ -1,26 +1,20 @@
-import React from "react";
-import { makeStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
 import BottomNavigation from '@material-ui/core/BottomNavigation';
 import BottomNavigationAction from '@material-ui/core/BottomNavigationAction';
+import { makeStyles } from '@material-ui/core/styles';
 import AcUnit from '@material-ui/icons/AcUnit';
-import DirectionsBike from '@material-ui/icons/DirectionsBike';
-import InsertEmoticon from '@material-ui/icons/InsertEmoticon';
 import Android from '@material-ui/icons/Android';
 import Apple from '@material-ui/icons/Apple';
+import DirectionsBike from '@material-ui/icons/DirectionsBike';
+import InsertEmoticon from '@material-ui/icons/InsertEmoticon';
+import React from "react";
+import { BrowserRouter as Router, Link, Route, Switch, useParams, useRouteMatch } from "react-router-dom";
 import JointHulls from './components/JointHulls';
+import WorkOrders from './components/WorkOrders';
 import XREF from './components/XREF';
 import CPJHome from './pages/CPJHome';
+import HomeLandingPage from './pages/HomeLandingPage';
 import MaterialUIExamples from './pages/MaterialUIExamples';
 
-import {
-  BrowserRouter as Router,
-  Switch,
-  Route,
-  Link,
-  useRouteMatch,
-  useParams
-} from "react-router-dom";
 
 const useStyles = makeStyles({
   root: {
@@ -40,12 +34,12 @@ export default function Home() {
 
     <Router>
 
-      <BottomNavigation value={value} onChange={handleChange} className={classes.root}>
-        <BottomNavigationAction component={Link} to="/mobileERS" label="Mobile ERS" value="mobileERS" icon={<Android />} showLabel='true' />
-        <BottomNavigationAction component={Link} to="/mobileMMAP" label="Mobile MMAP" value="mobileMMAP" icon={<Apple />} showLabel='true' />
-        <BottomNavigationAction component={Link} to="/mobileCPJ" label="Mobile CPJ" value="mobileCPJ" icon={<InsertEmoticon />} showLabel='true' />
-        <BottomNavigationAction component={Link} to="/subRoutes" label="SubRoutes" value="subRoutes" icon={<AcUnit />} showLabel='true' />
-        <BottomNavigationAction component={Link} to="/muiExamples" label="Material UI" value="muiExamples" icon={<DirectionsBike />} showLabel='true' />
+      <BottomNavigation value={value} onChange={handleChange} className={classes.root} showLabels>
+        <BottomNavigationAction component={Link} to="/mobileERS" label="Mobile ERS" value="mobileERS" icon={<Android />}  />
+        <BottomNavigationAction component={Link} to="/mobileMMAP" label="Mobile MMAP" value="mobileMMAP" icon={<Apple />} />
+        <BottomNavigationAction component={Link} to="/mobileCPJ" label="Mobile CPJ" value="mobileCPJ" icon={<InsertEmoticon />} showLabel={false}/>
+        <BottomNavigationAction component={Link} to="/subRoutes" label="SubRoutes" value="subRoutes" icon={<AcUnit />}  />
+        <BottomNavigationAction component={Link} to="/muiExamples" label="Material UI" value="muiExamples" icon={<DirectionsBike />}  />
       </BottomNavigation>
 
       <div>
@@ -67,6 +61,9 @@ export default function Home() {
           </Route>
           <Route path="/mobileMMAP">
             <JointHulls />
+            <WorkOrders />
+            {/* <JITOrderStatus />
+            <JITOrderStatusDate /> */}
           </Route>
           <Route path="/mobileCPJ">
             <CPJHome />
@@ -76,6 +73,9 @@ export default function Home() {
           </Route>
           <Route path="/muiExamples">
             <MaterialUIExamples />
+          </Route>
+          <Route path="/">
+            <HomeLandingPage />
           </Route>
         </Switch>
       </div>

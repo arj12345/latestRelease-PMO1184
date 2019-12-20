@@ -136,9 +136,10 @@ export class XREFNavBar extends Component {
 
 
     }
-
+    
     handleChange(event) {
         this.setState({ xrefValue: event.target.value });
+        // this.setState({ jointNumberX: event.target.value });
     }
 
     handleSubmit(event) {

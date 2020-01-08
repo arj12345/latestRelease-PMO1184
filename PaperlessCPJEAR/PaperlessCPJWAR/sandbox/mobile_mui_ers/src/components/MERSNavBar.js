@@ -79,6 +79,11 @@ const useStyles = makeStyles(theme => ({
 export default function MERSNavBar() {
   const classes = useStyles();
 
+  const goHome = () => {
+    // location.href = "../Mobile_MMAP/";
+    location.href = "./";
+  };
+
   return (
     <div className={classes.root}>
       <AppBar position="static">
@@ -95,6 +100,7 @@ export default function MERSNavBar() {
               className={classes.menuButton}
               color="inherit"
               aria-label="open drawer"
+              onClick={goHome}
             >
               <Home />
             </IconButton>

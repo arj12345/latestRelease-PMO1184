@@ -122,7 +122,7 @@ module.exports = {
         }
       },
       '/Mobile_MUI_ERS/*': {
-        target: 'http://ah886223eb:8080/',
+        target: 'http://localhost:8080/',
         pathRewrite: { '^/Mobile_MUI_ERS/': '' }
       }
     }

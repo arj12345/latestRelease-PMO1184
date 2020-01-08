@@ -4,7 +4,7 @@
   "description": "Mobile MUI ERS",
   "main": "index.js",
   "scripts": {
-    "start": "webpack-dev-server --config ./webpack.config.js --mode development --host ah886223eb",
+    "start": "webpack-dev-server --config ./webpack.config.js --mode development --host localhost",
     "dist": "webpack --mode production",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

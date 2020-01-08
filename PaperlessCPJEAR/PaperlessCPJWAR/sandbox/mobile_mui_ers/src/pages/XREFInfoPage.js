@@ -39,13 +39,13 @@ export default class XREFInfoPage extends Component {
       fr1,
       fr2,
       loc,
+      sheet,
+      zone,
       fillet1,
       fillet2,
       grindFlush,
       secondaryId,
       secIdPadExt,
-      sheet,
-      zone,
       vtroot,
       vtfinal,
       mtroot,
@@ -61,31 +61,6 @@ export default class XREFInfoPage extends Component {
       jsiRemarks2,
       jsiRemarks3,
       additionalReq,
-
-//   {"header":"Sheet","data":"sheet","hideIfEmpty":true},
-//   {"header":"Zone","data":"zone","hideIfEmpty":true},
-
-//   {"header":"Fillet 1","data":"fillet","hideIfEmpty":true},
-//   {"header":"Fillet 2","data":"fillet2","hideIfEmpty":true},
-
-//   {"header":"Grind Flush","data":"grindFlush","hideIfEmpty":true},
-//   {"header":"VT Root","data":"vtroot","hideIfEmpty":true},
-//   {"header":"VT Final","data":"vtfinal","hideIfEmpty":true},
-
-//   {"header":"MT Root","data":"mtroot","hideIfEmpty":true},
-//   {"header":"MT Final","data":"mtfinal","hideIfEmpty":true},
-//   {"header":"MT Delay","data":"mtdelay","hideIfEmpty":true},
-//   {"header":"5X","data":"fiveXroot","hideIfEmpty":true},
-//   {"header":"5X Final","data":"fiveXfinal","hideIfEmpty":true},
-//   {"header":"PT Root","data":"ptroot","hideIfEmpty":true},
-//   {"header":"PT Final","data":"ptfinal","hideIfEmpty":true},
-
-      //   {"header":"UT","data":"ut","hideIfEmpty":true},
-//   {"header":"RT","data":"rt","hideIfEmpty":true},
-//   {"header":"JSI Remarks 1","data":"jsiRemarks1","hideIfEmpty":true},
-//   {"header":"JSI Remarks 2","data":"jsiRemarks2","hideIfEmpty":true},
-//   {"header":"JSI Remarks 3","data":"jsiRemarks3","hideIfEmpty":true},
-//   {"header":"Additional Requirements","data":"additionalReq","hideIfEmpty":true}
     } = data;
 
     const pageDisplay = [];
@@ -102,7 +77,7 @@ export default class XREFInfoPage extends Component {
           <TitleBar title="Info" />
 
           <Grid container direction="row">
-            <Box p={2}>
+            <Box p={1}>
               <CustomLabelDataRow label="Lead Trade" labelData={leadTrade} />
               <CustomLabelDataRow label="Order" labelData={workOrder} />
               <CustomLabelDataRow label="Parent Part" labelData={parentPart} />
@@ -117,23 +92,23 @@ export default class XREFInfoPage extends Component {
               <CustomLabelDataRow label="DSS-SOC" labelData={dsssoc} />
               <CustomLabelDataRow label="Part 1" labelData={part1} />
               <CustomLabelDataRow label="Part 2" labelData={part2} />
-              <CustomLabelDataRow label="Part 3" labelData={part3} />
+              <CustomLabelDataRow label="Part 3" labelData={part3} hideIfEmpty="true"/>
               <CustomLabelDataRow label="IC1" labelData={ic1} />
-              <CustomLabelDataRow label="IC1" labelData={ic2} hideIfEmpty="true"/>
+              <CustomLabelDataRow label="IC2" labelData={ic2} hideIfEmpty="true"/>
               <CustomLabelDataRow label="ER 1" labelData={er1} />
-              <CustomLabelDataRow label="ER 1" labelData={er2} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="ER 1" labelData={er3} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="ER 1" labelData={er4} hideIfEmpty="true"/>
+              <CustomLabelDataRow label="ER 2" labelData={er2} hideIfEmpty="true"/>
+              <CustomLabelDataRow label="ER 3" labelData={er3} hideIfEmpty="true"/>
+              <CustomLabelDataRow label="ER 4" labelData={er4} hideIfEmpty="true"/>
             </Box>
-            <Box p={2}>
+            <Box p={1}>
               <CustomLabelDataRow label="FR-1" labelData={fr1} hideIfEmpty="true"/>
               <CustomLabelDataRow label="FR-2" labelData={fr2} hideIfEmpty="true"/>
               <CustomLabelDataRow label="LOC" labelData={loc} hideIfEmpty="true"/>
+              <CustomLabelDataRow label="Sheet" labelData={sheet} hideIfEmpty="true"/>
+              <CustomLabelDataRow label="Zone" labelData={zone} hideIfEmpty="true"/>
               <CustomLabelDataRow label="Fillet 1" labelData={fillet1} hideIfEmpty="true"/>
               <CustomLabelDataRow label="Fillet 2" labelData={fillet2} hideIfEmpty="true"/>
               <CustomLabelDataRow label="Grind Flush" labelData={grindFlush} hideIfEmpty="true"/>
-
-
               <CustomLabelDataRow label="VT Root" labelData={vtroot} hideIfEmpty="true"/>
               <CustomLabelDataRow label="VT Final" labelData={vtfinal} hideIfEmpty="true"/>
               <CustomLabelDataRow label="MT Root" labelData={mtroot} hideIfEmpty="true"/>
@@ -152,6 +127,18 @@ export default class XREFInfoPage extends Component {
             </Box>
           </Grid>
 
+          <TitleBar title="Sign" />
+          <br/>
+          <TitleBar title="Routings" />
+          <br/>
+          <TitleBar title="Comments" />
+          <br/>
+          <TitleBar title="Weld Procs" />
+          <br/>
+          <TitleBar title="Mech-JSI" />
+          <br/>
+
+
           {/* <CustomInfoLabel label="XREF/SEQUENCE" labelData={xref} /> */}
           {/* <CustomInfoLabel label="Hull" labelData={hull} /> */}
           {/* <CustomInfoLabel label="Joint Number" labelData={jointNumber} /> */}
@@ -159,7 +146,6 @@ export default class XREFInfoPage extends Component {
           {/* <CustomInfoLabel label="Drawing/Rev" labelData={drawing} /> */}
 
           {/* Drawing/Rev: {drawing} / {drawingRev} */}
-          <br />
         </div>
       );
     } else {

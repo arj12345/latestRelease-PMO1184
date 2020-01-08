@@ -1,46 +1,12 @@
+import FormControl from "@material-ui/core/FormControl";
 import IconButton from "@material-ui/core/IconButton";
-import InputBase from "@material-ui/core/InputBase";
-import Paper from "@material-ui/core/Paper";
-import { makeStyles } from "@material-ui/core/styles";
+import InputAdornment from "@material-ui/core/InputAdornment";
+import InputLabel from "@material-ui/core/InputLabel";
+import OutlinedInput from "@material-ui/core/OutlinedInput";
 import SearchIcon from "@material-ui/icons/Search";
-import { withStyles } from "@material-ui/styles";
 import axios from "axios";
 import React, { Component } from "react";
 import XREFInfoPage from "../pages/XREFInfoPage";
-
-const useStyles = makeStyles(theme => ({
-  root: {
-    paddingTop: "800px",
-    // padding: "500px 4px",
-    display: "flex",
-    background: "green",
-    alignItems: "center"
-    // width: 200,
-
-    // borderRadius: 3,
-    // border: 3,
-    // color: "#660066",
-    // textAlign: "center",
-    // height: 25,
-    // width: 175,
-    // paddingTop: "15px",
-    // // paddingLeft: "25px",
-    // paddingBottom: "5px",
-    // boxShadow: "0 3px 5px 2px rgba(169, 169, 169, .3)"
-  },
-  input: {
-    // width: "500px",
-    marginLeft: theme.spacing(1),
-    flex: 1
-  },
-  iconButton: {
-    padding: 10
-  },
-  divider: {
-    height: 28,
-    margin: 4
-  }
-}));
 
 class XREF extends Component {
   constructor(props) {
@@ -53,7 +19,6 @@ class XREF extends Component {
       drawingRev: "",
       jointNumber: "",
       nextJob: "",
-      
       leadTrade: "",
       workOrder: "",
       parentPart: "",
@@ -69,71 +34,47 @@ class XREF extends Component {
       part1: "",
       part2: "",
       part3: "",
-      ic1:"",
-      ic2:"",
-      
-      er1:"",
-      er2:"",
-      er3:"",
-      er4:"",
-
-      fr1:"",
-      fr2:"",
-      loc:"",
-      sheet:"",
-      zone:"",
-
-      fillet1:"",
-      fillet2:"",
+      ic1: "",
+      ic2: "",
+      er1: "",
+      er2: "",
+      er3: "",
+      er4: "",
+      fr1: "",
+      fr2: "",
+      loc: "",
+      sheet: "",
+      zone: "",
+      fillet1: "",
+      fillet2: "",
       grindFlush: "",
       vtroot: "",
       vtfinal: "",
-      mtroot:"",
-      mtfinal:"",
-      mtdelay:"",
-      fiveXroot:"",
-      fiveXfinal:"",
-      ptroot:"",
-      ptfinal:"",
-      ut:"",
-      rt:"",
+      mtroot: "",
+      mtfinal: "",
+      mtdelay: "",
+      fiveXroot: "",
+      fiveXfinal: "",
+      ptroot: "",
+      ptfinal: "",
+      ut: "",
+      rt: "",
       jsiRemarks1: "",
       jsiRemarks2: "",
       jsiRemarks3: "",
       additionalReq: "",
-
-      responseCode: "Unknown"
+      responseCode: "Unknown",
+      showXREFSearch: true
     };
 
     this.handleChange = this.handleChange.bind(this);
     this.handleSubmit = this.handleSubmit.bind(this);
+    this.handleKeyDown = this.handleKeyDown.bind(this);
     this.fetchMyInfo = this.fetchMyInfo.bind(this);
   }
 
-
-//   {"header":"Sheet","data":"sheet","hideIfEmpty":true},
-//   {"header":"Zone","data":"zone","hideIfEmpty":true},
-
-//   {"header":"Fillet 1","data":"fillet","hideIfEmpty":true},
-//   {"header":"Fillet 2","data":"fillet2","hideIfEmpty":true},
-
-//   {"header":"Grind Flush","data":"grindFlush","hideIfEmpty":true},
-//   {"header":"VT Root","data":"vtroot","hideIfEmpty":true},
-//   {"header":"VT Final","data":"vtfinal","hideIfEmpty":true},
-
-//   {"header":"MT Root","data":"mtroot","hideIfEmpty":true},
-//   {"header":"MT Final","data":"mtfinal","hideIfEmpty":true},
-//   {"header":"MT Delay","data":"mtdelay","hideIfEmpty":true},
-//   {"header":"5X","data":"fiveXroot","hideIfEmpty":true},
-//   {"header":"5X Final","data":"fiveXfinal","hideIfEmpty":true},
-//   {"header":"PT Root","data":"ptroot","hideIfEmpty":true},
-//   {"header":"PT Final","data":"ptfinal","hideIfEmpty":true},
-
-
-
   setXREFData = jsonData200 => {
     // console.log(jsonData200);
-
     this.setState({ xref: jsonData200.xref });
     this.setState({ sequence: jsonData200.sequence });
     this.setState({ jointNumber: jsonData200.jointNum });
@@ -153,21 +94,26 @@ class XREF extends Component {
     this.setState({ part1: jsonData200.Info.part1 });
     this.setState({ part2: jsonData200.Info.part2 });
     this.setState({ part3: jsonData200.Info.part3 });
-
     this.setState({ dsssoc: jsonData200.Info.dsssoc });
     this.setState({ ic1: jsonData200.Info.ic1 });
     this.setState({ er1: jsonData200.Info.er1 });
     this.setState({ fr1: jsonData200.Info.fr1 });
     this.setState({ fr2: jsonData200.Info.fr2 });
     this.setState({ loc: jsonData200.Info.loc });
-
+    this.setState({ vtroot: jsonData200.Info.vtroot });
+    this.setState({ vtfinal: jsonData200.Info.vtfinal });
+    this.setState({ mtroot: jsonData200.Info.mtroot });
+    this.setState({ mtfinal: jsonData200.Info.mtfinal });
+    this.setState({ mtdelay: jsonData200.Info.mtdelay });
+    this.setState({ fiveXroot: jsonData200.Info.fiveXroot });
+    this.setState({ fiveXfinal: jsonData200.Info.fiveXfinal });
+    this.setState({ ptroot: jsonData200.Info.ptroot });
+    this.setState({ ptfinal: jsonData200.Info.ptfinal });
     this.setState({ sheet: jsonData200.Info.sheet });
     this.setState({ zone: jsonData200.Info.zone });
     this.setState({ fillet1: jsonData200.Info.fillet });
     this.setState({ fillet2: jsonData200.Info.fillet2 });
     this.setState({ grindFlush: jsonData200.Info.grindFlush });
-    
-    
     this.setState({ rt: jsonData200.Info.rt });
     this.setState({ ut: jsonData200.Info.ut });
     this.setState({ jsiRemarks1: jsonData200.Info.jsiRemarks1 });
@@ -196,6 +142,11 @@ class XREF extends Component {
       .then(function(response) {
         self.setXREFData(response.data);
         self.setState({ responseCode: response.status });
+
+        const { showXREFSearch } = self.state;
+        self.setState({
+          showXREFSearch: !showXREFSearch
+        });
       })
       .catch(function(error) {
         // console.log(error);
@@ -210,36 +161,60 @@ class XREF extends Component {
 
   handleSubmit(event) {
     const getRoutingPath = "/rest/ersso/" + this.state.xref;
-
     this.fetchMyInfo(getRoutingPath);
+
     event.preventDefault();
   }
 
-  render() {
-    const { classes } = this.props;
+  handleKeyDown(event) {
+    if (event.keyCode === 13) {
+      console.log("enter");
+      const getRoutingPath = "/rest/ersso/" + this.state.xref;
+      this.fetchMyInfo(getRoutingPath);
+      event.preventDefault();
+    }
+  }
 
-    return (
-      <React.Fragment>
-        <Paper elevation={1} component="form" className={classes.root}>
-          <InputBase
-            className={classes.input}
-            placeholder=" Search XREF"
-            inputProps={{ "aria-label": "Search XREF" }}
-            defaultValue={this.state.xref}
-            onChange={this.handleChange}
-          />
-          <IconButton
-            type="submit"
-            onClick={this.handleSubmit}
-            className={classes.iconButton}
-            aria-label="search"
-          >
-            <SearchIcon />
-          </IconButton>
+  render() {
+    const { showXREFSearch } = this.state;
+
+    if (showXREFSearch) {
+      return (
+        <React.Fragment>
+          <br />
+          <br />
+
+          <FormControl variant="outlined">
+            <InputLabel htmlFor="outlined-start-adornment">XREF</InputLabel>
+            <OutlinedInput
+              id="outlined-start-adornment"
+              value={this.state.xref}
+              onChange={this.handleChange}
+              onKeyDown={this.handleKeyDown}
+              endAdornment={
+                <InputAdornment position="end">
+                  <IconButton
+                    edge="end"
+                    onClick={this.handleSubmit}
+                  >
+                    <SearchIcon />
+                  </IconButton>
+                </InputAdornment>
+              }
+              labelWidth={70}
+            />
+          </FormControl>
+
           <XREFInfoPage propsData={this.state} />
-        </Paper>
-      </React.Fragment>
-    );
+        </React.Fragment>
+      );
+    } else {
+      return (
+        <React.Fragment>
+          <XREFInfoPage propsData={this.state} />
+        </React.Fragment>
+      );
+    }
   }
 }
 
@@ -247,4 +222,4 @@ class XREF extends Component {
 //   classes: PropTypes.object.isRequired
 // };
 
-export default withStyles(useStyles)(XREF);
+export default XREF;

@@ -126,26 +126,6 @@ export default class XREFInfoPage extends Component {
               <CustomLabelDataRow label="Additional Requirements" labelData={additionalReq} hideIfEmpty="true"/>
             </Box>
           </Grid>
-
-          <TitleBar title="Sign" />
-          <br/>
-          <TitleBar title="Routings" />
-          <br/>
-          <TitleBar title="Comments" />
-          <br/>
-          <TitleBar title="Weld Procs" />
-          <br/>
-          <TitleBar title="Mech-JSI" />
-          <br/>
-
-
-          {/* <CustomInfoLabel label="XREF/SEQUENCE" labelData={xref} /> */}
-          {/* <CustomInfoLabel label="Hull" labelData={hull} /> */}
-          {/* <CustomInfoLabel label="Joint Number" labelData={jointNumber} /> */}
-          {/* <CustomInfoLabel label="Next Job" labelData={nextJob} /> */}
-          {/* <CustomInfoLabel label="Drawing/Rev" labelData={drawing} /> */}
-
-          {/* Drawing/Rev: {drawing} / {drawingRev} */}
         </div>
       );
     } else {

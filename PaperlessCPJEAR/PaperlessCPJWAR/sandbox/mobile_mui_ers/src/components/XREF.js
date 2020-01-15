@@ -7,11 +7,26 @@ import SearchIcon from "@material-ui/icons/Search";
 import axios from "axios";
 import React, { Component } from "react";
 import XREFInfoPage from "../pages/XREFInfoPage";
+import Comments from "../pages/Comments";
+import TitleBar from "../components/TitleBar";
 
 class XREF extends Component {
   constructor(props) {
     super(props);
+    // this.state.commentsSection = {sequence: "", comment: ""}
     this.state = {
+      // singleComment: [
+      //   {
+      //     id: "1",
+      //     sequence: "",
+      //     comment: "",
+      //     date: "",
+      //     name: "Nguyen",
+      //     badge: "",
+      //     dept: ""
+      //   }
+      // ],
+      commentsSection: null,
       xref: "",
       sequence: "",
       hull: "",
@@ -75,6 +90,7 @@ class XREF extends Component {
 
   setXREFData = jsonData200 => {
     // console.log(jsonData200);
+
     this.setState({ xref: jsonData200.xref });
     this.setState({ sequence: jsonData200.sequence });
     this.setState({ jointNumber: jsonData200.jointNum });
@@ -121,17 +137,11 @@ class XREF extends Component {
     this.setState({ jsiRemarks3: jsonData200.Info.jsiRemarks3 });
     this.setState({ additionalReq: jsonData200.Info.additionalReq });
 
-    if (jsonData200.weldProcs != null) {
-      const weldProcSize = jsonData200.weldProcs.length;
-
-      let weldProcedures = "";
-
-      if (weldProcSize > 0) {
-        for (var i = 0; i < weldProcSize; i++) {
-          weldProcedures = weldProcedures + jsonData200.weldProcs[i].wp_consum;
-        }
-      }
+    if (jsonData200.comments != null) {
+      this.setState({ commentsSection: jsonData200.comments });
+      console.log("Comments WS " + jsonData200.comments.length)
     }
+    console.log("Comments PROPS " + this.state.commentsSection.length)
   };
 
   fetchMyInfo(getRoutingPath) {
@@ -168,7 +178,7 @@ class XREF extends Component {
 
   handleKeyDown(event) {
     if (event.keyCode === 13) {
-      console.log("enter");
+      // console.log("enter");
       const getRoutingPath = "/rest/ersso/" + this.state.xref;
       this.fetchMyInfo(getRoutingPath);
       event.preventDefault();
@@ -193,10 +203,7 @@ class XREF extends Component {
               onKeyDown={this.handleKeyDown}
               endAdornment={
                 <InputAdornment position="end">
-                  <IconButton
-                    edge="end"
-                    onClick={this.handleSubmit}
-                  >
+                  <IconButton edge="end" onClick={this.handleSubmit}>
                     <SearchIcon />
                   </IconButton>
                 </InputAdornment>
@@ -206,12 +213,15 @@ class XREF extends Component {
           </FormControl>
 
           <XREFInfoPage propsData={this.state} />
+          <br />
+          <Comments comments={this.state.commentsSection}  />
         </React.Fragment>
       );
     } else {
       return (
         <React.Fragment>
           <XREFInfoPage propsData={this.state} />
+          <Comments comments={this.state.commentsSection} />
         </React.Fragment>
       );
     }

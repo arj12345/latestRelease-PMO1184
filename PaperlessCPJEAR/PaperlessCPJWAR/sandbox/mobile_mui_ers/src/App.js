@@ -1,22 +1,17 @@
-import React, { Component } from 'react';
-import './App.css';
-import MERSNavBar from './components/MERSNavBar';
-import XREFInfoPage from './pages/XREFInfoPage';
-import XREF from './components/XREF';
-import MainXREFPage from './pages/MainXREFPage';
-import TitleBar from './components/TitleBar';
+import React from "react";
+import "./App.css";
+import MERSNavBar from "./components/MERSNavBar";
+import XREF from "./components/XREF";
+import Box from "@material-ui/core/Box";
 
 class App extends React.Component {
   render() {
-
     return (
       <div className="App">
         <MERSNavBar />
-        {/* <TitleBar title="Nguyen's Information Bar"/> */}
-
-        {/* <XREFInfoPage /> */}
-        {/* <MainXREFPage /> */}
-        <XREF />
+        <Box p={2}>
+          <XREF />
+        </Box>
       </div>
     );
   }

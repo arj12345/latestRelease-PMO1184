@@ -1,25 +1,58 @@
 import { Button, TextField } from "@material-ui/core";
 import Box from "@material-ui/core/Box";
 import Grid from "@material-ui/core/Grid";
+import axios from "axios";
 import React from "react";
 import CommentDetails from "../components/CommentDetails";
 import TitleBar from "../components/TitleBar";
 
+let commentEntryLocal = "";
+
+const commentPayLoad = comment => {
+  const payload = {
+    sequence: "",
+    comment,
+    date: "",
+    name: "",
+    badge: "",
+    dept: ""
+  };
+
+  return payload;
+};
+
+const sendComment = (message, xref) => {
+  console.log("Send Comment->" + xref);
+
+  const postCommentURL = "/rest/ersso/comments/add/" + xref;
+
+  axios
+    .post(postCommentURL, JSON.stringify(commentPayLoad(message)), {
+      headers: {
+        "Content-Type": "application/json"
+      }
+    })
+    .then(
+      response => {
+        console.log(response);
+      },
+      error => {
+        console.log(error);
+      }
+    );
+};
+
 const Comments = props => {
+  const { commentsEntry, xref } = props;
+
   let commentsTitle = " COMMENTS";
+  console.log("Comments Entry-" + commentsEntry);
+  console.log("XREF->" + xref);
+
+  // const commentEntry = props.commentEntry;
 
   if (props.comments) {
     commentsTitle = props.comments.length + " COMMENTS";
-
-    // {
-    //   props.comments.map(
-    //     (comment, i) => (
-    //       console.log(comment),
-    //       console.log(comment.sequence),
-    //       console.log(comment.comment)
-    //     )
-    //   );
-    // }
   }
 
   if (props.comments) {
@@ -29,10 +62,13 @@ const Comments = props => {
 
         <br />
         <TextField
+          // value={props.commentEntry}
+          onChange={e => (commentEntryLocal = e.target.value)}
           id="outlined-basic"
           label="Comments"
           variant="outlined"
           fullWidth="true"
+          // onChange={handleChange}
         />
         <br />
         <br />
@@ -42,7 +78,7 @@ const Comments = props => {
           variant="contained"
           color="primary"
           size="large"
-          // onClick={handleClick}
+          onClick={e => sendComment(commentEntryLocal, xref)}
         >
           Submit
         </Button>
@@ -66,21 +102,6 @@ const Comments = props => {
   } else {
     return <div></div>;
   }
-
-  // {
-  //   return(
-  //     <div>
-  //       <ul>
-  //         {props.comments.map((comment, i) => (
-  //           <li key="{i}">{comment.sequence}</li>,
-  //           <li >{comment.comment}</li>
-  //         ))}
-  //       </ul>
-  //     </div>
-  //   );
-  // } else {
-  //   return <div></div>
-  // }
 };
 
 export default Comments;

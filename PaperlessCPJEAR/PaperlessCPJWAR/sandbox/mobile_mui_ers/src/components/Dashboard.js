@@ -6,14 +6,25 @@ import Typography from "@material-ui/core/Typography";
 import Home from "@material-ui/icons/Home";
 import React from "react";
 import HelpERS from "./HelpERS";
-import XREFNavBar from "./XREFNavBar";
+import DashboardXREF from "./DashboardXREF";
 
 const useStyles = makeStyles(theme => ({
   root: {
     flexGrow: 1
   },
+  rootSXREF: {
+    padding: "2px 4px",
+    display: "flex",
+    alignItems: "center",
+    width: 200
+  },
+  inputSXREF: {
+    marginLeft: theme.spacing(1),
+    flex: 1
+  },
   menuButton: {
-    marginRight: theme.spacing(2)
+    marginLeft: theme.spacing(1),
+    marginRight: theme.spacing(4)
   },
   title: {
     flexGrow: 1,
@@ -76,13 +87,14 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-export default function MERSNavBar() {
-  const classes = useStyles();
+const goHome = () => {
+  // location.href = "../Mobile_MMAP/";
+  location.href = "./";
+};
 
-  const goHome = () => {
-    // location.href = "../Mobile_MMAP/";
-    location.href = "./";
-  };
+export default function Dashboard(props) {
+  const classes = useStyles();
+  const { propsData, handleChange, handleSubmit, handleKeyDown } = props;
 
   return (
     <div className={classes.root}>
@@ -90,8 +102,8 @@ export default function MERSNavBar() {
         <Toolbar>
           <Typography
             className={classes.title}
-            variant="h6"
-            noWrap
+            variant="h4"
+            // noWrap
             align="left"
           >
             Mobile ERS
@@ -105,7 +117,7 @@ export default function MERSNavBar() {
               <Home />
             </IconButton>
           </Typography>
-          <XREFNavBar />
+          <DashboardXREF classes={classes} propsData={props} />
           <HelpERS />
         </Toolbar>
       </AppBar>

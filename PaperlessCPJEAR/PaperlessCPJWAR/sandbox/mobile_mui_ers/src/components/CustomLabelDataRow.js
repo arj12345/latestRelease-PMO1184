@@ -8,7 +8,7 @@ export default class CustomLabelDataRow extends Component {
   render() {
     const { label, labelData, hideIfEmpty } = this.props;
 
-    const BLANK = "N/A";
+    const BLANK = "--";
 
     let labelDataValue = BLANK; //Default this value to [BLANK]  if it is empty
 

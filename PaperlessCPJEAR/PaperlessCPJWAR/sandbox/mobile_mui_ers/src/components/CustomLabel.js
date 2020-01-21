@@ -20,14 +20,15 @@ const StyleFormLabel = withStyles({
     // width: 175,
     // padding: "18px"
 
-    fontSize: "16px",
-    background: "#C0C0C0",    //Silver
+    fontSize: "15px",
+    // background: "#C0C0C0",    //Silver
+    background: "#25274D",    //Silver
     borderRadius: 3,
     border: 3,
-    color: "#660066",
+    color: "#FEFFFF" ,      //whitish
     textAlign: "center",
-    height: 25,
-    width: 175,
+    height: 27,
+    width: 180,
     paddingTop: "15px",
     // paddingLeft: "25px",
     paddingBottom: "5px",

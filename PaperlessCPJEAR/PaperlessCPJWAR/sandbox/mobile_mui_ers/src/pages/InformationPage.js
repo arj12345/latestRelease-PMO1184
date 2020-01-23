@@ -5,6 +5,10 @@ import TitleBar from "../components/TitleBar";
 import Typography from "@material-ui/core/Typography";
 import Grid from "@material-ui/core/Grid";
 import Box from "@material-ui/core/Box";
+import ExpansionPanel from "@material-ui/core/ExpansionPanel";
+import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import InfoOutlined from "@material-ui/icons/InfoOutlined";
 
 export default class InformationPage extends Component {
   displayPage = data => {
@@ -76,7 +80,17 @@ export default class InformationPage extends Component {
           {/* XREF/SEQUENCE: {xref} / {sequence} */}
             <Box p={1}>
           
-          <TitleBar title="Info" />
+          {/* <TitleBar title="Info" /> */}
+
+          <ExpansionPanel defaultExpanded>
+          <ExpansionPanelSummary
+            expandIcon={<ExpandMoreIcon />}
+            aria-controls="panel1a-content"
+            id="panel1a-header"
+          >
+            <InfoOutlined />
+            <Typography variant="header">Information</Typography>
+          </ExpansionPanelSummary>
 
           <Grid container direction="row">
             <Box p={1}>
@@ -128,6 +142,8 @@ export default class InformationPage extends Component {
               <CustomLabelDataRow label="Additional Requirements" labelData={additionalReq} hideIfEmpty="true"/>
             </Box>
           </Grid>
+          </ExpansionPanel>
+
           </Box>
         </div>
       );

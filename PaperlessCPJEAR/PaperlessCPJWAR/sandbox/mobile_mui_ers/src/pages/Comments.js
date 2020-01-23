@@ -1,16 +1,14 @@
-import { Typography, Button, TextField } from "@material-ui/core";
+import { Button, TextField, Typography } from "@material-ui/core";
 import Box from "@material-ui/core/Box";
-import Grid from "@material-ui/core/Grid";
-import axios from "axios";
-import React from "react";
-import CommentDetails from "../components/CommentDetails";
-import TitleBar from "../components/TitleBar";
-import { EBDT_BASE } from "../Constants";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import Grid from "@material-ui/core/Grid";
 import CommentOutlined from "@material-ui/icons/CommentOutlined";
-
+import axios from "axios";
+import React from "react";
+import CommentDetails from "../components/CommentDetails";
+import { EBDT_BASE } from "../Constants";
 
 let commentEntryLocal = "";
 
@@ -72,11 +70,10 @@ const Comments = props => {
           <ExpansionPanelSummary
             expandIcon={<ExpandMoreIcon />}
             aria-controls="panel1a-content"
-            id="panel1a-header">
+            id="panel1a-header"
+          >
             <CommentOutlined />
-            <Typography variant="header">
-                {commentsTitle}
-            </Typography>
+            <Typography variant="header">{commentsTitle}</Typography>
           </ExpansionPanelSummary>
 
           <Grid container direction="row">

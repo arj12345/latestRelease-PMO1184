@@ -30,6 +30,9 @@ const useStyles = makeStyles(theme => ({
   title: {
     flexGrow: 1,
     display: "none",
+    fontFamily: "Roboto",
+    fontSize: "30px",
+    fontWeight: "500",
     [theme.breakpoints.up("sm")]: {
       display: "block"
     }
@@ -104,7 +107,6 @@ export default function Dashboard(props) {
           <Typography
             className={classes.title}
             variant="h4"
-            // noWrap
             align="left"
           >
             Mobile ERS

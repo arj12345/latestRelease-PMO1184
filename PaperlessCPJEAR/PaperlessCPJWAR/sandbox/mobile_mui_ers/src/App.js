@@ -1,10 +1,11 @@
+import Box from "@material-ui/core/Box";
+import axios from "axios";
 import React from "react";
 import "./App.css";
 import Dashboard from "./components/Dashboard";
+import UserInfo from "./components/UserInfo";
 import XREF from "./components/XREF";
-import Box from "@material-ui/core/Box";
-import axios from "axios";
-import UserInfo from "./components/UserInfo"
+import { EBDT_BASE } from "./Constants";
 
 class App extends React.Component {
   constructor(props) {
@@ -155,7 +156,7 @@ class App extends React.Component {
   }
 
   handleSubmit(event) {
-    const getRoutingPath = "/rest/ersso/" + this.state.xref;
+    const getRoutingPath = EBDT_BASE + "/rest/ersso/" + this.state.xref;
     this.fetchMyInfo(getRoutingPath);
 
     event.preventDefault();
@@ -163,8 +164,8 @@ class App extends React.Component {
 
   handleKeyDown(event) {
     if (event.keyCode === 13) {
-      console.log("enter");
-      const getRoutingPath = "/rest/ersso/" + this.state.xref;
+      // console.log("enter");
+      const getRoutingPath = EBDT_BASE + "/rest/ersso/" + this.state.xref;
       this.fetchMyInfo(getRoutingPath);
       event.preventDefault();
     }
@@ -180,7 +181,7 @@ class App extends React.Component {
           handleSubmit={this.handleSubmit}
         />
 
-        <UserInfo/>
+        <UserInfo />
 
         <Box p={2}>
           <XREF

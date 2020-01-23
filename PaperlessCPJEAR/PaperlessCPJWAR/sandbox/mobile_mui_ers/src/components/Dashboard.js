@@ -5,8 +5,9 @@ import Toolbar from "@material-ui/core/Toolbar";
 import Typography from "@material-ui/core/Typography";
 import Home from "@material-ui/icons/Home";
 import React from "react";
-import HelpERS from "./HelpERS";
 import DashboardXREF from "./DashboardXREF";
+import HelpERS from "./HelpERS";
+
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -117,6 +118,9 @@ export default function Dashboard(props) {
               <Home />
             </IconButton>
           </Typography>
+
+          {/* <UserInfo /> */}
+
           <DashboardXREF classes={classes} propsData={props} />
           <HelpERS />
         </Toolbar>

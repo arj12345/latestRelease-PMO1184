@@ -31,15 +31,17 @@ export default class CustomLabelDataRow extends Component {
     } else {
       return (
         <React.Fragment>
-          <br />
-          <Grid container direction="row" spacing={2}>
-            <CustomLabel label={label} />
-            <Box p={1}>
-              <Typography variant="h6" color="primary">
-                {labelDataValue}
-              </Typography>
-            </Box>
-          </Grid>
+          {/* <br /> */}
+          <Box p={1.2}>
+            <Grid container direction="row" spacing={2}>
+              <CustomLabel label={label} />
+              <Box p={1}>
+                <Typography variant="h6" color="primary">
+                  {labelDataValue}
+                </Typography>
+              </Box>
+            </Grid>
+          </Box>
         </React.Fragment>
       );
     }

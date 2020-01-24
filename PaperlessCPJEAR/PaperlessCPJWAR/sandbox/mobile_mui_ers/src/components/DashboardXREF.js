@@ -9,7 +9,7 @@ export class DashboardXREF extends Component {
     const { propsData, classes } = this.props;
 
     return (
-      <React.Fragment>
+      <>
         <Paper component="form" className={classes.rootSxREF}>
           <InputBase
             className={classes.inputSXREF}
@@ -27,7 +27,7 @@ export class DashboardXREF extends Component {
             <SearchIcon />
           </IconButton>
         </Paper>
-      </React.Fragment>
+      </>
     );
   }
 }

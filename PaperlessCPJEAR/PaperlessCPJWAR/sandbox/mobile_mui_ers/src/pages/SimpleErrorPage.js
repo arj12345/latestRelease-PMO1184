@@ -9,12 +9,12 @@ export default class SimpleErrorPage extends Component {
     console.log(responseCode);
 
     return (
-      <React.Fragment>
+      <>
         <Typography variant="h6" color="secondary" gutterBottom>
           <ErrorOutlineOutlined fontSize="large" color="secondary" />{" "}
           {responseCode.toString()}
         </Typography>
-      </React.Fragment>
+      </>
     );
   }
 }

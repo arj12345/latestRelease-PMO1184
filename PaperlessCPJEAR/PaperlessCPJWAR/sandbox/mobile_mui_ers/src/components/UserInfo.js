@@ -90,13 +90,13 @@ class UserInfo extends Component {
 
   render() {
     return (
-      <React.Fragment>
+      <>
         <Toolbar>
           <SideScrollNavPersistent />
           {this.fetchMyInfo()}
           {this.userDataReport()}
         </Toolbar>
-      </React.Fragment>
+      </>
     );
   }
 }

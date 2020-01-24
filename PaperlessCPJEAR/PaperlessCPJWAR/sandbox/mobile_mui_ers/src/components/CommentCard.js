@@ -56,10 +56,15 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-export default function CustomCommentHeader(data) {
+export default function CommentCard({
+  sequence,
+  name,
+  badge,
+  dept,
+  date,
+  comment
+}) {
   const classes = useStyles();
-
-  const { sequence, name, badge, dept, date, comment } = data.data;
 
   let badgeColor = classes.orange; //default color
 
@@ -86,7 +91,7 @@ export default function CustomCommentHeader(data) {
   }
 
   return (
-    <div>
+    <>
       <Box p={1}>
         <Grid container className={classes.root} alignItems="flex-start">
           <Grid item>
@@ -97,7 +102,6 @@ export default function CustomCommentHeader(data) {
               </font>
             </Avatar>
           </Grid>
-
           <Grid item>
             <Grid
               container
@@ -118,13 +122,12 @@ export default function CustomCommentHeader(data) {
                   </font>
                 </Grid>
               </Grid>
-
               <font className={classes.dateSG}>{date}</font>
               <font className={classes.commentSG}>{comment}</font>
             </Grid>
           </Grid>
         </Grid>
       </Box>
-    </div>
+    </>
   );
 }

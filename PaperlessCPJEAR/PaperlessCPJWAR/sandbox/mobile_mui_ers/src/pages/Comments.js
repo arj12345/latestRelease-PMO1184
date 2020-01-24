@@ -2,12 +2,12 @@ import { Button, TextField, Typography } from "@material-ui/core";
 import Box from "@material-ui/core/Box";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
-import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import Grid from "@material-ui/core/Grid";
 import CommentOutlined from "@material-ui/icons/CommentOutlined";
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import axios from "axios";
 import React from "react";
-import CommentDetails from "../components/CommentDetails";
+import CommentCard from "../components/CommentCard";
 import { EBDT_BASE } from "../Constants";
 
 let commentEntryLocal = "";
@@ -51,19 +51,15 @@ const sendComment = (message, xref) => {
 const Comments = props => {
   const { commentsEntry, xref } = props;
 
-  let commentsTitle = " COMMENTS";
-  // console.log("Comments Entry-" + commentsEntry);
-  // console.log("XREF->" + xref);
-
-  // const commentEntry = props.commentEntry;
+  let commentsTitle = "Comments";
 
   if (props.comments) {
-    commentsTitle = props.comments.length + " Comments";
+    commentsTitle = "Comments (" + props.comments.length + ")";
   }
 
   if (props.comments) {
     return (
-      <div>
+      <>
         {/* <TitleBar title={commentsTitle} /> */}
 
         <ExpansionPanel defaultExpanded>
@@ -73,13 +69,13 @@ const Comments = props => {
             id="panel1a-header"
           >
             <CommentOutlined />
-            <Typography variant="header">{commentsTitle}</Typography>
+            <Typography variant="header">    {commentsTitle}</Typography>
           </ExpansionPanelSummary>
 
           <Grid container direction="row">
             <Box p={1}>
               {props.comments.map((comment, i) => (
-                <CommentDetails
+                <CommentCard
                   sequence={comment.sequence}
                   comment={comment.comment}
                   date={comment.date}
@@ -114,10 +110,10 @@ const Comments = props => {
         >
           Submit
         </Button>
-      </div>
+      </>
     );
   } else {
-    return <div></div>;
+    return <></>;
   }
 };
 

@@ -16,7 +16,7 @@ class XREF extends Component {
 
     if (propsData.showXREFSearch) {
       return (
-        <React.Fragment>
+        <>
           <FormControl variant="outlined">
             <InputLabel htmlFor="outlined-start-adornment">XREF</InputLabel>
             <OutlinedInput
@@ -41,18 +41,18 @@ class XREF extends Component {
             commentEntry={propsData.commentEntry}
             xref={propsData.xref}
           />
-        </React.Fragment>
+        </>
       );
     } else {
       return (
-        <React.Fragment>
+        <>
           <InformationPage propsData={propsData} />
           <Comments
             comments={propsData.commentsSection}
             commentEntry={propsData.commentEntry}
             xref={propsData.xref}
           />
-        </React.Fragment>
+        </>
       );
     }
   }

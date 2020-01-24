@@ -26,11 +26,11 @@ export default class CustomLabelDataRow extends Component {
       //If data is empty AND hideIfEmpty prop is defined then don't show anything.
       return (
         //Might be a better way of doing this but this works for now.  If data value is empty and label is required to be hidden then we return back a empty React Fragment.
-        <React.Fragment></React.Fragment>
+        <></>
       );
     } else {
       return (
-        <React.Fragment>
+        <>
           {/* <br /> */}
           <Box p={1.2}>
             <Grid container direction="row" spacing={2}>
@@ -42,7 +42,7 @@ export default class CustomLabelDataRow extends Component {
               </Box>
             </Grid>
           </Box>
-        </React.Fragment>
+        </>
       );
     }
   }

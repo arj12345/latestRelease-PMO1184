@@ -6,7 +6,7 @@ import TextField from "@material-ui/core/TextField";
 import Grid from "@material-ui/core/Grid";
 import { makeStyles } from "@material-ui/core/styles";
 import axios from "axios";
-import SideScrollNavPersistent from "./SideScrollNavPersistent";
+import SideNav from "./SideNav";
 import { Toolbar } from "@material-ui/core";
 
 const useStyles = makeStyles(theme => ({
@@ -92,7 +92,7 @@ class UserInfo extends Component {
     return (
       <>
         <Toolbar>
-          <SideScrollNavPersistent />
+          <SideNav />
           {this.fetchMyInfo()}
           {this.userDataReport()}
         </Toolbar>

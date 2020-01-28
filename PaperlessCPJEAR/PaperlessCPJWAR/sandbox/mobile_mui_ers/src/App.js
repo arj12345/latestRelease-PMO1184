@@ -1,16 +1,32 @@
-import Box from "@material-ui/core/Box";
+import { CircularProgress, Box, Toolbar} from "@material-ui/core/";
 import axios from "axios";
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import "./App.css";
 import Dashboard from "./components/Dashboard";
-import UserInfo from "./components/UserInfo";
 import XREF from "./components/XREF";
 import { EBDT_BASE } from "./Constants";
+import SideNav from "./components/SideNav";
+import { borders } from '@material-ui/system';
+
+
+const UserInfo = React.lazy(
+  () =>
+    new Promise((resolve, reject) =>
+      setTimeout(() => resolve(import("./components/UserInfo")), 500)
+    )
+);
+
+// const UserInfo = lazy(() => import("./components/UserInfo"));
 
 class App extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
+      // ssUserInfo: [{firstName: null, lastName: null, jobTitle: null}],
+      firstName: null,
+      lastName: null,
+      jobTitle: null,
+      routings: null,
       commentsSection: null,
       xref: "",
       sequence: "",
@@ -73,6 +89,30 @@ class App extends React.Component {
     // this.fetchMyInfo = this.fetchMyInfo.bind(this);
   }
 
+  componentDidMount() {
+    const userInformation = "/rest_ejb/was.1/user/personInfo";
+
+    let self = this;
+
+    if (this.state.userInfoResponse == undefined) {
+      axios
+        .get(userInformation)
+        .then(function(response) {
+          console.log(response);
+          self.setUserInformation(response.data);
+        })
+        .catch(function(error) {
+          console.log(error);
+        });
+    }
+  }
+
+  setUserInformation = jsonData => {
+    this.setState({ firstName: jsonData.givenname });
+    this.setState({ lastName: jsonData.surname });
+    this.setState({ jobTitle: jsonData.title });
+  };
+
   setXREFData = jsonData200 => {
     // console.log(jsonData200);
 
@@ -122,11 +162,14 @@ class App extends React.Component {
     this.setState({ jsiRemarks3: jsonData200.Info.jsiRemarks3 });
     this.setState({ additionalReq: jsonData200.Info.additionalReq });
 
-    // console.log("COMMENTS")
-    // console.log(jsonData200.comments)
-
     if (jsonData200.comments != null) {
       this.setState({ commentsSection: jsonData200.comments });
+    }
+
+    {
+      jsonData200.routings
+        ? this.setState({ routings: jsonData200.routings })
+        : null;
     }
   };
 
@@ -173,25 +216,31 @@ class App extends React.Component {
 
   render() {
     return (
-      <div className="App">
-        <Dashboard
-          propsData={this.state}
-          handleChange={this.handleChange}
-          handleKeyDown={this.handleKeyDown}
-          handleSubmit={this.handleSubmit}
-        />
-
-        <UserInfo />
-
-        <Box p={2}>
-          <XREF
+      // <Suspense fallback={<div>Loading....</div>}>
+      <Suspense fallback={<CircularProgress />}>
+        <div className="App">
+          {/* <Dashboard
             propsData={this.state}
             handleChange={this.handleChange}
             handleKeyDown={this.handleKeyDown}
             handleSubmit={this.handleSubmit}
+          /> */}
+          <UserInfo
+            firstName={this.state.firstName}
+            lastName={this.state.lastName}
+            jobTitle={this.state.jobTitle}
           />
-        </Box>
-      </div>
+
+          <Box  borderLeft={60}>
+            <XREF
+              propsData={this.state}
+              handleChange={this.handleChange}
+              handleKeyDown={this.handleKeyDown}
+              handleSubmit={this.handleSubmit}
+            />
+          </Box>
+        </div>
+      </Suspense>
     );
   }
 }

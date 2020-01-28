@@ -1,5 +1,5 @@
 import { Button, TextField, Typography } from "@material-ui/core";
-import Box from "@material-ui/core/Box";
+import { Divider, Box } from "@material-ui/core/";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import Grid from "@material-ui/core/Grid";
@@ -69,21 +69,23 @@ const Comments = props => {
             id="panel1a-header"
           >
             <CommentOutlined />
-            <Typography variant="header">    {commentsTitle}</Typography>
+            <Typography variant="header"> {commentsTitle}</Typography>
           </ExpansionPanelSummary>
+
+          <Divider />
 
           <Grid container direction="row">
             <Box p={1}>
               {props.comments.map((comment, i) => (
                 <CommentCard
-                  sequence={comment.sequence}
-                  comment={comment.comment}
-                  date={comment.date}
-                  name={comment.name}
-                  badge={comment.badge}
-                  dept={comment.dept}
+                sequence={comment.sequence}
+                comment={comment.comment}
+                date={comment.date}
+                name={comment.name}
+                badge={comment.badge}
+                dept={comment.dept}
                 />
-              ))}
+                ))}
             </Box>
           </Grid>
         </ExpansionPanel>

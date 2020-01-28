@@ -6,6 +6,7 @@ import OutlinedInput from "@material-ui/core/OutlinedInput";
 import SearchIcon from "@material-ui/icons/Search";
 import React, { Component } from "react";
 import Comments from "../pages/Comments";
+import Routings from "../pages/Routings";
 import InformationPage from "../pages/InformationPage";
 
 class XREF extends Component {
@@ -36,8 +37,10 @@ class XREF extends Component {
           </FormControl>
           <InformationPage propsData={propsData} />
 
+          <Routings routings={propsData.routings}/>
+
           <Comments
-            comments={propsData.commentsSection}
+            commentsSection={propsData.commentsSection}
             commentEntry={propsData.commentEntry}
             xref={propsData.xref}
           />
@@ -47,6 +50,9 @@ class XREF extends Component {
       return (
         <>
           <InformationPage propsData={propsData} />
+
+          <Routings routings={propsData.routings}/>
+
           <Comments
             comments={propsData.commentsSection}
             commentEntry={propsData.commentEntry}

@@ -1,4 +1,4 @@
-import { Avatar, Box, Grid } from "@material-ui/core/";
+import { Avatar, Box, Grid, Divider } from "@material-ui/core/";
 import { blue, deepOrange, deepPurple, green } from "@material-ui/core/colors";
 import { makeStyles } from "@material-ui/core/styles";
 import React from "react";
@@ -12,16 +12,16 @@ const useStyles = makeStyles(theme => ({
     }
   },
   sequenceDefault: {
-    backgroundColor: "#B22222"   //FireBrick
+    backgroundColor: "#B22222" //FireBrick
   },
   sequenceOne: {
-    backgroundColor: "#9b59b6"
+    backgroundColor: "#3498db"
   },
   sequenceTwo: {
     backgroundColor: "#2ecc71"
   },
   sequenceThree: {
-    backgroundColor: "#3498db;"
+    backgroundColor: "#9b59b6"
   }
 }));
 
@@ -94,6 +94,7 @@ export default function CommentCard({
               </Grid>
               <font className="dateSG">{date}</font>
               <font className="commentSG">{comment}</font>
+              <Divider />
             </Grid>
           </Grid>
         </Grid>

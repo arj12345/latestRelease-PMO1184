@@ -174,12 +174,12 @@ export default function MiniDrawer() {
           ))}
         </List>
         
-        {/* <Typography h6>
+        <Typography h6>
             XREF / SEQ
         </Typography>
         <Typography h1>
             9BN64 / 043
-        </Typography> */}
+        </Typography>
 
       </Drawer>
 

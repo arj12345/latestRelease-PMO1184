@@ -6,12 +6,12 @@ import "./UserInfo.css"
 export default function UserInfo({ firstName, lastName, jobTitle }) {
   return (
     <>
-      <Toolbar>
-        <SideNav />
+      {/* <Toolbar>
+        <SideNav /> */}
         <div className="userInfoSignOnStyle">
           Hi, {firstName} {lastName} ( {jobTitle} )
         </div>
-      </Toolbar>
+      {/* </Toolbar> */}
     </>
   );
 }

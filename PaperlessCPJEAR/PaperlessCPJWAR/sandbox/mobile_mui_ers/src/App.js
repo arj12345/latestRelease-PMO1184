@@ -7,6 +7,7 @@ import XREF from "./components/XREF";
 import { EBDT_BASE } from "./Constants";
 import SideNav from "./components/SideNav";
 import { borders } from '@material-ui/system';
+import UserInfoXREFContainer from './components/UserInfoXREFContainer';
 
 
 const UserInfo = React.lazy(
@@ -219,13 +220,22 @@ class App extends React.Component {
       // <Suspense fallback={<div>Loading....</div>}>
       <Suspense fallback={<CircularProgress />}>
         <div className="App">
+          <UserInfoXREFContainer 
+            firstName={this.state.firstName}
+            lastName={this.state.lastName}
+            jobTitle={this.state.jobTitle}
+            propsData={this.state}
+            handleChange={this.handleChange}
+            handleKeyDown={this.handleKeyDown}
+            handleSubmit={this.handleSubmit}
+          />
           {/* <Dashboard
             propsData={this.state}
             handleChange={this.handleChange}
             handleKeyDown={this.handleKeyDown}
             handleSubmit={this.handleSubmit}
           /> */}
-          <UserInfo
+          {/* <UserInfo
             firstName={this.state.firstName}
             lastName={this.state.lastName}
             jobTitle={this.state.jobTitle}
@@ -238,7 +248,7 @@ class App extends React.Component {
               handleKeyDown={this.handleKeyDown}
               handleSubmit={this.handleSubmit}
             />
-          </Box>
+          </Box> */}
         </div>
       </Suspense>
     );

@@ -78,7 +78,7 @@ export default class InformationPage extends Component {
         <div>
           {/* {message} */}
           {/* XREF/SEQUENCE: {xref} / {sequence} */}
-            <Box p={1}>
+            <Box p={3}>
           
           {/* <TitleBar title="Info" /> */}
 

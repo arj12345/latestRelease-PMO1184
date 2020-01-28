@@ -9,6 +9,7 @@ import axios from "axios";
 import React from "react";
 import CommentCard from "../components/CommentCard";
 import { EBDT_BASE } from "../Constants";
+import "./Comments.css"
 
 let commentEntryLocal = "";
 
@@ -65,8 +66,9 @@ const Comments = props => {
         <ExpansionPanel defaultExpanded>
           <ExpansionPanelSummary
             expandIcon={<ExpandMoreIcon />}
-            aria-controls="panel1a-content"
-            id="panel1a-header"
+            // aria-controls="panel1a-content"
+            // id="panel1a-header"
+            className="expandTitleStyle"
           >
             <CommentOutlined />
             <Typography variant="header"> {commentsTitle}</Typography>

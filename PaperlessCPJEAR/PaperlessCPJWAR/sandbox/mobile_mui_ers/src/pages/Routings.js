@@ -23,7 +23,7 @@ const Routings = props => {
   if (props.routings) {
     return (
       <>
-        <Box p={2}>
+        <Box p={3}>
           <ExpansionPanel defaultExpanded>
             <ExpansionPanelSummary
               expandIcon={<ExpandMoreIcon />}

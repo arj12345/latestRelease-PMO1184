@@ -16,7 +16,8 @@ const Home = props => {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: "#103859"
+        // backgroundColor: "#103859"
+        backgroundColor: "white"
       }}
     >
       <div className="style">

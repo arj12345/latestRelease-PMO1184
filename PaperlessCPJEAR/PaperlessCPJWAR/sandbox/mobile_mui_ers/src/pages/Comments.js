@@ -52,6 +52,8 @@ const sendComment = (message, xref) => {
 const Comments = props => {
   const { commentsEntry, xref } = props;
 
+  console.log(props)
+
   let commentsTitle = "Comments";
 
   if (props.comments) {
@@ -71,7 +73,7 @@ const Comments = props => {
             className="expandTitleStyle"
           >
             <CommentOutlined />
-            <Typography variant="header"> {commentsTitle}</Typography>
+            <Typography variant="inherit"> {commentsTitle}</Typography>
           </ExpansionPanelSummary>
 
           <Divider />

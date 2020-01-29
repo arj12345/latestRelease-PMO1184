@@ -1,23 +1,21 @@
-import { CircularProgress, Box, Toolbar} from "@material-ui/core/";
+import { CircularProgress } from "@material-ui/core/";
 import axios from "axios";
-import React, { Suspense, lazy } from "react";
+import React, { lazy, Suspense } from "react";
+import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import "./App.css";
-import Dashboard from "./components/Dashboard";
-import XREF from "./components/XREF";
 import { EBDT_BASE } from "./Constants";
-import SideNav from "./components/SideNav";
-import { borders } from '@material-ui/system';
-import UserInfoXREFContainer from './components/UserInfoXREFContainer';
 
+//For Testing progress indicator delay
+// const Home = React.lazy(
+//   () =>
+//     new Promise((resolve, reject) =>
+//       setTimeout(() => resolve(import("./pages/Home")), 2000)
+//     )
+// );
 
-const UserInfo = React.lazy(
-  () =>
-    new Promise((resolve, reject) =>
-      setTimeout(() => resolve(import("./components/UserInfo")), 500)
-    )
-);
-
-// const UserInfo = lazy(() => import("./components/UserInfo"));
+const Home = lazy(() => import("./pages/Home"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const UserInfo = lazy(() => import("./components/UserInfo"));
 
 class App extends React.Component {
   constructor(props) {
@@ -99,7 +97,7 @@ class App extends React.Component {
       axios
         .get(userInformation)
         .then(function(response) {
-          console.log(response);
+          // console.log(response);
           self.setUserInformation(response.data);
         })
         .catch(function(error) {
@@ -176,6 +174,7 @@ class App extends React.Component {
 
   fetchMyInfo(getRoutingPath) {
     let self = this;
+    console.log("XREF web service call Started!!");
 
     axios
       .get(getRoutingPath)
@@ -187,6 +186,7 @@ class App extends React.Component {
         self.setState({
           showXREFSearch: !showXREFSearch
         });
+        console.log("XREF web service call finished!!");
       })
       .catch(function(error) {
         // console.log(error);
@@ -202,7 +202,6 @@ class App extends React.Component {
   handleSubmit(event) {
     const getRoutingPath = EBDT_BASE + "/rest/ersso/" + this.state.xref;
     this.fetchMyInfo(getRoutingPath);
-
     event.preventDefault();
   }
 
@@ -215,42 +214,33 @@ class App extends React.Component {
     }
   }
 
+  nla;
+
   render() {
     return (
-      // <Suspense fallback={<div>Loading....</div>}>
-      <Suspense fallback={<CircularProgress />}>
-        <div className="App">
-          <UserInfoXREFContainer 
-            firstName={this.state.firstName}
-            lastName={this.state.lastName}
-            jobTitle={this.state.jobTitle}
-            propsData={this.state}
-            handleChange={this.handleChange}
-            handleKeyDown={this.handleKeyDown}
-            handleSubmit={this.handleSubmit}
-          />
-          {/* <Dashboard
-            propsData={this.state}
-            handleChange={this.handleChange}
-            handleKeyDown={this.handleKeyDown}
-            handleSubmit={this.handleSubmit}
-          /> */}
-          {/* <UserInfo
-            firstName={this.state.firstName}
-            lastName={this.state.lastName}
-            jobTitle={this.state.jobTitle}
-          />
-
-          <Box  borderLeft={60}>
-            <XREF
-              propsData={this.state}
-              handleChange={this.handleChange}
-              handleKeyDown={this.handleKeyDown}
-              handleSubmit={this.handleSubmit}
-            />
-          </Box> */}
-        </div>
-      </Suspense>
+      <Router>
+        <Suspense
+          fallback={
+            <>
+              <CircularProgress color="secondary" />
+            </>
+          }
+        >
+          <Switch>
+            <Route path="/Mobile_MUI_ERS/">
+              <Home
+                propsData={this.state}
+                handleChange={this.handleChange}
+                handleKeyDown={this.handleKeyDown}
+                handleSubmit={this.handleSubmit}
+              />
+            </Route>
+            <Route path="/Dashboard">
+              <Dashboard propsData={this.state} />
+            </Route>
+          </Switch>
+        </Suspense>
+      </Router>
     );
   }
 }

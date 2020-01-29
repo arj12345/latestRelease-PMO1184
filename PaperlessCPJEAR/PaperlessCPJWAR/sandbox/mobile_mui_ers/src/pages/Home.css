@@ -1,0 +1,37 @@
+style{
+    display: "flex";
+    justify-content: "center";
+    align-items: "center";
+    background-color: "#103859";
+}
+.HomeSGOld{
+    width: 100%;
+    height: 100%;
+    background-color: rgb(71, 91, 109);
+    /* background-size: auto; */
+    background-size: 100%;
+    background-repeat: no-repeat;
+    background: green;
+    overflow-y: scroll;
+    margin: 0px auto;
+    padding: 0;
+}
+.content{
+    width: 500;
+    /* height: 100%; */
+    font-size: 77px;
+    font-family: Roboto;
+    /* margin: auto; */
+    background: lightskyblue;
+    /* align-content: center; */
+}
+.orangeBG{
+    background: orange;
+    background-color: rgb(71, 91, 109);
+
+}
+.root{
+    background-color: lightcoral;
+    background-size: 100%;
+    background-repeat: no-repeat;
+}

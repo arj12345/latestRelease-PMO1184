@@ -8,61 +8,62 @@ import React, { Component } from "react";
 import Comments from "../pages/Comments";
 import Routings from "../pages/Routings";
 import InformationPage from "../pages/InformationPage";
+import { borders } from "@material-ui/system";
+import "./XREF.css";
+import { Link } from "react-router-dom";
 
-class XREF extends Component {
-  render() {
-    const { propsData, handleChange, handleSubmit, handleKeyDown } = this.props;
+const XREF = ({ propsData, handleChange, handleSubmit, handleKeyDown }) => {
+  // console.log(propsData)
 
-    // console.log(propsData)
+  // if (propsData.showXREFSearch) {
+  return (
+    <>
+      <FormControl variant="outlined">
+        <InputLabel htmlFor="outlined-start-adornment">XREF</InputLabel>
+        <OutlinedInput
+          id="outlined-start-adornment"
+          value={propsData.xref}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          endAdornment={
+            <InputAdornment position="end">
+              <IconButton edge="end" onClick={handleSubmit}>
+                <Link to="/Dashboard">
+                  <SearchIcon />
+                </Link>
+              </IconButton>
+            </InputAdornment>
+          }
+          labelWidth={70}
+        />
+      </FormControl>
+      {/* <InformationPage propsData={propsData} /> */}
 
-    if (propsData.showXREFSearch) {
-      return (
-        <>
-          <FormControl variant="outlined">
-            <InputLabel htmlFor="outlined-start-adornment">XREF</InputLabel>
-            <OutlinedInput
-              id="outlined-start-adornment"
-              value={propsData.xref}
-              onChange={handleChange}
-              onKeyDown={handleKeyDown}
-              endAdornment={
-                <InputAdornment position="end">
-                  <IconButton edge="end" onClick={handleSubmit}>
-                    <SearchIcon />
-                  </IconButton>
-                </InputAdornment>
-              }
-              labelWidth={70}
-            />
-          </FormControl>
-          <InformationPage propsData={propsData} />
-
-          <Routings routings={propsData.routings}/>
+      {/* <Routings routings={propsData.routings}/>
 
           <Comments
             commentsSection={propsData.commentsSection}
             commentEntry={propsData.commentEntry}
-            xref={propsData.xref}
-          />
-        </>
-      );
-    } else {
-      return (
-        <>
-          <InformationPage propsData={propsData} />
+            xref={propsData.xref} 
+           />  */}
+    </>
+  );
+  // } else {
+  //   return (
+  //     <>
+  //       <InformationPage propsData={propsData} />
 
-          <Routings routings={propsData.routings}/>
+  //       <Routings routings={propsData.routings}/>
 
-          <Comments
-            comments={propsData.commentsSection}
-            commentEntry={propsData.commentEntry}
-            xref={propsData.xref}
-          />
-        </>
-      );
-    }
-  }
-}
+  //       <Comments
+  //         comments={propsData.commentsSection}
+  //         commentEntry={propsData.commentEntry}
+  //         xref={propsData.xref}
+  //       />
+  //     </>
+  //   );
+  // }
+};
 
 // XREF.propTypes = {
 //   classes: PropTypes.object.isRequired

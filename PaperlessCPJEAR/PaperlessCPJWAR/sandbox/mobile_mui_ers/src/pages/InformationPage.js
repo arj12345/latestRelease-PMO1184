@@ -89,7 +89,7 @@ export default class InformationPage extends Component {
             id="panel1a-header"
           >
             <InfoOutlined />
-            <Typography variant="header">Information</Typography>
+            <Typography variant="inherit">Information</Typography>
           </ExpansionPanelSummary>
 
           <Grid container direction="row">

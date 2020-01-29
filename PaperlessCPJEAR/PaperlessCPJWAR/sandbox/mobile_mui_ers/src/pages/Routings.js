@@ -6,6 +6,7 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import GroupWork from "@material-ui/icons/GroupWork";
 import React from "react";
 import RoutingCard from "../components/RoutingCard";
+import { makeStyles } from '@material-ui/core/styles';
 
 let commentEntryLocal = "";
 
@@ -13,8 +14,6 @@ const Routings = props => {
   const { routings } = props;
 
   let title = "Routings";
-
-  console.log("Routings", routings);
 
   if (props.routings) {
     title = "Routings (" + props.routings.length + ")";
@@ -31,7 +30,7 @@ const Routings = props => {
               id="panel1a-header"
             >
               <GroupWork />
-              <Typography variant="header"> {title}</Typography>
+              <Typography variant="inherit"> {title}</Typography>
             </ExpansionPanelSummary>
 
             <Divider />

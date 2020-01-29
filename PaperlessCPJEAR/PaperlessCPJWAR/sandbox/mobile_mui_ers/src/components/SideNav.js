@@ -23,6 +23,8 @@ import CommentOutlinedIcon from '@material-ui/icons/CommentOutlined';
 import BuildOutlinedIcon from '@material-ui/icons/BuildOutlined';
 import AccountTreeOutlinedIcon from '@material-ui/icons/AccountTreeOutlined';
 import { isOptionalCallExpression } from '@babel/types';
+import CustomButton from './CustomButton';
+import CustomTwoPieceLabel from './CustomTwoPieceLabel';
 
 const drawerWidth = 474;
 
@@ -94,14 +96,15 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-export default function MiniDrawer() {
+export default function SideNav() {
   const classes = useStyles();
   const theme = useTheme();
   const [open, setOpen] = React.useState(false);
 
-  function isOpenArrow() {
+  const isOpenArrow = () =>{
     if(open){
         return (
+                <div>
                 <Toolbar>
                 <IconButton className={classes.iconColors} onClick={handleDrawerClose}>
                 <ChevronLeftIcon />
@@ -109,7 +112,9 @@ export default function MiniDrawer() {
                 <Typography align = "left">
                 <b>MOBILE ERS</b>
                 </Typography>
-                </Toolbar>);
+                </Toolbar>
+                <CustomButton text = "SIGN RECORD" />
+                </div>);
     }
     else{
         return (<IconButton className={classes.iconColors} onClick={handleDrawerOpen}>
@@ -118,22 +123,22 @@ export default function MiniDrawer() {
     }
   };
 
-  function icons(index){
-      if(index === 0){
-          return <InfoOutlinedIcon />;
+  const icons = index =>{
+    if(index === 0){
+        return <InfoOutlinedIcon />;
+    }
+    if(index === 1){
+        return <CallSplitIcon />;
+    }
+    if(index === 2){
+        return <CommentOutlinedIcon />;
+    }
+    if(index === 3){
+      return <AccountTreeOutlinedIcon />;
       }
-      if(index === 1){
-          return <CallSplitIcon />;
-      }
-      if(index === 2){
-          return <CommentOutlinedIcon />;
-      }
-      if(index === 3){
-        return <AccountTreeOutlinedIcon />;
-        }
-      if(index === 4){
-        return <BuildOutlinedIcon />;
-      }
+    if(index === 4){
+      return <BuildOutlinedIcon />;
+    }
   }
 
   const handleDrawerOpen = () => {
@@ -164,6 +169,7 @@ export default function MiniDrawer() {
         </div>
         
         <Divider />
+        
         <List>
         {/* 'Sign', TAKEN OUT FOR NOW SEAN HAS A SIGN RECORD BUTTON */}
           {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
@@ -174,12 +180,7 @@ export default function MiniDrawer() {
           ))}
         </List>
         
-        <Typography h6>
-            XREF / SEQ
-        </Typography>
-        <Typography h1>
-            9BN64 / 043
-        </Typography>
+        <CustomTwoPieceLabel title = "XREF / SEQ" info = "9BN64 / 03"/>
 
       </Drawer>
 

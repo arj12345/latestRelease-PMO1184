@@ -1,5 +1,5 @@
+import { Grid } from "@material-ui/core/";
 import { makeStyles } from "@material-ui/core/styles";
-import { Avatar, Box, Grid, Divider } from "@material-ui/core/";
 import React from "react";
 import "./RoutingCard.css";
 
@@ -39,7 +39,7 @@ export default function RoutingCard({
   let additionalInformation = null;
 
   if (signatures) {
-    console.log(signatures);
+    // console.log(signatures);
     sigStatus = signatures[0].sigStatus;
     date = signatures[0].date;
     name = signatures[0].name;
@@ -49,52 +49,38 @@ export default function RoutingCard({
 
   return (
     <div className="alignContent">
-      {/* <font className="nameSG">
-        <b>{operation}</b>
-      </font>
-
-      <font className="badgeSG">Status: {status}</font>
-      <font className="extraDetails">Date Completed: {dateCompleted}</font>
-      <font className="extraDetails">Status: {sigStatus}</font>
-      <font className="extraDetails">Username: {name}</font>
-      <font className="extraDetails">Date: {date}</font>
-      <font className="extraDetails">Badge: {badge}</font>
-      <br />
-      <font className="additionalInfo">
-        Additional Info: {additionalInformation}
-      </font>
-      <br />
-      <br /> */}
-
       <Grid container spacing={1}>
         <Grid container item xs={12} spacing={2}>
-        <Grid item xs={2}>
-          <font className="nameSG">
-            <b>{operation}</b>
-          </font>
-        </Grid>
-        <Grid item xs={1}>
-          <font className="badgeSG">Status: {status}</font>
-        </Grid>
-        <Grid item xs={2}>
-          <font className="extraDetails">Date Completed: {dateCompleted}</font>
-        </Grid>
-        <Grid item xs={1}>
-          <font className="extraDetails">Status: {sigStatus}</font>
-        </Grid>
-        <Grid item xs={2}>
-          <font className="extraDetails">Username: {name}</font>
-        </Grid>
-        <Grid item xs={1}>
-          <font className="extraDetails">Date: {date}</font>
-        </Grid>
-        <Grid item xs={1}>
-          <font className="extraDetails">Badge: {badge}</font>
-        </Grid>
-        <Grid item xs={12}>
-        <font className="additionalInfo">
-        Additional Info: {additionalInformation}
-      </font>        </Grid>
+          <Grid item xs={2}>
+            <font className="nameSG">
+              <b>{operation}</b>
+            </font>
+          </Grid>
+          <Grid item xs={1}>
+            <font className="badgeSG">Status: {status}</font>
+          </Grid>
+          <Grid item xs={2}>
+            <font className="extraDetails">
+              Date Completed: {dateCompleted}
+            </font>
+          </Grid>
+          <Grid item xs={1}>
+            <font className="extraDetails">Status: {sigStatus}</font>
+          </Grid>
+          <Grid item xs={2}>
+            <font className="extraDetails">Username: {name}</font>
+          </Grid>
+          <Grid item xs={1}>
+            <font className="extraDetails">Date: {date}</font>
+          </Grid>
+          <Grid item xs={1}>
+            <font className="extraDetails">Badge: {badge}</font>
+          </Grid>
+          <Grid item xs={12}>
+            <font className="additionalInfo">
+              Additional Info: {additionalInformation}
+            </font>{" "}
+          </Grid>
         </Grid>
       </Grid>
     </div>

@@ -8,14 +8,13 @@ const propTypes = {};
 const defaultProps = {};
 
 const Home = props => {
-  // console.log(props);
-
   return (
     <div
       style={{
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
+        marginTop: "15%",
         // backgroundColor: "#103859"
         backgroundColor: "white"
       }}

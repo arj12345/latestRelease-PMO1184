@@ -22,7 +22,6 @@ const Routings = props => {
   if (props.routings) {
     return (
       <>
-        <Box p={3}>
           <ExpansionPanel defaultExpanded>
             <ExpansionPanelSummary
               expandIcon={<ExpandMoreIcon />}
@@ -43,10 +42,8 @@ const Routings = props => {
                 signatures={routing.signatures}
               />
 
-              //   console.log(routing)
             ))}
           </ExpansionPanel>
-        </Box>
       </>
     );
   } else {

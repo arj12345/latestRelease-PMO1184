@@ -50,7 +50,9 @@ const sendComment = (message, xref) => {
 };
 
 const Comments = props => {
-  const { commentsEntry, xref } = props;
+
+  console.log(props)
+  const {comments, commentsEntry, xref } = props;
 
   console.log(props)
 

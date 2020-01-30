@@ -4,18 +4,11 @@ import InputAdornment from "@material-ui/core/InputAdornment";
 import InputLabel from "@material-ui/core/InputLabel";
 import OutlinedInput from "@material-ui/core/OutlinedInput";
 import SearchIcon from "@material-ui/icons/Search";
-import React, { Component } from "react";
-import Comments from "../pages/Comments";
-import Routings from "../pages/Routings";
-import InformationPage from "../pages/InformationPage";
-import { borders } from "@material-ui/system";
-import "./XREF.css";
+import React from "react";
 import { Link } from "react-router-dom";
+import "./XREF.css";
 
 const XREF = ({ propsData, handleChange, handleSubmit, handleKeyDown }) => {
-  // console.log(propsData)
-
-  // if (propsData.showXREFSearch) {
   return (
     <>
       <FormControl variant="outlined">
@@ -37,36 +30,8 @@ const XREF = ({ propsData, handleChange, handleSubmit, handleKeyDown }) => {
           labelWidth={70}
         />
       </FormControl>
-      {/* <InformationPage propsData={propsData} /> */}
-
-      {/* <Routings routings={propsData.routings}/>
-
-          <Comments
-            commentsSection={propsData.commentsSection}
-            commentEntry={propsData.commentEntry}
-            xref={propsData.xref} 
-           />  */}
     </>
   );
-  // } else {
-  //   return (
-  //     <>
-  //       <InformationPage propsData={propsData} />
-
-  //       <Routings routings={propsData.routings}/>
-
-  //       <Comments
-  //         comments={propsData.commentsSection}
-  //         commentEntry={propsData.commentEntry}
-  //         xref={propsData.xref}
-  //       />
-  //     </>
-  //   );
-  // }
 };
-
-// XREF.propTypes = {
-//   classes: PropTypes.object.isRequired
-// };
 
 export default XREF;

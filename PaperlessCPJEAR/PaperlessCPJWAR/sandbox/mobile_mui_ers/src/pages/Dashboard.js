@@ -31,7 +31,7 @@ export default function Dashboard({ propsData }) {
   return (
     <>
       <Toolbar>
-        <SideNav />
+        <SideNav xref={propsData.xref} seq={propsData.sequence} jointNum={propsData.jointNum} hull={propsData.hull} drawing={propsData.drawing} rev={propsData.rev} nextJob={propsData.nextJob}/>
         {/* <Box style={{ marginTop: "10%", marginLeft: "5%" }}> */}
         {/* <Container style={{ marginTop: "5%", marginLeft: "1%" }}> */}
         <Container fixed maxWidth="xl">

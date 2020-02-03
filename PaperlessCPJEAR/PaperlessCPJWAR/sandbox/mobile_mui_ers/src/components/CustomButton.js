@@ -28,7 +28,7 @@ export default function CustomButton(props) {
         variant="contained"
         color="primary"
         className={classes.button}
-        startIcon={<CreateOutlinedIcon />}
+        startIcon={props.icon}
       >
         {props.text}
       </Button>

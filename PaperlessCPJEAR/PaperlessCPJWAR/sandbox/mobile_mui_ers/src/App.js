@@ -81,6 +81,7 @@ class App extends React.Component {
     this.setState({ drawing: json.drawing });
     this.setState({ rev: json.rev });
     this.setState({ jointNum: json.jointNum });
+    this.setState({ nextJob: json.nextJob });
 
     //xref Info section
     {

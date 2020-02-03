@@ -9,19 +9,19 @@ const useStyles = makeStyles({
   },
   titleStyle: {
     fontFamily: 'Roboto',
-    fontSize: '14px',
+    fontSize: '7px',
     fontWeight: '300',
     color: 'rgb(255,255,255,0.54)',
   },
   infoStyle: {
     fontFamily: 'Roboto',
-    fontSize: '20px',
+    fontSize: '10px',
     fontWeight: '300',
     color: 'rgb(255,255,255,0.87)',
   }
 });
 
-export default function CustomTwoPieceLabel(props) {
+export default function CustomTwoPieceLabelOpenNav(props) {
   const classes = useStyles();
 
   return (

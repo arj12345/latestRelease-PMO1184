@@ -24,7 +24,9 @@ import BuildOutlinedIcon from '@material-ui/icons/BuildOutlined';
 import AccountTreeOutlinedIcon from '@material-ui/icons/AccountTreeOutlined';
 import { isOptionalCallExpression } from '@babel/types';
 import CustomButton from './CustomButton';
-import CustomTwoPieceLabel from './CustomTwoPieceLabel';
+import CustomTwoPieceLabelOpenNav from './CustomTwoPieceLabelOpenNav';
+import CustomTwoPieceLabelClosedNav from './CustomTwoPieceLabelClosedNav';
+import CreateOutlinedIcon from '@material-ui/icons/CreateOutlined';
 
 const drawerWidth = 474;
 
@@ -96,10 +98,15 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-export default function SideNav() {
+export default function SideNav(props) {
   const classes = useStyles();
   const theme = useTheme();
   const [open, setOpen] = React.useState(false);
+  const xrefSeq = props.xref + " / " + props.seq;
+  const jointNum = props.jointNum;
+  const hull = props.hull;
+  const drawingRev = props.drawing + " / " + props.rev;
+  const nextJob = props.nextJob;
 
   const isOpenArrow = () =>{
     if(open){
@@ -113,7 +120,7 @@ export default function SideNav() {
                 <b>MOBILE ERS</b>
                 </Typography>
                 </Toolbar>
-                <CustomButton text = "SIGN RECORD" />
+                <CustomButton text = "SIGN RECORD" icon = {<CreateOutlinedIcon />}/>
                 </div>);
     }
     else{
@@ -122,6 +129,37 @@ export default function SideNav() {
                 </IconButton>);
     }
   };
+
+  const isOpenLabels = (props) =>{
+    if(open){
+        return(
+        <div>
+        <CustomTwoPieceLabelOpenNav title = "XREF / SEQ" info = {xrefSeq}/>
+
+        <CustomTwoPieceLabelOpenNav title = "JOINT" info = {jointNum}/>
+
+        <CustomTwoPieceLabelOpenNav title = "HULL" info = {hull}/>
+
+        <CustomTwoPieceLabelOpenNav title = "DRAWING / REV" info = {drawingRev}/>
+
+        <CustomTwoPieceLabelOpenNav title = "NEXT JOB" info = {nextJob}/>
+        </div>);
+    }
+    else{
+        return(
+            <div>
+            <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
+    
+            <CustomTwoPieceLabelClosedNav title = "JOINT" info = {jointNum}/>
+    
+            <CustomTwoPieceLabelClosedNav title = "HULL" info = {hull}/>
+    
+            <CustomTwoPieceLabelClosedNav title = "DRAWING / REV" info = {drawingRev}/>
+    
+            <CustomTwoPieceLabelClosedNav title = "NEXT JOB" info = {nextJob}/>
+            </div>);
+    }
+  }
 
   const icons = index =>{
     if(index === 0){
@@ -180,7 +218,7 @@ export default function SideNav() {
           ))}
         </List>
         
-        <CustomTwoPieceLabel title = "XREF / SEQ" info = "9BN64 / 03"/>
+        {isOpenLabels()}
 
       </Drawer>
 

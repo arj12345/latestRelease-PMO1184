@@ -1,5 +1,5 @@
 import { Toolbar } from "@material-ui/core";
-import { Container } from "@material-ui/core/";
+import { Box, CircularProgress, Container } from "@material-ui/core/";
 import Home from "@material-ui/icons/Home";
 import React from "react";
 import { Link } from "react-router-dom";
@@ -14,6 +14,19 @@ const goHome = () => {
 
 export default function Dashboard({ propsData }) {
   console.log(propsData);
+
+  if (!propsData.xrefLoaded) {
+    return (
+      <>
+        <Link to="/Mobile_MUI_ERS/">
+          <Home fontSize="large" />
+        </Link>
+        <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+          <CircularProgress color="secondary" />
+        </Box>
+      </>
+    );
+  }
 
   return (
     <>

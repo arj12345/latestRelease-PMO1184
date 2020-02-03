@@ -8,9 +8,9 @@ import React from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
 
-const Style = styled.a`
-  // font-family: Roboto;
-  // background: white;
+const Style = styled.div`
+  font-family: Roboto;
+  background: white;
 `;
 
 // const Style = styled.a`

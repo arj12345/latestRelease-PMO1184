@@ -39,7 +39,8 @@ class App extends React.Component {
       commentEntry: null,
 
       responseCode: "Unknown",
-      showXREFSearch: true
+      showXREFSearch: true,
+      xrefLoaded: false
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -98,21 +99,29 @@ class App extends React.Component {
   };
 
   fetchMyInfo(getRoutingPath) {
+    const config = {
+      onUploadProgress: function(progressEvent) {
+        var percentCompleted = Math.round(
+          (progressEvent.loaded * 100) / progressEvent.total
+        );
+        console.log(percentCompleted);
+      }
+    };
+
     let self = this;
 
     axios
-      .get(getRoutingPath)
+      .get(getRoutingPath, config)
       .then(function(response) {
         self.setXREFData(response.data);
         self.setState({ responseCode: response.status });
 
-        const { showXREFSearch } = self.state;
-        self.setState({
-          showXREFSearch: !showXREFSearch
-        });
+        self.setState({ xrefLoaded: true });
       })
       .catch(function(error) {
         // console.log(error);
+        self.setState({ xrefLoaded: false });
+
         self.setState({ responseCode: error });
       });
   }
@@ -124,6 +133,7 @@ class App extends React.Component {
 
   handleSubmit(event) {
     const getRoutingPath = EBDT_BASE + "/rest/ersso/" + this.state.xref;
+
     this.fetchMyInfo(getRoutingPath);
     event.preventDefault();
   }
@@ -136,8 +146,6 @@ class App extends React.Component {
       event.preventDefault();
     }
   }
-
-  nla;
 
   render() {
     return (

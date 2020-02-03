@@ -6,11 +6,31 @@ import OutlinedInput from "@material-ui/core/OutlinedInput";
 import SearchIcon from "@material-ui/icons/Search";
 import React from "react";
 import { Link } from "react-router-dom";
-import "./XREF.css";
+import styled from "styled-components";
+
+const Style = styled.a`
+  // font-family: Roboto;
+  // background: white;
+`;
+
+// const Style = styled.a`
+//   /* width: 500; */
+//   /* height: 100%; */
+//   /* font-size: 77px; */
+//   font-family: Roboto;
+//   /* margin: auto; */
+//   background: lightskyblue;
+//   padding-top: "20px";
+//   margin-top: "200px";
+//   margin-bottom: "20px";
+//   /* align-content: center; */
+// `;
 
 const XREF = ({ propsData, handleChange, handleSubmit, handleKeyDown }) => {
   return (
     <>
+      
+    <Style>
       <FormControl variant="outlined">
         <InputLabel htmlFor="outlined-start-adornment">XREF</InputLabel>
         <OutlinedInput
@@ -27,9 +47,10 @@ const XREF = ({ propsData, handleChange, handleSubmit, handleKeyDown }) => {
               </IconButton>
             </InputAdornment>
           }
-          labelWidth={70}
-        />
+          labelWidth={100}
+          />
       </FormControl>
+          </Style>
     </>
   );
 };

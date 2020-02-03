@@ -1,12 +1,20 @@
 import React from "react";
-import "./UserInfo.css";
+import styled from "styled-components";
 
-export default function UserInfo({ firstName, lastName, jobTitle }) {
+const UserInfoStyle = styled.a`
+  font-family: Roboto;
+  font-size: 24px;
+  font-weight: 500;
+`;
+
+const UserInfo = ({ firstName, lastName, jobTitle }) => {
   return (
     <>
-      <div className="userInfoSignOnStyle">
-        Hi, {firstName} {lastName} ( {jobTitle} )
-      </div>
+      <UserInfoStyle>
+        Welcome, {firstName} {lastName} ( {jobTitle} )
+      </UserInfoStyle>
     </>
   );
-}
+};
+
+export default UserInfo;

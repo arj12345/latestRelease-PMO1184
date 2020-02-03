@@ -1,43 +1,60 @@
+import Grid from "@material-ui/core/Grid";
+import { makeStyles } from "@material-ui/core/styles";
+import Typography from "@material-ui/core/Typography";
 import React from "react";
+import styled from "styled-components";
 import UserInfo from "../components/UserInfo";
 import XREF from "../components/XREF";
-import "./Home.css";
+import SGFeather from "../images/SGFeather.png";
 
-const propTypes = {};
+const HomePageStyle = styled.div`
+    background: blue,
+    height: "100vh"
+`;
 
-const defaultProps = {};
+const useStyles = makeStyles({
+  root: {
+    width: 500
+  },
+  bgc: {
+    backgroundColor: "#103859",
+    height: "100vh"
+  }
+});
 
 const Home = props => {
+  const classes = useStyles();
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        marginTop: "15%",
-        // backgroundColor: "#103859"
-        backgroundColor: "white"
-      }}
-    >
-      <div className="style">
+    <div className={classes.bgc}>
+      <Grid container justify="center" style={{ paddingTop: "200px" }}>
+        <img src={SGFeather} alt="homePageLogo" />
+      </Grid>
+      <Typography align="center" style={{ paddingTop: "20px", color: "white" }}>
         <UserInfo
           firstName={props.propsData.firstName}
           lastName={props.propsData.lastName}
           jobTitle={props.propsData.jobTitle}
         />
+      </Typography>
 
+      <Typography
+        align="center"
+        style={{ paddingTop: "20px", color: "#BDC3C7" }}
+      >
+        To begin, enter the XREF of the record you would like to review and sign
+        for.
+      </Typography>
+
+      <Grid container justify="center" style={{ paddingTop: "15px" }}>
         <XREF
           propsData={props.propsData}
           handleChange={props.handleChange}
           handleKeyDown={props.handleKeyDown}
           handleSubmit={props.handleSubmit}
         />
-      </div>
+      </Grid>
     </div>
   );
 };
-
-Home.propTypes = propTypes;
-Home.defauHomeltProps = defaultProps;
 
 export default Home;

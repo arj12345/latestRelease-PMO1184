@@ -1,10 +1,11 @@
 import { Toolbar } from "@material-ui/core";
-import { Box, Container} from "@material-ui/core/";
+import { Container } from "@material-ui/core/";
+import Home from "@material-ui/icons/Home";
 import React from "react";
 import { Link } from "react-router-dom";
 import SideNav from "../components/SideNav";
-import Information from "./Information";
 import Comments from "./Comments";
+import Information from "./Information";
 import Routings from "./Routings";
 
 const goHome = () => {
@@ -12,8 +13,7 @@ const goHome = () => {
 };
 
 export default function Dashboard({ propsData }) {
-
-  console.log(propsData)
+  console.log(propsData);
 
   return (
     <>
@@ -21,21 +21,21 @@ export default function Dashboard({ propsData }) {
         <SideNav />
         {/* <Box style={{ marginTop: "10%", marginLeft: "5%" }}> */}
         {/* <Container style={{ marginTop: "5%", marginLeft: "1%" }}> */}
-        <Container fixed maxWidth='xl'>
-          
-          <li>
-            <Link to="/Mobile_MUI_ERS/">Home</Link>
-          </li>
+        <Container fixed maxWidth="xl">
+          <Link to="/Mobile_MUI_ERS/">
+            {" "}
+            <Home fontSize="large" />
+          </Link>
 
           <Information Info={propsData.Info} />
 
           <Routings routings={propsData.routings} />
 
           <Comments
-              comments={propsData.commentsSection}
-              commentEntry={propsData.commentEntry}
-              xref={propsData.xref}
-            />
+            comments={propsData.commentsSection}
+            commentEntry={propsData.commentEntry}
+            xref={propsData.xref}
+          />
         </Container>
       </Toolbar>
     </>

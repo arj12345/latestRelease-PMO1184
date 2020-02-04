@@ -27,8 +27,12 @@ import CustomButton from './CustomButton';
 import CustomTwoPieceLabelOpenNav from './CustomTwoPieceLabelOpenNav';
 import CustomTwoPieceLabelClosedNav from './CustomTwoPieceLabelClosedNav';
 import CreateOutlinedIcon from '@material-ui/icons/CreateOutlined';
+import { CardMedia, SvgIcon } from '@material-ui/core';
+import Feather from '../images/Feather.svg';
+import Grid from "@material-ui/core/Grid";
 
 const drawerWidth = 474;
+const drawerWidthClosed = 158;
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -62,6 +66,8 @@ const useStyles = makeStyles(theme => ({
   },
   drawerOpen: {
     backgroundColor: '#103859',
+    
+    textAlign: 'center',
     color: '#ffffff',
     width: drawerWidth,
     transition: theme.transitions.create('width', {
@@ -71,20 +77,19 @@ const useStyles = makeStyles(theme => ({
   },
   drawerClose: {
     backgroundColor: '#103859',
+
+    textAlign: 'center',
     color: '#ffffff',
     transition: theme.transitions.create('width', {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen,
     }),
     overflowX: 'hidden',
-    width: theme.spacing(7) + 1,
-    [theme.breakpoints.up('sm')]: {
-      width: theme.spacing(8) + 1,
-    },
+    width: drawerWidthClosed
   },
   toolbar: {
     display: 'flex',
-    alignItems: 'center',
+    //alignItems: 'left',
     justifyContent: 'flex-start',
     padding: theme.spacing(0, 1),
     ...theme.mixins.toolbar,
@@ -95,6 +100,16 @@ const useStyles = makeStyles(theme => ({
   },
   iconColors: {
     color: '#ffffff'
+  },
+  logo: {
+    height: 46,
+    width: 38,
+  },
+  centerContent: {
+    alignItems: 'center'
+  },
+  leftAlignContent: {
+    alignItems: 'left'
   }
 }));
 
@@ -116,6 +131,7 @@ export default function SideNav(props) {
                 <IconButton className={classes.iconColors} onClick={handleDrawerClose}>
                 <ChevronLeftIcon />
                 </IconButton>
+                <CardMedia className={classes.logo} image={Feather} component="svg"/>
                 <Typography align = "left">
                 <b>MOBILE ERS</b>
                 </Typography>
@@ -124,13 +140,21 @@ export default function SideNav(props) {
                 </div>);
     }
     else{
-        return (<IconButton className={classes.iconColors} onClick={handleDrawerOpen}>
+        return (
+                <div>
+                <Toolbar>
+                <IconButton className={classes.iconColors} onClick={handleDrawerOpen}>
                 <ChevronRightIcon />
-                </IconButton>);
+                </IconButton>
+                <CardMedia className={classes.logo} image={Feather} component="svg"/>
+                </Toolbar>
+                <CustomButton icon = {<CreateOutlinedIcon />}/>
+                </div>
+                );
     }
   };
 
-  const isOpenLabels = (props) =>{
+  const isOpenLabels = () =>{
     if(open){
         return(
         <div>
@@ -159,6 +183,34 @@ export default function SideNav(props) {
             <CustomTwoPieceLabelClosedNav title = "NEXT JOB" info = {nextJob}/>
             </div>);
     }
+  }
+
+  const isOpenButtons = () =>{
+    if(open){
+        return(
+        <List>
+          {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
+            <ListItem button key={text}>
+              <ListItemIcon className={classes.iconColors}>{icons(index)}</ListItemIcon>
+              <ListItemText primary={text} />
+            </ListItem>
+          ))}
+        </List>
+        );
+    }
+    else{
+        return(
+        <List>
+          {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
+            <ListItem button key={text} button={false}>
+              <IconButton className={classes.iconColors}>{icons(index)}</IconButton>
+            </ListItem>
+          ))}
+        </List>
+        );
+    }
+
+
   }
 
   const icons = index =>{
@@ -203,21 +255,16 @@ export default function SideNav(props) {
         }}
       >
         <div className={classes.toolbar}>
-            {isOpenArrow()}
+        {isOpenArrow()}
         </div>
+        
         
         <Divider />
         
-        <List>
-        {/* 'Sign', TAKEN OUT FOR NOW SEAN HAS A SIGN RECORD BUTTON */}
-          {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
-            <ListItem button key={text}>
-              <ListItemIcon className={classes.iconColors}>{icons(index)}</ListItemIcon>
-              <ListItemText primary={text} />
-            </ListItem>
-          ))}
-        </List>
-        
+        <Grid container justify="center">
+        {isOpenButtons()}
+        </Grid>
+
         {isOpenLabels()}
 
       </Drawer>

@@ -28,6 +28,7 @@ class App extends React.Component {
       drawing: null,
       rev: null,
       jointNum: null,
+      nextJob: null,
 
       Info: null,
 

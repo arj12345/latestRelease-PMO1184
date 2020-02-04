@@ -9,13 +9,13 @@ const useStyles = makeStyles({
   },
   titleStyle: {
     fontFamily: 'Roboto',
-    fontSize: '7px',
+    fontSize: '12px',
     fontWeight: '300',
     color: 'rgb(255,255,255,0.54)',
   },
   infoStyle: {
     fontFamily: 'Roboto',
-    fontSize: '10px',
+    fontSize: '16px',
     fontWeight: '300',
     color: 'rgb(255,255,255,0.87)',
   }

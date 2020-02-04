@@ -18,9 +18,6 @@ export default function Dashboard({ propsData }) {
   if (!propsData.xrefLoaded) {
     return (
       <>
-        <Link to="/Mobile_MUI_ERS/">
-          <Home fontSize="large" />
-        </Link>
         <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
           <CircularProgress color="secondary" />
         </Box>
@@ -35,10 +32,6 @@ export default function Dashboard({ propsData }) {
         {/* <Box style={{ marginTop: "10%", marginLeft: "5%" }}> */}
         {/* <Container style={{ marginTop: "5%", marginLeft: "1%" }}> */}
         <Container fixed maxWidth="xl">
-          <Link to="/Mobile_MUI_ERS/">
-            {" "}
-            <Home fontSize="large" />
-          </Link>
 
           <Information Info={propsData.Info} />
 

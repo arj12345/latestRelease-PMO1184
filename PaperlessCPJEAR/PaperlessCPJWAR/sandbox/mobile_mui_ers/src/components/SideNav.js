@@ -30,6 +30,7 @@ import CreateOutlinedIcon from '@material-ui/icons/CreateOutlined';
 import { CardMedia, SvgIcon } from '@material-ui/core';
 import Feather from '../images/Feather.svg';
 import Grid from "@material-ui/core/Grid";
+import { Link } from "react-router-dom";
 
 const drawerWidth = 474;
 const drawerWidthClosed = 158;
@@ -131,7 +132,9 @@ export default function SideNav(props) {
                 <IconButton className={classes.iconColors} onClick={handleDrawerClose}>
                 <ChevronLeftIcon />
                 </IconButton>
+                <Link to="/Mobile_MUI_ERS/">
                 <CardMedia className={classes.logo} image={Feather} component="svg"/>
+                </Link>
                 <Typography align = "left">
                 <b>MOBILE ERS</b>
                 </Typography>
@@ -146,7 +149,9 @@ export default function SideNav(props) {
                 <IconButton className={classes.iconColors} onClick={handleDrawerOpen}>
                 <ChevronRightIcon />
                 </IconButton>
+                <Link to="/Mobile_MUI_ERS/">
                 <CardMedia className={classes.logo} image={Feather} component="svg"/>
+                </Link>
                 </Toolbar>
                 <CustomButton icon = {<CreateOutlinedIcon />}/>
                 </div>

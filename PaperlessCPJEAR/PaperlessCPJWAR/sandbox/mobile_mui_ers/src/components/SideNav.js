@@ -30,6 +30,7 @@ import CreateOutlinedIcon from '@material-ui/icons/CreateOutlined';
 import { CardMedia, SvgIcon } from '@material-ui/core';
 import Feather from '../images/Feather.svg';
 import Grid from "@material-ui/core/Grid";
+import scrollToComponent from 'react-scroll-to-component';
 import { Link } from "react-router-dom";
 
 const drawerWidth = 474;
@@ -67,7 +68,6 @@ const useStyles = makeStyles(theme => ({
   },
   drawerOpen: {
     backgroundColor: '#103859',
-    
     textAlign: 'center',
     color: '#ffffff',
     width: drawerWidth,
@@ -78,7 +78,6 @@ const useStyles = makeStyles(theme => ({
   },
   drawerClose: {
     backgroundColor: '#103859',
-
     textAlign: 'center',
     color: '#ffffff',
     transition: theme.transitions.create('width', {
@@ -111,7 +110,13 @@ const useStyles = makeStyles(theme => ({
   },
   leftAlignContent: {
     alignItems: 'left'
-  }
+  },
+  titleStyle: {
+    fontFamily: 'Roboto',
+    fontSize: '28px',
+    fontWeight: '400',
+    color: '#ffffff',
+  },
 }));
 
 export default function SideNav(props) {
@@ -135,11 +140,10 @@ export default function SideNav(props) {
                 <Link to="/Mobile_MUI_ERS/">
                 <CardMedia className={classes.logo} image={Feather} component="svg"/>
                 </Link>
-                <Typography align = "left">
-                <b>MOBILE ERS</b>
+                <Typography className={classes.titleStyle} align = "left">
+                MOBILE ERS
                 </Typography>
                 </Toolbar>
-                <CustomButton text = "SIGN RECORD" icon = {<CreateOutlinedIcon />}/>
                 </div>);
     }
     else{
@@ -153,7 +157,6 @@ export default function SideNav(props) {
                 <CardMedia className={classes.logo} image={Feather} component="svg"/>
                 </Link>
                 </Toolbar>
-                <CustomButton icon = {<CreateOutlinedIcon />}/>
                 </div>
                 );
     }

@@ -51,10 +51,7 @@ const sendComment = (message, xref) => {
 
 const Comments = props => {
 
-  console.log(props)
   const {comments, commentsEntry, xref } = props;
-
-  console.log(props)
 
   let commentsTitle = "Comments";
 
@@ -82,8 +79,9 @@ const Comments = props => {
 
           <Grid container direction="row">
             <Box p={1}>
-              {props.comments.map((comment, i) => (
+              {props.comments.map((comment, idex) => (
                 <CommentCard
+                key={comment.id}
                 sequence={comment.sequence}
                 comment={comment.comment}
                 date={comment.date}

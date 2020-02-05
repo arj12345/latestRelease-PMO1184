@@ -10,7 +10,7 @@ import styled from "styled-components";
 
 const Style = styled.div`
   font-family: Roboto;
-  background: white;
+  // background: white;
 `;
 
 // const Style = styled.a`
@@ -31,18 +31,20 @@ const XREF = ({ propsData, handleChange, handleSubmit, handleKeyDown }) => {
     <>
       
     <Style>
-      <FormControl variant="outlined">
-        <InputLabel htmlFor="outlined-start-adornment">XREF</InputLabel>
+      <FormControl variant="outlined" >
+        <InputLabel style={{ color: "white"}}>XREF</InputLabel>
         <OutlinedInput
           id="outlined-start-adornment"
+          style={{ color: "white"}}
           value={propsData.xref}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
+          style={{ color: "white"}}
           endAdornment={
-            <InputAdornment position="end">
-              <IconButton edge="end" onClick={handleSubmit}>
+            <InputAdornment position="end" style={{ color: "white"}}>
+              <IconButton edge="end" onClick={handleSubmit} style={{ color: "white"}}>
                 <Link to="/Dashboard">
-                  <SearchIcon />
+                  <SearchIcon style={{ color: "white"}}/>
                 </Link>
               </IconButton>
             </InputAdornment>

@@ -12,7 +12,8 @@ export default class SimpleErrorPage extends Component {
       <>
         <Typography variant="h6" color="secondary" gutterBottom>
           <ErrorOutlineOutlined fontSize="large" color="secondary" />{" "}
-          {responseCode.toString()}
+          Error on XREF Search
+          {/* {responseCode.toString()} */}
         </Typography>
       </>
     );

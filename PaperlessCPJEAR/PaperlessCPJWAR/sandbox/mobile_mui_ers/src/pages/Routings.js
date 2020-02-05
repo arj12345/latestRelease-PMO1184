@@ -6,7 +6,7 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import GroupWork from "@material-ui/icons/GroupWork";
 import React from "react";
 import RoutingCard from "../components/RoutingCard";
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from "@material-ui/core/styles";
 
 let commentEntryLocal = "";
 
@@ -22,18 +22,17 @@ const Routings = props => {
   if (props.routings) {
     return (
       <>
-          <ExpansionPanel defaultExpanded>
-            <ExpansionPanelSummary
-              expandIcon={<ExpandMoreIcon />}
-              aria-controls="panel1a-content"
-              id="panel1a-header"
-            >
-              <GroupWork />
-              <Typography variant="inherit"> {title}</Typography>
-            </ExpansionPanelSummary>
+        <ExpansionPanel defaultExpanded>
+          <ExpansionPanelSummary
+            expandIcon={<ExpandMoreIcon />}
+            aria-controls="panel1a-content"
+            id="panel1a-header"
+          >
+            <GroupWork />
+            <Typography variant="inherit"> {title}</Typography>
+          </ExpansionPanelSummary>
 
-            <Divider />
-
+          <Box style={{ marginTop: "7px", marginLeft: "7px" }}>
             {props.routings.map((routing, i) => (
               <RoutingCard
                 operation={routing.operation}
@@ -41,9 +40,9 @@ const Routings = props => {
                 dateCompleted={routing.dateCompleted}
                 signatures={routing.signatures}
               />
-
             ))}
-          </ExpansionPanel>
+          </Box>
+        </ExpansionPanel>
       </>
     );
   } else {

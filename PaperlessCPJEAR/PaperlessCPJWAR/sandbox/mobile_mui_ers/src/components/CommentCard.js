@@ -26,6 +26,7 @@ const useStyles = makeStyles(theme => ({
 }));
 
 export default function CommentCard({
+  key,
   sequence,
   name,
   badge,

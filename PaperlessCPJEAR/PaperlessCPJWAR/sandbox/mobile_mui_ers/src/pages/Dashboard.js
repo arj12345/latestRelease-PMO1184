@@ -7,20 +7,24 @@ import SideNav from "../components/SideNav";
 import Comments from "./Comments";
 import Information from "./Information";
 import Routings from "./Routings";
+import SimpleErrorPage from "./SimpleErrorPage";
 
 const goHome = () => {
   location.href = "./Mobile_MUI_ERS/";
 };
 
 export default function Dashboard({ propsData }) {
-  console.log(propsData);
+  // console.log(propsData);
 
-  if (!propsData.xrefLoaded) {
+  if (propsData.errorOnXREFSearch) {
     return (
       <>
-        <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-          <CircularProgress color="secondary" />
-        </Box>
+        <Container>
+          <Link to="/Mobile_MUI_ERS/">
+            <Home fontSize="large" />
+          </Link>
+          <SimpleErrorPage />
+        </Container>
       </>
     );
   }
@@ -28,21 +32,34 @@ export default function Dashboard({ propsData }) {
   return (
     <>
       <Toolbar>
-        <SideNav xref={propsData.xref} seq={propsData.sequence} jointNum={propsData.jointNum} hull={propsData.hull} drawing={propsData.drawing} rev={propsData.rev} nextJob={propsData.nextJob}/>
-        {/* <Box style={{ marginTop: "10%", marginLeft: "5%" }}> */}
-        {/* <Container style={{ marginTop: "5%", marginLeft: "1%" }}> */}
-        <Container fixed maxWidth="xl">
+        <SideNav
+          xref={propsData.xref}
+          seq={propsData.sequence}
+          jointNum={propsData.jointNum}
+          hull={propsData.hull}
+          drawing={propsData.drawing}
+          rev={propsData.rev}
+          nextJob={propsData.nextJob}
+        />
+        {!propsData.xrefLoading ? (
+          <Container fixed maxWidth="xl">
+            <Information Info={propsData.Info} />
 
-          <Information Info={propsData.Info} />
+            <Routings routings={propsData.routings} />
 
-          <Routings routings={propsData.routings} />
-
-          <Comments
-            comments={propsData.commentsSection}
-            commentEntry={propsData.commentEntry}
-            xref={propsData.xref}
-          />
-        </Container>
+            <Comments
+              comments={propsData.commentsSection}
+              commentEntry={propsData.commentEntry}
+              xref={propsData.xref}
+            />
+          </Container>
+        ) : (
+          <Container fixed maxWidth="xl">
+            <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+              <CircularProgress color="secondary" />
+            </Box>
+          </Container>
+        )}
       </Toolbar>
     </>
   );

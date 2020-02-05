@@ -40,8 +40,9 @@ class App extends React.Component {
       commentEntry: null,
 
       responseCode: "Unknown",
-      showXREFSearch: true,
-      xrefLoaded: false
+      xrefLoading: false,
+      xrefLoaded: false,
+      errorOnXREFSearch: false,
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -101,30 +102,36 @@ class App extends React.Component {
   };
 
   fetchMyInfo(getRoutingPath) {
-    const config = {
-      onUploadProgress: function(progressEvent) {
-        var percentCompleted = Math.round(
-          (progressEvent.loaded * 100) / progressEvent.total
-        );
-        console.log(percentCompleted);
-      }
-    };
-
-    let self = this;
+    // const config = {
+    //   onDownLoadProgress: function(progressEvent) {
+    //     var percentCompleted = Math.round(
+    //       (progressEvent.loaded * 100) / progressEvent.total
+    //     );
+    //     console.log(percentCompleted);
+    //   }
+    // };
+    this.setState({ xrefLoading: false });
+    this.setState({ xrefLoaded: false });
+    this.setState({ Info: null });
+    this.setState({ commentsSection: null });
+    this.setState({ routings: null });
+    this.setState({ xrefLoading: true });
+    this.setState({ errorOnXREFSearch: false });
 
     axios
-      .get(getRoutingPath, config)
-      .then(function(response) {
-        self.setXREFData(response.data);
-        self.setState({ responseCode: response.status });
-
-        self.setState({ xrefLoaded: true });
+      .get(getRoutingPath)
+      .then(response => {
+        this.setXREFData(response.data);
+        this.setState({ responseCode: response.status });
+        this.setState({ errorOnXREFSearch: false });
+        this.setState({ xrefLoading: false });
+        this.setState({ xrefLoaded: true });
       })
-      .catch(function(error) {
+      .catch(error => {
         // console.log(error);
-        self.setState({ xrefLoaded: false });
-
-        self.setState({ responseCode: error });
+        this.setState({ errorOnXREFSearch: true });
+        this.setState({ xrefLoaded: false });
+        this.setState({ xrefLoading: false });
       });
   }
 

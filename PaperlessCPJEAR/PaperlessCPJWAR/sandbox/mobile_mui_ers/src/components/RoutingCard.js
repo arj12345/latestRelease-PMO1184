@@ -5,6 +5,9 @@ import { makeStyles } from "@material-ui/core/styles";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import CustomLabelDataRow from "./CustomLabelDataRow";
+import { red, green } from "@material-ui/core/colors";
+import { ThumbDown, ThumbUp } from "@material-ui/icons/";
+
 import "./RoutingCard.css";
 
 const useStyles = makeStyles(theme => ({
@@ -28,7 +31,7 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const RoutingCard = ({operation, status, dateCompleted, signatures }) => {
+const RoutingCard = ({ operation, status, dateCompleted, signatures }) => {
   const classes = useStyles();
 
   let sigStatus = null;
@@ -63,37 +66,57 @@ const RoutingCard = ({operation, status, dateCompleted, signatures }) => {
 
   // if (signatures) {
   return (
-    <div>
-      <Grid item style={{ marginTop: "10px" }}>
+    <>
+      {/* <Grid item style={{ marginTop: "10px" }}> */}
         <Divider />
-        <ExpansionPanel>
+        <ExpansionPanel style={{ marginTop: "10px", marginBottom: "0px"}}>
           <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
             <Grid container item xs={12}>
+              {status == "S" ? (
+                <Grid item xs={1}>
+                  <ThumbUp style={{ color: green[500] }} />
+                </Grid>
+              ) : (
+                <Grid item xs={1}>
+                  <ThumbDown style={{ color: red[500] }} />
+                </Grid>
+              )}
               <Grid item xs={3}>
-                <font className="operationSigned">
+                <font className="emphasize">
                   <b>{operation}</b>
                 </font>
               </Grid>
               <Grid item xs={1}>
-                <font className="operationSigned">Status: {status}</font>
+                <font className="emphasize">Status: {status}</font>
               </Grid>
-              <Grid item xs={2}>
-                <font className="extraDetails">
-                  Date Completed: {dateCompleted}
-                </font>
-              </Grid>
+              {dateCompleted ? (
+                <Grid item xs={2}>
+                  <font className="extraDetails">
+                    Date Completed: {dateCompleted}
+                  </font>
+                </Grid>
+              ) : null}
+              {/* Not sure why there two status values coming back from the webservice response, TODO: followup
               <Grid item xs={1}>
-                <font className="extraDetails">Status: {sigStatus}</font>
-              </Grid>
-              <Grid item xs={2}>
-                <font className="extraDetails">Username: {name}</font>
-              </Grid>
-              <Grid item xs={1}>
-                <font className="extraDetails">Date: {date}</font>
-              </Grid>
-              <Grid item xs={1}>
-                <font className="extraDetails">Badge: {badge}</font>
-              </Grid>
+              <font className="extraDetails">Status: {sigStatus}</font>
+            </Grid> */}
+              {name ? (
+                <Grid item xs={2}>
+                  <font className="extraDetails">Username: {name}</font>
+                </Grid>
+              ) : null}
+
+              {/* Not sure why there two status values coming back from the webservice response, TODO: followup
+              {date ? (
+                <Grid item xs={1}>
+                  <font className="extraDetails">Date: {date}</font>
+                </Grid>
+              ) : null} */}
+              {badge ? (
+                <Grid item xs={1}>
+                  <font className="extraDetails">Badge: {badge}</font>
+                </Grid>
+              ) : null}
             </Grid>
           </ExpansionPanelSummary>
 
@@ -123,8 +146,8 @@ const RoutingCard = ({operation, status, dateCompleted, signatures }) => {
             />
           </Grid>
         </ExpansionPanel>
-      </Grid>
-    </div>
+      {/* </Grid> */}
+    </>
   );
 };
 

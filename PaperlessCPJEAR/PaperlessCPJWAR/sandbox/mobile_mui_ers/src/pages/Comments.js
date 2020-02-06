@@ -9,7 +9,7 @@ import axios from "axios";
 import React from "react";
 import CommentCard from "../components/CommentCard";
 import { EBDT_BASE } from "../Constants";
-import "./Comments.css"
+import "./Comments.css";
 
 let commentEntryLocal = "";
 
@@ -50,8 +50,7 @@ const sendComment = (message, xref) => {
 };
 
 const Comments = props => {
-
-  const {comments, commentsEntry, xref } = props;
+  const { comments, commentsEntry, xref } = props;
 
   let commentsTitle = "Comments";
 
@@ -59,68 +58,61 @@ const Comments = props => {
     commentsTitle = "Comments (" + props.comments.length + ")";
   }
 
-  if (props.comments) {
-    return (
-      <>
-        {/* <TitleBar title={commentsTitle} /> */}
+  return (
+    <>
+      <Divider/>
+      <ExpansionPanel defaultExpanded style={{ marginTop: "10px"}}>
+        <ExpansionPanelSummary
+          expandIcon={<ExpandMoreIcon />}
+          className="expandTitleStyle"
+        >
+          <CommentOutlined />
+          <Typography variant="inherit"> {commentsTitle}</Typography>
+        </ExpansionPanelSummary>
 
-        <ExpansionPanel defaultExpanded>
-          <ExpansionPanelSummary
-            expandIcon={<ExpandMoreIcon />}
-            // aria-controls="panel1a-content"
-            // id="panel1a-header"
-            className="expandTitleStyle"
-          >
-            <CommentOutlined />
-            <Typography variant="inherit"> {commentsTitle}</Typography>
-          </ExpansionPanelSummary>
-
-          <Divider />
-
+        {props.comments ? (
           <Grid container direction="row">
             <Box p={1}>
               {props.comments.map((comment, index) => (
                 <CommentCard
-                key={index}
-                sequence={comment.sequence}
-                comment={comment.comment}
-                date={comment.date}
-                name={comment.name}
-                badge={comment.badge}
-                dept={comment.dept}
+                  key={index}
+                  sequence={comment.sequence}
+                  comment={comment.comment}
+                  date={comment.date}
+                  name={comment.name}
+                  badge={comment.badge}
+                  dept={comment.dept}
                 />
-                ))}
+              ))}
             </Box>
           </Grid>
-        </ExpansionPanel>
+        ) : null}
+      </ExpansionPanel>
 
-        <br />
-        <TextField
-          // value={props.commentEntry}
-          onChange={e => (commentEntryLocal = e.target.value)}
-          id="outlined-basic"
-          label="Comments"
-          variant="outlined"
-          fullWidth
-          // onChange={handleChange}
-        />
-        <br />
-        <br />
-        <Button
-          aria-controls="customized-menu"
-          aria-haspopup="true"
-          variant="contained"
-          color="primary"
-          size="large"
-          onClick={e => sendComment(commentEntryLocal, xref)}
-        >
-          Submit
-        </Button>
-      </>
-    );
-  } else {
-    return <></>;
-  }
+      <br />
+      <TextField
+        // value={props.commentEntry}
+        onChange={e => (commentEntryLocal = e.target.value)}
+        id="outlined-basic"
+        label="Comments"
+        variant="outlined"
+        fullWidth
+        // onChange={handleChange}
+      />
+      <br />
+      <br />
+      <Button
+        aria-controls="customized-menu"
+        aria-haspopup="true"
+        variant="contained"
+        color="primary"
+        size="large"
+        onClick={e => sendComment(commentEntryLocal, xref)}
+      >
+        Submit
+      </Button>
+    </>
+  );
 };
 
 export default Comments;

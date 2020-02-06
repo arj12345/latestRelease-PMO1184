@@ -21,8 +21,8 @@ const Information = props => {
                 aria-controls="panel1a-content"
                 id="panel1a-header"
               >
-                <InfoOutlined />
-                <Typography variant="inherit">Information</Typography>
+                {/* <InfoOutlined /> */}
+                <Typography variant="h6" >Information</Typography>
               </ExpansionPanelSummary>
 
               <Grid container direction="row">
@@ -73,7 +73,7 @@ const Information = props => {
               <CustomLabelDataRow label="LOC" labelData={Info.loc} hideIfEmpty="true"/>
               <CustomLabelDataRow label="Sheet" labelData={Info.sheet} hideIfEmpty="true"/>
               <CustomLabelDataRow label="Zone" labelData={Info.zone} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="Fillet 1" labelData={Info.illet1} hideIfEmpty="true"/>
+              <CustomLabelDataRow label="Fillet 1" labelData={Info.fillet} hideIfEmpty="true"/>
               <CustomLabelDataRow label="Fillet 2" labelData={Info.fillet2} hideIfEmpty="true"/>
               <CustomLabelDataRow label="Grind Flush" labelData={Info.grindFlush} hideIfEmpty="true"/>
               <CustomLabelDataRow label="VT Root" labelData={Info.vtroot} hideIfEmpty="true"/>

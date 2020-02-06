@@ -1,9 +1,9 @@
 import { Typography } from "@material-ui/core";
-import { Grid } from "@material-ui/core/";
+import { Divider, Grid } from "@material-ui/core/";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
-import GroupWork from "@material-ui/icons/GroupWork";
 import React from "react";
 import RoutingCard from "../components/RoutingCard";
 
@@ -21,24 +21,25 @@ const Routings = props => {
   if (props.routings) {
     return (
       <>
-        <ExpansionPanel defaultExpanded>
+      <Divider/>
+      <ExpansionPanel defaultExpanded style={{ marginTop: "10px"}}>
           <ExpansionPanelSummary
             expandIcon={<ExpandMoreIcon />}
             aria-controls="panel1a-content"
             id="panel1a-header"
           >
-            <GroupWork />
-            <Typography variant="inherit"> {title}</Typography>
+            <CallSplitIcon />
+            <Typography variant="h6"> {title}</Typography>
           </ExpansionPanelSummary>
           <Grid container direction="column">
             {props.routings.map((routing, index) => (
-                <RoutingCard
-                  key={index}
-                  operation={routing.operation}
-                  status={routing.status}
-                  dateCompleted={routing.dateCompleted}
-                  signatures={routing.signatures}
-                />
+              <RoutingCard
+                key={index}
+                operation={routing.operation}
+                status={routing.status}
+                dateCompleted={routing.dateCompleted}
+                signatures={routing.signatures}
+              />
             ))}
           </Grid>
         </ExpansionPanel>

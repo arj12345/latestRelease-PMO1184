@@ -1,26 +1,4 @@
-.alignContent {
-  width: 100%;
-  text-align: left;
-  align-content: left;
-  align-items: left;
-  margin-top: "10px";
-}
-.signedRouting {
-  background-color: aquamarine;
-}
-.unSignedRouting {
-  background-color: gray;
-}
-.operationSigned {
-  font-family: Roboto;
-  font-size: 16px;
-  font-weight: 500;
-  color: green;
-  /* background-color: aquamarine; */
-  width: 800px;
-  text-align: left;
-}
-.operationUnSigned {
+.emphasize {
   font-family: Roboto;
   font-size: 16px;
   font-weight: 500;
@@ -28,20 +6,6 @@
   /* background-color: lightcyan; */
   width: 800px;
   text-align: left;
-}
-.nameSG {
-  font-family: Roboto;
-  font-size: 16px;
-  font-weight: 500;
-  color: #103859;
-  width: 800px;
-  text-align: left;
-}
-.badgeSG {
-  font-family: Roboto;
-  font-size: 14px;
-  font-weight: 400;
-  color: #bdc3c7;
 }
 .extraDetails {
   font-family: Roboto;
@@ -59,10 +23,4 @@
   color: #103859;
   margin-top: 20px;
   line-height: 20p;
-}
-.sequenceThree {
-  font-family: Roboto;
-  font-size: 12px;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.54);
 }

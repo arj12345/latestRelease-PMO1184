@@ -128,6 +128,9 @@ export default function SideNav(props) {
   const hull = props.hull;
   const drawingRev = props.drawing + " / " + props.rev;
   const nextJob = props.nextJob;
+  const commentsRef = props.commentsRef;
+  const infoRef = props.infoRef;
+  const routingsRef = props.routingsRef;
 
   const isOpenArrow = () =>{
     if(open){
@@ -162,6 +165,8 @@ export default function SideNav(props) {
     }
   };
 
+  
+
   const isOpenLabels = () =>{
     if(open){
         return(
@@ -193,15 +198,105 @@ export default function SideNav(props) {
     }
   }
 
+  const listButtonsClosed = (index) =>{
+    if(index === 0){
+      return (
+      <IconButton className={classes.iconColors} onClick={() => scrollToComponent(infoRef.current, {align: 'top'})}>
+      <InfoOutlinedIcon />
+      </IconButton>
+      );
+    }
+    if(index === 1){
+        return (
+          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(routingsRef.current, {align: 'top'})}>
+          <CallSplitIcon />
+          </IconButton>
+        );
+    }
+    if(index === 2){
+        return (
+          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(commentsRef.current, {align: 'top'})}>
+          <CommentOutlinedIcon />
+          </IconButton>
+        );
+    }
+    if(index === 3){
+      return (
+        <IconButton className={classes.iconColors}>
+        <AccountTreeOutlinedIcon />
+        </IconButton>
+      );
+      }
+    if(index === 4){
+      return (
+        <IconButton className={classes.iconColors}>
+        <BuildOutlinedIcon />
+        </IconButton>
+      );
+    }
+  }
+
+  const listButtonsOpen = (text, index) =>{
+    if(index === 0){
+      return (
+      <ListItem button key={text} onClick={() => scrollToComponent(infoRef.current, {align: 'top'})}>
+          <ListItemIcon className={classes.iconColors}>
+            <InfoOutlinedIcon />
+          </ListItemIcon>
+          <ListItemText primary={text} />
+      </ListItem>
+      );
+    }
+    if(index === 1){
+      return (
+        <ListItem button key={text} onClick={() => scrollToComponent(routingsRef.current, {align: 'top'})}>
+            <ListItemIcon className={classes.iconColors}>
+              <CallSplitIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+        </ListItem>
+        );
+    }
+    if(index === 2){
+      return (
+        <ListItem button key={text} onClick={() => scrollToComponent(commentsRef.current, {align: 'top'})}>
+            <ListItemIcon className={classes.iconColors}>
+              <CommentOutlinedIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+        </ListItem>
+        );
+    }
+    if(index === 3){
+      return (
+        <ListItem button key={text}>
+            <ListItemIcon className={classes.iconColors}>
+              <AccountTreeOutlinedIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+        </ListItem>
+        );
+      }
+    if(index === 4){
+      return (
+        <ListItem button key={text}>
+            <ListItemIcon className={classes.iconColors}>
+              <BuildOutlinedIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+        </ListItem>
+        );
+    }
+  }
+
   const isOpenButtons = () =>{
     if(open){
         return(
         <List>
           {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
-            <ListItem button key={text}>
-              <ListItemIcon className={classes.iconColors}>{icons(index)}</ListItemIcon>
-              <ListItemText primary={text} />
-            </ListItem>
+            <div>
+              {listButtonsOpen(text, index)}
+            </div>
           ))}
         </List>
         );
@@ -211,7 +306,7 @@ export default function SideNav(props) {
         <List>
           {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
             <ListItem button key={text} button={false}>
-              <IconButton className={classes.iconColors}>{icons(index)}</IconButton>
+              {listButtonsClosed(index)}
             </ListItem>
           ))}
         </List>
@@ -219,24 +314,6 @@ export default function SideNav(props) {
     }
 
 
-  }
-
-  const icons = index =>{
-    if(index === 0){
-        return <InfoOutlinedIcon />;
-    }
-    if(index === 1){
-        return <CallSplitIcon />;
-    }
-    if(index === 2){
-        return <CommentOutlinedIcon />;
-    }
-    if(index === 3){
-      return <AccountTreeOutlinedIcon />;
-      }
-    if(index === 4){
-      return <BuildOutlinedIcon />;
-    }
   }
 
   const handleDrawerOpen = () => {

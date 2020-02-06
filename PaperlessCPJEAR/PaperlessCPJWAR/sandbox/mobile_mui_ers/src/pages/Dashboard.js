@@ -1,13 +1,16 @@
 import { Toolbar } from "@material-ui/core";
 import { Box, CircularProgress, Container } from "@material-ui/core/";
 import Home from "@material-ui/icons/Home";
-import React from "react";
+import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import SideNav from "../components/SideNav";
 import Comments from "./Comments";
 import Information from "./Information";
 import Routings from "./Routings";
 import SimpleErrorPage from "./SimpleErrorPage";
+import IconButton from '@material-ui/core/IconButton';
+import scrollToComponent from 'react-scroll-to-component';
+import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 
 const goHome = () => {
   location.href = "./Mobile_MUI_ERS/";
@@ -16,6 +19,12 @@ const goHome = () => {
 export default function Dashboard({ propsData }) {
   // console.log(propsData);
 
+  const infoRef = useRef();
+  const routingsRef = useRef();
+  const commentsRef = useRef();
+
+
+  
   if (propsData.errorOnXREFSearch) {
     return (
       <>
@@ -40,18 +49,26 @@ export default function Dashboard({ propsData }) {
           drawing={propsData.drawing}
           rev={propsData.rev}
           nextJob={propsData.nextJob}
+          commentsRef={commentsRef}
+          infoRef={infoRef}
+          routingsRef={routingsRef}
         />
+        
         {!propsData.xrefLoading ? (
           <Container fixed maxWidth="xl">
+          <div ref={infoRef}>
             <Information Info={propsData.Info} />
-
+          </div>
+          <div ref={routingsRef}>
             <Routings routings={propsData.routings} />
-
-            <Comments
+          </div>
+          <div ref = {commentsRef}>
+            <Comments 
               comments={propsData.commentsSection}
               commentEntry={propsData.commentEntry}
               xref={propsData.xref}
             />
+          </div>
           </Container>
         ) : (
           <Container fixed maxWidth="xl">

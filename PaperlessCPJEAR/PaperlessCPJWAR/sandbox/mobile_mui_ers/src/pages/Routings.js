@@ -31,15 +31,14 @@ const Routings = props => {
             <Typography variant="inherit"> {title}</Typography>
           </ExpansionPanelSummary>
           <Grid container direction="column">
-            {props.routings.map((routing, i) => (
-              <Grid item style={{ marginTop: "10px" }}>
+            {props.routings.map((routing, index) => (
                 <RoutingCard
+                  key={index}
                   operation={routing.operation}
                   status={routing.status}
                   dateCompleted={routing.dateCompleted}
                   signatures={routing.signatures}
                 />
-              </Grid>
             ))}
           </Grid>
         </ExpansionPanel>

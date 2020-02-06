@@ -23,7 +23,7 @@ export default function Dashboard({ propsData }) {
           <Link to="/Mobile_MUI_ERS/">
             <Home fontSize="large" />
           </Link>
-          <SimpleErrorPage />
+          <SimpleErrorPage responseCode={propsData.responseCode} />
         </Container>
       </>
     );

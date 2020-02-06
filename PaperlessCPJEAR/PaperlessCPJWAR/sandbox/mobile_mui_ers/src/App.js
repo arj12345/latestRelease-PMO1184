@@ -129,6 +129,7 @@ class App extends React.Component {
       })
       .catch(error => {
         // console.log(error);
+        this.setState({ responseCode: error });
         this.setState({ errorOnXREFSearch: true });
         this.setState({ xrefLoaded: false });
         this.setState({ xrefLoading: false });

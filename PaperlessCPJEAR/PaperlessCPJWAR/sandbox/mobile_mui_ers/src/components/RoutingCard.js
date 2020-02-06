@@ -28,12 +28,7 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-export default function RoutingCard({
-  operation,
-  status,
-  dateCompleted,
-  signatures
-}) {
+const RoutingCard = ({operation, status, dateCompleted, signatures }) => {
   const classes = useStyles();
 
   let sigStatus = null;
@@ -67,12 +62,13 @@ export default function RoutingCard({
   }
 
   // if (signatures) {
-    return (
-      <div>
+  return (
+    <div>
+      <Grid item style={{ marginTop: "10px" }}>
         <Divider />
         <ExpansionPanel>
           <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-            <Grid container item xs={12} spacing={2}>
+            <Grid container item xs={12}>
               <Grid item xs={3}>
                 <font className="operationSigned">
                   <b>{operation}</b>
@@ -108,9 +104,10 @@ export default function RoutingCard({
           ) : null}
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
-              {oqes.map((oqe, i) => (
-                <Grid item xs={3} spacing={1}>
+              {oqes.map((oqe, index) => (
+                <Grid key={index} item xs={3}>
                   <CustomLabelDataRow
+                    key={index}
                     label={oqe.labelName}
                     labelData={oqe.value}
                   />
@@ -126,42 +123,9 @@ export default function RoutingCard({
             />
           </Grid>
         </ExpansionPanel>
-        {/* </Grid> */}
-      </div>
-    );
-  } 
-  // else
-  //   return (
-  //     <div className="alignContent">
-  //       <Grid container spacing={1}>
-  //         <Grid container item xs={12} spacing={2}>
-  //           <Grid item xs={3}>
-  //             <font className="operationUnSigned">
-  //               <b>{operation}</b>
-  //             </font>
-  //           </Grid>
-  //           <Grid item xs={1}>
-  //             <font className="badgeSG">Status: {status}</font>
-  //           </Grid>
-  //           <Grid item xs={2}>
-  //             <font className="extraDetails">
-  //               Date Completed: {dateCompleted}
-  //             </font>
-  //           </Grid>
-  //           <Grid item xs={1}>
-  //             <font className="extraDetails">Status: {sigStatus}</font>
-  //           </Grid>
-  //           <Grid item xs={2}>
-  //             <font className="extraDetails">Username: {name}</font>
-  //           </Grid>
-  //           <Grid item xs={1}>
-  //             <font className="extraDetails">Date: {date}</font>
-  //           </Grid>
-  //           <Grid item xs={1}>
-  //             <font className="extraDetails">Badge: {badge}</font>
-  //           </Grid>
-  //         </Grid>
-  //       </Grid>
-  //     </div>
-  //   );
-// }
+      </Grid>
+    </div>
+  );
+};
+
+export default RoutingCard;

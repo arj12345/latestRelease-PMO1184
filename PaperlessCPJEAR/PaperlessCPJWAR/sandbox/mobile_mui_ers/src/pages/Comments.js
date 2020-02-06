@@ -79,9 +79,9 @@ const Comments = props => {
 
           <Grid container direction="row">
             <Box p={1}>
-              {props.comments.map((comment, idex) => (
+              {props.comments.map((comment, index) => (
                 <CommentCard
-                key={comment.id}
+                key={index}
                 sequence={comment.sequence}
                 comment={comment.comment}
                 date={comment.date}
@@ -101,7 +101,7 @@ const Comments = props => {
           id="outlined-basic"
           label="Comments"
           variant="outlined"
-          fullWidth="true"
+          fullWidth
           // onChange={handleChange}
         />
         <br />

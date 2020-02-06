@@ -25,15 +25,7 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-export default function CommentCard({
-  key,
-  sequence,
-  name,
-  badge,
-  dept,
-  date,
-  comment
-}) {
+const CommentCard = ({sequence, name, badge, dept, date, comment }) => {
   const classes = useStyles();
 
   let badgeLabel = "";
@@ -102,4 +94,6 @@ export default function CommentCard({
       </Box>
     </>
   );
-}
+};
+
+export default CommentCard;

@@ -36,6 +36,8 @@
     "react-dom": "^16.11.0",
     "react-router-dom": "^5.1.2",
     "react-scripts": "3.2.0",
-    "styled-components": "^5.0.0"
+    "react-scroll-to-component": "^1.0.2",
+    "styled-components": "^5.0.0",
+    "typeface-roboto": "0.0.75"
   }
 }

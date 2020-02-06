@@ -1,12 +1,11 @@
-import { Typography, Box } from "@material-ui/core";
-import { Divider } from "@material-ui/core/";
+import { Typography } from "@material-ui/core";
+import { Grid } from "@material-ui/core/";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import GroupWork from "@material-ui/icons/GroupWork";
 import React from "react";
 import RoutingCard from "../components/RoutingCard";
-import { makeStyles } from "@material-ui/core/styles";
 
 let commentEntryLocal = "";
 
@@ -31,17 +30,18 @@ const Routings = props => {
             <GroupWork />
             <Typography variant="inherit"> {title}</Typography>
           </ExpansionPanelSummary>
-
-          <Box style={{ marginTop: "7px", marginLeft: "7px" }}>
+          <Grid container direction="column">
             {props.routings.map((routing, i) => (
-              <RoutingCard
-                operation={routing.operation}
-                status={routing.status}
-                dateCompleted={routing.dateCompleted}
-                signatures={routing.signatures}
-              />
+              <Grid item style={{ marginTop: "10px" }}>
+                <RoutingCard
+                  operation={routing.operation}
+                  status={routing.status}
+                  dateCompleted={routing.dateCompleted}
+                  signatures={routing.signatures}
+                />
+              </Grid>
             ))}
-          </Box>
+          </Grid>
         </ExpansionPanel>
       </>
     );

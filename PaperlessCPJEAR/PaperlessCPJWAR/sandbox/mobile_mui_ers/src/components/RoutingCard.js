@@ -6,7 +6,7 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import CustomLabelDataRow from "./CustomLabelDataRow";
 import { red, green } from "@material-ui/core/colors";
-import { ThumbDown, ThumbUp } from "@material-ui/icons/";
+import { Check, DoneOutline, Close, ThumbDown, ThumbUp } from "@material-ui/icons/";
 
 import "./RoutingCard.css";
 
@@ -74,11 +74,11 @@ const RoutingCard = ({ operation, status, dateCompleted, signatures }) => {
             <Grid container item xs={12}>
               {status == "S" ? (
                 <Grid item xs={1}>
-                  <ThumbUp style={{ color: green[500] }} />
+                  <DoneOutline style={{ color: green[500] }} />
                 </Grid>
               ) : (
                 <Grid item xs={1}>
-                  <ThumbDown style={{ color: red[500] }} />
+                  <Close style={{ color: red[500] }} />
                 </Grid>
               )}
               <Grid item xs={3}>

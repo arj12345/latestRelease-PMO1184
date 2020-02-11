@@ -1,8 +1,8 @@
 const webpack = require('webpack')
 const path = require('path')
 // const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
-const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
-// const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
+// const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
+const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
 const WYNN_BASE = 'http://ah886223eb:7001/'
 const SPARE_BOX = 'http://ah935370eb:7001/'
 const CALLHANSBASE = 'http://ah886215eb:7001/'
@@ -124,7 +124,7 @@ module.exports = {
         }
       },
       '/ERS/*': {
-        target: 'http://ah886223eb:8080/',
+        target: 'http://localhost:8080/',
         pathRewrite: { '^/ERS/': '' }
       }
     }

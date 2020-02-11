@@ -67,7 +67,7 @@ const Comments = props => {
           style={{ backgroundColor: "#103859", color: "white" }}
         >
           <CommentOutlined style={{ marginRight: "10px" }} />
-          <Typography variant="inherit"> {commentsTitle}</Typography>
+          <Typography variant="h6"> {commentsTitle}</Typography>
         </ExpansionPanelSummary>
 
         {props.comments ? (

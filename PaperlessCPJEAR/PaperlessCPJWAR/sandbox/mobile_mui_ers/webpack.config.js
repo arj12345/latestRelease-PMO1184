@@ -1,6 +1,8 @@
 const webpack = require('webpack')
 const path = require('path')
-const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'
+// const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
+const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
+// const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
 const WYNN_BASE = 'http://ah886223eb:7001/'
 const SPARE_BOX = 'http://ah935370eb:7001/'
 const CALLHANSBASE = 'http://ah886215eb:7001/'
@@ -43,7 +45,7 @@ module.exports = {
   mode: 'development',
   output: {
     path: path.resolve(__dirname, 'dist'),
-    publicPath: '/Mobile_MUI_ERS/',
+    publicPath: '/ERS/',
     filename: 'bundle.js'
   },
   plugins: [
@@ -53,7 +55,7 @@ module.exports = {
     contentBase: path.join(__dirname, 'dist'),
     hot: true,
     historyApiFallback: true,
-    publicPath: '/Mobile_MUI_ERS/',
+    publicPath: '/ERS/',
     proxy: {
       '/rest_ejb': {
         target: EBDT_BASE,
@@ -99,7 +101,7 @@ module.exports = {
           proxyRes.headers['authorization'] = proxyRes.headers['authorization'] && proxyRes.headers['authorization'].split(',')
         }
       },
-      '/Mobile_MUI_ERS/rest': {
+      '/ERS/rest': {
         target:SPARE_BOX,
         secure: false,
         changeOrigin: true,
@@ -121,9 +123,9 @@ module.exports = {
           proxyRes.headers['authorization'] = proxyRes.headers['authorization'] && proxyRes.headers['authorization'].split(',')
         }
       },
-      '/Mobile_MUI_ERS/*': {
+      '/ERS/*': {
         target: 'http://ah886223eb:8080/',
-        pathRewrite: { '^/Mobile_MUI_ERS/': '' }
+        pathRewrite: { '^/ERS/': '' }
       }
     }
   },

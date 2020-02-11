@@ -11,9 +11,10 @@ import SimpleErrorPage from "./SimpleErrorPage";
 import IconButton from '@material-ui/core/IconButton';
 import scrollToComponent from 'react-scroll-to-component';
 import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
+import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 
 const goHome = () => {
-  location.href = "./Mobile_MUI_ERS/";
+  location.href = "./ERS/";
 };
 
 export default function Dashboard({ propsData }) {
@@ -22,6 +23,7 @@ export default function Dashboard({ propsData }) {
   const infoRef = useRef();
   const routingsRef = useRef();
   const commentsRef = useRef();
+  const weldProceduresRef = useRef();
 
 
   
@@ -29,7 +31,7 @@ export default function Dashboard({ propsData }) {
     return (
       <>
         <Container>
-          <Link to="/Mobile_MUI_ERS/">
+          <Link to="/ERS/">
             <Home fontSize="large" />
           </Link>
           <SimpleErrorPage responseCode={propsData.responseCode} />
@@ -59,6 +61,9 @@ export default function Dashboard({ propsData }) {
           <div ref={infoRef}>
             <Information Info={propsData.Info} />
           </div>
+          <div ref={weldProceduresRef}>
+            <WeldProcedures weldProcedures={propsData.weldProcedures} />
+          </div>
           <div ref={routingsRef}>
             <Routings routings={propsData.routings} />
           </div>
@@ -74,6 +79,9 @@ export default function Dashboard({ propsData }) {
           <Container fixed maxWidth="xl">
             <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
               <CircularProgress color="secondary" />
+            </Box>
+            <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+              Loading....
             </Box>
           </Container>
         )}

@@ -2,7 +2,7 @@ import { Box, CircularProgress } from "@material-ui/core/";
 import axios from "axios";
 import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
-import "./App.css";
+// import "./App.css";
 import { EBDT_BASE } from "./Constants";
 
 //For Testing progress indicator delay
@@ -22,13 +22,13 @@ class App extends React.Component {
     super(props);
     this.state = {
       // ssUserInfo: [{firstName: null, lastName: null, jobTitle: null}],
-      xref: "",
-      sequence: null,
-      hull: null,
-      drawing: null,
-      rev: null,
-      jointNum: null,
-      nextJob: null,
+      // xref: "",
+      // sequence: null,
+      // hull: null,
+      // drawing: null,
+      // rev: null,
+      // jointNum: null,
+      // nextJob: null,
 
       Info: null,
 
@@ -36,6 +36,7 @@ class App extends React.Component {
       lastName: null,
       jobTitle: null,
       routings: null,
+      weldProcedures: null,
       commentsSection: null,
       commentEntry: null,
 
@@ -98,6 +99,11 @@ class App extends React.Component {
     //xref comments section
     {
       json.comments ? this.setState({ commentsSection: json.comments }) : null;
+    }
+
+    //Weld Procures
+    {
+      json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : null;
     }
   };
 
@@ -172,7 +178,7 @@ class App extends React.Component {
           }
         >
           <Switch>
-            <Route path="/Mobile_MUI_ERS/">
+            <Route path="/ERS/">
               <Home
                 propsData={this.state}
                 handleChange={this.handleChange}

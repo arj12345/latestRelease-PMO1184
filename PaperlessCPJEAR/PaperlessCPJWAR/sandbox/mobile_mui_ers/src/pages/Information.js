@@ -9,98 +9,208 @@ import React from "react";
 import CustomLabelDataRow from "../components/CustomLabelDataRow";
 
 const Information = props => {
+  const { Info } = props;
 
-    const { Info } = props;
+  if (props.Info) {
+    return (
+      <>
+        <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
+          <ExpansionPanelSummary
+            expandIcon={<ExpandMoreIcon style={{ color: "white" }} />}
+            style={{ backgroundColor: "#103859", color: "white" }}
+          >
+            <InfoOutlined style={{ marginRight: "10px" }} />
+            <Typography variant="h6">Information</Typography>
+          </ExpansionPanelSummary>
 
-    if (props.Info) {
-      return (
-        <>
-            <ExpansionPanel defaultExpanded>
-              <ExpansionPanelSummary
-                expandIcon={<ExpandMoreIcon />}
-                aria-controls="panel1a-content"
-                id="panel1a-header"
-              >
-                {/* <InfoOutlined /> */}
-                <Typography variant="h6" >Information</Typography>
-              </ExpansionPanelSummary>
-
-              <Grid container direction="row">
-                <Box p={1}>
-                  <CustomLabelDataRow
-                    label="Lead Trade"
-                    labelData={Info.leadTrade}
-                  />
-                  <CustomLabelDataRow label="Order" labelData={Info.order} />
-                  <CustomLabelDataRow
-                    label="Parent Part"
-                    labelData={Info.parentPart}
-                  />
-                  <CustomLabelDataRow
-                    label="System Type"
-                    labelData={Info.systemType}
-                  />
-                  <CustomLabelDataRow
-                    label="Quantity"
-                    labelData={Info.quantity}
-                  />
-                  <CustomLabelDataRow
-                    label="Joint Design"
-                    labelData={Info.jointDesignation}
-                  />
-                  <CustomLabelDataRow
-                    label="Weld Spec"
-                    labelData={Info.weldSpec}
-                  />
-                  <CustomLabelDataRow label="Secondary ID" labelData={Info.secondaryId} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="Sec ID Pad Ext" labelData={Info.secIdPadExt} hideIfEmpty="true"/>
+          <Grid container direction="row">
+            <Box p={1}>
+              <CustomLabelDataRow
+                label="Lead Trade"
+                labelData={Info.leadTrade}
+              />
+              <CustomLabelDataRow label="Order" labelData={Info.order} />
+              <CustomLabelDataRow
+                label="Parent Part"
+                labelData={Info.parentPart}
+              />
+              <CustomLabelDataRow
+                label="System Type"
+                labelData={Info.systemType}
+              />
+              <CustomLabelDataRow label="Quantity" labelData={Info.quantity} />
+              <CustomLabelDataRow
+                label="Joint Design"
+                labelData={Info.jointDesignation}
+              />
+              <CustomLabelDataRow label="Weld Spec" labelData={Info.weldSpec} />
+              <CustomLabelDataRow
+                label="Secondary ID"
+                labelData={Info.secondaryId}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="Sec ID Pad Ext"
+                labelData={Info.secIdPadExt}
+                hideIfEmpty="true"
+              />
               <CustomLabelDataRow label="NCC/NON" labelData={Info.nqcnon} />
               <CustomLabelDataRow label="Subsafe" labelData={Info.subSafe} />
               <CustomLabelDataRow label="DSS-SOC" labelData={Info.dsssoc} />
               <CustomLabelDataRow label="Part 1" labelData={Info.part1} />
               <CustomLabelDataRow label="Part 2" labelData={Info.part2} />
-              <CustomLabelDataRow label="Part 3" labelData={Info.part3} hideIfEmpty="true"/>
+              <CustomLabelDataRow
+                label="Part 3"
+                labelData={Info.part3}
+                hideIfEmpty="true"
+              />
               <CustomLabelDataRow label="IC1" labelData={Info.ic1} />
-              <CustomLabelDataRow label="IC2" labelData={Info.ic2} hideIfEmpty="true"/>
+              <CustomLabelDataRow
+                label="IC2"
+                labelData={Info.ic2}
+                hideIfEmpty="true"
+              />
               <CustomLabelDataRow label="ER 1" labelData={Info.er1} />
-              <CustomLabelDataRow label="ER 2" labelData={Info.er2} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="ER 3" labelData={Info.er3} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="ER 4" labelData={Info.er4} hideIfEmpty="true"/>
-                </Box>
-                <Box p={1}>
-                  <CustomLabelDataRow label="FR-1" labelData={Info.fr1} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="FR-2" labelData={Info.fr2} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="LOC" labelData={Info.loc} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="Sheet" labelData={Info.sheet} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="Zone" labelData={Info.zone} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="Fillet 1" labelData={Info.fillet} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="Fillet 2" labelData={Info.fillet2} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="Grind Flush" labelData={Info.grindFlush} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="VT Root" labelData={Info.vtroot} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="VT Final" labelData={Info.vtfinal} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="MT Root" labelData={Info.mtroot} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="MT Final" labelData={Info.mtfinal} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="MT Delay" labelData={Info.mtdelay} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="5X" labelData={Info.fiveXroot} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="5X Final" labelData={Info.fiveXfinal} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="PT Root" labelData={Info.ptroot} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="PT Final" labelData={Info.ptfinal} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="UT" labelData={Info.ut} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="RT" labelData={Info.rt} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="JSI Remarks 1" labelData={Info.jsiRemarks1} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="JSI Remarks 2" labelData={Info.jsiRemarks2} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="JSI Remarks 3" labelData={Info.siRemarks3} hideIfEmpty="true"/>
-              <CustomLabelDataRow label="Additional Requirements" labelData={Info.additionalReq} hideIfEmpty="true"/>
-                </Box>
-              </Grid>
-            </ExpansionPanel>
-        </>
-      );
-    } else {
-      return null;
-    }
+              <CustomLabelDataRow
+                label="ER 2"
+                labelData={Info.er2}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="ER 3"
+                labelData={Info.er3}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="ER 4"
+                labelData={Info.er4}
+                hideIfEmpty="true"
+              />
+            </Box>
+            <Box p={1}>
+              <CustomLabelDataRow
+                label="FR-1"
+                labelData={Info.fr1}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="FR-2"
+                labelData={Info.fr2}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="LOC"
+                labelData={Info.loc}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="Sheet"
+                labelData={Info.sheet}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="Zone"
+                labelData={Info.zone}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="Fillet 1"
+                labelData={Info.fillet}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="Fillet 2"
+                labelData={Info.fillet2}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="Grind Flush"
+                labelData={Info.grindFlush}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="VT Root"
+                labelData={Info.vtroot}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="VT Final"
+                labelData={Info.vtfinal}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="MT Root"
+                labelData={Info.mtroot}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="MT Final"
+                labelData={Info.mtfinal}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="MT Delay"
+                labelData={Info.mtdelay}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="5X"
+                labelData={Info.fiveXroot}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="5X Final"
+                labelData={Info.fiveXfinal}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="PT Root"
+                labelData={Info.ptroot}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="PT Final"
+                labelData={Info.ptfinal}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="UT"
+                labelData={Info.ut}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="RT"
+                labelData={Info.rt}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="JSI Remarks 1"
+                labelData={Info.jsiRemarks1}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="JSI Remarks 2"
+                labelData={Info.jsiRemarks2}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="JSI Remarks 3"
+                labelData={Info.siRemarks3}
+                hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="Additional Requirements"
+                labelData={Info.additionalReq}
+                hideIfEmpty="true"
+              />
+            </Box>
+          </Grid>
+        </ExpansionPanel>
+      </>
+    );
+  } else {
+    return null;
+  }
 };
-
- 
 
 export default Information;

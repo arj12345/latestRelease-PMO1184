@@ -1,7 +1,7 @@
 {
-  "name": "mobile_mui_ers",
+  "name": "ERS",
   "version": "1.0.0",
-  "description": "Mobile MUI ERS",
+  "description": "Mobile ERS",
   "main": "index.js",
   "scripts": {
     "start": "webpack-dev-server --config ./webpack.config.js --mode development --host ah886223eb",

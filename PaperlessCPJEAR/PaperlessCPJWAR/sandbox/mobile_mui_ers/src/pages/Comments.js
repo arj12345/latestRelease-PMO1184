@@ -60,13 +60,13 @@ const Comments = props => {
 
   return (
     <>
-      <Divider/>
-      <ExpansionPanel defaultExpanded style={{ marginTop: "10px"}}>
+      <Divider />
+      <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
         <ExpansionPanelSummary
-          expandIcon={<ExpandMoreIcon />}
-          className="expandTitleStyle"
+          expandIcon={<ExpandMoreIcon style={{ color: "white" }} />}
+          style={{ backgroundColor: "#103859", color: "white" }}
         >
-          <CommentOutlined />
+          <CommentOutlined style={{ marginRight: "10px" }} />
           <Typography variant="inherit"> {commentsTitle}</Typography>
         </ExpansionPanelSummary>
 

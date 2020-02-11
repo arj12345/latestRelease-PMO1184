@@ -21,14 +21,13 @@ const Routings = props => {
   if (props.routings) {
     return (
       <>
-      <Divider/>
-      <ExpansionPanel defaultExpanded style={{ marginTop: "10px"}}>
+        <Divider />
+        <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
           <ExpansionPanelSummary
-            expandIcon={<ExpandMoreIcon />}
-            aria-controls="panel1a-content"
-            id="panel1a-header"
+            expandIcon={<ExpandMoreIcon style={{ color: "white" }} />}
+            style={{ backgroundColor: "#103859", color: "white" }}
           >
-            <CallSplitIcon />
+            <CallSplitIcon style={{ marginRight: "10px" }} />
             <Typography variant="h6"> {title}</Typography>
           </ExpansionPanelSummary>
           <Grid container direction="column">

@@ -115,6 +115,39 @@ class App extends React.Component {
     }
   };
 
+  clearState = () =>{
+    //Clears out leftover data from the last xref
+
+    //Loading Stuff (may need to clean up later)
+    this.setState({ xrefLoaded: false });
+
+    //Info
+    this.setState({ Info: null });
+
+    //Comments
+    this.setState({ commentsSection: null });
+
+    //Routings
+    this.setState({ routings: null });
+    
+    //Loading Stuff (may need to clean up later)
+    this.setState({ xrefLoading: true });
+    this.setState({ errorOnXREFSearch: false });
+
+    //Mech-BCI
+    this.setState({ mechJoint: null });
+
+    //SideNav info
+    this.setState({ xref: null });
+    this.setState({ sequence: null });
+    this.setState({ hull: null });
+    this.setState({ drawing: null });
+    this.setState({ rev: null });
+    this.setState({ jointNum: null });
+    this.setState({ nextJob: null });
+
+  }
+
   fetchMyInfo(getRoutingPath) {
     // const config = {
     //   onDownLoadProgress: function(progressEvent) {
@@ -124,13 +157,7 @@ class App extends React.Component {
     //     console.log(percentCompleted);
     //   }
     // };
-    this.setState({ xrefLoading: false });
-    this.setState({ xrefLoaded: false });
-    this.setState({ Info: null });
-    this.setState({ commentsSection: null });
-    this.setState({ routings: null });
-    this.setState({ xrefLoading: true });
-    this.setState({ errorOnXREFSearch: false });
+    this.clearState();
 
     axios
       .get(getRoutingPath)

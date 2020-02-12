@@ -122,7 +122,6 @@ const useStyles = makeStyles(theme => ({
 
 export default function SideNav(props) {
   const classes = useStyles();
-  const theme = useTheme();
   const [open, setOpen] = React.useState(false);
   const xrefSeq = props.xref + " / " + props.seq;
   const jointNum = props.jointNum;
@@ -293,6 +292,8 @@ export default function SideNav(props) {
 
   const isOpenButtons = () =>{
     if(open){
+      // Only make list with 4 buttons if no Mech-BCI
+      if(props.mechJoint){
         return(
         <List>
           {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
@@ -302,17 +303,42 @@ export default function SideNav(props) {
           ))}
         </List>
         );
+      }
+      else{
+        return(
+          <List>
+            {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
+              <div>
+                {listButtonsOpen(text, index)}
+              </div>
+            ))}
+          </List>
+          );
+      }
     }
     else{
+      if(props.mechJoint){
         return(
-        <List>
-          {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
-            <ListItem button key={text} button={false}>
-              {listButtonsClosed(index)}
-            </ListItem>
-          ))}
-        </List>
-        );
+          <List>
+            {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
+              <ListItem button key={text} button={false}>
+                {listButtonsClosed(index)}
+              </ListItem>
+            ))}
+          </List>
+          );
+      }
+      else{
+        return(
+          <List>
+            {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
+              <ListItem button key={text} button={false}>
+                {listButtonsClosed(index)}
+              </ListItem>
+            ))}
+          </List>
+          );
+      }
     }
 
 

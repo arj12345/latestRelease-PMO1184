@@ -57,6 +57,7 @@ export default function Dashboard({ propsData }) {
           infoRef={infoRef}
           routingsRef={routingsRef}
           mechJointRef={mechJointRef}
+          mechJoint={propsData.mechJoint}
         />
         
         {!propsData.xrefLoading ? (

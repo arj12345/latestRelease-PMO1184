@@ -132,6 +132,7 @@ export default function SideNav(props) {
   const commentsRef = props.commentsRef;
   const infoRef = props.infoRef;
   const routingsRef = props.routingsRef;
+  const mechJointRef = props.mechJointRef;
 
   const isOpenArrow = () =>{
     if(open){
@@ -230,7 +231,7 @@ export default function SideNav(props) {
       }
     if(index === 4){
       return (
-        <IconButton className={classes.iconColors}>
+        <IconButton className={classes.iconColors} onClick={() => scrollToComponent(mechJointRef.current, {align: 'top'})}>
         <BuildOutlinedIcon />
         </IconButton>
       );
@@ -280,7 +281,7 @@ export default function SideNav(props) {
       }
     if(index === 4){
       return (
-        <ListItem button key={text}>
+        <ListItem button key={text} onClick={() => scrollToComponent(mechJointRef.current, {align: 'top'})}>
             <ListItemIcon className={classes.iconColors}>
               <BuildOutlinedIcon />
             </ListItemIcon>

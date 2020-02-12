@@ -44,6 +44,9 @@ class App extends React.Component {
       xrefLoading: false,
       xrefLoaded: false,
       errorOnXREFSearch: false,
+
+      //mech-bci
+      mechJoint: null,
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -104,6 +107,11 @@ class App extends React.Component {
     //Weld Procures
     {
       json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : null;
+    }
+
+    //Mech-BCI
+    {
+      json.mechJoint ? this.setState({ mechJoint: json.mechJoint }) : null;
     }
   };
 

@@ -6,6 +6,8 @@ import styled from "styled-components";
 import UserInfo from "../components/UserInfo";
 import XREF from "../components/XREF";
 import SGFeather from "../images/SGFeather.png";
+import Feather from '../images/Feather.svg';
+import { CardMedia, SvgIcon } from '@material-ui/core';
 
 const HomePageStyle = styled.div`
     background: blue,
@@ -14,11 +16,15 @@ const HomePageStyle = styled.div`
 
 const useStyles = makeStyles({
   root: {
-    width: 500
+    width: 500,
   },
   bgc: {
     backgroundColor: "#103859",
     height: "100vh"
+  },
+  logo: {
+    height: 138,
+    width: 114,
   }
 });
 
@@ -28,6 +34,7 @@ const Home = props => {
     <div className={classes.bgc}>
       <Grid container justify="center" style={{ paddingTop: "200px" }}>
         <img src={SGFeather} alt="homePageLogo" />
+        {/* <CardMedia className={classes.logo} image={Feather} component="svg"/> */}
       </Grid>
       <Typography align="center" style={{ paddingTop: "20px", color: "white" }}>
         <UserInfo

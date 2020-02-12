@@ -12,6 +12,7 @@ import IconButton from '@material-ui/core/IconButton';
 import scrollToComponent from 'react-scroll-to-component';
 import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
+import MechBCI from "../components/mechBCI/MechBCI";
 
 const goHome = () => {
   location.href = "./ERS/";
@@ -24,6 +25,7 @@ export default function Dashboard({ propsData }) {
   const routingsRef = useRef();
   const commentsRef = useRef();
   const weldProceduresRef = useRef();
+  const mechJointRef = useRef();
 
 
   
@@ -54,6 +56,7 @@ export default function Dashboard({ propsData }) {
           commentsRef={commentsRef}
           infoRef={infoRef}
           routingsRef={routingsRef}
+          mechJointRef={mechJointRef}
         />
         
         {!propsData.xrefLoading ? (
@@ -73,6 +76,9 @@ export default function Dashboard({ propsData }) {
               commentEntry={propsData.commentEntry}
               xref={propsData.xref}
             />
+          </div>
+          <div ref = {mechJointRef}>
+            <MechBCI mechJoint={propsData.mechJoint}/>
           </div>
           </Container>
         ) : (

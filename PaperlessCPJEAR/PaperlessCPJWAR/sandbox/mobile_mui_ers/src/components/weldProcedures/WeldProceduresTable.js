@@ -1,3 +1,5 @@
+import Checkbox from "@material-ui/core/Checkbox";
+import { green } from "@material-ui/core/colors";
 import Paper from "@material-ui/core/Paper";
 import { makeStyles, withStyles } from "@material-ui/core/styles";
 import Table from "@material-ui/core/Table";
@@ -6,12 +8,23 @@ import TableCell from "@material-ui/core/TableCell";
 import TableContainer from "@material-ui/core/TableContainer";
 import TableHead from "@material-ui/core/TableHead";
 import TableRow from "@material-ui/core/TableRow";
-import React from "react";
+import React, { useState } from "react";
+import WeldProcedureCard from "./WeldProcedureCard";
+
+const GreenCheckbox = withStyles({
+  root: {
+    color: green[400],
+    "&$checked": {
+      color: green[600]
+    }
+  },
+  checked: {}
+})(props => <Checkbox color="default" {...props} />);
 
 const StyledTableCell = withStyles(theme => ({
   head: {
-    backgroundColor: "#ECF0F1",
-    color: theme.palette.common.blue
+    // backgroundColor: "#ECF0F1",
+    // color: theme.palette.common.blue
   },
   body: {
     fontSize: 14
@@ -21,7 +34,7 @@ const StyledTableCell = withStyles(theme => ({
 const StyledTableRow = withStyles(theme => ({
   root: {
     "&:nth-of-type(odd)": {
-      backgroundColor: theme.palette.background.default
+      // backgroundColor: theme.palette.background.default
     }
   }
 }))(TableRow);
@@ -33,15 +46,17 @@ const useStyles = makeStyles({
 });
 
 const WeldProceduresTable = ({ weldProcedures }) => {
+ 
   const classes = useStyles();
 
   return (
     <TableContainer component={Paper}>
-      <Table className={classes.table} aria-label="customized table">
+      {/* <Table className={classes.table} aria-label="customized table"> */}
+      <Table>
         <TableHead>
           <TableRow>
+            <StyledTableCell align="left">Select</StyledTableCell>
             <StyledTableCell align="left">ACT</StyledTableCell>
-            <StyledTableCell align="left">Actions</StyledTableCell>
             <StyledTableCell align="left">Technique Sheet</StyledTableCell>
             <StyledTableCell align="left">Rev</StyledTableCell>
             <StyledTableCell align="left">Electrode</StyledTableCell>
@@ -56,44 +71,19 @@ const WeldProceduresTable = ({ weldProcedures }) => {
         </TableHead>
         <TableBody>
           {weldProcedures.map((weldProcedure, index) => (
-            <StyledTableRow key={index}>
-              <StyledTableCell align="left">
-                {weldProcedure.wp_selected}
-              </StyledTableCell>
-              <StyledTableCell align="left">
-                ACTIONS S or D ?
-              </StyledTableCell>
-              <StyledTableCell align="left">
-                {weldProcedure.wp_tech_sht}
-              </StyledTableCell>
-              <StyledTableCell align="left">
-                {weldProcedure.wp_revision}
-              </StyledTableCell>
-              <StyledTableCell align="left">
-                {weldProcedure.wp_consum}
-              </StyledTableCell>
-              <StyledTableCell align="left">
-                {weldProcedure.wp_proc}
-              </StyledTableCell>
-              <StyledTableCell align="left">
-                {weldProcedure.wp_pos1}
-              </StyledTableCell>
-              <StyledTableCell align="left">
-                {weldProcedure.wp_pos2}
-              </StyledTableCell>
-              <StyledTableCell align="left">
-                {weldProcedure.wp_pos3}
-              </StyledTableCell>
-              <StyledTableCell align="left">
-                {weldProcedure.wp_pos4}
-              </StyledTableCell>
-              <StyledTableCell align="left">
-                {weldProcedure.wp_pos5}
-              </StyledTableCell>
-              <StyledTableCell align="left">
-                {weldProcedure.wp_pos6}
-              </StyledTableCell>
-            </StyledTableRow>
+                <WeldProcedureCard  key={index} 
+                selected={weldProcedure.wp_selected}
+                techniqueSheet={weldProcedure.wp_tech_sht}
+                revision={weldProcedure.wp_revision}
+                electrode={weldProcedure.wp_consum}
+                procedure={weldProcedure.wp_proc}
+                position1={weldProcedure.wp_pos1}
+                position2={weldProcedure.wp_pos2}
+                position3={weldProcedure.wp_pos3}
+                position4={weldProcedure.wp_pos4}
+                position5={weldProcedure.wp_pos5}
+                position6={weldProcedure.wp_pos6}
+                />
           ))}
         </TableBody>
       </Table>

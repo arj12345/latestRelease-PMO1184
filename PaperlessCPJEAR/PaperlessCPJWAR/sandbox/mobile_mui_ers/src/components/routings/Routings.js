@@ -5,7 +5,7 @@ import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
-import RoutingCard from "../components/RoutingCard";
+import RoutingCard from "./RoutingCard";
 
 let commentEntryLocal = "";
 

@@ -2,7 +2,6 @@ import { Box, CircularProgress } from "@material-ui/core/";
 import axios from "axios";
 import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
-// import "./App.css";
 import { EBDT_BASE } from "./Constants";
 
 //For Testing progress indicator delay
@@ -21,32 +20,22 @@ class App extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
-      // ssUserInfo: [{firstName: null, lastName: null, jobTitle: null}],
-      // xref: "",
-      // sequence: null,
-      // hull: null,
-      // drawing: null,
-      // rev: null,
-      // jointNum: null,
-      // nextJob: null,
-
       Info: null,
+      routings: null,
+      commentsSection: null,
+      commentEntry: null,
+      weldProcedures: null,
+      //mech-bci
+      mechJoint: null,
 
       firstName: null,
       lastName: null,
       jobTitle: null,
-      routings: null,
-      weldProcedures: null,
-      commentsSection: null,
-      commentEntry: null,
 
-      responseCode: "Unknown",
       xrefLoading: false,
       xrefLoaded: false,
       errorOnXREFSearch: false,
-
-      //mech-bci
-      mechJoint: null,
+      responseCode: "Unknown",
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -115,38 +104,31 @@ class App extends React.Component {
     }
   };
 
-  clearState = () =>{
+  clearState = () => {
     //Clears out leftover data from the last xref
 
-    //Loading Stuff (may need to clean up later)
-    this.setState({ xrefLoaded: false });
-
-    //Info
-    this.setState({ Info: null });
-
-    //Comments
-    this.setState({ commentsSection: null });
-
-    //Routings
-    this.setState({ routings: null });
-    
     //Loading Stuff (may need to clean up later)
     this.setState({ xrefLoading: true });
     this.setState({ errorOnXREFSearch: false });
 
+    //Info
+    this.setState({ Info: null });
+    //Comments
+    this.setState({ commentsSection: null });
+    //Routings
+    this.setState({ routings: null });
     //Mech-BCI
     this.setState({ mechJoint: null });
 
     //SideNav info
-    this.setState({ xref: null });
+    // this.setState({ xref: null });
     this.setState({ sequence: null });
     this.setState({ hull: null });
     this.setState({ drawing: null });
     this.setState({ rev: null });
     this.setState({ jointNum: null });
     this.setState({ nextJob: null });
-
-  }
+  };
 
   fetchMyInfo(getRoutingPath) {
     // const config = {
@@ -204,11 +186,9 @@ class App extends React.Component {
         <Suspense
           fallback={
             <>
-              {/* <Box style={{margin:'auto', width: '50%', border: '3px solid green', margin: '20%'}}> */}
               <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
                 <CircularProgress color="secondary" />
               </Box>
-              {/* </Container> */}
             </>
           }
         >

@@ -7,8 +7,8 @@ import CommentOutlined from "@material-ui/icons/CommentOutlined";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import axios from "axios";
 import React from "react";
-import CommentCard from "../components/CommentCard";
-import { EBDT_BASE } from "../Constants";
+import CommentCard from "./CommentCard";
+import { EBDT_BASE } from "../../Constants";
 import "./Comments.css";
 
 let commentEntryLocal = "";
@@ -89,9 +89,8 @@ const Comments = props => {
         ) : null}
       </ExpansionPanel>
 
-      <br />
       <TextField
-        // value={props.commentEntry}
+        style={{ marginTop: "10px", marginBottom: "10px"}}
         onChange={e => (commentEntryLocal = e.target.value)}
         id="outlined-basic"
         label="Comments"
@@ -99,14 +98,14 @@ const Comments = props => {
         fullWidth
         // onChange={handleChange}
       />
-      <br />
-      <br />
+
       <Button
-        aria-controls="customized-menu"
-        aria-haspopup="true"
+        // aria-controls="customized-menu"
+        // aria-haspopup="true"
         variant="contained"
         color="primary"
         size="large"
+        style={{ marginTop: "0px", marginBottom: "10px"}}
         onClick={e => sendComment(commentEntryLocal, xref)}
       >
         Submit

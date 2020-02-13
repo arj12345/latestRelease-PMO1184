@@ -1,14 +1,13 @@
 import React from "react";
 import { Typography } from "@material-ui/core";
-import { Divider, Grid } from "@material-ui/core/";
+import { Button, Divider, Grid } from "@material-ui/core/";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
-import AccountTreeOutlinedIcon from '@material-ui/icons/AccountTreeOutlined';
+import AccountTreeOutlinedIcon from "@material-ui/icons/AccountTreeOutlined";
 import styled from "styled-components";
-import WeldProceduresTable from './WeldProceduresTable'
-
+import WeldProceduresTable from "./WeldProceduresTable";
 
 const UserInfoStyle = styled.a`
   font-family: Roboto;
@@ -16,10 +15,8 @@ const UserInfoStyle = styled.a`
   font-weight: 500;
 `;
 
-const WeldProcedures = ({weldProcedures}) => {
-
-
-    console.log(weldProcedures)
+const WeldProcedures = ({ weldProcedures }) => {
+  console.log(weldProcedures);
 
   let title = "Weld Procedures";
 
@@ -33,14 +30,18 @@ const WeldProcedures = ({weldProcedures}) => {
         <Divider />
         <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
           <ExpansionPanelSummary
-            expandIcon={<ExpandMoreIcon style={{ color: "white" }}/>} style={{ backgroundColor: "#103859", color: "white" }}
+            expandIcon={<ExpandMoreIcon style={{ color: "white" }} />}
+            style={{ backgroundColor: "#103859", color: "white" }}
           >
-            <AccountTreeOutlinedIcon style={{ marginRight: "10px" }}/>
+            <AccountTreeOutlinedIcon style={{ marginRight: "10px" }} />
             <Typography variant="h6"> {title}</Typography>
           </ExpansionPanelSummary>
           <Grid container direction="column">
-          <WeldProceduresTable weldProcedures={weldProcedures}/>
+            <WeldProceduresTable weldProcedures={weldProcedures} />
           </Grid>
+            <Button variant="contained" size="large" color="primary" style={{ marginTop: "10px", marginBottom: "10px"}}>
+              Add Weld Procedure
+            </Button>
         </ExpansionPanel>
       </>
     );

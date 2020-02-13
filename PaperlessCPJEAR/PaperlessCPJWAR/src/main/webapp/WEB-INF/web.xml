@@ -3,7 +3,7 @@
 	xmlns="http://xmlns.jcp.org/xml/ns/javaee"
 	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
 	id="WebApp_ID" version="3.1">
-	<display-name>PPLSCPJ</display-name> <!-- From weblogic.xml to be safe.... might not matter -->
+	<display-name>ERS</display-name> <!-- From weblogic.xml to be safe.... might not matter -->
   <welcome-file-list>
     <welcome-file>index.html</welcome-file>
   </welcome-file-list>

@@ -4,9 +4,9 @@ import Home from "@material-ui/icons/Home";
 import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import SideNav from "../components/SideNav";
-import Comments from "./Comments";
-import Information from "./Information";
-import Routings from "./Routings";
+import Comments from "../components/comments/Comments";
+import Information from "../components/importantInfo/Information";
+import Routings from "../components/routings/Routings";
 import SimpleErrorPage from "./SimpleErrorPage";
 import IconButton from '@material-ui/core/IconButton';
 import scrollToComponent from 'react-scroll-to-component';
@@ -56,6 +56,7 @@ export default function Dashboard({ propsData }) {
           commentsRef={commentsRef}
           infoRef={infoRef}
           routingsRef={routingsRef}
+          weldProceduresRef={weldProceduresRef}
           mechJointRef={mechJointRef}
           mechJoint={propsData.mechJoint}
         />
@@ -64,9 +65,6 @@ export default function Dashboard({ propsData }) {
           <Container fixed maxWidth="xl">
           <div ref={infoRef}>
             <Information Info={propsData.Info} />
-          </div>
-          <div ref={weldProceduresRef}>
-            <WeldProcedures weldProcedures={propsData.weldProcedures} />
           </div>
           <div ref={routingsRef}>
             <Routings routings={propsData.routings} />
@@ -77,6 +75,9 @@ export default function Dashboard({ propsData }) {
               commentEntry={propsData.commentEntry}
               xref={propsData.xref}
             />
+          </div>
+          <div ref={weldProceduresRef}>
+            <WeldProcedures weldProcedures={propsData.weldProcedures} />
           </div>
           <div ref = {mechJointRef}>
             <MechBCI mechJoint={propsData.mechJoint}/>

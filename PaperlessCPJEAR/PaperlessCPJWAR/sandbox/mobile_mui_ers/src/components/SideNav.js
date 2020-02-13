@@ -23,9 +23,9 @@ import CommentOutlinedIcon from '@material-ui/icons/CommentOutlined';
 import BuildOutlinedIcon from '@material-ui/icons/BuildOutlined';
 import AccountTreeOutlinedIcon from '@material-ui/icons/AccountTreeOutlined';
 import { isOptionalCallExpression } from '@babel/types';
-import CustomButton from './CustomButton';
-import CustomTwoPieceLabelOpenNav from './CustomTwoPieceLabelOpenNav';
-import CustomTwoPieceLabelClosedNav from './CustomTwoPieceLabelClosedNav';
+import CustomButton from '../components/customShared/CustomButton';
+import CustomTwoPieceLabelOpenNav from '../components/customShared/CustomTwoPieceLabelOpenNav';
+import CustomTwoPieceLabelClosedNav from '../components/customShared/CustomTwoPieceLabelClosedNav';
 import CreateOutlinedIcon from '@material-ui/icons/CreateOutlined';
 import { CardMedia, SvgIcon } from '@material-ui/core';
 import Feather from '../images/Feather.svg';
@@ -131,6 +131,7 @@ export default function SideNav(props) {
   const commentsRef = props.commentsRef;
   const infoRef = props.infoRef;
   const routingsRef = props.routingsRef;
+  const weldProceduresRef = props.weldProceduresRef;
   const mechJointRef = props.mechJointRef;
 
   const isOpenArrow = () =>{
@@ -223,7 +224,7 @@ export default function SideNav(props) {
     }
     if(index === 3){
       return (
-        <IconButton className={classes.iconColors}>
+        <IconButton className={classes.iconColors} onClick={() => scrollToComponent(weldProceduresRef.current, {align: 'top'})}>
         <AccountTreeOutlinedIcon />
         </IconButton>
       );

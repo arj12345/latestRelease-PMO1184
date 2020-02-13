@@ -4,7 +4,7 @@ import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import { makeStyles } from "@material-ui/core/styles";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
-import CustomLabelDataRow from "./CustomLabelDataRow";
+import CustomLabelDataRow from "../customShared/CustomLabelDataRow";
 import { red, green } from "@material-ui/core/colors";
 import { Check, DoneOutline, Close, ThumbDown, ThumbUp } from "@material-ui/icons/";
 

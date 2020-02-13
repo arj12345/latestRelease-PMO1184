@@ -6,7 +6,7 @@ import Typography from "@material-ui/core/Typography";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import InfoOutlined from "@material-ui/icons/InfoOutlined";
 import React from "react";
-import CustomLabelDataRow from "../components/CustomLabelDataRow";
+import CustomLabelDataRow from "../customShared/CustomLabelDataRow";
 
 const Information = props => {
   const { Info } = props;

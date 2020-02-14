@@ -46,6 +46,7 @@ class App extends React.Component {
 
   componentDidMount() {
     const userInformation = EBDT_BASE + "/rest_ejb/was.1/user/personInfo";
+    // const userInformation = "https://ebdtw-dev.ebnet.gdeb.com/rest_ejb/was.1/user/personInfo";
 
     let self = this;
 
@@ -193,7 +194,7 @@ class App extends React.Component {
           }
         >
           <Switch>
-            <Route path="/ERS/">
+            <Route path="/PPLSCPJ/">
               <Home
                 propsData={this.state}
                 handleChange={this.handleChange}

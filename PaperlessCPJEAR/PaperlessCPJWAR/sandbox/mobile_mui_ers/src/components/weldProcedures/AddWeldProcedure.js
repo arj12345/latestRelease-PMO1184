@@ -1,0 +1,214 @@
+import React from "react";
+import Button from "@material-ui/core/Button";
+import TextField from "@material-ui/core/TextField";
+import Dialog from "@material-ui/core/Dialog";
+import DialogActions from "@material-ui/core/DialogActions";
+import DialogContent from "@material-ui/core/DialogContent";
+import DialogContentText from "@material-ui/core/DialogContentText";
+import DialogTitle from "@material-ui/core/DialogTitle";
+import { EBDT_BASE } from "../../Constants";
+import axios from "axios";
+
+const AddWeldProcedure = (props) => {
+  const [open, setOpen] = React.useState(false);
+
+  const xref = props.xref;
+
+  const handleClickOpen = () => {
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+
+  const weldProcedurePayLoad = (
+    techSheet,
+    revision,
+    electrode,
+    procedure,
+    pos1,
+    pos2,
+    pos3,
+    pos4,
+    pos5,
+    pos6
+  ) => {
+    const payload = {
+      wp_selected: "M",
+      wp_tech_sht: techSheet,
+      wp_revision: revision,
+      wp_consum: electrode,
+      wp_proc: procedure,
+      wp_pos1: pos1,
+      wp_pos2: pos2,
+      wp_pos3: pos3,
+      wp_pos4: pos4,
+      wp_pos5: pos5,
+      wp_pos6: pos6
+    };
+
+    return payload;
+  };
+
+  const addWeldProcedure = () => {
+    const techSheet = document.getElementById("techSheet").value;
+    const revision = document.getElementById("revision").value;
+    const electrode = document.getElementById("electrode").value;
+    const procedure = document.getElementById("procedure").value;
+    const pos1 = document.getElementById("pos1").value;
+    const pos2 = document.getElementById("pos2").value;
+    const pos3 = document.getElementById("pos3").value;
+    const pos4 = document.getElementById("pos4").value;
+    const pos5 = document.getElementById("pos5").value;
+    const pos6 = document.getElementById("pos6").value;
+
+    const postURL = EBDT_BASE + "/rest/ersso/weldprocedure/add/" +  xref ;
+
+    axios
+      .post(
+        postURL,
+        JSON.stringify(
+          weldProcedurePayLoad(
+            techSheet,
+            revision,
+            electrode,
+            procedure,
+            pos1,
+            pos2,
+            pos3,
+            pos4,
+            pos5,
+            pos6
+          )
+        ),
+        {
+          headers: {
+            "Content-Type": "application/json"
+          }
+        }
+      )
+      .then(
+        response => {
+          alert(response.data.status + ":  " + response.data.responseMsg);
+          console.log(response);
+          handleClose();
+        },
+        error => {
+          alert(error.data.responseMsg);
+          console.log(error);
+        }
+      );
+  };
+
+  return (
+    <>
+      <Button
+        variant="contained"
+        size="large"
+        color="primary"
+        style={{ marginTop: "10px", marginBottom: "10px" }}
+        onClick={handleClickOpen}
+      >
+        Add Weld Procedure
+      </Button>
+
+      <Dialog
+        open={open}
+        onClose={handleClose}
+        aria-labelledby="form-dialog-title"
+      >
+        <DialogTitle id="form-dialog-title">Add Weld Procedure</DialogTitle>
+        <DialogContent>
+          <DialogContentText>* Indicates required field.</DialogContentText>
+          <TextField
+            required
+            autoFocus
+            margin="dense"
+            id="techSheet"
+            label="Technique Sheet (max 13 chars)"
+            fullWidth
+            inputProps={{ maxLength: 13 }}
+          />
+          <TextField
+            required
+            inputProps={{ maxLength: 2 }}
+            margin="dense"
+            id="revision"
+            label="Revision  (max 2 chars)"
+            fullWidth
+          />
+          <TextField
+            required
+            inputProps={{ maxLength: 5 }}
+            margin="dense"
+            id="electrode"
+            label="Electrode (max 5 chars)"
+            fullWidth
+          />
+          <TextField
+            required
+            inputProps={{ maxLength: 5 }}
+            margin="dense"
+            id="procedure"
+            label="Procedure  (max 5 chars)"
+            fullWidth
+          />
+          <TextField
+            required
+            inputProps={{ maxLength: 2 }}
+            margin="dense"
+            id="pos1"
+            label="Position 1  (max 2 chars)"
+            fullWidth
+          />
+          <TextField
+            inputProps={{ maxLength: 2 }}
+            margin="dense"
+            id="pos2"
+            label="Position 2 (max 2 chars)"
+            fullWidth
+          />
+          <TextField
+            inputProps={{ maxLength: 2 }}
+            margin="dense"
+            id="pos3"
+            label="Position 3 (max 2 chars)"
+            fullWidth
+          />
+          <TextField
+            inputProps={{ maxLength: 2 }}
+            margin="dense"
+            id="pos4"
+            label="Position 4 (max 2 chars)"
+            fullWidth
+          />
+          <TextField
+            inputProps={{ maxLength: 2 }}
+            margin="dense"
+            id="pos5"
+            label="Position 5 (max 2 chars)"
+            fullWidth
+          />
+          <TextField
+            inputProps={{ maxLength: 2 }}
+            margin="dense"
+            id="pos6"
+            label="Position 6 (max 2 chars)"
+            fullWidth
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClose} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={addWeldProcedure} color="primary">
+            Add Weld
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+};
+
+export default AddWeldProcedure;

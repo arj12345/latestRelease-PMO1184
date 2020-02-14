@@ -15,7 +15,7 @@ import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import MechBCI from "../components/mechBCI/MechBCI";
 
 const goHome = () => {
-  location.href = "./ERS/";
+  location.href = "./PPLSCPJ/";
 };
 
 export default function Dashboard({ propsData }) {
@@ -33,7 +33,7 @@ export default function Dashboard({ propsData }) {
     return (
       <>
         <Container>
-          <Link to="/ERS/">
+          <Link to="/PPLSCPJ/">
             <Home fontSize="large" />
           </Link>
           <SimpleErrorPage responseCode={propsData.responseCode} />
@@ -77,7 +77,7 @@ export default function Dashboard({ propsData }) {
             />
           </div>
           <div ref={weldProceduresRef}>
-            <WeldProcedures weldProcedures={propsData.weldProcedures} />
+            <WeldProcedures weldProcedures={propsData.weldProcedures} xref={propsData.xref}/>
           </div>
           <div ref = {mechJointRef}>
             <MechBCI mechJoint={propsData.mechJoint}/>

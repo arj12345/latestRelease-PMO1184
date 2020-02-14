@@ -45,7 +45,9 @@ const useStyles = makeStyles({
   }
 });
 
-const WeldProceduresTable = ({ weldProcedures }) => {
+const WeldProceduresTable = (props) => {
+
+  const {weldProcedures, xref} = props;
  
   const classes = useStyles();
 
@@ -71,8 +73,11 @@ const WeldProceduresTable = ({ weldProcedures }) => {
         </TableHead>
         <TableBody>
           {weldProcedures.map((weldProcedure, index) => (
-                <WeldProcedureCard  key={index} 
+                <WeldProcedureCard  
+                key={index} 
+                xref={xref}
                 selected={weldProcedure.wp_selected}
+                wp_prev_sel={weldProcedure.wp_prev_sel}
                 techniqueSheet={weldProcedure.wp_tech_sht}
                 revision={weldProcedure.wp_revision}
                 electrode={weldProcedure.wp_consum}
@@ -83,6 +88,7 @@ const WeldProceduresTable = ({ weldProcedures }) => {
                 position4={weldProcedure.wp_pos4}
                 position5={weldProcedure.wp_pos5}
                 position6={weldProcedure.wp_pos6}
+                sql_org_valu={weldProcedure.sql_org_valu}
                 />
           ))}
         </TableBody>

@@ -8,6 +8,7 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import AccountTreeOutlinedIcon from "@material-ui/icons/AccountTreeOutlined";
 import styled from "styled-components";
 import WeldProceduresTable from "./WeldProceduresTable";
+import AddWeldProcedure from "./AddWeldProcedure";
 
 const UserInfoStyle = styled.a`
   font-family: Roboto;
@@ -15,8 +16,7 @@ const UserInfoStyle = styled.a`
   font-weight: 500;
 `;
 
-const WeldProcedures = ({ weldProcedures }) => {
-  console.log(weldProcedures);
+const WeldProcedures = ({ weldProcedures, xref}) => {
 
   let title = "Weld Procedures";
 
@@ -37,11 +37,9 @@ const WeldProcedures = ({ weldProcedures }) => {
             <Typography variant="h6"> {title}</Typography>
           </ExpansionPanelSummary>
           <Grid container direction="column">
-            <WeldProceduresTable weldProcedures={weldProcedures} />
+            <WeldProceduresTable weldProcedures={weldProcedures} xref={xref}/>
           </Grid>
-            <Button variant="contained" size="large" color="primary" style={{ marginTop: "10px", marginBottom: "10px"}}>
-              Add Weld Procedure
-            </Button>
+            <AddWeldProcedure xref={xref} style={{ marginTop: "10px", marginBottom: "10px"}} />
         </ExpansionPanel>
       </>
     );

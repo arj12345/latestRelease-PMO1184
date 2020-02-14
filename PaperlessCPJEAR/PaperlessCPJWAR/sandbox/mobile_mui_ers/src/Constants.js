@@ -6,7 +6,7 @@ export const SHIPYARD_SP_22_01_URL =
 
 export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electronic_Desktop_Help\\Mobile ERS Web App Training Guide.pdf"
 
-// export const EBDT_BASE = ''                                       //Local Testing
+export const EBDT_BASE = ''                                       //Local Testing
 // export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
-const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
+// const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
 // const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'               //PROD

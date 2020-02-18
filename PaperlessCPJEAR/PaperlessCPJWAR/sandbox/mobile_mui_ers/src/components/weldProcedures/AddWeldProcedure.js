@@ -13,6 +13,7 @@ const AddWeldProcedure = (props) => {
   const [open, setOpen] = React.useState(false);
 
   const xref = props.xref;
+  const handleSubmit = props.handleSubmit;
 
   const handleClickOpen = () => {
     setOpen(true);
@@ -93,6 +94,7 @@ const AddWeldProcedure = (props) => {
           alert(response.data.status + ":  " + response.data.responseMsg);
           console.log(response);
           handleClose();
+          handleSubmit();
         },
         error => {
           alert(error.data.responseMsg);

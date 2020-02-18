@@ -94,7 +94,8 @@ const sendSelectDeselect = (
   position4,
   position5,
   position6,
-  sql_org_valu
+  sql_org_valu,
+  setLoadingState
 ) => {
   // console.log("ACTION:  " + action);
   // console.log("XREF->" + xref);
@@ -122,6 +123,7 @@ const sendSelectDeselect = (
           position6,
           sql_org_valu
         )
+        // setLoadingState(true)
       ),
       {
         headers: {
@@ -131,10 +133,13 @@ const sendSelectDeselect = (
     )
     .then(
       response => {
+
         alert(response.data.status + ":  " + response.data.responseMsg);
+        // setLoadingState(false)
         // console.log(response);
         act == "M" ? setACT("X") : act;
         act == "X" ? setACT("M") : act;
+
       },
       error => {
         alert(error);
@@ -158,7 +163,8 @@ const WeldProceduresCard = props => {
     position4,
     position5,
     position6,
-    sql_org_valu
+    sql_org_valu,
+    setLoadingState
   } = props;
 
   const classes = useStyles();
@@ -195,7 +201,8 @@ const WeldProceduresCard = props => {
       position4,
       position5,
       position6,
-      act
+      act,
+      setLoadingState
     );
   };
 

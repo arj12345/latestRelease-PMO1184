@@ -23,7 +23,6 @@ class App extends React.Component {
       Info: null,
       routings: null,
       commentsSection: null,
-      commentEntry: null,
       weldProcedures: null,
       //mech-bci
       mechJoint: null,
@@ -41,6 +40,7 @@ class App extends React.Component {
     this.handleChange = this.handleChange.bind(this);
     this.handleSubmit = this.handleSubmit.bind(this);
     this.handleKeyDown = this.handleKeyDown.bind(this);
+    this.setLoadingState = this.setLoadingState.bind(this);
     // this.fetchMyInfo = this.fetchMyInfo.bind(this);
   }
 
@@ -132,14 +132,7 @@ class App extends React.Component {
   };
 
   fetchMyInfo(getRoutingPath) {
-    // const config = {
-    //   onDownLoadProgress: function(progressEvent) {
-    //     var percentCompleted = Math.round(
-    //       (progressEvent.loaded * 100) / progressEvent.total
-    //     );
-    //     console.log(percentCompleted);
-    //   }
-    // };
+
     this.clearState();
 
     axios
@@ -160,16 +153,24 @@ class App extends React.Component {
       });
   }
 
+  setLoadingState(loading){
+    this.setState({ xrefLoading: loading });
+
+  }
+
   handleChange(event) {
     this.setState({ xref: event.target.value });
     // console.log(event.target.value);
   }
 
-  handleSubmit(event) {
+  handleSubmit() {
+
+    console.log("Handle Submission Called For XREF: " + this.state.xref)
+
     const getRoutingPath = EBDT_BASE + "/rest/ersso/" + this.state.xref;
 
     this.fetchMyInfo(getRoutingPath);
-    event.preventDefault();
+    // event.preventDefault();
   }
 
   handleKeyDown(event) {
@@ -203,7 +204,7 @@ class App extends React.Component {
               />
             </Route>
             <Route path="/Dashboard">
-              <Dashboard propsData={this.state} />
+              <Dashboard propsData={this.state} handleSubmit={this.handleSubmit} setLoadingState={this.setLoadingState}/>
             </Route>
           </Switch>
         </Suspense>

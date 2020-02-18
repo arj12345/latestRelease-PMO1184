@@ -47,7 +47,7 @@ const useStyles = makeStyles({
 
 const WeldProceduresTable = (props) => {
 
-  const {weldProcedures, xref} = props;
+  const {weldProcedures, xref, setLoadingState} = props;
  
   const classes = useStyles();
 
@@ -89,6 +89,7 @@ const WeldProceduresTable = (props) => {
                 position5={weldProcedure.wp_pos5}
                 position6={weldProcedure.wp_pos6}
                 sql_org_valu={weldProcedure.sql_org_valu}
+                setLoadingState={setLoadingState}
                 />
           ))}
         </TableBody>

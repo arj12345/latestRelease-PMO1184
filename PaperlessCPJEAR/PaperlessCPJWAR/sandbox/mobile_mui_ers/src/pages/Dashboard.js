@@ -18,7 +18,7 @@ const goHome = () => {
   location.href = "./PPLSCPJ/";
 };
 
-export default function Dashboard({ propsData }) {
+export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
   // console.log(propsData);
 
   const infoRef = useRef();
@@ -74,10 +74,11 @@ export default function Dashboard({ propsData }) {
               comments={propsData.commentsSection}
               commentEntry={propsData.commentEntry}
               xref={propsData.xref}
+              handleSubmit={handleSubmit}
             />
           </div>
           <div ref={weldProceduresRef}>
-            <WeldProcedures weldProcedures={propsData.weldProcedures} xref={propsData.xref}/>
+            <WeldProcedures weldProcedures={propsData.weldProcedures} xref={propsData.xref} handleSubmit={handleSubmit} setLoadingState={setLoadingState}/>
           </div>
           <div ref = {mechJointRef}>
             <MechBCI mechJoint={propsData.mechJoint}/>

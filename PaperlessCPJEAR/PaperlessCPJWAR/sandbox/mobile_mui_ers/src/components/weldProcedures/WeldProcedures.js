@@ -16,7 +16,7 @@ const UserInfoStyle = styled.a`
   font-weight: 500;
 `;
 
-const WeldProcedures = ({ weldProcedures, xref}) => {
+const WeldProcedures = ({ weldProcedures, xref, handleSubmit, setLoadingState}) => {
 
   let title = "Weld Procedures";
 
@@ -37,9 +37,9 @@ const WeldProcedures = ({ weldProcedures, xref}) => {
             <Typography variant="h6"> {title}</Typography>
           </ExpansionPanelSummary>
           <Grid container direction="column">
-            <WeldProceduresTable weldProcedures={weldProcedures} xref={xref}/>
+            <WeldProceduresTable weldProcedures={weldProcedures} xref={xref} setLoadingState={setLoadingState}/>
           </Grid>
-            <AddWeldProcedure xref={xref} style={{ marginTop: "10px", marginBottom: "10px"}} />
+            <AddWeldProcedure xref={xref} handleSubmit={handleSubmit} style={{ marginTop: "10px", marginBottom: "10px"}} />
         </ExpansionPanel>
       </>
     );

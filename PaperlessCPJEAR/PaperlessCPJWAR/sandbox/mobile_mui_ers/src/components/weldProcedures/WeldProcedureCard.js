@@ -1,14 +1,14 @@
 import Checkbox from "@material-ui/core/Checkbox";
-import { green } from "@material-ui/core/colors";
+import Switch from "@material-ui/core/Switch";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import { makeStyles, withStyles } from "@material-ui/core/styles";
 import TableCell from "@material-ui/core/TableCell";
 import TableRow from "@material-ui/core/TableRow";
 import { EBDT_BASE } from "../../Constants";
 import axios from "axios";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
-const GreenCheckbox = withStyles({
+const CheckBox = withStyles({
   root: {
     color: "#3498DB",
     "&$checked": {
@@ -31,7 +31,7 @@ const StyledTableCell = withStyles(theme => ({
 const StyledTableRow = withStyles(theme => ({
   root: {
     // "&:nth-of-type(odd)": {
-      // backgroundColor: theme.palette.background.default
+    // backgroundColor: theme.palette.background.default
     // }
   }
 }))(TableRow);
@@ -42,8 +42,21 @@ const useStyles = makeStyles({
   }
 });
 
-
-const wpSelectPayload = (selected, wp_prev_sel, techniqueSheet, revision, electrode, procedure, position1, position2, position3, position4, position5, position6, sql_org_valu) => {
+const wpSelectPayload = (
+  selected,
+  wp_prev_sel,
+  techniqueSheet,
+  revision,
+  electrode,
+  procedure,
+  position1,
+  position2,
+  position3,
+  position4,
+  position5,
+  position6,
+  sql_org_valu
+) => {
   const payload = {
     wp_selected: selected,
     wp_prev_sel: wp_prev_sel,
@@ -57,30 +70,71 @@ const wpSelectPayload = (selected, wp_prev_sel, techniqueSheet, revision, electr
     wp_pos4: position4,
     wp_pos5: position5,
     wp_pos6: position6,
-    sql_org_valu: sql_org_valu,
+    sql_org_valu: sql_org_valu
   };
+
+  // console.log(payload);
 
   return payload;
 };
 
-const sendSelectDeselect = (act, xref, selected, wp_prev_sel, techniqueSheet, revision, electrode, procedure, position1, position2, position3, position4, position5, position6, sql_org_valu) => {
+const sendSelectDeselect = (
+  setACT,
+  action,
+  xref,
+  act,
+  wp_prev_sel,
+  techniqueSheet,
+  revision,
+  electrode,
+  procedure,
+  position1,
+  position2,
+  position3,
+  position4,
+  position5,
+  position6,
+  sql_org_valu
+) => {
+  // console.log("ACTION:  " + action);
+  // console.log("XREF->" + xref);
+  // console.log("ACT Column->" + act);
 
-
-  console.log("ACTION:  " + act);
-  console.log("XREF->" + xref);
-
-  const postURL = EBDT_BASE + "/rest/ersso/weldprocedure/set/" + xref + "/" + act ;
+  const postURL =
+    EBDT_BASE + "/rest/ersso/weldprocedure/set/" + xref + "/" + action;
 
   axios
-    .post(postURL, JSON.stringify(wpSelectPayload(selected, wp_prev_sel, techniqueSheet, revision, electrode, procedure, position1, position2, position3, position4, position5, position6, sql_org_valu)), {
-      headers: {
-        "Content-Type": "application/json"
+    .post(
+      postURL,
+      JSON.stringify(
+        wpSelectPayload(
+          act,
+          wp_prev_sel,
+          techniqueSheet,
+          revision,
+          electrode,
+          procedure,
+          position1,
+          position2,
+          position3,
+          position4,
+          position5,
+          position6,
+          sql_org_valu
+        )
+      ),
+      {
+        headers: {
+          "Content-Type": "application/json"
+        }
       }
-    })
+    )
     .then(
       response => {
         alert(response.data.status + ":  " + response.data.responseMsg);
-        console.log(response);
+        // console.log(response);
+        act == "M" ? setACT("X") : act;
+        act == "X" ? setACT("M") : act;
       },
       error => {
         alert(error);
@@ -89,43 +143,86 @@ const sendSelectDeselect = (act, xref, selected, wp_prev_sel, techniqueSheet, re
     );
 };
 
-const WeldProceduresCard = (props) => {
+const WeldProceduresCard = props => {
+  const {
+    xref,
+    selected,
+    wp_prev_sel,
+    techniqueSheet,
+    revision,
+    electrode,
+    procedure,
+    position1,
+    position2,
+    position3,
+    position4,
+    position5,
+    position6,
+    sql_org_valu
+  } = props;
 
-  const {xref, selected, wp_prev_sel, techniqueSheet, revision, electrode, procedure, position1, position2, position3, position4, position5, position6, sql_org_valu} = props;
-  
   const classes = useStyles();
-  
-  const initialCheckBoxState = (selected === "S" || selected === "M") ? true : false;
-  
+
+  const initialCheckBoxState =
+    selected === "S" || selected === "M" ? true : false;
+
   const [state, setCheck] = useState({
     weldProcedureSelected: initialCheckBoxState
   });
 
+  const [act, setACT] = useState(selected);
+
   const handleChangeCheck = weldProcedureSelected => event => {
     setCheck({ ...state, [weldProcedureSelected]: event.target.checked });
 
-    console.log("CURRENT CHECKBOX STATE state.weldProcedureSelected=" + state.weldProcedureSelected)
+    // console.log("CURRENT CHECKBOX STATE state.weldProcedureSelected=" + state.weldProcedureSelected)
 
-    const act = state.weldProcedureSelected ? 'D' : 'S';
+    const action = state.weldProcedureSelected ? "D" : "S";
 
-    sendSelectDeselect(act, xref, selected, wp_prev_sel, techniqueSheet, revision, electrode, procedure, position1, position2, position3, position4, position5, position6, sql_org_valu);
-
+    sendSelectDeselect(
+      setACT,
+      action,
+      xref,
+      act,
+      wp_prev_sel,
+      techniqueSheet,
+      revision,
+      electrode,
+      procedure,
+      position1,
+      position2,
+      position3,
+      position4,
+      position5,
+      position6,
+      act
+    );
   };
-  
+
   return (
     <StyledTableRow>
       <StyledTableCell align="left">
         <FormControlLabel
           control={
-            <GreenCheckbox
+            <CheckBox
               checked={state.weldProcedureSelected}
               onChange={handleChangeCheck("weldProcedureSelected")}
               value="weldProcedureSelected"
             />
           }
         />
+        <FormControlLabel
+          control={
+            <Switch
+              checked={state.weldProcedureSelected}
+              onChange={handleChangeCheck("weldProcedureSelected")}
+              color="primary"
+              value="weldProcedureSelected"
+            />
+          }
+        />
       </StyledTableCell>
-      <StyledTableCell align="left">{selected}</StyledTableCell>
+      <StyledTableCell align="left">{act}</StyledTableCell>
       <StyledTableCell align="left">{techniqueSheet}</StyledTableCell>
       <StyledTableCell align="left">{revision}</StyledTableCell>
       <StyledTableCell align="left">{electrode}</StyledTableCell>

@@ -55,8 +55,12 @@ const AddWeldProcedure = props => {
     return payload;
   };
 
+  //Web Service call to attempt to add new weld procedure form 
   const addWeldProcedure = () => {
+
     setLoadingAction(true);
+
+    const postURL = EBDT_BASE + "/rest/ersso/weldprocedure/add/" + xref;
 
     const techSheet = document.getElementById("techSheet").value;
     const revision = document.getElementById("revision").value;
@@ -68,8 +72,6 @@ const AddWeldProcedure = props => {
     const pos4 = document.getElementById("pos4").value;
     const pos5 = document.getElementById("pos5").value;
     const pos6 = document.getElementById("pos6").value;
-
-    const postURL = EBDT_BASE + "/rest/ersso/weldprocedure/add/" + xref;
 
     axios
       .post(
@@ -96,11 +98,11 @@ const AddWeldProcedure = props => {
       )
       .then(
         response => {
+          console.log(response);
+          handleClose();     //Closes Weld Procedure Add Form
           setLoadingAction(false);
           alert(response.data.status + ":  " + response.data.responseMsg);
-          console.log(response);
-          handleClose();
-          // handleSubmit();
+          handleSubmit();
         },
         error => {
           setLoadingAction(false);

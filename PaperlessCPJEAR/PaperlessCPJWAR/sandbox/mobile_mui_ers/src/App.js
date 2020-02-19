@@ -1,4 +1,4 @@
-import { Box, CircularProgress } from "@material-ui/core/";
+import { Box, CircularProgress, Container} from "@material-ui/core/";
 import axios from "axios";
 import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
@@ -22,7 +22,7 @@ class App extends React.Component {
     this.state = {
       Info: null,
       routings: null,
-      commentsSection: null,
+      comments: null,
       weldProcedures: null,
       //mech-bci
       mechJoint: null,
@@ -34,7 +34,7 @@ class App extends React.Component {
       xrefLoading: false,
       xrefLoaded: false,
       errorOnXREFSearch: false,
-      responseCode: "Unknown",
+      responseCode: "Unknown"
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -91,7 +91,7 @@ class App extends React.Component {
 
     //xref comments section
     {
-      json.comments ? this.setState({ commentsSection: json.comments }) : null;
+      json.comments ? this.setState({ comments: json.comments }) : null;
     }
 
     //Weld Procures
@@ -115,7 +115,9 @@ class App extends React.Component {
     //Info
     this.setState({ Info: null });
     //Comments
-    this.setState({ commentsSection: null });
+    this.setState({ comments: null });
+    //Weld Procedures
+    this.setState({ weldProcedures: null });
     //Routings
     this.setState({ routings: null });
     //Mech-BCI
@@ -132,7 +134,6 @@ class App extends React.Component {
   };
 
   fetchMyInfo(getRoutingPath) {
-
     this.clearState();
 
     axios
@@ -153,9 +154,8 @@ class App extends React.Component {
       });
   }
 
-  setLoadingState(loading){
+  setLoadingState(loading) {
     this.setState({ xrefLoading: loading });
-
   }
 
   handleChange(event) {
@@ -164,8 +164,11 @@ class App extends React.Component {
   }
 
   handleSubmit() {
+    // const xrefSearch = document.getElementById("xrefSearch").value;
 
-    console.log("Handle Submission Called For XREF: " + this.state.xref)
+    // console.log("XREF to Search on " + xrefSearch)
+
+    console.log("Handle Submission Called For XREF: " + this.state.xref);
 
     const getRoutingPath = EBDT_BASE + "/rest/ersso/" + this.state.xref;
 
@@ -175,7 +178,7 @@ class App extends React.Component {
 
   handleKeyDown(event) {
     if (event.keyCode === 13) {
-      // console.log("enter");
+      console.log("Enter Keyed In!!");
       const getRoutingPath = EBDT_BASE + "/rest/ersso/" + this.state.xref;
       this.fetchMyInfo(getRoutingPath);
       event.preventDefault();
@@ -188,9 +191,14 @@ class App extends React.Component {
         <Suspense
           fallback={
             <>
-              <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-                <CircularProgress color="secondary" />
-              </Box>
+              <Container fixed maxWidth="xl">
+                <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+                  <CircularProgress color="secondary" />
+                </Box>
+                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                  Loading....
+                </Box>
+              </Container>
             </>
           }
         >
@@ -204,7 +212,11 @@ class App extends React.Component {
               />
             </Route>
             <Route path="/Dashboard">
-              <Dashboard propsData={this.state} handleSubmit={this.handleSubmit} setLoadingState={this.setLoadingState}/>
+              <Dashboard
+                propsData={this.state}
+                handleSubmit={this.handleSubmit}
+                setLoadingState={this.setLoadingState}
+              />
             </Route>
           </Switch>
         </Suspense>

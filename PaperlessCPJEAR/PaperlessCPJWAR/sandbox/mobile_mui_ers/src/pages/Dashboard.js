@@ -3,16 +3,13 @@ import { Box, CircularProgress, Container } from "@material-ui/core/";
 import Home from "@material-ui/icons/Home";
 import React, { useRef } from "react";
 import { Link } from "react-router-dom";
-import SideNav from "../components/SideNav";
 import Comments from "../components/comments/Comments";
 import Information from "../components/importantInfo/Information";
-import Routings from "../components/routings/Routings";
-import SimpleErrorPage from "./SimpleErrorPage";
-import IconButton from '@material-ui/core/IconButton';
-import scrollToComponent from 'react-scroll-to-component';
-import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
-import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import MechBCI from "../components/mechBCI/MechBCI";
+import Routings from "../components/routings/Routings";
+import SideNav from "../components/SideNav";
+import WeldProcedures from "../components/weldProcedures/WeldProcedures";
+import SimpleErrorPage from "./SimpleErrorPage";
 
 const goHome = () => {
   location.href = "./PPLSCPJ/";
@@ -71,8 +68,7 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
           </div>
           <div ref = {commentsRef}>
             <Comments 
-              comments={propsData.commentsSection}
-              commentEntry={propsData.commentEntry}
+              comments={propsData.comments}
               xref={propsData.xref}
               handleSubmit={handleSubmit}
             />

@@ -30,7 +30,6 @@ const sendComment = (xref, handleSubmit) => {
 
   const newCommentsEntry = document.getElementById("newCommentsEntry").value;
 
-
   const postCommentURL = EBDT_BASE + "/rest/ersso/comments/add/" + xref;
 
   axios

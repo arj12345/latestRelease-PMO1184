@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import Button from "@material-ui/core/Button";
 import TextField from "@material-ui/core/TextField";
 import Dialog from "@material-ui/core/Dialog";
@@ -7,10 +7,13 @@ import DialogContent from "@material-ui/core/DialogContent";
 import DialogContentText from "@material-ui/core/DialogContentText";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import { EBDT_BASE } from "../../Constants";
+import { CircularProgress } from "@material-ui/core/";
 import axios from "axios";
 
-const AddWeldProcedure = (props) => {
-  const [open, setOpen] = React.useState(false);
+const AddWeldProcedure = props => {
+  const [open, setOpen] = useState(false);
+
+  const [loadingAction, setLoadingAction] = useState(false);
 
   const xref = props.xref;
   const handleSubmit = props.handleSubmit;
@@ -53,6 +56,8 @@ const AddWeldProcedure = (props) => {
   };
 
   const addWeldProcedure = () => {
+    setLoadingAction(true);
+
     const techSheet = document.getElementById("techSheet").value;
     const revision = document.getElementById("revision").value;
     const electrode = document.getElementById("electrode").value;
@@ -64,7 +69,7 @@ const AddWeldProcedure = (props) => {
     const pos5 = document.getElementById("pos5").value;
     const pos6 = document.getElementById("pos6").value;
 
-    const postURL = EBDT_BASE + "/rest/ersso/weldprocedure/add/" +  xref ;
+    const postURL = EBDT_BASE + "/rest/ersso/weldprocedure/add/" + xref;
 
     axios
       .post(
@@ -91,12 +96,14 @@ const AddWeldProcedure = (props) => {
       )
       .then(
         response => {
+          setLoadingAction(false);
           alert(response.data.status + ":  " + response.data.responseMsg);
           console.log(response);
           handleClose();
-          handleSubmit();
+          // handleSubmit();
         },
         error => {
+          setLoadingAction(false);
           alert(error.data.responseMsg);
           console.log(error);
         }
@@ -115,100 +122,115 @@ const AddWeldProcedure = (props) => {
         Add Weld Procedure
       </Button>
 
-      <Dialog
-        open={open}
-        onClose={handleClose}
-        aria-labelledby="form-dialog-title"
-      >
-        <DialogTitle id="form-dialog-title">Add Weld Procedure</DialogTitle>
-        <DialogContent>
-          <DialogContentText>* Indicates required field.</DialogContentText>
-          <TextField
-            required
-            autoFocus
-            margin="dense"
-            id="techSheet"
-            label="Technique Sheet (max 13 chars)"
-            fullWidth
-            inputProps={{ maxLength: 13 }}
-          />
-          <TextField
-            required
-            inputProps={{ maxLength: 2 }}
-            margin="dense"
-            id="revision"
-            label="Revision  (max 2 chars)"
-            fullWidth
-          />
-          <TextField
-            required
-            inputProps={{ maxLength: 5 }}
-            margin="dense"
-            id="electrode"
-            label="Electrode (max 5 chars)"
-            fullWidth
-          />
-          <TextField
-            required
-            inputProps={{ maxLength: 5 }}
-            margin="dense"
-            id="procedure"
-            label="Procedure  (max 5 chars)"
-            fullWidth
-          />
-          <TextField
-            required
-            inputProps={{ maxLength: 2 }}
-            margin="dense"
-            id="pos1"
-            label="Position 1  (max 2 chars)"
-            fullWidth
-          />
-          <TextField
-            inputProps={{ maxLength: 2 }}
-            margin="dense"
-            id="pos2"
-            label="Position 2 (max 2 chars)"
-            fullWidth
-          />
-          <TextField
-            inputProps={{ maxLength: 2 }}
-            margin="dense"
-            id="pos3"
-            label="Position 3 (max 2 chars)"
-            fullWidth
-          />
-          <TextField
-            inputProps={{ maxLength: 2 }}
-            margin="dense"
-            id="pos4"
-            label="Position 4 (max 2 chars)"
-            fullWidth
-          />
-          <TextField
-            inputProps={{ maxLength: 2 }}
-            margin="dense"
-            id="pos5"
-            label="Position 5 (max 2 chars)"
-            fullWidth
-          />
-          <TextField
-            inputProps={{ maxLength: 2 }}
-            margin="dense"
-            id="pos6"
-            label="Position 6 (max 2 chars)"
-            fullWidth
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClose} color="primary">
-            Cancel
-          </Button>
-          <Button onClick={addWeldProcedure} color="primary">
-            Add Weld
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {loadingAction ? (
+        <Dialog
+          open={open}
+          onClose={handleClose}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogTitle id="form-dialog-title">
+            ... Adding Weld Procedure
+          </DialogTitle>
+          <DialogContent>
+            <CircularProgress color="primary" />
+          </DialogContent>
+        </Dialog>
+      ) : (
+        <Dialog
+          open={open}
+          onClose={handleClose}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogTitle id="form-dialog-title">Add Weld Procedure</DialogTitle>
+          <DialogContent>
+            <DialogContentText>* Indicates required field.</DialogContentText>
+            <TextField
+              required
+              autoFocus
+              margin="dense"
+              id="techSheet"
+              label="Technique Sheet (max 13 chars)"
+              fullWidth
+              inputProps={{ maxLength: 13 }}
+            />
+            <TextField
+              required
+              inputProps={{ maxLength: 2 }}
+              margin="dense"
+              id="revision"
+              label="Revision  (max 2 chars)"
+              fullWidth
+            />
+            <TextField
+              required
+              inputProps={{ maxLength: 5 }}
+              margin="dense"
+              id="electrode"
+              label="Electrode (max 5 chars)"
+              fullWidth
+            />
+            <TextField
+              required
+              inputProps={{ maxLength: 5 }}
+              margin="dense"
+              id="procedure"
+              label="Procedure  (max 5 chars)"
+              fullWidth
+            />
+            <TextField
+              required
+              inputProps={{ maxLength: 2 }}
+              margin="dense"
+              id="pos1"
+              label="Position 1  (max 2 chars)"
+              fullWidth
+            />
+            <TextField
+              inputProps={{ maxLength: 2 }}
+              margin="dense"
+              id="pos2"
+              label="Position 2 (max 2 chars)"
+              fullWidth
+            />
+            <TextField
+              inputProps={{ maxLength: 2 }}
+              margin="dense"
+              id="pos3"
+              label="Position 3 (max 2 chars)"
+              fullWidth
+            />
+            <TextField
+              inputProps={{ maxLength: 2 }}
+              margin="dense"
+              id="pos4"
+              label="Position 4 (max 2 chars)"
+              fullWidth
+            />
+            <TextField
+              inputProps={{ maxLength: 2 }}
+              margin="dense"
+              id="pos5"
+              label="Position 5 (max 2 chars)"
+              fullWidth
+            />
+            <TextField
+              inputProps={{ maxLength: 2 }}
+              margin="dense"
+              id="pos6"
+              label="Position 6 (max 2 chars)"
+              fullWidth
+            />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleClose} color="primary">
+              Cancel
+            </Button>
+            <Button onClick={addWeldProcedure} color="primary">
+              Add Weld
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
     </>
   );
 };

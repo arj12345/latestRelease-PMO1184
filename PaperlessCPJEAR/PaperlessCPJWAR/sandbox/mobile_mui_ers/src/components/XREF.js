@@ -13,19 +13,6 @@ const Style = styled.div`
   // background: white;
 `;
 
-// const Style = styled.a`
-//   /* width: 500; */
-//   /* height: 100%; */
-//   /* font-size: 77px; */
-//   font-family: Roboto;
-//   /* margin: auto; */
-//   background: lightskyblue;
-//   padding-top: "20px";
-//   margin-top: "200px";
-//   margin-bottom: "20px";
-//   /* align-content: center; */
-// `;
-
 const XREF = ({ propsData, handleChange, handleSubmit, handleKeyDown }) => {
   return (
     <>
@@ -34,9 +21,8 @@ const XREF = ({ propsData, handleChange, handleSubmit, handleKeyDown }) => {
       <FormControl variant="outlined" >
         <InputLabel style={{ color: "white"}}>XREF</InputLabel>
         <OutlinedInput
-          id="outlined-start-adornment"
+          // id="xrefSearch"
           style={{ color: "white"}}
-          value={propsData.xref}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           style={{ color: "white"}}

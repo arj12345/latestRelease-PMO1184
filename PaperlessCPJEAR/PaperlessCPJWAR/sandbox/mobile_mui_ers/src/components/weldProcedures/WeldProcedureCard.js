@@ -1,12 +1,13 @@
+import { CircularProgress } from "@material-ui/core/";
 import Checkbox from "@material-ui/core/Checkbox";
-import Switch from "@material-ui/core/Switch";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import { makeStyles, withStyles } from "@material-ui/core/styles";
+import Switch from "@material-ui/core/Switch";
 import TableCell from "@material-ui/core/TableCell";
 import TableRow from "@material-ui/core/TableRow";
-import { EBDT_BASE } from "../../Constants";
 import axios from "axios";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { EBDT_BASE } from "../../Constants";
 
 const CheckBox = withStyles({
   root: {
@@ -73,13 +74,13 @@ const wpSelectPayload = (
     sql_org_valu: sql_org_valu
   };
 
-  // console.log(payload);
-
   return payload;
 };
 
 const sendSelectDeselect = (
   setACT,
+  setCheck,
+  setLoadingAction,
   action,
   xref,
   act,
@@ -95,12 +96,9 @@ const sendSelectDeselect = (
   position5,
   position6,
   sql_org_valu,
+  selectPreviousState,
   setLoadingState
 ) => {
-  // console.log("ACTION:  " + action);
-  // console.log("XREF->" + xref);
-  // console.log("ACT Column->" + act);
-
   const postURL =
     EBDT_BASE + "/rest/ersso/weldprocedure/set/" + xref + "/" + action;
 
@@ -123,7 +121,6 @@ const sendSelectDeselect = (
           position6,
           sql_org_valu
         )
-        // setLoadingState(true)
       ),
       {
         headers: {
@@ -133,17 +130,27 @@ const sendSelectDeselect = (
     )
     .then(
       response => {
-
+        console.log(response);
         alert(response.data.status + ":  " + response.data.responseMsg);
-        // setLoadingState(false)
-        // console.log(response);
-        act == "M" ? setACT("X") : act;
-        act == "X" ? setACT("M") : act;
 
+        if (response.data.status.toUpperCase() == "SUCCESS") {
+          // setLoadingState(false)
+          act == "M" ? setACT("X") : act;
+          act == "X" ? setACT("M") : act;
+          setLoadingAction(false)
+        } else {
+          //If post failed set it back to the previous state it was at.
+          setCheck({ weldProcedureSelected: selectPreviousState });
+          setLoadingAction(false)
+        }
       },
       error => {
         alert(error);
+        //If post failed set it back to the previous state it was at.
+        setCheck({ weldProcedureSelected: selectPreviousState });
         console.log(error);
+        setLoadingAction(false)
+
       }
     );
 };
@@ -164,13 +171,12 @@ const WeldProceduresCard = props => {
     position5,
     position6,
     sql_org_valu,
-    setLoadingState
   } = props;
 
   const classes = useStyles();
 
-  const initialCheckBoxState =
-    selected === "S" || selected === "M" ? true : false;
+  //Upon Component Mounting initialize the Select Checkbox to the correct state from selected value of response.
+  const initialCheckBoxState = selected === "S" || selected === "M" ? true : false;
 
   const [state, setCheck] = useState({
     weldProcedureSelected: initialCheckBoxState
@@ -178,15 +184,23 @@ const WeldProceduresCard = props => {
 
   const [act, setACT] = useState(selected);
 
-  const handleChangeCheck = weldProcedureSelected => event => {
+  const [loadingAction, setLoadingAction] = useState(false);
+
+  const handleSelectAction = weldProcedureSelected => event => {
+
+    setLoadingAction(true);
+
     setCheck({ ...state, [weldProcedureSelected]: event.target.checked });
 
-    // console.log("CURRENT CHECKBOX STATE state.weldProcedureSelected=" + state.weldProcedureSelected)
+    const selectPreviousState = state.weldProcedureSelected;
 
+    //The only 2 allowed web service actions for the Weld Procedures.  S = Select, D = DeSelect
     const action = state.weldProcedureSelected ? "D" : "S";
 
     sendSelectDeselect(
       setACT,
+      setCheck,
+      setLoadingAction,
       action,
       xref,
       act,
@@ -202,33 +216,40 @@ const WeldProceduresCard = props => {
       position5,
       position6,
       act,
-      setLoadingState
+      selectPreviousState,
     );
   };
 
   return (
     <StyledTableRow>
-      <StyledTableCell align="left">
-        <FormControlLabel
-          control={
-            <CheckBox
-              checked={state.weldProcedureSelected}
-              onChange={handleChangeCheck("weldProcedureSelected")}
-              value="weldProcedureSelected"
-            />
-          }
-        />
-        <FormControlLabel
-          control={
-            <Switch
-              checked={state.weldProcedureSelected}
-              onChange={handleChangeCheck("weldProcedureSelected")}
-              color="primary"
-              value="weldProcedureSelected"
-            />
-          }
-        />
-      </StyledTableCell>
+      {loadingAction ? (
+        <StyledTableCell align="left">
+          <CircularProgress color="secondary" />
+        </StyledTableCell>
+      ) : (
+        <StyledTableCell align="left">
+          <FormControlLabel
+            control={
+              <CheckBox
+                checked={state.weldProcedureSelected}
+                onChange={handleSelectAction("weldProcedureSelected")}
+                value="weldProcedureSelected"
+              />
+            }
+          />
+          <FormControlLabel
+            control={
+              <Switch
+                checked={state.weldProcedureSelected}
+                onChange={handleSelectAction("weldProcedureSelected")}
+                color="primary"
+                value="weldProcedureSelected"
+              />
+            }
+          />
+        </StyledTableCell>
+      )}
+
       <StyledTableCell align="left">{act}</StyledTableCell>
       <StyledTableCell align="left">{techniqueSheet}</StyledTableCell>
       <StyledTableCell align="left">{revision}</StyledTableCell>

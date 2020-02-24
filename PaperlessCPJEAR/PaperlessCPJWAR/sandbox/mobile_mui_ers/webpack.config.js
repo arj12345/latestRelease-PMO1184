@@ -1,8 +1,8 @@
 const webpack = require('webpack')
 const path = require('path')
 // const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
-// const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
-const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
+const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
+// const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
 const WYNN_BASE = 'http://ah886223eb:7001/'
 const SPARE_BOX = 'http://ah935370eb:7001/'
 const CALLHANSBASE = 'http://ah886215eb:7001/'
@@ -45,7 +45,7 @@ module.exports = {
   mode: 'development',
   output: {
     path: path.resolve(__dirname, 'dist'),
-    publicPath: '/ERS/',
+    publicPath: '/PPLSCPJ/',
     filename: 'bundle.js'
   },
   plugins: [
@@ -55,7 +55,7 @@ module.exports = {
     contentBase: path.join(__dirname, 'dist'),
     hot: true,
     historyApiFallback: true,
-    publicPath: '/ERS/',
+    publicPath: '/PPLSCPJ/',
     proxy: {
       '/rest_ejb': {
         target: EBDT_BASE,
@@ -101,7 +101,7 @@ module.exports = {
           proxyRes.headers['authorization'] = proxyRes.headers['authorization'] && proxyRes.headers['authorization'].split(',')
         }
       },
-      '/ERS/rest': {
+      '/PPLSCPJ/rest': {
         target:SPARE_BOX,
         secure: false,
         changeOrigin: true,
@@ -123,9 +123,9 @@ module.exports = {
           proxyRes.headers['authorization'] = proxyRes.headers['authorization'] && proxyRes.headers['authorization'].split(',')
         }
       },
-      '/ERS/*': {
+      '/PPLSCPJ/*': {
         target: 'http://localhost:8080/',
-        pathRewrite: { '^/ERS/': '' }
+        pathRewrite: { '^/PPLSCPJ/': '' }
       }
     }
   },

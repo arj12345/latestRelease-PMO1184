@@ -47,7 +47,7 @@ export default function mechBCI(props){
                   <CustomLabelDataRow label="TC Joint Type" labelData={mechJoint.tcJointType}/>
                   <CustomLabelDataRow label="Fastener Lubricant" labelData={mechJoint.fastenerLubricant}/>
                   <CustomLabelDataRow label="O-Ring Lubricant" labelData={mechJoint.oRingLubricant}/>
-                  <CustomLabelDataRow label="ANAEROBIC COMP" labelData={mechJoint.anaerobicComp}/>
+                  <CustomLabelDataRow label="Anaerobic Comp" labelData={mechJoint.anaerobicComp}/>
                   <CustomLabelDataRow label="Ext. Thread Fastener" labelData={mechJoint.extThreadMember}/>
                   <CustomLabelDataRow label="Ext. Thread Fastener Quantity" labelData={mechJoint.extThreadMemberQty} />
                   <CustomLabelDataRow label="Int. Thread Fastener 1" labelData={mechJoint.intThreadMember1} />

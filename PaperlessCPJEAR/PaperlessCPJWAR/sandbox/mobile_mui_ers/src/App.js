@@ -26,6 +26,7 @@ class App extends React.Component {
       weldProcedures: null,
       //mech-bci
       mechJoint: null,
+      oqeData: null,
 
       firstName: null,
       lastName: null,
@@ -105,6 +106,15 @@ class App extends React.Component {
     }
   };
 
+  setOQEData = json =>{
+    
+    //OQE Fields
+    {
+      json.erssoOQEFieldList ? this.setState({ oqeData: json.erssoOQEFieldList }) : null;
+    }
+
+  }
+
   clearState = () => {
     //Clears out leftover data from the last xref
 
@@ -122,6 +132,8 @@ class App extends React.Component {
     this.setState({ routings: null });
     //Mech-BCI
     this.setState({ mechJoint: null });
+
+    this.setState({ oqeData: null });
 
     //SideNav info
     // this.setState({ xref: null });
@@ -141,12 +153,31 @@ class App extends React.Component {
       .then(response => {
         this.setXREFData(response.data);
         this.setState({ responseCode: response.status });
+        // this.setState({ errorOnXREFSearch: false });
+        // this.setState({ xrefLoading: false });
+        // this.setState({ xrefLoaded: true });
+      })
+      .catch(error => {
+        // console.log(error);
+        this.setState({ responseCode: error });
+        this.setState({ errorOnXREFSearch: true });
+        this.setState({ xrefLoaded: false });
+        this.setState({ xrefLoading: false });
+      });
+  }
+
+  fetchMyInfoOQE(getRoutingPathOQE) {
+    axios
+      .get(getRoutingPathOQE)
+      .then(response => {
+        this.setOQEData(response.data);
+        this.setState({ responseCode: response.status });
         this.setState({ errorOnXREFSearch: false });
         this.setState({ xrefLoading: false });
         this.setState({ xrefLoaded: true });
       })
       .catch(error => {
-        // console.log(error);
+        console.log(error);
         this.setState({ responseCode: error });
         this.setState({ errorOnXREFSearch: true });
         this.setState({ xrefLoaded: false });
@@ -172,7 +203,15 @@ class App extends React.Component {
 
     const getRoutingPath = EBDT_BASE + "/rest/ersso/" + this.state.xref;
 
+    const getRoutingPathOQE = EBDT_BASE + "/rest/ersso/signature/" + this.state.xref;
+
     this.fetchMyInfo(getRoutingPath);
+
+    this.fetchMyInfoOQE(getRoutingPathOQE);
+
+    // console.log('INFO: ' + this.state.Info);
+
+    // console.log('OQE: ' + this.state.oqeData);
     // event.preventDefault();
   }
 

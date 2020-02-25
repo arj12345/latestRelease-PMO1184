@@ -10,6 +10,7 @@ import Routings from "../components/routings/Routings";
 import SideNav from "../components/SideNav";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
+import SignFullScreenDialog from "../components/sign/SignFullScreenDialog";
 
 const goHome = () => {
   location.href = "./PPLSCPJ/";
@@ -24,7 +25,8 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
   const weldProceduresRef = useRef();
   const mechJointRef = useRef();
 
-
+  console.log(propsData.Info)
+  console.log(propsData.oqeData);
   
   if (propsData.errorOnXREFSearch) {
     return (
@@ -91,6 +93,9 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
           </Container>
         )}
       </Toolbar>
+      <Box style={{marginLeft: "10%"}}>
+        <SignFullScreenDialog oqeData={propsData.oqeData}/>
+      </Box>
     </>
   );
 }

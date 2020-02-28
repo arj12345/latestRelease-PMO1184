@@ -25,8 +25,9 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
   const weldProceduresRef = useRef();
   const mechJointRef = useRef();
 
-  console.log(propsData.Info)
+  // console.log(propsData.Info)
   console.log(propsData.oqeData);
+  console.log(propsData.xrefLoading);
   
   if (propsData.errorOnXREFSearch) {
     return (
@@ -93,9 +94,12 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
           </Container>
         )}
       </Toolbar>
+
+      {!propsData.oqeLoading ? (
       <Box style={{marginLeft: "10%"}}>
         <SignFullScreenDialog oqeData={propsData.oqeData}/>
       </Box>
+      ) : null}
     </>
   );
 }

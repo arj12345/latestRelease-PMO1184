@@ -1,5 +1,6 @@
 import React from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { Box, Grid, Container } from '@material-ui/core/';
+import { fade, makeStyles } from '@material-ui/core/styles';
 import Button from '@material-ui/core/Button';
 import Dialog from '@material-ui/core/Dialog';
 import ListItemText from '@material-ui/core/ListItemText';
@@ -17,10 +18,15 @@ import SaveIcon from '@material-ui/icons/Save';
 import SpeedDial from '@material-ui/lab/SpeedDial';
 import SpeedDialAction from '@material-ui/lab/SpeedDialAction';
 import EditOutlinedIcon from '@material-ui/icons/EditOutlined';
+import TextField from '@material-ui/core/TextField';
+import Radio from '@material-ui/core/Radio';
+import RadioGroup from '@material-ui/core/RadioGroup';
+import FormControlLabel from '@material-ui/core/FormControlLabel';
 
 const useStyles = makeStyles(theme => ({
   appBar: {
     position: 'relative',
+    backgroundColor: '#103859',
   },
   title: {
     marginLeft: theme.spacing(2),
@@ -32,6 +38,12 @@ const useStyles = makeStyles(theme => ({
     // flexGrow: 1,
     
   },
+  textFields: {
+    width: '20%'
+  },
+  commentField: {
+    width: '40%'
+  },
   speedDial: {
     position: 'fixed',
     bottom: theme.spacing(2),
@@ -40,21 +52,27 @@ const useStyles = makeStyles(theme => ({
     // marginTop: '50%',
     // marginBottom: '50%'
   },
+  icon: {
+    backgroundColor: '#103859',
+    '&:hover': {
+      backgroundColor: fade('#103859', 0.8)
+    }
+  }
 }));
 
 
 const Transition = React.forwardRef(function Transition(props, ref) {
-  return <Slide direction="up" ref={ref} {...props} />;
+  return <Slide direction='up' ref={ref} {...props} />;
 });
 
 export default function SignFullScreenDialog(props) {
   const classes = useStyles();
   const [open, setOpen] = React.useState(false);
   const [openSpeedDial, setOpenSpeedDial] = React.useState(false);
-  const [hidden, setHidden] = React.useState(false);
+  const [value, setValue] = React.useState('Sign');
 
-  const handleVisibility = () => {
-    setHidden(prevHidden => !prevHidden);
+  const handleChange = event => {
+    setValue(event.target.value);
   };
 
   const handleOpen = () => {
@@ -78,12 +96,56 @@ export default function SignFullScreenDialog(props) {
     { icon: <SaveIcon />, name: 'Kick' },
 ];
 
+const defaultValue = data =>{
+  if(data.value){
+    return data.value;
+  }
+  else{
+    return '';
+  }
+}
+
+const oqeFieldMap = data => {
+
+  if(data.required === 'F'){
+    return(<TextField className={classes.textFields}
+      inputProps={{ maxLength: data.length }}
+      margin='dense'
+      id={data.labelName}
+      label={data.labelName}
+      defaultValue={defaultValue(data)}
+      //fullWidth
+      variant='outlined'
+    />);
+  }
+  else if(data.required === 'T'){
+    return(<TextField className={classes.textFields}
+      required
+      inputProps={{ maxLength: data.length }}
+      margin='dense'
+      id={data.labelName}
+      label={data.labelName}
+      defaultValue={defaultValue(data)}
+      //fullWidth
+      variant='outlined'
+    />);
+  }
+  else{
+    return null;
+  }
+}
+
+const executeSign = () => {
+
+
+}
+
   return (
     <div>
-        <SpeedDial
-            ariaLabel="SpeedDial tooltip example"
+        <SpeedDial 
+            FabProps={{className: classes.icon}}
+            ariaLabel='SignOff'
             className={classes.speedDial}
-            hidden={hidden}
             icon={<EditOutlinedIcon />}
             onOpen={handleOpenSpeedDial}
             onClose={handleCloseSpeedDial}
@@ -103,40 +165,55 @@ export default function SignFullScreenDialog(props) {
       <Dialog fullScreen open={open} onClose={handleClose} TransitionComponent={Transition}>
         <AppBar className={classes.appBar}>
           <Toolbar>
-            <IconButton edge="start" color="inherit" onClick={handleClose} aria-label="close">
+            <IconButton edge='start' color='inherit' onClick={handleClose} aria-label='close'>
               <CloseIcon />
             </IconButton>
-            <Typography variant="h6" className={classes.title}>
-              Sign
+            <Typography variant='h6' className={classes.title}>
+              Sign record
             </Typography>
-            <Button autoFocus color="inherit" onClick={handleClose}>
-              EXECUTE SIGN
+            <Button autoFocus color='inherit' onClick={handleClose}>
+              <EditOutlinedIcon /> EXECUTE SIGN
             </Button>
           </Toolbar>
         </AppBar>
-        {/* <List>
-          <ListItem button>
-            <ListItemText primary="Phone ringtone" secondary="Titania" />
-          </ListItem>
-          <Divider />
-          <ListItem button>
-            <ListItemText primary="Default notification ringtone" secondary="Tethys" />
-          </ListItem>
-        </List> */}
-        {/* {props.oqeData.map(oqeData => (
-            <TextField
-              //required
-              //inputProps={{ maxLength: 2 }}
-              margin="dense"
-              //id="revision"
-              label={oqeData.name}
-              fullWidth
-            />
-            ))} */}
-        {/* <TextField>
 
+        <Container>
+        <RadioGroup aria-label='signoption' name='signoption' row={true} value={value} onChange={handleChange}>
+        <FormControlLabel value='Sign' control={<Radio color='primary'/>} label='Sign' />
+        <FormControlLabel value='Partial' control={<Radio color='primary'/>} label='Partial' />
+        </RadioGroup>
+
+        {value === 'Sign' ? (
+            <TextField className={classes.commentField}
+            inputProps={{ maxLength: 50 }}
+            margin='dense'
+            id='comments'
+            label='Comment'
+            //fullWidth
+            variant='outlined'
+            />):
+            (<TextField className={classes.commentField}
+            required
+            inputProps={{ maxLength: 50 }}
+            margin='dense'
+            id='comments'
+            label='Comment'
+            //fullWidth
+            variant='outlined'
+            />)}
+
+        {props.oqeData ? (
+
+            <div>
+            {props.oqeData.map(oqeData => (
+              oqeFieldMap(oqeData)
+            ))}
+            
+            </div>
           
-        </TextField> */}
+        ) : null}
+
+        </Container>
       </Dialog>
     </div>
   );

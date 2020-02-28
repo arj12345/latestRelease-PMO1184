@@ -33,6 +33,7 @@ class App extends React.Component {
       jobTitle: null,
 
       xrefLoading: false,
+      oqeLoading: false,
       xrefLoaded: false,
       errorOnXREFSearch: false,
       responseCode: "Unknown"
@@ -110,7 +111,7 @@ class App extends React.Component {
     
     //OQE Fields
     {
-      json.erssoOQEFieldList ? this.setState({ oqeData: json.erssoOQEFieldList }) : null;
+      json.oqeField ? this.setState({ oqeData: json.oqeField }) : null;
     }
 
   }
@@ -143,6 +144,8 @@ class App extends React.Component {
     this.setState({ rev: null });
     this.setState({ jointNum: null });
     this.setState({ nextJob: null });
+
+    //console.log(this.state.xrefLoading);
   };
 
   fetchMyInfo(getRoutingPath) {
@@ -153,9 +156,9 @@ class App extends React.Component {
       .then(response => {
         this.setXREFData(response.data);
         this.setState({ responseCode: response.status });
-        // this.setState({ errorOnXREFSearch: false });
-        // this.setState({ xrefLoading: false });
-        // this.setState({ xrefLoaded: true });
+        this.setState({ errorOnXREFSearch: false });
+        this.setState({ xrefLoading: false });
+        this.setState({ xrefLoaded: true });
       })
       .catch(error => {
         // console.log(error);
@@ -164,25 +167,29 @@ class App extends React.Component {
         this.setState({ xrefLoaded: false });
         this.setState({ xrefLoading: false });
       });
+
+      //console.log(this.state.xrefLoading);
   }
 
   fetchMyInfoOQE(getRoutingPathOQE) {
+    this.setState({ oqeLoading: true});
+
     axios
       .get(getRoutingPathOQE)
       .then(response => {
         this.setOQEData(response.data);
         this.setState({ responseCode: response.status });
         this.setState({ errorOnXREFSearch: false });
-        this.setState({ xrefLoading: false });
-        this.setState({ xrefLoaded: true });
+        this.setState({ oqeLoading: false });
       })
       .catch(error => {
         console.log(error);
         this.setState({ responseCode: error });
         this.setState({ errorOnXREFSearch: true });
-        this.setState({ xrefLoaded: false });
-        this.setState({ xrefLoading: false });
+        this.setState({ oqeLoading: false });
       });
+
+      //console.log(this.state.xrefLoading);
   }
 
   setLoadingState(loading) {
@@ -234,7 +241,7 @@ class App extends React.Component {
                 <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
                   <CircularProgress color="secondary" />
                 </Box>
-                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>/
                   Loading....
                 </Box>
               </Container>

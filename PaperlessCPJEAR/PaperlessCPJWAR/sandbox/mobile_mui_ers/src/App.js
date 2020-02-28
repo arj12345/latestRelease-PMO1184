@@ -1,4 +1,4 @@
-import { Box, CircularProgress, Container} from "@material-ui/core/";
+import { Box, CircularProgress, Container } from "@material-ui/core/";
 import axios from "axios";
 import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
@@ -14,7 +14,6 @@ import { EBDT_BASE } from "./Constants";
 
 const Home = lazy(() => import("./pages/Home"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
-const UserInfo = lazy(() => import("./components/UserInfo"));
 
 class App extends React.Component {
   constructor(props) {
@@ -47,28 +46,25 @@ class App extends React.Component {
   }
 
   componentDidMount() {
-    const userInformation = EBDT_BASE + "/rest_ejb/was.1/user/personInfo";
-    // const userInformation = "https://ebdtw-dev.ebnet.gdeb.com/rest_ejb/was.1/user/personInfo";
+    this.getUserInformation();
+  }
 
-    let self = this;
+  getUserInformation = () => {
+    const userInformation = EBDT_BASE + "/rest_ejb/was.1/user/personInfo";
 
     if (this.state.userInfoResponse == undefined) {
       axios
         .get(userInformation)
-        .then(function(response) {
+        .then(response => {
           // console.log(response);
-          self.setUserInformation(response.data);
+          this.setState({ firstName: response.data.givenname });
+          this.setState({ lastName: response.data.surname });
+          this.setState({ jobTitle: response.data.title });
         })
         .catch(function(error) {
           console.log(error);
         });
     }
-  }
-
-  setUserInformation = jsonData => {
-    this.setState({ firstName: jsonData.givenname });
-    this.setState({ lastName: jsonData.surname });
-    this.setState({ jobTitle: jsonData.title });
   };
 
   setXREFData = json => {
@@ -107,14 +103,12 @@ class App extends React.Component {
     }
   };
 
-  setOQEData = json =>{
-    
+  setOQEData = json => {
     //OQE Fields
     {
       json.oqeField ? this.setState({ oqeData: json.oqeField }) : null;
     }
-
-  }
+  };
 
   clearState = () => {
     //Clears out leftover data from the last xref
@@ -148,11 +142,13 @@ class App extends React.Component {
     //console.log(this.state.xrefLoading);
   };
 
-  fetchMyInfo(getRoutingPath) {
+  getXREFInformation() {
     this.clearState();
 
+    const url = EBDT_BASE + "/rest/ersso/" + this.state.xref;
+
     axios
-      .get(getRoutingPath)
+      .get(url)
       .then(response => {
         this.setXREFData(response.data);
         this.setState({ responseCode: response.status });
@@ -168,14 +164,17 @@ class App extends React.Component {
         this.setState({ xrefLoading: false });
       });
 
-      //console.log(this.state.xrefLoading);
+    //console.log(this.state.xrefLoading);
   }
 
-  fetchMyInfoOQE(getRoutingPathOQE) {
-    this.setState({ oqeLoading: true});
+  fetchMyInfoOQE() {
+    this.setState({ oqeLoading: true });
+
+    const url = EBDT_BASE + "/rest/ersso/signature/" + this.state.xref;
+
 
     axios
-      .get(getRoutingPathOQE)
+      .get(url)
       .then(response => {
         this.setOQEData(response.data);
         this.setState({ responseCode: response.status });
@@ -189,7 +188,7 @@ class App extends React.Component {
         this.setState({ oqeLoading: false });
       });
 
-      //console.log(this.state.xrefLoading);
+    //console.log(this.state.xrefLoading);
   }
 
   setLoadingState(loading) {
@@ -202,23 +201,11 @@ class App extends React.Component {
   }
 
   handleSubmit() {
-    // const xrefSearch = document.getElementById("xrefSearch").value;
 
-    // console.log("XREF to Search on " + xrefSearch)
+    this.getXREFInformation();
 
-    console.log("Handle Submission Called For XREF: " + this.state.xref);
+    this.fetchMyInfoOQE();
 
-    const getRoutingPath = EBDT_BASE + "/rest/ersso/" + this.state.xref;
-
-    const getRoutingPathOQE = EBDT_BASE + "/rest/ersso/signature/" + this.state.xref;
-
-    this.fetchMyInfo(getRoutingPath);
-
-    this.fetchMyInfoOQE(getRoutingPathOQE);
-
-    // console.log('INFO: ' + this.state.Info);
-
-    // console.log('OQE: ' + this.state.oqeData);
     // event.preventDefault();
   }
 
@@ -226,7 +213,7 @@ class App extends React.Component {
     if (event.keyCode === 13) {
       console.log("Enter Keyed In!!");
       const getRoutingPath = EBDT_BASE + "/rest/ersso/" + this.state.xref;
-      this.fetchMyInfo(getRoutingPath);
+      this.getXREFInformation(getRoutingPath);
       event.preventDefault();
     }
   }
@@ -241,8 +228,8 @@ class App extends React.Component {
                 <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
                   <CircularProgress color="secondary" />
                 </Box>
-                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>/
-                  Loading....
+                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                  / Loading....
                 </Box>
               </Container>
             </>

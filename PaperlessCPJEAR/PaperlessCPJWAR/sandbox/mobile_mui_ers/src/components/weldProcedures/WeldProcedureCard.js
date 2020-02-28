@@ -8,6 +8,9 @@ import TableRow from "@material-ui/core/TableRow";
 import axios from "axios";
 import React, { useState } from "react";
 import { EBDT_BASE } from "../../Constants";
+import CustomAlert from "../customShared/CustomAlert";
+
+const ErrorType = "ERROR";
 
 const CheckBox = withStyles({
   root: {
@@ -81,6 +84,9 @@ const sendSelectDeselect = (
   setACT,
   setCheck,
   setLoadingAction,
+  setShowAlert,
+  setStatus,
+  setMessage,
   action,
   xref,
   act,
@@ -131,26 +137,34 @@ const sendSelectDeselect = (
     .then(
       response => {
         console.log(response);
-        alert(response.data.status + ":  " + response.data.responseMsg);
+        // alert(response.data.status + ":  " + response.data.responseMsg);
 
         if (response.data.status.toUpperCase() == "SUCCESS") {
           // setLoadingState(false)
           act == "M" ? setACT("X") : act;
           act == "X" ? setACT("M") : act;
-          setLoadingAction(false)
+          setLoadingAction(false);
+
+          setStatus(response.data.status);
+          setMessage(response.data.responseMsg);
+          setShowAlert(true);
         } else {
           //If post failed set it back to the previous state it was at.
           setCheck({ weldProcedureSelected: selectPreviousState });
-          setLoadingAction(false)
+          setLoadingAction(false);
+
+          setStatus(ErrorType)  //Explicitely set status to ERROR in order for custom alert to render properly
+          setMessage(response.data.responseMsg);
+          setShowAlert(true);
         }
       },
       error => {
-        alert(error);
+        setStatus(ErrorType)  //Explicitely set status to ERROR in order for custom alert to render properly
+        setMessage(error);
+        setShowAlert(true);
         //If post failed set it back to the previous state it was at.
         setCheck({ weldProcedureSelected: selectPreviousState });
-        console.log(error);
-        setLoadingAction(false)
-
+        setLoadingAction(false);
       }
     );
 };
@@ -171,12 +185,14 @@ const WeldProceduresCard = props => {
     position5,
     position6,
     sql_org_valu,
+    activateSelect
   } = props;
 
   const classes = useStyles();
 
   //Upon Component Mounting initialize the Select Checkbox to the correct state from selected value of response.
-  const initialCheckBoxState = selected === "S" || selected === "M" ? true : false;
+  const initialCheckBoxState =
+    selected === "S" || selected === "M" ? true : false;
 
   const [state, setCheck] = useState({
     weldProcedureSelected: initialCheckBoxState
@@ -186,8 +202,12 @@ const WeldProceduresCard = props => {
 
   const [loadingAction, setLoadingAction] = useState(false);
 
-  const handleSelectAction = weldProcedureSelected => event => {
+  const [showAlert, setShowAlert] = useState(false);
 
+  const [alertStatus, setStatus] = useState(null);
+  const [alertMessage, setMessage] = useState(null);
+
+  const handleSelectAction = weldProcedureSelected => event => {
     setLoadingAction(true);
 
     setCheck({ ...state, [weldProcedureSelected]: event.target.checked });
@@ -201,6 +221,9 @@ const WeldProceduresCard = props => {
       setACT,
       setCheck,
       setLoadingAction,
+      setShowAlert,
+      setStatus,
+      setMessage,
       action,
       xref,
       act,
@@ -216,52 +239,53 @@ const WeldProceduresCard = props => {
       position5,
       position6,
       act,
-      selectPreviousState,
+      selectPreviousState
     );
   };
 
   return (
-    <StyledTableRow>
-      {loadingAction ? (
-        <StyledTableCell align="left">
-          <CircularProgress color="secondary" />
-        </StyledTableCell>
-      ) : (
-        <StyledTableCell align="left">
-          <FormControlLabel
-            control={
-              <CheckBox
-                checked={state.weldProcedureSelected}
-                onChange={handleSelectAction("weldProcedureSelected")}
-                value="weldProcedureSelected"
-              />
-            }
-          />
-          <FormControlLabel
-            control={
-              <Switch
-                checked={state.weldProcedureSelected}
-                onChange={handleSelectAction("weldProcedureSelected")}
-                color="primary"
-                value="weldProcedureSelected"
-              />
-            }
-          />
-        </StyledTableCell>
-      )}
+    <>
+      {showAlert ? (
+        <CustomAlert alertStatus={alertStatus} alertMessage={alertMessage} />
+      ) : null}
 
-      <StyledTableCell align="left">{act}</StyledTableCell>
-      <StyledTableCell align="left">{techniqueSheet}</StyledTableCell>
-      <StyledTableCell align="left">{revision}</StyledTableCell>
-      <StyledTableCell align="left">{electrode}</StyledTableCell>
-      <StyledTableCell align="left">{procedure}</StyledTableCell>
-      <StyledTableCell align="left">{position1}</StyledTableCell>
-      <StyledTableCell align="left">{position2}</StyledTableCell>
-      <StyledTableCell align="left">{position3}</StyledTableCell>
-      <StyledTableCell align="left">{position4}</StyledTableCell>
-      <StyledTableCell align="left">{position5}</StyledTableCell>
-      <StyledTableCell align="left">{position6}</StyledTableCell>
-    </StyledTableRow>
+      <StyledTableRow>
+        {loadingAction ? (
+          <StyledTableCell align="left">
+            <CircularProgress color="secondary" />
+          </StyledTableCell>
+        ) : (
+          <>
+            {activateSelect ? (
+              <StyledTableCell align="left">
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={state.weldProcedureSelected}
+                      onChange={handleSelectAction("weldProcedureSelected")}
+                      color="primary"
+                      value="weldProcedureSelected"
+                    />
+                  }
+                />
+              </StyledTableCell>
+            ) : null}
+          </>
+        )}
+
+        <StyledTableCell align="left">{act}</StyledTableCell>
+        <StyledTableCell align="left">{techniqueSheet}</StyledTableCell>
+        <StyledTableCell align="left">{revision}</StyledTableCell>
+        <StyledTableCell align="left">{electrode}</StyledTableCell>
+        <StyledTableCell align="left">{procedure}</StyledTableCell>
+        <StyledTableCell align="left">{position1}</StyledTableCell>
+        <StyledTableCell align="left">{position2}</StyledTableCell>
+        <StyledTableCell align="left">{position3}</StyledTableCell>
+        <StyledTableCell align="left">{position4}</StyledTableCell>
+        <StyledTableCell align="left">{position5}</StyledTableCell>
+        <StyledTableCell align="left">{position6}</StyledTableCell>
+      </StyledTableRow>
+    </>
   );
 };
 

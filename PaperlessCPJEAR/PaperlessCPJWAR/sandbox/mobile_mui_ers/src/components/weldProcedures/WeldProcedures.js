@@ -1,14 +1,17 @@
-import React from "react";
 import { Typography } from "@material-ui/core";
-import { Button, Divider, Grid } from "@material-ui/core/";
+import { Divider, Grid } from "@material-ui/core/";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
-import CallSplitIcon from "@material-ui/icons/CallSplit";
-import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import Fab from "@material-ui/core/Fab";
+import Tooltip from "@material-ui/core/Tooltip";
+import { Edit, MenuBook } from "@material-ui/icons/";
 import AccountTreeOutlinedIcon from "@material-ui/icons/AccountTreeOutlined";
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import React, { useState } from "react";
 import styled from "styled-components";
-import WeldProceduresTable from "./WeldProceduresTable";
 import AddWeldProcedure from "./AddWeldProcedure";
+import WeldProceduresTable from "./WeldProceduresTable";
+import { Link } from "react-router-dom";
 
 const UserInfoStyle = styled.a`
   font-family: Roboto;
@@ -16,36 +19,74 @@ const UserInfoStyle = styled.a`
   font-weight: 500;
 `;
 
-const WeldProcedures = ({ weldProcedures, xref, handleSubmit, setLoadingState}) => {
+const WeldProcedures = ({
+  weldProcedures,
+  xref,
+  handleSubmit,
+  setLoadingState
+}) => {
+  const [activateSelect, setSelect] = useState(false);
 
-  let title = "Weld Procedures";
+  const weldProceduresLength = weldProcedures ? weldProcedures.length : 0;
 
-  if (weldProcedures) {
-    title = "Weld Procedures (" + weldProcedures.length + ")";
-  }
+  const title = "Weld Procedures (" + weldProceduresLength + ")";
 
-  if (weldProcedures) {
-    return (
-      <>
-        <Divider />
-        <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-          <ExpansionPanelSummary
-            expandIcon={<ExpandMoreIcon style={{ color: "white" }} />}
-            style={{ backgroundColor: "#103859", color: "white" }}
-          >
-            <AccountTreeOutlinedIcon style={{ marginRight: "10px" }} />
-            <Typography variant="h6"> {title}</Typography>
-          </ExpansionPanelSummary>
+  return (
+    <>
+      <Divider />
+      <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
+        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+          <AccountTreeOutlinedIcon style={{ marginRight: "10px" }} />
+          <Typography variant="h6"> {title}</Typography>
+        </ExpansionPanelSummary>
+        {weldProcedures ? (
           <Grid container direction="column">
-            <WeldProceduresTable weldProcedures={weldProcedures} xref={xref} setLoadingState={setLoadingState}/>
+            {activateSelect ? (
+              <Grid container>
+                <Fab size="small" color="primary" aria-label="add">
+                  <Tooltip title="Turn OFF Edit Mode" placement="right" arrow>
+                    <MenuBook
+                      fontSize="small"
+                      onClick={() => setSelect(!activateSelect)}
+                    />
+                  </Tooltip>
+                </Fab>
+                {/* <Typography variant="h6">Done</Typography> */}
+              </Grid>
+            ) : (
+              <Grid container>
+                <Fab size="small" color="primary" aria-label="add">
+                  <Tooltip title="Turn ON Edit Mode" placement="right" arrow>
+                    <Edit
+                      fontSize="small"
+                      onClick={() => setSelect(!activateSelect)}
+                    />
+                  </Tooltip>
+                </Fab>
+                <Typography
+                  variant="h6"
+                  style={{ marginLeft: "10px", marginTop: "5px" }}
+                >
+                  Edit
+                </Typography>
+              </Grid>
+            )}
+            <WeldProceduresTable
+              weldProcedures={weldProcedures}
+              xref={xref}
+              setLoadingState={setLoadingState}
+              activateSelect={activateSelect}
+            />
           </Grid>
-            <AddWeldProcedure xref={xref} handleSubmit={handleSubmit} style={{ marginTop: "10px", marginBottom: "10px"}} />
-        </ExpansionPanel>
-      </>
-    );
-  } else {
-    return null;
-  }
+        ) : null}
+        <AddWeldProcedure
+          xref={xref}
+          handleSubmit={handleSubmit}
+          style={{ marginTop: "10px", marginBottom: "10px" }}
+        />
+      </ExpansionPanel>
+    </>
+  );
 };
 
 export default WeldProcedures;

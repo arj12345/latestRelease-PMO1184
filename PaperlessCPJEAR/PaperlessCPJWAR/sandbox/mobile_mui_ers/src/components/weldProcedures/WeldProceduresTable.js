@@ -11,16 +11,6 @@ import TableRow from "@material-ui/core/TableRow";
 import React, { useState } from "react";
 import WeldProcedureCard from "./WeldProcedureCard";
 
-const GreenCheckbox = withStyles({
-  root: {
-    color: green[400],
-    "&$checked": {
-      color: green[600]
-    }
-  },
-  checked: {}
-})(props => <Checkbox color="default" {...props} />);
-
 const StyledTableCell = withStyles(theme => ({
   head: {
     // backgroundColor: "#ECF0F1",
@@ -47,7 +37,7 @@ const useStyles = makeStyles({
 
 const WeldProceduresTable = (props) => {
 
-  const {weldProcedures, xref, setLoadingState} = props;
+  const {weldProcedures, xref, setLoadingState, activateSelect} = props;
  
   const classes = useStyles();
 
@@ -57,7 +47,9 @@ const WeldProceduresTable = (props) => {
       <Table>
         <TableHead>
           <TableRow>
-            <StyledTableCell align="left">Select</StyledTableCell>
+            {activateSelect ? (
+              <StyledTableCell align="left">Select/Deselect</StyledTableCell>
+              ):null}
             <StyledTableCell align="left">ACT</StyledTableCell>
             <StyledTableCell align="left">Technique Sheet</StyledTableCell>
             <StyledTableCell align="left">Rev</StyledTableCell>
@@ -90,6 +82,7 @@ const WeldProceduresTable = (props) => {
                 position6={weldProcedure.wp_pos6}
                 sql_org_valu={weldProcedure.sql_org_valu}
                 setLoadingState={setLoadingState}
+                activateSelect={activateSelect}
                 />
           ))}
         </TableBody>

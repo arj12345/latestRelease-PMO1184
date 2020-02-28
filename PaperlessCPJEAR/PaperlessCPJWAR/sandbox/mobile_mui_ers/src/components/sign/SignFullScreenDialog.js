@@ -22,6 +22,8 @@ import TextField from '@material-ui/core/TextField';
 import Radio from '@material-ui/core/Radio';
 import RadioGroup from '@material-ui/core/RadioGroup';
 import FormControlLabel from '@material-ui/core/FormControlLabel';
+import { EBDT_BASE } from "../../Constants";
+import axios from "axios";
 
 const useStyles = makeStyles(theme => ({
   appBar: {
@@ -70,6 +72,8 @@ export default function SignFullScreenDialog(props) {
   const [open, setOpen] = React.useState(false);
   const [openSpeedDial, setOpenSpeedDial] = React.useState(false);
   const [value, setValue] = React.useState('Sign');
+  const xref = props.xref;
+
 
   const handleChange = event => {
     setValue(event.target.value);
@@ -94,7 +98,7 @@ export default function SignFullScreenDialog(props) {
   const actions = [
     { icon: <FileCopyIcon />, name: 'Sign/Partial', onClick: handleOpen},
     { icon: <SaveIcon />, name: 'Kick' },
-];
+  ];
 
 const defaultValue = data =>{
   if(data.value){
@@ -135,10 +139,111 @@ const oqeFieldMap = data => {
   }
 }
 
-const executeSign = () => {
+const signoffPayLoad = (
+  signoffOption,
+  comment,
+  oqeList
+) => {
+  const payload = {
+    signoffOption: signoffOption,
+    comment: comment,
+    oqeFieldList: oqeList,
+  };
 
+  return payload;
+};
+
+const singleOQEPayload = (
+  labelName,
+  legacyName,
+  required,
+  value,
+  length,
+  sequence,
+) => {
+  const payload = {
+    labelName: labelName,
+    legacyName: legacyName,
+    required: required,
+    value: value,
+    length: length,
+    sequence: sequence,
+  };
+
+  return payload;
+
+};
+
+const createOQEList = data =>{
+
+  const labelName = data.labelName;
+  const legacyName = data.legacyName;
+  const required = data.required;
+  const value = document.getElementById(data.labelName).value;
+  const length = data.length;
+  const sequence = data.sequence;
+
+  const singleOQE = singleOQEPayload(labelName, legacyName, required, value, length, sequence);
+
+  return singleOQE;
+}
+
+const executeSign = () => {
+  if(props.oqeData){
+
+    const oqeList = props.oqeData.map(oqeData => (
+      createOQEList(oqeData)
+    ))
+
+    createSignoffPayload(oqeList)
+  }
 
 }
+
+  //Web Service call to attempt to add new weld procedure form 
+  const createSignoffPayload = oqeList => {
+
+    //setLoadingAction(true);
+
+    const postURL = EBDT_BASE + '/rest/ersso/signature/signoff/' + xref;
+
+    const signoffOption = value;
+    const comment = document.getElementById('comment').value;
+
+    //const oqeFieldList = oqeList;
+
+
+    axios
+      .post(
+        postURL,
+        JSON.stringify(
+          signoffPayLoad(
+            signoffOption,
+            comment,
+            oqeList,
+          )
+        ),
+        {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        }
+      )
+      .then(
+        response => {
+          console.log(response);
+          handleClose();     //Closes Weld Procedure Add Form
+          //setLoadingAction(false);
+          alert(response.data.status + ':  ' + response.data.responseMsg);
+          handleSubmit();
+        },
+        error => {
+          setLoadingAction(false);
+          alert(error.data.responseMsg);
+          console.log(error);
+        }
+      );
+  };
 
   return (
     <div>
@@ -171,7 +276,7 @@ const executeSign = () => {
             <Typography variant='h6' className={classes.title}>
               Sign record
             </Typography>
-            <Button autoFocus color='inherit' onClick={handleClose}>
+            <Button autoFocus color='inherit' onClick={executeSign}>
               <EditOutlinedIcon /> EXECUTE SIGN
             </Button>
           </Toolbar>
@@ -187,7 +292,7 @@ const executeSign = () => {
             <TextField className={classes.commentField}
             inputProps={{ maxLength: 50 }}
             margin='dense'
-            id='comments'
+            id='comment'
             label='Comment'
             //fullWidth
             variant='outlined'
@@ -196,7 +301,7 @@ const executeSign = () => {
             required
             inputProps={{ maxLength: 50 }}
             margin='dense'
-            id='comments'
+            id='comment'
             label='Comment'
             //fullWidth
             variant='outlined'

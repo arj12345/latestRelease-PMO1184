@@ -97,7 +97,7 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
 
       {!propsData.oqeLoading ? (
       <Box style={{marginLeft: "10%"}}>
-        <SignFullScreenDialog oqeData={propsData.oqeData}/>
+        <SignFullScreenDialog oqeData={propsData.oqeData} xref={propsData.xref}/>
       </Box>
       ) : null}
     </>

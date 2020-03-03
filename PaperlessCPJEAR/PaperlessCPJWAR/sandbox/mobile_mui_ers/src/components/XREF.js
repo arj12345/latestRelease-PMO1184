@@ -5,40 +5,41 @@ import InputLabel from "@material-ui/core/InputLabel";
 import OutlinedInput from "@material-ui/core/OutlinedInput";
 import SearchIcon from "@material-ui/icons/Search";
 import React from "react";
-import { Link } from "react-router-dom";
 import styled from "styled-components";
+import {HOMEPAGE_XREF_SEARCH_ID} from "../Constants";
+
 
 const Style = styled.div`
   font-family: Roboto;
   // background: white;
 `;
 
-const XREF = ({ propsData, handleChange, handleSubmit, handleKeyDown }) => {
+const XREF = ({ handleChange, handleXREFAction }) => {
   return (
     <>
-      
-    <Style>
-      <FormControl variant="outlined" >
-        <InputLabel style={{ color: "white"}}>XREF</InputLabel>
-        <OutlinedInput
-          // id="xrefSearch"
-          style={{ color: "white"}}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          style={{ color: "white"}}
-          endAdornment={
-            <InputAdornment position="end" style={{ color: "white"}}>
-              <IconButton edge="end" onClick={handleSubmit} style={{ color: "white"}}>
-                <Link to="/Dashboard">
-                  <SearchIcon style={{ color: "white"}}/>
-                </Link>
-              </IconButton>
-            </InputAdornment>
-          }
-          labelWidth={100}
+      <Style>
+        <FormControl variant="outlined">
+          <InputLabel style={{ color: "white" }}>XREF</InputLabel>
+          <OutlinedInput
+            style={{ color: "white" }}
+            onChange={handleChange}
+            onKeyDown={handleXREFAction}
+            style={{ color: "white" }}
+            endAdornment={
+              <InputAdornment position="end" style={{ color: "white" }}>
+                <IconButton
+                  edge="end"
+                  onClick={handleXREFAction}
+                  style={{ color: "white" }}
+                >
+                  <SearchIcon id={HOMEPAGE_XREF_SEARCH_ID} style={{ color: "white" }} />
+                </IconButton>
+              </InputAdornment>
+            }
+            labelWidth={100}
           />
-      </FormControl>
-          </Style>
+        </FormControl>
+      </Style>
     </>
   );
 };

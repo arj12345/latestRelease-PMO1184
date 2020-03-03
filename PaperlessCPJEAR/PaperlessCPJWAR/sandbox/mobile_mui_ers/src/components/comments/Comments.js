@@ -66,7 +66,7 @@ const Comments = props => {
       })
       .then(
         response => {
-          console.log(response);
+          // console.log(response);
   
           //If the submission of the comments was successful then reload dashboard xref value to show updated Comments List
           handleSubmit();

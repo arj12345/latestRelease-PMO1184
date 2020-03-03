@@ -40,9 +40,7 @@ class App extends React.Component {
 
     this.handleChange = this.handleChange.bind(this);
     this.handleSubmit = this.handleSubmit.bind(this);
-    this.handleKeyDown = this.handleKeyDown.bind(this);
     this.setLoadingState = this.setLoadingState.bind(this);
-    // this.fetchMyInfo = this.fetchMyInfo.bind(this);
   }
 
   componentDidMount() {
@@ -77,30 +75,19 @@ class App extends React.Component {
     this.setState({ jointNum: json.jointNum });
     this.setState({ nextJob: json.nextJob });
 
-    //xref Info section
-    {
-      json.Info ? this.setState({ Info: json.Info }) : null;
-    }
+    json.Info ? this.setState({ Info: json.Info }) : null;
 
-    //xref routings section
-    {
-      json.routings ? this.setState({ routings: json.routings }) : null;
-    }
+    //Routings
+    json.routings ? this.setState({ routings: json.routings }) : null;
 
-    //xref comments section
-    {
-      json.comments ? this.setState({ comments: json.comments }) : null;
-    }
+    //Comments
+    json.comments ? this.setState({ comments: json.comments }) : null;
 
     //Weld Procures
-    {
-      json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : null;
-    }
+    json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : null;
 
     //Mech-BCI
-    {
-      json.mechJoint ? this.setState({ mechJoint: json.mechJoint }) : null;
-    }
+    json.mechJoint ? this.setState({ mechJoint: json.mechJoint }) : null;
   };
 
   setOQEData = json => {
@@ -172,7 +159,6 @@ class App extends React.Component {
 
     const url = EBDT_BASE + "/rest/ersso/signature/" + this.state.xref;
 
-
     axios
       .get(url)
       .then(response => {
@@ -197,25 +183,18 @@ class App extends React.Component {
 
   handleChange(event) {
     this.setState({ xref: event.target.value });
-    // console.log(event.target.value);
+    console.log(event.target.value);
   }
 
   handleSubmit() {
+
+    console.log("Handle Submit Called: XREF " + this.state.xref)
 
     this.getXREFInformation();
 
     this.fetchMyInfoOQE();
 
     // event.preventDefault();
-  }
-
-  handleKeyDown(event) {
-    if (event.keyCode === 13) {
-      console.log("Enter Keyed In!!");
-      const getRoutingPath = EBDT_BASE + "/rest/ersso/" + this.state.xref;
-      this.getXREFInformation(getRoutingPath);
-      event.preventDefault();
-    }
   }
 
   render() {
@@ -229,7 +208,7 @@ class App extends React.Component {
                   <CircularProgress color="secondary" />
                 </Box>
                 <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-                  / Loading....
+                  Loading....
                 </Box>
               </Container>
             </>
@@ -240,7 +219,6 @@ class App extends React.Component {
               <Home
                 propsData={this.state}
                 handleChange={this.handleChange}
-                handleKeyDown={this.handleKeyDown}
                 handleSubmit={this.handleSubmit}
               />
             </Route>

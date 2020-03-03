@@ -6,6 +6,9 @@ export const SHIPYARD_SP_22_01_URL =
 
 export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electronic_Desktop_Help\\Mobile ERS Web App Training Guide.pdf"
 
+//Used to link to handleSubmit call on XREF search for Search ICON mouse click
+export const HOMEPAGE_XREF_SEARCH_ID = "HomeXREFSearchIconID"  
+
 export const EBDT_BASE = ''                                       //Local Testing
 // export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
 // const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE

@@ -26,8 +26,8 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
   const mechJointRef = useRef();
 
   // console.log(propsData.Info)
-  console.log(propsData.oqeData);
-  console.log(propsData.xrefLoading);
+  //console.log(propsData.oqeData);
+  //console.log(propsData.xrefLoading);
   
   if (propsData.errorOnXREFSearch) {
     return (
@@ -95,9 +95,9 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
         )}
       </Toolbar>
 
-      {!propsData.oqeLoading ? (
+      {!propsData.oqeLoading && !propsData.xrefLoading ? (
       <Box style={{marginLeft: "10%"}}>
-        <SignFullScreenDialog oqeData={propsData.oqeData} xref={propsData.xref}/>
+        <SignFullScreenDialog oqeData={propsData.oqeData} xref={propsData.xref} handleSubmit={handleSubmit} nextJob={propsData.nextJob}/>
       </Box>
       ) : null}
     </>

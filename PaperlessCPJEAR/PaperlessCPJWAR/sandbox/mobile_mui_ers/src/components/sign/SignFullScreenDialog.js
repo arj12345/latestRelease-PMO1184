@@ -24,6 +24,7 @@ import RadioGroup from '@material-ui/core/RadioGroup';
 import FormControlLabel from '@material-ui/core/FormControlLabel';
 import { EBDT_BASE } from "../../Constants";
 import axios from "axios";
+import CloudUploadIcon from '@material-ui/icons/CloudUpload';
 
 const useStyles = makeStyles(theme => ({
   appBar: {
@@ -73,6 +74,7 @@ export default function SignFullScreenDialog(props) {
   const [openSpeedDial, setOpenSpeedDial] = React.useState(false);
   const [value, setValue] = React.useState('Sign');
   const xref = props.xref;
+  const handleSubmit = props.handleSubmit;
 
 
   const handleChange = event => {
@@ -96,8 +98,8 @@ export default function SignFullScreenDialog(props) {
   };
 
   const actions = [
-    { icon: <FileCopyIcon />, name: 'Sign/Partial', onClick: handleOpen},
-    { icon: <SaveIcon />, name: 'Kick' },
+    { icon: <CloudUploadIcon />, name: 'Sign/Partial', onClick: handleOpen},
+    // { icon: <SaveIcon />, name: 'Kick' },
   ];
 
 const defaultValue = data =>{
@@ -139,15 +141,25 @@ const oqeFieldMap = data => {
   }
 }
 
+const oqeListPayload = (
+  oqeList
+) => {
+  const payload = {
+    oqeField: oqeList
+  }
+
+  return payload
+}
+
 const signoffPayLoad = (
   signoffOption,
   comment,
-  oqeList
+  oqeListPayload,
 ) => {
   const payload = {
     signoffOption: signoffOption,
     comment: comment,
-    oqeFieldList: oqeList,
+    oqeFieldList: oqeListPayload,
   };
 
   return payload;
@@ -193,15 +205,20 @@ const executeSign = () => {
 
     const oqeList = props.oqeData.map(oqeData => (
       createOQEList(oqeData)
-    ))
+    ));
 
-    createSignoffPayload(oqeList)
+    const oqeListPL = oqeListPayload(oqeList);
+
+    createSignoffPayload(oqeListPL);
+  }
+  else{
+    createSignoffPayload(null);
   }
 
 }
 
   //Web Service call to attempt to add new weld procedure form 
-  const createSignoffPayload = oqeList => {
+  const createSignoffPayload = oqeListPayloadArray => {
 
     //setLoadingAction(true);
 
@@ -220,7 +237,7 @@ const executeSign = () => {
           signoffPayLoad(
             signoffOption,
             comment,
-            oqeList,
+            oqeListPayloadArray,
           )
         ),
         {
@@ -232,13 +249,13 @@ const executeSign = () => {
       .then(
         response => {
           console.log(response);
-          handleClose();     //Closes Weld Procedure Add Form
           //setLoadingAction(false);
           alert(response.data.status + ':  ' + response.data.responseMsg);
           handleSubmit();
+          //handleClose(); 
         },
         error => {
-          setLoadingAction(false);
+          //setLoadingAction(false);
           alert(error.data.responseMsg);
           console.log(error);
         }
@@ -276,28 +293,37 @@ const executeSign = () => {
             <Typography variant='h6' className={classes.title}>
               Sign record
             </Typography>
+            {props.nextJob.trim() === 'COMPL' ? (
+            null
+            ) : (
             <Button autoFocus color='inherit' onClick={executeSign}>
               <EditOutlinedIcon /> EXECUTE SIGN
-            </Button>
+            </Button>)}
           </Toolbar>
         </AppBar>
 
         <Container>
+        {props.nextJob.trim() === 'COMPL' ? (
+        null
+        ) : (
         <RadioGroup aria-label='signoption' name='signoption' row={true} value={value} onChange={handleChange}>
         <FormControlLabel value='Sign' control={<Radio color='primary'/>} label='Sign' />
         <FormControlLabel value='Partial' control={<Radio color='primary'/>} label='Partial' />
-        </RadioGroup>
-
-        {value === 'Sign' ? (
-            <TextField className={classes.commentField}
+        </RadioGroup>)}
+        
+        {props.nextJob.trim() === 'COMPL' ? (
+            <Typography variant='h6' className={classes.title}>
+            This XREF is complete.
+            </Typography>
+            ): value === 'Sign' ?
+            (<TextField className={classes.commentField}
             inputProps={{ maxLength: 50 }}
             margin='dense'
             id='comment'
             label='Comment'
             //fullWidth
             variant='outlined'
-            />):
-            (<TextField className={classes.commentField}
+            />): <TextField className={classes.commentField}
             required
             inputProps={{ maxLength: 50 }}
             margin='dense'
@@ -305,7 +331,7 @@ const executeSign = () => {
             label='Comment'
             //fullWidth
             variant='outlined'
-            />)}
+            />}
 
         {props.oqeData ? (
 

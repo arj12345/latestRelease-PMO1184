@@ -1,13 +1,12 @@
-import { Divider, Grid } from "@material-ui/core/";
+import { Grid } from "@material-ui/core/";
+import { green, red } from "@material-ui/core/colors";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import { makeStyles } from "@material-ui/core/styles";
+import { Close, DoneOutline } from "@material-ui/icons/";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import CustomLabelDataRow from "../customShared/CustomLabelDataRow";
-import { red, green } from "@material-ui/core/colors";
-import { Check, DoneOutline, Close, ThumbDown, ThumbUp } from "@material-ui/icons/";
-
 import "./RoutingCard.css";
 
 const useStyles = makeStyles(theme => ({
@@ -64,89 +63,88 @@ const RoutingCard = ({ operation, status, dateCompleted, signatures }) => {
     }
   }
 
-  // if (signatures) {
   return (
     <>
-      {/* <Grid item style={{ marginTop: "10px" }}> */}
-        <Divider />
-        <ExpansionPanel style={{ marginTop: "10px", marginBottom: "0px"}}>
-          <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-            <Grid container item xs={12}>
-              {status == "S" ? (
-                <Grid item xs={1}>
-                  <DoneOutline style={{ color: green[500] }} />
-                </Grid>
-              ) : (
-                <Grid item xs={1}>
-                  <Close style={{ color: red[500] }} />
-                </Grid>
-              )}
-              <Grid item xs={3}>
-                <font className="emphasize">
-                  <b>{operation}</b>
+      <ExpansionPanel style={{ marginTop: "10px" }}>
+        <ExpansionPanelSummary
+          style={{ minHeight: "80px" }}
+          expandIcon={<ExpandMoreIcon />}
+        >
+          <Grid container item xs={12}>
+            {status == "S" ? (
+              <Grid item xs={1}>
+                <DoneOutline style={{ color: green[500] }} />
+              </Grid>
+            ) : (
+              <Grid item xs={1}>
+                <Close style={{ color: red[500] }} />
+              </Grid>
+            )}
+            <Grid item xs={3}>
+              <font className="emphasize">
+                <b>{operation}</b>
+              </font>
+            </Grid>
+            <Grid item xs={1}>
+              <font className="emphasize">Status: {status}</font>
+            </Grid>
+            {dateCompleted ? (
+              <Grid item xs={2}>
+                <font className="extraDetails">
+                  Date Completed: {dateCompleted}
                 </font>
               </Grid>
-              <Grid item xs={1}>
-                <font className="emphasize">Status: {status}</font>
-              </Grid>
-              {dateCompleted ? (
-                <Grid item xs={2}>
-                  <font className="extraDetails">
-                    Date Completed: {dateCompleted}
-                  </font>
-                </Grid>
-              ) : null}
-              {/* Not sure why there two status values coming back from the webservice response, TODO: followup
+            ) : null}
+            {/* Not sure why there two status values coming back from the webservice response, TODO: followup
               <Grid item xs={1}>
               <font className="extraDetails">Status: {sigStatus}</font>
             </Grid> */}
-              {name ? (
-                <Grid item xs={2}>
-                  <font className="extraDetails">Username: {name}</font>
-                </Grid>
-              ) : null}
+            {name ? (
+              <Grid item xs={2}>
+                <font className="extraDetails">Username: {name}</font>
+              </Grid>
+            ) : null}
 
-              {/* Not sure why there two status values coming back from the webservice response, TODO: followup
+            {/* Not sure why there two status values coming back from the webservice response, TODO: followup
               {date ? (
                 <Grid item xs={1}>
                   <font className="extraDetails">Date: {date}</font>
                 </Grid>
               ) : null} */}
-              {badge ? (
-                <Grid item xs={1}>
-                  <font className="extraDetails">Badge: {badge}</font>
-                </Grid>
-              ) : null}
-            </Grid>
-          </ExpansionPanelSummary>
+            {badge ? (
+              <Grid item xs={1}>
+                <font className="extraDetails">Badge: {badge}</font>
+              </Grid>
+            ) : null}
+          </Grid>
+        </ExpansionPanelSummary>
 
-          {oqeSize > 0 ? (
+        {/* {oqeSize > 0 ? (
             <Grid item xs={12}>
               <font className="additionalInfo">Number of OQE's: {oqeSize}</font>
             </Grid>
-          ) : null}
-          <Grid item xs={12}>
-            <Grid container item xs={12} spacing={1}>
-              {oqes.map((oqe, index) => (
-                <Grid key={index} item xs={3}>
-                  <CustomLabelDataRow
-                    key={index}
-                    label={oqe.labelName}
-                    labelData={oqe.value}
-                  />
-                </Grid>
-              ))}
-            </Grid>
+          ) : null} */}
+        <Grid item xs={12}>
+          <Grid container item xs={12} spacing={1}>
+            {oqes.map((oqe, index) => (
+              <Grid key={index} item xs={3}>
+                <CustomLabelDataRow
+                  key={index}
+                  label={oqe.labelName}
+                  labelData={oqe.value}
+                />
+              </Grid>
+            ))}
           </Grid>
-          <Grid item xs={12}>
-            <CustomLabelDataRow
-              label="Additional Information"
-              labelData={additionalInformation}
-              hideIfEmpty="true"
-            />
-          </Grid>
-        </ExpansionPanel>
-      {/* </Grid> */}
+        </Grid>
+        <Grid item xs={12} style={{ marginTop: "10px", marginBottom: "10px" }}>
+          <CustomLabelDataRow
+            label="Additional Information"
+            labelData={additionalInformation}
+            hideIfEmpty="true"
+          />
+        </Grid>
+      </ExpansionPanel>
     </>
   );
 };

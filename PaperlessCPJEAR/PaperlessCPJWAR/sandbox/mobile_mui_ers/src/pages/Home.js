@@ -35,14 +35,11 @@ const Home = props => {
 
   const handleXREFAction = event => {
 
-    // console.log("KeyDown Entered:" + event.mouseDown)
-    console.log(event.target.id + " Fired!!");
+    console.log(event.target.id + " action event fired!");
 
+    //Event keyCode 13 is for Keyboard ENTER key, HOMEPAGE_XREF_SEARCH_ID is unique id for mouse click on the search XREF Icon
     if (event.keyCode === 13 || event.target.id === HOMEPAGE_XREF_SEARCH_ID) {
-      // console.log("Enter Keyed In!!");
-
       props.handleSubmit();
-
       history.push("/Dashboard");
     }
   };
@@ -71,7 +68,6 @@ const Home = props => {
 
       <Grid container justify="center" style={{ paddingTop: "15px" }}>
         <XREF
-          propsData={props.propsData}
           handleChange={props.handleChange}
           handleXREFAction={handleXREFAction}
         />

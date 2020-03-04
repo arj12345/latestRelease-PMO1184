@@ -6,8 +6,7 @@ import OutlinedInput from "@material-ui/core/OutlinedInput";
 import SearchIcon from "@material-ui/icons/Search";
 import React from "react";
 import styled from "styled-components";
-import {HOMEPAGE_XREF_SEARCH_ID} from "../Constants";
-
+import { HOMEPAGE_XREF_SEARCH_ID } from "../Constants";
 
 const Style = styled.div`
   font-family: Roboto;
@@ -24,7 +23,7 @@ const XREF = ({ handleChange, handleXREFAction }) => {
             style={{ color: "white" }}
             onChange={handleChange}
             onKeyDown={handleXREFAction}
-            style={{ color: "white" }}
+            // defaultValue={"Test Default XREF"}
             endAdornment={
               <InputAdornment position="end" style={{ color: "white" }}>
                 <IconButton
@@ -32,7 +31,10 @@ const XREF = ({ handleChange, handleXREFAction }) => {
                   onClick={handleXREFAction}
                   style={{ color: "white" }}
                 >
-                  <SearchIcon id={HOMEPAGE_XREF_SEARCH_ID} style={{ color: "white" }} />
+                  <SearchIcon
+                    id={HOMEPAGE_XREF_SEARCH_ID}
+                    style={{ color: "white" }}
+                  />
                 </IconButton>
               </InputAdornment>
             }

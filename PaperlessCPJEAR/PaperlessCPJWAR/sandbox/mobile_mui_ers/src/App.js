@@ -183,12 +183,11 @@ class App extends React.Component {
 
   handleChange(event) {
     this.setState({ xref: event.target.value });
-    console.log(event.target.value);
+    // console.log(event.target.value);
   }
 
   handleSubmit() {
-
-    console.log("Handle Submit Called: XREF " + this.state.xref)
+    // console.log("Handle Submit Called: XREF " + this.state.xref);
 
     this.getXREFInformation();
 
@@ -199,21 +198,21 @@ class App extends React.Component {
 
   render() {
     return (
-      <Router>
-        <Suspense
-          fallback={
-            <>
-              <Container fixed maxWidth="xl">
-                <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-                  <CircularProgress color="secondary" />
-                </Box>
-                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-                  Loading....
-                </Box>
-              </Container>
-            </>
-          }
-        >
+        <Router>
+          <Suspense
+            fallback={
+              <>
+                <Container fixed maxWidth="xl">
+                  <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+                    <CircularProgress color="secondary" />
+                  </Box>
+                  <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                    Loading....
+                  </Box>
+                </Container>
+              </>
+            }
+          >
           <Switch>
             <Route path="/PPLSCPJ/">
               <Home
@@ -230,8 +229,8 @@ class App extends React.Component {
               />
             </Route>
           </Switch>
-        </Suspense>
-      </Router>
+          </Suspense>
+        </Router>
     );
   }
 }

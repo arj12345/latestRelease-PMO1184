@@ -111,10 +111,11 @@ const defaultValue = data =>{
   }
 }
 
-const oqeFieldMap = data => {
+const oqeFieldMap = (data, index) => {
 
   if(data.required === 'F'){
     return(<TextField className={classes.textFields}
+      key={index}
       inputProps={{ maxLength: data.length }}
       margin='dense'
       id={data.labelName}
@@ -127,6 +128,7 @@ const oqeFieldMap = data => {
   else if(data.required === 'T'){
     return(<TextField className={classes.textFields}
       required
+      key={index}
       inputProps={{ maxLength: data.length }}
       margin='dense'
       id={data.labelName}
@@ -336,8 +338,8 @@ const executeSign = () => {
         {props.oqeData ? (
 
             <div>
-            {props.oqeData.map(oqeData => (
-              oqeFieldMap(oqeData)
+            {props.oqeData.map((oqeData, index) => (
+              oqeFieldMap(oqeData, index)
             ))}
             
             </div>

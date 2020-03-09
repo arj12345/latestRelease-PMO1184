@@ -258,7 +258,7 @@ const executeSign = () => {
         },
         error => {
           //setLoadingAction(false);
-          alert(error.data.responseMsg);
+          alert(error);
           console.log(error);
         }
       );

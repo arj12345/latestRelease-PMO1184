@@ -1,7 +1,7 @@
 const webpack = require('webpack')
 const path = require('path')
-// const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
-const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
+ const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
+//const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
 // const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
 const WYNN_BASE = 'http://ah886223eb:7001/'
 const SPARE_BOX = 'http://ah935370eb:7001/'
@@ -66,6 +66,11 @@ module.exports = {
         onProxyRes: proxyRes => {
           proxyRes.headers['www-authenticate'] = proxyRes.headers['www-authenticate'] && proxyRes.headers['www-authenticate'].split(',')
           proxyRes.headers['authorization'] = proxyRes.headers['authorization'] && proxyRes.headers['authorization'].split(',')
+        },
+        onProxyReq: proxyReq => {
+          if (proxyReq.getHeader('Origin')) {
+            proxyReq.removeHeader('Origin');
+          }
         }
       },
       '/ersso': {
@@ -77,6 +82,11 @@ module.exports = {
         onProxyRes: proxyRes => {
           proxyRes.headers['www-authenticate'] = proxyRes.headers['www-authenticate'] && proxyRes.headers['www-authenticate'].split(',')
           proxyRes.headers['authorization'] = proxyRes.headers['authorization'] && proxyRes.headers['authorization'].split(',')
+        },
+        onProxyReq: proxyReq => {
+          if (proxyReq.getHeader('Origin')) {
+            proxyReq.removeHeader('Origin');
+          }
         }
       },
       '/rest/ersso/': {
@@ -88,6 +98,11 @@ module.exports = {
         onProxyRes: proxyRes => {
           proxyRes.headers['www-authenticate'] = proxyRes.headers['www-authenticate'] && proxyRes.headers['www-authenticate'].split(',')
           proxyRes.headers['authorization'] = proxyRes.headers['authorization'] && proxyRes.headers['authorization'].split(',')
+        },
+        onProxyReq: proxyReq => {
+          if (proxyReq.getHeader('Origin')) {
+            proxyReq.removeHeader('Origin');
+          }
         }
       },
       '/rest': {
@@ -99,6 +114,11 @@ module.exports = {
         onProxyRes: proxyRes => {
           proxyRes.headers['www-authenticate'] = proxyRes.headers['www-authenticate'] && proxyRes.headers['www-authenticate'].split(',')
           proxyRes.headers['authorization'] = proxyRes.headers['authorization'] && proxyRes.headers['authorization'].split(',')
+        },
+        onProxyReq: proxyReq => {
+          if (proxyReq.getHeader('Origin')) {
+            proxyReq.removeHeader('Origin');
+          }
         }
       },
       '/PPLSCPJ/rest': {
@@ -110,6 +130,11 @@ module.exports = {
         onProxyRes: proxyRes => {
           proxyRes.headers['www-authenticate'] = proxyRes.headers['www-authenticate'] && proxyRes.headers['www-authenticate'].split(',')
           proxyRes.headers['authorization'] = proxyRes.headers['authorization'] && proxyRes.headers['authorization'].split(',')
+        },
+        onProxyReq: proxyReq => {
+          if (proxyReq.getHeader('Origin')) {
+            proxyReq.removeHeader('Origin');
+          }
         }
       },
       '/EQServiceApp': {
@@ -121,6 +146,11 @@ module.exports = {
         onProxyRes: proxyRes => {
           proxyRes.headers['www-authenticate'] = proxyRes.headers['www-authenticate'] && proxyRes.headers['www-authenticate'].split(',')
           proxyRes.headers['authorization'] = proxyRes.headers['authorization'] && proxyRes.headers['authorization'].split(',')
+        },
+        onProxyReq: proxyReq => {
+          if (proxyReq.getHeader('Origin')) {
+            proxyReq.removeHeader('Origin');
+          }
         }
       },
       '/PPLSCPJ/*': {

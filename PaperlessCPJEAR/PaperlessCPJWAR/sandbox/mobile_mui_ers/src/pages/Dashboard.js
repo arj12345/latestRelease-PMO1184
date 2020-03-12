@@ -2,7 +2,7 @@ import { Toolbar } from "@material-ui/core";
 import { Box, CircularProgress, Container } from "@material-ui/core/";
 import Home from "@material-ui/icons/Home";
 import React, { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useHistory} from "react-router-dom";
 import Comments from "../components/comments/Comments";
 import Information from "../components/importantInfo/Information";
 import MechBCI from "../components/mechBCI/MechBCI";
@@ -25,9 +25,13 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
   const weldProceduresRef = useRef();
   const mechJointRef = useRef();
 
-  // console.log(propsData.Info)
-  //console.log(propsData.oqeData);
-  //console.log(propsData.xrefLoading);
+  const history = useHistory();
+
+  console.log("Routed to DashBoard Component")
+  console.log(history)
+  // console.log(propsData)
+  // console.log(propsData.oqeData);
+  // console.log(propsData.xrefLoading);
   
   if (propsData.errorOnXREFSearch) {
     return (

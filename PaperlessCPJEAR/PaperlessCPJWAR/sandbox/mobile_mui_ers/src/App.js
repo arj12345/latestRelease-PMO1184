@@ -1,8 +1,10 @@
 import { Box, CircularProgress, Container } from "@material-ui/core/";
 import axios from "axios";
 import React, { lazy, Suspense } from "react";
-import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
+import { BrowserRouter as Router, Redirect, Route, Switch } from "react-router-dom";
 import { EBDT_BASE } from "./Constants";
+import Home from "./pages/Home";
+import Dashboard from "./pages/Dashboard";
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -12,8 +14,8 @@ import { EBDT_BASE } from "./Constants";
 //     )
 // );
 
-const Home = lazy(() => import("./pages/Home"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
+// const Home = lazy(() => import("./pages/Home"));
+// const Dashboard = lazy(() => import("./pages/Dashboard"));
 
 class App extends React.Component {
   constructor(props) {
@@ -214,20 +216,29 @@ class App extends React.Component {
             }
           >
           <Switch>
-            <Route path="/PPLSCPJ/">
-              <Home
-                propsData={this.state}
-                handleChange={this.handleChange}
-                handleSubmit={this.handleSubmit}
-              />
-            </Route>
-            <Route path="/Dashboard">
+            <Route
+              path="/"
+              exact
+              render={props => (
+                <Home
+                //  {...props}
+                  propsData={this.state}
+                  handleChange={this.handleChange}
+                  handleSubmit={this.handleSubmit}
+                />
+              )}
+            />
+            <Route path="/Dashboard" 
+            exact 
+            render={props => (
               <Dashboard
-                propsData={this.state}
-                handleSubmit={this.handleSubmit}
-                setLoadingState={this.setLoadingState}
+              //  {...props}
+               propsData={this.state}
+               handleSubmit={this.handleSubmit}
+               setLoadingState={this.setLoadingState}
               />
-            </Route>
+            )}            />
+            <Redirect to="/" />
           </Switch>
           </Suspense>
         </Router>

@@ -76,6 +76,8 @@ export default function SignFullScreenDialog(props) {
   const xref = props.xref;
   const handleSubmit = props.handleSubmit;
 
+  const nextJobTrimmed = props.nextJob ? props.nextJob.trim() : null;
+
 
   const handleChange = event => {
     setValue(event.target.value);
@@ -295,7 +297,7 @@ const executeSign = () => {
             <Typography variant='h6' className={classes.title}>
               Sign record
             </Typography>
-            {props.nextJob.trim() === 'COMPL' ? (
+            {nextJobTrimmed === 'COMPL' ? (
             null
             ) : (
             <Button autoFocus color='inherit' onClick={executeSign}>
@@ -305,7 +307,7 @@ const executeSign = () => {
         </AppBar>
 
         <Container>
-        {props.nextJob.trim() === 'COMPL' ? (
+        {nextJobTrimmed === 'COMPL' ? (
         null
         ) : (
         <RadioGroup aria-label='signoption' name='signoption' row={true} value={value} onChange={handleChange}>
@@ -313,7 +315,7 @@ const executeSign = () => {
         <FormControlLabel value='Partial' control={<Radio color='primary'/>} label='Partial' />
         </RadioGroup>)}
         
-        {props.nextJob.trim() === 'COMPL' ? (
+        {nextJobTrimmed === 'COMPL' ? (
             <Typography variant='h6' className={classes.title}>
             This XREF is complete.
             </Typography>

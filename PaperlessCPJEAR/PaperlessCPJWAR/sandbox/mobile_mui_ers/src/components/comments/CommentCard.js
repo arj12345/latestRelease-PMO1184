@@ -45,7 +45,7 @@ const CommentCard = ({sequence, name, badge, dept, date, comment }) => {
 
   if (dept) {
     //If dept is not empty prefix with 'D'
-    department = "D" + dept;
+    department =  "Department: " + dept;
   }
 
   if (badge) {
@@ -55,6 +55,7 @@ const CommentCard = ({sequence, name, badge, dept, date, comment }) => {
 
   return (
     <>
+      <Divider />
       <Box p={1}>
         <Grid container className={classes.root} alignItems="flex-start">
           <Grid item>
@@ -72,7 +73,7 @@ const CommentCard = ({sequence, name, badge, dept, date, comment }) => {
               spacing={2}
               direction="column"
             >
-              <Grid container direction="row" spacing={2}>
+              <Grid container direction="row" spacing={2} style={{ marginTop: "5px"}}>
                 <Grid item>
                   <font className="nameSG">
                     <b>{name}</b>
@@ -81,7 +82,7 @@ const CommentCard = ({sequence, name, badge, dept, date, comment }) => {
 
                 <Grid item>
                   <font className="badgeSG">
-                    {badgeLabel} {department}
+                    {badgeLabel}  &nbsp;&nbsp;&nbsp;  {department}
                   </font>
                 </Grid>
               </Grid>

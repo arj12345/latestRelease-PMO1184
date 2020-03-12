@@ -33,6 +33,10 @@ const Home = props => {
 
   const history = useHistory();
 
+  console.log("Routed to Compnent HOME")
+
+  console.log(history)
+
   const handleXREFAction = event => {
 
     console.log(event.target.id + " action event fired!");
@@ -40,7 +44,9 @@ const Home = props => {
     //Event keyCode 13 is for Keyboard ENTER key, HOMEPAGE_XREF_SEARCH_ID is unique id for mouse click on the search XREF Icon
     if (event.keyCode === 13 || event.target.id === HOMEPAGE_XREF_SEARCH_ID) {
       props.handleSubmit();
+      console.log(history)
       history.push("/Dashboard");
+      console.log("AFter push " + history)
     }
   };
 

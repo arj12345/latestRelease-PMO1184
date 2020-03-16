@@ -11,6 +11,7 @@ import SideNav from "../components/SideNav";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import SignFullScreenDialog from "../components/sign/SignFullScreenDialog";
+import ERSAlerts from "../components/alerts/ERSAlerts";
 
 const goHome = () => {
   location.href = "./PPLSCPJ/";
@@ -104,6 +105,8 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
         <SignFullScreenDialog oqeData={propsData.oqeData} xref={propsData.xref} handleSubmit={handleSubmit} nextJob={propsData.nextJob}/>
       </Box>
       ) : null}
+
+      <ERSAlerts />
     </>
   );
 }

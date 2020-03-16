@@ -9,6 +9,8 @@ import axios from "axios";
 import React, { useState } from "react";
 import { EBDT_BASE } from "../../Constants";
 import CustomAlert from "../customShared/CustomAlert";
+import {SUCCESS, WARNING, ERROR} from "../alerts/notifier";
+import notify from "../alerts/notifier";
 
 const ErrorType = "ERROR";
 
@@ -146,24 +148,33 @@ const sendSelectDeselect = (
           setLoadingAction(false);
 
           setStatus(response.data.status);
-          setMessage(response.data.responseMsg);
-          setShowAlert(true);
+          // setMessage(response.data.responseMsg);
+          // setShowAlert(true);
+          notify(response.data.responseMsg, SUCCESS);
+
         } else {
           //If post failed set it back to the previous state it was at.
           setCheck({ weldProcedureSelected: selectPreviousState });
           setLoadingAction(false);
 
-          setStatus(ErrorType)  //Explicitely set status to ERROR in order for custom alert to render properly
-          setMessage(response.data.responseMsg);
-          setShowAlert(true);
+          // setStatus(ErrorType)  //Explicitely set status to ERROR in order for custom alert to render properly
+          // setMessage(response.data.responseMsg);
+
+          notify(response.data.responseMsg, ERROR);
+
+
+          // setShowAlert(true);
         }
       },
       error => {
-        setStatus(ErrorType)  //Explicitely set status to ERROR in order for custom alert to render properly
-        setMessage(error);
-        setShowAlert(true);
+        // setStatus(ErrorType)  //Explicitely set status to ERROR in order for custom alert to render properly
+        // setMessage(error);
+        // setShowAlert(true);
         //If post failed set it back to the previous state it was at.
         setCheck({ weldProcedureSelected: selectPreviousState });
+        notify(error.toString(), ERROR);
+
+
         setLoadingAction(false);
       }
     );
@@ -245,9 +256,9 @@ const WeldProceduresCard = props => {
 
   return (
     <>
-      {showAlert ? (
+      {/* {showAlert ? (
         <CustomAlert alertStatus={alertStatus} alertMessage={alertMessage} />
-      ) : null}
+      ) : null} */}
 
       <StyledTableRow>
         {loadingAction ? (

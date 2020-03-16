@@ -5,9 +5,10 @@ import ListItemText from "@material-ui/core/ListItemText";
 import Menu from "@material-ui/core/Menu";
 import MenuItem from "@material-ui/core/MenuItem";
 import { withStyles } from "@material-ui/core/styles";
-import Help from "@material-ui/icons/Help";
+import Help from "@material-ui/icons/HelpOutline";
 import PictureAsPdf from "@material-ui/icons/PictureAsPdf";
 import React from "react";
+import IconButton from '@material-ui/core/IconButton';
 import {
   GDEB_ERROR_MESSAGE,
   SHIPYARD_SP_22_01_URL,
@@ -45,7 +46,7 @@ const StyledMenuItem = withStyles(theme => ({
   }
 }))(MenuItem);
 
-export default function CustomizedMenus() {
+export default function HelpERS() {
   const [anchorEl, setAnchorEl] = React.useState(null);
 
   const handleClick = event => {
@@ -80,7 +81,7 @@ export default function CustomizedMenus() {
 
   return (
     <div>
-      <Button
+      {/* <Button
         aria-controls="customized-menu"
         aria-haspopup="true"
         variant="contained"
@@ -89,7 +90,17 @@ export default function CustomizedMenus() {
       >
         Help
         <Help />
-      </Button>
+      </Button> */}
+      <IconButton 
+        aria-controls="customized-menu"
+        //aria-haspopup="true"
+        variant="contained"
+        //color="primary"
+        style={{color: '#ffffff'}}
+        onClick={handleClick}
+      >
+        <Help />
+      </IconButton>
       <StyledMenu
         id="customized-menu"
         anchorEl={anchorEl}

@@ -32,6 +32,7 @@ import Feather from '../images/Feather.svg';
 import Grid from "@material-ui/core/Grid";
 import scrollToComponent from 'react-scroll-to-component';
 import { Link } from "react-router-dom";
+import HelpERS from "./HelpERS";
 
 const drawerWidth = 474;
 const drawerWidthClosed = 158;
@@ -76,6 +77,7 @@ const useStyles = makeStyles(theme => ({
       duration: theme.transitions.duration.enteringScreen,
     }),
     overflowX: 'hidden',
+    lineHeight: '2.55'
   },
   drawerClose: {
     backgroundColor: '#103859',
@@ -117,6 +119,7 @@ const useStyles = makeStyles(theme => ({
     fontSize: '28px',
     fontWeight: '400',
     color: '#ffffff',
+    textAlign: 'center'
   },
 }));
 
@@ -148,6 +151,7 @@ export default function SideNav(props) {
                 <Typography className={classes.titleStyle} align = "left">
                 MOBILE ERS
                 </Typography>
+                <HelpERS align = "right" />
                 </Toolbar>
                 </div>);
     }
@@ -271,7 +275,7 @@ export default function SideNav(props) {
     }
     if(index === 3){
       return (
-        <ListItem button key={text}>
+        <ListItem button key={text} onClick={() => scrollToComponent(weldProceduresRef.current, {align: 'top'})}>
             <ListItemIcon className={classes.iconColors}>
               <AccountTreeOutlinedIcon />
             </ListItemIcon>

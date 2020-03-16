@@ -12,6 +12,8 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import axios from "axios";
 import { EBDT_BASE } from "../../Constants";
 import CommentCard from "./CommentCard";
+import { SUCCESS, WARNING, ERROR } from "../alerts/notifier";
+import notify from "../alerts/notifier";
 
 const Comments = props => {
   const { comments, xref, handleSubmit } = props;
@@ -44,20 +46,20 @@ const Comments = props => {
       badge: "",
       dept: ""
     };
-  
+
     return payload;
   };
-  
+
   //Web Service call to attempt to add new weld procedure form
   const addNewComment = (xref, handleSubmit) => {
     console.log("Send Comment->" + xref);
-  
+
     openLoadingDialog(true);
-  
+
     const newCommentsEntry = document.getElementById("newCommentsEntry").value;
-  
+
     const postCommentURL = EBDT_BASE + "/rest/ersso/comments/add/" + xref;
-  
+
     axios
       .post(postCommentURL, JSON.stringify(commentPayLoad(newCommentsEntry)), {
         headers: {
@@ -67,14 +69,21 @@ const Comments = props => {
       .then(
         response => {
           // console.log(response);
-  
-          //If the submission of the comments was successful then reload dashboard xref value to show updated Comments List
-          handleSubmit();
-          closeLoadingDialog();
+          if (response.data.status.toUpperCase() == "SUCCESS") {
+            notify(response.data.responseMsg, SUCCESS);
+
+            //If the submission of the comments was successful then reload dashboard xref value to show updated Comments List
+            handleSubmit();
+            closeLoadingDialog();
+          } else {
+            closeLoadingDialog();
+            notify(response.data.responseMsg, ERROR);
+            console.log(error);
+          }
         },
         error => {
           closeLoadingDialog();
-          alert(error);
+          notify(error.toString(), ERROR);
           console.log(error);
         }
       );
@@ -84,16 +93,18 @@ const Comments = props => {
   if (loadingAction) {
     return (
       <>
-      <Dialog
-        open={open}
-        onClose={closeLoadingDialog}
-        aria-labelledby="form-dialog-title"
-      >
-        <DialogTitle id="form-dialog-title">... Adding New Comment</DialogTitle>
-        <DialogContent>
-          <CircularProgress color="primary" />
-        </DialogContent>
-      </Dialog>
+        <Dialog
+          open={open}
+          onClose={closeLoadingDialog}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogTitle id="form-dialog-title">
+            ... Adding New Comment
+          </DialogTitle>
+          <DialogContent>
+            <CircularProgress color="primary" />
+          </DialogContent>
+        </Dialog>
       </>
     );
   }

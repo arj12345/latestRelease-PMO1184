@@ -12,7 +12,10 @@ import CustomAlert from "../customShared/CustomAlert";
 import {SUCCESS, WARNING, ERROR} from "../alerts/notifier";
 import notify from "../alerts/notifier";
 
-const ErrorType = "ERROR";
+const MANUAL_WP_SELECT = "M";
+const MANUAL_WP_DESLECTED = "X";
+const AWPPS_WP_SELECT = "S";
+const AWPPS_WP_DESELECTED = "";
 
 const CheckBox = withStyles({
   root: {
@@ -86,9 +89,6 @@ const sendSelectDeselect = (
   setACT,
   setCheck,
   setLoadingAction,
-  setShowAlert,
-  setStatus,
-  setMessage,
   action,
   xref,
   act,
@@ -105,7 +105,6 @@ const sendSelectDeselect = (
   position6,
   sql_org_valu,
   selectPreviousState,
-  setLoadingState
 ) => {
   const postURL =
     EBDT_BASE + "/rest/ersso/weldprocedure/set/" + xref + "/" + action;
@@ -142,39 +141,25 @@ const sendSelectDeselect = (
         // alert(response.data.status + ":  " + response.data.responseMsg);
 
         if (response.data.status.toUpperCase() == "SUCCESS") {
-          // setLoadingState(false)
-          act == "M" ? setACT("X") : act;
-          act == "X" ? setACT("M") : act;
-          setLoadingAction(false);
+          act == MANUAL_WP_SELECT ? setACT(MANUAL_WP_DESLECTED) : act;
+          act == MANUAL_WP_DESLECTED ? setACT(MANUAL_WP_SELECT) : act;
 
-          setStatus(response.data.status);
-          // setMessage(response.data.responseMsg);
-          // setShowAlert(true);
+          act == AWPPS_WP_SELECT ? setACT(AWPPS_WP_DESELECTED) : act;
+          act == AWPPS_WP_DESELECTED ? setACT(AWPPS_WP_SELECT) : act;
+          setLoadingAction(false);
           notify(response.data.responseMsg, SUCCESS);
 
         } else {
           //If post failed set it back to the previous state it was at.
           setCheck({ weldProcedureSelected: selectPreviousState });
           setLoadingAction(false);
-
-          // setStatus(ErrorType)  //Explicitely set status to ERROR in order for custom alert to render properly
-          // setMessage(response.data.responseMsg);
-
           notify(response.data.responseMsg, ERROR);
-
-
-          // setShowAlert(true);
         }
       },
       error => {
-        // setStatus(ErrorType)  //Explicitely set status to ERROR in order for custom alert to render properly
-        // setMessage(error);
-        // setShowAlert(true);
         //If post failed set it back to the previous state it was at.
         setCheck({ weldProcedureSelected: selectPreviousState });
         notify(error.toString(), ERROR);
-
-
         setLoadingAction(false);
       }
     );
@@ -203,7 +188,7 @@ const WeldProceduresCard = props => {
 
   //Upon Component Mounting initialize the Select Checkbox to the correct state from selected value of response.
   const initialCheckBoxState =
-    selected === "S" || selected === "M" ? true : false;
+    selected === AWPPS_WP_SELECT || selected === MANUAL_WP_SELECT ? true : false;
 
   const [state, setCheck] = useState({
     weldProcedureSelected: initialCheckBoxState
@@ -212,11 +197,6 @@ const WeldProceduresCard = props => {
   const [act, setACT] = useState(selected);
 
   const [loadingAction, setLoadingAction] = useState(false);
-
-  const [showAlert, setShowAlert] = useState(false);
-
-  const [alertStatus, setStatus] = useState(null);
-  const [alertMessage, setMessage] = useState(null);
 
   const handleSelectAction = weldProcedureSelected => event => {
     setLoadingAction(true);
@@ -232,9 +212,6 @@ const WeldProceduresCard = props => {
       setACT,
       setCheck,
       setLoadingAction,
-      setShowAlert,
-      setStatus,
-      setMessage,
       action,
       xref,
       act,
@@ -256,10 +233,6 @@ const WeldProceduresCard = props => {
 
   return (
     <>
-      {/* {showAlert ? (
-        <CustomAlert alertStatus={alertStatus} alertMessage={alertMessage} />
-      ) : null} */}
-
       <StyledTableRow>
         {loadingAction ? (
           <StyledTableCell align="left">

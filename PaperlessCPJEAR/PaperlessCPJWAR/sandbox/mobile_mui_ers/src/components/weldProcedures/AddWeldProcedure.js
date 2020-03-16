@@ -9,6 +9,8 @@ import DialogTitle from "@material-ui/core/DialogTitle";
 import { EBDT_BASE } from "../../Constants";
 import { CircularProgress } from "@material-ui/core/";
 import axios from "axios";
+import { SUCCESS, WARNING, ERROR } from "../alerts/notifier";
+import notify from "../alerts/notifier";
 
 const AddWeldProcedure = props => {
   const [open, setOpen] = useState(false);
@@ -55,9 +57,8 @@ const AddWeldProcedure = props => {
     return payload;
   };
 
-  //Web Service call to attempt to add new weld procedure form 
+  //Web Service call to attempt to add new weld procedure form
   const addWeldProcedure = () => {
-
     setLoadingAction(true);
 
     const postURL = EBDT_BASE + "/rest/ersso/weldprocedure/add/" + xref;
@@ -99,15 +100,22 @@ const AddWeldProcedure = props => {
       .then(
         response => {
           console.log(response);
-          handleClose();     //Closes Weld Procedure Add Form
-          setLoadingAction(false);
-          alert(response.data.status + ":  " + response.data.responseMsg);
-          handleSubmit();
+
+          if (response.data.status.toUpperCase() == "SUCCESS") {
+            handleClose(); //Closes Weld Procedure Add Form
+            setLoadingAction(false);
+            notify(response.data.responseMsg, SUCCESS);
+            handleSubmit();
+          } else {
+            handleClose(); //Closes Weld Procedure Add Form
+            setLoadingAction(false);
+            notify(response.data.responseMsg, ERROR);
+          }
         },
         error => {
-          setLoadingAction(false);
-          alert(error.data.responseMsg);
           console.log(error);
+          setLoadingAction(false);
+          notify(error.toString(), ERROR);
         }
       );
   };

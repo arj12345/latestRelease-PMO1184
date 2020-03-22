@@ -26,15 +26,15 @@ const ERSAlerts = () => {
   const [message, setMessage] = useState("");
 
   //Default State wil be Information
-  const [severityState, setSeverity] = React.useState(INFORMATION); 
+  const [severityState, setSeverity] = useState(INFORMATION);
 
   const openSnackbar = ({ message, severity }) => {
     setMessage(message);
 
     if (severity) {
-      setSeverity(severity);  //Set Severity level if given one
+      setSeverity(severity); //Set Severity level if given one
     } else {
-      setSeverity(INFORMATION);  //Default
+      setSeverity(INFORMATION); //Default
     }
     setOpen(true);
   };

@@ -198,7 +198,12 @@ class App extends React.Component {
     // event.preventDefault();
   }
 
+  // shouldComponentUpdate() {
+  //   return false
+  // }
+
   render() {
+
     return (
         <Router>
           <Suspense

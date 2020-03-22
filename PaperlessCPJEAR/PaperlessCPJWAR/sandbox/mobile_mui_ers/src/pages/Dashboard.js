@@ -12,6 +12,8 @@ import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import SignFullScreenDialog from "../components/sign/SignFullScreenDialog";
 import ERSAlerts from "../components/alerts/ERSAlerts";
+import { SUCCESS, WARNING, ERROR } from "../components/alerts/notifier";
+import notify from "../components/alerts/notifier";
 
 const goHome = () => {
   location.href = "./PPLSCPJ/";

@@ -5,8 +5,8 @@ import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
-import RoutingsTable from "../customShared/RoutingsTable";
-import PrepAndShowRoutingsTable from "../customShared/PrepAndShowRoutingsTable";
+import RoutingsTable from "./RoutingsTable";
+import PrepAndShowRoutingsTable from "./PrepAndShowRoutingsTable";
 import RoutingsTableFixedSize from "./RoutingsTableFixedSize";
 import RoutingCard from "./RoutingCard";
 

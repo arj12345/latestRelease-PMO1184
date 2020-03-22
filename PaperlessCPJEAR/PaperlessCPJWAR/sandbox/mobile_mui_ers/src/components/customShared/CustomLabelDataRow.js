@@ -5,20 +5,9 @@ import Grid from "@material-ui/core/Grid";
 import Box from "@material-ui/core/Box";
 
 const CustomLabelDataRow = ({ label, labelData, hideIfEmpty }) => {
-  
   const BLANK = "--";
 
-  let labelDataValue = BLANK; //Default this value to [BLANK]  if it is empty
-
-  // console.log({ label });
-  // console.log({ labelData });
-  // console.log({ hideIfEmpty });
-  // console.log(labelDataValue);
-  // console.log(BLANK);
-
-  if (labelData) {
-    labelDataValue = labelData;
-  }
+  const labelDataValue = labelData ? labelData : BLANK;
 
   if (labelDataValue === BLANK && hideIfEmpty) {
     //If data is empty AND hideIfEmpty prop is defined then don't show anything.
@@ -29,15 +18,38 @@ const CustomLabelDataRow = ({ label, labelData, hideIfEmpty }) => {
   } else {
     return (
       <>
-        {/* <br /> */}
         <Box p={1.2}>
-          <Grid container direction="row" spacing={2}>
-            <CustomLabel label={label} />
-            <Box p={1}>
-              <Typography variant="h6" color="primary">
+          <Grid container>
+            <Grid item>
+              <CustomLabel label={label} />
+            </Grid>
+            <Grid item alignContent="center" alignItems="center">
+              {/* <Typography
+                style={{
+                  fontSize: "16px",
+                  marginLeft: "10px",
+                  marginBlockStart: "0em",
+                  marginBlockEnd: "0em",
+                  marginInlineStart: "0px",
+                  marginInlineEnd: "0px",
+                }}
+              > */}
+              <div
+                style={{
+                  fontFamily: "Roboto",
+                  fontSize: "16px",
+                  marginTop: "7px",
+                  marginLeft: "10px",
+                  // marginBlockStart: "0em",
+                  // marginBlockEnd: "0em",
+                  // marginInlineStart: "0px",
+                  // marginInlineEnd: "0px",
+                }}
+              >
                 {labelDataValue}
-              </Typography>
-            </Box>
+                </div>
+              {/* </Typography> */}
+            </Grid>
           </Grid>
         </Box>
       </>

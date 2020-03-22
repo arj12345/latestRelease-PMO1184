@@ -1,6 +1,6 @@
 import React from "react";
-import CustomLabelDataRow from "./CustomLabelDataRow";
-import ERSTables from "./ERSTables";
+import RoutingsOQERow from "./RoutingsOQERow";
+import ERSTables from "../customShared/ERSTables";
 
 const propTypes = {};
 const defaultProps = {};
@@ -59,7 +59,7 @@ const getOQEDetails = oqesMap => {
   if (oqesMap) {
     oqesMap.map((oqe, index) => {
       oqeStringBuffer.push(
-        <CustomLabelDataRow
+        <RoutingsOQERow
           key={index}
           label={oqe.labelName}
           labelData={oqe.value}

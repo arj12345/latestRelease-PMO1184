@@ -9,7 +9,7 @@
   </welcome-file-list>
 	
 	<security-role>
-		<role-name>eDT_ViewOnly</role-name>
+		<role-name>negotiateAdminRole</role-name>
 	</security-role>
 	
 	
@@ -37,7 +37,7 @@
 		</web-resource-collection>
 		
 		<auth-constraint>
-			<role-name>eDT_ViewOnly</role-name>
+			<role-name>negotiateAdminRole</role-name>
 		</auth-constraint> 
 		<user-data-constraint>
 			<!-- In production environment it is advised to set the guarantee as CONFIDENTIAL -->

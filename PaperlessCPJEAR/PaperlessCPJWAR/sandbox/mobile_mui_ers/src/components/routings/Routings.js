@@ -38,27 +38,8 @@ const Routings = ({ routings }) => {
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
         {routings ? (
-          <Grid container direction="column">
-            {routings.map((routing, index) => (
-              <RoutingCard
-                key={index}
-                operation={routing.operation}
-                status={routing.status}
-                dateCompleted={routing.dateCompleted}
-                signatures={routing.signatures}
-              />
-            ))}
-
-            {/* Table #1 with OQE's fitting into table Cell */}
-            <RoutingsTable headings={routingsTableHeader} map={routings} />
-
-            {/* Table #2 with OQE details showing up as popup dialog */}
-            <RoutingsTableFixedSize headings={routingsTableHeader} map={routings} />
-
-            {/* Table #3 with OQE details showing up as details expanded underneath */}
-            <PrepAndShowRoutingsTable routings={routings}/>
-          </Grid>
-        ) : null}
+          <PrepAndShowRoutingsTable routings={routings} />
+        ):null}
       </ExpansionPanel>
     </>
   );

@@ -56,10 +56,10 @@ const ERSTables = ({ tableTitle, header, rows, detailsTT }) => {
       options={{
         paging: false,
         toolbar: true,
-        showTitle: true,
-        draggable: true,
-        // tableLayout: "fixed",
-        search: true
+        showTitle: false,
+        draggable: false,
+        sorting: false,
+        search: true,
       }}
       detailPanel={[
         {

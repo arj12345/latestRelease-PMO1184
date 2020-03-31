@@ -7,22 +7,21 @@ import Typography from "@material-ui/core/Typography";
 import Home from "@material-ui/icons/Home";
 import React from "react";
 import HelpERS from "./HelpERS";
-import XREFNavBar from "./XREFNavBar";
 
 const useStyles = makeStyles(theme => ({
   rootDivider: {
-    width: 'fit-content',
+    width: "fit-content",
     border: `1px solid ${theme.palette.divider}`,
     borderRadius: theme.shape.borderRadius,
     backgroundColor: theme.palette.background.paper,
     // color: theme.palette.text.secondary,
-    color: 'red',
-    '& svg': {
-      margin: theme.spacing(9),
+    color: "red",
+    "& svg": {
+      margin: theme.spacing(9)
     },
-    '& hr': {
-      margin: theme.spacing(9, 9.5),
-    },
+    "& hr": {
+      margin: theme.spacing(9, 9.5)
+    }
   },
   root: {
     flexGrow: 1
@@ -101,32 +100,25 @@ export default function MMAPNavigationBar() {
 
   return (
     // <div className={classes.root}>
-      <AppBar position="static">
-        <Toolbar>
-          <Typography
-            className={classes.title}
-            variant="h6"
-            noWrap
-            align="left"
+    <AppBar position="static">
+      <Toolbar>
+        <Typography className={classes.title} variant="h6" noWrap align="left">
+          General Dynamics Electric Boat  - MMAP Next Generation
+          <IconButton
+            // edge="start"
+            className={classes.menuButton}
+            color="inherit"
+            aria-label="open drawer"
+            onClick={goHome}
           >
-            General Dynamics Electric Boat
-            <IconButton
-              // edge="start"
-              className={classes.menuButton}
-              color="inherit"
-              aria-label="open drawer"
-              onClick={goHome}
-            >
-              <Home />
-            </IconButton>
-          </Typography>
-          <XREFNavBar />
-          {/* <div className={classes.rootDivider}> */}
-          <Divider orientation="vertical" className={classes.divStyle}/>
-          {/* </div> */}
-          <HelpERS />
-        </Toolbar>
-      </AppBar>
+            <Home />
+          </IconButton>
+        </Typography>
+
+        <Divider orientation="vertical" className={classes.divStyle} />
+        <HelpERS />
+      </Toolbar>
+    </AppBar>
     // </div>
   );
 }

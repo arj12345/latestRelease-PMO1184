@@ -222,7 +222,7 @@ class App extends React.Component {
           >
           <Switch>
             <Route
-              path="/"
+              path="/PPLSCPJ"
               exact
               render={props => (
                 <Home

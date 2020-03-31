@@ -1,63 +1,70 @@
-import BottomNavigation from '@material-ui/core/BottomNavigation';
-import BottomNavigationAction from '@material-ui/core/BottomNavigationAction';
-import { makeStyles } from '@material-ui/core/styles';
-import AcUnit from '@material-ui/icons/AcUnit';
-import Android from '@material-ui/icons/Android';
-import Apple from '@material-ui/icons/Apple';
-import DirectionsBike from '@material-ui/icons/DirectionsBike';
-import InsertEmoticon from '@material-ui/icons/InsertEmoticon';
+import BottomNavigation from "@material-ui/core/BottomNavigation";
+import BottomNavigationAction from "@material-ui/core/BottomNavigationAction";
+import { makeStyles } from "@material-ui/core/styles";
+import Android from "@material-ui/icons/Android";
+import Apple from "@material-ui/icons/Apple";
+import DirectionsBike from "@material-ui/icons/DirectionsBike";
 import React from "react";
 import { BrowserRouter as Router, Link, Route, Switch, useParams, useRouteMatch } from "react-router-dom";
-import JointHulls from './components/JointHulls';
-import WorkOrders from './components/WorkOrders';
-import XREF from './components/XREF';
-import CPJHome from './pages/CPJHome';
-import HomeLandingPage from './pages/HomeLandingPage';
-import MaterialUIExamples from './pages/MaterialUIExamples';
-
+import JointHulls from "./components/JointHulls";
+import WorkOrders from "./components/WorkOrders";
+import CPJJointHullsTablePage from "./components/CPJJointHullsTablePage";
+import WorkOrdersPage from "./components/WorkOrdersPage";
+import CPJHome from "./pages/CPJHome";
+import HomeLandingPage from "./pages/HomeLandingPage";
+import MaterialUIExamples from "./pages/MaterialUIExamples";
 
 const useStyles = makeStyles({
   root: {
-    width: 777,
-  },
+    width: 777
+  }
 });
 
 export default function Home() {
   const classes = useStyles();
-  const [value, setValue] = React.useState('recents');
+  const [value, setValue] = React.useState("recents");
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
   };
 
   return (
-
     <Router>
+      <BottomNavigation
+        value={value}
+        onChange={handleChange}
+        className={classes.root}
+        showLabels
+      >
+        <BottomNavigationAction
+          component={Link}
+          to="/JITWorkOrders"
+          label="JIT Work Orders"
+          value="JITWorkOrders"
+          icon={<Android />}
+        />
 
-      <BottomNavigation value={value} onChange={handleChange} className={classes.root} showLabels>
-        <BottomNavigationAction component={Link} to="/mobileERS" label="Mobile ERS" value="mobileERS" icon={<Android />}  />
-        <BottomNavigationAction component={Link} to="/mobileMMAP" label="Mobile MMAP" value="mobileMMAP" icon={<Apple />} />
-        <BottomNavigationAction component={Link} to="/mobileCPJ" label="Mobile CPJ" value="mobileCPJ" icon={<InsertEmoticon />} showLabel={false}/>
-        <BottomNavigationAction component={Link} to="/subRoutes" label="SubRoutes" value="subRoutes" icon={<AcUnit />}  />
-        <BottomNavigationAction component={Link} to="/muiExamples" label="Material UI" value="muiExamples" icon={<DirectionsBike />}  />
+        <BottomNavigationAction
+          component={Link}
+          to="/AutoCPJJointHulls"
+          label="Auto-CPJ Joint Hulls"
+          value="AutoCPJJointHulls"
+          icon={<Apple />}
+        />
+        <BottomNavigationAction
+          component={Link}
+          to="/muiExamples"
+          label="Material UI PlayGround"
+          value="muiExamples"
+          icon={<DirectionsBike />}
+        />
       </BottomNavigation>
 
       <div>
-        {/* <ul>
-          <li>
-            <Link to="/">Home</Link>
-          </li>
-          <li>
-            <Link to="/about">About</Link>
-          </li>
-          <li>
-            <Link to="/topics">Topics</Link>
-          </li>
-        </ul> */}
-
         <Switch>
-          <Route path="/mobileERS">
-            <XREF />
+          <Route path="/JITWorkOrders">
+            {/* <XREF /> */}
+            <WorkOrdersPage />
           </Route>
           <Route path="/mobileMMAP">
             <JointHulls />
@@ -73,6 +80,9 @@ export default function Home() {
           </Route>
           <Route path="/muiExamples">
             <MaterialUIExamples />
+          </Route>
+          <Route path="/AutoCPJJointHulls">
+            <CPJJointHullsTablePage />
           </Route>
           <Route path="/">
             <HomeLandingPage />
@@ -95,9 +105,7 @@ function Topics() {
           <Link to={`${match.url}/components`}>Components</Link>
         </li>
         <li>
-          <Link to={`${match.url}/props-v-state`}>
-            Props v. State
-          </Link>
+          <Link to={`${match.url}/props-v-state`}>Props v. State</Link>
         </li>
       </ul>
 

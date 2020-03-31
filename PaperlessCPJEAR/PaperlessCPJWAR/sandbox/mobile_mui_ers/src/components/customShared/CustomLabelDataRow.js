@@ -23,7 +23,7 @@ const CustomLabelDataRow = ({ label, labelData, hideIfEmpty }) => {
             <Grid item>
               <CustomLabel label={label} />
             </Grid>
-            <Grid item alignContent="center" alignItems="center">
+            <Grid item>
               {/* <Typography
                 style={{
                   fontSize: "16px",

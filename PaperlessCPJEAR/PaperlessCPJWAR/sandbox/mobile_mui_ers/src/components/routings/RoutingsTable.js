@@ -1,11 +1,11 @@
-import React, { Component } from "react";
 import { withStyles } from "@material-ui/core";
+import Paper from "@material-ui/core/Paper";
 import Table from "@material-ui/core/Table";
+import TableBody from "@material-ui/core/TableBody";
+import TableCell from "@material-ui/core/TableCell";
 import TableHead from "@material-ui/core/TableHead";
 import TableRow from "@material-ui/core/TableRow";
-import TableCell from "@material-ui/core/TableCell";
-import TableBody from "@material-ui/core/TableBody";
-import Paper from "@material-ui/core/Paper";
+import React, { Component } from "react";
 
 const styles = theme => ({
   root: {
@@ -30,16 +30,13 @@ const getOQEData = oqesMap => {
     });
   }
 
-  console.log(oqeStringBuffer);
-
   return oqeStringBuffer;
 };
 
 const createRoutingsRows = routingsMap => {
   let routingsRows = [];
 
-  console.log("Routing Rows");
-  console.log(routingsMap);
+  // console.log(routingsMap);
 
   routingsMap.map(routing => {
     if (routing.signatures) {
@@ -91,7 +88,7 @@ class RoutingsTable extends Component {
             </TableRow>
           </TableHead>
           <TableBody>
-            {rowsTest.map((row, index)=> (
+            {rowsTest.map((row, index) => (
               <TableRow key={index}>
                 {row.cells.map((cell, index) => (
                   <TableCell key={index} style={{ minWidth: "110px" }}>

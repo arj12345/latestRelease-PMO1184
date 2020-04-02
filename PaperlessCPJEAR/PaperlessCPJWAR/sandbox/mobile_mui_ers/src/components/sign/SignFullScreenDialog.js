@@ -75,6 +75,7 @@ export default function SignFullScreenDialog(props) {
   const [value, setValue] = React.useState('Sign');
   const xref = props.xref;
   const handleSubmit = props.handleSubmit;
+  const openCloseSignDrawer = props.openCloseSignDrawer;
 
   const nextJobTrimmed = props.nextJob ? props.nextJob.trim() : null;
 
@@ -101,6 +102,7 @@ export default function SignFullScreenDialog(props) {
 
   const actions = [
     { icon: <CloudUploadIcon />, name: 'Sign/Partial', onClick: handleOpen},
+    { icon: <CloudUploadIcon />, name: 'Sign/Partial Drawer', onClick: openCloseSignDrawer},
     // { icon: <SaveIcon />, name: 'Kick' },
   ];
 

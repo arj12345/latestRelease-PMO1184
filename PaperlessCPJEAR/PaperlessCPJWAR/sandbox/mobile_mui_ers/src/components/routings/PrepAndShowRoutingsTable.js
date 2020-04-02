@@ -1,6 +1,7 @@
 import React from "react";
 import RoutingsOQERow from "./RoutingsOQERow";
 import ERSTables from "../customShared/ERSTables";
+import { Grid } from "@material-ui/core/";
 
 const propTypes = {};
 const defaultProps = {};
@@ -42,7 +43,7 @@ const routingsTableHeader = [
     cellStyle: {
       width: 300,
       minWidth: 300,
-      fontSize: "11px" //Reduce the size of the additiona requirements to better fit inside of table cell.
+      // fontSize: "11px" //Reduce the size of the additiona requirements to better fit inside of table cell.
     },
     headerStyle: {
       width: 300,
@@ -53,25 +54,21 @@ const routingsTableHeader = [
 ];
 
 const getOQEDetails = oqesMap => {
-  let oqeStringBuffer = [];
-
-  // console.log("OQE Data Map Preparation:" + oqesMap)
-  if (oqesMap) {
-    oqesMap.map((oqe, index) => {
-      oqeStringBuffer.push(
-        <RoutingsOQERow
-          key={index}
-          label={oqe.labelName}
-          labelData={oqe.value}
-        />
-      );
-      // oqeStringBuffer.push(oqe.labelName + ": " + oqe.value + ", \n");
-    });
-  }
-
-  // console.log(oqeStringBuffer);
-
-  return oqeStringBuffer;
+  return <>
+    <Grid item xs={12}>
+      <Grid container item xs={12} spacing={1}>
+        {oqesMap.map((oqe, index) => (
+          <Grid key={index} item xs={3}>
+            <RoutingsOQERow
+              key={index}
+              label={oqe.labelName}
+              labelData={oqe.value}
+            />
+          </Grid>
+        ))}
+      </Grid>
+    </Grid>
+  </>
 };
 
 const prepareRows = routingsMap => {
@@ -83,7 +80,7 @@ const prepareRows = routingsMap => {
   routingsMap.map((routing, index) => {
     if (routing.signatures) {
       routing.signatures.map((signature, index) => {
-        const oqesList = getOQEDetails(signature.oqeFieldData);
+        const oqesList = signature.oqeFieldData ? getOQEDetails(signature.oqeFieldData) : null;
 
         const oqeCount = signature.oqeFieldData
           ? signature.oqeFieldData.length

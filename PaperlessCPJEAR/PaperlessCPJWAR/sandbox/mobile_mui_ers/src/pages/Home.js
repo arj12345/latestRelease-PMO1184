@@ -6,8 +6,8 @@ import { useHistory } from "react-router-dom";
 import styled from "styled-components";
 import UserInfo from "../components/UserInfo";
 import XREF from "../components/XREF";
-import SGFeather from "../images/SGFeather.png";
-import {HOMEPAGE_XREF_SEARCH_ID} from "../Constants";
+import { HOMEPAGE_XREF_SEARCH_ID } from "../Constants";
+import Feather from "../images/Feather.svg";
 
 const HomePageStyle = styled.div`
     background: blue,
@@ -33,8 +33,7 @@ const Home = props => {
 
   const history = useHistory();
 
-  console.log("Routed to Compnent HOME")
-
+  console.log("Routed to component HOME")
   console.log(history)
 
   const handleXREFAction = event => {
@@ -52,9 +51,8 @@ const Home = props => {
 
   return (
     <div className={classes.bgc}>
-      <Grid container justify="center" style={{ paddingTop: "200px" }}>
-        <img src={SGFeather} alt="homePageLogo" />
-        {/* <CardMedia className={classes.logo} image={Feather} component="svg"/> */}
+      <Grid container justify="center" style={{ paddingTop: "5%" }}>
+        <img src={Feather} alt="homePageLogo" />
       </Grid>
       <Typography align="center" style={{ paddingTop: "20px", color: "white" }}>
         <UserInfo

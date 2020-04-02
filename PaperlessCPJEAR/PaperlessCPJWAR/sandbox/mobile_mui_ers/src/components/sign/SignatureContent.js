@@ -1,0 +1,350 @@
+import { Container, Grid } from "@material-ui/core/";
+import AppBar from "@material-ui/core/AppBar";
+import Button from "@material-ui/core/Button";
+import FormControlLabel from "@material-ui/core/FormControlLabel";
+import IconButton from "@material-ui/core/IconButton";
+import Radio from "@material-ui/core/Radio";
+import RadioGroup from "@material-ui/core/RadioGroup";
+import { fade, makeStyles } from "@material-ui/core/styles";
+import TextField from "@material-ui/core/TextField";
+import Toolbar from "@material-ui/core/Toolbar";
+import Tooltip from "@material-ui/core/Tooltip";
+import Typography from "@material-ui/core/Typography";
+import ChevronRightIcon from "@material-ui/icons/ChevronRight";
+import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
+import axios from "axios";
+import React from "react";
+import { EBDT_BASE } from "../../Constants";
+
+const useStyles = makeStyles(theme => ({
+  root: {
+    flexGrow: 1
+  },
+  menuButton: {
+    marginRight: theme.spacing(2)
+  },
+  title: {
+    flexGrow: 1,
+    color: "black"
+  },
+  appBar: {
+    position: "static",
+    backgroundColor: "white"
+  },
+  signButtonFancy: {
+    //Example
+    flexGrow: 1,
+    backgroundColor: "#3F51B5", //Material UI primary button color match
+    marginTop: "10px",
+    marginBottom: "10px",
+    marginLeft: "25%",
+    marginRight: "25%",
+    paddingTop: "10px",
+    paddingBottom: "10px",
+    border: "0 solid",
+    boxShadow: "inset 0 0 20px rgba(255, 255, 255, 0)",
+    outline: "1px solid",
+    outlineColor: "rgba(255, 255, 255, .5)",
+    outlineOffset: "0px",
+    textShadow: "none",
+    transition: "all 1250ms cubic-bezier(0.19, 1, 0.22, 1)",
+    "&:hover": {
+      border: "1px solid",
+      boxShadow:
+        "inset 0 0 20px rgba(255, 255, 255, .5), 0 0 20px rgba(255, 255, 255, .2)",
+      outlineColor: "rgba(255, 255, 255, 0)",
+      outlineOffset: "15px",
+      textShadow: "1px 1px 2px #427388"
+    }
+  },
+  signButton: {
+    flexGrow: 1,
+    color: "white",
+    marginTop: "10px",
+    marginBottom: "10px",
+    marginLeft: "25%",
+    marginRight: "25%",
+    paddingTop: "10px",
+    paddingBottom: "10px",
+    backgroundColor: "#3F51B5", //Material UI primary button color match
+    "&:hover": {
+      // backgroundColor: '#2980b9',
+      backgroundColor: "#27ae60"
+      // border: "1px solid",
+      // boxShadow: "inset 0 0 20px rgba(255, 255, 255, .5), 0 0 20px rgba(255, 255, 255, .2)",
+      // outlineColor: "rgba(255, 255, 255, 0)",
+      // outlineOffset: "15px",
+      // textShadow: "1px 1px 2px #427388",
+    }
+  },
+  textFields: {
+    width: "20%"
+  },
+  commentField: {
+    // width: "40%"
+    flexWrap: "wrap"
+  },
+  icon: {
+    backgroundColor: "#103859",
+    "&:hover": {
+      backgroundColor: fade("#103859", 0.8)
+    }
+  }
+}));
+
+export default function SignatureContent({
+  xref,
+  handleSubmit,
+  openCloseSignDrawer,
+  nextJob,
+  oqeData
+}) {
+  const classes = useStyles();
+  const [open, setOpen] = React.useState(true);
+  const [value, setValue] = React.useState("Sign");
+  const nextJobTrimmed = nextJob ? nextJob.trim() : null;
+
+  const handleChange = event => {
+    setValue(event.target.value);
+  };
+
+  const getOQESignForm = oqeData => {
+    if (oqeData) {
+      return (
+        <>
+          <Grid item xs={12}>
+            <Grid container item xs={12} spacing={1}>
+              {oqeData.map((oqe, index) => (
+                <Grid key={index} item xs={12}>
+                  {oqeFieldMap(oqe, index)}
+                </Grid>
+              ))}
+              {/* {oqeData.map((oqe, index) => (
+                <Grid key={index} item xs={12}>
+                  {oqeFieldMap(oqe, index)}
+                </Grid>
+              ))} */}
+            </Grid>
+          </Grid>
+        </>
+      );
+    }
+  };
+
+  const oqeFieldMap = (data, index) => {
+    if (data.required === "F") {
+      return (
+        <TextField
+          key={index}
+          inputProps={{ maxLength: data.length }}
+          margin="dense"
+          id={data.labelName}
+          label={data.labelName}
+          defaultValue={data.value ? data.value : ""}
+          fullWidth
+          variant="outlined"
+        />
+      );
+    } else if (data.required === "T") {
+      return (
+        <TextField
+          required
+          key={index}
+          inputProps={{ maxLength: data.length }}
+          margin="dense"
+          id={data.labelName}
+          label={data.labelName}
+          defaultValue={data.value ? data.value : ""}
+          fullWidth
+          variant="outlined"
+        />
+      );
+    } else {
+      return null;
+    }
+  };
+
+  const oqeListPayload = oqeList => {
+    const payload = {
+      oqeField: oqeList
+    };
+
+    return payload;
+  };
+
+  const signoffPayLoad = (signoffOption, comment, oqeListPayload) => {
+    const payload = {
+      signoffOption: signoffOption,
+      comment: comment,
+      oqeFieldList: oqeListPayload
+    };
+
+    return payload;
+  };
+
+  const singleOQEPayload = (
+    labelName,
+    legacyName,
+    required,
+    value,
+    length,
+    sequence
+  ) => {
+    const payload = {
+      labelName: labelName,
+      legacyName: legacyName,
+      required: required,
+      value: value,
+      length: length,
+      sequence: sequence
+    };
+
+    return payload;
+  };
+
+  const createOQEList = data => {
+    const labelName = data.labelName;
+    const legacyName = data.legacyName;
+    const required = data.required;
+    const value = document.getElementById(data.labelName).value;
+    const length = data.length;
+    const sequence = data.sequence;
+
+    const singleOQE = singleOQEPayload(
+      labelName,
+      legacyName,
+      required,
+      value,
+      length,
+      sequence
+    );
+
+    return singleOQE;
+  };
+
+  const executeSign = () => {
+    if (oqeData) {
+      const oqeList = oqeData.map(oqeData => createOQEList(oqeData));
+      const oqeListPL = oqeListPayload(oqeList);
+
+      createSignoffPayload(oqeListPL);
+    } else {
+      createSignoffPayload(null);
+    }
+  };
+
+  //Web Service call to attempt to sign using given payload
+  const createSignoffPayload = oqeListPayloadArray => {
+    const postURL = EBDT_BASE + "/rest/ersso/signature/signoff/" + xref;
+
+    const signoffOption = value;
+    const comment = document.getElementById("comment").value;
+
+    axios
+      .post(
+        postURL,
+        JSON.stringify(
+          signoffPayLoad(signoffOption, comment, oqeListPayloadArray)
+        ),
+        {
+          headers: {
+            "Content-Type": "application/json"
+          }
+        }
+      )
+      .then(
+        response => {
+          console.log(response);
+          //setLoadingAction(false);
+          alert(response.data.status + ":  " + response.data.responseMsg);
+          handleSubmit();
+          //handleClose();
+        },
+        error => {
+          //setLoadingAction(false);
+          alert(error);
+          console.log(error);
+        }
+      );
+  };
+
+  //Gets the proper Textfield based on sign or partial radio selection.
+  //Comments are required for Partial Signs but not for Full Signs.
+  const getProperComments = value => {
+    let requiredProp = null;
+
+    value === "Partial" ? (requiredProp = true) : null;
+
+    return (
+      <TextField
+        multiline={true}
+        rows={2}
+        className={classes.commentField}
+        required={requiredProp}
+        inputProps={{ maxLength: 50 }}
+        margin="dense"
+        id="comment"
+        label="Comment"
+        fullWidth
+        variant="outlined"
+      />
+    );
+  };
+
+  return (
+    <div className={classes.root}>
+      <AppBar className={classes.appBar}>
+        <Toolbar>
+          {/* <Typography variant="h6" className={classes.title}>
+            Sign Record
+          </Typography> */}
+
+          {nextJobTrimmed === "COMPL" ? null : (
+            <Button className={classes.signButton} onClick={executeSign}>
+              <EditOutlinedIcon /> EXECUTE SIGN
+            </Button>
+          )}
+
+          <Tooltip title="Hide">
+            <IconButton edge="end" onClick={openCloseSignDrawer}>
+              <ChevronRightIcon />
+            </IconButton>
+          </Tooltip>
+        </Toolbar>
+      </AppBar>
+
+      <Container>
+        {nextJobTrimmed === "COMPL" ? null : (
+          <RadioGroup
+            aria-label="signoption"
+            name="signoption"
+            row={true}
+            value={value}
+            onChange={handleChange}
+          >
+            <FormControlLabel
+              value="Sign"
+              control={<Radio color="primary" />}
+              label="Sign"
+            />
+            <FormControlLabel
+              value="Partial"
+              control={<Radio color="primary" />}
+              label="Partial"
+            />
+          </RadioGroup>
+        )}
+
+        {nextJobTrimmed === "COMPL" ? (
+          <Typography variant="h6" className={classes.title}>
+            This XREF is complete.
+          </Typography>
+        ) : (
+          getProperComments(value)
+        )}
+
+        {getOQESignForm(oqeData)}
+      </Container>
+    </div>
+  );
+}

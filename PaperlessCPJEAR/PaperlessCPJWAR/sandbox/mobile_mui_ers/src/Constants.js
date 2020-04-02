@@ -9,7 +9,7 @@ export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electron
 //Used to link to handleSubmit call on XREF search for Search ICON mouse click
 export const HOMEPAGE_XREF_SEARCH_ID = "HomeXREFSearchIconID"  
 
-// export const EBDT_BASE = ''                                       //Local Testing
-export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
+export const EBDT_BASE = ''                                       //Local Testing
+// export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
 // const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
 // const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'               //PROD

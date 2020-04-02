@@ -1,8 +1,8 @@
 import { Toolbar } from "@material-ui/core";
 import { Box, CircularProgress, Container } from "@material-ui/core/";
 import Home from "@material-ui/icons/Home";
-import React, { useRef } from "react";
-import { Link, useHistory} from "react-router-dom";
+import React, { useRef, useState } from "react";
+import { Link, useHistory } from "react-router-dom";
 import Comments from "../components/comments/Comments";
 import Information from "../components/importantInfo/Information";
 import MechBCI from "../components/mechBCI/MechBCI";
@@ -14,12 +14,18 @@ import SignFullScreenDialog from "../components/sign/SignFullScreenDialog";
 import ERSAlerts from "../components/alerts/ERSAlerts";
 import { SUCCESS, WARNING, ERROR } from "../components/alerts/notifier";
 import notify from "../components/alerts/notifier";
+import SignatureDrawer from "../components/sign/SignatureDrawer";
+import SignatureContent from "../components/sign/SignatureContent";
 
 const goHome = () => {
   location.href = "./PPLSCPJ/";
 };
 
-export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
+export default function Dashboard({
+  propsData,
+  handleSubmit,
+  setLoadingState
+}) {
   // console.log(propsData);
 
   const infoRef = useRef();
@@ -30,12 +36,19 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
 
   const history = useHistory();
 
-  console.log("Routed to DashBoard Component")
-  console.log(history)
+  const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
+
+  //Function to pass down to children comp to handle open and close of signatures.
+  const openCloseSignDrawer = () => {
+    setOpenSignDrawer(!drawerState); //toggle
+  };
+
+  console.log("Routed to DashBoard Component");
+  console.log(history);
   // console.log(propsData)
   // console.log(propsData.oqeData);
   // console.log(propsData.xrefLoading);
-  
+
   if (propsData.errorOnXREFSearch) {
     return (
       <>
@@ -67,28 +80,32 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
           mechJointRef={mechJointRef}
           mechJoint={propsData.mechJoint}
         />
-        
+
         {!propsData.xrefLoading ? (
           <Container fixed maxWidth="xl">
-          <div ref={infoRef}>
-            <Information Info={propsData.Info} />
-          </div>
-          <div ref={routingsRef}>
-            <Routings routings={propsData.routings} />
-          </div>
-          <div ref = {commentsRef}>
-            <Comments 
-              comments={propsData.comments}
-              xref={propsData.xref}
-              handleSubmit={handleSubmit}
-            />
-          </div>
-          <div ref={weldProceduresRef}>
-            <WeldProcedures weldProcedures={propsData.weldProcedures} xref={propsData.xref} handleSubmit={handleSubmit} setLoadingState={setLoadingState}/>
-          </div>
-          <div ref = {mechJointRef}>
-            <MechBCI mechJoint={propsData.mechJoint}/>
-          </div>
+            <div ref={infoRef}>
+              <Information Info={propsData.Info} />
+            </div>
+            <div ref={routingsRef}>
+              <Routings routings={propsData.routings} />
+            </div>
+            <div ref={commentsRef}>
+              <Comments
+                comments={propsData.comments}
+                xref={propsData.xref}
+                handleSubmit={handleSubmit}
+              />
+            </div>
+            <div ref={weldProceduresRef}>
+              <WeldProcedures
+                weldProcedures={propsData.weldProcedures}
+                xref={propsData.xref}
+                handleSubmit={handleSubmit}
+              />
+            </div>
+            <div ref={mechJointRef}>
+              <MechBCI mechJoint={propsData.mechJoint} />
+            </div>
           </Container>
         ) : (
           <Container fixed maxWidth="xl">
@@ -103,9 +120,30 @@ export default function Dashboard({ propsData, handleSubmit, setLoadingState}) {
       </Toolbar>
 
       {!propsData.oqeLoading && !propsData.xrefLoading ? (
-      <Box style={{marginLeft: "10%"}}>
-        <SignFullScreenDialog oqeData={propsData.oqeData} xref={propsData.xref} handleSubmit={handleSubmit} nextJob={propsData.nextJob}/>
-      </Box>
+        <Box style={{ marginLeft: "10%" }}>
+          <SignFullScreenDialog
+            oqeData={propsData.oqeData}
+            xref={propsData.xref}
+            handleSubmit={handleSubmit}
+            nextJob={propsData.nextJob}
+            openCloseSignDrawer={openCloseSignDrawer}
+          />
+        </Box>
+      ) : null}
+
+      {drawerState ? (
+        <SignatureDrawer
+          content={
+            <SignatureContent
+              oqeData={propsData.oqeData}
+              xref={propsData.xref}
+              handleSubmit={handleSubmit}
+              nextJob={propsData.nextJob}
+              openCloseSignDrawer={openCloseSignDrawer}
+            />
+          }
+          openCloseSignDrawer={openCloseSignDrawer}
+        />
       ) : null}
 
       <ERSAlerts />

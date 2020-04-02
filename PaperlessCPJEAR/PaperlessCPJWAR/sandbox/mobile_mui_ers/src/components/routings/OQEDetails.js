@@ -46,8 +46,8 @@ const OQEDetails = ({ buttonName, dialogTitle, details }) => {
             ? 
             <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
-              {details.map((oqe, index) => (
-                <Grid key={index} item xs={4}>
+            {details.map((oqe, index) => (
+                <Grid key={index} item xs={3}>
                   <CustomLabelDataRow
                     key={index}
                     label={oqe.labelName}
@@ -57,6 +57,7 @@ const OQEDetails = ({ buttonName, dialogTitle, details }) => {
               ))}
             </Grid>
           </Grid>
+
             : null}
         </DialogContent>
 

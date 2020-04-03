@@ -15,6 +15,8 @@ import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
 import { EBDT_BASE } from "../../Constants";
+import { SUCCESS, WARNING, ERROR } from "../alerts/notifier";
+import notify from "../alerts/notifier";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -255,15 +257,16 @@ export default function SignatureContent({
       .then(
         response => {
           console.log(response);
-          //setLoadingAction(false);
-          alert(response.data.status + ":  " + response.data.responseMsg);
-          handleSubmit();
-          //handleClose();
+          if (response.data.status.toUpperCase() == "SUCCESS") {
+            notify(response.data.responseMsg, SUCCESS);
+            handleSubmit();
+          } else {
+            notify(response.data.responseMsg, ERROR);
+          }
         },
         error => {
-          //setLoadingAction(false);
-          alert(error);
           console.log(error);
+          notify(error.toString(), ERROR);
         }
       );
   };

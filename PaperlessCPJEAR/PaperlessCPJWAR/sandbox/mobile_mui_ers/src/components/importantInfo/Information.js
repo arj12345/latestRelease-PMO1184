@@ -195,7 +195,7 @@ const Information = props => {
               />
               <CustomLabelDataRow
                 label="JSI Remarks 3"
-                labelData={Info.siRemarks3}
+                labelData={Info.jsiRemarks3}
                 hideIfEmpty="true"
               />
               <CustomLabelDataRow

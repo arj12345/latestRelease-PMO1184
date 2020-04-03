@@ -1,21 +1,18 @@
-import { Toolbar } from "@material-ui/core";
-import { Box, CircularProgress, Container } from "@material-ui/core/";
+import { Box, CircularProgress, Container, Toolbar } from "@material-ui/core/";
 import Home from "@material-ui/icons/Home";
 import React, { useRef, useState } from "react";
 import { Link, useHistory } from "react-router-dom";
+import ERSAlerts from "../components/alerts/ERSAlerts";
 import Comments from "../components/comments/Comments";
 import Information from "../components/importantInfo/Information";
 import MechBCI from "../components/mechBCI/MechBCI";
 import Routings from "../components/routings/Routings";
 import SideNav from "../components/SideNav";
+import SignatureContent from "../components/sign/SignatureContent";
+import SignatureDrawer from "../components/sign/SignatureDrawer";
+import SignFullScreenDialog from "../components/sign/SignFullScreenDialog";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
-import SignFullScreenDialog from "../components/sign/SignFullScreenDialog";
-import ERSAlerts from "../components/alerts/ERSAlerts";
-import { SUCCESS, WARNING, ERROR } from "../components/alerts/notifier";
-import notify from "../components/alerts/notifier";
-import SignatureDrawer from "../components/sign/SignatureDrawer";
-import SignatureContent from "../components/sign/SignatureContent";
 
 const goHome = () => {
   location.href = "./PPLSCPJ/";
@@ -64,6 +61,9 @@ export default function Dashboard({
 
   return (
     <>
+      {/* <Toolbar> */}
+
+      {/* <Grid container direction="row" justify="center" alignItems="center"> */}
       <Toolbar>
         <SideNav
           xref={propsData.xref}
@@ -80,35 +80,36 @@ export default function Dashboard({
           mechJointRef={mechJointRef}
           mechJoint={propsData.mechJoint}
         />
-
         {!propsData.xrefLoading ? (
-          <Container fixed maxWidth="xl">
-            <div ref={infoRef}>
-              <Information Info={propsData.Info} />
-            </div>
-            <div ref={routingsRef}>
-              <Routings routings={propsData.routings} />
-            </div>
-            <div ref={commentsRef}>
-              <Comments
-                comments={propsData.comments}
-                xref={propsData.xref}
-                handleSubmit={handleSubmit}
-              />
-            </div>
-            <div ref={weldProceduresRef}>
-              <WeldProcedures
-                weldProcedures={propsData.weldProcedures}
-                xref={propsData.xref}
-                handleSubmit={handleSubmit}
-              />
-            </div>
-            <div ref={mechJointRef}>
-              <MechBCI mechJoint={propsData.mechJoint} />
-            </div>
-          </Container>
+          <Box display="flex">
+            <Container display="flex">
+              <div ref={infoRef}>
+                <Information Info={propsData.Info} />
+              </div>
+              <div ref={routingsRef}>
+                <Routings routings={propsData.routings} />
+              </div>
+              <div ref={commentsRef}>
+                <Comments
+                  comments={propsData.comments}
+                  xref={propsData.xref}
+                  handleSubmit={handleSubmit}
+                />
+              </div>
+              <div ref={weldProceduresRef}>
+                <WeldProcedures
+                  weldProcedures={propsData.weldProcedures}
+                  xref={propsData.xref}
+                  handleSubmit={handleSubmit}
+                />
+              </div>
+              <div ref={mechJointRef}>
+                <MechBCI mechJoint={propsData.mechJoint} />
+              </div>
+            </Container>
+          </Box>
         ) : (
-          <Container fixed maxWidth="xl">
+          <Container>
             <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
               <CircularProgress color="secondary" />
             </Box>
@@ -116,8 +117,24 @@ export default function Dashboard({
               Loading....
             </Box>
           </Container>
-        )}
+        )}{" "}
+        {drawerState ? (
+          <SignatureDrawer
+            content={
+              <SignatureContent
+                oqeData={propsData.oqeData}
+                xref={propsData.xref}
+                handleSubmit={handleSubmit}
+                nextJob={propsData.nextJob}
+                openCloseSignDrawer={openCloseSignDrawer}
+              />
+            }
+            openCloseSignDrawer={openCloseSignDrawer}
+          />
+        ) : null}
       </Toolbar>
+      {/* </Grid> */}
+      {/* </Toolbar> */}
 
       {!propsData.oqeLoading && !propsData.xrefLoading ? (
         <Box style={{ marginLeft: "10%" }}>
@@ -131,7 +148,7 @@ export default function Dashboard({
         </Box>
       ) : null}
 
-      {drawerState ? (
+      {/* {drawerState ? (
         <SignatureDrawer
           content={
             <SignatureContent
@@ -144,7 +161,7 @@ export default function Dashboard({
           }
           openCloseSignDrawer={openCloseSignDrawer}
         />
-      ) : null}
+      ) : null} */}
 
       <ERSAlerts />
     </>

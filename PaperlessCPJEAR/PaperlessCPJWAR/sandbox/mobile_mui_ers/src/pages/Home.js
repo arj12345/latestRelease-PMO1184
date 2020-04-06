@@ -19,6 +19,8 @@ const useStyles = makeStyles({
     width: 500
   },
   bgc: {
+    padding:0,
+    margin:0,
     backgroundColor: "#103859",
     height: "100vh"
   },
@@ -45,7 +47,7 @@ const Home = props => {
       props.handleSubmit();
       console.log(history)
       history.push("/Dashboard");
-      console.log("AFter push " + history)
+      console.log("After push " + history)
     }
   };
 

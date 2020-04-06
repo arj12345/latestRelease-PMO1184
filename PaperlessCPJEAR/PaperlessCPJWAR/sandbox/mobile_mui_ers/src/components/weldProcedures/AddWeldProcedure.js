@@ -11,6 +11,7 @@ import { CircularProgress } from "@material-ui/core/";
 import axios from "axios";
 import { SUCCESS, WARNING, ERROR } from "../alerts/notifier";
 import notify from "../alerts/notifier";
+import CustomButton from "../customShared/CustomButton";
 
 const AddWeldProcedure = props => {
   const [open, setOpen] = useState(false);
@@ -122,15 +123,11 @@ const AddWeldProcedure = props => {
 
   return (
     <>
-      <Button
-        variant="contained"
-        size="large"
-        color="primary"
-        style={{ marginTop: "10px", marginBottom: "10px" }}
+
+      <CustomButton
+        text="Add Weld Procedure" 
         onClick={handleClickOpen}
-      >
-        Add Weld Procedure
-      </Button>
+      />
 
       {loadingAction ? (
         <Dialog

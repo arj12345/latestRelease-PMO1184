@@ -13,7 +13,7 @@ const useStyles = makeStyles(theme => ({
     margin: theme.spacing(1),
     backgroundColor: "#3498db",
     "&:hover": {
-      backgroundColor: fade("#3498db", 0.7)
+      backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
     }
   }
 }));
@@ -26,8 +26,10 @@ const CustomButton = props => {
       <Button
         variant="contained"
         color="primary"
+        size="large"
         className={classes.button}
         startIcon={props.icon}
+        onClick={props.onClick}
       >
         {props.text}
       </Button>

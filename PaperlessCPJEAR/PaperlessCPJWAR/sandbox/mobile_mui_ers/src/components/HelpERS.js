@@ -4,7 +4,7 @@ import ListItemIcon from "@material-ui/core/ListItemIcon";
 import ListItemText from "@material-ui/core/ListItemText";
 import Menu from "@material-ui/core/Menu";
 import MenuItem from "@material-ui/core/MenuItem";
-import { withStyles } from "@material-ui/core/styles";
+import { fade, withStyles } from "@material-ui/core/styles";
 import Help from "@material-ui/icons/HelpOutline";
 import PictureAsPdf from "@material-ui/icons/PictureAsPdf";
 import React from "react";
@@ -36,14 +36,20 @@ const StyledMenu = withStyles({
 ));
 
 const StyledMenuItem = withStyles(theme => ({
-  root: {
-    "&:focus": {
-      backgroundColor: theme.palette.primary.main,
-      "& .MuiListItemIcon-root, & .MuiListItemText-primary": {
-        color: theme.palette.common.white
-      }
-    }
-  }
+  // root: {
+  //   "&:focus": {
+  //     backgroundColor: '#3498db',
+  //     "& .MuiListItemIcon-root, & .MuiListItemText-primary": {
+  //       color: theme.palette.common.white
+  //     }
+  //   }
+  // },
+  // colors: {
+  //   backgroundColor: "#3498db",
+  //   "&:hover": {
+  //     backgroundColor: fade("#3498db", 0.7)
+  //   }
+  // }
 }))(MenuItem);
 
 export default function HelpERS() {
@@ -108,8 +114,8 @@ export default function HelpERS() {
         open={Boolean(anchorEl)}
         onClose={handleClose}
       >
-        <StyledMenuItem>
-          <ListItem button onClick={openShipYard_SP_22_01}>
+        <StyledMenuItem button onClick={openShipYard_SP_22_01}>
+          <ListItem>
             <ListItemIcon>
               <PictureAsPdf fontSize="small" />
             </ListItemIcon>
@@ -117,8 +123,8 @@ export default function HelpERS() {
           </ListItem>
         </StyledMenuItem>
 
-        <StyledMenuItem>
-          <ListItem button onClick={openMobileERSTrainingGuide}>
+        <StyledMenuItem button onClick={openMobileERSTrainingGuide}>
+          <ListItem>
             <ListItemIcon>
               <PictureAsPdf fontSize="small" />
             </ListItemIcon>

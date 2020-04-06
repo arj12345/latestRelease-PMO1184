@@ -60,10 +60,9 @@ export default function Dashboard({
   }
 
   return (
-    <>
-      {/* <Toolbar> */}
-
-      {/* <Grid container direction="row" justify="center" alignItems="center"> */}
+    // May need to revisit. Created a background grey that is the full size, and also one that expands with the components
+    <div style={{backgroundColor: '#ecf0f1', height: "100vh"}}>
+    <div style={{backgroundColor: '#ecf0f1'}}>
       <Toolbar>
         <SideNav
           xref={propsData.xref}
@@ -164,6 +163,7 @@ export default function Dashboard({
       ) : null} */}
 
       <ERSAlerts />
-    </>
+    </div>
+    </div>
   );
 }

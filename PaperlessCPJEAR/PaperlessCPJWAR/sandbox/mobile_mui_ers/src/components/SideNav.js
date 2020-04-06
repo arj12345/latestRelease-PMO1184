@@ -121,6 +121,9 @@ const useStyles = makeStyles(theme => ({
     color: '#ffffff',
     textAlign: 'center'
   },
+  helpAlign: {
+    //alignSelf: 'flex-end'
+  }
 }));
 
 export default function SideNav(props) {
@@ -151,7 +154,9 @@ export default function SideNav(props) {
                 <Typography className={classes.titleStyle} align = "left">
                 MOBILE ERS
                 </Typography>
-                <HelpERS align = "right" />
+                <div className={classes.helpAlign}>
+                <HelpERS/>
+                </div>
                 </Toolbar>
                 </div>);
     }

@@ -17,6 +17,7 @@ import React from "react";
 import { EBDT_BASE } from "../../Constants";
 import { SUCCESS, WARNING, ERROR } from "../alerts/notifier";
 import notify from "../alerts/notifier";
+import CustomButton from "../customShared/CustomButton";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -68,10 +69,10 @@ const useStyles = makeStyles(theme => ({
     marginRight: "25%",
     paddingTop: "10px",
     paddingBottom: "10px",
-    backgroundColor: "#3F51B5", //Material UI primary button color match
+    backgroundColor: "#3498db",
     "&:hover": {
-      // backgroundColor: '#2980b9',
-      backgroundColor: "#27ae60"
+      backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
+    
       // border: "1px solid",
       // boxShadow: "inset 0 0 20px rgba(255, 255, 255, .5), 0 0 20px rgba(255, 255, 255, .2)",
       // outlineColor: "rgba(255, 255, 255, 0)",

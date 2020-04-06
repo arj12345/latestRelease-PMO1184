@@ -14,6 +14,7 @@ import { EBDT_BASE } from "../../Constants";
 import CommentCard from "./CommentCard";
 import { SUCCESS, WARNING, ERROR } from "../alerts/notifier";
 import notify from "../alerts/notifier";
+import CustomButton from "../customShared/CustomButton";
 
 const Comments = props => {
   const { comments, xref, handleSubmit } = props;
@@ -114,8 +115,7 @@ const Comments = props => {
       <Divider />
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
         <ExpansionPanelSummary
-          expandIcon={<ExpandMoreIcon style={{ color: "white" }} />}
-          style={{ backgroundColor: "#103859", color: "white" }}
+          expandIcon={<ExpandMoreIcon/>}
         >
           <CommentOutlined style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {commentsTitle}</Typography>
@@ -138,9 +138,8 @@ const Comments = props => {
             </Box>
           </Grid>
         ) : null}
-      </ExpansionPanel>
 
-      <TextField
+        <TextField
         required
         style={{ marginTop: "10px", marginBottom: "10px" }}
         id="newCommentsEntry"
@@ -150,15 +149,14 @@ const Comments = props => {
         inputProps={{ maxLength: 50 }}
       />
 
-      <Button
-        variant="contained"
-        color="primary"
-        size="large"
-        style={{ marginTop: "0px", marginBottom: "10px" }}
+      <CustomButton
+        text="Add Comment" 
         onClick={e => addNewComment(xref, handleSubmit)}
-      >
-        Submit
-      </Button>
+      />
+      </ExpansionPanel>
+
+ 
+      
     </>
   );
 };

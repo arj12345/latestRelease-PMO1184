@@ -56,9 +56,9 @@ const useStyles = makeStyles(theme => ({
     // marginBottom: '50%'
   },
   icon: {
-    backgroundColor: '#103859',
-    '&:hover': {
-      backgroundColor: fade('#103859', 0.8)
+    backgroundColor: "#3498db",
+    "&:hover": {
+      backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
     }
   }
 }));

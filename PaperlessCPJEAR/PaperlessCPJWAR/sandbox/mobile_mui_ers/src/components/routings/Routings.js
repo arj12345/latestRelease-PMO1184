@@ -31,8 +31,7 @@ const Routings = ({ routings }) => {
     <>
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
         <ExpansionPanelSummary
-          expandIcon={<ExpandMoreIcon style={{ color: "white" }} />}
-          style={{ backgroundColor: "#103859", color: "white" }}
+          expandIcon={<ExpandMoreIcon/>}
         >
           <CallSplitIcon style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {title}</Typography>

@@ -16,8 +16,7 @@ const Information = props => {
       <>
         <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
           <ExpansionPanelSummary
-            expandIcon={<ExpandMoreIcon style={{ color: "white" }} />}
-            style={{ backgroundColor: "#103859", color: "white" }}
+            expandIcon={<ExpandMoreIcon />}
           >
             <InfoOutlined style={{ marginRight: "10px" }} />
             <Typography variant="h6">Information</Typography>

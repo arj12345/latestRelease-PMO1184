@@ -5,6 +5,7 @@ import { BrowserRouter as Router, Redirect, Route, Switch } from "react-router-d
 import { EBDT_BASE } from "./Constants";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
+import injectSheet from 'react-jss';
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -16,6 +17,14 @@ import Dashboard from "./pages/Dashboard";
 
 // const Home = lazy(() => import("./pages/Home"));
 // const Dashboard = lazy(() => import("./pages/Dashboard"));
+
+const styles = {
+  '@global': {
+    body: {
+      margin: 0
+    },
+  }
+}
 
 class App extends React.Component {
   constructor(props) {
@@ -251,4 +260,4 @@ class App extends React.Component {
   }
 }
 
-export default App;
+export default injectSheet(styles)(App);

@@ -61,27 +61,26 @@ export default function Dashboard({
 
   return (
     // May need to revisit. Created a background grey that is the full size, and also one that expands with the components
-    <div style={{backgroundColor: '#ecf0f1', height: "100vh"}}>
-    <div style={{backgroundColor: '#ecf0f1'}}>
-      <Toolbar>
-        <SideNav
-          xref={propsData.xref}
-          seq={propsData.sequence}
-          jointNum={propsData.jointNum}
-          hull={propsData.hull}
-          drawing={propsData.drawing}
-          rev={propsData.rev}
-          nextJob={propsData.nextJob}
-          commentsRef={commentsRef}
-          infoRef={infoRef}
-          routingsRef={routingsRef}
-          weldProceduresRef={weldProceduresRef}
-          mechJointRef={mechJointRef}
-          mechJoint={propsData.mechJoint}
-        />
-        {!propsData.xrefLoading ? (
-          <Box display="flex">
-            <Container display="flex">
+    <div style={{ backgroundColor: "#ecf0f1", height: "100vh" }}>
+      <div style={{ backgroundColor: "#ecf0f1" }}>
+        <Toolbar>
+          <SideNav
+            xref={propsData.xref}
+            seq={propsData.sequence}
+            jointNum={propsData.jointNum}
+            hull={propsData.hull}
+            drawing={propsData.drawing}
+            rev={propsData.rev}
+            nextJob={propsData.nextJob}
+            commentsRef={commentsRef}
+            infoRef={infoRef}
+            routingsRef={routingsRef}
+            weldProceduresRef={weldProceduresRef}
+            mechJointRef={mechJointRef}
+            mechJoint={propsData.mechJoint}
+          />
+          {!propsData.xrefLoading ? (
+            <Container display="flex" maxWidth="false">
               <div ref={infoRef}>
                 <Information Info={propsData.Info} />
               </div>
@@ -106,37 +105,34 @@ export default function Dashboard({
                 <MechBCI mechJoint={propsData.mechJoint} />
               </div>
             </Container>
-          </Box>
-        ) : (
-          <Container>
-            <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-              <CircularProgress color="secondary" />
-            </Box>
-            <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-              Loading....
-            </Box>
-          </Container>
-        )}{" "}
-        {drawerState ? (
-          <SignatureDrawer
-            content={
-              <SignatureContent
-                oqeData={propsData.oqeData}
-                xref={propsData.xref}
-                handleSubmit={handleSubmit}
-                nextJob={propsData.nextJob}
-                openCloseSignDrawer={openCloseSignDrawer}
-              />
-            }
-            openCloseSignDrawer={openCloseSignDrawer}
-          />
-        ) : null}
-      </Toolbar>
-      {/* </Grid> */}
-      {/* </Toolbar> */}
+          ) : (
+            <Container>
+              <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+                <CircularProgress color="secondary" />
+              </Box>
+              <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                Loading....
+              </Box>
+            </Container>
+          )}{" "}
+          {drawerState ? (
+            <SignatureDrawer
+              content={
+                <SignatureContent
+                  oqeData={propsData.oqeData}
+                  xref={propsData.xref}
+                  handleSubmit={handleSubmit}
+                  nextJob={propsData.nextJob}
+                  openCloseSignDrawer={openCloseSignDrawer}
+                />
+              }
+              openCloseSignDrawer={openCloseSignDrawer}
+            />
+          ) : null}
+        </Toolbar>
 
-      {!propsData.oqeLoading && !propsData.xrefLoading ? (
-        <Box style={{ marginLeft: "10%" }}>
+        {!propsData.oqeLoading && !propsData.xrefLoading ? (
+          // <Box style={{ marginLeft: "10%" }}>
           <SignFullScreenDialog
             oqeData={propsData.oqeData}
             xref={propsData.xref}
@@ -144,26 +140,10 @@ export default function Dashboard({
             nextJob={propsData.nextJob}
             openCloseSignDrawer={openCloseSignDrawer}
           />
-        </Box>
-      ) : null}
+        ) : null}
 
-      {/* {drawerState ? (
-        <SignatureDrawer
-          content={
-            <SignatureContent
-              oqeData={propsData.oqeData}
-              xref={propsData.xref}
-              handleSubmit={handleSubmit}
-              nextJob={propsData.nextJob}
-              openCloseSignDrawer={openCloseSignDrawer}
-            />
-          }
-          openCloseSignDrawer={openCloseSignDrawer}
-        />
-      ) : null} */}
-
-      <ERSAlerts />
-    </div>
+        <ERSAlerts />
+      </div>
     </div>
   );
 }

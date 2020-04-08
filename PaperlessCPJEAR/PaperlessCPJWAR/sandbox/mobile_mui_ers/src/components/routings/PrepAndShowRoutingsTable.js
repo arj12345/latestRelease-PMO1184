@@ -84,7 +84,7 @@ const prepareRows = routingsMap => {
 
         const oqeCount = signature.oqeFieldData
           ? signature.oqeFieldData.length
-          : "0"; //Zero OQEs found for this signature
+          : ''; //Zero OQEs found for this signature
 
         routingsRows.push({
           key: index,

@@ -39,13 +39,23 @@ const tableIcons = {
   Search: forwardRef((props, ref) => <Search {...props} ref={ref} />),
   SortArrow: forwardRef((props, ref) => <ArrowUpward {...props} ref={ref} />),
   ThirdStateCheck: forwardRef((props, ref) => <Remove {...props} ref={ref} />),
-  ViewColumn: forwardRef((props, ref) => <ViewColumn {...props} ref={ref} />)
+  ViewColumn: forwardRef((props, ref) => <ViewColumn {...props} ref={ref} />),
+  ShowNothing: () => ""
 };
 
 const ERSTables = ({ tableTitle, header, rows, detailsTT }) => {
 
   const detailsToolTip = detailsTT.toString();
 
+  const getRowDataDetails = rowData => {
+    if (rowData.details) {
+      return <div>{rowData.details}</div>;
+    } else return null;
+  };
+
+  const enableDisableDetailsPanel = rowData => {
+    rowData.details ? true : false;
+  };
 
   return (
     <MaterialTable
@@ -59,27 +69,20 @@ const ERSTables = ({ tableTitle, header, rows, detailsTT }) => {
         showTitle: false,
         draggable: false,
         sorting: false,
-        search: true,
+        search: true
       }}
       detailPanel={[
-        {
-          tooltip: "Show Details (Objective Quality Evidence)",
-          // tooltip: {detailsToolTip},
-          render: rowData => {
-            return (
-              <div
-              // style={{
-              //   fontSize: 18,
-              //   textAlign: "center",
-              //   color: "black"
-              //   //   backgroundColor: "#43A047"
-              // }}
-              >
-                {rowData.details}
-              </div>
-            );
-          }
-        }
+        rowData =>
+          rowData.details
+            ? {
+                tooltip: detailsToolTip,
+                render: () => getRowDataDetails(rowData)
+              }
+            : {
+                icon: tableIcons.ShowNothing, //Hide the OQE Details Icon if there are zero OQE associated with this row.
+                disabled: true, //Probably not needed anymore now that we are hiding the icon.
+                render: () => null //Required for details Panel else things go Kaboom!!
+              }
       ]}
     />
   );

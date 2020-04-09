@@ -80,7 +80,7 @@ export default function Dashboard({
             mechJoint={propsData.mechJoint}
           />
           {!propsData.xrefLoading ? (
-            <Container display="flex" maxWidth="false">
+            <Container display="flex" maxWidth={false}>
               <div ref={infoRef}>
                 <Information Info={propsData.Info} />
               </div>

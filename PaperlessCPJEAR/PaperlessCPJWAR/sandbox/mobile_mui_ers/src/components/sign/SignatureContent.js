@@ -18,6 +18,10 @@ import { EBDT_BASE } from "../../Constants";
 import { SUCCESS, WARNING, ERROR } from "../alerts/notifier";
 import notify from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
+import FormControl from '@material-ui/core/FormControl';
+import InputLabel from '@material-ui/core/InputLabel';
+import Select from '@material-ui/core/Select';
+import MenuItem from '@material-ui/core/MenuItem';
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -92,7 +96,11 @@ const useStyles = makeStyles(theme => ({
     "&:hover": {
       backgroundColor: fade("#103859", 0.8)
     }
-  }
+  },
+  formControl: {
+    margin: theme.spacing(1),
+    minWidth: 200,
+  },
 }));
 
 export default function SignatureContent({
@@ -106,9 +114,26 @@ export default function SignatureContent({
   const [open, setOpen] = React.useState(true);
   const [value, setValue] = React.useState("Sign");
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
+  //const [dropDownValue, setdropDownValue] = React.useState("");
+  const [dynamicObjectsArray, setdynamicObjectsArray] = React.useState([]);
+
+  // const handleDropDownChange = event => {
+  //   setdropDownValueArray(event.target.value);
+  // };
+  
+  const handleChangeDynamicObjects = event => {
+    const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
+    dynamicObjectsArrayCopy[event.target.name] = event.target.value;
+    setdynamicObjectsArray(dynamicObjectsArrayCopy);
+    console.log(dynamicObjectsArrayCopy)
+    //console.log(dropDownValueArray)
+  };
 
   const handleChange = event => {
     setValue(event.target.value);
+    if(document.getElementById("NDT Used01")){
+      console.log(dynamicObjectsArray["NDT Used01"])
+      }
   };
 
   const getOQESignForm = oqeData => {
@@ -134,8 +159,84 @@ export default function SignatureContent({
     }
   };
 
+  const radioButtonMap = (data, index) => {
+    if(data.oqeOption){
+      return(
+      <FormControlLabel
+        key={index}
+        value={data.oqeOption}
+        control={<Radio color="primary" />}
+        label={data.oqeOption}
+      />
+      )
+    }
+  }
+
+  const dropDownMap = (data, index) => {
+    if(data.oqeOption){
+      return(
+        <MenuItem key={index} value={data.oqeOption}>{data.oqeOption}</MenuItem>
+      )
+    }
+
+  }
+
   const oqeFieldMap = (data, index) => {
+    //console.log(data)
     if (data.required === "F") {
+      if((data.dropDown !=null && data.dropDown != undefined) && data.dropDown.length>0){
+        return(
+      <div>
+        <FormControl variant="outlined" className={classes.formControl}>
+          <InputLabel>{data.labelName}</InputLabel>
+            <Select
+              key={index}
+              labelId={data.labelName}
+              id={data.labelName}
+              name={data.labelName}
+              defaultValue=""
+              value={dynamicObjectsArray[data.labelName]}
+              onChange={handleChangeDynamicObjects}
+              //input={<BootstrapInput />}
+            >
+            <MenuItem value="">
+            None
+            </MenuItem>
+            {data.dropDown.map((data, index) => (
+            dropDownMap(data, index)
+          ))}
+            </Select>
+        </FormControl>
+      </div>
+      )
+      } 
+      else if((data.radioButton !=null && data.radioButton != undefined) && data.radioButton.length>0){
+        return(
+        <div>
+        <Typography>
+          {data.labelName}
+        </Typography>
+        <RadioGroup
+            aria-label={data.labelName}
+            name={data.labelName}
+            row={true}
+            defaultValue=""
+            value={dynamicObjectsArray[data.labelName]}
+            onChange={handleChangeDynamicObjects}
+          >
+          <FormControlLabel
+          value=""
+          control={<Radio color="primary" />}
+          label="None"
+          />
+          {data.radioButton.map((data, index) => (
+            radioButtonMap(data, index)
+          ))}
+          </RadioGroup>
+          </div>
+        )
+      }
+      else{
       return (
         <TextField
           key={index}
@@ -148,7 +249,56 @@ export default function SignatureContent({
           variant="outlined"
         />
       );
+    }
     } else if (data.required === "T") {
+      if((data.dropDown !=null && data.dropDown != undefined) && data.dropDown.length>0){
+        return(
+      <div>
+        <FormControl variant="outlined" className={classes.formControl}>
+          <InputLabel>{data.labelName} *</InputLabel>
+            <Select
+              key={index}
+              labelId={data.labelName}
+              id={data.labelName}
+              name={data.labelName}
+              defaultValue=""
+              value={dynamicObjectsArray[data.labelName]}
+              onChange={handleChangeDynamicObjects}
+              //input={<BootstrapInput />}
+            >
+            
+            {data.dropDown.map((data, index) => (
+            dropDownMap(data, index)
+          ))}
+            </Select>
+        </FormControl>
+      </div>
+      )
+      } 
+      // check for !=null and !=undef AND length >0
+      else if((data.radioButton !=null && data.radioButton != undefined) && data.radioButton.length>0){
+        return(
+        <div>
+        <Typography>
+          {data.labelName} *
+        </Typography>
+        <RadioGroup
+            aria-label={data.labelName}
+            name={data.labelName}
+            row={true}
+            defaultValue=""
+            value={dynamicObjectsArray[data.labelName]}
+            onChange={handleChangeDynamicObjects}
+          >
+          
+          {data.radioButton.map((data, index) => (
+            radioButtonMap(data, index)
+          ))}
+          </RadioGroup>
+          </div>
+        )
+      }
+      else{
       return (
         <TextField
           required
@@ -162,6 +312,7 @@ export default function SignatureContent({
           variant="outlined"
         />
       );
+      }
     } else {
       return null;
     }
@@ -209,7 +360,16 @@ export default function SignatureContent({
     const labelName = data.labelName;
     const legacyName = data.legacyName;
     const required = data.required;
-    const value = document.getElementById(data.labelName).value;
+    let value = "";
+
+    if(((data.radioButton !=null && data.radioButton != undefined) && data.radioButton.length>0) || ((data.dropDown !=null && data.dropDown != undefined) && data.dropDown.length>0)){
+      if(dynamicObjectsArray[data.labelName]){
+        value = dynamicObjectsArray[data.labelName];
+      }
+    }
+    else{
+      value = document.getElementById(data.labelName).value;
+    }
     const length = data.length;
     const sequence = data.sequence;
 

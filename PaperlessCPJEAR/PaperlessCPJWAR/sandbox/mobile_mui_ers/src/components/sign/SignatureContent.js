@@ -197,7 +197,6 @@ export default function SignatureContent({
               defaultValue=""
               value={dynamicObjectsArray[data.labelName]}
               onChange={handleChangeDynamicObjects}
-              //input={<BootstrapInput />}
             >
             <MenuItem value="">
             None
@@ -247,6 +246,7 @@ export default function SignatureContent({
           defaultValue={data.value ? data.value : ""}
           fullWidth
           variant="outlined"
+          disabled={data.readOnly==='Y' ? true : false}
         />
       );
     }
@@ -264,7 +264,6 @@ export default function SignatureContent({
               defaultValue=""
               value={dynamicObjectsArray[data.labelName]}
               onChange={handleChangeDynamicObjects}
-              //input={<BootstrapInput />}
             >
             
             {data.dropDown.map((data, index) => (
@@ -310,6 +309,7 @@ export default function SignatureContent({
           defaultValue={data.value ? data.value : ""}
           fullWidth
           variant="outlined"
+          disabled={data.readOnly==='Y' ? true : false}
         />
       );
       }

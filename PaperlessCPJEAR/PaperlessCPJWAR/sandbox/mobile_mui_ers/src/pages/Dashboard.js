@@ -10,7 +10,7 @@ import Routings from "../components/routings/Routings";
 import SideNav from "../components/SideNav";
 import SignatureContent from "../components/sign/SignatureContent";
 import SignatureDrawer from "../components/sign/SignatureDrawer";
-import SignFullScreenDialog from "../components/sign/SignFullScreenDialog";
+import SignFAB from "../components/sign/SignFAB";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 
@@ -133,13 +133,8 @@ export default function Dashboard({
 
         {!propsData.oqeLoading && !propsData.xrefLoading ? (
           // <Box style={{ marginLeft: "10%" }}>
-          <SignFullScreenDialog
-            oqeData={propsData.oqeData}
-            xref={propsData.xref}
-            handleSubmit={handleSubmit}
-            nextJob={propsData.nextJob}
-            openCloseSignDrawer={openCloseSignDrawer}
-          />
+          
+          <SignFAB openCloseSignDrawer = {openCloseSignDrawer}/>
         ) : null}
 
         <ERSAlerts />

@@ -195,7 +195,7 @@ export default function SignatureContent({
               id={data.labelName}
               name={data.labelName}
               defaultValue=""
-              value={dynamicObjectsArray[data.labelName]}
+              value={dynamicObjectsArray[data.labelName] ? dynamicObjectsArray[data.labelName] : ""}
               onChange={handleChangeDynamicObjects}
             >
             <MenuItem value="">
@@ -220,7 +220,7 @@ export default function SignatureContent({
             name={data.labelName}
             row={true}
             defaultValue=""
-            value={dynamicObjectsArray[data.labelName]}
+            value={dynamicObjectsArray[data.labelName] ? dynamicObjectsArray[data.labelName] : ""}
             onChange={handleChangeDynamicObjects}
           >
           <FormControlLabel
@@ -262,7 +262,7 @@ export default function SignatureContent({
               id={data.labelName}
               name={data.labelName}
               defaultValue=""
-              value={dynamicObjectsArray[data.labelName]}
+              value={dynamicObjectsArray[data.labelName] ? dynamicObjectsArray[data.labelName] : ""}
               onChange={handleChangeDynamicObjects}
             >
             
@@ -286,7 +286,7 @@ export default function SignatureContent({
             name={data.labelName}
             row={true}
             defaultValue=""
-            value={dynamicObjectsArray[data.labelName]}
+            value={dynamicObjectsArray[data.labelName] ? dynamicObjectsArray[data.labelName] : ""}
             onChange={handleChangeDynamicObjects}
           >
           

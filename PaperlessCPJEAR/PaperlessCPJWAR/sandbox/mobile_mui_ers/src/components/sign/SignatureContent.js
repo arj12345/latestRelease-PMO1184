@@ -22,6 +22,29 @@ import FormControl from '@material-ui/core/FormControl';
 import InputLabel from '@material-ui/core/InputLabel';
 import Select from '@material-ui/core/Select';
 import MenuItem from '@material-ui/core/MenuItem';
+import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+
+const theme = createMuiTheme({});
+theme.overrides = {
+  MuiOutlinedInput: {
+    root: {
+      '&$focused $notchedOutline': {
+        borderColor: "#3498db !important"
+      }
+        
+       //outlineColor: "#3498db",
+        //
+        
+    }
+},
+MuiInputLabel: {
+  root: {
+    '&$focused': {
+      color: "#3498db !important"
+    }
+}
+}
+};
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -99,8 +122,29 @@ const useStyles = makeStyles(theme => ({
   },
   formControl: {
     margin: theme.spacing(1),
-    minWidth: 200,
+    minWidth: 300,
   },
+  cssOutlinedInput: {
+    '&$cssFocused $notchedOutline': {
+      borderColor: '#3498db !important',
+    }
+    
+  },
+  cssFocused: {},
+  notchedOutline: {
+    borderWidth: '1px',
+  },
+  cssLabel: {
+    '&$cssFocused': {color: '#3498db !important'}
+  },
+  cssOutlinedInputRadio: {
+    '&$cssCheckedRadio': {
+      color: '#3498db !important',
+    }
+    
+  },
+  cssCheckedRadio: {},
+
 }));
 
 export default function SignatureContent({
@@ -165,7 +209,10 @@ export default function SignatureContent({
       <FormControlLabel
         key={index}
         value={data.oqeOption}
-        control={<Radio color="primary" />}
+        control={<Radio color="primary" classes={{
+              root: classes.cssOutlinedInputRadio,
+              checked: classes.cssCheckedRadio,
+              }}/>}
         label={data.oqeOption}
       />
       )
@@ -187,6 +234,7 @@ export default function SignatureContent({
       if((data.dropDown !=null && data.dropDown != undefined) && data.dropDown.length>0){
         return(
       <div>
+      <MuiThemeProvider theme={theme}>
         <FormControl variant="outlined" className={classes.formControl}>
           <InputLabel>{data.labelName}</InputLabel>
             <Select
@@ -206,6 +254,7 @@ export default function SignatureContent({
           ))}
             </Select>
         </FormControl>
+      </MuiThemeProvider>
       </div>
       )
       } 
@@ -225,7 +274,10 @@ export default function SignatureContent({
           >
           <FormControlLabel
           value=""
-          control={<Radio color="primary" />}
+          control={<Radio color="primary" classes={{
+              root: classes.cssOutlinedInputRadio,
+              checked: classes.cssCheckedRadio,
+              }}/>}
           label="None"
           />
           {data.radioButton.map((data, index) => (
@@ -238,6 +290,19 @@ export default function SignatureContent({
       else{
       return (
         <TextField
+          InputLabelProps={{
+            classes: {
+              root: classes.cssLabel,
+              focused: classes.cssFocused,
+            },
+          }}
+          InputProps={{
+            classes: {
+              root: classes.cssOutlinedInput,
+              focused: classes.cssFocused,
+              notchedOutline: classes.notchedOutline,
+            }
+          }}
           key={index}
           inputProps={{ maxLength: data.length }}
           margin="dense"
@@ -301,6 +366,19 @@ export default function SignatureContent({
       return (
         <TextField
           required
+          InputLabelProps={{
+            classes: {
+              root: classes.cssLabel,
+              focused: classes.cssFocused,
+            },
+          }}
+          InputProps={{
+            classes: {
+              root: classes.cssOutlinedInput,
+              focused: classes.cssFocused,
+              notchedOutline: classes.notchedOutline,
+            }
+          }}
           key={index}
           inputProps={{ maxLength: data.length }}
           margin="dense"
@@ -443,7 +521,20 @@ export default function SignatureContent({
       <TextField
         multiline={true}
         rows={2}
-        className={classes.commentField}
+        InputLabelProps={{
+            classes: {
+              root: classes.cssLabel,
+              focused: classes.cssFocused,
+            },
+          }}
+          InputProps={{
+            classes: {
+              root: classes.cssOutlinedInput,
+              focused: classes.cssFocused,
+              notchedOutline: classes.notchedOutline,
+            }
+        }}
+        //className={classes.commentField}
         required={requiredProp}
         inputProps={{ maxLength: 50 }}
         margin="dense"
@@ -488,17 +579,25 @@ export default function SignatureContent({
           >
             <FormControlLabel
               value="Sign"
-              control={<Radio color="primary" />}
+              // I still use color="primary" here even though we are overriding the colors
+              // I could not find a way to override the hover shadow, and without setting primary
+              // here, it seems to default to secondary, because the hover shadow was pink
+              control={<Radio color="primary" classes={{
+              root: classes.cssOutlinedInputRadio,
+              checked: classes.cssCheckedRadio,
+              }} />}
               label="Sign"
             />
             <FormControlLabel
               value="Partial"
-              control={<Radio color="primary" />}
+              control={<Radio color="primary" classes={{
+              root: classes.cssOutlinedInputRadio,
+              checked: classes.cssCheckedRadio,
+              }}/>}
               label="Partial"
             />
           </RadioGroup>
         )}
-
         {nextJobTrimmed === "COMPL" ? (
           <Typography variant="h6" className={classes.title}>
             This XREF is complete.

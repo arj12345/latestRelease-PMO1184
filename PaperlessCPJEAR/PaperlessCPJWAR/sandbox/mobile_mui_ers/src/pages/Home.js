@@ -54,7 +54,7 @@ const Home = props => {
   return (
     <div className={classes.bgc}>
       <Grid container justify="center" style={{ paddingTop: "5%" }}>
-        <img src={Feather} alt="homePageLogo" />
+        <img src={Feather} style={{ marginLeft: "2%" }} alt="homePageLogo" />
       </Grid>
       <Typography align="center" style={{ paddingTop: "20px", color: "white" }}>
         <UserInfo

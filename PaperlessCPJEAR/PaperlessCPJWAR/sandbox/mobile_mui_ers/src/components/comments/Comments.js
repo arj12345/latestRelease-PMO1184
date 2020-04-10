@@ -15,8 +15,28 @@ import CommentCard from "./CommentCard";
 import { SUCCESS, WARNING, ERROR } from "../alerts/notifier";
 import notify from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
+import { makeStyles } from "@material-ui/core/styles";
+
+const useStyles = makeStyles(theme => ({
+  cssOutlinedInput: {
+    '&$cssFocused $notchedOutline': {
+      borderColor: '#3498db !important',
+    }
+    
+  },
+  cssFocused: {},
+  notchedOutline: {
+    borderWidth: '1px',
+  },
+  cssLabel: {
+    '&$cssFocused': {color: '#3498db !important'}
+  }
+
+}));
 
 const Comments = props => {
+  const classes = useStyles();
+
   const { comments, xref, handleSubmit } = props;
 
   const [open, setOpen] = useState(false);
@@ -141,6 +161,19 @@ const Comments = props => {
 
         <TextField
         required
+        InputLabelProps={{
+            classes: {
+              root: classes.cssLabel,
+              focused: classes.cssFocused,
+            },
+          }}
+          InputProps={{
+            classes: {
+              root: classes.cssOutlinedInput,
+              focused: classes.cssFocused,
+              notchedOutline: classes.notchedOutline,
+            }
+        }}
         style={{ marginTop: "10px", marginBottom: "10px" }}
         id="newCommentsEntry"
         label="Comments (max 50 chars)"

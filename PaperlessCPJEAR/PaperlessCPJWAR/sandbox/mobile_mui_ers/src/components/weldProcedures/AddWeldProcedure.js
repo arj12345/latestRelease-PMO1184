@@ -12,8 +12,30 @@ import axios from "axios";
 import { SUCCESS, WARNING, ERROR } from "../alerts/notifier";
 import notify from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
+import { makeStyles } from "@material-ui/core/styles";
+
+const useStyles = makeStyles(theme => ({
+  cssOutlinedInput: {
+    '&$cssFocused $notchedOutline': {
+      borderColor: '#3498db !important',
+    }
+    
+  },
+  cssFocused: {},
+  notchedOutline: {
+    borderWidth: '1px',
+  },
+  cssLabel: {
+    '&$cssFocused': {color: '#3498db !important'}
+  },
+  buttonColor:{
+    color: '#3498db !important'
+  }
+}));
 
 const AddWeldProcedure = props => {
+  const classes = useStyles();
+
   const [open, setOpen] = useState(false);
 
   const [loadingAction, setLoadingAction] = useState(false);
@@ -152,8 +174,22 @@ const AddWeldProcedure = props => {
           <DialogContent>
             <DialogContentText>* Indicates required field.</DialogContentText>
             <TextField
+              InputLabelProps={{
+              classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+              },
+              }}
+              InputProps={{
+              classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+              }
+              }}
               required
               autoFocus
+              variant="outlined"
               margin="dense"
               id="techSheet"
               label="Technique Sheet (max 13 chars)"
@@ -161,7 +197,21 @@ const AddWeldProcedure = props => {
               inputProps={{ maxLength: 13 }}
             />
             <TextField
+              InputLabelProps={{
+              classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+              },
+              }}
+              InputProps={{
+              classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+              }
+              }}
               required
+              variant="outlined"
               inputProps={{ maxLength: 2 }}
               margin="dense"
               id="revision"
@@ -169,7 +219,21 @@ const AddWeldProcedure = props => {
               fullWidth
             />
             <TextField
+              InputLabelProps={{
+              classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+              },
+              }}
+              InputProps={{
+              classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+              }
+              }}
               required
+              variant="outlined"
               inputProps={{ maxLength: 5 }}
               margin="dense"
               id="electrode"
@@ -177,7 +241,21 @@ const AddWeldProcedure = props => {
               fullWidth
             />
             <TextField
+              InputLabelProps={{
+              classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+              },
+              }}
+              InputProps={{
+              classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+              }
+              }}
               required
+              variant="outlined"
               inputProps={{ maxLength: 5 }}
               margin="dense"
               id="procedure"
@@ -185,7 +263,21 @@ const AddWeldProcedure = props => {
               fullWidth
             />
             <TextField
+              InputLabelProps={{
+              classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+              },
+              }}
+              InputProps={{
+              classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+              }
+              }}
               required
+              variant="outlined"
               inputProps={{ maxLength: 2 }}
               margin="dense"
               id="pos1"
@@ -193,6 +285,20 @@ const AddWeldProcedure = props => {
               fullWidth
             />
             <TextField
+              InputLabelProps={{
+              classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+              },
+              }}
+              InputProps={{
+              classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+              }
+              }}
+              variant="outlined"
               inputProps={{ maxLength: 2 }}
               margin="dense"
               id="pos2"
@@ -200,6 +306,20 @@ const AddWeldProcedure = props => {
               fullWidth
             />
             <TextField
+              InputLabelProps={{
+              classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+              },
+              }}
+              InputProps={{
+              classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+              }
+              }}
+              variant="outlined"
               inputProps={{ maxLength: 2 }}
               margin="dense"
               id="pos3"
@@ -207,6 +327,20 @@ const AddWeldProcedure = props => {
               fullWidth
             />
             <TextField
+              InputLabelProps={{
+              classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+              },
+              }}
+              InputProps={{
+              classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+              }
+              }}
+              variant="outlined"
               inputProps={{ maxLength: 2 }}
               margin="dense"
               id="pos4"
@@ -214,6 +348,20 @@ const AddWeldProcedure = props => {
               fullWidth
             />
             <TextField
+              InputLabelProps={{
+              classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+              },
+              }}
+              InputProps={{
+              classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+              }
+              }}
+              variant="outlined"
               inputProps={{ maxLength: 2 }}
               margin="dense"
               id="pos5"
@@ -221,6 +369,20 @@ const AddWeldProcedure = props => {
               fullWidth
             />
             <TextField
+              InputLabelProps={{
+              classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+              },
+              }}
+              InputProps={{
+              classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+              }
+              }}
+              variant="outlined"
               inputProps={{ maxLength: 2 }}
               margin="dense"
               id="pos6"
@@ -229,10 +391,10 @@ const AddWeldProcedure = props => {
             />
           </DialogContent>
           <DialogActions>
-            <Button onClick={handleClose} color="primary">
+            <Button onClick={handleClose} classes={{root: classes.buttonColor}}>
               Cancel
             </Button>
-            <Button onClick={addWeldProcedure} color="primary">
+            <Button onClick={addWeldProcedure} classes={{root: classes.buttonColor}}>
               Add Weld
             </Button>
           </DialogActions>

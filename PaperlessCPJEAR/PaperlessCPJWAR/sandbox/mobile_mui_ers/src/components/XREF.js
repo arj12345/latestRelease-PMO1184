@@ -54,7 +54,7 @@ const XREF = ({ handleChange, handleXREFAction }) => {
                 </IconButton>
               </InputAdornment>
             }
-            labelWidth={100}
+            labelWidth={45}
           />
         </FormControl>
       </Style>

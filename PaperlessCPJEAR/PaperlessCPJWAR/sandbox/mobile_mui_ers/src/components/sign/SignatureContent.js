@@ -239,6 +239,7 @@ export default function SignatureContent({
         <FormControl variant="outlined" className={classes.formControl}>
           <InputLabel>{data.labelName}</InputLabel>
             <Select
+              labelWidth={100}
               key={index}
               labelId={data.labelName}
               id={data.labelName}

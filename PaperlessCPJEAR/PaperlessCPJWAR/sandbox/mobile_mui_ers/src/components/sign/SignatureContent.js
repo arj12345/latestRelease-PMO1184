@@ -23,6 +23,7 @@ import InputLabel from '@material-ui/core/InputLabel';
 import Select from '@material-ui/core/Select';
 import MenuItem from '@material-ui/core/MenuItem';
 import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import Divider from '@material-ui/core/Divider';
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -518,6 +519,7 @@ export default function SignatureContent({
     value === "Partial" ? (requiredProp = true) : null;
 
     return (
+      <div>
       <TextField
         multiline={true}
         rows={2}
@@ -543,6 +545,8 @@ export default function SignatureContent({
         fullWidth
         variant="outlined"
       />
+      <Divider style={{marginTop: '10px', marginBottom: '10px'}}/>
+      </div>
     );
   };
 

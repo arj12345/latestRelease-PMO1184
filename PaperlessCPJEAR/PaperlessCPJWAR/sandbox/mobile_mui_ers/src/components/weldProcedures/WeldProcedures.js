@@ -12,6 +12,7 @@ import styled from "styled-components";
 import AddWeldProcedure from "./AddWeldProcedure";
 import WeldProceduresTable from "./WeldProceduresTable";
 import { Link } from "react-router-dom";
+import { makeStyles } from '@material-ui/core/styles';
 
 const UserInfoStyle = styled.a`
   font-family: Roboto;
@@ -19,12 +20,25 @@ const UserInfoStyle = styled.a`
   font-weight: 500;
 `;
 
+const useStyles = makeStyles((theme) => ({
+    fab: {
+      left: theme.spacing(1),
+      color: "white",
+      backgroundColor: "#3498db",
+      "&:hover": {
+        backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
+      }
+    },
+  }));
+
 const WeldProcedures = ({
   weldProcedures,
   xref,
   handleSubmit,
   setLoadingState
 }) => {
+  const classes = useStyles();
+
   const [activateSelect, setSelect] = useState(false);
 
   const weldProceduresLength = weldProcedures ? weldProcedures.length : 0;
@@ -43,7 +57,7 @@ const WeldProcedures = ({
           <Grid container direction="column">
             {activateSelect ? (
               <Grid container>
-                <Fab size="small" color="primary" aria-label="add">
+                <Fab size="small" color="primary" aria-label="add" className={classes.fab}>
                   <Tooltip title="Turn OFF Edit Mode" placement="right" arrow>
                     <MenuBook
                       fontSize="small"
@@ -55,7 +69,7 @@ const WeldProcedures = ({
               </Grid>
             ) : (
               <Grid container>
-                <Fab size="small" color="primary" aria-label="add">
+                <Fab size="small" color="primary" aria-label="add" className={classes.fab}>
                   <Tooltip title="Turn ON Edit Mode" placement="right" arrow>
                     <Edit
                       fontSize="small"
@@ -65,7 +79,7 @@ const WeldProcedures = ({
                 </Fab>
                 <Typography
                   variant="h6"
-                  style={{ marginLeft: "10px", marginTop: "5px" }}
+                  style={{ marginLeft: "15px", marginTop: "5px" }}
                 >
                   Edit
                 </Typography>

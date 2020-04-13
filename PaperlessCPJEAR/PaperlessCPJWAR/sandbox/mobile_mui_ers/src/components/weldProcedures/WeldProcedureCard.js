@@ -11,6 +11,9 @@ import { EBDT_BASE } from "../../Constants";
 import CustomAlert from "../customShared/CustomAlert";
 import {SUCCESS, WARNING, ERROR} from "../alerts/notifier";
 import notify from "../alerts/notifier";
+import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+
+const theme = createMuiTheme({});
 
 const MANUAL_WP_SELECT = "M";
 const MANUAL_WP_DESLECTED = "X";
@@ -48,8 +51,23 @@ const StyledTableRow = withStyles(theme => ({
 const useStyles = makeStyles({
   table: {
     minWidth: 700
-  }
+  },
 });
+
+theme.overrides = {
+  MuiSwitch: {
+    track: { 
+      '$checked$checked + &':{
+      backgroundColor: '#3498db !important' 
+      }
+    },
+    switchBase:{
+      '&$checked':{
+        color: '#3498db !important'
+      }
+    }
+  },
+};
 
 const wpSelectPayload = (
   selected,
@@ -236,12 +254,13 @@ const WeldProceduresCard = props => {
       <StyledTableRow>
         {loadingAction ? (
           <StyledTableCell align="left">
-            <CircularProgress color="secondary" />
+            <CircularProgress style={{color:"#3498db"}} />
           </StyledTableCell>
         ) : (
           <>
             {activateSelect ? (
               <StyledTableCell align="left">
+              <MuiThemeProvider theme={theme}>
                 <FormControlLabel
                   control={
                     <Switch
@@ -252,6 +271,7 @@ const WeldProceduresCard = props => {
                     />
                   }
                 />
+                </MuiThemeProvider>
               </StyledTableCell>
             ) : null}
           </>

@@ -108,7 +108,7 @@ export default function Dashboard({
           ) : (
             <Container>
               <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-                <CircularProgress color="secondary" />
+                <CircularProgress style={{color:"#3498db"}} />
               </Box>
               <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
                 Loading....

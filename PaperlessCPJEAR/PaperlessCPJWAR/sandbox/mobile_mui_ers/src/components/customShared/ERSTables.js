@@ -15,6 +15,19 @@ import Search from "@material-ui/icons/Search";
 import ViewColumn from "@material-ui/icons/ViewColumn";
 import MaterialTable from "material-table";
 import React, { forwardRef } from "react";
+import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+
+const theme = createMuiTheme({});
+
+theme.overrides = {
+  MuiInput: {
+    root:{
+      '&:after': {
+        borderBottomColor: '#3498db !important',
+      }
+    }
+  },
+};
 
 const tableIcons = {
   Add: forwardRef((props, ref) => <AddBox {...props} ref={ref} />),
@@ -58,6 +71,8 @@ const ERSTables = ({ tableTitle, header, rows, detailsTT }) => {
   };
 
   return (
+    <div>
+    <MuiThemeProvider theme={theme}>
     <MaterialTable
       icons={tableIcons}
       title={tableTitle}
@@ -85,6 +100,8 @@ const ERSTables = ({ tableTitle, header, rows, detailsTT }) => {
               }
       ]}
     />
+    </MuiThemeProvider>
+    </div>
   );
 };
 

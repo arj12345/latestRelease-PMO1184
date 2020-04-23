@@ -1,0 +1,12 @@
+<urlrewrite>
+    <rule match-type="regex">
+        <name>Client Routes</name>
+        <note>Do not redirect rest or files</note>
+        <condition type="request-uri" operator="notequal">^(.*?)\/rest.*$</condition>
+        <condition type="request-uri" operator="notequal">^.*?([.]{1})[a-zA-Z]+$</condition>
+        <to>/index.html</to>
+    </rule>
+
+        
+        
+</urlrewrite>

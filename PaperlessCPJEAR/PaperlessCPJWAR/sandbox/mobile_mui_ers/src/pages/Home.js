@@ -8,7 +8,6 @@ import UserInfo from "../components/UserInfo";
 import XREF from "../components/XREF";
 import { HOMEPAGE_XREF_SEARCH_ID } from "../Constants";
 import Feather from "../images/Feather.svg";
-import Sub from "../images/ORP.png";
 
 const HomePageStyle = styled.div`
     background: blue,
@@ -55,7 +54,7 @@ const Home = props => {
   return (
     <div className={classes.bgc}>
       <Grid container justify="center" style={{ paddingTop: "5%" }}>
-        <img src={Sub} style={{ marginLeft: "2.5%" }} alt="homePageLogo" />
+        <img src={Feather} style={{ marginLeft: "2.5%" }} alt="homePageLogo" />
       </Grid>
       <Typography align="center" style={{ paddingTop: "20px", color: "white" }}>
         <UserInfo

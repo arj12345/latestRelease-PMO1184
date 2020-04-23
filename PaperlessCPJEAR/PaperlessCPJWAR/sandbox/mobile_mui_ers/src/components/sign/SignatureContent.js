@@ -176,9 +176,9 @@ export default function SignatureContent({
 
   const handleChange = event => {
     setValue(event.target.value);
-    if(document.getElementById("NDT Used01")){
-      console.log(dynamicObjectsArray["NDT Used01"])
-      }
+    // if(document.getElementById("NDT Used01")){
+    //   console.log(dynamicObjectsArray["NDT Used01"])
+    //   }
   };
 
   const getOQESignForm = oqeData => {

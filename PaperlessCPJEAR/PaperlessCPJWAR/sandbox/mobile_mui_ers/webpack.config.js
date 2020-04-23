@@ -1,5 +1,6 @@
 const webpack = require('webpack')
 const path = require('path')
+var HtmlWebpackPlugin = require('html-webpack-plugin')
  const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
 //const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
 // const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
@@ -33,6 +34,14 @@ module.exports = {
         }
       },
       {
+        test: /\.html$/,
+        use: [
+          {
+            loader: "html-loader"
+          }
+        ]
+      },
+      {
         test:/\.css$/,
         use:['style-loader','css-loader']
       },
@@ -46,15 +55,19 @@ module.exports = {
   output: {
     path: path.resolve(__dirname, 'dist'),
     publicPath: '/PPLSCPJ/',
-    filename: 'bundle.js'
+    filename: 'index_bundle_[hash].js'
   },
   plugins: [
-    new webpack.HotModuleReplacementPlugin()
+    new webpack.HotModuleReplacementPlugin(),
+    new HtmlWebpackPlugin({
+      template: "./template.html",
+      filename:'./index.html'
+    })
   ],
   devServer: {
     contentBase: path.join(__dirname, 'dist'),
     hot: true,
-    historyApiFallback: true,
+    historyApiFallback: {index: '/PPLSCPJ/index.html'},
     publicPath: '/PPLSCPJ/',
     proxy: {
       '/rest_ejb': {
@@ -154,7 +167,7 @@ module.exports = {
         }
       },
       '/PPLSCPJ/*': {
-        target: 'http://localhost:8080/',
+        target: 'http://ah886215eb:8080/',
         pathRewrite: { '^/PPLSCPJ/': '' }
       }
     }

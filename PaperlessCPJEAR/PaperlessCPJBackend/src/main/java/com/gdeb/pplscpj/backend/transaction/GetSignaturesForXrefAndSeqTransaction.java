@@ -27,7 +27,7 @@ public class GetSignaturesForXrefAndSeqTransaction extends Transaction{
 	@Override
 	public void execute() {
 		
-		Query query = em.createQuery("Select a from RoutingSignature a where a.xref = :arg1 and a.sequence = :arg2");
+		Query query = em.createQuery("Select a from RoutingSignature a where a.xref = :arg1 and a.sequence = :arg2 order by a.dateTime");
 		
 		query.setParameter("arg1", xref);
 		query.setParameter("arg2", sequence);

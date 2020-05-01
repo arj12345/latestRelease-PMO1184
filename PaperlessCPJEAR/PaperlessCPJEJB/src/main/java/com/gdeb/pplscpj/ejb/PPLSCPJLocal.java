@@ -11,4 +11,8 @@ public interface PPLSCPJLocal {
 	Response getAllJointHulls();
 	
 	Response getAllOrderStatus();
+	
+	Response performSign();
+	
+	Response getSignatures(String xref, String sequence);
 }

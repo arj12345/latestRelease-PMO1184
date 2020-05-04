@@ -5,6 +5,7 @@ import javax.ejb.EJB;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import javax.ws.rs.GET;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -22,6 +23,8 @@ public class RootService {
 	public static final String GET_NEXT_STATE = "/getNextState/{currentState}/{transition}";
 	public static final String GET_ALL_JOINT_HULLS = "/getAllJointHulls";
 	public static final String GET_ORDER_STATUS = "/getAllOrderStatus";
+	public static final String PERFORM_SIGN = "/performSign";
+    public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -62,6 +65,22 @@ public class RootService {
 	public Response getAllOrderStatus(){
 		
 		return resource.getAllOrderStatus();
+	}
+	
+	@POST
+	@Path(PERFORM_SIGN)
+	@Produces("application/json")
+	public Response performSign(byte[] body){
+		//return resource.performSign(body);
+		return null;
+	}
+	
+	@GET
+	@Path(GET_SIGNATURES)
+	@Produces("application/json")
+	public Response getSignatures(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		
+		return resource.getSignatures(xref, sequence);
 	}
 }
 

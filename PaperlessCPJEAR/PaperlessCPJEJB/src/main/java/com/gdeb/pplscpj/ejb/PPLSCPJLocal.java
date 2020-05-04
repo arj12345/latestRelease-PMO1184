@@ -12,6 +12,7 @@ public interface PPLSCPJLocal {
 	
 	Response getAllOrderStatus();
 	
-	Response getRoutings();
-
+	Response performSign();
+	
+	Response getSignatures(String xref, String sequence);
 }

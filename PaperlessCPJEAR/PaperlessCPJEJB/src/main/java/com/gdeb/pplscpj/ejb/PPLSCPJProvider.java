@@ -21,7 +21,7 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.transaction.GetAllJointHullsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllOrderStatusTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetRoutings;
+import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 
 
@@ -63,21 +63,30 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	public Response getAllOrderStatus() {
 		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getAllOrderStatus");
 		
-		GetAllOrderStatusTransaction  transaction = new GetAllOrderStatusTransaction(em,sc);
+		GetAllOrderStatusTransaction transaction = new GetAllOrderStatusTransaction(em,sc);
 		
 		return executeTransaction(transaction);
 	}
-	
 	
 	@Override
-	public Response getRoutings() {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutings");
+	public Response performSign() {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling performSign");
 		
-		GetRoutings  transaction = new GetRoutings(em,sc);
+		//PerformSignTransaction transaction = new PerformSignTransaction(em,sc);
+		
+		//return executeTransaction(transaction);
+		
+		return null;
+	}
+	
+	@Override
+	public Response getSignatures(String xref, String sequence) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
+		
+		GetSignaturesForXrefAndSeqTransaction transaction = new GetSignaturesForXrefAndSeqTransaction(em,sc, xref, sequence);
 		
 		return executeTransaction(transaction);
 	}
-	
 	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {

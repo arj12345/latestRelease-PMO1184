@@ -11,4 +11,7 @@ public interface PPLSCPJLocal {
 	Response getAllJointHulls();
 	
 	Response getAllOrderStatus();
+	
+	Response getRoutings();
+
 }

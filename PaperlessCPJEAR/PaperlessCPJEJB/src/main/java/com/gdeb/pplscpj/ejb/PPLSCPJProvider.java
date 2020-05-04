@@ -21,6 +21,7 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.transaction.GetAllJointHullsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllOrderStatusTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetRoutings;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 
 
@@ -66,6 +67,17 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		return executeTransaction(transaction);
 	}
+	
+	
+	@Override
+	public Response getRoutings() {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutings");
+		
+		GetRoutings  transaction = new GetRoutings(em,sc);
+		
+		return executeTransaction(transaction);
+	}
+	
 	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {

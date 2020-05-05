@@ -24,7 +24,10 @@ public class RootService {
 	public static final String GET_ALL_JOINT_HULLS = "/getAllJointHulls";
 	public static final String GET_ORDER_STATUS = "/getAllOrderStatus";
 	public static final String PERFORM_SIGN = "/performSign";
-    public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
+	public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
+	public static final String GET_ROUTINGS = "/getRoutings";
+	public static final String GET_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}/{sequence}";
+
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -81,6 +84,22 @@ public class RootService {
 	public Response getSignatures(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		
 		return resource.getSignatures(xref, sequence);
+	}
+		
+	@GET
+	@Path(GET_ROUTINGS_SUMMARY)
+	@Produces("application/json")
+	public Response getRoutingsSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		
+		return resource.getRoutingsSummary(xref, sequence);
+	}
+	
+	@GET
+	@Path(GET_ROUTINGS)
+	@Produces("application/json")
+	public Response getRoutings(){
+		
+		return resource.getRoutings();
 	}
 }
 

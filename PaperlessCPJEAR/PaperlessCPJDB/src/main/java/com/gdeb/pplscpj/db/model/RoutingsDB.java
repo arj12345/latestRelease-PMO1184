@@ -10,22 +10,23 @@ import javax.persistence.*;
  */
 @Entity
 @Table(name="ROUTINGS", schema="PPLSCPJ")
-@NamedQuery(name="Routings.findAll", query="SELECT m FROM Routings m")
-public class Routings implements Serializable {
+@NamedQuery(name="RoutingsDB.findAll", query="SELECT m FROM RoutingsDB m")
+public class RoutingsDB implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-//	@EmbeddedId
-//	private JITOrderStatusPK id;
+	@Id
+	private String routing_type;
 
+	@Column(name="PROCESS_TYPE")
 	private String process_type;
 
+	@Column(name="SEQUENCE")
 	private String sequence;
 	
-	private String routing_type;
-	
+	@Column(name="DISPLAY_NAME")
 	private String display_name;
 
-	public Routings() {
+	public RoutingsDB() {
 	}
 
 	/**

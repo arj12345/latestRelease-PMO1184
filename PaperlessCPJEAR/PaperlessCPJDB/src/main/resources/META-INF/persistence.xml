@@ -10,10 +10,9 @@
 	   	<class>com.gdeb.pplscpj.db.model.JITOrderStatus</class>
 	   	<class>com.gdeb.pplscpj.db.model.JITOrderStatusPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.RoutingSignature</class>
+	   	<class>com.gdeb.pplscpj.db.model.RoutingsDB</class>
+	   	<class>com.gdeb.pplscpj.db.model.RoutingsSummary</class>
 
-
-		
-		
 		
 		<exclude-unlisted-classes>false</exclude-unlisted-classes>
         

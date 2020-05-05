@@ -15,4 +15,8 @@ public interface PPLSCPJLocal {
 	Response performSign();
 	
 	Response getSignatures(String xref, String sequence);
+	
+	Response getRoutings();
+	
+	Response getRoutingsSummary(String xref, String sequence);
 }

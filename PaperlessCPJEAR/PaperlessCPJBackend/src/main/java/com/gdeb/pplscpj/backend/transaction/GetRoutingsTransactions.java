@@ -8,39 +8,35 @@ import javax.persistence.EntityManager;
 import javax.persistence.Query;
 
 import com.gdeb.chason.Chason;
-import com.gdeb.pplscpj.backend.json.JITOrderStatusJson;
 import com.gdeb.pplscpj.backend.json.RoutingsJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
-import com.gdeb.pplscpj.db.model.JITOrderStatus;
-import com.gdeb.pplscpj.db.model.Routings;
-import com.gdeb.pplscpj.util.SQLpplscpj;
+import com.gdeb.pplscpj.db.model.RoutingsDB;
 
-public class GetRoutings extends Transaction{
 
+public class GetRoutingsTransactions extends Transaction{
+	
+	private final String ROUTINGS_QUERY = "SELECT A FROM ROUTINGDB A";
 	private String output;
-	
-//	String getNextState = SQLpplscpj.GET_ALL_JIT_ORDER_STATUS.getSql();
-	
-	public GetRoutings(EntityManager em, SessionContext sc) {
+		
+	public GetRoutingsTransactions(EntityManager em, SessionContext sc) {
 		super(em, sc);
 	}
 
 	@Override
 	public void execute() {
-		//Query query = em.createNativeQuery(getNextState);
 		
-		Query query = em.createQuery("Select a from ROUTINGS a");
+		Query query = em.createQuery(ROUTINGS_QUERY);
 		
-		List<Routings> resultList = query.getResultList();
+		List<RoutingsDB> resultList = query.getResultList();
 		List<RoutingsJson> converted = convert(resultList);
 		SimpleResponse response = createResponse(converted);
 		setOutput(response);
 		
 	}
 
-	private List<RoutingsJson> convert(List<Routings> results) {
+	private List<RoutingsJson> convert(List<RoutingsDB> results) {
 		List<RoutingsJson> output = new ArrayList<>();
-		for(Routings routing : results){
+		for(RoutingsDB routing : results){
 			output.add(new RoutingsJson(routing));
 		}
 		

@@ -21,6 +21,8 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.transaction.GetAllJointHullsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllOrderStatusTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
+import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 
@@ -67,6 +69,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		return executeTransaction(transaction);
 	}
+
 	
 	@Override
 	public Response performSign() {
@@ -84,6 +87,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
 		
 		GetSignaturesForXrefAndSeqTransaction transaction = new GetSignaturesForXrefAndSeqTransaction(em,sc, xref, sequence);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getRoutingsSummary(String xref, String sequence) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		
+		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence);
 		
 		return executeTransaction(transaction);
 	}
@@ -129,6 +141,17 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	private String getUnauth() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_UNAUTH).generateJson());
+	}
+
+	@Override
+	public Response getRoutings() {
+
+			logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutings");
+			
+			GetRoutingsTransactions  transaction = new GetRoutingsTransactions(em,sc);
+			
+			return executeTransaction(transaction);
+	
 	}
 	
 }

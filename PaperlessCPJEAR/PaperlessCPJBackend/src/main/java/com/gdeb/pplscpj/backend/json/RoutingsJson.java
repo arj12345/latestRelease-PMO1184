@@ -1,8 +1,6 @@
 package com.gdeb.pplscpj.backend.json;
 
-import com.gdeb.pplscpj.db.model.Routings;
-import com.gdeb.pplscpj.db.model.StateTransition;
-import com.gdeb.pplscpj.db.model.StateTransitionPK;
+import com.gdeb.pplscpj.db.model.RoutingsDB;
 
 public class RoutingsJson {
 	
@@ -11,7 +9,7 @@ public class RoutingsJson {
 	private String routing_type;
 	private String display_name;
 	
-	public RoutingsJson(Routings jpa) {
+	public RoutingsJson(RoutingsDB jpa) {
 		this.process_type = jpa.getProcess_type();
 		this.sequence = jpa.getSequence();
 		this.routing_type = jpa.getRouting_type();

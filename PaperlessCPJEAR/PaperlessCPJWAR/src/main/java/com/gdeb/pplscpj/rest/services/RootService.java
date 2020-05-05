@@ -25,6 +25,8 @@ public class RootService {
 	public static final String GET_ORDER_STATUS = "/getAllOrderStatus";
 	public static final String PERFORM_SIGN = "/performSign";
     public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
+    public static final String GET_COMMENTS = "/getComments/{xref}";
+    
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -81,6 +83,14 @@ public class RootService {
 	public Response getSignatures(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		
 		return resource.getSignatures(xref, sequence);
+	}
+	
+	@GET
+	@Path(GET_COMMENTS)
+	@Produces("application/json")
+	public Response getCommentsForXref(@PathParam("xref") String xref){
+		
+		return resource.getCommentsForXref(xref);
 	}
 }
 

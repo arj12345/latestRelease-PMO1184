@@ -16,21 +16,21 @@ public class GetSignaturesForXrefAndSeqTransaction extends Transaction{
 
     private String output;
     private String xref;
-    private String sequence;
+    private String xrefSeq;
 	
-	public GetSignaturesForXrefAndSeqTransaction(EntityManager em, SessionContext sc, String xref, String sequence) {
+	public GetSignaturesForXrefAndSeqTransaction(EntityManager em, SessionContext sc, String xref, String xrefSeq) {
 		super(em, sc);
 		this.xref = xref;
-		this.sequence = sequence;
+		this.xrefSeq = xrefSeq;
 	}
 
 	@Override
 	public void execute() {
 		
-		Query query = em.createQuery("Select a from RoutingSignature a where a.xref = :arg1 and a.sequence = :arg2 order by a.dateTime");
+		Query query = em.createQuery("Select a from RoutingSignature a where a.xref = :arg1 and a.xrefSeq = :arg2 order by a.dateTime");
 		
 		query.setParameter("arg1", xref);
-		query.setParameter("arg2", sequence);
+		query.setParameter("arg2", xrefSeq);
 		
 		List<RoutingSignature> resultList = query.getResultList();
 		List<RoutingSignatureJson> converted = convert(resultList);

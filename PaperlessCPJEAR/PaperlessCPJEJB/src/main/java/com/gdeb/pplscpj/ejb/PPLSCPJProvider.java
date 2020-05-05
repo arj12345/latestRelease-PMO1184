@@ -20,6 +20,7 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.transaction.GetAllJointHullsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllOrderStatusTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
@@ -84,6 +85,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
 		
 		GetSignaturesForXrefAndSeqTransaction transaction = new GetSignaturesForXrefAndSeqTransaction(em,sc, xref, sequence);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getCommentsForXref(String xref) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getCommentsForXref");
+		
+		GetCommentsForXrefTransaction transaction = new GetCommentsForXrefTransaction(em,sc, xref);
 		
 		return executeTransaction(transaction);
 	}

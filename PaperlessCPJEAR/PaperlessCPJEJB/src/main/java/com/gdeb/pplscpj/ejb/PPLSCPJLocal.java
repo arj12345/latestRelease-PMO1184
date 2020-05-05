@@ -15,4 +15,6 @@ public interface PPLSCPJLocal {
 	Response performSign();
 	
 	Response getSignatures(String xref, String sequence);
+	
+	Response getCommentsForXref(String xref);
 }

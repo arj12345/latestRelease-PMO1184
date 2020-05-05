@@ -11,7 +11,7 @@ public class RoutingSignatureJson {
 	private String comments;
 	private Timestamp dateTime;
 	private String routingType;
-	private String sequence;
+	private String xrefSeq;
 	private String signType;
 	private String username;
 	private String xref;
@@ -23,7 +23,7 @@ public class RoutingSignatureJson {
 		this.comments = jpa.getComments();
 		this.dateTime = jpa.getDateTime();
 		this.routingType = jpa.getRoutingType();
-		this.sequence = jpa.getSequence();
+		this.xrefSeq = jpa.getXrefSeq();
 		this.signType = jpa.getSignType();
 		this.username = jpa.getUsername();
 		this.xref = jpa.getXref();
@@ -80,13 +80,13 @@ public class RoutingSignatureJson {
 	}
 
 
-	public String getSequence() {
-		return sequence;
+	public String getXrefSeq() {
+		return xrefSeq;
 	}
 
 
-	public void setSequence(String sequence) {
-		this.sequence = sequence;
+	public void setXrefSeq(String xrefSeq) {
+		this.xrefSeq = xrefSeq;
 	}
 
 

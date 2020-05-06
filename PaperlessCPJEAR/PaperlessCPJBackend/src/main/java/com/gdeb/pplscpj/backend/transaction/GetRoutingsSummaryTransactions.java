@@ -14,8 +14,8 @@ import com.gdeb.pplscpj.db.model.RoutingsSummary;
 
 public class GetRoutingsSummaryTransactions extends Transaction{
 	
-//	private final String ROUTINGS_SUMMARY_QUERY = "Select a from RoutingsSummary a where a.xrefID = :arg1 and a.xrefSequence = :arg2 order by a.creationDate";
-	private final String ROUTINGS_SUMMARY_QUERY = "SELECT A FROM ROUTINGSSUMMARY A WHERE A.XREFID = :ARG1 AND A.XREFSEQUENCE = :ARG2 ORDER BY A.CREATIONDATE";
+	private final String ROUTINGS_SUMMARY_QUERY = "Select a from RoutingsSummary a where a.xrefID = :arg1 and a.xrefSequence = :arg2 order by a.creationDate";
+//	private final String ROUTINGS_SUMMARY_QUERY = "SELECT A FROM ROUTINGSSUMMARY A WHERE A.XREFID = :ARG1 AND A.XREFSEQUENCE = :ARG2 ORDER BY A.CREATIONDATE";
 
     private String output;
     private String xref;

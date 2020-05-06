@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Friday-April-24-2020   
+--  File created - Wednesday-May-06-2020   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table SIGNATURE_OQE
@@ -15,3 +15,14 @@
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM" ;
+REM INSERTING into PPLSCPJ.SIGNATURE_OQE
+SET DEFINE OFF;
+Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,SEQUENCE) values ('test','test',1,2);
+--------------------------------------------------------
+--  Constraints for Table SIGNATURE_OQE
+--------------------------------------------------------
+
+  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("SEQUENCE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("SIGNATURE_ID" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("VALUE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("NAME" NOT NULL ENABLE);

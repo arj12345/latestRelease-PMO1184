@@ -15,7 +15,7 @@ import com.gdeb.pplscpj.db.model.RoutingsDB;
 
 public class GetRoutingsTransactions extends Transaction{
 	
-	private final String ROUTINGS_QUERY = "SELECT A FROM ROUTINGDB A";
+	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A";
 	private String output;
 		
 	public GetRoutingsTransactions(EntityManager em, SessionContext sc) {

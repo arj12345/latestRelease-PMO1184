@@ -20,6 +20,7 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.transaction.GetAllJointHullsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllOrderStatusTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
@@ -69,7 +70,6 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		return executeTransaction(transaction);
 	}
-
 	
 	@Override
 	public Response performSign() {
@@ -92,10 +92,10 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 	
 	@Override
-	public Response getRoutingsSummary(String xref, String sequence) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+	public Response getCommentsForXref(String xref) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getCommentsForXref");
 		
-		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence);
+		GetCommentsForXrefTransaction transaction = new GetCommentsForXrefTransaction(em,sc, xref);
 		
 		return executeTransaction(transaction);
 	}
@@ -153,5 +153,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 			return executeTransaction(transaction);
 	
 	}
+	
+	@Override
+	public Response getRoutingsSummary(String xref, String sequence) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		
+		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence);
+		
+		return executeTransaction(transaction);
+	}
+	
 	
 }

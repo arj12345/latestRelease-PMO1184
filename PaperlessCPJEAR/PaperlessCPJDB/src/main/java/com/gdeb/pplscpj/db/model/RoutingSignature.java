@@ -16,7 +16,6 @@ public class RoutingSignature implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
 	private long id;
 
 	private String badge;
@@ -29,15 +28,15 @@ public class RoutingSignature implements Serializable {
 	@Column(name="ROUTING_TYPE")
 	private String routingType;
 
-	@Column(name="\"SEQUENCE\"")
-	private String sequence;
-
 	@Column(name="SIGN_TYPE")
 	private String signType;
 
 	private String username;
 
 	private String xref;
+
+	@Column(name="XREF_SEQ")
+	private String xrefSeq;
 
 	public RoutingSignature() {
 	}
@@ -82,14 +81,6 @@ public class RoutingSignature implements Serializable {
 		this.routingType = routingType;
 	}
 
-	public String getSequence() {
-		return this.sequence;
-	}
-
-	public void setSequence(String sequence) {
-		this.sequence = sequence;
-	}
-
 	public String getSignType() {
 		return this.signType;
 	}
@@ -112,6 +103,14 @@ public class RoutingSignature implements Serializable {
 
 	public void setXref(String xref) {
 		this.xref = xref;
+	}
+
+	public String getXrefSeq() {
+		return this.xrefSeq;
+	}
+
+	public void setXrefSeq(String xrefSeq) {
+		this.xrefSeq = xrefSeq;
 	}
 
 }

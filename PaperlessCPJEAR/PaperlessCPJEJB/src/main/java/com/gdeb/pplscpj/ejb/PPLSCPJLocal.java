@@ -16,6 +16,8 @@ public interface PPLSCPJLocal {
 	
 	Response getSignatures(String xref, String sequence);
 	
+	Response getCommentsForXref(String xref);
+	
 	Response getRoutings();
 	
 	Response getRoutingsSummary(String xref, String sequence);

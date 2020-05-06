@@ -1,0 +1,85 @@
+package com.gdeb.pplscpj.backend.json;
+
+import java.sql.Timestamp;
+
+import com.gdeb.pplscpj.db.model.Comment;
+import com.gdeb.pplscpj.db.model.CommentPK;
+
+public class CommentJson {
+
+	private String xref;
+	private String xrefSeq;
+	private String badge;
+	private Timestamp dateTime;
+	
+	private String comments;
+	private String department;
+	private String username;
+
+	public CommentJson(Comment jpa) {
+		CommentPK pk = jpa.getId();
+		this.xref = pk.getXref();
+		this.xrefSeq = pk.getXrefSeq();
+		this.badge = pk.getBadge();
+		this.dateTime = pk.getDateTime();
+		this.comments = jpa.getComments();
+		this.department = jpa.getDepartment();
+		this.username = jpa.getUsername();
+	}
+
+	public String getXref() {
+		return xref;
+	}
+
+	public void setXref(String xref) {
+		this.xref = xref;
+	}
+
+	public String getXrefSeq() {
+		return xrefSeq;
+	}
+
+	public void setXrefSeq(String xrefSeq) {
+		this.xrefSeq = xrefSeq;
+	}
+
+	public String getBadge() {
+		return badge;
+	}
+
+	public void setBadge(String badge) {
+		this.badge = badge;
+	}
+
+	public Timestamp getDateTime() {
+		return dateTime;
+	}
+
+	public void setDateTime(Timestamp dateTime) {
+		this.dateTime = dateTime;
+	}
+
+	public String getComments() {
+		return comments;
+	}
+
+	public void setComments(String comments) {
+		this.comments = comments;
+	}
+
+	public String getDepartment() {
+		return department;
+	}
+
+	public void setDepartment(String department) {
+		this.department = department;
+	}
+
+	public String getUsername() {
+		return username;
+	}
+
+	public void setUsername(String username) {
+		this.username = username;
+	}
+}

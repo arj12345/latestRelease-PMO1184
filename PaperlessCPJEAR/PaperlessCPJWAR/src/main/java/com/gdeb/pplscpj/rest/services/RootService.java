@@ -28,6 +28,8 @@ public class RootService {
 	public static final String GET_ROUTINGS = "/getRoutings";
 	public static final String GET_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}/{sequence}";
 
+    public static final String GET_COMMENTS = "/getComments/{xref}";
+    
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -85,21 +87,31 @@ public class RootService {
 		
 		return resource.getSignatures(xref, sequence);
 	}
-		
-	@GET
-	@Path(GET_ROUTINGS_SUMMARY)
-	@Produces("application/json")
-	public Response getRoutingsSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
-		
-		return resource.getRoutingsSummary(xref, sequence);
-	}
 	
 	@GET
-	@Path(GET_ROUTINGS)
+	@Path(GET_COMMENTS)
 	@Produces("application/json")
-	public Response getRoutings(){
+	public Response getCommentsForXref(@PathParam("xref") String xref){
 		
-		return resource.getRoutings();
+		return resource.getCommentsForXref(xref);
 	}
+	
+	
+@GET
+@Path(GET_ROUTINGS_SUMMARY)
+@Produces("application/json")
+public Response getRoutingsSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+	
+	return resource.getRoutingsSummary(xref, sequence);
+}
+
+@GET
+@Path(GET_ROUTINGS)
+@Produces("application/json")
+public Response getRoutings(){
+	
+	return resource.getRoutings();
+}
+
 }
 

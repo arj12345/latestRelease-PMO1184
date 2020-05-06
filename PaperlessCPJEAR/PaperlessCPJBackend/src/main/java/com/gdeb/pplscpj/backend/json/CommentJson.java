@@ -7,7 +7,7 @@ import com.gdeb.pplscpj.db.model.CommentPK;
 
 public class CommentJson {
 
-	private String xref;
+	private String xrefId;
 	private String xrefSeq;
 	private String badge;
 	private Timestamp dateTime;
@@ -18,7 +18,7 @@ public class CommentJson {
 
 	public CommentJson(Comment jpa) {
 		CommentPK pk = jpa.getId();
-		this.xref = pk.getXref();
+		this.xrefId = pk.getXrefId();
 		this.xrefSeq = pk.getXrefSeq();
 		this.badge = pk.getBadge();
 		this.dateTime = pk.getDateTime();
@@ -27,12 +27,12 @@ public class CommentJson {
 		this.username = jpa.getUsername();
 	}
 
-	public String getXref() {
-		return xref;
+	public String getXrefId() {
+		return xrefId;
 	}
 
-	public void setXref(String xref) {
-		this.xref = xref;
+	public void setXrefId(String xrefId) {
+		this.xrefId = xrefId;
 	}
 
 	public String getXrefSeq() {

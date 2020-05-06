@@ -3,10 +3,7 @@ package com.gdeb.pplscpj.db.model;
 import java.io.Serializable;
 import java.sql.Timestamp;
 
-import javax.persistence.Column;
-import javax.persistence.Embeddable;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
+import javax.persistence.*;
 
 /**
  * The primary key class for the COMMENTS database table.
@@ -17,7 +14,8 @@ public class CommentPK implements Serializable {
 	//default serial version id, required for serializable classes.
 	private static final long serialVersionUID = 1L;
 
-	private String xref;
+	@Column(name="XREF_ID")
+	private String xrefId;
 
 	@Column(name="XREF_SEQ")
 	private String xrefSeq;
@@ -30,11 +28,11 @@ public class CommentPK implements Serializable {
 
 	public CommentPK() {
 	}
-	public String getXref() {
-		return this.xref;
+	public String getXrefId() {
+		return this.xrefId;
 	}
-	public void setXref(String xref) {
-		this.xref = xref;
+	public void setXrefId(String xrefId) {
+		this.xrefId = xrefId;
 	}
 	public String getXrefSeq() {
 		return this.xrefSeq;
@@ -64,7 +62,7 @@ public class CommentPK implements Serializable {
 		}
 		CommentPK castOther = (CommentPK)other;
 		return 
-			this.xref.equals(castOther.xref)
+			this.xrefId.equals(castOther.xrefId)
 			&& this.xrefSeq.equals(castOther.xrefSeq)
 			&& this.badge.equals(castOther.badge)
 			&& this.dateTime.equals(castOther.dateTime);
@@ -73,7 +71,7 @@ public class CommentPK implements Serializable {
 	public int hashCode() {
 		final int prime = 31;
 		int hash = 17;
-		hash = hash * prime + this.xref.hashCode();
+		hash = hash * prime + this.xrefId.hashCode();
 		hash = hash * prime + this.xrefSeq.hashCode();
 		hash = hash * prime + this.badge.hashCode();
 		hash = hash * prime + this.dateTime.hashCode();

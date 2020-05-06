@@ -33,7 +33,8 @@ public class RoutingSignature implements Serializable {
 
 	private String username;
 
-	private String xref;
+	@Column(name="XREF_ID")
+	private String xrefId;
 
 	@Column(name="XREF_SEQ")
 	private String xrefSeq;
@@ -97,12 +98,12 @@ public class RoutingSignature implements Serializable {
 		this.username = username;
 	}
 
-	public String getXref() {
-		return this.xref;
+	public String getXrefId() {
+		return this.xrefId;
 	}
 
-	public void setXref(String xref) {
-		this.xref = xref;
+	public void setXrefId(String xrefId) {
+		this.xrefId = xrefId;
 	}
 
 	public String getXrefSeq() {

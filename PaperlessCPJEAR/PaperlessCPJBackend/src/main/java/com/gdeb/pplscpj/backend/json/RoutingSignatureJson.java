@@ -14,7 +14,7 @@ public class RoutingSignatureJson {
 	private String xrefSeq;
 	private String signType;
 	private String username;
-	private String xref;
+	private String xrefId;
 	
 	
 	public RoutingSignatureJson(RoutingSignature jpa) {
@@ -26,7 +26,7 @@ public class RoutingSignatureJson {
 		this.xrefSeq = jpa.getXrefSeq();
 		this.signType = jpa.getSignType();
 		this.username = jpa.getUsername();
-		this.xref = jpa.getXref();
+		this.xrefId = jpa.getXrefId();
 	}
 
 
@@ -110,12 +110,12 @@ public class RoutingSignatureJson {
 	}
 
 
-	public String getXref() {
-		return xref;
+	public String getXrefId() {
+		return xrefId;
 	}
 
 
-	public void setXref(String xref) {
-		this.xref = xref;
+	public void setXrefId(String xrefId) {
+		this.xrefId = xrefId;
 	}
 }

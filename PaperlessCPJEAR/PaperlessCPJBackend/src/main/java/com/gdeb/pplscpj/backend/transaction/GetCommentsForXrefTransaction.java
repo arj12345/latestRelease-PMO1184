@@ -14,19 +14,19 @@ import com.gdeb.pplscpj.db.model.Comment;
 
 public class GetCommentsForXrefTransaction extends Transaction{
     private String output;
-    private String xref;
+    private String xrefId;
 	
-	public GetCommentsForXrefTransaction(EntityManager em, SessionContext sc, String xref) {
+	public GetCommentsForXrefTransaction(EntityManager em, SessionContext sc, String xrefId) {
 		super(em, sc);
-		this.xref = xref;
+		this.xrefId = xrefId;
 	}
 
 	@Override
 	public void execute() {
 		
-		Query query = em.createQuery("Select a from Comment a where a.id.xref = :arg1 order by a.id.dateTime");
+		Query query = em.createQuery("Select a from Comment a where a.id.xrefId = :arg1 order by a.id.dateTime");
 		
-		query.setParameter("arg1", xref);
+		query.setParameter("arg1", xrefId);
 		
 		List<Comment> resultList = query.getResultList();
 		List<CommentJson> converted = convert(resultList);

@@ -18,6 +18,7 @@ import javax.ws.rs.core.Response;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
 import com.gdeb.pplscpj.backend.transaction.GetAllJointHullsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllOrderStatusTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
@@ -158,10 +159,18 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	public Response getRoutingsSummary(String xref, String sequence) {
 		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
 		
-		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence);
+		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.ROUTINGS_SUMMARY_QUERY);
 		
 		return executeTransaction(transaction);
 	}
 	
+	@Override
+	public Response getCurrentRouting(String xref, String sequence) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		
+		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.CURRENT_ROUTING_QUERY);
+		
+		return executeTransaction(transaction);
+	}	
 	
 }

@@ -18,6 +18,9 @@ public class RoutingsSummary implements Serializable {
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	private long id;
+	
+	@Column(name="CURRENT_ROUTING")
+	private String currentRouting;
 
 	@Column(name="XREF_ID")
 	private String xrefID;
@@ -170,6 +173,20 @@ public class RoutingsSummary implements Serializable {
 	 */
 	public void setProcessType(String processType) {
 		this.processType = processType;
+	}
+
+	/**
+	 * @return the currentRouting
+	 */
+	public String getCurrentRouting() {
+		return currentRouting;
+	}
+
+	/**
+	 * @param currentRouting the currentRouting to set
+	 */
+	public void setCurrentRouting(String currentRouting) {
+		this.currentRouting = currentRouting;
 	}
 
 

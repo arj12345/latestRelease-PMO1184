@@ -27,6 +27,7 @@ public class RootService {
 	public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
 	public static final String GET_ROUTINGS = "/getRoutings";
 	public static final String GET_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}/{sequence}";
+	public static final String GET_CURRENT_ROUTING = "/getCurrentRouting/{xref}/{sequence}";
 
     public static final String GET_COMMENTS = "/getComments/{xref}";
     
@@ -103,6 +104,14 @@ public class RootService {
 public Response getRoutingsSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 	
 	return resource.getRoutingsSummary(xref, sequence);
+}
+
+@GET
+@Path(GET_CURRENT_ROUTING)
+@Produces("application/json")
+public Response getCurrentRouting(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+
+return resource.getCurrentRouting(xref, sequence);
 }
 
 @GET

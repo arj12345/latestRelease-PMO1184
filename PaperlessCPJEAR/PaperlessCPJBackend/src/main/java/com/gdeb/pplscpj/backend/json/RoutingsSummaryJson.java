@@ -16,6 +16,7 @@ public class RoutingsSummaryJson {
 	private Timestamp creationDate;
 	private String additionalDetails;
 	private String processType;
+	private String currentRouting;
 	
 	
 	public RoutingsSummaryJson(RoutingsSummary jpa) {
@@ -28,6 +29,7 @@ public class RoutingsSummaryJson {
 		this.creationDate = jpa.getCreationDate();
 		this.additionalDetails = jpa.getAdditionalDetails();
 		this.processType = jpa.getProcessType();
+		this.currentRouting = jpa.getCurrentRouting();
 	}
 
 
@@ -172,6 +174,22 @@ public class RoutingsSummaryJson {
 	 */
 	public void setProcessType(String processType) {
 		this.processType = processType;
+	}
+
+
+	/**
+	 * @return the currentRouting
+	 */
+	public String getCurrentRouting() {
+		return currentRouting;
+	}
+
+
+	/**
+	 * @param currentRouting the currentRouting to set
+	 */
+	public void setCurrentRouting(String currentRouting) {
+		this.currentRouting = currentRouting;
 	}
 
 

@@ -14,6 +14,7 @@
 	   	<class>com.gdeb.pplscpj.db.model.RoutingSignature</class>
 	   	<class>com.gdeb.pplscpj.db.model.Comment</class>
 	   	<class>com.gdeb.pplscpj.db.model.CommentPK</class>
+	   	<class>com.gdeb.pplscpj.db.model.OverallData</class>
 
 		
 		<exclude-unlisted-classes>false</exclude-unlisted-classes>

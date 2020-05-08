@@ -30,6 +30,7 @@ public class RootService {
 	public static final String GET_CURRENT_ROUTING = "/getCurrentRouting/{xref}/{sequence}";
 
     public static final String GET_COMMENTS = "/getComments/{xref}";
+    public static final String GET_OVERALL_DATA = "/getOverallData/{xref}";
     
 
 	@EJB
@@ -97,30 +98,36 @@ public class RootService {
 		return resource.getCommentsForXref(xref);
 	}
 	
+	@GET
+	@Path(GET_ROUTINGS_SUMMARY)
+	@Produces("application/json")
+	public Response getRoutingsSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		
+		return resource.getRoutingsSummary(xref, sequence);
+	}
 	
-@GET
-@Path(GET_ROUTINGS_SUMMARY)
-@Produces("application/json")
-public Response getRoutingsSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+	@GET
+	@Path(GET_CURRENT_ROUTING)
+	@Produces("application/json")
+	public Response getCurrentRouting(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 	
-	return resource.getRoutingsSummary(xref, sequence);
-}
-
-@GET
-@Path(GET_CURRENT_ROUTING)
-@Produces("application/json")
-public Response getCurrentRouting(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
-
-return resource.getCurrentRouting(xref, sequence);
-}
-
-@GET
-@Path(GET_ROUTINGS)
-@Produces("application/json")
-public Response getRoutings(){
+	return resource.getCurrentRouting(xref, sequence);
+	}
 	
-	return resource.getRoutings();
-}
+	@GET
+	@Path(GET_ROUTINGS)
+	@Produces("application/json")
+	public Response getRoutings(){
+		
+		return resource.getRoutings();
+	}
 
+	@GET
+	@Path(GET_OVERALL_DATA)
+	@Produces("application/json")
+	public Response getOverallDataForXref(@PathParam("xref") String xref){
+		return resource.getOverallDataForXref(xref);
+	}
+	
 }
 

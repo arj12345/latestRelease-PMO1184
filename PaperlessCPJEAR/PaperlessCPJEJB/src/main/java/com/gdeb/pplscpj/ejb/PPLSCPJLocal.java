@@ -23,4 +23,6 @@ public interface PPLSCPJLocal {
 	Response getRoutingsSummary(String xref, String sequence);
 	
 	Response getCurrentRouting(String xref, String sequence);
+	
+	Response getOverallDataForXref(String xref);
 }

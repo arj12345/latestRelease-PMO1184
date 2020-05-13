@@ -31,6 +31,7 @@ public class RootService {
 
     public static final String GET_COMMENTS = "/getComments/{xref}";
     public static final String GET_OVERALL_DATA = "/getOverallData/{xref}";
+    public static final String GATHER_ALL_DATA = "/gatherAllData/{xref}/{sequence}";
     
 
 	@EJB
@@ -127,6 +128,13 @@ public class RootService {
 	@Produces("application/json")
 	public Response getOverallDataForXref(@PathParam("xref") String xref){
 		return resource.getOverallDataForXref(xref);
+	}
+	
+	@GET
+	@Path(GATHER_ALL_DATA)
+	@Produces("application/json")
+	public Response gatherAllData(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.gatherAllData(xref, sequence);
 	}
 	
 }

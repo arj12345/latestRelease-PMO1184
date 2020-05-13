@@ -1,0 +1,99 @@
+package com.gdeb.pplscpj.backend.transaction;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.ejb.SessionContext;
+import javax.persistence.EntityManager;
+import javax.persistence.Query;
+
+import com.gdeb.chason.Chason;
+import com.gdeb.pplscpj.backend.json.CommentJson;
+import com.gdeb.pplscpj.backend.json.GatherAllDataJson;
+import com.gdeb.pplscpj.backend.json.OverallDataJson;
+import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
+import com.gdeb.pplscpj.backend.json.RoutingsSummaryJson;
+import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.Comment;
+import com.gdeb.pplscpj.db.model.OverallData;
+import com.gdeb.pplscpj.db.model.RoutingSignature;
+import com.gdeb.pplscpj.db.model.RoutingsSummary;
+
+public class GatherAllDataTransaction extends Transaction{
+
+	private String output;
+    private String xrefId;
+    private String xrefSeq;
+	
+	public GatherAllDataTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq) {
+		super(em, sc);
+		this.xrefId = xrefId;
+		this.xrefSeq = xrefSeq;
+	}
+
+	@Override
+	public void execute() {
+		
+		Query commentQuery = em.createQuery("Select a from Comment a where a.id.xrefId = :arg1 order by a.id.dateTime");
+		Query overallDataQuery = em.createQuery("Select a from OverallData a where a.xrefId = :arg1");
+		Query routingsSummaryQuery = em.createQuery("Select a from RoutingsSummary a where a.xrefID = :arg1 and a.xrefSequence = :arg2 order by a.creationDate");
+		Query signatureQuery = em.createQuery("Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 order by a.dateTime");
+		
+		commentQuery.setParameter("arg1", xrefId);
+		overallDataQuery.setParameter("arg1", xrefId);
+		routingsSummaryQuery.setParameter("arg1", xrefId);
+		routingsSummaryQuery.setParameter("arg2", xrefSeq);
+		signatureQuery.setParameter("arg1", xrefId);
+		signatureQuery.setParameter("arg2", xrefSeq);
+		
+		List<Comment> commentResultList = commentQuery.getResultList();
+		List<OverallData> overallDataResultList = overallDataQuery.getResultList();
+		List<RoutingsSummary> routingsSummaryesultList = routingsSummaryQuery.getResultList();
+		List<RoutingSignature> signatureResultList = signatureQuery.getResultList();
+		
+		GatherAllDataJson converted = convert(commentResultList,overallDataResultList,routingsSummaryesultList,signatureResultList);
+		SimpleResponse response = createResponse(converted);
+		setOutput(response);
+		
+	}
+
+	private GatherAllDataJson convert(List<Comment> comments, List<OverallData> overallData, List<RoutingsSummary> routingsSummary, List<RoutingSignature> signatures) {
+		List<CommentJson> commentJsonList = new ArrayList<>();
+		for(Comment comment : comments){
+			commentJsonList.add(new CommentJson(comment));
+		}
+		
+		List<OverallDataJson> overallDataJsonList = new ArrayList<>();
+		for(OverallData data : overallData){
+			overallDataJsonList.add(new OverallDataJson(data));
+		}
+		
+		List<RoutingsSummaryJson> routingsSummaryJsonList = new ArrayList<>();
+		for(RoutingsSummary summary : routingsSummary){
+			routingsSummaryJsonList.add(new RoutingsSummaryJson(summary));
+		}
+		
+		List<RoutingSignatureJson> signatureJsonList = new ArrayList<>();
+		for(RoutingSignature signature : signatures){
+			signatureJsonList.add(new RoutingSignatureJson(signature));
+		}
+		
+		
+		
+		return new GatherAllDataJson(commentJsonList, overallDataJsonList, routingsSummaryJsonList, signatureJsonList);
+	}
+
+	private SimpleResponse createResponse(GatherAllDataJson results) {
+		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
+	}
+
+	private void setOutput(SimpleResponse response){
+		output = Chason.toString(response.generateJson());
+	}
+
+	@Override
+	public String getOutput() {
+		return output;
+	}
+	
+}

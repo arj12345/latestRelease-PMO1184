@@ -19,13 +19,14 @@ import javax.ws.rs.core.Response;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
+import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllJointHullsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllOrderStatusTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
+import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 
@@ -107,6 +108,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getOverallDataForXref");
 		
 		GetOverallDataForXrefTransaction transaction = new GetOverallDataForXrefTransaction(em,sc, xref);
+		
+		return executeTransaction(transaction);
+	}	
+	
+	@Override
+	public Response gatherAllData(String xref, String sequence) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling gatherAllData");
+		
+		GatherAllDataTransaction transaction = new GatherAllDataTransaction(em,sc, xref, sequence);
 		
 		return executeTransaction(transaction);
 	}	

@@ -4,6 +4,7 @@ import Typography from "@material-ui/core/Typography";
 import React from "react";
 import { useHistory } from "react-router-dom";
 import styled from "styled-components";
+import ActivateTesting from "../components/testing/ActivateTesting";
 import UserInfo from "../components/UserInfo";
 import XREF from "../components/XREF";
 import { HOMEPAGE_XREF_SEARCH_ID } from "../Constants";
@@ -19,8 +20,8 @@ const useStyles = makeStyles({
     width: 500
   },
   bgc: {
-    padding:0,
-    margin:0,
+    padding: 0,
+    margin: 0,
     backgroundColor: "#103859",
     height: "100vh"
   },
@@ -35,19 +36,18 @@ const Home = props => {
 
   const history = useHistory();
 
-  console.log("Routed to component HOME")
-  console.log(history)
+  console.log("Routed to component HOME");
+  console.log(history);
 
   const handleXREFAction = event => {
-
     console.log(event.target.id + " action event fired!");
 
     //Event keyCode 13 is for Keyboard ENTER key, HOMEPAGE_XREF_SEARCH_ID is unique id for mouse click on the search XREF Icon
     if (event.keyCode === 13 || event.target.id === HOMEPAGE_XREF_SEARCH_ID) {
       props.handleSubmit();
-      console.log(history)
+      console.log(history);
       history.push("/Dashboard");
-      console.log("After push " + history)
+      console.log("After push " + history);
     }
   };
 
@@ -77,6 +77,10 @@ const Home = props => {
           handleChange={props.handleChange}
           handleXREFAction={handleXREFAction}
         />
+      </Grid>
+
+      <Grid container justify="center" style={{ paddingTop: "25px" }}>
+        <ActivateTesting />
       </Grid>
     </div>
   );

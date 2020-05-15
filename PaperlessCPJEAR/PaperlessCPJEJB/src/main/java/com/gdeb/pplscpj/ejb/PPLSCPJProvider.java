@@ -25,6 +25,7 @@ import com.gdeb.pplscpj.backend.transaction.GetAllOrderStatusTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetRequiredRoutingsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
@@ -117,6 +118,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling gatherAllData");
 		
 		GatherAllDataTransaction transaction = new GatherAllDataTransaction(em,sc, xref, sequence);
+		
+		return executeTransaction(transaction);
+	}	
+	
+	@Override
+	public Response getOqe(String processType, String routing) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRequiredRoutings");
+		
+		GetRequiredRoutingsTransaction transaction = new GetRequiredRoutingsTransaction(em,sc, processType, routing);
 		
 		return executeTransaction(transaction);
 	}	

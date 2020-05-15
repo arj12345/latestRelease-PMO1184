@@ -32,6 +32,7 @@ public class RootService {
     public static final String GET_COMMENTS = "/getComments/{xref}";
     public static final String GET_OVERALL_DATA = "/getOverallData/{xref}";
     public static final String GATHER_ALL_DATA = "/gatherAllData/{xref}/{sequence}";
+    public static final String GET_OQE = "/getOqe/{processType}/{routing}";
     
 
 	@EJB
@@ -137,5 +138,11 @@ public class RootService {
 		return resource.gatherAllData(xref, sequence);
 	}
 	
+	@GET
+	@Path(GET_OQE)
+	@Produces("application/json")
+	public Response getOqe(@PathParam("processType") String processType, @PathParam("routing") String routing){
+		return resource.getOqe(processType, routing);
+	}
 }
 

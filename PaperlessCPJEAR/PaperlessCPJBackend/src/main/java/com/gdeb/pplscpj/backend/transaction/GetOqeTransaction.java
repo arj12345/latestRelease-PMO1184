@@ -14,12 +14,12 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 
-public class GetRequiredRoutingsTransaction extends Transaction{
+public class GetOqeTransaction extends Transaction{
 	private String output;
 	private String processType;
 	private String routing;
 
-	public GetRequiredRoutingsTransaction(EntityManager em, SessionContext sc, String processType, String routing) {
+	public GetOqeTransaction(EntityManager em, SessionContext sc, String processType, String routing) {
 		super(em, sc);
 		this.processType = processType;
 		this.routing = routing;
@@ -28,7 +28,7 @@ public class GetRequiredRoutingsTransaction extends Transaction{
 	@Override
 	public void execute() {
 
-		Query query = em.createQuery("Select a from RoutingTypeOqe a where a.id.processType = :arg1 and a.id.routingType = :arg2");
+		Query query = em.createQuery("Select a from RoutingTypeOqe a where a.id.processType = :arg1 and a.id.routingType = :arg2 order by a.oqeOrder");
 
 		query.setParameter("arg1", processType);
 		query.setParameter("arg2", routing);

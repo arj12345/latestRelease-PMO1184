@@ -1,11 +1,16 @@
 import { Box, CircularProgress, Container } from "@material-ui/core/";
 import axios from "axios";
 import React, { lazy, Suspense } from "react";
-import { BrowserRouter as Router, Redirect, Route, Switch } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Redirect,
+  Route,
+  Switch
+} from "react-router-dom";
 import { EBDT_BASE } from "./Constants";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
-import injectSheet from 'react-jss';
+import injectSheet from "react-jss";
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -19,12 +24,12 @@ import injectSheet from 'react-jss';
 // const Dashboard = lazy(() => import("./pages/Dashboard"));
 
 const styles = {
-  '@global': {
+  "@global": {
     body: {
       margin: 0
-    },
+    }
   }
-}
+};
 
 class App extends React.Component {
   constructor(props) {
@@ -46,7 +51,8 @@ class App extends React.Component {
       oqeLoading: false,
       xrefLoaded: false,
       errorOnXREFSearch: false,
-      responseCode: "Unknown"
+      responseCode: "Unknown",
+      ebGatherAllData: null
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -57,6 +63,33 @@ class App extends React.Component {
   componentDidMount() {
     this.getUserInformation();
   }
+
+  gatherAllDataService = () => {
+    alert(
+      " XREF/SEQ=" +
+        this.state.xref +        "/" +
+        this.state.sequence + "  About to call EB Service.  Enter weblogic creds next."
+    );
+
+    const url = "gatherAllData/" + this.state.xref + "/" + this.state.sequence;
+
+    this.loadWebServiceCall(url);
+  };
+
+  loadWebServiceCall = webServiceURL => {
+    const wsURL = "PPLSCPJ/rest/" + webServiceURL;
+
+    axios
+      .get(wsURL)
+      .then(response => {
+        console.log("loadWebServiceCall:"+ response.data);
+        this.setState({ ebGatherAllData: response.data.data });
+      })
+      .catch(function(error) {
+        // notify(error.toString(), ERROR);
+        console.log(error);
+      });
+  };
 
   getUserInformation = () => {
     const userInformation = EBDT_BASE + "/rest_ejb/was.1/user/personInfo";
@@ -99,6 +132,11 @@ class App extends React.Component {
 
     //Mech-BCI
     json.mechJoint ? this.setState({ mechJoint: json.mechJoint }) : null;
+
+    //Once Sequence is set, get EB gatherAllData Service
+    //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
+    //based XREF_ID and XREF_SEQ.
+    this.state.sequence ? this.gatherAllDataService() : null;
   };
 
   setOQEData = json => {
@@ -136,7 +174,8 @@ class App extends React.Component {
     this.setState({ rev: null });
     this.setState({ jointNum: null });
     this.setState({ nextJob: null });
-
+    
+    this.setState({ ebGatherAllData: null });
     //console.log(this.state.xrefLoading);
   };
 
@@ -204,6 +243,10 @@ class App extends React.Component {
 
     this.fetchMyInfoOQE();
 
+    //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
+    //based XREF_ID and XREF_SEQ.
+    // this.state.sequence ?  this.gatherAllDataService() : null;
+
     // event.preventDefault();
   }
 
@@ -212,50 +255,51 @@ class App extends React.Component {
   // }
 
   render() {
-
     return (
-        <Router>
-          <Suspense
-            fallback={
-              <>
-                <Container fixed maxWidth="xl">
-                  <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-                    <CircularProgress color="secondary" />
-                  </Box>
-                  <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-                    Loading....
-                  </Box>
-                </Container>
-              </>
-            }
-          >
+      <Router>
+        <Suspense
+          fallback={
+            <>
+              <Container fixed maxWidth="xl">
+                <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+                  <CircularProgress color="secondary" />
+                </Box>
+                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                  Loading....
+                </Box>
+              </Container>
+            </>
+          }
+        >
           <Switch>
             <Route
               path="/PPLSCPJ"
               exact
               render={props => (
                 <Home
-                //  {...props}
+                  //  {...props}
                   propsData={this.state}
                   handleChange={this.handleChange}
                   handleSubmit={this.handleSubmit}
                 />
               )}
             />
-            <Route path="/Dashboard" 
-            exact 
-            render={props => (
-              <Dashboard
-              //  {...props}
-               propsData={this.state}
-               handleSubmit={this.handleSubmit}
-               setLoadingState={this.setLoadingState}
-              />
-            )}            />
+            <Route
+              path="/Dashboard"
+              exact
+              render={props => (
+                <Dashboard
+                  //  {...props}
+                  propsData={this.state}
+                  handleSubmit={this.handleSubmit}
+                  setLoadingState={this.setLoadingState}
+                />
+              )}
+            />
             <Redirect to="/" />
           </Switch>
-          </Suspense>
-        </Router>
+        </Suspense>
+      </Router>
     );
   }
 }

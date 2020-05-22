@@ -15,59 +15,22 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const GET_ROUTING_SUMMARY = "getRoutings";
-const GET_USEFUL_INFORMATION = "getUsefulInformation";
-const GET_OVERALL_DATA = "getOverallData/89222";
-const TOTALLY_BOGUS_SERVICE = "totallyBogus/ABCDE/01";
-
 const webServicesList = [
   "",
-  GET_ROUTING_SUMMARY,
-  GET_USEFUL_INFORMATION,
+  "getRoutings",
+  "gatherAllData/ABCDE/99",
+  "getUsefulInformation",
   "getComments/test",
   "getSignatures/XWYNN/01",
   "getSignatures/test1/1",
-  TOTALLY_BOGUS_SERVICE,
+  "totallyBogus/ABCDE/01",
   "getSignatures/BadTestCase/123",
   "getRoutingsSummary/TXREF/01",
   "getCurrentRouting/TXREF/01",
-  GET_OVERALL_DATA
+  "getOverallData/89222"
 ];
 
-const loadWebServiceCall = (webServiceURL, setTableMap) => {
-  //Clear out any loaded old records.
-  setTableMap([]);
-
-  const wsURL = "PPLSCPJ/rest/" + webServiceURL;
-
-  let startTime = Date.now();
-
-  axios
-    .get(wsURL)
-    .then(response => {
-      console.log(response.data);
-      setTableMap(response.data.data);
-
-      const alertMessage =
-        response.data.message +
-        "   " +
-        response.data.data.length +
-        " Record(s)." +
-        " Response Time: " +
-        stopWatch(startTime);
-
-      notify(alertMessage);
-    })
-    .catch(function(error) {
-      // setTableMap([]);
-      notify(error.toString(), ERROR);
-
-      console.log("ERROR:=" + error);
-      // notify(error, ERROR);
-    });
-};
-
-export default function WebServiceList({ setTableTitle, setTableMap }) {
+export default function WebServiceList({ setTableTitle, loadWebServiceCall }) {
   const classes = useStyles();
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [selectedIndex, setSelectedIndex] = React.useState(1);
@@ -80,7 +43,7 @@ export default function WebServiceList({ setTableTitle, setTableMap }) {
     const url = event.target.getAttribute("value");
 
     setSelectedIndex(index);
-    loadWebServiceCall(url, setTableMap);
+    loadWebServiceCall(url);
     setTableTitle(url);
 
     setAnchorEl(null);

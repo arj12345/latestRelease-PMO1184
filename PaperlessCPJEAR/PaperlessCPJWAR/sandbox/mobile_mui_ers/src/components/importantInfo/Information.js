@@ -7,17 +7,16 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import InfoOutlined from "@material-ui/icons/InfoOutlined";
 import React from "react";
 import CustomLabelDataRow from "../customShared/CustomLabelDataRow";
+import EBServiceAllDataInfoSection from "../testing/EBServiceAllDataInfoSection";
 
 const Information = props => {
-  const { Info } = props;
+  const { Info, ebGatherAllData } = props;
 
   if (props.Info) {
     return (
       <>
         <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-          <ExpansionPanelSummary
-            expandIcon={<ExpandMoreIcon />}
-          >
+          <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
             <InfoOutlined style={{ marginRight: "10px" }} />
             <Typography variant="h6">Information</Typography>
           </ExpansionPanelSummary>
@@ -202,6 +201,9 @@ const Information = props => {
                 labelData={Info.additionalReq}
                 hideIfEmpty="true"
               />
+            </Box>
+            <Box p={1}>
+              <EBServiceAllDataInfoSection ebGatherAllData={ebGatherAllData}/>
             </Box>
           </Grid>
         </ExpansionPanel>

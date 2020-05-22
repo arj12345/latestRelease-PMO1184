@@ -18,12 +18,12 @@ const StyleFormLabel = withStyles({
     textAlign: "center",
     paddingTop: "8px",
     paddingBottom: "8px",
-    background: "#ECF0F1",
+    // background: "#ECF0F1",
   }
 })(InputLabel);
 
 const CustomLabel = props => {
-  return <StyleFormLabel>{props.label}</StyleFormLabel>;
+  return <StyleFormLabel style={{ background: props.color}}>{props.label}</StyleFormLabel>;
 };
 
 export default CustomLabel;

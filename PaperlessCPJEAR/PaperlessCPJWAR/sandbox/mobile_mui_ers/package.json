@@ -4,7 +4,7 @@
   "description": "Mobile ERS",
   "main": "index.js",
   "scripts": {
-    "start": "webpack-dev-server --config ./webpack.config.js --mode development --host ah886215eb",
+    "start": "webpack-dev-server --config ./webpack.config.js --mode development --host localhost",
     "dist": "webpack --mode production",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -37,6 +37,7 @@
     "material-table": "^1.57.2",
     "react": "^16.11.0",
     "react-dom": "^16.11.0",
+    "react-draggable": "^4.4.2",
     "react-jss": "^10.1.1",
     "react-router-dom": "^5.1.2",
     "react-scripts": "3.2.0",

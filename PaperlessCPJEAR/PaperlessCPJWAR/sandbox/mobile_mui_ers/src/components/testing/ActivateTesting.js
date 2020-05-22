@@ -12,8 +12,9 @@ import ERSAlerts from "../alerts/ERSAlerts";
 import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import PrepAndShowTable from "./PrepAndShowTable";
-import WebServiceList from "./WebServiceList";
+import ServicesReport from './ServicesReport';
 import stopWatch from "./stopWatch";
+import WebServiceList from "./WebServiceList";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -35,7 +36,6 @@ const useStyles = makeStyles(theme => ({
 
 const ActivateTesting = () => {
   const classes = useStyles();
-
   const [allRecords, setTableMap] = useState([]);
   const [customWebService, setCustomWebService] = useState("");
 
@@ -64,7 +64,11 @@ const ActivateTesting = () => {
       .then(response => {
         let startTime = Date.now();
 
-        // console.log(response.data);
+        // console.log("Response Data Length:=" +response.data.data.length);
+        // console.log("Response Data Length:=" +response.data.data.comments.length);
+        // console.log(response.data.data.comments);
+        // const listOfTables = getListOfTables(response.data.data);
+
         setTableMap(response.data.data);
 
         const alertMessage =
@@ -76,6 +80,21 @@ const ActivateTesting = () => {
           stopWatch(startTime);
 
         notify(alertMessage);
+
+        // const listOfTables = getListOfTables(response.data.data, webServiceURL);
+        // const listOfTables = printTableRecords(response.data.data);
+
+        // listOfTables.length > 0 ? printMultiTableRecords(listOfTables) : printTableRecords(response.data.data);
+
+        // listOfTables ?
+        // listOfTables.map(table => {
+        //   console.log("Table: " +table);
+        //   console.log("Table: " +table.length);
+
+        // })
+        // :
+        //   console.log("Default for just showing one table")
+        //   setTableMap(response.data.data);
       })
       .catch(function(error) {
         setTableMap([]);
@@ -87,11 +106,10 @@ const ActivateTesting = () => {
   const handleCustomServiceCall = event => {
     //Event keyCode 13 is for Keyboard ENTER key
     if (event.keyCode === 13) {
-      console.log(event.target.id + " action event fired!");
-
       const userEntryWebService = document.getElementById("userEntryWebService")
         .value;
       loadWebServiceCall(userEntryWebService);
+
       setTableTitle(userEntryWebService);
 
       setCustomWebService(userEntryWebService);
@@ -125,10 +143,6 @@ const ActivateTesting = () => {
         >
           <DialogTitle id="form-dialog-title">Web Services</DialogTitle>
           <DialogContent>
-            {/* <Button onClick={handleRouting}>Routing Summary</Button>
-
-            <Button onClick={handleUsefulInfo}>Useful Information</Button> */}
-
             <TextField
               InputLabelProps={{
                 classes: {
@@ -158,15 +172,11 @@ const ActivateTesting = () => {
               setTableTitle={setTableTitle}
               setTableMap={setTableMap}
               customWebService={customWebService}
+              loadWebServiceCall={loadWebServiceCall}
             />
 
-            {/* <TablePage1 allRecords={allRecords} tableTitle={titleOfTable}/>  */}
-            {allRecords.length > 0 ? (
-              <PrepAndShowTable
-                records={allRecords}
-                tableTitle={titleOfTable}
-              />
-            ) : null}
+            <ServicesReport records={allRecords} title={titleOfTable} />
+            <PrepAndShowTable records={allRecords} tableTitle={titleOfTable} />
           </DialogContent>
           <DialogActions>
             <Button

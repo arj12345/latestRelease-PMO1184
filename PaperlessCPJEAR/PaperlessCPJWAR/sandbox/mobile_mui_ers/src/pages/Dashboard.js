@@ -82,7 +82,7 @@ export default function Dashboard({
           {!propsData.xrefLoading ? (
             <Container display="flex" maxWidth={false}>
               <div ref={infoRef}>
-                <Information Info={propsData.Info} />
+                <Information Info={propsData.Info} ebGatherAllData={propsData.ebGatherAllData} />
               </div>
               <div ref={routingsRef}>
                 <Routings routings={propsData.routings} />

@@ -1,3 +1,4 @@
+import { createMuiTheme, MuiThemeProvider } from "@material-ui/core/styles";
 import AddBox from "@material-ui/icons/AddBox";
 import ArrowUpward from "@material-ui/icons/ArrowUpward";
 import Check from "@material-ui/icons/Check";
@@ -15,18 +16,17 @@ import Search from "@material-ui/icons/Search";
 import ViewColumn from "@material-ui/icons/ViewColumn";
 import MaterialTable from "material-table";
 import React, { forwardRef } from "react";
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
 
 const theme = createMuiTheme({});
 
 theme.overrides = {
   MuiInput: {
-    root:{
-      '&:after': {
-        borderBottomColor: '#3498db !important',
+    root: {
+      "&:after": {
+        borderBottomColor: "#3498db !important"
       }
     }
-  },
+  }
 };
 
 const tableIcons = {
@@ -56,28 +56,35 @@ const tableIcons = {
   ShowNothing: () => ""
 };
 
-const WebServicesTable = ({ tableTitle, header, rows}) => {
+const WebServicesTable = ({ tableTitle, header, rows }) => {
+  const numberOfRecords = rows.length;
+  // const numberOfRecords = parseInt(rows.length);
+  // const numberOfRecords = rows.length < 5 ? 2 : 25;
+
+  const optionsChanged = {
+    paging: true,
+    // initialPage: numberOfRecords,
+    // pageSize: numberOfRecords,
+    pageSize: 5,
+    pageSizeOptions: [numberOfRecords, 2, 5, 10, 25, 50, 100, 250, 5000, 10000],
+    toolbar: true,
+    showTitle: true,
+    draggable: true,
+    sorting: true,
+    search: true
+  };
 
   return (
     <div>
-    <MuiThemeProvider theme={theme}>
-    <MaterialTable
-      icons={tableIcons}
-      title={tableTitle}
-      columns={header}
-      data={rows}
-      options={{
-        paging: true,
-        pageSize: 50,
-        pageSizeOptions: [50, 100, 250, 5000, 10000],
-        toolbar: true,
-        showTitle: true,
-        draggable: true,
-        sorting: true,
-        search: true
-      }}
-    />
-    </MuiThemeProvider>
+      <MuiThemeProvider theme={theme}>
+        <MaterialTable
+          icons={tableIcons}
+          title={tableTitle}
+          columns={header}
+          data={rows}
+          options={optionsChanged}
+        />
+      </MuiThemeProvider>
     </div>
   );
 };

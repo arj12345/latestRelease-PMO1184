@@ -4,10 +4,12 @@ import CustomLabel from "./CustomLabel";
 import Grid from "@material-ui/core/Grid";
 import Box from "@material-ui/core/Box";
 
-const CustomLabelDataRow = ({ label, labelData, hideIfEmpty }) => {
+const CustomLabelDataRow = ({ label, labelData, hideIfEmpty, customColor }) => {
   const BLANK = "--";
 
   const labelDataValue = labelData ? labelData : BLANK;
+
+  const labelBackgroundColor = customColor ? customColor : "#ECF0F1";
 
   if (labelDataValue === BLANK && hideIfEmpty) {
     //If data is empty AND hideIfEmpty prop is defined then don't show anything.
@@ -21,7 +23,7 @@ const CustomLabelDataRow = ({ label, labelData, hideIfEmpty }) => {
         <Box p={1.2}>
           <Grid container>
             <Grid item>
-              <CustomLabel label={label} />
+              <CustomLabel label={label} color={labelBackgroundColor} />
             </Grid>
             <Grid item>
               {/* <Typography

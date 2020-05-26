@@ -19,6 +19,7 @@ import javax.ws.rs.core.Response;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
+import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllJointHullsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllOrderStatusTransaction;
@@ -74,17 +75,6 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		GetAllOrderStatusTransaction transaction = new GetAllOrderStatusTransaction(em,sc);
 		
 		return executeTransaction(transaction);
-	}
-	
-	@Override
-	public Response performSign() {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling performSign");
-		
-		//PerformSignTransaction transaction = new PerformSignTransaction(em,sc);
-		
-		//return executeTransaction(transaction);
-		
-		return null;
 	}
 	
 	@Override
@@ -166,6 +156,16 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		InsertRoutingTransaction transaction = new InsertRoutingTransaction(em, sc, body);
 		// TODO Auto-generated method stub
+		return executeTransaction(transaction);
+	}
+	
+
+	@Override
+	public Response executeSign(byte[] body) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling executeSign");
+		
+		ExecuteSignTransaction transaction = new ExecuteSignTransaction(em,sc, body);
+		
 		return executeTransaction(transaction);
 	}
 	

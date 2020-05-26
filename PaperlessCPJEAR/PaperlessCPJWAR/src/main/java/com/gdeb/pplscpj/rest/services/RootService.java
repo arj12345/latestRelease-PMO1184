@@ -23,7 +23,6 @@ public class RootService {
 	public static final String GET_NEXT_STATE = "/getNextState/{currentState}/{transition}";
 	public static final String GET_ALL_JOINT_HULLS = "/getAllJointHulls";
 	public static final String GET_ORDER_STATUS = "/getAllOrderStatus";
-	public static final String PERFORM_SIGN = "/performSign";
 	public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
 	public static final String GET_ROUTINGS = "/getRoutings";
 	public static final String GET_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}/{sequence}";
@@ -34,6 +33,7 @@ public class RootService {
     public static final String GATHER_ALL_DATA = "/gatherAllData/{xref}/{sequence}";
     public static final String GET_OQE = "/getOqe/{processType}/{routing}";
     public static final String INSERT_ROUTING = "/addRouting";
+    public static final String EXECUTE_SIGN = "/executeSign";
 
     
 
@@ -85,14 +85,6 @@ public class RootService {
 	public Response getAllOrderStatus(){
 		
 		return resource.getAllOrderStatus();
-	}
-	
-	@POST
-	@Path(PERFORM_SIGN)
-	@Produces("application/json")
-	public Response performSign(byte[] body){
-		//return resource.performSign(body);
-		return null;
 	}
 	
 	@GET
@@ -154,6 +146,14 @@ public class RootService {
 	@Produces("application/json")
 	public Response getOqe(@PathParam("processType") String processType, @PathParam("routing") String routing){
 		return resource.getOqe(processType, routing);
+	}
+	
+	@POST
+	@Path(EXECUTE_SIGN)
+	@Produces("application/json")
+	public Response executeSign(byte[] body){
+		//logger.info("HIT EXECUTE SIGN IN THE WAR");
+		return resource.executeSign(body);
 	}
 }
 

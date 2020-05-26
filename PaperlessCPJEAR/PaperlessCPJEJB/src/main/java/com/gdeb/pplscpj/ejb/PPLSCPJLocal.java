@@ -12,8 +12,6 @@ public interface PPLSCPJLocal {
 	
 	Response getAllOrderStatus();
 	
-	Response performSign();
-	
 	Response getSignatures(String xref, String sequence);
 	
 	Response getCommentsForXref(String xref);
@@ -31,5 +29,7 @@ public interface PPLSCPJLocal {
 	Response getOqe(String processType, String routing);
 	
     Response insertRouting(byte[] body);
+    
+    Response executeSign(byte[] body);
 
 }

@@ -58,11 +58,11 @@ const ActivateTesting = () => {
     setTableMap([]);
 
     const wsURL = "PPLSCPJ/rest/" + webServiceURL;
-
+    
+    let startTime = Date.now();
     axios
       .get(wsURL)
       .then(response => {
-        let startTime = Date.now();
 
         // console.log("Response Data Length:=" +response.data.data.length);
         // console.log("Response Data Length:=" +response.data.data.comments.length);

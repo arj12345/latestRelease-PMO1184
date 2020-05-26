@@ -6,7 +6,7 @@
   "scripts": {
     "start": "webpack-dev-server --config ./webpack.config.js --mode development --host localhost",
     "dist": "webpack --mode production",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "jest --detectOpenHandles"
   },
   "author": "nla",
   "license": "UNLICENSED",
@@ -32,6 +32,7 @@
     "@material-ui/icons": "^4.5.1",
     "@material-ui/lab": "^4.0.0-alpha.39",
     "axios": "^0.19.0",
+    "babel-jest": "^26.0.1",
     "jqGrid": "^5.4.0",
     "jquery": "^3.4.1",
     "material-table": "^1.57.2",

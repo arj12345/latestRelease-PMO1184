@@ -33,6 +33,8 @@ public class RootService {
     public static final String GET_OVERALL_DATA = "/getOverallData/{xref}";
     public static final String GATHER_ALL_DATA = "/gatherAllData/{xref}/{sequence}";
     public static final String GET_OQE = "/getOqe/{processType}/{routing}";
+    public static final String INSERT_ROUTING = "/addRouting";
+
     
 
 	@EJB
@@ -51,6 +53,15 @@ public class RootService {
 			e.printStackTrace();
 		}
 	}
+	
+    @POST
+    @Path(INSERT_ROUTING)
+//    @RolesAllowed({Roles.ADMIN, Roles.EDIT})
+//    @Produces(MediaType.APPLICATION_JSON)
+	@Produces("application/json")
+    public Response insertRouting (byte[] body){
+        return resource.insertRouting(body);
+    }
 	
 	@GET
 	@Path(GET_NEXT_STATE)

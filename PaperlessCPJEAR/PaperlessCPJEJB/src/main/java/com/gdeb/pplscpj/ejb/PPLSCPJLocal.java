@@ -29,4 +29,7 @@ public interface PPLSCPJLocal {
 	Response gatherAllData(String xref, String sequence);
 	
 	Response getOqe(String processType, String routing);
+	
+    Response insertRouting(byte[] body);
+
 }

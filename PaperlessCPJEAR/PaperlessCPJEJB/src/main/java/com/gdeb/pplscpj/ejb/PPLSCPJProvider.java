@@ -29,6 +29,7 @@ import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
+import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 
 
@@ -131,6 +132,43 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}	
 	
+	@Override
+	public Response getRoutings() {
+
+			logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutings");
+			
+			GetRoutingsTransactions  transaction = new GetRoutingsTransactions(em,sc);
+			
+			return executeTransaction(transaction);
+	
+	}
+	
+	@Override
+	public Response getRoutingsSummary(String xref, String sequence) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		
+		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.ROUTINGS_SUMMARY_QUERY);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getCurrentRouting(String xref, String sequence) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		
+		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.CURRENT_ROUTING_QUERY);
+		
+		return executeTransaction(transaction);
+	}
+
+	@Override
+	public Response insertRouting(byte[] body) {
+		
+		InsertRoutingTransaction transaction = new InsertRoutingTransaction(em, sc, body);
+		// TODO Auto-generated method stub
+		return executeTransaction(transaction);
+	}
+	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());
@@ -172,35 +210,6 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	private String getUnauth() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_UNAUTH).generateJson());
-	}
-
-	@Override
-	public Response getRoutings() {
-
-			logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutings");
-			
-			GetRoutingsTransactions  transaction = new GetRoutingsTransactions(em,sc);
-			
-			return executeTransaction(transaction);
-	
-	}
-	
-	@Override
-	public Response getRoutingsSummary(String xref, String sequence) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
-		
-		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.ROUTINGS_SUMMARY_QUERY);
-		
-		return executeTransaction(transaction);
-	}
-	
-	@Override
-	public Response getCurrentRouting(String xref, String sequence) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
-		
-		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.CURRENT_ROUTING_QUERY);
-		
-		return executeTransaction(transaction);
 	}
 	
 }

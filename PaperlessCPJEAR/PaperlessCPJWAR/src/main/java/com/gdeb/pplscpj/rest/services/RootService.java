@@ -33,6 +33,7 @@ public class RootService {
     public static final String GATHER_ALL_DATA = "/gatherAllData/{xref}/{sequence}";
     public static final String GET_OQE = "/getOqe/{processType}/{routing}";
     public static final String INSERT_ROUTING = "/addRouting";
+    public static final String INSERT_COMMENT = "/addComment";
     public static final String EXECUTE_SIGN = "/executeSign";
 
     
@@ -56,11 +57,16 @@ public class RootService {
 	
     @POST
     @Path(INSERT_ROUTING)
-//    @RolesAllowed({Roles.ADMIN, Roles.EDIT})
-//    @Produces(MediaType.APPLICATION_JSON)
 	@Produces("application/json")
     public Response insertRouting (byte[] body){
         return resource.insertRouting(body);
+    }
+    
+    @POST
+    @Path(INSERT_COMMENT)
+	@Produces("application/json")
+    public Response insertComment (byte[] body){
+        return resource.insertComment(body);
     }
 	
 	@GET

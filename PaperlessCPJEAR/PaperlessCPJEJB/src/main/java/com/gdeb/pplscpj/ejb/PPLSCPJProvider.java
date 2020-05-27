@@ -30,6 +30,7 @@ import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
+import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 
@@ -155,10 +156,16 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	public Response insertRouting(byte[] body) {
 		
 		InsertRoutingTransaction transaction = new InsertRoutingTransaction(em, sc, body);
-		// TODO Auto-generated method stub
 		return executeTransaction(transaction);
 	}
 	
+	@Override
+	public Response insertComment(byte[] body) {
+		
+		InsertCommentTransaction transaction = new InsertCommentTransaction(em, sc, body);
+		
+		return executeTransaction(transaction);
+	}
 
 	@Override
 	public Response executeSign(byte[] body) {

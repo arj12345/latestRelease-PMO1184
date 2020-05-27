@@ -78,4 +78,10 @@ public class CommentPK implements Serializable {
 		
 		return hash;
 	}
+	
+	@Override
+	public String toString() {
+		return "CommentPK [xrefId=" + xrefId + ", xrefSeq=" + xrefSeq + ", badge=" + badge + ", dateTime=" + dateTime
+				+ "]";
+	}
 }

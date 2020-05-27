@@ -58,4 +58,10 @@ public class Comment implements Serializable {
 		this.username = username;
 	}
 
+	@Override
+	public String toString() {
+		return "Comment [id=" + id.toString() + ", comments=" + comments + ", department=" + department + ", username=" + username
+				+ "]";
+	}
+
 }

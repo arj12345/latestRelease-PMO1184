@@ -30,6 +30,8 @@ public interface PPLSCPJLocal {
 	
     Response insertRouting(byte[] body);
     
+	Response insertComment(byte[] body);
+    
     Response executeSign(byte[] body);
 
 }

@@ -4,12 +4,8 @@ import javax.ejb.SessionContext;
 import javax.persistence.EntityManager;
 import javax.ws.rs.BadRequestException;
 
-//import org.apache.log4j.Logger;
-
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.db.model.RoutingsDB;
-//import com.gdeb.voortman.backend.json.SimpleResponse;
-//import com.gdeb.voortman.db.model.Piece;
 import com.google.gson.JsonElement;
 
 public class InsertRoutingTransaction extends Transaction {

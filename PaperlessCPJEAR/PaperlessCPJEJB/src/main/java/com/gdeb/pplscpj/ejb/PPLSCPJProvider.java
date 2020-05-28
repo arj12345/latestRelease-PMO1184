@@ -160,9 +160,9 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 	
 	@Override
-	public Response insertComment(byte[] body) {
+	public Response insertComment(String xref, byte[] body) {
 		
-		InsertCommentTransaction transaction = new InsertCommentTransaction(em, sc, body);
+		InsertCommentTransaction transaction = new InsertCommentTransaction(em, sc, xref, body);
 		
 		return executeTransaction(transaction);
 	}

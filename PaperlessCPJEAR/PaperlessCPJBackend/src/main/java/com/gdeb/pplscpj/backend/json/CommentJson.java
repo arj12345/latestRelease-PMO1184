@@ -1,8 +1,6 @@
 package com.gdeb.pplscpj.backend.json;
 
-//import java.sql.Timestamp;
-import java.util.Date;
-
+import java.sql.Timestamp;
 
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
@@ -12,7 +10,7 @@ public class CommentJson {
 	private String xrefId;
 	private String xrefSeq;
 	private String badge;
-	private Date dateTime;
+	private Timestamp dateTime;
 	
 	private String comments;
 	private String department;
@@ -53,11 +51,11 @@ public class CommentJson {
 		this.badge = badge;
 	}
 
-	public Date getDateTime() {
+	public Timestamp getDateTime() {
 		return dateTime;
 	}
 
-	public void setDateTime(Date dateTime) {
+	public void setDateTime(Timestamp dateTime) {
 		this.dateTime = dateTime;
 	}
 

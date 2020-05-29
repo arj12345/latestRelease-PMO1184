@@ -57,6 +57,9 @@ public class InsertCommentTransaction extends Transaction {
 
 		System.out.println("XREF Input from servic=:" + this.xref);
 		
+		//Set the XREF to be the input paramerter from service
+		record.getId().setXrefId(this.xref);
+		
 		//Comments table has a timestamp field that always needs to be set to now time right before persisting to DB.  
 		//Handle this  within the java webservice.  
 		record.getId().setDateTime(new Timestamp(new Date().getTime()));

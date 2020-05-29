@@ -17,6 +17,7 @@
 	   	<class>com.gdeb.pplscpj.db.model.OverallData</class>
 	   	<class>com.gdeb.pplscpj.db.model.RoutingTypeOqe</class>
 	   	<class>com.gdeb.pplscpj.db.model.RoutingTypeOqePK</class>
+	   	<class>com.gdeb.pplscpj.db.model.RoutingsSummaryPK</class>
 
 		
 		<exclude-unlisted-classes>false</exclude-unlisted-classes>

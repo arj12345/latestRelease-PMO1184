@@ -34,6 +34,7 @@ public class RootService {
     public static final String GET_OQE = "/getOqe/{processType}/{routing}";
     public static final String INSERT_ROUTING = "/addRouting";
     public static final String INSERT_COMMENT = "/addComment/{xref}";
+    public static final String INSERT_ROUTING_SUMMARY = "/addRoutingSummary/{xref}";
     public static final String EXECUTE_SIGN = "/executeSign";
 
     
@@ -68,7 +69,14 @@ public class RootService {
     public Response insertComment (@PathParam("xref") String xref, byte[] body){
         return resource.insertComment(xref, body);
     }
-	
+    
+    @POST
+    @Path(INSERT_ROUTING_SUMMARY)
+	@Produces("application/json")
+    public Response insertRoutingSummary (@PathParam("xref") String xref, byte[] body){
+        return resource.insertRoutingSummary(xref, body);
+    }
+    
 	@GET
 	@Path(GET_NEXT_STATE)
 	@Produces("application/json")

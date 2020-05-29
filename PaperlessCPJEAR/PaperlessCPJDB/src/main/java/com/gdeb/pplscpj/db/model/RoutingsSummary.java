@@ -2,11 +2,12 @@ package com.gdeb.pplscpj.db.model;
 
 import java.io.Serializable;
 import javax.persistence.*;
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 
 
 /**
- * The persistent class for the ROUTING_SIGNATURES database table.
+ * The persistent class for the ROUTINGS_SUMMARY database table.
  * 
  */
 @Entity
@@ -15,180 +16,84 @@ import java.sql.Timestamp;
 public class RoutingsSummary implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	private long id;
-	
+	@EmbeddedId
+	private RoutingsSummaryPK id;
+
+	@Column(name="ADDITIONAL_DETAILS")
+	private String additionalDetails;
+
+	@Column(name="CREATION_DATE")
+	private Timestamp creationDate;
+
 	@Column(name="CURRENT_ROUTING")
 	private String currentRouting;
 
-	@Column(name="XREF_ID")
-	private String xrefID;
-
-	@Column(name="XREF_SEQ")
-	private String xrefSequence;
-	
 	@Column(name="DISPLAY_ORDER")
-	private long displayOrder;
-	
-	@Column(name="ROUTING_TYPE")
-	private String routingType;
-	
+	private BigDecimal displayOrder;
+
+	@Column(name="HULL_NUMBER")
+	private BigDecimal hullNumber;
+
 	@Column(name="ROUTING_STATUS")
 	private String routingStatus;
-	
-	@Column(name="CREATION_DATE")
-	private Timestamp creationDate;
-	
-	@Column(name="ADDITIONAL_DETAILS")
-	private String additionalDetails;
-	
-	@Column(name="PROCESS_TYPE")
-	private String processType;
-	
+
 	public RoutingsSummary() {
 	}
 
-	/**
-	 * @return the id
-	 */
-	public long getId() {
-		return id;
+	public RoutingsSummaryPK getId() {
+		return this.id;
 	}
 
-	/**
-	 * @param id the id to set
-	 */
-	public void setId(long id) {
+	public void setId(RoutingsSummaryPK id) {
 		this.id = id;
 	}
 
-	/**
-	 * @return the xrefID
-	 */
-	public String getXrefID() {
-		return xrefID;
-	}
-
-	/**
-	 * @param xrefID the xrefID to set
-	 */
-	public void setXrefID(String xrefID) {
-		this.xrefID = xrefID;
-	}
-
-	/**
-	 * @return the xrefSequence
-	 */
-	public String getXrefSequence() {
-		return xrefSequence;
-	}
-
-	/**
-	 * @param xrefSequence the xrefSequence to set
-	 */
-	public void setXrefSequence(String xrefSequence) {
-		this.xrefSequence = xrefSequence;
-	}
-
-	/**
-	 * @return the displayOrder
-	 */
-	public long getDisplayOrder() {
-		return displayOrder;
-	}
-
-	/**
-	 * @param displayOrder the displayOrder to set
-	 */
-	public void setDisplayOrder(long displayOrder) {
-		this.displayOrder = displayOrder;
-	}
-
-	/**
-	 * @return the routingType
-	 */
-	public String getRoutingType() {
-		return routingType;
-	}
-
-	/**
-	 * @param routingType the routingType to set
-	 */
-	public void setRoutingType(String routingType) {
-		this.routingType = routingType;
-	}
-
-	/**
-	 * @return the routingStatus
-	 */
-	public String getRoutingStatus() {
-		return routingStatus;
-	}
-
-	/**
-	 * @param routingStatus the routingStatus to set
-	 */
-	public void setRoutingStatus(String routingStatus) {
-		this.routingStatus = routingStatus;
-	}
-
-	/**
-	 * @return the creationDate
-	 */
-	public Timestamp getCreationDate() {
-		return creationDate;
-	}
-
-	/**
-	 * @param creationDate the creationDate to set
-	 */
-	public void setCreationDate(Timestamp creationDate) {
-		this.creationDate = creationDate;
-	}
-
-	/**
-	 * @return the additionalDetails
-	 */
 	public String getAdditionalDetails() {
-		return additionalDetails;
+		return this.additionalDetails;
 	}
 
-	/**
-	 * @param additionalDetails the additionalDetails to set
-	 */
 	public void setAdditionalDetails(String additionalDetails) {
 		this.additionalDetails = additionalDetails;
 	}
 
-	/**
-	 * @return the processType
-	 */
-	public String getProcessType() {
-		return processType;
+	public Timestamp getCreationDate() {
+		return this.creationDate;
 	}
 
-	/**
-	 * @param processType the processType to set
-	 */
-	public void setProcessType(String processType) {
-		this.processType = processType;
+	public void setCreationDate(Timestamp creationDate) {
+		this.creationDate = creationDate;
 	}
 
-	/**
-	 * @return the currentRouting
-	 */
 	public String getCurrentRouting() {
-		return currentRouting;
+		return this.currentRouting;
 	}
 
-	/**
-	 * @param currentRouting the currentRouting to set
-	 */
 	public void setCurrentRouting(String currentRouting) {
 		this.currentRouting = currentRouting;
 	}
 
+	public BigDecimal getDisplayOrder() {
+		return this.displayOrder;
+	}
 
+	public void setDisplayOrder(BigDecimal displayOrder) {
+		this.displayOrder = displayOrder;
+	}
+
+	public BigDecimal getHullNumber() {
+		return this.hullNumber;
+	}
+
+	public void setHullNumber(BigDecimal hullNumber) {
+		this.hullNumber = hullNumber;
+	}
+
+	public String getRoutingStatus() {
+		return this.routingStatus;
+	}
+
+	public void setRoutingStatus(String routingStatus) {
+		this.routingStatus = routingStatus;
+	}
 
 }

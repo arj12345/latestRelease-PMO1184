@@ -18,12 +18,12 @@ const TEST = "Testing Insert Comment";
 //Use the body payload below to test a 200 successful insert
 const bodyPayLoad = {
   id: {
-    xrefId: "307DA",
-    xrefSeq: "01",
+    xrefId: null,
+    xrefSeq: "99",
     badge: "136911",
     dateTime: null    //Web Service Side will take care of current timestamp.
   },
-  comments: "307DA Successful comment insert.",
+  comments: "Successful 200 comment insert.",
   department: "604",
   username: "nla"
 };
@@ -32,7 +32,7 @@ describe(DESCRIBE, () => {
   test(TEST, () => {
     const axios = require("axios");
 
-    const url = "http://ah886223eb:7001/PPLSCPJ/rest/addComment";
+    const url = "http://ah886223eb:7001/PPLSCPJ/rest/addComment/INPUT";
     const user = "weblogic";
     const pwd = "welcome1";
 

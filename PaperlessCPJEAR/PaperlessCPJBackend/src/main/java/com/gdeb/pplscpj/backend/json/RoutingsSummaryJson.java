@@ -1,16 +1,16 @@
 package com.gdeb.pplscpj.backend.json;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 
-import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
+import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 
 public class RoutingsSummaryJson {
 
-	private long id;
-	private String xrefID;
-	private String xrefSequence;
-	private long displayOrder;
+	private String xrefId;
+	private String xrefSeq;
+	private BigDecimal displayOrder;
 	private String routingType;
 	private String routingStatus;
 	private Timestamp creationDate;
@@ -20,32 +20,17 @@ public class RoutingsSummaryJson {
 	
 	
 	public RoutingsSummaryJson(RoutingsSummary jpa) {
-		this.id = jpa.getId();
-		this.xrefID = jpa.getXrefID();
-		this.xrefSequence = jpa.getXrefSequence();
-		this.displayOrder = jpa.getDisplayOrder();
-		this.routingType = jpa.getRoutingType();
-		this.routingStatus = jpa.getRoutingStatus();
+		RoutingsSummaryPK pk = jpa.getId();
+		this.xrefId = pk.getXrefId();
+		this.xrefSeq = pk.getXrefSeq();
+		this.routingType = pk.getRoutingType();
+		this.processType = pk.getProcessType();
+		
 		this.creationDate = jpa.getCreationDate();
+		this.displayOrder = jpa.getDisplayOrder();
+		this.routingStatus = jpa.getRoutingStatus();
 		this.additionalDetails = jpa.getAdditionalDetails();
-		this.processType = jpa.getProcessType();
 		this.currentRouting = jpa.getCurrentRouting();
-	}
-
-
-	/**
-	 * @return the id
-	 */
-	public long getId() {
-		return id;
-	}
-
-
-	/**
-	 * @param id the id to set
-	 */
-	public void setId(long id) {
-		this.id = id;
 	}
 
 
@@ -53,15 +38,15 @@ public class RoutingsSummaryJson {
 	 * @return the xrefID
 	 */
 	public String getXrefID() {
-		return xrefID;
+		return xrefId;
 	}
 
 
 	/**
 	 * @param xrefID the xrefID to set
 	 */
-	public void setXrefID(String xrefID) {
-		this.xrefID = xrefID;
+	public void setXrefID(String xrefId) {
+		this.xrefId = xrefId;
 	}
 
 
@@ -69,22 +54,22 @@ public class RoutingsSummaryJson {
 	 * @return the xrefSequence
 	 */
 	public String getXrefSequence() {
-		return xrefSequence;
+		return xrefSeq;
 	}
 
 
 	/**
 	 * @param xrefSequence the xrefSequence to set
 	 */
-	public void setXrefSequence(String xrefSequence) {
-		this.xrefSequence = xrefSequence;
+	public void setXrefSequence(String xrefSeq) {
+		this.xrefSeq = xrefSeq;
 	}
 
 
 	/**
 	 * @return the displayOrder
 	 */
-	public long getDisplayOrder() {
+	public BigDecimal getDisplayOrder() {
 		return displayOrder;
 	}
 
@@ -92,7 +77,7 @@ public class RoutingsSummaryJson {
 	/**
 	 * @param displayOrder the displayOrder to set
 	 */
-	public void setDisplayOrder(long displayOrder) {
+	public void setDisplayOrder(BigDecimal displayOrder) {
 		this.displayOrder = displayOrder;
 	}
 

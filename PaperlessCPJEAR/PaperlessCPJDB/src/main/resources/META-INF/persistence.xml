@@ -19,6 +19,7 @@
 	   	<class>com.gdeb.pplscpj.db.model.RoutingTypeOqePK</class>
 	   	<class>com.gdeb.pplscpj.db.model.SignatureOqe</class>
 	   	<class>com.gdeb.pplscpj.db.model.SignatureOqePK</class>
+	   	<class>com.gdeb.pplscpj.db.model.RoutingsSummaryPK</class>
 
 		
 		<exclude-unlisted-classes>false</exclude-unlisted-classes>

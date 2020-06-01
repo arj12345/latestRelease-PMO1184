@@ -31,6 +31,7 @@ import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
+import com.gdeb.pplscpj.backend.transaction.InsertRoutingSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 
@@ -160,13 +161,21 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 	
 	@Override
-	public Response insertComment(byte[] body) {
+	public Response insertComment(String xref, byte[] body) {
 		
-		InsertCommentTransaction transaction = new InsertCommentTransaction(em, sc, body);
+		InsertCommentTransaction transaction = new InsertCommentTransaction(em, sc, xref, body);
 		
 		return executeTransaction(transaction);
 	}
-
+	
+	@Override
+	public Response insertRoutingSummary(String xref, byte[] body) {
+		
+		InsertRoutingSummaryTransaction transaction = new InsertRoutingSummaryTransaction(em, sc, xref, body);
+		
+		return executeTransaction(transaction);
+	}
+	
 	@Override
 	public Response executeSign(byte[] body) {
 		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling executeSign");

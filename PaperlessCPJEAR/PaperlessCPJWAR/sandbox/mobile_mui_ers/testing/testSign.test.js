@@ -13,20 +13,55 @@ const showResults = response => {
   console.log(response.data);
 };
 
-const signoffPayLoad = (xrefId, xrefSeq, signType, username, badge, routingType, comments, dateTime, id) => {
-    const payload = {
-      xrefId: xrefId,
-      xrefSeq: xrefSeq,
-      signType: signType,
-      username: username,
-      badge: badge,
-      routingType: routingType,
-      comments: comments,
-      dateTime: dateTime,
-      id: id
-    };
+// const signoffPayLoad = (xrefId, xrefSeq, signType, username, badge, routingType, comments, dateTime, id) => {
+//     const payload = {
+//       xrefId: xrefId,
+//       xrefSeq: xrefSeq,
+//       signType: signType,
+//       username: username,
+//       badge: badge,
+//       routingType: routingType,
+//       comments: comments,
+//       dateTime: dateTime,
+//       id: id
+//     };
 
-    return payload;
+//     return payload;
+//   };
+
+//Use the body payload below to test a 200 successful insert
+const signoffPayLoad = {
+    processType:"P2",
+    routingType:"",
+    routingSignatureRecord: {
+        xrefId: "test",
+        xrefSeq: "02",
+        signType: "test",
+        username: "cluzzi",
+        badge: "111111",
+        routingType: "test",
+        comments: "testcomments",
+        dateTime: null,
+        id: null
+    },
+    routingOqeList:[
+        {
+            id:{
+                name: "oqe1",
+                signatureId: 0
+            },
+            sequence: 1,
+            value: "test oqe value",
+        },
+        {
+            id:{
+                name: "oqe2",
+                signatureId: 0
+            },
+            sequence: 2,
+            value: "test oqe value 2",
+        },
+    ]
   };
 
 describe(DESCRIBE, () => {
@@ -38,9 +73,8 @@ describe(DESCRIBE, () => {
     const pwd = "welcome1";
 
     return axios
-      .post(url, JSON.stringify(
-        signoffPayLoad("test", "01", "test", "test", "test", "test", "test")
-      ), {
+      .post(url, signoffPayLoad
+      , {
         auth: {
           username: user,
           password: pwd

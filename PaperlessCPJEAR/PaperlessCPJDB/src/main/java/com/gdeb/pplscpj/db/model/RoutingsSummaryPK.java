@@ -18,11 +18,11 @@ public class RoutingsSummaryPK implements Serializable {
 	@Column(name="XREF_SEQ")
 	private String xrefSeq;
 
-	@Column(name="ROUTING_TYPE")
-	private String routingType;
-
 	@Column(name="PROCESS_TYPE")
 	private String processType;
+
+	@Column(name="ROUTING_TYPE")
+	private String routingType;
 
 	public RoutingsSummaryPK() {
 	}
@@ -38,17 +38,17 @@ public class RoutingsSummaryPK implements Serializable {
 	public void setXrefSeq(String xrefSeq) {
 		this.xrefSeq = xrefSeq;
 	}
-	public String getRoutingType() {
-		return this.routingType;
-	}
-	public void setRoutingType(String routingType) {
-		this.routingType = routingType;
-	}
 	public String getProcessType() {
 		return this.processType;
 	}
 	public void setProcessType(String processType) {
 		this.processType = processType;
+	}
+	public String getRoutingType() {
+		return this.routingType;
+	}
+	public void setRoutingType(String routingType) {
+		this.routingType = routingType;
 	}
 
 	public boolean equals(Object other) {
@@ -62,8 +62,8 @@ public class RoutingsSummaryPK implements Serializable {
 		return 
 			this.xrefId.equals(castOther.xrefId)
 			&& this.xrefSeq.equals(castOther.xrefSeq)
-			&& this.routingType.equals(castOther.routingType)
-			&& this.processType.equals(castOther.processType);
+			&& this.processType.equals(castOther.processType)
+			&& this.routingType.equals(castOther.routingType);
 	}
 
 	public int hashCode() {
@@ -71,9 +71,14 @@ public class RoutingsSummaryPK implements Serializable {
 		int hash = 17;
 		hash = hash * prime + this.xrefId.hashCode();
 		hash = hash * prime + this.xrefSeq.hashCode();
-		hash = hash * prime + this.routingType.hashCode();
 		hash = hash * prime + this.processType.hashCode();
+		hash = hash * prime + this.routingType.hashCode();
 		
 		return hash;
+	}
+	@Override
+	public String toString() {
+		return "RoutingsSummaryPK [xrefId=" + xrefId + ", xrefSeq=" + xrefSeq + ", processType=" + processType
+				+ ", routingType=" + routingType + "]";
 	}
 }

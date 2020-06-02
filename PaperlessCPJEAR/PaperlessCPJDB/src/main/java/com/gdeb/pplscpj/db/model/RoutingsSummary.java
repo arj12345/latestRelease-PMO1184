@@ -19,8 +19,7 @@ public class RoutingsSummary implements Serializable {
 	@EmbeddedId
 	private RoutingsSummaryPK id;
 
-	@Column(name="ADDITIONAL_DETAILS")
-	private String additionalDetails;
+	private String activated;
 
 	@Column(name="CREATION_DATE")
 	private Timestamp creationDate;
@@ -28,14 +27,15 @@ public class RoutingsSummary implements Serializable {
 	@Column(name="CURRENT_ROUTING")
 	private String currentRouting;
 
+	private String details;
+
 	@Column(name="DISPLAY_ORDER")
 	private BigDecimal displayOrder;
 
 	@Column(name="HULL_NUMBER")
 	private BigDecimal hullNumber;
 
-	@Column(name="ROUTING_STATUS")
-	private String routingStatus;
+	private String status;
 
 	public RoutingsSummary() {
 	}
@@ -48,12 +48,12 @@ public class RoutingsSummary implements Serializable {
 		this.id = id;
 	}
 
-	public String getAdditionalDetails() {
-		return this.additionalDetails;
+	public String getActivated() {
+		return this.activated;
 	}
 
-	public void setAdditionalDetails(String additionalDetails) {
-		this.additionalDetails = additionalDetails;
+	public void setActivated(String activated) {
+		this.activated = activated;
 	}
 
 	public Timestamp getCreationDate() {
@@ -72,6 +72,14 @@ public class RoutingsSummary implements Serializable {
 		this.currentRouting = currentRouting;
 	}
 
+	public String getDetails() {
+		return this.details;
+	}
+
+	public void setDetails(String details) {
+		this.details = details;
+	}
+
 	public BigDecimal getDisplayOrder() {
 		return this.displayOrder;
 	}
@@ -88,12 +96,19 @@ public class RoutingsSummary implements Serializable {
 		this.hullNumber = hullNumber;
 	}
 
-	public String getRoutingStatus() {
-		return this.routingStatus;
+	public String getStatus() {
+		return this.status;
 	}
 
-	public void setRoutingStatus(String routingStatus) {
-		this.routingStatus = routingStatus;
+	public void setStatus(String status) {
+		this.status = status;
+	}
+
+	@Override
+	public String toString() {
+		return "RoutingsSummary [id=" + id.toString() + ", activated=" + activated + ", creationDate=" + creationDate
+				+ ", currentRouting=" + currentRouting + ", details=" + details + ", displayOrder=" + displayOrder
+				+ ", hullNumber=" + hullNumber + ", status=" + status + "]";
 	}
 
 }

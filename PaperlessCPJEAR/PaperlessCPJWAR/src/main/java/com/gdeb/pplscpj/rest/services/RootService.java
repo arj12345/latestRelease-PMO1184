@@ -34,10 +34,10 @@ public class RootService {
     public static final String GET_OQE = "/getOqe/{processType}/{routing}";
     public static final String INSERT_ROUTING = "/addRouting";
     public static final String INSERT_COMMENT = "/addComment/{xref}";
-    public static final String INSERT_ROUTING_SUMMARY = "/addRoutingSummary/{xref}";
+    public static final String INSERT_UPDATE_ROUTING_SUMMARY = "/addOrUpdateRoutingSummary/{xref}/{sequence}";
+    public static final String INSERT_UPDATE_ROUTING_SUMMARY_METHOD2 = "/routingSummary/{command}/{xref}/{sequence}";
+    public static final String INIT_ROUTINGS_SUMMARY = "/initRoutingsSummary/{xref}/{sequence}/{processType}";
     public static final String EXECUTE_SIGN = "/executeSign";
-
-    
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -57,6 +57,13 @@ public class RootService {
 	}
 	
     @POST
+    @Path(INIT_ROUTINGS_SUMMARY)
+	@Produces("application/json")
+    public Response initAllRoutingsSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType) {
+        return resource.initAllRoutingsSummary(xref, sequence, processType);
+    }
+	
+    @POST
     @Path(INSERT_ROUTING)
 	@Produces("application/json")
     public Response insertRouting (byte[] body){
@@ -71,10 +78,17 @@ public class RootService {
     }
     
     @POST
-    @Path(INSERT_ROUTING_SUMMARY)
+    @Path(INSERT_UPDATE_ROUTING_SUMMARY)
 	@Produces("application/json")
-    public Response insertRoutingSummary (@PathParam("xref") String xref, byte[] body){
-        return resource.insertRoutingSummary(xref, body);
+    public Response insertOrUpdateRoutingSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence, byte[] body){
+        return resource.insertOrUpdateRoutingSummary(xref, sequence, body);
+    }
+    
+    @POST
+    @Path(INSERT_UPDATE_ROUTING_SUMMARY_METHOD2)
+    @Produces("application/json")
+    public Response insertOrUpdateRoutingSummaryMethod2(@PathParam("command") String command, @PathParam("xref") String xref, @PathParam("sequence") String sequence, byte[] body){
+    	return resource.insertOrUpdateRoutingSummaryMethod2(command, xref, sequence, body);
     }
     
 	@GET

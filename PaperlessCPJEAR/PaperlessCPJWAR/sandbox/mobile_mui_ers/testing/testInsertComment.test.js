@@ -29,7 +29,7 @@ const bodyPayLoad = {
 };
 
 describe(DESCRIBE, () => {
-  test(TEST, () => {
+  test.skip(TEST, () => {
     const axios = require("axios");
 
     const url = "http://ah886223eb:7001/PPLSCPJ/rest/addComment/INPUT";

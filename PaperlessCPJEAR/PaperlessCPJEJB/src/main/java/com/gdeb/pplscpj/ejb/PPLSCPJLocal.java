@@ -32,8 +32,11 @@ public interface PPLSCPJLocal {
     
 	Response insertComment(String xref, byte[] body);
 	
-	Response insertRoutingSummary(String xref, byte[] body);
+	Response insertOrUpdateRoutingSummary(String xref, String sequence, byte[] body);
+	
+	Response insertOrUpdateRoutingSummaryMethod2(String command, String xref, String sequence, byte[] body);
     
-    Response executeSign(byte[] body);
+	Response initAllRoutingsSummary(String xref, String sequence, String processType);
 
+	Response executeSign(byte[] body);
 }

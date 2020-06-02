@@ -28,23 +28,25 @@ const TEST = "Testing Insert RoutingSummary";
 //Use the body payload below to test a 200 successful insert
 const bodyPayLoad = {
   id: {
-    xrefId: "ABCDE",
-    xrefSeq: "01",
+    xrefId: null,
+    xrefSeq: null,
     routingType: "WELD ROOT",
     processType: "P2"    
   },
   displayOrder: 3,
-  routingStatus: "K",
+  currentRouting: "N",
+  status: "S",
   creationDate: null,
-  additionalDetails: "Extra Details For this Routing Summary",
-  currentRouting: "Y"
+  details: "Weld Root Added thru Method 1",
+  hullNumber: 123,
+  activated: "Y"
 };
 
 describe(DESCRIBE, () => {
   test(TEST, () => {
     const axios = require("axios");
 
-    const url = "http://ah886223eb:7001/PPLSCPJ/rest/addRoutingSummary/XREFINPUT";
+    const url = "http://ah886223eb:7001/PPLSCPJ/rest/addOrUpdateRoutingSummary/ADD_1/01";
     const user = "weblogic";
     const pwd = "welcome1";
 

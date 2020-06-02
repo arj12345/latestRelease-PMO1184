@@ -30,8 +30,10 @@ import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
+import com.gdeb.pplscpj.backend.transaction.InitAllRoutingsSummary;
 import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
-import com.gdeb.pplscpj.backend.transaction.InsertRoutingSummaryTransaction;
+import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransaction;
+import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransactionMethod2;
 import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 
@@ -169,9 +171,17 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 	
 	@Override
-	public Response insertRoutingSummary(String xref, byte[] body) {
+	public Response insertOrUpdateRoutingSummary(String xref, String sequence, byte[] body) {
 		
-		InsertRoutingSummaryTransaction transaction = new InsertRoutingSummaryTransaction(em, sc, xref, body);
+		InsertOrUpdateRoutingSummaryTransaction transaction = new InsertOrUpdateRoutingSummaryTransaction(em, sc, xref, sequence, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response insertOrUpdateRoutingSummaryMethod2(String command, String xref, String sequence, byte[] body) {
+		
+		InsertOrUpdateRoutingSummaryTransactionMethod2 transaction = new InsertOrUpdateRoutingSummaryTransactionMethod2(em, sc, command, xref, sequence, body);
 		
 		return executeTransaction(transaction);
 	}
@@ -226,6 +236,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	private String getUnauth() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_UNAUTH).generateJson());
+	}
+
+	@Override
+	public Response initAllRoutingsSummary(String xref, String sequence, String processType) {
+
+		InitAllRoutingsSummary transaction = new InitAllRoutingsSummary(em,sc, xref, sequence, processType);
+		
+		return executeTransaction(transaction);
 	}
 	
 }

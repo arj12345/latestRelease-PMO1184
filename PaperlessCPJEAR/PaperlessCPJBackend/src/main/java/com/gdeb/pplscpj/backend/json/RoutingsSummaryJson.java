@@ -10,13 +10,15 @@ public class RoutingsSummaryJson {
 
 	private String xrefId;
 	private String xrefSeq;
-	private BigDecimal displayOrder;
-	private String routingType;
-	private String routingStatus;
-	private Timestamp creationDate;
-	private String additionalDetails;
 	private String processType;
+	private String routingType;
+	private String status;
 	private String currentRouting;
+	private BigDecimal displayOrder;
+	private String details;
+	private Timestamp creationDate;
+	private BigDecimal hullNumber;
+	private String activated;
 	
 	
 	public RoutingsSummaryJson(RoutingsSummary jpa) {
@@ -25,124 +27,45 @@ public class RoutingsSummaryJson {
 		this.xrefSeq = pk.getXrefSeq();
 		this.routingType = pk.getRoutingType();
 		this.processType = pk.getProcessType();
-		
-		this.creationDate = jpa.getCreationDate();
-		this.displayOrder = jpa.getDisplayOrder();
-		this.routingStatus = jpa.getRoutingStatus();
-		this.additionalDetails = jpa.getAdditionalDetails();
+		this.status = jpa.getStatus();
 		this.currentRouting = jpa.getCurrentRouting();
+		this.displayOrder = jpa.getDisplayOrder();
+		this.details = jpa.getDetails();
+		this.creationDate = jpa.getCreationDate();
+		this.hullNumber = jpa.getHullNumber();
+		this.activated = jpa.getActivated();
 	}
 
 
 	/**
-	 * @return the xrefID
+	 * @return the xrefId
 	 */
-	public String getXrefID() {
+	public String getXrefId() {
 		return xrefId;
 	}
 
 
 	/**
-	 * @param xrefID the xrefID to set
+	 * @param xrefId the xrefId to set
 	 */
-	public void setXrefID(String xrefId) {
+	public void setXrefId(String xrefId) {
 		this.xrefId = xrefId;
 	}
 
 
 	/**
-	 * @return the xrefSequence
+	 * @return the xrefSeq
 	 */
-	public String getXrefSequence() {
+	public String getXrefSeq() {
 		return xrefSeq;
 	}
 
 
 	/**
-	 * @param xrefSequence the xrefSequence to set
+	 * @param xrefSeq the xrefSeq to set
 	 */
-	public void setXrefSequence(String xrefSeq) {
+	public void setXrefSeq(String xrefSeq) {
 		this.xrefSeq = xrefSeq;
-	}
-
-
-	/**
-	 * @return the displayOrder
-	 */
-	public BigDecimal getDisplayOrder() {
-		return displayOrder;
-	}
-
-
-	/**
-	 * @param displayOrder the displayOrder to set
-	 */
-	public void setDisplayOrder(BigDecimal displayOrder) {
-		this.displayOrder = displayOrder;
-	}
-
-
-	/**
-	 * @return the routingType
-	 */
-	public String getRoutingType() {
-		return routingType;
-	}
-
-
-	/**
-	 * @param routingType the routingType to set
-	 */
-	public void setRoutingType(String routingType) {
-		this.routingType = routingType;
-	}
-
-
-	/**
-	 * @return the routingStatus
-	 */
-	public String getRoutingStatus() {
-		return routingStatus;
-	}
-
-
-	/**
-	 * @param routingStatus the routingStatus to set
-	 */
-	public void setRoutingStatus(String routingStatus) {
-		this.routingStatus = routingStatus;
-	}
-
-
-	/**
-	 * @return the creationDate
-	 */
-	public Timestamp getCreationDate() {
-		return creationDate;
-	}
-
-
-	/**
-	 * @param creationDate the creationDate to set
-	 */
-	public void setCreationDate(Timestamp creationDate) {
-		this.creationDate = creationDate;
-	}
-
-
-	/**
-	 * @return the additionalDetails
-	 */
-	public String getAdditionalDetails() {
-		return additionalDetails;
-	}
-
-
-	/**
-	 * @param additionalDetails the additionalDetails to set
-	 */
-	public void setAdditionalDetails(String additionalDetails) {
-		this.additionalDetails = additionalDetails;
 	}
 
 
@@ -163,6 +86,38 @@ public class RoutingsSummaryJson {
 
 
 	/**
+	 * @return the routingType
+	 */
+	public String getRoutingType() {
+		return routingType;
+	}
+
+
+	/**
+	 * @param routingType the routingType to set
+	 */
+	public void setRoutingType(String routingType) {
+		this.routingType = routingType;
+	}
+
+
+	/**
+	 * @return the status
+	 */
+	public String getStatus() {
+		return status;
+	}
+
+
+	/**
+	 * @param status the status to set
+	 */
+	public void setStatus(String status) {
+		this.status = status;
+	}
+
+
+	/**
 	 * @return the currentRouting
 	 */
 	public String getCurrentRouting() {
@@ -176,6 +131,87 @@ public class RoutingsSummaryJson {
 	public void setCurrentRouting(String currentRouting) {
 		this.currentRouting = currentRouting;
 	}
+
+
+	/**
+	 * @return the displayOrder
+	 */
+	public BigDecimal getDisplayOrder() {
+		return displayOrder;
+	}
+
+
+	/**
+	 * @param displayOrder the displayOrder to set
+	 */
+	public void setDisplayOrder(BigDecimal displayOrder) {
+		this.displayOrder = displayOrder;
+	}
+
+
+	/**
+	 * @return the details
+	 */
+	public String getDetails() {
+		return details;
+	}
+
+
+	/**
+	 * @param details the details to set
+	 */
+	public void setDetails(String details) {
+		this.details = details;
+	}
+
+
+	/**
+	 * @return the creationDate
+	 */
+	public Timestamp getCreationDate() {
+		return creationDate;
+	}
+
+
+	/**
+	 * @param creationDate the creationDate to set
+	 */
+	public void setCreationDate(Timestamp creationDate) {
+		this.creationDate = creationDate;
+	}
+
+
+	/**
+	 * @return the hullNumber
+	 */
+	public BigDecimal getHullNumber() {
+		return hullNumber;
+	}
+
+
+	/**
+	 * @param hullNumber the hullNumber to set
+	 */
+	public void setHullNumber(BigDecimal hullNumber) {
+		this.hullNumber = hullNumber;
+	}
+
+
+	/**
+	 * @return the activated
+	 */
+	public String getActivated() {
+		return activated;
+	}
+
+
+	/**
+	 * @param hide the hide to set
+	 */
+	public void setActivated(String activated) {
+		this.activated = activated;
+	}
+
 
 
 }

@@ -17,6 +17,8 @@ import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
+import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.db.model.SignatureOqePK;
 import com.google.gson.JsonElement;
 
 public class ExecuteSignTransaction extends Transaction{
@@ -33,6 +35,7 @@ public class ExecuteSignTransaction extends Transaction{
 	public void execute() {
 		
 		SignWithOqesRequestJson json = null;
+		
 		try {
 		   json = gson.fromJson(toJson(content), SignWithOqesRequestJson.class);
 		} catch (Throwable e){
@@ -40,18 +43,43 @@ public class ExecuteSignTransaction extends Transaction{
 		if(json == null){
 			throw new BadRequestException("Form provided was improperly formatted.");
 		}
-
-		RoutingSignatureJson routingSignature = json.getRoutingSignatureRecord();
-		List<SignatureOqeJson> oqeList = json.getRoutingOqeList();
+		
 		String processType = json.getProcessType();
 		String routingType = json.getRoutingType();
+		RoutingSignatureJson routingSignature = json.getRoutingSignatureRecord();
+		List<SignatureOqeJson> oqeList = json.getRoutingOqeList();
 		
 		JsonElement routingSignatureElement = Chason.convert(routingSignature);
 		RoutingSignature routingSignatureJpa = Chason.convert(em, RoutingSignature.class, routingSignatureElement);
 		
 		routingSignatureJpa.setDateTime(new Timestamp(new Date().getTime()));
+		// Setting the id to 0 since null is not allowed to be inserted. However, the table will take care of the autogeneration of a new Id.
 		routingSignatureJpa.setId(0);
 		
+		List<String> requiredRoutingStrings = getRequiredRoutings(processType, routingType);
+		
+		checkForRequiredOqes(requiredRoutingStrings, oqeList);
+		
+		em.persist(routingSignatureJpa);
+		
+		//query the signature table to get record with same xref, user and HIGHEST id, so that
+		//we can set that id on the oqe that goes into the oqe table
+		long signatureId = getIdForOqe(routingSignatureJpa.getXrefId(), routingSignatureJpa.getUsername());
+		
+		for(SignatureOqeJson oqe : oqeList) {
+			JsonElement signatureOqeElement = Chason.convert(oqe);
+			SignatureOqe signatureOqeJpa = Chason.convert(em, SignatureOqe.class, signatureOqeElement);
+
+			signatureOqeJpa.getId().setSignatureId(signatureId);
+			em.persist(signatureOqeJpa);
+		}
+		
+		em.flush();
+		em.getEntityManagerFactory().getCache().evictAll();
+	}
+
+
+	private List<String> getRequiredRoutings(String processType, String routingType){
 		Query queryOqe = em.createQuery("Select a from RoutingTypeOqe a where a.id.processType = :arg1 and a.id.routingType = :arg2 and a.oqeRequired = 'Y'");
 
 		queryOqe.setParameter("arg1", processType);
@@ -63,29 +91,37 @@ public class ExecuteSignTransaction extends Transaction{
 			requiredRoutingStrings.add(req.getOqeDisplayname());
 		}
 		
+		return requiredRoutingStrings;
+	}
+	
+	private void checkForRequiredOqes(List<String> requiredRoutingStrings, List<SignatureOqeJson> oqeList) {
 		//if name of oqe matches up with required name from required oqe query, we need to make sure that value
 		//is not blank or null.
 		for(SignatureOqeJson oqe : oqeList) {
-			if(requiredRoutingStrings.contains(oqe.getName())) {
-				if(oqe.getValue()!=null && !oqe.getValue().trim().isEmpty()) {
-					throw new BadRequestException("Required oqe fields cannot be blank. The required oqe " + oqe.getName() + " did not have a value.");
+			if(oqe.getId()!=null) {
+				if(requiredRoutingStrings.contains(oqe.getId().getName())) {
+					if(oqe.getValue()!=null && !oqe.getValue().trim().isEmpty()) {
+						throw new BadRequestException("Required oqe fields cannot be blank. The required oqe " + oqe.getId().getName() + " did not have a value.");
+					}
 				}
+			}else {
+				throw new BadRequestException("No Id was provided for the oqe record. The id is composed of a name as well as a signatureId.");
 			}
-		}
-		
-		em.persist(routingSignatureJpa);
-		
-		for(SignatureOqeJson oqe : oqeList) {
-			em.persist(oqe);
-		}
-		
-		em.flush();
-		em.getEntityManagerFactory().getCache().evictAll();
+		}	
 	}
-
-
-
 	
+	private long getIdForOqe(String xref, String user) {
+		Query queryId = em.createQuery("select max(a.id) from RoutingSignature a where a.xrefId = :arg1 and a.username = :arg2");
+		
+		queryId.setParameter("arg1", xref);
+		queryId.setParameter("arg2", user);
+		
+		List requiredRoutings = queryId.getResultList();
+		
+		long id = (long) requiredRoutings.get(0);
+		
+		return id;
+	}
 
 	@Override
 	public String getOutput() {

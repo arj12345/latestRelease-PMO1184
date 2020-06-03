@@ -10,6 +10,8 @@ public class SignWithOqesRequestJson {
 	private List<SignatureOqeJson> routingOqeList;
 	
 	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String routingType, String processType) {
+		this.routingType = routingType;
+		this.processType = processType;
 		this.setRoutingSignatureRecord(routingSignatureRecord);
 		this.setRoutingOqeList(routingOqeList);
 	}

@@ -7,35 +7,15 @@ import com.gdeb.pplscpj.db.model.SignatureOqePK;
 
 public class SignatureOqeJson {
 
-	private String name;
-	private long signatureId;
-	
+	private SignatureOqePK id;
 	private BigDecimal sequence;
 	private String value;
 	
 	public SignatureOqeJson(SignatureOqe jpa) {
-		SignatureOqePK pk = jpa.getId();
-		this.name = pk.getName();
-		this.signatureId = pk.getSignatureId();
+		this.id = jpa.getId();
 
 		this.sequence = jpa.getSequence();
 		this.value = jpa.getValue();
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public long getSignatureId() {
-		return signatureId;
-	}
-
-	public void setSignatureId(long signatureId) {
-		this.signatureId = signatureId;
 	}
 
 	public BigDecimal getSequence() {
@@ -52,6 +32,14 @@ public class SignatureOqeJson {
 
 	public void setValue(String value) {
 		this.value = value;
+	}
+
+	public SignatureOqePK getId() {
+		return id;
+	}
+
+	public void setId(SignatureOqePK id) {
+		this.id = id;
 	}
 	
 }

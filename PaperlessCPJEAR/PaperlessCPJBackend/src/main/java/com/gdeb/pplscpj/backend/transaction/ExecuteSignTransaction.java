@@ -44,8 +44,10 @@ public class ExecuteSignTransaction extends Transaction{
 			throw new BadRequestException("Form provided was improperly formatted.");
 		}
 		
-		String processType = json.getProcessType();
 		String routingType = json.getRoutingType();
+		String processType = json.getProcessType();
+		String action = json.getAction();
+		String condition = json.getCondition();
 		RoutingSignatureJson routingSignature = json.getRoutingSignatureRecord();
 		List<SignatureOqeJson> oqeList = json.getRoutingOqeList();
 		
@@ -74,10 +76,23 @@ public class ExecuteSignTransaction extends Transaction{
 			em.persist(signatureOqeJpa);
 		}
 		
+		
+		String nextRouting = getNextRouting(routingType, processType, action, condition);
+		
 		em.flush();
 		em.getEntityManagerFactory().getCache().evictAll();
+		
+		SimpleResponse response = createResponse(nextRouting);
+		setOutput(response);
 	}
 
+	private SimpleResponse createResponse(String results) {
+		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
+	}
+	
+	private void setOutput(SimpleResponse response){
+		output = Chason.toString(response.generateJson());
+	}
 
 	private List<String> getRequiredRoutings(String processType, String routingType){
 		Query queryOqe = em.createQuery("Select a from RoutingTypeOqe a where a.id.processType = :arg1 and a.id.routingType = :arg2 and a.oqeRequired = 'Y'");
@@ -123,6 +138,23 @@ public class ExecuteSignTransaction extends Transaction{
 		return id;
 	}
 
+	private String getNextRouting(String routingType, String processType, String action, String condition) {
+		Query queryId = em.createQuery("select a.id.nextRoutingType from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2"
+				+ " and a.action = :arg3 and a.condition = :arg4");
+		
+		queryId.setParameter("arg1", routingType);
+		queryId.setParameter("arg2", processType);
+		queryId.setParameter("arg3", action);
+		queryId.setParameter("arg4", condition);
+		
+		// Need to get a "List" when you get the query results, however this should always just be one record.
+		List<String> nextRoutingList = queryId.getResultList();
+		
+		String nextRouting = nextRoutingList.get(0);
+		
+		return nextRouting;
+	}
+	
 	@Override
 	public String getOutput() {
 		return Chason.toString(new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(output)).generateJson());

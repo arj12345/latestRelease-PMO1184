@@ -6,6 +6,8 @@ public class SignWithOqesRequestJson {
 
 	private String routingType;
 	private String processType;
+	private String action;
+	private String condition;
 	private RoutingSignatureJson routingSignatureRecord;
 	private List<SignatureOqeJson> routingOqeList;
 	
@@ -46,6 +48,22 @@ public class SignWithOqesRequestJson {
 
 	public void setProcessType(String processType) {
 		this.processType = processType;
+	}
+
+	public String getAction() {
+		return action;
+	}
+
+	public void setAction(String action) {
+		this.action = action;
+	}
+
+	public String getCondition() {
+		return condition;
+	}
+
+	public void setCondition(String condition) {
+		this.condition = condition;
 	}
 	
 }

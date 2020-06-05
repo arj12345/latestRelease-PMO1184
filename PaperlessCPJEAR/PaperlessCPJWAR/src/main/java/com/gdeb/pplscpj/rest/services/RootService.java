@@ -37,6 +37,7 @@ public class RootService {
     public static final String INSERT_UPDATE_ROUTING_SUMMARY = "/addOrUpdateRoutingSummary/{xref}/{sequence}";
     public static final String INSERT_UPDATE_ROUTING_SUMMARY_METHOD2 = "/routingSummary/{command}/{xref}/{sequence}";
     public static final String INIT_ROUTINGS_SUMMARY = "/initRoutingsSummary/{xref}/{sequence}/{processType}";
+    public static final String INITIALIZE_JOINT = "/initializeJoint/{xref}/{sequence}/{processType}";
     public static final String EXECUTE_SIGN = "/executeSign";
 
 	@EJB
@@ -57,10 +58,17 @@ public class RootService {
 	}
 	
     @POST
-    @Path(INIT_ROUTINGS_SUMMARY)
+    @Path(INITIALIZE_JOINT)
 	@Produces("application/json")
+    public Response initializeJoint(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType, byte[] body) {
+        return resource.initializeJoint(xref, sequence, processType, body);
+    }
+    
+    @POST
+    @Path(INIT_ROUTINGS_SUMMARY)
+    @Produces("application/json")
     public Response initAllRoutingsSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType) {
-        return resource.initAllRoutingsSummary(xref, sequence, processType);
+    	return resource.initAllRoutingsSummary(xref, sequence, processType);
     }
 	
     @POST

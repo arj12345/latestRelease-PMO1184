@@ -13,7 +13,7 @@ import com.gdeb.pplscpj.db.model.RoutingsDB;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 
-public class InitAllRoutingsSummary extends Transaction {
+public class InitializeRoutingsSummaryTransaction extends Transaction {
 
 	private String xref;
 	private String sequence;
@@ -22,7 +22,7 @@ public class InitAllRoutingsSummary extends Transaction {
 
 	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A";
 
-	public InitAllRoutingsSummary(EntityManager em, SessionContext sc, String xref, String sequence, String processType) {
+	public InitializeRoutingsSummaryTransaction(EntityManager em, SessionContext sc, String xref, String sequence, String processType) {
 		super(em, sc);
 		this.xref = xref;
 		this.sequence = sequence;

@@ -37,6 +37,8 @@ public interface PPLSCPJLocal {
 	Response insertOrUpdateRoutingSummaryMethod2(String command, String xref, String sequence, byte[] body);
     
 	Response initAllRoutingsSummary(String xref, String sequence, String processType);
+	
+	Response initializeJoint(String xref, String sequence, String processType, byte[] body);
 
 	Response executeSign(byte[] body);
 }

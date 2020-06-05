@@ -30,7 +30,8 @@ import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
-import com.gdeb.pplscpj.backend.transaction.InitAllRoutingsSummary;
+import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
+import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransactionMethod2;
@@ -195,6 +196,22 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 	
+	@Override
+	public Response initAllRoutingsSummary(String xref, String sequence, String processType) {
+
+		InitializeRoutingsSummaryTransaction transaction = new InitializeRoutingsSummaryTransaction(em,sc, xref, sequence, processType);
+		
+		return executeTransaction(transaction);
+	}
+
+	@Override
+	public Response initializeJoint(String xref, String sequence, String processType, byte[] body) {
+		
+		InitializeJointTransaction transaction = new InitializeJointTransaction(em,sc, xref, sequence, processType, body);
+		
+		return executeTransaction(transaction);
+	}
+	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());
@@ -237,13 +254,4 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	private String getUnauth() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_UNAUTH).generateJson());
 	}
-
-	@Override
-	public Response initAllRoutingsSummary(String xref, String sequence, String processType) {
-
-		InitAllRoutingsSummary transaction = new InitAllRoutingsSummary(em,sc, xref, sequence, processType);
-		
-		return executeTransaction(transaction);
-	}
-	
 }

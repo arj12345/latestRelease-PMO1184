@@ -2,30 +2,6 @@ const DESCRIBE =
   "*********** PPLSCPJ Initialize Joint (Add Weld Procedure aka Print CPJ Card) Test(s) **************";
 const TEST = "Initialize Joint Test";
 
-// private String xrefId;
-// private String currentRouting;
-// private String hull;
-// private String jointNo;
-// private Timestamp lastModified;
-// private String lastModifiedUser;
-// private String processType;
-// private String status;
-// private String xrefSeq;
-
-//Use the body payload below to test a 200 successful insert
-// const bodyPayLoad = 
-//   {
-//     "xrefId": "89222",
-//     "currentRouting": "TACK",
-//     "hull": "897",
-//     "jointNo": "A1-3124",
-//     "lastModified": "2020-05-08T11:05:42Z",
-//     "lastModifiedUser": null,
-//     "processType": "P2",
-//     "status": "O",
-//     "xrefSeq": "01"
-//   };
-
 const bodyPayLoad = {
   xrefId: null,
   currentRouting: "FINAL",
@@ -45,7 +21,7 @@ describe(DESCRIBE, () => {
     //"/initializeJoint/{xref}/{sequence}/{processType}";
 
     const url =
-      "http://ah886223eb:7001/PPLSCPJ/rest/initializeJoint/RRRU1/01/P2";
+      "http://ah886223eb:7001/PPLSCPJ/rest/initializeJoint/ABCDE/01/P2";
     const user = "weblogic";
     const pwd = "welcome1";
 

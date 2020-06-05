@@ -1,7 +1,6 @@
 package com.gdeb.pplscpj.db.model;
 
 import java.io.Serializable;
-
 import javax.persistence.*;
 
 
@@ -18,8 +17,13 @@ public class StateTransition implements Serializable {
 	@EmbeddedId
 	private StateTransitionPK id;
 
-	@Column(name="NEW_STATE")
-	private String newState;
+	@Column(name="\"ACTION\"")
+	private String action;
+
+	private String condition;
+
+	@Column(name="KICK_REASON")
+	private String kickReason;
 
 	public StateTransition() {
 	}
@@ -32,12 +36,34 @@ public class StateTransition implements Serializable {
 		this.id = id;
 	}
 
-	public String getNewState() {
-		return this.newState;
+	public String getAction() {
+		return this.action;
 	}
 
-	public void setNewState(String newState) {
-		this.newState = newState;
+	public void setAction(String action) {
+		this.action = action;
+	}
+
+	public String getCondition() {
+		return this.condition;
+	}
+
+	public void setCondition(String condition) {
+		this.condition = condition;
+	}
+
+	public String getKickReason() {
+		return this.kickReason;
+	}
+
+	public void setKickReason(String kickReason) {
+		this.kickReason = kickReason;
+	}
+
+	@Override
+	public String toString() {
+		return "StateTransition [id=" + id.toString() + ", action=" + action + ", condition=" + condition + ", kickReason="
+				+ kickReason + "]";
 	}
 
 }

@@ -1,7 +1,6 @@
 package com.gdeb.pplscpj.db.model;
 
 import java.io.Serializable;
-
 import javax.persistence.*;
 
 /**
@@ -13,24 +12,34 @@ public class StateTransitionPK implements Serializable {
 	//default serial version id, required for serializable classes.
 	private static final long serialVersionUID = 1L;
 
-	@Column(name="INITIAL_STATE")
-	private String initialState;
+	@Column(name="PROCESS_TYPE")
+	private String processType;
 
-	private String transition;
+	@Column(name="CURRENT_ROUTING_TYPE")
+	private String currentRoutingType;
+
+	@Column(name="NEXT_ROUTING_TYPE")
+	private String nextRoutingType;
 
 	public StateTransitionPK() {
 	}
-	public String getInitialState() {
-		return this.initialState;
+	public String getProcessType() {
+		return this.processType;
 	}
-	public void setInitialState(String initialState) {
-		this.initialState = initialState;
+	public void setProcessType(String processType) {
+		this.processType = processType;
 	}
-	public String getTransition() {
-		return this.transition;
+	public String getCurrentRoutingType() {
+		return this.currentRoutingType;
 	}
-	public void setTransition(String transition) {
-		this.transition = transition;
+	public void setCurrentRoutingType(String currentRoutingType) {
+		this.currentRoutingType = currentRoutingType;
+	}
+	public String getNextRoutingType() {
+		return this.nextRoutingType;
+	}
+	public void setNextRoutingType(String nextRoutingType) {
+		this.nextRoutingType = nextRoutingType;
 	}
 
 	public boolean equals(Object other) {
@@ -42,16 +51,23 @@ public class StateTransitionPK implements Serializable {
 		}
 		StateTransitionPK castOther = (StateTransitionPK)other;
 		return 
-			this.initialState.equals(castOther.initialState)
-			&& this.transition.equals(castOther.transition);
+			this.processType.equals(castOther.processType)
+			&& this.currentRoutingType.equals(castOther.currentRoutingType)
+			&& this.nextRoutingType.equals(castOther.nextRoutingType);
 	}
 
 	public int hashCode() {
 		final int prime = 31;
 		int hash = 17;
-		hash = hash * prime + this.initialState.hashCode();
-		hash = hash * prime + this.transition.hashCode();
+		hash = hash * prime + this.processType.hashCode();
+		hash = hash * prime + this.currentRoutingType.hashCode();
+		hash = hash * prime + this.nextRoutingType.hashCode();
 		
 		return hash;
+	}
+	@Override
+	public String toString() {
+		return "StateTransitionPK [processType=" + processType + ", currentRoutingType=" + currentRoutingType
+				+ ", nextRoutingType=" + nextRoutingType + "]";
 	}
 }

@@ -42,27 +42,21 @@ public class InitializeJointTransaction extends Transaction {
 	public void execute() {
 
 		JsonElement json = null;
-		
+
 		try {
-			Query stQuery = em.createQuery(STATE_TRANSITION_QUERY);
-			
-			List<StateTransition> stateTransitions = stQuery.getResultList();
-			
-			for(StateTransition st: stateTransitions) {
-				System.out.println("CONDITION:"+ st.getNewState());
-			}
-			
+			String initRoutingType = this.getInitialRouting();
+
 			// Convert from byte[] to JSON object thru the used of GSON..
 			json = gson.fromJson(new String(body), JsonElement.class);
 
 			// Covert JSON object to JPA for Overall Data Record
 			OverallData odRecord = Chason.convert(em, OverallData.class, json);
 
-			//Validate and correct any potential issues with the record before em persist
-			this.validateRecord(odRecord);
-			
+			// Validate and correct any potential issues with the record before em persist
+			this.validateRecord(odRecord, initRoutingType);
+
 			em.persist(odRecord);
-			
+
 			// Query the Routing Table to get all available routings that are required to be
 			// created for this
 			// Joint during initialization.
@@ -70,14 +64,18 @@ public class InitializeJointTransaction extends Transaction {
 
 			query.setParameter("arg1", this.processType); // We only want to get the routings for this type of joint.
 															// e.g.
-															// P2 only
-
 			List<RoutingsDB> routingTypes = query.getResultList();
 
 			for (RoutingsDB routingType : routingTypes) {
 
-				RoutingsSummaryPK recordPK = new RoutingsSummaryPK();
+				String currentRoutingFlag = "N"; // Defaulted to No
 
+				if (initRoutingType.equals(routingType.getRouting_type())) {
+					currentRoutingFlag = "Y"; // Set this Routing to be current routing type if being initialize and
+												// coming from State Transition table.
+				}
+
+				RoutingsSummaryPK recordPK = new RoutingsSummaryPK();
 				RoutingsSummary record = new RoutingsSummary();
 
 				BigDecimal displayOrder = new BigDecimal(routingType.getSequence());
@@ -94,7 +92,7 @@ public class InitializeJointTransaction extends Transaction {
 				// Set additional data for routing summary record, can be updated through update
 				// service
 				record.setStatus("O");
-				record.setCurrentRouting("N");
+				record.setCurrentRouting(currentRoutingFlag);
 				record.setDisplayOrder(displayOrder);
 				record.setDetails(routingType.getDisplay_name());
 				record.setCreationDate(new Timestamp(new Date().getTime()));
@@ -103,8 +101,6 @@ public class InitializeJointTransaction extends Transaction {
 
 				em.persist(record);
 			}
-
-
 
 			em.flush();
 
@@ -118,31 +114,64 @@ public class InitializeJointTransaction extends Transaction {
 		}
 
 	}
-	
-	private void validateRecord(OverallData record) {
 
-		//Set the XREF to be the input paramerter from service
+	private void validateRecord(OverallData record, String initRoutingType) {
+
+		// Set the XREF to be the input paramerter from service
 		record.setXrefId(this.xref);
 		record.setXrefSeq(this.sequence);
 		record.setProcessType(this.processType);
-		
-		//Comments table has a timestamp field that always needs to be set to now time right before persisting to DB.  
-		//Handle this  within the java webservice.  
-		record.setLastModified(new Timestamp(new Date().getTime()));
-		
 
-//		//Check if an existing comment record already exists in the DB.  
-//		//Do some validation if necessary.  Timestamp is unique and part of PK so this currently will never return true.
-//		Comment existingRecord = em.find(Comment.class, record.getId());
-//
-//		if (existingRecord != null) {
-//
-//			System.out.println("This comment already exists in the Database.");
-//			System.out.println(existingRecord.toString());
-//		} else {
-//			System.out.println("This comment PK does not currenly exist in the DB.");
-////			throw new BadRequestException("This comment PK does not currenly exist in the DB.");
-//		}
+		// If we were able to obtain a valid record back from State Transition Table
+		// then set it, else we will
+		// leave it to the json body/payload to assign the current routing.
+		if (!initRoutingType.isEmpty()) {
+			record.setCurrentRouting(initRoutingType);
+		}
+
+		// Comments table has a timestamp field that always needs to be set to now time
+		// right before persisting to DB.
+		// Handle this within the java webservice.
+		record.setLastModified(new Timestamp(new Date().getTime()));
+
+	}
+
+	/*
+	 * Given the processType, currentRouting as blank and xref sequence this method
+	 * will query the state transition table for one unique record that will provide
+	 * the initial routing type to be set during joint initialization.
+	 */
+	private String getInitialRouting() {
+
+		String initialRoutingType = "";
+
+		JsonElement json = null;
+
+		String tableConditionPlusXREFSeq = "SEQUENCE=" + this.sequence;
+
+		try {
+			Query stQuery = em.createQuery(STATE_TRANSITION_QUERY);
+
+			List<StateTransition> stateTransitions = stQuery.getResultList();
+
+			for (StateTransition st : stateTransitions) {
+				System.out.println(st.toString());
+
+				if (st.getId().getProcessType().equals(this.processType)
+						&& st.getId().getCurrentRoutingType().trim().equals("")
+						&& st.getCondition().contains(tableConditionPlusXREFSeq)) {
+
+					initialRoutingType = st.getId().getNextRoutingType();
+				} else {
+					System.out.println("Unable to find a initial routing in State Transition Table.");
+				}
+			}
+
+		} catch (Throwable e) {
+			throw new BadRequestException("Unable to query state transistion table.");
+		}
+
+		return initialRoutingType;
 	}
 
 	@Override

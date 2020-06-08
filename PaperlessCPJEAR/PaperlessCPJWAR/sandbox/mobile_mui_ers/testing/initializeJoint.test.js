@@ -10,7 +10,7 @@ const bodyPayLoad = {
   lastModified: null,
   lastModifiedUser: "Y",
   processType: null,
-  status: "Q",
+  status: "O",
   xrefSeq: null,
 };
 

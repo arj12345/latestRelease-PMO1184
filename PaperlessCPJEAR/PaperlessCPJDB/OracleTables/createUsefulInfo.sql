@@ -1,0 +1,90 @@
+--------------------------------------------------------
+--  File created - Friday-June-05-2020   
+--------------------------------------------------------
+--------------------------------------------------------
+--  DDL for Table USEFUL_INFO
+--------------------------------------------------------
+
+  CREATE TABLE "PPLSCPJ"."USEFUL_INFO" 
+   (	"NAME" VARCHAR2(50 BYTE), 
+	"ACRONYM" VARCHAR2(10 BYTE), 
+	"DETAILS" VARCHAR2(1000 BYTE), 
+	"URL" VARCHAR2(250 BYTE), 
+	"TIMESTAMP" DATE DEFAULT CURRENT_TIMESTAMP, 
+	"ADDITIONAL_INFORMATION" VARCHAR2(20 BYTE), 
+	"DEACTIVATED" VARCHAR2(1 BYTE)
+   ) SEGMENT CREATION IMMEDIATE 
+  PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 NOCOMPRESS LOGGING
+  STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
+  PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
+  TABLESPACE "SYSTEM" ;
+REM INSERTING into PPLSCPJ.USEFUL_INFO
+SET DEFINE OFF;
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Automated Weld Process Selection System','AWPSS',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Business Objects Report','BOB',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Cut Chit','CC','An EBCorp record used to control the process used to deprogress
+records. Paper Cut Chits are not used for ERS liabilities.',null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('5 Times Magnified Visual Test
+','5X_VT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Penetrant Test','PT','(Liquid)Pentetrant Test',null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Magnetic Particle Test','MT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Radiography Test','RT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Joint','JT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Material Identification and Control','MIC',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Material Qualification System','MQS',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Electronic Record System','ERS','is used to create permanent ship',null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Controlled Pipe Weld Joints SSP',null,'SSP 02.04-01','https://ora.ebnet.gdeb.com/pls/APPL/!display.form/02.04-01.pdf?form_id=100034268853381=112904269219551=10101202541506',to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Electronic Work Package','EWP',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Material Resource Planning','MRP',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Non-Destructive Test','NDT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Planning ChangeManagement','PCM',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Personnel Qualification System','PQS',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Quality Assurance','QA',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Shipyard Work Statusing System','SWSS',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Test Inspection Report','TIR',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Ultrasonic Test','UT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Visual Inspection','VT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Cross Reference','XREF',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Deprogress',null,'To reopen a sold record or reopen completed steps of a partially
+completed record.',null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Test Primary Key','TPK','Test a b c ',null,to_date('08-MAY-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Java Naming and Directory Interface','JNDI',null,null,to_date('05-JUN-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('DB Create, Read, Update, Delete','CRUD',null,null,to_date('05-JUN-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Temporary Standing Order','TSO',null,'https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_081816.pdf?form_id=100034268853381=112904269208501=10101202541506
+',to_date('29-APR-20','DD-MON-RR'),null,null);
+--------------------------------------------------------
+--  DDL for Index USEFUL_INFO_PK
+--------------------------------------------------------
+
+  CREATE UNIQUE INDEX "PPLSCPJ"."USEFUL_INFO_PK" ON "PPLSCPJ"."USEFUL_INFO" ("NAME") 
+  PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
+  STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
+  PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
+  TABLESPACE "SYSTEM" ;
+--------------------------------------------------------
+--  DDL for Trigger USEFUL_INFO_TRG
+--------------------------------------------------------
+
+  CREATE OR REPLACE TRIGGER "PPLSCPJ"."USEFUL_INFO_TRG" 
+BEFORE INSERT ON USEFUL_INFO 
+FOR EACH ROW 
+BEGIN
+  <<COLUMN_SEQUENCES>>
+  BEGIN
+    IF INSERTING AND :NEW.ID IS NULL THEN
+      SELECT USEFUL_INFO_SEQ.NEXTVAL INTO :NEW.ID FROM SYS.DUAL;
+    END IF;
+  END COLUMN_SEQUENCES;
+END;
+/
+ALTER TRIGGER "PPLSCPJ"."USEFUL_INFO_TRG" DISABLE;
+--------------------------------------------------------
+--  Constraints for Table USEFUL_INFO
+--------------------------------------------------------
+
+  ALTER TABLE "PPLSCPJ"."USEFUL_INFO" ADD CONSTRAINT "USEFUL_INFO_PK" PRIMARY KEY ("NAME")
+  USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
+  STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
+  PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
+  TABLESPACE "SYSTEM"  ENABLE;
+  ALTER TABLE "PPLSCPJ"."USEFUL_INFO" MODIFY ("NAME" NOT NULL ENABLE);

@@ -15,6 +15,7 @@ import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
@@ -44,8 +45,9 @@ public class ExecuteSignTransaction extends Transaction{
 			throw new BadRequestException("Form provided was improperly formatted.");
 		}
 		
-		String routingType = json.getRoutingType();
 		String processType = json.getProcessType();
+		String jointNumber = json.getJointNumber();
+		String hull = json.getHull();
 		String action = json.getAction();
 		String condition = json.getCondition();
 		RoutingSignatureJson routingSignature = json.getRoutingSignatureRecord();
@@ -53,6 +55,8 @@ public class ExecuteSignTransaction extends Transaction{
 		
 		JsonElement routingSignatureElement = Chason.convert(routingSignature);
 		RoutingSignature routingSignatureJpa = Chason.convert(em, RoutingSignature.class, routingSignatureElement);
+		
+		String routingType = routingSignatureJpa.getRoutingType();
 		
 		routingSignatureJpa.setDateTime(new Timestamp(new Date().getTime()));
 		// Setting the id to 0 since null is not allowed to be inserted. However, the table will take care of the autogeneration of a new Id.
@@ -79,6 +83,8 @@ public class ExecuteSignTransaction extends Transaction{
 		
 		String nextRouting = getNextRouting(routingType, processType, action, condition);
 		
+		insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, routingType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime());
+
 		em.flush();
 		em.getEntityManagerFactory().getCache().evictAll();
 		
@@ -150,9 +156,65 @@ public class ExecuteSignTransaction extends Transaction{
 		// Need to get a "List" when you get the query results, however this should always just be one record.
 		List<String> nextRoutingList = queryId.getResultList();
 		
-		String nextRouting = nextRoutingList.get(0);
+		String nextRouting= "";
+		
+		if(nextRoutingList!=null) {
+			nextRouting = nextRoutingList.get(0);
+		}
+		else {
+			throw new BadRequestException("Unable to find next routing/state in the state transition table"); 
+		}
 		
 		return nextRouting;
+	}
+	
+	private void insertOrUpdateOverallDataTable(String xref, String sequence, String username, String processType, String routingType, String jointNumber, String hull, String nextRouting, Timestamp dateTime) {
+		Query queryForXref = em.createQuery("select a from OverallData a where a.xrefId = :arg1");
+		
+		queryForXref.setParameter("arg1", xref);
+		
+		List<OverallData> overallDataList = queryForXref.getResultList();
+		
+		OverallData overallDataJpa = new OverallData();
+		
+		overallDataJpa.setXrefId(xref);
+		overallDataJpa.setXrefSeq(sequence);
+		overallDataJpa.setHull(hull);
+		overallDataJpa.setJointNo(jointNumber);
+		overallDataJpa.setLastModified(dateTime);
+		overallDataJpa.setLastModifiedUser(username);
+		overallDataJpa.setProcessType(processType);
+		
+		//If we get COMPLETE back from the state transition table, that means we have signed off on FINAL NDT, in that case
+		//we want to set the routing to stay at FINAL NDT, but have the status set to signed
+		if(determineIfXrefComplete(nextRouting)) {
+			overallDataJpa.setStatus("S");
+			overallDataJpa.setCurrentRouting(routingType);
+		}
+		//If we do not get COMPLETE back from the state transition table, then we are moving on to our next routing step
+		//in that case we will set the current routing to the one we will be transitioning to, and set the status to open
+		else {
+			overallDataJpa.setStatus("O");
+			overallDataJpa.setCurrentRouting(nextRouting);
+		}
+		
+		// if the xref already exists in the table, we need to update the record
+		if(overallDataList.size()>0) {
+			em.merge(overallDataJpa);
+		}
+		// if the xref does not yet exist, we need to insert it into the table
+		else {
+			em.persist(overallDataJpa);
+		}
+	}
+	
+	private boolean determineIfXrefComplete(String nextRouting) {
+		if(nextRouting.equals("COMPLETE")) {
+			return true;
+		}
+		else {
+			return false;
+		}
 	}
 	
 	@Override

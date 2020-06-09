@@ -31,17 +31,18 @@ const showResults = response => {
 
 //Use the body payload below to test a 200 successful insert
 const signoffPayLoad = {
-    routingType:"FIT",
     processType:"P2",
     action:"S",
     condition:"GRADE==A",
+    jointNumber:"testJ",
+    hull:"800",
     routingSignatureRecord: {
         xrefId: "test",
         xrefSeq: "02",
         signType: "test",
         username: "cluzzi",
         badge: "111111",
-        routingType: "test",
+        routingType: "FIT",
         comments: "testcomments",
         dateTime: null,
         id: null

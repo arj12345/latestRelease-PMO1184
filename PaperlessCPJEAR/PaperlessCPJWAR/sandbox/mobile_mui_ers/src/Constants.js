@@ -9,6 +9,15 @@ export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electron
 //Used to link to handleSubmit call on XREF search for Search ICON mouse click
 export const HOMEPAGE_XREF_SEARCH_ID = "HomeXREFSearchIconID"  
 
+
+//CPJ Type Joints
+export const P1 = 'P1'   //P1 Non Nuclear
+export const P2 = 'P2'   //P2 Nuclear/Non Nuclear
+export const P3 = 'P3'   //P3 Brazed
+export const MECHANICAL = 'Mechanical'
+export const NAVS = 'NAVS'
+
+
 export const EBDT_BASE = ''                                       //Local Testing
 // export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
 // const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE

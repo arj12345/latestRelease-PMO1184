@@ -43,6 +43,7 @@ class App extends React.Component {
       mechJoint: null,
       oqeData: null,
 
+      userInfo: null,
       firstName: null,
       lastName: null,
       jobTitle: null,
@@ -52,6 +53,7 @@ class App extends React.Component {
       xrefLoaded: false,
       errorOnXREFSearch: false,
       responseCode: "Unknown",
+      cpjJoint: null,
       ebGatherAllData: null
     };
 
@@ -65,11 +67,11 @@ class App extends React.Component {
   }
 
   gatherAllDataService = () => {
-    alert(
-      " XREF/SEQ=" +
-        this.state.xref +        "/" +
-        this.state.sequence + "  About to call EB Service.  Enter weblogic creds next."
-    );
+    // alert(
+    //   " XREF/SEQ=" +
+    //     this.state.xref +        "/" +
+    //     this.state.sequence + "  About to call EB Service.  Enter weblogic creds next."
+    // );
 
     const url = "gatherAllData/" + this.state.xref + "/" + this.state.sequence;
 
@@ -79,10 +81,20 @@ class App extends React.Component {
   loadWebServiceCall = webServiceURL => {
     const wsURL = "PPLSCPJ/rest/" + webServiceURL;
 
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
     axios
-      .get(wsURL)
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(response => {
-        console.log("loadWebServiceCall:"+ response.data);
+        console.log(`Response Data from CPJ ${wsURL} Service`);
+        console.log(JSON.stringify(response.data));
         this.setState({ ebGatherAllData: response.data.data });
       })
       .catch(function(error) {
@@ -98,10 +110,11 @@ class App extends React.Component {
       axios
         .get(userInformation)
         .then(response => {
-          // console.log(response);
+          console.log(response);
           this.setState({ firstName: response.data.givenname });
           this.setState({ lastName: response.data.surname });
           this.setState({ jobTitle: response.data.title });
+          this.setState({ userInfo: response.data });
         })
         .catch(function(error) {
           console.log(error);

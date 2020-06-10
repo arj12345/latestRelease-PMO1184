@@ -40,8 +40,8 @@ export default function Dashboard({
     setOpenSignDrawer(!drawerState); //toggle
   };
 
-  console.log("Routed to DashBoard Component");
-  console.log(history);
+  // console.log("Routed to DashBoard Component");
+  // console.log(history);
   // console.log(propsData)
   // console.log(propsData.oqeData);
   // console.log(propsData.xrefLoading);
@@ -93,7 +93,10 @@ export default function Dashboard({
               <div ref={commentsRef}>
                 <Comments
                   comments={propsData.comments}
+                  userInfo={propsData.userInfo}
+                  ebGatherAllData={propsData.ebGatherAllData}
                   xref={propsData.xref}
+                  xrefSequence={propsData.sequence}
                   handleSubmit={handleSubmit}
                 />
               </div>

@@ -27,13 +27,13 @@ function getNameValueList(table) {
 
   table.map((record, index) => {
     nameValuePairList.push(index + 1 + ".");
-    nameValuePairList.push(<Divider />);
+    nameValuePairList.push(<Divider key={index}/>);
 
     for (let columnField in record) {
       // document.write(columnField + " = " + record[columnField] + "<br>");
       nameValuePairList.push(
         <CustomLabelDataRow
-          key={index}
+          key={columnField + index}
           label={columnField}
           labelData={record[columnField]}
           customColor="#2ecc71"
@@ -49,7 +49,7 @@ const getAllTableData = response => {
   const tablesWithDataList = [];
 
   if (response) {
-    const responseLength = Object.keys(response).length;
+    // const responseLength = Object.keys(response).length;
     const responseMap = Object.keys(response);
 
     //At this point PPLSCPJ json array can contain a list of data records or a nested array of tables and the corresponding table records.
@@ -57,7 +57,7 @@ const getAllTableData = response => {
     // console.log("Possible Tables: " + responseLength);
 
     responseMap.map((possibleTable, index) => {
-      console.log(possibleTable);
+      // console.log(possibleTable);
       //   console.log("Records length:" + Object.keys(record).length);
       // console.log("Record Key" + Object.keys(record));
       //   const paginSize = response[record].length;
@@ -68,12 +68,13 @@ const getAllTableData = response => {
       isNaN(possibleTable)
         ? // console.log("Not a Number Found:" + record),
           // printTableRecords(getListOfLabels(response[record]), record)
-          (tablesWithDataList.push(
+          (
+            tablesWithDataList.push(
             possibleTable +
               " Table - Number of Records: " +
               response[possibleTable].length
           ),
-          tablesWithDataList.push(<Divider />),
+          tablesWithDataList.push(<Divider key={index}/>),
           tablesWithDataList.push(getNameValueList(response[possibleTable])))
         : null;
     });

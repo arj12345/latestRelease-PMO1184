@@ -15,6 +15,9 @@ import { EBDT_BASE } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import CommentCard from "./CommentCard";
+import CommentCPJ from "./CommentCPJ";
+import CommentDXC from "./CommentDXC";
+import scrollToComponent from "react-scroll-to-component";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -30,6 +33,37 @@ const useStyles = makeStyles(theme => ({
     "&$cssFocused": { color: "#3498db !important" }
   }
 }));
+
+const getCPJComments = ebGatherAllData => {
+  let cpjComments = [];
+
+  if (ebGatherAllData) {
+    const responseMap = Object.keys(ebGatherAllData);
+
+    responseMap.map((subSection, index) => {
+      // console.log(subSection);
+
+      //There should be exactly one unique record for this XREF in the overall Data table.  The joint process type will be obtained
+      //from this one record.
+      if (subSection === "comments") {
+        //Found cpj comments section, set and return
+        cpjComments = ebGatherAllData[subSection];
+
+        // ebGatherAllData[subSection].map((record, index) => {
+        //   const recordJSON = JSON.stringify(record);
+        //   // console.log(recordJSON)
+        //   // console.log("Joint No: " + record.jointNo);
+        //   // console.log("Process Type: " + record.processType);
+        //   // return record.processType;
+        //   jointType = record.processType;
+
+        // });
+      }
+    });
+  }
+
+  return cpjComments;
+};
 
 const getJointProcessType = ebGatherAllData => {
   let jointType = "";
@@ -68,7 +102,8 @@ const Comments = ({
   ebGatherAllData,
   xref,
   xrefSequence,
-  handleSubmit
+  handleSubmit,
+  commentsRef //Quick link back to comments section
 }) => {
   const classes = useStyles();
 
@@ -83,16 +118,30 @@ const Comments = ({
   // }
 
   const jointType = getJointProcessType(ebGatherAllData);
+  const cpjComments = getCPJComments(ebGatherAllData);
 
   // console.log("Joint Type Returned from Overall Data Table: " + jointType)
 
-  const buttonTitle = `Add  ${jointType} Comment`;
+  const buttonTitle = `Add ${jointType} Comment`;
 
   let commentsTitle = "Comments";
 
-  if (comments) {
+  if (comments && cpjComments) {
+    const combinedCommentsCount = comments.length + cpjComments.length;
+    commentsTitle = "Comments (" + combinedCommentsCount + ")";
+  } else if (comments) {
     commentsTitle = "Comments (" + comments.length + ")";
+  } else if (cpjComments) {
+    commentsTitle = "CPJ Comments (" + cpjComments.length + ")";
   }
+
+  const cleanup = () => {
+    handleSubmit();
+    closeLoadingDialog();
+
+    //Suppose to scroll back to the component section of ERS but isn't working?
+    // scrollToComponent(commentsRef.current, {align: 'top'})
+  };
 
   const openLoadingDialog = () => {
     setLoadingAction(true);
@@ -104,133 +153,52 @@ const Comments = ({
     setOpen(false);
   };
 
-  const dxcCommentPayLoad = comment => {
-    const payload = {
-      sequence: "",
+  const addNewCPJComment = comment => {
+    const newComment = new CommentCPJ(
+      xref,
+      xrefSequence,
+      userInfo.badge,
       comment,
-      date: "",
-      name: "",
-      badge: "",
-      dept: ""
-    };
-
-    return payload;
-  };
-
-  const addNewDXCComment = () => {
-    console.log("Send DXC Comment->" + xref);
+      userInfo.departmentnumber,
+      userInfo.userid,
+      cleanup,
+      closeLoadingDialog,
+    );
 
     openLoadingDialog(true);
 
-    const newCommentsEntry = document.getElementById("newCommentsEntry").value;
-
-    const postCommentURL = EBDT_BASE + "/rest/ersso/comments/add/" + xref;
-
-    axios
-      .post(
-        postCommentURL,
-        JSON.stringify(dxcCommentPayLoad(newCommentsEntry)),
-        {
-          headers: {
-            "Content-Type": "application/json"
-          }
-        }
-      )
-      .then(
-        response => {
-          // console.log(response);
-          if (response.data.status.toUpperCase() == "SUCCESS") {
-            notify(response.data.responseMsg, SUCCESS);
-
-            //If the submission of the comments was successful then reload dashboard xref value to show updated Comments List
-            handleSubmit();
-            closeLoadingDialog();
-          } else {
-            closeLoadingDialog();
-            notify(response.data.responseMsg, ERROR);
-            console.log(error);
-          }
-        },
-        error => {
-          closeLoadingDialog();
-          notify(error.toString(), ERROR);
-          console.log(error);
-        }
-      );
+    newComment.insert();
   };
 
-  const ebCommentPayLoad = comments => {
-    const xrefId = xref ? xref : "?";
-    const xrefSeq = xrefSequence ? xrefSequence : "?";
-    const badge = userInfo ? userInfo.badge : "?";
-    const department = userInfo ? userInfo.departmentnumber : "?";
-    const username = userInfo ? userInfo.userid : "?";
-    // const username = userInfo ? userInfo.surname : '?';
+  const addNewDXCComment = comment => {
 
-    const payload = {
-      id: {
-        xrefId,
-        xrefSeq,
-        badge,
-        dateTime: null //Web Service Side will take care of current timestamp.
-      },
-      comments,
-      department,
-      username
-    };
-
-    return payload;
-  };
-
-  const addNewCPJComment = () => {
-    console.log("Send EB CPJ Comment->" + xref);
+    //DXC's service for inserting a ERS comment only requires xref and comment entry, user informatino from SS is automatically added on the web service side.
+    const newComment = new CommentDXC(
+      xref,
+      comment,
+      cleanup,
+      closeLoadingDialog
+    );
 
     openLoadingDialog(true);
 
-    const newCommentsEntry = document.getElementById("newCommentsEntry").value;
-
-    const url = "PPLSCPJ/rest/addComment/" + xref;
-    const user = "weblogic";
-    const pwd = "welcome1";
-
-    axios
-      .post(url, JSON.stringify(ebCommentPayLoad(newCommentsEntry)), {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
-      .then(
-        response => {
-          // console.log("DATA:" + response.data.data);
-          // console.log(`MESSAGE` + response.data.message);
-          // console.log("Success Or Not:" + response.data.success);
-          // if (response.data.status.toUpperCase() == "SUCCESS") {
-          if (response.data.success) {
-            notify(response.data.message, SUCCESS);
-
-            //If the submission of the comments was successful then reload dashboard xref value to show updated Comments List
-            handleSubmit();
-            closeLoadingDialog();
-          } else {
-            closeLoadingDialog();
-            notify(response.data.responseMsg, ERROR);
-            console.log(error);
-          }
-        },
-        error => {
-          closeLoadingDialog();
-          notify(error.toString(), ERROR);
-          console.log(error);
-        }
-      );
+    newComment.insert();
   };
 
   const addNewComment = () => {
-    // alert("CPJ Joint?? " + jointType);
+    // alert("CPJ Joint? " + jointType);
 
-    //Check Joint Type.  If CPJ Joint use CPJ EB Service.  If not a CPJ Joint then submit the comment to ERS using existing DXC's write service.
-    jointType !== "" ? addNewCPJComment() : addNewDXCComment();
+    const newComment = document.getElementById("newCommentsEntry").value.trim();
+
+    //Recognize if the user tried to submit a blank or empty comment.  Notify user of their mistake and no need to go any further.
+    if (newComment) {
+      //Check Joint Type.  If CPJ Joint use CPJ EB Service.  If not a CPJ Joint then submit the comment to ERS using existing DXC's write service.
+      jointType !== ""
+        ? addNewCPJComment(newComment)
+        : addNewDXCComment(newComment);
+    } else {
+      notify("Comments cannot be blank.", ERROR);
+    }
   };
 
   //If User is trying to add a new comment then show the progress dialog during web service call.
@@ -274,6 +242,24 @@ const Comments = ({
                   name={comment.name}
                   badge={comment.badge}
                   dept={comment.dept}
+                />
+              ))}
+            </Box>
+          </Grid>
+        ) : null}
+
+        {cpjComments ? (
+          <Grid container direction="row">
+            <Box p={1}>
+              {cpjComments.map((comment, index) => (
+                <CommentCard
+                  key={index}
+                  sequence={comment.xrefSeq}
+                  comment={comment.comments}
+                  date={comment.dateTime}
+                  name={comment.username}
+                  badge={comment.badge}
+                  dept={comment.department}
                 />
               ))}
             </Box>

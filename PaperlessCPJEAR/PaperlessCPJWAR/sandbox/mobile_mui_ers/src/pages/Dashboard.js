@@ -98,6 +98,7 @@ export default function Dashboard({
                   xref={propsData.xref}
                   xrefSequence={propsData.sequence}
                   handleSubmit={handleSubmit}
+                  commentsRef={commentsRef}
                 />
               </div>
               <div ref={weldProceduresRef}>

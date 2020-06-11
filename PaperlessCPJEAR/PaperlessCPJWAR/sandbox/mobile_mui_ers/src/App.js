@@ -93,8 +93,8 @@ class App extends React.Component {
         }
       })
       .then(response => {
-        console.log(`Response Data from CPJ ${wsURL} Service`);
-        console.log(JSON.stringify(response.data));
+        // console.log(`Response Data from CPJ ${wsURL} Service`);
+        // console.log(JSON.stringify(response.data));
         this.setState({ ebGatherAllData: response.data.data });
       })
       .catch(function(error) {

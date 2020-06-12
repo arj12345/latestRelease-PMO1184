@@ -18,8 +18,9 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
+import com.gdeb.pplscpj.db.model.RoutingsSummary;
+import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
-import com.gdeb.pplscpj.db.model.SignatureOqePK;
 import com.google.gson.JsonElement;
 
 public class ExecuteSignTransaction extends Transaction{
@@ -85,6 +86,8 @@ public class ExecuteSignTransaction extends Transaction{
 		
 		insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, routingType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime());
 
+		updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType, routingType, nextRouting, routingSignatureJpa.getSignType());
+		
 		em.flush();
 		em.getEntityManagerFactory().getCache().evictAll();
 		
@@ -215,6 +218,61 @@ public class ExecuteSignTransaction extends Transaction{
 		else {
 			return false;
 		}
+	}
+	
+	private void updateRoutingsSummaryTable(String xref, String sequence, String processType, String routingType, String nextRoutingType, String signType) {
+		
+		// GET the current records from the table so we can set all of the appropriate values.. Tried skipping this step
+		// with JPA it seems you cannot update a record if certain columns are set to null
+		
+		Query queryForNextRouting = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
+		
+		queryForNextRouting.setParameter("arg1", xref);
+		queryForNextRouting.setParameter("arg2", sequence);
+		queryForNextRouting.setParameter("arg3", processType);
+		queryForNextRouting.setParameter("arg4", nextRoutingType);
+		
+		List<RoutingsSummary> nextRoutingList = queryForNextRouting.getResultList();
+		
+		RoutingsSummary nextRouting;
+		
+		if(nextRoutingList!=null) {
+			nextRouting = nextRoutingList.get(0);
+		}
+		else {
+			throw new BadRequestException("Unable to find record for xref in routing summary table"); 
+		}
+		
+		Query queryForCurrentRouting = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
+
+		queryForCurrentRouting.setParameter("arg1", xref);
+		queryForCurrentRouting.setParameter("arg2", sequence);
+		queryForCurrentRouting.setParameter("arg3", processType);
+		queryForCurrentRouting.setParameter("arg4", routingType);
+		
+		List<RoutingsSummary> currentRoutingList = queryForCurrentRouting.getResultList();
+		
+		RoutingsSummary currentRouting;
+		
+		if(currentRoutingList!=null) {
+			currentRouting = currentRoutingList.get(0);
+		}
+		else {
+			throw new BadRequestException("Unable to find record for xref in routing summary table"); 
+		}
+		
+		//update the current routing to be signed/kick/or partial, and change current_routing field to N
+		currentRouting.setStatus(signType);
+		currentRouting.setCurrentRouting("N");
+		
+		em.merge(currentRouting);
+		
+		//change next routing to be open, also change current_routing field to Y
+		nextRouting.setStatus("O");
+		nextRouting.setCurrentRouting("Y");
+		
+		em.merge(nextRouting);
+		
 	}
 	
 	@Override

@@ -37,9 +37,9 @@ const signoffPayLoad = {
     jointNumber:"testJ",
     hull:"800",
     routingSignatureRecord: {
-        xrefId: "test",
-        xrefSeq: "02",
-        signType: "test",
+        xrefId: "ABCDE",
+        xrefSeq: "01",
+        signType: "S",
         username: "cluzzi",
         badge: "111111",
         routingType: "FIT",

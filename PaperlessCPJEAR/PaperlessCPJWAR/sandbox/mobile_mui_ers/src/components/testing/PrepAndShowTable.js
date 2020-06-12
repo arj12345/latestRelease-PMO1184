@@ -97,6 +97,7 @@ const returnListOfTablesToShow = (response, serviceName) => {
     isNaN(record)
       ? tableList.push(
           <WebServicesTable
+            key={index}
             tableTitle={record}
             header={prepareHeader(response[record])}
             rows={response[record]}
@@ -111,6 +112,7 @@ const returnListOfTablesToShow = (response, serviceName) => {
   tableList.length === 0 ?
   tableList.push(
     <WebServicesTable
+    key={serviceName}
       tableTitle={serviceName}
       header={prepareHeader(response)}
       rows={response}

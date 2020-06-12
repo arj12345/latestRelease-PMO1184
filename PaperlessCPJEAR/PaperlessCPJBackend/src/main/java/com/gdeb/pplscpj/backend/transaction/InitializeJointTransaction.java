@@ -162,9 +162,7 @@ public class InitializeJointTransaction extends Transaction {
 						&& st.getCondition().contains(tableConditionPlusXREFSeq)) {
 
 					initialRoutingType = st.getId().getNextRoutingType();
-				} else {
-					System.out.println("Unable to find a initial routing in State Transition Table.");
-				}
+				} 
 			}
 
 		} catch (Throwable e) {

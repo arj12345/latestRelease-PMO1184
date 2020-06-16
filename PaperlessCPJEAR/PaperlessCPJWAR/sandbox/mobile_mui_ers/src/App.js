@@ -305,7 +305,6 @@ class App extends React.Component {
                   //  {...props}
                   propsData={this.state}
                   handleSubmit={this.handleSubmit}
-                  setLoadingState={this.setLoadingState}
                 />
               )}
             />

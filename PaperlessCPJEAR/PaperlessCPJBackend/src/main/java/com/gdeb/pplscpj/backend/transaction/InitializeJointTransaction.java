@@ -11,6 +11,8 @@ import javax.persistence.Query;
 import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
+import com.gdeb.pplscpj.backend.json.RoutingsSummaryJson;
+import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.RoutingsDB;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
@@ -107,6 +109,10 @@ public class InitializeJointTransaction extends Transaction {
 			// To remove all instances of a particular entity class, including subclasses,
 			// completely clear the cache.
 			em.getEntityManagerFactory().getCache().evictAll();
+			
+			SimpleResponse response = createResponse(odRecord);
+			setOutput(response);
+			
 		} catch (Throwable e) {
 			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
 			System.out.println("Output:" + output);
@@ -170,6 +176,14 @@ public class InitializeJointTransaction extends Transaction {
 		}
 
 		return initialRoutingType;
+	}
+	
+	private SimpleResponse createResponse(OverallData odRecord) {
+		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(odRecord));
+	}
+
+	private void setOutput(SimpleResponse response) {
+		output = Chason.toString(response.generateJson());
 	}
 
 	@Override

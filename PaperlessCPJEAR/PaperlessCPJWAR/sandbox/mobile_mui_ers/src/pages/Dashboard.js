@@ -13,6 +13,7 @@ import SignatureDrawer from "../components/sign/SignatureDrawer";
 import SignFAB from "../components/sign/SignFAB";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
+import AdminSpeedDial from "../components/customShared/AdminSpeedDial";
 
 const goHome = () => {
   location.href = "./PPLSCPJ/";
@@ -21,7 +22,6 @@ const goHome = () => {
 export default function Dashboard({
   propsData,
   handleSubmit,
-  setLoadingState
 }) {
   // console.log(propsData);
 
@@ -82,7 +82,10 @@ export default function Dashboard({
           {!propsData.xrefLoading ? (
             <Container display="flex" maxWidth={false}>
               <div ref={infoRef}>
-                <Information Info={propsData.Info} ebGatherAllData={propsData.ebGatherAllData} />
+                <Information
+                  Info={propsData.Info}
+                  ebGatherAllData={propsData.ebGatherAllData}
+                />
               </div>
               <div ref={routingsRef}>
                 <Routings routings={propsData.routings} />
@@ -115,7 +118,7 @@ export default function Dashboard({
           ) : (
             <Container>
               <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-                <CircularProgress style={{color:"#3498db"}} />
+                <CircularProgress style={{ color: "#3498db" }} />
               </Box>
               <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
                 Loading....
@@ -139,10 +142,22 @@ export default function Dashboard({
         </Toolbar>
 
         {!propsData.oqeLoading && !propsData.xrefLoading ? (
-          // <Box style={{ marginLeft: "10%" }}>
-          
           <SignFAB openCloseSignDrawer = {openCloseSignDrawer}/>
-        ) : null}
+        ) : 
+        null}
+
+        {!propsData.oqeLoading && !propsData.xrefLoading && propsData.userInfo ? (
+          <AdminSpeedDial
+            xref={propsData.xref}
+            xrefSequence={propsData.sequence}
+            processType={"P2"}  //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+            hull={propsData.hull}
+            jointNumber={propsData.jointNum}
+            userInfo={propsData.userInfo}
+            handleSubmit={handleSubmit}
+          />
+        ) : 
+        null}
 
         <ERSAlerts />
       </div>

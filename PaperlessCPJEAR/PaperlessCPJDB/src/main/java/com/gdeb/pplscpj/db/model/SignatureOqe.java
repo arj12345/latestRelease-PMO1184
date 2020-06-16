@@ -18,8 +18,7 @@ public class SignatureOqe implements Serializable {
 	@EmbeddedId
 	private SignatureOqePK id;
 
-	@Column(name="\"SEQUENCE\"")
-	private BigDecimal sequence;
+	private BigDecimal counter;
 
 	@Column(name="\"VALUE\"")
 	private String value;
@@ -35,12 +34,12 @@ public class SignatureOqe implements Serializable {
 		this.id = id;
 	}
 
-	public BigDecimal getSequence() {
-		return this.sequence;
+	public BigDecimal getCounter() {
+		return this.counter;
 	}
 
-	public void setSequence(BigDecimal sequence) {
-		this.sequence = sequence;
+	public void setCounter(BigDecimal counter) {
+		this.counter = counter;
 	}
 
 	public String getValue() {

@@ -1,13 +1,13 @@
 --------------------------------------------------------
---  File created - Friday-May-08-2020   
+--  File created - Tuesday-June-16-2020   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table OVERALL_DATA
 --------------------------------------------------------
 
   CREATE TABLE "PPLSCPJ"."OVERALL_DATA" 
-   (	"XREF_ID" VARCHAR2(5 BYTE), 
-	"XREF_SEQ" VARCHAR2(2 BYTE), 
+   (	"XREF_ID" VARCHAR2(16 BYTE), 
+	"XREF_SEQ" VARCHAR2(3 BYTE), 
 	"CURRENT_ROUTING" VARCHAR2(20 BYTE), 
 	"STATUS" VARCHAR2(2 BYTE), 
 	"PROCESS_TYPE" VARCHAR2(3 BYTE), 
@@ -22,8 +22,10 @@
   TABLESPACE "SYSTEM" ;
 REM INSERTING into PPLSCPJ.OVERALL_DATA
 SET DEFINE OFF;
-Insert into PPLSCPJ.OVERALL_DATA (XREF_ID,XREF_SEQ,CURRENT_ROUTING,STATUS,PROCESS_TYPE,JOINT_NO,HULL,LAST_MODIFIED,LAST_MODIFIED_USER) values ('89222','01','TACK','O','P2','A1-3124','897',to_timestamp('08-MAY-20 11.05.42.625000000 AM','DD-MON-RR HH.MI.SSXFF AM'),null);
+Insert into PPLSCPJ.OVERALL_DATA (XREF_ID,XREF_SEQ,CURRENT_ROUTING,STATUS,PROCESS_TYPE,JOINT_NO,HULL,LAST_MODIFIED,LAST_MODIFIED_USER) values ('test','02','GRADE A','O','P2','testJ','800',to_timestamp('09-JUN-20 03.57.20.528000000 PM','DD-MON-RR HH.MI.SSXFF AM'),'cluzzi');
 Insert into PPLSCPJ.OVERALL_DATA (XREF_ID,XREF_SEQ,CURRENT_ROUTING,STATUS,PROCESS_TYPE,JOINT_NO,HULL,LAST_MODIFIED,LAST_MODIFIED_USER) values ('29041','04','FIT','O','P2','XX-2136','903',to_timestamp('08-MAY-20 11.05.42.625000000 AM','DD-MON-RR HH.MI.SSXFF AM'),null);
+Insert into PPLSCPJ.OVERALL_DATA (XREF_ID,XREF_SEQ,CURRENT_ROUTING,STATUS,PROCESS_TYPE,JOINT_NO,HULL,LAST_MODIFIED,LAST_MODIFIED_USER) values ('ABCDE','01','GRADE A','O','P2','testJ','800',to_timestamp('12-JUN-20 04.03.53.067000000 PM','DD-MON-RR HH.MI.SSXFF AM'),'cluzzi');
+Insert into PPLSCPJ.OVERALL_DATA (XREF_ID,XREF_SEQ,CURRENT_ROUTING,STATUS,PROCESS_TYPE,JOINT_NO,HULL,LAST_MODIFIED,LAST_MODIFIED_USER) values ('9A5Z5','01','FIT','O','P2','BODY-JOINT','789',to_timestamp('11-JUN-20 04.10.50.913000000 PM','DD-MON-RR HH.MI.SSXFF AM'),'Y');
 --------------------------------------------------------
 --  DDL for Index OVERALL_DATA_PK
 --------------------------------------------------------

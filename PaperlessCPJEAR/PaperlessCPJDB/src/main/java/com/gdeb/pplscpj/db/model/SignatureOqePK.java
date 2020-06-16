@@ -14,7 +14,7 @@ public class SignatureOqePK implements Serializable {
 
 	private String name;
 
-	@Column(name="SIGNATURE_ID")
+	@Column(name="SIGNATURE_ID", insertable=false, updatable=false)
 	private long signatureId;
 
 	public SignatureOqePK() {

@@ -1,13 +1,13 @@
 --------------------------------------------------------
---  File created - Wednesday-May-06-2020   
+--  File created - Tuesday-June-16-2020   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table COMMENTS
 --------------------------------------------------------
 
   CREATE TABLE "PPLSCPJ"."COMMENTS" 
-   (	"XREF_ID" VARCHAR2(5 BYTE), 
-	"XREF_SEQ" VARCHAR2(2 BYTE), 
+   (	"XREF_ID" VARCHAR2(16 BYTE), 
+	"XREF_SEQ" VARCHAR2(3 BYTE), 
 	"USERNAME" VARCHAR2(20 BYTE), 
 	"BADGE" VARCHAR2(20 BYTE), 
 	"DEPARTMENT" VARCHAR2(20 BYTE), 
@@ -22,6 +22,8 @@ REM INSERTING into PPLSCPJ.COMMENTS
 SET DEFINE OFF;
 Insert into PPLSCPJ.COMMENTS (XREF_ID,XREF_SEQ,USERNAME,BADGE,DEPARTMENT,COMMENTS,DATE_TIME) values ('93241','01','cluzzi','153226','604','Test Comment',to_timestamp('04-MAY-20 08.56.18.577000000 PM','DD-MON-RR HH.MI.SSXFF AM'));
 Insert into PPLSCPJ.COMMENTS (XREF_ID,XREF_SEQ,USERNAME,BADGE,DEPARTMENT,COMMENTS,DATE_TIME) values ('test','02','test','test','test','test',to_timestamp('05-MAY-20 10.03.45.429000000 AM','DD-MON-RR HH.MI.SSXFF AM'));
+Insert into PPLSCPJ.COMMENTS (XREF_ID,XREF_SEQ,USERNAME,BADGE,DEPARTMENT,COMMENTS,DATE_TIME) values ('307DA','01','nla','136911','604','307DA Successful comment insert.',to_timestamp('28-MAY-20 03.51.22.135000000 PM','DD-MON-RR HH.MI.SSXFF AM'));
+Insert into PPLSCPJ.COMMENTS (XREF_ID,XREF_SEQ,USERNAME,BADGE,DEPARTMENT,COMMENTS,DATE_TIME) values ('9A5Z5','01','cluzzi','153226','604','TEST',to_timestamp('11-JUN-20 04.16.04.885000000 PM','DD-MON-RR HH.MI.SSXFF AM'));
 --------------------------------------------------------
 --  DDL for Index COMMENTS_PK
 --------------------------------------------------------

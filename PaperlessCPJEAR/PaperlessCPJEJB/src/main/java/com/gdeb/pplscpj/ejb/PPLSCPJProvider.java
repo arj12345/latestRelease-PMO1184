@@ -22,6 +22,7 @@ import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
@@ -182,6 +183,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 	
+	@Override
+	public Response getNextState(String processType, String routingType, String action, String condition) {
+		
+		GetNextStateTransaction transaction = new GetNextStateTransaction(em,sc, processType, routingType, action, condition);
+		
+		return executeTransaction(transaction);
+	}
+	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());
@@ -213,12 +222,10 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	private String getNotFound(NotFoundException e) {
 		return Chason.toString(new SimpleResponse(false, e.getMessage(), null).generateJson());
-
 	}
 
 	private String getBadRequest(BadRequestException e) {
 		return Chason.toString(new SimpleResponse(false, e.getMessage(), null).generateJson());
-
 	}
 
 	private String getUnauth() {

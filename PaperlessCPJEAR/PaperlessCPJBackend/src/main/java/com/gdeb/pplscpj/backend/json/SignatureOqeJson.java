@@ -8,22 +8,22 @@ import com.gdeb.pplscpj.db.model.SignatureOqePK;
 public class SignatureOqeJson {
 
 	private SignatureOqePK id;
-	private BigDecimal sequence;
+	private BigDecimal counter;
 	private String value;
 	
 	public SignatureOqeJson(SignatureOqe jpa) {
 		this.id = jpa.getId();
 
-		this.sequence = jpa.getSequence();
+		this.counter = jpa.getCounter();
 		this.value = jpa.getValue();
 	}
 
-	public BigDecimal getSequence() {
-		return sequence;
+	public BigDecimal getCounter() {
+		return counter;
 	}
 
-	public void setSequence(BigDecimal sequence) {
-		this.sequence = sequence;
+	public void setCounter(BigDecimal counter) {
+		this.counter = counter;
 	}
 
 	public String getValue() {

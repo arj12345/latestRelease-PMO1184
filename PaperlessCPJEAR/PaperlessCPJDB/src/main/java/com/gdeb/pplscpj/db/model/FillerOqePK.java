@@ -12,7 +12,7 @@ public class FillerOqePK implements Serializable {
 	//default serial version id, required for serializable classes.
 	private static final long serialVersionUID = 1L;
 
-	@Column(name="SIGNATURE_ID", insertable=false, updatable=false)
+	@Column(name="SIGNATURE_ID")
 	private long signatureId;
 
 	private long counter;

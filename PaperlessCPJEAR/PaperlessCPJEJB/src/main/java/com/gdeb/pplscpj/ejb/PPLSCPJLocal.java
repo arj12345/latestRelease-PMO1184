@@ -35,4 +35,6 @@ public interface PPLSCPJLocal {
 	Response initializeJoint(String xref, String sequence, String processType, byte[] body);
 
 	Response executeSign(byte[] body);
+	
+	Response getNextState(String processType, String routingType, String action, String condition);
 }

@@ -35,6 +35,7 @@ public class RootService {
     public static final String INIT_ROUTINGS_SUMMARY = "/initRoutingsSummary/{xref}/{sequence}/{processType}";
     public static final String INITIALIZE_JOINT = "/initializeJoint/{xref}/{sequence}/{processType}";
     public static final String EXECUTE_SIGN = "/executeSign";
+    public static final String GET_NEXT_STATE = "/getNextState/{processType}/{routingType}/{action}/{condition}";
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -163,5 +164,14 @@ public class RootService {
 		//logger.info("HIT EXECUTE SIGN IN THE WAR");
 		return resource.executeSign(body);
 	}
+	
+	@GET
+	@Path(GET_NEXT_STATE)
+	@Produces("application/json")
+	public Response getNextState(@PathParam("processType") String processType, @PathParam("routingType") String routingType, @PathParam("action") String action, @PathParam("condition") String condition ){
+		
+		return resource.getNextState(processType, routingType, action, condition);
+	}
+
 }
 

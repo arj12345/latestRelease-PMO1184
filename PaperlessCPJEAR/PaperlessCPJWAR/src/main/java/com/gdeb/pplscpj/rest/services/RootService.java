@@ -18,11 +18,7 @@ import com.gdeb.pplscpj.rest.app.PPLSCPJApplication;
 
 @Path("/")
 public class RootService {
-
 	
-	public static final String GET_NEXT_STATE = "/getNextState/{currentState}/{transition}";
-	public static final String GET_ALL_JOINT_HULLS = "/getAllJointHulls";
-	public static final String GET_ORDER_STATUS = "/getAllOrderStatus";
 	public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
 	public static final String GET_ROUTINGS = "/getRoutings";
 	public static final String GET_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}/{sequence}";
@@ -98,30 +94,6 @@ public class RootService {
     public Response insertOrUpdateRoutingSummaryMethod2(@PathParam("command") String command, @PathParam("xref") String xref, @PathParam("sequence") String sequence, byte[] body){
     	return resource.insertOrUpdateRoutingSummaryMethod2(command, xref, sequence, body);
     }
-    
-	@GET
-	@Path(GET_NEXT_STATE)
-	@Produces("application/json")
-	public Response getNextState(@PathParam("currentState") String currentState, @PathParam("transition") String transition){
-		
-		return resource.getNextState(currentState, transition);
-	}
-	
-	@GET
-	@Path(GET_ALL_JOINT_HULLS)
-	@Produces("application/json")
-	public Response getAllJointHulls(){
-		
-		return resource.getAllJointHulls();
-	}
-	
-	@GET
-	@Path(GET_ORDER_STATUS)
-	@Produces("application/json")
-	public Response getAllOrderStatus(){
-		
-		return resource.getAllOrderStatus();
-	}
 	
 	@GET
 	@Path(GET_SIGNATURES)

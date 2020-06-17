@@ -5,12 +5,6 @@ import javax.ws.rs.core.Response;
 
 @Local
 public interface PPLSCPJLocal {
-
-	Response getNextState(String currentState, String transition);
-	
-	Response getAllJointHulls();
-	
-	Response getAllOrderStatus();
 	
 	Response getSignatures(String xref, String sequence);
 	

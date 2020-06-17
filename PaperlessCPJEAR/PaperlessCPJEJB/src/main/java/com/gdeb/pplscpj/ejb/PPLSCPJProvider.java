@@ -21,10 +21,7 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetAllJointHullsTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetAllOrderStatusTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
@@ -54,33 +51,6 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@PersistenceContext(unitName = "PPLSCPJ_DB")
 	protected EntityManager em;
-	
-	@Override
-	public Response getNextState(String currentState, String transition) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getNextState");
-		
-		GetNextStateTransaction transaction = new GetNextStateTransaction(em, sc, currentState, transition);
-		
-		return executeTransaction(transaction);
-	}
-	
-	@Override
-	public Response getAllJointHulls() {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getAllJointHulls");
-		
-		GetAllJointHullsTransaction transaction = new GetAllJointHullsTransaction(em,sc);
-		
-		return executeTransaction(transaction);
-	}
-	
-	@Override
-	public Response getAllOrderStatus() {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getAllOrderStatus");
-		
-		GetAllOrderStatusTransaction transaction = new GetAllOrderStatusTransaction(em,sc);
-		
-		return executeTransaction(transaction);
-	}
 	
 	@Override
 	public Response getSignatures(String xref, String sequence) {

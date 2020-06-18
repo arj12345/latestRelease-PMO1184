@@ -19,6 +19,7 @@ export const NAVS = 'NAVS'
 
 
 export const EBDT_BASE = ''                                       //Local Testing
+// export const EBDT_BASE = 'http://ah886223eb:7001/'                                       //Local CPJ JEST Testing
 // export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
 // const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
 // const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'               //PROD

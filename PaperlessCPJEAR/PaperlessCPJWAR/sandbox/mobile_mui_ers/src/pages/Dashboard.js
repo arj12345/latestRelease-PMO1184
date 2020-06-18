@@ -80,7 +80,8 @@ export default function Dashboard({
             mechJoint={propsData.mechJoint}
           />
           {!propsData.xrefLoading ? (
-            <Container display="flex" maxWidth={false}>
+            //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
+            <Container display="flex" maxWidth={false} style={{ marginRight: "40px" }}>  
               <div ref={infoRef}>
                 <Information
                   Info={propsData.Info}

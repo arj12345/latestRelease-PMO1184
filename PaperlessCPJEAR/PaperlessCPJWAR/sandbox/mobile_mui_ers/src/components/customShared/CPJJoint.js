@@ -1,4 +1,5 @@
 import axios from "axios";
+import { EBDT_BASE } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 
 const displaySuccessfulResults = response => {
@@ -23,6 +24,8 @@ export default class CPJJoint {
     userInfo,
     handleSubmit
   ) {
+
+    // console.log(userInfo);
     this.xrefId = xrefId;
     this.xrefSeq = xrefSeq;
     this.processType = processType;
@@ -77,8 +80,8 @@ export default class CPJJoint {
   }
 
   getCurrentRoutingFromRoutingsSummaryTable() {
-    const url =
-      "PPLSCPJ/rest/getCurrentRouting/" + this.xrefId + "/" + this.xrefSeq;
+
+    const url =`${EBDT_BASE}PPLSCPJ/rest/getCurrentRouting/${this.xrefId}/${this.xrefSeq}`;
     const user = "weblogic";
     const pwd = "welcome1";
 
@@ -100,8 +103,10 @@ export default class CPJJoint {
   }
 
   getOverallDataRecord() {
-    const url =
-      "http://ah886223eb:7001/PPLSCPJ/rest/getOverallData/" + this.xrefId;
+    const url =`${EBDT_BASE}PPLSCPJ/rest/getOverallData/${this.xrefId}`;
+
+    // const url = EBDT_BASE + "http://ah886223eb:7001/PPLSCPJ/rest/getOverallData/" + this.xrefId;
+
     const user = "weblogic";
     const pwd = "welcome1";
 

@@ -1,11 +1,21 @@
-import CPJJoint from "../src/components/testing/CPJJoint";
+import CPJJoint from "../src/components/customShared/CPJJoint";
 
 const DESCRIBE = "*********** PPLSCPJ GET Web Service Test(s) **************";
 const TEST = "Test getCurrentRouting Record from Routing Summary Table";
 const TEST2 = "Test get current routing Record from the overall data table";
 
+// xrefId,
+// xrefSeq,
+// processType,
+// hull,
+// jointNumber,
+// userInfo,
+// handleSubmit
+
 describe(DESCRIBE, () => {
-  const testJoint = new CPJJoint("9A53B", "01");
+
+  const userInfo = {userid:"nla"};
+  const testJoint = new CPJJoint("9A53B", "01", "P2", '123', null, userInfo, null);
   test(TEST, () => {
     return testJoint.getCurrentRoutingFromRoutingsSummaryTable();
   });

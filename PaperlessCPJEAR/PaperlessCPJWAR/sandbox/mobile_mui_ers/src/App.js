@@ -302,7 +302,6 @@ class App extends React.Component {
               exact
               render={props => (
                 <Dashboard
-                  //  {...props}
                   propsData={this.state}
                   handleSubmit={this.handleSubmit}
                 />

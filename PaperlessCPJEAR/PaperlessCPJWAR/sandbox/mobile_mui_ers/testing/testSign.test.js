@@ -53,7 +53,7 @@ const signoffPayLoad = {
                 name: "oqe1",
                 signatureId: 0
             },
-            sequence: 1,
+            counter: 1,
             value: "test oqe value",
         },
         {
@@ -61,10 +61,30 @@ const signoffPayLoad = {
                 name: "oqe2",
                 signatureId: 0
             },
-            sequence: 2,
+            counter: 2,
             value: "test oqe value 2",
         },
-    ]
+    ],
+    fillerOqeList:[
+      {
+          id:{
+              counter: 1,
+              signatureId: 0
+          },
+          fillerMatSize: "testSize",
+          fillerMatType: "testType",
+          fillerMic: "testMIC"
+      },
+      {
+        id:{
+            counter: 2,
+            signatureId: 0
+        },
+        fillerMatSize: "testSize",
+        fillerMatType: "testType",
+        fillerMic: "testMIC"
+      },
+  ]
   };
 
 describe(DESCRIBE, () => {

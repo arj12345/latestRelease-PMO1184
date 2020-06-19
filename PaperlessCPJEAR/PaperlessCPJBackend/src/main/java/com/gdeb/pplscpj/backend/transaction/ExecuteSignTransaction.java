@@ -11,10 +11,12 @@ import javax.persistence.Query;
 import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
+import com.gdeb.pplscpj.backend.json.FillerOqeJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
@@ -52,6 +54,7 @@ public class ExecuteSignTransaction extends Transaction{
 		String condition = json.getCondition();
 		RoutingSignatureJson routingSignature = json.getRoutingSignatureRecord();
 		List<SignatureOqeJson> oqeList = json.getRoutingOqeList();
+		List<FillerOqeJson> fillerList = json.getFillerOqeList();
 		
 		JsonElement routingSignatureElement = Chason.convert(routingSignature);
 		RoutingSignature routingSignatureJpa = Chason.convert(em, RoutingSignature.class, routingSignatureElement);
@@ -80,6 +83,15 @@ public class ExecuteSignTransaction extends Transaction{
 			em.persist(signatureOqeJpa);
 		}
 		
+		if(fillerList != null && fillerList.size()>0) {
+			for(FillerOqeJson filler : fillerList) {
+				JsonElement fillerOqeElement = Chason.convert(filler);
+				FillerOqe fillerOqeJpa = Chason.convert(em, FillerOqe.class, fillerOqeElement);
+
+				fillerOqeJpa.getId().setSignatureId(signatureId);
+				em.persist(fillerOqeJpa);
+			}
+		}
 		
 		String nextRouting = getNextRouting(routingType, processType, action, condition);
 		

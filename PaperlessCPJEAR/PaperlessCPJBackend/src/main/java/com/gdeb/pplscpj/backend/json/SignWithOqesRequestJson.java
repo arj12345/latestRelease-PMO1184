@@ -11,8 +11,9 @@ public class SignWithOqesRequestJson {
 	private String hull;
 	private RoutingSignatureJson routingSignatureRecord;
 	private List<SignatureOqeJson> routingOqeList;
+	private List<FillerOqeJson> fillerOqeList;
 	
-	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String processType, String action, String condition, String jointNumber, String hull) {
+	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String processType, String action, String condition, String jointNumber, String hull, List<FillerOqeJson> fillerOqeList) {
 
 		this.processType = processType;
 		this.action = action;
@@ -21,6 +22,7 @@ public class SignWithOqesRequestJson {
 		this.hull = hull;
 		this.setRoutingSignatureRecord(routingSignatureRecord);
 		this.setRoutingOqeList(routingOqeList);
+		this.setFillerOqeList(fillerOqeList);
 	}
 
 	public RoutingSignatureJson getRoutingSignatureRecord() {
@@ -77,6 +79,14 @@ public class SignWithOqesRequestJson {
 
 	public void setHull(String hull) {
 		this.hull = hull;
+	}
+
+	public List<FillerOqeJson> getFillerOqeList() {
+		return fillerOqeList;
+	}
+
+	public void setFillerOqeList(List<FillerOqeJson> fillerOqeList) {
+		this.fillerOqeList = fillerOqeList;
 	}
 	
 }

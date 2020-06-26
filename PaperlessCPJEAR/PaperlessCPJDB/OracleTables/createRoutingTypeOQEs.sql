@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Tuesday-April-28-2020   
+--  File created - Friday-June-26-2020   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table ROUTING_TYPE_OQES
@@ -11,10 +11,10 @@
 	"OQE_ORDER" NUMBER, 
 	"OQE" VARCHAR2(20 BYTE), 
 	"OQE_REQUIRED" VARCHAR2(1 BYTE) DEFAULT 'N', 
-	"OQE_DETAILS" VARCHAR2(50 BYTE), 
+	"OQE_DETAILS" VARCHAR2(1200 BYTE), 
 	"OQE_VALIDATION_REQUIRED" VARCHAR2(1 BYTE) DEFAULT 'N', 
 	"ADDITIONAL_REQUIREMENTS" VARCHAR2(50 BYTE), 
-	"OQE_DISPLAYNAME" VARCHAR2(20 BYTE)
+	"OQE_DISPLAYNAME" VARCHAR2(50 BYTE)
    ) SEGMENT CREATION IMMEDIATE 
   PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 NOCOMPRESS LOGGING
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
@@ -25,10 +25,17 @@ SET DEFINE OFF;
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','REFIT',1,'WALL_DMT_1','N','Counter bored  Actual Wall DMT 1','N',null,'WallDiameter 1');
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','REFIT',2,'WALL_DMT_2','N','Counter bored  Actual Wall DMT 2
 ','N',null,'WallDiameter 2');
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',1,'WALL_DMT_1','N','Counter bored  Actual Wall DMT 1','N',null,'WallDiameter 1');
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',2,'WALL_DMT_2','N','Counter bored  Actual Wall DMT 2
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',5,'WALL_DMT_1','N','Enter the design material thickness, such as 00.120. When the drawing requires that material thickness be measured at fitup (e.g., joint is fitting to fitting), enter 00.000.
+
+Fitter: Enter information as required below; otherwise, verify pre-printed information, per Policy section 2.J:
+1) For butt welded fitting-to-fitting joints that do not specify a DMT value in Block 8, measure the material thickness of the parts to be joined and enter the minimum reading in Block 50, COMMENTS.
+2) For socket welded fitting-to-fitting joints that do not specify a DMT value in Block 8, enter the “T” dimension of the thinnest pipe wall for the joint in Block 50, COMMENTS.
+3) For pipe-to-fitting joints that have been counterbored and require radiography, measure and vibro-etch the minimum measured thickness on the counterbored pipe or fitting and document the thickness of each counterbored piece in Block 50, COMMENTS.
+4) For fitting-to-fitting joints requiring radiography, measure and vibro-etch the minimum wall thickness measured on each fitting and document the thickness in Block 50, COMMENTS.
+','N',null,'WallDiameter 1');
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',6,'WALL_DMT_2','N','Counter bored  Actual Wall DMT 2
 ','N',null,'WallDiameter 2');
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','GRADE_A',1,'IS_GRADE_A','N',null,'N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',11,'GRADE_A','Y','Grade A is a required oqe that dictates to the state transition table whether we go to GRADE A Routing or Pre-Tack-Inspection Routing on sign.','N','GRADE_A_TRUE',null);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','PRETACK_INSP',1,'DUMMY_OQE','N',null,'N',null,null);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','TACK',8,'FILLER_1','Y','Filler One','N',null,'Filler 1');
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','TACK',6,'INTERPASS_1','Y',null,'N',null,'Interpass 1');
@@ -82,10 +89,54 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','WELD_FINAL',10,'FILLER_MATERIAL_TYPE','N',null,'N',null,'Filler Material Type');
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','WELD_INT',11,'FILLER_MATERIAL_SIZE','N',null,'N',null,'Filler Material Size');
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','WELD_FINAL',11,'FILLER_MATERIAL_SIZE','N',null,'N',null,'Filler Material Size');
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',7,'LOCATION','N','Fit Location: Groton/QP/NNS/Other','N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',1,'PLUG_SERIAL_NUMBER','N','Lanyard Plug OQE','N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',8,'SHIP_SHOP','N','Either Ship Weld or Shop Weld','N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',3,'DRAWING_REV','N','Make an entry or no entry, per the following:
+1) When fabricating in accordance with a traveler, enter the revision letter of the drawing preprinted in Block 3.
+2) When fabricating in accordance with a Maintenance Requirement Procedure (MRP) work package, make no entry in Block 4.
+','N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',9,'SHOP_FRAME_LVL_CLOCK','N','Enter the following:
+1) Groton
+? Shop Joints: Circle SHOP, or Enter “S,” “X,” “Shop” or actual shop designation (e.g., MS for Machine Shop, PS for Pipe Shop, 100 for Groton Machine Shop) to indicate joint is a shop joint.
+? Ship Joints: Enter “H” (or leave blank) to indicate joint is a ship joint and enter frame number, compartment, deck level and clock location
+2) Quonset
+? Shop Joints: Enter “K” to indicate joint is a shop joint.
+? Cylinder Joints: Enter “C” (or leave blank) to indicate joint is a cylinder joint and enter frame number, compartment, deck level and clock location.
+','N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',13,'FILLER_MATERIAL_TYPE','N','When a consumable insert is used, enter the material type in the TACK row.','N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',14,'FILLER_MATERIAL_SIZE','N','When a consumable insert is used, enter the core size of the insert in the TACK row.','N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',12,'FILLER_MATERIAL_CTRL','N','When a consumable insert is used, enter the T/N number in the TACK row.
+','N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',10,'ACTUAL_DIMENSION','N','On Paper Card this is normally entered in the comments section.  
+
+When the reference line on the fitting of a refit joint is other than a 1/2” from the socket face, enter the actual dimension.
+
+When valves are received with the internals removed, enter “internals removed.” The purpose of this notation is to inform the welders that controlled heat input welding may be required if the valve internals have NOT been removed. Validation of this entry (or lack of entry) by QA Records is not required.
+
+For Inconel 625 pipe-to-fitting joints that have been counterbored and require radiography, measure each counterbored item and enter the minimum measured thickness. Vibroetch the minimum measured thickness on the pipe or fitting that was counterbored.
+NOTE For HII-NNS tie-in weld joints, see Policy section 2.R.','N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',2,'WEI_NUMBER','N','Welding Engineering Instruction, Block 29: Enter the applicable WEI number. Leave blank if there are no applicable WEIs.','N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','FIT',4,'ACTUAL_WALL_DMT','N','WALL DMT, Block 8: Enter the design material thickness, such as 00.120. When the drawing requires that material thickness be measured at fitup (e.g., joint is fitting to fitting), enter 00.000.','N',null,null);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME) values ('P2','GRADE A',1,'GRADE_A_INSP_DONE','Y','Fitter must confirm and sign that Grade A Inspection was completed.','N',null,'Grade A Inspection Done');
+--------------------------------------------------------
+--  DDL for Index ROUTING_TYPE_OQES_PK
+--------------------------------------------------------
+
+  CREATE UNIQUE INDEX "PPLSCPJ"."ROUTING_TYPE_OQES_PK" ON "PPLSCPJ"."ROUTING_TYPE_OQES" ("ROUTING_TYPE", "PROCESS_TYPE", "OQE") 
+  PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
+  STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
+  PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
+  TABLESPACE "SYSTEM" ;
 --------------------------------------------------------
 --  Constraints for Table ROUTING_TYPE_OQES
 --------------------------------------------------------
 
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" ADD CONSTRAINT "ROUTING_TYPE_OQES_PK" PRIMARY KEY ("ROUTING_TYPE", "PROCESS_TYPE", "OQE")
+  USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
+  STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
+  PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
+  TABLESPACE "SYSTEM"  ENABLE;
   ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_VALIDATION_REQUIRED" NOT NULL ENABLE);
   ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE" NOT NULL ENABLE);
   ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_ORDER" NOT NULL ENABLE);

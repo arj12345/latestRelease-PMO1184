@@ -15,6 +15,7 @@ import PrepAndShowTable from "./PrepAndShowTable";
 import ServicesReport from './ServicesReport';
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
+import ExtraQuestions from "./ExtraQuestions";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -58,10 +59,17 @@ const ActivateTesting = () => {
     setTableMap([]);
 
     const wsURL = "PPLSCPJ/rest/" + webServiceURL;
-    
+    const user = "weblogic";
+    const pwd = "welcome1";
+
     let startTime = Date.now();
     axios
-      .get(wsURL)
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(response => {
 
         // console.log("Response Data Length:=" +response.data.data.length);
@@ -128,7 +136,7 @@ const ActivateTesting = () => {
           aria-labelledby="form-dialog-title"
         >
           <DialogTitle id="form-dialog-title">
-            ... Adding Weld Procedure
+            ... Testing
           </DialogTitle>
           <DialogContent>
             <CircularProgress color="primary" />
@@ -141,6 +149,7 @@ const ActivateTesting = () => {
           onClose={handleClose}
           aria-labelledby="form-dialog-title"
         >
+        <ExtraQuestions />
           <DialogTitle id="form-dialog-title">Web Services</DialogTitle>
           <DialogContent>
             <TextField

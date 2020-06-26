@@ -285,6 +285,8 @@ class App extends React.Component {
           }
         >
           <Switch>
+          {/* <Route exact path="/" component={DashPage} /> */}
+
             <Route
               path="/PPLSCPJ"
               exact

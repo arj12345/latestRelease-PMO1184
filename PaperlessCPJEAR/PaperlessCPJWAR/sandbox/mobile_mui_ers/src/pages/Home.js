@@ -5,6 +5,7 @@ import React from "react";
 import { useHistory } from "react-router-dom";
 import styled from "styled-components";
 import ActivateTesting from "../components/testing/ActivateTesting";
+import ExtraQuestions from "../components/testing/ExtraQuestions";
 import UserInfo from "../components/UserInfo";
 import XREF from "../components/XREF";
 import { HOMEPAGE_XREF_SEARCH_ID } from "../Constants";
@@ -81,6 +82,7 @@ const Home = props => {
 
       <Grid container justify="center" style={{ paddingTop: "25px" }}>
         <ActivateTesting />
+        {/* <ExtraQuestions /> */}
       </Grid>
     </div>
   );

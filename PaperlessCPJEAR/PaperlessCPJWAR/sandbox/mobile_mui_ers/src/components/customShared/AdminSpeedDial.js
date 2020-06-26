@@ -76,7 +76,7 @@ const AdminSpeedDial = ({
   return (
     <div className={classes.speedDial}>
       <SpeedDial
-        ariaLabel="SpeedDial openIcon example"
+        ariaLabel="CPJ SpeedDial Administrator Functions"
         // className={classes.speedDial}
         hidden={hidden}
         direction="left"

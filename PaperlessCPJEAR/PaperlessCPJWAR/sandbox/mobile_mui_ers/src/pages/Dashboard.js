@@ -9,6 +9,7 @@ import MechBCI from "../components/mechBCI/MechBCI";
 import Routings from "../components/routings/Routings";
 import SideNav from "../components/SideNav";
 import SignatureContent from "../components/sign/SignatureContent";
+import SignatureContentCPJ from "../components/sign/SignatureContentCPJ";
 import SignatureDrawer from "../components/sign/SignatureDrawer";
 import SignFAB from "../components/sign/SignFAB";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
@@ -127,11 +128,17 @@ export default function Dashboard({
             </Container>
           )}{" "}
           {drawerState ? (
-            <SignatureDrawer
+            <SignatureDrawer   
               content={
-                <SignatureContent
+                <SignatureContentCPJ
                   oqeData={propsData.oqeData}
+                  userInfo={propsData.userInfo}
+                  ebGatherAllData={propsData.ebGatherAllData}
                   xref={propsData.xref}
+                  xrefSequence={propsData.sequence}
+                  processType={"P2"}  //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                  hull={propsData.hull}
+                  jointNumber={propsData.jointNum}
                   handleSubmit={handleSubmit}
                   nextJob={propsData.nextJob}
                   openCloseSignDrawer={openCloseSignDrawer}

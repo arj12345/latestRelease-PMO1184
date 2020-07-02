@@ -18,16 +18,22 @@ const useStyles = makeStyles(theme => ({
 const webServicesList = [
   "",
   "getRoutings",
+  "gatherAllData/9BPQU/01",
   "gatherAllData/ABCDE/99",
-  "getUsefulInformation",
   "getComments/test",
-  "getSignatures/XWYNN/01",
+  "getSignatures/9BPQU/01",
+  "getSignatures/ABCDE/01",
   "getSignatures/test1/1",
   "totallyBogus/ABCDE/01",
   "getSignatures/BadTestCase/123",
-  "getRoutingsSummary/TXREF/01",
-  "getCurrentRouting/TXREF/01",
-  "getOverallData/89222"
+  "getRoutingsSummary/9BPQU/01",
+  "getCurrentRouting/9BPQU/01",
+  "getOverallData/9BPQU",
+  "getOqe/P2/FIT",
+  "getOqe/P2/GRADE_A",
+  "getOqe/P2/PRETACK_INSP",
+  "getOqe/P2/REFIT",
+  "getUsefulInformation",
 ];
 
 export default function WebServiceList({ setTableTitle, loadWebServiceCall }) {

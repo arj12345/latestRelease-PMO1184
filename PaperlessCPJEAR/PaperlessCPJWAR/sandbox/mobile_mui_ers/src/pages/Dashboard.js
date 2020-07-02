@@ -5,6 +5,7 @@ import { Link, useHistory } from "react-router-dom";
 import ERSAlerts from "../components/alerts/ERSAlerts";
 import Comments from "../components/comments/Comments";
 import Information from "../components/importantInfo/Information";
+import Signatures from "../components/importantInfo/Signatures";
 import MechBCI from "../components/mechBCI/MechBCI";
 import Routings from "../components/routings/Routings";
 import SideNav from "../components/SideNav";
@@ -20,10 +21,7 @@ const goHome = () => {
   location.href = "./PPLSCPJ/";
 };
 
-export default function Dashboard({
-  propsData,
-  handleSubmit,
-}) {
+export default function Dashboard({ propsData, handleSubmit }) {
   // console.log(propsData);
 
   const infoRef = useRef();
@@ -82,7 +80,14 @@ export default function Dashboard({
           />
           {!propsData.xrefLoading ? (
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
-            <Container display="flex" maxWidth={false} style={{ marginRight: "40px" }}>  
+            <Container
+              display="flex"
+              maxWidth={false}
+              style={{ marginRight: "40px" }}
+            >
+              <div>
+                <Signatures ebGatherAllData={propsData.ebGatherAllData} />
+              </div>
               <div ref={infoRef}>
                 <Information
                   Info={propsData.Info}
@@ -128,7 +133,7 @@ export default function Dashboard({
             </Container>
           )}{" "}
           {drawerState ? (
-            <SignatureDrawer   
+            <SignatureDrawer
               content={
                 <SignatureContentCPJ
                   oqeData={propsData.oqeData}
@@ -136,7 +141,7 @@ export default function Dashboard({
                   ebGatherAllData={propsData.ebGatherAllData}
                   xref={propsData.xref}
                   xrefSequence={propsData.sequence}
-                  processType={"P2"}  //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                  processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
                   hull={propsData.hull}
                   jointNumber={propsData.jointNum}
                   handleSubmit={handleSubmit}
@@ -150,22 +155,22 @@ export default function Dashboard({
         </Toolbar>
 
         {!propsData.oqeLoading && !propsData.xrefLoading ? (
-          <SignFAB openCloseSignDrawer = {openCloseSignDrawer}/>
-        ) : 
-        null}
+          <SignFAB openCloseSignDrawer={openCloseSignDrawer} />
+        ) : null}
 
-        {!propsData.oqeLoading && !propsData.xrefLoading && propsData.userInfo ? (
+        {!propsData.oqeLoading &&
+        !propsData.xrefLoading &&
+        propsData.userInfo ? (
           <AdminSpeedDial
             xref={propsData.xref}
             xrefSequence={propsData.sequence}
-            processType={"P2"}  //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+            processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
             hull={propsData.hull}
             jointNumber={propsData.jointNum}
             userInfo={propsData.userInfo}
             handleSubmit={handleSubmit}
           />
-        ) : 
-        null}
+        ) : null}
 
         <ERSAlerts />
       </div>

@@ -203,7 +203,7 @@ const Information = props => {
               />
             </Box>
             <Box p={1}>
-              <EBServiceAllDataInfoSection ebGatherAllData={ebGatherAllData}/>
+              {/* <EBServiceAllDataInfoSection ebGatherAllData={ebGatherAllData}/> */}
             </Box>
           </Grid>
         </ExpansionPanel>

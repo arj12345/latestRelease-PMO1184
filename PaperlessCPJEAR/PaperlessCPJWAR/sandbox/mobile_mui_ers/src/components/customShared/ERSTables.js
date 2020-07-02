@@ -83,7 +83,7 @@ const ERSTables = ({ tableTitle, header, rows, detailsTT }) => {
         toolbar: true,
         showTitle: false,
         draggable: false,
-        sorting: false,
+        sorting: true,
         search: true
       }}
       detailPanel={[

@@ -25,6 +25,9 @@ import MenuItem from "@material-ui/core/MenuItem";
 import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
 import Divider from "@material-ui/core/Divider";
 import SignCPJJoint from "./SignCPJJoint";
+import FormLabel from "@material-ui/core/FormLabel";
+import SignatureRadioButtons from "./SignatureRadioButtons";
+import SignDropDown from "./SignDropDown";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -126,10 +129,24 @@ export default function SignatureContentCPJ({
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
+  const [radioOptions, setRadioOptions] = React.useState("No");
+  const [dynamicObjectsArray, setdynamicObjectsArray] = React.useState([]);
+
+  // let [textState, setTextState] = useState("");
+  // textStates[name] = textState;
+  // setTextStates[name] = setTextState;
 
   const [open, setOpen] = React.useState(true);
   const [value, setValue] = React.useState("Sign");
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
+
+  const handleChangeDynamicObjects = event => {
+    const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
+    dynamicObjectsArrayCopy[event.target.name] = event.target.value;
+    setdynamicObjectsArray(dynamicObjectsArrayCopy);
+    console.log(dynamicObjectsArrayCopy);
+    //console.log(dropDownValueArray)
+  };
 
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
@@ -197,6 +214,26 @@ export default function SignatureContentCPJ({
       });
   };
 
+  const handleRadioSelection = event => {
+    const { name, value } = event.target;
+
+    alert(`Name ${name} Value: ${value}`);
+
+    setRadioOptions(value);
+
+    // this.setState({
+    //   [name]: value
+    // });
+  };
+
+  // handleChange = e => {
+  //   const { name, value } = e.target;
+
+  //   this.setState({
+  //     [name]: value
+  //   });
+  // };
+
   const getOQESignForm = () => {
     return (
       <>
@@ -214,9 +251,18 @@ export default function SignatureContentCPJ({
     // }
   };
 
-  const oqeFieldMap = (data, index) => {
-    console.log(data);
-    return (
+  const oqeFieldMap = (oqeRecord, index) => {
+    console.log("REQURIED OQE Stuff");
+    console.log(oqeRecord);
+
+    //Check the oqe displayType and display accordingly. 5 types currently defined in CPJ
+    //  1.  TEXTFIELD (default)
+    //  2.  BOOLEAN   - display radio button question with yes/no options.
+    //  3.  DROPDOWN  - display question with list of dropdown choices that come from this record.
+    //  4.  BOOLEAN_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
+    //  5.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
+
+    let displayOQE = (
       <TextField
         required
         InputLabelProps={{
@@ -233,16 +279,53 @@ export default function SignatureContentCPJ({
           }
         }}
         key={index}
-        inputProps={{ maxLength: data.length }}
+        inputProps={{ maxLength: oqeRecord.length }}
         margin="dense"
-        id={data.oqe}
-        label={data.oqe}
-        defaultValue={data.value ? data.value : ""}
+        id={oqeRecord.oqe}
+        label={oqeRecord.oqeDisplayname}
+        defaultValue={oqeRecord.value ? oqeRecord.value : ""}
         fullWidth
         variant="outlined"
         // disabled={data.readOnly==='Y' ? true : false}
       />
     );
+
+    // if (oqeRecord.displayType === "TEXTFIELD") {
+    //   displayOQE = (
+    //     <SignatureTextField
+    //       id={oqeRecord.oqe}
+    //       title={oqeRecord.oqeDisplayname}
+    //       dynamicObjectsArray={dynamicObjectsArray}
+    //       handleChangeDynamicObjects={handleChangeDynamicObjects}
+    //     />
+    //   );
+    // }
+
+    if (oqeRecord.displayType === "BOOLEAN") {
+      displayOQE = (
+        <SignatureRadioButtons
+          radioButtons={["Yes", "No"]}
+          id={oqeRecord.oqe}
+          title={oqeRecord.oqeDisplayname}
+          required={true}
+          dynamicObjectsArray={dynamicObjectsArray}
+          handleChangeDynamicObjects={handleChangeDynamicObjects}
+        />
+      );
+    }
+    else if (oqeRecord.displayType === "DROPDOWN") {
+      displayOQE = (
+        <SignDropDown
+          id={oqeRecord.oqe}
+          title={oqeRecord.oqeDisplayname}
+          required={true}
+          dynamicObjectsArray={dynamicObjectsArray}
+          handleChangeDynamicObjects={handleChangeDynamicObjects}
+        />
+      );
+    }
+
+    return displayOQE;
   };
 
   const executeSign = () => {
@@ -252,17 +335,29 @@ export default function SignatureContentCPJ({
 
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
-      console.log(oqe.oqe + " : " + document.getElementById(oqe.oqe).value);
+      // console.log(oqe.oqe + " : " + document.getElementById(oqe.oqe).value);
       const name = oqe.oqe;
-      const value = document.getElementById(oqe.oqe).value;
+
+      // let value = document.getElementById(oqe.oqe).value;
+
+      let value = "";
+
+      if (dynamicObjectsArray[name] && (oqe.displayType === "BOOLEAN" || oqe.displayType === "DROPDOWN")) {
+        value = dynamicObjectsArray[name];
+      } else {
+        value = document.getElementById(oqe.oqe).value;
+      }
 
       //If Special Condition field is not empty we need to assign this to stateTransitionCondition if needed.
       // For this case we check that the user selected YES in radio option, if so then set condition.
       if (oqe.additionalRequirements !== null) {
-        if (value === "TRUE") {
+        if (value === "Yes") {
           specialCondition = oqe.additionalRequirements;
         }
       }
+
+      value ? value : (value = " "); //Value cannot be null when inserted into the table.
+      // alert(name + " : " + value);
 
       const oqeRecord = {
         id: {

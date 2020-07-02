@@ -21,6 +21,20 @@ public class RoutingTypeOqe implements Serializable {
 	@Column(name="ADDITIONAL_REQUIREMENTS")
 	private String additionalRequirements;
 
+	private String condition;
+
+	@Column(name="DISPLAY_TYPE")
+	private String displayType;
+
+	@Column(name="DISPLAY_TYPE2")
+	private String displayType2;
+
+	@Column(name="DROPDOWN_LIST")
+	private String dropdownList;
+
+	@Column(name="MAX_LENGTH")
+	private BigDecimal maxLength;
+
 	@Column(name="OQE_DETAILS")
 	private String oqeDetails;
 
@@ -53,6 +67,46 @@ public class RoutingTypeOqe implements Serializable {
 
 	public void setAdditionalRequirements(String additionalRequirements) {
 		this.additionalRequirements = additionalRequirements;
+	}
+
+	public String getCondition() {
+		return this.condition;
+	}
+
+	public void setCondition(String condition) {
+		this.condition = condition;
+	}
+
+	public String getDisplayType() {
+		return this.displayType;
+	}
+
+	public void setDisplayType(String displayType) {
+		this.displayType = displayType;
+	}
+
+	public String getDisplayType2() {
+		return this.displayType2;
+	}
+
+	public void setDisplayType2(String displayType2) {
+		this.displayType2 = displayType2;
+	}
+
+	public String getDropdownList() {
+		return this.dropdownList;
+	}
+
+	public void setDropdownList(String dropdownList) {
+		this.dropdownList = dropdownList;
+	}
+
+	public BigDecimal getMaxLength() {
+		return this.maxLength;
+	}
+
+	public void setMaxLength(BigDecimal maxLength) {
+		this.maxLength = maxLength;
 	}
 
 	public String getOqeDetails() {

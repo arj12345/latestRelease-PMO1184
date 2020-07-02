@@ -18,6 +18,12 @@ public class RoutingTypeOqeJson {
 	private String oqeRequired;
 	private String oqeValidationRequired;
 	
+	private String displayType;
+	private String displayType2;
+	private String dropdownList;
+	private String condition;
+	private BigDecimal maxLength;
+	
 	public RoutingTypeOqeJson(RoutingTypeOqe jpa) {
 		RoutingTypeOqePK pk = jpa.getId();
 		this.processType = pk.getProcessType();
@@ -29,6 +35,11 @@ public class RoutingTypeOqeJson {
 		this.oqeOrder = jpa.getOqeOrder();
 		this.oqeRequired = jpa.getOqeRequired();
 		this.oqeValidationRequired = jpa.getOqeValidationRequired();
+		this.displayType = jpa.getDisplayType();
+		this.displayType2 = jpa.getDisplayType2();
+		this.dropdownList = jpa.getDropdownList();
+		this.condition = jpa.getCondition();
+		this.maxLength = jpa.getMaxLength();
 	}
 
 	public String getProcessType() {
@@ -101,6 +112,76 @@ public class RoutingTypeOqeJson {
 
 	public void setOqeValidationRequired(String oqeValidationRequired) {
 		this.oqeValidationRequired = oqeValidationRequired;
+	}
+
+	/**
+	 * @return the displayType
+	 */
+	public String getDisplayType() {
+		return displayType;
+	}
+
+	/**
+	 * @param displayType the displayType to set
+	 */
+	public void setDisplayType(String displayType) {
+		this.displayType = displayType;
+	}
+
+	/**
+	 * @return the displayType2
+	 */
+	public String getDisplayType2() {
+		return displayType2;
+	}
+
+	/**
+	 * @param displayType2 the displayType2 to set
+	 */
+	public void setDisplayType2(String displayType2) {
+		this.displayType2 = displayType2;
+	}
+
+	/**
+	 * @return the dropdownList
+	 */
+	public String getDropdownList() {
+		return dropdownList;
+	}
+
+	/**
+	 * @param dropdownList the dropdownList to set
+	 */
+	public void setDropdownList(String dropdownList) {
+		this.dropdownList = dropdownList;
+	}
+
+	/**
+	 * @return the condition
+	 */
+	public String getCondition() {
+		return condition;
+	}
+
+	/**
+	 * @param condition the condition to set
+	 */
+	public void setCondition(String condition) {
+		this.condition = condition;
+	}
+
+	/**
+	 * @return the maxLength
+	 */
+	public BigDecimal getMaxLength() {
+		return maxLength;
+	}
+
+	/**
+	 * @param maxLength the maxLength to set
+	 */
+	public void setMaxLength(BigDecimal maxLength) {
+		this.maxLength = maxLength;
 	}
 	
 }

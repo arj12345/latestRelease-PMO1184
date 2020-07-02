@@ -132,6 +132,9 @@ class App extends React.Component {
     this.setState({ jointNum: json.jointNum });
     this.setState({ nextJob: json.nextJob });
 
+    //Set IC1 Process Type to check on CPJ joints if available
+    json.Info.ic1 ? this.setState({cpjJoint : json.Info.ic1}) : null;
+
     json.Info ? this.setState({ Info: json.Info }) : null;
 
     //Routings

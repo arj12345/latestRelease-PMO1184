@@ -4,18 +4,17 @@ import React, { useRef, useState } from "react";
 import { Link, useHistory } from "react-router-dom";
 import ERSAlerts from "../components/alerts/ERSAlerts";
 import Comments from "../components/comments/Comments";
+import AdminSpeedDial from "../components/customShared/AdminSpeedDial";
 import Information from "../components/importantInfo/Information";
 import Signatures from "../components/importantInfo/Signatures";
 import MechBCI from "../components/mechBCI/MechBCI";
 import Routings from "../components/routings/Routings";
 import SideNav from "../components/SideNav";
-import SignatureContent from "../components/sign/SignatureContent";
-import SignatureContentCPJ from "../components/sign/SignatureContentCPJ";
 import SignatureDrawer from "../components/sign/SignatureDrawer";
+import SignContentManager from "../components/sign/SignContentManager";
 import SignFAB from "../components/sign/SignFAB";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
-import AdminSpeedDial from "../components/customShared/AdminSpeedDial";
 
 const goHome = () => {
   location.href = "./PPLSCPJ/";
@@ -135,13 +134,14 @@ export default function Dashboard({ propsData, handleSubmit }) {
           {drawerState ? (
             <SignatureDrawer
               content={
-                <SignatureContentCPJ
+                <SignContentManager
                   oqeData={propsData.oqeData}
                   userInfo={propsData.userInfo}
                   ebGatherAllData={propsData.ebGatherAllData}
                   xref={propsData.xref}
                   xrefSequence={propsData.sequence}
-                  processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                  processType={propsData.cpjJoint} 
+                  // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
                   hull={propsData.hull}
                   jointNumber={propsData.jointNum}
                   handleSubmit={handleSubmit}
@@ -164,7 +164,8 @@ export default function Dashboard({ propsData, handleSubmit }) {
           <AdminSpeedDial
             xref={propsData.xref}
             xrefSequence={propsData.sequence}
-            processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+            processType={propsData.cpjJoint} 
+            // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
             hull={propsData.hull}
             jointNumber={propsData.jointNum}
             userInfo={propsData.userInfo}

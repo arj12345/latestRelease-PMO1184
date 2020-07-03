@@ -32,7 +32,7 @@ public interface PPLSCPJLocal {
     
 	Response initAllRoutingsSummary(String xref, String sequence, String processType);
 	
-	Response initializeJoint(String xref, String sequence, String processType, byte[] body);
+	Response initializeJoint(byte[] body);
 
 	Response executeSign(byte[] body);
 	

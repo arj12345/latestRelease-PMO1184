@@ -176,9 +176,9 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 
 	@Override
-	public Response initializeJoint(String xref, String sequence, String processType, byte[] body) {
+	public Response initializeJoint(byte[] body) {
 		
-		InitializeJointTransaction transaction = new InitializeJointTransaction(em,sc, xref, sequence, processType, body);
+		InitializeJointTransaction transaction = new InitializeJointTransaction(em,sc, body);
 		
 		return executeTransaction(transaction);
 	}

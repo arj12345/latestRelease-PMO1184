@@ -11,7 +11,6 @@ import javax.persistence.Query;
 import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
-import com.gdeb.pplscpj.backend.json.RoutingsSummaryJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.RoutingsDB;
@@ -22,21 +21,17 @@ import com.google.gson.JsonElement;
 
 public class InitializeJointTransaction extends Transaction {
 
+	private String output;
+	private byte[] body;
 	private String xref;
 	private String sequence;
 	private String processType;
-	private String output;
-	private byte[] body;
 
 	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A where a.process_type = :arg1";
 	private final String STATE_TRANSITION_QUERY = "SELECT A FROM StateTransition A";
 
-	public InitializeJointTransaction(EntityManager em, SessionContext sc, String xref, String sequence,
-			String processType, byte[] body) {
+	public InitializeJointTransaction(EntityManager em, SessionContext sc, byte[] body) {
 		super(em, sc);
-		this.xref = xref;
-		this.sequence = sequence;
-		this.processType = processType;
 		this.body = body;
 	}
 
@@ -46,13 +41,17 @@ public class InitializeJointTransaction extends Transaction {
 		JsonElement json = null;
 
 		try {
-			String initRoutingType = this.getInitialRouting();
-
 			// Convert from byte[] to JSON object thru the used of GSON..
 			json = gson.fromJson(new String(body), JsonElement.class);
 
 			// Covert JSON object to JPA for Overall Data Record
 			OverallData odRecord = Chason.convert(em, OverallData.class, json);
+			
+			this.xref = odRecord.getXrefId();
+			this.sequence = odRecord.getXrefSeq();
+			this.processType = odRecord.getProcessType();
+			
+			String initRoutingType = this.getInitialRouting();
 
 			// Validate and correct any potential issues with the record before em persist
 			this.validateRecord(odRecord, initRoutingType);
@@ -109,10 +108,10 @@ public class InitializeJointTransaction extends Transaction {
 			// To remove all instances of a particular entity class, including subclasses,
 			// completely clear the cache.
 			em.getEntityManagerFactory().getCache().evictAll();
-			
+
 			SimpleResponse response = createResponse(odRecord);
 			setOutput(response);
-			
+
 		} catch (Throwable e) {
 			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
 			System.out.println("Output:" + output);
@@ -145,15 +144,22 @@ public class InitializeJointTransaction extends Transaction {
 	/*
 	 * Given the processType, currentRouting as blank and xref sequence this method
 	 * will query the state transition table for one unique record that will provide
-	 * the initial routing type to be set during joint initialization.
+	 * the initial routing type to be set during joint initialization. Initial
+	 * Routings for P2 must match up exactly with what is in the CPJ State
+	 * transition table. 1. SEQUENCE=01 (Condition field) 2. SEQUENCE>01 (Condition
+	 * field) 3. INITIAL (Current Routing field)
 	 */
 	private String getInitialRouting() {
 
 		String initialRoutingType = "";
 
-		JsonElement json = null;
-
 		String tableConditionPlusXREFSeq = "SEQUENCE=" + this.sequence;
+
+		int sequenceInt = Integer.parseInt(this.sequence);
+		
+		if (sequenceInt > 1) {
+			tableConditionPlusXREFSeq = "SEQUENCE>01";
+		}
 
 		try {
 			Query stQuery = em.createQuery(STATE_TRANSITION_QUERY);
@@ -164,11 +170,11 @@ public class InitializeJointTransaction extends Transaction {
 				System.out.println(st.toString());
 
 				if (st.getId().getProcessType().equals(this.processType)
-						&& st.getId().getCurrentRoutingType().trim().equals("")
+						&& st.getId().getCurrentRoutingType().trim().equals("INITIAL")
 						&& st.getCondition().contains(tableConditionPlusXREFSeq)) {
 
 					initialRoutingType = st.getId().getNextRoutingType();
-				} 
+				}
 			}
 
 		} catch (Throwable e) {
@@ -177,7 +183,7 @@ public class InitializeJointTransaction extends Transaction {
 
 		return initialRoutingType;
 	}
-	
+
 	private SimpleResponse createResponse(OverallData odRecord) {
 		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(odRecord));
 	}

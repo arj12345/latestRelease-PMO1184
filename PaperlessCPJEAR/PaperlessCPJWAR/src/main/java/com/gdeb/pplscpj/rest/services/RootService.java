@@ -33,7 +33,7 @@ public class RootService {
     public static final String INSERT_UPDATE_ROUTING_SUMMARY = "/addOrUpdateRoutingSummary/{xref}/{sequence}";
     public static final String INSERT_UPDATE_ROUTING_SUMMARY_METHOD2 = "/routingSummary/{command}/{xref}/{sequence}";
     public static final String INIT_ROUTINGS_SUMMARY = "/initRoutingsSummary/{xref}/{sequence}/{processType}";
-    public static final String INITIALIZE_JOINT = "/initializeJoint/{xref}/{sequence}/{processType}";
+    public static final String INITIALIZE_JOINT = "/initializeJoint";
     public static final String EXECUTE_SIGN = "/executeSign";
     public static final String GET_NEXT_STATE = "/getNextState/{processType}/{routingType}/{action}/{condition}";
 
@@ -57,8 +57,8 @@ public class RootService {
     @POST
     @Path(INITIALIZE_JOINT)
 	@Produces("application/json")
-    public Response initializeJoint(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType, byte[] body) {
-        return resource.initializeJoint(xref, sequence, processType, body);
+    public Response initializeJoint(byte[] body) {
+        return resource.initializeJoint(body);
     }
     
     @POST

@@ -252,8 +252,7 @@ export default function SignatureContentCPJ({
   };
 
   const oqeFieldMap = (oqeRecord, index) => {
-    console.log("REQURIED OQE Stuff");
-    console.log(oqeRecord);
+    // console.log(oqeRecord);
 
     //Check the oqe displayType and display accordingly. 5 types currently defined in CPJ
     //  1.  TEXTFIELD (default)
@@ -314,10 +313,12 @@ export default function SignatureContentCPJ({
       );
     }
     else if (oqeRecord.displayType === "DROPDOWN") {
+
       displayOQE = (
         <SignDropDown
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
+          dropdownList={oqeRecord.dropdownList}
           required={true}
           dynamicObjectsArray={dynamicObjectsArray}
           handleChangeDynamicObjects={handleChangeDynamicObjects}

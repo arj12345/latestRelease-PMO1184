@@ -12,14 +12,14 @@ const Signatures = ({ ebGatherAllData }) => {
 
     console.log("overallData:" + overallData);
 
-    const currentRouting = overallData[0] ? overallData[0].currentRouting : "?";
+    const currentRouting = overallData[0] ? overallData[0].currentRouting : "NOT ISSUED";
 
     return currentRouting;
   };
 
   let signatureCount = 0;
   let signatures = null;
-  let currentRouting = "?";
+  let currentRouting = "";
 
   if (ebGatherAllData) {
     signatures = ebGatherAllData.signatures;

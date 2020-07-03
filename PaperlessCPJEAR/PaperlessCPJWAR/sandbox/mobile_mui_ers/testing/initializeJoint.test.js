@@ -3,15 +3,15 @@ const DESCRIBE =
 const TEST = "Initialize Joint Test";
 
 const bodyPayLoad = {
-  xrefId: null,
+  xrefId: "ABCDE",
   currentRouting: "FINAL",
   hull: "789",
   jointNo: "BODY-JOINT",
   lastModified: null,
   lastModifiedUser: "Y",
-  processType: null,
+  processType: "P2",
   status: "O",
-  xrefSeq: null,
+  xrefSeq: "01",
 };
 
 describe(DESCRIBE, () => {
@@ -21,7 +21,7 @@ describe(DESCRIBE, () => {
     //"/initializeJoint/{xref}/{sequence}/{processType}";
 
     const url =
-      "http://ah886223eb:7001/PPLSCPJ/rest/initializeJoint/ABCDE/01/P2";
+      "http://ah886223eb:7001/PPLSCPJ/rest/initializeJoint";
     const user = "weblogic";
     const pwd = "welcome1";
 

@@ -140,8 +140,8 @@ export default function Dashboard({ propsData, handleSubmit }) {
                   ebGatherAllData={propsData.ebGatherAllData}
                   xref={propsData.xref}
                   xrefSequence={propsData.sequence}
-                  processType={propsData.cpjJoint} 
-                  // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                  // processType={propsData.cpjJoint} 
+                  processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
                   hull={propsData.hull}
                   jointNumber={propsData.jointNum}
                   handleSubmit={handleSubmit}
@@ -164,8 +164,8 @@ export default function Dashboard({ propsData, handleSubmit }) {
           <AdminSpeedDial
             xref={propsData.xref}
             xrefSequence={propsData.sequence}
-            processType={propsData.cpjJoint} 
-            // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+            // processType={propsData.cpjJoint} 
+            processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
             hull={propsData.hull}
             jointNumber={propsData.jointNum}
             userInfo={propsData.userInfo}

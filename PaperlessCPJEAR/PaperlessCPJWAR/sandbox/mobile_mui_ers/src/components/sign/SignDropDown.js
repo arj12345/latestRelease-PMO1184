@@ -14,9 +14,6 @@ theme.overrides = {
       "&$focused $notchedOutline": {
         borderColor: "#3498db !important"
       }
-
-      //outlineColor: "#3498db",
-      //
     }
   },
   MuiInputLabel: {
@@ -80,14 +77,33 @@ const useStyles = makeStyles(theme => ({
   cssCheckedRadio: {}
 }));
 
-export default function SignatureTextField({
+const getDropDownMenuItems = ddl => {
+  const menuItems = [];
+  const delimitter = ",";
+
+  const ddlArray = ddl.split(delimitter);
+
+  if (ddlArray.length > 0) {
+    ddlArray.map((item, index) => {
+      const itemTrimmed = item.trim(); //Remove any potential whitespace characters
+      menuItems.push(<MenuItem key={itemTrimmed} value={itemTrimmed}>{itemTrimmed}</MenuItem>);
+    });
+  }
+
+  return menuItems;
+};
+
+export default function SignDropDown({
   id,
   title,
+  dropdownList,
   required,
   dynamicObjectsArray,
   handleChangeDynamicObjects
 }) {
   const classes = useStyles();
+
+  const menuItemsList = getDropDownMenuItems(dropdownList);
 
   return (
     <>
@@ -95,7 +111,8 @@ export default function SignatureTextField({
         <FormControl variant="outlined" className={classes.formControl}>
           <InputLabel>{title}</InputLabel>
           <Select
-            labelWidth={100}
+            // labelWidth={100}
+            fullWidth
             key={id}
             labelId={id}
             id={id}
@@ -104,9 +121,10 @@ export default function SignatureTextField({
             value={dynamicObjectsArray[id] ? dynamicObjectsArray[id] : ""}
             onChange={handleChangeDynamicObjects}
           >
-            <MenuItem value={10}>Ten</MenuItem>
+            {menuItemsList}
+            {/* <MenuItem value={10}>Ten</MenuItem>
             <MenuItem value={20}>Twenty</MenuItem>
-            <MenuItem value={30}>Thirty</MenuItem>
+            <MenuItem value={30}>Thirty</MenuItem> */}
           </Select>
         </FormControl>
       </MuiThemeProvider>{" "}

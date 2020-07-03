@@ -37,7 +37,6 @@ export default class CPJJoint {
   }
   initJoint() {
     console.log("Initialize Joint ->" + this.xrefId);
-    // alert("Initialize Joint ->" + this.xrefId);
 
     const payload = {
       xrefId: this.xrefId,
@@ -48,10 +47,10 @@ export default class CPJJoint {
       lastModifiedUser: this.userID,
       processType: this.processType,
       status: "O", //Initial Joint Record inserted should always be Open = "O"
-      xrefSeq: this.processType
+      xrefSeq: this.xrefSeq
     };
 
-    const url = `PPLSCPJ/rest/initializeJoint/${this.xrefId}/${this.xrefSeq}/P2`;
+    const url = `PPLSCPJ/rest/initializeJoint`;
     const user = "weblogic";
     const pwd = "welcome1";
 

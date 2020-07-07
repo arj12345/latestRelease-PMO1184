@@ -50,6 +50,7 @@ class App extends React.Component {
 
       xrefLoading: false,
       oqeLoading: false,
+      pplsLoading: false,
       xrefLoaded: false,
       errorOnXREFSearch: false,
       responseCode: "Unknown",
@@ -79,6 +80,8 @@ class App extends React.Component {
   };
 
   loadWebServiceCall = webServiceURL => {
+    this.setState({ pplsLoading: true });
+
     const wsURL = "PPLSCPJ/rest/" + webServiceURL;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
@@ -96,10 +99,12 @@ class App extends React.Component {
         // console.log(`Response Data from CPJ ${wsURL} Service`);
         // console.log(JSON.stringify(response.data));
         this.setState({ ebGatherAllData: response.data.data });
+        this.setState({ pplsLoading: false });
       })
       .catch(function(error) {
         // notify(error.toString(), ERROR);
         console.log(error);
+        this.setState({ pplsLoading: false });
       });
   };
 

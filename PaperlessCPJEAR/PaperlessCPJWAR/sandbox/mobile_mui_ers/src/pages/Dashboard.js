@@ -62,6 +62,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
     <div style={{ backgroundColor: "#ecf0f1", height: "100vh" }}>
       <div style={{ backgroundColor: "#ecf0f1" }}>
         <Toolbar>
+      
           <SideNav
             xref={propsData.xref}
             seq={propsData.sequence}
@@ -76,7 +77,10 @@ export default function Dashboard({ propsData, handleSubmit }) {
             weldProceduresRef={weldProceduresRef}
             mechJointRef={mechJointRef}
             mechJoint={propsData.mechJoint}
+            ebGatherAllData={propsData.ebGatherAllData}
+            processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
           />
+          
           {!propsData.xrefLoading ? (
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
             <Container

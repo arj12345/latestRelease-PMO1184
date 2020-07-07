@@ -139,6 +139,18 @@ export default function SideNav(props) {
   const routingsRef = props.routingsRef;
   const weldProceduresRef = props.weldProceduresRef;
   const mechJointRef = props.mechJointRef;
+  const ebGatherAllData = props.ebGatherAllData;
+  const processType = props.processType;
+
+  const getCurrentRouting = ebGatherAllData => {
+    const overallData = ebGatherAllData ? ebGatherAllData.overallData : null;
+
+    console.log("overallData:" + overallData);
+
+    const currentRouting = overallData ? overallData[0].currentRouting : "NOT ISSUED";
+
+    return currentRouting;
+  };
 
   const isOpenArrow = () =>{
     if(open){
@@ -179,6 +191,8 @@ export default function SideNav(props) {
   
 
   const isOpenLabels = () =>{
+    const currentRouting = getCurrentRouting(ebGatherAllData);
+
     if(open){
         return(
         <div>
@@ -194,6 +208,7 @@ export default function SideNav(props) {
         </div>);
     }
     else{
+      if(processType === "P2"){
         return(
             <div>
             <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
@@ -204,8 +219,23 @@ export default function SideNav(props) {
     
             <CustomTwoPieceLabelClosedNav title = "DRAWING / REV" info = {drawingRev}/>
     
-            <CustomTwoPieceLabelClosedNav title = "NEXT JOB" info = {nextJob}/>
+            <CustomTwoPieceLabelClosedNav title = "CURRENT ROUTING" info = {currentRouting}/>
             </div>);
+      }
+      else{
+        return(
+          <div>
+          <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
+  
+          <CustomTwoPieceLabelClosedNav title = "JOINT" info = {jointNum}/>
+  
+          <CustomTwoPieceLabelClosedNav title = "HULL" info = {hull}/>
+  
+          <CustomTwoPieceLabelClosedNav title = "DRAWING / REV" info = {drawingRev}/>
+  
+          <CustomTwoPieceLabelClosedNav title = "NEXT JOB" info = {nextJob}/>
+          </div>);
+      }
     }
   }
 

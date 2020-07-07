@@ -147,7 +147,9 @@ export default function SideNav(props) {
 
     console.log("overallData:" + overallData);
 
-    const currentRouting = overallData ? overallData[0].currentRouting : "NOT ISSUED";
+    const overallDataFirstElement = overallData ? overallData[0] : null;
+
+    const currentRouting = overallDataFirstElement ? overallDataFirstElement.currentRouting : "NOT ISSUED";
 
     return currentRouting;
   };
@@ -191,8 +193,6 @@ export default function SideNav(props) {
   
 
   const isOpenLabels = () =>{
-    const currentRouting = getCurrentRouting(ebGatherAllData);
-
     if(open){
         return(
         <div>
@@ -209,6 +209,7 @@ export default function SideNav(props) {
     }
     else{
       if(processType === "P2"){
+        const currentRouting = getCurrentRouting(ebGatherAllData);
         return(
             <div>
             <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>

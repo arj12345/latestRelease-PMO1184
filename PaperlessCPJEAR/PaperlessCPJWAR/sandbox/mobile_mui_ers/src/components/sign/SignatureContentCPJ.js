@@ -1,11 +1,9 @@
 import { Container, Grid } from "@material-ui/core/";
 import AppBar from "@material-ui/core/AppBar";
 import Button from "@material-ui/core/Button";
-import FormControlLabel from "@material-ui/core/FormControlLabel";
+import Divider from "@material-ui/core/Divider";
 import IconButton from "@material-ui/core/IconButton";
-import Radio from "@material-ui/core/Radio";
-import RadioGroup from "@material-ui/core/RadioGroup";
-import { fade, makeStyles } from "@material-ui/core/styles";
+import { createMuiTheme, fade, makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import Toolbar from "@material-ui/core/Toolbar";
 import Tooltip from "@material-ui/core/Tooltip";
@@ -14,19 +12,10 @@ import ChevronRightIcon from "@material-ui/icons/ChevronRight";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
-import { EBDT_BASE } from "../../Constants";
-import { SUCCESS, WARNING, ERROR } from "../alerts/notifier";
-import notify from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
-import FormControl from "@material-ui/core/FormControl";
-import InputLabel from "@material-ui/core/InputLabel";
-import Select from "@material-ui/core/Select";
-import MenuItem from "@material-ui/core/MenuItem";
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
-import Divider from "@material-ui/core/Divider";
-import SignCPJJoint from "./SignCPJJoint";
-import FormLabel from "@material-ui/core/FormLabel";
 import SignatureRadioButtons from "./SignatureRadioButtons";
+import SignBooleanSingleEntry from "./SignBooleanSingleEntry";
+import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
+import SignCPJJoint from "./SignCPJJoint";
 import SignDropDown from "./SignDropDown";
 
 const theme = createMuiTheme({});
@@ -131,10 +120,7 @@ export default function SignatureContentCPJ({
   const [currentRouting, setCurrentRouting] = React.useState("?");
   const [radioOptions, setRadioOptions] = React.useState("No");
   const [dynamicObjectsArray, setdynamicObjectsArray] = React.useState([]);
-
-  // let [textState, setTextState] = useState("");
-  // textStates[name] = textState;
-  // setTextStates[name] = setTextState;
+  const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
   const [open, setOpen] = React.useState(true);
   const [value, setValue] = React.useState("Sign");
@@ -145,7 +131,20 @@ export default function SignatureContentCPJ({
     dynamicObjectsArrayCopy[event.target.name] = event.target.value;
     setdynamicObjectsArray(dynamicObjectsArrayCopy);
     console.log(dynamicObjectsArrayCopy);
-    //console.log(dropDownValueArray)
+  };
+
+  const handleBSEObjects = event => {
+    console.log("Name: " + event.target.name)
+    console.log("Id: " + event.target.id)
+    console.log("Value: " + event.target.value)
+    const booleanSingleEntryCopy = { ...booleanSingleEntry };
+    booleanSingleEntryCopy[event.target.name] = event.target.value;
+    setBooleanSingleEntry(booleanSingleEntryCopy);
+    // console.log(booleanSingleEntryCopy);
+  };
+
+  const clearTextField = (componentID) =>{
+    booleanSingleEntry[componentID] = null;
   };
 
   // Similar to componentDidMount and componentDidUpdate:
@@ -175,9 +174,6 @@ export default function SignatureContentCPJ({
       })
       .then(response => {
         const res = response.data.data;
-        // console.log(res);
-        // console.log(res[0].currentRouting);
-        // console.log(res[0].processType);
 
         //Record was found in overall data table.  We know that only one unique record will exist in this table therefore index 0.
         // Use the returned Process Type and Current Routing to get Required OQEs
@@ -191,7 +187,6 @@ export default function SignatureContentCPJ({
   };
 
   const getOQEs = (processType, currentRouting) => {
-    // const url = "getOqe/P2/FIT";
     const wsURL = `PPLSCPJ/rest/getOqe/${processType}/${currentRouting}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
@@ -213,26 +208,6 @@ export default function SignatureContentCPJ({
         console.log(error);
       });
   };
-
-  const handleRadioSelection = event => {
-    const { name, value } = event.target;
-
-    alert(`Name ${name} Value: ${value}`);
-
-    setRadioOptions(value);
-
-    // this.setState({
-    //   [name]: value
-    // });
-  };
-
-  // handleChange = e => {
-  //   const { name, value } = e.target;
-
-  //   this.setState({
-  //     [name]: value
-  //   });
-  // };
 
   const getOQESignForm = () => {
     return (
@@ -258,49 +233,40 @@ export default function SignatureContentCPJ({
     //  1.  TEXTFIELD (default)
     //  2.  BOOLEAN   - display radio button question with yes/no options.
     //  3.  DROPDOWN  - display question with list of dropdown choices that come from this record.
-    //  4.  BOOLEAN_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
+    //  4.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
     //  5.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
 
-    let displayOQE = (
-      <TextField
-        required
-        InputLabelProps={{
-          classes: {
-            root: classes.cssLabel,
-            focused: classes.cssFocused
-          }
-        }}
-        InputProps={{
-          classes: {
-            root: classes.cssOutlinedInput,
-            focused: classes.cssFocused,
-            notchedOutline: classes.notchedOutline
-          }
-        }}
-        key={index}
-        inputProps={{ maxLength: oqeRecord.length }}
-        margin="dense"
-        id={oqeRecord.oqe}
-        label={oqeRecord.oqeDisplayname}
-        defaultValue={oqeRecord.value ? oqeRecord.value : ""}
-        fullWidth
-        variant="outlined"
-        // disabled={data.readOnly==='Y' ? true : false}
-      />
-    );
+    let displayOQE = null;
 
-    // if (oqeRecord.displayType === "TEXTFIELD") {
-    //   displayOQE = (
-    //     <SignatureTextField
-    //       id={oqeRecord.oqe}
-    //       title={oqeRecord.oqeDisplayname}
-    //       dynamicObjectsArray={dynamicObjectsArray}
-    //       handleChangeDynamicObjects={handleChangeDynamicObjects}
-    //     />
-    //   );
-    // }
-
-    if (oqeRecord.displayType === "BOOLEAN") {
+    if (oqeRecord.displayType === "TEXTFIELD") {
+      displayOQE = (
+        <TextField
+          required
+          InputLabelProps={{
+            classes: {
+              root: classes.cssLabel,
+              focused: classes.cssFocused
+            }
+          }}
+          InputProps={{
+            classes: {
+              root: classes.cssOutlinedInput,
+              focused: classes.cssFocused,
+              notchedOutline: classes.notchedOutline
+            }
+          }}
+          key={index}
+          inputProps={{ maxLength: oqeRecord.length }}
+          margin="dense"
+          id={oqeRecord.oqe}
+          label={oqeRecord.oqeDisplayname}
+          defaultValue={oqeRecord.value ? oqeRecord.value : ""}
+          fullWidth
+          variant="outlined"
+          // disabled={data.readOnly==='Y' ? true : false}
+        />
+      );
+    } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (
         <SignatureRadioButtons
           radioButtons={["Yes", "No"]}
@@ -311,9 +277,7 @@ export default function SignatureContentCPJ({
           handleChangeDynamicObjects={handleChangeDynamicObjects}
         />
       );
-    }
-    else if (oqeRecord.displayType === "DROPDOWN") {
-
+    } else if (oqeRecord.displayType === "DROPDOWN") {
       displayOQE = (
         <SignDropDown
           id={oqeRecord.oqe}
@@ -322,6 +286,16 @@ export default function SignatureContentCPJ({
           required={true}
           dynamicObjectsArray={dynamicObjectsArray}
           handleChangeDynamicObjects={handleChangeDynamicObjects}
+        />
+      );
+    } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
+      displayOQE = (
+        <SignBooleanSingleEntryHideShow
+          radioButtons={["Yes", "No"]}
+          id={oqeRecord.oqe}
+          title={oqeRecord.oqeDisplayname}
+          handleBSEObjects={handleBSEObjects}
+          clearTextField={clearTextField}
         />
       );
     }
@@ -336,15 +310,22 @@ export default function SignatureContentCPJ({
 
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
-      // console.log(oqe.oqe + " : " + document.getElementById(oqe.oqe).value);
-      const name = oqe.oqe;
 
-      // let value = document.getElementById(oqe.oqe).value;
+      const name = oqe.oqe;
 
       let value = "";
 
-      if (dynamicObjectsArray[name] && (oqe.displayType === "BOOLEAN" || oqe.displayType === "DROPDOWN")) {
+      if (
+        dynamicObjectsArray[name] &&
+        (oqe.displayType === "BOOLEAN" || oqe.displayType === "DROPDOWN")
+      ) {
         value = dynamicObjectsArray[name];
+      } else if (
+        booleanSingleEntry[name] &&
+        oqe.displayType === "BOOLEAN_SINGLE_ENTRY"
+      ) {
+        // alert(booleanSingleEntry[name]);
+        value = booleanSingleEntry[name];
       } else {
         value = document.getElementById(oqe.oqe).value;
       }
@@ -358,7 +339,7 @@ export default function SignatureContentCPJ({
       }
 
       value ? value : (value = " "); //Value cannot be null when inserted into the table.
-      // alert(name + " : " + value);
+      console.log(`Signing ${name}=${value}`)
 
       const oqeRecord = {
         id: {
@@ -379,7 +360,6 @@ export default function SignatureContentCPJ({
       currentRouting,
       processType,
       specialCondition,
-      // "GRADE==A", //stateTransitionCondition,
       hull,
       jointNumber,
       "Test Comment",

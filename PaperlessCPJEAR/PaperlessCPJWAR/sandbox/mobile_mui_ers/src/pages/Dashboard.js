@@ -9,6 +9,7 @@ import Information from "../components/importantInfo/Information";
 import Signatures from "../components/importantInfo/Signatures";
 import MechBCI from "../components/mechBCI/MechBCI";
 import Routings from "../components/routings/Routings";
+import RoutingsSummary from "../components/routings/RoutingsSummary";
 import SideNav from "../components/SideNav";
 import SignatureDrawer from "../components/sign/SignatureDrawer";
 import SignContentManager from "../components/sign/SignContentManager";
@@ -73,7 +74,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
             ebGatherAllData={propsData.ebGatherAllData}
             processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
           />
-          {!propsData.xrefLoading ? (
+          {!propsData.xrefLoading && !propsData.pplsLoading ? (
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
             <Container
               display="flex"
@@ -82,6 +83,9 @@ export default function Dashboard({ propsData, handleSubmit }) {
             >
               <div>
                 <Signatures ebGatherAllData={propsData.ebGatherAllData} currentRouting={propsData.currentRoutingCPJ} />
+              </div>
+              <div>
+                <RoutingsSummary routingsSummary={propsData.ebGatherAllData.routingsSummary} />
               </div>
               <div ref={infoRef}>
                 <Information

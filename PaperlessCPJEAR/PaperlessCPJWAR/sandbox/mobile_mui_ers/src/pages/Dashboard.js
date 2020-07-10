@@ -38,12 +38,6 @@ export default function Dashboard({ propsData, handleSubmit }) {
     setOpenSignDrawer(!drawerState); //toggle
   };
 
-  // console.log("Routed to DashBoard Component");
-  // console.log(history);
-  // console.log(propsData)
-  // console.log(propsData.oqeData);
-  // console.log(propsData.xrefLoading);
-
   if (propsData.errorOnXREFSearch) {
     return (
       <>
@@ -62,7 +56,6 @@ export default function Dashboard({ propsData, handleSubmit }) {
     <div style={{ backgroundColor: "#ecf0f1", height: "100vh" }}>
       <div style={{ backgroundColor: "#ecf0f1" }}>
         <Toolbar>
-      
           <SideNav
             xref={propsData.xref}
             seq={propsData.sequence}
@@ -80,7 +73,6 @@ export default function Dashboard({ propsData, handleSubmit }) {
             ebGatherAllData={propsData.ebGatherAllData}
             processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
           />
-          
           {!propsData.xrefLoading ? (
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
             <Container
@@ -89,7 +81,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
               style={{ marginRight: "40px" }}
             >
               <div>
-                <Signatures ebGatherAllData={propsData.ebGatherAllData} />
+                <Signatures ebGatherAllData={propsData.ebGatherAllData} currentRouting={propsData.currentRoutingCPJ} />
               </div>
               <div ref={infoRef}>
                 <Information
@@ -144,7 +136,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
                   ebGatherAllData={propsData.ebGatherAllData}
                   xref={propsData.xref}
                   xrefSequence={propsData.sequence}
-                  // processType={propsData.cpjJoint} 
+                  // processType={propsData.cpjJoint}
                   processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
                   hull={propsData.hull}
                   jointNumber={propsData.jointNum}
@@ -159,7 +151,10 @@ export default function Dashboard({ propsData, handleSubmit }) {
         </Toolbar>
 
         {!propsData.oqeLoading && !propsData.xrefLoading ? (
-          <SignFAB openCloseSignDrawer={openCloseSignDrawer} />
+          <SignFAB
+            openCloseSignDrawer={openCloseSignDrawer}
+            currentRoutingCSP={propsData.currentRoutingCPJ}
+          />
         ) : null}
 
         {!propsData.oqeLoading &&
@@ -168,7 +163,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
           <AdminSpeedDial
             xref={propsData.xref}
             xrefSequence={propsData.sequence}
-            // processType={propsData.cpjJoint} 
+            // processType={propsData.cpjJoint}
             processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
             hull={propsData.hull}
             jointNumber={propsData.jointNum}

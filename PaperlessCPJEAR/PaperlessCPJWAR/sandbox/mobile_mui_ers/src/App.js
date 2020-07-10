@@ -7,7 +7,7 @@ import {
   Route,
   Switch
 } from "react-router-dom";
-import { EBDT_BASE } from "./Constants";
+import { EBDT_BASE, INITIAL_CPJ_ROUTING } from "./Constants";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import injectSheet from "react-jss";
@@ -55,7 +55,8 @@ class App extends React.Component {
       errorOnXREFSearch: false,
       responseCode: "Unknown",
       cpjJoint: null,
-      ebGatherAllData: null
+      ebGatherAllData: null,
+      currentRoutingCPJ: null
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -99,6 +100,9 @@ class App extends React.Component {
         // console.log(`Response Data from CPJ ${wsURL} Service`);
         // console.log(JSON.stringify(response.data));
         this.setState({ ebGatherAllData: response.data.data });
+
+        //Once response is returned from gatherAllData service, set the current CPJ routing.
+        this.setCurrentCPJRouting(response.data.data);
         this.setState({ pplsLoading: false });
       })
       .catch(function(error) {
@@ -127,6 +131,20 @@ class App extends React.Component {
     }
   };
 
+  setCurrentCPJRouting = gatherAllDataResponse => {
+    const overallData = gatherAllDataResponse.overallData
+      ? gatherAllDataResponse.overallData
+      : null;
+
+    const overallDataFirstElement = overallData ? overallData[0] : null;
+
+    const currentRouting = overallDataFirstElement
+      ? overallDataFirstElement.currentRouting
+      : INITIAL_CPJ_ROUTING;
+
+    this.setState({ currentRoutingCPJ: currentRouting });
+  };
+
   setXREFData = json => {
     // console.log(json)
     this.setState({ xref: json.xref });
@@ -138,7 +156,7 @@ class App extends React.Component {
     this.setState({ nextJob: json.nextJob });
 
     //Set IC1 Process Type to check on CPJ joints if available
-    json.Info.ic1 ? this.setState({cpjJoint : json.Info.ic1}) : null;
+    json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
 
     json.Info ? this.setState({ Info: json.Info }) : null;
 
@@ -195,7 +213,7 @@ class App extends React.Component {
     this.setState({ rev: null });
     this.setState({ jointNum: null });
     this.setState({ nextJob: null });
-    
+
     this.setState({ ebGatherAllData: null });
     //console.log(this.state.xrefLoading);
   };
@@ -293,7 +311,7 @@ class App extends React.Component {
           }
         >
           <Switch>
-          {/* <Route exact path="/" component={DashPage} /> */}
+            {/* <Route exact path="/" component={DashPage} /> */}
 
             <Route
               path="/PPLSCPJ"

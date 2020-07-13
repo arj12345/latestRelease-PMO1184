@@ -9,15 +9,19 @@ import javax.persistence.Query;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
+import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
+import com.gdeb.pplscpj.backend.json.SignatureWithOqesAndFillersJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
+import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.google.common.collect.Lists;
 
-public class GetSignaturesForXrefAndSeqTransaction extends Transaction{
+public class GetSignaturesForXrefAndSeqTransaction extends Transaction {
 
-    private String output;
-    private String xrefId;
-    private String xrefSeq;
-	
+	private String output;
+	private String xrefId;
+	private String xrefSeq;
+
 	public GetSignaturesForXrefAndSeqTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq) {
 		super(em, sc);
 		this.xrefId = xrefId;
@@ -26,33 +30,71 @@ public class GetSignaturesForXrefAndSeqTransaction extends Transaction{
 
 	@Override
 	public void execute() {
-		
-		Query query = em.createQuery("Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 order by a.dateTime");
-		
+
+		Query query = em.createQuery(
+				"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 order by a.dateTime");
+
 		query.setParameter("arg1", xrefId);
 		query.setParameter("arg2", xrefSeq);
-		
+
 		List<RoutingSignature> resultList = query.getResultList();
-		List<RoutingSignatureJson> converted = convert(resultList);
-		SimpleResponse response = createResponse(converted);
+
+		List<SignatureWithOqesAndFillersJson> signsWithOQEsFillersList = Lists.newArrayList();
+
+		for (RoutingSignature rs : resultList) {
+			long signatureId = rs.getId();
+
+			System.out.println("Signature ID=" + signatureId);
+
+			// Create query to find all the matching signature OQE records using this
+			// foreign key id
+			Query signatureOQEQuery = em
+					.createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
+			signatureOQEQuery.setParameter("arg1", signatureId);
+
+			List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
+
+			for (SignatureOqe signOQE : signatureOQEs) {
+				System.out.println(signOQE.toString());
+			}
+
+			List<SignatureOqeJson> convertedSignatureOQE = convertSignatureOQE(signatureOQEs);
+
+			SignatureWithOqesAndFillersJson signatureWithOQEsAndFillers = new SignatureWithOqesAndFillersJson(
+					new RoutingSignatureJson(rs), convertedSignatureOQE, null);
+
+			signsWithOQEsFillersList.add(signatureWithOQEsAndFillers);
+
+		}
+
+		SimpleResponse response = createResponse(signsWithOQEsFillersList);
 		setOutput(response);
-		
+
 	}
 
 	private List<RoutingSignatureJson> convert(List<RoutingSignature> results) {
 		List<RoutingSignatureJson> output = new ArrayList<>();
-		for(RoutingSignature signature : results){
+		for (RoutingSignature signature : results) {
 			output.add(new RoutingSignatureJson(signature));
 		}
-		
+
 		return output;
 	}
 
-	private SimpleResponse createResponse(List<RoutingSignatureJson> results) {
+	private List<SignatureOqeJson> convertSignatureOQE(List<SignatureOqe> results) {
+		List<SignatureOqeJson> output = new ArrayList<>();
+		for (SignatureOqe signature : results) {
+			output.add(new SignatureOqeJson(signature));
+		}
+
+		return output;
+	}
+
+	private SimpleResponse createResponse(List<SignatureWithOqesAndFillersJson> results) {
 		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
 	}
 
-	private void setOutput(SimpleResponse response){
+	private void setOutput(SimpleResponse response) {
 		output = Chason.toString(response.generateJson());
 	}
 
@@ -60,5 +102,5 @@ public class GetSignaturesForXrefAndSeqTransaction extends Transaction{
 	public String getOutput() {
 		return output;
 	}
-	
+
 }

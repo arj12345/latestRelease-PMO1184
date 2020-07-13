@@ -1,5 +1,7 @@
 import React from "react";
 import ERSTables from "../customShared/ERSTables";
+import { Grid } from "@material-ui/core/";
+import RoutingsOQERow from "../routings/RoutingsOQERow";
 
 const propTypes = {};
 const defaultProps = {};
@@ -24,23 +26,48 @@ const signaturesTableHeader = [
   }
 ];
 
+const getOQEDetails = oqesMap => {
+  return <>
+    <Grid item xs={12}>
+      <Grid container item xs={12} spacing={1}>
+        {oqesMap.map((oqe, index) => (
+          <Grid key={index} item xs={3}>
+            <RoutingsOQERow
+              key={index}
+              label={oqe.id.name}
+              labelData={oqe.value}
+            />
+          </Grid>
+        ))}
+      </Grid>
+    </Grid>
+  </>
+};
+
 const prepareRows = signaturesMap => {
   let signatureRows = [];
 
+  console.log("MAP: " + signaturesMap);
+
   signaturesMap.map((signature, index) => {
+
+    const oqesList = signature.oqes ? getOQEDetails(signature.oqes) : null;
+
 
     //Format the date coming from the server from GMT to easier to read local time.
     const formattedDate = convertUTCDateToLocalDate(
-      new Date(signature.dateTime)
+      new Date(signature.signature.dateTime)
     );
 
     signatureRows.push({
       key: index,
-      username: signature.username,
-      routingType: signature.routingType,
+      username: signature.signature.username,
+      routingType: signature.signature.routingType,
       dateTime: formattedDate,
-      badge: signature.badge,
-      signType: signature.signType
+      badge: signature.signature.badge,
+      signType: signature.signature.signType,
+      details: oqesList
+
     });
   });
 

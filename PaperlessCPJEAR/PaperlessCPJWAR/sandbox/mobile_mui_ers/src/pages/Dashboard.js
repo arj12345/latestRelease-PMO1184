@@ -81,11 +81,18 @@ export default function Dashboard({ propsData, handleSubmit }) {
               maxWidth={false}
               style={{ marginRight: "40px" }}
             >
+              <>
+                <Signatures
+                  xref={propsData.xref}
+                  xrefSequence={propsData.sequence}
+                  processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                  currentRouting={propsData.currentRoutingCPJ}
+                />
+              </>
               <div>
-                <Signatures ebGatherAllData={propsData.ebGatherAllData} currentRouting={propsData.currentRoutingCPJ} />
-              </div>
-              <div>
-                <RoutingsSummary routingsSummary={propsData.ebGatherAllData.routingsSummary} />
+                <RoutingsSummary
+                  routingsSummary={propsData.ebGatherAllData.routingsSummary}
+                />
               </div>
               <div ref={infoRef}>
                 <Information

@@ -53,4 +53,8 @@ public class SignatureOqePK implements Serializable {
 		
 		return hash;
 	}
+	@Override
+	public String toString() {
+		return "SignatureOqePK [name=" + name + ", signatureId=" + signatureId + "]";
+	}
 }

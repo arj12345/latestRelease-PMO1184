@@ -5,18 +5,59 @@ import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowSignaturesTable from "./PrepAndShowSignaturesTable";
+import axios from "axios";
 
-const Signatures = ({ ebGatherAllData, currentRouting }) => {
+const Signatures = ({ xref, xrefSequence, processType, currentRouting }) => {
 
   let signatureCount = 0;
-  let signatures = null;
+  const [signatures, setSignatures] = React.useState(null);
 
-  if (ebGatherAllData) {
-    signatures = ebGatherAllData.signatures;
-    console.log(signatures);
+ // Similar to componentDidMount and componentDidUpdate:
+ React.useEffect(() => {setSignatures
+  getSignatures();
+}, []);
+
+const getSignatures = () => {
+  const url = `getSignatures/${xref}/${xrefSequence}`;
+  // const url = `getSignatures/9BPQU/01`;
+
+  loadWebServiceCall(url);
+};
+
+const loadWebServiceCall = webServiceURL => {
+  const wsURL = "PPLSCPJ/rest/" + webServiceURL;
+
+  //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+  const user = "weblogic";
+  const pwd = "welcome1";
+
+  axios
+    .get(wsURL, {
+      auth: {
+        username: user,
+        password: pwd
+      }
+    })
+    .then(response => {
+      const res = response.data.data;
+
+      // console.log("Signatures Section!!!!");
+      // console.log(res);
+      setSignatures(res);
+
+    })
+    .catch(function(error) {
+      console.log(error);
+    });
+};
+
+
+  if (signatures) {
+    // signatures = ebGatherAllData.signatures;
+    // console.log(signatures);
     signatureCount = signatures ? signatures.length : 0;
   }
-  const title = `CPJ Signatures (${signatureCount})  \u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0 Current Routing: ${currentRouting}`;
+  const title = `${processType} Signatures (${signatureCount})  \u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0 Current Routing: ${currentRouting}`;
 
   return (
     <>

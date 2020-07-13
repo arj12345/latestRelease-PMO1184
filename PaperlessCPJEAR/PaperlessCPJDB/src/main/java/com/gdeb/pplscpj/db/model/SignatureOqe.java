@@ -50,4 +50,9 @@ public class SignatureOqe implements Serializable {
 		this.value = value;
 	}
 
+	@Override
+	public String toString() {
+		return "SignatureOqe [id=" + id.toString() + ", counter=" + counter + ", value=" + value + "]";
+	}
+
 }

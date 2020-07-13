@@ -51,6 +51,9 @@ public class InitializeJointTransaction extends Transaction {
 			this.sequence = odRecord.getXrefSeq();
 			this.processType = odRecord.getProcessType();
 			
+			BigDecimal hullNumber = new BigDecimal(odRecord.getHull());
+
+			
 			String initRoutingType = this.getInitialRouting();
 
 			// Validate and correct any potential issues with the record before em persist
@@ -97,7 +100,7 @@ public class InitializeJointTransaction extends Transaction {
 				record.setDisplayOrder(displayOrder);
 				record.setDetails(routingType.getDisplay_name());
 				record.setCreationDate(new Timestamp(new Date().getTime()));
-				record.setHullNumber(new BigDecimal(123));
+				record.setHullNumber(hullNumber);
 				record.setActivated("Y");
 
 				em.persist(record);

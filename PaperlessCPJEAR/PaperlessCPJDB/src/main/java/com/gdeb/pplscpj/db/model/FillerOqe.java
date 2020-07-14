@@ -61,4 +61,10 @@ public class FillerOqe implements Serializable {
 		this.fillerMic = fillerMic;
 	}
 
+	@Override
+	public String toString() {
+		return "FillerOqe [id=" + id.toString() + ", fillerMatSize=" + fillerMatSize + ", fillerMatType=" + fillerMatType
+				+ ", fillerMic=" + fillerMic + "]";
+	}
+
 }

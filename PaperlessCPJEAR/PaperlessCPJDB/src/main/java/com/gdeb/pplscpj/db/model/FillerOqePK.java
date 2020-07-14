@@ -53,4 +53,9 @@ public class FillerOqePK implements Serializable {
 		
 		return hash;
 	}
+	
+	@Override
+	public String toString() {
+		return "FillerOqePK [signatureId=" + signatureId + ", counter=" + counter + "]";
+	}
 }

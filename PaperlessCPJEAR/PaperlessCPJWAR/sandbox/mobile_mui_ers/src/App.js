@@ -7,7 +7,7 @@ import {
   Route,
   Switch
 } from "react-router-dom";
-import { EBDT_BASE, INITIAL_CPJ_ROUTING } from "./Constants";
+import { EBDT_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "./Constants";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import injectSheet from "react-jss";
@@ -138,9 +138,17 @@ class App extends React.Component {
 
     const overallDataFirstElement = overallData ? overallData[0] : null;
 
-    const currentRouting = overallDataFirstElement
+    let currentRouting = overallDataFirstElement
       ? overallDataFirstElement.currentRouting
       : INITIAL_CPJ_ROUTING;
+
+    const status = overallDataFirstElement
+    ? overallDataFirstElement.status
+    : "";
+
+    if(currentRouting === "FINAL NDT" && status === "S"){
+      currentRouting = FINAL_CPJ_ROUTING;
+    }
 
     this.setState({ currentRoutingCPJ: currentRouting });
   };

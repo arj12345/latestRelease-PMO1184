@@ -19,7 +19,7 @@ export const NAVS = 'NAVS'
 
 //CPJ Important States in defining Transition Routing
 export const INITIAL_CPJ_ROUTING = "NOT ISSUED";
-export const FINAL_CPJ_ROUTING = "COMPLETED";
+export const FINAL_CPJ_ROUTING = "COMPLETE";
 
 export const EBDT_BASE = ''                                       //Local Testing
 // export const EBDT_BASE = 'http://ah886223eb:7001/'                                       //Local CPJ JEST Testing

@@ -139,20 +139,8 @@ export default function SideNav(props) {
   const routingsRef = props.routingsRef;
   const weldProceduresRef = props.weldProceduresRef;
   const mechJointRef = props.mechJointRef;
-  const ebGatherAllData = props.ebGatherAllData;
   const processType = props.processType;
-
-  const getCurrentRouting = ebGatherAllData => {
-    const overallData = ebGatherAllData ? ebGatherAllData.overallData : null;
-
-    console.log("overallData:" + overallData);
-
-    const overallDataFirstElement = overallData ? overallData[0] : null;
-
-    const currentRouting = overallDataFirstElement ? overallDataFirstElement.currentRouting : "NOT ISSUED";
-
-    return currentRouting;
-  };
+  const currentRouting = props.currentRouting
 
   const isOpenArrow = () =>{
     if(open){
@@ -209,7 +197,6 @@ export default function SideNav(props) {
     }
     else{
       if(processType === "P2"){
-        const currentRouting = getCurrentRouting(ebGatherAllData);
         return(
             <div>
             <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>

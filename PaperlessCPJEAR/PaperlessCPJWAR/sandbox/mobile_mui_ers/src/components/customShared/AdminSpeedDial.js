@@ -8,6 +8,7 @@ import SpeedDialAction from "@material-ui/lab/SpeedDialAction";
 import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
 import CPJJoint from "./CPJJoint";
+import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
   speedDial: {
@@ -17,12 +18,6 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const actions = [
-  { icon: <SupervisorAccount />, name: "Admin Update", operation: "AU" },
-  { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
-  { icon: <DeviceHub />, name: "Update Weld Procedures", operation: "UWP" }
-];
-
 const AdminSpeedDial = ({
   xref,
   xrefSequence,
@@ -30,7 +25,8 @@ const AdminSpeedDial = ({
   hull,
   jointNumber,
   userInfo,
-  handleSubmit
+  handleSubmit,
+  currentRoutingCPJ
 }) => {
   const jointToInit = new CPJJoint(
     xref,
@@ -45,6 +41,7 @@ const AdminSpeedDial = ({
   const classes = useStyles();
   const [open, setOpen] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
+  let actions = [];
 
   const handleVisibility = () => {
     setHidden(prevHidden => !prevHidden);
@@ -73,8 +70,33 @@ const AdminSpeedDial = ({
     setOpen(!open); // to close the speed dial, remove this line if not needed.
   }
 
+  const determineActions = () => {
+    if(currentRoutingCPJ === INITIAL_CPJ_ROUTING){
+      actions = [
+        { icon: <SupervisorAccount />, name: "Admin Update", operation: "AU" },
+        { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
+        { icon: <DeviceHub />, name: "Initialize Joint", operation: "UWP" }
+      ];
+    }
+    else if(currentRoutingCPJ === FINAL_CPJ_ROUTING){
+      actions = [
+        { icon: <SupervisorAccount />, name: "Admin Update", operation: "AU" },
+        { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
+      ];
+    }
+    else{
+      actions = [
+        { icon: <SupervisorAccount />, name: "Admin Update", operation: "AU" },
+        { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
+        { icon: <DeviceHub />, name: "Update Weld Procedures", operation: "UWP" }
+      ];
+    }
+  
+  }
+
   return (
     <div className={classes.speedDial}>
+      {determineActions()}
       <SpeedDial
         ariaLabel="CPJ SpeedDial Administrator Functions"
         // className={classes.speedDial}

@@ -236,23 +236,6 @@ public class ExecuteSignTransaction extends Transaction{
 		// GET the current records from the table so we can set all of the appropriate values.. Tried skipping this step
 		// with JPA it seems you cannot update a record if certain columns are set to null
 		
-		Query queryForNextRouting = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
-		
-		queryForNextRouting.setParameter("arg1", xref);
-		queryForNextRouting.setParameter("arg2", sequence);
-		queryForNextRouting.setParameter("arg3", processType);
-		queryForNextRouting.setParameter("arg4", nextRoutingType);
-		
-		List<RoutingsSummary> nextRoutingList = queryForNextRouting.getResultList();
-		
-		RoutingsSummary nextRouting;
-		
-		if(nextRoutingList!=null) {
-			nextRouting = nextRoutingList.get(0);
-		}
-		else {
-			throw new BadRequestException("Unable to find record for xref in routing summary table"); 
-		}
 		
 		Query queryForCurrentRouting = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
 
@@ -278,11 +261,32 @@ public class ExecuteSignTransaction extends Transaction{
 		
 		em.merge(currentRouting);
 		
-		//change next routing to be open, also change current_routing field to Y
-		nextRouting.setStatus("O");
-		nextRouting.setCurrentRouting("Y");
-		
-		em.merge(nextRouting);
+		//If we are signing for FINAL NDT we do not need to update the next routing since there isn't one
+		if(!routingType.equals("FINAL NDT")) {
+			Query queryForNextRouting = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
+			
+			queryForNextRouting.setParameter("arg1", xref);
+			queryForNextRouting.setParameter("arg2", sequence);
+			queryForNextRouting.setParameter("arg3", processType);
+			queryForNextRouting.setParameter("arg4", nextRoutingType);
+			
+			List<RoutingsSummary> nextRoutingList = queryForNextRouting.getResultList();
+			
+			RoutingsSummary nextRouting;
+			
+			if(nextRoutingList!=null) {
+				nextRouting = nextRoutingList.get(0);
+			}
+			else {
+				throw new BadRequestException("Unable to find record for xref in routing summary table"); 
+			}
+			
+			//change next routing to be open, also change current_routing field to Y
+			nextRouting.setStatus("O");
+			nextRouting.setCurrentRouting("Y");
+			
+			em.merge(nextRouting);
+		}
 		
 	}
 	

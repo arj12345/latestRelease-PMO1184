@@ -6,6 +6,10 @@ import javax.ws.rs.core.Response;
 @Local
 public interface PPLSCPJLocal {
 	
+	Response getUsefulInfo(String joint, String hull);
+	
+	Response getUsefulInfo();
+	
 	Response getSignatures(String xref, String sequence);
 	
 	Response getCommentsForXref(String xref);

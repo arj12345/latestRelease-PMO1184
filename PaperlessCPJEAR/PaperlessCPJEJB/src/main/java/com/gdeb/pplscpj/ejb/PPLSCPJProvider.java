@@ -28,6 +28,8 @@ import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
@@ -52,6 +54,24 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@PersistenceContext(unitName = "PPLSCPJ_DB")
 	protected EntityManager em;
+	
+	@Override
+	public Response getUsefulInfo(String joint, String hull) {
+		
+		GetUsefulInfoByJointHullTransaction transaction = new GetUsefulInfoByJointHullTransaction(em,sc, joint, hull);
+		
+		return executeTransaction(transaction);
+	}	
+	
+	@Override
+	public Response getUsefulInfo() {
+
+			
+		GetUsefulInfoTransaction transaction = new GetUsefulInfoTransaction(em,sc);
+			
+			return executeTransaction(transaction);
+	
+	}
 	
 	@Override
 	public Response getSignatures(String xref, String sequence) {

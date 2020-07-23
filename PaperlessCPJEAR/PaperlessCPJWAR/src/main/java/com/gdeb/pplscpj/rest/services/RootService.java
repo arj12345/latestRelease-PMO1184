@@ -19,11 +19,12 @@ import com.gdeb.pplscpj.rest.app.PPLSCPJApplication;
 @Path("/")
 public class RootService {
 	
+	public static final String GET_USEFUL_INFO_BY_JOINT_HULL = "/getInfo/{joint}/{hull}";
+	public static final String GET_USEFUL_INFO = "/getInfo";
 	public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
 	public static final String GET_ROUTINGS = "/getRoutings";
 	public static final String GET_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}/{sequence}";
 	public static final String GET_CURRENT_ROUTING = "/getCurrentRouting/{xref}/{sequence}";
-
     public static final String GET_COMMENTS = "/getComments/{xref}";
     public static final String GET_OVERALL_DATA = "/getOverallData/{xref}";
     public static final String GATHER_ALL_DATA = "/gatherAllData/{xref}/{sequence}";
@@ -52,6 +53,22 @@ public class RootService {
 		} catch (NamingException e) {
 			e.printStackTrace();
 		}
+	}
+	
+	@GET
+	@Path(GET_USEFUL_INFO_BY_JOINT_HULL)
+	@Produces("application/json")
+	public Response getUsefulInfo(@PathParam("joint") String joint, @PathParam("hull") String hull){
+		
+		return resource.getUsefulInfo(joint, hull);
+	}
+	
+	@GET
+	@Path(GET_USEFUL_INFO)
+	@Produces("application/json")
+	public Response getUsefulInfo(){
+		
+		return resource.getUsefulInfo();
 	}
 	
     @POST

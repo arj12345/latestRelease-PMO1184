@@ -18,6 +18,7 @@
 	   	<class>com.gdeb.pplscpj.db.model.FillerOqe</class>
 	   	<class>com.gdeb.pplscpj.db.model.FillerOqePK</class>
 	   	<class>com.gdeb.pplscpj.db.model.RoutingsSummaryPK</class>
+	   	<class>com.gdeb.pplscpj.db.model.UsefulInfo</class>
 
 		
 		<exclude-unlisted-classes>false</exclude-unlisted-classes>

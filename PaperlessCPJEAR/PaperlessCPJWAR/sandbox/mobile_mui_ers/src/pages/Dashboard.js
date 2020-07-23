@@ -6,7 +6,7 @@ import ERSAlerts from "../components/alerts/ERSAlerts";
 import Comments from "../components/comments/Comments";
 import AdminSpeedDial from "../components/customShared/AdminSpeedDial";
 import Information from "../components/importantInfo/Information";
-import Signatures from "../components/importantInfo/Signatures";
+import Signatures from "../components/routings/Signatures";
 import MechBCI from "../components/mechBCI/MechBCI";
 import Routings from "../components/routings/Routings";
 import RoutingsSummary from "../components/routings/RoutingsSummary";

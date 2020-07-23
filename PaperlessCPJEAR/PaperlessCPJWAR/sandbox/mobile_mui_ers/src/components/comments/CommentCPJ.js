@@ -59,8 +59,6 @@ export default class CommentCPJ {
             notify(response.data.message, SUCCESS);
 
             //If the submission of the comments was successful then reload dashboard xref value to show updated Comments List
-            // this.handleSubmit();
-            // this.closeLoadingDialog();
             this.cleanup();
             // scrollToComponent(this.commentsRef, {align: 'top'})
 

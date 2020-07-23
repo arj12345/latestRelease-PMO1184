@@ -89,20 +89,6 @@ const ActivateTesting = () => {
 
         notify(alertMessage);
 
-        // const listOfTables = getListOfTables(response.data.data, webServiceURL);
-        // const listOfTables = printTableRecords(response.data.data);
-
-        // listOfTables.length > 0 ? printMultiTableRecords(listOfTables) : printTableRecords(response.data.data);
-
-        // listOfTables ?
-        // listOfTables.map(table => {
-        //   console.log("Table: " +table);
-        //   console.log("Table: " +table.length);
-
-        // })
-        // :
-        //   console.log("Default for just showing one table")
-        //   setTableMap(response.data.data);
       })
       .catch(function(error) {
         setTableMap([]);
@@ -126,7 +112,7 @@ const ActivateTesting = () => {
 
   return (
     <>
-      <CustomButton text="Activate Testing" onClick={handleClickOpen} />
+      <CustomButton text="Testing" onClick={handleClickOpen} />
 
       {loadingAction ? (
         <Dialog

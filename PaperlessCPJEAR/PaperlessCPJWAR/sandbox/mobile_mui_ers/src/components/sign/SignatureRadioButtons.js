@@ -8,18 +8,25 @@ export default function SignatureRadioButtons({
   id,
   title,
   required,
-  dynamicObjectsArray,
   handleChangeDynamicObjects
 }) {
-  const [value1, setValue] = React.useState("No");
+  const [value, setValue] = React.useState("No");
+
+     // Similar to componentDidMount and componentDidUpdate:
+ React.useEffect(() => {  
+  //Need to call this once to initialize radio button properly for when user leaves as default.
+ handleChangeDynamicObjects(id, "No");
+}, []);
 
   const handleChange = event => {
 
     const { name, value} = event.target;
 
-    alert(`Name ${name} Value: ${value}`);
+    // alert(`Name ${name} Value: ${value}`);
 
     setValue(value);
+
+    handleChangeDynamicObjects(id, value);
   };
 
   // const radioButtonTitle = required ? title + "*" : title;
@@ -33,11 +40,9 @@ export default function SignatureRadioButtons({
         id={id}
         label={title}
         row={true}
-        // value={value1}
         defaultValue="No"
-        value={dynamicObjectsArray[id] ? dynamicObjectsArray[id] : "No"}
-        // onChange={handleChange}
-        onChange={handleChangeDynamicObjects}
+        value={value}
+        onChange={handleChange}
       >
       
         {radioButtons.map((radioButton, index) => (

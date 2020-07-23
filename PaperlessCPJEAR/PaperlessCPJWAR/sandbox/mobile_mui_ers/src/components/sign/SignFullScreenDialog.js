@@ -257,7 +257,7 @@ const executeSign = () => {
           console.log(response);
           //setLoadingAction(false);
           alert(response.data.status + ':  ' + response.data.responseMsg);
-          handleSubmit();
+          handleSubmit(xref);
           //handleClose(); 
         },
         error => {

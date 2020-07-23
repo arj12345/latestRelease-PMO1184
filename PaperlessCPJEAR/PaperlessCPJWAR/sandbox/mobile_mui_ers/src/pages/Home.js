@@ -5,7 +5,7 @@ import React from "react";
 import { useHistory } from "react-router-dom";
 import styled from "styled-components";
 import ActivateTesting from "../components/testing/ActivateTesting";
-import ExtraQuestions from "../components/testing/ExtraQuestions";
+import JointAndHullSearch from "../components/JointAndHullSearch";
 import UserInfo from "../components/UserInfo";
 import XREF from "../components/XREF";
 import { HOMEPAGE_XREF_SEARCH_ID } from "../Constants";
@@ -45,10 +45,8 @@ const Home = props => {
 
     //Event keyCode 13 is for Keyboard ENTER key, HOMEPAGE_XREF_SEARCH_ID is unique id for mouse click on the search XREF Icon
     if (event.keyCode === 13 || event.target.id === HOMEPAGE_XREF_SEARCH_ID) {
-      props.handleSubmit();
-      // console.log(history);
+      props.handleSubmit(event.target.value);
       history.push("/Dashboard");
-      // console.log("After push " + history);
     }
   };
 
@@ -81,8 +79,10 @@ const Home = props => {
       </Grid>
 
       <Grid container justify="center" style={{ paddingTop: "25px" }}>
+        <JointAndHullSearch handleSubmit={props.handleSubmit} setXREFState={props.setXREFState}/>
+      </Grid>
+      <Grid container justify="center" style={{ paddingTop: "500px" }}>
         <ActivateTesting />
-        {/* <ExtraQuestions /> */}
       </Grid>
     </div>
   );

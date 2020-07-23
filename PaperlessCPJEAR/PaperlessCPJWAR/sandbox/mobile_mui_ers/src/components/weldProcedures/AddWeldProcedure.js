@@ -128,7 +128,7 @@ const AddWeldProcedure = props => {
             handleClose(); //Closes Weld Procedure Add Form
             setLoadingAction(false);
             notify(response.data.responseMsg, SUCCESS);
-            handleSubmit();
+            handleSubmit(xref);
           } else {
             handleClose(); //Closes Weld Procedure Add Form
             setLoadingAction(false);

@@ -35,6 +35,7 @@ class App extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
+      xref: null,
       Info: null,
       routings: null,
       comments: null,
@@ -226,10 +227,10 @@ class App extends React.Component {
     //console.log(this.state.xrefLoading);
   };
 
-  getXREFInformation() {
+  getXREFInformation(xref) {
     this.clearState();
 
-    const url = EBDT_BASE + "/rest/ersso/" + this.state.xref;
+    const url = EBDT_BASE + "/rest/ersso/" + xref;
 
     axios
       .get(url)
@@ -251,10 +252,10 @@ class App extends React.Component {
     //console.log(this.state.xrefLoading);
   }
 
-  fetchMyInfoOQE() {
+  fetchMyInfoOQE(xref) {
     this.setState({ oqeLoading: true });
 
-    const url = EBDT_BASE + "/rest/ersso/signature/" + this.state.xref;
+    const url = EBDT_BASE + "/rest/ersso/signature/" + xref;
 
     axios
       .get(url)
@@ -283,23 +284,14 @@ class App extends React.Component {
     // console.log(event.target.value);
   }
 
-  handleSubmit() {
-    // console.log("Handle Submit Called: XREF " + this.state.xref);
+  handleSubmit(xref) {
 
-    this.getXREFInformation();
+    this.getXREFInformation(xref);
 
-    this.fetchMyInfoOQE();
-
-    //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
-    //based XREF_ID and XREF_SEQ.
-    // this.state.sequence ?  this.gatherAllDataService() : null;
+    this.fetchMyInfoOQE(xref);
 
     // event.preventDefault();
   }
-
-  // shouldComponentUpdate() {
-  //   return false
-  // }
 
   render() {
     return (

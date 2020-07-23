@@ -33,6 +33,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
   const history = useHistory();
 
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
+  const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
@@ -50,6 +51,11 @@ export default function Dashboard({ propsData, handleSubmit }) {
         </Container>
       </>
     );
+  }
+
+  if (!propsData.xref) {
+    // alert("XREF Reload: " + xrefReload)
+    history.push("/PPLSCPJ");
   }
 
   return (
@@ -71,7 +77,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
             weldProceduresRef={weldProceduresRef}
             mechJointRef={mechJointRef}
             mechJoint={propsData.mechJoint}
-           // ebGatherAllData={propsData.ebGatherAllData}
+            // ebGatherAllData={propsData.ebGatherAllData}
             currentRouting={propsData.currentRoutingCPJ}
             processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
           />
@@ -91,9 +97,11 @@ export default function Dashboard({ propsData, handleSubmit }) {
                 />
               </>
               <div>
-                <RoutingsSummary
-                  routingsSummary={propsData.ebGatherAllData.routingsSummary}
-                />
+                {propsData.ebGatherAllData ? (
+                  <RoutingsSummary
+                    routingsSummary={propsData.ebGatherAllData.routingsSummary}
+                  />
+                ) : null}
               </div>
               <div ref={infoRef}>
                 <Information

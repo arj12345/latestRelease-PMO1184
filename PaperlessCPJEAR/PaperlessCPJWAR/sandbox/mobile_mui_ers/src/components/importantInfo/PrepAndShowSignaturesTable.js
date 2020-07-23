@@ -47,7 +47,7 @@ const getOQEDetails = oqesMap => {
 const prepareRows = signaturesMap => {
   let signatureRows = [];
 
-  console.log("MAP: " + signaturesMap);
+  // console.log("MAP: " + signaturesMap);
 
   signaturesMap.map((signature, index) => {
 

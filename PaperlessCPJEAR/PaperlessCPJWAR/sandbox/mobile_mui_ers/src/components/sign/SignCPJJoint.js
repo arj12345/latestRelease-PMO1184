@@ -86,7 +86,7 @@ export default class SignCPJJoint {
 
           if (response.data.success) {
             notify(response.data.message, SUCCESS);
-            this.handleSubmit();
+            this.handleSubmit(this.xrefId);
             displaySuccessfulResults(response);
           }
         },

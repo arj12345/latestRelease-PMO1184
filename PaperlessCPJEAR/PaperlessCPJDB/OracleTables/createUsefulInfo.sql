@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Friday-June-05-2020   
+--  File created - Friday-July-24-2020   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table USEFUL_INFO
@@ -30,6 +30,7 @@ Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_I
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Magnetic Particle Test','MT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Radiography Test','RT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Joint','JT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('5ZYKX','HP-8C120E','794',null,to_date('23-JUL-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Material Identification and Control','MIC',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Material Qualification System','MQS',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Electronic Record System','ERS','is used to create permanent ship',null,to_date('29-APR-20','DD-MON-RR'),null,null);
@@ -45,11 +46,28 @@ Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_I
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Ultrasonic Test','UT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Visual Inspection','VT',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Cross Reference','XREF',null,null,to_date('29-APR-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('49NZ6','BOB-128','801',null,to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('5R667','PROD','123',null,to_date('23-JUL-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Deprogress',null,'To reopen a sold record or reopen completed steps of a partially
 completed record.',null,to_date('29-APR-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Test Primary Key','TPK','Test a b c ',null,to_date('08-MAY-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Java Naming and Directory Interface','JNDI',null,null,to_date('05-JUN-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('DB Create, Read, Update, Delete','CRUD',null,null,to_date('05-JUN-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('3D0KS','PROD','123',null,to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('5Z376','PROD','123',null,to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('307DA','PROD','123','Amy''s Test with zero routings',to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('9A5Z5','STAGE','123','Joint with Weld Procedures',to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('9ZR4H','STAGE','123','Joint with Weld Procedures',to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('9A53B','STAGE','123','Joint with Weld Procedures',to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('9A7RM','STAGE','123','Wynn Test for partial signings',to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('892P7','DEV','123','Joint with Weld Procedures',to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('892QQ','DEV','123','Joint with Weld Procedures',to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('2BMSV','DEV','123','Joint with Weld Procedures',to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('3D1HT','DEV','123','Joint with Weld Procedures',to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('9BPQU','DEV','123','P2 Test Joint in Dev env',to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('9BPQA','DEV','123','P2 test joint in dev area.',to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('TEST123','ab-8z1RTP','794',null,to_date('23-JUL-20','DD-MON-RR'),null,null);
+Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('TEST987','AB-8z1RTP','794',null,to_date('23-JUL-20','DD-MON-RR'),null,null);
 Insert into PPLSCPJ.USEFUL_INFO (NAME,ACRONYM,DETAILS,URL,TIMESTAMP,ADDITIONAL_INFORMATION,DEACTIVATED) values ('Temporary Standing Order','TSO',null,'https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_081816.pdf?form_id=100034268853381=112904269208501=10101202541506
 ',to_date('29-APR-20','DD-MON-RR'),null,null);
 --------------------------------------------------------

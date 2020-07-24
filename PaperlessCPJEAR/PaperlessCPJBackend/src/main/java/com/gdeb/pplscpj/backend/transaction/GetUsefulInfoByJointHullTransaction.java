@@ -18,7 +18,7 @@ public class GetUsefulInfoByJointHullTransaction extends Transaction {
 	private String joint;
 	private String hull;
 
-	private final String QUERY = "SELECT A FROM UsefulInfo A WHERE A.acronym = :arg1 and A.details = :arg2";
+	private final String QUERY = "SELECT A FROM UsefulInfo A WHERE UPPER(A.acronym) = :arg1 and UPPER(A.details) = :arg2";
 
 	public GetUsefulInfoByJointHullTransaction(EntityManager em, SessionContext sc, String joint, String hull) {
 		super(em, sc);
@@ -30,9 +30,9 @@ public class GetUsefulInfoByJointHullTransaction extends Transaction {
 	public void execute() {
 
 		Query query = em.createQuery(QUERY);
-
-		query.setParameter("arg1", joint);
-		query.setParameter("arg2", hull);
+		
+		query.setParameter("arg1", joint.toUpperCase());
+		query.setParameter("arg2", hull.toUpperCase());
 
 		List<UsefulInfo> resultList = query.getResultList();
 		List<UsefulInfoJson> converted = convert(resultList);

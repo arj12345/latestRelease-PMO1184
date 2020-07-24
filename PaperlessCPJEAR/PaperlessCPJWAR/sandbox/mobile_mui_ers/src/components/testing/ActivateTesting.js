@@ -16,6 +16,8 @@ import ServicesReport from './ServicesReport';
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
 import ExtraQuestions from "./ExtraQuestions";
+import { useHistory } from "react-router-dom";
+
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -46,12 +48,16 @@ const ActivateTesting = () => {
 
   const [loadingAction, setLoadingAction] = useState(false);
 
+  const history = useHistory();
+
+
   const handleClickOpen = () => {
     setOpen(true);
   };
 
   const handleClose = () => {
-    setOpen(false);
+    // setOpen(false);
+    history.push("/Dashboard");
   };
 
   const loadWebServiceCall = webServiceURL => {

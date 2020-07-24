@@ -33,7 +33,10 @@ const webServicesList = [
   "getOqe/P2/GRADE_A",
   "getOqe/P2/PRETACK_INSP",
   "getOqe/P2/REFIT",
-  "getUsefulInformation",
+  "getInfo/HP-8C120E/794",
+  "getInfo/BOB-128/801",
+  "getInfo/PROD/123",
+  "getInfo",
 ];
 
 export default function WebServiceList({ setTableTitle, loadWebServiceCall }) {

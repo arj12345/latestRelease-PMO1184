@@ -15,20 +15,7 @@ import stopWatch from "../components/testing/stopWatch";
 import JointHullERSList from "./JointHullERSList";
 import { useHistory } from "react-router-dom";
 
-
 const useStyles = makeStyles(theme => ({
-  cssOutlinedInput: {
-    "&$cssFocused $notchedOutline": {
-      borderColor: "#3498db !important"
-    }
-  },
-  cssFocused: {},
-  notchedOutline: {
-    borderWidth: "1px"
-  },
-  cssLabel: {
-    "&$cssFocused": { color: "#3498db !important" }
-  },
   buttonColor: {
     color: "#3498db !important"
   },
@@ -40,7 +27,7 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const JointAndHullSearch = ({handleSubmit}) => {
+const JointAndHullSearch = ({ handleSubmit }) => {
   const classes = useStyles();
   const [jointHullXREFs, setJointHullXREFs] = useState([]);
   const [open, setOpen] = useState(false);
@@ -79,11 +66,10 @@ const JointAndHullSearch = ({handleSubmit}) => {
 
         if (testData.length > 0) {
           testData.map((testRecord, index) => {
-            xrefsList.push(testRecord.oqe);
+            xrefsList.push(testRecord.name);
           });
 
           setJointHullXREFs([...jointHullXREFs, ...xrefsList]);
-
         } else {
           setJointHullXREFs(["Search returned zero xrefs."]);
         }
@@ -104,11 +90,11 @@ const JointAndHullSearch = ({handleSubmit}) => {
       });
   };
 
-  const openXREFHandleSubmit = (xref) => {
-          handleClose();
-          handleSubmit(xref);
-          history.push("/Dashboard");
-  }
+  const openXREFHandleSubmit = xref => {
+    handleSubmit(xref);
+    handleClose();
+    history.push("/Dashboard");
+  };
 
   const handleCustomServiceCall = event => {
     //Event keyCode 13 is for Keyboard ENTER key
@@ -124,7 +110,7 @@ const JointAndHullSearch = ({handleSubmit}) => {
     if (joint === "" || hull === "") {
       notify("Joint Number and Hull Number are both required.", ERROR);
     } else {
-      const url = `getOqe/${hull}/${joint}`;
+      const url = `getInfo/${joint}/${hull}`;
       loadWebServiceCall(url);
     }
   };
@@ -174,7 +160,10 @@ const JointAndHullSearch = ({handleSubmit}) => {
             />
             <CustomButton text="Search" onClick={handleSearch} />
 
-            <JointHullERSList jointHullXREFs={jointHullXREFs} openXREFHandleSubmit={openXREFHandleSubmit} />
+            <JointHullERSList
+              jointHullXREFs={jointHullXREFs}
+              openXREFHandleSubmit={openXREFHandleSubmit}
+            />
           </DialogContent>
           <DialogActions>
             <Button

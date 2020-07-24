@@ -44,7 +44,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
     return (
       <>
         <Container>
-          <Link to="/PPLSCPJ/">
+          <Link to="/">
             <Home fontSize="large" />
           </Link>
           <SimpleErrorPage responseCode={propsData.responseCode} />
@@ -53,9 +53,9 @@ export default function Dashboard({ propsData, handleSubmit }) {
     );
   }
 
-  if (!propsData.xref) {
+  if (!propsData.xref && !propsData.xrefLoading && !propsData.pplsLoading ) {
     // alert("XREF Reload: " + xrefReload)
-    history.push("/PPLSCPJ");
+    history.push("/Home");
   }
 
   return (

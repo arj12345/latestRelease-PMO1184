@@ -311,10 +311,8 @@ class App extends React.Component {
           }
         >
           <Switch>
-            {/* <Route exact path="/" component={DashPage} /> */}
-
             <Route
-              path="/PPLSCPJ"
+              path="/Home"
               exact
               render={props => (
                 <Home
@@ -335,7 +333,7 @@ class App extends React.Component {
                 />
               )}
             />
-            <Redirect to="/" />
+            <Redirect to="/Home" />
           </Switch>
         </Suspense>
       </Router>

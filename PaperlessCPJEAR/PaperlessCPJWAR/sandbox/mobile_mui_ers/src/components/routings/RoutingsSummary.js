@@ -11,9 +11,8 @@ import RoutingsTableFixedSize from "./RoutingsTableFixedSize";
 import RoutingCard from "./RoutingCard";
 
 const RoutingsSummary = ({ routingsSummary }) => {
-  //const routingsLength = routings ? routings.length : 0;
 
-  const title = "Routings Summary"; // (" + routingsLength + ")";
+  const title = "Routings Summary";
 
   return (
     <>

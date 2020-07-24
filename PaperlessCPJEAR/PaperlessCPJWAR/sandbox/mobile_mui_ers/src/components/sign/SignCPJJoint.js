@@ -26,6 +26,7 @@ export default class SignCPJJoint {
     comment,
     userInfo,
     cpjSignOQEData,
+    cpjFillerData,
     handleSubmit
   ) {
     console.log(cpjSignOQEData);
@@ -43,6 +44,7 @@ export default class SignCPJJoint {
     this.userID = userInfo.userid;
     this.userBadge = userInfo.badge;
     this.cpjSignOQEData = cpjSignOQEData;
+    this.cpjFillerData = cpjFillerData;
     this.handleSubmit = handleSubmit;
   }
   executeSign() {
@@ -66,7 +68,8 @@ export default class SignCPJJoint {
         dateTime: null,
         id: null
       },
-      routingOqeList: this.cpjSignOQEData
+      routingOqeList: this.cpjSignOQEData,
+      fillerOqeList: this.cpjFillerData
     };
 
     const url = "PPLSCPJ/rest/executeSign";

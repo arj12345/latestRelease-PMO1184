@@ -17,6 +17,7 @@ import SignBooleanSingleEntry from "./SignBooleanSingleEntry";
 import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
 import SignCPJJoint from "./SignCPJJoint";
 import SignDropDown from "./SignDropDown";
+import SignFillers from "./SignFillers";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -121,6 +122,8 @@ export default function SignatureContentCPJ({
   const [radioOptions, setRadioOptions] = React.useState("No");
   const [dynamicObjectsArray, setdynamicObjectsArray] = React.useState([]);
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
+
+  const [fillersArray, setFillersArray] = React.useState([{FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: 1}]);
 
   const [open, setOpen] = React.useState(true);
   const [value, setValue] = React.useState("Sign");
@@ -299,12 +302,21 @@ export default function SignatureContentCPJ({
         />
       );
     }
+    else if(oqeRecord.oqe === "FILLERS_COLLECTION"){
+      displayOQE = (
+        <SignFillers 
+        fillersArray = {fillersArray}
+        setFillersArray = {setFillersArray}
+        />
+      );
+    }
 
     return displayOQE;
   };
 
   const executeSign = () => {
     const cpjSignOQEData = [];
+    const cpjSignFillerData = [];
 
     let specialCondition = "NONE";
 
@@ -314,6 +326,7 @@ export default function SignatureContentCPJ({
       const name = oqe.oqe;
 
       let value = "";
+      let fillersCollection = []
 
       if (
         dynamicObjectsArray[name] &&
@@ -326,7 +339,10 @@ export default function SignatureContentCPJ({
       ) {
         // alert(booleanSingleEntry[name]);
         value = booleanSingleEntry[name];
-      } else {
+      } else if(name === "FILLERS_COLLECTION"){
+        fillersCollection = fillersArray
+      } 
+      else {
         value = document.getElementById(oqe.oqe).value;
       }
 
@@ -341,16 +357,35 @@ export default function SignatureContentCPJ({
       value ? value : (value = " "); //Value cannot be null when inserted into the table.
       console.log(`Signing ${name}=${value}`)
 
-      const oqeRecord = {
-        id: {
-          name: name,
-          signatureId: 0
-        },
-        counter: index,
-        value: value
-      };
 
-      cpjSignOQEData.push(oqeRecord);
+      if(fillersCollection.length != 0){
+        let filler
+        for(filler of fillersCollection){
+          const fillerOqeRecord = {
+            id:{
+              counter: filler.Counter,
+              signatureId: 0
+          },
+          fillerMatSize: filler.FillerMatSize,
+          fillerMatType: filler.FillerMatType,
+          fillerMic: filler.FillerMic
+          };
+
+          cpjSignFillerData.push(fillerOqeRecord);
+        }
+      }
+      else{
+        const oqeRecord = {
+          id: {
+            name: name,
+            signatureId: 0
+          },
+          counter: index,
+          value: value
+        };
+
+        cpjSignOQEData.push(oqeRecord);
+      }
     });
 
     const joint = new SignCPJJoint(
@@ -365,6 +400,7 @@ export default function SignatureContentCPJ({
       "Test Comment",
       userInfo,
       cpjSignOQEData,
+      cpjSignFillerData,
       handleSubmit
     );
     joint.executeSign();
@@ -431,6 +467,7 @@ export default function SignatureContentCPJ({
           Sign for {currentRouting}
         </Typography>
         {getOQESignForm()}
+        {/* <SignFillers fillersArray = {fillersArray} setFillersArray = {setFillersArray}/> */}
       </Container>
     </div>
   );

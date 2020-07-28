@@ -104,11 +104,19 @@ const JointAndHullSearch = ({ handleSubmit }) => {
   };
 
   const handleSearch = () => {
-    const joint = document.getElementById("jointEntry").value;
-    const hull = document.getElementById("hullEntry").value;
+    let joint = document.getElementById("jointEntry").value;
+    let hull = document.getElementById("hullEntry").value;
 
+    //Trim any potential fat fingered whitespace chars.
+    joint = joint ? joint.trim() : "";
+    hull = hull ? hull.trim() : "";
+
+    
     if (joint === "" || hull === "") {
       notify("Joint Number and Hull Number are both required.", ERROR);
+      
+      //Reset previous XREF list and relay query results back to user.
+      setJointHullXREFs(["Search returned zero xrefs."]);
     } else {
       const url = `getInfo/${joint}/${hull}`;
       loadWebServiceCall(url);

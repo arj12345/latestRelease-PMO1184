@@ -33,7 +33,7 @@ export default function SignFillers({fillersArray, setFillersArray}) {
   const handleChangeFillers = event => {
     //console.log(fillersArray)
     const fillersArrayCopy = [ ...fillersArray ];
-    fillersArrayCopy[event.target.id][event.target.name] = event.target.value;
+    fillersArrayCopy[event.target.name][event.target.id] = event.target.value;
     // console.log(event.target.name)
     // console.log(event.target.value)
     // console.log("TEST")
@@ -70,10 +70,10 @@ export default function SignFillers({fillersArray, setFillersArray}) {
             required
             inputProps={{ maxLength: 10 }}
             margin="dense"
-            id={index}
+            id={"FillerMic"}
             label={"Filler MIC"}
-            name={"FillerMic"}
-            defaultValue={""}
+            name={index.toString()}
+            value={fillersArray[index]["FillerMic"]}
             fullWidth
             variant="outlined"
             onChange={handleChangeFillers}
@@ -83,10 +83,10 @@ export default function SignFillers({fillersArray, setFillersArray}) {
             required
             inputProps={{ maxLength: 10 }}
             margin="dense"
-            id={index}
+            id={"FillerMatType"}
             label={"Filler Material Type"}
-            name={"FillerMatType"}
-            defaultValue={""}
+            name={index.toString()}
+            value={fillersArray[index]["FillerMatType"]}
             fullWidth
             variant="outlined"
             onChange={handleChangeFillers}
@@ -96,10 +96,10 @@ export default function SignFillers({fillersArray, setFillersArray}) {
             required
             inputProps={{ maxLength: 10 }}
             margin="dense"
-            id={index}
+            id={"FillerMatSize"}
             label={"Filler Material Size"}
-            name={"FillerMatSize"}
-            defaultValue={""}
+            name={index.toString()}
+            value={fillersArray[index]["FillerMatSize"]}
             fullWidth
             variant="outlined"
             onChange={handleChangeFillers}
@@ -114,7 +114,7 @@ export default function SignFillers({fillersArray, setFillersArray}) {
       <MuiThemeProvider theme={theme}>
         <Button type="button" onClick={() => handleAdd()}>+ Add Filler Layer</Button>
         {fillersArray.map((filler, index) => (
-            <div>
+            <div key={index}>
             <Button type="button" onClick={() => handleRemove(index)}>Remove Filler</Button>
             {fillerOqes(index)}
             </div>

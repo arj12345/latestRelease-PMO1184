@@ -182,6 +182,21 @@ export default function SideNav(props) {
 
   const isOpenLabels = () =>{
     if(open){
+      if(processType === "P2"){
+        return(
+            <div>
+            <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
+    
+            <CustomTwoPieceLabelClosedNav title = "JOINT" info = {jointNum}/>
+    
+            <CustomTwoPieceLabelClosedNav title = "HULL" info = {hull}/>
+    
+            <CustomTwoPieceLabelClosedNav title = "DRAWING / REV" info = {drawingRev}/>
+    
+            <CustomTwoPieceLabelClosedNav title = "CURRENT ROUTING" info = {currentRouting}/>
+            </div>);
+      }
+      else{
         return(
         <div>
         <CustomTwoPieceLabelOpenNav title = "XREF / SEQ" info = {xrefSeq}/>
@@ -194,6 +209,7 @@ export default function SideNav(props) {
 
         <CustomTwoPieceLabelOpenNav title = "NEXT JOB" info = {nextJob}/>
         </div>);
+      }
     }
     else{
       if(processType === "P2"){

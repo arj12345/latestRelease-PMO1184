@@ -16,8 +16,12 @@ import SignatureRadioButtons from "./SignatureRadioButtons";
 import SignBooleanSingleEntry from "./SignBooleanSingleEntry";
 import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
 import SignCPJJoint from "./SignCPJJoint";
-import SignDropDown from "./SignDropDown";
+import SignDropDownInput from "./SignDropDownInput";
+import DetailedOQEInformation from "./DetailedOQEInformation";
 import SignFillers from "./SignFillers";
+import Radio from "@material-ui/core/Radio";
+import RadioGroup from "@material-ui/core/RadioGroup";
+import FormControlLabel from "@material-ui/core/FormControlLabel";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -47,6 +51,11 @@ const useStyles = makeStyles(theme => ({
   title: {
     flexGrow: 1,
     color: "black"
+  },
+  signHeader: {
+    flexGrow: 1,
+    color: "black",
+    fontStyle: "italic"
   },
   appBar: {
     position: "static",
@@ -119,11 +128,15 @@ export default function SignatureContentCPJ({
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
-  const [radioOptions, setRadioOptions] = React.useState("No");
   const [dynamicObjectsArray, setdynamicObjectsArray] = React.useState([]);
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
-  const [fillersArray, setFillersArray] = React.useState([{FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: 1}]);
+  const signRadioChoices = ["Sign", "Partial", "Kick"];
+  const [signatureType, setSignatureType] = React.useState("Sign");
+
+  const [fillersArray, setFillersArray] = React.useState([
+    { FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: 1 }
+  ]);
 
   const [open, setOpen] = React.useState(true);
   const [value, setValue] = React.useState("Sign");
@@ -137,16 +150,24 @@ export default function SignatureContentCPJ({
   };
 
   const handleBSEObjects = event => {
-    console.log("Name: " + event.target.name)
-    console.log("Id: " + event.target.id)
-    console.log("Value: " + event.target.value)
+    console.log("Name: " + event.target.name);
+    console.log("Id: " + event.target.id);
+    console.log("Value: " + event.target.value);
     const booleanSingleEntryCopy = { ...booleanSingleEntry };
     booleanSingleEntryCopy[event.target.name] = event.target.value;
     setBooleanSingleEntry(booleanSingleEntryCopy);
     // console.log(booleanSingleEntryCopy);
   };
 
-  const clearTextField = (componentID) =>{
+  const handleSignRadioChoice = event => {
+    const { name, value } = event.target;
+
+    // alert(`Name ${name} Value: ${value}`);
+
+    setSignatureType(value);
+  };
+
+  const clearTextField = componentID => {
     booleanSingleEntry[componentID] = null;
   };
 
@@ -212,21 +233,73 @@ export default function SignatureContentCPJ({
       });
   };
 
-  const getOQESignForm = () => {
+  const getSignRadioOptions = () => {
     return (
       <>
         <Grid item xs={12}>
           <Grid container item xs={12} spacing={1}>
-            {cpjRequiredOQEs.map((oqe, index) => (
-              <Grid key={index} item xs={12}>
-                {oqeFieldMap(oqe, index)}
-              </Grid>
-            ))}
+            <RadioGroup
+              // aria-label={id}
+              name={"signRadio"}
+              id={"signRadio"}
+              label={"Test Title"}
+              row={true}
+              // defaultValue="No"
+              value={signatureType}
+              onChange={handleSignRadioChoice}
+            >
+              {signRadioChoices.map((radioButton, index) => (
+                <FormControlLabel
+                  key={index}
+                  id={"signRadio"}
+                  control={<Radio color="primary" />}
+                  value={radioButton}
+                  label={radioButton}
+                />
+              ))}
+            </RadioGroup>
           </Grid>
         </Grid>
       </>
     );
     // }
+  };
+
+  const getOQESignForm = () => {
+    //If Kick is selected by user show only the kick OQEs
+    if (signatureType === "Kick") {
+      return (
+        <>
+          <Grid item xs={12}>
+            <Grid container item xs={12} spacing={1}>
+              {cpjRequiredOQEs.map((oqe, index) =>
+                oqe.oqe.startsWith("KICKREASON") ? (
+                  <Grid key={index} item xs={12}>
+                    {oqeFieldMap(oqe, index)}
+                  </Grid>
+                ) : null
+              )}
+            </Grid>
+          </Grid>
+        </>
+      );
+    } //Regular Sign, do not show any Kick OQEs
+    else
+      return (
+        <>
+          <Grid item xs={12}>
+            <Grid container item xs={12} spacing={1}>
+              {cpjRequiredOQEs.map((oqe, index) =>
+                !oqe.oqe.startsWith("KICKREASON") ? (
+                  <Grid key={index} item xs={12}>
+                    {oqeFieldMap(oqe, index)}
+                  </Grid>
+                ) : null
+              )}
+            </Grid>
+          </Grid>
+        </>
+      );
   };
 
   const oqeFieldMap = (oqeRecord, index) => {
@@ -235,9 +308,10 @@ export default function SignatureContentCPJ({
     //Check the oqe displayType and display accordingly. 5 types currently defined in CPJ
     //  1.  TEXTFIELD (default)
     //  2.  BOOLEAN   - display radio button question with yes/no options.
-    //  3.  DROPDOWN  - display question with list of dropdown choices that come from this record.
-    //  4.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
-    //  5.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
+    //  3.  DROPDOWN              - display question with list of dropdown choices that come from this record.  Entry must come from dropdown list.
+    //  4.  DROPDOWN_ENTRY        - display question with list of dropdown choices that come from this record.  Entry can come from dropdown list or user entry.
+    //  5.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
+    //  6.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
 
     let displayOQE = null;
 
@@ -268,6 +342,7 @@ export default function SignatureContentCPJ({
           variant="outlined"
           // disabled={data.readOnly==='Y' ? true : false}
         />
+        // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (
@@ -278,17 +353,32 @@ export default function SignatureContentCPJ({
           required={true}
           dynamicObjectsArray={dynamicObjectsArray}
           handleChangeDynamicObjects={handleChangeDynamicObjects}
+          oqeDetails={oqeRecord.oqeDetails}
+          oqeRequired={oqeRecord.oqeRequired}
+          oqeMaxSize={oqeRecord.maxLength}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
       displayOQE = (
-        <SignDropDown
+        <SignDropDownInput
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
-          required={true}
-          dynamicObjectsArray={dynamicObjectsArray}
-          handleChangeDynamicObjects={handleChangeDynamicObjects}
+          oqeDetails={oqeRecord.oqeDetails}
+          oqeRequired={oqeRecord.oqeRequired}
+          oqeMaxSize={oqeRecord.maxLength}
+          disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+        />
+      );
+    } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
+      displayOQE = (
+        <SignDropDownInput
+          id={oqeRecord.oqe}
+          title={oqeRecord.oqeDisplayname}
+          dropdownList={oqeRecord.dropdownList}
+          oqeDetails={oqeRecord.oqeDetails}
+          oqeRequired={oqeRecord.oqeRequired}
+          oqeMaxSize={oqeRecord.maxLength}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -301,12 +391,11 @@ export default function SignatureContentCPJ({
           clearTextField={clearTextField}
         />
       );
-    }
-    else if(oqeRecord.oqe === "FILLERS_COLLECTION"){
+    } else if (oqeRecord.oqe === "FILLERS_COLLECTION") {
       displayOQE = (
-        <SignFillers 
-        fillersArray = {fillersArray}
-        setFillersArray = {setFillersArray}
+        <SignFillers
+          fillersArray={fillersArray}
+          setFillersArray={setFillersArray}
         />
       );
     }
@@ -315,6 +404,14 @@ export default function SignatureContentCPJ({
   };
 
   const executeSign = () => {
+    if (signatureType === "Sign") {
+      executeRegularSign();
+    } else if (signatureType === "Kick") {
+      executeKickSign();
+    }
+  };
+
+  const executeRegularSign = () => {
     const cpjSignOQEData = [];
     const cpjSignFillerData = [];
 
@@ -322,59 +419,105 @@ export default function SignatureContentCPJ({
 
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
-
       const name = oqe.oqe;
 
-      let value = "";
-      let fillersCollection = []
+      if (!name.startsWith("KICKREASON")) {
+        let value = "";
+        let fillersCollection = [];
 
-      if (
-        dynamicObjectsArray[name] &&
-        (oqe.displayType === "BOOLEAN" || oqe.displayType === "DROPDOWN")
-      ) {
-        value = dynamicObjectsArray[name];
-      } else if (
-        booleanSingleEntry[name] &&
-        oqe.displayType === "BOOLEAN_SINGLE_ENTRY"
-      ) {
-        // alert(booleanSingleEntry[name]);
-        value = booleanSingleEntry[name];
-      } else if(name === "FILLERS_COLLECTION"){
-        fillersCollection = fillersArray
-      } 
-      else {
-        value = document.getElementById(oqe.oqe).value;
-      }
-
-      //If Special Condition field is not empty we need to assign this to stateTransitionCondition if needed.
-      // For this case we check that the user selected YES in radio option, if so then set condition.
-      if (oqe.additionalRequirements !== null) {
-        if (value === "Yes") {
-          specialCondition = oqe.additionalRequirements;
+        if (dynamicObjectsArray[name] && oqe.displayType === "BOOLEAN") {
+          value = dynamicObjectsArray[name];
+        } else if (
+          booleanSingleEntry[name] &&
+          oqe.displayType === "BOOLEAN_SINGLE_ENTRY"
+        ) {
+          // alert(booleanSingleEntry[name]);
+          value = booleanSingleEntry[name];
+        } else if (name === "FILLERS_COLLECTION") {
+          fillersCollection = fillersArray;
+        } else {
+          value = document.getElementById(oqe.oqe).value;
         }
-      }
 
-      value ? value : (value = " "); //Value cannot be null when inserted into the table.
-      console.log(`Signing ${name}=${value}`)
+        //If Special Condition field is not empty we need to assign this to stateTransitionCondition if needed.
+        // For this case we check that the user selected YES in radio option, if so then set condition.
+        if (oqe.additionalRequirements !== null) {
+          if (value === "Yes") {
+            specialCondition = oqe.additionalRequirements;
+          }
+        }
 
+        value ? value : (value = " "); //Value cannot be null when inserted into the table.
+        console.log(`Signing ${name}=${value}`);
 
-      if(fillersCollection.length != 0){
-        let filler
-        for(filler of fillersCollection){
-          const fillerOqeRecord = {
-            id:{
-              counter: filler.Counter,
+        if (fillersCollection.length != 0) {
+          let filler;
+          for (filler of fillersCollection) {
+            const fillerOqeRecord = {
+              id: {
+                counter: filler.Counter,
+                signatureId: 0
+              },
+              fillerMatSize: filler.FillerMatSize,
+              fillerMatType: filler.FillerMatType,
+              fillerMic: filler.FillerMic
+            };
+
+            cpjSignFillerData.push(fillerOqeRecord);
+          }
+        } else {
+          const oqeRecord = {
+            id: {
+              name: name,
               signatureId: 0
-          },
-          fillerMatSize: filler.FillerMatSize,
-          fillerMatType: filler.FillerMatType,
-          fillerMic: filler.FillerMic
+            },
+            counter: index,
+            value: value
           };
 
-          cpjSignFillerData.push(fillerOqeRecord);
+          cpjSignOQEData.push(oqeRecord);
         }
       }
-      else{
+    });
+
+    const joint = new SignCPJJoint(
+      xref,
+      xrefSequence,
+      signatureType,
+      currentRouting,
+      processType,
+      specialCondition,
+      hull,
+      jointNumber,
+      "Test Comment",
+      userInfo,
+      cpjSignOQEData,
+      cpjSignFillerData,
+      handleSubmit
+    );
+
+    joint.executeSign();
+
+    openCloseSignDrawer();
+  };
+
+  const executeKickSign = () => {
+    const cpjSignOQEData = [];
+    const cpjSignFillerData = [];
+    const specialCondition = "NONE";
+
+    cpjRequiredOQEs.map((oqe, index) => {
+      const name = oqe.oqe;
+
+      if (name.startsWith("KICKREASON")) {
+        let value = "";
+        let fillersCollection = [];
+
+        value = document.getElementById(oqe.oqe).value;
+
+        value ? value : (value = " "); //Value cannot be null when inserted into the table.
+        console.log(`Signing ${name}=${value}`);
+
         const oqeRecord = {
           id: {
             name: name,
@@ -388,10 +531,14 @@ export default function SignatureContentCPJ({
       }
     });
 
+    console.log(
+      `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
+    );
+
     const joint = new SignCPJJoint(
       xref,
       xrefSequence,
-      "S", //Sign hard coded for now
+      signatureType,
       currentRouting,
       processType,
       specialCondition,
@@ -403,6 +550,7 @@ export default function SignatureContentCPJ({
       cpjSignFillerData,
       handleSubmit
     );
+
     joint.executeSign();
 
     openCloseSignDrawer();
@@ -463,9 +611,12 @@ export default function SignatureContentCPJ({
       </AppBar>
 
       <Container>
-        <Typography variant="h6" className={classes.title}>
-          Sign for {currentRouting}
+        {getSignRadioOptions()}
+
+        <Typography variant="h6" className={classes.signHeader}>
+          {currentRouting}
         </Typography>
+
         {getOQESignForm()}
         {/* <SignFillers fillersArray = {fillersArray} setFillersArray = {setFillersArray}/> */}
       </Container>

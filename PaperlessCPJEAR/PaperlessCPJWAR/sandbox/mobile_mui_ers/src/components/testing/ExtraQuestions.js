@@ -16,6 +16,7 @@ import TextField from "@material-ui/core/TextField";
 import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
+import SignDropDownInput from "../sign/SignDropDownInput";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -109,6 +110,15 @@ const ExtraQuestions = props => {
           </DialogTitle>
           <DialogContent>
             <DialogContentText>* Indicates required field.</DialogContentText>
+
+            <SignDropDownInput
+              id={"test"}
+              title={"test"}
+              dropdownList={"A, B, C, D"}
+              required={true}
+              dynamicObjectsArray={"TBD"}
+              handleChangeDynamicObjects={null}
+            />
 
             <Typography variant="h6">
               Example 1. Checkbox question with hide/show of textfield entry.
@@ -300,7 +310,8 @@ const ExtraQuestions = props => {
 
             <Typography variant="h6">
               {" "}
-              Example 5. RadioButton Yes/No question during FIT Routing of is Grade A Inspection required.
+              Example 5. RadioButton Yes/No question during FIT Routing of is
+              Grade A Inspection required.
             </Typography>
 
             <FormControl component="fieldset">

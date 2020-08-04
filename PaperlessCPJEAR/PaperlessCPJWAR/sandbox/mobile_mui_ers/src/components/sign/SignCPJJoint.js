@@ -13,11 +13,30 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
+const getSignAction = (signatureType) =>{
+
+  // "Sign", "Partial", "Kick"
+
+  if(signatureType === "Sign"){
+    return "S";
+  }
+  else if(signatureType === "Partial"){
+    return "P";
+  }
+  else if(signatureType === "Kick"){
+    return "K";
+  }
+  else{
+    return "?"   //Should never get here, unless signatureTypes are defined incorrectly.
+  }
+
+}
+
 export default class SignCPJJoint {
   constructor(
     xrefId,
     xrefSeq,
-    action,
+    signatureType,
     routingType,
     processType,
     condition,
@@ -34,7 +53,7 @@ export default class SignCPJJoint {
     // console.log(userInfo);
     this.xrefId = xrefId;
     this.xrefSeq = xrefSeq;
-    this.action = action;
+    this.action = getSignAction(signatureType);
     this.routingType = routingType;
     this.processType = processType;
     this.condition = condition;

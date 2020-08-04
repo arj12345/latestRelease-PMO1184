@@ -2,6 +2,7 @@ import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Radio from "@material-ui/core/Radio";
 import RadioGroup from "@material-ui/core/RadioGroup";
 import React from "react";
+import DetailedOQEInformation from "./DetailedOQEInformation";
 
 export default function SignatureRadioButtons({
   radioButtons,
@@ -9,7 +10,10 @@ export default function SignatureRadioButtons({
   title,
   required,
   dynamicObjectsArray,
-  handleChangeDynamicObjects
+  handleChangeDynamicObjects,
+  oqeDetails,
+  oqeRequired,
+  oqeMaxSize,
 }) {
   const [value1, setValue] = React.useState("No");
 
@@ -49,6 +53,7 @@ export default function SignatureRadioButtons({
             label={radioButton}
           />
         ))}
+      <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired}/>
       </RadioGroup>
     </>
   );

@@ -60,6 +60,8 @@ export default function SignBooleanSingleEntryHideShow({
             name={id}
             label={title}
             fullWidth
+            multiline
+            rows={2}
             onChange={handleBSEObjects}
           />
         ) : null}

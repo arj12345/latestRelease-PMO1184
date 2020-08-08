@@ -26,11 +26,12 @@ const signaturesTableHeader = [
   }
 ];
 
-const getOQEDetails = oqesMap => {
-  return <>
-    <Grid item xs={12}>
-      <Grid container item xs={12} spacing={1}>
-        {oqesMap.map((oqe, index) => (
+const getOQEDetails = signature => {
+  const oqesList = [];
+
+  signature.oqes
+    ? signature.oqes.map((oqe, index) =>
+        oqesList.push(
           <Grid key={index} item xs={3}>
             <RoutingsOQERow
               key={index}
@@ -38,10 +39,75 @@ const getOQEDetails = oqesMap => {
               labelData={oqe.value}
             />
           </Grid>
-        ))}
+        )
+      )
+    : null;
+
+  signature.fillers
+    ? signature.fillers.map((oqe, index) => {
+        const fillerCounter = index + 1;
+
+        oqesList.push(
+          <Grid key={index} item xs={3}>
+            <RoutingsOQERow
+              key={index}
+              label={`Filler ${fillerCounter} MIC`}
+              labelData={oqe.fillerMic}
+            />
+            <RoutingsOQERow
+              key={index}
+              label={`Filler ${fillerCounter} Material Type`}
+              labelData={oqe.fillerMatType}
+            />
+            <RoutingsOQERow
+              key={index}
+              label={`Filler ${fillerCounter} Material Size`}
+              labelData={oqe.fillerMatSize}
+            />
+          </Grid>
+        );
+      })
+    : null;
+
+  return (
+    <>
+      <Grid item xs={12}>
+        <Grid container item xs={12} spacing={1}>
+          {oqesList}
+        </Grid>
       </Grid>
-    </Grid>
-  </>
+    </>
+  );
+};
+
+const getFillerOQEDetails = fillers => {
+  return (
+    <>
+      <Grid item xs={12}>
+        <Grid container item xs={12} spacing={1}>
+          {fillers.map((oqe, index) => (
+            <Grid key={index} item xs={3}>
+              <RoutingsOQERow
+                key={index}
+                label={"Filler MIC"}
+                labelData={oqe.fillerMic}
+              />
+              <RoutingsOQERow
+                key={index}
+                label={"Filler Material Type"}
+                labelData={oqe.fillerMatType}
+              />
+              <RoutingsOQERow
+                key={index}
+                label={"Filler Material Size"}
+                labelData={oqe.fillerMatSize}
+              />
+            </Grid>
+          ))}
+        </Grid>
+      </Grid>
+    </>
+  );
 };
 
 const prepareRows = signaturesMap => {
@@ -50,9 +116,10 @@ const prepareRows = signaturesMap => {
   // console.log("MAP: " + signaturesMap);
 
   signaturesMap.map((signature, index) => {
+    const oqesList = signature ? getOQEDetails(signature) : null;
+    // const fillersList = signature.fillers ? getFillerOQEDetails(signature.fillers) : null;
 
-    const oqesList = signature.oqes ? getOQEDetails(signature.oqes) : null;
-
+    // const oqesPlusFillersList = {oqesList, fillersList}
 
     //Format the date coming from the server from GMT to easier to read local time.
     const formattedDate = convertUTCDateToLocalDate(
@@ -67,7 +134,6 @@ const prepareRows = signaturesMap => {
       badge: signature.signature.badge,
       signType: signature.signature.signType,
       details: oqesList
-
     });
   });
 
@@ -75,7 +141,9 @@ const prepareRows = signaturesMap => {
 };
 
 const convertUTCDateToLocalDate = date => {
-  const localDate = new Date(date.getTime() + date.getTimezoneOffset() * 60 * 1000);
+  const localDate = new Date(
+    date.getTime() + date.getTimezoneOffset() * 60 * 1000
+  );
 
   const offset = date.getTimezoneOffset() / 60;
   const hours = date.getHours();

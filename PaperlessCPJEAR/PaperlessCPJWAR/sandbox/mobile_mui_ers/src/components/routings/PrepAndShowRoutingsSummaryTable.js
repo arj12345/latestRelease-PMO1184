@@ -13,13 +13,9 @@ const routingsSummaryTableHeader = [
     title: "Status",
     field: "status"
   },
-  { 
-    title: "Current Routing", 
-    field: "currentRouting"
-  },
   {
-    title: "Hull",
-    field: "hullNumber"
+    title: "Current Routing",
+    field: "currentRouting"
   }
 ];
 
@@ -27,20 +23,24 @@ const prepareRows = routingsSummaryMap => {
   let routingsSummaryRows = [];
 
   routingsSummaryMap.map((summaryData, index) => {
-
     //Format the date coming from the server from GMT to easier to read local time.
     // const formattedDate = convertUTCDateToLocalDate(
     //   new Date(summaryData.dateTime)
     // );
 
-    console.log(summaryData)
-    routingsSummaryRows.push({
-      key: index,
-      routingType: summaryData.routingType,
-      status: summaryData.status,
-      currentRouting: summaryData.currentRouting,
-      hullNumber: summaryData.hullNumber
-    });
+    // console.log(summaryData);
+
+    const currentRoutingDisplay = summaryData.currentRouting === "Y" ? "Y" : "";
+
+    if (summaryData.activated === "Y") {
+      routingsSummaryRows.push({
+        key: index,
+        routingType: summaryData.routingType,
+        status: summaryData.status,
+        currentRouting: currentRoutingDisplay
+        // hullNumber: summaryData.hullNumber
+      });
+    }
   });
 
   return routingsSummaryRows;

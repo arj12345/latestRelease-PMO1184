@@ -439,11 +439,14 @@ export default function SignatureContentCPJ({
           value = document.getElementById(oqe.oqe).value;
         }
 
-        //If Special Condition field is not empty we need to assign this to stateTransitionCondition if needed.
+        //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
         // For this case we check that the user selected YES in radio option, if so then set condition.
-        if (oqe.additionalRequirements !== null) {
+        if (oqe.condition !== null && oqe.condition !== "NONE") {
+
+          console.log(`Special Condition Found for this routing. Special Condition=${oqe.condition}`)
+          console.log(value)
           if (value === "Yes") {
-            specialCondition = oqe.additionalRequirements;
+            specialCondition = oqe.condition;
           }
         }
 

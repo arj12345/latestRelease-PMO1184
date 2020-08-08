@@ -83,12 +83,14 @@ public class InitializeJointTransaction extends Transaction {
 				RoutingsSummary record = new RoutingsSummary();
 
 				BigDecimal displayOrder = new BigDecimal(routingType.getSequence());
+				
+				String routing = routingType.getRouting_type();
 
 				// Set the PK data for this record
 				recordPK.setXrefId(this.xref);
 				recordPK.setXrefSeq(this.sequence);
 				recordPK.setProcessType(this.processType);
-				recordPK.setRoutingType(routingType.getRouting_type()); // Very important part that sets all the
+				recordPK.setRoutingType(routing); // Very important part that sets all the
 																		// available
 																		// routing types for this type of joint
 				record.setId(recordPK);
@@ -101,7 +103,13 @@ public class InitializeJointTransaction extends Transaction {
 				record.setDetails(routingType.getDisplay_name());
 				record.setCreationDate(new Timestamp(new Date().getTime()));
 				record.setHullNumber(hullNumber);
-				record.setActivated("Y");
+
+				//For P2 Joints the below five routings are defined as initially optional.  Do not activate them until they become routings based on user oqe entries and state transition
+				if (routing.equalsIgnoreCase("REFIT") || routing.equalsIgnoreCase("GRADE A")  || routing.equalsIgnoreCase("BUDDY CHECK") || routing.equalsIgnoreCase("REMOVE INDICATIONS") || routing.equalsIgnoreCase("UNSAT CORRECTED")) {
+					record.setActivated("N");
+				} else {
+					record.setActivated("Y");
+				}
 
 				em.persist(record);
 			}

@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Tuesday-June-16-2020   
+--  File created - Tuesday-August-11-2020   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table SIGNATURE_OQE
@@ -7,7 +7,7 @@
 
   CREATE TABLE "PPLSCPJ"."SIGNATURE_OQE" 
    (	"NAME" VARCHAR2(20 BYTE), 
-	"VALUE" VARCHAR2(20 BYTE), 
+	"VALUE" VARCHAR2(100 BYTE), 
 	"SIGNATURE_ID" NUMBER, 
 	"COUNTER" NUMBER
    ) SEGMENT CREATION IMMEDIATE 
@@ -17,43 +17,6 @@
   TABLESPACE "SYSTEM" ;
 REM INSERTING into PPLSCPJ.SIGNATURE_OQE
 SET DEFINE OFF;
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('test','test',1,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',50,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',50,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',68,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',68,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',69,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',69,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',70,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',70,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',71,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',71,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',72,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',72,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',73,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',73,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',74,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',74,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',77,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',77,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',79,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',79,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',80,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',80,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',83,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',83,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',84,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',84,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',85,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',85,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',86,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',86,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',87,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',87,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',88,2);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',88,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe1','test oqe value',89,1);
-Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe2','test oqe value 2',89,2);
 --------------------------------------------------------
 --  DDL for Index SIGNATURE_OQE_PK
 --------------------------------------------------------
@@ -67,12 +30,12 @@ Insert into PPLSCPJ.SIGNATURE_OQE (NAME,VALUE,SIGNATURE_ID,COUNTER) values ('oqe
 --  Constraints for Table SIGNATURE_OQE
 --------------------------------------------------------
 
+  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("NAME" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("VALUE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("SIGNATURE_ID" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("COUNTER" NOT NULL ENABLE);
   ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" ADD CONSTRAINT "SIGNATURE_OQE_PK" PRIMARY KEY ("NAME", "SIGNATURE_ID")
   USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM"  ENABLE;
-  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("COUNTER" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("SIGNATURE_ID" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("VALUE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" MODIFY ("NAME" NOT NULL ENABLE);

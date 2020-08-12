@@ -79,6 +79,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
             mechJoint={propsData.mechJoint}
             // ebGatherAllData={propsData.ebGatherAllData}
             currentRouting={propsData.currentRoutingCPJ}
+            currentWeldLayer={propsData.currentWeldLayer}
             processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
           />
           {!propsData.xrefLoading && !propsData.pplsLoading ? (
@@ -163,6 +164,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
                   handleSubmit={handleSubmit}
                   nextJob={propsData.nextJob}
                   openCloseSignDrawer={openCloseSignDrawer}
+                  currentWeldLayer={propsData.currentWeldLayer}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}

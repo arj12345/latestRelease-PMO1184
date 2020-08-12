@@ -16,7 +16,8 @@ const SignContentManager = ({
   handleSubmit,
   openCloseSignDrawer,
   nextJob,
-  oqeData
+  oqeData,
+  currentWeldLayer
 }) => {
   const content =
     processType === "P2" ? (
@@ -32,6 +33,7 @@ const SignContentManager = ({
         handleSubmit={handleSubmit}
         nextJob={nextJob}
         openCloseSignDrawer={openCloseSignDrawer}
+        currentWeldLayer={currentWeldLayer}
       />
     ) : (
       <SignatureContent

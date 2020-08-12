@@ -123,7 +123,8 @@ export default function SignatureContentCPJ({
   handleSubmit,
   openCloseSignDrawer,
   nextJob,
-  oqeData
+  oqeData,
+  currentWeldLayer
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -559,6 +560,18 @@ export default function SignatureContentCPJ({
     openCloseSignDrawer();
   };
 
+  const checkForWeldIntOrFinal = () =>{
+
+    if(currentRouting === "WELD INT OR FINAL"){
+      return(
+        <Typography variant="body1" className={classes.signHeader}>
+          {"CURRENT WELD LAYER: " + currentWeldLayer}
+        </Typography>
+      );
+    }
+
+  }
+
   //Gets the proper Textfield based on sign or partial radio selection.
   //Comments are required for Partial Signs but not for Full Signs.
   const getProperComments = value => {
@@ -619,6 +632,8 @@ export default function SignatureContentCPJ({
         <Typography variant="h6" className={classes.signHeader}>
           {currentRouting}
         </Typography>
+        
+        {checkForWeldIntOrFinal()}
 
         {getOQESignForm()}
         {/* <SignFillers fillersArray = {fillersArray} setFillersArray = {setFillersArray}/> */}

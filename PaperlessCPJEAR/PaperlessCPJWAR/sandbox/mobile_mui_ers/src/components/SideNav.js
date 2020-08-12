@@ -140,7 +140,8 @@ export default function SideNav(props) {
   const weldProceduresRef = props.weldProceduresRef;
   const mechJointRef = props.mechJointRef;
   const processType = props.processType;
-  const currentRouting = props.currentRouting
+  const currentRouting = props.currentRouting;
+  const currentWeldLayer = props.currentWeldLayer;
 
   const isOpenArrow = () =>{
     if(open){
@@ -183,7 +184,24 @@ export default function SideNav(props) {
   const isOpenLabels = () =>{
     if(open){
       if(processType === "P2"){
-        return(
+        if(currentRouting === "WELD INT OR FINAL"){
+          return(
+              <div>
+              <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
+      
+              <CustomTwoPieceLabelClosedNav title = "JOINT" info = {jointNum}/>
+      
+              <CustomTwoPieceLabelClosedNav title = "HULL" info = {hull}/>
+      
+              <CustomTwoPieceLabelClosedNav title = "DRAWING / REV" info = {drawingRev}/>
+      
+              <CustomTwoPieceLabelClosedNav title = "CURRENT ROUTING" info = {currentRouting}/>
+
+              <CustomTwoPieceLabelClosedNav title = "CURRENT WELD LAYER" info = {currentWeldLayer}/>
+              </div>);
+        }
+        else{
+          return(
             <div>
             <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
     
@@ -195,6 +213,7 @@ export default function SideNav(props) {
     
             <CustomTwoPieceLabelClosedNav title = "CURRENT ROUTING" info = {currentRouting}/>
             </div>);
+        }
       }
       else{
         return(
@@ -213,7 +232,24 @@ export default function SideNav(props) {
     }
     else{
       if(processType === "P2"){
-        return(
+        if(currentRouting === "WELD INT OR FINAL"){
+          return(
+              <div>
+              <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
+      
+              <CustomTwoPieceLabelClosedNav title = "JOINT" info = {jointNum}/>
+      
+              <CustomTwoPieceLabelClosedNav title = "HULL" info = {hull}/>
+      
+              <CustomTwoPieceLabelClosedNav title = "DRAWING / REV" info = {drawingRev}/>
+      
+              <CustomTwoPieceLabelClosedNav title = "CURRENT ROUTING" info = {currentRouting}/>
+
+              <CustomTwoPieceLabelClosedNav title = "CURRENT WELD LAYER" info = {currentWeldLayer}/>
+              </div>);
+        }
+        else{
+          return(
             <div>
             <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
     
@@ -225,6 +261,7 @@ export default function SideNav(props) {
     
             <CustomTwoPieceLabelClosedNav title = "CURRENT ROUTING" info = {currentRouting}/>
             </div>);
+        }
       }
       else{
         return(

@@ -57,7 +57,8 @@ class App extends React.Component {
       responseCode: "Unknown",
       cpjJoint: null,
       ebGatherAllData: null,
-      currentRoutingCPJ: null
+      currentRoutingCPJ: null,
+      currentWeldLayer: null
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -79,7 +80,17 @@ class App extends React.Component {
     const url = "gatherAllData/" + this.state.xref + "/" + this.state.sequence;
 
     this.loadWebServiceCall(url);
+
+
   };
+
+  getCurrentWeldLayer = () => {
+    
+    const url = "getCurrentWeldLayer/" + this.state.xref + "/" + this.state.sequence;
+
+    this.loadWebServiceCallWeldLayer(url);
+    
+  }
 
   loadWebServiceCall = webServiceURL => {
     this.setState({ pplsLoading: true });
@@ -104,12 +115,39 @@ class App extends React.Component {
 
         //Once response is returned from gatherAllData service, set the current CPJ routing.
         this.setCurrentCPJRouting(response.data.data);
+        
+        if(this.state.currentRoutingCPJ === "WELD INT OR FINAL"){
+          this.getCurrentWeldLayer()
+        }
         this.setState({ pplsLoading: false });
       })
       .catch(function(error) {
         // notify(error.toString(), ERROR);
         console.log(error);
         this.setState({ pplsLoading: false });
+      });
+  };
+
+  loadWebServiceCallWeldLayer = webServiceURL => {
+    const wsURL = "PPLSCPJ/rest/" + webServiceURL;
+
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
+    axios
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(response => {
+        this.setState({ currentWeldLayer: response.data.data });
+        console.log(this.state.currentWeldLayer)
+      })
+      .catch(function(error) {
+        console.log(error);
       });
   };
 
@@ -185,6 +223,7 @@ class App extends React.Component {
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
     //based XREF_ID and XREF_SEQ.
     this.state.sequence ? this.gatherAllDataService() : null;
+
   };
 
   setOQEData = json => {
@@ -289,6 +328,8 @@ class App extends React.Component {
     this.getXREFInformation(xref);
 
     this.fetchMyInfoOQE(xref);
+
+    //this.getCurrentWeldLayer();
 
     // event.preventDefault();
   }

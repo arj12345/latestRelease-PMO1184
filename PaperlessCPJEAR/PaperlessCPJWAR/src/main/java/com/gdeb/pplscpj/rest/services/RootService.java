@@ -37,6 +37,8 @@ public class RootService {
     public static final String INITIALIZE_JOINT = "/initializeJoint";
     public static final String EXECUTE_SIGN = "/executeSign";
     public static final String GET_NEXT_STATE = "/getNextState/{processType}/{routingType}/{action}/{condition}";
+    public static final String GET_CURRENT_WELD_LAYER = "/getCurrentWeldLayer/{xref}/{sequence}";
+    public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -188,6 +190,22 @@ public class RootService {
 	public Response getNextState(@PathParam("processType") String processType, @PathParam("routingType") String routingType, @PathParam("action") String action, @PathParam("condition") String condition ){
 		
 		return resource.getNextState(processType, routingType, action, condition);
+	}
+	
+	@GET
+	@Path(GET_CURRENT_WELD_LAYER)
+	@Produces("application/json")
+	public Response getCurrentWeldLayer(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		
+		return resource.getCurrentWeldLayer(xref, sequence);
+	}
+	
+	@GET
+	@Path(VERIFY_WELDER_COUNT)
+	@Produces("application/json")
+	public Response verifyWelderCount(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("welderCount") String welderCount, @PathParam("currentLayer") String currentLayer){
+		
+		return resource.verifyWelderCount(xref, sequence, welderCount, currentLayer);
 	}
 
 }

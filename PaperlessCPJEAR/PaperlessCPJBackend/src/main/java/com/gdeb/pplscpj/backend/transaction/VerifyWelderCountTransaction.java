@@ -52,7 +52,9 @@ public class VerifyWelderCountTransaction extends Transaction{
 	}
 
 	private String verifyWelderCount(List<RoutingSignature> resultList) {
-		String targetWelderCount = "";
+		Integer signsForCurrentLayer = 0;
+		boolean welderCountMatches = true;
+		boolean isFinalSignForLayer = false;
 		
 		// for each signature record, we need to query the oqe table to get its corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
 		for(RoutingSignature result : resultList) {
@@ -73,17 +75,26 @@ public class VerifyWelderCountTransaction extends Transaction{
 			}
 			
 			// if the layer is equal to the currentLayer we are on, then we need to grab the
-			// welder count off of it, and then we can break out of the loop
+			// welder count off of it
 			if(layer != null && layer.equals(currentLayer)) {
-				targetWelderCount = weldCount;
-				break;
+				signsForCurrentLayer++;
+				// check to make sure the welderCount that was entered matches the welder counts entered for previous signs
+				if(!weldCount.equals(welderCount)) {
+					welderCountMatches = false;
+					break;
+				}
 			}
 			
 		}
-			
-		// check to make sure the welderCount that was entered matches the welder count
-		// from the previous sign on that layer
-		if(targetWelderCount.equals(welderCount)) {
+		// If signs for current layer is 1 less than the welder count.. then we know this is the final sign for this layer.
+		if(signsForCurrentLayer == (Integer.parseInt(welderCount)-1)) {
+			isFinalSignForLayer = true;
+		}
+		
+		if(welderCountMatches==true && isFinalSignForLayer == true) {
+			return "F";
+		}
+		else if(welderCountMatches==true){
 			return "Y";
 		}
 		else {

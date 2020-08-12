@@ -38,7 +38,7 @@ public class RootService {
     public static final String EXECUTE_SIGN = "/executeSign";
     public static final String GET_NEXT_STATE = "/getNextState/{processType}/{routingType}/{action}/{condition}";
     public static final String GET_CURRENT_WELD_LAYER = "/getCurrentWeldLayer/{xref}/{sequence}";
-    public static final String VERIFY_WELDER_COUNT = "/verifyWelderCount/{xref}/{sequence}/{welderCount}/{currentLayer}";
+    public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
 
 	@EJB
 	PPLSCPJLocal resource;

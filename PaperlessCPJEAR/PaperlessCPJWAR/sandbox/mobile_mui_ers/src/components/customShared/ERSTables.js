@@ -56,9 +56,13 @@ const tableIcons = {
   ShowNothing: () => ""
 };
 
-const ERSTables = ({ tableTitle, header, rows, detailsTT }) => {
+const ERSTables = ({ tableTitle, header, rows, detailsTT, sortable, searchable, showToolBar }) => {
 
   const detailsToolTip = detailsTT.toString();
+
+  const sortFlag = sortable ? sortable : false;  //Set Sort flag if passed in as prop else default to false
+  const searchFlag = searchable ? searchable : false;  //Set Search flag if passed in as prop else default to false
+  const toolBarFlag = showToolBar ? showToolBar : false;  //Set Show Tool Bar flag if passed in as prop else default to false.  For Search to appear, this will need to be true.
 
   const getRowDataDetails = rowData => {
     if (rowData.details) {
@@ -80,11 +84,11 @@ const ERSTables = ({ tableTitle, header, rows, detailsTT }) => {
       data={rows}
       options={{
         paging: false,
-        toolbar: true,
+        toolbar: toolBarFlag,
         showTitle: false,
         draggable: false,
-        sorting: true,
-        search: true
+        sorting: sortFlag,
+        search: searchFlag
       }}
       detailPanel={[
         rowData =>

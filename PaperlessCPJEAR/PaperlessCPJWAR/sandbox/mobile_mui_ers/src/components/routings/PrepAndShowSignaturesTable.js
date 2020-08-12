@@ -69,41 +69,19 @@ const getOQEDetails = signature => {
       })
     : null;
 
+  // console.log(
+  //   `Routing Type=${signature.signature.routingType} OQE List Size=${oqesList.length}`
+  // );
+
+  if (oqesList.length === 0) {
+    return null;
+  }
+
   return (
     <>
       <Grid item xs={12}>
         <Grid container item xs={12} spacing={1}>
           {oqesList}
-        </Grid>
-      </Grid>
-    </>
-  );
-};
-
-const getFillerOQEDetails = fillers => {
-  return (
-    <>
-      <Grid item xs={12}>
-        <Grid container item xs={12} spacing={1}>
-          {fillers.map((oqe, index) => (
-            <Grid key={index} item xs={3}>
-              <RoutingsOQERow
-                key={index}
-                label={"Filler MIC"}
-                labelData={oqe.fillerMic}
-              />
-              <RoutingsOQERow
-                key={index}
-                label={"Filler Material Type"}
-                labelData={oqe.fillerMatType}
-              />
-              <RoutingsOQERow
-                key={index}
-                label={"Filler Material Size"}
-                labelData={oqe.fillerMatSize}
-              />
-            </Grid>
-          ))}
         </Grid>
       </Grid>
     </>
@@ -117,9 +95,6 @@ const prepareRows = signaturesMap => {
 
   signaturesMap.map((signature, index) => {
     const oqesList = signature ? getOQEDetails(signature) : null;
-    // const fillersList = signature.fillers ? getFillerOQEDetails(signature.fillers) : null;
-
-    // const oqesPlusFillersList = {oqesList, fillersList}
 
     //Format the date coming from the server from GMT to easier to read local time.
     const formattedDate = convertUTCDateToLocalDate(
@@ -163,6 +138,9 @@ const PrepAndShowSignaturesTable = ({ signatures }) => {
         header={signaturesTableHeader}
         rows={rows}
         detailsTT="Show Details Objective Quality Evidence"
+        sortable={true}
+        searchable={true}
+        showToolBar={true}
       />
     </>
   );

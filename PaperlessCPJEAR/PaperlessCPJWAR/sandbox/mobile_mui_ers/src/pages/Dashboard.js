@@ -1,4 +1,10 @@
-import { Box, CircularProgress, Container, Toolbar } from "@material-ui/core/";
+import {
+  Box,
+  CircularProgress,
+  Container,
+  Toolbar,
+  Grid
+} from "@material-ui/core/";
 import Home from "@material-ui/icons/Home";
 import React, { useRef, useState } from "react";
 import { Link, useHistory } from "react-router-dom";
@@ -53,7 +59,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
     );
   }
 
-  if (!propsData.xref && !propsData.xrefLoading && !propsData.pplsLoading ) {
+  if (!propsData.xref && !propsData.xrefLoading && !propsData.pplsLoading) {
     // alert("XREF Reload: " + xrefReload)
     history.push("/Home");
   }
@@ -88,21 +94,30 @@ export default function Dashboard({ propsData, handleSubmit }) {
               maxWidth={false}
               style={{ marginRight: "40px" }}
             >
-              <>
-                <Signatures
-                  xref={propsData.xref}
-                  xrefSequence={propsData.sequence}
-                  processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
-                  currentRouting={propsData.currentRoutingCPJ}
-                />
-              </>
-              <div>
-                {propsData.ebGatherAllData ? (
-                  <RoutingsSummary
-                    routingsSummary={propsData.ebGatherAllData.routingsSummary}
-                  />
-                ) : null}
-              </div>
+              {/* <Grid container spacing={spacing} style={{ paddingTop: "5%" }}> */}
+              <Grid container spacing={3}>
+                <Grid item xs={8}>
+                  <>
+                    <Signatures
+                      xref={propsData.xref}
+                      xrefSequence={propsData.sequence}
+                      processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                      currentRouting={propsData.currentRoutingCPJ}
+                    />
+                  </>
+                </Grid>
+                <Grid item xs={4}>
+                  <div>
+                    {propsData.ebGatherAllData ? (
+                      <RoutingsSummary
+                        routingsSummary={
+                          propsData.ebGatherAllData.routingsSummary
+                        }
+                      />
+                    ) : null}
+                  </div>
+                </Grid>
+              </Grid>
               <div ref={infoRef}>
                 <Information
                   Info={propsData.Info}

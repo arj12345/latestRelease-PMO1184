@@ -21,12 +21,12 @@ const theme = createMuiTheme({});
 
 theme.overrides = {
   MuiInput: {
-    root:{
-      '&:after': {
-        borderBottomColor: '#3498db !important',
+    root: {
+      "&:after": {
+        borderBottomColor: "#3498db !important"
       }
     }
-  },
+  }
 };
 
 const tableIcons = {
@@ -56,18 +56,32 @@ const tableIcons = {
   ShowNothing: () => ""
 };
 
-const ERSTables = ({ tableTitle, header, rows, detailsTT, sortable, searchable, showToolBar }) => {
-
+const ERSTables = ({
+  tableTitle,
+  header,
+  rows,
+  detailsTT,
+  sortable,
+  searchable,
+  showToolBar
+}) => {
   const detailsToolTip = detailsTT.toString();
 
-  const sortFlag = sortable ? sortable : false;  //Set Sort flag if passed in as prop else default to false
-  const searchFlag = searchable ? searchable : false;  //Set Search flag if passed in as prop else default to false
-  const toolBarFlag = showToolBar ? showToolBar : false;  //Set Show Tool Bar flag if passed in as prop else default to false.  For Search to appear, this will need to be true.
+  const sortFlag = sortable ? sortable : false; //Set Sort flag if passed in as prop else default to false
+  const searchFlag = searchable ? searchable : false; //Set Search flag if passed in as prop else default to false
+  const toolBarFlag = showToolBar ? showToolBar : false; //Set Show Tool Bar flag if passed in as prop else default to false.  For Search to appear, this will need to be true.
 
   const getRowDataDetails = rowData => {
     if (rowData.details) {
       return <div>{rowData.details}</div>;
     } else return null;
+  };
+
+  const getRowColor = rowData => {
+    // console.log(`RowData ${rowData.currentRouting}`);
+    if (rowData.currentRouting === "Y") {
+      return "#55efc4"   //Light Greenish Blue
+    }
   };
 
   const enableDisableDetailsPanel = rowData => {
@@ -76,35 +90,40 @@ const ERSTables = ({ tableTitle, header, rows, detailsTT, sortable, searchable, 
 
   return (
     <div>
-    <MuiThemeProvider theme={theme}>
-    <MaterialTable
-      icons={tableIcons}
-      title={tableTitle}
-      columns={header}
-      data={rows}
-      options={{
-        paging: false,
-        toolbar: toolBarFlag,
-        showTitle: false,
-        draggable: false,
-        sorting: sortFlag,
-        search: searchFlag
-      }}
-      detailPanel={[
-        rowData =>
-          rowData.details
-            ? {
-                tooltip: detailsToolTip,
-                render: () => getRowDataDetails(rowData)
-              }
-            : {
-                icon: tableIcons.ShowNothing, //Hide the OQE Details Icon if there are zero OQE associated with this row.
-                disabled: true, //Probably not needed anymore now that we are hiding the icon.
-                render: () => null //Required for details Panel else things go Kaboom!!
-              }
-      ]}
-    />
-    </MuiThemeProvider>
+      <MuiThemeProvider theme={theme}>
+        <MaterialTable
+          icons={tableIcons}
+          title={tableTitle}
+          columns={header}
+          data={rows}
+          options={{
+            paging: false,
+            toolbar: toolBarFlag,
+            showTitle: false,
+            draggable: false,
+            sorting: sortFlag,
+            search: searchFlag,
+            rowStyle: rowData => ({
+              backgroundColor: getRowColor(rowData) //Turqoise
+              // backgroundColor: '#1abc9c',   //Turqoise
+              // backgroundColor: '#55efc4',   //Light Greenish Blue
+            })
+          }}
+          detailPanel={[
+            rowData =>
+              rowData.details
+                ? {
+                    tooltip: detailsToolTip,
+                    render: () => getRowDataDetails(rowData)
+                  }
+                : {
+                    icon: tableIcons.ShowNothing, //Hide the OQE Details Icon if there are zero OQE associated with this row.
+                    disabled: true, //Probably not needed anymore now that we are hiding the icon.
+                    render: () => null //Required for details Panel else things go Kaboom!!
+                  }
+          ]}
+        />
+      </MuiThemeProvider>
     </div>
   );
 };

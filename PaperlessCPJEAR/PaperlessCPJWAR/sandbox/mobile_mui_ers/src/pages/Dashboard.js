@@ -97,17 +97,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
             >
               {/* <Grid container spacing={spacing} style={{ paddingTop: "5%" }}> */}
               <Grid container spacing={3}>
-                <Grid item xs={8}>
-                  <>
-                    <Signatures
-                      xref={propsData.xref}
-                      xrefSequence={propsData.sequence}
-                      processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
-                      currentRouting={propsData.currentRoutingCPJ}
-                    />
-                  </>
-                </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={3}>
                   <div>
                     {propsData.ebGatherAllData ? (
                       <RoutingsSummary
@@ -117,6 +107,16 @@ export default function Dashboard({ propsData, handleSubmit }) {
                       />
                     ) : null}
                   </div>
+                </Grid>
+                <Grid item xs={9}>
+                  <>
+                    <Signatures
+                      xref={propsData.xref}
+                      xrefSequence={propsData.sequence}
+                      processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                      currentRouting={propsData.currentRoutingCPJ}
+                    />
+                  </>
                 </Grid>
               </Grid>
               <div ref={infoRef}>

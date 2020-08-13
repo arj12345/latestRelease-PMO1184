@@ -43,24 +43,26 @@ const getOQEDetails = signature => {
       )
     : null;
 
+  let keyIndexCounter = 1000;
+
   signature.fillers
     ? signature.fillers.map((oqe, index) => {
         const fillerCounter = index + 1;
-
+        keyIndexCounter = keyIndexCounter + 10;  //Used to generate a unique key for react mapping and avoid react unique key warning message.
         oqesList.push(
-          <Grid key={index} item xs={3}>
+          <Grid key={keyIndexCounter} item xs={3}>
             <RoutingsOQERow
-              key={index}
+              key={keyIndexCounter + 1}
               label={`Filler ${fillerCounter} MIC`}
               labelData={oqe.fillerMic}
             />
             <RoutingsOQERow
-              key={index}
+              key={keyIndexCounter + 2}
               label={`Filler ${fillerCounter} Material Type`}
               labelData={oqe.fillerMatType}
             />
             <RoutingsOQERow
-              key={index}
+              key={keyIndexCounter + 3}
               label={`Filler ${fillerCounter} Material Size`}
               labelData={oqe.fillerMatSize}
             />

@@ -22,6 +22,12 @@ import SignFillers from "./SignFillers";
 import Radio from "@material-ui/core/Radio";
 import RadioGroup from "@material-ui/core/RadioGroup";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
+import notify, { ERROR } from "../alerts/notifier";
+import Dialog from "@material-ui/core/Dialog";
+import DialogActions from "@material-ui/core/DialogActions";
+import DialogContent from "@material-ui/core/DialogContent";
+import DialogTitle from "@material-ui/core/DialogTitle";
+import CustomButton from "../customShared/CustomButton";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -142,6 +148,10 @@ export default function SignatureContentCPJ({
   const [open, setOpen] = React.useState(true);
   const [value, setValue] = React.useState("Sign");
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
+  const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
+  const [finalLayerAnswer, setFinalLayerAnswer] = React.useState("FINAL_LAYER_NO");
+
+  console.log(finalLayerAnswer)
 
   const handleChangeDynamicObjects = event => {
     const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
@@ -171,6 +181,22 @@ export default function SignatureContentCPJ({
   const clearTextField = componentID => {
     booleanSingleEntry[componentID] = null;
   };
+
+  const setAnswerYes = () => {
+
+    setFinalLayerAnswer("FINAL_LAYER_YES");
+    setOpenFinalLayer(false);
+    executeRegularSign();
+
+  }
+
+  const setAnswerNo = () => {
+
+    setFinalLayerAnswer("FINAL_LAYER_NO");
+    setOpenFinalLayer(false);
+    executeRegularSign();
+
+  }
 
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
@@ -231,6 +257,77 @@ export default function SignatureContentCPJ({
       })
       .catch(function(error) {
         console.log(error);
+      });
+  };
+
+  const verifyWelderCountWebService = (welderCount) => {
+    const wsURL = `PPLSCPJ/rest/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentLayer}`;
+
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
+    axios
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(response => {
+        const res = response.data.data;
+
+        // If response is N then the welder counts do not match up
+        if(res === "N"){
+          notify("The welder count you entered does not match up with previous entries for this layer.", ERROR);
+          return "N"
+        }
+        // If response is Y then the welder counts do match up, but this IS NOT the final sign for this layer
+        else if(res === "Y"){
+          return "Y"
+        }
+        // If response is F then the welder counts do match up, and this IS the final sign for this layer
+        else if (res === "F"){
+          return "F"
+        }
+      })
+      .catch(function(error) {
+        notify(error.toString(), ERROR);
+        console.log(error);
+        return "N"
+      });
+  };
+
+  const verifyLayerAndWelderCountWebService = (welderCount) => {
+    const wsURL = `PPLSCPJ/rest/getCurrentWeldLayer/${xref}/${xrefSequence}`;
+
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
+    axios
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(response => {
+        const res = response.data.data;
+
+        if(currentWeldLayer === res){
+          const response = verifyWelderCountWebService(welderCount)
+          return response
+        }
+        else{
+          notify("The weld layer you are signing for does not match up with current layer in the database.", ERROR);
+          return "N"
+        }
+      })
+      .catch(function(error) {
+        notify(error.toString(), ERROR);
+        console.log(error);
+        return "N"
       });
   };
 
@@ -404,9 +501,47 @@ export default function SignatureContentCPJ({
     return displayOQE;
   };
 
+  const getWelderCount = () =>{
+    const welderCount = ""
+    cpjRequiredOQEs.map((oqe, index) => {
+      const name = oqe.oqe;
+
+      if (name === "WELDER_COUNT") {
+
+        welderCount = document.getElementById(name).value;
+
+      }
+    });
+
+    return welderCount
+  }
+
+  const executeWeldSign = () => {
+    welderCount = getWelderCount()
+
+    //verify that current layer in UI is same layer being signed for (in case someone at another computer signs without the other knowing)
+      //verify the welder count and check if it is final layer
+      const response = verifyLayerAndWelderCountWebService(welderCount)
+
+      if(response === "F"){
+        // SHOW DIALOG ASKING IF THIS IS FINAL LAYER, the onClick for the YES or NO buttons will then
+        // call the executeRegularSign(), we do this so that the is final layer question can be answered
+        // before executing the sign
+        setOpenFinalLayer(true)
+      }
+      else if(response === "Y"){
+        executeRegularSign();
+      }
+  }
+
   const executeSign = () => {
     if (signatureType === "Sign") {
-      executeRegularSign();
+      if(currentRouting === "WELD INT OR FINAL"){
+        executeWeldSign()
+      }
+      else{
+        executeRegularSign();
+      }
     } else if (signatureType === "Kick") {
       executeKickSign();
     }
@@ -415,6 +550,7 @@ export default function SignatureContentCPJ({
   const executeRegularSign = () => {
     const cpjSignOQEData = [];
     const cpjSignFillerData = [];
+    const welderCount = ""; //used only for WELD INT OR FINAL routing
 
     let specialCondition = "NONE";
 
@@ -425,6 +561,7 @@ export default function SignatureContentCPJ({
       if (!name.startsWith("KICKREASON")) {
         let value = "";
         let fillersCollection = [];
+        
 
         if (dynamicObjectsArray[name] && oqe.displayType === "BOOLEAN") {
           value = dynamicObjectsArray[name];
@@ -484,6 +621,19 @@ export default function SignatureContentCPJ({
       }
     });
 
+    // If we are on WELD INT OR FINAL, we need to add the weld layer to the oqes
+    if(currentRouting === "WELD INT OR FINAL"){
+      const weldLayerOqeRecord = {
+          id:{
+            name: "WELD_LAYER",
+            signatureId: 0
+          },
+          counter: cpjSignOQEData.length + 1,
+          value: currentWeldLayer
+      };
+      cpjSignOQEData.push(weldLayerOqeRecord)
+    }
+
     const joint = new SignCPJJoint(
       xref,
       xrefSequence,
@@ -500,9 +650,17 @@ export default function SignatureContentCPJ({
       handleSubmit
     );
 
+    if(currentRouting === "WELD INT OR FINAL"){
+      if(finalLayerAnswer!=""){
+        joint.condition = finalLayerAnswer
+      }
+    }
+
     joint.executeSign();
 
     openCloseSignDrawer();
+
+
   };
 
   const executeKickSign = () => {
@@ -555,9 +713,11 @@ export default function SignatureContentCPJ({
       handleSubmit
     );
 
+
     joint.executeSign();
 
     openCloseSignDrawer();
+
   };
 
   const checkForWeldIntOrFinal = () =>{
@@ -638,6 +798,32 @@ export default function SignatureContentCPJ({
         {getOQESignForm()}
         {/* <SignFillers fillersArray = {fillersArray} setFillersArray = {setFillersArray}/> */}
       </Container>
+{/* <FinalLayerDialog yesFunction={() => setAnswerYes()} noFunction={() => setAnswerNo()}/> */}
+      {openFinalLayer === true ? (
+        
+        <Dialog
+          open={openFinalLayer}
+          //onClose={handleClose}
+          disableBackdropClick={true}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogTitle id="form-dialog-title">
+            Is this the final weld layer?
+          </DialogTitle>
+          <DialogContent className={classes.root}>
+
+            <CustomButton text="Yes" onClick={() => setAnswerYes()} />
+
+            <CustomButton text="No" onClick={() => setAnswerNo()} />
+
+          </DialogContent>
+          <DialogActions>
+
+          </DialogActions>
+        </Dialog>
+          
+          ) 
+      : null}
     </div>
   );
 }

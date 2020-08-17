@@ -149,9 +149,6 @@ export default function SignatureContentCPJ({
   const [value, setValue] = React.useState("Sign");
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
-  const [finalLayerAnswer, setFinalLayerAnswer] = React.useState("FINAL_LAYER_NO");
-
-  console.log(finalLayerAnswer)
 
   const handleChangeDynamicObjects = event => {
     const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
@@ -183,19 +180,13 @@ export default function SignatureContentCPJ({
   };
 
   const setAnswerYes = () => {
-
-    setFinalLayerAnswer("FINAL_LAYER_YES");
     setOpenFinalLayer(false);
-    executeRegularSign();
-
+    executeRegularSign("FINAL_LAYER_YES");
   }
 
   const setAnswerNo = () => {
-
-    setFinalLayerAnswer("FINAL_LAYER_NO");
     setOpenFinalLayer(false);
     executeRegularSign();
-
   }
 
   // Similar to componentDidMount and componentDidUpdate:
@@ -261,7 +252,7 @@ export default function SignatureContentCPJ({
   };
 
   const verifyWelderCountWebService = (welderCount) => {
-    const wsURL = `PPLSCPJ/rest/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentLayer}`;
+    const wsURL = `PPLSCPJ/rest/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -277,24 +268,23 @@ export default function SignatureContentCPJ({
       .then(response => {
         const res = response.data.data;
 
+
         // If response is N then the welder counts do not match up
         if(res === "N"){
           notify("The welder count you entered does not match up with previous entries for this layer.", ERROR);
-          return "N"
         }
         // If response is Y then the welder counts do match up, but this IS NOT the final sign for this layer
         else if(res === "Y"){
-          return "Y"
+          executeRegularSign();
         }
         // If response is F then the welder counts do match up, and this IS the final sign for this layer
         else if (res === "F"){
-          return "F"
+          setOpenFinalLayer(true)
         }
       })
       .catch(function(error) {
         notify(error.toString(), ERROR);
         console.log(error);
-        return "N"
       });
   };
 
@@ -316,18 +306,15 @@ export default function SignatureContentCPJ({
         const res = response.data.data;
 
         if(currentWeldLayer === res){
-          const response = verifyWelderCountWebService(welderCount)
-          return response
+          verifyWelderCountWebService(welderCount)
         }
         else{
           notify("The weld layer you are signing for does not match up with current layer in the database.", ERROR);
-          return "N"
         }
       })
       .catch(function(error) {
         notify(error.toString(), ERROR);
         console.log(error);
-        return "N"
       });
   };
 
@@ -502,7 +489,7 @@ export default function SignatureContentCPJ({
   };
 
   const getWelderCount = () =>{
-    const welderCount = ""
+    let welderCount = ""
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
 
@@ -517,21 +504,11 @@ export default function SignatureContentCPJ({
   }
 
   const executeWeldSign = () => {
-    welderCount = getWelderCount()
+      const welderCount = getWelderCount()
 
-    //verify that current layer in UI is same layer being signed for (in case someone at another computer signs without the other knowing)
+      //verify that current layer in UI is same layer being signed for (in case someone at another computer signs without the other knowing)
       //verify the welder count and check if it is final layer
-      const response = verifyLayerAndWelderCountWebService(welderCount)
-
-      if(response === "F"){
-        // SHOW DIALOG ASKING IF THIS IS FINAL LAYER, the onClick for the YES or NO buttons will then
-        // call the executeRegularSign(), we do this so that the is final layer question can be answered
-        // before executing the sign
-        setOpenFinalLayer(true)
-      }
-      else if(response === "Y"){
-        executeRegularSign();
-      }
+      verifyLayerAndWelderCountWebService(welderCount)
   }
 
   const executeSign = () => {
@@ -547,10 +524,10 @@ export default function SignatureContentCPJ({
     }
   };
 
-  const executeRegularSign = () => {
+  const executeRegularSign = (finalLayer) => {
     const cpjSignOQEData = [];
     const cpjSignFillerData = [];
-    const welderCount = ""; //used only for WELD INT OR FINAL routing
+
 
     let specialCondition = "NONE";
 
@@ -632,6 +609,14 @@ export default function SignatureContentCPJ({
           value: currentWeldLayer
       };
       cpjSignOQEData.push(weldLayerOqeRecord)
+
+      
+      if(!finalLayer){
+        specialCondition = "FINAL_LAYER_NO"
+      }
+      else{
+        specialCondition = finalLayer
+      }
     }
 
     const joint = new SignCPJJoint(
@@ -650,11 +635,7 @@ export default function SignatureContentCPJ({
       handleSubmit
     );
 
-    if(currentRouting === "WELD INT OR FINAL"){
-      if(finalLayerAnswer!=""){
-        joint.condition = finalLayerAnswer
-      }
-    }
+    
 
     joint.executeSign();
 

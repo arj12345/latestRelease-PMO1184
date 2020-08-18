@@ -1,0 +1,157 @@
+import React from "react";
+import AdminUpdateTable from "./AdminUpdateTable";
+import { Grid } from "@material-ui/core/";
+import RoutingsOQERow from "../routings/RoutingsOQERow";
+
+const propTypes = {};
+const defaultProps = {};
+
+const signaturesTableHeader = [
+  {
+    title: "Routing",
+    field: "routingType"
+  },
+  {
+    title: "Sign Type",
+    field: "signType"
+  },
+  { title: "Date Signed", field: "dateTime" },
+  {
+    title: "User",
+    field: "username"
+  },
+  {
+    title: "Badge",
+    field: "badge"
+  }
+];
+
+const getOQEDetails = signature => {
+  const oqesList = [];
+
+  signature.oqes
+    ? signature.oqes.map((oqe, index) =>
+        oqesList.push(
+          <Grid key={index} item xs={3}>
+            <RoutingsOQERow
+              key={index}
+              label={oqe.id.name}
+              labelData={oqe.value}
+            />
+          </Grid>
+        )
+      )
+    : null;
+
+  let keyIndexCounter = 1000;
+
+  signature.fillers
+    ? signature.fillers.map((oqe, index) => {
+        const fillerCounter = index + 1;
+        keyIndexCounter = keyIndexCounter + 10;  //Used to generate a unique key for react mapping and avoid react unique key warning message.
+        oqesList.push(
+          <Grid key={keyIndexCounter} item xs={3}>
+            <RoutingsOQERow
+              key={keyIndexCounter + 1}
+              label={`Filler ${fillerCounter} MIC`}
+              labelData={oqe.fillerMic}
+            />
+            <RoutingsOQERow
+              key={keyIndexCounter + 2}
+              label={`Filler ${fillerCounter} Material Type`}
+              labelData={oqe.fillerMatType}
+            />
+            <RoutingsOQERow
+              key={keyIndexCounter + 3}
+              label={`Filler ${fillerCounter} Material Size`}
+              labelData={oqe.fillerMatSize}
+            />
+          </Grid>
+        );
+      })
+    : null;
+
+  // console.log(
+  //   `Routing Type=${signature.signature.routingType} OQE List Size=${oqesList.length}`
+  // );
+
+  if (oqesList.length === 0) {
+    return null;
+  }
+
+  return (
+    <>
+      <Grid item xs={12}>
+        <Grid container item xs={12} spacing={1}>
+          {oqesList}
+        </Grid>
+      </Grid>
+    </>
+  );
+};
+
+const prepareRows = signaturesMap => {
+  let signatureRows = [];
+
+  // console.log("MAP: " + signaturesMap);
+
+  signaturesMap.map((signature, index) => {
+    const oqesList = signature ? getOQEDetails(signature) : null;
+
+    //Format the date coming from the server from GMT to easier to read local time.
+    const formattedDate = convertUTCDateToLocalDate(
+      new Date(signature.signature.dateTime)
+    );
+
+    signatureRows.push({
+      key: index,
+      username: signature.signature.username,
+      routingType: signature.signature.routingType,
+      dateTime: formattedDate,
+      badge: signature.signature.badge,
+      signType: signature.signature.signType,
+      details: oqesList
+    });
+  });
+
+  return signatureRows;
+};
+
+const convertUTCDateToLocalDate = date => {
+  const localDate = new Date(
+    date.getTime() + date.getTimezoneOffset() * 60 * 1000
+  );
+
+  const offset = date.getTimezoneOffset() / 60;
+  const hours = date.getHours();
+
+  localDate.setHours(hours + offset);
+
+  return localDate.toLocaleString();
+};
+
+const PrepAndShowAdminUpdateTable = ({ signatures,  updateRecordToKick, updateRecordToPrev, updateIgnoreRecord}) => {
+  const rows = prepareRows(signatures);
+
+  return (
+    <>
+      <AdminUpdateTable
+        tableTitle="Signatures"
+        header={signaturesTableHeader}
+        rows={rows}
+        detailsTT="Show Details Objective Quality Evidence"
+        sortable={false}
+        searchable={false}
+        showToolBar={false}
+        updateRecordToKick={updateRecordToKick}
+        updateRecordToPrev={updateRecordToPrev}
+        updateIgnoreRecord={updateIgnoreRecord}
+      />
+    </>
+  );
+};
+
+PrepAndShowAdminUpdateTable.propTypes = propTypes;
+PrepAndShowAdminUpdateTable.defaultProps = defaultProps;
+
+export default PrepAndShowAdminUpdateTable;

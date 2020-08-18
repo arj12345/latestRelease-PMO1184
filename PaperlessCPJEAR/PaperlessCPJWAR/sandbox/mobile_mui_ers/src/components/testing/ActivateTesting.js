@@ -17,6 +17,7 @@ import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
 import ExtraQuestions from "./ExtraQuestions";
 import { useHistory } from "react-router-dom";
+import AdminUpdateActions from "../adminUpdate/AdminUpdateActions";
 
 
 const useStyles = makeStyles(theme => ({
@@ -141,6 +142,7 @@ const ActivateTesting = () => {
           onClose={handleClose}
           aria-labelledby="form-dialog-title"
         >
+        <AdminUpdateActions/>
         <ExtraQuestions />
           <DialogTitle id="form-dialog-title">Web Services</DialogTitle>
           <DialogContent>

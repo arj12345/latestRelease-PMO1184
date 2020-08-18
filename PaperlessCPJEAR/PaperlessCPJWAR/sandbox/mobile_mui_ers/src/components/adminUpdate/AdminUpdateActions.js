@@ -1,0 +1,91 @@
+import FormControl from "@material-ui/core/FormControl";
+import InputLabel from "@material-ui/core/InputLabel";
+import MenuItem from "@material-ui/core/MenuItem";
+import Grid from "@material-ui/core/Grid";
+import Select from "@material-ui/core/Select";
+import { makeStyles } from "@material-ui/core/styles";
+import React from "react";
+import Check from "@material-ui/icons/Check";
+import KeyboardBackspace from "@material-ui/icons/KeyboardBackspace";
+
+const useStyles = makeStyles(theme => ({
+  formControl: {
+    margin: theme.spacing(0.2),
+    minWidth: 200
+  },
+  selectEmpty: {
+    marginTop: theme.spacing(2)
+  }
+}));
+
+const AdminUpdateActions = ({
+  rowData,
+  updateRecordToKick,
+  updateRecordToPrev,
+  updateIgnoreRecord
+}) => {
+  const classes = useStyles();
+  const [selection, setSelection] = React.useState("IGNORE");
+
+  const handleChange = event => {
+    console.log(
+      `Setting data on row ${rowData.key} Routing Type: ${rowData.routingType}`
+    );
+    setSelection(event.target.value);
+
+    const choice = event.target.value;
+    console.log(choice);
+
+    if (choice === "KICK") {
+      updateRecordToKick(rowData);
+    } else if (choice === "PREV") {
+      updateRecordToPrev(rowData);
+    } else if(choice === "IGNORE"){
+      updateIgnoreRecord(rowData);
+    }
+  };
+
+  const getPrevOrKickIcon = () => {
+    if (selection === "KICK") {
+      return (
+        <KeyboardBackspace
+          fontSize="large"
+          style={{ color: "#c0392b", padding: "15px" }}
+        /> //Pomegranate Colored Kick icon
+      );
+    } else if (selection === "PREV") {
+      return (
+        <Check fontSize="large" style={{ color: "#2ecc71", padding: "15px" }} />
+      ); //Colore the Prev Icon Emerald
+    } else {
+      return null; //Ignore and don't show any icons
+    }
+  };
+
+  return (
+    <>
+      <FormControl className={classes.formControl}>
+        <Grid container>
+          <Grid item>
+            <InputLabel id="admin-update-actions-label">
+              Select Prev or Kick.
+            </InputLabel>
+            <Select
+              labelId="admin-update-actions-label"
+              id="admin-update-actions"
+              value={selection}
+              onChange={handleChange}
+            >
+              <MenuItem value={"IGNORE"}>Ignore</MenuItem>
+              <MenuItem value={"PREV"}>Prev</MenuItem>
+              <MenuItem value={"KICK"}>Kick</MenuItem>
+            </Select>
+          </Grid>
+          <Grid item>{getPrevOrKickIcon()}</Grid>
+        </Grid>
+      </FormControl>
+    </>
+  );
+};
+
+export default AdminUpdateActions;

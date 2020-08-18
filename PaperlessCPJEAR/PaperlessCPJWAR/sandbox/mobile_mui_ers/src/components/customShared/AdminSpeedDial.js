@@ -9,6 +9,7 @@ import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
 import CPJJoint from "./CPJJoint";
 import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "../../Constants";
+import AdminUpdateUI from "../adminUpdate/AdminUpdateUI";
 
 const useStyles = makeStyles(theme => ({
   speedDial: {
@@ -59,7 +60,7 @@ const AdminSpeedDial = ({
   function handleClick(e, operation) {
     e.preventDefault();
     if (operation == "AU") {
-      alert("Admin Update Selected!");
+      // alert("Admin Update Selected!");
     } else if (operation == "CC") {
       alert("Cut Chit Selected");
     } else if (operation == "UWP") {
@@ -73,20 +74,20 @@ const AdminSpeedDial = ({
   const determineActions = () => {
     if(currentRoutingCPJ === INITIAL_CPJ_ROUTING){
       actions = [
-        { icon: <SupervisorAccount />, name: "Admin Update", operation: "AU" },
+        { icon: <AdminUpdateUI xref={xref} xrefSequence={xrefSequence} processType={processType} currentRouting={currentRoutingCPJ}/>, name: "Admin Update", operation: "AU" },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
         { icon: <DeviceHub />, name: "Initialize Joint", operation: "UWP" }
       ];
     }
     else if(currentRoutingCPJ === FINAL_CPJ_ROUTING){
       actions = [
-        { icon: <SupervisorAccount />, name: "Admin Update", operation: "AU" },
+        { icon: <AdminUpdateUI xref={xref} xrefSequence={xrefSequence} processType={processType} currentRouting={currentRoutingCPJ}/>, name: "Admin Update", operation: "AU" },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
       ];
     }
     else{
       actions = [
-        { icon: <SupervisorAccount />, name: "Admin Update", operation: "AU" },
+        { icon: <AdminUpdateUI xref={xref} xrefSequence={xrefSequence} processType={processType} currentRouting={currentRoutingCPJ}/>, name: "Admin Update", operation: "AU" },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
         { icon: <DeviceHub />, name: "Update Weld Procedures", operation: "UWP" }
       ];

@@ -83,14 +83,14 @@ const AdminUpdateTable = ({
     } else return null;
   };
 
-  const getRowColor = rowData => {
-    // console.log(`RowData ${rowData.currentRouting}`);
-    if (rowData.auStatus === "K") {
-      return "#55efc4"; //Light Greenish Blue
-    } else if (rowData.auStatus === "P") {
-      return "#1abc9c"; //Light Greenish Blue
-    }
-  };
+  // const getRowColor = rowData => {
+  //   // console.log(`RowData ${rowData.currentRouting}`);
+  //   if (rowData.auStatus === "K") {
+  //     return "#55efc4"; //Light Greenish Blue
+  //   } else if (rowData.auStatus === "P") {
+  //     return "#1abc9c"; //Light Greenish Blue
+  //   }
+  // };
 
   return (
     <div>
@@ -122,9 +122,9 @@ const AdminUpdateTable = ({
             sorting: sortFlag,
             search: searchFlag,
             actionsColumnIndex: -1,
-            rowStyle: rowData => ({
-              backgroundColor: getRowColor(rowData) //Turqoise
-            })
+            // rowStyle: rowData => ({
+            //   backgroundColor: getRowColor(rowData) //Turqoise
+            // })
           }}
           detailPanel={[
             rowData =>

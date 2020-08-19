@@ -48,7 +48,7 @@ const getOQEDetails = signature => {
   signature.fillers
     ? signature.fillers.map((oqe, index) => {
         const fillerCounter = index + 1;
-        keyIndexCounter = keyIndexCounter + 10;  //Used to generate a unique key for react mapping and avoid react unique key warning message.
+        keyIndexCounter = keyIndexCounter + 10; //Used to generate a unique key for react mapping and avoid react unique key warning message.
         oqesList.push(
           <Grid key={keyIndexCounter} item xs={3}>
             <RoutingsOQERow
@@ -98,20 +98,23 @@ const prepareRows = signaturesMap => {
   signaturesMap.map((signature, index) => {
     const oqesList = signature ? getOQEDetails(signature) : null;
 
-    //Format the date coming from the server from GMT to easier to read local time.
-    const formattedDate = convertUTCDateToLocalDate(
-      new Date(signature.signature.dateTime)
-    );
+    //For Admin Update we only want to show the Signed Records ("S").
+    if (signature.signature.signType === "S") {
+      //Format the date coming from the server from GMT to easier to read local time.
+      const formattedDate = convertUTCDateToLocalDate(
+        new Date(signature.signature.dateTime)
+      );
 
-    signatureRows.push({
-      key: index,
-      username: signature.signature.username,
-      routingType: signature.signature.routingType,
-      dateTime: formattedDate,
-      badge: signature.signature.badge,
-      signType: signature.signature.signType,
-      details: oqesList
-    });
+      signatureRows.push({
+        key: index,
+        username: signature.signature.username,
+        routingType: signature.signature.routingType,
+        dateTime: formattedDate,
+        badge: signature.signature.badge,
+        signType: signature.signature.signType,
+        details: oqesList
+      });
+    }
   });
 
   return signatureRows;
@@ -130,7 +133,12 @@ const convertUTCDateToLocalDate = date => {
   return localDate.toLocaleString();
 };
 
-const PrepAndShowAdminUpdateTable = ({ signatures,  updateRecordToKick, updateRecordToPrev, updateIgnoreRecord}) => {
+const PrepAndShowAdminUpdateTable = ({
+  signatures,
+  updateRecordToKick,
+  updateRecordToPrev,
+  updateIgnoreRecord
+}) => {
   const rows = prepareRows(signatures);
 
   return (

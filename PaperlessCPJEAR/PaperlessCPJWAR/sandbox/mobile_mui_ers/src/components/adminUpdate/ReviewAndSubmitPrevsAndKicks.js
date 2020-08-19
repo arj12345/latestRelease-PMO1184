@@ -9,6 +9,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
+import notify, { ERROR, WARNING } from "../alerts/notifier";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -30,8 +31,6 @@ const useStyles = makeStyles(theme => ({
 
 const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
 
-
-
   const classes = useStyles();
 
   const [open, setOpen] = useState(false);
@@ -41,7 +40,8 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
   const handleClickOpen = () => {
 
     if(kickedRecords.length === 0 && prevRecords.length === 0){
-      alert("No Records to prev or kick!")
+      // alert("No Records to prev or kick!")
+      notify("No Records selected to be Prev'd or Kicked.", WARNING);
     }else{
       setOpen(true);  //Only open up the dialog if there are prev or kick records.
     }
@@ -50,19 +50,6 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
 
   const handleClose = () => {
     setOpen(false);
-  };
-
-  const showKickAndPrevRecords = () => {
-    console.log(` ${kickedRecords.length} Kick Records`);
-    kickedRecords.map((kickRecord, index) => {
-      console.log(` ${kickRecord.key} , ${kickRecord.routingType}`);
-    });
-
-    console.log("----------------------------------------------");
-    console.log(` ${prevRecords.length} Prev Records`);
-    prevRecords.map((prevRecord, index) => {
-      console.log(` ${prevRecord.key} , ${prevRecord.routingType}`);
-    });
   };
 
   const showKickRecords = () => {
@@ -76,7 +63,7 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
 
     previewKickDetails.push(
       <DialogContentText style={{ paddingTop: "15px", paddingBottom: "0px", marginBottom: "0px" }}>
-        {numberOfKickedRecords} records will be kicked.
+        {numberOfKickedRecords} records will be Kicked.
       </DialogContentText>
     );
 
@@ -89,7 +76,7 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
     kickedRecords.map((kickRecord, index) => {
       console.log(` ${kickRecord.key} , ${kickRecord.routingType}`);
       previewKickDetails.push(
-        <Typography variant="body2">
+        <Typography variant="body2" style={{ paddingLeft: "20px"}}>
           {index + 1}. {kickRecord.routingType} signed on {kickRecord.dateTime}{" "}
           by {kickRecord.username} ({kickRecord.badge})
         </Typography>
@@ -119,9 +106,9 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
     prevRecords.map((prevRecord, index) => {
       console.log(` ${prevRecord.key} , ${prevRecord.routingType}`);
       previewPrevDetails.push(
-        <Typography variant="body2">
+        <Typography variant="body2" style={{ paddingLeft: "20px"}}>
           {index + 1}. {prevRecord.routingType} signed on {prevRecord.dateTime}{" "}
-          by {prevRecord.username} | {prevRecord.badge}
+          by {prevRecord.username} ({prevRecord.badge})
         </Typography>
       );
     });

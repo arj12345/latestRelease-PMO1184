@@ -8,6 +8,10 @@ import React from "react";
 import Check from "@material-ui/icons/Check";
 import KeyboardBackspace from "@material-ui/icons/KeyboardBackspace";
 
+const IGNORE_VALUE = "IGNORE";
+const PREV_VALUE = "PREV";
+const KICK_VALUE = "KICK";
+
 const useStyles = makeStyles(theme => ({
   formControl: {
     margin: theme.spacing(0.2),
@@ -25,7 +29,7 @@ const AdminUpdateActions = ({
   updateIgnoreRecord
 }) => {
   const classes = useStyles();
-  const [selection, setSelection] = React.useState("IGNORE");
+  const [selection, setSelection] = React.useState(IGNORE_VALUE);
 
   const handleChange = event => {
     console.log(
@@ -36,24 +40,24 @@ const AdminUpdateActions = ({
     const choice = event.target.value;
     console.log(choice);
 
-    if (choice === "KICK") {
+    if (choice === KICK_VALUE) {
       updateRecordToKick(rowData);
-    } else if (choice === "PREV") {
+    } else if (choice === PREV_VALUE) {
       updateRecordToPrev(rowData);
-    } else if(choice === "IGNORE"){
+    } else if(choice === IGNORE_VALUE){
       updateIgnoreRecord(rowData);
     }
   };
 
   const getPrevOrKickIcon = () => {
-    if (selection === "KICK") {
+    if (selection === KICK_VALUE) {
       return (
         <KeyboardBackspace
           fontSize="large"
           style={{ color: "#c0392b", padding: "15px" }}
         /> //Pomegranate Colored Kick icon
       );
-    } else if (selection === "PREV") {
+    } else if (selection === PREV_VALUE) {
       return (
         <Check fontSize="large" style={{ color: "#2ecc71", padding: "15px" }} />
       ); //Colore the Prev Icon Emerald
@@ -76,9 +80,9 @@ const AdminUpdateActions = ({
               value={selection}
               onChange={handleChange}
             >
-              <MenuItem value={"IGNORE"}>Ignore</MenuItem>
-              <MenuItem value={"PREV"}>Prev</MenuItem>
-              <MenuItem value={"KICK"}>Kick</MenuItem>
+              <MenuItem value={IGNORE_VALUE}>Ignore</MenuItem>
+              <MenuItem value={PREV_VALUE}>Prev</MenuItem>
+              <MenuItem value={KICK_VALUE}>Kick</MenuItem>
             </Select>
           </Grid>
           <Grid item>{getPrevOrKickIcon()}</Grid>

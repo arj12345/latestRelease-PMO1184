@@ -41,8 +41,6 @@ const loadWebServiceCall = webServiceURL => {
     .then(response => {
       const res = response.data.data;
 
-      // console.log("Signatures Section!!!!");
-      // console.log(res);
       setSignatures(res);
 
     })

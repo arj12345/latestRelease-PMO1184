@@ -41,9 +41,7 @@ public class VerifyWelderCountTransaction extends Transaction{
 		
 		List<RoutingSignature> resultList = query.getResultList();
 		
-		if(resultList.size()>0) {
-			isWelderCountCorrect = verifyWelderCount(resultList);
-		}
+		isWelderCountCorrect = verifyWelderCount(resultList);
 		
 		SimpleResponse response = createResponse(isWelderCountCorrect);
 		
@@ -56,39 +54,48 @@ public class VerifyWelderCountTransaction extends Transaction{
 		boolean welderCountMatches = true;
 		boolean isFinalSignForLayer = false;
 		
-		// for each signature record, we need to query the oqe table to get its corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
-		for(RoutingSignature result : resultList) {
-			long signatureId = result.getId();
-			Query query = em.createQuery(OQE_QUERY);
-			query.setParameter("arg1", signatureId);
-			List<SignatureOqe> resultListOqe = query.getResultList();
-			String weldCount = "";
-			String layer = "";
-			
-			for(SignatureOqe oqe : resultListOqe) {
-				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("WELDER_COUNT")) {
-					weldCount = oqe.getValue();
+		if(resultList.size()>0) {
+			// for each signature record, we need to query the oqe table to get its corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
+			for(RoutingSignature result : resultList) {
+				long signatureId = result.getId();
+				Query query = em.createQuery(OQE_QUERY);
+				query.setParameter("arg1", signatureId);
+				List<SignatureOqe> resultListOqe = query.getResultList();
+				String weldCount = "";
+				String layer = "";
+				
+				for(SignatureOqe oqe : resultListOqe) {
+					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("WELDER_COUNT")) {
+						weldCount = oqe.getValue();
+					}
+					else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("WELD_LAYER")) {
+						layer = oqe.getValue();
+					}
 				}
-				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("WELD_LAYER")) {
-					layer = oqe.getValue();
+				
+				// if the layer is equal to the currentLayer we are on, then we need to grab the
+				// welder count off of it
+				if(layer != null && layer.equals(currentLayer)) {
+					signsForCurrentLayer++;
+					// check to make sure the welderCount that was entered matches the welder counts entered for previous signs
+					if(!weldCount.equals(welderCount)) {
+						welderCountMatches = false;
+						break;
+					}
 				}
+				
 			}
 			
-			// if the layer is equal to the currentLayer we are on, then we need to grab the
-			// welder count off of it
-			if(layer != null && layer.equals(currentLayer)) {
-				signsForCurrentLayer++;
-				// check to make sure the welderCount that was entered matches the welder counts entered for previous signs
-				if(!weldCount.equals(welderCount)) {
-					welderCountMatches = false;
-					break;
-				}
+			// If signs for current layer is 1 less than the welder count.. then we know this is the final sign for this layer.
+			if(signsForCurrentLayer == (Integer.parseInt(welderCount)-1)) {
+				isFinalSignForLayer = true;
 			}
-			
 		}
-		// If signs for current layer is 1 less than the welder count.. then we know this is the final sign for this layer.
-		if(signsForCurrentLayer == (Integer.parseInt(welderCount)-1)) {
-			isFinalSignForLayer = true;
+		// if this is the first sign for weld int or final, and the weldercount is equal to 1, than this is the final sign for this layer
+		else {
+			if(welderCount != null && welderCount.trim().equals("1")) {
+				isFinalSignForLayer=true;
+			}
 		}
 		
 		if(welderCountMatches==true && isFinalSignForLayer == true) {

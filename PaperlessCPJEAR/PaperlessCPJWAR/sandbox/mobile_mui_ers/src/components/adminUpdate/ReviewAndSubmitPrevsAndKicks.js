@@ -30,7 +30,6 @@ const useStyles = makeStyles(theme => ({
 }));
 
 const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
-
   const classes = useStyles();
 
   const [open, setOpen] = useState(false);
@@ -38,14 +37,12 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
   const [loadingAction, setLoadingAction] = useState(false);
 
   const handleClickOpen = () => {
-
-    if(kickedRecords.length === 0 && prevRecords.length === 0){
+    if (kickedRecords.length === 0 && prevRecords.length === 0) {
       // alert("No Records to prev or kick!")
       notify("No Records selected to be Prev'd or Kicked.", WARNING);
-    }else{
-      setOpen(true);  //Only open up the dialog if there are prev or kick records.
+    } else {
+      setOpen(true); //Only open up the dialog if there are prev or kick records.
     }
-
   };
 
   const handleClose = () => {
@@ -62,21 +59,20 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
     }
 
     previewKickDetails.push(
-      <DialogContentText style={{ paddingTop: "15px", paddingBottom: "0px", marginBottom: "0px" }}>
+      <DialogContentText
+        style={{
+          paddingTop: "15px",
+          paddingBottom: "0px",
+          marginBottom: "0px"
+        }}
+      >
         {numberOfKickedRecords} records will be Kicked.
       </DialogContentText>
     );
 
-    // username: signature.signature.username,
-    // routingType: signature.signature.routingType,
-    // dateTime: formattedDate,
-    // badge: signature.signature.badge,
-    // signType: signature.signature.signType,
-
     kickedRecords.map((kickRecord, index) => {
-      console.log(` ${kickRecord.key} , ${kickRecord.routingType}`);
       previewKickDetails.push(
-        <Typography variant="body2" style={{ paddingLeft: "20px"}}>
+        <Typography variant="body2" style={{ paddingLeft: "20px" }}>
           {index + 1}. {kickRecord.routingType} signed on {kickRecord.dateTime}{" "}
           by {kickRecord.username} ({kickRecord.badge})
         </Typography>
@@ -96,17 +92,20 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
     }
 
     previewPrevDetails.push(
-      <DialogContentText style={{ paddingTop: "15px", paddingBottom: "0px", marginBottom: "0px"}}>
+      <DialogContentText
+        style={{
+          paddingTop: "15px",
+          paddingBottom: "0px",
+          marginBottom: "0px"
+        }}
+      >
         {numberOfPrevRecords} records will be Prev'd.
       </DialogContentText>
     );
 
-    // console.log(` ${kickedRecords.length} Kick Records`);
-
     prevRecords.map((prevRecord, index) => {
-      console.log(` ${prevRecord.key} , ${prevRecord.routingType}`);
       previewPrevDetails.push(
-        <Typography variant="body2" style={{ paddingLeft: "20px"}}>
+        <Typography variant="body2" style={{ paddingLeft: "20px" }}>
           {index + 1}. {prevRecord.routingType} signed on {prevRecord.dateTime}{" "}
           by {prevRecord.username} ({prevRecord.badge})
         </Typography>
@@ -120,8 +119,40 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
   const executeKickAndPrevSigns = () => {
     setLoadingAction(true);
 
+    // key: index,
+    // username: signature.signature.username,
+    // routingType: signature.signature.routingType,
+    // dateTime: formattedDate,
+    // badge: signature.signature.badge,
+    // signType: signature.signature.signType,
+    // details: oqesList,
+    // oqes: signature.oqes,
+    // fillers: signature.fillers,
+    // signatureID: signature.signature.id,
+    // xrefId: signature.signature.xrefId,
+    // xrefSeq: signature.signature.xrefSeq
+
+    //Console Log to Validate that the prev and kick list will have oqes and data needed by the service.  Change Number and new table fields will have to be added to getSignatures or new Admin Update
+    // get service before we have the data available here.
+    console.log(
+      kickedRecords.map((kickRecord, index) => {
+        console.log(
+          ` ${kickRecord.signatureID} , ${kickRecord.xrefId} , ${kickRecord.xrefSeq}, ${kickRecord.routingType}, ${kickRecord.dateTime} ${kickRecord.oqes}`
+        );
+      })
+    );
+
+    //Show Prev Records
+    console.log(
+      prevRecords.map((prevRecord, index) => {
+        console.log(
+          ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
+        );
+      })
+    );
+
     //WEB SERVICE CODE WILL GO HERE
-    alert("Web Service Code to create prev and kick records");
+    alert(`Insert Web Service Code to create prev and kick records.`);
 
     setLoadingAction(false);
   };

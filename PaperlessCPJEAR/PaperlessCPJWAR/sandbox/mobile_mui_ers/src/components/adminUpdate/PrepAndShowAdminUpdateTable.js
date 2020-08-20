@@ -112,7 +112,12 @@ const prepareRows = signaturesMap => {
         dateTime: formattedDate,
         badge: signature.signature.badge,
         signType: signature.signature.signType,
-        details: oqesList
+        details: oqesList,
+        oqes: signature.oqes,
+        fillers: signature.fillers,
+        signatureID: signature.signature.id,
+        xrefId: signature.signature.xrefId,
+        xrefSeq: signature.signature.xrefSeq
       });
     }
   });

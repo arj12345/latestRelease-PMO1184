@@ -9,13 +9,17 @@ const defaultProps = {};
 const signaturesTableHeader = [
   {
     title: "Routing",
-    field: "routingType"
+    field: "routingTypeDisplay"
   },
   {
     title: "Sign Type",
     field: "signType"
   },
   { title: "Date Signed", field: "dateTime" },
+  {
+    title: "Additional Requirements",
+    field: "comments"
+  },
   {
     title: "User",
     field: "username"
@@ -25,6 +29,16 @@ const signaturesTableHeader = [
     field: "badge"
   }
 ];
+
+const getWeldLayer = signature => {
+  let weldLayerName = "";
+
+  const weldLayerCount = signature.oqes ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER"): null;
+
+  weldLayerCount ? weldLayerName = ` - Layer ${weldLayerCount[0].value}` : null;
+
+  return weldLayerName;
+}
 
 const getOQEDetails = signature => {
   const oqesList = [];
@@ -98,6 +112,12 @@ const prepareRows = signaturesMap => {
   signaturesMap.map((signature, index) => {
     const oqesList = signature ? getOQEDetails(signature) : null;
 
+    let routingName = signature.signature.routingType;  //Default, next check if it's in WELD INT OR FINAL routing and if so append with Layer count".
+
+    if(routingName === 'WELD INT OR FINAL'){
+      routingName = routingName + getWeldLayer(signature);
+    }
+
     //For Admin Update we only want to show the Signed Records ("S").
     if (signature.signature.signType === "S") {
       //Format the date coming from the server from GMT to easier to read local time.
@@ -108,8 +128,10 @@ const prepareRows = signaturesMap => {
       signatureRows.push({
         key: index,
         username: signature.signature.username,
-        routingType: signature.signature.routingType,
+        routingTypeDisplay: routingName,
+        routinTypeRaw: signature.signature.routingType,
         dateTime: formattedDate,
+        comments: signature.signature.comments,
         badge: signature.signature.badge,
         signType: signature.signature.signType,
         details: oqesList,

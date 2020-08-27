@@ -10,12 +10,17 @@ import React from "react";
 import CPJJoint from "./CPJJoint";
 import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "../../Constants";
 import AdminUpdateUI from "../adminUpdate/AdminUpdateUI";
+import Tooltip from "@material-ui/core/Tooltip";
 
 const useStyles = makeStyles(theme => ({
   speedDial: {
     position: "fixed",
     bottom: theme.spacing(10),
     right: theme.spacing(2)
+  },
+  tooltip: {
+    marginTop: "-.01rem",
+    fontSize: 39
   }
 }));
 
@@ -81,7 +86,7 @@ const AdminSpeedDial = ({
     }
     else if(currentRoutingCPJ === FINAL_CPJ_ROUTING){
       actions = [
-        { icon: <AdminUpdateUI xref={xref} xrefSequence={xrefSequence} processType={processType} currentRouting={currentRoutingCPJ}/>, name: "Admin Update", operation: "AU" },
+        { icon: <AdminUpdateUI  xref={xref} xrefSequence={xrefSequence} processType={processType} currentRouting={currentRoutingCPJ}/>, name: "Admin Update", operation: "AU" },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
       ];
     }
@@ -96,13 +101,14 @@ const AdminSpeedDial = ({
   }
 
   return (
+    // <div className={classes.speedDial}>
     <div className={classes.speedDial}>
       {determineActions()}
       <SpeedDial
         ariaLabel="CPJ SpeedDial Administrator Functions"
         // className={classes.speedDial}
         hidden={hidden}
-        direction="left"
+        // direction="left"
         icon={<SpeedDialIcon openIcon={<EditIcon />} />}
         onBlur={handleClose}
         onClick={handleClick}
@@ -117,9 +123,12 @@ const AdminSpeedDial = ({
             key={action.name}
             icon={action.icon}
             tooltipTitle={action.name}
+            tooltipOpen
+            TooltipClasses={classes}
             onClick={e => {
               handleClick(e, action.operation);
             }}
+            style={{ paddingTop: "20px"}}
           />
         ))}
       </SpeedDial>

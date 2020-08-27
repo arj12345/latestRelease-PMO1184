@@ -26,6 +26,16 @@ const signaturesTableHeader = [
   }
 ];
 
+const getWeldLayer = signature => {
+  let weldLayerName = "";
+
+  const weldLayerCount = signature.oqes ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER"): null;
+
+  weldLayerCount ? weldLayerName = ` - Layer ${weldLayerCount[0].value}` : null;
+
+  return weldLayerName;
+}
+
 const getOQEDetails = signature => {
   const oqesList = [];
 
@@ -98,6 +108,12 @@ const prepareRows = signaturesMap => {
   signaturesMap.map((signature, index) => {
     const oqesList = signature ? getOQEDetails(signature) : null;
 
+    let routingName = signature.signature.routingType;  //Default, next check if it's in WELD INT OR FINAL routing and if so append with Layer count".
+
+    if(routingName === 'WELD INT OR FINAL'){
+      routingName = routingName + getWeldLayer(signature);
+    }
+
     //Format the date coming from the server from GMT to easier to read local time.
     const formattedDate = convertUTCDateToLocalDate(
       new Date(signature.signature.dateTime)
@@ -106,7 +122,7 @@ const prepareRows = signaturesMap => {
     signatureRows.push({
       key: index,
       username: signature.signature.username,
-      routingType: signature.signature.routingType,
+      routingType: routingName,
       dateTime: formattedDate,
       badge: signature.signature.badge,
       signType: signature.signature.signType,

@@ -5,7 +5,7 @@ import java.util.List;
 public class SignWithOqesRequestJson {
 
 	private String processType;
-	private String action;
+	private long originalSignatureId; //for admin update scenarios
 	private String condition;
 	private String jointNumber;
 	private String hull;
@@ -13,10 +13,10 @@ public class SignWithOqesRequestJson {
 	private List<SignatureOqeJson> routingOqeList;
 	private List<FillerOqeJson> fillerOqeList;
 	
-	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String processType, String action, String condition, String jointNumber, String hull, List<FillerOqeJson> fillerOqeList) {
+	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String processType, long originalSignatureId, String condition, String jointNumber, String hull, List<FillerOqeJson> fillerOqeList) {
 
 		this.processType = processType;
-		this.action = action;
+		this.originalSignatureId = originalSignatureId;
 		this.condition = condition;
 		this.jointNumber = jointNumber;
 		this.hull = hull;
@@ -49,12 +49,12 @@ public class SignWithOqesRequestJson {
 		this.processType = processType;
 	}
 
-	public String getAction() {
-		return action;
+	public long getOriginalSignatureId() {
+		return originalSignatureId;
 	}
 
-	public void setAction(String action) {
-		this.action = action;
+	public void setOriginalSignatureId(long originalSignatureId) {
+		this.originalSignatureId = originalSignatureId;
 	}
 
 	public String getCondition() {

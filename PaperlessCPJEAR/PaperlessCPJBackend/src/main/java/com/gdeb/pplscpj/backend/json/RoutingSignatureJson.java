@@ -1,5 +1,6 @@
 package com.gdeb.pplscpj.backend.json;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 
 import com.gdeb.pplscpj.db.model.RoutingSignature;
@@ -15,6 +16,7 @@ public class RoutingSignatureJson {
 	private String signType;
 	private String username;
 	private String xrefId;
+	private BigDecimal changeNumber;
 	
 	
 	public RoutingSignatureJson(RoutingSignature jpa) {
@@ -117,5 +119,15 @@ public class RoutingSignatureJson {
 
 	public void setXrefId(String xrefId) {
 		this.xrefId = xrefId;
+	}
+
+
+	public BigDecimal getChangeNumber() {
+		return changeNumber;
+	}
+
+
+	public void setChangeNumber(BigDecimal changeNumber) {
+		this.changeNumber = changeNumber;
 	}
 }

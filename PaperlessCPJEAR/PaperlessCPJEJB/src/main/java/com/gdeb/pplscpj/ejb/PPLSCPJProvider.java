@@ -19,6 +19,7 @@ import javax.ws.rs.core.Response;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
+import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
@@ -224,6 +225,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response verifyWelderCount(String xref, String sequence, String welderCount, String currentLayer) {
 		VerifyWelderCountTransaction transaction = new VerifyWelderCountTransaction(em,sc, xref, sequence, welderCount, currentLayer);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response adminUpdateEditorial(byte[] body) {
+		AdminUpdateEditorialTransaction transaction = new AdminUpdateEditorialTransaction(em,sc, body);
 		
 		return executeTransaction(transaction);
 	}

@@ -45,4 +45,6 @@ public interface PPLSCPJLocal {
 	Response getCurrentWeldLayer(String xref, String sequence);
 	
 	Response verifyWelderCount(String xref, String sequence, String welderCount, String currentLayer);
+	
+	Response adminUpdateEditorial(byte[] body);
 }

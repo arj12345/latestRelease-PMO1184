@@ -7,7 +7,6 @@
 	   	<class>com.gdeb.pplscpj.db.model.StateTransitionPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.RoutingsDB</class>
 	   	<class>com.gdeb.pplscpj.db.model.RoutingsSummary</class>
-	   	<class>com.gdeb.pplscpj.db.model.RoutingSignature</class>
 	   	<class>com.gdeb.pplscpj.db.model.Comment</class>
 	   	<class>com.gdeb.pplscpj.db.model.CommentPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.OverallData</class>
@@ -19,6 +18,7 @@
 	   	<class>com.gdeb.pplscpj.db.model.FillerOqePK</class>
 	   	<class>com.gdeb.pplscpj.db.model.RoutingsSummaryPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.UsefulInfo</class>
+	   	<class>com.gdeb.pplscpj.db.model.RoutingSignature</class>
 
 		
 		<exclude-unlisted-classes>false</exclude-unlisted-classes>

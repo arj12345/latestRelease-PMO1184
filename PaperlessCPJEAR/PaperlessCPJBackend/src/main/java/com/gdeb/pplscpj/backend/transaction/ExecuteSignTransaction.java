@@ -1,5 +1,6 @@
 package com.gdeb.pplscpj.backend.transaction;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
@@ -50,11 +51,11 @@ public class ExecuteSignTransaction extends Transaction{
 		String processType = json.getProcessType();
 		String jointNumber = json.getJointNumber();
 		String hull = json.getHull();
-		String action = json.getAction();
 		String condition = json.getCondition();
 		RoutingSignatureJson routingSignature = json.getRoutingSignatureRecord();
 		List<SignatureOqeJson> oqeList = json.getRoutingOqeList();
 		List<FillerOqeJson> fillerList = json.getFillerOqeList();
+		String signType = routingSignature.getSignType();
 		
 		JsonElement routingSignatureElement = Chason.convert(routingSignature);
 		RoutingSignature routingSignatureJpa = Chason.convert(em, RoutingSignature.class, routingSignatureElement);
@@ -64,6 +65,10 @@ public class ExecuteSignTransaction extends Transaction{
 		routingSignatureJpa.setDateTime(new Timestamp(new Date().getTime()));
 		// Setting the id to 0 since null is not allowed to be inserted. However, the table will take care of the autogeneration of a new Id.
 		routingSignatureJpa.setId(0);
+		
+		Integer changeNumber = determineChangeNumberForSignature(routingSignatureJpa.getXrefId());
+		
+		routingSignatureJpa.setChangeNumber(BigDecimal.valueOf(changeNumber));
 		
 		List<String> requiredRoutingStrings = getRequiredRoutings(processType, routingType);
 		
@@ -93,7 +98,7 @@ public class ExecuteSignTransaction extends Transaction{
 			}
 		}
 		
-		String nextRouting = getNextRouting(routingType, processType, action, condition);
+		String nextRouting = getNextRouting(routingType, processType, signType, condition);
 		
 		insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, routingType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime());
 
@@ -114,6 +119,24 @@ public class ExecuteSignTransaction extends Transaction{
 		output = Chason.toString(response.generateJson());
 	}
 
+	private Integer determineChangeNumberForSignature(String xref) {
+		Integer changeNumber = 1;
+		
+		Query queryOqe = em.createQuery("Select max(a.changeNumber) from RoutingSignature a where a.xrefId = :arg1");
+		
+		queryOqe.setParameter("arg1", xref);
+		
+		List<RoutingSignature> signatures = queryOqe.getResultList();
+		
+		if(signatures.size()>0) {
+			for(RoutingSignature sig : signatures) {
+				changeNumber = sig.getChangeNumber().intValueExact() + 1;
+				break;
+			}
+		}
+		return changeNumber;
+	}
+	
 	private List<String> getRequiredRoutings(String processType, String routingType){
 		Query queryOqe = em.createQuery("Select a from RoutingTypeOqe a where a.id.processType = :arg1 and a.id.routingType = :arg2 and a.oqeRequired = 'Y'");
 
@@ -158,13 +181,13 @@ public class ExecuteSignTransaction extends Transaction{
 		return id;
 	}
 
-	private String getNextRouting(String routingType, String processType, String action, String condition) {
+	private String getNextRouting(String routingType, String processType, String signType, String condition) {
 		Query queryId = em.createQuery("select a.id.nextRoutingType from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2"
 				+ " and a.action = :arg3 and a.condition = :arg4");
 		
 		queryId.setParameter("arg1", routingType);
 		queryId.setParameter("arg2", processType);
-		queryId.setParameter("arg3", action);
+		queryId.setParameter("arg3", signType);
 		queryId.setParameter("arg4", condition);
 		
 		// Need to get a "List" when you get the query results, however this should always just be one record.

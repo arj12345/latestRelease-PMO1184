@@ -39,6 +39,7 @@ public class RootService {
     public static final String GET_NEXT_STATE = "/getNextState/{processType}/{routingType}/{action}/{condition}";
     public static final String GET_CURRENT_WELD_LAYER = "/getCurrentWeldLayer/{xref}/{sequence}";
     public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
+    public static final String ADMIN_UPDATE_EDITORIAL = "/adminUpdateEditorial";
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -206,6 +207,13 @@ public class RootService {
 	public Response verifyWelderCount(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("welderCount") String welderCount, @PathParam("currentLayer") String currentLayer){
 		
 		return resource.verifyWelderCount(xref, sequence, welderCount, currentLayer);
+	}
+	
+	@POST
+	@Path(ADMIN_UPDATE_EDITORIAL)
+	@Produces("application/json")
+	public Response adminUpdateEditorial(byte[] body){
+		return resource.adminUpdateEditorial(body);
 	}
 
 }

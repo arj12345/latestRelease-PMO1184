@@ -126,12 +126,14 @@ public class ExecuteSignTransaction extends Transaction{
 		
 		queryOqe.setParameter("arg1", xref);
 		
-		List<RoutingSignature> signatures = queryOqe.getResultList();
+		List<BigDecimal> maxChange = queryOqe.getResultList();
 		
-		if(signatures.size()>0) {
-			for(RoutingSignature sig : signatures) {
-				changeNumber = sig.getChangeNumber().intValueExact() + 1;
-				break;
+		if(maxChange != null && maxChange.size()>0) {
+			if(maxChange.get(0)!=null) {
+				for(BigDecimal max : maxChange) {
+					changeNumber = max.intValueExact() + 1;
+					break;
+				}
 			}
 		}
 		return changeNumber;

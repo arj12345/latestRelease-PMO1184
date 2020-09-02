@@ -9,7 +9,7 @@ import TextField from "@material-ui/core/TextField";
 import axios from "axios";
 import React, { useState } from "react";
 import ERSAlerts from "../alerts/ERSAlerts";
-import notify, { ERROR } from "../alerts/notifier";
+import notify, { SUCCESS, ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import PrepAndShowTable from "./PrepAndShowTable";
 import ServicesReport from './ServicesReport';
@@ -18,6 +18,7 @@ import WebServiceList from "./WebServiceList";
 import ExtraQuestions from "./ExtraQuestions";
 import { useHistory } from "react-router-dom";
 import AdminUpdateActions from "../adminUpdate/AdminUpdateActions";
+import { EBDT_BASE } from "../../Constants";
 
 
 const useStyles = makeStyles(theme => ({
@@ -117,6 +118,43 @@ const ActivateTesting = () => {
     }
   };
 
+  const bodyPayLoad = {
+    xref: "9A0DD",
+    seq: "02",
+    cpj_status: "stat",
+    next_job: "job"
+  };
+
+  const testDXC = () =>{
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/routing";
+
+    const user = "EQACPJSign"
+
+    const pwd = "LDAP?test1"
+
+    return axios
+      .post(url, bodyPayLoad, {
+        auth: {
+          username: user,
+          password: pwd
+        }})
+      .then(res => {
+        
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+    
+  }
+
+  const showResults = response => {
+    console.log("Show results from service call");
+    console.log(response.data);
+  };
+
   return (
     <>
       <CustomButton text="Testing" onClick={handleClickOpen} />
@@ -146,6 +184,10 @@ const ActivateTesting = () => {
         <ExtraQuestions />
           <DialogTitle id="form-dialog-title">Web Services</DialogTitle>
           <DialogContent>
+          <CustomButton
+            text="Test DXC Status, NextJob"
+            onClick={()=>testDXC()}
+          />
             <TextField
               InputLabelProps={{
                 classes: {

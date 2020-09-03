@@ -10,6 +10,7 @@ import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
 import notify, { ERROR, WARNING } from "../alerts/notifier";
+import AdminUpdateSignAllJoints from "./AdminUpdateSignAllJoints";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -29,7 +30,13 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
+// kickedRecords={kickedRecords}
+// prevRecords={prevRecords}
+// handleClose={handleClose}
+// userInfo={userInfo}
+// handleSubmit={handleSubmit}
+
+const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleClose, userInfo, handleSubmit }) => {
   const classes = useStyles();
 
   const [open, setOpen] = useState(false);
@@ -37,15 +44,20 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
   const [loadingAction, setLoadingAction] = useState(false);
 
   const handleClickOpen = () => {
+
+    console.log("Kick Records Length="+kickedRecords.length)
     if (kickedRecords.length === 0 && prevRecords.length === 0) {
       // alert("No Records to prev or kick!")
       notify("No Records selected to be Prev'd or Kicked.", WARNING);
+    }
+    else if (kickedRecords.length === 0) {
+      notify("To proceeed, at least one record needs to be kicked.", WARNING);
     } else {
-      setOpen(true); //Only open up the dialog if there are prev or kick records.
+      setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
     }
   };
 
-  const handleClose = () => {
+  const handleCloseReviewSubmitPage = () => {
     setOpen(false);
   };
 
@@ -73,7 +85,7 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
     kickedRecords.map((kickRecord, index) => {
       previewKickDetails.push(
         <Typography variant="body2" style={{ paddingLeft: "20px" }}>
-          {index + 1}. {kickRecord.routingType} signed on {kickRecord.dateTime}{" "}
+          {index + 1}. {kickRecord.routingTypeRaw} signed on {kickRecord.dateTime}{" "}
           by {kickRecord.username} ({kickRecord.badge})
         </Typography>
       );
@@ -106,7 +118,7 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
     prevRecords.map((prevRecord, index) => {
       previewPrevDetails.push(
         <Typography variant="body2" style={{ paddingLeft: "20px" }}>
-          {index + 1}. {prevRecord.routingType} signed on {prevRecord.dateTime}{" "}
+          {index + 1}. {prevRecord.routingTypeRaw} signed on {prevRecord.dateTime}{" "}
           by {prevRecord.username} ({prevRecord.badge})
         </Typography>
       );
@@ -137,7 +149,7 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
     console.log(
       kickedRecords.map((kickRecord, index) => {
         console.log(
-          ` ${kickRecord.signatureID} , ${kickRecord.xrefId} , ${kickRecord.xrefSeq}, ${kickRecord.routingType}, ${kickRecord.dateTime} ${kickRecord.oqes}`
+          ` ${kickRecord.signatureID} , ${kickRecord.xrefId} , ${kickRecord.xrefSeq}, ${kickRecord.routingTypeRaw}, ${kickRecord.dateTime} ${kickRecord.oqes}`
         );
       })
     );
@@ -146,15 +158,27 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
     console.log(
       prevRecords.map((prevRecord, index) => {
         console.log(
-          ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
+          ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingTypeRaw}, ${prevRecord.dateTime} ${prevRecord.oqes}`
         );
       })
     );
 
     //WEB SERVICE CODE WILL GO HERE
-    alert(`Insert Web Service Code to create prev and kick records.`);
+    // alert(`Insert Web Service Code to create prev and kick records.`);
 
-    setLoadingAction(false);
+    const prevAndKickedRecords = new AdminUpdateSignAllJoints(
+      xref,
+      userInfo,
+      kickedRecords,
+      prevRecords, 
+      handleClose,
+      handleSubmit,
+      setLoadingAction
+    )
+
+    prevAndKickedRecords.executeSign();
+
+    // setLoadingAction(false);
   };
 
   return (
@@ -164,7 +188,7 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
       {loadingAction ? (
         <Dialog
           open={open}
-          onClose={handleClose}
+          onClose={handleCloseReviewSubmitPage}
           aria-labelledby="form-dialog-title"
         >
           <DialogTitle id="form-dialog-title">
@@ -177,7 +201,7 @@ const ReviewAndSubmitPrevsAndKicks = ({ kickedRecords, prevRecords }) => {
       ) : (
         <Dialog
           open={open}
-          onClose={handleClose}
+          onClose={handleCloseReviewSubmitPage}
           aria-labelledby="form-dialog-title"
         >
           <DialogContent>

@@ -16,11 +16,19 @@ const useStyles = makeStyles(theme => ({
   speedDial: {
     position: "fixed",
     bottom: theme.spacing(10),
-    right: theme.spacing(2)
+    right: theme.spacing(2),
+    fontSize: "16px"
   },
   tooltip: {
     marginTop: "-.01rem",
-    fontSize: 39
+    fontSize: "16px"
+  }
+}));
+
+const useTTStyles = makeStyles(theme => ({
+  tooltip: {
+    marginTop: "-.01rem",
+    fontSize: "16px"
   }
 }));
 
@@ -32,7 +40,10 @@ const AdminSpeedDial = ({
   jointNumber,
   userInfo,
   handleSubmit,
-  currentRoutingCPJ
+  currentRoutingCPJ,
+  info,
+  comments,
+  weldProcedures
 }) => {
   const jointToInit = new CPJJoint(
     xref,
@@ -45,6 +56,7 @@ const AdminSpeedDial = ({
   );
 
   const classes = useStyles();
+  const ttClasses = useTTStyles();
   const [open, setOpen] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
   let actions = [];
@@ -77,36 +89,85 @@ const AdminSpeedDial = ({
   }
 
   const determineActions = () => {
-    if(currentRoutingCPJ === INITIAL_CPJ_ROUTING){
+    if (currentRoutingCPJ === INITIAL_CPJ_ROUTING) {
       actions = [
-        { icon: <AdminUpdateUI xref={xref} xrefSequence={xrefSequence} processType={processType} currentRouting={currentRoutingCPJ}/>, name: "Admin Update", operation: "AU" },
+        {
+          icon: (
+            <AdminUpdateUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+            />
+          ),
+          name: "Admin Update",
+          operation: "AU"
+        },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
         { icon: <DeviceHub />, name: "Initialize Joint", operation: "UWP" }
       ];
-    }
-    else if(currentRoutingCPJ === FINAL_CPJ_ROUTING){
+    } else if (currentRoutingCPJ === FINAL_CPJ_ROUTING) {
       actions = [
-        { icon: <AdminUpdateUI  xref={xref} xrefSequence={xrefSequence} processType={processType} currentRouting={currentRoutingCPJ}/>, name: "Admin Update", operation: "AU" },
+        {
+          icon: (
+            <AdminUpdateUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+            />
+          ),
+          name: "Admin Update",
+          operation: "AU"
+        },
+        { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" }
+      ];
+    } else {
+      actions = [
+        {
+          icon: (
+            <AdminUpdateUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+            />
+          ),
+          name: "Admin Update",
+          operation: "AU"
+        },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
+        {
+          icon: <DeviceHub />,
+          name: "Update Weld Procedures",
+          operation: "UWP"
+        }
       ];
     }
-    else{
-      actions = [
-        { icon: <AdminUpdateUI xref={xref} xrefSequence={xrefSequence} processType={processType} currentRouting={currentRoutingCPJ}/>, name: "Admin Update", operation: "AU" },
-        { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
-        { icon: <DeviceHub />, name: "Update Weld Procedures", operation: "UWP" }
-      ];
-    }
-  
-  }
+  };
 
   return (
     // <div className={classes.speedDial}>
-    <div className={classes.speedDial}>
+    <div>
       {determineActions()}
       <SpeedDial
         ariaLabel="CPJ SpeedDial Administrator Functions"
-        // className={classes.speedDial}
+        className={classes.speedDial}
         hidden={hidden}
         // direction="left"
         icon={<SpeedDialIcon openIcon={<EditIcon />} />}
@@ -123,12 +184,12 @@ const AdminSpeedDial = ({
             key={action.name}
             icon={action.icon}
             tooltipTitle={action.name}
-            tooltipOpen
-            TooltipClasses={classes}
+            // tooltipOpen
+            TooltipClasses={ttClasses}
             onClick={e => {
               handleClick(e, action.operation);
             }}
-            style={{ paddingTop: "20px"}}
+            style={{ paddingTop: "20px" }}
           />
         ))}
       </SpeedDial>

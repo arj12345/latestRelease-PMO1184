@@ -141,7 +141,8 @@ export default function Dashboard({ propsData, handleSubmit }) {
                   handleSubmit={handleSubmit}
                   commentsRef={commentsRef}
                 />
-              </div>
+              </div>                  
+
               <div ref={weldProceduresRef}>
                 <WeldProcedures
                   weldProcedures={propsData.weldProcedures}
@@ -207,6 +208,9 @@ export default function Dashboard({ propsData, handleSubmit }) {
             userInfo={propsData.userInfo}
             handleSubmit={handleSubmit}
             currentRoutingCPJ={propsData.currentRoutingCPJ}
+            info={propsData.Info}
+            comments={propsData.comments}
+            weldProcedures={propsData.weldProcedures}
           />
         ) : null}
 

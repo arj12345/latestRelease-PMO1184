@@ -129,7 +129,7 @@ const prepareRows = signaturesMap => {
         key: index,
         username: signature.signature.username,
         routingTypeDisplay: routingName,
-        routinTypeRaw: signature.signature.routingType,
+        routingTypeRaw: signature.signature.routingType,
         dateTime: formattedDate,
         comments: signature.signature.comments,
         badge: signature.signature.badge,

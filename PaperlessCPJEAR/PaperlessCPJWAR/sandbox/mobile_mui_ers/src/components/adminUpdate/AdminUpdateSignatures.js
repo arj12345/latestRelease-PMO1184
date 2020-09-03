@@ -7,7 +7,7 @@ import React from "react";
 import PrepAndShowAdminUpdateTable from "./PrepAndShowAdminUpdateTable";
 import axios from "axios";
 
-const AdminUpdateSignatures = ({ xref, xrefSequence, processType, currentRouting, updateRecordToKick, updateRecordToPrev, updateIgnoreRecord}) => {
+const AdminUpdateSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, updateIgnoreRecord}) => {
 
   let signatureCount = 0;
   const [signatures, setSignatures] = React.useState(null);
@@ -55,13 +55,13 @@ const loadWebServiceCall = webServiceURL => {
     // console.log(signatures);
     signatureCount = signatures ? signatures.length : 0;
   }
-  const title = `${processType} Signatures (${signatureCount})  \u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0 Current Routing: ${currentRouting}`;
+  const title = `${processType} Signatures (${signatureCount})`;
 
   return (
     <>
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
         <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-          <CallSplitIcon style={{ marginRight: "10px" }} />
+          {/* <CallSplitIcon style={{ marginRight: "10px" }} /> */}
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
         {signatures ? (

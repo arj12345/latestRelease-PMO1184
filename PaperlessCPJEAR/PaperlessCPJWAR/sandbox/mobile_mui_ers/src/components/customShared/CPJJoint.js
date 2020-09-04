@@ -66,7 +66,8 @@ export default class CPJJoint {
           // displaySuccessfulResults(response);
 
           if (response.data.success) {
-            notify(response.data.message, SUCCESS);
+            //notify(response.data.message, SUCCESS);
+            this.dxcStatusNextJob(this.xrefId, this.xrefSeq, response.data.data.currentRouting);
             this.handleSubmit(this.xrefId);
             displaySuccessfulResults(response);
           }
@@ -77,6 +78,7 @@ export default class CPJJoint {
         }
       );
   }
+
 
   getCurrentRoutingFromRoutingsSummaryTable() {
 
@@ -125,4 +127,42 @@ export default class CPJJoint {
         displayErrors(error);
       });
   }
+
+  dxcStatusNextJob (xref, sequence, currentRouting){
+    const url = EBDT_BASE + "/rest/cpj/routing";
+
+    //Below credentials are strictly used for testing locally.  This shall be removed prior to TO.
+    const user = "EQACPJSign"
+
+    const pwd = "LDAP?test1"
+
+    const payload = {
+      xref: xref,
+      seq: sequence,
+      cpj_status: "XXX",
+      next_job: currentRouting
+    };
+
+    return axios
+      .post(url, payload
+      , {
+        auth: {
+          username: user,
+          password: pwd
+        }})
+      .then(res => {
+        this.showResults(res);
+        notify(res.data.status.description, SUCCESS);
+      })
+      .catch(e => {
+        notify(e.toString(), ERROR);
+        console.log(e);
+      });
+    
+  }
+
+  showResults(response){
+    console.log("Show results from service call");
+    console.log(response.data);
+  };
 }

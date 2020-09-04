@@ -1,5 +1,6 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import { EBDT_BASE } from "../../Constants";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -107,7 +108,8 @@ export default class SignCPJJoint {
           // displaySuccessfulResults(response);
 
           if (response.data.success) {
-            notify(response.data.message, SUCCESS);
+            this.dxcStatusNextJob(this.xrefId, this.xrefSeq, response.data.data);
+            //notify(response.data.message, SUCCESS);
             this.handleSubmit(this.xrefId);
             displaySuccessfulResults(response);
           }
@@ -118,4 +120,43 @@ export default class SignCPJJoint {
         }
       );
   }
+
+
+  dxcStatusNextJob (xref, sequence, currentRouting){
+    const url = EBDT_BASE + "/rest/cpj/routing";
+
+    //Below credentials are strictly used for testing locally.  This shall be removed prior to TO.
+    const user = "EQACPJSign"
+
+    const pwd = "LDAP?test1"
+
+    const payload = {
+      xref: xref,
+      seq: sequence,
+      cpj_status: "XXX",
+      next_job: currentRouting
+    };
+
+    return axios
+      .post(url, payload
+      , {
+        auth: {
+          username: user,
+          password: pwd
+        }})
+      .then(res => {
+        this.showResults(res);
+        notify(res.data.status.description, SUCCESS);
+      })
+      .catch(e => {
+        notify(e.toString(), ERROR);
+        console.log(e);
+      });
+    
+  }
+
+  showResults(response){
+    console.log("Show results from service call");
+    console.log(response.data);
+  };
 }

@@ -107,8 +107,10 @@ public class ExecuteSignTransaction extends Transaction{
 		em.flush();
 		em.getEntityManagerFactory().getCache().evictAll();
 		
-		SimpleResponse response = createResponse(nextRouting);
-		setOutput(response);
+		//SimpleResponse response = createResponse(nextRouting);
+		//setOutput(response);
+		
+		output = nextRouting;
 	}
 
 	private SimpleResponse createResponse(String results) {

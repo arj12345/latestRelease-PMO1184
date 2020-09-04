@@ -33,9 +33,9 @@ const AdminUpdateActions = ({
   const [selection, setSelection] = React.useState(IGNORE_VALUE);
 
   const handleChange = event => {
-    console.log(
-      `Setting data on row ${rowData.key} Routing Type: ${rowData.routingTypeRaw}`
-    );
+    // console.log(
+    //   `Setting data on row ${rowData.key} Routing Type: ${rowData.routingTypeRaw}`
+    // );
     setSelection(event.target.value);
 
     const choice = event.target.value;

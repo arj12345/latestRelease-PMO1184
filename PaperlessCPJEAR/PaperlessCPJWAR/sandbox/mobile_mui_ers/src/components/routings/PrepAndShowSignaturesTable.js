@@ -15,7 +15,16 @@ const signaturesTableHeader = [
     title: "Sign Type",
     field: "signType"
   },
+  {
+    title: "Pending",
+    field: "pending"
+  },
+  {
+    title: "Kicked",
+    field: "kicked"
+  },
   { title: "Date Signed", field: "dateTime" },
+  { title: "Modified", field: "modifiedTime" },
   {
     title: "User",
     field: "username"
@@ -23,6 +32,10 @@ const signaturesTableHeader = [
   {
     title: "Badge",
     field: "badge"
+  },
+  {
+    title: "Change Number",
+    field: "changeNumber"
   }
 ];
 
@@ -115,9 +128,14 @@ const prepareRows = signaturesMap => {
     }
 
     //Format the date coming from the server from GMT to easier to read local time.
-    const formattedDate = convertUTCDateToLocalDate(
+    const formattedDate = signature.signature.dateTime ?(convertUTCDateToLocalDate(
       new Date(signature.signature.dateTime)
-    );
+    )): null;
+
+    //Format the date coming from the server from GMT to easier to read local time.
+    const formattedModifiedDate = signature.signature.modifiedTime ? (convertUTCDateToLocalDate(
+      new Date(signature.signature.modifiedTime)
+    )) : null;
 
     signatureRows.push({
       key: index,
@@ -126,6 +144,10 @@ const prepareRows = signaturesMap => {
       dateTime: formattedDate,
       badge: signature.signature.badge,
       signType: signature.signature.signType,
+      pending: signature.signature.pending,
+      kicked: signature.signature.kicked,
+      modifiedTime: formattedModifiedDate,
+      changeNumber: signature.signature.changeNumber,
       details: oqesList
     });
   });
@@ -134,6 +156,7 @@ const prepareRows = signaturesMap => {
 };
 
 const convertUTCDateToLocalDate = date => {
+
   const localDate = new Date(
     date.getTime() + date.getTimezoneOffset() * 60 * 1000
   );

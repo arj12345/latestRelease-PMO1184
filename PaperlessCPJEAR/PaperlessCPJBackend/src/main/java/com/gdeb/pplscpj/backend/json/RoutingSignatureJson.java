@@ -3,10 +3,12 @@ package com.gdeb.pplscpj.backend.json;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 
+import javax.persistence.Column;
+
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 
 public class RoutingSignatureJson {
-
+	
 	private long id;
 	private String badge;
 	private String comments;
@@ -17,6 +19,12 @@ public class RoutingSignatureJson {
 	private String username;
 	private String xrefId;
 	private BigDecimal changeNumber;
+	private Timestamp modifiedTime;
+	private String adminSignType;
+	private String pending;
+	private String correctiveSignerId;
+	private String correctiveSignerBadge;
+	private String kicked;
 	
 	
 	public RoutingSignatureJson(RoutingSignature jpa) {
@@ -29,6 +37,13 @@ public class RoutingSignatureJson {
 		this.signType = jpa.getSignType();
 		this.username = jpa.getUsername();
 		this.xrefId = jpa.getXrefId();
+		this.changeNumber = jpa.getChangeNumber();
+		this.modifiedTime = jpa.getModifiedTime();
+		this.adminSignType = jpa.getAdminSignType();
+		this.pending = jpa.getPending();
+		this.correctiveSignerId = jpa.getCorrectiveSignerId();
+		this.correctiveSignerBadge = jpa.getCorrectiveSignerBadge();
+		this.kicked = jpa.getKicked();
 	}
 
 
@@ -129,5 +144,101 @@ public class RoutingSignatureJson {
 
 	public void setChangeNumber(BigDecimal changeNumber) {
 		this.changeNumber = changeNumber;
+	}
+
+
+	/**
+	 * @return the modifiedTime
+	 */
+	public Timestamp getModifiedTime() {
+		return modifiedTime;
+	}
+
+
+	/**
+	 * @param modifiedTime the modifiedTime to set
+	 */
+	public void setModifiedTime(Timestamp modifiedTime) {
+		this.modifiedTime = modifiedTime;
+	}
+
+
+	/**
+	 * @return the adminSignType
+	 */
+	public String getAdminSignType() {
+		return adminSignType;
+	}
+
+
+	/**
+	 * @param adminSignType the adminSignType to set
+	 */
+	public void setAdminSignType(String adminSignType) {
+		this.adminSignType = adminSignType;
+	}
+
+
+	/**
+	 * @return the pending
+	 */
+	public String getPending() {
+		return pending;
+	}
+
+
+	/**
+	 * @param pending the pending to set
+	 */
+	public void setPending(String pending) {
+		this.pending = pending;
+	}
+
+
+	/**
+	 * @return the correctiveSignerId
+	 */
+	public String getCorrectiveSignerId() {
+		return correctiveSignerId;
+	}
+
+
+	/**
+	 * @param correctiveSignerId the correctiveSignerId to set
+	 */
+	public void setCorrectiveSignerId(String correctiveSignerId) {
+		this.correctiveSignerId = correctiveSignerId;
+	}
+
+
+	/**
+	 * @return the correctiveSignerBadge
+	 */
+	public String getCorrectiveSignerBadge() {
+		return correctiveSignerBadge;
+	}
+
+
+	/**
+	 * @param correctiveSignerBadge the correctiveSignerBadge to set
+	 */
+	public void setCorrectiveSignerBadge(String correctiveSignerBadge) {
+		this.correctiveSignerBadge = correctiveSignerBadge;
+	}
+
+
+	/**
+	 * @return the kicked
+	 */
+	public String getKicked() {
+		return kicked;
+	}
+
+
+	/**
+	 * @param kicked the kicked to set
+	 */
+	public void setKicked(String kicked) {
+		this.kicked = kicked;
 	}
 }

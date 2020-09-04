@@ -84,7 +84,7 @@ const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleC
 
     kickedRecords.map((kickRecord, index) => {
       previewKickDetails.push(
-        <Typography variant="body2" style={{ paddingLeft: "20px" }}>
+        <Typography key={kickRecord} variant="body2" style={{ paddingLeft: "20px" }}>
           {index + 1}. {kickRecord.routingTypeRaw} signed on {kickRecord.dateTime}{" "}
           by {kickRecord.username} ({kickRecord.badge})
         </Typography>
@@ -117,7 +117,7 @@ const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleC
 
     prevRecords.map((prevRecord, index) => {
       previewPrevDetails.push(
-        <Typography variant="body2" style={{ paddingLeft: "20px" }}>
+        <Typography key={prevRecord} variant="body2" style={{ paddingLeft: "20px" }}>
           {index + 1}. {prevRecord.routingTypeRaw} signed on {prevRecord.dateTime}{" "}
           by {prevRecord.username} ({prevRecord.badge})
         </Typography>
@@ -151,6 +151,7 @@ const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleC
         console.log(
           ` ${kickRecord.signatureID} , ${kickRecord.xrefId} , ${kickRecord.xrefSeq}, ${kickRecord.routingTypeRaw}, ${kickRecord.dateTime} ${kickRecord.oqes}`
         );
+        console.log(`Kick Records OQE Length ${kickRecord.oqes.length}`)
       })
     );
 

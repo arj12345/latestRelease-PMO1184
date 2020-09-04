@@ -6,6 +6,7 @@ import Select from "@material-ui/core/Select";
 import { makeStyles } from "@material-ui/core/styles";
 import React from "react";
 import Check from "@material-ui/icons/Check";
+import Minimize from "@material-ui/icons/Minimize";
 import KeyboardBackspace from "@material-ui/icons/KeyboardBackspace";
 
 const IGNORE_VALUE = "IGNORE";
@@ -32,9 +33,9 @@ const AdminUpdateActions = ({
   const [selection, setSelection] = React.useState(IGNORE_VALUE);
 
   const handleChange = event => {
-    console.log(
-      `Setting data on row ${rowData.key} Routing Type: ${rowData.routingType}`
-    );
+    // console.log(
+    //   `Setting data on row ${rowData.key} Routing Type: ${rowData.routingTypeRaw}`
+    // );
     setSelection(event.target.value);
 
     const choice = event.target.value;
@@ -60,9 +61,9 @@ const AdminUpdateActions = ({
     } else if (selection === PREV_VALUE) {
       return (
         <Check fontSize="large" style={{ color: "#2ecc71", padding: "15px" }} />
-      ); //Colore the Prev Icon Emerald
-    } else {
-      return null; //Ignore and don't show any icons
+        ); //Colore the Prev Icon Emerald
+      } else {
+        return <Minimize fontSize="large" style={{ padding: "15px" }} />
     }
   };
 

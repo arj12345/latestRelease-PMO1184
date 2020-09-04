@@ -126,7 +126,7 @@ const AdminUpdateUI = ({
       <SupervisorAccount onClick={handleClickOpen} />
 
       <Dialog
-        // fullScreen
+        fullScreen
         fullWidth={true}
         maxWidth="xl"
         open={open}

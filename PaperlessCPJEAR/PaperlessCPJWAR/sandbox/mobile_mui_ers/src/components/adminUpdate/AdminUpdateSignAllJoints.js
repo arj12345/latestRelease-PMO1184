@@ -13,15 +13,60 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
+const getOQEFormattedList = oqes => {
+  const cpjSignOQEData = [];
+  // const cpjSignFillerData = [];
+
+  oqes.map((oqe, index) => {
+    const name = oqe.id.name;
+    const value = oqe.value;
+
+    // console.log(`Signing ${name}=${value}`);
+
+    const oqeRecord = {
+      id: {
+        name: name,
+        signatureId: 0
+      },
+      counter: index,
+      value: value
+    };
+
+    cpjSignOQEData.push(oqeRecord);
+  });
+
+  return cpjSignOQEData;
+};
+
+const getFillersFormattedList = fillers => {
+  const cpjSignFillerData = [];
+
+  fillers.map((filler, index) => {
+    const fillerOqeRecord = {
+      id: {
+        counter: filler.id.counter,
+        signatureId: 0
+      },
+      fillerMatSize: filler.fillerMatSize,
+      fillerMatType: filler.fillerMatSize,
+      fillerMic: filler.fillerMic
+    };
+
+    cpjSignFillerData.push(fillerOqeRecord);
+  });
+
+  return cpjSignFillerData;
+};
+
 const oneAURecord = (record, userID, userBadge, signTypeAU) => {
-  console.log(userID + " Badge:"+userBadge)
-return         {
-  processType:"P2",
-  originalSignatureId: record.signatureID,
-  condition:"",
-  jointNumber:"",
-  hull:"",
-  routingSignatureRecord: {
+  console.log(userID + " Badge:" + userBadge);
+  return {
+    processType: "P2",
+    originalSignatureId: record.signatureID,
+    condition: "",
+    jointNumber: "",
+    hull: "",
+    routingSignatureRecord: {
       xrefId: record.xrefId,
       xrefSeq: record.xrefSeq,
       signType: signTypeAU,
@@ -33,68 +78,40 @@ return         {
       comments: "Test Comment",
       dateTime: null,
       id: null
-  },
-  routingOqeList:[
-      {
-          id:{
-              name: "WELDER_COUNT",
-              signatureId: 0
-          },
-          counter: 0,
-          value: "1",
-      },
-      {
-          id:{
-              name: "WELD_LAYER",
-              signatureId: 0
-          },
-          counter:1,
-          value: "1",
-      },
-  ],
-  fillerOqeList:[
-    
-]
-}
-}
+    },
+    routingOqeList: getOQEFormattedList(record.oqes),
+    fillerOqeList: getFillersFormattedList(record.fillers)
+  };
+};
 
-const initPrevAndKickRecordsPayload = (kickedRecords, prevRecords, userID, userBadge) =>{
-
+const initPrevAndKickRecordsPayload = (
+  kickedRecords,
+  prevRecords,
+  userID,
+  userBadge
+) => {
   const allRecords = [];
 
-    kickedRecords.map((kickRecord, index) => {
-      // console.log(
-      //   ` ${kickRecord.signatureID} , ${kickRecord.xrefId} , ${kickRecord.xrefSeq}, ${kickRecord.routinTypeRaw}, ${kickRecord.dateTime} ${kickRecord.oqes}`
-      // );
-      allRecords.push(oneAURecord(kickRecord, userID, userBadge, "AUEK"))
-    })
+  kickedRecords.map((kickRecord, index) => {
+    allRecords.push(oneAURecord(kickRecord, userID, userBadge, "K"));
+  });
 
-  //Show Prev Records
-    prevRecords.map((prevRecord, index) => {
-      // console.log(
-      //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
-      // );
-      allRecords.push(oneAURecord(prevRecord, userID, userBadge, "AUEP"))
+  prevRecords.map((prevRecord, index) => {
+    // console.log(
+    //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
+    // );
+    allRecords.push(oneAURecord(prevRecord, userID, userBadge, "P"));
+  });
 
-    })
-
-  return {signaturesWithOqesAndFillers : allRecords}
-
-}
-
-// userInfo,
-// kickedRecords,
-// prevRecords, 
-// handleClose,
-// handleSubmit
-
+  return { signaturesWithOqesAndFillers: allRecords };
+};
 
 export default class AdminUpdateSignAllJoints {
   constructor(
     xref,
     userInfo,
     kickedRecords,
-    prevRecords, 
+    prevRecords,
     handleClose,
     handleSubmit,
     setLoadingAction
@@ -106,17 +123,20 @@ export default class AdminUpdateSignAllJoints {
     this.userID = userInfo.userid;
     this.userBadge = userInfo.badge;
     this.handleClose = handleClose;
-    this.handleSubmit = handleSubmit
-    this.setLoadingAction = setLoadingAction
+    this.handleSubmit = handleSubmit;
+    this.setLoadingAction = setLoadingAction;
   }
   executeSign() {
-
     // this.userID = userInfo.userid;
     // this.userBadge = userInfo.badge;
     // console.log(userInfo.givenname + " badgeee:" +userInfo.badge + " id:"+userInfo.userid)
 
-
-    const payload = initPrevAndKickRecordsPayload(this.kickedRecords, this.prevRecords, this.userID, this.userBadge);
+    const payload = initPrevAndKickRecordsPayload(
+      this.kickedRecords,
+      this.prevRecords,
+      this.userID,
+      this.userBadge
+    );
 
     const url = "PPLSCPJ/rest/adminUpdateEditorial";
     const user = "weblogic";
@@ -124,7 +144,6 @@ export default class AdminUpdateSignAllJoints {
 
     axios
       .post(url, payload, {
-      // .post(url, JSON.stringify(payload), {
         auth: {
           username: user,
           password: pwd
@@ -132,8 +151,6 @@ export default class AdminUpdateSignAllJoints {
       })
       .then(
         response => {
-          // displaySuccessfulResults(response);
-
           if (response.data.success) {
             notify(response.data.message, SUCCESS);
 

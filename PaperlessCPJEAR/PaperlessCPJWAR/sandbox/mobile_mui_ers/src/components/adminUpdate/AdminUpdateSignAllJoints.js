@@ -77,7 +77,9 @@ const oneAURecord = (record, userID, userBadge, signTypeAU) => {
       routingType: record.routingTypeRaw,
       comments: "Test Comment",
       dateTime: null,
-      id: null
+      id: null,
+      correctiveSignerId: "kgagne",
+      correctiveSignerBadge:"065194",
     },
     routingOqeList: getOQEFormattedList(record.oqes),
     fillerOqeList: getFillersFormattedList(record.fillers)

@@ -53,6 +53,18 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();
 		
+		String xref = "";
+		
+		if(signWithOqesAndFillersList !=null) {
+			if(signWithOqesAndFillersList.get(0) != null) {
+				if(signWithOqesAndFillersList.get(0).getRoutingSignatureRecord() !=null) {
+					xref = signWithOqesAndFillersList.get(0).getRoutingSignatureRecord().getXrefId();
+				}
+			}
+		}
+		
+		clearOldPendings(xref);
+		
 		for(SignWithOqesRequestJson signWithOqesAndFillers : signWithOqesAndFillersList) {
 			
 			boolean isFirstKick = false;
@@ -92,7 +104,9 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			
 			routingSignatureJpa.setChangeNumber(changeNumber);
 			
-			setKickedFlagOnOriginalSignature(signType, signatureId, dateTime, userName, badge);
+			routingSignatureJpa.setAdminSignType("Editorial");
+			
+			setKickedFlagOnOriginalSignature(signType, signatureId, dateTime);
 			
 			em.persist(routingSignatureJpa);
 			
@@ -118,11 +132,15 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			
 			if(isFirstKick) {
 				insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, routingType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime());
+			
+				if(signType != null && signType.equals("K")) {
+					updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType, routingType, nextRouting, routingSignatureJpa.getSignType());
+				}
+			}
+			else {
+				updateStatusRoutingsSummary(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType, routingType, nextRouting, routingSignatureJpa.getSignType());
 			}
 			
-			if(signType != null && signType.equals("K")) {
-				updateRoutingsSummaryTable(isFirstKick, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType, routingType, nextRouting, routingSignatureJpa.getSignType());
-			}
 		}
 		
 		
@@ -134,21 +152,35 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		setOutput(response);
 	}
 
+	private void clearOldPendings(String xref) {
+		Query queryId = em.createQuery("select a from RoutingSignature a where a.xrefId = :arg1");
+		
+		queryId.setParameter("arg1", xref);
+		
+		List<RoutingSignature> signatureList = queryId.getResultList();
+		
+		for(RoutingSignature sig : signatureList) {
+			if(sig.getPending() !=null && sig.getPending()!="") {
+				sig.setPending(null);
+				em.merge(sig);
+			}
+		}
+		
+		
+	}
 	
-	private void setKickedFlagOnOriginalSignature(String signType, long signatureId, Timestamp dateTime, String userName, String badge) {
+	private void setKickedFlagOnOriginalSignature(String signType, long signatureId, Timestamp dateTime) {
 		Query queryId = em.createQuery("select a from RoutingSignature a where a.id = :arg1");
 		
 		queryId.setParameter("arg1", signatureId);
 		
-		List signatureList = queryId.getResultList();
+		List<RoutingSignature> signatureList = queryId.getResultList();
 		
-		RoutingSignature signature = (RoutingSignature) signatureList.get(0);
+		RoutingSignature signature = signatureList.get(0);
 		
 		signature.setKicked(signType);
 		signature.setModifiedTime(dateTime);
 		signature.setAdminSignType("Editorial");
-		signature.setCorrectiveSignerId(userName);
-		signature.setCorrectiveSignerBadge(badge);
 		
 		em.merge(signature);
 	}
@@ -209,12 +241,27 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		}
 	}
 	
-	private void updateRoutingsSummaryTable(boolean isFirstKick, String xref, String sequence, String processType, String routingType, String nextRoutingType, String signType) {
+	private void updateRoutingsSummaryTable(String xref, String sequence, String processType, String routingType, String nextRoutingType, String signType) {
 		
-		// GET the current records from the table so we can set all of the appropriate values.. Tried skipping this step
-		// with JPA it seems you cannot update a record if certain columns are set to null
+		// GET all of the routing summary records and set current routing to N
+		Query queryForAllRoutings = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3");
+
+		queryForAllRoutings.setParameter("arg1", xref);
+		queryForAllRoutings.setParameter("arg2", sequence);
+		queryForAllRoutings.setParameter("arg3", processType);
+		
+		List<RoutingsSummary> allRoutingsList = queryForAllRoutings.getResultList();
+		
+		for(RoutingsSummary routing : allRoutingsList) {
+			if(routing.getCurrentRouting()!=null && !routing.getCurrentRouting().equals("N")) {
+				routing.setCurrentRouting("N");
+				em.merge(routing);
+			}
+		}
 		
 		
+		
+		// Then GET the specific record for the first kicked routing and set the current routing to Y
 		Query queryForRouting = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
 
 		queryForRouting.setParameter("arg1", xref);
@@ -234,35 +281,40 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		}
 		
 		currentRouting.setStatus("O");
-		
-		if(isFirstKick==true) {
-//			Query queryForCurrentRouting = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.currentRouting = 'Y'");
-//			
-//			queryForCurrentRouting.setParameter("arg1", xref);
-//			queryForCurrentRouting.setParameter("arg2", sequence);
-//			queryForCurrentRouting.setParameter("arg3", processType);
-//			
-//			List<RoutingsSummary> oldCurrentRoutingList = queryForCurrentRouting.getResultList();
-//			
-//			RoutingsSummary oldCurrentRouting;
-//			
-//			if(oldCurrentRoutingList!=null) {
-//				oldCurrentRouting = oldCurrentRoutingList.get(0);
-//				oldCurrentRouting.setCurrentRouting("N");
-//				
-//				em.merge(oldCurrentRouting);
-//			}
-//			
-			currentRouting.setCurrentRouting("Y");
-			
-		}
-		else {
-			currentRouting.setCurrentRouting("N");
-		}
+
+		currentRouting.setCurrentRouting("Y");
 		
 		em.merge(currentRouting);
 		
 
+	}
+	
+	private void updateStatusRoutingsSummary(String xref, String sequence, String processType, String routingType, String nextRoutingType, String signType) {
+		
+		// Then GET the specific record for this routing and set status to S 
+		// THIS IS FOR A SPECIAL CASE WHERE MORE THAN ONE ADMIN UPDATE WAS DONE, we do not want to leave an O routing from the last admin update as O.
+		Query queryForRouting = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
+
+		queryForRouting.setParameter("arg1", xref);
+		queryForRouting.setParameter("arg2", sequence);
+		queryForRouting.setParameter("arg3", processType);
+		queryForRouting.setParameter("arg4", routingType);
+		
+		List<RoutingsSummary> currentRoutingList = queryForRouting.getResultList();
+		
+		RoutingsSummary currentRouting;
+		
+		if(currentRoutingList!=null) {
+			currentRouting = currentRoutingList.get(0);
+		}
+		else {
+			throw new BadRequestException("Unable to find record for xref in routing summary table"); 
+		}
+		
+		currentRouting.setStatus("S");
+		
+		em.merge(currentRouting);
+		
 	}
 	
 	private SimpleResponse createResponse(String results) {

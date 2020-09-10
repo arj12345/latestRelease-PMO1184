@@ -7,55 +7,21 @@ import React from "react";
 import PrepAndShowSignaturesTable from "./PrepAndShowSignaturesTable";
 import axios from "axios";
 
-const Signatures = ({ xref, xrefSequence, processType, currentRouting }) => {
-
+const Signatures = ({
+  xref,
+  xrefSequence,
+  processType,
+  currentRouting,
+  cpjSignatures
+}) => {
   let signatureCount = 0;
-  const [signatures, setSignatures] = React.useState(null);
 
- // Similar to componentDidMount and componentDidUpdate:
- React.useEffect(() => {setSignatures
-  getSignatures();
-}, []);
+  // console.log("Signatures: " + cpjSignatures);
 
-const getSignatures = () => {
-  const url = `getSignatures/${xref}/${xrefSequence}`;
-  // const url = `getSignatures/9BPQU/01`;
-
-  loadWebServiceCall(url);
-};
-
-const loadWebServiceCall = webServiceURL => {
-  const wsURL = "PPLSCPJ/rest/" + webServiceURL;
-
-  //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-  const user = "weblogic";
-  const pwd = "welcome1";
-
-  axios
-    .get(wsURL, {
-      auth: {
-        username: user,
-        password: pwd
-      }
-    })
-    .then(response => {
-      const res = response.data.data;
-
-      // console.log("Signatures Section!!!!");
-      // console.log(res);
-      setSignatures(res);
-
-    })
-    .catch(function(error) {
-      console.log(error);
-    });
-};
-
-
-  if (signatures) {
+  if (cpjSignatures) {
     // signatures = ebGatherAllData.signatures;
-    // console.log(signatures);
-    signatureCount = signatures ? signatures.length : 0;
+    console.log(cpjSignatures);
+    signatureCount = cpjSignatures ? cpjSignatures.length : 0;
   }
   const title = `${processType} Signatures (${signatureCount})  \u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0 Current Routing: ${currentRouting}`;
 
@@ -66,8 +32,8 @@ const loadWebServiceCall = webServiceURL => {
           <CallSplitIcon style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
-        {signatures ? (
-          <PrepAndShowSignaturesTable signatures={signatures} />
+        {cpjSignatures ? (
+          <PrepAndShowSignaturesTable signatures={cpjSignatures} />
         ) : null}
       </ExpansionPanel>
     </>

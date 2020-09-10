@@ -115,6 +115,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
                       xrefSequence={propsData.sequence}
                       processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
                       currentRouting={propsData.currentRoutingCPJ}
+                      cpjSignatures={propsData.cpjSignatures}
                     />
                   </>
                 </Grid>
@@ -181,6 +182,8 @@ export default function Dashboard({ propsData, handleSubmit }) {
                   nextJob={propsData.nextJob}
                   openCloseSignDrawer={openCloseSignDrawer}
                   currentWeldLayer={propsData.currentWeldLayer}
+                  currentRoutingCPJ={propsData.currentRoutingCPJ}
+                  cpjSignatures={propsData.cpjSignatures}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}

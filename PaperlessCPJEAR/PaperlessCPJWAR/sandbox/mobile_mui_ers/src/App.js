@@ -56,6 +56,7 @@ class App extends React.Component {
       errorOnXREFSearch: false,
       responseCode: "Unknown",
       cpjJoint: null,
+      cpjSignatures: null,
       ebGatherAllData: null,
       currentRoutingCPJ: null,
       currentWeldLayer: null
@@ -69,6 +70,36 @@ class App extends React.Component {
   componentDidMount() {
     this.getUserInformation();
   }
+
+  getSignatures = () => {
+    const url = `PPLSCPJ/rest/getSignatures/${this.state.xref}/${this.state.sequence}`;
+  
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
+    // console.log("Get Signatures CPJ Service: " + url)
+  
+    axios
+      .get(url, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(response => {
+        const res = response.data.data;
+
+        // console.log(res)
+  
+        // setSignatures(res);
+        this.setState({cpjSignatures: res});
+  
+      })
+      .catch(function(error) {
+        console.log(error);
+      });
+  };
 
   gatherAllDataService = () => {
     // alert(
@@ -113,13 +144,18 @@ class App extends React.Component {
         // console.log(JSON.stringify(response.data));
         this.setState({ ebGatherAllData: response.data.data });
 
+        //Get CPJ Signatures and set it in state
+        this.getSignatures();
+
         //Once response is returned from gatherAllData service, set the current CPJ routing.
         this.setCurrentCPJRouting(response.data.data);
         
         if(this.state.currentRoutingCPJ === "WELD INT OR FINAL"){
           this.getCurrentWeldLayer()
         }
+
         this.setState({ pplsLoading: false });
+
       })
       .catch(function(error) {
         // notify(error.toString(), ERROR);

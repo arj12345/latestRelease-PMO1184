@@ -17,18 +17,27 @@ const useStyles = makeStyles(theme => ({
     position: "fixed",
     bottom: theme.spacing(10),
     right: theme.spacing(2),
-    fontSize: "16px"
-  },
-  tooltip: {
-    marginTop: "-.01rem",
-    fontSize: "16px"
+    // fontSize: "16px"
   }
 }));
 
 const useTTStyles = makeStyles(theme => ({
-  tooltip: {
-    marginTop: "-.01rem",
-    fontSize: "16px"
+//Only use one of the below for overriding MUI speed dial tooltip styling.  If both left in then warnings/errors will show up.
+
+  //Use in combo with toolTipOpen flag disabled/off.  Will override tooltip styling
+  // tooltip: {
+  //   width: "100px",
+  //   color: "darkblue",
+  //   fontWeight: "bold",
+  //   fontSize: "16px",
+  // },
+
+  //Use below in combo with tooltipOpen flag for speed dial action
+  staticTooltipLabel: {
+    width: "110px",
+    color: "darkblue",
+    fontWeight: "bold",
+    fontSize: "16px",
   }
 }));
 
@@ -184,8 +193,9 @@ const AdminSpeedDial = ({
             key={action.name}
             icon={action.icon}
             tooltipTitle={action.name}
-            // tooltipOpen
-            TooltipClasses={ttClasses}
+            tooltipOpen
+            classes={ttClasses}  //Use in combo with persistant tooltipOpen flag
+            // TooltipClasses={ttClasses}  //Use in combo with toolTipOpen flag disabled/off.  Will override tooltip styling
             onClick={e => {
               handleClick(e, action.operation);
             }}

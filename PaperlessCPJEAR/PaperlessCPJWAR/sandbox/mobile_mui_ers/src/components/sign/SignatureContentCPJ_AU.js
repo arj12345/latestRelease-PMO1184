@@ -63,6 +63,12 @@ const useStyles = makeStyles(theme => ({
     color: "black",
     fontStyle: "italic"
   },
+  correctiveSignHeader: {
+    flexGrow: 1,
+    color: "red",
+    // fontStyle: "italic",
+    size: "12px"
+  },
   appBar: {
     position: "static",
     backgroundColor: "white"
@@ -131,7 +137,8 @@ export default function SignatureContentCPJ_AU({
   nextJob,
   oqeData,
   currentWeldLayer,
-  pendingSign
+  pendingSign,
+  cpjSignatures
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -150,6 +157,33 @@ export default function SignatureContentCPJ_AU({
   const [value, setValue] = React.useState("Sign");
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
+
+  const getAllPendingPrevs = () => {
+    const allPendingPrevsJSONFormatted = [];
+
+    //Filter out based on the current routing and if it is a Pending.
+    const allPendingPrevs = cpjSignatures.filter(
+      signature =>
+        (signature.signature.signType === "P" ||
+          signature.signature.signType === "K") &&
+        signature.signature.pending === "P"
+    );
+
+    allPendingPrevs
+      ? allPendingPrevs.map(auRecord => {
+          allPendingPrevsJSONFormatted.push({
+            id: auRecord.signature.id,
+            signType: auRecord.signature.signType,
+            routingType: auRecord.signature.routingType,
+            condition: "NONE"
+          });
+        })
+      : null;
+
+    console.log("ALL PENDING PREVS " + allPendingPrevs);
+
+    return allPendingPrevsJSONFormatted;
+  };
 
   const handleChangeDynamicObjects = event => {
     const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
@@ -193,6 +227,7 @@ export default function SignatureContentCPJ_AU({
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     getRequiredOQEs();
+    getAllPendingPrevs();
   }, []);
 
   const getRequiredOQEs = () => {
@@ -395,18 +430,13 @@ export default function SignatureContentCPJ_AU({
   const getOQEPendingPreviousValues = find_OQE_ID => {
     const previousOQEs = pendingSign ? pendingSign[0].oqes : null;
 
-    console.log("FIND OQE ID: " + find_OQE_ID);
-
     const matchingOQE = previousOQEs
       ? previousOQEs.filter(oqe => oqe.id.name === find_OQE_ID)
       : null;
 
-    console.log("Matching OQE???? " + matchingOQE);
+    const matchingOQEValue = matchingOQE[0] ? matchingOQE[0].value : null;
 
-    const matchingOQEValue = matchingOQE[0]
-      ? matchingOQE[0].value
-      : "NOt Found";
-
+    console.log("FIND OQE ID: " + find_OQE_ID + " Value=" + matchingOQEValue);
     return matchingOQEValue;
   };
 
@@ -415,7 +445,7 @@ export default function SignatureContentCPJ_AU({
 
     const previousOQEValue = getOQEPendingPreviousValues(oqeRecord.oqe);
 
-    console.log("Previous Value: " + previousOQEValue);
+    // console.log("Previous Value: " + previousOQEValue);
 
     //Check the oqe displayType and display accordingly. 5 types currently defined in CPJ
     //  1.  TEXTFIELD (default)
@@ -468,6 +498,7 @@ export default function SignatureContentCPJ_AU({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
+          previousOQEValue={previousOQEValue}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -480,6 +511,7 @@ export default function SignatureContentCPJ_AU({
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+          previousOQEValue={previousOQEValue}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -491,6 +523,7 @@ export default function SignatureContentCPJ_AU({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
+          previousOQEValue={previousOQEValue}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -501,6 +534,7 @@ export default function SignatureContentCPJ_AU({
           title={oqeRecord.oqeDisplayname}
           handleBSEObjects={handleBSEObjects}
           clearTextField={clearTextField}
+          previousOQEValue={previousOQEValue}
         />
       );
     } else if (oqeRecord.oqe === "FILLERS_COLLECTION") {
@@ -640,6 +674,8 @@ export default function SignatureContentCPJ_AU({
       }
     }
 
+    const allAdminUpdatePendingRecords = getAllPendingPrevs();
+
     const joint = new SignCPJJoint(
       xref,
       xrefSequence,
@@ -653,6 +689,7 @@ export default function SignatureContentCPJ_AU({
       userInfo,
       cpjSignOQEData,
       cpjSignFillerData,
+      allAdminUpdatePendingRecords,
       handleSubmit
     );
 
@@ -783,8 +820,9 @@ export default function SignatureContentCPJ_AU({
       <Container>
         {getSignRadioOptions()}
 
-        <Typography variant="h6" className={classes.signHeader}>
-          {currentRouting} AUE Corrective Sign
+        <Typography className={classes.correctiveSignHeader}>
+          {currentRouting} Corrective Sign AU Editorial{" "}
+          {pendingSign[0].signature.correctiveSignerId}
         </Typography>
 
         {checkForWeldIntOrFinal()}

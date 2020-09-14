@@ -44,7 +44,7 @@ const getWeldLayer = signature => {
 
   const weldLayerCount = signature.oqes ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER"): null;
 
-  weldLayerCount ? weldLayerName = ` - Layer ${weldLayerCount[0].value}` : null;
+  weldLayerCount[0] ? weldLayerName = ` - Layer ${weldLayerCount[0].value}` : null;
 
   return weldLayerName;
 }
@@ -137,6 +137,9 @@ const prepareRows = signaturesMap => {
       new Date(signature.signature.modifiedTime)
     )) : null;
 
+    //Since there can be multiple Admin Update signature records in the table want to make sure to hide any previous ones that are no longer marked as Pending "P"
+    if (signature.signature.signType === "S" || signature.signature.pending === "P"  || (signature.signature.signType === "K" && signature.signature.adminSignType === null) ) {
+
     signatureRows.push({
       key: index,
       username: signature.signature.username,
@@ -150,6 +153,7 @@ const prepareRows = signaturesMap => {
       changeNumber: signature.signature.changeNumber,
       details: oqesList
     });
+  }
   });
 
   return signatureRows;

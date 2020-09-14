@@ -33,6 +33,7 @@ export default function SignDropDownInput({
   oqeRequired,
   oqeMaxSize,
   disableTextField,
+  previousOQEValue
 }) {
   const classes = useStyles();
 
@@ -41,7 +42,7 @@ export default function SignDropDownInput({
   const maxCharacters = oqeMaxSize ? oqeMaxSize : 0;  //Default to 0, DB value for maxLength must be set!
 
 
-  const [fieldValue, setFieldValue] = React.useState(""); //Default value
+  const [fieldValue, setFieldValue] = React.useState(previousOQEValue); //Default value
 
   const handleChange = event => {
     const { value } = event.target;
@@ -67,6 +68,7 @@ export default function SignDropDownInput({
           fullWidth
           onChange={handleChange}
           value={fieldValue}
+          // defaultValue={previousOQEValue}
           multiline
           rows={textFieldRows}
         />

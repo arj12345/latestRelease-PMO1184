@@ -86,7 +86,8 @@ export default function Dashboard({ propsData, handleSubmit }) {
             // ebGatherAllData={propsData.ebGatherAllData}
             currentRouting={propsData.currentRoutingCPJ}
             currentWeldLayer={propsData.currentWeldLayer}
-            processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+            processType={propsData.cpjJoint}
+            // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
           />
           {!propsData.xrefLoading && !propsData.pplsLoading ? (
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
@@ -113,7 +114,8 @@ export default function Dashboard({ propsData, handleSubmit }) {
                     <Signatures
                       xref={propsData.xref}
                       xrefSequence={propsData.sequence}
-                      processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                      processType={propsData.cpjJoint}
+                      // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
                       currentRouting={propsData.currentRoutingCPJ}
                       cpjSignatures={propsData.cpjSignatures}
                     />
@@ -174,8 +176,8 @@ export default function Dashboard({ propsData, handleSubmit }) {
                   ebGatherAllData={propsData.ebGatherAllData}
                   xref={propsData.xref}
                   xrefSequence={propsData.sequence}
-                  // processType={propsData.cpjJoint}
-                  processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                  processType={propsData.cpjJoint}
+                  // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
                   hull={propsData.hull}
                   jointNumber={propsData.jointNum}
                   handleSubmit={handleSubmit}
@@ -204,8 +206,8 @@ export default function Dashboard({ propsData, handleSubmit }) {
           <AdminSpeedDial
             xref={propsData.xref}
             xrefSequence={propsData.sequence}
-            // processType={propsData.cpjJoint}
-            processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+            processType={propsData.cpjJoint}
+            // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
             hull={propsData.hull}
             jointNumber={propsData.jointNum}
             userInfo={propsData.userInfo}

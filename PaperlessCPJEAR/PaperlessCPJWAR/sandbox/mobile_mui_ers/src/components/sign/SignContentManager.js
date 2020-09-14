@@ -54,6 +54,7 @@ const SignContentManager = ({
     //   // });
 
     console.log("Pending Sign: " + routingPendingSign);
+    // console.log("Pending Sign: " + routingPendingSign[0].signature.signType);
 
     //If there is a pending there should only be one at most for each routing.  Flag error notify if more than one Pending is returned?
     //notify(ERROR multiple Pendings for this routing)
@@ -67,7 +68,7 @@ const SignContentManager = ({
 
   console.log("Pendings: " + pendingSign)
 
-  console.log("Pending Length: " + pendingSign.length)
+  // console.log("Pending Length: " + pendingSign.length)
 
   const content =
     processType === "P2" ? (
@@ -86,6 +87,7 @@ const SignContentManager = ({
           openCloseSignDrawer={openCloseSignDrawer}
           currentWeldLayer={currentWeldLayer}
           pendingSign={pendingSign}
+          cpjSignatures={cpjSignatures}
         />
       ) : (
         <SignatureContentCPJ

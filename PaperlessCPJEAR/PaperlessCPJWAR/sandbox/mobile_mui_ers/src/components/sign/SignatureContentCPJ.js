@@ -632,6 +632,7 @@ export default function SignatureContentCPJ({
       userInfo,
       cpjSignOQEData,
       cpjSignFillerData,
+      [],  //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit
     );
 
@@ -691,9 +692,24 @@ export default function SignatureContentCPJ({
       userInfo,
       cpjSignOQEData,
       cpjSignFillerData,
+      [],  //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit
     );
 
+    // xrefId,
+    // xrefSeq,
+    // signatureType,
+    // routingType,
+    // processType,
+    // condition,
+    // hull,
+    // jointNumber,
+    // comment,
+    // userInfo,
+    // cpjSignOQEData,
+    // cpjFillerData,
+    // allAdminUpdatePendingRecords,
+    // handleSubmit
 
     joint.executeSign();
 

@@ -70,19 +70,19 @@ const oneAURecord = (record, userID, userBadge, signTypeAU) => {
       xrefId: record.xrefId,
       xrefSeq: record.xrefSeq,
       signType: signTypeAU,
-      // username: userID,
-      // badge: userBadge,
+      // username: userID, // Single Sign On ID
+      // badge: userBadge,  // SS Badge
       username: "kgagne",
       badge: "065194",
+      correctiveSignerId: record.username,  //Corrective user from original sign
+      correctiveSignerBadge: record.badge,  //Corrective badge from original sign
       routingType: record.routingTypeRaw,
       comments: "Test Comment",
       dateTime: null,
       id: null,
-      correctiveSignerId: "kgagne",
-      correctiveSignerBadge:"065194",
     },
     routingOqeList: getOQEFormattedList(record.oqes),
-    fillerOqeList: getFillersFormattedList(record.fillers)
+    fillerOqeList: getFillersFormattedList(record.fillers),
   };
 };
 

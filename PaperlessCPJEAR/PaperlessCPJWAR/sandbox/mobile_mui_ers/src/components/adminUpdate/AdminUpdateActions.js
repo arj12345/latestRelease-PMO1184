@@ -63,7 +63,7 @@ const AdminUpdateActions = ({
         <Check fontSize="large" style={{ color: "#2ecc71", padding: "15px" }} />
         ); //Colore the Prev Icon Emerald
       } else {
-        return <Minimize fontSize="large" style={{ padding: "15px" }} />
+        return <Minimize fontSize="large" style={{color: "#FFFFFF",  padding: "15px" }} />
     }
   };
 

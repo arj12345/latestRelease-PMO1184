@@ -46,7 +46,7 @@ public class GetSignaturesForXrefAndSeqTransaction extends Transaction {
 		for (RoutingSignature rs : resultList) {
 			long signatureId = rs.getId();
 
-			System.out.println("Signature ID=" + signatureId);
+//			System.out.println("Signature ID=" + signatureId);
 
 			// Create query to find all the matching signature OQE records using this
 			// foreign key id
@@ -64,13 +64,13 @@ public class GetSignaturesForXrefAndSeqTransaction extends Transaction {
 
 			List<FillerOqe> signatureFillers = signatureFillerQuery.getResultList();
 
-			for (SignatureOqe signOQE : signatureOQEs) {
-				System.out.println(signOQE.toString());
-			}
-
-			for (FillerOqe signFillers : signatureFillers) {
-				System.out.println(signFillers.toString());
-			}
+//			for (SignatureOqe signOQE : signatureOQEs) {
+//				System.out.println(signOQE.toString());
+//			}
+//
+//			for (FillerOqe signFillers : signatureFillers) {
+//				System.out.println(signFillers.toString());
+//			}
 
 			List<SignatureOqeJson> convertedSignatureOQE = convertSignatureOQE(signatureOQEs);
 			List<FillerOqeJson> convertedSignatureFiller = convertSignatureFiller(signatureFillers);

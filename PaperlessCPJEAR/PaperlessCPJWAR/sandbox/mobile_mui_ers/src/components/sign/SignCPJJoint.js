@@ -47,10 +47,11 @@ export default class SignCPJJoint {
     userInfo,
     cpjSignOQEData,
     cpjFillerData,
-    handleSubmit
+    allAdminUpdatePendingRecords,
+    handleSubmit,
   ) {
     console.log(cpjSignOQEData);
-
+    
     // console.log(userInfo);
     this.xrefId = xrefId;
     this.xrefSeq = xrefSeq;
@@ -65,6 +66,7 @@ export default class SignCPJJoint {
     this.userBadge = userInfo.badge;
     this.cpjSignOQEData = cpjSignOQEData;
     this.cpjFillerData = cpjFillerData;
+    this.allAdminUpdatePendingRecords =  allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
   }
   executeSign() {
@@ -89,7 +91,8 @@ export default class SignCPJJoint {
         id: null
       },
       routingOqeList: this.cpjSignOQEData,
-      fillerOqeList: this.cpjFillerData
+      fillerOqeList: this.cpjFillerData,
+      adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
     };
 
     const url = "PPLSCPJ/rest/executeSign";

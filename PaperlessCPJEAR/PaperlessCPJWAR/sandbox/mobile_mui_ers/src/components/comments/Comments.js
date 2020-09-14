@@ -136,7 +136,7 @@ const Comments = ({
   }
 
   const cleanup = () => {
-    handleSubmit();
+    handleSubmit(xref);
     closeLoadingDialog();
 
     //Suppose to scroll back to the component section of ERS but isn't working?

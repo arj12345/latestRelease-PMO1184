@@ -258,7 +258,7 @@ class App extends React.Component {
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
     //based XREF_ID and XREF_SEQ.
-    this.state.sequence ? this.gatherAllDataService() : null;
+    (this.state.sequence && this.state.cpjJoint === "P2") ? this.gatherAllDataService() : null;
 
   };
 
@@ -297,6 +297,8 @@ class App extends React.Component {
     this.setState({ rev: null });
     this.setState({ jointNum: null });
     this.setState({ nextJob: null });
+
+    this.setState({cpjJoint: null})
 
     this.setState({ ebGatherAllData: null });
     //console.log(this.state.xrefLoading);

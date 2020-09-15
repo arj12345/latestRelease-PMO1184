@@ -22,7 +22,7 @@ const getSignAction = (signatureType) =>{
     return "S";
   }
   else if(signatureType === "Partial"){
-    return "P";
+    return "Z";
   }
   else if(signatureType === "Kick"){
     return "K";

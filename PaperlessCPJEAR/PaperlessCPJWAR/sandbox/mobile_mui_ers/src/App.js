@@ -7,7 +7,7 @@ import {
   Route,
   Switch
 } from "react-router-dom";
-import { EBDT_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "./Constants";
+import { EBDT_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2 } from "./Constants";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import injectSheet from "react-jss";
@@ -241,6 +241,9 @@ class App extends React.Component {
     //Set IC1 Process Type to check on CPJ joints if available
     json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
 
+    //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
+    //  this.setState({ cpjJoint: P2}) 
+
     json.Info ? this.setState({ Info: json.Info }) : null;
 
     //Routings
@@ -258,7 +261,7 @@ class App extends React.Component {
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
     //based XREF_ID and XREF_SEQ.
-    (this.state.sequence && this.state.cpjJoint === "P2") ? this.gatherAllDataService() : null;
+    (this.state.sequence && this.state.cpjJoint === P2) ? this.gatherAllDataService() : null;
 
   };
 

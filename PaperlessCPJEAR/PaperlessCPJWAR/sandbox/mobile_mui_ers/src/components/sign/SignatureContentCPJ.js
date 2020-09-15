@@ -154,7 +154,7 @@ export default function SignatureContentCPJ({
     const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
     dynamicObjectsArrayCopy[event.target.name] = event.target.value;
     setdynamicObjectsArray(dynamicObjectsArrayCopy);
-    console.log(dynamicObjectsArrayCopy);
+    // console.log(dynamicObjectsArrayCopy);
   };
 
   const handleBSEObjects = event => {
@@ -512,7 +512,7 @@ export default function SignatureContentCPJ({
   }
 
   const executeSign = () => {
-    if (signatureType === "Sign") {
+    if (signatureType === "Sign"  || signatureType === "Partial") {
       if(currentRouting === "WELD INT OR FINAL"){
         executeWeldSign()
       }

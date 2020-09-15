@@ -138,7 +138,7 @@ const prepareRows = signaturesMap => {
     )) : null;
 
     //Since there can be multiple Admin Update signature records in the table want to make sure to hide any previous ones that are no longer marked as Pending "P"
-    if (signature.signature.signType === "S" || signature.signature.pending === "P"  || (signature.signature.signType === "K" && signature.signature.adminSignType === null) ) {
+    if (signature.signature.signType === "S"||"Z" || signature.signature.pending === "P"  || (signature.signature.signType === "K" && signature.signature.adminSignType === null) ) {
 
     signatureRows.push({
       key: index,
@@ -173,8 +173,10 @@ const convertUTCDateToLocalDate = date => {
   return localDate.toLocaleString();
 };
 
-const PrepAndShowSignaturesTable = ({ signatures }) => {
+const PrepAndShowSignaturesTable = ({ signatures, setTableCount }) => {
   const rows = prepareRows(signatures);
+
+  setTableCount(rows.length);
 
   return (
     <>

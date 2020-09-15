@@ -16,6 +16,8 @@ const Signatures = ({
 }) => {
   let signatureCount = 0;
 
+  const [tableCount, setTableCount] = React.useState(signatureCount); //Open the Dialog when it is called.
+
   // console.log("Signatures: " + cpjSignatures);
 
   if (cpjSignatures) {
@@ -23,7 +25,7 @@ const Signatures = ({
     console.log(cpjSignatures);
     signatureCount = cpjSignatures ? cpjSignatures.length : 0;
   }
-  const title = `${processType} Signatures (${signatureCount})  \u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0 Current Routing: ${currentRouting}`;
+  const title = `${processType} Signatures (${tableCount})  \u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0 Current Routing: ${currentRouting}`;
 
   return (
     <>
@@ -33,7 +35,7 @@ const Signatures = ({
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
         {cpjSignatures ? (
-          <PrepAndShowSignaturesTable signatures={cpjSignatures} />
+          <PrepAndShowSignaturesTable signatures={cpjSignatures} setTableCount={setTableCount} />
         ) : null}
       </ExpansionPanel>
     </>

@@ -67,7 +67,7 @@ const useStyles = makeStyles(theme => ({
     flexGrow: 1,
     color: "red",
     // fontStyle: "italic",
-    size: "12px"
+    size: "15px"
   },
   appBar: {
     position: "static",
@@ -821,8 +821,8 @@ export default function SignatureContentCPJ_AU({
         {getSignRadioOptions()}
 
         <Typography className={classes.correctiveSignHeader}>
-          {currentRouting} Corrective Sign AU Editorial{" "}
-          {pendingSign[0].signature.correctiveSignerId}
+          {currentRouting} - Corrective Sign Editorial
+          {/* {pendingSign[0].signature.correctiveSignerId} */}
         </Typography>
 
         {checkForWeldIntOrFinal()}
@@ -841,12 +841,16 @@ export default function SignatureContentCPJ_AU({
           <DialogTitle id="form-dialog-title">
             Is this the final weld layer?
           </DialogTitle>
-          <DialogContent className={classes.root}>
+          {/* <DialogContent className={classes.root}>
             <CustomButton text="Yes" onClick={() => setAnswerYes()} />
 
             <CustomButton text="No" onClick={() => setAnswerNo()} />
-          </DialogContent>
-          <DialogActions></DialogActions>
+          </DialogContent> */}
+          <DialogActions>
+            <CustomButton text="Yes" onClick={() => setAnswerYes()} />
+
+            <CustomButton text="No" onClick={() => setAnswerNo()} />
+          </DialogActions>
         </Dialog>
       ) : null}
     </div>

@@ -1,7 +1,9 @@
 import React from "react";
+import ResignSignatureAlert from "./ResignSignatureAlert";
 import SignatureContent from "./SignatureContent";
 import SignatureContentCPJ from "./SignatureContentCPJ";
 import SignatureContentCPJ_AU from "./SignatureContentCPJ_AU";
+import {P2} from "../../Constants";
 
 //Wrapper manager component to divert to the correct sign off pages.  Currently we only need to support CPJ P2 joints
 //and non CPJ joints such as structural joints which should be handled only using DXC web services.
@@ -32,30 +34,6 @@ const SignContentManager = ({
         signature.signature.pending === "P"
     );
 
-    //  cpjSignatures.map((signature, index) => {
-    //   // const oqesList = signature ? getOQEDetails(signature) : null;
-
-    //   let routingName = signature.signature.routingType;  //Default, next check if it's in WELD INT OR FINAL routing and if so append with Layer count".
-
-    //   console.log(`Pending Signatures? ${routingName} Sign Type: ${signature.signature.signType}`)
-
-    //   // signatureRows.push({
-    //   //   key: index,
-    //   //   username: signature.signature.username,
-    //   //   routingType: routingName,
-    //   //   dateTime: formattedDate,
-    //   //   badge: signature.signature.badge,
-    //   //   signType: signature.signature.signType,
-    //   //   pending: signature.signature.pending,
-    //   //   kicked: signature.signature.kicked,
-    //   //   modifiedTime: formattedModifiedDate,
-    //   //   changeNumber: signature.signature.changeNumber,
-    //   //   details: oqesList
-    //   // });
-
-    console.log("Pending Sign: " + routingPendingSign);
-    // console.log("Pending Sign: " + routingPendingSign[0].signature.signType);
-
     //If there is a pending there should only be one at most for each routing.  Flag error notify if more than one Pending is returned?
     //notify(ERROR multiple Pendings for this routing)
 
@@ -64,11 +42,35 @@ const SignContentManager = ({
 
   //List of all signatures for this xref/seq.  If we find a Pending "P" sign for this routing then we know this is a administrative update
   // Editoral, Rework or Cut Chit scenario.
-  const pendingSign = cpjSignatures ? findPendingSigns() : null;
+  const pendingSign = cpjSignatures && processType === P2 ? findPendingSigns() : null;
 
-  console.log("Pendings: " + pendingSign)
+  if (processType === P2 && pendingSign.length > 0) {
+    console.log(
+      "Corrective Signer=" + pendingSign[0].signature.correctiveSignerId
+    );
+    console.log(
+      "Corrective Signer Badge=" +
+        pendingSign[0].signature.correctiveSignerBadge
+    );
+    console.log("Admin Sign Type=" + pendingSign[0].signature.adminSignType);
+    console.log(
+      "Current SS User/badge " + userInfo.userid + "/" + userInfo.badge
+    );
 
-  // console.log("Pending Length: " + pendingSign.length)
+    console.log("Pendings: " + pendingSign);
+
+    // console.log("Pending Length: " + pendingSign.length)
+
+    //Validate that the current user from SS is the same person by badge as the required corrective signer.
+    if (pendingSign[0].signature.correctiveSignerBadge !== userInfo.badge) {
+      return (
+        <ResignSignatureAlert
+          pendingSign={pendingSign[0]}
+          openCloseSignDrawer={openCloseSignDrawer}
+        />
+      );
+    }
+  }
 
   const content =
     processType === "P2" ? (

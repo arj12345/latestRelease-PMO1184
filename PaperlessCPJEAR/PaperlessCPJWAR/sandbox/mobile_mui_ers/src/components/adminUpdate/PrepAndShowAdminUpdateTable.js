@@ -119,7 +119,7 @@ const prepareRows = signaturesMap => {
     }
 
     //For Admin Update we only want to show the Signed Records ("S").
-    if (signature.signature.signType === "S") {
+    if (signature.signature.signType === "S"  && signature.signature.kicked !== "K") {
       //Format the date coming from the server from GMT to easier to read local time.
       const formattedDate = convertUTCDateToLocalDate(
         new Date(signature.signature.dateTime)

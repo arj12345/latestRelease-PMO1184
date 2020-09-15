@@ -22,6 +22,7 @@ import SignContentManager from "../components/sign/SignContentManager";
 import SignFAB from "../components/sign/SignFAB";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
+import { P2 } from "../Constants";
 
 const goHome = () => {
   location.href = "./PPLSCPJ/";
@@ -83,11 +84,9 @@ export default function Dashboard({ propsData, handleSubmit }) {
             weldProceduresRef={weldProceduresRef}
             mechJointRef={mechJointRef}
             mechJoint={propsData.mechJoint}
-            // ebGatherAllData={propsData.ebGatherAllData}
             currentRouting={propsData.currentRoutingCPJ}
             currentWeldLayer={propsData.currentWeldLayer}
             processType={propsData.cpjJoint}
-            // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
           />
           {!propsData.xrefLoading && !propsData.pplsLoading ? (
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
@@ -99,7 +98,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
               {/* <Grid container spacing={spacing} style={{ paddingTop: "5%" }}> */}
               <Grid container spacing={3}>
                 <Grid item xs={3}>
-                  <div>
+                  <>
                     {propsData.ebGatherAllData ? (
                       <RoutingsSummary
                         routingsSummary={
@@ -107,18 +106,19 @@ export default function Dashboard({ propsData, handleSubmit }) {
                         }
                       />
                     ) : null}
-                  </div>
+                  </>
                 </Grid>
                 <Grid item xs={9}>
                   <>
-                    <Signatures
-                      xref={propsData.xref}
-                      xrefSequence={propsData.sequence}
-                      processType={propsData.cpjJoint}
-                      // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
-                      currentRouting={propsData.currentRoutingCPJ}
-                      cpjSignatures={propsData.cpjSignatures}
-                    />
+                    {propsData.cpjJoint === P2 ? (
+                      <Signatures
+                        xref={propsData.xref}
+                        xrefSequence={propsData.sequence}
+                        processType={propsData.cpjJoint}
+                        currentRouting={propsData.currentRoutingCPJ}
+                        cpjSignatures={propsData.cpjSignatures}
+                      />
+                    ) : null}
                   </>
                 </Grid>
               </Grid>
@@ -144,7 +144,7 @@ export default function Dashboard({ propsData, handleSubmit }) {
                   handleSubmit={handleSubmit}
                   commentsRef={commentsRef}
                 />
-              </div>                  
+              </div>
 
               <div ref={weldProceduresRef}>
                 <WeldProcedures
@@ -177,7 +177,6 @@ export default function Dashboard({ propsData, handleSubmit }) {
                   xref={propsData.xref}
                   xrefSequence={propsData.sequence}
                   processType={propsData.cpjJoint}
-                  // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
                   hull={propsData.hull}
                   jointNumber={propsData.jointNum}
                   handleSubmit={handleSubmit}
@@ -207,7 +206,6 @@ export default function Dashboard({ propsData, handleSubmit }) {
             xref={propsData.xref}
             xrefSequence={propsData.sequence}
             processType={propsData.cpjJoint}
-            // processType={"P2"} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
             hull={propsData.hull}
             jointNumber={propsData.jointNum}
             userInfo={propsData.userInfo}

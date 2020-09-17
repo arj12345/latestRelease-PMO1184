@@ -82,10 +82,15 @@ const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleC
       </DialogContentText>
     );
 
+    // kickedRecords.sort();
+    kickedRecords.sort((a, b) => {
+      return a.key - b.key;
+  });
+
     kickedRecords.map((kickRecord, index) => {
       previewKickDetails.push(
         <Typography key={kickRecord} variant="body2" style={{ paddingLeft: "20px" }}>
-          {index + 1}. {kickRecord.routingTypeRaw} signed on {kickRecord.dateTime}{" "}
+      {index + 1}.({kickRecord.key}) {kickRecord.routingTypeRaw} signed on {kickRecord.dateTime}{" "}
           by {kickRecord.username} ({kickRecord.badge})
         </Typography>
       );

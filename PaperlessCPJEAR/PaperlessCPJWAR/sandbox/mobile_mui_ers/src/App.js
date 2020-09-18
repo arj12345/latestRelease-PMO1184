@@ -242,7 +242,7 @@ class App extends React.Component {
     json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
 
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
-    //  this.setState({ cpjJoint: P2}) 
+    //this.setState({ cpjJoint: P2}) 
 
     json.Info ? this.setState({ Info: json.Info }) : null;
 

@@ -72,6 +72,19 @@ const SignContentManager = ({
     }
   }
 
+  const checkForCorrectionFactor = () => {
+    if(oqeData){
+      let i;
+      for(i = 0; i<oqeData.length; i++){
+        if(oqeData[i] && oqeData[i].correctionFactor==="T"){
+          return "T";
+        }
+      }
+    }
+    
+    return "F";
+  }
+
   const content =
     processType === "P2" ? (
       pendingSign.length > 0 ? (
@@ -114,6 +127,7 @@ const SignContentManager = ({
         handleSubmit={handleSubmit}
         nextJob={nextJob}
         openCloseSignDrawer={openCloseSignDrawer}
+        correctionFactor={checkForCorrectionFactor()}
       />
     );
 

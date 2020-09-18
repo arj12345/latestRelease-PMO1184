@@ -24,6 +24,12 @@ import Select from '@material-ui/core/Select';
 import MenuItem from '@material-ui/core/MenuItem';
 import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
 import Divider from '@material-ui/core/Divider';
+import CorrectionFactorTextField from '../customShared/CorrectionFactorTextField';
+import Dialog from "@material-ui/core/Dialog";
+import DialogActions from "@material-ui/core/DialogActions";
+import DialogContent from "@material-ui/core/DialogContent";
+import DialogTitle from "@material-ui/core/DialogTitle";
+
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -31,11 +37,7 @@ theme.overrides = {
     root: {
       '&$focused $notchedOutline': {
         borderColor: "#3498db !important"
-      }
-        
-       //outlineColor: "#3498db",
-        //
-        
+      } 
     }
 },
 MuiInputLabel: {
@@ -145,6 +147,9 @@ const useStyles = makeStyles(theme => ({
     
   },
   cssCheckedRadio: {},
+  buttonColor: {
+    color: "#3498db !important"
+  },
 
 }));
 
@@ -153,23 +158,152 @@ export default function SignatureContent({
   handleSubmit,
   openCloseSignDrawer,
   nextJob,
-  oqeData
+  oqeData,
+  correctionFacto
 }) {
   const classes = useStyles();
   const [open, setOpen] = React.useState(true);
   const [value, setValue] = React.useState("Sign");
+  //const [correctionFactor, setCorrectionFactor] = React.useState("F");
+  //const [correctionFactorValue, setCorrectionFactorValue] = React.useState(1)
+  const [correctionFactorOpen, setCorrectionFactorOpen] = React.useState(true)
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   //const [dropDownValue, setdropDownValue] = React.useState("");
-  const [dynamicObjectsArray, setdynamicObjectsArray] = React.useState([]);
-
+  const [dynamicObjectsArray, setDynamicObjectsArray] = React.useState([]);
+  const [disableCFconfirm, setDisableCfconfirm] = React.useState(true);
+  const correctionFactor = "T";
+  // HAVE CORRECTION FACTOR SET TO T, HAVE CORRECTION FACTOR POPUP CONFIRM DOING ROUNDING OF ALL NUMBERS.. ETC 9/18
+  const [rounding, setRounding] = React.useState("F")
   // const handleDropDownChange = event => {
   //   setdropDownValueArray(event.target.value);
   // };
   
+  const roundNonCFValues = () =>{
+    console.log("ROUNDING")
+    let i;
+    for(i = 0; i<oqeData.length; i++){
+      if(oqeData[i] && oqeData[i].roundValue==="T"){
+        let field = document.getElementById(oqeData[i].labelName)
+        field.value = Math.round(field.value)
+      }
+    }
+  }
+
+  const roundValue = (value) => {
+    return Math.round(value);
+  }
+
+  const checkOnLengthAndRounding = (oqe) =>{
+    if(oqe.roundValue==="T"){
+      return Math.round(oqe.value)
+    }
+    else if(oqe.type === "NUMBER"){
+      const precision = oqe.precision;
+
+      let length
+
+      let num = Number(oqe.value)
+      
+      // let formatted = num.toFixed(precision)
+
+      // return String(formatted)
+      let factor =  Math.pow(10, precision);
+
+      const rounded = Math.round(num * factor) / factor; 
+
+      if(rounded % 1 == 0){//whole number
+        length = oqe.length
+      }
+      else{//decimal number
+        length = parseInt(oqe.length) + 1 //add 1 to account for decimal
+      }
+
+      if(String(rounded).length>length){
+        return "";
+      }
+
+      return Number(rounded)
+    }
+    else if(oqe.type === "STRING" && (oqe.value.length > oqe.length)){
+      let precision
+
+      const length = parseInt(oqe.length)
+
+      let valueSplit = oqe.value.toString().split(".")
+
+      console.log(valueSplit)
+
+      if(valueSplit.length>1){ //if the number has a decimal point with digits after it (and therefore we can format it to fit)
+        const beforeDec = String(valueSplit[0])
+        console.log(beforeDec)
+        precision = Number((length)-(beforeDec.length)- 1)// subtract 1 here to account for the decimal
+      }
+      else{ //this was a whole number that was too long for the field, leave blank to allow for user input
+        return "";
+      }
+
+      let num = Number(oqe.value)
+
+      //let formatted =  num.toPrecision(length)
+
+      //return String(formatted)
+
+      let factor =  Math.pow(10, precision);
+
+      const rounded = Math.round(num * factor) / factor; 
+      
+      if(String(rounded).length>length){
+        return "";
+      }
+
+      return String(rounded)
+    }
+    else{
+      return oqe.value;
+    }
+  }
+
+  // public static double round(double original, double numberOfDecimalPlaces){
+	// 	double factor =  Math.pow(10, numberOfDecimalPlaces);
+	// 	return Math.round(original * factor) / factor; 
+	// }
+
+
+  const roundCFValues = () =>{
+    console.log("ROUNDING")
+    let i;
+    for(i = 0; i<oqeData.length; i++){
+      if(oqeData[i] && oqeData[i].correctionFactor==="T"){
+        let field = document.getElementById(oqeData[i].labelName)
+        console.log(field.value)
+        field.value = checkOnLengthAndRounding(field.value) //NEED TO FIGURE OUT WHY THIS IS PUTTING UNDEFINED INTO THE UI
+      }
+    }
+  }
+
+  const handleChangeCorrectionFactor = event => {
+    let i;
+    for(i = 0; i<oqeData.length; i++){
+      if(oqeData[i] && oqeData[i].correctionFactor==="T"){
+        let field = document.getElementById(oqeData[i].labelName)
+        field.value = field.defaultValue*event.target.value
+        //oqeData[i].value = field.defaultValue*event.target.value
+      }
+    }
+   
+    setDisableCfconfirm(false);
+  };
+
+  const handleCloseCorrectionFactor = () => {
+    setCorrectionFactorOpen(false)
+
+    roundCFValues()
+  }
+
   const handleChangeDynamicObjects = event => {
     const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
     dynamicObjectsArrayCopy[event.target.name] = event.target.value;
-    setdynamicObjectsArray(dynamicObjectsArrayCopy);
+    setDynamicObjectsArray(dynamicObjectsArrayCopy);
     console.log(dynamicObjectsArrayCopy)
     //console.log(dropDownValueArray)
   };
@@ -192,11 +326,6 @@ export default function SignatureContent({
                   {oqeFieldMap(oqe, index)}
                 </Grid>
               ))}
-              {/* {oqeData.map((oqe, index) => (
-                <Grid key={index} item xs={12}>
-                  {oqeFieldMap(oqe, index)}
-                </Grid>
-              ))} */}
             </Grid>
           </Grid>
         </>
@@ -364,6 +493,36 @@ export default function SignatureContent({
           </div>
         )
       }
+      // else if(data.correctionFactor !=null && data.correctionFactor==="T"){
+      //   return(
+      //   <TextField
+      //     required
+      //     InputLabelProps={{
+      //       classes: {
+      //         root: classes.cssLabel,
+      //         focused: classes.cssFocused,
+      //       },
+      //     }}
+      //     InputProps={{
+      //       classes: {
+      //         root: classes.cssOutlinedInput,
+      //         focused: classes.cssFocused,
+      //         notchedOutline: classes.notchedOutline,
+      //       }
+      //     }}
+      //     key={index}
+      //     inputProps={{ maxLength: data.length }}
+      //     margin="dense"
+      //     id={data.labelName}
+      //     label={data.labelName}
+      //     defaultValue={data.value ? data.value : ""}
+      //     //value={data.value*correctionFactorValue}
+      //     fullWidth
+      //     variant="outlined"
+      //     disabled={data.readOnly==='Y' ? true : false}
+      //   />
+      //   );
+      // }
       else{
       return (
         <TextField
@@ -382,11 +541,12 @@ export default function SignatureContent({
             }
           }}
           key={index}
-          inputProps={{ maxLength: data.length }}
+          inputProps={{ maxLength: (data.type === "NUMBER" ? (parseInt(data.length) + 1) : data.length) }}
+          //maxLength={data.type === "NUMBER" ? data.length + 1 : data.length}
           margin="dense"
           id={data.labelName}
           label={data.labelName}
-          defaultValue={data.value ? data.value : ""}
+          defaultValue={data.value ? data.correctionFactor === "F" ? checkOnLengthAndRounding(data) : data.value : ""}
           fullWidth
           variant="outlined"
           disabled={data.readOnly==='Y' ? true : false}
@@ -553,6 +713,66 @@ export default function SignatureContent({
 
   return (
     <div className={classes.root}>
+      {correctionFactor === "T" ? (
+        <Dialog
+          open={correctionFactorOpen}
+          //onClose={handleClose}
+          disableBackdropClick={true}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogTitle id="form-dialog-title">
+            Select a correction factor
+          </DialogTitle>
+          <DialogContent className={classes.root}>
+          <MuiThemeProvider theme={theme}>
+          <FormControl variant="outlined" className={classes.formControl}>
+          <InputLabel>{"Correction Factor"}</InputLabel>
+            <Select
+              labelWidth={100}
+              //key={index}
+              //labelId={props.data.labelName}
+              //id={props.data.labelName}
+              name={"Correction Factor"}
+              defaultValue=""
+              //value={props.data.value ? props.data.value : ""}
+              onChange={handleChangeCorrectionFactor}
+            >
+            <MenuItem value="1">
+            N/A
+            </MenuItem>
+            <MenuItem value=".62">
+            .62
+            </MenuItem>
+            <MenuItem value=".65">
+            .65
+            </MenuItem>
+            </Select>
+        </FormControl>
+        </MuiThemeProvider>
+
+        <Button
+              onClick={handleCloseCorrectionFactor}
+              classes={{ root: classes.buttonColor }}
+              disabled={disableCFconfirm}
+            >
+          Confirm
+        </Button>
+
+        <Button
+              onClick={openCloseSignDrawer}
+              classes={{ root: classes.buttonColor }}
+            >
+            Exit
+        </Button>
+          </DialogContent>
+          <DialogActions>
+
+          </DialogActions>
+        </Dialog>
+          
+          ) 
+      : null}
+
       <AppBar className={classes.appBar}>
         <Toolbar>
           {/* <Typography variant="h6" className={classes.title}>

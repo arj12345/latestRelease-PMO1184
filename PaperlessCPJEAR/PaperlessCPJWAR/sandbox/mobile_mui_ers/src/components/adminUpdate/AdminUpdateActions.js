@@ -10,14 +10,15 @@ import Check from "@material-ui/icons/Check";
 import Minimize from "@material-ui/icons/Minimize";
 import KeyboardBackspace from "@material-ui/icons/KeyboardBackspace";
 
-const DEFAULT_SELECT = "Select";
+const DEFAULT_SELECT = "SELECT";
 const PREV_VALUE = "PREV";
 const KICK_VALUE = "KICK";
 
 const useStyles = makeStyles(theme => ({
   formControl: {
     margin: theme.spacing(0.2),
-    minWidth: 200
+    minWidth: 200,
+    width: 500
   },
   selectEmpty: {
     marginTop: theme.spacing(2)
@@ -28,12 +29,12 @@ const AdminUpdateActions = ({
   rowData,
   updateRecordToKick,
   updateRecordToPrev,
-  clearUnnecessaryRecords,
-  setPKComment
+  clearUnnecessaryRecords
 }) => {
   const classes = useStyles();
   const [selection, setSelection] = React.useState(DEFAULT_SELECT);
   const [disableTF, setDisableTF] = React.useState(false);
+  const [enableMenuSelections, setEnableMenuSelections] = React.useState(false);
   const [recordWithComment, setRecordWIthComment] = React.useState([
     { record: rowData, cm: "" }
   ]);
@@ -55,21 +56,19 @@ const AdminUpdateActions = ({
       clearUnnecessaryRecords(recordWithComment);
     }
   };
-
+  
   const handleChangeComment = event => {
     const commentPorK = document.getElementById(rowData.key).value;
-
-    setRecordWIthComment([{ record: rowData, cm: commentPorK }]);
-
-    if (selection === KICK_VALUE) {
-      // clearUnnecessaryRecords(recordWithComment);
-      updateRecordToKick(recordWithComment);
-    } else if (selection === PREV_VALUE) {
-      // clearUnnecessaryRecords(recordWithComment);
-      updateRecordToPrev(recordWithComment);
-    } else if (selection === DEFAULT_SELECT) {
+    
+    if (commentPorK.trim().length > 0) {
+      setEnableMenuSelections(true);
+      setRecordWIthComment([{ record: rowData, cm: commentPorK }]);
+    } else {
+      setEnableMenuSelections(false);
+      setSelection(DEFAULT_SELECT);
       clearUnnecessaryRecords(recordWithComment);
     }
+
   };
 
   const getMenuItemSelections = () => {
@@ -83,7 +82,19 @@ const AdminUpdateActions = ({
       menuItems.push(<MenuItem value={PREV_VALUE}>Prev</MenuItem>);
     }
 
-    return menuItems;
+    return (
+      <>
+        <InputLabel id="admin-update-actions-label">Prev or Kick.</InputLabel>
+        <Select
+          labelId="admin-update-actions-label"
+          id="admin-update-actions"
+          value={selection}
+          onChange={handleChange}
+        >
+          {menuItems}
+        </Select>
+      </>
+    );
   };
 
   const getPrevOrKickIcon = () => {
@@ -111,31 +122,21 @@ const AdminUpdateActions = ({
   return (
     <>
       <FormControl className={classes.formControl}>
+
         <Grid container>
+
           <Grid item>
-            <InputLabel id="admin-update-actions-label">
-              Prev or Kick.
-            </InputLabel>
-            <Select
-              labelId="admin-update-actions-label"
-              id="admin-update-actions"
-              value={selection}
-              onChange={handleChange}
-            >
-              {getMenuItemSelections()}
-            </Select>
+            {enableMenuSelections ? getMenuItemSelections() : null}
           </Grid>
           <Grid item>{getPrevOrKickIcon()}</Grid>
-          <Grid item>
-            {" "}
-            <TextField
+          <TextField
               id={rowData.key}
               label="Required Prev/Kick Comment"
               onChange={handleChangeComment}
               disabled={disableTF}
             />
-          </Grid>
         </Grid>
+
       </FormControl>
     </>
   );

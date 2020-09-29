@@ -55,7 +55,6 @@ const AdminUpdateUI = ({
   const [open, setOpen] = useState(false);
   const [kickedRecords, setKickRecords] = React.useState([]);
   const [prevRecords, setPrevRecords] = React.useState([]);
-  const [disableExecuteButton, setDisableExecuteButton] = React.useState(null);
 
   const [section, setSection] = React.useState(() => []);
 
@@ -84,13 +83,20 @@ const AdminUpdateUI = ({
 
   const updateRecordToPrev = rowData => {
     //Remove or filter out this record if it is in the  kicks list
-    const updatedKickList = kickedRecords.filter(
-      kickRecord => kickRecord.key !== rowData.key
+    // const updatedKickList = kickedRecords.filter(
+    //   kickRecord => kickRecord.key !== rowData.key
+    // );
+
+    // setKickRecords(updatedKickList);
+
+    const existingPrevRecord = prevRecords.filter(
+      prevRecord => prevRecord[0].record.key === rowData[0].record.key
     );
 
-    setKickRecords(updatedKickList);
-
-    setPrevRecords([...prevRecords, rowData]);
+    //If a existing Kick Record already exists skip this part.
+    existingPrevRecord.length === 0
+      ? setPrevRecords([...prevRecords, rowData])
+      : null;
   };
 
   const updateRecordToKick = rowData => {
@@ -98,17 +104,7 @@ const AdminUpdateUI = ({
     
     console.log("Kick Comments=" + rowData[0].cm);
 
-    if(rowData[0].cm.trim() === ""){
-      setDisableExecuteButton("disabled");
-    }
-    else{
-      setDisableExecuteButton(null);
-    }
-
     // setKickRecords([...kickedRecords, rowData])
-      
-
-    
 
     const existingKickRecord = kickedRecords.filter(
       kickRecord => kickRecord[0].record.key === rowData[0].record.key
@@ -132,16 +128,12 @@ const AdminUpdateUI = ({
     const updatedKickList = kickedRecords.filter(
 
       kickRecord =>(
-        console.log("Key 1="+kickRecord[0].record.key),
-        console.log("Key 2="+rowData[0].record.key),
         kickRecord[0].record.key !== rowData[0].record.key
       ) 
     );
-    console.log("Clear Unnecessary Records BEFORE" + updatedKickList)
 
     setKickRecords(updatedKickList);
 
-    console.log("Clear Unnecessary Records:" + kickedRecords)
   };
 
   const handleClickOpen = () => {
@@ -155,31 +147,6 @@ const AdminUpdateUI = ({
 
     setOpen(false);
   };
-
-  // const checkForEmptyComments = () => {
-  //   const previewKickDetails = [];
-
-  //   const numberOfKickedRecords = kickedRecords.length;
-
-  //   if (numberOfKickedRecords === 0) {
-  //     return null;
-  //   }
-
-  //   kickedRecords.map((kickRecord, index) => {
-  //     console.log("Kick Object " + kickRecord);
-  //     console.log(
-  //       "Kick: " + kickRecord[0].record.key + " Comment=" + kickRecord[0].cm
-  //     );
-
-  //     let errorMessage = "";
-
-  //     if (kickRecord[0].cm.trim() === "") {
-
-  //       setDisableExecuteButton(true);
-  //     }
-  //   });
-
-  // };
 
   return (
     <>
@@ -204,13 +171,13 @@ const AdminUpdateUI = ({
           <DialogActions>
             <ReviewAndSubmitPrevsAndKicks
               xref={xref}
-              getKickRecords={getKickRecords}
-              getPrevRecords={getPrevRecords}
-              // prevRecords={prevRecords}
+              // getKickRecords={getKickRecords}
+              // getPrevRecords={getPrevRecords}
+              kickedRecords={kickedRecords}
+              prevRecords={prevRecords}
               handleClose={handleClose}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
-              disabled={disableExecuteButton}
             />
             <Button
               onClick={handleClose}

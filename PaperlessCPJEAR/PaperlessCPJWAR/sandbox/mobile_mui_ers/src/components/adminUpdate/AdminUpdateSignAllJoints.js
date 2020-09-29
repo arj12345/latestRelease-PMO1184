@@ -58,7 +58,7 @@ const getFillersFormattedList = fillers => {
   return cpjSignFillerData;
 };
 
-const oneAURecord = (record, userID, userBadge, signTypeAU) => {
+const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU) => {
   console.log(userID + " Badge:" + userBadge);
   return {
     processType: "P2",
@@ -77,7 +77,7 @@ const oneAURecord = (record, userID, userBadge, signTypeAU) => {
       correctiveSignerId: record.username,  //Corrective user from original sign
       correctiveSignerBadge: record.badge,  //Corrective badge from original sign
       routingType: record.routingTypeRaw,
-      comments: "Test Comment",
+      comments: prevKickComment,
       dateTime: null,
       id: null,
     },
@@ -95,14 +95,14 @@ const initPrevAndKickRecordsPayload = (
   const allRecords = [];
 
   kickedRecords.map((kickRecord, index) => {
-    allRecords.push(oneAURecord(kickRecord, userID, userBadge, "K"));
+    allRecords.push(oneAURecord(kickRecord[0].record, kickRecord[0].cm, userID, userBadge, "K"));
   });
 
   prevRecords.map((prevRecord, index) => {
     // console.log(
     //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
     // );
-    allRecords.push(oneAURecord(prevRecord, userID, userBadge, "P"));
+    allRecords.push(oneAURecord(prevRecord[0].record, prevRecord[0].cm, userID, userBadge, "P"));
   });
 
   return { signaturesWithOqesAndFillers: allRecords };

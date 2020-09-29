@@ -70,7 +70,6 @@ const AdminUpdateTable = ({
   updateRecordToKick,
   updateRecordToPrev,
   clearUnnecessaryRecords,
-  setPKComment
 }) => {
   const detailsToolTip = detailsTT.toString();
 
@@ -84,15 +83,6 @@ const AdminUpdateTable = ({
     } else return null;
   };
 
-  // const getRowColor = rowData => {
-  //   // console.log(`RowData ${rowData.currentRouting}`);
-  //   if (rowData.auStatus === "K") {
-  //     return "#55efc4"; //Light Greenish Blue
-  //   } else if (rowData.auStatus === "P") {
-  //     return "#1abc9c"; //Light Greenish Blue
-  //   }
-  // };
-
   return (
     <div>
       <MuiThemeProvider theme={theme}>
@@ -105,14 +95,13 @@ const AdminUpdateTable = ({
             ...header,
             {
               field: "auChoices",
-              title: "Admin Update Selections",
+              title: "Admin Update Actions",
               render: rowData => (
                 <AdminUpdateActions
                   rowData={rowData}
                   updateRecordToKick={updateRecordToKick}
                   updateRecordToPrev={updateRecordToPrev}
                   clearUnnecessaryRecords={clearUnnecessaryRecords}
-                  setPKComment={setPKComment}
                 />
               )
             }

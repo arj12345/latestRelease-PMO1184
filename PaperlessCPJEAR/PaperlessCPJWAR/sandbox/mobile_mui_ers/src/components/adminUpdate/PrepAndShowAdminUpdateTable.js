@@ -27,10 +27,6 @@ const signaturesTableHeader = [
   {
     title: "Badge",
     field: "badge"
-  },
-  {
-    title: "PrevKick",
-    field: "prevKickComment"
   }
 ];
 
@@ -152,8 +148,7 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
         fillers: signature.fillers,
         signatureID: signature.signature.id,
         xrefId: signature.signature.xrefId,
-        xrefSeq: signature.signature.xrefSeq,
-        prevKickComment: prevKickComment2
+        xrefSeq: signature.signature.xrefSeq
       });
     }
   });
@@ -180,9 +175,8 @@ const PrepAndShowAdminUpdateTable = ({
   updateRecordToPrev,
   clearUnnecessaryRecords
 }) => {
-  const [prevKickComment2, setPKComment] = React.useState("");
 
-  const rows = prepareRows(signatures, prevKickComment2);
+  const rows = prepareRows(signatures);
 
 
   return (
@@ -198,7 +192,6 @@ const PrepAndShowAdminUpdateTable = ({
         updateRecordToKick={updateRecordToKick}
         updateRecordToPrev={updateRecordToPrev}
         clearUnnecessaryRecords={clearUnnecessaryRecords}
-        setPKComment={setPKComment}
       />
     </>
   );

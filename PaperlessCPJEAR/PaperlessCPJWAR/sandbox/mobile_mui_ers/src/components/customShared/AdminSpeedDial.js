@@ -114,7 +114,7 @@ const AdminSpeedDial = ({
               weldProcedures={weldProcedures}
             />
           ),
-          name: "Admin Update",
+          name: "Admin Update Editorial",
           operation: "AU"
         },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
@@ -136,7 +136,7 @@ const AdminSpeedDial = ({
               weldProcedures={weldProcedures}
             />
           ),
-          name: "Admin Update",
+          name: "Admin Update Editorial",
           operation: "AU"
         },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" }
@@ -157,7 +157,7 @@ const AdminSpeedDial = ({
               weldProcedures={weldProcedures}
             />
           ),
-          name: "Admin Update",
+          name: "Admin Update Editorial",
           operation: "AU"
         },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },

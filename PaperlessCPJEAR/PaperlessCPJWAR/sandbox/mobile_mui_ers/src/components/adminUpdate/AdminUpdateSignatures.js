@@ -7,7 +7,7 @@ import React from "react";
 import PrepAndShowAdminUpdateTable from "./PrepAndShowAdminUpdateTable";
 import axios from "axios";
 
-const AdminUpdateSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, updateIgnoreRecord}) => {
+const AdminUpdateSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, clearUnnecessaryRecords}) => {
 
   let signatureCount = 0;
   const [signatures, setSignatures] = React.useState(null);
@@ -65,7 +65,7 @@ const loadWebServiceCall = webServiceURL => {
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
         {signatures ? (
-        <PrepAndShowAdminUpdateTable signatures={signatures} updateRecordToKick={updateRecordToKick} updateRecordToPrev={updateRecordToPrev} updateIgnoreRecord={updateIgnoreRecord}/>
+        <PrepAndShowAdminUpdateTable signatures={signatures} updateRecordToKick={updateRecordToKick} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords}/>
         ) : null}
       </ExpansionPanel>
     </>

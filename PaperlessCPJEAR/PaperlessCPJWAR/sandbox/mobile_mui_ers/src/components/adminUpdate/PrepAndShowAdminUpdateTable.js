@@ -27,18 +27,26 @@ const signaturesTableHeader = [
   {
     title: "Badge",
     field: "badge"
+  },
+  {
+    title: "PrevKick",
+    field: "prevKickComment"
   }
 ];
 
 const getWeldLayer = signature => {
   let weldLayerName = "";
 
-  const weldLayerCount = signature.oqes ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER"): null;
+  const weldLayerCount = signature.oqes
+    ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
+    : null;
 
-  weldLayerCount ? weldLayerName = ` - Layer ${weldLayerCount[0].value}` : null;
+  weldLayerCount
+    ? (weldLayerName = ` - Layer ${weldLayerCount[0].value}`)
+    : null;
 
   return weldLayerName;
-}
+};
 
 const getOQEDetails = signature => {
   const oqesList = [];
@@ -104,22 +112,27 @@ const getOQEDetails = signature => {
   );
 };
 
-const prepareRows = signaturesMap => {
+const prepareRows = (signaturesMap, prevKickComment2) => {
   let signatureRows = [];
 
-  // console.log("MAP: " + signaturesMap);
+  // console.log("MAP: " + signaturesMap));
 
   signaturesMap.map((signature, index) => {
     const oqesList = signature ? getOQEDetails(signature) : null;
 
-    let routingName = signature.signature.routingType;  //Default, next check if it's in WELD INT OR FINAL routing and if so append with Layer count".
+    let routingName = signature.signature.routingType; //Default, next check if it's in WELD INT OR FINAL routing and if so append with Layer count".
 
-    if(routingName === 'WELD INT OR FINAL'){
+    if (routingName === "WELD INT OR FINAL") {
       routingName = routingName + getWeldLayer(signature);
     }
 
-    //For Admin Update we only want to show the Signed Records ("S").
-    if (signature.signature.signType === "S"  && signature.signature.kicked !== "K") {
+    //For Admin Update we only want to show the Signed Records ("S") that are not kicked or Pending Kick/Prev records.
+    if (
+      (signature.signature.signType === "S" &&
+        signature.signature.kicked !== "K") ||
+      ((signature.signature.signType === "K" || signature.signature.signType === "P") &&
+        signature.signature.pending === "P")
+    ) {
       //Format the date coming from the server from GMT to easier to read local time.
       const formattedDate = convertUTCDateToLocalDate(
         new Date(signature.signature.dateTime)
@@ -139,7 +152,8 @@ const prepareRows = signaturesMap => {
         fillers: signature.fillers,
         signatureID: signature.signature.id,
         xrefId: signature.signature.xrefId,
-        xrefSeq: signature.signature.xrefSeq
+        xrefSeq: signature.signature.xrefSeq,
+        prevKickComment: prevKickComment2
       });
     }
   });
@@ -164,9 +178,12 @@ const PrepAndShowAdminUpdateTable = ({
   signatures,
   updateRecordToKick,
   updateRecordToPrev,
-  updateIgnoreRecord
+  clearUnnecessaryRecords
 }) => {
-  const rows = prepareRows(signatures);
+  const [prevKickComment2, setPKComment] = React.useState("");
+
+  const rows = prepareRows(signatures, prevKickComment2);
+
 
   return (
     <>
@@ -180,7 +197,8 @@ const PrepAndShowAdminUpdateTable = ({
         showToolBar={false}
         updateRecordToKick={updateRecordToKick}
         updateRecordToPrev={updateRecordToPrev}
-        updateIgnoreRecord={updateIgnoreRecord}
+        clearUnnecessaryRecords={clearUnnecessaryRecords}
+        setPKComment={setPKComment}
       />
     </>
   );

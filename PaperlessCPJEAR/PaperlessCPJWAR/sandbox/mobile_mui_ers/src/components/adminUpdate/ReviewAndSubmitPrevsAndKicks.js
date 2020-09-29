@@ -36,21 +36,46 @@ const useStyles = makeStyles(theme => ({
 // userInfo={userInfo}
 // handleSubmit={handleSubmit}
 
-const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleClose, userInfo, handleSubmit }) => {
+const ReviewAndSubmitPrevsAndKicks = ({
+  xref,
+  getKickRecords,
+  getPrevRecords,
+  // kickedRecords,
+  // prevRecords,
+  handleClose,
+  userInfo,
+  handleSubmit,
+  disabled
+}) => {
   const classes = useStyles();
 
-  const [open, setOpen] = useState(false);
+  console.log("Disabled Button State="+disabled)
 
+  const disablebutton = disabled ? "disabled" : null;
+
+  const [open, setOpen] = useState(false);
+  const [previewOn, setPreviewOn] = useState(false);
+  const [missingReqComments, setMissingReqComments] = useState(false);
+  const [kickedRecords, setKick] = useState(null);
+  const [prevRecords, setPrev] = useState(getPrevRecords());
+  
   const [loadingAction, setLoadingAction] = useState(false);
 
   const handleClickOpen = () => {
 
-    console.log("Kick Records Length="+kickedRecords.length)
+    setPreviewOn(true);
+
+    // const kr = getKickRecords();
+
+    setKick(getKickRecords())
+
+    // console.log("KR="+kr)
+
+    console.log("Kick Records Length=" + kickedRecords.length);
     if (kickedRecords.length === 0 && prevRecords.length === 0) {
       // alert("No Records to prev or kick!")
       notify("No Records selected to be Prev'd or Kicked.", WARNING);
-    }
-    else if (kickedRecords.length === 0) {
+    } else if (kickedRecords.length === 0) {
       notify("To proceeed, at least one record needs to be kicked.", WARNING);
     } else {
       setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
@@ -58,6 +83,8 @@ const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleC
   };
 
   const handleCloseReviewSubmitPage = () => {
+    setPreviewOn(false);
+
     setOpen(false);
   };
 
@@ -78,26 +105,67 @@ const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleC
           marginBottom: "0px"
         }}
       >
-        {numberOfKickedRecords} records will be Kicked.
+        {numberOfKickedRecords} routings will be Kicked.
       </DialogContentText>
     );
 
     // kickedRecords.sort();
     kickedRecords.sort((a, b) => {
-      return a.key - b.key;
-  });
+      return a[0].record.key - b[0].record.key;
+    });
 
     kickedRecords.map((kickRecord, index) => {
+      console.log("Kick Object " + kickRecord);
+      console.log(
+        "Kick: " + kickRecord[0].record.key + " Comment=" + kickRecord[0].cm
+      );
+
+      let errorMessage = "";
+
+      if (kickRecord[0].cm.trim() === "") {
+        // setMissingReqComments(true);
+        errorMessage = "Prev/Kick Record requires a comment.";
+      }
+
       previewKickDetails.push(
-        <Typography key={kickRecord} variant="body2" style={{ paddingLeft: "20px" }}>
-      {index + 1}.({kickRecord.key}) {kickRecord.routingTypeRaw} signed on {kickRecord.dateTime}{" "}
-          by {kickRecord.username} ({kickRecord.badge})
+        <Typography variant="body2" style={{ paddingLeft: "20px" }}>
+          {errorMessage} {kickRecord[0].cm}.({kickRecord[0].record.key}){" "}
+          {kickRecord[0].record.routingTypeRaw} signed on{" "}
+          {kickRecord[0].record.dateTime} by {kickRecord[0].record.username} (
+          {kickRecord[0].record.badge})
         </Typography>
       );
     });
 
     return previewKickDetails;
   };
+
+  // const checkForEmptyComments = () => {
+  //   const previewKickDetails = [];
+
+  //   const numberOfKickedRecords = kickedRecords.length;
+
+  //   if (numberOfKickedRecords === 0) {
+  //     return null;
+  //   }
+
+  //   kickedRecords.map((kickRecord, index) => {
+  //     console.log("Kick Object " + kickRecord);
+  //     console.log(
+  //       "Kick: " + kickRecord[0].record.key + " Comment=" + kickRecord[0].cm
+  //     );
+
+  //     let errorMessage = "";
+
+  //     if (kickRecord[0].cm.trim() === "") {
+  //       // setMissingReqComments(true);
+  //       errorMessage = "Prev/Kick Record requires a comment.";
+  //       return true;
+  //     }
+  //   });
+
+  //   return false;
+  // };
 
   const showPrevDetails = () => {
     const previewPrevDetails = [];
@@ -116,15 +184,19 @@ const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleC
           marginBottom: "0px"
         }}
       >
-        {numberOfPrevRecords} records will be Prev'd.
+        {numberOfPrevRecords} routings will be Prev'd.
       </DialogContentText>
     );
 
     prevRecords.map((prevRecord, index) => {
       previewPrevDetails.push(
-        <Typography key={prevRecord} variant="body2" style={{ paddingLeft: "20px" }}>
-          {index + 1}. {prevRecord.routingTypeRaw} signed on {prevRecord.dateTime}{" "}
-          by {prevRecord.username} ({prevRecord.badge})
+        <Typography
+          key={prevRecord}
+          variant="body2"
+          style={{ paddingLeft: "20px" }}
+        >
+          {index + 1}. {prevRecord.routingTypeRaw} signed on{" "}
+          {prevRecord.dateTime} by {prevRecord.username} ({prevRecord.badge})
         </Typography>
       );
     });
@@ -156,7 +228,7 @@ const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleC
         console.log(
           ` ${kickRecord.signatureID} , ${kickRecord.xrefId} , ${kickRecord.xrefSeq}, ${kickRecord.routingTypeRaw}, ${kickRecord.dateTime} ${kickRecord.oqes}`
         );
-        console.log(`Kick Records OQE Length ${kickRecord.oqes.length}`)
+        console.log(`Kick Records OQE Length ${kickRecord.oqes.length}`);
       })
     );
 
@@ -176,11 +248,11 @@ const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleC
       xref,
       userInfo,
       kickedRecords,
-      prevRecords, 
+      prevRecords,
       handleClose,
       handleSubmit,
       setLoadingAction
-    )
+    );
 
     prevAndKickedRecords.executeSign();
 
@@ -211,19 +283,23 @@ const ReviewAndSubmitPrevsAndKicks = ({xref, kickedRecords, prevRecords, handleC
           aria-labelledby="form-dialog-title"
         >
           <DialogContent>
-            {showKickRecords()}
-            {showPrevDetails()}
+            {previewOn ? showKickRecords() : null}
+            {previewOn ? showPrevDetails() : null}
           </DialogContent>
           <DialogActions>
             <Button
-              onClick={handleClose}
-              classes={{ root: classes.buttonColor }}
+              onClick={handleCloseReviewSubmitPage}
+              color="primary"
+              // classes={{ root: classes.buttonColor }}
             >
               Cancel
             </Button>
+
             <Button
+              disabled={disablebutton}
               onClick={executeKickAndPrevSigns}
-              classes={{ root: classes.buttonColor }}
+              color="primary"
+              // classes={{ root: classes.buttonColor }}
             >
               Execute Signs
               {/* Execute Kick/Prev Signs */}

@@ -8,6 +8,10 @@ const defaultProps = {};
 
 const signaturesTableHeader = [
   {
+    title: "",
+    field: "displayOrder"
+  },
+  {
     title: "Routing",
     field: "routingType"
   },
@@ -142,6 +146,7 @@ const prepareRows = signaturesMap => {
 
     signatureRows.push({
       key: index,
+      displayOrder: index + 1,
       username: signature.signature.username,
       routingType: routingName,
       dateTime: formattedDate,

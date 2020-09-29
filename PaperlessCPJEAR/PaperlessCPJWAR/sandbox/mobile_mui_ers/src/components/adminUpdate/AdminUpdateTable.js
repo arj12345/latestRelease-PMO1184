@@ -69,7 +69,8 @@ const AdminUpdateTable = ({
   showToolBar,
   updateRecordToKick,
   updateRecordToPrev,
-  updateIgnoreRecord
+  clearUnnecessaryRecords,
+  setPKComment
 }) => {
   const detailsToolTip = detailsTT.toString();
 
@@ -98,6 +99,8 @@ const AdminUpdateTable = ({
         <MaterialTable
           icons={tableIcons}
           title={tableTitle}
+          // columns={header}
+
           columns={[
             ...header,
             {
@@ -108,7 +111,8 @@ const AdminUpdateTable = ({
                   rowData={rowData}
                   updateRecordToKick={updateRecordToKick}
                   updateRecordToPrev={updateRecordToPrev}
-                  updateIgnoreRecord={updateIgnoreRecord}
+                  clearUnnecessaryRecords={clearUnnecessaryRecords}
+                  setPKComment={setPKComment}
                 />
               )
             }

@@ -150,6 +150,9 @@ const useStyles = makeStyles(theme => ({
   buttonColor: {
     color: "#3498db !important"
   },
+  buttonColorDisabled: {
+    color: "text.disabled !important"
+  }
 
 }));
 
@@ -159,94 +162,166 @@ export default function SignatureContent({
   openCloseSignDrawer,
   nextJob,
   oqeData,
-  correctionFacto
+  correctionFactor
 }) {
   const classes = useStyles();
   const [open, setOpen] = React.useState(true);
   const [value, setValue] = React.useState("Sign");
-  //const [correctionFactor, setCorrectionFactor] = React.useState("F");
-  //const [correctionFactorValue, setCorrectionFactorValue] = React.useState(1)
   const [correctionFactorOpen, setCorrectionFactorOpen] = React.useState(true)
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   //const [dropDownValue, setdropDownValue] = React.useState("");
   const [dynamicObjectsArray, setDynamicObjectsArray] = React.useState([]);
   const [disableCFconfirm, setDisableCfconfirm] = React.useState(true);
-  const correctionFactor = "T";
-  // HAVE CORRECTION FACTOR SET TO T, HAVE CORRECTION FACTOR POPUP CONFIRM DOING ROUNDING OF ALL NUMBERS.. ETC 9/18
-  const [rounding, setRounding] = React.useState("F")
-  // const handleDropDownChange = event => {
-  //   setdropDownValueArray(event.target.value);
-  // };
-  
-  const roundNonCFValues = () =>{
-    console.log("ROUNDING")
-    let i;
-    for(i = 0; i<oqeData.length; i++){
-      if(oqeData[i] && oqeData[i].roundValue==="T"){
-        let field = document.getElementById(oqeData[i].labelName)
-        field.value = Math.round(field.value)
+  let precisionErrorCount;
+
+  const checkPrecision = (precision, value, length, labelName) =>{
+    console.log(value)
+    console.log("VALUE.length IS " + value.length)
+    console.log("LENGTH IS " + length)
+
+    let valueSplit = value.toString().split(".")
+
+    if(valueSplit.length>2){
+      console.log("Too many decimals")
+      if(labelName){ //we use this method in 2 places, only one of them (validating when signing) is when we want to show notifications
+        notify("The oqe " + labelName + " has more than one decimal in the value. Please remove the extra decimal point.", ERROR);
+      }
+      return false
+    }
+    else if(valueSplit.length>1 && valueSplit[1].length===0){
+      console.log("decimal with no numbers after it")
+      if(labelName){
+      notify("The oqe " + labelName + " ends in a decimal with no number after it. Please remove the decimal point or add numbers.", ERROR);
+      }
+      return false;
+    }
+    else if(valueSplit.length>1 && valueSplit[1].length>0){ //if the number has a decimal point with digits after it
+      const userPrecision = String(valueSplit[1].length)//length of digits after the decimal
+      console.log("DECIMAL: Checking to see if " + userPrecision + " <= " + precision + " for the value: " + value)
+      
+      if(userPrecision<=precision){//If user precision is less than or equal to precision
+        return true
+      }
+      else{
+        if(labelName){
+        notify("Precision was incorrect for the oqe " + labelName + ". The correct precision is " + precision + ".", ERROR);
+        }
+        return false
       }
     }
-  }
+    else{ //whole integer no decimal
 
-  const roundValue = (value) => {
-    return Math.round(value);
-  }
-
-  const checkOnLengthAndRounding = (oqe) =>{
-    if(oqe.roundValue==="T"){
-      return Math.round(oqe.value)
+        const trueLength = parseInt(length) - parseInt(precision)
+        
+       // console.log("WHOLE #: Checking to see if " + value.length + " <= " + trueLength + " for the value: " + value)
+        if(value.length<=trueLength){
+          return true
+        }
+        else{
+          if(labelName){
+          notify("Not enough space was left for precision for the oqe " + labelName + ". Please leave " + (parseInt(precision) + 1) + " spaces after the whole number for precision.", ERROR);
+          }
+          return false
+        }
     }
-    else if(oqe.type === "NUMBER"){
+  }
+
+  const checkOnLengthAndRounding = (oqe, oqeValue) =>{ //Second parameter oqeValue is used only for Correction Factor rounding
+    let value;                                         //since we want to use its live updated value rather than the original oqe value
+
+    if(oqeValue){
+      value = oqeValue
+     // console.log("using OQEValue Param")
+    }
+    else{
+      value = oqe.value
+     // console.log("Just using oqe param")
+    }
+    
+    let oqeLengthForNumbers
+
+    if(parseInt(oqe.precision)>0){
+      oqeLengthForNumbers = parseInt(oqe.length) + 1
+    }
+    else{
+      oqeLengthForNumbers = oqe.length
+    }
+
+
+    if(oqe.roundValue==="T"){
+      return Math.round(value)
+    }
+    //if whole number with no decimal need to see if the whole number + room for precision would fit
+    else if(oqe.type === "NUMBER" && value % 1 === 0 && !value.includes(".")){
       const precision = oqe.precision;
 
-      let length
+      let lengthWithPrecision
 
-      let num = Number(oqe.value)
-      
-      // let formatted = num.toFixed(precision)
+      let numberLength
 
-      // return String(formatted)
+      console.log("step")
+      if(parseInt(precision)===0){
+        lengthWithPrecision = parseInt(value.length)
+        numberLength = parseInt(value.length)
+      }
+      else if(parseInt(precision)>0){
+        lengthWithPrecision = parseInt(value.length) + parseInt(precision) + 1 // precision is how many after the decimal, need to add 1 to account for decimal
+        numberLength = parseInt(value.length) + 1 //since it is a number the length is allowed to be one more than what is passed in the service to account for decimal place
+      }
+
+      if(lengthWithPrecision>numberLength){
+        return ""
+      }
+      else{
+        return value
+      }
+    }
+    else if(oqe.type === "NUMBER" && ((value.length > oqeLengthForNumbers) || !checkPrecision(oqe.precision, value, oqe.length))){
+      const precision = oqe.precision;
+
+      let num = Number(value)
+
       let factor =  Math.pow(10, precision);
 
       const rounded = Math.round(num * factor) / factor; 
 
-      if(rounded % 1 == 0){//whole number
-        length = oqe.length
-      }
-      else{//decimal number
-        length = parseInt(oqe.length) + 1 //add 1 to account for decimal
-      }
+      const roundedString = String(rounded) //to check whole numbers w/out a decimal
 
-      if(String(rounded).length>length){
+      let roundedLength = String(rounded).length;
+
+      if(rounded % 1 == 0 && !roundedString.includes(".")){//whole number without a decimal
+        if(parseInt(precision)===0){
+          console.log(roundedLength)
+          console.log(length)
+          roundedLength = parseInt(roundedLength) //if precision is 0 we do not need to make sure precision + a decimal can fit.
+        }
+        else if (parseInt(precision)>0){
+          roundedLength = parseInt(roundedLength) + parseInt(precision) + 1 //need to make sure the whole integer would fit + room for decimal and precision
+        }
+      }
+      
+      if(roundedLength>oqeLengthForNumbers){ 
         return "";
       }
 
       return Number(rounded)
     }
-    else if(oqe.type === "STRING" && (oqe.value.length > oqe.length)){
+    else if(oqe.type === "STRING" && (value.length > oqe.length)){
       let precision
 
       const length = parseInt(oqe.length)
 
-      let valueSplit = oqe.value.toString().split(".")
-
-      console.log(valueSplit)
+      let valueSplit = value.toString().split(".")
 
       if(valueSplit.length>1){ //if the number has a decimal point with digits after it (and therefore we can format it to fit)
         const beforeDec = String(valueSplit[0])
-        console.log(beforeDec)
         precision = Number((length)-(beforeDec.length)- 1)// subtract 1 here to account for the decimal
       }
       else{ //this was a whole number that was too long for the field, leave blank to allow for user input
         return "";
       }
 
-      let num = Number(oqe.value)
-
-      //let formatted =  num.toPrecision(length)
-
-      //return String(formatted)
+      let num = Number(value)
 
       let factor =  Math.pow(10, precision);
 
@@ -259,24 +334,18 @@ export default function SignatureContent({
       return String(rounded)
     }
     else{
-      return oqe.value;
+      return value;
     }
   }
 
-  // public static double round(double original, double numberOfDecimalPlaces){
-	// 	double factor =  Math.pow(10, numberOfDecimalPlaces);
-	// 	return Math.round(original * factor) / factor; 
-	// }
-
-
   const roundCFValues = () =>{
-    console.log("ROUNDING")
     let i;
     for(i = 0; i<oqeData.length; i++){
       if(oqeData[i] && oqeData[i].correctionFactor==="T"){
         let field = document.getElementById(oqeData[i].labelName)
         console.log(field.value)
-        field.value = checkOnLengthAndRounding(field.value) //NEED TO FIGURE OUT WHY THIS IS PUTTING UNDEFINED INTO THE UI
+        const resolvedValue = checkOnLengthAndRounding(oqeData[i], field.value)
+        field.value = resolvedValue
       }
     }
   }
@@ -287,7 +356,6 @@ export default function SignatureContent({
       if(oqeData[i] && oqeData[i].correctionFactor==="T"){
         let field = document.getElementById(oqeData[i].labelName)
         field.value = field.defaultValue*event.target.value
-        //oqeData[i].value = field.defaultValue*event.target.value
       }
     }
    
@@ -304,8 +372,7 @@ export default function SignatureContent({
     const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
     dynamicObjectsArrayCopy[event.target.name] = event.target.value;
     setDynamicObjectsArray(dynamicObjectsArrayCopy);
-    console.log(dynamicObjectsArrayCopy)
-    //console.log(dropDownValueArray)
+    //console.log(dynamicObjectsArrayCopy)
   };
 
   const handleChange = event => {
@@ -435,11 +502,11 @@ export default function SignatureContent({
             }
           }}
           key={index}
-          inputProps={{ maxLength: data.length }}
+          inputProps={{ maxLength: (data.type === "NUMBER" && data.precision>0 ? (parseInt(data.length) + 1) : data.length)}}
           margin="dense"
           id={data.labelName}
           label={data.labelName}
-          defaultValue={data.value ? data.value : ""}
+          defaultValue={data.value ? data.correctionFactor === "F" ? checkOnLengthAndRounding(data) : data.value : ""}
           fullWidth
           variant="outlined"
           disabled={data.readOnly==='Y' ? true : false}
@@ -493,36 +560,6 @@ export default function SignatureContent({
           </div>
         )
       }
-      // else if(data.correctionFactor !=null && data.correctionFactor==="T"){
-      //   return(
-      //   <TextField
-      //     required
-      //     InputLabelProps={{
-      //       classes: {
-      //         root: classes.cssLabel,
-      //         focused: classes.cssFocused,
-      //       },
-      //     }}
-      //     InputProps={{
-      //       classes: {
-      //         root: classes.cssOutlinedInput,
-      //         focused: classes.cssFocused,
-      //         notchedOutline: classes.notchedOutline,
-      //       }
-      //     }}
-      //     key={index}
-      //     inputProps={{ maxLength: data.length }}
-      //     margin="dense"
-      //     id={data.labelName}
-      //     label={data.labelName}
-      //     defaultValue={data.value ? data.value : ""}
-      //     //value={data.value*correctionFactorValue}
-      //     fullWidth
-      //     variant="outlined"
-      //     disabled={data.readOnly==='Y' ? true : false}
-      //   />
-      //   );
-      // }
       else{
       return (
         <TextField
@@ -541,8 +578,7 @@ export default function SignatureContent({
             }
           }}
           key={index}
-          inputProps={{ maxLength: (data.type === "NUMBER" ? (parseInt(data.length) + 1) : data.length) }}
-          //maxLength={data.type === "NUMBER" ? data.length + 1 : data.length}
+          inputProps={{ maxLength: (data.type === "NUMBER" && data.precision>0 ? (parseInt(data.length) + 1) : data.length)}}
           margin="dense"
           id={data.labelName}
           label={data.labelName}
@@ -600,6 +636,8 @@ export default function SignatureContent({
     const labelName = data.labelName;
     const legacyName = data.legacyName;
     const required = data.required;
+    const type = data.type;
+    const precision = data.precision;
     let value = "";
 
     if(((data.radioButton !=null && data.radioButton != undefined) && data.radioButton.length>0) || ((data.dropDown !=null && data.dropDown != undefined) && data.dropDown.length>0)){
@@ -613,6 +651,15 @@ export default function SignatureContent({
     const length = data.length;
     const sequence = data.sequence;
 
+    let isPrecisionCorrect
+    if(value!="" && type==="NUMBER"){ //Precision Validation
+      isPrecisionCorrect = checkPrecision(precision, value, length, labelName)
+      if(isPrecisionCorrect===false){
+        precisionErrorCount++
+      }
+      value = Number(value);
+    }
+
     const singleOQE = singleOQEPayload(
       labelName,
       legacyName,
@@ -625,12 +672,22 @@ export default function SignatureContent({
     return singleOQE;
   };
 
+  
+
   const executeSign = () => {
+    precisionErrorCount = 0;
+
     if (oqeData) {
       const oqeList = oqeData.map(oqeData => createOQEList(oqeData));
       const oqeListPL = oqeListPayload(oqeList);
 
-      createSignoffPayload(oqeListPL);
+      if(precisionErrorCount===0){
+        console.log("GOING THROUGH WITH SIGN")
+        createSignoffPayload(oqeListPL);
+      }
+      else{
+        console.log("SKIPPING SIGN DUE TO VALIDATION ERRORS")
+      }
     } else {
       createSignoffPayload(null);
     }
@@ -752,7 +809,7 @@ export default function SignatureContent({
 
         <Button
               onClick={handleCloseCorrectionFactor}
-              classes={{ root: classes.buttonColor }}
+              classes={{ root: disableCFconfirm ? classes.buttonColorDisabled : classes.buttonColor }}
               disabled={disableCFconfirm}
             >
           Confirm

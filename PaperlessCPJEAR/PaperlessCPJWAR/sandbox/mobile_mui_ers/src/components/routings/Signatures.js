@@ -5,11 +5,8 @@ import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowSignaturesTable from "./PrepAndShowSignaturesTable";
-import axios from "axios";
 
 const Signatures = ({
-  xref,
-  xrefSequence,
   processType,
   currentRouting,
   cpjSignatures
@@ -22,7 +19,7 @@ const Signatures = ({
 
   if (cpjSignatures) {
     // signatures = ebGatherAllData.signatures;
-    console.log(cpjSignatures);
+    // console.log(cpjSignatures);
     signatureCount = cpjSignatures ? cpjSignatures.length : 0;
   }
   const title = `${processType} Signatures (${tableCount})  \u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0 Current Routing: ${currentRouting}`;

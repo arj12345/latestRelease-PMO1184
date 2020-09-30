@@ -24,7 +24,6 @@ import Select from '@material-ui/core/Select';
 import MenuItem from '@material-ui/core/MenuItem';
 import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
 import Divider from '@material-ui/core/Divider';
-// import CorrectionFactorTextField from '../customShared/CorrectionFactorTextField';
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
@@ -684,6 +683,7 @@ export default function SignatureContent({
       if(precisionErrorCount===0){
         console.log("GOING THROUGH WITH SIGN")
         createSignoffPayload(oqeListPL);
+
       }
       else{
         console.log("SKIPPING SIGN DUE TO VALIDATION ERRORS")
@@ -718,6 +718,7 @@ export default function SignatureContent({
           if (response.data.status.toUpperCase() == "SUCCESS") {
             notify(response.data.responseMsg, SUCCESS);
             handleSubmit(xref);
+            openCloseSignDrawer();
           } else {
             notify(response.data.responseMsg, ERROR);
           }

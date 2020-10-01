@@ -45,8 +45,8 @@ const Home = props => {
 
     //Event keyCode 13 is for Keyboard ENTER key, HOMEPAGE_XREF_SEARCH_ID is unique id for mouse click on the search XREF Icon
     if (event.keyCode === 13 || event.target.id === HOMEPAGE_XREF_SEARCH_ID) {
-      props.handleSubmit(event.target.value);
-      history.push("/Dashboard");
+      //props.handleSubmit(event.target.value); // REMOVED SINCE THE LOADING OF THE XREF WHEN ROUTING FROM Home > Dashboard TO DASHBOARD IS HANDLED BY REACT ROUTER
+      history.push("/Dashboard/" + event.target.value);
     }
   };
 

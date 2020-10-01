@@ -6,7 +6,7 @@ import {
   Grid
 } from "@material-ui/core/";
 import Home from "@material-ui/icons/Home";
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { Link, useHistory } from "react-router-dom";
 import ERSAlerts from "../components/alerts/ERSAlerts";
 import Comments from "../components/comments/Comments";
@@ -24,11 +24,7 @@ import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import { P2 } from "../Constants";
 
-const goHome = () => {
-  location.href = "./PPLSCPJ/";
-};
-
-export default function Dashboard({ propsData, handleSubmit }) {
+export default function Dashboard({ xref, propsData, handleSubmit }) {
   // console.log(propsData);
 
   const infoRef = useRef();
@@ -41,6 +37,18 @@ export default function Dashboard({ propsData, handleSubmit }) {
 
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
   const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
+
+  if (!xref && !propsData.xrefLoading && !propsData.pplsLoading) {
+    // alert("XREF Reload: " + xrefReload)
+    history.push("/Home");
+  }
+
+  // Use effect with its second parameter being [] acts the same as componentDidMount in class components
+  useEffect(() => {
+    if(xref){
+      handleSubmit(xref);
+    }
+  },[])
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
@@ -58,11 +66,6 @@ export default function Dashboard({ propsData, handleSubmit }) {
         </Container>
       </>
     );
-  }
-
-  if (!propsData.xref && !propsData.xrefLoading && !propsData.pplsLoading) {
-    // alert("XREF Reload: " + xrefReload)
-    history.push("/Home");
   }
 
   return (

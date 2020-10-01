@@ -59,7 +59,7 @@ class App extends React.Component {
       cpjSignatures: null,
       ebGatherAllData: null,
       currentRoutingCPJ: null,
-      currentWeldLayer: null
+      currentWeldLayer: null,
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -304,6 +304,7 @@ class App extends React.Component {
     this.setState({cpjJoint: null})
 
     this.setState({ ebGatherAllData: null });
+
     //console.log(this.state.xrefLoading);
   };
 
@@ -366,10 +367,14 @@ class App extends React.Component {
 
   handleSubmit(xref) {
 
+
+    //console.log("TESTING" + xref)
+
     this.getXREFInformation(xref);
 
     this.fetchMyInfoOQE(xref);
 
+    
     //this.getCurrentWeldLayer();
 
     // event.preventDefault();
@@ -396,9 +401,8 @@ class App extends React.Component {
             <Route
               path="/Home"
               exact
-              render={props => (
+              render={() => (
                 <Home
-                  //  {...props}
                   propsData={this.state}
                   handleChange={this.handleChange}
                   handleSubmit={this.handleSubmit}
@@ -406,14 +410,16 @@ class App extends React.Component {
               )}
             />
             <Route
-              path="/Dashboard"
+              path="/Dashboard/:xref"
               exact
               render={props => (
                 <Dashboard
+                  xref={props.match.params.xref}
                   propsData={this.state}
                   handleSubmit={this.handleSubmit}
                 />
-              )}
+                )
+              }
             />
             <Redirect to="/Home" />
           </Switch>

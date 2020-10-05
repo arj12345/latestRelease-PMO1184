@@ -261,14 +261,12 @@ export default function SignatureContent({
       console.log("step")
       if(parseInt(precision)===0){
         lengthWithPrecision = parseInt(value.length)
-        numberLength = parseInt(value.length)
       }
       else if(parseInt(precision)>0){
         lengthWithPrecision = parseInt(value.length) + parseInt(precision) + 1 // precision is how many after the decimal, need to add 1 to account for decimal
-        numberLength = parseInt(value.length) + 1 //since it is a number the length is allowed to be one more than what is passed in the service to account for decimal place
       }
 
-      if(lengthWithPrecision>numberLength){
+      if(lengthWithPrecision>oqeLengthForNumbers){
         return ""
       }
       else{

@@ -237,7 +237,7 @@ export default function SignatureContentCPJ_AU({
   };
 
   const loadWebServiceCall = webServiceURL => {
-    const wsURL = "PPLSCPJ/rest/" + webServiceURL;
+    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -265,7 +265,7 @@ export default function SignatureContentCPJ_AU({
   };
 
   const getOQEs = (processType, currentRouting) => {
-    const wsURL = `PPLSCPJ/rest/getOqe/${processType}/${currentRouting}`;
+    const wsURL = `/PPLSCPJ/rest/getOqe/${processType}/${currentRouting}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -288,7 +288,7 @@ export default function SignatureContentCPJ_AU({
   };
 
   const verifyWelderCountWebService = welderCount => {
-    const wsURL = `PPLSCPJ/rest/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
+    const wsURL = `/PPLSCPJ/rest/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -327,7 +327,7 @@ export default function SignatureContentCPJ_AU({
   };
 
   const verifyLayerAndWelderCountWebService = welderCount => {
-    const wsURL = `PPLSCPJ/rest/getCurrentWeldLayer/${xref}/${xrefSequence}`;
+    const wsURL = `/PPLSCPJ/rest/getCurrentWeldLayer/${xref}/${xrefSequence}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";

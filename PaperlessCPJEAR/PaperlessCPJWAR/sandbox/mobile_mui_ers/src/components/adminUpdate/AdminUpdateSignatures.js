@@ -25,7 +25,7 @@ const getSignatures = () => {
 };
 
 const loadWebServiceCall = webServiceURL => {
-  const wsURL = "PPLSCPJ/rest/" + webServiceURL;
+  const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
 
   //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
   const user = "weblogic";

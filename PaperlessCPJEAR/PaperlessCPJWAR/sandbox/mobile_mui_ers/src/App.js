@@ -7,7 +7,7 @@ import {
   Route,
   Switch
 } from "react-router-dom";
-import { EBDT_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2 } from "./Constants";
+import { EBDT_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2, WEB_SERVER } from "./Constants";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import injectSheet from "react-jss";
@@ -72,7 +72,7 @@ class App extends React.Component {
   }
 
   getSignatures = () => {
-    const url = `PPLSCPJ/rest/getSignatures/${this.state.xref}/${this.state.sequence}`;
+    const url = `/PPLSCPJ/rest/getSignatures/${this.state.xref}/${this.state.sequence}`;
   
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -126,7 +126,7 @@ class App extends React.Component {
   loadWebServiceCall = webServiceURL => {
     this.setState({ pplsLoading: true });
 
-    const wsURL = "PPLSCPJ/rest/" + webServiceURL;
+    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -165,7 +165,7 @@ class App extends React.Component {
   };
 
   loadWebServiceCallWeldLayer = webServiceURL => {
-    const wsURL = "PPLSCPJ/rest/" + webServiceURL;
+    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -409,12 +409,28 @@ class App extends React.Component {
                 />
               )}
             />
+            <Route 
+            path="/:wsUrl"
+            exact
+            />
             <Route
               path="/Dashboard/:xref"
               exact
               render={props => (
                 <Dashboard
                   xref={props.match.params.xref}
+                  propsData={this.state}
+                  handleSubmit={this.handleSubmit}
+                />
+                )
+              }
+            />
+            <Route
+              path="/Dashboard"
+              exact
+              render={props => (
+                <Dashboard
+                  //xref={props.match.params.xref}
                   propsData={this.state}
                   handleSubmit={this.handleSubmit}
                 />

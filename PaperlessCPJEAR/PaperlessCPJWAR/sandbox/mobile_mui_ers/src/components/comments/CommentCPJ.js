@@ -39,7 +39,7 @@ export default class CommentCPJ {
     };
     // openLoadingDialog(true);
 
-    const url = "PPLSCPJ/rest/addComment/" + this.xrefId;
+    const url = "/PPLSCPJ/rest/addComment/" + this.xrefId;
     const user = "weblogic";
     const pwd = "welcome1";
 

@@ -50,7 +50,7 @@ export default class CPJJoint {
       xrefSeq: this.xrefSeq
     };
 
-    const url = `PPLSCPJ/rest/initializeJoint`;
+    const url = `/PPLSCPJ/rest/initializeJoint`;
     const user = "weblogic";
     const pwd = "welcome1";
 
@@ -82,7 +82,7 @@ export default class CPJJoint {
 
   getCurrentRoutingFromRoutingsSummaryTable() {
 
-    const url =`${EBDT_BASE}PPLSCPJ/rest/getCurrentRouting/${this.xrefId}/${this.xrefSeq}`;
+    const url =`${EBDT_BASE}/PPLSCPJ/rest/getCurrentRouting/${this.xrefId}/${this.xrefSeq}`;
     const user = "weblogic";
     const pwd = "welcome1";
 
@@ -104,7 +104,7 @@ export default class CPJJoint {
   }
 
   getOverallDataRecord() {
-    const url =`${EBDT_BASE}PPLSCPJ/rest/getOverallData/${this.xrefId}`;
+    const url =`${EBDT_BASE}/PPLSCPJ/rest/getOverallData/${this.xrefId}`;
 
     // const url = EBDT_BASE + "http://ah886223eb:7001/PPLSCPJ/rest/getOverallData/" + this.xrefId;
 

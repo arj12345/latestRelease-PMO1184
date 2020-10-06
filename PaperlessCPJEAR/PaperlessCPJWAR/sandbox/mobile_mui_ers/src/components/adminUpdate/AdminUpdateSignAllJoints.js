@@ -140,7 +140,7 @@ export default class AdminUpdateSignAllJoints {
       this.userBadge
     );
 
-    const url = "PPLSCPJ/rest/adminUpdateEditorial";
+    const url = "/PPLSCPJ/rest/adminUpdateEditorial";
     const user = "weblogic";
     const pwd = "welcome1";
 

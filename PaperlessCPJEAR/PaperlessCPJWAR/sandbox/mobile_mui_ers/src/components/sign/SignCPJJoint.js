@@ -95,7 +95,7 @@ export default class SignCPJJoint {
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
     };
 
-    const url = "PPLSCPJ/rest/executeSign";
+    const url = "/PPLSCPJ/rest/executeSign";
     const user = "weblogic";
     const pwd = "welcome1";
 

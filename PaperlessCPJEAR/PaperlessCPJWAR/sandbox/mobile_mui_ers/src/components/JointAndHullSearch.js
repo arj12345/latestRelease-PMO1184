@@ -49,7 +49,7 @@ const JointAndHullSearch = ({ handleSubmit }) => {
     // setJointHullXREFs([]);  // Doesn't seem to work for clearing out the array, use below technique instead.
     jointHullXREFs.length = 0;
 
-    const wsURL = "PPLSCPJ/rest/" + webServiceURL;
+    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
     const user = "weblogic";
     const pwd = "welcome1";
 

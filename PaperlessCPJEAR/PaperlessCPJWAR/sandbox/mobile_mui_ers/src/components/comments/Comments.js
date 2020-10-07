@@ -9,15 +9,12 @@ import Grid from "@material-ui/core/Grid";
 import { makeStyles } from "@material-ui/core/styles";
 import CommentOutlined from "@material-ui/icons/CommentOutlined";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
-import axios from "axios";
 import React, { useState } from "react";
-import { EBDT_BASE } from "../../Constants";
-import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import CommentCard from "./CommentCard";
 import CommentCPJ from "./CommentCPJ";
 import CommentDXC from "./CommentDXC";
-import scrollToComponent from "react-scroll-to-component";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -110,13 +107,6 @@ const Comments = ({
   const [open, setOpen] = useState(false);
   const [loadingAction, setLoadingAction] = useState(false);
 
-  // if(userInfo){
-  //   console.log("Department " + userInfo.departmentnumber);
-  //   console.log("UserID " + userInfo.userid);
-  //   console.log("Badge:  " + userInfo.badge);
-  //   console.log("lastName: " + userInfo.surname);
-  // }
-
   const jointType = getJointProcessType(ebGatherAllData);
   const cpjComments = getCPJComments(ebGatherAllData);
 
@@ -131,7 +121,7 @@ const Comments = ({
     commentsTitle = "Comments (" + combinedCommentsCount + ")";
   } else if (comments) {
     commentsTitle = "Comments (" + comments.length + ")";
-  } else if (cpjComments) {
+  } else if (cpjComments.length > 0) {
     commentsTitle = "CPJ Comments (" + cpjComments.length + ")";
   }
 
@@ -162,7 +152,7 @@ const Comments = ({
       userInfo.departmentnumber,
       userInfo.userid,
       cleanup,
-      closeLoadingDialog,
+      closeLoadingDialog
     );
 
     openLoadingDialog(true);
@@ -171,7 +161,6 @@ const Comments = ({
   };
 
   const addNewDXCComment = comment => {
-
     //DXC's service for inserting a ERS comment only requires xref and comment entry, user informatino from SS is automatically added on the web service side.
     const newComment = new CommentDXC(
       xref,

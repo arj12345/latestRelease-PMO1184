@@ -11,6 +11,7 @@ import { EBDT_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2, WEB_SERVER } fro
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import injectSheet from "react-jss";
+import notify, { ERROR } from "./components/alerts/notifier";
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -158,7 +159,7 @@ class App extends React.Component {
 
       })
       .catch(function(error) {
-        // notify(error.toString(), ERROR);
+        notify(error.toString(), ERROR);
         console.log(error);
         this.setState({ pplsLoading: false });
       });
@@ -261,7 +262,7 @@ class App extends React.Component {
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
     //based XREF_ID and XREF_SEQ.
-    (this.state.sequence && this.state.cpjJoint === P2) ? this.gatherAllDataService() : null;
+    (this.state.sequence && this.state.cpjJoint === P2) ? this.gatherAllDataService() :     this.setState({ pplsLoading: false });
 
   };
 

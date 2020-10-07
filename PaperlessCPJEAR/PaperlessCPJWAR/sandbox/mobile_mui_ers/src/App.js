@@ -8,8 +8,7 @@ import {
   Switch
 } from "react-router-dom";
 import { EBDT_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2, WEB_SERVER } from "./Constants";
-import Home from "./pages/Home";
-import Dashboard from "./pages/Dashboard";
+import HomeOrDashboard from "./pages/HomeOrDashboard"
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 
@@ -398,32 +397,21 @@ class App extends React.Component {
             </>
           }
         >
-          <Switch>
+        <Switch>
             <Route
-              path="/Home"
+              path="/Mobile_ERS"
               exact
-              render={() => (
-                <Home
+              render={props => (
+                <HomeOrDashboard
                   propsData={this.state}
                   handleChange={this.handleChange}
                   handleSubmit={this.handleSubmit}
-                />
-              )}
-            />
-            <Route
-              path="/Dashboard/:xref"
-              exact
-              render={props => (
-                <Dashboard
-                  xref={props.match.params.xref}
-                  propsData={this.state}
-                  handleSubmit={this.handleSubmit}
+                  queryStrings={props}
                 />
                 )
               }
             />
-            <Redirect to="/Home" />
-          </Switch>
+        </Switch>
         </Suspense>
       </Router>
     );

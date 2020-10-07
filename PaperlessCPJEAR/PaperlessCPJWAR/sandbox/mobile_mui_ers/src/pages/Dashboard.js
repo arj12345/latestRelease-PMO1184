@@ -23,6 +23,7 @@ import SignFAB from "../components/sign/SignFAB";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import { P2 } from "../Constants";
+import queryString from 'query-string';
 
 export default function Dashboard({ xref, propsData, handleSubmit }) {
   // console.log(propsData);
@@ -38,16 +39,15 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
   const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
 
+
   if (!xref && !propsData.xrefLoading && !propsData.pplsLoading) {
     // alert("XREF Reload: " + xrefReload)
-    history.push("/Home");
+    history.push("/Mobile_ERS");
   }
 
   // Use effect with its second parameter being [] acts the same as componentDidMount in class components
   useEffect(() => {
-    if(xref){
-      handleSubmit(xref);
-    }
+    handleSubmit(xref);
   },[])
 
   //Function to pass down to children comp to handle open and close of signatures.

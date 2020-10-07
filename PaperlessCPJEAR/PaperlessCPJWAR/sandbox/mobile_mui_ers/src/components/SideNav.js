@@ -151,7 +151,7 @@ export default function SideNav(props) {
                 <IconButton className={classes.iconColors} onClick={handleDrawerClose}>
                 <ChevronLeftIcon />
                 </IconButton>
-                <Link to="/Home">
+                <Link to="/Mobile_ERS">
                 <CardMedia className={classes.logo} image={Feather} component="svg"/>
                 </Link>
                 <Typography className={classes.titleStyle} align = "left">
@@ -170,7 +170,7 @@ export default function SideNav(props) {
                 <IconButton className={classes.iconColors} onClick={handleDrawerOpen}>
                 <ChevronRightIcon />
                 </IconButton>
-                <Link to="/Home">
+                <Link to="/Mobile_ERS">
                 <CardMedia className={classes.logo} image={Feather} component="svg"/>
                 </Link>
                 </Toolbar>

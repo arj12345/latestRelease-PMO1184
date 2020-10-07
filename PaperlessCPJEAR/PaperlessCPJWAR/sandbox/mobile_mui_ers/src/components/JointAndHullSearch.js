@@ -93,7 +93,7 @@ const JointAndHullSearch = ({ handleSubmit }) => {
   const openXREFHandleSubmit = xref => {
     handleSubmit(xref);
     handleClose();
-    history.push("/Mobile_ERS/?app=ers&form=view&record=" + xref);
+    history.push("/Mobile_ERS/?record=" + xref);
   };
 
   const handleCustomServiceCall = event => {

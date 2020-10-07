@@ -409,28 +409,12 @@ class App extends React.Component {
                 />
               )}
             />
-            <Route 
-            path="/:wsUrl"
-            exact
-            />
             <Route
               path="/Dashboard/:xref"
               exact
               render={props => (
                 <Dashboard
                   xref={props.match.params.xref}
-                  propsData={this.state}
-                  handleSubmit={this.handleSubmit}
-                />
-                )
-              }
-            />
-            <Route
-              path="/Dashboard"
-              exact
-              render={props => (
-                <Dashboard
-                  //xref={props.match.params.xref}
                   propsData={this.state}
                   handleSubmit={this.handleSubmit}
                 />

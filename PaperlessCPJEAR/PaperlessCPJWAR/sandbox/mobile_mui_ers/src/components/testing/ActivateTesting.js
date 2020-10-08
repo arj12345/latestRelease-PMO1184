@@ -180,7 +180,7 @@ const ActivateTesting = () => {
           onClose={handleClose}
           aria-labelledby="form-dialog-title"
         >
-        <AdminUpdateActions/>
+        {/* <AdminUpdateActions/> */}
         <ExtraQuestions />
           <DialogTitle id="form-dialog-title">Web Services</DialogTitle>
           <DialogContent>

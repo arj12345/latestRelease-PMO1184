@@ -40,6 +40,8 @@ public class ExecuteSignTransaction extends Transaction {
 	public void execute() {
 
 		SignWithOqesRequestJson json = null;
+		
+		boolean correctiveSign = false;
 
 		try {
 			json = gson.fromJson(toJson(content), SignWithOqesRequestJson.class);
@@ -51,7 +53,11 @@ public class ExecuteSignTransaction extends Transaction {
 
 		List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks = json.getAdminUpdatePrevsList();
 
-//		adminUpdateAllPrevsAndKicks.forEach(record -> {System.out.println("PREV RECORD: " + record);});
+		adminUpdateAllPrevsAndKicks.forEach(record -> {System.out.println("Corrective Sign Record: " + record);});
+		
+		if (adminUpdateAllPrevsAndKicks != null && adminUpdateAllPrevsAndKicks.size() > 0) {
+			correctiveSign = true;
+		}
 
 		String processType = json.getProcessType();
 		String jointNumber = json.getJointNumber();
@@ -72,9 +78,14 @@ public class ExecuteSignTransaction extends Transaction {
 		// table will take care of the autogeneration of a new Id.
 		routingSignatureJpa.setId(0);
 
-		Integer changeNumber = determineChangeNumberForSignature(routingSignatureJpa.getXrefId());
-
-		routingSignatureJpa.setChangeNumber(BigDecimal.valueOf(changeNumber));
+		//If this is a corrective sign get the Pending Kick Record and the change number from this record.
+		if (correctiveSign) {
+			BigDecimal changeNumber = getChangeNumberFromPendingKick(routingSignatureJpa);
+			routingSignatureJpa.setChangeNumber(changeNumber);
+		} else {
+			Integer changeNumber = determineChangeNumberForSignature(routingSignatureJpa.getXrefId());
+			routingSignatureJpa.setChangeNumber(BigDecimal.valueOf(changeNumber));
+		}
 
 		List<String> requiredRoutingStrings = getRequiredRoutings(processType, routingType);
 
@@ -119,37 +130,47 @@ public class ExecuteSignTransaction extends Transaction {
 		updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
 				routingType, nextRouting, routingSignatureJpa.getSignType());
 
-		if (adminUpdateAllPrevsAndKicks != null && adminUpdateAllPrevsAndKicks.size() > 0) { // If there are a list of
-																								// prevs and kicks from
-																								// AU then play
-			// through each prev until it hits the first kick.
+		//If this is a corrective sign, run through the play through logic until there are no more nextRoutings
+		if (correctiveSign) {
+			 playThroughToNextRouting(adminUpdateAllPrevsAndKicks,  nextRouting,  routingSignatureJpa,  processType, jointNumber, hull) ;
+		}
 
-			boolean playThroughStarted = false;
+		em.flush();
+		em.getEntityManagerFactory().getCache().evictAll();
 
+		// SimpleResponse response = createResponse(nextRouting);
+		// setOutput(response);
+
+		output = nextRouting;
+	}
+	
+	private void playThroughToNextRouting(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks, String nextRouting,
+			RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull) {
+		// play through each prev or regular sign until it hits the first kick or there
+		// are no more valid signatures
+		boolean playThrough = true;
+
+		while (playThrough) {
 			for (AdminUpdateRecordJson record : adminUpdateAllPrevsAndKicks) {
 
-				System.out.println("Next Routing is: " + nextRouting);
-
-				System.out.println("Looking at Kick/Prev/Reg. Sign " + record.getRoutingType() + " ID: "
-						+ record.getId() + " Type: " + record.getSignType() + " Condition: " + record.getCondition());
-//				System.out.println(record.getId());
-//				System.out.println(record.getRoutingType());
-//				System.out.println(record.getSignType());
-//				System.out.println(record.getCondition());
+				System.out.println("\n\nAnalyzing a possible Play Through Kick/Prev/Reg. Signature: "
+						+ record.getRoutingType() + " - " + record.getSignType() + " - " + record.getId()
+						+ " condition: " + record.getCondition());
 
 				if (record.getRoutingType().equals(nextRouting)) {
-					// If the play thru of prevs has already started and we find a admin update kick
+					// If the play thru has already started and we find a admin update kick
 					// then we need to stop any further play thru's and
 					// finish up this transaction.
-					if (playThroughStarted && record.getSignType().equals("K")) {
-						break;
+					if (record.getSignType().equals("K")) {
+						System.out.println("A Admin Update Editorial Kick record was found.  Stop the play through.");
+						playThrough = false; // end the play through and while loop
+//					break;
 					} else if (record.getSignType().equals("P") || record.getSignType().equals("S")) {
 
-						playThroughStarted = true;
-
 						nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "NONE");
-
-						System.out.println("Inside of loop and going to Next Routing: " + nextRouting);
+						System.out.println(
+								"A Valid Signature Record (Reg. Sign or AU Prev) was found.  Play through this routing and go to next routing = "
+										+ nextRouting);
 
 						clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), record.getRoutingType());
 
@@ -161,20 +182,18 @@ public class ExecuteSignTransaction extends Transaction {
 						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 								processType, record.getRoutingType(), nextRouting, "S");
 
+//					return nextRouting;
+
 					}
-				}else {
-					System.out.println("Routings do not match.  Skip.");
+				} else {
+					System.out.println("Next Routing " + nextRouting + " and current analyzed routing "
+							+ record.getRoutingType() + " do not match, go to next play through routing.");
 				}
 			}
+			
+			playThrough = false;  //end the play through and while loop
 		}
 
-		em.flush();
-		em.getEntityManagerFactory().getCache().evictAll();
-
-		// SimpleResponse response = createResponse(nextRouting);
-		// setOutput(response);
-
-		output = nextRouting;
 	}
 
 	private void clearRoutingPendingFlag(String xref, String routingType) {
@@ -223,6 +242,18 @@ public class ExecuteSignTransaction extends Transaction {
 				}
 			}
 		}
+		return changeNumber;
+	}
+	
+	private BigDecimal getChangeNumberFromPendingKick(RoutingSignature routingSignatureJpa) {
+		Query queryId = em.createQuery("select a.changeNumber from RoutingSignature a where a.xrefId = :arg1 and a.signType = 'K' and a.pending = 'P'");
+		
+		queryId.setParameter("arg1", routingSignatureJpa.getXrefId());
+		
+		List requiredRoutings = queryId.getResultList();
+		
+		BigDecimal changeNumber = (BigDecimal) requiredRoutings.get(0);
+		
 		return changeNumber;
 	}
 

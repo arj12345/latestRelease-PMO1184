@@ -171,14 +171,6 @@ export default function SignatureContentCPJ_AU({
       signature =>((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || (signature.signature.signType === "S" && signature.signature.kicked !== "K") && signature.signature.changeNumber > pendingSignChangeNumber
     );
 
-    //Filter out based on the current routing and if it is a Pending.
-    allPendingPrevs = cpjSignatures.filter(
-      signature =>
-        (signature.signature.signType === "P" ||
-          signature.signature.signType === "K") &&
-        signature.signature.pending === "P"
-    );
-
     allPendingPrevs
       ? allPendingPrevs.map(auRecord => {
           allPendingPrevsJSONFormatted.push({

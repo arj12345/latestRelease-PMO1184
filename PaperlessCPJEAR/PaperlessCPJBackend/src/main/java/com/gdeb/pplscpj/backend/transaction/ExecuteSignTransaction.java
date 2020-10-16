@@ -246,9 +246,10 @@ public class ExecuteSignTransaction extends Transaction {
 	}
 	
 	private BigDecimal getChangeNumberFromPendingKick(RoutingSignature routingSignatureJpa) {
-		Query queryId = em.createQuery("select a.changeNumber from RoutingSignature a where a.xrefId = :arg1 and a.signType = 'K' and a.pending = 'P'");
+		Query queryId = em.createQuery("select a.changeNumber from RoutingSignature a where a.xrefId = :arg1 and a.routingType = :arg2 and a.signType = 'K' and a.pending = 'P'");
 		
 		queryId.setParameter("arg1", routingSignatureJpa.getXrefId());
+		queryId.setParameter("arg2", routingSignatureJpa.getRoutingType());
 		
 		List requiredRoutings = queryId.getResultList();
 		

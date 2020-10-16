@@ -63,7 +63,6 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			}
 		}
 		
-		clearOldPendings(xref);
 		
 		for(SignWithOqesRequestJson signWithOqesAndFillers : signWithOqesAndFillersList) {
 			
@@ -87,6 +86,10 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 				foundFirstKick = true;
 				isFirstKick = true;
 			}
+			
+			//Clear any previous Kick that were pending.  For each routing we only want to mark the latest Kick Sign as Pending.
+			clearRoutingPendingFlag(xref, routingType);
+
 			
 			JsonElement routingSignatureElement = Chason.convert(routingSignature);
 			RoutingSignature routingSignatureJpa = Chason.convert(em, RoutingSignature.class, routingSignatureElement);
@@ -167,6 +170,27 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		}
 		
 		
+	}
+	
+	private void clearRoutingPendingFlag(String xref, String routingType) {
+		Query queryId = em
+				.createQuery("select a from RoutingSignature a where a.xrefId = :arg1 and a.routingType = :arg2");
+
+		queryId.setParameter("arg1", xref);
+		queryId.setParameter("arg2", routingType);
+
+		List<RoutingSignature> signatureList = queryId.getResultList();
+
+//		System.out.println("Clear Pending Flag on " + xref + " Routing Type " + routingType);
+
+		for (RoutingSignature sig : signatureList) {
+//			System.out.println("Clear Pending Flag on " + sig.getCorrectiveSignerId() + " Routing Type " + sig.getRoutingType());
+			if (sig.getPending() != null && sig.getPending() != "") {
+				sig.setPending(null);
+				em.merge(sig);
+			}
+		}
+
 	}
 	
 	private void setKickedFlagOnOriginalSignature(String signType, long signatureId, Timestamp dateTime) {

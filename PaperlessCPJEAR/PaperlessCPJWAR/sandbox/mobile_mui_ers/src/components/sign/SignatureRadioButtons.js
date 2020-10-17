@@ -10,7 +10,7 @@ export default function SignatureRadioButtons({
   title,
   required,
   dynamicObjectsArray,
-  handleChangeDynamicObjects,
+  handleDynamicRadioSelections,
   oqeDetails,
   oqeRequired,
   oqeMaxSize,
@@ -23,15 +23,16 @@ export default function SignatureRadioButtons({
 
   const [radioSelectionValue, setRadioSelectionValue] = React.useState(radioSelectionInitialState);
 
-  const [value1, setValue] = React.useState("No");
+  // const [value1, setValue] = React.useState("No");
 
   const handleChange = event => {
 
     const { name, value} = event.target;
 
-    alert(`Name ${name} Value: ${value}`);
+    // alert(`Name ${name} Value: ${value}`);
 
-    setValue(value);
+    setRadioSelectionValue(value);
+    handleDynamicRadioSelections(name, value);
   };
 
   // const radioButtonTitle = required ? title + "*" : title;
@@ -45,11 +46,9 @@ export default function SignatureRadioButtons({
         id={id}
         label={title}
         row={true}
-        // value={value1}
         defaultValue="No"
-        value={dynamicObjectsArray[id] ? dynamicObjectsArray[id] : radioSelectionValue}
-        // onChange={handleChange}
-        onChange={handleChangeDynamicObjects}
+        value={radioSelectionValue}
+        onChange={handleChange}
       >
       
         {radioButtons.map((radioButton, index) => (

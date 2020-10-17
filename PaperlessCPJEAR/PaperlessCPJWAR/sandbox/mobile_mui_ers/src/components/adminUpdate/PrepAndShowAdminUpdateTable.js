@@ -17,7 +17,7 @@ const signaturesTableHeader = [
   },
   { title: "Date Signed", field: "dateTime" },
   {
-    title: "Additional Requirements",
+    title: "Comments",
     field: "comments"
   },
   {

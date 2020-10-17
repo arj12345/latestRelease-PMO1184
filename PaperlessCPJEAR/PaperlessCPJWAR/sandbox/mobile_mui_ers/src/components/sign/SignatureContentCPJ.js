@@ -150,9 +150,9 @@ export default function SignatureContentCPJ({
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
 
-  const handleChangeDynamicObjects = event => {
+  const handleDynamicRadioSelections = (name, value) => {
     const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
-    dynamicObjectsArrayCopy[event.target.name] = event.target.value;
+    dynamicObjectsArrayCopy[name] = value;
     setdynamicObjectsArray(dynamicObjectsArrayCopy);
     // console.log(dynamicObjectsArrayCopy);
   };
@@ -437,7 +437,7 @@ export default function SignatureContentCPJ({
           title={oqeRecord.oqeDisplayname}
           required={true}
           dynamicObjectsArray={dynamicObjectsArray}
-          handleChangeDynamicObjects={handleChangeDynamicObjects}
+          handleDynamicRadioSelections={handleDynamicRadioSelections}
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
@@ -539,9 +539,20 @@ export default function SignatureContentCPJ({
         let value = "";
         let fillersCollection = [];
         
-
-        if (dynamicObjectsArray[name] && oqe.displayType === "BOOLEAN") {
+        
+        //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
+        if (oqe.displayType === "BOOLEAN") {
           value = dynamicObjectsArray[name];
+
+          console.log("***** Signing RadioButton " + name + " Value =" +value)
+
+          if(value){
+            console.log("Radio Button (BOOLEAN) value was set to " + value)
+          }
+          else {
+            console.log("A valid yes/no was not set properly, default No")
+            value = "No";
+          }
         } else if (
           booleanSingleEntry[name] &&
           oqe.displayType === "BOOLEAN_SINGLE_ENTRY"

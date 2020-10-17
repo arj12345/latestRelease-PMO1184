@@ -50,13 +50,15 @@ const loadWebServiceCall = webServiceURL => {
 };
 
 
-  if (signatures) {
-    // signatures = ebGatherAllData.signatures;
-    // console.log(signatures);
-    signatureCount = signatures ? signatures.length : 0;
-  }
-  const title = `${processType} Signatures (${signatureCount})`;
+  // if (signatures) {
+  //   // signatures = ebGatherAllData.signatures;
+  //   // console.log(signatures);
+  //   signatureCount = signatures ? signatures.length : 0;
+  // }
+  // const title = `${processType} Signatures (${signatureCount})`;
 
+  const title = `${processType} Signatures`;
+  
   return (
     <>
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>

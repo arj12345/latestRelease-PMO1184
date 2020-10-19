@@ -133,10 +133,20 @@ export default class SignCPJJoint {
 
     const pwd = "LDAP?test1"
 
+    let cpjStatus = currentRouting
+
+    if(this.action==="K"){
+      cpjStatus = "KICKED"
+    }
+
+    if(currentRouting==="COMPLETE"){
+      cpjStatus = "SOLD"
+    }
+
     const payload = {
       xref: xref,
       seq: sequence,
-      cpj_status: "XXX",
+      cpj_status: cpjStatus,
       next_job: currentRouting
     };
 

@@ -139,7 +139,7 @@ export default class CPJJoint {
     const payload = {
       xref: xref,
       seq: sequence,
-      cpj_status: "XXX",
+      cpj_status: currentRouting, //TEST
       next_job: currentRouting
     };
 

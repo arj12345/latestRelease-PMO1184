@@ -88,7 +88,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			}
 			
 			//Clear any previous Kick that were pending.  For each routing we only want to mark the latest Kick Sign as Pending.
-			clearRoutingPendingFlag(xref, routingType);
+			clearRoutingPendingFlag(xref, routingType, signatureId);
 
 			
 			JsonElement routingSignatureElement = Chason.convert(routingSignature);
@@ -172,16 +172,17 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 	}
 	
-	private void clearRoutingPendingFlag(String xref, String routingType) {
+	private void clearRoutingPendingFlag(String xref, String routingType, long signatureId) {
 		Query queryId = em
-				.createQuery("select a from RoutingSignature a where a.xrefId = :arg1 and a.routingType = :arg2");
+				.createQuery("select a from RoutingSignature a where a.xrefId = :arg1 and a.routingType = :arg2 and a.id = :arg3");
 
 		queryId.setParameter("arg1", xref);
 		queryId.setParameter("arg2", routingType);
+		queryId.setParameter("arg3", signatureId);
 
 		List<RoutingSignature> signatureList = queryId.getResultList();
 
-//		System.out.println("Clear Pending Flag on " + xref + " Routing Type " + routingType);
+		System.out.println("Clear Pending Flag on " + xref + " Routing Type " + routingType + " Sign ID " + signatureId);
 
 		for (RoutingSignature sig : signatureList) {
 //			System.out.println("Clear Pending Flag on " + sig.getCorrectiveSignerId() + " Routing Type " + sig.getRoutingType());

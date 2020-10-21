@@ -484,7 +484,7 @@ export default function SignatureContentCPJ_AU({
           defaultValue={previousOQEValue}
           fullWidth
           variant="outlined"
-          // disabled={data.readOnly==='Y' ? true : false}
+          disabled={oqeRecord.oqe === 'WELDER_COUNT'? true : false}  //For AUE Corrective Signs only disable the welder count OQE.  Defined in CPJ OQE table as "WELDER_COUNT"
         />
         // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
       );

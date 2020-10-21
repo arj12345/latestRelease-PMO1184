@@ -37,7 +37,7 @@ const getWeldLayer = signature => {
     ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
     : null;
 
-  weldLayerCount
+  weldLayerCount[0]
     ? (weldLayerName = ` - Layer ${weldLayerCount[0].value}`)
     : null;
 

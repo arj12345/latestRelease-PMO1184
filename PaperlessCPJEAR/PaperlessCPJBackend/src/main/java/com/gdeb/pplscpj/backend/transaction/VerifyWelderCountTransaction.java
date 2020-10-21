@@ -13,7 +13,7 @@ import com.gdeb.pplscpj.db.model.SignatureOqe;
 
 public class VerifyWelderCountTransaction extends Transaction{
 
-	private final String SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and a.signType = 'S' order by a.id desc";
+	private final String SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and a.signType = 'S' and a.kicked is NULL order by a.id desc";
 	private final String OQE_QUERY = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
 	private String output;
 	private String xrefId;
@@ -54,7 +54,9 @@ public class VerifyWelderCountTransaction extends Transaction{
 		boolean welderCountMatches = true;
 		boolean isFinalSignForLayer = false;
 		
+		System.out.println("verifyWelderCount results List size = " + resultList.size() );
 		if(resultList.size()>0) {
+			
 			// for each signature record, we need to query the oqe table to get its corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
 			for(RoutingSignature result : resultList) {
 				long signatureId = result.getId();
@@ -63,6 +65,9 @@ public class VerifyWelderCountTransaction extends Transaction{
 				List<SignatureOqe> resultListOqe = query.getResultList();
 				String weldCount = "";
 				String layer = "";
+				
+				System.out.println("SIgnature ID= " + signatureId );
+
 				
 				for(SignatureOqe oqe : resultListOqe) {
 					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("WELDER_COUNT")) {

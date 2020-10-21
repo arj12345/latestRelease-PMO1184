@@ -99,10 +99,10 @@ const ReviewAndSubmitPrevsAndKicks = ({
 
       previewKickDetails.push(
         <Typography variant="body2" style={{ paddingLeft: "20px" }}>
-          {kickRecord[0].cm} - ({kickRecord[0].record.key}){" "}
+          {/* {kickRecord[0].cm} - ({kickRecord[0].record.key}){" "} */}
           {kickRecord[0].record.routingTypeRaw} signed on{" "}
           {kickRecord[0].record.dateTime} by {kickRecord[0].record.username} (
-          {kickRecord[0].record.badge})
+          {kickRecord[0].record.badge}) - {kickRecord[0].cm}
         </Typography>
       );
     });

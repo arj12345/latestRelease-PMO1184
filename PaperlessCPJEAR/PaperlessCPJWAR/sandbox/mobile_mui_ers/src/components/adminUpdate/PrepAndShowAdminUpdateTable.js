@@ -122,12 +122,11 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
       routingName = routingName + getWeldLayer(signature);
     }
 
-    //For Admin Update we only want to show the Signed Records ("S") that are not kicked or Pending Kick/Prev records.
+    //For Admin Update we only want to show the Signed Records ("S") and Prev Records ("P") that are not kicked and also show all Pending Kick Records.
     if (
-      (signature.signature.signType === "S" &&
+      ((signature.signature.signType === "S" || signature.signature.signType === "P") &&
         signature.signature.kicked !== "K") ||
-      ((signature.signature.signType === "K" || signature.signature.signType === "P") &&
-        signature.signature.pending === "P")
+      (signature.signature.signType === "K"  && signature.signature.pending === "P")
     ) {
       //Format the date coming from the server from GMT to easier to read local time.
       const formattedDate = convertUTCDateToLocalDate(

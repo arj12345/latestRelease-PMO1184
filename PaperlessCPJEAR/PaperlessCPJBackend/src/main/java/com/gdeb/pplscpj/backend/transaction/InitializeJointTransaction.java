@@ -82,7 +82,7 @@ public class InitializeJointTransaction extends Transaction {
 				RoutingsSummaryPK recordPK = new RoutingsSummaryPK();
 				RoutingsSummary record = new RoutingsSummary();
 
-				BigDecimal displayOrder = new BigDecimal(routingType.getSequence());
+				BigDecimal displayOrder = routingType.getSequence();
 				
 				String routing = routingType.getRouting_type();
 

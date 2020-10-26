@@ -44,7 +44,7 @@ public class InitializeRoutingsSummaryTransaction extends Transaction {
 
 			RoutingsSummary record = new RoutingsSummary();
 
-			BigDecimal displayOrder = new BigDecimal(routingType.getSequence());
+			BigDecimal displayOrder = routingType.getSequence();
 
 			//Set the PK data for this record
 			recordPK.setXrefId(this.xref);

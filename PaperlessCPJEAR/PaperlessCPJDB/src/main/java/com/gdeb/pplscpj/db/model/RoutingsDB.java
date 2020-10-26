@@ -2,6 +2,7 @@ package com.gdeb.pplscpj.db.model;
 
 import java.io.Serializable;
 import javax.persistence.*;
+import java.math.BigDecimal;
 
 
 /**
@@ -21,7 +22,7 @@ public class RoutingsDB implements Serializable {
 	private String process_type;
 
 	@Column(name="SEQUENCE")
-	private String sequence;
+	private BigDecimal sequence;
 	
 	@Column(name="DISPLAY_NAME")
 	private String display_name;
@@ -46,14 +47,14 @@ public class RoutingsDB implements Serializable {
 	/**
 	 * @return the sequence
 	 */
-	public String getSequence() {
+	public BigDecimal getSequence() {
 		return sequence;
 	}
 
 	/**
 	 * @param sequence the sequence to set
 	 */
-	public void setSequence(String sequence) {
+	public void setSequence(BigDecimal sequence) {
 		this.sequence = sequence;
 	}
 

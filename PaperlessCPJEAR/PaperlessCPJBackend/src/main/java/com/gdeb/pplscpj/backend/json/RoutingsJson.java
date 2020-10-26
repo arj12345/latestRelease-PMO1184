@@ -1,11 +1,12 @@
 package com.gdeb.pplscpj.backend.json;
 
 import com.gdeb.pplscpj.db.model.RoutingsDB;
+import java.math.BigDecimal;
 
 public class RoutingsJson {
 	
 	private String process_type;
-	private String sequence;
+	private BigDecimal sequence;
 	private String routing_type;
 	private String display_name;
 	
@@ -33,14 +34,14 @@ public class RoutingsJson {
 	/**
 	 * @return the sequence
 	 */
-	public String getSequence() {
+	public BigDecimal getSequence() {
 		return sequence;
 	}
 
 	/**
 	 * @param sequence the sequence to set
 	 */
-	public void setSequence(String sequence) {
+	public void setSequence(BigDecimal sequence) {
 		this.sequence = sequence;
 	}
 

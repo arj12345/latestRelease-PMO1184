@@ -23,6 +23,10 @@ const signaturesTableHeader = [
     title: "Status",
     field: "signStatus"
   },
+  {
+    title: "Comments",
+    field: "comments"
+  },
   // {
   //   title: "Pending",
   //   field: "pending"
@@ -156,6 +160,7 @@ const prepareRows = signaturesMap => {
       dateTime: formattedDate,
       badge: signature.signature.badge,
       signStatus: getSignStatus(signature.signature),
+      comments: signature.signature.comments,
       signType: signature.signature.signType,
       pending: signature.signature.pending,
       kicked: signature.signature.kicked,
@@ -184,13 +189,14 @@ const getSignStatus = (signatureRecord) =>{
     status = `Successful Sign`
   }
   else if(type === 'K' && pendingFlag === 'P'){
-    status = `Corrective Sign`
+    // status = `Corrective Sign`
+    status = `Pending (${auSignType})`
   }
   else if(type === 'K' && pendingFlag === null){
-    status = `Non-Pending ${auSignType} Kick`
+    status = `Non-Pending (${auSignType})`
   }
   else if(type === 'S' && kickFlag === 'K'){
-    status = `Kicked ${auSignType} Sign`
+    status = `Kicked (${auSignType})`
   }
   else if(type === 'K' && kickFlag === 'P'){
     status = `Prev'd ${auSignType} Kick`

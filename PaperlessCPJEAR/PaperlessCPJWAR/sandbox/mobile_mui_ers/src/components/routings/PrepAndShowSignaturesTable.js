@@ -20,13 +20,17 @@ const signaturesTableHeader = [
     field: "signType"
   },
   {
-    title: "Pending",
-    field: "pending"
+    title: "Status",
+    field: "signStatus"
   },
-  {
-    title: "Kicked",
-    field: "kicked"
-  },
+  // {
+  //   title: "Pending",
+  //   field: "pending"
+  // },
+  // {
+  //   title: "Kicked",
+  //   field: "kicked"
+  // },
   { title: "Date Signed", field: "dateTime" },
   { title: "Modified", field: "modifiedTime" },
   {
@@ -37,10 +41,10 @@ const signaturesTableHeader = [
     title: "Badge",
     field: "badge"
   },
-  {
-    title: "Change Number",
-    field: "changeNumber"
-  }
+  // {
+  //   title: "Change Number",
+  //   field: "changeNumber"
+  // }
 ];
 
 const getWeldLayer = signature => {
@@ -151,6 +155,7 @@ const prepareRows = signaturesMap => {
       routingType: routingName,
       dateTime: formattedDate,
       badge: signature.signature.badge,
+      signStatus: getSignStatus(signature.signature),
       signType: signature.signature.signType,
       pending: signature.signature.pending,
       kicked: signature.signature.kicked,
@@ -163,6 +168,42 @@ const prepareRows = signaturesMap => {
 
   return signatureRows;
 };
+
+const getSignStatus = (signatureRecord) =>{
+  let status = '';
+
+  const type = signatureRecord.signType;    // S, Z, K, or P 
+  const pendingFlag = signatureRecord.pending;  // P flag for pending else null
+  const kickFlag = signatureRecord.kicked;      // K for kicked Sign or Prev Record
+  const auSignType = signatureRecord.adminSignType  // Admin Update type.  e.g.  "Editorial"
+
+  // status = `${type} - ${pendingFlag} - ${kickFlag} - ${auSignType}`;
+  status = ``;
+
+  if(type === 'S' && pendingFlag === null && kickFlag === null){
+    status = `Successful Sign`
+  }
+  else if(type === 'K' && pendingFlag === 'P'){
+    status = `Corrective Sign`
+  }
+  else if(type === 'K' && pendingFlag === null){
+    status = `Non-Pending ${auSignType} Kick`
+  }
+  else if(type === 'S' && kickFlag === 'K'){
+    status = `Kicked ${auSignType} Sign`
+  }
+  else if(type === 'K' && kickFlag === 'P'){
+    status = `Prev'd ${auSignType} Kick`
+  }
+  else if(type === 'P' && kickFlag === 'K'){
+    status = `Kicked ${auSignType} Prev`
+  }
+  else if(type === 'P' && kickFlag === null){
+    status = `Prev'd`
+  }
+
+  return status;
+}
 
 const convertUTCDateToLocalDate = date => {
 

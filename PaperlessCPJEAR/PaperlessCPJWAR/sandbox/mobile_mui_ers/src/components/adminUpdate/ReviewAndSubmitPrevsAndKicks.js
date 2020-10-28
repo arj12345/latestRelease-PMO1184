@@ -36,7 +36,7 @@ const ReviewAndSubmitPrevsAndKicks = ({
   prevRecords,
   handleClose,
   userInfo,
-  handleSubmit,
+  handleSubmit
 }) => {
   const classes = useStyles();
 
@@ -45,15 +45,14 @@ const ReviewAndSubmitPrevsAndKicks = ({
   const [loadingAction, setLoadingAction] = useState(false);
 
   const handleClickOpen = () => {
-
     setPreviewOn(true);
 
     if (kickedRecords.length === 0 && prevRecords.length === 0) {
       notify("No Records selected to be Prev'd or Kicked.", WARNING);
-    } 
+    }
     // else if (kickedRecords.length === 0) {
     //   notify("To proceeed, at least one record needs to be kicked.", WARNING);
-    // } 
+    // }
     else {
       setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
     }
@@ -98,7 +97,11 @@ const ReviewAndSubmitPrevsAndKicks = ({
       );
 
       previewKickDetails.push(
-        <Typography variant="body2" style={{ paddingLeft: "20px" }}>
+        <Typography
+          key={kickRecord}
+          variant="body2"
+          style={{ paddingLeft: "20px" }}
+        >
           {/* {kickRecord[0].cm} - ({kickRecord[0].record.key}){" "} */}
           {kickRecord[0].record.routingTypeRaw} signed on{" "}
           {kickRecord[0].record.dateTime} by {kickRecord[0].record.username} (
@@ -139,7 +142,8 @@ const ReviewAndSubmitPrevsAndKicks = ({
           style={{ paddingLeft: "20px" }}
         >
           {prevRecord[0].record.routingTypeRaw} signed on{" "}
-          {prevRecord[0].record.dateTime} by {prevRecord[0].record.username} ({prevRecord[0].record.badge}) - {prevRecord[0].cm}
+          {prevRecord[0].record.dateTime} by {prevRecord[0].record.username} (
+          {prevRecord[0].record.badge}) - {prevRecord[0].cm}
         </Typography>
       );
     });
@@ -164,30 +168,27 @@ const ReviewAndSubmitPrevsAndKicks = ({
     // xrefId: signature.signature.xrefId,
     // xrefSeq: signature.signature.xrefSeq
 
+    console.log(
+      `Number of kick records ${kickedRecords.length}.  Number of Prev records ${prevRecords.length}`
+    );
+
     //Console Log to Validate that the prev and kick list will have oqes and data needed by the service.  Change Number and new table fields will have to be added to getSignatures or new Admin Update
     // get service before we have the data available here.
-    console.log(
-      kickedRecords.map((kickRecord, index) => {
-
-        
-        console.log(
-          ` ${kickRecord[0].record.signatureID} , ${kickRecord[0].record.xrefId} , ${kickRecord[0].record.xrefSeq}, ${kickRecord[0].record.routingTypeRaw}, ${kickRecord[0].record.dateTime} ${kickRecord[0].record.oqes}`
-        );
-        console.log(`Kick Records OQE Length ${kickRecord[0].record.oqes.length}`);
-      })
-    );
+    kickedRecords.map((kickRecord, index) => {
+      console.log(
+        `KICK: ${kickRecord[0].record.signatureID} , ${kickRecord[0].record.xrefId} , ${kickRecord[0].record.xrefSeq}, ${kickRecord[0].record.routingTypeRaw}, ${kickRecord[0].record.dateTime} ${kickRecord[0].record.oqes}`
+      );
+      console.log(
+        `Kick Records OQE Length ${kickRecord[0].record.oqes.length}`
+      );
+    });
 
     //Show Prev Records
-    console.log(
-      prevRecords.map((prevRecord, index) => {
-        console.log(
-          ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingTypeRaw}, ${prevRecord.dateTime} ${prevRecord.oqes}`
-        );
-      })
-    );
-
-    //WEB SERVICE CODE WILL GO HERE
-    // alert(`Insert Web Service Code to create prev and kick records.`);
+    prevRecords.map((prevRecord, index) => {
+      console.log(
+        `PREV: ${prevRecord[0].record.signatureID} , ${prevRecord[0].record.xrefId} ,  ${prevRecord[0].record.xrefSeq},  ${prevRecord[0].record.routingTypeRaw}, ${prevRecord[0].record.dateTime} ${prevRecord[0].record.oqes}`
+      );
+    });
 
     const prevAndKickedRecords = new AdminUpdateSignAllJoints(
       xref,

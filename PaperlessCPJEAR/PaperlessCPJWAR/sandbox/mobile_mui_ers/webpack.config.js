@@ -135,7 +135,7 @@ module.exports = {
         }
       },
       '/PPLSCPJ/rest': {
-        target:SPARE_BOX,
+        target:WYNN_BASE,
         secure: false,
         changeOrigin: true,
         autoRewrite: true,
@@ -167,7 +167,7 @@ module.exports = {
         }
       },
       '/PPLSCPJ/*': {
-        target: 'http://ah886215eb:8080/',
+        target: 'http://ah886223eb:8080/',
         pathRewrite: { '^/PPLSCPJ/': '' }
       }
     }

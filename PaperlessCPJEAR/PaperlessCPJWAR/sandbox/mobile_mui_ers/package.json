@@ -4,7 +4,7 @@
   "description": "Mobile ERS",
   "main": "index.js",
   "scripts": {
-    "start": "webpack-dev-server --config ./webpack.config.js --mode development --host localhost",
+    "start": "webpack-dev-server --config ./webpack.config.js --mode development --host ah886223eb",
     "dist": "webpack --mode production",
     "test": "jest --detectOpenHandles"
   },
@@ -36,6 +36,7 @@
     "jqGrid": "^5.4.0",
     "jquery": "^3.4.1",
     "material-table": "^1.57.2",
+    "query-string": "^6.13.5",
     "react": "^16.11.0",
     "react-dom": "^16.11.0",
     "react-draggable": "^4.4.2",

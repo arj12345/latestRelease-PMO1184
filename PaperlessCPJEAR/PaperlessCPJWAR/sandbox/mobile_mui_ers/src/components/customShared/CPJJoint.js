@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 
 const displaySuccessfulResults = response => {
@@ -50,7 +50,7 @@ export default class CPJJoint {
       xrefSeq: this.xrefSeq
     };
 
-    const url = `/PPLSCPJ/rest/initializeJoint`;
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}initializeJoint`;
     const user = "weblogic";
     const pwd = "welcome1";
 
@@ -82,7 +82,7 @@ export default class CPJJoint {
 
   getCurrentRoutingFromRoutingsSummaryTable() {
 
-    const url =`${EBDT_BASE}/PPLSCPJ/rest/getCurrentRouting/${this.xrefId}/${this.xrefSeq}`;
+    const url =`${EBDT_BASE}${MOBILE_ERS_BASE}getCurrentRouting/${this.xrefId}/${this.xrefSeq}`;
     const user = "weblogic";
     const pwd = "welcome1";
 
@@ -104,9 +104,7 @@ export default class CPJJoint {
   }
 
   getOverallDataRecord() {
-    const url =`${EBDT_BASE}/PPLSCPJ/rest/getOverallData/${this.xrefId}`;
-
-    // const url = EBDT_BASE + "http://ah886223eb:7001/PPLSCPJ/rest/getOverallData/" + this.xrefId;
+    const url =`${EBDT_BASE}${MOBILE_ERS_BASE}getOverallData/${this.xrefId}`;
 
     const user = "weblogic";
     const pwd = "welcome1";

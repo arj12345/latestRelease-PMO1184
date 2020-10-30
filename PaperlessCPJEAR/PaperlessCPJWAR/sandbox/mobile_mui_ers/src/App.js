@@ -7,7 +7,7 @@ import {
   Route,
   Switch
 } from "react-router-dom";
-import { EBDT_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2, WEB_SERVER } from "./Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2, WEB_SERVER } from "./Constants";
 import HomeOrDashboard from "./pages/HomeOrDashboard"
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
@@ -72,7 +72,7 @@ class App extends React.Component {
   }
 
   getSignatures = () => {
-    const url = `/PPLSCPJ/rest/getSignatures/${this.state.xref}/${this.state.sequence}`;
+    const url = `${MOBILE_ERS_BASE}getSignatures/${this.state.xref}/${this.state.sequence}`;
   
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -126,7 +126,7 @@ class App extends React.Component {
   loadWebServiceCall = webServiceURL => {
     this.setState({ pplsLoading: true });
 
-    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
+    const wsURL = MOBILE_ERS_BASE + webServiceURL;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -165,7 +165,7 @@ class App extends React.Component {
   };
 
   loadWebServiceCallWeldLayer = webServiceURL => {
-    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
+    const wsURL = MOBILE_ERS_BASE + webServiceURL;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";

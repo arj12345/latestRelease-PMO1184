@@ -21,8 +21,11 @@ export const NAVS = 'NAVS'
 export const INITIAL_CPJ_ROUTING = "NOT ISSUED";
 export const FINAL_CPJ_ROUTING = "COMPLETE";
 
+export const MOBILE_ERS_BASE = '/Mobile_ERS/rest/';                                     
+
+/**  The Below export paths need to match up correctly with the environment where the build is deployed to. */
 export const EBDT_BASE = ''                                       //Local Testing
-export const WEB_SERVER = "http://ah886223eb:8080"
+// export const WEB_SERVER = "http://ah886223eb:8080"
 // export const EBDT_BASE = 'http://ah886223eb:7001/'                                       //Local CPJ JEST Testing
 // export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
 // export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE

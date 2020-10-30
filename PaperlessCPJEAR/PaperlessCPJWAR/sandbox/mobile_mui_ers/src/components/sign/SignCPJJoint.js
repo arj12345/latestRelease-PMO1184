@@ -1,6 +1,6 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { EBDT_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -95,7 +95,7 @@ export default class SignCPJJoint {
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
     };
 
-    const url = "/PPLSCPJ/rest/executeSign";
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}executeSign`;
     const user = "weblogic";
     const pwd = "welcome1";
 

@@ -2,13 +2,11 @@ import Grid from "@material-ui/core/Grid";
 import { makeStyles } from "@material-ui/core/styles";
 import Typography from "@material-ui/core/Typography";
 import React from "react";
-import { useHistory } from "react-router-dom";
 import styled from "styled-components";
 import ActivateTesting from "../components/testing/ActivateTesting";
 import JointAndHullSearch from "../components/JointAndHullSearch";
 import UserInfo from "../components/UserInfo";
 import XREF from "../components/XREF";
-import { HOMEPAGE_XREF_SEARCH_ID } from "../Constants";
 import Feather from "../images/Feather.svg";
 
 const HomePageStyle = styled.div`
@@ -35,21 +33,6 @@ const useStyles = makeStyles({
 const Home = props => {
   const classes = useStyles();
 
-  const history = useHistory();
-
-  // console.log("Routed to component HOME");
-  // console.log(history);
-
-  const handleXREFAction = event => {
-    // console.log(event.target.id + " action event fired!");
-
-    //Event keyCode 13 is for Keyboard ENTER key, HOMEPAGE_XREF_SEARCH_ID is unique id for mouse click on the search XREF Icon
-    if (event.keyCode === 13 || event.target.id === HOMEPAGE_XREF_SEARCH_ID) {
-      //props.handleSubmit(event.target.value); // REMOVED SINCE THE LOADING OF THE XREF WHEN ROUTING FROM Home > Dashboard TO DASHBOARD IS HANDLED BY REACT ROUTER
-      history.push("/Mobile_ERS/?record=" + event.target.value);
-    }
-  };
-
   return (
     <div className={classes.bgc}>
       <Grid container justify="center" style={{ paddingTop: "5%" }}>
@@ -74,12 +57,15 @@ const Home = props => {
       <Grid container justify="center" style={{ paddingTop: "15px" }}>
         <XREF
           handleChange={props.handleChange}
-          handleXREFAction={handleXREFAction}
+          // handleXREFAction={handleXREFAction}
         />
       </Grid>
 
       <Grid container justify="center" style={{ paddingTop: "25px" }}>
-        <JointAndHullSearch handleSubmit={props.handleSubmit} setXREFState={props.setXREFState}/>
+        <JointAndHullSearch
+          handleSubmit={props.handleSubmit}
+          setXREFState={props.setXREFState}
+        />
       </Grid>
       <Grid container justify="center" style={{ paddingTop: "500px" }}>
         <ActivateTesting />

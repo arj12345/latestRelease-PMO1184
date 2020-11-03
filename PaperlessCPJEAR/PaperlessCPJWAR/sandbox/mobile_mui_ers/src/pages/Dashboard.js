@@ -59,7 +59,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
     return (
       <>
         <Container>
-          <Link to="/">
+          <Link to="/Mobile_ERS">
             <Home fontSize="large" />
           </Link>
           <SimpleErrorPage responseCode={propsData.responseCode} />

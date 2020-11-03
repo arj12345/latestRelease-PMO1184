@@ -124,9 +124,11 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
 
     //For Admin Update we only want to show the Signed Records ("S") and Prev Records ("P") that are not kicked and also show all Pending Kick Records.
     if (
-      ((signature.signature.signType === "S" || signature.signature.signType === "P") &&
+      ((signature.signature.signType === "S" ||
+        signature.signature.signType === "P") &&
         signature.signature.kicked !== "K") ||
-      (signature.signature.signType === "K"  && signature.signature.pending === "P")
+      (signature.signature.signType === "K" &&
+        signature.signature.pending === "P")
     ) {
       //Format the date coming from the server from GMT to easier to read local time.
       const formattedDate = convertUTCDateToLocalDate(
@@ -146,6 +148,8 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
         oqes: signature.oqes,
         fillers: signature.fillers,
         signatureID: signature.signature.id,
+        correctiveSignerId: signature.signature.correctiveSignerId,
+        correctiveSignerBadge: signature.signature.correctiveSignerBadge,
         xrefId: signature.signature.xrefId,
         xrefSeq: signature.signature.xrefSeq
       });
@@ -174,9 +178,7 @@ const PrepAndShowAdminUpdateTable = ({
   updateRecordToPrev,
   clearUnnecessaryRecords
 }) => {
-
   const rows = prepareRows(signatures);
-
 
   return (
     <>

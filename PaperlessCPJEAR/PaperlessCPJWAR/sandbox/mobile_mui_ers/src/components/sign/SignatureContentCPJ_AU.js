@@ -319,7 +319,9 @@ export default function SignatureContentCPJ_AU({
         }
         // If response is F then the welder counts do match up, and this IS the final sign for this layer
         else if (res === "F") {
-          setOpenFinalLayer(true);
+          // This is an admin update corrective sign so we need to get the previous answer for whether or not it is the final layer
+          // In a regular sign this would cause the "Is this the final layer" dialogue to pop up, in admin update, we want to use the old value
+          checkForFinalLayerOQE();
         }
       })
       .catch(function(error) {
@@ -327,6 +329,38 @@ export default function SignatureContentCPJ_AU({
         console.log(error);
       });
   };
+
+  const checkForFinalLayerOQE = () =>{
+    const wsURL = `/PPLSCPJ/rest/getOQEForFinalLayer/${xref}/${xrefSequence}/${currentWeldLayer}`;
+
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
+    axios
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(response => {
+        const res = response.data.data;
+
+        // If response is Y then the previous answer for final layer was "NO" which is the default value of the final layer boolean, so we can just call execute sign
+        if (res === "N") {
+          executeRegularSign();
+        }
+        // If response is Y then the previous answer for final layer was "YES"
+        else if (res === "Y") {
+          executeRegularSign("FINAL_LAYER_YES");
+        }
+      })
+      .catch(function(error) {
+        notify(error.toString(), ERROR);
+        console.log(error);
+      });
+  }
 
   const verifyLayerAndWelderCountWebService = welderCount => {
     const wsURL = `/PPLSCPJ/rest/getCurrentWeldLayer/${xref}/${xrefSequence}`;

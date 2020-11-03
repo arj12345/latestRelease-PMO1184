@@ -1,0 +1,68 @@
+package com.gdeb.pplscpj.backend.transaction;
+
+import java.util.List;
+
+import javax.management.Query;
+
+import com.gdeb.pplscpj.backend.json.CommentJson;
+import com.gdeb.pplscpj.backend.json.SimpleResponse;
+
+public class CheckOQEForFinalLayerTransaction extends Transaction{
+
+	private String output;
+    private String xrefId;
+    private String xrefSeq;
+    private String weldLayer;
+	
+	public CheckOQEForFinalLayerTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq, String weldLayer) {
+		super(em, sc);
+		this.xrefId = xrefId;
+		this.xrefSeq = xrefSeq;
+		this.weldLayer = weldLayer;
+	}
+
+	@Override
+	public void execute() {
+		String finalLayerAnswer = "N";
+		
+		Query query = em.createQuery(
+				"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3");
+
+		query.setParameter("arg1", xrefId);
+		query.setParameter("arg2", xrefSeq);
+		query.setParameter("arg3", weldLayer);
+		
+		List<Long> resultList = (Long)query.getResultList();
+		
+		for(Long sigId : resultList){
+			String oqeQuery = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1)";
+			query.setParameter("arg1", sigId);
+			
+			List<SignatureOqe> resultListOqe = query.getResultList();
+			
+			for(SignatureOqe oqe : resultListOqe){
+				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("FINAL_LAYER")) {
+					String finalLayer = oqe.getValue();
+					if(finalLayer!=null && finalLayer.equals("Yes")){
+						finalLayerAnswer = "Y";
+					}
+				}
+			}
+		}
+		
+		SimpleResponse response = createResponse(finalLayerAnswer);
+		
+		setOutput(response);
+	}
+
+
+
+	private SimpleResponse createResponse(String results) {
+		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
+	}
+
+	private void setOutput(SimpleResponse response){
+		output = Chason.toString(response.generateJson());
+	}
+
+}

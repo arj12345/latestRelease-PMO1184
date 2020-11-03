@@ -236,6 +236,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 	
+	@Override
+	public Response getOQEForFinalLayer(String xref, String sequence, String weldLayer){
+		CheckOQEForFinalLayerTransaction transaction = new CheckOQEForFinalLayerTransaction(em,sc, xref, sequence, weldLayer);
+		
+		return executeTransaction(transaction);
+	}
+	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());

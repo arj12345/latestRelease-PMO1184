@@ -47,4 +47,6 @@ public interface PPLSCPJLocal {
 	Response verifyWelderCount(String xref, String sequence, String welderCount, String currentLayer);
 	
 	Response adminUpdateEditorial(byte[] body);
+	
+	Response getOQEForFinalLayer(String xref, String sequence, String weldLayer);
 }

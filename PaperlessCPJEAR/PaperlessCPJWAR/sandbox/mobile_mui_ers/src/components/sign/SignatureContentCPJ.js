@@ -623,9 +623,29 @@ export default function SignatureContentCPJ({
 
       
       if(!finalLayer){
+        // const finalLayerOqeRecord = {
+        //   id:{
+        //     name: "FINAL_LAYER",
+        //     signatureId: 0
+        //   },
+        //   counter: cpjSignOQEData.length + 1,
+        //   value: "No"
+        // };
+        
+        // cpjSignOQEData.push(finalLayerOqeRecord)
         specialCondition = "FINAL_LAYER_NO"
       }
       else{
+        const finalLayerOqeRecord = {
+          id:{
+            name: "FINAL_LAYER",
+            signatureId: 0
+          },
+          counter: cpjSignOQEData.length + 1,
+          value: "Yes"
+        };
+        
+        cpjSignOQEData.push(finalLayerOqeRecord)
         specialCondition = finalLayer
       }
     }

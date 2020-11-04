@@ -40,7 +40,7 @@ public class RootService {
     public static final String GET_CURRENT_WELD_LAYER = "/getCurrentWeldLayer/{xref}/{sequence}";
     public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
     public static final String ADMIN_UPDATE_EDITORIAL = "/adminUpdateEditorial";
-    public static final String GET_OQE_FOR_FINAL_LAYER = "/getOQEForFinalLayer";
+    public static final String GET_OQE_FOR_FINAL_LAYER = "/getOQEForFinalLayer/{xref}/{sequence}/{weldLayer}";
 
 	@EJB
 	PPLSCPJLocal resource;

@@ -3,10 +3,13 @@ package com.gdeb.pplscpj.backend.transaction;
 import java.math.BigDecimal;
 import java.util.List;
 
-import javax.management.Query;
+import javax.ejb.SessionContext;
+import javax.persistence.Query;
+import javax.persistence.EntityManager;
 
-import com.gdeb.pplscpj.backend.json.CommentJson;
+import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.SignatureOqe;
 
 public class CheckOQEForFinalLayerTransaction extends Transaction{
 
@@ -35,13 +38,13 @@ public class CheckOQEForFinalLayerTransaction extends Transaction{
 		query.setParameter("arg2", xrefSeq);
 		query.setParameter("arg3", subRoute);
 		
-		List<Long> resultList = (Long)query.getResultList();
+		List<Long> resultList = (List<Long>)query.getResultList();
 		
 		for(Long sigId : resultList){
-			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1)");
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", sigId);
 			
-			List<SignatureOqe> resultListOqe = query.getResultList();
+			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
 			
 			for(SignatureOqe oqe : resultListOqe){
 				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("FINAL_LAYER")) {

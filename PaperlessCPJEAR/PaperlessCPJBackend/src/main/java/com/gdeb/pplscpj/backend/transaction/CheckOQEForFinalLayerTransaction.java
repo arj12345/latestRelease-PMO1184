@@ -38,7 +38,7 @@ public class CheckOQEForFinalLayerTransaction extends Transaction{
 		List<Long> resultList = (Long)query.getResultList();
 		
 		for(Long sigId : resultList){
-			String oqeQuery = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1)";
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1)");
 			oqeQuery.setParameter("arg1", sigId);
 			
 			List<SignatureOqe> resultListOqe = query.getResultList();

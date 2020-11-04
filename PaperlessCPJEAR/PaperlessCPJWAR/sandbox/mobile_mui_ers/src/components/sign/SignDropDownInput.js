@@ -41,9 +41,8 @@ export default function SignDropDownInput({
 
   const maxCharacters = oqeMaxSize ? oqeMaxSize : 0;  //Default to 0, DB value for maxLength must be set!
 
-
-  const [fieldValue, setFieldValue] = React.useState(previousOQEValue); //Default value
-
+  const [fieldValue, setFieldValue] = React.useState(previousOQEValue ? previousOQEValue : ""); //Default value
+  
   const handleChange = event => {
     const { value } = event.target;
     // console.log(` Selected Option is: ${value}`);

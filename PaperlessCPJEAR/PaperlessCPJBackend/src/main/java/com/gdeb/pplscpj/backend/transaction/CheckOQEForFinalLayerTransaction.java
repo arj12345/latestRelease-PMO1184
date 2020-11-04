@@ -1,5 +1,6 @@
 package com.gdeb.pplscpj.backend.transaction;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.management.Query;
@@ -28,9 +29,11 @@ public class CheckOQEForFinalLayerTransaction extends Transaction{
 		Query query = em.createQuery(
 				"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3");
 
+		BigDecimal subRoute = new BigDecimal(weldLayer);
+		
 		query.setParameter("arg1", xrefId);
 		query.setParameter("arg2", xrefSeq);
-		query.setParameter("arg3", weldLayer);
+		query.setParameter("arg3", subRoute);
 		
 		List<Long> resultList = (Long)query.getResultList();
 		

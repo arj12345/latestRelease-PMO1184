@@ -58,6 +58,9 @@ public class RoutingSignature implements Serializable {
 
 	@Column(name="XREF_SEQ")
 	private String xrefSeq;
+	
+	@Column(name="SUBROUTE")
+	private BigDecimal subRoute;
 
 	public RoutingSignature() {
 	}
@@ -188,6 +191,14 @@ public class RoutingSignature implements Serializable {
 
 	public void setXrefSeq(String xrefSeq) {
 		this.xrefSeq = xrefSeq;
+	}
+	
+	public BigDecimal getSubRoute() {
+		return this.subRoute;
+	}
+
+	public void setSubRoute(BigDecimal subRoute) {
+		this.subRoute = subRoute;
 	}
 
 }

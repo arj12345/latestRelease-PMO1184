@@ -67,5 +67,10 @@ public class CheckOQEForFinalLayerTransaction extends Transaction{
 	private void setOutput(SimpleResponse response){
 		output = Chason.toString(response.generateJson());
 	}
+	
+	@Override
+	public String getOutput() {
+		return output;
+	}
 
 }

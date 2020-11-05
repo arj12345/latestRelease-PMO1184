@@ -49,7 +49,7 @@ const Information = props => {
               />
               <CustomLabelDataRow
                 label="Sec ID Pad Ext"
-                labelData={Info.secIdPadExt}
+                labelData={Info.secondaryIdExt}
                 hideIfEmpty="true"
               />
               <CustomLabelDataRow label="NCC/NON" labelData={Info.nqcnon} />

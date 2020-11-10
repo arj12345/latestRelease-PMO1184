@@ -153,6 +153,10 @@ class App extends React.Component {
         if(this.state.currentRoutingCPJ === "WELD INT OR FINAL"){
           this.getCurrentWeldLayer()
         }
+        else{
+          console.log(`Clear(null) Current Weld Layer for routing ${this.state.currentRoutingCPJ}`)
+          this.setState({ currentWeldLayer: null })
+        }
 
         this.setState({ pplsLoading: false });
 
@@ -180,7 +184,7 @@ class App extends React.Component {
       })
       .then(response => {
         this.setState({ currentWeldLayer: response.data.data });
-        console.log(this.state.currentWeldLayer)
+        console.log(`Current Weld Layer ${this.state.currentWeldLayer}`)
       })
       .catch(function(error) {
         console.log(error);
@@ -367,15 +371,9 @@ class App extends React.Component {
 
   handleSubmit(xref) {
 
-
-    //console.log("TESTING" + xref)
-
     this.getXREFInformation(xref);
 
     this.fetchMyInfoOQE(xref);
-
-    
-    //this.getCurrentWeldLayer();
 
     // event.preventDefault();
   }

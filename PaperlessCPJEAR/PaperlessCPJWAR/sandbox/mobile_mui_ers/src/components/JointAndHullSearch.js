@@ -14,6 +14,7 @@ import CustomButton from "../components/customShared/CustomButton";
 import stopWatch from "../components/testing/stopWatch";
 import JointHullERSList from "./JointHullERSList";
 import { useHistory } from "react-router-dom";
+import { EBDT_BASE } from "../Constants";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -42,31 +43,25 @@ const JointAndHullSearch = ({ handleSubmit }) => {
     setOpen(false);
   };
 
-  const loadWebServiceCall = webServiceURL => {
+  const loadJointHullSearchService = webServiceURL => {
     const xrefsList = [];
 
     //Clear out any loaded old records.
     // setJointHullXREFs([]);  // Doesn't seem to work for clearing out the array, use below technique instead.
     jointHullXREFs.length = 0;
 
-    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
-    const user = "weblogic";
-    const pwd = "welcome1";
+    const jointHullServiceDXC = EBDT_BASE + webServiceURL;
 
-    let startTime = Date.now();
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(jointHullServiceDXC)
       .then(response => {
-        const testData = response.data.data;
+        // console.log(response.data.outputdata);
 
-        if (testData.length > 0) {
-          testData.map((testRecord, index) => {
-            xrefsList.push(testRecord.name);
+        const data = response.data.outputdata;
+
+        if (data) {
+          data.response.map((rcd, index) => {
+            xrefsList.push(rcd.xref);
           });
 
           setJointHullXREFs([...jointHullXREFs, ...xrefsList]);
@@ -74,13 +69,7 @@ const JointAndHullSearch = ({ handleSubmit }) => {
           setJointHullXREFs(["Search returned zero xrefs."]);
         }
 
-        const alertMessage =
-          response.data.message +
-          "   " +
-          response.data.data.length +
-          " Record(s)." +
-          " Response Time: " +
-          stopWatch(startTime);
+        const alertMessage = response.data.status.description;
 
         notify(alertMessage);
       })
@@ -111,15 +100,14 @@ const JointAndHullSearch = ({ handleSubmit }) => {
     joint = joint ? joint.trim() : "";
     hull = hull ? hull.trim() : "";
 
-    
     if (joint === "" || hull === "") {
       notify("Joint Number and Hull Number are both required.", ERROR);
-      
+
       //Reset previous XREF list and relay query results back to user.
       setJointHullXREFs(["Search returned zero xrefs."]);
     } else {
-      const url = `getInfo/${joint}/${hull}`;
-      loadWebServiceCall(url);
+      const url = `/rest/cpj/xref/${hull}/${joint}`;
+      loadJointHullSearchService(url);
     }
   };
 

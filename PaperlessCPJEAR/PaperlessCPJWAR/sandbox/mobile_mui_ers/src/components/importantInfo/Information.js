@@ -48,7 +48,7 @@ const Information = props => {
                 hideIfEmpty="true"
               />
               <CustomLabelDataRow
-                label="Sec ID Pad Ext"
+                label="Sec ID Ext"
                 labelData={Info.secondaryIdExt}
                 hideIfEmpty="true"
               />

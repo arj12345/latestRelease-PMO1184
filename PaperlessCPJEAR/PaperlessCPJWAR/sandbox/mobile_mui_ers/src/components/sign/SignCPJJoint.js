@@ -114,7 +114,7 @@ export default class SignCPJJoint {
           // displaySuccessfulResults(response);
 
           if (response.data.success) {
-            // this.dxcStatusNextJob(this.xrefId, this.xrefSeq, response.data.data);
+            this.dxcStatusNextJob(this.xrefId, this.xrefSeq, response.data.data);
             //notify(response.data.message, SUCCESS);
             this.handleSubmit(this.xrefId);
             displaySuccessfulResults(response);

@@ -62,6 +62,8 @@ const getFillersFormattedList = fillers => {
 
 const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU) => {
   console.log(userID + " Badge:" + userBadge);
+
+  // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
   return {
     processType: "P2",
     originalSignatureId: record.signatureID,
@@ -76,8 +78,8 @@ const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU) => 
       // badge: userBadge,  // SS Badge
       username: "kgagne",
       badge: "065194",
-      correctiveSignerId: record.username,  //Corrective user from original sign
-      correctiveSignerBadge: record.badge,  //Corrective badge from original sign
+      correctiveSignerId: record.correctiveSignerId  ? record.correctiveSignerId : record.username,  //Corrective user from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
+      correctiveSignerBadge: record.correctiveSignerBadge ? record.correctiveSignerBadge : record.badge,  //Corrective badge from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
       routingType: record.routingTypeRaw,
       comments: prevKickComment,
       dateTime: null,

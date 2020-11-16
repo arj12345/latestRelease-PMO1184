@@ -43,6 +43,7 @@ export default class SignCPJJoint {
     condition,
     hull,
     jointNumber,
+    subRoute,
     comment,
     userInfo,
     cpjSignOQEData,
@@ -61,6 +62,7 @@ export default class SignCPJJoint {
     this.condition = condition;
     this.hull = hull;
     this.jointNumber = jointNumber;
+    this.subRoute = subRoute;
     this.comment = comment;
     this.userID = userInfo.userid;
     this.userBadge = userInfo.badge;
@@ -86,6 +88,7 @@ export default class SignCPJJoint {
         username: this.userID,
         badge: this.userBadge,
         routingType: this.routingType,
+        subRoute: this.subRoute,
         comments: this.comment, //Must not exceed 20 characters.
         dateTime: null,
         id: null

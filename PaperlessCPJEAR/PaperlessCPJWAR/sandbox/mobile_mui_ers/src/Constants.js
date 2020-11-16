@@ -6,10 +6,6 @@ export const SHIPYARD_SP_22_01_URL =
 
 export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electronic_Desktop_Help\\Mobile ERS Web App Training Guide.pdf"
 
-//Used to link to handleSubmit call on XREF search for Search ICON mouse click
-export const HOMEPAGE_XREF_SEARCH_ID = "HomeXREFSearchIconID"  
-
-
 //CPJ Type Joints
 export const P1 = 'P1'   //P1 Non Nuclear
 export const P2 = 'P2'   //P2 Nuclear/Non Nuclear

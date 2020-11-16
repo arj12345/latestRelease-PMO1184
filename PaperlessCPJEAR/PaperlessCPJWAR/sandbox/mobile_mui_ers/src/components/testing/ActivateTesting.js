@@ -150,6 +150,57 @@ const ActivateTesting = () => {
     
   }
 
+  const bodyPayLoadWelder = {
+      weldqualinputlist: [
+        {
+          welderbadge: "059752",
+          weldtechniquesheet: "S42E05",
+          weldrevision: "F"
+        },
+        {
+          welderbadge: "061204",
+          weldtechniquesheet: "S42E05",
+          weldrevision: "F"
+        },
+        {
+          welderbadge: "059752",
+          weldtechniquesheet: "S34A04",
+          weldrevision: "G"
+        },
+        {
+          welderbadge: "061204",
+          weldtechniquesheet: "S34A04",
+          weldrevision: "G"
+        }
+      ]
+  };
+
+  const testDXCWelderQual = () =>{
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/weldqual";
+
+    const user = "EQACPJSign"
+
+    const pwd = "LDAP?test1"
+
+    return axios
+      .post(url, bodyPayLoadWelder, {
+        auth: {
+          username: user,
+          password: pwd
+        }})
+      .then(res => {
+        
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+    
+  }
+
+
   const showResults = response => {
     console.log("Show results from service call");
     console.log(response.data);
@@ -187,6 +238,10 @@ const ActivateTesting = () => {
           <CustomButton
             text="Test DXC Status, NextJob"
             onClick={()=>testDXC()}
+          />
+          <CustomButton
+            text="Test DXC Welder Quals"
+            onClick={()=>testDXCWelderQual()}
           />
             <TextField
               InputLabelProps={{

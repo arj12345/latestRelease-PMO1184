@@ -25,6 +25,7 @@ public class RoutingSignatureJson {
 	private String correctiveSignerId;
 	private String correctiveSignerBadge;
 	private String kicked;
+	private BigDecimal subRoute;
 	
 	
 	public RoutingSignatureJson(RoutingSignature jpa) {
@@ -44,6 +45,7 @@ public class RoutingSignatureJson {
 		this.correctiveSignerId = jpa.getCorrectiveSignerId();
 		this.correctiveSignerBadge = jpa.getCorrectiveSignerBadge();
 		this.kicked = jpa.getKicked();
+		this.subRoute = jpa.getSubRoute();
 	}
 
 
@@ -240,5 +242,14 @@ public class RoutingSignatureJson {
 	 */
 	public void setKicked(String kicked) {
 		this.kicked = kicked;
+	}
+	
+	public BigDecimal getSubRoute() {
+		return subRoute;
+	}
+
+
+	public void setSubRoute(BigDecimal subRoute) {
+		this.subRoute = subRoute;
 	}
 }

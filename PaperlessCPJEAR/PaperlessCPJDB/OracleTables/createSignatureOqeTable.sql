@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Tuesday-August-11-2020   
+--  File created - Monday-November-16-2020   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table SIGNATURE_OQE
@@ -39,3 +39,9 @@ SET DEFINE OFF;
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM"  ENABLE;
+--------------------------------------------------------
+--  Ref Constraints for Table SIGNATURE_OQE
+--------------------------------------------------------
+
+  ALTER TABLE "PPLSCPJ"."SIGNATURE_OQE" ADD CONSTRAINT "SIGNATURE_OQE_FK1" FOREIGN KEY ("SIGNATURE_ID")
+	  REFERENCES "PPLSCPJ"."ROUTING_SIGNATURES" ("ID") ENABLE;

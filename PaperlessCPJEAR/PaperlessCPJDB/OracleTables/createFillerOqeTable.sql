@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Tuesday-June-16-2020   
+--  File created - Monday-November-16-2020   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table FILLER_OQE
@@ -31,10 +31,16 @@ SET DEFINE OFF;
 --  Constraints for Table FILLER_OQE
 --------------------------------------------------------
 
+  ALTER TABLE "PPLSCPJ"."FILLER_OQE" MODIFY ("SIGNATURE_ID" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."FILLER_OQE" MODIFY ("COUNTER" NOT NULL ENABLE);
   ALTER TABLE "PPLSCPJ"."FILLER_OQE" ADD CONSTRAINT "FILLER_OQE_PK" PRIMARY KEY ("SIGNATURE_ID", "COUNTER")
   USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM"  ENABLE;
-  ALTER TABLE "PPLSCPJ"."FILLER_OQE" MODIFY ("COUNTER" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."FILLER_OQE" MODIFY ("SIGNATURE_ID" NOT NULL ENABLE);
+--------------------------------------------------------
+--  Ref Constraints for Table FILLER_OQE
+--------------------------------------------------------
+
+  ALTER TABLE "PPLSCPJ"."FILLER_OQE" ADD CONSTRAINT "FILLER_OQE_FK1" FOREIGN KEY ("SIGNATURE_ID")
+	  REFERENCES "PPLSCPJ"."ROUTING_SIGNATURES" ("ID") ENABLE;

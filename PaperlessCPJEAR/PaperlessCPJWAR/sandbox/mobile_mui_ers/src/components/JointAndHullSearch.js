@@ -50,13 +50,7 @@ const JointAndHullSearch = ({ handleSubmit }) => {
     // setJointHullXREFs([]);  // Doesn't seem to work for clearing out the array, use below technique instead.
     jointHullXREFs.length = 0;
 
-<<<<<<< HEAD
-    const wsURL = "/Mobile_ERS/rest/" + webServiceURL;
-    const user = "weblogic";
-    const pwd = "welcome1";
-=======
     const jointHullServiceDXC = EBDT_BASE + webServiceURL;
->>>>>>> refs/remotes/origin/develop
 
     axios
       .get(jointHullServiceDXC)

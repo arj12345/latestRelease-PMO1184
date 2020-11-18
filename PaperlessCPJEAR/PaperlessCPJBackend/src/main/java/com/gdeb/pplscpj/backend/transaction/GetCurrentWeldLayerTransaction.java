@@ -15,7 +15,7 @@ public class GetCurrentWeldLayerTransaction extends Transaction {
 
 	private final String AUE_PENDING_KICKS_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and a.signType = 'K' and a.pending = 'P' and a.kicked is NULL order by a.id desc";
 
-	private final String SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and a.signType = 'S' order by a.id desc";
+	private final String SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String OQE_QUERY = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
 	private String output;
 	private String xrefId;

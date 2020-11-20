@@ -28,6 +28,7 @@ import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
+import { EBDT_BASE } from "../../Constants";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -528,7 +529,6 @@ export default function SignatureContentCPJ({
     const cpjSignOQEData = [];
     const cpjSignFillerData = [];
 
-
     let specialCondition = "NONE";
 
     //Show textfield values entered?
@@ -668,14 +668,80 @@ export default function SignatureContentCPJ({
       handleSubmit
     );
 
-    
+    if(currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){
+      let welderBadge;
+      let welderTechSheet;
+      let techSheetRev;
 
-    joint.executeSign();
+      welderBadge = "070337";//userInfo.badge;
+
+      console.log("Welder badge is " + welderBadge)
+
+      let oqe;
+
+      for (oqe of cpjSignOQEData) {
+        if(oqe.id.name === "TECH_SHEET"){
+          welderTechSheet = oqe.value;
+          console.log("Got Tech Sheet " + welderTechSheet)
+        }
+        else if(oqe.id.name === "TECH_SHEET_REV"){
+          techSheetRev = oqe.value;
+          console.log("Got Tech Sheet Rev " + techSheetRev)
+        }
+      }
+
+      const bodyPayLoadWelder = {
+        weldqualinputlist: [
+          {
+            welderbadge: welderBadge,
+            weldtechniquesheet: welderTechSheet,
+            weldrevision: techSheetRev
+          }
+        ]
+      };
+
+      welderQualWebService(bodyPayLoadWelder, joint)
+      
+    }
+    else{
+      joint.executeSign();
+    }
 
     openCloseSignDrawer();
-
-
   };
+
+  const welderQualWebService = (payload, joint) =>{
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/weldqual";
+
+    const user = "EQACPJSign"
+
+    const pwd = "LDAP?test1"
+
+    return axios
+      .post(url, payload, {
+        auth: {
+          username: user,
+          password: pwd
+        }})
+      .then(res => {
+        const qualified = res.data.weldqualoutputlist[0].isqualified;
+
+        if(qualified === true){
+          joint.executeSign();
+        }
+        else if(qualified === false){
+          notify("The welder signing for this xref is not qualified for the recorded technique sheet", ERROR);
+        }
+
+      })
+      .catch(e => {
+        notify(error.toString(), ERROR);
+        console.log(e);
+      });
+    
+  }
 
   const executeKickSign = () => {
     const cpjSignOQEData = [];

@@ -149,9 +149,26 @@ const ActivateTesting = () => {
       });
     
   }
-
+//070337
+//070508
+//093501
   const bodyPayLoadWelder = {
       weldqualinputlist: [
+        {
+          welderbadge: "093501",
+          weldtechniquesheet: "S42E05",
+          weldrevision: "F"
+        },
+        {
+          welderbadge: "070508",
+          weldtechniquesheet: "S42E05",
+          weldrevision: "F"
+        },
+        {
+          welderbadge: "070337",
+          weldtechniquesheet: "S42E05",
+          weldrevision: "F"
+        },
         {
           welderbadge: "059752",
           weldtechniquesheet: "S42E05",

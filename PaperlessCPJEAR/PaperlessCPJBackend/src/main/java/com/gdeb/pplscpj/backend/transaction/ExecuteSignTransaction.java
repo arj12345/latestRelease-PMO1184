@@ -347,6 +347,11 @@ public class ExecuteSignTransaction extends Transaction {
 		
 		List<RoutingSignature> resultList = query.getResultList();
 		
+		for(RoutingSignature resultLog : resultList) {
+			System.out.println("ID FOR ROUTING SIGNATURES: ");
+			System.out.println("ID: " + resultLog.getId() + " WELD LAYER: " + resultLog.getSubRoute());
+		}
+		
 		Integer signsForCurrentLayer = 0;
 		boolean welderCountMatches = true;
 		boolean isFinalSignForLayer = false;
@@ -388,25 +393,24 @@ public class ExecuteSignTransaction extends Transaction {
 				
 			}
 			
-			// If signs for current layer is 1 less than the welder count.. then we know this is the final sign for this layer.
-			if(signsForCurrentLayer == (Integer.parseInt(welderCount)-1)) {
+			// If signs for current layer equals the welder count.. then we know this is the final sign for this layer.
+			//NOTE: this logic is different than the logic that exists in the VerifyWelderCountTransaction, it needs to be 
+			// treated differently for playthrough as opposed to a normal sign
+			if(signsForCurrentLayer == Integer.parseInt(welderCount)) {
 				isFinalSignForLayer = true;
-			}
-		}
-		// if this is the first sign for weld int or final, and the weldercount is equal to 1, than this is the final sign for this layer
-		else {
-			if(welderCount != null && welderCount.trim().equals("1")) {
-				isFinalSignForLayer=true;
 			}
 		}
 		
 		if(welderCountMatches==true && isFinalSignForLayer == true) {
+			System.out.println("RETURNING F");
 			return "F";
 		}
 		else if(welderCountMatches==true){
+			System.out.println("RETURNING Y");
 			return "Y";
 		}
 		else {
+			System.out.println("RETURNING N");
 			return "N";
 		}
 	}

@@ -22,8 +22,8 @@ import SignContentManager from "../components/sign/SignContentManager";
 import SignFAB from "../components/sign/SignFAB";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
+import NewsAlerts from "../components/importantInfo/NewsAlerts";
 import { P2 } from "../Constants";
-import queryString from 'query-string';
 
 export default function Dashboard({ xref, propsData, handleSubmit }) {
   // console.log(propsData);
@@ -39,7 +39,6 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
   const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
 
-
   if (!xref && !propsData.xrefLoading && !propsData.pplsLoading) {
     // alert("XREF Reload: " + xrefReload)
     history.push("/Mobile_ERS");
@@ -48,7 +47,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   // Use effect with its second parameter being [] acts the same as componentDidMount in class components
   useEffect(() => {
     handleSubmit(xref);
-  },[])
+  }, []);
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
@@ -98,7 +97,10 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               maxWidth={false}
               style={{ marginRight: "40px" }}
             >
-              {/* <Grid container spacing={spacing} style={{ paddingTop: "5%" }}> */}
+              <NewsAlerts
+                currentRouting={propsData.currentRoutingCPJ}
+                workActivityQuals={propsData.workActivityQuals}
+              />
               <Grid container spacing={3}>
                 <Grid item xs={3}>
                   <>
@@ -199,6 +201,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
           <SignFAB
             openCloseSignDrawer={openCloseSignDrawer}
             currentRoutingCSP={propsData.currentRoutingCPJ}
+            workActivityQuals={propsData.workActivityQuals}
           />
         ) : null}
 

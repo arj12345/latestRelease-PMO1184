@@ -1,15 +1,14 @@
-import React from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import Fab from '@material-ui/core/Fab';
-import EditOutlinedIcon from '@material-ui/icons/EditOutlined';
-import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "../../Constants";
+import React from "react";
+import { makeStyles } from "@material-ui/core/styles";
+import Fab from "@material-ui/core/Fab";
+import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
+import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2_FINAL_NDT } from "../../Constants";
 
-
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles(theme => ({
   spacing: {
-    position: 'fixed',
+    position: "fixed",
     bottom: theme.spacing(2),
-    right: theme.spacing(2),
+    right: theme.spacing(2)
   },
   fab: {
     color: "white",
@@ -17,21 +16,60 @@ const useStyles = makeStyles((theme) => ({
     "&:hover": {
       backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
     }
-  },
+  }
 }));
 
-export default function SignFAB({openCloseSignDrawer, currentRoutingCSP}) {
+export default function SignFAB({
+  openCloseSignDrawer,
+  currentRoutingCSP,
+  workActivityQuals
+}) {
   const classes = useStyles();
   // console.log("(SignFAB Component) current Routing=" + currentRoutingCSP);
 
-  if (currentRoutingCSP === INITIAL_CPJ_ROUTING  || currentRoutingCSP === FINAL_CPJ_ROUTING ) {
-    return null;   // If current CPJ routing is initial or final completed then don't allow user to see Sign FAB
+  const notWorkActivitySignAuthorized = () => {
+    
+    //For P2 this validation is only needed for FINAL NDT routing
+    if (currentRoutingCSP === P2_FINAL_NDT) {
+      if (workActivityQuals) {
+        //First check if this user does not exist in the PQS DB.
+        const badge = workActivityQuals.isqualifiedoutput
+          ? workActivityQuals.isqualifiedoutput.inputbadge
+          : null;
+
+        if (badge === null) {
+          return true;
+        } else {
+          const isQualified = workActivityQuals.isqualifiedoutput.isqualifiedlist[0]
+            ? workActivityQuals.isqualifiedoutput.isqualifiedlist[0].isqualified
+            : null;
+
+          if (!isQualified) {
+            return true;
+          }
+        }
+      }
+    }
+
+    return false;
+  };
+
+  if (
+    currentRoutingCSP === INITIAL_CPJ_ROUTING ||
+    currentRoutingCSP === FINAL_CPJ_ROUTING ||
+    notWorkActivitySignAuthorized()
+  ) {
+    return null; // If current CPJ routing is initial or final completed then don't allow user to see Sign FAB.  If
   }
 
   return (
     <div className={classes.spacing}>
-      <Fab className={classes.fab} aria-label="Sign" onClick={openCloseSignDrawer}>
-        <EditOutlinedIcon className={classes.icon}/>
+      <Fab
+        className={classes.fab}
+        aria-label="Sign"
+        onClick={openCloseSignDrawer}
+      >
+        <EditOutlinedIcon className={classes.icon} />
       </Fab>
     </div>
   );

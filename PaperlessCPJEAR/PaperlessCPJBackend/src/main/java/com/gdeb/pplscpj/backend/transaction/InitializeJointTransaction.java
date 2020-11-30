@@ -25,6 +25,7 @@ public class InitializeJointTransaction extends Transaction {
 	private byte[] body;
 	private String xref;
 	private String sequence;
+	private String hull;
 	private String processType;
 
 	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A where a.process_type = :arg1";
@@ -50,9 +51,8 @@ public class InitializeJointTransaction extends Transaction {
 			this.xref = odRecord.getXrefId();
 			this.sequence = odRecord.getXrefSeq();
 			this.processType = odRecord.getProcessType();
+			this.hull = odRecord.getHull();
 			
-			BigDecimal hullNumber = new BigDecimal(odRecord.getHull());
-
 			
 			String initRoutingType = this.getInitialRouting();
 
@@ -102,7 +102,7 @@ public class InitializeJointTransaction extends Transaction {
 				record.setDisplayOrder(displayOrder);
 				record.setDetails(routingType.getDisplay_name());
 				record.setCreationDate(new Timestamp(new Date().getTime()));
-				record.setHullNumber(hullNumber);
+				record.setHull(hull);
 
 				//For P2 Joints the below five routings are defined as initially optional.  Do not activate them until they become routings based on user oqe entries and state transition
 				if (routing.equalsIgnoreCase("REFIT") || routing.equalsIgnoreCase("GRADE A")  || routing.equalsIgnoreCase("BUDDY CHECK") || routing.equalsIgnoreCase("REMOVE INDICATIONS") || routing.equalsIgnoreCase("UNSAT CORRECTED")) {

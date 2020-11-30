@@ -28,7 +28,7 @@ public class UsefulInfo implements Serializable {
 	private String details;
 
 	@Temporal(TemporalType.DATE)
-	@Column(name="\"TIMESTAMP\"")
+	@Column(name="\"CREATED_TIME\"")
 	private Date timestamp;
 
 	private String url;

@@ -21,7 +21,7 @@ public class RoutingsSummary implements Serializable {
 
 	private String activated;
 
-	@Column(name="CREATION_DATE")
+	@Column(name="CREATED_TIME")
 	private Timestamp creationDate;
 
 	@Column(name="CURRENT_ROUTING")
@@ -32,8 +32,8 @@ public class RoutingsSummary implements Serializable {
 	@Column(name="DISPLAY_ORDER")
 	private BigDecimal displayOrder;
 
-	@Column(name="HULL_NUMBER")
-	private BigDecimal hullNumber;
+	@Column(name="HULL")
+	private String hull;
 
 	private String status;
 
@@ -88,12 +88,12 @@ public class RoutingsSummary implements Serializable {
 		this.displayOrder = displayOrder;
 	}
 
-	public BigDecimal getHullNumber() {
-		return this.hullNumber;
+	public String getHull() {
+		return this.hull;
 	}
 
-	public void setHullNumber(BigDecimal hullNumber) {
-		this.hullNumber = hullNumber;
+	public void setHull(String hull) {
+		this.hull = hull;
 	}
 
 	public String getStatus() {
@@ -108,7 +108,7 @@ public class RoutingsSummary implements Serializable {
 	public String toString() {
 		return "RoutingsSummary [id=" + id.toString() + ", activated=" + activated + ", creationDate=" + creationDate
 				+ ", currentRouting=" + currentRouting + ", details=" + details + ", displayOrder=" + displayOrder
-				+ ", hullNumber=" + hullNumber + ", status=" + status + "]";
+				+ ", hull=" + hull + ", status=" + status + "]";
 	}
 
 }

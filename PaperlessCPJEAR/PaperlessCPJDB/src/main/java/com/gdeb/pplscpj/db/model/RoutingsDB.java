@@ -21,7 +21,7 @@ public class RoutingsDB implements Serializable {
 	@Column(name="PROCESS_TYPE")
 	private String process_type;
 
-	@Column(name="SEQUENCE")
+	@Column(name="ROUTING_ORDER")
 	private BigDecimal sequence;
 	
 	@Column(name="DISPLAY_NAME")

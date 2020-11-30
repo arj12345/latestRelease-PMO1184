@@ -35,7 +35,7 @@ public class RoutingSignature implements Serializable {
 	@Column(name="CORRECTIVE_SIGNER_ID")
 	private String correctiveSignerId;
 
-	@Column(name="DATE_TIME")
+	@Column(name="CREATED_TIME")
 	private Timestamp dateTime;
 
 	private String kicked;

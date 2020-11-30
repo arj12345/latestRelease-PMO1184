@@ -27,7 +27,7 @@ public class OverallData implements Serializable {
 	@Column(name="JOINT_NO")
 	private String jointNo;
 
-	@Column(name="LAST_MODIFIED")
+	@Column(name="MODIFIED_TIME")
 	private Timestamp lastModified;
 
 	@Column(name="LAST_MODIFIED_USER")

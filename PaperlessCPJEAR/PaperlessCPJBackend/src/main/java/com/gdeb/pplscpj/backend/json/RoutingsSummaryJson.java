@@ -17,7 +17,7 @@ public class RoutingsSummaryJson {
 	private BigDecimal displayOrder;
 	private String details;
 	private Timestamp creationDate;
-	private BigDecimal hullNumber;
+	private String hull;
 	private String activated;
 	
 	
@@ -32,7 +32,7 @@ public class RoutingsSummaryJson {
 		this.displayOrder = jpa.getDisplayOrder();
 		this.details = jpa.getDetails();
 		this.creationDate = jpa.getCreationDate();
-		this.hullNumber = jpa.getHullNumber();
+		this.hull = jpa.getHull();
 		this.activated = jpa.getActivated();
 	}
 
@@ -184,16 +184,16 @@ public class RoutingsSummaryJson {
 	/**
 	 * @return the hullNumber
 	 */
-	public BigDecimal getHullNumber() {
-		return hullNumber;
+	public String getHull() {
+		return hull;
 	}
 
 
 	/**
 	 * @param hullNumber the hullNumber to set
 	 */
-	public void setHullNumber(BigDecimal hullNumber) {
-		this.hullNumber = hullNumber;
+	public void setHull(String hull) {
+		this.hull = hull;
 	}
 
 

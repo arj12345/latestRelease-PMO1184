@@ -49,7 +49,7 @@ public class InitializeJointTransaction extends Transaction {
 			OverallData odRecord = Chason.convert(em, OverallData.class, json);
 			
 			this.xref = odRecord.getXrefId();
-			this.sequence = odRecord.getXrefSeq();
+			this.sequence = odRecord.getCurrentXrefSeq();
 			this.processType = odRecord.getProcessType();
 			this.hull = odRecord.getHull();
 			
@@ -135,7 +135,7 @@ public class InitializeJointTransaction extends Transaction {
 
 		// Set the XREF to be the input paramerter from service
 		record.setXrefId(this.xref);
-		record.setXrefSeq(this.sequence);
+		record.setCurrentXrefSeq(this.sequence);
 		record.setProcessType(this.processType);
 
 		// If we were able to obtain a valid record back from State Transition Table

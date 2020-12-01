@@ -38,8 +38,8 @@ public class OverallData implements Serializable {
 
 	private String status;
 
-	@Column(name="XREF_SEQ")
-	private String xrefSeq;
+	@Column(name="CURRENT_XREF_SEQ")
+	private String currentXrefSeq;
 
 	public OverallData() {
 	}
@@ -108,12 +108,12 @@ public class OverallData implements Serializable {
 		this.status = status;
 	}
 
-	public String getXrefSeq() {
-		return this.xrefSeq;
+	public String getCurrentXrefSeq() {
+		return this.currentXrefSeq;
 	}
 
-	public void setXrefSeq(String xrefSeq) {
-		this.xrefSeq = xrefSeq;
+	public void setCurrentXrefSeq(String currentXrefSeq) {
+		this.currentXrefSeq = currentXrefSeq;
 	}
 
 }

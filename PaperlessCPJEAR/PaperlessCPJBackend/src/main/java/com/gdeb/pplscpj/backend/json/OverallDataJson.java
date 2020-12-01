@@ -31,7 +31,7 @@ public class OverallDataJson {
 		this.lastModifiedUser = jpa.getLastModifiedUser();
 		this.processType = jpa.getProcessType();
 		this.status = jpa.getStatus();
-		this.xrefSeq = jpa.getXrefSeq();
+		this.xrefSeq = jpa.getCurrentXrefSeq();
 	}
 
 

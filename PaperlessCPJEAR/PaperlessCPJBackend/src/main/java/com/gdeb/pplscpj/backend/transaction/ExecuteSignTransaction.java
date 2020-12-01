@@ -565,7 +565,7 @@ public class ExecuteSignTransaction extends Transaction {
 		OverallData overallDataJpa = new OverallData();
 
 		overallDataJpa.setXrefId(xref);
-		overallDataJpa.setXrefSeq(sequence);
+		overallDataJpa.setCurrentXrefSeq(sequence);
 		overallDataJpa.setHull(hull);
 		overallDataJpa.setJointNo(jointNumber);
 		overallDataJpa.setLastModified(dateTime);

@@ -17,7 +17,7 @@ const displayErrors = error => {
 export default class CPJJoint {
   constructor(
     xrefId,
-    xrefSeq,
+    currentXrefSeq,
     processType,
     hull,
     jointNumber,
@@ -27,7 +27,7 @@ export default class CPJJoint {
 
     // console.log(userInfo);
     this.xrefId = xrefId;
-    this.xrefSeq = xrefSeq;
+    this.currentXrefSeq = currentXrefSeq;
     this.processType = processType;
     this.hull = hull;
     this.jointNumber = jointNumber;
@@ -47,7 +47,7 @@ export default class CPJJoint {
       lastModifiedUser: this.userID,
       processType: this.processType,
       status: "O", //Initial Joint Record inserted should always be Open = "O"
-      xrefSeq: this.xrefSeq
+      currentXrefSeq: this.currentXrefSeq
     };
 
     const url = `/PPLSCPJ/rest/initializeJoint`;
@@ -67,7 +67,7 @@ export default class CPJJoint {
 
           if (response.data.success) {
             //notify(response.data.message, SUCCESS);
-            this.dxcStatusNextJob(this.xrefId, this.xrefSeq, response.data.data.currentRouting);
+            this.dxcStatusNextJob(this.xrefId, this.currentXrefSeq, response.data.data.currentRouting);
             this.handleSubmit(this.xrefId);
             displaySuccessfulResults(response);
           }
@@ -82,7 +82,7 @@ export default class CPJJoint {
 
   getCurrentRoutingFromRoutingsSummaryTable() {
 
-    const url =`${EBDT_BASE}/PPLSCPJ/rest/getCurrentRouting/${this.xrefId}/${this.xrefSeq}`;
+    const url =`${EBDT_BASE}/PPLSCPJ/rest/getCurrentRouting/${this.xrefId}/${this.currentXrefSeq}`;
     const user = "weblogic";
     const pwd = "welcome1";
 

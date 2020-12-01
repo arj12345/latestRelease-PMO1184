@@ -19,7 +19,7 @@ public class OverallDataJson {
 	private String lastModifiedUser;
 	private String processType;
 	private String status;
-	private String xrefSeq;
+	private String currentXrefSeq;
 	
 	
 	public OverallDataJson(OverallData jpa) {
@@ -31,7 +31,7 @@ public class OverallDataJson {
 		this.lastModifiedUser = jpa.getLastModifiedUser();
 		this.processType = jpa.getProcessType();
 		this.status = jpa.getStatus();
-		this.xrefSeq = jpa.getCurrentXrefSeq();
+		this.currentXrefSeq = jpa.getCurrentXrefSeq();
 	}
 
 
@@ -115,13 +115,13 @@ public class OverallDataJson {
 	}
 
 
-	public String getXrefSeq() {
-		return xrefSeq;
+	public String getCurrentXrefSeq() {
+		return currentXrefSeq;
 	}
 
 
-	public void setXrefSeq(String xrefSeq) {
-		this.xrefSeq = xrefSeq;
+	public void setCurrentXrefSeq(String currentXrefSeq) {
+		this.currentXrefSeq = currentXrefSeq;
 	}
 
 

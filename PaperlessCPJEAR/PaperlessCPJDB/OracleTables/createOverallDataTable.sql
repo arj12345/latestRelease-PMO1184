@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Monday-November-30-2020   
+--  File created - Tuesday-December-01-2020   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table OVERALL_DATA
@@ -7,7 +7,7 @@
 
   CREATE TABLE "PPLSCPJ"."OVERALL_DATA" 
    (	"XREF_ID" VARCHAR2(16 BYTE), 
-	"XREF_SEQ" VARCHAR2(3 BYTE), 
+	"CURRENT_XREF_SEQ" VARCHAR2(3 BYTE), 
 	"CURRENT_ROUTING" VARCHAR2(20 BYTE), 
 	"STATUS" VARCHAR2(2 BYTE), 
 	"PROCESS_TYPE" VARCHAR2(3 BYTE), 
@@ -36,7 +36,7 @@ SET DEFINE OFF;
 --------------------------------------------------------
 
   ALTER TABLE "PPLSCPJ"."OVERALL_DATA" MODIFY ("XREF_ID" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."OVERALL_DATA" MODIFY ("XREF_SEQ" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."OVERALL_DATA" MODIFY ("CURRENT_XREF_SEQ" NOT NULL ENABLE);
   ALTER TABLE "PPLSCPJ"."OVERALL_DATA" ADD CONSTRAINT "OVERALL_DATA_PK" PRIMARY KEY ("XREF_ID")
   USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645

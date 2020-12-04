@@ -668,46 +668,47 @@ export default function SignatureContentCPJ({
       handleSubmit
     );
 
-    if(currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){
-      let welderBadge;
-      let welderTechSheet;
-      let techSheetRev;
+    // if(currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){
+    //   let welderBadge;
+    //   let welderTechSheet;
+    //   let techSheetRev;
 
-      welderBadge = "070337";//userInfo.badge;
+    //   welderBadge = userInfo.badge;
 
-      console.log("Welder badge is " + welderBadge)
+    //   console.log("Welder badge is " + welderBadge)
 
-      let oqe;
+    //   let oqe;
 
-      for (oqe of cpjSignOQEData) {
-        if(oqe.id.name === "TECH_SHEET"){
-          welderTechSheet = oqe.value;
-          console.log("Got Tech Sheet " + welderTechSheet)
-        }
-        else if(oqe.id.name === "TECH_SHEET_REV"){
-          techSheetRev = oqe.value;
-          console.log("Got Tech Sheet Rev " + techSheetRev)
-        }
-      }
+    //   for (oqe of cpjSignOQEData) {
+    //     if(oqe.id.name === "TECH_SHEET"){
+    //       welderTechSheet = oqe.value;
+    //       console.log("Got Tech Sheet " + welderTechSheet)
+    //     }
+    //     else if(oqe.id.name === "TECH_SHEET_REV"){
+    //       techSheetRev = oqe.value;
+    //       console.log("Got Tech Sheet Rev " + techSheetRev)
+    //     }
+    //   }
 
-      const bodyPayLoadWelder = {
-        weldqualinputlist: [
-          {
-            welderbadge: welderBadge,
-            weldtechniquesheet: welderTechSheet,
-            weldrevision: techSheetRev
-          }
-        ]
-      };
+    //   const bodyPayLoadWelder = {
+    //     weldqualinputlist: [
+    //       {
+    //         welderbadge: welderBadge,
+    //         weldtechniquesheet: welderTechSheet,
+    //         weldrevision: techSheetRev,
+    //         ship: hull,
+    //         joint: jointNumber
+    //       }
+    //     ]
+    //   };
 
-      welderQualWebService(bodyPayLoadWelder, joint)
+    //   welderQualWebService(bodyPayLoadWelder, joint)
       
-    }
-    else{
+    // }
+    //else{
       joint.executeSign();
-    }
-
-    openCloseSignDrawer();
+      openCloseSignDrawer();
+    //}
   };
 
   const welderQualWebService = (payload, joint) =>{
@@ -730,6 +731,7 @@ export default function SignatureContentCPJ({
 
         if(qualified === true){
           joint.executeSign();
+          openCloseSignDrawer();
         }
         else if(qualified === false){
           notify("The welder signing for this xref is not qualified for the recorded technique sheet", ERROR);

@@ -155,39 +155,34 @@ const ActivateTesting = () => {
   const bodyPayLoadWelder = {
       weldqualinputlist: [
         {
-          welderbadge: "093501",
-          weldtechniquesheet: "S42E05",
-          weldrevision: "F"
-        },
-        {
           welderbadge: "070508",
           weldtechniquesheet: "S42E05",
-          weldrevision: "F"
+          weldrevision: "F",
+          ship: "071",
+          joint: "VNP2-2BMR9"
+
+
         },
         {
           welderbadge: "070337",
           weldtechniquesheet: "S42E05",
-          weldrevision: "F"
-        },
-        {
-          welderbadge: "059752",
-          weldtechniquesheet: "S42E05",
-          weldrevision: "F"
+          weldrevision: "F",
+          ship: "071",
+          joint: "VNP2-2BMR9"
         },
         {
           welderbadge: "061204",
           weldtechniquesheet: "S42E05",
-          weldrevision: "F"
+          weldrevision: "F",
+          ship: "071",
+          joint: "VNP2-2BMR9"
         },
         {
-          welderbadge: "059752",
-          weldtechniquesheet: "S34A04",
-          weldrevision: "G"
-        },
-        {
-          welderbadge: "061204",
-          weldtechniquesheet: "S34A04",
-          weldrevision: "G"
+          welderbadge: "061208",
+          weldtechniquesheet: "S42E05",
+          weldrevision: "F",
+          ship: "071",
+          joint: "VNP2-2BMR9"
         }
       ]
   };
@@ -217,6 +212,30 @@ const ActivateTesting = () => {
     
   }
 
+  const testDXCMicService = () =>{
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
+
+    const user = "EQACPJSign"
+
+    const pwd = "LDAP?test1"
+
+    return axios
+      .get(url, {
+        auth: {
+          username: user,
+          password: pwd
+        }})
+      .then(res => {
+        
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+    
+  }
 
   const showResults = response => {
     console.log("Show results from service call");
@@ -259,6 +278,10 @@ const ActivateTesting = () => {
           <CustomButton
             text="Test DXC Welder Quals"
             onClick={()=>testDXCWelderQual()}
+          />
+          <CustomButton
+            text="Test DXC Mic Service"
+            onClick={()=>testDXCMicService()}
           />
             <TextField
               InputLabelProps={{

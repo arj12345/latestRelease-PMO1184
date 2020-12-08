@@ -148,9 +148,7 @@ class App extends React.Component {
         if (this.state.currentRoutingCPJ === "WELD INT OR FINAL") {
           this.getCurrentWeldLayer();
         } else {
-          console.log(
-            `Clear(null) Current Weld Layer for routing ${this.state.currentRoutingCPJ}`
-          );
+          // console.log(`Clear(null) Current Weld Layer for routing ${this.state.currentRoutingCPJ}`);
           this.setState({ currentWeldLayer: null });
         }
 

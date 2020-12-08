@@ -22,6 +22,7 @@ public class RootService {
 	public static final String GET_USEFUL_INFO_BY_JOINT_HULL = "/getInfo/{joint}/{hull}";
 	public static final String GET_USEFUL_INFO = "/getInfo";
 	public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
+	public static final String GET_PENDING_SIGNATURES = "/getPendingSignatures/{xref}/{sequence}";
 	public static final String GET_ROUTINGS = "/getRoutings";
 	public static final String GET_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}/{sequence}";
 	public static final String GET_CURRENT_ROUTING = "/getCurrentRouting/{xref}/{sequence}";
@@ -123,6 +124,14 @@ public class RootService {
 	public Response getSignatures(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		
 		return resource.getSignatures(xref, sequence);
+	}
+	
+	@GET
+	@Path(GET_PENDING_SIGNATURES)
+	@Produces("application/json")
+	public Response getPendingSignatures(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		
+		return resource.getPendingSignatures(xref, sequence);
 	}
 	
 	@GET

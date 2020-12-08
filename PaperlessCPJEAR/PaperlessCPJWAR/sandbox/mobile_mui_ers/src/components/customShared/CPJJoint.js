@@ -14,6 +14,9 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
+const localServerUser = 'weblogic';
+const localServerPass = 'welcome1';
+
 export default class CPJJoint {
   constructor(
     xrefId,
@@ -51,14 +54,12 @@ export default class CPJJoint {
     };
 
     const url = `/PPLSCPJ/rest/initializeJoint`;
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     axios
       .post(url, JSON.stringify(payload), {
         auth: {
-          username: user,
-          password: pwd
+          username: localServerUser,
+          password: localServerPass
         }
       })
       .then(
@@ -83,16 +84,14 @@ export default class CPJJoint {
   getCurrentRoutingFromRoutingsSummaryTable() {
 
     const url =`${EBDT_BASE}/PPLSCPJ/rest/getCurrentRouting/${this.xrefId}/${this.currentXrefSeq}`;
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     console.log(url);
 
     return axios
       .get(url, {
         auth: {
-          username: user,
-          password: pwd
+          username: localServerUser,
+          password: localServerPass
         }
       })
       .then(response => {
@@ -103,21 +102,40 @@ export default class CPJJoint {
       });
   }
 
-  getOverallDataRecord() {
-    const url =`${EBDT_BASE}/PPLSCPJ/rest/getOverallData/${this.xrefId}`;
+  getPendingSignatures(setPendingSignatures, setValidate) {
+    const url =`${EBDT_BASE}/PPLSCPJ/rest/getPendingSignatures/${this.xrefId}/${this.currentXrefSeq}`;
 
-    // const url = EBDT_BASE + "http://ah886223eb:7001/PPLSCPJ/rest/getOverallData/" + this.xrefId;
-
-    const user = "weblogic";
-    const pwd = "welcome1";
-
-    console.log(url);
+    console.log(`Calling ${url}`);
 
     return axios
       .get(url, {
         auth: {
-          username: user,
-          password: pwd
+          username: localServerUser,
+          password: localServerPass
+        }
+      })
+      .then(response => {
+        displaySuccessfulResults(response);
+        setPendingSignatures(response.data.data);
+
+        console.log("Length!!!  " + response.data.data.length)
+        response.data.data.length > 0 ? setValidate(false) : setValidate(true);
+      })
+      .catch(error => {
+        displayErrors(error);
+      });
+  }
+
+  getOverallDataRecord() {
+    const url =`${EBDT_BASE}/PPLSCPJ/rest/getOverallData/${this.xrefId}`;
+
+    console.log(`Calling ${url}`);
+
+    return axios
+      .get(url, {
+        auth: {
+          username: localServerUser,
+          password: localServerPass
         }
       })
       .then(response => {

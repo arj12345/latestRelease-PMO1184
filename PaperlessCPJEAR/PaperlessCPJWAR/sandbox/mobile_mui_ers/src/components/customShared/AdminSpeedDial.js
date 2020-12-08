@@ -2,27 +2,27 @@ import { makeStyles } from "@material-ui/core/styles";
 import ClosedCaption from "@material-ui/icons/ClosedCaption";
 import DeviceHub from "@material-ui/icons/DeviceHub";
 import EditIcon from "@material-ui/icons/Edit";
-import SupervisorAccount from "@material-ui/icons/SupervisorAccount";
 import SpeedDial from "@material-ui/lab/SpeedDial";
 import SpeedDialAction from "@material-ui/lab/SpeedDialAction";
 import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
-import CPJJoint from "./CPJJoint";
-import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "../../Constants";
+import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING } from "../../Constants";
 import AdminUpdateUI from "../adminUpdate/AdminUpdateUI";
-import Tooltip from "@material-ui/core/Tooltip";
+import CutChitUI from "../adminUpdate/CutChitUI";
+import notify, { ERROR } from "../alerts/notifier";
+import CPJJoint from "./CPJJoint";
 
 const useStyles = makeStyles(theme => ({
   speedDial: {
     position: "fixed",
     bottom: theme.spacing(10),
-    right: theme.spacing(2),
+    right: theme.spacing(2)
     // fontSize: "16px"
   }
 }));
 
 const useTTStyles = makeStyles(theme => ({
-//Only use one of the below for overriding MUI speed dial tooltip styling.  If both left in then warnings/errors will show up.
+  //Only use one of the below for overriding MUI speed dial tooltip styling.  If both left in then warnings/errors will show up.
 
   //Use in combo with toolTipOpen flag disabled/off.  Will override tooltip styling
   // tooltip: {
@@ -37,7 +37,7 @@ const useTTStyles = makeStyles(theme => ({
     width: "110px",
     color: "darkblue",
     fontWeight: "bold",
-    fontSize: "16px",
+    fontSize: "16px"
   }
 }));
 
@@ -54,7 +54,7 @@ const AdminSpeedDial = ({
   comments,
   weldProcedures
 }) => {
-  const jointToInit = new CPJJoint(
+  const joint = new CPJJoint(
     xref,
     xrefSequence,
     processType,
@@ -82,17 +82,32 @@ const AdminSpeedDial = ({
     setOpen(false);
   };
 
-  //handler function
   function handleClick(e, operation) {
     e.preventDefault();
     if (operation == "AU") {
       // alert("Admin Update Selected!");
-    } else if (operation == "CC") {
-      alert("Cut Chit Selected");
-    } else if (operation == "UWP") {
+    } 
+    // else if (operation == "CC") {
+    //   //Cut Chit is only allowed to proceed if there are no pending AU kicked signatures.
+    //   joint.getPendingSignatures(setPendingSignatures);
+
+    //   if (pendingSignatures) {
+    //     //Number of pending signatures
+    //     const pendingSignLength = pendingSignatures.length;
+    //     console.log("Length " + pendingSignLength);
+
+    //     pendingSignLength > 0
+    //       ? notify(
+    //           "There are Pending Editorial Kick Signatures.  Cut Chit cannot be used until these are cleared.",
+    //           ERROR
+    //         )
+    //       : alert("Cut Chit Selected, OPEN CC UI PAGE");
+    //   }
+    // } 
+    else if (operation == "UWP") {
       //   alert('Update Weld Procedures');
       //   jointToInit.getCurrentRoutingFromRoutingsSummaryTable();
-      jointToInit.initJoint();
+      joint.initJoint();
     }
     setOpen(!open); // to close the speed dial, remove this line if not needed.
   }
@@ -160,7 +175,24 @@ const AdminSpeedDial = ({
           name: "Admin Update Editorial",
           operation: "AU"
         },
-        { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
+        {
+          icon: (
+            <CutChitUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+              joint={joint}
+            />
+          ),
+          name: "Cut Chit",
+          operation: "CC"
+        },
         {
           icon: <DeviceHub />,
           name: "Update Weld Procedures",
@@ -194,7 +226,7 @@ const AdminSpeedDial = ({
             icon={action.icon}
             tooltipTitle={action.name}
             tooltipOpen
-            classes={ttClasses}  //Use in combo with persistant tooltipOpen flag
+            classes={ttClasses} //Use in combo with persistant tooltipOpen flag
             // TooltipClasses={ttClasses}  //Use in combo with toolTipOpen flag disabled/off.  Will override tooltip styling
             onClick={e => {
               handleClick(e, action.operation);

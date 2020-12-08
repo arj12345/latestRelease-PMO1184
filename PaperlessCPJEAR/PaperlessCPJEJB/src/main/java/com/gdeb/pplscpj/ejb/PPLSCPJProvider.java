@@ -28,6 +28,7 @@ import com.gdeb.pplscpj.backend.transaction.GetCurrentWeldLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetPendingSignsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
@@ -82,6 +83,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
 		
 		GetSignaturesForXrefAndSeqTransaction transaction = new GetSignaturesForXrefAndSeqTransaction(em,sc, xref, sequence);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getPendingSignatures(String xref, String sequence) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getPendingSigns");
+		
+		GetPendingSignsTransaction transaction = new GetPendingSignsTransaction(em,sc, xref, sequence);
 		
 		return executeTransaction(transaction);
 	}

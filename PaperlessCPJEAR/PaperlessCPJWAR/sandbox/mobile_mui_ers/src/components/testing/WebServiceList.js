@@ -21,6 +21,7 @@ const webServicesList = [
   "gatherAllData/9BPQU/01",
   "gatherAllData/ABCDE/99",
   "getComments/test",
+  "getPendingSignatures/9BPQU/01",
   "getSignatures/9BPQU/01",
   "getSignatures/ABCDE/01",
   "getSignatures/test1/1",

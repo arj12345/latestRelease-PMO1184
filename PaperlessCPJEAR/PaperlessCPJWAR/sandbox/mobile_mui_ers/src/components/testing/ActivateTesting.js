@@ -1,25 +1,25 @@
 import { CircularProgress } from "@material-ui/core/";
 import Button from "@material-ui/core/Button";
+import ButtonGroup from "@material-ui/core/ButtonGroup";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
+import Typography from "@material-ui/core/Typography";
 import axios from "axios";
 import React, { useState } from "react";
+import { useHistory } from "react-router-dom";
+import { EBDT_BASE } from "../../Constants";
 import ERSAlerts from "../alerts/ERSAlerts";
-import notify, { SUCCESS, ERROR } from "../alerts/notifier";
+import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
+import ExtraQuestions from "./ExtraQuestions";
 import PrepAndShowTable from "./PrepAndShowTable";
-import ServicesReport from './ServicesReport';
+import ServicesReport from "./ServicesReport";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
-import ExtraQuestions from "./ExtraQuestions";
-import { useHistory } from "react-router-dom";
-import AdminUpdateActions from "../adminUpdate/AdminUpdateActions";
-import { EBDT_BASE } from "../../Constants";
-
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -52,13 +52,12 @@ const ActivateTesting = () => {
 
   const history = useHistory();
 
-
   const handleClickOpen = () => {
     setOpen(true);
   };
 
   const handleClose = () => {
-    // setOpen(false);
+    setOpen(false);
     history.push("/Mobile_ERS");
   };
 
@@ -79,7 +78,6 @@ const ActivateTesting = () => {
         }
       })
       .then(response => {
-
         // console.log("Response Data Length:=" +response.data.data.length);
         // console.log("Response Data Length:=" +response.data.data.comments.length);
         // console.log(response.data.data.comments);
@@ -96,7 +94,6 @@ const ActivateTesting = () => {
           stopWatch(startTime);
 
         notify(alertMessage);
-
       })
       .catch(function(error) {
         setTableMap([]);
@@ -125,121 +122,117 @@ const ActivateTesting = () => {
     next_job: "job"
   };
 
-  const testDXC = () =>{
+  const testDXC = () => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    const user = "EQACPJSign"
+    const user = "EQACPJSign";
 
-    const pwd = "LDAP?test1"
+    const pwd = "LDAP?test1";
 
     return axios
       .post(url, bodyPayLoad, {
         auth: {
           username: user,
           password: pwd
-        }})
+        }
+      })
       .then(res => {
-        
         showResults(res);
       })
       .catch(e => {
         console.log(e);
       });
-    
-  }
-//070337
-//070508
-//093501
+  };
+  //070337
+  //070508
+  //093501
   const bodyPayLoadWelder = {
-      weldqualinputlist: [
-        {
-          welderbadge: "070508",
-          weldtechniquesheet: "S42E05",
-          weldrevision: "F",
-          ship: "071",
-          joint: "VNP2-2BMR9"
-
-
-        },
-        {
-          welderbadge: "070337",
-          weldtechniquesheet: "S42E05",
-          weldrevision: "F",
-          ship: "071",
-          joint: "VNP2-2BMR9"
-        },
-        {
-          welderbadge: "061204",
-          weldtechniquesheet: "S42E05",
-          weldrevision: "F",
-          ship: "071",
-          joint: "VNP2-2BMR9"
-        },
-        {
-          welderbadge: "061208",
-          weldtechniquesheet: "S42E05",
-          weldrevision: "F",
-          ship: "071",
-          joint: "VNP2-2BMR9"
-        }
-      ]
+    weldqualinputlist: [
+      {
+        welderbadge: "070508",
+        weldtechniquesheet: "S42E05",
+        weldrevision: "F",
+        ship: "071",
+        joint: "VNP2-2BMR9"
+      },
+      {
+        welderbadge: "070337",
+        weldtechniquesheet: "S42E05",
+        weldrevision: "F",
+        ship: "071",
+        joint: "VNP2-2BMR9"
+      },
+      {
+        welderbadge: "061204",
+        weldtechniquesheet: "S42E05",
+        weldrevision: "F",
+        ship: "071",
+        joint: "VNP2-2BMR9"
+      },
+      {
+        welderbadge: "061208",
+        weldtechniquesheet: "S42E05",
+        weldrevision: "F",
+        ship: "071",
+        joint: "VNP2-2BMR9"
+      }
+    ]
   };
 
-  const testDXCWelderQual = () =>{
+  const testDXCWelderQual = () => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
-    const user = "EQACPJSign"
+    const user = "EQACPJSign";
 
-    const pwd = "LDAP?test1"
+    const pwd = "LDAP?test1";
 
     return axios
       .post(url, bodyPayLoadWelder, {
         auth: {
           username: user,
           password: pwd
-        }})
+        }
+      })
       .then(res => {
-        
         showResults(res);
       })
       .catch(e => {
         console.log(e);
       });
-    
-  }
+  };
 
-  const testDXCMicService = () =>{
+  const testDXCMicService = () => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
 
-    const user = "EQACPJSign"
+    const user = "EQACPJSign";
 
-    const pwd = "LDAP?test1"
+    const pwd = "LDAP?test1";
 
     return axios
       .get(url, {
         auth: {
           username: user,
           password: pwd
-        }})
+        }
+      })
       .then(res => {
-        
         showResults(res);
       })
       .catch(e => {
         console.log(e);
       });
-    
-  }
+  };
 
   const showResults = response => {
     console.log("Show results from service call");
     console.log(response.data);
+    notify(JSON.stringify(response.data));
   };
 
   return (
@@ -253,9 +246,7 @@ const ActivateTesting = () => {
           onClose={handleClose}
           aria-labelledby="form-dialog-title"
         >
-          <DialogTitle id="form-dialog-title">
-            ... Testing
-          </DialogTitle>
+          <DialogTitle id="form-dialog-title">... Testing</DialogTitle>
           <DialogContent>
             <CircularProgress color="primary" />
           </DialogContent>
@@ -267,22 +258,35 @@ const ActivateTesting = () => {
           onClose={handleClose}
           aria-labelledby="form-dialog-title"
         >
-        {/* <AdminUpdateActions/> */}
-        <ExtraQuestions />
-          <DialogTitle id="form-dialog-title">Web Services</DialogTitle>
           <DialogContent>
-          <CustomButton
-            text="Test DXC Status, NextJob"
-            onClick={()=>testDXC()}
-          />
-          <CustomButton
-            text="Test DXC Welder Quals"
-            onClick={()=>testDXCWelderQual()}
-          />
-          <CustomButton
-            text="Test DXC Mic Service"
-            onClick={()=>testDXCMicService()}
-          />
+            <Typography color="secondary" variant="h6">
+              1. Miscellaneous Tests
+            </Typography>
+            <ExtraQuestions />
+            <Typography color="secondary" variant="h6">
+              2. DXC Services Tests
+            </Typography>
+            <ButtonGroup
+              size="large"
+              color="primary"
+              aria-label="large outlined primary button group"
+            >
+              <CustomButton
+                text="Test DXC Status, NextJob"
+                onClick={() => testDXC()}
+              />
+              <CustomButton
+                text="Test DXC Welder Quals"
+                onClick={() => testDXCWelderQual()}
+              />
+              <CustomButton
+                text="Test DXC Mic Service"
+                onClick={() => testDXCMicService()}
+              />
+            </ButtonGroup>
+            <Typography color="error" variant="h6">
+              3. Paperless CPJ Services Tests
+            </Typography>
             <TextField
               InputLabelProps={{
                 classes: {
@@ -307,14 +311,12 @@ const ActivateTesting = () => {
               inputProps={{ maxLength: 200 }}
               onKeyDown={handleCustomServiceCall}
             />
-
             <WebServiceList
               setTableTitle={setTableTitle}
               setTableMap={setTableMap}
               customWebService={customWebService}
               loadWebServiceCall={loadWebServiceCall}
             />
-
             <ServicesReport records={allRecords} title={titleOfTable} />
             <PrepAndShowTable records={allRecords} tableTitle={titleOfTable} />
           </DialogContent>

@@ -670,13 +670,13 @@ export default function SignatureContentCPJ({
       //TEST CASE
       //MIC # GN160001-XX
       //material MDSGX or TESTSPECS
-      if(currentRouting === "FIT"){
+      if(currentRouting === "FIT" || currentRouting === "WELD INT OR FINAL"){
         let oqe;
         let micNumber;
         let materialType;
 
         for (oqe of cpjSignOQEData) {
-          if(oqe.id.name === "FILLER_MATERIAL_CTRL"){
+          if(oqe.id.name === "FILLER_MIC"){
             micNumber = oqe.value;
             console.log("got mic # " + micNumber)
           }
@@ -689,7 +689,7 @@ export default function SignatureContentCPJ({
         micService(micNumber, materialType, joint);
       }   
     
-      if(!(currentRouting === "FIT")){ //if its TACK, WELD ROOT OR WELD INT OR FINAL we need to do weld qual check
+      if(!(currentRouting === "FIT")){ //if its TACK or WELD ROOT we need to do weld qual check
          console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
          // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
         if(cpjSignFillerData.length>0 && (cpjSignFillerData[0].fillerMic &&  cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)){

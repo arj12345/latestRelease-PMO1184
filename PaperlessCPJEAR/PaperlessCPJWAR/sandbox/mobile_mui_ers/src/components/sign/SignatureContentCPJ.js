@@ -133,6 +133,7 @@ export default function SignatureContentCPJ({
   oqeData,
   currentWeldLayer
 }) {
+ 
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
@@ -579,7 +580,8 @@ export default function SignatureContentCPJ({
         value ? value : (value = " "); //Value cannot be null when inserted into the table.
         console.log(`Signing ${name}=${value}`);
 
-        if (fillersCollection.length != 0) {
+        // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO PUT NULLS INTO THE DATABASE
+        if (fillersCollection.length > 0 && (fillersCollection[0].fillerMic &&  fillersCollection[0].fillerMatType && fillersCollection[0].fillerMatSize)) {
           let filler;
           for (filler of fillersCollection) {
             const fillerOqeRecord = {
@@ -623,16 +625,6 @@ export default function SignatureContentCPJ({
 
       
       if(!finalLayer){
-        // const finalLayerOqeRecord = {
-        //   id:{
-        //     name: "FINAL_LAYER",
-        //     signatureId: 0
-        //   },
-        //   counter: cpjSignOQEData.length + 1,
-        //   value: "No"
-        // };
-        
-        // cpjSignOQEData.push(finalLayerOqeRecord)
         specialCondition = "FINAL_LAYER_NO"
       }
       else{
@@ -668,48 +660,210 @@ export default function SignatureContentCPJ({
       handleSubmit
     );
 
-    // if(currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){
-    //   let welderBadge;
-    //   let welderTechSheet;
-    //   let techSheetRev;
-
-    //   welderBadge = userInfo.badge;
-
-    //   console.log("Welder badge is " + welderBadge)
-
-    //   let oqe;
-
-    //   for (oqe of cpjSignOQEData) {
-    //     if(oqe.id.name === "TECH_SHEET"){
-    //       welderTechSheet = oqe.value;
-    //       console.log("Got Tech Sheet " + welderTechSheet)
-    //     }
-    //     else if(oqe.id.name === "TECH_SHEET_REV"){
-    //       techSheetRev = oqe.value;
-    //       console.log("Got Tech Sheet Rev " + techSheetRev)
-    //     }
-    //   }
-
-    //   const bodyPayLoadWelder = {
-    //     weldqualinputlist: [
-    //       {
-    //         welderbadge: welderBadge,
-    //         weldtechniquesheet: welderTechSheet,
-    //         weldrevision: techSheetRev,
-    //         ship: hull,
-    //         joint: jointNumber
-    //       }
-    //     ]
-    //   };
-
-    //   welderQualWebService(bodyPayLoadWelder, joint)
+    if(currentRouting === "FIT" || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){
       
-    // }
-    //else{
+
+      console.log(cpjSignFillerData)
+
+      // If we are on fit, than only one set of MIC #s and materials will exist, for
+      // other routings, it will be a list
+      //TEST CASE
+      //MIC # GN160001-XX
+      //material MDSGX or TESTSPECS
+      if(currentRouting === "FIT"){
+        let oqe;
+        let micNumber;
+        let materialType;
+
+        for (oqe of cpjSignOQEData) {
+          if(oqe.id.name === "FILLER_MATERIAL_CTRL"){
+            micNumber = oqe.value;
+            console.log("got mic # " + micNumber)
+          }
+          else if(oqe.id.name === "FILLER_MATERIAL_TYPE"){
+            materialType = oqe.value;
+            console.log("got material type " + materialType)
+          }
+        }
+
+        micService(micNumber, materialType, joint);
+      }   
+    
+      if(!(currentRouting === "FIT")){ //if its TACK, WELD ROOT OR WELD INT OR FINAL we need to do weld qual check
+         console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
+         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
+        if(cpjSignFillerData.length>0 && (cpjSignFillerData[0].fillerMic &&  cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)){
+          // loop through filler oqes
+          let fillerData;
+          let micNumber;
+          let materialType;
+
+          const micNumbers = []
+          let micNumberMaterialMap = new Map();
+
+          // Need to verify for each in the list
+          for(fillerData of cpjSignFillerData){
+            micNumber = fillerData.fillerMic;
+            materialType = fillerData.fillerMatType;
+            micNumberMaterialMap.set(micNumber, materialType);
+            micNumbers.push(micNumber);
+          }
+
+          // Verify all mics, if they all pass, then move on to welder quals
+          validateListOfMics(micNumbers, micNumberMaterialMap).then(
+            verifyWeldQuals(userInfo, cpjSignOQEData, joint)
+          )
+          .catch(e => {
+            console.log(e);
+          });
+          
+        }
+        else{
+          verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+        }
+      }
+    }
+    else{
       joint.executeSign();
       openCloseSignDrawer();
-    //}
+    }
   };
+
+
+  
+  const validateListOfMics = (micNumbers, micNumberMaterialMap) =>{
+     const user = "EQACPJSign"
+
+     const pwd = "LDAP?test1"
+
+    //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
+    const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
+ 
+    const arrayOfPromises = micNumbers.map((micNumber) => fetchAndCheckMic(micNumber));
+
+    //Promise.all takes an array of promises as input, and then returns a single Promise as output.
+    //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
+    return Promise.all(arrayOfPromises).then(() => {
+      //If all MICS existed in MQS and all materials matched, then we want to return this as a resolved promise,
+      //So that the next chunk of code will move on to the welder qualification
+      return Promise.resolve();
+    }
+    )
+    .catch(e => {
+      console.log(e);
+      return Promise.reject()
+    });
+}
+
+  const checkForError = (response, micNumber, micNumberMaterialMap) =>{
+    
+    //console.log(response.data.status.status);
+    if(response.data.status.status === "Success"){
+      // Get the material for the mic number
+      const materialType = micNumberMaterialMap.get(micNumber);
+
+      const materialDesign = response.data.materialnamedata.materialdesign;
+      //console.log("GOT MAT DESIGN FROM RESPONSE " + materialDesign);
+      const specification = response.data.materialnamedata.specification;
+      //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
+
+      if(materialType && (materialType.trim() === specification || materialType.trim() === materialDesign)){
+        return Promise.resolve()
+      }
+      else{
+        notify("The material " + materialType + " for the MIC Number: "+ micNumber +" does not match the material in MQS", ERROR);
+        return Promise.reject(micNumber)
+      }
+    }
+    else if(response.data.status.status === "Failed"){
+      notify("The MIC Number: " + micNumber + " does not exist in MQS", ERROR);
+      return Promise.reject(micNumber)
+    }
+  }
+
+  const verifyWeldQuals = (userInfo, cpjSignOQEData, joint) =>{
+        let welderBadge;
+        let welderTechSheet;
+        let techSheetRev;
+
+        welderBadge = userInfo.badge;
+
+        console.log("Welder badge is " + welderBadge)
+
+        let oqe;
+
+        for (oqe of cpjSignOQEData) {
+          if(oqe.id.name === "TECH_SHEET"){
+            welderTechSheet = oqe.value;
+            console.log("Got Tech Sheet " + welderTechSheet)
+          }
+          else if(oqe.id.name === "TECH_SHEET_REV"){
+            techSheetRev = oqe.value;
+            console.log("Got Tech Sheet Rev " + techSheetRev)
+          }
+        }
+
+        const bodyPayLoadWelder = {
+          weldqualinputlist: [
+            {
+              welderbadge: welderBadge,
+              weldtechniquesheet: welderTechSheet,
+              weldrevision: techSheetRev,
+              ship: hull,
+              joint: jointNumber
+            }
+          ]
+        };
+
+        welderQualWebService(bodyPayLoadWelder, joint)
+  }
+
+  const micService = (micNumber, materialType, joint) =>{
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
+
+    const user = "EQACPJSign"
+
+    const pwd = "LDAP?test1"
+
+    return axios
+      .get(url, {
+        auth: {
+          username: user,
+          password: pwd
+        }})
+      .then(res => {
+        if(res.data.status.status === "Success"){
+          //check material type matches and that mic # exists
+          //if fit also executeSign and close sign drawer, if any other routing proceed to weld qual check
+          const materialDesign = res.data.materialnamedata.materialdesign;
+          //console.log("GOT MAT DESIGN FROM RESPONSE " + materialDesign);
+          const specification = res.data.materialnamedata.specification;
+          //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
+
+        if(materialType && (materialType.trim() === specification || materialType.trim() === materialDesign)){
+              joint.executeSign();
+              openCloseSignDrawer();
+          }
+          else{
+            //NOTIFY THAT MATERIAL DOES NOT MATCH
+            notify("The material " + materialType + " for the MIC Number: "+ micNumber +" does not match the material in MQS", ERROR);
+            //setIsMicValid(false);
+          }
+        }
+        else if(res.data.status.status === "Failed"){
+          notify("The MIC Number: "+ micNumber +" does not exist in MQS", ERROR);
+          //setIsMicValid(false);
+        }
+      })
+      .catch(e => {
+        // NOTIFY THAT MIC NUMBER DOES NOT EXIST
+        notify("An error occured while attempting to verify the MIC number: " + micNumber + " in MQS", ERROR);
+        console.log(e);
+      });
+    
+  }
 
   const welderQualWebService = (payload, joint) =>{
     const axios = require("axios");

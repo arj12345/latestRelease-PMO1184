@@ -4,7 +4,8 @@ import {
   CircularProgress,
   Container,
   Toolbar,
-  Grid
+  Grid,
+  Typography
 } from "@material-ui/core/";
 import Button from "@material-ui/core/Button";
 import Dialog from "@material-ui/core/Dialog";
@@ -178,7 +179,8 @@ const CutChitUI = ({
             <Container>
               <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
                 There are Pending Editorial Kick Signatures. Cut Chit cannot be
-                used until these are all cleared. {pendingSignatures.length} Pendings needs to be cleared.
+                used until these are all cleared. {pendingSignatures.length}{" "}
+                Pendings needs to be cleared.
               </Box>
             </Container>
           ) : (
@@ -207,8 +209,15 @@ const CutChitUI = ({
             style={{ font: "18px", color: "#6D80B6" }}
             id="form-dialog-title"
           >
-            Welcome {userInfo.givenname} to CUT CHIT({xref}/
-            {xrefSequence}/{processType}) Current Routing: {currentRouting}
+            <Typography variant="h4" align="center">
+              Welcome {userInfo.givenname} to CUT CHIT
+            </Typography>
+            <Typography variant="h6" align="center">
+              {xref} Sequence {xrefSequence} 
+            </Typography>
+            <Typography variant="h6" align="center">
+               {processType} Current Routing -> {currentRouting}
+            </Typography>
             <DialogActions>
               <ReviewAndSubmitPrevsAndKicks
                 xref={xref}

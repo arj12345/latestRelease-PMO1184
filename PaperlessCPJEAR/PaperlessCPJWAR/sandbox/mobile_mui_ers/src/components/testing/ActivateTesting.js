@@ -115,6 +115,73 @@ const ActivateTesting = () => {
     }
   };
 
+//   Cause_code = “O”
+// Reason_code = “9”
+// Reason_and_cause = “90 OTHER OTHER”
+
+// xref: "9BPWJ",
+// seq: "65",
+// event_code: "CC",
+// cause_code: "O",
+// reason_code: "9",
+// // event_code: "CC",
+// // cause_code: "A",
+// // reason_code: "1",
+// reason_and_cause: "90 OTHER OTHER",
+// change_reason: "user entered up to 44",
+// routing: [{ operation: "Value test", status: "OPEN" }]
+// // routing: [
+// //   { operation:"Value test", status:"PREV" } ,
+// //   { operation:"CSV test", status: "KICK"  } ,
+// //     ]
+// };
+
+  const bodyPayLoadCutChit = {
+    xref: "9BPTK",
+    seq: "89",
+    // xref: "9BPWJ",
+    // seq: "68",
+    event_code: "CC",
+    cause_code: "A",
+    reason_code: "1",
+    reason_and_cause: "1A DESIGN ACCESS",
+    change_reason: "up to 44",
+    routing: [
+      { operation: "First Sign Step", status: "KICK" },
+      { operation: "Second Sign Step", status: "KICK" }
+  ]
+
+    // routing: [{ operation: "Value test", status: "OPEN" }]
+    // routing: [
+    //   { operation:"Value test", status:"PREV" } ,
+    //   { operation:"CSV test", status: "KICK"  } ,
+    //     ]
+  };
+  
+  const testDXCCutChitService = () => {
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/routing";
+
+    const user = "EQACPJSign";
+
+    const pwd = "LDAP?test1";
+
+    return axios
+      .put(url, bodyPayLoadCutChit, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
   const bodyPayLoad = {
     xref: "9A0DD",
     seq: "02",
@@ -282,6 +349,10 @@ const ActivateTesting = () => {
               <CustomButton
                 text="Test DXC Mic Service"
                 onClick={() => testDXCMicService()}
+              />
+              <CustomButton
+                text="Test DXC Cut Chit"
+                onClick={() => testDXCCutChitService()}
               />
             </ButtonGroup>
             <Typography color="error" variant="h6">

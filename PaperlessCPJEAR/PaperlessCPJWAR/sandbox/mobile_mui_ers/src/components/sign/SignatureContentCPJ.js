@@ -581,7 +581,7 @@ export default function SignatureContentCPJ({
         console.log(`Signing ${name}=${value}`);
 
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO PUT NULLS INTO THE DATABASE
-        if (fillersCollection.length > 0 && (fillersCollection[0].fillerMic &&  fillersCollection[0].fillerMatType && fillersCollection[0].fillerMatSize)) {
+        if (fillersCollection.length > 0 && (fillersCollection[0].FillerMic &&  fillersCollection[0].FillerMatType && fillersCollection[0].FillerMatSize)) {
           let filler;
           for (filler of fillersCollection) {
             const fillerOqeRecord = {
@@ -686,10 +686,9 @@ export default function SignatureContentCPJ({
           }
         }
 
-        micService(micNumber, materialType, joint);
+        micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
       }   
-    
-      if(!(currentRouting === "FIT")){ //if its TACK or WELD ROOT we need to do weld qual check
+      else if(currentRouting === "TACK" || currentRouting === "WELD ROOT"){ //if its TACK or WELD ROOT we need to do weld qual check
          console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
          // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
         if(cpjSignFillerData.length>0 && (cpjSignFillerData[0].fillerMic &&  cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)){
@@ -710,7 +709,7 @@ export default function SignatureContentCPJ({
           }
 
           // Verify all mics, if they all pass, then move on to welder quals
-          validateListOfMics(micNumbers, micNumberMaterialMap).then(
+          validateListOfMics(micNumbers, micNumberMaterialMap).then(()=>
             verifyWeldQuals(userInfo, cpjSignOQEData, joint)
           )
           .catch(e => {
@@ -786,7 +785,10 @@ export default function SignatureContentCPJ({
         let welderTechSheet;
         let techSheetRev;
 
-        welderBadge = userInfo.badge;
+        //HARDCODED FOR TESTING PURPOSES
+        welderBadge = "070337"; //userInfo.badge;
+        let hullTest = "071";
+        let jointNumberTest = "VNP2-2BMR9";
 
         console.log("Welder badge is " + welderBadge)
 
@@ -809,8 +811,8 @@ export default function SignatureContentCPJ({
               welderbadge: welderBadge,
               weldtechniquesheet: welderTechSheet,
               weldrevision: techSheetRev,
-              ship: hull,
-              joint: jointNumber
+              ship: hullTest,
+              joint: jointNumberTest
             }
           ]
         };
@@ -818,7 +820,7 @@ export default function SignatureContentCPJ({
         welderQualWebService(bodyPayLoadWelder, joint)
   }
 
-  const micService = (micNumber, materialType, joint) =>{
+  const micService = (micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData) =>{
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
@@ -843,8 +845,13 @@ export default function SignatureContentCPJ({
           //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
 
         if(materialType && (materialType.trim() === specification || materialType.trim() === materialDesign)){
+          if(currentRouting === "FIT"){
               joint.executeSign();
               openCloseSignDrawer();
+          }
+          else if(currentRouting === "WELD INT OR FINAL"){
+            verifyWeldQuals(userInfo, cpjSignOQEData, joint)
+          }
           }
           else{
             //NOTIFY THAT MATERIAL DOES NOT MATCH
@@ -881,6 +888,7 @@ export default function SignatureContentCPJ({
           password: pwd
         }})
       .then(res => {
+        if(res.data.status.status === "Success"){
         const qualified = res.data.weldqualoutputlist[0].isqualified;
 
         if(qualified === true){
@@ -891,7 +899,11 @@ export default function SignatureContentCPJ({
           notify("The welder signing for this xref is not qualified for the recorded technique sheet", ERROR);
         }
 
-      })
+      }
+      else if(res.data.status.status === "Failed"){
+        notify(res.data.status.description, ERROR);
+      }
+    })
       .catch(e => {
         notify(error.toString(), ERROR);
         console.log(e);

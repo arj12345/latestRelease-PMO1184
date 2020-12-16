@@ -8,7 +8,7 @@ import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
 import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING } from "../../Constants";
 import AdminUpdateUI from "../adminUpdate/AdminUpdateUI";
-import CutChitUI from "../adminUpdate/CutChitUI";
+import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR } from "../alerts/notifier";
 import CPJJoint from "./CPJJoint";
 

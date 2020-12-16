@@ -19,8 +19,8 @@ import ToggleButton from "@material-ui/lab/ToggleButton";
 import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
 import React, { useRef, useState, useEffect } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import AdminUpdateSignatures from "./AdminUpdateSignatures";
-import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitPrevsAndKicks";
+// import AdminUpdateSignatures from "./AdminUpdateSignatures";
+import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitCutChit";
 import notify, { ERROR } from "../alerts/notifier";
 
 const useStyles = makeStyles(theme => ({
@@ -213,11 +213,32 @@ const CutChitUI = ({
               Welcome {userInfo.givenname} to CUT CHIT
             </Typography>
             <Typography variant="h6" align="center">
-              {xref} Sequence {xrefSequence} 
+              {xref} Sequence {xrefSequence}
             </Typography>
             <Typography variant="h6" align="center">
-               {processType} Current Routing -> {currentRouting}
+              {processType} Current Routing -> {currentRouting}
             </Typography>
+            <Grid alignContent="center">
+              <ToggleButtonGroup
+                value={section}
+                onChange={handleFormat}
+                aria-label="text formatting"
+              >
+                <ToggleButton value="information" aria-label="information">
+                  {/* <FormatBoldIcon />*/}
+                  Information
+                </ToggleButton>
+                <ToggleButton value="comments" aria-label="comments">
+                  Comments
+                </ToggleButton>
+                <ToggleButton
+                  value="weldProcedures"
+                  aria-label="weldProcedures"
+                >
+                  Weld Procedures
+                </ToggleButton>
+              </ToggleButtonGroup>
+            </Grid>
             <DialogActions>
               <ReviewAndSubmitPrevsAndKicks
                 xref={xref}
@@ -237,39 +258,23 @@ const CutChitUI = ({
               </Button>
             </DialogActions>
             <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
-              Select signatures to kick. A previously AU kicked sign can be
-              prev'd. Toggle on Information, Comments, Weld Procedures to
-              show/hide sections.
+              Review ERS Comments, Tech-Pub-278 and Weld Procedures. Enter PREV
+              over OPEN or Leave Alone. Toggle on Information, Comments, Weld
+              Procedures to show/hide sections.
             </DialogContentText>
             <Divider style={{ font: "18px", color: "#6D80B6" }} />
           </DialogTitle>
           <Divider style={{ font: "18px", color: "#6D80B6" }} />
 
-          <ToggleButtonGroup
-            value={section}
-            onChange={handleFormat}
-            aria-label="text formatting"
-          >
-            <ToggleButton value="information" aria-label="information">
-              {/* <FormatBoldIcon />*/}
-              Information
-            </ToggleButton>
-            <ToggleButton value="comments" aria-label="comments">
-              Comments
-            </ToggleButton>
-            <ToggleButton value="weldProcedures" aria-label="weldProcedures">
-              Weld Procedures
-            </ToggleButton>
-          </ToggleButtonGroup>
           <DialogContent className={classes.root}>
-            <AdminUpdateSignatures
+            {/* <AdminUpdateSignatures
               xref={xref}
               xrefSequence={xrefSequence}
               processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
               updateRecordToKick={updateRecordToKick}
               updateRecordToPrev={updateRecordToPrev}
               clearUnnecessaryRecords={clearUnnecessaryRecords}
-            />
+            /> */}
 
             {/* <leadTrade>904</leadTrade>
 <order>XJ415810</order>

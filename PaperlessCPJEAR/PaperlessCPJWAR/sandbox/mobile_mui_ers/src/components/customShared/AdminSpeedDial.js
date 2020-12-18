@@ -8,6 +8,7 @@ import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
 import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING } from "../../Constants";
 import AdminUpdateUI from "../adminUpdate/AdminUpdateUI";
+import AdminUpdateReworkUI from "../adminUpdate/AdminUpdateReworkUI";
 import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR } from "../alerts/notifier";
 import CPJJoint from "./CPJJoint";
@@ -129,8 +130,27 @@ const AdminSpeedDial = ({
               weldProcedures={weldProcedures}
             />
           ),
+          
           name: "Admin Update Editorial",
           operation: "AU"
+        },
+        {
+          icon: (
+            <AdminUpdateReworkUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+              joint={joint}
+            />
+          ),
+          name: "Admin Update Rework",
+          operation: "AUR"
         },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
         { icon: <DeviceHub />, name: "Initialize Joint", operation: "UWP" }
@@ -154,6 +174,24 @@ const AdminSpeedDial = ({
           name: "Admin Update Editorial",
           operation: "AU"
         },
+        {
+          icon: (
+            <AdminUpdateReworkUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+              joint={joint}
+            />
+          ),
+          name: "Admin Update Rework",
+          operation: "AUR"
+        },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" }
       ];
     } else {
@@ -174,6 +212,24 @@ const AdminSpeedDial = ({
           ),
           name: "Admin Update Editorial",
           operation: "AU"
+        },
+        {
+          icon: (
+            <AdminUpdateReworkUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+              joint={joint}
+            />
+          ),
+          name: "Admin Update Rework",
+          operation: "AUR"
         },
         {
           icon: (

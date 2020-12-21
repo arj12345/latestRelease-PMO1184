@@ -48,6 +48,8 @@ const AdminSpeedDial = ({
   processType,
   hull,
   jointNumber,
+  nextJob,    //Not CPJ "current routing".  It is the routing from the DXC Service nextJob field.   Applies to SWSS joints e.g.  Structural
+  routings,   //This is NOT the CPJ current routings.  It is the routings from the DXC Service call on the XREF.  
   userInfo,
   handleSubmit,
   currentRoutingCPJ,
@@ -89,21 +91,6 @@ const AdminSpeedDial = ({
       // alert("Admin Update Selected!");
     } 
     // else if (operation == "CC") {
-    //   //Cut Chit is only allowed to proceed if there are no pending AU kicked signatures.
-    //   joint.getPendingSignatures(setPendingSignatures);
-
-    //   if (pendingSignatures) {
-    //     //Number of pending signatures
-    //     const pendingSignLength = pendingSignatures.length;
-    //     console.log("Length " + pendingSignLength);
-
-    //     pendingSignLength > 0
-    //       ? notify(
-    //           "There are Pending Editorial Kick Signatures.  Cut Chit cannot be used until these are cleared.",
-    //           ERROR
-    //         )
-    //       : alert("Cut Chit Selected, OPEN CC UI PAGE");
-    //   }
     // } 
     else if (operation == "UWP") {
       //   alert('Update Weld Procedures');
@@ -238,6 +225,8 @@ const AdminSpeedDial = ({
               xrefSequence={xrefSequence}
               processType={processType}
               currentRouting={currentRoutingCPJ}
+              nextJob = {nextJob}
+              routings = {routings}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
               info={info}

@@ -200,7 +200,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
         {!propsData.oqeLoading && !propsData.xrefLoading ? (
           <SignFAB
             openCloseSignDrawer={openCloseSignDrawer}
-            currentRoutingCSP={propsData.currentRoutingCPJ}
+            currentRoutingCPJ={propsData.currentRoutingCPJ}
             workActivityQuals={propsData.workActivityQuals}
           />
         ) : null}
@@ -214,6 +214,8 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
             processType={propsData.cpjJoint}
             hull={propsData.hull}
             jointNumber={propsData.jointNum}
+            nextJob={propsData.nextJob}
+            routings={propsData.routings}
             userInfo={propsData.userInfo}
             handleSubmit={handleSubmit}
             currentRoutingCPJ={propsData.currentRoutingCPJ}

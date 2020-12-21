@@ -137,18 +137,18 @@ const ActivateTesting = () => {
 // };
 
   const bodyPayLoadCutChit = {
-    xref: "9BPTK",
-    seq: "89",
+    xref: "892QQ",
+    seq: "05",
     // xref: "9BPWJ",
     // seq: "68",
     event_code: "CC",
     cause_code: "A",
     reason_code: "1",
     reason_and_cause: "1A DESIGN ACCESS",
-    change_reason: "up to 44",
+    change_reason: "PREV a Open to SEqeunCe 06",
     routing: [
-      { operation: "First Sign Step", status: "KICK" },
-      { operation: "Second Sign Step", status: "KICK" }
+      { operation: "LEAD TRADE FIT-UP", status: "PREV" }
+      // { operation: "QA/NQC NDT INSPECTION", status: "OPEN" }
   ]
 
     // routing: [{ operation: "Value test", status: "OPEN" }]

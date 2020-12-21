@@ -19,7 +19,8 @@ import ToggleButton from "@material-ui/lab/ToggleButton";
 import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
 import React, { useRef, useState, useEffect } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-// import AdminUpdateSignatures from "./AdminUpdateSignatures";
+import CutChitRoutings from "./CutChitRoutings";
+import CutChitHelp from "./CutChitHelp";
 import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitCutChit";
 import notify, { ERROR } from "../alerts/notifier";
 
@@ -40,6 +41,8 @@ const CutChitUI = ({
   xrefSequence,
   processType,
   currentRouting,
+  nextJob,
+  routings,
   handleSubmit,
   userInfo,
   info,
@@ -55,13 +58,6 @@ const CutChitUI = ({
   const [section, setSection] = React.useState(() => []);
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
   const [validated, setValidate] = React.useState(false);
-
-  // Use effect with its second parameter being [] acts the same as componentDidMount in class components
-  // useEffect(() => {
-  //   console.log("Calling get Pedning User Effect")
-  //    //   //Cut Chit is only allowed to proceed if there are no pending AU kicked signatures.
-  //     joint.getPendingSignatures(setPendingSignatures);
-  //     }, []);
 
   const handleFormat = (event, newSection) => {
     // console.log(newSection);
@@ -188,9 +184,9 @@ const CutChitUI = ({
               <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
                 <CircularProgress style={{ color: "#3498db" }} />
               </Box>
-              <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+              {/* <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
                 Validating Cut Chit Access.... {pendingSignatures.length}
-              </Box>
+              </Box> */}
             </Container>
           )}
         </Dialog>
@@ -216,14 +212,14 @@ const CutChitUI = ({
               {xref} Sequence {xrefSequence}
             </Typography>
             <Typography variant="h6" align="center">
-              {processType} Current Routing -> {currentRouting}
+              Current Routing: {currentRouting ? currentRouting : nextJob}
             </Typography>
-            <Grid alignContent="center">
+            <Typography variant="h4" align="center">
               <ToggleButtonGroup
                 value={section}
                 onChange={handleFormat}
                 aria-label="text formatting"
-              >
+                >
                 <ToggleButton value="information" aria-label="information">
                   {/* <FormatBoldIcon />*/}
                   Information
@@ -234,16 +230,16 @@ const CutChitUI = ({
                 <ToggleButton
                   value="weldProcedures"
                   aria-label="weldProcedures"
-                >
+                  >
                   Weld Procedures
                 </ToggleButton>
+                  <CutChitHelp/>
               </ToggleButtonGroup>
-            </Grid>
+            </Typography>
             <DialogActions>
               <ReviewAndSubmitPrevsAndKicks
                 xref={xref}
-                // getKickRecords={getKickRecords}
-                // getPrevRecords={getPrevRecords}
+                xrefSequence={xrefSequence}
                 kickedRecords={kickedRecords}
                 prevRecords={prevRecords}
                 handleClose={handleClose}
@@ -257,69 +253,17 @@ const CutChitUI = ({
                 Exit
               </Button>
             </DialogActions>
-            <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
-              Review ERS Comments, Tech-Pub-278 and Weld Procedures. Enter PREV
-              over OPEN or Leave Alone. Toggle on Information, Comments, Weld
-              Procedures to show/hide sections.
-            </DialogContentText>
             <Divider style={{ font: "18px", color: "#6D80B6" }} />
           </DialogTitle>
           <Divider style={{ font: "18px", color: "#6D80B6" }} />
 
           <DialogContent className={classes.root}>
-            {/* <AdminUpdateSignatures
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+            <CutChitRoutings
+              routings={routings}
               updateRecordToKick={updateRecordToKick}
               updateRecordToPrev={updateRecordToPrev}
               clearUnnecessaryRecords={clearUnnecessaryRecords}
-            /> */}
-
-            {/* <leadTrade>904</leadTrade>
-<order>XJ415810</order>
-<parentPart>H7833102-A1</parentPart>
-<systemType>3</systemType>
-<quantity>1</quantity>
-<jointDesignation>SL</jointDesignation>
-<weldSpec>250-1500-1</weldSpec>
-<secondaryId/>
-<secondaryIdExt/>
-<nqcnon>N</nqcnon>
-<subSafe>N</subSafe>
-<dsssoc>N</dsssoc>
-<part1>H7833102-F53</part1>
-<part2>CD-47 SEAL RING</part2>
-<part3/>
-<ic1>NAV</ic1>
-<ic2/>
-<er1/>
-<er2/>
-<er3/>
-<er4/>
-<fr1>999</fr1>
-<fr2/>
-<loc>9</loc>
-<sheet/>
-<zone/>
-<fillet/>
-<fillet2/>
-<grindFlush/>
-<vtroot/>
-<vtfinal>VT</vtfinal>
-<mtroot/>
-<mtfinal/>
-<mtdelay>???</mtdelay>
-<fiveXroot/>
-<fiveXfinal/>
-<ptroot>PT</ptroot>
-<ptfinal>PT</ptfinal>
-<ut/>
-<rt/>
-<jsiRemarks1>SEE NOTE 4015</jsiRemarks1>
-<jsiRemarks2/>
-<jsiRemarks3/>
-<additionalReq/> */}
+            />
 
             {showSection("information")
               ? [

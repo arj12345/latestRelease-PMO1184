@@ -1,0 +1,220 @@
+import axios from "axios";
+import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import {EBDT_BASE} from "../../Constants";
+
+const displaySuccessfulResults = response => {
+  console.log("Code: " + response.status);
+  console.log("Status: " + response.statusText);
+  console.log(response.data);
+};
+
+const displayErrors = error => {
+  console.log("Code: " + error.response.status);
+  console.log("Status: " + error.response.statusText);
+  console.log(error.response.data);
+};
+
+const getOQEFormattedList = oqes => {
+  const cpjSignOQEData = [];
+  // const cpjSignFillerData = [];
+
+  oqes.map((oqe, index) => {
+    const name = oqe.id.name;
+    const value = oqe.value;
+
+    // console.log(`Signing ${name}=${value}`);
+
+    const oqeRecord = {
+      id: {
+        name: name,
+        signatureId: 0
+      },
+      counter: index,
+      value: value
+    };
+
+    cpjSignOQEData.push(oqeRecord);
+  });
+
+  return cpjSignOQEData;
+};
+
+const getFillersFormattedList = fillers => {
+  const cpjSignFillerData = [];
+
+  fillers.map((filler, index) => {
+    const fillerOqeRecord = {
+      id: {
+        counter: filler.id.counter,
+        signatureId: 0
+      },
+      fillerMatSize: filler.fillerMatSize,
+      fillerMatType: filler.fillerMatSize,
+      fillerMic: filler.fillerMic
+    };
+
+    cpjSignFillerData.push(fillerOqeRecord);
+  });
+
+  return cpjSignFillerData;
+};
+
+const oneAURecord = (
+  record,
+  prevKickComment,
+  userID,
+  userBadge,
+  signTypeAU
+) => {
+  console.log(userID + " Badge:" + userBadge);
+
+  // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
+  return {
+    processType: "P2",
+    originalSignatureId: record.signatureID,
+    condition: "",
+    jointNumber: "",
+    hull: "",
+    routingSignatureRecord: {
+      xrefId: record.xrefId,
+      xrefSeq: record.xrefSeq,
+      signType: signTypeAU,
+      // username: userID, // Single Sign On ID
+      // badge: userBadge,  // SS Badge
+      username: "kgagne",
+      badge: "065194",
+      correctiveSignerId: record.correctiveSignerId
+        ? record.correctiveSignerId
+        : record.username, //Corrective user from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
+      correctiveSignerBadge: record.correctiveSignerBadge
+        ? record.correctiveSignerBadge
+        : record.badge, //Corrective badge from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
+      routingType: record.routingTypeRaw,
+      comments: prevKickComment,
+      dateTime: null,
+      id: null
+    },
+    routingOqeList: getOQEFormattedList(record.oqes),
+    fillerOqeList: getFillersFormattedList(record.fillers)
+  };
+};
+
+const initPrevAndKickRecordsPayload = (
+  kickedRecords,
+  prevRecords,
+  userID,
+  userBadge
+) => {
+  const allRecords = [];
+
+  kickedRecords.map((kickRecord, index) => {
+    allRecords.push(
+      oneAURecord(
+        kickRecord[0].record,
+        kickRecord[0].cm,
+        userID,
+        userBadge,
+        "K"
+      )
+    );
+  });
+
+  prevRecords.map((prevRecord, index) => {
+    // console.log(
+    //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
+    // );
+    allRecords.push(
+      oneAURecord(
+        prevRecord[0].record,
+        prevRecord[0].cm,
+        userID,
+        userBadge,
+        "P"
+      )
+    );
+  });
+
+  return { signaturesWithOqesAndFillers: allRecords };
+};
+
+export default class CutChitSignService {
+  constructor(
+    xref,
+    seq,
+    userInfo,
+    kickedRecords,
+    prevRecords,
+    handleClose,
+    handleSubmit,
+    setLoadingAction
+  ) {
+    this.xref = xref;
+    this.seq = seq;
+    this.kickedRecords = kickedRecords;
+    this.prevRecords = prevRecords;
+    this.userInfo = userInfo;
+    this.userID = userInfo.userid;
+    this.userBadge = userInfo.badge;
+    this.handleClose = handleClose;
+    this.handleSubmit = handleSubmit;
+    this.setLoadingAction = setLoadingAction;
+  }
+  executeSign() {
+      
+      const payload = {
+          xref: this.xref,
+          seq: this.seq,
+          event_code: "CC",
+          cause_code: "A",
+          reason_code: "1",
+          reason_and_cause: "1A DESIGN ACCESS",
+      change_reason: "PREV a Open to SEqeunCe 06",
+      routing: [
+        //   { operation: "LEAD TRADE FIT-UP", status: "PREV" }
+          { operation: "Joint Finish - P2", status: "OPEN" }
+          // { operation: "QA/NQC NDT INSPECTION", status: "OPEN" }
+        ]
+    };
+    
+    notify(JSON.stringify(payload));
+
+
+    const url = EBDT_BASE + "/rest/cpj/routing";
+    const user = "EQACPJSign";
+    const pwd = "LDAP?test1";
+
+    axios
+      .put(url, payload, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(
+        response => {
+          if (response) {
+            notify(response, SUCCESS);
+
+            this.handleClose();
+            this.handleSubmit(this.xref);
+            displaySuccessfulResults(response);
+            this.setLoadingAction(false);
+        }else{
+            notify("Error trying to Cut Chit DXC", SUCCESS);
+
+            this.handleClose();
+            this.handleSubmit(this.xref);
+            this.setLoadingAction(false);
+
+          }
+        },
+        error => {
+          displayErrors(error);
+          notify(error.toString(), ERROR);
+          this.handleClose();
+          this.handleSubmit(this.xref);
+          this.setLoadingAction(false);
+        }
+      );
+  }
+}

@@ -21,16 +21,16 @@ const useStyles = makeStyles(theme => ({
 
 export default function SignFAB({
   openCloseSignDrawer,
-  currentRoutingCSP,
+  currentRoutingCPJ,
   workActivityQuals
 }) {
   const classes = useStyles();
-  // console.log("(SignFAB Component) current Routing=" + currentRoutingCSP);
+  // console.log("(SignFAB Component) current Routing=" + currentRoutingCPJ);
 
   const notWorkActivitySignAuthorized = () => {
     
     //For P2 this validation is only needed for FINAL NDT routing
-    if (currentRoutingCSP === P2_FINAL_NDT) {
+    if (currentRoutingCPJ === P2_FINAL_NDT) {
       if (workActivityQuals) {
         //First check if this user does not exist in the PQS DB.
         const badge = workActivityQuals.isqualifiedoutput
@@ -55,8 +55,8 @@ export default function SignFAB({
   };
 
   if (
-    currentRoutingCSP === INITIAL_CPJ_ROUTING ||
-    currentRoutingCSP === FINAL_CPJ_ROUTING ||
+    currentRoutingCPJ === INITIAL_CPJ_ROUTING ||
+    currentRoutingCPJ === FINAL_CPJ_ROUTING ||
     notWorkActivitySignAuthorized()
   ) {
     return null; // If current CPJ routing is initial or final completed then don't allow user to see Sign FAB.  If

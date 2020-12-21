@@ -10,6 +10,7 @@ import Close from "@material-ui/icons/Close";
 import InfoIcon from "@material-ui/icons/Info";
 import React, { useState } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
+import IconButton from "@material-ui/core/IconButton";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -47,32 +48,33 @@ const SignRecordDetails = ({
 
   return (
     <div className={classes.root}>
-      <InfoIcon style={{ color: "darkblue" }}  onClick={handleClickOpen} />
+      <IconButton component="span" onClick={handleClickOpen}>
+        <InfoIcon style={{ color: "#2d3436" /*City Lights*/ }} />
+      </IconButton>
 
-        <Dialog
-          // fullScreen
-          open={open}
-          onClose={handleClose}
-          aria-labelledby="form-dialog-title"
-        >
-          <DialogActions>
-            <Close onClick={handleClose} />
-          </DialogActions>
-          <Paper className={classes.paper}>
-            <Grid container wrap="nowrap" spacing={2} direction="column">
-              <RoutingsOQERow label={"Routing"} labelData={routingType} />
-              <RoutingsOQERow label={"Sign Type"} labelData={signType} />
-              <RoutingsOQERow label={"Sign Date"} labelData={dateTime} />
-              <RoutingsOQERow label={"User"} labelData={user} />
-              <RoutingsOQERow label={"Badge"} labelData={badge} />
-              <RoutingsOQERow label={"Comments"} labelData={comments} />
-              <RoutingsOQERow
-                label={"Change Number"}
-                labelData={changeNumber}
-              />
-            </Grid>
-          </Paper>
-        </Dialog>
+      <Dialog
+        // fullScreen
+        open={open}
+        onClose={handleClose}
+        aria-labelledby="form-dialog-title"
+      >
+        <DialogActions>
+          <IconButton component="span" onClick={handleClose}>
+            <Close />
+          </IconButton>{" "}
+        </DialogActions>
+        <Paper className={classes.paper}>
+          <Grid container wrap="nowrap" spacing={2} direction="column">
+            <RoutingsOQERow label={"Routing"} labelData={routingType} />
+            <RoutingsOQERow label={"Sign Type"} labelData={signType} />
+            <RoutingsOQERow label={"Sign Date"} labelData={dateTime} />
+            <RoutingsOQERow label={"User"} labelData={user} />
+            <RoutingsOQERow label={"Badge"} labelData={badge} />
+            <RoutingsOQERow label={"Comments"} labelData={comments} />
+            <RoutingsOQERow label={"Change Number"} labelData={changeNumber} />
+          </Grid>
+        </Paper>
+      </Dialog>
     </div>
   );
 };

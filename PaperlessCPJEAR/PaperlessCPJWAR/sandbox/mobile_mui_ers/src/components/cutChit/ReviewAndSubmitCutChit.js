@@ -10,7 +10,7 @@ import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
 import notify, { ERROR, WARNING } from "../alerts/notifier";
-// import AdminUpdateSignAllJoints from "./AdminUpdateSignAllJoints";
+import CutChitSignService from "./CutChitSignService";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -32,6 +32,7 @@ const useStyles = makeStyles(theme => ({
 
 const ReviewAndSubmitCutChit = ({
   xref,
+  xrefSequence,
   kickedRecords,
   prevRecords,
   handleClose,
@@ -47,15 +48,15 @@ const ReviewAndSubmitCutChit = ({
   const handleClickOpen = () => {
     setPreviewOn(true);
 
-    if (kickedRecords.length === 0 && prevRecords.length === 0) {
-      notify("No Records selected to be Prev'd or Kicked.", WARNING);
-    }
-    // else if (kickedRecords.length === 0) {
-    //   notify("To proceeed, at least one record needs to be kicked.", WARNING);
+    // if (kickedRecords.length === 0 && prevRecords.length === 0) {
+    //   notify("No Records selected to be Prev'd or Kicked.", WARNING);
     // }
-    else {
+    // // else if (kickedRecords.length === 0) {
+    // //   notify("To proceeed, at least one record needs to be kicked.", WARNING);
+    // // }
+    // else {
       setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
-    }
+    // }
   };
 
   const handleCloseReviewSubmitPage = () => {
@@ -85,11 +86,6 @@ const ReviewAndSubmitCutChit = ({
       </DialogContentText>
     );
 
-    // kickedRecords.sort();
-    kickedRecords.sort((a, b) => {
-      return a[0].record.key - b[0].record.key;
-    });
-
     kickedRecords.map((kickRecord, index) => {
       console.log("Kick Object " + kickRecord);
       console.log(
@@ -103,7 +99,7 @@ const ReviewAndSubmitCutChit = ({
           style={{ paddingLeft: "20px" }}
         >
           {/* {kickRecord[0].cm} - ({kickRecord[0].record.key}){" "} */}
-          {kickRecord[0].record.routingTypeRaw} signed on{" "}
+          {kickRecord[0].record.operation} signed on{" "}
           {kickRecord[0].record.dateTime} by {kickRecord[0].record.username} (
           {kickRecord[0].record.badge}) - {kickRecord[0].cm}
         </Typography>
@@ -141,7 +137,7 @@ const ReviewAndSubmitCutChit = ({
           variant="body2"
           style={{ paddingLeft: "20px" }}
         >
-          {prevRecord[0].record.routingTypeRaw} signed on{" "}
+          {prevRecord[0].record.operation} signed on{" "}
           {prevRecord[0].record.dateTime} by {prevRecord[0].record.username} (
           {prevRecord[0].record.badge}) - {prevRecord[0].cm}
         </Typography>
@@ -190,19 +186,20 @@ const ReviewAndSubmitCutChit = ({
       );
     });
 
-    // const prevAndKickedRecords = new AdminUpdateSignAllJoints(
-    //   xref,
-    //   userInfo,
-    //   kickedRecords,
-    //   prevRecords,
-    //   handleClose,
-    //   handleSubmit,
-    //   setLoadingAction
-    // );
+    const cutChit = new CutChitSignService(
+      xref,
+      xrefSequence,
+      userInfo,
+      kickedRecords,
+      prevRecords,
+      handleClose,
+      handleSubmit,
+      setLoadingAction
+    );
 
-    // prevAndKickedRecords.executeSign();
+    cutChit.executeSign();
 
-    // setLoadingAction(false);
+    setLoadingAction(false);
   };
 
   return (

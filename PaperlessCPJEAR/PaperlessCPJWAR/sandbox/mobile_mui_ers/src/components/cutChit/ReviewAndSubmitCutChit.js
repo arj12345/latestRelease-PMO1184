@@ -44,25 +44,39 @@ const ReviewAndSubmitCutChit = ({
   const [open, setOpen] = useState(false);
   const [previewOn, setPreviewOn] = useState(false);
   const [loadingAction, setLoadingAction] = useState(false);
+  const [process, setProcess] = useState("");
+  const [deficiency, setDeficiency] = useState("");
+  const [changeReason, setChangeReason] = useState("");
 
   const handleClickOpen = () => {
     setPreviewOn(true);
 
-    // if (kickedRecords.length === 0 && prevRecords.length === 0) {
-    //   notify("No Records selected to be Prev'd or Kicked.", WARNING);
-    // }
-    // // else if (kickedRecords.length === 0) {
-    // //   notify("To proceeed, at least one record needs to be kicked.", WARNING);
-    // // }
-    // else {
-      setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
-    // }
+    //Below element ids MUST match up with dropdown selection IDs in order to get user values.
+    // const process = document.getElementById("CC_PROCESS_DD").value;
+    // const deficiency = document.getElementById("CC_DEFICIENCY_DD").value;
+    // const changeReason = document.getElementById("CC_CHANGEREASON_DD").value;
+    setProcess(document.getElementById("CC_PROCESS_DD").value);
+    setDeficiency(document.getElementById("CC_DEFICIENCY_DD").value);
+    setChangeReason(document.getElementById("CC_CHANGEREASON_DD").value);
+
+    setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
   };
 
   const handleCloseReviewSubmitPage = () => {
     setPreviewOn(false);
 
     setOpen(false);
+  };
+
+  const showSummary = () => {
+    return (
+      <Typography
+        variant="body2"
+        style={{ paddingLeft: "20px" }}
+      >
+      Process: {process} deficiency: {deficiency}  Change Reason: {changeReason}
+      </Typography>
+    );
   };
 
   const showKickRecords = () => {
@@ -226,6 +240,7 @@ const ReviewAndSubmitCutChit = ({
           aria-labelledby="form-dialog-title"
         >
           <DialogContent>
+            {previewOn ? showSummary() : null}
             {previewOn ? showKickRecords() : null}
             {previewOn ? showPrevDetails() : null}
           </DialogContent>

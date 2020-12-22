@@ -23,6 +23,7 @@ import CutChitRoutings from "./CutChitRoutings";
 import CutChitHelp from "./CutChitHelp";
 import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitCutChit";
 import notify, { ERROR } from "../alerts/notifier";
+import CutChitDropDown from "./CutChitDropDown";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -58,6 +59,14 @@ const CutChitUI = ({
   const [section, setSection] = React.useState(() => []);
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
   const [validated, setValidate] = React.useState(false);
+
+  const processDropDownList =
+    "1 - DESIGN, 2 - PLANNING, 3 - MATERIAL, 4 - MACHINING, 5 - WELD, 6 - RECORD ENTRY ERROR, 7 - FABRICATION ERROR, 8 - INSTALLATION ERROR, 9 - OTHER";
+
+  const deficiencyDropDownList =
+    "A - ACCESS, B - OFF LOCATION, C - ORIENTATION, D - FAIRNESS/ALIGNMENT, E- CLEARANCE, F - SEQUENCE, G - DISTORTION, H - SIZE, I - TOLERANCE, J - VIOLATE SOLD NDT, K - TEST FAILURE, L - LOST, M - DAMAGED, N - VENDOR/GFE, O - OTHER";
+
+  const changeReasonList = "CUT CHIT OPEN, OTHER";
 
   const handleFormat = (event, newSection) => {
     // console.log(newSection);
@@ -205,7 +214,7 @@ const CutChitUI = ({
             style={{ font: "18px", color: "#6D80B6" }}
             id="form-dialog-title"
           >
-            <Typography variant="h4" align="center">
+            <Typography variant="h5" align="center">
               Welcome {userInfo.givenname} to CUT CHIT
             </Typography>
             <Typography variant="h6" align="center">
@@ -214,28 +223,83 @@ const CutChitUI = ({
             <Typography variant="h6" align="center">
               Current Routing: {currentRouting ? currentRouting : nextJob}
             </Typography>
-            <Typography variant="h4" align="center">
-              <ToggleButtonGroup
-                value={section}
-                onChange={handleFormat}
-                aria-label="text formatting"
+            <Container
+              maxWidth="md"
+              style={{
+                // backgroundColor: "#b2bec3",
+                // backgroundColor: "#dfe6e9",  //City Lights
+                paddingTop: "10px",
+                paddingBottom: "10px",
+                marginTop: "5px",
+                borderStyle: "dotted"
+              }}
+              >
+              <Typography variant="h6" align="center">
+                <ToggleButtonGroup
+                  value={section}
+                  onChange={handleFormat}
+                  aria-label="text formatting"
+                  style={{
+                    // backgroundColor: "#dfe6e9",  //City Lights
+                    // borderStyle: "dotted"
+                    padding: "10px",
+                    marginBottom: "10px"
+                  }}
                 >
-                <ToggleButton value="information" aria-label="information">
-                  {/* <FormatBoldIcon />*/}
-                  Information
-                </ToggleButton>
-                <ToggleButton value="comments" aria-label="comments">
-                  Comments
-                </ToggleButton>
-                <ToggleButton
-                  value="weldProcedures"
-                  aria-label="weldProcedures"
+                  <ToggleButton
+                    value="information"
+                    aria-label="information"
+                    style={{ padding: "5px" }}
                   >
-                  Weld Procedures
-                </ToggleButton>
-                  <CutChitHelp/>
-              </ToggleButtonGroup>
-            </Typography>
+                    Information
+                  </ToggleButton>
+                  <ToggleButton
+                    value="comments"
+                    aria-label="comments"
+                    style={{ padding: "5px" }}
+                  >
+                    Comments
+                  </ToggleButton>
+                  <ToggleButton
+                    value="weldProcedures"
+                    aria-label="weldProcedures"
+                    style={{ padding: "5px" }}
+                  >
+                    Weld Procedures
+                  </ToggleButton>
+                  <CutChitHelp />
+                </ToggleButtonGroup>
+              </Typography>
+
+              <Grid container spacing={3}>
+                <Grid item xs={6}>
+                  <CutChitDropDown
+                    id={"CC_PROCESS_DD"}
+                    title={"Process"}
+                    dropdownList={processDropDownList}
+                    disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                  />
+                </Grid>
+                <Grid item xs={6}>
+                  <CutChitDropDown
+                    id={"CC_DEFICIENCY_DD"}
+                    title={"Deficiency"}
+                    dropdownList={deficiencyDropDownList}
+                    disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <CutChitDropDown
+                    id={"CC_CHANGEREASON_DD"}
+                    title={"Enter reason for change"}
+                    dropdownList={changeReasonList}
+                    textFieldRows={2}
+                    disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                  />
+                </Grid>
+              </Grid>
+            </Container>
+
             <DialogActions>
               <ReviewAndSubmitPrevsAndKicks
                 xref={xref}

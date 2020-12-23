@@ -11,7 +11,7 @@ import ToggleButton from "@material-ui/lab/ToggleButton";
 import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
 import React, { useState } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import AdminUpdateSignatures from "./AdminUpdateSignatures";
+import AdminUpdateReworkSignatures from "./AdminUpdateReworkSignatures";
 import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitPrevsAndKicks";
 import notify, { ERROR } from "../alerts/notifier";
 
@@ -260,7 +260,7 @@ const AdminUpdateReworkUI = ({
           </ToggleButton>
         </ToggleButtonGroup>
         <DialogContent className={classes.root}>
-          <AdminUpdateSignatures
+          <AdminUpdateReworkSignatures
             xref={xref}
             xrefSequence={xrefSequence}
             processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.

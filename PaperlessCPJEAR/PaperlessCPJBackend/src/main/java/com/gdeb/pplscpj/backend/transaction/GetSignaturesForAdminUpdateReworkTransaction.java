@@ -1,5 +1,7 @@
 package com.gdeb.pplscpj.backend.transaction;
 
+import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -18,15 +20,16 @@ import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.RoutingSignatureComparator;
+import com.gdeb.pplscpj.util.RoutingSignatureWithRoutingNumber;
 import com.google.common.collect.Lists;
 
-public class getSignaturesForAdminUpdateReworkTransaction extends Transaction{
+public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 	
 	private String output;
 	private String xrefId;
 	private String xrefSeq;
 
-	public getSignaturesForAdminUpdateReworkTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq) {
+	public GetSignaturesForAdminUpdateReworkTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq) {
 		super(em, sc);
 		this.xrefId = xrefId;
 		this.xrefSeq = xrefSeq;
@@ -86,6 +89,7 @@ public class getSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			Integer pastSequenceInt = xrefSeqInt - 1;
 			
 			String pastSeq = "0" + Integer.toString(pastSequenceInt);
+			System.out.println("PAST SEQ: " + pastSeq);
 			
 			Query query = em.createQuery(
 					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
@@ -100,12 +104,42 @@ public class getSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			queryPrev.setParameter("arg2", pastSeq);
 	
 			List<RoutingSignature> resultList = query.getResultList();
-			List<RoutingSignature> prevSeqResultList = query.getResultList();
+			List<RoutingSignature> prevSeqResultList = queryPrev.getResultList();
 			List<RoutingSignature> combinedList = combineMissingRoutings(resultList, prevSeqResultList);
+			
+			List<RoutingSignatureWithRoutingNumber> comparableList = Lists.newArrayList();
+			
+			for(RoutingSignature sig : combinedList) {
+				String routingType = sig.getRoutingType();
+				String processType = "P2"; //hardcoded for now
+				BigDecimal routingNumber = null;
+				
+				Query routingNumberQuery = em.createQuery(
+						"Select a.sequence from RoutingsDB a where a.routing_type = :arg1 and a.process_type = :arg2");
+		
+				routingNumberQuery.setParameter("arg1", routingType);
+				routingNumberQuery.setParameter("arg2", processType);
+				List<BigDecimal> routingNumberResultList = routingNumberQuery.getResultList();
+				
+				for(BigDecimal routingNum : routingNumberResultList) {
+					routingNumber = routingNum;
+				}
+				
+				RoutingSignatureWithRoutingNumber signatureWithNumber = new RoutingSignatureWithRoutingNumber(sig, routingNumber);
+				
+				comparableList.add(signatureWithNumber);
+			}
+			
 			//Sort here
-			//Collections.sort(combinedList, RoutingSignatureComparator<RoutingSignature>);
+			Collections.sort(comparableList, new RoutingSignatureComparator());
 			
 			List<RoutingSignature> sortedSignatureList = Lists.newArrayList();
+			
+			for(RoutingSignatureWithRoutingNumber sigNumber : comparableList) {
+				RoutingSignature routingSig = convertBackToRoutingSignature(sigNumber);
+				
+				sortedSignatureList.add(routingSig);
+			}
 	
 			for (RoutingSignature rs : sortedSignatureList) {
 				long signatureId = rs.getId();
@@ -142,6 +176,30 @@ public class getSignaturesForAdminUpdateReworkTransaction extends Transaction{
 		
 		
 
+	}
+	
+	private RoutingSignature convertBackToRoutingSignature(RoutingSignatureWithRoutingNumber routingSigNumber) {
+		RoutingSignature signature = new RoutingSignature();
+
+		signature.setId(routingSigNumber.getId());
+		signature.setBadge(routingSigNumber.getBadge());
+		signature.setComments(routingSigNumber.getComments());
+		signature.setDateTime(routingSigNumber.getDateTime());
+		signature.setRoutingType(routingSigNumber.getRoutingType());
+		signature.setXrefSeq(routingSigNumber.getXrefSeq());
+		signature.setSignType(routingSigNumber.getSignType());
+		signature.setUsername(routingSigNumber.getUsername());
+		signature.setXrefId(routingSigNumber.getXrefId());
+		signature.setChangeNumber(routingSigNumber.getChangeNumber());
+		signature.setModifiedTime(routingSigNumber.getModifiedTime());
+		signature.setAdminSignType(routingSigNumber.getAdminSignType());
+		signature.setPending(routingSigNumber.getPending());
+		signature.setCorrectiveSignerId(routingSigNumber.getCorrectiveSignerId());
+		signature.setCorrectiveSignerBadge(routingSigNumber.getCorrectiveSignerBadge());
+		signature.setKicked(routingSigNumber.getKicked());
+		signature.setSubRoute(routingSigNumber.getSubRoute());
+		
+		return signature;
 	}
 	
 	private List<RoutingSignature> combineMissingRoutings(List<RoutingSignature> currentSeqResultList, List<RoutingSignature> prevSeqResultList){

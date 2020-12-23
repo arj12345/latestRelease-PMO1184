@@ -31,6 +31,7 @@ import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPendingSignsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
+import com.gdeb.pplscpj.backend.transaction.GetSignaturesForAdminUpdateReworkTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
@@ -250,6 +251,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getOQEForFinalLayer(String xref, String sequence, String weldLayer){
 		CheckOQEForFinalLayerTransaction transaction = new CheckOQEForFinalLayerTransaction(em,sc, xref, sequence, weldLayer);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getSignaturesForRework(String xref, String sequence) {
+		GetSignaturesForAdminUpdateReworkTransaction transaction = new GetSignaturesForAdminUpdateReworkTransaction(em,sc, xref, sequence);
 		
 		return executeTransaction(transaction);
 	}

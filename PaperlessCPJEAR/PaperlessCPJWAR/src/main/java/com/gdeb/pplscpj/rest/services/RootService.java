@@ -42,6 +42,7 @@ public class RootService {
     public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
     public static final String ADMIN_UPDATE_EDITORIAL = "/adminUpdateEditorial";
     public static final String GET_OQE_FOR_FINAL_LAYER = "/getOQEForFinalLayer/{xref}/{sequence}/{weldLayer}";
+    public static final String GET_SIGNATURES_FOR_REWORK = "/getSignaturesForRework/{xref}/{sequence}";
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -232,6 +233,12 @@ public class RootService {
 	public Response getOQEForFinalLayer(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("weldLayer") String weldLayer){
 		return resource.getOQEForFinalLayer(xref, sequence, weldLayer);
 	}
-
+	
+	@GET
+	@Path(GET_SIGNATURES_FOR_REWORK)
+	@Produces("application/json")
+	public Response getOQEForFinalLayer(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.getSignaturesForRework(xref, sequence);
+	}
 }
 

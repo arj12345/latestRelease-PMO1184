@@ -70,12 +70,21 @@ const ReviewAndSubmitCutChit = ({
 
   const showSummary = () => {
     return (
-      <Typography
-        variant="body2"
-        style={{ paddingLeft: "20px" }}
-      >
-      Process: {process} deficiency: {deficiency}  Change Reason: {changeReason}
-      </Typography>
+      <div>
+        <Typography variant="body2" style={{ paddingLeft: "10px" }}>
+          {xref} Sequence {xrefSequence} will be Deprogressed to the next
+          sequence number. 
+        </Typography>
+        <Typography variant="body2" style={{ paddingLeft: "10px" }}>
+          Process: {process}
+        </Typography>
+        <Typography variant="body2" style={{ paddingLeft: "10px" }}>
+          Deficiency: {deficiency}
+        </Typography>
+        <Typography variant="body2" style={{ paddingLeft: "10px" }}>
+          Change Reason: {changeReason}
+        </Typography>
+      </div>
     );
   };
 
@@ -140,20 +149,20 @@ const ReviewAndSubmitCutChit = ({
           marginBottom: "0px"
         }}
       >
-        {numberOfPrevRecords} routings will be Prev'd.
+        {numberOfPrevRecords} CC routings will be Prev'd.
       </DialogContentText>
     );
 
     prevRecords.map((prevRecord, index) => {
+      console.log("One Prev Record: " + prevRecord[0]);
+
       previewPrevDetails.push(
         <Typography
           key={prevRecord}
           variant="body2"
           style={{ paddingLeft: "20px" }}
         >
-          {prevRecord[0].record.operation} signed on{" "}
-          {prevRecord[0].record.dateTime} by {prevRecord[0].record.username} (
-          {prevRecord[0].record.badge}) - {prevRecord[0].cm}
+          {prevRecord[0].record.operation}
         </Typography>
       );
     });
@@ -204,6 +213,9 @@ const ReviewAndSubmitCutChit = ({
       xref,
       xrefSequence,
       userInfo,
+      deficiency,
+      process,
+      changeReason,
       kickedRecords,
       prevRecords,
       handleClose,
@@ -258,7 +270,7 @@ const ReviewAndSubmitCutChit = ({
               color="primary"
               // classes={{ root: classes.buttonColor }}
             >
-              Execute Signs
+              Execute
               {/* Execute Kick/Prev Signs */}
             </Button>
           </DialogActions>

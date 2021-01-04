@@ -1,10 +1,11 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import {EBDT_BASE} from "../../Constants";
+import { EBDT_BASE } from "../../Constants";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
   console.log("Status: " + response.statusText);
+  console.log("Response==="+response);
   console.log(response.data);
 };
 
@@ -137,11 +138,42 @@ const initPrevAndKickRecordsPayload = (
   return { signaturesWithOqesAndFillers: allRecords };
 };
 
+const getFirstCharacterCode = completeString => {
+  return completeString ? completeString.substring(0, 1).trim() : "";
+};
+
+const combineReasonAndCause = (process, deficiency) => {
+  return process + "  " + deficiency;
+};
+
+const initRoutingsArray = prevRecords => {
+  const ccRoutingsArray = [];
+
+  prevRecords.map((prevRecord, index) => {
+    const operation = prevRecord[0].record.operation;
+
+    // console.log("Operation: " + JSON.stringify(prevRecord))
+    // console.log("Operation: " + operation)
+
+    const record = {
+      operation: operation,
+      status: "OPEN"
+    };
+
+    ccRoutingsArray.push(record);
+  });
+
+  return ccRoutingsArray;
+};
+
 export default class CutChitSignService {
   constructor(
     xref,
     seq,
     userInfo,
+    deficiency,
+    process,
+    changeReason,
     kickedRecords,
     prevRecords,
     handleClose,
@@ -158,25 +190,31 @@ export default class CutChitSignService {
     this.handleClose = handleClose;
     this.handleSubmit = handleSubmit;
     this.setLoadingAction = setLoadingAction;
+    this.cause_code = getFirstCharacterCode(deficiency);
+    this.reason_code = getFirstCharacterCode(process);
+    this.reason_and_cause = combineReasonAndCause(process, deficiency);
+    this.change_reason = changeReason;
+    this.routingsArray = initRoutingsArray(prevRecords);
   }
   executeSign() {
-      
-      const payload = {
-          xref: this.xref,
-          seq: this.seq,
-          event_code: "CC",
-          cause_code: "A",
-          reason_code: "1",
-          reason_and_cause: "1A DESIGN ACCESS",
-      change_reason: "PREV a Open to SEqeunCe 06",
-      routing: [
-        //   { operation: "LEAD TRADE FIT-UP", status: "PREV" }
-          { operation: "Joint Finish - P2", status: "OPEN" }
-          // { operation: "QA/NQC NDT INSPECTION", status: "OPEN" }
-        ]
+    const payload = {
+      xref: this.xref,
+      seq: this.seq,
+      event_code: "CC",
+      cause_code: this.cause_code, //Deficiency
+      reason_code: this.reason_code, //Process
+      reason_and_cause: this.reason_and_cause,
+      change_reason: this.change_reason,
+      routing: this.routingsArray
+      // routing: [
+      //   //   { operation: "LEAD TRADE FIT-UP", status: "PREV" }
+      //     { operation: "Joint Finish - P2", status: "OPEN" }
+      //     // { operation: "QA/NQC NDT INSPECTION", status: "OPEN" }
+      //   ]
     };
     
-    notify(JSON.stringify(payload));
+    console.log(JSON.stringify(payload))
+    // notify(JSON.stringify(payload));
 
 
     const url = EBDT_BASE + "/rest/cpj/routing";
@@ -192,20 +230,20 @@ export default class CutChitSignService {
       })
       .then(
         response => {
+          console.log(response)
           if (response) {
-            notify(response, SUCCESS);
+            notify(response.data.status.description, SUCCESS);
 
             this.handleClose();
             this.handleSubmit(this.xref);
             displaySuccessfulResults(response);
             this.setLoadingAction(false);
-        }else{
+          } else {
             notify("Error trying to Cut Chit DXC", SUCCESS);
 
             this.handleClose();
             this.handleSubmit(this.xref);
             this.setLoadingAction(false);
-
           }
         },
         error => {

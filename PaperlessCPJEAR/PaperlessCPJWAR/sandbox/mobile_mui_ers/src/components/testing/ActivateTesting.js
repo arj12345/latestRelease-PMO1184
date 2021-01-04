@@ -136,18 +136,21 @@ const ActivateTesting = () => {
 // //     ]
 // };
 
+// {"xref":"9BP6S","seq":"01","event_code":"CC","cause_code":"O","reason_code":"9","reason_and_cause":"9 - OTHER  O - OTHER","change_reason":"OTHER","routing":[{"operation":"Joint Finish - P2","status":"PREV"}]}
+
   const bodyPayLoadCutChit = {
-    xref: "892QQ",
-    seq: "05",
+    xref: "9BP6S",
+    seq: "01",
     // xref: "9BPWJ",
     // seq: "68",
     event_code: "CC",
     cause_code: "A",
     reason_code: "1",
     reason_and_cause: "1A DESIGN ACCESS",
-    change_reason: "PREV a Open to SEqeunCe 06",
+    change_reason: "OPEN a open routing P1 to Sequence 02",
     routing: [
-      { operation: "LEAD TRADE FIT-UP", status: "PREV" }
+      { operation: "Joint Finish - P2", status: "PREV" }
+      // { operation: "LEAD TRADE FIT-UP", status: "PREV" }
       // { operation: "QA/NQC NDT INSPECTION", status: "OPEN" }
   ]
 

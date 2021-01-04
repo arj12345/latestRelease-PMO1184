@@ -2,6 +2,7 @@ import React from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import CutChitTable from "./CutChitTable";
 import { Grid } from "@material-ui/core/";
+import CutChitCPJSignatures from "./CutChitCPJSignatures";
 
 const propTypes = {};
 const defaultProps = {};

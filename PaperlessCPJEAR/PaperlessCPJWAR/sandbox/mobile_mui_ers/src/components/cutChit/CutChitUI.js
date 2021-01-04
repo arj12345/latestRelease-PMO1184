@@ -2,6 +2,7 @@ import {
   Box,
   Divider,
   CircularProgress,
+  LinearProgress,
   Container,
   Toolbar,
   Grid,
@@ -24,6 +25,7 @@ import CutChitHelp from "./CutChitHelp";
 import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitCutChit";
 import notify, { ERROR } from "../alerts/notifier";
 import CutChitDropDown from "./CutChitDropDown";
+import CutChitCPJSignatures from "./CutChitCPJSignatures";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -59,6 +61,7 @@ const CutChitUI = ({
   const [section, setSection] = React.useState(() => []);
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
   const [validated, setValidate] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
 
   const processDropDownList =
     "1 - DESIGN, 2 - PLANNING, 3 - MATERIAL, 4 - MACHINING, 5 - WELD, 6 - RECORD ENTRY ERROR, 7 - FABRICATION ERROR, 8 - INSTALLATION ERROR, 9 - OTHER";
@@ -141,23 +144,23 @@ const CutChitUI = ({
   };
 
   const handleClickOpen = () => {
-    setOpen(true);
+    setLoading(true);
 
     //Cut Chit is only allowed to proceed if there are no pending AU kicked signatures.
-    joint.getPendingSignatures(setPendingSignatures, setValidate);
+    joint.getPendingSignatures(
+      setPendingSignatures,
+      setValidate,
+      setLoading,
+      setOpen
+    );
 
-    if (pendingSignatures) {
-      //Number of pending signatures
-      const pendingSignLength = pendingSignatures.length;
-      console.log("Length " + pendingSignLength);
+    // if (pendingSignatures) {
+    //   //Number of pending signatures
+    //   const pendingSignLength = pendingSignatures.length;
+    //   console.log("Length " + pendingSignLength);
 
-      pendingSignLength > 0
-        ? notify(
-            "There are Pending Editorial Kick Signatures.  Cut Chit cannot be used until these are cleared.",
-            ERROR
-          )
-        : setOpen(true);
-    }
+    //   pendingSignLength > 0 ? setOpen(false) : setOpen(true);
+    // }
   };
 
   const handleClose = () => {
@@ -171,33 +174,21 @@ const CutChitUI = ({
   return (
     <>
       <ClosedCaption onClick={handleClickOpen} />
-      {!validated && open ? (
+      {!validated && loading ? (
         <Dialog
           // fullScreen
           // fullWidth={true}
           maxWidth="xl"
-          open={open}
+          open={true}
           onClose={handleClose}
           aria-labelledby="form-dialog-title"
         >
-          {pendingSignatures.length > 0 ? (
-            <Container>
-              <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-                There are Pending Editorial Kick Signatures. Cut Chit cannot be
-                used until these are all cleared. {pendingSignatures.length}{" "}
-                Pendings needs to be cleared.
-              </Box>
-            </Container>
-          ) : (
-            <Container>
-              <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-                <CircularProgress style={{ color: "#3498db" }} />
-              </Box>
-              {/* <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-                Validating Cut Chit Access.... {pendingSignatures.length}
-              </Box> */}
-            </Container>
-          )}
+          <DialogContent>
+            <LinearProgress />
+            Validating Cut Chit Access.... {pendingSignatures.length}
+            <CircularProgress color="secondary" />
+            <LinearProgress color="secondary" />
+          </DialogContent>
         </Dialog>
       ) : (
         <Dialog
@@ -233,7 +224,7 @@ const CutChitUI = ({
                 marginTop: "5px",
                 borderStyle: "dotted"
               }}
-              >
+            >
               <Typography variant="h6" align="center">
                 <ToggleButtonGroup
                   value={section}
@@ -324,6 +315,14 @@ const CutChitUI = ({
           <DialogContent className={classes.root}>
             <CutChitRoutings
               routings={routings}
+              updateRecordToKick={updateRecordToKick}
+              updateRecordToPrev={updateRecordToPrev}
+              clearUnnecessaryRecords={clearUnnecessaryRecords}
+            />
+            <CutChitCPJSignatures
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
               updateRecordToKick={updateRecordToKick}
               updateRecordToPrev={updateRecordToPrev}
               clearUnnecessaryRecords={clearUnnecessaryRecords}

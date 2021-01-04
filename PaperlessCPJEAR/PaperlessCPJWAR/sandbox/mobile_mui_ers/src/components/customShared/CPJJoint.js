@@ -102,10 +102,11 @@ export default class CPJJoint {
       });
   }
 
-  getPendingSignatures(setPendingSignatures, setValidate) {
+  getPendingSignatures(setPendingSignatures, setValidate, setLoading, setOpen) {
     const url =`${EBDT_BASE}/PPLSCPJ/rest/getPendingSignatures/${this.xrefId}/${this.currentXrefSeq}`;
 
     console.log(`Calling ${url}`);
+
 
     return axios
       .get(url, {
@@ -116,13 +117,21 @@ export default class CPJJoint {
       })
       .then(response => {
         displaySuccessfulResults(response);
-        setPendingSignatures(response.data.data);
 
-        console.log("Length!!!  " + response.data.data.length)
-        response.data.data.length > 0 ? setValidate(false) : setValidate(true);
+        const pendingKickSigns = response.data.data;
+
+        setPendingSignatures(pendingKickSigns);
+
+        console.log("Pending Kick Signatures  " + pendingKickSigns.length)
+        pendingKickSigns.length > 0 ? (setValidate(false), setOpen(false)) : (setValidate(true), setOpen(true));
+        // response.data.data.length > 0 ? setOpen(false) : setOpen(true);
+        pendingKickSigns.length > 0 ? notify(`There are Pending Kick Signatures. Cut Chit cannot be used until these are all cleared. Pendings Left: ${pendingKickSigns.length }`, ERROR)
+        : null;
+        setLoading(false);
       })
       .catch(error => {
         displayErrors(error);
+        setLoading(false);
       });
   }
 

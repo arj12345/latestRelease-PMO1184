@@ -146,8 +146,19 @@ const combineReasonAndCause = (process, deficiency) => {
   return process + "  " + deficiency;
 };
 
-const initRoutingsArray = prevRecords => {
+const initRoutingsArray = (openRecords, prevRecords, kickedRecords) => {
   const ccRoutingsArray = [];
+
+  openRecords.map((openRecord, index) => {
+    const operation = openRecord[0].record.operation;
+
+    const record = {
+      operation: operation,
+      status: "OPEN"
+    };
+
+    ccRoutingsArray.push(record);
+  });
 
   prevRecords.map((prevRecord, index) => {
     const operation = prevRecord[0].record.operation;
@@ -157,7 +168,7 @@ const initRoutingsArray = prevRecords => {
 
     const record = {
       operation: operation,
-      status: "OPEN"
+      status: "PREV"
     };
 
     ccRoutingsArray.push(record);
@@ -176,6 +187,7 @@ export default class CutChitSignService {
     changeReason,
     kickedRecords,
     prevRecords,
+    openRecords,
     handleClose,
     handleSubmit,
     setLoadingAction
@@ -184,6 +196,7 @@ export default class CutChitSignService {
     this.seq = seq;
     this.kickedRecords = kickedRecords;
     this.prevRecords = prevRecords;
+    this.openRecords = openRecords;
     this.userInfo = userInfo;
     this.userID = userInfo.userid;
     this.userBadge = userInfo.badge;
@@ -194,7 +207,7 @@ export default class CutChitSignService {
     this.reason_code = getFirstCharacterCode(process);
     this.reason_and_cause = combineReasonAndCause(process, deficiency);
     this.change_reason = changeReason;
-    this.routingsArray = initRoutingsArray(prevRecords);
+    this.routingsArray = initRoutingsArray(openRecords, prevRecords, kickedRecords);
   }
   executeSign() {
     const payload = {

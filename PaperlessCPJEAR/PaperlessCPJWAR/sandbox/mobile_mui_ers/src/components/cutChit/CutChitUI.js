@@ -57,6 +57,7 @@ const CutChitUI = ({
   const [open, setOpen] = useState(false);
   const [kickedRecords, setKickRecords] = React.useState([]);
   const [prevRecords, setPrevRecords] = React.useState([]);
+  const [openRecords, setOpenRecords] = React.useState([]);
 
   const [section, setSection] = React.useState(() => []);
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
@@ -82,15 +83,23 @@ const CutChitUI = ({
     return false;
   };
 
-  const getKickRecords = () => {
-    return kickedRecords;
-  };
-
-  const getPrevRecords = () => {
-    return prevRecords;
-  };
-
   // alert(userInfo.givenname + " badge:" +userInfo.badge + " id:"+userInfo.userid)
+
+  const updateRecordToOpen = rowData => {
+
+    // setOpenRecords(openRecords.filter(openRecord => openRecord[0].record.key !== rowData[0].record.key));
+    setPrevRecords(prevRecords.filter(prevRecord => prevRecord[0].record.key !== rowData[0].record.key));
+    setKickRecords(kickedRecords.filter(kickedRecord => kickedRecord[0].record.key !== rowData[0].record.key));
+
+    const existingOpenRecord = openRecords.filter(
+      openRecord => openRecord[0].record.key === rowData[0].record.key
+    );
+
+    //If a existing Kick Record already exists skip this part.
+    existingOpenRecord.length === 0
+      ? setOpenRecords([...openRecords, rowData])
+      : null;
+  };
 
   const updateRecordToPrev = rowData => {
     //Remove or filter out this record if it is in the  kicks list
@@ -99,6 +108,8 @@ const CutChitUI = ({
     // );
 
     // setKickRecords(updatedKickList);
+    setOpenRecords(openRecords.filter(openRecord => openRecord[0].record.key !== rowData[0].record.key));
+    setKickRecords(kickedRecords.filter(kickedRecord => kickedRecord[0].record.key !== rowData[0].record.key));
 
     const existingPrevRecord = prevRecords.filter(
       prevRecord => prevRecord[0].record.key === rowData[0].record.key
@@ -111,6 +122,10 @@ const CutChitUI = ({
   };
 
   const updateRecordToKick = rowData => {
+
+    setOpenRecords(openRecords.filter(openRecord => openRecord[0].record.key !== rowData[0].record.key));
+    setPrevRecords(prevRecords.filter(prevRecord => prevRecord[0].record.key !== rowData[0].record.key));
+
     console.log("Existing Kick Record?=" + kickedRecords);
 
     console.log("Kick Comments=" + rowData[0].cm);
@@ -128,6 +143,9 @@ const CutChitUI = ({
   };
 
   const clearUnnecessaryRecords = rowData => {
+
+    setOpenRecords(openRecords.filter(openRecord => openRecord[0].record.key !== rowData[0].record.key));
+
     //Remove or filter out this record if it is in the  prevs list
     const updatedPrevList = prevRecords.filter(
       prevRecord => prevRecord[0].record.key !== rowData[0].record.key
@@ -164,9 +182,10 @@ const CutChitUI = ({
   };
 
   const handleClose = () => {
-    //If User chooses to exit Admin Update Dialog page then we need to reset all kick and prev selections back to empty
+    //If User chooses to exit Admin Update Dialog page then we need to reset all kick, prev and open selections back to empty
     setKickRecords([]);
     setPrevRecords([]);
+    setOpenRecords([]);
 
     setOpen(false);
   };
@@ -297,6 +316,7 @@ const CutChitUI = ({
                 xrefSequence={xrefSequence}
                 kickedRecords={kickedRecords}
                 prevRecords={prevRecords}
+                openRecords={openRecords}
                 handleClose={handleClose}
                 userInfo={userInfo}
                 handleSubmit={handleSubmit}
@@ -317,8 +337,9 @@ const CutChitUI = ({
               routings={routings}
               updateRecordToKick={updateRecordToKick}
               updateRecordToPrev={updateRecordToPrev}
+              updateRecordToOpen={updateRecordToOpen}
               clearUnnecessaryRecords={clearUnnecessaryRecords}
-            />
+              />
             <CutChitCPJSignatures
               xref={xref}
               xrefSequence={xrefSequence}
@@ -741,7 +762,6 @@ const CutChitUI = ({
           </DialogContent>
         </Dialog>
       )}
-      ;
     </>
   );
 };

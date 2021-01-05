@@ -10,6 +10,7 @@ const CutChitRoutings = ({
   routings,
   updateRecordToKick,
   updateRecordToPrev,
+  updateRecordToOpen,
   clearUnnecessaryRecords
 }) => {
   const routingsLength = routings ? routings.length : 0;
@@ -32,14 +33,15 @@ const CutChitRoutings = ({
     <>
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
         <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-          <CallSplitIcon style={{ marginRight: "10px" }} />
-          <Typography variant="h6"> {title}</Typography>
+          {/* <CallSplitIcon style={{ marginRight: "10px" }} />
+          <Typography variant="h6"> {title}</Typography> */}
         </ExpansionPanelSummary>
         {routings ? (
           <PrepAndShowCutChitRoutingsTable
             routings={routings}
             updateRecordToKick={updateRecordToKick}
             updateRecordToPrev={updateRecordToPrev}
+            updateRecordToOpen={updateRecordToOpen}
             clearUnnecessaryRecords={clearUnnecessaryRecords}
           />
         ) : null}

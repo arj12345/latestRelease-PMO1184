@@ -9,6 +9,7 @@ import KeyboardBackspace from "@material-ui/icons/KeyboardBackspace";
 import Minimize from "@material-ui/icons/Minimize";
 import React from "react";
 
+const DEFAULT_VALUE = "SELECT";
 const OPEN_VALUE = "OPEN";
 const PREV_VALUE = "PREV";
 const KICK_VALUE = "KICK";
@@ -28,10 +29,11 @@ const AdminUpdateActions = ({
   rowData,
   updateRecordToKick,
   updateRecordToPrev,
+  updateRecordToOpen,
   clearUnnecessaryRecords
 }) => {
   const classes = useStyles();
-  const [selection, setSelection] = React.useState(OPEN_VALUE);
+  const [selection, setSelection] = React.useState(DEFAULT_VALUE);
   const [enableMenuSelections, setEnableMenuSelections] = React.useState(true);
   const [recordWithComment, setRecordWIthComment] = React.useState([
     { record: rowData, cm: "" }
@@ -50,6 +52,8 @@ const AdminUpdateActions = ({
     } else if (choice === PREV_VALUE) {
       updateRecordToPrev(recordWithComment);
     } else if (choice === OPEN_VALUE) {
+      updateRecordToOpen(recordWithComment);
+    } else {
       clearUnnecessaryRecords(recordWithComment);
     }
   };
@@ -57,11 +61,17 @@ const AdminUpdateActions = ({
   const getMenuItemSelections = () => {
     const menuItems = [];
 
-    if (rowData.status === "S" || rowData.status === "P" || rowData.status === "Z") {
+    if (
+      rowData.status === "S" ||
+      rowData.status === "P" ||
+      rowData.status === "Z"
+    ) {
+      menuItems.push(<MenuItem value={DEFAULT_VALUE}>Select</MenuItem>);
       menuItems.push(<MenuItem value={OPEN_VALUE}>Open</MenuItem>);
       menuItems.push(<MenuItem value={PREV_VALUE}>Prev</MenuItem>);
       menuItems.push(<MenuItem value={KICK_VALUE}>Kick</MenuItem>);
     } else if (rowData.status === "O") {
+      menuItems.push(<MenuItem value={DEFAULT_VALUE}>Select</MenuItem>);
       menuItems.push(<MenuItem value={OPEN_VALUE}>Open</MenuItem>);
       menuItems.push(<MenuItem value={PREV_VALUE}>Prev</MenuItem>);
       menuItems.push(<MenuItem value={KICK_VALUE}>Kick</MenuItem>);

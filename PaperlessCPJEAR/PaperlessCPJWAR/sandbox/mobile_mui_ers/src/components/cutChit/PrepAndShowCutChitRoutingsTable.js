@@ -111,6 +111,7 @@ const PrepAndShowCutChitRoutingsTable = ({
   routings,
   updateRecordToKick,
   updateRecordToPrev,
+  updateRecordToOpen,
   clearUnnecessaryRecords
 }) => {
   const rows = prepareRows(routings);
@@ -127,6 +128,7 @@ const PrepAndShowCutChitRoutingsTable = ({
         showToolBar={false}
         updateRecordToKick={updateRecordToKick}
         updateRecordToPrev={updateRecordToPrev}
+        updateRecordToOpen={updateRecordToOpen}
         clearUnnecessaryRecords={clearUnnecessaryRecords}
       />
     </>

@@ -35,6 +35,7 @@ const ReviewAndSubmitCutChit = ({
   xrefSequence,
   kickedRecords,
   prevRecords,
+  openRecords,
   handleClose,
   userInfo,
   handleSubmit
@@ -52,9 +53,6 @@ const ReviewAndSubmitCutChit = ({
     setPreviewOn(true);
 
     //Below element ids MUST match up with dropdown selection IDs in order to get user values.
-    // const process = document.getElementById("CC_PROCESS_DD").value;
-    // const deficiency = document.getElementById("CC_DEFICIENCY_DD").value;
-    // const changeReason = document.getElementById("CC_CHANGEREASON_DD").value;
     setProcess(document.getElementById("CC_PROCESS_DD").value);
     setDeficiency(document.getElementById("CC_DEFICIENCY_DD").value);
     setChangeReason(document.getElementById("CC_CHANGEREASON_DD").value);
@@ -121,10 +119,7 @@ const ReviewAndSubmitCutChit = ({
           variant="body2"
           style={{ paddingLeft: "20px" }}
         >
-          {/* {kickRecord[0].cm} - ({kickRecord[0].record.key}){" "} */}
-          {kickRecord[0].record.operation} signed on{" "}
-          {kickRecord[0].record.dateTime} by {kickRecord[0].record.username} (
-          {kickRecord[0].record.badge}) - {kickRecord[0].cm}
+          {kickRecord[0].record.operation} 
         </Typography>
       );
     });
@@ -149,7 +144,7 @@ const ReviewAndSubmitCutChit = ({
           marginBottom: "0px"
         }}
       >
-        {numberOfPrevRecords} CC routings will be Prev'd.
+        {numberOfPrevRecords} routings will be Prev'd.
       </DialogContentText>
     );
 
@@ -170,22 +165,46 @@ const ReviewAndSubmitCutChit = ({
     return previewPrevDetails;
   };
 
+  const showOpenDetails = () => {
+    const previewDetails = [];
+
+    const numberOfOpenRecords = openRecords.length;
+
+    if (numberOfOpenRecords === 0) {
+      return null;
+    }
+
+    previewDetails.push(
+      <DialogContentText
+        style={{
+          paddingTop: "15px",
+          paddingBottom: "0px",
+          marginBottom: "0px"
+        }}
+      >
+        {numberOfOpenRecords} routings will become Open.
+      </DialogContentText>
+    );
+
+    openRecords.map((openRecord, index) => {
+
+      previewDetails.push(
+        <Typography
+          key={openRecord}
+          variant="body2"
+          style={{ paddingLeft: "20px" }}
+        >
+          {openRecord[0].record.operation}
+        </Typography>
+      );
+    });
+
+    return previewDetails;
+  };
+
   //Web Service call code goes here to execute kick and prev signs
   const executeKickAndPrevSigns = () => {
     setLoadingAction(true);
-
-    // key: index,
-    // username: signature.signature.username,
-    // routingType: signature.signature.routingType,
-    // dateTime: formattedDate,
-    // badge: signature.signature.badge,
-    // signType: signature.signature.signType,
-    // details: oqesList,
-    // oqes: signature.oqes,
-    // fillers: signature.fillers,
-    // signatureID: signature.signature.id,
-    // xrefId: signature.signature.xrefId,
-    // xrefSeq: signature.signature.xrefSeq
 
     console.log(
       `Number of kick records ${kickedRecords.length}.  Number of Prev records ${prevRecords.length}`
@@ -218,6 +237,7 @@ const ReviewAndSubmitCutChit = ({
       changeReason,
       kickedRecords,
       prevRecords,
+      openRecords,
       handleClose,
       handleSubmit,
       setLoadingAction
@@ -253,8 +273,9 @@ const ReviewAndSubmitCutChit = ({
         >
           <DialogContent>
             {previewOn ? showSummary() : null}
-            {previewOn ? showKickRecords() : null}
+            {previewOn ? showOpenDetails() : null}
             {previewOn ? showPrevDetails() : null}
+            {previewOn ? showKickRecords() : null}
           </DialogContent>
           <DialogActions>
             <Button

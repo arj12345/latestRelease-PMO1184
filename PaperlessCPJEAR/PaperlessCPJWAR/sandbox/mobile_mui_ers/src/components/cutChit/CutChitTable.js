@@ -69,6 +69,7 @@ const CutChitTable = ({
   showToolBar,
   updateRecordToKick,
   updateRecordToPrev,
+  updateRecordToOpen,
   clearUnnecessaryRecords,
 }) => {
   const detailsToolTip = detailsTT.toString();
@@ -101,6 +102,7 @@ const CutChitTable = ({
                   rowData={rowData}
                   updateRecordToKick={updateRecordToKick}
                   updateRecordToPrev={updateRecordToPrev}
+                  updateRecordToOpen={updateRecordToOpen}
                   clearUnnecessaryRecords={clearUnnecessaryRecords}
                 />
               )

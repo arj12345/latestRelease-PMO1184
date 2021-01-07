@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Monday-November-30-2020   
+--  File created - Thursday-January-07-2021   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table COMMENTS
@@ -11,7 +11,7 @@
 	"USERNAME" VARCHAR2(20 BYTE), 
 	"BADGE" VARCHAR2(20 BYTE), 
 	"DEPARTMENT" VARCHAR2(20 BYTE), 
-	"COMMENTS" VARCHAR2(50 BYTE), 
+	"COMMENTS" VARCHAR2(255 BYTE), 
 	"CREATED_TIME" TIMESTAMP (6) DEFAULT CURRENT_TIMESTAMP
    ) SEGMENT CREATION IMMEDIATE 
   PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 NOCOMPRESS LOGGING

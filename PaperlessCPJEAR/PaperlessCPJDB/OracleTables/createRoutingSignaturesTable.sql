@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Monday-November-30-2020   
+--  File created - Thursday-January-07-2021   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table ROUTING_SIGNATURES
@@ -12,7 +12,7 @@
 	"USERNAME" VARCHAR2(20 BYTE), 
 	"BADGE" VARCHAR2(20 BYTE), 
 	"ROUTING_TYPE" VARCHAR2(20 BYTE), 
-	"COMMENTS" VARCHAR2(100 BYTE), 
+	"COMMENTS" VARCHAR2(255 BYTE), 
 	"CREATED_TIME" TIMESTAMP (6) DEFAULT CURRENT_TIMESTAMP, 
 	"ID" NUMBER, 
 	"CHANGE_NUMBER" NUMBER, 

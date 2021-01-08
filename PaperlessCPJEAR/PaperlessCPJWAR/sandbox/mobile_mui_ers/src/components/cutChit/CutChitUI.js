@@ -303,6 +303,7 @@ const CutChitUI = ({
                     id={"CC_CHANGEREASON_DD"}
                     title={"Enter reason for change"}
                     dropdownList={changeReasonList}
+                    maxNumberCharacters="40"  //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
                     textFieldRows={2}
                     disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                   />

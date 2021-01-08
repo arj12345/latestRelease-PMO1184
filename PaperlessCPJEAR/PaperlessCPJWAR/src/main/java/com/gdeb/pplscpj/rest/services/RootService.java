@@ -41,6 +41,7 @@ public class RootService {
     public static final String GET_CURRENT_WELD_LAYER = "/getCurrentWeldLayer/{xref}/{sequence}";
     public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
     public static final String ADMIN_UPDATE_EDITORIAL = "/adminUpdateEditorial";
+    public static final String EXECUTE_CUTCHIT = "/cutChit";
     public static final String GET_OQE_FOR_FINAL_LAYER = "/getOQEForFinalLayer/{xref}/{sequence}/{weldLayer}";
     public static final String GET_SIGNATURES_FOR_REWORK = "/getSignaturesForRework/{xref}/{sequence}";
 
@@ -218,6 +219,13 @@ public class RootService {
 	public Response verifyWelderCount(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("welderCount") String welderCount, @PathParam("currentLayer") String currentLayer){
 		
 		return resource.verifyWelderCount(xref, sequence, welderCount, currentLayer);
+	}
+	
+	@POST
+	@Path(EXECUTE_CUTCHIT)
+	@Produces("application/json")
+	public Response executeCutChit(byte[] body){
+		return resource.executeCutChit(body);
 	}
 	
 	@POST

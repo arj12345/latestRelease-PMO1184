@@ -33,6 +33,7 @@ const useStyles = makeStyles(theme => ({
 const ReviewAndSubmitCutChit = ({
   xref,
   xrefSequence,
+  routings,
   kickedRecords,
   prevRecords,
   openRecords,
@@ -48,6 +49,26 @@ const ReviewAndSubmitCutChit = ({
   const [process, setProcess] = useState("");
   const [deficiency, setDeficiency] = useState("");
   const [changeReason, setChangeReason] = useState("");
+
+  // const initHardCodeOpenTest = () => {
+  //   const ccRoutingsArray = [];
+  //   console.log("ERS ERS ERS:=")
+  
+  //   routings? (routings.map((ersRouting) => {
+  //     console.log("ERS ERS ERS:=" + ersRouting)
+  //   })): null ;
+  
+   
+  //     const record = {
+  //       operation: "Joint Finish - P2",
+  //       status: "OPEN"
+  //     };
+  
+  //     ccRoutingsArray.push(record);
+  
+  
+  //   return ccRoutingsArray;
+  // };
 
   const handleClickOpen = () => {
     setPreviewOn(true);
@@ -67,11 +88,14 @@ const ReviewAndSubmitCutChit = ({
   };
 
   const showSummary = () => {
+
+
+    // initHardCodeOpenTest();
+
     return (
       <div>
-        <Typography variant="body2" style={{ paddingLeft: "10px" }}>
-          {xref} Sequence {xrefSequence} will be Deprogressed to the next
-          sequence number. 
+        <Typography variant="h6" style={{ paddingLeft: "10px", paddingBottom: "7px" }}>
+          {xref} sequence {xrefSequence} will be deprogressed.
         </Typography>
         <Typography variant="body2" style={{ paddingLeft: "10px" }}>
           Process: {process}
@@ -231,6 +255,7 @@ const ReviewAndSubmitCutChit = ({
     const cutChit = new CutChitSignService(
       xref,
       xrefSequence,
+      routings,
       userInfo,
       deficiency,
       process,
@@ -243,7 +268,8 @@ const ReviewAndSubmitCutChit = ({
       setLoadingAction
     );
 
-    cutChit.executeSign();
+    // cutChit.executeERSCutChit();
+    cutChit.executeCPJCutChit();
 
     setLoadingAction(false);
   };

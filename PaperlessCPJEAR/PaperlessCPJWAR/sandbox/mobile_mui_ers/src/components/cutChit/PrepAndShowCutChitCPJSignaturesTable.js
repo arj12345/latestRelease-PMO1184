@@ -20,18 +20,18 @@ const signaturesTableHeader = [
     field: "signType"
   },
   { title: "Date Signed", field: "dateTime" },
-  {
-    title: "Comments",
-    field: "comments"
-  },
+  // {
+  //   title: "Comments",
+  //   field: "comments"
+  // },
   {
     title: "User",
     field: "username"
   },
-  {
-    title: "Badge",
-    field: "badge"
-  }
+  // {
+  //   title: "Badge",
+  //   field: "badge"
+  // }
 ];
 
 const getWeldLayer = signature => {

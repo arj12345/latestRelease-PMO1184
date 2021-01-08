@@ -20,6 +20,7 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
+import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
@@ -244,6 +245,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response adminUpdateEditorial(byte[] body) {
 		AdminUpdateEditorialTransaction transaction = new AdminUpdateEditorialTransaction(em,sc, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response executeCutChit(byte[] body) {
+		ExecuteCutChitTransaction transaction = new ExecuteCutChitTransaction(em,sc, body);
 		
 		return executeTransaction(transaction);
 	}

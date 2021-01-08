@@ -50,6 +50,8 @@ public interface PPLSCPJLocal {
 	
 	Response adminUpdateEditorial(byte[] body);
 	
+	Response executeCutChit(byte[] body);
+	
 	Response getOQEForFinalLayer(String xref, String sequence, String weldLayer);
 	
 	Response getSignaturesForRework(String xref, String sequence);

@@ -70,7 +70,7 @@ const CutChitUI = ({
   const deficiencyDropDownList =
     "A - ACCESS, B - OFF LOCATION, C - ORIENTATION, D - FAIRNESS/ALIGNMENT, E- CLEARANCE, F - SEQUENCE, G - DISTORTION, H - SIZE, I - TOLERANCE, J - VIOLATE SOLD NDT, K - TEST FAILURE, L - LOST, M - DAMAGED, N - VENDOR/GFE, O - OTHER";
 
-  const changeReasonList = "CUT CHIT OPEN, OTHER";
+  const changeReasonList = "Deprogress Joint, Other";
 
   const handleFormat = (event, newSection) => {
     // console.log(newSection);
@@ -314,6 +314,7 @@ const CutChitUI = ({
               <ReviewAndSubmitPrevsAndKicks
                 xref={xref}
                 xrefSequence={xrefSequence}
+                routings={routings}
                 kickedRecords={kickedRecords}
                 prevRecords={prevRecords}
                 openRecords={openRecords}
@@ -333,13 +334,6 @@ const CutChitUI = ({
           <Divider style={{ font: "18px", color: "#6D80B6" }} />
 
           <DialogContent className={classes.root}>
-            <CutChitRoutings
-              routings={routings}
-              updateRecordToKick={updateRecordToKick}
-              updateRecordToPrev={updateRecordToPrev}
-              updateRecordToOpen={updateRecordToOpen}
-              clearUnnecessaryRecords={clearUnnecessaryRecords}
-              />
             <CutChitCPJSignatures
               xref={xref}
               xrefSequence={xrefSequence}
@@ -349,6 +343,13 @@ const CutChitUI = ({
               clearUnnecessaryRecords={clearUnnecessaryRecords}
             />
 
+            {/* <CutChitRoutings
+              routings={routings}
+              updateRecordToKick={updateRecordToKick}
+              updateRecordToPrev={updateRecordToPrev}
+              updateRecordToOpen={updateRecordToOpen}
+              clearUnnecessaryRecords={clearUnnecessaryRecords}
+              /> */}
             {showSection("information")
               ? [
                   <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>

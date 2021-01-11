@@ -287,7 +287,8 @@ const CutChitUI = ({
                     id={"CC_PROCESS_DD"}
                     title={"Process"}
                     dropdownList={processDropDownList}
-                    disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                    maxNumberCharacters="10"  //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                    disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -295,6 +296,7 @@ const CutChitUI = ({
                     id={"CC_DEFICIENCY_DD"}
                     title={"Deficiency"}
                     dropdownList={deficiencyDropDownList}
+                    maxNumberCharacters="10"  //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
                     disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                   />
                 </Grid>

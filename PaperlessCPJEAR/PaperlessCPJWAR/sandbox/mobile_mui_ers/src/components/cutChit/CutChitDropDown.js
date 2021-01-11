@@ -43,7 +43,7 @@ export default function CutChit({
 
   const handleChange = event => {
     const { value } = event.target;
-    console.log(` Selected Option is: ${value}`);
+    // console.log(` Selected Option is: ${value}`);
     setFieldValue(value);
   };
 

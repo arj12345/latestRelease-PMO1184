@@ -104,24 +104,28 @@ const oneAURecord = (
 };
 
 const initPrevAndKickRecordsPayload = (
-  kickedRecords,
+  xref,
+  seq,
   prevRecords,
   userID,
   userBadge
 ) => {
   const allRecords = [];
 
-  kickedRecords.map((kickRecord, index) => {
-    allRecords.push(
-      oneAURecord(
-        kickRecord[0].record,
-        kickRecord[0].cm,
-        userID,
-        userBadge,
-        "K"
-      )
-    );
-  });
+  console.log("Init PREV REcords: " + prevRecords)
+  // console.log("Init PREV REcords Stringify: " + JSON.stringify(prevRecords));
+
+  // kickedRecords.map((kickRecord, index) => {
+  //   allRecords.push(
+  //     oneAURecord(
+  //       kickRecord[0].record,
+  //       kickRecord[0].cm,
+  //       userID,
+  //       userBadge,
+  //       "K"
+  //     )
+  //   );
+  // });
 
   prevRecords.map((prevRecord, index) => {
     // console.log(
@@ -138,7 +142,15 @@ const initPrevAndKickRecordsPayload = (
     );
   });
 
-  return { signaturesWithOqesAndFillers: allRecords };
+  return {
+    xrefId: xref,
+    xrefSeq: seq,
+    cutChitRouting: "REFIT",
+    // condition: "",
+    // jointNumber: "",
+    // hull: "",
+    signaturesWithOqesAndFillers: allRecords
+  };
 };
 
 const getFirstCharacterCode = completeString => {
@@ -240,50 +252,7 @@ export default class CutChitSignService {
     // this.routingsArray = initRoutingsArray(openRecords, prevRecords, kickedRecords);
     this.routingsArray = initERSRoutings(ersRoutings);
   }
-  initCutChitJoint() {
-    console.log("Initialize Cut Chit Joint ->" + this.xref);
 
-    const payloadInitCCJoint = {
-      xrefId: this.xref,
-      currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
-      // hull: this.hull,
-      hull: "123",
-      // jointNo: this.jointNumber,
-      jointNo: "Joint-123",
-      lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
-      lastModifiedUser: this.userID,
-      // processType: this.processType,
-      processType: "P2",
-      status: "O", //Initial Joint Record inserted should always be Open = "O"
-      currentXrefSeq: this.seq
-    };
-
-    const url = `/PPLSCPJ/rest/initializeJoint`;
-
-    axios
-      .post(url, JSON.stringify(payloadInitCCJoint), {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
-      .then(
-        response => {
-          // displaySuccessfulResults(response);
-
-          if (response.data.success) {
-            //notify(response.data.message, SUCCESS);
-            // this.dxcStatusNextJob(this.xrefId, this.currentXrefSeq, response.data.data.currentRouting);
-            this.handleSubmit(this.xrefId);
-            displaySuccessfulResults(response);
-          }
-        },
-        error => {
-          displayErrors(error);
-          notify(error.toString(), ERROR);
-        }
-      );
-  }
 
   executeCPJCutChit() {
     // this.userID = userInfo.userid;
@@ -291,11 +260,17 @@ export default class CutChitSignService {
     // console.log(userInfo.givenname + " badgeee:" +userInfo.badge + " id:"+userInfo.userid)
 
     const payloadCPJ = initPrevAndKickRecordsPayload(
-      this.kickedRecords,
+      this.xref,
+      this.seq,
       this.prevRecords,
       this.userID,
       this.userBadge
     );
+
+
+    // console.log("CPJ Cut Chit Payload " + payloadCPJ);
+    console.log("CPJ Cut Chit Payload Stringify" + JSON.stringify(payloadCPJ));
+
 
     const url = "/PPLSCPJ/rest/cutChit";
     const user = "weblogic";
@@ -317,8 +292,9 @@ export default class CutChitSignService {
             this.handleSubmit(this.xref);
             displaySuccessfulResults(response);
             this.setLoadingAction(false);
-            // this.initCutChitJoint();
+
             this.executeERSCutChit();
+
           }
         },
         error => {

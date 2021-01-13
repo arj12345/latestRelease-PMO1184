@@ -68,11 +68,11 @@ public class ExecuteCutChitTransaction extends Transaction {
 			throw new BadRequestException("Form provided was improperly formatted.");
 		}
 
-//		System.out.println("XREF:" + xrefId + " Sequin:" + xrefSeq + " Next Sequence : " + nextSequenceI);
-
 		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();
 
-		System.out.println("Signatures PREV Length=" + signWithOqesAndFillersList.size());
+		System.out.println("CUT CHIT -> Number of PREVs " + signWithOqesAndFillersList.size());
+		System.out
+				.println("CUT CHIT -> XREF " + xrefId + " Sequence " + xrefSeq + " CC Open Routing " + cutChitRouting);
 
 		for (SignWithOqesRequestJson signWithOqesAndFillers : signWithOqesAndFillersList) {
 
@@ -96,17 +96,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 			System.out.println(routingType);
 			System.out.println("XREF Seq: " + xrefSequence);
 			System.out.println("XREF Next Seq: " + nextSequence);
-
-//			if(signType != null && signType.equals("K") && foundFirstKick == false) {
-//				nextRouting = routingSignature.getRoutingType();
-//				foundFirstKick = true;
-//				isFirstKick = true;
-//				System.out.println("FOUND FIRST KICK");
-//			}
-
-			// Clear any previous Kick that were pending. For each routing we only want to
-			// mark the latest Kick Sign as Pending.
-//			clearRoutingPendingFlag(xref, routingType, signatureId);
 
 			JsonElement routingSignatureElement = Chason.convert(routingSignature);
 			RoutingSignature routingSignatureJpa = Chason.convert(em, RoutingSignature.class, routingSignatureElement);
@@ -165,28 +154,13 @@ public class ExecuteCutChitTransaction extends Transaction {
 				}
 			}
 
-//			if(isFirstKick) {
-//				insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), signatureProcessType, routingType, signatureJointNumber, signatureHull, nextRouting, routingSignatureJpa.getDateTime());
-//			
-//				if(signType != null && signType.equals("K")) {
-//					updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), signatureProcessType, routingType, routingSignatureJpa.getSignType());
-//				}
-//			}
-//			else {
-//				updateStatusRoutingsSummary(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), signatureProcessType, routingType, routingSignatureJpa.getSignType());
-//			}
-
 		}
 
-		// In this case, this was an admin updates with only prevs and no kicks, need to
-		// determine what the next routing is
-//		if(!foundFirstKick) {
-//			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull);
-//			System.out.println("Next ROUTING is: " + nextRouting);
-//		}
-//		
-
-		initRoutingSummary(xrefId, nextSequenceI);
+		//Only initialize routings summary records on the new sequence if we have a proper OPEN routing.  If the UI passes in NOT ISSUED then 
+		// routings summary records should not be created until the user Initializes the JOINT gain in the UI.
+		if (!cutChitRouting.equals("NOT ISSUED")) {
+			initRoutingSummary(xrefId, nextSequenceI);
+		}
 
 		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O");
 

@@ -67,7 +67,6 @@ const CutChitCPJTable = ({
   sortable,
   searchable,
   showToolBar,
-  updateRecordToKick,
   updateRecordToPrev,
   clearUnnecessaryRecords,
 }) => {
@@ -99,7 +98,6 @@ const CutChitCPJTable = ({
               render: rowData => (
                 <CutChitCPJActions
                   rowData={rowData}
-                  updateRecordToKick={updateRecordToKick}
                   updateRecordToPrev={updateRecordToPrev}
                   clearUnnecessaryRecords={clearUnnecessaryRecords}
                 />

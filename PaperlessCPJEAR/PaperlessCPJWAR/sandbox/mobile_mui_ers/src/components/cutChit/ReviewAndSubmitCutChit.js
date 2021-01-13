@@ -9,7 +9,6 @@ import { makeStyles } from "@material-ui/core/styles";
 import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
-import notify, { ERROR, WARNING } from "../alerts/notifier";
 import CutChitSignService from "./CutChitSignService";
 
 const useStyles = makeStyles(theme => ({
@@ -33,8 +32,9 @@ const useStyles = makeStyles(theme => ({
 const ReviewAndSubmitCutChit = ({
   xref,
   xrefSequence,
+  currentRouting,
+  signatures,
   routings,
-  kickedRecords,
   prevRecords,
   openRecords,
   handleClose,
@@ -50,28 +50,66 @@ const ReviewAndSubmitCutChit = ({
   const [deficiency, setDeficiency] = useState("");
   const [changeReason, setChangeReason] = useState("");
 
-  // const initHardCodeOpenTest = () => {
-  //   const ccRoutingsArray = [];
-  //   console.log("ERS ERS ERS:=")
-  
-  //   routings? (routings.map((ersRouting) => {
-  //     console.log("ERS ERS ERS:=" + ersRouting)
-  //   })): null ;
-  
-   
-  //     const record = {
-  //       operation: "Joint Finish - P2",
-  //       status: "OPEN"
-  //     };
-  
-  //     ccRoutingsArray.push(record);
-  
-  
-  //   return ccRoutingsArray;
-  // };
+  const [cutChitRouting, setCutChitRouting] = useState("REFIT");
+
+  const numberOfPrevRecords = prevRecords.length;
+
+  const isRoutingOpen = routingType => {
+    let routingIsPrevd = false;
+
+    prevRecords.map((prevRecord, index) => {
+      const prevRoutingType = prevRecord[0].record.routingTypeRaw;
+
+      if (prevRoutingType === routingType) {
+        routingIsPrevd = true;
+        console.log("PREV match found");
+      }
+    });
+
+    if (routingIsPrevd) {
+      console.log("Returning FALSE");
+      return false;
+    } else {
+      console.log("Returning TRUE");
+      return true; //If all the selected PREVs have been checked and no match was found then this is a OPEN routing.
+    }
+  };
+
+  const getFirstOpenRouting = () => {
+    //If the user decided to not PREV any of the signatures then the new XREF seq
+    // wil be initialized to NOT ISSUED.
+    if (numberOfPrevRecords === 0) {
+      return "NOT ISSUED";
+    } else {
+      //If PREVS were all selected then the next open routing after the CC process should be the same as
+      // the current sequence.
+      let openRoutingType = currentRouting ;
+
+      for (const signature of signatures) {
+        console.log(
+          "Checking to see if this is OPEN Routing: " +
+            signature.signature.routingType
+        );
+
+        if (isRoutingOpen(signature.signature.routingType)) {
+          openRoutingType = signature.signature.routingType;
+          break;
+        }
+      }
+
+      return openRoutingType;
+    }
+  };
 
   const handleClickOpen = () => {
     setPreviewOn(true);
+
+    console.log(signatures);
+
+    const openRouting = getFirstOpenRouting();
+    console.log("Cut CHIT OPEN Routing:" + openRouting);
+
+    setCutChitRouting(openRouting);
 
     //Below element ids MUST match up with dropdown selection IDs in order to get user values.
     setProcess(document.getElementById("CC_PROCESS_DD").value);
@@ -88,14 +126,19 @@ const ReviewAndSubmitCutChit = ({
   };
 
   const showSummary = () => {
-
-
-    // initHardCodeOpenTest();
-
     return (
       <div>
-        <Typography variant="h6" style={{ paddingLeft: "10px", paddingBottom: "7px" }}>
+        <Typography
+          variant="h6"
+          style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+        >
           {xref} sequence {xrefSequence} will be deprogressed.
+        </Typography>
+        <Typography
+          variant="h6"
+          style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+        >
+          New Sequence will open to {cutChitRouting}
         </Typography>
         <Typography variant="body2" style={{ paddingLeft: "10px" }}>
           Process: {process}
@@ -110,51 +153,8 @@ const ReviewAndSubmitCutChit = ({
     );
   };
 
-  const showKickRecords = () => {
-    const previewKickDetails = [];
-
-    const numberOfKickedRecords = kickedRecords.length;
-
-    if (numberOfKickedRecords === 0) {
-      return null;
-    }
-
-    previewKickDetails.push(
-      <DialogContentText
-        style={{
-          paddingTop: "15px",
-          paddingBottom: "0px",
-          marginBottom: "0px"
-        }}
-      >
-        {numberOfKickedRecords} routings will be Kicked.
-      </DialogContentText>
-    );
-
-    kickedRecords.map((kickRecord, index) => {
-      console.log("Kick Object " + kickRecord);
-      console.log(
-        "Kick: " + kickRecord[0].record.key + " Comment=" + kickRecord[0].cm
-      );
-
-      previewKickDetails.push(
-        <Typography
-          key={kickRecord}
-          variant="body2"
-          style={{ paddingLeft: "20px" }}
-        >
-          {kickRecord[0].record.operation} 
-        </Typography>
-      );
-    });
-
-    return previewKickDetails;
-  };
-
   const showPrevDetails = () => {
     const previewPrevDetails = [];
-
-    const numberOfPrevRecords = prevRecords.length;
 
     if (numberOfPrevRecords === 0) {
       return null;
@@ -168,20 +168,19 @@ const ReviewAndSubmitCutChit = ({
           marginBottom: "0px"
         }}
       >
-        {numberOfPrevRecords} routings will be Prev'd.
+        {numberOfPrevRecords} PREVS
       </DialogContentText>
     );
 
     prevRecords.map((prevRecord, index) => {
-      console.log("One Prev Record: " + prevRecord[0]);
-
       previewPrevDetails.push(
         <Typography
           key={prevRecord}
           variant="body2"
           style={{ paddingLeft: "20px" }}
         >
-          {prevRecord[0].record.operation}
+          {prevRecord[0].record.key} -> {prevRecord[0].record.routingTypeRaw}
+          {/* {prevRecord[0].record.signatureID} */}
         </Typography>
       );
     });
@@ -211,7 +210,6 @@ const ReviewAndSubmitCutChit = ({
     );
 
     openRecords.map((openRecord, index) => {
-
       previewDetails.push(
         <Typography
           key={openRecord}
@@ -230,21 +228,6 @@ const ReviewAndSubmitCutChit = ({
   const executeKickAndPrevSigns = () => {
     setLoadingAction(true);
 
-    console.log(
-      `Number of kick records ${kickedRecords.length}.  Number of Prev records ${prevRecords.length}`
-    );
-
-    //Console Log to Validate that the prev and kick list will have oqes and data needed by the service.  Change Number and new table fields will have to be added to getSignatures or new Admin Update
-    // get service before we have the data available here.
-    kickedRecords.map((kickRecord, index) => {
-      console.log(
-        `KICK: ${kickRecord[0].record.signatureID} , ${kickRecord[0].record.xrefId} , ${kickRecord[0].record.xrefSeq}, ${kickRecord[0].record.routingTypeRaw}, ${kickRecord[0].record.dateTime} ${kickRecord[0].record.oqes}`
-      );
-      console.log(
-        `Kick Records OQE Length ${kickRecord[0].record.oqes.length}`
-      );
-    });
-
     //Show Prev Records
     prevRecords.map((prevRecord, index) => {
       console.log(
@@ -255,12 +238,12 @@ const ReviewAndSubmitCutChit = ({
     const cutChit = new CutChitSignService(
       xref,
       xrefSequence,
+      cutChitRouting,
       routings,
       userInfo,
       deficiency,
       process,
       changeReason,
-      kickedRecords,
       prevRecords,
       openRecords,
       handleClose,
@@ -301,24 +284,13 @@ const ReviewAndSubmitCutChit = ({
             {previewOn ? showSummary() : null}
             {previewOn ? showOpenDetails() : null}
             {previewOn ? showPrevDetails() : null}
-            {previewOn ? showKickRecords() : null}
           </DialogContent>
           <DialogActions>
-            <Button
-              onClick={handleCloseReviewSubmitPage}
-              color="primary"
-              // classes={{ root: classes.buttonColor }}
-            >
+            <Button onClick={handleCloseReviewSubmitPage} color="primary">
               Cancel
             </Button>
-
-            <Button
-              onClick={executeKickAndPrevSigns}
-              color="primary"
-              // classes={{ root: classes.buttonColor }}
-            >
+            <Button onClick={executeKickAndPrevSigns} color="primary">
               Execute
-              {/* Execute Kick/Prev Signs */}
             </Button>
           </DialogActions>
         </Dialog>

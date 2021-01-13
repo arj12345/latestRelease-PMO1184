@@ -55,7 +55,8 @@ const AdminSpeedDial = ({
   currentRoutingCPJ,
   info,
   comments,
-  weldProcedures
+  weldProcedures,
+  ebGatherAllData
 }) => {
   const joint = new CPJJoint(
     xref,
@@ -233,6 +234,7 @@ const AdminSpeedDial = ({
               comments={comments}
               weldProcedures={weldProcedures}
               joint={joint}
+              routingsSummary={ebGatherAllData ? ebGatherAllData.routingsSummary : null}
             />
           ),
           name: "Cut Chit",

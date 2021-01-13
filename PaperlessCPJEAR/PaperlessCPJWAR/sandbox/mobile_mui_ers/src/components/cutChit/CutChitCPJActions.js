@@ -1,14 +1,13 @@
 import FormControl from "@material-ui/core/FormControl";
+import Grid from "@material-ui/core/Grid";
 import InputLabel from "@material-ui/core/InputLabel";
 import MenuItem from "@material-ui/core/MenuItem";
-import TextField from "@material-ui/core/TextField";
-import Grid from "@material-ui/core/Grid";
 import Select from "@material-ui/core/Select";
 import { makeStyles } from "@material-ui/core/styles";
-import React from "react";
 import Check from "@material-ui/icons/Check";
-import Minimize from "@material-ui/icons/Minimize";
 import LockOpen from "@material-ui/icons/LockOpen";
+import Minimize from "@material-ui/icons/Minimize";
+import React from "react";
 
 const OPEN_VALUE = "OPEN";
 const PREV_VALUE = "PREV";
@@ -26,19 +25,18 @@ const useStyles = makeStyles(theme => ({
 
 const CutChitCPJActions = ({
   rowData,
-  updateRecordToKick,
   updateRecordToPrev,
   clearUnnecessaryRecords
 }) => {
   const classes = useStyles();
   const [selection, setSelection] = React.useState(OPEN_VALUE);
-  const [disableTF, setDisableTF] = React.useState(false);
   const [enableMenuSelections, setEnableMenuSelections] = React.useState(true);
   const [recordWithComment, setRecordWIthComment] = React.useState([
     { record: rowData, cm: "" }
   ]);
 
   const handleChange = event => {
+
     // console.log(
     //   `Setting data on row ${rowData.key} Routing Type: ${rowData.routingTypeRaw}`
     // );
@@ -47,25 +45,11 @@ const CutChitCPJActions = ({
     const choice = event.target.value;
     console.log(choice);
 
-   if (choice === PREV_VALUE) {
+    if (choice === PREV_VALUE) {
       updateRecordToPrev(recordWithComment);
     } else if (choice === OPEN_VALUE) {
       clearUnnecessaryRecords(recordWithComment);
     }
-  };
-  
-  const handleChangeComment = event => {
-    const commentPorK = document.getElementById(rowData.key).value;
-    
-    if (commentPorK.trim().length > 0) {
-      setEnableMenuSelections(true);
-      setRecordWIthComment([{ record: rowData, cm: commentPorK }]);
-    } else {
-      setEnableMenuSelections(false);
-      setSelection(OPEN_VALUE);
-      clearUnnecessaryRecords(recordWithComment);
-    }
-
   };
 
   const getMenuItemSelections = () => {
@@ -74,7 +58,7 @@ const CutChitCPJActions = ({
     if (rowData.signType === "S" || rowData.signType === "P") {
       menuItems.push(<MenuItem value={OPEN_VALUE}>OPEN</MenuItem>);
       menuItems.push(<MenuItem value={PREV_VALUE}>PREV</MenuItem>);
-    } 
+    }
 
     return (
       <>
@@ -83,7 +67,7 @@ const CutChitCPJActions = ({
           labelId="admin-update-actions-label"
           id="admin-update-actions"
           value={selection}
-          onChange={handleChange}
+          onClick={handleChange}
         >
           {menuItems}
         </Select>
@@ -97,7 +81,7 @@ const CutChitCPJActions = ({
         <LockOpen
           fontSize="large"
           style={{ color: "#3498db", padding: "15px" }}
-        /> 
+        />
       );
     } else if (selection === PREV_VALUE) {
       return (
@@ -116,21 +100,12 @@ const CutChitCPJActions = ({
   return (
     <>
       <FormControl className={classes.formControl}>
-
         <Grid container>
-
           <Grid item>
             {enableMenuSelections ? getMenuItemSelections() : null}
           </Grid>
           <Grid item>{getPrevOrKickIcon()}</Grid>
-          {/* <TextField
-              id={rowData.key}
-              label="Required Prev/Kick Comment"
-              onChange={handleChangeComment}
-              disabled={disableTF}
-            /> */}
         </Grid>
-
       </FormControl>
     </>
   );

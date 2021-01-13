@@ -106,6 +106,7 @@ const oneAURecord = (
 const initPrevAndKickRecordsPayload = (
   xref,
   seq,
+  cutChitRouting,
   prevRecords,
   userID,
   userBadge
@@ -145,10 +146,7 @@ const initPrevAndKickRecordsPayload = (
   return {
     xrefId: xref,
     xrefSeq: seq,
-    cutChitRouting: "REFIT",
-    // condition: "",
-    // jointNumber: "",
-    // hull: "",
+    cutChitRouting: cutChitRouting,
     signaturesWithOqesAndFillers: allRecords
   };
 };
@@ -221,12 +219,12 @@ export default class CutChitSignService {
   constructor(
     xref,
     seq,
+    cutChitRouting,
     ersRoutings,
     userInfo,
     deficiency,
     process,
     changeReason,
-    kickedRecords,
     prevRecords,
     openRecords,
     handleClose,
@@ -235,8 +233,8 @@ export default class CutChitSignService {
   ) {
     this.xref = xref;
     this.seq = seq;
+    this.cutChitRouting = cutChitRouting;
     this.ersRoutings = ersRoutings;
-    this.kickedRecords = kickedRecords;
     this.prevRecords = prevRecords;
     this.openRecords = openRecords;
     this.userInfo = userInfo;
@@ -262,6 +260,7 @@ export default class CutChitSignService {
     const payloadCPJ = initPrevAndKickRecordsPayload(
       this.xref,
       this.seq,
+      this.cutChitRouting,
       this.prevRecords,
       this.userID,
       this.userBadge

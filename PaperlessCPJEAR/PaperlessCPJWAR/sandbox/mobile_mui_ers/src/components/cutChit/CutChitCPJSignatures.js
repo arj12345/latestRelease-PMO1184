@@ -7,10 +7,10 @@ import React from "react";
 import PrepAndShowCutChitCPJSignaturesTable from "./PrepAndShowCutChitCPJSignaturesTable";
 import axios from "axios";
 
-const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, clearUnnecessaryRecords}) => {
+const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToPrev, clearUnnecessaryRecords, signatures, setSignatures}) => {
 CutChitCPJSignatures
   let signatureCount = 0;
-  const [signatures, setSignatures] = React.useState(null);
+  // const [signatures, setSignatures] = React.useState(null);
 
  // Similar to componentDidMount and componentDidUpdate:
  React.useEffect(() => {setSignatures
@@ -67,7 +67,7 @@ const loadWebServiceCall = webServiceURL => {
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
         {signatures ? (
-        <PrepAndShowCutChitCPJSignaturesTable signatures={signatures} updateRecordToKick={updateRecordToKick} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords}/>
+        <PrepAndShowCutChitCPJSignaturesTable signatures={signatures} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords}/>
         ) : null}
       </ExpansionPanel>
     </>

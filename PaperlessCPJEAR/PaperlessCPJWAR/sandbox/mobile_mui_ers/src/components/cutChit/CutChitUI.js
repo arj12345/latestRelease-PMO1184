@@ -1,11 +1,10 @@
 import {
   Box,
-  Divider,
   CircularProgress,
-  LinearProgress,
   Container,
-  Toolbar,
+  Divider,
   Grid,
+  LinearProgress,
   Typography
 } from "@material-ui/core/";
 import Button from "@material-ui/core/Button";
@@ -14,18 +13,20 @@ import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogContentText from "@material-ui/core/DialogContentText";
 import DialogTitle from "@material-ui/core/DialogTitle";
+import ExpansionPanel from "@material-ui/core/ExpansionPanel";
+import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import { makeStyles } from "@material-ui/core/styles";
 import ClosedCaption from "@material-ui/icons/ClosedCaption";
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import ToggleButton from "@material-ui/lab/ToggleButton";
 import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
-import React, { useRef, useState, useEffect } from "react";
+import React, { useState } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import CutChitRoutings from "./CutChitRoutings";
+import RoutingsSummary from "../routings/RoutingsSummary";
+import CutChitCPJSignatures from "./CutChitCPJSignatures";
+import CutChitDropDown from "./CutChitDropDown";
 import CutChitHelp from "./CutChitHelp";
 import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitCutChit";
-import notify, { ERROR } from "../alerts/notifier";
-import CutChitDropDown from "./CutChitDropDown";
-import CutChitCPJSignatures from "./CutChitCPJSignatures";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -51,11 +52,11 @@ const CutChitUI = ({
   info,
   comments,
   weldProcedures,
-  joint
+  joint,
+  routingsSummary
 }) => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
-  const [kickedRecords, setKickRecords] = React.useState([]);
   const [prevRecords, setPrevRecords] = React.useState([]);
   const [openRecords, setOpenRecords] = React.useState([]);
 
@@ -63,6 +64,9 @@ const CutChitUI = ({
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
   const [validated, setValidate] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+
+  const [signatures, setSignatures] = React.useState(null);
+
 
   const processDropDownList =
     "1 - DESIGN, 2 - PLANNING, 3 - MATERIAL, 4 - MACHINING, 5 - WELD, 6 - RECORD ENTRY ERROR, 7 - FABRICATION ERROR, 8 - INSTALLATION ERROR, 9 - OTHER";
@@ -86,10 +90,12 @@ const CutChitUI = ({
   // alert(userInfo.givenname + " badge:" +userInfo.badge + " id:"+userInfo.userid)
 
   const updateRecordToOpen = rowData => {
-
     // setOpenRecords(openRecords.filter(openRecord => openRecord[0].record.key !== rowData[0].record.key));
-    setPrevRecords(prevRecords.filter(prevRecord => prevRecord[0].record.key !== rowData[0].record.key));
-    setKickRecords(kickedRecords.filter(kickedRecord => kickedRecord[0].record.key !== rowData[0].record.key));
+    setPrevRecords(
+      prevRecords.filter(
+        prevRecord => prevRecord[0].record.key !== rowData[0].record.key
+      )
+    );
 
     const existingOpenRecord = openRecords.filter(
       openRecord => openRecord[0].record.key === rowData[0].record.key
@@ -101,50 +107,29 @@ const CutChitUI = ({
       : null;
   };
 
-  const updateRecordToPrev = rowData => {
-    //Remove or filter out this record if it is in the  kicks list
-    // const updatedKickList = kickedRecords.filter(
-    //   kickRecord => kickRecord.key !== rowData.key
-    // );
+  const updateRecordToPrev = rowData=> {
 
-    // setKickRecords(updatedKickList);
-    setOpenRecords(openRecords.filter(openRecord => openRecord[0].record.key !== rowData[0].record.key));
-    setKickRecords(kickedRecords.filter(kickedRecord => kickedRecord[0].record.key !== rowData[0].record.key));
+    setOpenRecords(
+      openRecords.filter(
+        openRecord => openRecord[0].record.key !== rowData[0].record.key
+      )
+    );
 
     const existingPrevRecord = prevRecords.filter(
       prevRecord => prevRecord[0].record.key === rowData[0].record.key
     );
 
-    //If a existing Kick Record already exists skip this part.
     existingPrevRecord.length === 0
       ? setPrevRecords([...prevRecords, rowData])
       : null;
   };
 
-  const updateRecordToKick = rowData => {
-
-    setOpenRecords(openRecords.filter(openRecord => openRecord[0].record.key !== rowData[0].record.key));
-    setPrevRecords(prevRecords.filter(prevRecord => prevRecord[0].record.key !== rowData[0].record.key));
-
-    console.log("Existing Kick Record?=" + kickedRecords);
-
-    console.log("Kick Comments=" + rowData[0].cm);
-
-    // setKickRecords([...kickedRecords, rowData])
-
-    const existingKickRecord = kickedRecords.filter(
-      kickRecord => kickRecord[0].record.key === rowData[0].record.key
-    );
-
-    //If a existing Kick Record already exists skip this part.
-    existingKickRecord.length === 0
-      ? setKickRecords([...kickedRecords, rowData])
-      : null;
-  };
-
   const clearUnnecessaryRecords = rowData => {
-
-    setOpenRecords(openRecords.filter(openRecord => openRecord[0].record.key !== rowData[0].record.key));
+    setOpenRecords(
+      openRecords.filter(
+        openRecord => openRecord[0].record.key !== rowData[0].record.key
+      )
+    );
 
     //Remove or filter out this record if it is in the  prevs list
     const updatedPrevList = prevRecords.filter(
@@ -152,13 +137,6 @@ const CutChitUI = ({
     );
 
     setPrevRecords(updatedPrevList);
-
-    //Remove or filter out this record if it is in the  kicks list
-    const updatedKickList = kickedRecords.filter(
-      kickRecord => kickRecord[0].record.key !== rowData[0].record.key
-    );
-
-    setKickRecords(updatedKickList);
   };
 
   const handleClickOpen = () => {
@@ -183,7 +161,6 @@ const CutChitUI = ({
 
   const handleClose = () => {
     //If User chooses to exit Admin Update Dialog page then we need to reset all kick, prev and open selections back to empty
-    setKickRecords([]);
     setPrevRecords([]);
     setOpenRecords([]);
 
@@ -233,92 +210,100 @@ const CutChitUI = ({
             <Typography variant="h6" align="center">
               Current Routing: {currentRouting ? currentRouting : nextJob}
             </Typography>
-            <Container
-              maxWidth="md"
-              style={{
-                // backgroundColor: "#b2bec3",
-                // backgroundColor: "#dfe6e9",  //City Lights
-                paddingTop: "10px",
-                paddingBottom: "10px",
-                marginTop: "5px",
-                borderStyle: "dotted"
-              }}
-            >
-              <Typography variant="h6" align="center">
-                <ToggleButtonGroup
-                  value={section}
-                  onChange={handleFormat}
-                  aria-label="text formatting"
-                  style={{
-                    // backgroundColor: "#dfe6e9",  //City Lights
-                    // borderStyle: "dotted"
-                    padding: "10px",
-                    marginBottom: "10px"
-                  }}
-                >
-                  <ToggleButton
-                    value="information"
-                    aria-label="information"
-                    style={{ padding: "5px" }}
-                  >
-                    Information
-                  </ToggleButton>
-                  <ToggleButton
-                    value="comments"
-                    aria-label="comments"
-                    style={{ padding: "5px" }}
-                  >
-                    Comments
-                  </ToggleButton>
-                  <ToggleButton
-                    value="weldProcedures"
-                    aria-label="weldProcedures"
-                    style={{ padding: "5px" }}
-                  >
-                    Weld Procedures
-                  </ToggleButton>
-                  <CutChitHelp />
-                </ToggleButtonGroup>
-              </Typography>
 
-              <Grid container spacing={3}>
-                <Grid item xs={6}>
-                  <CutChitDropDown
-                    id={"CC_PROCESS_DD"}
-                    title={"Process"}
-                    dropdownList={processDropDownList}
-                    maxNumberCharacters="10"  //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
-                    disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
-                  />
+            <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
+              <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+                {/* <Typography variant="b1">Minimize Control Area</Typography> */}
+              </ExpansionPanelSummary>
+
+              <Container
+                maxWidth="md"
+                style={{
+                  // backgroundColor: "#b2bec3",
+                  // backgroundColor: "#dfe6e9",  //City Lights
+                  paddingTop: "10px",
+                  paddingBottom: "10px",
+                  marginTop: "5px",
+                  borderStyle: "dotted"
+                }}
+              >
+                <Typography variant="h6" align="center">
+                  <ToggleButtonGroup
+                    value={section}
+                    onChange={handleFormat}
+                    aria-label="text formatting"
+                    style={{
+                      // backgroundColor: "#dfe6e9",  //City Lights
+                      // borderStyle: "dotted"
+                      padding: "10px",
+                      marginBottom: "10px"
+                    }}
+                  >
+                    <ToggleButton
+                      value="information"
+                      aria-label="information"
+                      style={{ padding: "5px" }}
+                    >
+                      Information
+                    </ToggleButton>
+                    <ToggleButton
+                      value="comments"
+                      aria-label="comments"
+                      style={{ padding: "5px" }}
+                    >
+                      Comments
+                    </ToggleButton>
+                    <ToggleButton
+                      value="weldProcedures"
+                      aria-label="weldProcedures"
+                      style={{ padding: "5px" }}
+                    >
+                      Weld Procedures
+                    </ToggleButton>
+                    <CutChitHelp />
+                  </ToggleButtonGroup>
+                </Typography>
+
+                <Grid container spacing={3}>
+                  <Grid item xs={6}>
+                    <CutChitDropDown
+                      id={"CC_PROCESS_DD"}
+                      title={"Process"}
+                      dropdownList={processDropDownList}
+                      maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                    />
+                  </Grid>
+                  <Grid item xs={6}>
+                    <CutChitDropDown
+                      id={"CC_DEFICIENCY_DD"}
+                      title={"Deficiency"}
+                      dropdownList={deficiencyDropDownList}
+                      maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                    />
+                  </Grid>
+                  <Grid item xs={12}>
+                    <CutChitDropDown
+                      id={"CC_CHANGEREASON_DD"}
+                      title={"Enter reason for change"}
+                      dropdownList={changeReasonList}
+                      maxNumberCharacters="40" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      textFieldRows={2}
+                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                    />
+                  </Grid>
                 </Grid>
-                <Grid item xs={6}>
-                  <CutChitDropDown
-                    id={"CC_DEFICIENCY_DD"}
-                    title={"Deficiency"}
-                    dropdownList={deficiencyDropDownList}
-                    maxNumberCharacters="10"  //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
-                    disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
-                  />
-                </Grid>
-                <Grid item xs={12}>
-                  <CutChitDropDown
-                    id={"CC_CHANGEREASON_DD"}
-                    title={"Enter reason for change"}
-                    dropdownList={changeReasonList}
-                    maxNumberCharacters="40"  //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
-                    textFieldRows={2}
-                    disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
-                  />
-                </Grid>
-              </Grid>
-            </Container>
+              </Container>
+            </ExpansionPanel>
 
             <DialogActions>
               <ReviewAndSubmitPrevsAndKicks
                 xref={xref}
                 xrefSequence={xrefSequence}
+                currentRouting={currentRouting}
+                signatures={signatures}  //Filtered list in order of Signatures in displayed table.
                 routings={routings}
-                kickedRecords={kickedRecords}
                 prevRecords={prevRecords}
                 openRecords={openRecords}
                 handleClose={handleClose}
@@ -337,22 +322,27 @@ const CutChitUI = ({
           <Divider style={{ font: "18px", color: "#6D80B6" }} />
 
           <DialogContent className={classes.root}>
-            <CutChitCPJSignatures
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
-              updateRecordToKick={updateRecordToKick}
-              updateRecordToPrev={updateRecordToPrev}
-              clearUnnecessaryRecords={clearUnnecessaryRecords}
-            />
+            <Grid container spacing={3}>
+              <Grid item xs={3}>
+                <>
+                  {routingsSummary ? (
+                    <RoutingsSummary routingsSummary={routingsSummary} />
+                  ) : null}
+                </>
+              </Grid>
+              <Grid item xs={9}>
+                <CutChitCPJSignatures
+                  xref={xref}
+                  xrefSequence={xrefSequence}
+                  processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                  updateRecordToPrev={updateRecordToPrev}
+                  clearUnnecessaryRecords={clearUnnecessaryRecords}
+                  signatures={signatures}
+                  setSignatures={setSignatures}
+                />
+              </Grid>
+            </Grid>
 
-            {/* <CutChitRoutings
-              routings={routings}
-              updateRecordToKick={updateRecordToKick}
-              updateRecordToPrev={updateRecordToPrev}
-              updateRecordToOpen={updateRecordToOpen}
-              clearUnnecessaryRecords={clearUnnecessaryRecords}
-              /> */}
             {showSection("information")
               ? [
                   <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>

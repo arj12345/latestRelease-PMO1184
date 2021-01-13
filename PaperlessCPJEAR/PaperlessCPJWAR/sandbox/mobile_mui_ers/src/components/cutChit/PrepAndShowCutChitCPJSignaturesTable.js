@@ -112,7 +112,7 @@ const getOQEDetails = signature => {
   );
 };
 
-const prepareRows = (signaturesMap, prevKickComment2) => {
+const prepareRows = (signaturesMap) => {
   let signatureRows = [];
 
   // console.log("MAP: " + signaturesMap));
@@ -178,7 +178,6 @@ const convertUTCDateToLocalDate = date => {
 
 const PrepAndShowCutChitCPJSignaturesTable = ({
   signatures,
-  updateRecordToKick,
   updateRecordToPrev,
   clearUnnecessaryRecords
 }) => {
@@ -194,7 +193,6 @@ const PrepAndShowCutChitCPJSignaturesTable = ({
         sortable={false}
         searchable={false}
         showToolBar={false}
-        updateRecordToKick={updateRecordToKick}
         updateRecordToPrev={updateRecordToPrev}
         clearUnnecessaryRecords={clearUnnecessaryRecords}
       />

@@ -222,6 +222,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
             info={propsData.Info}
             comments={propsData.comments}
             weldProcedures={propsData.weldProcedures}
+            ebGatherAllData={propsData.ebGatherAllData}
           />
         ) : null}
 

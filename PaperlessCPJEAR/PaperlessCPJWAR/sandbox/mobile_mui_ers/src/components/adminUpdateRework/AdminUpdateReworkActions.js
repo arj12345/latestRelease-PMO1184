@@ -101,7 +101,6 @@ const AdminUpdateReworkActions = ({
       menuItems.push(<MenuItem value={DEFAULT_SELECT}>Select</MenuItem>);
       menuItems.push(<MenuItem value={KICK_VALUE}>Kick</MenuItem>);
       menuItems.push(<MenuItem value={OPEN_VALUE}>Open</MenuItem>);
-      menuItems.push(<MenuItem value={PREV_VALUE}>Prev</MenuItem>);//TESTING PURPOSES
     } else if (rowData.signType === "K" || rowData.xrefSeq === previousSeq) {
       menuItems.push(<MenuItem value={DEFAULT_SELECT}>Select</MenuItem>);
       menuItems.push(<MenuItem value={PREV_VALUE}>Prev</MenuItem>);

@@ -383,27 +383,27 @@ const changeReasonList = "Deprogress Joint, Other";
           <Grid container spacing={3}>
                   <Grid item xs={6}>
                     <CutChitDropDown
-                      id={"CC_PROCESS_DD"}
+                      id={"AUR_PROCESS_DD"}
                       title={"Process"}
                       dropdownList={processDropDownList}
-                      maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      maxNumberCharacters="10" 
                       disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                     />
                   </Grid>
                   <Grid item xs={6}>
                     <CutChitDropDown
-                      id={"CC_DEFICIENCY_DD"}
+                      id={"AUR_DEFICIENCY_DD"}
                       title={"Deficiency"}
                       dropdownList={deficiencyDropDownList}
-                      maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      maxNumberCharacters="10" 
                       disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                     />
                   </Grid>
                   <Grid item xs={12}>
                     <CutChitDropDown
-                      id={"CC_CHANGEREASON_DD"}
+                      id={"AUR_CHANGEREASON_DD"}
                       title={"Enter reason for change"}
-                      maxNumberCharacters="40" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      maxNumberCharacters="40" 
                       textFieldRows={2}
                       disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                     />

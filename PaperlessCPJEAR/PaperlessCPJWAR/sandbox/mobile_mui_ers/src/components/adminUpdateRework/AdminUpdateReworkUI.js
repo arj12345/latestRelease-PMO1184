@@ -12,8 +12,14 @@ import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
 import React, { useState } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import AdminUpdateReworkSignatures from "./AdminUpdateReworkSignatures";
-import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitPrevsAndKicks";
+import ReviewAndSubmitPrevsAndKicksRework from "./ReviewAndSubmitPrevsAndKicksRework";
 import notify, { ERROR } from "../alerts/notifier";
+import TextField from "@material-ui/core/TextField";
+import RoutingsSummary from "../routings/RoutingsSummary";
+import CutChitDropDown from "../cutChit/CutChitDropDown";
+import ExpansionPanel from "@material-ui/core/ExpansionPanel";
+import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -46,22 +52,36 @@ const AdminUpdateReworkUI = ({
   xrefSequence,
   processType,
   currentRouting,
+  nextJob,
   handleSubmit,
   userInfo,
   info,
   comments,
   weldProcedures,
-  joint
+  joint,
+  routingsSummary
 }) => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
+  const [fullListOfRecords, setFullListOfRecords] = React.useState([]);
   const [kickedRecords, setKickRecords] = React.useState([]);
   const [prevRecords, setPrevRecords] = React.useState([]);
+  const [openRecord, setOpenRecord] = React.useState(null);
+  const [comment, setComment] = React.useState("");
 
   const [section, setSection] = React.useState(() => []);
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
   const [validated, setValidate] = React.useState(false);
 
+  const processDropDownList =
+  "1 - DESIGN, 2 - PLANNING, 3 - MATERIAL, 4 - MACHINING, 5 - WELD, 6 - RECORD ENTRY ERROR, 7 - FABRICATION ERROR, 8 - INSTALLATION ERROR, 9 - OTHER";
+
+const deficiencyDropDownList =
+  "A - ACCESS, B - OFF LOCATION, C - ORIENTATION, D - FAIRNESS/ALIGNMENT, E- CLEARANCE, F - SEQUENCE, G - DISTORTION, H - SIZE, I - TOLERANCE, J - VIOLATE SOLD NDT, K - TEST FAILURE, L - LOST, M - DAMAGED, N - VENDOR/GFE, O - OTHER";
+
+const changeReasonList = "Deprogress Joint, Other";
+  //console.log(kickedRecords)
+  //console.log(fullListOfRecords)
   const handleFormat = (event, newSection) => {
     // console.log(newSection);
     setSection(newSection);
@@ -94,8 +114,10 @@ const AdminUpdateReworkUI = ({
     // setKickRecords(updatedKickList);
 
     const existingPrevRecord = prevRecords.filter(
-      prevRecord => prevRecord[0].record.key === rowData[0].record.key
+      prevRecord => prevRecord.key === rowData.key
     );
+
+    
 
     //If a existing Kick Record already exists skip this part.
     existingPrevRecord.length === 0
@@ -103,40 +125,125 @@ const AdminUpdateReworkUI = ({
       : null;
   };
 
-  const updateRecordToKick = rowData => {
+  const updateRecordToKick = (rows, rowData) => {
+    //With Admin Update Rework, if a record is kicked, we need to kick
+    //All records before it as well
+    console.log(rowData)
+
     console.log("Existing Kick Record?=" + kickedRecords);
     
-    console.log("Kick Comments=" + rowData[0].cm);
+    //console.log("Kick Comments=" + rowData[0].cm);
 
+    //console.log("ROWS: " + rows)
     // setKickRecords([...kickedRecords, rowData])
 
-    const existingKickRecord = kickedRecords.filter(
-      kickRecord => kickRecord[0].record.key === rowData[0].record.key
-    );
+    //let index;
+    
+    let signature;
 
-    //If a existing Kick Record already exists skip this part.
-    existingKickRecord.length === 0
-      ? setKickRecords([...kickedRecords, rowData])
-      : null;
+    // for(row in rows){
+    //   if(row[0].record.key===rowData[0].record.key){
+    //     index = row[0].record.key;
+    //   }
+    // }
+
+    for(signature in rows){
+
+      // console.log(rows[signature])
+      // console.log(rows[signature].key)
+      // console.log(rowData.key)
+
+      if(rows[signature].key>=rowData.key){
+        
+        //recordWithComment = [{ record: rows[signature], cm: rowData[0].cm }]
+
+        kickedRecords.push(rows[signature])
+      }
+
+    }
+
+    // const existingKickRecord = kickedRecords.filter(
+    //   kickRecord => kickRecord[0].record.key === rowData[0].record.key
+    // );
+
+    // //If a existing Kick Record already exists skip this part.
+    // existingKickRecord.length === 0
+    //   ? setKickRecords([...kickedRecords, rowData])
+    //   : null;
   };
 
-  const clearUnnecessaryRecords = rowData => {
-    //Remove or filter out this record if it is in the  prevs list
-    const updatedPrevList = prevRecords.filter(
-      prevRecord => prevRecord[0].record.key !== rowData[0].record.key
-    );
+  const updateRecordToOpen = (rows, rowData) =>{
+    let signature;
 
-    setPrevRecords(updatedPrevList);
+    // for(row in rows){
+    //   if(row[0].record.key===rowData[0].record.key){
+    //     index = row[0].record.key;
+    //   }
+    // }
+
+    for(signature in rows){
+
+      // console.log(rows[signature])
+      // console.log(rows[signature].key)
+      // console.log(rowData.key)
+
+      if(rows[signature].key===rowData.key){
+        
+        //recordWithComment = [{ record: rows[signature], cm: rowData[0].cm }]
+
+        setOpenRecord(rows[signature])
+      }
+
+      if(rows[signature].key>rowData.key){
+        
+        //recordWithComment = [{ record: rows[signature], cm: rowData[0].cm }]
+
+        kickedRecords.push(rows[signature])
+      }
+
+    }
+  }
+
+  const clearUnnecessaryRecords = (rowData,choice) => {
+    //Remove or filter out this record if it is in the  prevs list
+    // const updatedPrevList = prevRecords.filter(
+    //   prevRecord => prevRecord[0].record.key !== rowData[0].record.key
+    // );
+
+    // setPrevRecords(updatedPrevList);
 
     //Remove or filter out this record if it is in the  kicks list
-    const updatedKickList = kickedRecords.filter(
+    // const updatedKickList = kickedRecords.filter(
 
-      kickRecord =>(
-        kickRecord[0].record.key !== rowData[0].record.key
-      ) 
-    );
+    //   kickRecord =>(
+    //     kickRecord[0].record.key !== rowData[0].record.key
+    //   ) 
+    // );
 
-    setKickRecords(updatedKickList);
+    
+
+    if(choice==="KICK" || choice==="OPEN"){
+      while(prevRecords.length>0){
+        prevRecords.pop();
+      }
+    }
+    else{
+      //Remove or filter out this record if it is in the  prevs list
+      const updatedPrevList = prevRecords.filter(
+      prevRecord => prevRecord.key !== rowData.key
+      );
+
+      setPrevRecords(updatedPrevList);
+    }
+
+    while(kickedRecords.length>0){
+      kickedRecords.pop();
+    }
+
+    if(openRecord){
+      setOpenRecord(null)
+    }
+    //setKickRecords(updatedKickList);
 
   };
 
@@ -167,6 +274,20 @@ const AdminUpdateReworkUI = ({
 
     setOpen(false);
   };
+
+  const handleChangeComment = event => {
+    setComment(event.target.value)
+  }
+
+  const getPreviousSequence = () =>{
+    const currentSeqInt = parseInt(xrefSequence)
+
+    const prevSequence = currentSeqInt - 1
+
+    const seqString = "0" + prevSequence
+
+    return seqString
+  }
 
   return (
     <>
@@ -214,10 +335,84 @@ const AdminUpdateReworkUI = ({
           style={{ font: "18px", color: "#6D80B6" }}
           id="form-dialog-title"
         >
-          Welcome {userInfo.givenname} to Admin Update Rework ({xref}/
-          {xrefSequence}/{processType}) Current Routing: {currentRouting}
+          <Typography variant="h5" align="center">
+              Welcome {userInfo.givenname} to ADMIN UPDATE REWORK
+            </Typography>
+            <Typography variant="h6" align="center">
+              {xref} Sequence {xrefSequence}
+            </Typography>
+            <Typography variant="h6" align="center">
+              Current Routing: {currentRouting ? currentRouting : nextJob}
+            </Typography>
+
+            <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
+              <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+                {/* <Typography variant="b1">Minimize Control Area</Typography> */}
+              </ExpansionPanelSummary>
+
+              <Container
+                maxWidth="md"
+                style={{
+                  // backgroundColor: "#b2bec3",
+                  // backgroundColor: "#dfe6e9",  //City Lights
+                  paddingTop: "10px",
+                  paddingBottom: "10px",
+                  marginTop: "5px",
+                  borderStyle: "dotted"
+                }}
+              >
+        <Typography variant="h6" align="center">
+        <ToggleButtonGroup
+          value={section}
+          onChange={handleFormat}
+          aria-label="text formatting"
+        >
+          <ToggleButton value="information" aria-label="information">
+            {/* <FormatBoldIcon />*/}
+            Information
+          </ToggleButton>
+          <ToggleButton value="comments" aria-label="comments">
+            Comments
+          </ToggleButton>
+          <ToggleButton value="weldProcedures" aria-label="weldProcedures">
+            Weld Procedures
+          </ToggleButton>
+        </ToggleButtonGroup>
+        </Typography>
+
+          <Grid container spacing={3}>
+                  <Grid item xs={6}>
+                    <CutChitDropDown
+                      id={"CC_PROCESS_DD"}
+                      title={"Process"}
+                      dropdownList={processDropDownList}
+                      maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                    />
+                  </Grid>
+                  <Grid item xs={6}>
+                    <CutChitDropDown
+                      id={"CC_DEFICIENCY_DD"}
+                      title={"Deficiency"}
+                      dropdownList={deficiencyDropDownList}
+                      maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                    />
+                  </Grid>
+                  <Grid item xs={12}>
+                    <CutChitDropDown
+                      id={"CC_CHANGEREASON_DD"}
+                      title={"Enter reason for change"}
+                      maxNumberCharacters="40" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      textFieldRows={2}
+                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                    />
+                  </Grid>
+                </Grid>
+                </Container>
+            </ExpansionPanel>
           <DialogActions>
-            <ReviewAndSubmitPrevsAndKicks
+            <ReviewAndSubmitPrevsAndKicksRework
               xref={xref}
               // getKickRecords={getKickRecords}
               // getPrevRecords={getPrevRecords}
@@ -226,6 +421,9 @@ const AdminUpdateReworkUI = ({
               handleClose={handleClose}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
+              comment={comment}
+              fullListOfRecords={fullListOfRecords}
+              previousSeq={getPreviousSequence()}
             />
             <Button
               onClick={handleClose}
@@ -243,32 +441,31 @@ const AdminUpdateReworkUI = ({
         </DialogTitle>
         <Divider style={{ font: "18px", color: "#6D80B6" }} />
 
-        <ToggleButtonGroup
-          value={section}
-          onChange={handleFormat}
-          aria-label="text formatting"
-        >
-          <ToggleButton value="information" aria-label="information">
-            {/* <FormatBoldIcon />*/}
-            Information
-          </ToggleButton>
-          <ToggleButton value="comments" aria-label="comments">
-            Comments
-          </ToggleButton>
-          <ToggleButton value="weldProcedures" aria-label="weldProcedures">
-            Weld Procedures
-          </ToggleButton>
-        </ToggleButtonGroup>
         <DialogContent className={classes.root}>
-          <AdminUpdateReworkSignatures
-            xref={xref}
-            xrefSequence={xrefSequence}
-            processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
-            updateRecordToKick={updateRecordToKick}
-            updateRecordToPrev={updateRecordToPrev}
-            clearUnnecessaryRecords={clearUnnecessaryRecords}
-          />
-
+            <Grid container spacing={3}>
+              <Grid item xs={3}>
+                <>
+                  {routingsSummary ? (
+                    <RoutingsSummary routingsSummary={routingsSummary} />
+                  ) : null}
+                </>
+              </Grid>
+              <Grid item xs={9}>
+              <AdminUpdateReworkSignatures
+                xref={xref}
+                xrefSequence={xrefSequence}
+                processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                updateRecordToKick={updateRecordToKick}
+                updateRecordToPrev={updateRecordToPrev}
+                updateRecordToOpen={updateRecordToOpen}
+                clearUnnecessaryRecords={clearUnnecessaryRecords}
+                kickedRecords={kickedRecords}
+                openRecord={openRecord}
+                setFullListOfRecords={setFullListOfRecords}
+                previousSeq={getPreviousSequence()}
+              />
+              </Grid>
+            </Grid>
           {/* <leadTrade>904</leadTrade>
 <order>XJ415810</order>
 <parentPart>H7833102-A1</parentPart>

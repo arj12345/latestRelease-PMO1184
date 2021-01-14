@@ -1,5 +1,5 @@
-import React from "react";
-import AdminUpdateTable from "./AdminUpdateTable";
+import React, { useEffect } from "react";
+import AdminUpdateReworkTable from "./AdminUpdateReworkTable";
 import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 
@@ -180,13 +180,24 @@ const PrepAndShowAdminUpdateReworkTable = ({
   signatures,
   updateRecordToKick,
   updateRecordToPrev,
-  clearUnnecessaryRecords
+  updateRecordToOpen,
+  clearUnnecessaryRecords,
+  kickedRecords,
+  openRecord,
+  setFullListOfRecords,
+  previousSeq
 }) => {
   const rows = prepareRows(signatures);
 
+  // Use effect with its second parameter being [] acts the same as componentDidMount in class components
+  useEffect(() => {
+    setFullListOfRecords(rows);
+  }, []);
+ 
+
   return (
     <>
-      <AdminUpdateTable
+      <AdminUpdateReworkTable
         tableTitle="Signatures"
         header={signaturesTableHeader}
         rows={rows}
@@ -196,7 +207,11 @@ const PrepAndShowAdminUpdateReworkTable = ({
         showToolBar={false}
         updateRecordToKick={updateRecordToKick}
         updateRecordToPrev={updateRecordToPrev}
+        updateRecordToOpen={updateRecordToOpen}
         clearUnnecessaryRecords={clearUnnecessaryRecords}
+        kickedRecords={kickedRecords}
+        openRecord={openRecord}
+        previousSeq={previousSeq}
       />
     </>
   );

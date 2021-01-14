@@ -8,7 +8,7 @@ import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
 import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING } from "../../Constants";
 import AdminUpdateUI from "../adminUpdate/AdminUpdateUI";
-import AdminUpdateReworkUI from "../adminUpdate/AdminUpdateReworkUI";
+import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR } from "../alerts/notifier";
 import CPJJoint from "./CPJJoint";
@@ -129,12 +129,14 @@ const AdminSpeedDial = ({
               xrefSequence={xrefSequence}
               processType={processType}
               currentRouting={currentRoutingCPJ}
+              nextJob={nextJob}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
               info={info}
               comments={comments}
               weldProcedures={weldProcedures}
               joint={joint}
+              routingsSummary={ebGatherAllData ? ebGatherAllData.routingsSummary : null}
             />
           ),
           name: "Admin Update Rework",
@@ -169,12 +171,14 @@ const AdminSpeedDial = ({
               xrefSequence={xrefSequence}
               processType={processType}
               currentRouting={currentRoutingCPJ}
+              nextJob={nextJob}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
               info={info}
               comments={comments}
               weldProcedures={weldProcedures}
               joint={joint}
+              routingsSummary={ebGatherAllData ? ebGatherAllData.routingsSummary : null}
             />
           ),
           name: "Admin Update Rework",
@@ -208,12 +212,14 @@ const AdminSpeedDial = ({
               xrefSequence={xrefSequence}
               processType={processType}
               currentRouting={currentRoutingCPJ}
+              nextJob={nextJob}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
               info={info}
               comments={comments}
               weldProcedures={weldProcedures}
               joint={joint}
+              routingsSummary={ebGatherAllData ? ebGatherAllData.routingsSummary : null}
             />
           ),
           name: "Admin Update Rework",

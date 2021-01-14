@@ -37,13 +37,10 @@ const CutChitCPJActions = ({
 
   const handleChange = event => {
 
-    // console.log(
-    //   `Setting data on row ${rowData.key} Routing Type: ${rowData.routingTypeRaw}`
-    // );
-    setSelection(event.target.value);
-
-    const choice = event.target.value;
+    const choice = event.target.value ? event.target.value : OPEN_VALUE;
     console.log(choice);
+
+    setSelection(choice);
 
     if (choice === PREV_VALUE) {
       updateRecordToPrev(recordWithComment);

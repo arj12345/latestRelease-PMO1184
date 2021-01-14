@@ -64,6 +64,7 @@ const getFillersFormattedList = fillers => {
 };
 
 const oneAURecord = (
+  index,
   record,
   prevKickComment,
   userID,
@@ -134,6 +135,7 @@ const initPrevAndKickRecordsPayload = (
     // );
     allRecords.push(
       oneAURecord(
+        index,
         prevRecord[0].record,
         prevRecord[0].cm,
         userID,

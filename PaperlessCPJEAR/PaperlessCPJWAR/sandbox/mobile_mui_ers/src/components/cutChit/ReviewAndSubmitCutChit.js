@@ -54,6 +54,73 @@ const ReviewAndSubmitCutChit = ({
 
   const numberOfPrevRecords = prevRecords.length;
 
+  const OPEN = "OPEN";
+  const PREV = "PREV";
+
+  const invalidOpenPrevOrdering = () => {
+    // console.log("Signatures length in CC Table: " + signatures.length);
+    // console.log("Signatures : " + JSON.stringify(signatures));
+
+    if (numberOfPrevRecords === 0) {
+      //Nothing was PREVd and everything is left open. OK
+      return false;
+    } else if (signatures.length === numberOfPrevRecords) {
+      //Everything was PREVd. OK
+      return false;
+    } else {
+      let invalidConditionFound = false;
+
+      let firstOpenFound = false;
+      let firstPrevFound = false;
+      let lastAction = "";
+
+      for (const signature of signatures) {
+        if (!firstOpenFound && !firstPrevFound) {
+          if (isRoutingOpen(signature.signature.routingType)) {
+            firstOpenFound = true;
+          } else {
+            firstPrevFound = true;
+          }
+        }
+
+        if (firstOpenFound && firstPrevFound) {
+          //If both have been found then we need to make sure that the next routing Type will always match the last.
+
+          // console.log(
+          //   "BOTH OPEN and PREVs found. last ACTION check =" + lastAction
+          // );
+          if (isRoutingOpen(signature.signature.routingType)) {
+            if (lastAction !== OPEN) {
+              invalidConditionFound = true;
+            }
+          } else {
+            if (lastAction !== PREV) {
+              invalidConditionFound = true;
+            }
+          }
+        } else if (firstOpenFound && !firstPrevFound) {
+          if (isRoutingOpen(signature.signature.routingType)) {
+            firstOpenFound = true;
+            lastAction = OPEN;
+          } else {
+            firstPrevFound = true;
+            lastAction = PREV;
+          }
+        } else if (firstPrevFound && !firstOpenFound) {
+          if (isRoutingOpen(signature.signature.routingType)) {
+            firstOpenFound = true;
+            lastAction = OPEN;
+          } else {
+            firstPrevFound = true;
+            lastAction = PREV;
+          }
+        }
+      }
+
+      return invalidConditionFound;
+    }
+  };
+
   const isRoutingOpen = routingType => {
     let routingIsPrevd = false;
 
@@ -62,15 +129,13 @@ const ReviewAndSubmitCutChit = ({
 
       if (prevRoutingType === routingType) {
         routingIsPrevd = true;
-        console.log("PREV match found");
+        // console.log("PREV match found");
       }
     });
 
     if (routingIsPrevd) {
-      console.log("Returning FALSE");
       return false;
     } else {
-      console.log("Returning TRUE");
       return true; //If all the selected PREVs have been checked and no match was found then this is a OPEN routing.
     }
   };
@@ -83,13 +148,13 @@ const ReviewAndSubmitCutChit = ({
     } else {
       //If PREVS were all selected then the next open routing after the CC process should be the same as
       // the current sequence.
-      let openRoutingType = currentRouting ;
+      let openRoutingType = currentRouting;
 
       for (const signature of signatures) {
-        console.log(
-          "Checking to see if this is OPEN Routing: " +
-            signature.signature.routingType
-        );
+        // console.log(
+        //   "Checking to see if this is OPEN Routing: " +
+        //     signature.signature.routingType
+        // );
 
         if (isRoutingOpen(signature.signature.routingType)) {
           openRoutingType = signature.signature.routingType;
@@ -104,10 +169,10 @@ const ReviewAndSubmitCutChit = ({
   const handleClickOpen = () => {
     setPreviewOn(true);
 
-    console.log(signatures);
+    // console.log(signatures);
 
     const openRouting = getFirstOpenRouting();
-    console.log("Cut CHIT OPEN Routing:" + openRouting);
+    // console.log("Cut CHIT OPEN Routing:" + openRouting);
 
     setCutChitRouting(openRouting);
 
@@ -120,12 +185,39 @@ const ReviewAndSubmitCutChit = ({
   };
 
   const handleCloseReviewSubmitPage = () => {
-    setPreviewOn(false);
-
     setOpen(false);
+    // setPreviewOn(false);
   };
 
-  const showSummary = () => {
+  const showExecuteButton = () => {
+    let disableExecuteButton = false;
+
+    if (
+      process.length === 0 ||
+      deficiency.length === 0 ||
+      changeReason.length === 0
+    ) {
+      disableExecuteButton = true;
+    } else if (invalidOpenPrevOrdering()) {
+      disableExecuteButton = true;
+    } else {
+      disableExecuteButton = false;
+    }
+
+    return (
+      <>
+        <Button
+          onClick={executeKickAndPrevSigns}
+          disabled={disableExecuteButton}
+          color="primary"
+        >
+          Execute
+        </Button>
+      </>
+    );
+  };
+
+  const showDetails = () => {
     return (
       <div>
         <Typography
@@ -151,6 +243,67 @@ const ReviewAndSubmitCutChit = ({
         </Typography>
       </div>
     );
+  };
+
+  const showOutOfOrderErrorMessage = () => {
+    return (
+      <>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          Selected PREVs must be in proper order.
+        </Typography>
+      </>
+    );
+  };
+
+  const showMissingInputErrorMessage = () => {
+    return (
+      <>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {process.length === 0 ? "*Process field cannot be empty." : null}
+        </Typography>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {deficiency.length === 0 ? "*Deficiency field cannot be empty" : null}
+        </Typography>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {changeReason.length === 0
+            ? "*Change Reason field cannot be empty"
+            : null}
+        </Typography>
+      </>
+    );
+  };
+
+  const showSummary = () => {
+    // console.log("Process=" + process)
+    // console.log("length=" + process.length)
+    // console.log("deficiency=" + deficiency)
+    // console.log("length=" + deficiency.length)
+    // console.log("changeReason=" + changeReason)
+    // console.log("length=" + changeReason.length)
+
+    if (
+      process.length === 0 ||
+      deficiency.length === 0 ||
+      changeReason.length === 0
+    ) {
+      return showMissingInputErrorMessage();
+    } else if (invalidOpenPrevOrdering()) {
+      return showOutOfOrderErrorMessage();
+    } else {
+      return showDetails();
+    }
   };
 
   const showPrevDetails = () => {
@@ -179,7 +332,8 @@ const ReviewAndSubmitCutChit = ({
           variant="body2"
           style={{ paddingLeft: "20px" }}
         >
-          {prevRecord[0].record.key} -> {prevRecord[0].record.routingTypeRaw}
+          {prevRecord[0].record.routingTypeRaw}
+          {/* {prevRecord[0].record.key} -> {prevRecord[0].record.routingTypeRaw} */}
           {/* {prevRecord[0].record.signatureID} */}
         </Typography>
       );
@@ -229,11 +383,11 @@ const ReviewAndSubmitCutChit = ({
     setLoadingAction(true);
 
     //Show Prev Records
-    prevRecords.map((prevRecord, index) => {
-      console.log(
-        `PREV: ${prevRecord[0].record.signatureID} , ${prevRecord[0].record.xrefId} ,  ${prevRecord[0].record.xrefSeq},  ${prevRecord[0].record.routingTypeRaw}, ${prevRecord[0].record.dateTime} ${prevRecord[0].record.oqes}`
-      );
-    });
+    // prevRecords.map((prevRecord, index) => {
+    //   console.log(
+    //     `PREV: ${prevRecord[0].record.signatureID} , ${prevRecord[0].record.xrefId} ,  ${prevRecord[0].record.xrefSeq},  ${prevRecord[0].record.routingTypeRaw}, ${prevRecord[0].record.dateTime} ${prevRecord[0].record.oqes}`
+    //   );
+    // });
 
     const cutChit = new CutChitSignService(
       xref,
@@ -282,16 +436,13 @@ const ReviewAndSubmitCutChit = ({
         >
           <DialogContent>
             {previewOn ? showSummary() : null}
-            {previewOn ? showOpenDetails() : null}
             {previewOn ? showPrevDetails() : null}
           </DialogContent>
           <DialogActions>
             <Button onClick={handleCloseReviewSubmitPage} color="primary">
               Cancel
             </Button>
-            <Button onClick={executeKickAndPrevSigns} color="primary">
-              Execute
-            </Button>
+            {showExecuteButton()}
           </DialogActions>
         </Dialog>
       )}

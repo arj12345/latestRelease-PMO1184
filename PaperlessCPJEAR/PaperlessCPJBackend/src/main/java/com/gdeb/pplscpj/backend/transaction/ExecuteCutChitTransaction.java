@@ -26,6 +26,7 @@ import com.gdeb.pplscpj.db.model.RoutingsDB;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.google.common.collect.Lists;
 import com.google.gson.JsonElement;
 
 public class ExecuteCutChitTransaction extends Transaction {
@@ -70,13 +71,17 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();
 
+		// The below list will be used to store all the routings that were passed in as
+		// being PREV'd. This list will be used
+		// to validate and set the correct statuses in the Routings Summary
+		// initialization.
+		List<String> prevsListForRoutingsSummaryCheck = Lists.newArrayList();
+
 		System.out.println("CUT CHIT -> Number of PREVs " + signWithOqesAndFillersList.size());
 		System.out
 				.println("CUT CHIT -> XREF " + xrefId + " Sequence " + xrefSeq + " CC Open Routing " + cutChitRouting);
 
 		for (SignWithOqesRequestJson signWithOqesAndFillers : signWithOqesAndFillersList) {
-
-			boolean isFirstKick = false;
 
 			String signatureProcessType = signWithOqesAndFillers.getProcessType();
 			String signatureJointNumber = signWithOqesAndFillers.getJointNumber();
@@ -93,9 +98,11 @@ public class ExecuteCutChitTransaction extends Transaction {
 			String xrefSequence = routingSignature.getXrefSeq();
 			Integer nextSequence = Integer.parseInt(xrefSequence) + 1;
 
-			System.out.println(routingType);
-			System.out.println("XREF Seq: " + xrefSequence);
-			System.out.println("XREF Next Seq: " + nextSequence);
+			prevsListForRoutingsSummaryCheck.add(routingType);
+
+//			System.out.println(routingType);
+//			System.out.println("XREF Seq: " + xrefSequence);
+//			System.out.println("XREF Next Seq: " + nextSequence);
 
 			JsonElement routingSignatureElement = Chason.convert(routingSignature);
 			RoutingSignature routingSignatureJpa = Chason.convert(em, RoutingSignature.class, routingSignatureElement);
@@ -156,10 +163,12 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 		}
 
-		//Only initialize routings summary records on the new sequence if we have a proper OPEN routing.  If the UI passes in NOT ISSUED then 
-		// routings summary records should not be created until the user Initializes the JOINT gain in the UI.
+		// Only initialize routings summary records on the new sequence if we have a
+		// proper OPEN routing. If the UI passes in NOT ISSUED then
+		// routings summary records should not be created until the user Initializes the
+		// JOINT gain in the UI.
 		if (!cutChitRouting.equals("NOT ISSUED")) {
-			initRoutingSummary(xrefId, nextSequenceI);
+			initRoutingSummary(xrefId, nextSequenceI, cutChitRouting, prevsListForRoutingsSummaryCheck);
 		}
 
 		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O");
@@ -217,7 +226,8 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 	}
 
-	public void initRoutingSummary(String xrefId, Integer nextSequenceI) {
+	public void initRoutingSummary(String xrefId, Integer nextSequenceI, String cutChitRouting,
+			List<String> prevsListForRoutingsSummaryCheck) {
 
 		String paddedNextSequence = nextSequenceI.toString();
 
@@ -228,7 +238,8 @@ public class ExecuteCutChitTransaction extends Transaction {
 			paddedNextSequence = df.format(nextSequenceI);
 		}
 
-		System.out.println("Cut Chit INitializing Routings Summary Test");
+		System.out.println("Cut Chit Init Routings Summary Records.");
+		System.out.println(prevsListForRoutingsSummaryCheck.toString());
 
 		JsonElement json = null;
 
@@ -264,10 +275,10 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 				String currentRoutingFlag = "N"; // Defaulted to No
 
-//				if (initRoutingType.equals(routingType.getRouting_type())) {
-//					currentRoutingFlag = "Y"; // Set this Routing to be current routing type if being initialize and
-//												// coming from State Transition table.
-//				}
+				if (cutChitRouting.equals(routingType.getRouting_type())) {
+					currentRoutingFlag = "Y"; // Set this Routing to be current routing type if being initialize and
+												// coming from State Transition table.
+				}
 
 				RoutingsSummaryPK recordPK = new RoutingsSummaryPK();
 				RoutingsSummary record = new RoutingsSummary();
@@ -285,20 +296,25 @@ public class ExecuteCutChitTransaction extends Transaction {
 													// routing types for this type of joint
 				record.setId(recordPK);
 
-				// Set additional data for routing summary record, can be updated through update
-				// service
-				record.setStatus("O");
+				// Set additional data for routing summary record, can be updated through update service
+				if (prevsListForRoutingsSummaryCheck.contains(routing)) {
+					record.setStatus("p");  //If this routing was PREV'd by the user then we need to set status to P for new sequence.
+
+				} else {
+					record.setStatus("O");
+				}
 				record.setCurrentRouting(currentRoutingFlag);
 				record.setDisplayOrder(displayOrder);
 				record.setDetails(routingType.getDisplay_name());
 				record.setCreationDate(new Timestamp(new Date().getTime()));
 				record.setHull("");
 
-				// For P2 Joints the below five routings are defined as initially optional. Do
+				// For P2 Joints on Cut Chit the below five routings are defined as initially
+				// optional. Do
 				// not activate them until they become routings based on user oqe entries and
 				// state transition
-				if (routing.equalsIgnoreCase("REFIT") || routing.equalsIgnoreCase("GRADE A")
-						|| routing.equalsIgnoreCase("BUDDY CHECK") || routing.equalsIgnoreCase("REMOVE INDICATIONS")
+				if (routing.equalsIgnoreCase("GRADE A") || routing.equalsIgnoreCase("BUDDY CHECK")
+						|| routing.equalsIgnoreCase("REMOVE INDICATIONS")
 						|| routing.equalsIgnoreCase("UNSAT CORRECTED")) {
 					record.setActivated("N");
 				} else {

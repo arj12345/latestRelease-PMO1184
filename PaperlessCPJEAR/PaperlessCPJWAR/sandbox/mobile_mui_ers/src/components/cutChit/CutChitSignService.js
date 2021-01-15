@@ -287,10 +287,10 @@ export default class CutChitSignService {
       .then(
         response => {
           if (response.data.success) {
-            notify(response.data.message, SUCCESS);
+            // notify(response.data.message, SUCCESS);
 
-            this.handleClose();
-            this.handleSubmit(this.xref);
+            // this.handleClose();
+            // this.handleSubmit(this.xref);
             displaySuccessfulResults(response);
             this.setLoadingAction(false);
 
@@ -300,7 +300,7 @@ export default class CutChitSignService {
         },
         error => {
           displayErrors(error);
-          notify(error.toString(), ERROR);
+          notify("Cut Chit CPJ Service Failed | " + error.toString(), ERROR);
           this.handleClose();
           this.handleSubmit(this.xref);
           this.setLoadingAction(false);

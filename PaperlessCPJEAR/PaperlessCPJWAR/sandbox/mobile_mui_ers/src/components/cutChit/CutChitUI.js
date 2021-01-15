@@ -182,8 +182,6 @@ const CutChitUI = ({
           <DialogContent>
             <LinearProgress />
             Validating Cut Chit Access.... {pendingSignatures.length}
-            <CircularProgress color="secondary" />
-            <LinearProgress color="secondary" />
           </DialogContent>
         </Dialog>
       ) : (

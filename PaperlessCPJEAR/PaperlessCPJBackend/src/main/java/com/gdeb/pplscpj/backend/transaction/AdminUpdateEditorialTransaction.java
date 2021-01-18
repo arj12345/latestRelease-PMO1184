@@ -89,6 +89,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			String routingType = routingSignature.getRoutingType();
 			String userName = routingSignature.getUsername();
 			String badge = routingSignature.getBadge();
+			BigDecimal subRoute = routingSignature.getSubRoute();
 			
 			System.out.println(routingType);
 			
@@ -122,6 +123,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			routingSignatureJpa.setChangeNumber(changeNumber);
 			
 			routingSignatureJpa.setAdminSignType("Editorial");
+			routingSignatureJpa.setSubRoute(subRoute);
 			
 			setKickedFlagOnOriginalSignature(signType, signatureId, dateTime);
 			

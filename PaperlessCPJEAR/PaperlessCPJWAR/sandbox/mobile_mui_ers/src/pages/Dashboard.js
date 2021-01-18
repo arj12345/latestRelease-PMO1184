@@ -23,7 +23,9 @@ import SignFAB from "../components/sign/SignFAB";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import NewsAlerts from "../components/importantInfo/NewsAlerts";
-import { P2 } from "../Constants";
+import { P2, P2_FINAL_NDT } from "../Constants";
+import notify, { ERROR }from "../components/alerts/notifier";
+
 
 export default function Dashboard({ xref, propsData, handleSubmit }) {
   // console.log(propsData);
@@ -49,9 +51,42 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
     handleSubmit(xref);
   }, []);
 
+  const notWorkActivitySignAuthorized = () => {
+    
+    //For P2 this validation is only needed for FINAL NDT routing
+    if (propsData.currentRoutingCPJ === P2_FINAL_NDT) {
+      if (propsData.workActivityQuals) {
+
+        const waq = propsData.workActivityQuals;
+        //First check if this user does not exist in the PQS DB.
+        const badge = waq.isqualifiedoutput
+          ? waq.isqualifiedoutput.inputbadge
+          : null;
+
+        if (badge === null) {
+          return true;
+        } else {
+          const isQualified = waq.isqualifiedoutput.isqualifiedlist[0]
+            ? waq.isqualifiedoutput.isqualifiedlist[0].isqualified
+            : null;
+
+          if (!isQualified) {
+            return true;
+          }
+        }
+      }
+    }
+
+    return false;
+  };
+
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
-    setOpenSignDrawer(!drawerState); //toggle
+    if(notWorkActivitySignAuthorized()){
+        notify("You are not work activity authorized. Verify PQS DB account.", ERROR)
+    }else{
+      setOpenSignDrawer(!drawerState); //toggle
+    }
   };
 
   if (propsData.errorOnXREFSearch) {
@@ -97,10 +132,6 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               maxWidth={false}
               style={{ marginRight: "40px" }}
             >
-              <NewsAlerts
-                currentRouting={propsData.currentRoutingCPJ}
-                workActivityQuals={propsData.workActivityQuals}
-              />
               <Grid container spacing={3}>
                 <Grid item xs={3}>
                   <>
@@ -201,7 +232,6 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
           <SignFAB
             openCloseSignDrawer={openCloseSignDrawer}
             currentRoutingCPJ={propsData.currentRoutingCPJ}
-            workActivityQuals={propsData.workActivityQuals}
           />
         ) : null}
 

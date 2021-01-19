@@ -9,7 +9,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import SupervisorAccount from "@material-ui/icons/SupervisorAccount";
 import ToggleButton from "@material-ui/lab/ToggleButton";
 import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import AdminUpdateReworkSignatures from "./AdminUpdateReworkSignatures";
 import ReviewAndSubmitPrevsAndKicksRework from "./ReviewAndSubmitPrevsAndKicksRework";
@@ -20,6 +20,7 @@ import CutChitDropDown from "../cutChit/CutChitDropDown";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import axios from "axios";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -64,10 +65,11 @@ const AdminUpdateReworkUI = ({
   const classes = useStyles();
   const [open, setOpen] = useState(false);
   const [fullListOfRecords, setFullListOfRecords] = React.useState([]);
-  const [kickedRecords, setKickRecords] = React.useState([]);
+  const [kickedRecords, setKickRecords] = React.useState([]); 
   const [prevRecords, setPrevRecords] = React.useState([]);
   const [openRecord, setOpenRecord] = React.useState(null);
   const [comment, setComment] = React.useState("");
+  const [previousSeqSignatures, setPreviousSeqSignatures] = React.useState([]);
 
   const [section, setSection] = React.useState(() => []);
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
@@ -80,6 +82,47 @@ const deficiencyDropDownList =
   "A - ACCESS, B - OFF LOCATION, C - ORIENTATION, D - FAIRNESS/ALIGNMENT, E- CLEARANCE, F - SEQUENCE, G - DISTORTION, H - SIZE, I - TOLERANCE, J - VIOLATE SOLD NDT, K - TEST FAILURE, L - LOST, M - DAMAGED, N - VENDOR/GFE, O - OTHER";
 
 const changeReasonList = "Deprogress Joint, Other";
+console.log(previousSeqSignatures)
+// Use effect with its second parameter being [] acts the same as componentDidMount in class components
+useEffect(() => {
+  const currentSeqInt = parseInt(xrefSequence)
+  if(currentSeqInt>1){
+    getPreviousSequenceSignatures();
+  }
+}, []);
+
+  const getPreviousSequenceSignatures = () =>{
+    //const prevSeq = getPreviousSequence();
+    const url = `getPreviousSeqStatus/${xref}/${xrefSequence}`;
+
+    loadWebServiceCall(url)
+  } 
+
+  const loadWebServiceCall = webServiceURL => {
+    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
+
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
+    axios
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(response => {
+        console.log(response)
+        console.log(response.data.data)
+        setPreviousSeqSignatures(response.data.data);
+      })
+      .catch(function(error) {
+        notify(error.toString(), ERROR);
+        console.log(error);
+      });
+  };
+
   //console.log(kickedRecords)
   //console.log(fullListOfRecords)
   const handleFormat = (event, newSection) => {
@@ -284,7 +327,14 @@ const changeReasonList = "Deprogress Joint, Other";
 
     const prevSequence = currentSeqInt - 1
 
-    const seqString = "0" + prevSequence
+    let seqString = ""
+
+    if(prevSequence < 10){
+      seqString = "0" + prevSequence
+    }
+    else{
+      seqString = prevSequence
+    }
 
     return seqString
   }
@@ -463,6 +513,7 @@ const changeReasonList = "Deprogress Joint, Other";
                 openRecord={openRecord}
                 setFullListOfRecords={setFullListOfRecords}
                 previousSeq={getPreviousSequence()}
+                previousSeqSignatures={previousSeqSignatures}
               />
               </Grid>
             </Grid>

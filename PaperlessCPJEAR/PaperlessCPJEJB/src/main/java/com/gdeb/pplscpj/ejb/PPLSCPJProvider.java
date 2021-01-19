@@ -20,8 +20,8 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
-import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
+import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
@@ -30,6 +30,7 @@ import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPendingSignsTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetPreviousSequenceStatusTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForAdminUpdateReworkTransaction;
@@ -266,6 +267,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getSignaturesForRework(String xref, String sequence) {
 		GetSignaturesForAdminUpdateReworkTransaction transaction = new GetSignaturesForAdminUpdateReworkTransaction(em,sc, xref, sequence);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getPreviousSequenceStatus(String xref, String sequence) {
+		GetPreviousSequenceStatusTransaction transaction = new GetPreviousSequenceStatusTransaction(em,sc, xref, sequence);
 		
 		return executeTransaction(transaction);
 	}

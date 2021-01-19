@@ -44,6 +44,7 @@ public class RootService {
     public static final String EXECUTE_CUTCHIT = "/cutChit";
     public static final String GET_OQE_FOR_FINAL_LAYER = "/getOQEForFinalLayer/{xref}/{sequence}/{weldLayer}";
     public static final String GET_SIGNATURES_FOR_REWORK = "/getSignaturesForRework/{xref}/{sequence}";
+    public static final String GET_PREVIOUS_SEQUENCE_STATUS = "/getPreviousSeqStatus/{xref}/{sequence}";
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -247,6 +248,13 @@ public class RootService {
 	@Produces("application/json")
 	public Response getOQEForFinalLayer(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		return resource.getSignaturesForRework(xref, sequence);
+	}
+	
+	@GET
+	@Path(GET_PREVIOUS_SEQUENCE_STATUS)
+	@Produces("application/json")
+	public Response getPreviousSequenceStatus(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.getPreviousSequenceStatus(xref, sequence);
 	}
 }
 

@@ -88,8 +88,15 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			
 			Integer pastSequenceInt = xrefSeqInt - 1;
 			
-			String pastSeq = "0" + Integer.toString(pastSequenceInt);
-			System.out.println("PAST SEQ: " + pastSeq);
+			String pastSeq = "";
+			
+			// if single digits, append a "0" to the front 
+			if(pastSequenceInt<10) {
+				pastSeq = "0" + Integer.toString(pastSequenceInt);
+			}
+			else {
+				pastSeq = Integer.toString(pastSequenceInt);
+			}
 			
 			Query query = em.createQuery(
 					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");

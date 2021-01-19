@@ -19,6 +19,10 @@ const signaturesTableHeader = [
     title: "Sign Type",
     field: "signType"
   },
+  {
+    title: "Previous Seq Status",
+    field: "previousSigStatus"
+  },
   { title: "Date Signed", field: "dateTime" },
   {
     title: "Comments",
@@ -112,7 +116,7 @@ const getOQEDetails = signature => {
   );
 };
 
-const prepareRows = (signaturesMap, prevKickComment2) => {
+const prepareRows = (signaturesMap, previousSeqSignatures) => {
   let signatureRows = [];
 
   // console.log("MAP: " + signaturesMap));
@@ -124,6 +128,18 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
 
     if (routingName === "WELD INT OR FINAL") {
       routingName = routingName + getWeldLayer(signature);
+    }
+
+    let previousSignatureStatus = "N/A"
+
+    let i
+
+    if (routingName !== "WELD INT OR FINAL") {
+      for(i in previousSeqSignatures){
+        if(previousSeqSignatures[i].routingType === signature.signature.routingType && previousSeqSignatures[i].subRoute === signature.signature.subRoute){
+          previousSignatureStatus = previousSeqSignatures[i].signType
+        }
+      }
     }
 
     //For Admin Update we only want to show the Signed Records ("S") and Prev Records ("P") that are not kicked and also show all Pending Kick Records.
@@ -155,7 +171,8 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
         correctiveSignerId: signature.signature.correctiveSignerId,
         correctiveSignerBadge: signature.signature.correctiveSignerBadge,
         xrefId: signature.signature.xrefId,
-        xrefSeq: signature.signature.xrefSeq
+        xrefSeq: signature.signature.xrefSeq,
+        previousSigStatus: previousSignatureStatus
       });
     }
   });
@@ -185,9 +202,10 @@ const PrepAndShowAdminUpdateReworkTable = ({
   kickedRecords,
   openRecord,
   setFullListOfRecords,
-  previousSeq
+  previousSeq,
+  previousSeqSignatures
 }) => {
-  const rows = prepareRows(signatures);
+  const rows = prepareRows(signatures, previousSeqSignatures);
 
   // Use effect with its second parameter being [] acts the same as componentDidMount in class components
   useEffect(() => {

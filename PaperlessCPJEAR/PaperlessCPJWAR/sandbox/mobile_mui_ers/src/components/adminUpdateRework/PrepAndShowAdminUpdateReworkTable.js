@@ -116,7 +116,7 @@ const getOQEDetails = signature => {
   );
 };
 
-const prepareRows = (signaturesMap, previousSeqSignatures) => {
+const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
   let signatureRows = [];
 
   // console.log("MAP: " + signaturesMap));
@@ -133,11 +133,13 @@ const prepareRows = (signaturesMap, previousSeqSignatures) => {
     let previousSignatureStatus = "N/A"
 
     let i
+  
+    // make sure it is a current sequence signature
+    if(signature.signature.xrefSeq != previousSeq) {
 
-    if (routingName !== "WELD INT OR FINAL") {
-      for(i in previousSeqSignatures){
-        if(previousSeqSignatures[i].routingType === signature.signature.routingType && previousSeqSignatures[i].subRoute === signature.signature.subRoute){
-          previousSignatureStatus = previousSeqSignatures[i].signType
+      for(i in previousSeqSummary){
+        if(previousSeqSummary[i].routingType === signature.signature.routingType){
+          previousSignatureStatus = previousSeqSummary[i].status
         }
       }
     }
@@ -203,9 +205,9 @@ const PrepAndShowAdminUpdateReworkTable = ({
   openRecord,
   setFullListOfRecords,
   previousSeq,
-  previousSeqSignatures
+  previousSeqSummary
 }) => {
-  const rows = prepareRows(signatures, previousSeqSignatures);
+  const rows = prepareRows(signatures, previousSeqSummary, previousSeq);
 
   // Use effect with its second parameter being [] acts the same as componentDidMount in class components
   useEffect(() => {

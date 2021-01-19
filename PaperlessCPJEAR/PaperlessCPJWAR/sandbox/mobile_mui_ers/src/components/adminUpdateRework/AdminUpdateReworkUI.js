@@ -69,7 +69,7 @@ const AdminUpdateReworkUI = ({
   const [prevRecords, setPrevRecords] = React.useState([]);
   const [openRecord, setOpenRecord] = React.useState(null);
   const [comment, setComment] = React.useState("");
-  const [previousSeqSignatures, setPreviousSeqSignatures] = React.useState([]);
+  const [previousSeqSummary, setPreviousSeqSummary] = React.useState([]);
 
   const [section, setSection] = React.useState(() => []);
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
@@ -82,18 +82,18 @@ const deficiencyDropDownList =
   "A - ACCESS, B - OFF LOCATION, C - ORIENTATION, D - FAIRNESS/ALIGNMENT, E- CLEARANCE, F - SEQUENCE, G - DISTORTION, H - SIZE, I - TOLERANCE, J - VIOLATE SOLD NDT, K - TEST FAILURE, L - LOST, M - DAMAGED, N - VENDOR/GFE, O - OTHER";
 
 const changeReasonList = "Deprogress Joint, Other";
-console.log(previousSeqSignatures)
+console.log(previousSeqSummary)
 // Use effect with its second parameter being [] acts the same as componentDidMount in class components
 useEffect(() => {
   const currentSeqInt = parseInt(xrefSequence)
   if(currentSeqInt>1){
-    getPreviousSequenceSignatures();
+    getPreviousSequenceSummary();
   }
 }, []);
 
-  const getPreviousSequenceSignatures = () =>{
-    //const prevSeq = getPreviousSequence();
-    const url = `getPreviousSeqStatus/${xref}/${xrefSequence}`;
+  const getPreviousSequenceSummary = () =>{
+    const prevSeq = getPreviousSequence();
+    const url = `getRoutingsSummary/${xref}/${prevSeq}`;
 
     loadWebServiceCall(url)
   } 
@@ -115,7 +115,7 @@ useEffect(() => {
       .then(response => {
         console.log(response)
         console.log(response.data.data)
-        setPreviousSeqSignatures(response.data.data);
+        setPreviousSeqSummary(response.data.data);
       })
       .catch(function(error) {
         notify(error.toString(), ERROR);
@@ -513,7 +513,7 @@ useEffect(() => {
                 openRecord={openRecord}
                 setFullListOfRecords={setFullListOfRecords}
                 previousSeq={getPreviousSequence()}
-                previousSeqSignatures={previousSeqSignatures}
+                previousSeqSummary={previousSeqSummary}
               />
               </Grid>
             </Grid>

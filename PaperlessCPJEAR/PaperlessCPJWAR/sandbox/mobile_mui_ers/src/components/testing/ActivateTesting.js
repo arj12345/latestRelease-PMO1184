@@ -16,6 +16,7 @@ import ERSAlerts from "../alerts/ERSAlerts";
 import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import ExtraQuestions from "./ExtraQuestions";
+import GenerateXREFpdf from "./GenerateXREFpdf";
 import PrepAndShowTable from "./PrepAndShowTable";
 // import ServicesReport from "./ServicesReport";
 import stopWatch from "./stopWatch";
@@ -350,6 +351,7 @@ const ActivateTesting = () => {
               1. Miscellaneous Tests
             </Typography>
             <ExtraQuestions />
+            <GenerateXREFpdf />
             <Typography color="secondary" variant="h6">
               2. DXC Services Tests
             </Typography>

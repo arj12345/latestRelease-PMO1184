@@ -36,7 +36,7 @@ const XREF = ({ handleChange }) => {
   const handleSearchClick = event => {
     const xrefValue = document.getElementById(HOMEPAGE_XREF_SEARCH_ID).value;
 
-    console.log("MouseClick Search ICON clicked on.  XREF value passed=" + xrefValue);
+    // console.log("MouseClick Search ICON clicked on.  XREF value passed=" + xrefValue);
 
     xrefValue ? history.push("/Mobile_ERS/?record=" + xrefValue) : console.log("XREF value is undefined")
   };
@@ -44,7 +44,7 @@ const XREF = ({ handleChange }) => {
   const handleEnterKeyPress = event => {
     if (event.keyCode === 13) {
       //13 is the keyboard entry code for ENTER
-      console.log("Enter Key Pressed, value passed=" + event.target.value);
+      // console.log("Enter Key Pressed, value passed=" + event.target.value);
 
       history.push("/Mobile_ERS/?record=" + event.target.value);
     }

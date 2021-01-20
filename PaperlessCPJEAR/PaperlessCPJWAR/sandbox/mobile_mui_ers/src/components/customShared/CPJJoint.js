@@ -212,7 +212,14 @@ export default class CPJJoint {
       })
       .then(res => {
         this.showResults(res);
-        notify(res.data.status.description, SUCCESS);
+
+        const responseStatus = res.data.status.status;
+
+        if (responseStatus === "Failed") {
+          notify(res.data.status.description, ERROR);
+        } else {
+          notify(res.data.status.description, SUCCESS);
+        }
       })
       .catch(e => {
         notify(e.toString(), ERROR);

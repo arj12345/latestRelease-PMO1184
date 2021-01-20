@@ -82,7 +82,10 @@ const deficiencyDropDownList =
   "A - ACCESS, B - OFF LOCATION, C - ORIENTATION, D - FAIRNESS/ALIGNMENT, E- CLEARANCE, F - SEQUENCE, G - DISTORTION, H - SIZE, I - TOLERANCE, J - VIOLATE SOLD NDT, K - TEST FAILURE, L - LOST, M - DAMAGED, N - VENDOR/GFE, O - OTHER";
 
 const changeReasonList = "Deprogress Joint, Other";
-console.log(previousSeqSummary)
+
+console.log("TEST")
+    console.log(prevRecords)
+    console.log(openRecord)
 // Use effect with its second parameter being [] acts the same as componentDidMount in class components
 useEffect(() => {
   const currentSeqInt = parseInt(xrefSequence)
@@ -161,6 +164,7 @@ useEffect(() => {
     );
 
     
+    
 
     //If a existing Kick Record already exists skip this part.
     existingPrevRecord.length === 0
@@ -175,72 +179,31 @@ useEffect(() => {
 
     console.log("Existing Kick Record?=" + kickedRecords);
     
-    //console.log("Kick Comments=" + rowData[0].cm);
-
-    //console.log("ROWS: " + rows)
-    // setKickRecords([...kickedRecords, rowData])
-
-    //let index;
-    
     let signature;
-
-    // for(row in rows){
-    //   if(row[0].record.key===rowData[0].record.key){
-    //     index = row[0].record.key;
-    //   }
-    // }
 
     for(signature in rows){
 
-      // console.log(rows[signature])
-      // console.log(rows[signature].key)
-      // console.log(rowData.key)
-
-      if(rows[signature].key>=rowData.key){
-        
-        //recordWithComment = [{ record: rows[signature], cm: rowData[0].cm }]
-
+      if(rows[signature].key===rowData.key){
+        setOpenRecord(rows[signature])
+        kickedRecords.push(rows[signature])
+      }
+      else if(rows[signature].key>rowData.key){
         kickedRecords.push(rows[signature])
       }
 
     }
 
-    // const existingKickRecord = kickedRecords.filter(
-    //   kickRecord => kickRecord[0].record.key === rowData[0].record.key
-    // );
-
-    // //If a existing Kick Record already exists skip this part.
-    // existingKickRecord.length === 0
-    //   ? setKickRecords([...kickedRecords, rowData])
-    //   : null;
   };
 
   const updateRecordToOpen = (rows, rowData) =>{
     let signature;
 
-    // for(row in rows){
-    //   if(row[0].record.key===rowData[0].record.key){
-    //     index = row[0].record.key;
-    //   }
-    // }
-
     for(signature in rows){
 
-      // console.log(rows[signature])
-      // console.log(rows[signature].key)
-      // console.log(rowData.key)
-
       if(rows[signature].key===rowData.key){
-        
-        //recordWithComment = [{ record: rows[signature], cm: rowData[0].cm }]
-
         setOpenRecord(rows[signature])
       }
-
-      if(rows[signature].key>rowData.key){
-        
-        //recordWithComment = [{ record: rows[signature], cm: rowData[0].cm }]
-
+      else if(rows[signature].key>rowData.key){
         kickedRecords.push(rows[signature])
       }
 
@@ -248,22 +211,6 @@ useEffect(() => {
   }
 
   const clearUnnecessaryRecords = (rowData,choice) => {
-    //Remove or filter out this record if it is in the  prevs list
-    // const updatedPrevList = prevRecords.filter(
-    //   prevRecord => prevRecord[0].record.key !== rowData[0].record.key
-    // );
-
-    // setPrevRecords(updatedPrevList);
-
-    //Remove or filter out this record if it is in the  kicks list
-    // const updatedKickList = kickedRecords.filter(
-
-    //   kickRecord =>(
-    //     kickRecord[0].record.key !== rowData[0].record.key
-    //   ) 
-    // );
-
-    
 
     if(choice==="KICK" || choice==="OPEN"){
       while(prevRecords.length>0){
@@ -283,10 +230,8 @@ useEffect(() => {
       kickedRecords.pop();
     }
 
-    if(openRecord){
-      setOpenRecord(null)
-    }
-    //setKickRecords(updatedKickList);
+    setOpenRecord(null)
+
 
   };
 
@@ -474,6 +419,7 @@ useEffect(() => {
               comment={comment}
               fullListOfRecords={fullListOfRecords}
               previousSeq={getPreviousSequence()}
+              openRecord={openRecord}
             />
             <Button
               onClick={handleClose}

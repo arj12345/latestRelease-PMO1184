@@ -57,8 +57,6 @@ const AdminUpdateReworkActions = ({
 
 
     const choice = event.target.value;
-    console.log(choice);
-    console.log("ROWS IN ACTIONS: " + rows)
 
     if (choice === KICK_VALUE) {
       clearUnnecessaryRecords(rowData, choice);
@@ -98,10 +96,16 @@ const AdminUpdateReworkActions = ({
     const menuItems = [];
 
     if (rowData.signType === "S" || rowData.signType === "P") {
+      if(rowData.routingTypeRaw==="WELD INT OR FINAL"){
       menuItems.push(<MenuItem value={DEFAULT_SELECT}>Select</MenuItem>);
       menuItems.push(<MenuItem value={KICK_VALUE}>Kick</MenuItem>);
       menuItems.push(<MenuItem value={OPEN_VALUE}>Open</MenuItem>);
-      menuItems.push(<MenuItem value={PREV_VALUE}>Prev</MenuItem>);//TESTING PURPOSES
+      }
+      else{
+        menuItems.push(<MenuItem value={DEFAULT_SELECT}>Select</MenuItem>);
+        menuItems.push(<MenuItem value={KICK_VALUE}>Kick</MenuItem>);
+      }
+      //menuItems.push(<MenuItem value={PREV_VALUE}>Prev</MenuItem>);//TESTING PURPOSES
     } else if (rowData.signType === "K" || rowData.xrefSeq === previousSeq) {
       menuItems.push(<MenuItem value={DEFAULT_SELECT}>Select</MenuItem>);
       menuItems.push(<MenuItem value={PREV_VALUE}>Prev</MenuItem>);
@@ -186,14 +190,14 @@ const AdminUpdateReworkActions = ({
 
   const checkForKicks = () =>{
     //console.log("TEST")
-    console.log(kickedRecords)
+    //console.log(kickedRecords)
     // Once a signature is selected as kicked, kick everything below
     if(openRecord && openRecord.key === rowData.key){
       return true
     }
     else if(kickedRecords.length > 0){
-      console.log(rowData)
-      console.log(rowData[0])
+      //console.log(rowData)
+      //console.log(rowData[0])
       if(!openRecord && kickedRecords[0].key === rowData.key){
         return true
       }

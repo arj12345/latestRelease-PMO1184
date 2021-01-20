@@ -13,6 +13,11 @@ import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR } from "../alerts/notifier";
 import CPJJoint from "./CPJJoint";
 
+const INIT_JOINT_KEY = "IJK";
+const UPDATE_WELD_PROC_KEY = "UWPK";
+const ADMIN_UPDATE_EDITORIAL_KEY = "AUE";
+const ADMIN_UPDATE_REWORK_KEY = "AUR";
+
 const useStyles = makeStyles(theme => ({
   speedDial: {
     position: "fixed",
@@ -48,8 +53,8 @@ const AdminSpeedDial = ({
   processType,
   hull,
   jointNumber,
-  nextJob,    //Not CPJ "current routing".  It is the routing from the DXC Service nextJob field.   Applies to SWSS joints e.g.  Structural
-  routings,   //This is NOT the CPJ current routings.  It is the routings from the DXC Service call on the XREF.  
+  nextJob, //Not CPJ "current routing".  It is the routing from the DXC Service nextJob field.   Applies to SWSS joints e.g.  Structural
+  routings, //This is NOT the CPJ current routings.  It is the routings from the DXC Service call on the XREF.
   userInfo,
   handleSubmit,
   currentRoutingCPJ,
@@ -88,15 +93,15 @@ const AdminSpeedDial = ({
 
   function handleClick(e, operation) {
     e.preventDefault();
-    if (operation == "AU") {
+    if (operation == ADMIN_UPDATE_EDITORIAL_KEY) {
       // alert("Admin Update Selected!");
-    } 
-    // else if (operation == "CC") {
-    // } 
-    else if (operation == "UWP") {
-      //   alert('Update Weld Procedures');
-      //   jointToInit.getCurrentRoutingFromRoutingsSummaryTable();
+    }
+    else if (operation == INIT_JOINT_KEY) {
+      // alert("Initialize Joint");
       joint.initJoint();
+    } else if (operation == UPDATE_WELD_PROC_KEY) {
+      // alert("Update Weld Procedures");
+      joint.updateWeldProcedures_DXCS();
     }
     setOpen(!open); // to close the speed dial, remove this line if not needed.
   }
@@ -118,9 +123,9 @@ const AdminSpeedDial = ({
               weldProcedures={weldProcedures}
             />
           ),
-          
+
           name: "Admin Update Editorial",
-          operation: "AU"
+          operation: ADMIN_UPDATE_EDITORIAL_KEY
         },
         {
           icon: (
@@ -136,14 +141,16 @@ const AdminSpeedDial = ({
               comments={comments}
               weldProcedures={weldProcedures}
               joint={joint}
-              routingsSummary={ebGatherAllData ? ebGatherAllData.routingsSummary : null}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
             />
           ),
           name: "Admin Update Rework",
-          operation: "AUR"
+          operation: ADMIN_UPDATE_REWORK_KEY
         },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
-        { icon: <DeviceHub />, name: "Initialize Joint", operation: "UWP" }
+        { icon: <DeviceHub />, name: "Initialize Joint", operation: INIT_JOINT_KEY }
       ];
     } else if (currentRoutingCPJ === FINAL_CPJ_ROUTING) {
       actions = [
@@ -162,7 +169,7 @@ const AdminSpeedDial = ({
             />
           ),
           name: "Admin Update Editorial",
-          operation: "AU"
+          operation: ADMIN_UPDATE_EDITORIAL_KEY
         },
         {
           icon: (
@@ -178,11 +185,13 @@ const AdminSpeedDial = ({
               comments={comments}
               weldProcedures={weldProcedures}
               joint={joint}
-              routingsSummary={ebGatherAllData ? ebGatherAllData.routingsSummary : null}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
             />
           ),
           name: "Admin Update Rework",
-          operation: "AUR"
+          operation: ADMIN_UPDATE_REWORK_KEY
         },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" }
       ];
@@ -203,7 +212,7 @@ const AdminSpeedDial = ({
             />
           ),
           name: "Admin Update Editorial",
-          operation: "AU"
+          operation: ADMIN_UPDATE_EDITORIAL_KEY
         },
         {
           icon: (
@@ -219,11 +228,13 @@ const AdminSpeedDial = ({
               comments={comments}
               weldProcedures={weldProcedures}
               joint={joint}
-              routingsSummary={ebGatherAllData ? ebGatherAllData.routingsSummary : null}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
             />
           ),
           name: "Admin Update Rework",
-          operation: "AUR"
+          operation: ADMIN_UPDATE_REWORK_KEY
         },
         {
           icon: (
@@ -232,15 +243,17 @@ const AdminSpeedDial = ({
               xrefSequence={xrefSequence}
               processType={processType}
               currentRouting={currentRoutingCPJ}
-              nextJob = {nextJob}
-              routings = {routings}
+              nextJob={nextJob}
+              routings={routings}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
               info={info}
               comments={comments}
               weldProcedures={weldProcedures}
               joint={joint}
-              routingsSummary={ebGatherAllData ? ebGatherAllData.routingsSummary : null}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
             />
           ),
           name: "Cut Chit",
@@ -249,7 +262,7 @@ const AdminSpeedDial = ({
         {
           icon: <DeviceHub />,
           name: "Update Weld Procedures",
-          operation: "UWP"
+          operation: UPDATE_WELD_PROC_KEY
         }
       ];
     }

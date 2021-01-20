@@ -14,8 +14,11 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
-const localServerUser = 'weblogic';
-const localServerPass = 'welcome1';
+const localServerUser = "weblogic";
+const localServerPass = "welcome1";
+
+const SingleSignOnUser = "EQACPJSign";
+const SingleSignOnPWD = "LDAP?test1";
 
 export default class CPJJoint {
   constructor(
@@ -27,7 +30,6 @@ export default class CPJJoint {
     userInfo,
     handleSubmit
   ) {
-
     // console.log(userInfo);
     this.xrefId = xrefId;
     this.currentXrefSeq = currentXrefSeq;
@@ -68,7 +70,11 @@ export default class CPJJoint {
 
           if (response.data.success) {
             //notify(response.data.message, SUCCESS);
-            this.dxcStatusNextJob(this.xrefId, this.currentXrefSeq, response.data.data.currentRouting);
+            this.statusNextJob_DXCS(
+              this.xrefId,
+              this.currentXrefSeq,
+              response.data.data.currentRouting
+            );
             this.handleSubmit(this.xrefId);
             displaySuccessfulResults(response);
           }
@@ -80,10 +86,8 @@ export default class CPJJoint {
       );
   }
 
-
   getCurrentRoutingFromRoutingsSummaryTable() {
-
-    const url =`${EBDT_BASE}/PPLSCPJ/rest/getCurrentRouting/${this.xrefId}/${this.currentXrefSeq}`;
+    const url = `${EBDT_BASE}/PPLSCPJ/rest/getCurrentRouting/${this.xrefId}/${this.currentXrefSeq}`;
 
     console.log(url);
 
@@ -103,10 +107,9 @@ export default class CPJJoint {
   }
 
   getPendingSignatures(setPendingSignatures, setValidate, setLoading, setOpen) {
-    const url =`${EBDT_BASE}/PPLSCPJ/rest/getPendingSignatures/${this.xrefId}/${this.currentXrefSeq}`;
+    const url = `${EBDT_BASE}/PPLSCPJ/rest/getPendingSignatures/${this.xrefId}/${this.currentXrefSeq}`;
 
     console.log(`Calling ${url}`);
-
 
     return axios
       .get(url, {
@@ -122,11 +125,17 @@ export default class CPJJoint {
 
         setPendingSignatures(pendingKickSigns);
 
-        console.log("Pending Kick Signatures  " + pendingKickSigns.length)
-        pendingKickSigns.length > 0 ? (setValidate(false), setOpen(false)) : (setValidate(true), setOpen(true));
+        console.log("Pending Kick Signatures  " + pendingKickSigns.length);
+        pendingKickSigns.length > 0
+          ? (setValidate(false), setOpen(false))
+          : (setValidate(true), setOpen(true));
         // response.data.data.length > 0 ? setOpen(false) : setOpen(true);
-        pendingKickSigns.length > 0 ? notify(`There are Pending Kick Signatures. Cut Chit cannot be used until these are all cleared. Pendings Left: ${pendingKickSigns.length }`, ERROR)
-        : null;
+        pendingKickSigns.length > 0
+          ? notify(
+              `There are Pending Kick Signatures. Cut Chit cannot be used until these are all cleared. Pendings Left: ${pendingKickSigns.length}`,
+              ERROR
+            )
+          : null;
         setLoading(false);
       })
       .catch(error => {
@@ -136,7 +145,7 @@ export default class CPJJoint {
   }
 
   getOverallDataRecord() {
-    const url =`${EBDT_BASE}/PPLSCPJ/rest/getOverallData/${this.xrefId}`;
+    const url = `${EBDT_BASE}/PPLSCPJ/rest/getOverallData/${this.xrefId}`;
 
     console.log(`Calling ${url}`);
 
@@ -155,13 +164,8 @@ export default class CPJJoint {
       });
   }
 
-  dxcStatusNextJob (xref, sequence, currentRouting){
+  statusNextJob_DXCS(xref, sequence, currentRouting) {
     const url = EBDT_BASE + "/rest/cpj/routing";
-
-    //Below credentials are strictly used for testing locally.  This shall be removed prior to TO.
-    const user = "EQACPJSign"
-
-    const pwd = "LDAP?test1"
 
     const payload = {
       xref: xref,
@@ -171,12 +175,12 @@ export default class CPJJoint {
     };
 
     return axios
-      .post(url, payload
-      , {
+      .post(url, payload, {
         auth: {
-          username: user,
-          password: pwd
-        }})
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(res => {
         this.showResults(res);
         notify(res.data.status.description, SUCCESS);
@@ -185,11 +189,39 @@ export default class CPJJoint {
         notify(e.toString(), ERROR);
         console.log(e);
       });
-    
   }
 
-  showResults(response){
+  updateWeldProcedures_DXCS() {
+    console.log(`XREF ${this.xrefId}  Sequence: ${this.currentXrefSeq}`);
+
+    const url = EBDT_BASE + "/rest/cpj/weldproc";
+
+    const payload = {
+      xref: this.xrefId,
+      seq: this.currentXrefSeq,
+      action: "W"
+      // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
+    };
+
+    return axios
+      .put(url, payload, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(res => {
+        this.showResults(res);
+        notify(res.data.status.description, SUCCESS);
+      })
+      .catch(e => {
+        notify(e.toString(), ERROR);
+        console.log(e);
+      });
+  }
+
+  showResults(response) {
     console.log("Show results from service call");
     console.log(response.data);
-  };
+  }
 }

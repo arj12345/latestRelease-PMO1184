@@ -17,9 +17,12 @@ import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import ExtraQuestions from "./ExtraQuestions";
 import PrepAndShowTable from "./PrepAndShowTable";
-import ServicesReport from "./ServicesReport";
+// import ServicesReport from "./ServicesReport";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
+
+const SingleSignOnUser = "EQACPJSign";
+const SingleSignOnPWD = "LDAP?test1";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -138,6 +141,16 @@ const ActivateTesting = () => {
 
 // {"xref":"9BP6S","seq":"01","event_code":"CC","cause_code":"O","reason_code":"9","reason_and_cause":"9 - OTHER  O - OTHER","change_reason":"OTHER","routing":[{"operation":"Joint Finish - P2","status":"PREV"}]}
 
+  const bodyPayLoadUpdateWeldProcs = {
+    // xref: "9BP39",  //Dev
+    // xref: "9A5Z5",  //Stage
+    // xref: "9BP6S",  //Dev
+    xref: "9BP6X",  //Dev
+    seq: "01",
+    action : "W"
+  
+  };
+
   const bodyPayLoadCutChit = {
     xref: "9BP6S",
     seq: "01",
@@ -161,20 +174,36 @@ const ActivateTesting = () => {
     //     ]
   };
   
+  const testUpdateWeldProcedures = () => {
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/weldproc";
+
+    return axios
+      .put(url, bodyPayLoadUpdateWeldProcs, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+  
   const testDXCCutChitService = () => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     return axios
       .put(url, bodyPayLoadCutChit, {
         auth: {
-          username: user,
-          password: pwd
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
         }
       })
       .then(res => {
@@ -197,15 +226,11 @@ const ActivateTesting = () => {
 
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     return axios
       .post(url, bodyPayLoad, {
         auth: {
-          username: user,
-          password: pwd
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
         }
       })
       .then(res => {
@@ -256,15 +281,11 @@ const ActivateTesting = () => {
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     return axios
       .post(url, bodyPayLoadWelder, {
         auth: {
-          username: user,
-          password: pwd
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
         }
       })
       .then(res => {
@@ -280,15 +301,11 @@ const ActivateTesting = () => {
 
     const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     return axios
       .get(url, {
         auth: {
-          username: user,
-          password: pwd
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
         }
       })
       .then(res => {
@@ -357,6 +374,10 @@ const ActivateTesting = () => {
                 text="Test DXC Cut Chit"
                 onClick={() => testDXCCutChitService()}
               />
+              <CustomButton
+                text="DXC Update Weld Procedures"
+                onClick={() => testUpdateWeldProcedures()}
+              />
             </ButtonGroup>
             <Typography color="error" variant="h6">
               3. Paperless CPJ Services Tests
@@ -391,7 +412,7 @@ const ActivateTesting = () => {
               customWebService={customWebService}
               loadWebServiceCall={loadWebServiceCall}
             />
-            <ServicesReport records={allRecords} title={titleOfTable} />
+            {/* <ServicesReport records={allRecords} title={titleOfTable} /> */}
             <PrepAndShowTable records={allRecords} tableTitle={titleOfTable} />
           </DialogContent>
           <DialogActions>

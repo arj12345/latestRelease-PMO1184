@@ -114,7 +114,7 @@ export default class SignCPJJoint {
           // displaySuccessfulResults(response);
 
           if (response.data.success) {
-            this.dxcStatusNextJob(this.xrefId, this.xrefSeq, response.data.data);
+            this.statusNextJob_DXCS(this.xrefId, this.xrefSeq, response.data.data);
             //notify(response.data.message, SUCCESS);
             this.handleSubmit(this.xrefId);
             displaySuccessfulResults(response);
@@ -128,7 +128,7 @@ export default class SignCPJJoint {
   }
 
 
-  dxcStatusNextJob (xref, sequence, currentRouting){
+  statusNextJob_DXCS (xref, sequence, currentRouting){
     const url = EBDT_BASE + "/rest/cpj/routing";
 
     //Below credentials are strictly used for testing locally.  This shall be removed prior to TO.

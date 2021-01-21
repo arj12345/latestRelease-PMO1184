@@ -21,6 +21,7 @@ import PrepAndShowTable from "./PrepAndShowTable";
 // import ServicesReport from "./ServicesReport";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
+import TestPDFGenerator from "./TestPDFGenerator"
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -352,6 +353,7 @@ const ActivateTesting = () => {
             </Typography>
             <ExtraQuestions />
             <GenerateXREFpdf />
+            <TestPDFGenerator/>
             <Typography color="secondary" variant="h6">
               2. DXC Services Tests
             </Typography>

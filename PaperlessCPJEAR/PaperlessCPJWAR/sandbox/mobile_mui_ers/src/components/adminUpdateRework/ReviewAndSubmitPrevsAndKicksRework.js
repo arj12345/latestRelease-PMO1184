@@ -39,13 +39,18 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   handleSubmit,
   comment,
   fullListOfRecords,
-  previousSeq
+  previousSeq,
+  openRecord
 }) => {
   const classes = useStyles();
 
   const [open, setOpen] = useState(false);
   const [previewOn, setPreviewOn] = useState(false);
   const [loadingAction, setLoadingAction] = useState(false);
+  const [process, setProcess] = useState("");
+  const [deficiency, setDeficiency] = useState("");
+  const [changeReason, setChangeReason] = useState("");
+
 
   const handleClickOpen = () => {
     setPreviewOn(true);
@@ -57,6 +62,10 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
        notify("For preving, must prev every signature consecutively up until the routing to open", WARNING);
     }
     else {
+      setProcess(document.getElementById("AUR_PROCESS_DD").value);
+      setDeficiency(document.getElementById("AUR_DEFICIENCY_DD").value);
+      setChangeReason(document.getElementById("AUR_CHANGEREASON_DD").value);
+
       setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
     }
   };
@@ -74,6 +83,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     let consecutivePrevs = 0;
     let skippedRecords = 0;
 
+    let foundFirstNonPrev = false
+
     for (record in fullListOfRecords) {
         let foundPrev = false;
         for(prevRecord in prevRecords){
@@ -90,6 +101,12 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
             
         }
         if(foundPrev === false){
+            // Set the first found non prev to be the record to open
+            if(foundFirstNonPrev === false){
+                openRecord=fullListOfRecords[record]
+                foundFirstNonPrev = true;
+            }
+
             // CAN SKIP OVER PREVS FOR LAST SEQUENCE SIGNATURES
             if(!(record.xrefSeq === previousSeq) && consecutivePrevs>0){
                 skippedRecords++;
@@ -191,6 +208,101 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     return previewPrevDetails;
   };
 
+  const showMissingInputErrorMessage = () => {
+    return (
+      <>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {process.length === 0 ? "*Process field cannot be empty." : null}
+        </Typography>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {deficiency.length === 0 ? "*Deficiency field cannot be empty" : null}
+        </Typography>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {changeReason.length === 0
+            ? "*Change Reason field cannot be empty"
+            : null}
+        </Typography>
+      </>
+    );
+  };
+
+  const showSummary = () => {
+    // console.log("Process=" + process)
+    // console.log("length=" + process.length)
+    // console.log("deficiency=" + deficiency)
+    // console.log("length=" + deficiency.length)
+    // console.log("changeReason=" + changeReason)
+    // console.log("length=" + changeReason.length)
+
+    if (
+      process.length === 0 ||
+      deficiency.length === 0 ||
+      changeReason.length === 0
+    ) {
+      return showMissingInputErrorMessage();
+    } else {
+      return showDetails();
+    }
+  };
+
+  const showDetails = () => {
+
+    return (
+      <div>
+        <Typography
+          variant="h6"
+          style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+        >
+          The routing {openRecord.routingTypeDisplay} will be opened
+        </Typography>
+        <Typography variant="body2" style={{ paddingLeft: "10px" }}>
+          Process: {process}
+        </Typography>
+        <Typography variant="body2" style={{ paddingLeft: "10px" }}>
+          Deficiency: {deficiency}
+        </Typography>
+        <Typography variant="body2" style={{ paddingLeft: "10px" }}>
+          Change Reason: {changeReason}
+        </Typography>
+      </div>
+    );
+  };
+
+  const showExecuteButton = () => {
+    let disableExecuteButton = false;
+
+    if (
+      process.length === 0 ||
+      deficiency.length === 0 ||
+      changeReason.length === 0
+    ) {
+      disableExecuteButton = true;
+    }  else {
+      disableExecuteButton = false;
+    }
+
+    return (
+      <>
+        <Button
+          onClick={executeKickAndPrevSigns}
+          disabled={disableExecuteButton}
+          color="primary"
+        >
+          Execute
+        </Button>
+      </>
+    );
+  };
+
   //Web Service call code goes here to execute kick and prev signs
   const executeKickAndPrevSigns = () => {
     setLoadingAction(true);
@@ -269,6 +381,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
           aria-labelledby="form-dialog-title"
         >
           <DialogContent>
+            {previewOn ? showSummary() : null}
             {previewOn ? showKickRecords() : null}
             {previewOn ? showPrevDetails() : null}
           </DialogContent>
@@ -281,14 +394,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
               Cancel
             </Button>
 
-            <Button
-              onClick={executeKickAndPrevSigns}
-              color="primary"
-              // classes={{ root: classes.buttonColor }}
-            >
-              Execute Signs
-              {/* Execute Kick/Prev Signs */}
-            </Button>
+            {showExecuteButton()}
           </DialogActions>
         </Dialog>
       )}

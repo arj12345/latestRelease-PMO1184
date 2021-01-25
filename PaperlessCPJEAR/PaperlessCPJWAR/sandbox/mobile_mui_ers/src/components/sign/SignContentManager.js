@@ -19,6 +19,8 @@ const SignContentManager = ({
   handleSubmit,
   openCloseSignDrawer,
   nextJob,
+  Info,
+  weldProcedures,
   oqeData,
   currentWeldLayer,
   cpjSignatures,
@@ -103,6 +105,7 @@ const SignContentManager = ({
           currentWeldLayer={currentWeldLayer}
           pendingSign={pendingSign}
           cpjSignatures={cpjSignatures}
+          Info={Info}
         />
       ) : (
         <SignatureContentCPJ
@@ -118,6 +121,8 @@ const SignContentManager = ({
           nextJob={nextJob}
           openCloseSignDrawer={openCloseSignDrawer}
           currentWeldLayer={currentWeldLayer}
+          Info={Info}
+          weldProcedures={weldProcedures}
         />
       )
     ) : (

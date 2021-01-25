@@ -217,6 +217,8 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
                   jointNumber={propsData.jointNum}
                   handleSubmit={handleSubmit}
                   nextJob={propsData.nextJob}
+                  Info={propsData.Info}
+                  weldProcedures={propsData.weldProcedures}
                   openCloseSignDrawer={openCloseSignDrawer}
                   currentWeldLayer={propsData.currentWeldLayer}
                   currentRoutingCPJ={propsData.currentRoutingCPJ}

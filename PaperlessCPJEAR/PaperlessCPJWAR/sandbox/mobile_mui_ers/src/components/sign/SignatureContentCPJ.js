@@ -131,7 +131,9 @@ export default function SignatureContentCPJ({
   openCloseSignDrawer,
   nextJob,
   oqeData,
-  currentWeldLayer
+  currentWeldLayer,
+  Info,
+  weldProcedures
 }) {
  
   const classes = useStyles();
@@ -151,6 +153,12 @@ export default function SignatureContentCPJ({
   const [value, setValue] = React.useState("Sign");
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
+
+  const [jointDesign, setJointDesign]  = React.useState(Info.jointDesignation ? Info.jointDesignation : "?TBD?")
+
+  // alert(jointDesign);
+  console.log("Weld Procedures")
+  console.log(weldProcedures)
 
   const handleDynamicRadioSelections = (name, value) => {
     const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
@@ -657,7 +665,9 @@ export default function SignatureContentCPJ({
       cpjSignOQEData,
       cpjSignFillerData,
       [],  //Regular Sign, pass in empty array of admin update prevs/kicks
-      handleSubmit
+      handleSubmit,
+      jointDesign,
+      weldProcedures
     );
 
     if(currentRouting === "FIT" || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){

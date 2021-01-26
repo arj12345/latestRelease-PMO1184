@@ -2,6 +2,9 @@ import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE } from "../../Constants";
 
+const SingleSignOnUser = "EQACPJSign";
+const SingleSignOnPWD = "LDAP?test1";
+
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
   console.log("Status: " + response.statusText);
@@ -28,47 +31,6 @@ const getSignAction = signatureType => {
   }
 };
 
-const validateConsumableInsert = weldProcedures => {
-
-  console.log("WELD PROCEDURES VALIDATION");
-  console.log(weldProcedures);
-
-  if (weldProcedures) {
-    console.log(weldProcedures);
-    weldProcedures.map(
-      (weldProcedure, index) => (
-        console.log("Weld Proc Selected " + weldProcedure.wp_selected),
-        console.log("Weld Proc  " + weldProcedure.wp_tech_sht),
-        console.log("Weld Proc Rev " + weldProcedure.wp_revision)
-      )
-    );
-  }
-
-  //   {weldProcedures.map((weldProcedure, index) => (
-  //     <WeldProcedureCard
-  //     key={index}
-  //     xref={xref}
-  //     selected={weldProcedure.wp_selected}
-  //     wp_prev_sel={weldProcedure.wp_prev_sel}
-  //     techniqueSheet={weldProcedure.wp_tech_sht}
-  //     revision={weldProcedure.wp_revision}
-  //     electrode={weldProcedure.wp_consum}
-  //     procedure={weldProcedure.wp_proc}
-  //     position1={weldProcedure.wp_pos1}
-  //     position2={weldProcedure.wp_pos2}
-  //     position3={weldProcedure.wp_pos3}
-  //     position4={weldProcedure.wp_pos4}
-  //     position5={weldProcedure.wp_pos5}
-  //     position6={weldProcedure.wp_pos6}
-  //     sql_org_valu={weldProcedure.sql_org_valu}
-  //     setLoadingState={setLoadingState}
-  //     activateSelect={activateSelect}
-  //     />
-  // ))}
-
-  return true;
-};
-
 export default class SignCPJJoint {
   constructor(
     xrefId,
@@ -89,7 +51,7 @@ export default class SignCPJJoint {
     jointDesign,
     weldProcedures
   ) {
-    console.log(cpjSignOQEData);
+    // console.log(cpjSignOQEData);
 
     // console.log(userInfo);
     this.xrefId = xrefId;
@@ -112,15 +74,28 @@ export default class SignCPJJoint {
     this.weldProcedures = weldProcedures;
   }
   executeSign() {
+    //This check is only required when the Joint is a Butt Weld
     if (this.jointDesign === "PN-1A") {
-      console.log(this.jointDesign);
-      //For Consumable Insert Check the Joint needs to be a butt weld or "WB".  For now we need to check on Joint Design equal to PN-1A
-      if (validateConsumableInsert(this.weldProcedure)) {
-        this.executeSignValidated();
+      //Now get a list of FILLER TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
+      const userEnteredFillerTypes = this.getFillerTypeOQEs(
+        this.cpjSignOQEData
+      );
+
+      console.log("User Entered FILLER MAT TYPES: " + userEnteredFillerTypes);
+
+      if (userEnteredFillerTypes.length > 0) {
+        //For Consumable Insert Check the Joint needs to be a butt weld or "WB".  For now we need to check on Joint Design equal to PN-1A
+        this.validateConsumableInsertAndExecute(
+          this.weldProcedures,
+          userEnteredFillerTypes
+        );
       } else {
-        notify("Consumable Insert Weld Procedures Failed!", ERROR);
+        //Valid P2 Butt Weld Joint but the routing does not have any FILLER MATERIAL TYPE OQES to validate against.
+        // Still need to sign this routing.
+        this.executeSignValidated();
       }
     } else {
+      //Regular sign without extra validation for Consumable Insert
       this.executeSignValidated();
     }
   }
@@ -224,6 +199,143 @@ export default class SignCPJJoint {
         notify(e.toString(), ERROR);
         console.log(e);
       });
+  }
+
+  //This function is meant to help with the Consumable Insert Validation Check on Insert Type validation.
+  //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all FILLER_MATERIAL_TYPE and values
+  //entered in by the user.  This list will then be validated before signing is allowed.
+  getFillerTypeOQEs(cpjSignOQEData) {
+    const listOfFillerTypes = [];
+
+    if (cpjSignOQEData) {
+      console.log(cpjSignOQEData);
+
+      cpjSignOQEData.map(oqeRecord => {
+        if (oqeRecord.id.name === "FILLER_MATERIAL_TYPE") {
+          console.log(oqeRecord.value), listOfFillerTypes.push(oqeRecord.value);
+        }
+      });
+    }
+
+    return listOfFillerTypes;
+  }
+
+  getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts) {
+    //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
+    //  const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
+
+    const arrayOfPromises = weldProcedures.map(weldProcedure =>
+      this.addConsumableInsertValidValues(
+        weldProcedure.wp_tech_sht.trim(),
+        weldProcedure.wp_revision.trim(),
+        validConsumableInserts
+      )
+    );
+
+    //Promise.all takes an array of promises as input, and then returns a single Promise as output.
+    //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
+    return Promise.all(arrayOfPromises)
+      .then(() => {
+        //If all MICS existed in MQS and all materials matched, then we want to return this as a resolved promise,
+        //So that the next chunk of code will move on to the welder qualification
+        return Promise.resolve();
+      })
+      .catch(e => {
+        console.log(e);
+        return Promise.reject();
+      });
+  }
+
+  addConsumableInsertValidValues(
+    weldtechsheet,
+    weldrev,
+    validConsumableInserts
+  ) {
+    const body = {
+      weldtechsheet: weldtechsheet,
+      weldrev: weldrev
+    };
+    const url = EBDT_BASE + "/rest/cpj/validci";
+
+    // eb7hel3tabledata
+
+    return axios
+      .post(url, body, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(response => {
+        // console.log("VALIDCI Data Response:"+ JSON.stringify(response))
+        console.log(response.data.eb7hel3tabledata);
+
+        if (response.data.eb7hel3tabledata) {
+          response.data.eb7hel3tabledata.map((eb7hWeldRecord, index) =>
+            // console.log("Insert Type:" + eb7hWeldRecord.inserttype),
+            validConsumableInserts.push(
+              eb7hWeldRecord.inserttype ? eb7hWeldRecord.inserttype.trim() : ""
+            )
+          );
+        }
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  }
+
+  validateConsumableInsertAndExecute(weldProcedures, userEnteredFillerTypes) {
+    const validConsumableInserts = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert types.
+
+    if (weldProcedures) {
+      console.log(
+        "Number of Weld Procedures to check: " + weldProcedures.length
+      );
+      this.getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts)
+        .then(() =>
+          this.checkUserFillerEntriesAndExecute(
+            validConsumableInserts,
+            userEnteredFillerTypes
+          )
+        )
+        .catch(e => {
+          console.log(e);
+        });
+    }
+  }
+
+  checkUserFillerEntriesAndExecute(
+    validConsumableInserts,
+    userEnteredFillerTypes
+  ) {
+    let allowExecuteFlag = true;
+
+    const listOfInvalidEntries = [];
+
+    if (userEnteredFillerTypes) {
+      // console.log(userEnteredFillerTypes);
+      // console.log(validConsumableInserts);
+
+      userEnteredFillerTypes.map(userFillerOQE => {
+        if (validConsumableInserts.includes(userFillerOQE)) {
+          console.log("Match found for " + userFillerOQE);
+        } else {
+          console.log("No Match found for " + userFillerOQE);
+          listOfInvalidEntries.push(userFillerOQE);
+          allowExecuteFlag = false; //If any of the user entries for FILLER does not validate against the list of insertTypes returned by the service then do not allow user to sign.
+        }
+      });
+    }
+
+    if (allowExecuteFlag) {
+      //Finally execute the regular sign service if all validation has passed.
+      this.executeSignValidated();
+    } else {
+      notify(
+        `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`,
+        ERROR
+      );
+    }
   }
 
   showResults(response) {

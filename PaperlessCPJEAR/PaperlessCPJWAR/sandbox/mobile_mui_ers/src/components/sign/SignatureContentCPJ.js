@@ -156,10 +156,6 @@ export default function SignatureContentCPJ({
 
   const [jointDesign, setJointDesign]  = React.useState(Info.jointDesignation ? Info.jointDesignation : "?TBD?")
 
-  // alert(jointDesign);
-  console.log("Weld Procedures")
-  console.log(weldProcedures)
-
   const handleDynamicRadioSelections = (name, value) => {
     const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
     dynamicObjectsArrayCopy[name] = value;

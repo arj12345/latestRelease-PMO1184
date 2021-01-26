@@ -14,9 +14,9 @@ const cpjPWD = "welcome1";
 
 const GenerateXREFpdf = () => {
   const openReportPDF = response => {
-    console.log(
-      "Bunch of JSON data to be passed to PDF.  " + JSON.stringify(response)
-    );
+    // console.log(
+    //   "Bunch of JSON data to be passed to PDF.  " + JSON.stringify(response)
+    // );
 
     console.log("Now setup, generate and show PDF!");
   };
@@ -32,11 +32,20 @@ const GenerateXREFpdf = () => {
         }
       })
       .then(response => {
-        notify(JSON.stringify(response.data));
+        console.log(
+          "Bunch of JSON data to be passed to PDF.  " +
+            JSON.stringify(response.data)
+        );
+
+        alert(JSON.stringify(response.data));
+        console.log("ERS get all Data completed now get CPJ information.");
+
+        getCPJComments(xref);
+
         // notify(JSON.stringify(response.data.Info));
         // notify(JSON.stringify(response));
 
-        openReportPDF(response);
+        // openReportPDF(response);
       })
       .catch(error => {
         console.log(error);
@@ -45,11 +54,9 @@ const GenerateXREFpdf = () => {
   };
 
   const getCPJComments = xref => {
-
     const url = `/PPLSCPJ/rest/getComments/${xref}`;
 
     // const url = "http://ah886223eb:7001/PPLSCPJ/rest/addComment/INPUT";
-
 
     axios
       .get(url, {
@@ -59,8 +66,12 @@ const GenerateXREFpdf = () => {
         }
       })
       .then(response => {
-        console.log(response.data)
-        notify(JSON.stringify(response.data));
+        console.log(response.data);
+        alert(JSON.stringify(response.data));
+
+        console.log("CPJ Comments finished now generate PDF report.");
+
+        openReportPDF(response);
       })
       .catch(error => {
         console.log(error);
@@ -74,8 +85,6 @@ const GenerateXREFpdf = () => {
     // alert(xrefInput);
 
     getXREFInformation(xrefInput);
-
-    getCPJComments(xrefInput);
   };
 
   return (

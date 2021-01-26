@@ -6,6 +6,7 @@ import axios from "axios";
 import notify, { ERROR } from "../alerts/notifier";
 import jsPDF from 'jspdf';
 import autoTable from "jspdf-autotable";
+import { domainToASCII } from "url";
 
 const USER_XREF_ENTRY_KEY = "UXEK";
 const SingleSignOnUser = "EQACPJSign";
@@ -26,6 +27,8 @@ const GenerateXREFpdf = () => {
     const today = new Date
     const dateCreated = today.toDateString()
     const timeCreated = today.toLocaleTimeString()
+
+    //all of this will have to be done for each sequence 
 
     //json parsing 
     const data = response.data
@@ -56,14 +59,74 @@ const GenerateXREFpdf = () => {
     //document body
     //Header
     doc.text("Date: " + dateCreated, leftMargin, lineHeight)
+
     //EB Message
     doc.text("GENERAL DYNAMICS ELECTRIC BOAT DIVISION", docWidth / 2, lineHeight * 2, 'center')
     doc.text("SWSS/ERS XREF OBJECTIVE QUALITY EVIDENCE REPORT", docWidth / 2, lineHeight * 3, 'center')
-    //Info
-    doc.text("NOT RETIRED", leftMargin, lineHeight * 4)
-    doc.text("XREF:  " + xref, docWidth * .25, lineHeight * 4)
-    doc.text("SEQ:  " + sequence, docWidth * .5, lineHeight * 4)
-    doc.text("THIS RECORD IS SOLD", leftMargin, lineHeight * 4, 'right')
+
+    /*doc.setLineWidth(docWidth - (leftMargin * 2))
+    let splitLine = doc.splitTextToSize("This is a Test String for figuring out how the jspdf api functions work in relation to setting up the pdf document for pplcpj and im going to keep rambling on till I can figure out what each of these functions do and how I can manipulate them into doing what I need them to do.", docWidth / 2)
+    doc.text(splitLine, 0, lineHeight * 10)*/
+
+    //General Info
+    doc.autoTable({
+      startY: lineHeight * 4,
+      body: [
+        ["NOT RETIRED", "XREF:  " + xref, "SEQ:  " + sequence, "THIS RECORD IS SOLD", "", ""],
+        ["HULL: " + hull, "DRAWING: " + drawing, "REV: " + rev, "JOINT: " + jointNum, "JTDSN: ", ""],
+        ["FILLET: ", "00.000", "SYSTEM TYPE: ", "NDT VALUES: ", "DSS SOC: ", "SS: "],
+        ["ORDER: ", "LT: ", "QTY: ", "KEY EVENT: ", "RESILIENT: ", ""],
+        ["PART#: ", "H3514041A18-A", "CUT CHIT: "],
+        ["ER: ", "ER2: ", "ER3: ", "ER4: "],
+        ["IC1: ", "IC2: ", "APPL 1: ", "APPL 2: ", "GRIND FLUSH: "],
+        ["REMARKS: ", "WLD SPC: ", "SCID: "]
+      ],
+
+    })
+    //9bp6t - data with weld procedures
+
+    //NDT INSP Notes
+    doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 10,
+      body: [
+        ["NDT INSP NOTES"],
+        ["MTF: "],
+        ["MTR: "],
+        ["PTF: "],
+        ["PTR: "],
+        [" UT: "],
+        [" RT: "],
+        ["VTF: "],
+        ["VTR: "],
+        [" 5X: "],
+      ],
+    })
+    doc.text("JSI REMARKS", docWidth / 2, doc.lastAutoTable.finalY + 10)
+
+
+    //Weld Procedures Tabel
+    doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 10,
+
+      head: [["SEL", "TECH", "SHEET", "REV", "ELECT", "PROC", "1", "2", "3", "4", "5", "6"]],
+      body: [
+        ["S", "Y10M41", "L", "100S", "GMAPL", "A"],
+      ],
+
+    })
+    doc.addPage('portrait')
+    //Routing Signatures for given XREF
+    //this info always lives on its own seperate page
+
+    doc.autoTable({
+      startY: lineHeight,
+
+      head: [["RECORD TYPE", "ST", "BADGE", "ES", "NAME", "DATE"]],
+      body: [
+        ["LEAD TRADE FIT-UP", "S", "223147", "ES", "SAMEJA", "2020-06-02"],
+      ],
+
+    })
 
 
     //document output

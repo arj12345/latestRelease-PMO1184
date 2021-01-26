@@ -47,11 +47,23 @@ const GenerateXREFpdf = () => {
     //response is the raw json object. take the data out of that
     console.log(response)
     //test xref 9BP5G 
+    //console.log(
+    //  "Bunch of JSON data to be passed to PDF.  " + jsonData
+    //);
+    console.log("Now setup, generate and show PDF!");
+
     console.log(
-      "Bunch of JSON data to be passed to PDF.  " + jsonData
+      "Bunch of JSON data to be passed to PDF.  " +
+      JSON.stringify(response.data)
     );
 
-    console.log("Now setup, generate and show PDF!");
+    alert(JSON.stringify(response.data));
+    console.log("ERS get all Data completed now get CPJ information.");
+
+    const cpjcomments = getCPJComments(xref);
+    console.log(cpjcomments)
+
+
 
     const today = new Date
     const dateCreated = today.toDateString()
@@ -62,7 +74,7 @@ const GenerateXREFpdf = () => {
     //json parsing 
     const data = response.data
     const info = data.Info
-    const comments = data.comments
+    const rawComments = data.comments
     const drawing = data.drawing
     const hull = data.hull
     const jointNum = data.jointNum
@@ -71,10 +83,82 @@ const GenerateXREFpdf = () => {
     const rev = data.rev
     const routings = data.routings
     const sequence = data.sequence
-    const weldProcs = data.weldProcs
+    const rawWeldProcs = data.weldProcs
     const xref = data.xref
 
+    //parse info
+    const additionalReq = info.additionalReq
+    const dsssoc = info.dsssoc
+    const er1 = info.er1
+    const er2 = info.er2
+    const er3 = info.er3
+    const er4 = info.er4
+    const fillet = info.fillet
+    const fillet2 = info.fillet2
+    const fiveXfinal = info.fiveXfinal
+    const fiveXroot = info.fiveXroot
+    const fr1 = info.fr1
+    const fr2 = info.fr2
+    const grindFlush = info.grindFlush
+    const ic1 = info.ic1
+    const ic2 = info.ic2
+    const jointDesignation = info.jointDesignation
+    const jsiRemarks1 = info.jsiRemarks1
+    const jsiRemarks2 = info.jsiRemarks2
+    const jsiRemarks3 = info.jsiRemarks3
+    const leadTrade = info.leadTrade
+    const loc = info.loc
+    const mtdelay = info.mtdelay
+    const mtfinal = info.mtfinal
+    const mtroot = info.mtroot
+    const nqcnon = info.nqcnon
+    const order = info.order
+    const parentPart = info.parentPart
+    const part1 = info.part1
+    const part2 = info.part2
+    const part3 = info.part3
+    const ptfinal = info.ptfinal
+    const ptroot = info.ptroot
+    const quantity = info.quantity
+    const rt = info.rt
+    const secondaryId = info.secondaryId
+    const secondaryIdExt = info.secondaryIdExt
+    const sheet = info.sheet
+    const subSafe = info.subSafe
+    const systemType = info.systemType
+    const ut = info.ut
+    const vtfinal = info.vtfinal
+    const vtroot = info.vtroot
+    const weldSpec = info.weldSpec
+    const infoXref = info.xref
+    const zone = info.zone
 
+    //parse comments into table array
+    const comments = []
+
+    for (let i = 0; i < rawComments.length; i++) {
+
+    }
+
+    //parse weldProcs into table array
+    const weldProcs = []
+    for (let i = 0; i < rawWeldProcs.length; i++) {
+      const sel = rawWeldProcs[i].wp_selected
+      const techSheet = rawWeldProcs[i].wp_tech_sht
+      const rev = rawWeldProcs[i].wp_revision
+      const elect = rawWeldProcs[i].wp_consum
+      const proc = rawWeldProcs[i].wp_proc
+      const pos1 = rawWeldProcs[i].wp_pos1
+      const pos2 = rawWeldProcs[i].wp_pos2
+      const pos3 = rawWeldProcs[i].wp_pos3
+      const pos4 = rawWeldProcs[i].wp_pos4
+      const pos5 = rawWeldProcs[i].wp_pos5
+      const pos6 = rawWeldProcs[i].wp_pos6
+
+      const newLine = [sel.trim(), techSheet.trim(), rev.trim(), elect.trim(), proc.trim(), pos1.trim(), pos2.trim(), pos3.trim(), pos4.trim(), pos5.trim(), pos6.trim()]
+      weldProcs.push(newLine)
+    }
+    debugger
     //test xref 9BP5G 
 
     //document constants
@@ -101,19 +185,20 @@ const GenerateXREFpdf = () => {
     doc.autoTable({
       startY: lineHeight * 4,
       body: [
-        ["NOT RETIRED", "XREF:  " + xref, "SEQ:  " + sequence, "THIS RECORD IS SOLD", "", ""],
-        ["HULL: " + hull, "DRAWING: " + drawing, "REV: " + rev, "JOINT: " + jointNum, "JTDSN: ", ""],
-        ["FILLET: ", "00.000", "SYSTEM TYPE: ", "NDT VALUES: ", "DSS SOC: ", "SS: "],
-        ["ORDER: ", "LT: ", "QTY: ", "KEY EVENT: ", "RESILIENT: ", ""],
-        ["PART#: ", "H3514041A18-A", "CUT CHIT: "],
-        ["ER: ", "ER2: ", "ER3: ", "ER4: "],
-        ["IC1: ", "IC2: ", "APPL 1: ", "APPL 2: ", "GRIND FLUSH: "],
-        ["REMARKS: ", "WLD SPC: ", "SCID: "]
+        ["NOT RETIRED", "XREF:  " + xref, "SEQ:  " + sequence, "THIS RECORD IS SOLD"],
+        ["HULL: " + hull, "DRAWING: " + drawing, "REV: " + rev, "JOINT: " + jointNum, "JTDSN: " + jointDesignation],
+        ["FILLET: " + fillet, fillet2, "SYSTEM TYPE: " + systemType, "NDT VALUES: ", "DSS SOC: " + dsssoc, "SS: "],
+        ["ORDER: " + order, "LT: " + leadTrade, "QTY: " + quantity, "KEY EVENT: ", "RESILIENT: "],
+        ["PART#: " + part1, part2, "CUT CHIT: "],
+        ["ER: " + er1, "ER2: " + er2, "ER3: " + er3, "ER4: " + er4],
+        ["IC1: " + ic1, "IC2: " + ic2, "APPL 1: ", "APPL 2: ", "GRIND FLUSH: " + grindFlush],
+        ["REMARKS: ", "WLD SPC: " + weldSpec, "SCID: " + secondaryId]
       ],
 
     })
     //9bp6t - data with weld procedures
 
+    doc.text("JSI REMARKS", docWidth / 2, doc.lastAutoTable.finalY + 10)
     //NDT INSP Notes
     doc.autoTable({
       startY: doc.lastAutoTable.finalY + 10,
@@ -130,17 +215,15 @@ const GenerateXREFpdf = () => {
         [" 5X: "],
       ],
     })
-    doc.text("JSI REMARKS", docWidth / 2, doc.lastAutoTable.finalY + 10)
+
 
 
     //Weld Procedures Tabel
     doc.autoTable({
       startY: doc.lastAutoTable.finalY + 10,
 
-      head: [["SEL", "TECH", "SHEET", "REV", "ELECT", "PROC", "1", "2", "3", "4", "5", "6"]],
-      body: [
-        ["S", "Y10M41", "L", "100S", "GMAPL", "A"],
-      ],
+      head: [["SEL", "TECH SHEET", "REV", "ELECT", "PROC", "1", "2", "3", "4", "5", "6"]],
+      body: weldProcs,
 
     })
     doc.addPage('portrait')
@@ -175,8 +258,11 @@ const GenerateXREFpdf = () => {
       })
       .then(response => {
         notify(JSON.stringify(response.data));
-        // notify(JSON.stringify(response.data.Info));
-        // notify(JSON.stringify(response));
+
+        console.log(response.data);
+        alert(JSON.stringify(response.data));
+
+        console.log("CPJ Comments finished now generate PDF report.");
 
         openReportPDF(response);
       })
@@ -212,7 +298,7 @@ const GenerateXREFpdf = () => {
           variant="outlined"
           margin="dense"
           id={USER_XREF_ENTRY_KEY}
-          label="XREF for PDF 9BP5G "
+          label="XREF for PDF 9bp6t "
           // fullWidth
           inputProps={{ maxLength: 200 }}
         // onKeyDown={handleClickOpen}

@@ -63,6 +63,7 @@ const GenerateXREFpdf = () => {
     const cpjcomments = getCPJComments(xref);
     console.log(cpjcomments)
 
+    debugger
 
 
     const today = new Date
@@ -135,10 +136,20 @@ const GenerateXREFpdf = () => {
 
     //parse comments into table array
     const comments = []
-
+    debugger
     for (let i = 0; i < rawComments.length; i++) {
+      const badge = rawComments[i].badge
+      const comment = rawComments[i].comment
+      const date = rawComments[i].date
+      const dept = rawComments[i].dept
+      const name = rawComments[i].name
+      const sequence = rawComments[i].sequence
 
+      const newLine = [comment, sequence.trim(), badge.trim(), date.trim(), dept.trim(), name.trim()]
+      comments.push(newLine)
     }
+
+
 
     //parse weldProcs into table array
     const weldProcs = []
@@ -170,10 +181,7 @@ const GenerateXREFpdf = () => {
     const tab = "    "
 
     //document body
-    //Header
-    doc.setFontSize(10)
-    doc.setFont('Helvetica')
-    doc.text("Date: " + dateCreated, leftMargin, lineHeight)
+
 
     //EB Message
     doc.setFontSize(18)
@@ -254,13 +262,13 @@ const GenerateXREFpdf = () => {
       body: weldProcs,
 
     })
+
+
+
+
     doc.addPage('portrait')
     //Routing Signatures for given XREF
     //this info always lives on its own seperate page
-    doc.setFontSize(10)
-    doc.setFont('Helvetica')
-    doc.text("Date: " + dateCreated, leftMargin, lineHeight)
-
     doc.autoTable({
       startY: lineHeight * 2,
 
@@ -287,6 +295,37 @@ const GenerateXREFpdf = () => {
     })
 
 
+    //Comments Tabel
+    doc.addPage('portrait')
+
+    doc.autoTable({
+      startY: lineHeight * 2,
+
+      body: [
+        [
+          {
+            content: "COMMENTS FOR XREF: " + xref,
+            colSpan: 3
+          }
+        ],
+        ["HULL: " + hull, "DRAWING: " + drawing, "REV: " + rev, "JOINT: " + jointNum]
+      ],
+
+    })
+
+
+    doc.setFontSize(10)
+    doc.setFont('Helvetica')
+    doc.text("Comments", 15, doc.lastAutoTable.finalY + 10)
+    doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 15,
+
+      head: [["COMMENT", "SEQUENCE", "BADGE", "DATE", "DEPT", "NAME"]],
+      body: comments,
+
+    })
+
+
     //after all the datat has been writen 
     //add the page numbering at the top right
     const pageInfo = doc.internal.getCurrentPageInfo()
@@ -296,6 +335,7 @@ const GenerateXREFpdf = () => {
       doc.setFontSize(10)
       doc.setFont('Helvetica')
       doc.text("Page " + (i + 1) + " of " + totalPages, docWidth - 30, lineHeight)
+      doc.text(dateCreated + " " + timeCreated, leftMargin, lineHeight)
     }
 
 

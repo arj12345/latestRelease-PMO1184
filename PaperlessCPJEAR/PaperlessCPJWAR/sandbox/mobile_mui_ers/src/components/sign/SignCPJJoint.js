@@ -193,7 +193,7 @@ export default class SignCPJJoint {
       })
       .then(res => {
         this.showResults(res);
-        notify(res.data.status.description, SUCCESS);
+        notify(res.data.status.description, SUCCESS, 20000);
       })
       .catch(e => {
         notify(e.toString(), ERROR);
@@ -236,8 +236,6 @@ export default class SignCPJJoint {
     //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
     return Promise.all(arrayOfPromises)
       .then(() => {
-        //If all MICS existed in MQS and all materials matched, then we want to return this as a resolved promise,
-        //So that the next chunk of code will move on to the welder qualification
         return Promise.resolve();
       })
       .catch(e => {
@@ -333,7 +331,8 @@ export default class SignCPJJoint {
     } else {
       notify(
         `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`,
-        ERROR
+        ERROR,
+        20000
       );
     }
   }

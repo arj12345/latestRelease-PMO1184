@@ -45,6 +45,7 @@ public class RootService {
     public static final String GET_OQE_FOR_FINAL_LAYER = "/getOQEForFinalLayer/{xref}/{sequence}/{weldLayer}";
     public static final String GET_SIGNATURES_FOR_REWORK = "/getSignaturesForRework/{xref}/{sequence}";
     public static final String GET_PREVIOUS_SEQUENCE_STATUS = "/getPreviousSeqStatus/{xref}/{sequence}";
+    public static final String ADMIN_UPDATE_REWORK = "/adminUpdateRework";
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -255,6 +256,13 @@ public class RootService {
 	@Produces("application/json")
 	public Response getPreviousSequenceStatus(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		return resource.getPreviousSequenceStatus(xref, sequence);
+	}
+	
+	@POST
+	@Path(ADMIN_UPDATE_REWORK)
+	@Produces("application/json")
+	public Response adminUpdateRework(byte[] body){
+		return resource.adminUpdateRework(body);
 	}
 }
 

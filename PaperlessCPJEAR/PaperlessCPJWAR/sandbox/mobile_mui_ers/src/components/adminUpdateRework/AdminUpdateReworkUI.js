@@ -67,9 +67,11 @@ const AdminUpdateReworkUI = ({
   const [fullListOfRecords, setFullListOfRecords] = React.useState([]);
   const [kickedRecords, setKickRecords] = React.useState([]); 
   const [prevRecords, setPrevRecords] = React.useState([]);
-  const [openRecord, setOpenRecord] = React.useState(null);
+  const [openDisplayRecord, setOpenDisplayRecord] = React.useState("");
+  const [recordToOpen, setRecordToOpen] = React.useState(null);
   const [comment, setComment] = React.useState("");
   const [previousSeqSummary, setPreviousSeqSummary] = React.useState([]);
+  const [highestWeldID, setHighestWeldID] = React.useState(0)
 
   const [section, setSection] = React.useState(() => []);
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
@@ -83,9 +85,10 @@ const deficiencyDropDownList =
 
 const changeReasonList = "Deprogress Joint, Other";
 
+console.log(routingsSummary)
 console.log("TEST")
-    console.log(prevRecords)
-    console.log(openRecord)
+//     console.log(prevRecords)
+//     console.log(openRecord)
 // Use effect with its second parameter being [] acts the same as componentDidMount in class components
 useEffect(() => {
   const currentSeqInt = parseInt(xrefSequence)
@@ -184,10 +187,10 @@ useEffect(() => {
     for(signature in rows){
 
       if(rows[signature].key===rowData.key){
-        setOpenRecord(rows[signature])
+        setOpenDisplayRecord(rows[signature].routingTypeDisplay)
         kickedRecords.push(rows[signature])
       }
-      else if(rows[signature].key>rowData.key){
+      else if(rows[signature].key>rowData.key && rows[signature].signType != "K"){
         kickedRecords.push(rows[signature])
       }
 
@@ -201,7 +204,9 @@ useEffect(() => {
     for(signature in rows){
 
       if(rows[signature].key===rowData.key){
-        setOpenRecord(rows[signature])
+        setRecordToOpen(rows[signature])
+        setOpenDisplayRecord(rows[signature].routingTypeRaw)
+        
       }
       else if(rows[signature].key>rowData.key){
         kickedRecords.push(rows[signature])
@@ -230,7 +235,8 @@ useEffect(() => {
       kickedRecords.pop();
     }
 
-    setOpenRecord(null)
+    setRecordToOpen(null)
+    setOpenDisplayRecord("")
 
 
   };
@@ -419,7 +425,10 @@ useEffect(() => {
               comment={comment}
               fullListOfRecords={fullListOfRecords}
               previousSeq={getPreviousSequence()}
-              openRecord={openRecord}
+              openDisplayRecord={openDisplayRecord}
+              setOpenDisplayRecord={setOpenDisplayRecord}
+              routingsSummary={routingsSummary}
+              recordToOpen={recordToOpen}
             />
             <Button
               onClick={handleClose}
@@ -456,10 +465,12 @@ useEffect(() => {
                 updateRecordToOpen={updateRecordToOpen}
                 clearUnnecessaryRecords={clearUnnecessaryRecords}
                 kickedRecords={kickedRecords}
-                openRecord={openRecord}
+                recordToOpen={recordToOpen}
                 setFullListOfRecords={setFullListOfRecords}
                 previousSeq={getPreviousSequence()}
                 previousSeqSummary={previousSeqSummary}
+                highestWeldID = {highestWeldID}
+                setHighestWeldID = {setHighestWeldID}
               />
               </Grid>
             </Grid>

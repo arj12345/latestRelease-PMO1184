@@ -112,7 +112,11 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 	
 			List<RoutingSignature> resultList = query.getResultList();
 			List<RoutingSignature> prevSeqResultList = queryPrev.getResultList();
-			List<RoutingSignature> combinedList = combineMissingRoutings(resultList, prevSeqResultList);
+			
+			List<RoutingSignature> currentSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(resultList);
+			List<RoutingSignature> prevSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(prevSeqResultList);
+			
+			List<RoutingSignature> combinedList = combineMissingRoutings(currentSequenceLastOfChangeNumber, prevSequenceLastOfChangeNumber);
 			
 			List<RoutingSignatureWithRoutingNumber> comparableList = Lists.newArrayList();
 			
@@ -232,6 +236,63 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 		}
 		
 		return currentSeqResultList;
+	}
+	
+	private List<RoutingSignature> filterDownToLastOfRoutingType(List<RoutingSignature> routingList){
+		List<RoutingSignature> filteredList = Lists.newArrayList();
+		
+		
+		RoutingSignature previousRouting = null;
+		for(int i = 0; i < routingList.size(); i++) {//RoutingSignatureJson routing : routingList) {
+			// do this for the first in the list
+			RoutingSignature routing = routingList.get(i);
+			
+			if(i == 0) {
+				previousRouting = routingList.get(0);
+				continue;
+			}
+			
+			
+			
+			
+			// If the current routing = the previous, then we have not yet gotten to the last in a routing type group
+			if(routing.getRoutingType().equals(previousRouting.getRoutingType()) && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) 
+					&& subRoutesMatch(routing, previousRouting)) {
+				previousRouting = routing;
+			}
+			else {
+				// Else, it is a new routing type, meaning we got to the last of a routing type and we want to add that to the filtered list
+				filteredList.add(previousRouting);
+				previousRouting = routing;
+			}
+			
+			// The last in this list will be the last of a change # group for a routing
+			// because of the way the logic is, this had to be added or the last routing would be skipped over
+				if(i == routingList.size()-1) {
+					filteredList.add(routing);
+				}
+		}
+		
+		return filteredList;
+	}
+	
+	private boolean subRoutesMatch(RoutingSignature currentSeq, RoutingSignature previousSeq) {
+		
+		if(currentSeq.getSubRoute() == null && previousSeq.getSubRoute() == null) {
+			return true;
+		}
+		else if(currentSeq.getSubRoute() == null && previousSeq.getSubRoute() != null) {
+			return false;
+		}
+		else if(currentSeq.getSubRoute() != null && previousSeq.getSubRoute() == null) {
+			return false;
+		}
+		else if(currentSeq.getSubRoute().equals(previousSeq.getSubRoute())) {
+			return true;
+		}
+		else {
+			return false;
+		}
 	}
 	
 	private List<RoutingSignatureJson> convert(List<RoutingSignature> results) {

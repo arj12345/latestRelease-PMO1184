@@ -20,6 +20,7 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
+import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
@@ -274,6 +275,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getPreviousSequenceStatus(String xref, String sequence) {
 		GetPreviousSequenceStatusTransaction transaction = new GetPreviousSequenceStatusTransaction(em,sc, xref, sequence);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response adminUpdateRework(byte[] body) {
+		AdminUpdateReworkTransaction transaction = new AdminUpdateReworkTransaction(em,sc, body);
 		
 		return executeTransaction(transaction);
 	}

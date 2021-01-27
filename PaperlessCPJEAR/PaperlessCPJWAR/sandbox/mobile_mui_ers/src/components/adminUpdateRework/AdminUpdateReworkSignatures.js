@@ -7,7 +7,7 @@ import React from "react";
 import PrepAndShowAdminUpdateReworkTable from "./PrepAndShowAdminUpdateReworkTable";
 import axios from "axios";
 
-const AdminUpdateReworkSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, updateRecordToOpen, clearUnnecessaryRecords, kickedRecords, openRecord, setFullListOfRecords, previousSeq, previousSeqSummary}) => {
+const AdminUpdateReworkSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, updateRecordToOpen, clearUnnecessaryRecords, kickedRecords, recordToOpen, setFullListOfRecords, previousSeq, previousSeqSummary, highestWeldID, setHighestWeldID}) => {
 
   let signatureCount = 0;
   const [signatures, setSignatures] = React.useState(null);
@@ -67,7 +67,7 @@ const loadWebServiceCall = webServiceURL => {
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
         {signatures ? (
-        <PrepAndShowAdminUpdateReworkTable signatures={signatures} updateRecordToKick={updateRecordToKick} updateRecordToPrev={updateRecordToPrev} updateRecordToOpen={updateRecordToOpen} clearUnnecessaryRecords={clearUnnecessaryRecords} kickedRecords={kickedRecords} openRecord={openRecord} setFullListOfRecords={setFullListOfRecords} previousSeq={previousSeq} previousSeqSummary={previousSeqSummary}/>
+        <PrepAndShowAdminUpdateReworkTable signatures={signatures} updateRecordToKick={updateRecordToKick} updateRecordToPrev={updateRecordToPrev} updateRecordToOpen={updateRecordToOpen} clearUnnecessaryRecords={clearUnnecessaryRecords} kickedRecords={kickedRecords} recordToOpen={recordToOpen} setFullListOfRecords={setFullListOfRecords} previousSeq={previousSeq} previousSeqSummary={previousSeqSummary} highestWeldID={highestWeldID} setHighestWeldID={setHighestWeldID}/>
         ) : null}
       </ExpansionPanel>
     </>

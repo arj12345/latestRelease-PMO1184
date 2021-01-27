@@ -10,7 +10,7 @@ import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
 import notify, { ERROR, WARNING } from "../alerts/notifier";
-import AdminUpdateSignAllJoints from "../adminUpdate/AdminUpdateSignAllJoints";
+import AdminUpdateReworkSignAllJoints from "./AdminUpdateReworkSignAllJoints";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -40,7 +40,10 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   comment,
   fullListOfRecords,
   previousSeq,
-  openRecord
+  openDisplayRecord,
+  setOpenDisplayRecord,
+  routingsSummary,
+  recordToOpen
 }) => {
   const classes = useStyles();
 
@@ -52,10 +55,12 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   const [changeReason, setChangeReason] = useState("");
 
 
+  console.log(process)
+  console.log(deficiency)
   const handleClickOpen = () => {
     setPreviewOn(true);
 
-    if (kickedRecords.length === 0 && prevRecords.length === 0) {
+    if (kickedRecords.length === 0 && prevRecords.length === 0 && !recordToOpen) {
       notify("No Records selected to be Prev'd or Kicked.", WARNING);
     }
     else if (checkForMissingPrevs()) {
@@ -102,8 +107,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
         }
         if(foundPrev === false){
             // Set the first found non prev to be the record to open
-            if(foundFirstNonPrev === false){
-                openRecord=fullListOfRecords[record]
+            if(foundFirstNonPrev === false && consecutivePrevs>0){
+                setOpenDisplayRecord(fullListOfRecords[record].routingTypeDisplay)
                 foundFirstNonPrev = true;
             }
 
@@ -114,10 +119,34 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
         }
     }
 
+    // if(foundFirstNonPrev === false && fullListOfRecords){
+    //   transitionUsingRoutingsSummary(fullListOfRecords)
+    // }
+
     // No missing prevs
     return false;
 
   }
+
+  // const transitionUsingRoutingsSummary = (fullListOfRecords) =>{
+  //   let record = fullListOfRecords[fullListOfRecords.length - 1]
+
+  //   let i
+    
+  //   let nextRouting = false;
+
+  //   for(i in routingsSummary){
+  //     if(nextRouting === true){
+  //       setOpenDisplayRecord(routingsSummary[i].routingType)
+  //     }
+  //     else{
+  //       if(routingsSummary[i].routingType === record.routingTypeRaw){
+  //         nextRouting = true
+  //       }
+  //     }
+  //   }
+
+  // }
 
   const showKickRecords = () => {
     const previewKickDetails = [];
@@ -227,7 +256,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
           variant="body2"
           style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
         >
-          {changeReason.length === 0
+          {changeReason.length === 0 && (process==="9 - OTHER" || deficiency==="O - OTHER")
             ? "*Change Reason field cannot be empty"
             : null}
         </Typography>
@@ -246,7 +275,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     if (
       process.length === 0 ||
       deficiency.length === 0 ||
-      changeReason.length === 0
+      (changeReason.length === 0 && (process==="9 - OTHER" || deficiency==="O - OTHER"))
     ) {
       return showMissingInputErrorMessage();
     } else {
@@ -262,7 +291,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
           variant="h6"
           style={{ paddingLeft: "10px", paddingBottom: "7px" }}
         >
-          The routing {openRecord.routingTypeDisplay} will be opened
+          The routing {openDisplayRecord} will be opened
         </Typography>
         <Typography variant="body2" style={{ paddingLeft: "10px" }}>
           Process: {process}
@@ -283,7 +312,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     if (
       process.length === 0 ||
       deficiency.length === 0 ||
-      changeReason.length === 0
+      (changeReason.length === 0 && (process==="9 - OTHER" || deficiency==="O - OTHER"))
     ) {
       disableExecuteButton = true;
     }  else {
@@ -342,14 +371,18 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       );
     });
 
-    const prevAndKickedRecords = new AdminUpdateSignAllJoints(
+    const prevAndKickedRecords = new AdminUpdateReworkSignAllJoints(
       xref,
       userInfo,
       kickedRecords,
       prevRecords,
+      recordToOpen,
       handleClose,
       handleSubmit,
-      setLoadingAction
+      setLoadingAction,
+      process,
+      deficiency,
+      changeReason
     );
 
     prevAndKickedRecords.executeSign();

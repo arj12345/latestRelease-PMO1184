@@ -1,0 +1,215 @@
+import axios from "axios";
+import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+
+const displaySuccessfulResults = response => {
+  console.log("Code: " + response.status);
+  console.log("Status: " + response.statusText);
+  console.log(response.data);
+};
+
+const displayErrors = error => {
+  console.log("Code: " + error.response.status);
+  console.log("Status: " + error.response.statusText);
+  console.log(error.response.data);
+};
+
+const getOQEFormattedList = oqes => {
+  const cpjSignOQEData = [];
+  // const cpjSignFillerData = [];
+
+  oqes.map((oqe, index) => {
+    const name = oqe.id.name;
+    const value = oqe.value;
+
+    // console.log(`Signing ${name}=${value}`);
+
+    const oqeRecord = {
+      id: {
+        name: name,
+        signatureId: 0
+      },
+      counter: index,
+      value: value
+    };
+
+    cpjSignOQEData.push(oqeRecord);
+  });
+
+  return cpjSignOQEData;
+};
+
+const getFillersFormattedList = fillers => {
+  const cpjSignFillerData = [];
+
+  fillers.map((filler, index) => {
+    const fillerOqeRecord = {
+      id: {
+        counter: filler.id.counter,
+        signatureId: 0
+      },
+      fillerMatSize: filler.fillerMatSize,
+      fillerMatType: filler.fillerMatSize,
+      fillerMic: filler.fillerMic
+    };
+
+    cpjSignFillerData.push(fillerOqeRecord);
+  });
+
+  return cpjSignFillerData;
+};
+
+const oneAURecord = (record, userID, userBadge, signTypeAU) => {
+  console.log(userID + " Badge:" + userBadge);
+
+  // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
+  return {
+    processType: "P2",
+    originalSignatureId: record.signatureID,
+    condition: "",
+    jointNumber: "",
+    hull: "",
+    routingSignatureRecord: {
+      xrefId: record.xrefId,
+      xrefSeq: record.xrefSeq,
+      signType: signTypeAU,
+      // username: userID, // Single Sign On ID
+      // badge: userBadge,  // SS Badge
+      username: "kgagne",
+      badge: "065194",
+      correctiveSignerId: record.correctiveSignerId  ? record.correctiveSignerId : record.username,  //Corrective user from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
+      correctiveSignerBadge: record.correctiveSignerBadge ? record.correctiveSignerBadge : record.badge,  //Corrective badge from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
+      routingType: record.routingTypeRaw,
+      subRoute: record.subRoute,
+      comments: "test",
+      dateTime: null,
+      id: null,
+    },
+    routingOqeList: getOQEFormattedList(record.oqes),
+    fillerOqeList: getFillersFormattedList(record.fillers),
+  };
+};
+  
+const combineReasonAndCause = (process, deficiency) => {
+    const processNumber = process.substring(0, 1).trim()
+    const processString = process.substring(3, process.length).trim()
+
+    const deficiencyCharacter = deficiency.substring(0, 1).trim()
+    const deficiencyString = deficiency.substring(3, deficiency.length).trim()
+
+
+    return processNumber+deficiencyCharacter + " " + processString + " " + deficiencyString;
+};
+
+const initPrevAndKickRecordsPayload = (
+  kickedRecords,
+  prevRecords,
+  recordToOpen,
+  userID,
+  userBadge,
+  processDefComment,
+  changeReason,
+  userDept
+) => {
+  const allRecords = [];
+
+console.log(kickedRecords)
+
+  if(recordToOpen!=null){
+      allRecords.push(oneAURecord(recordToOpen, userID, userBadge, "O"));
+  }
+
+  kickedRecords.map((kickRecord, index) => {
+    allRecords.push(oneAURecord(kickRecord, userID, userBadge, "K"));
+  });
+
+  prevRecords.map((prevRecord, index) => {
+    // console.log(
+    //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
+    // );
+    allRecords.push(oneAURecord(prevRecord, userID, userBadge, "P"));
+  });
+
+  return {
+       signaturesWithOqesAndFillers: allRecords,
+       processDefComment: processDefComment,
+       reasonForChange: changeReason,
+       userDept: userDept
+        };
+};
+
+export default class AdminUpdateReworkSignAllJoints {
+  constructor(
+    xref,
+    userInfo,
+    kickedRecords,
+    prevRecords,
+    recordToOpen,
+    handleClose,
+    handleSubmit,
+    setLoadingAction,
+    process,
+    deficiency,
+    changeReason
+  ) {
+    this.xref = xref;
+    this.kickedRecords = kickedRecords;
+    this.prevRecords = prevRecords;
+    this.recordToOpen = recordToOpen;
+    this.userInfo = userInfo;
+    this.userID = userInfo.userid;
+    this.userBadge = userInfo.badge;
+    this.userDept = userInfo.departmentnumber;
+    this.handleClose = handleClose;
+    this.handleSubmit = handleSubmit;
+    this.setLoadingAction = setLoadingAction;
+    this.processDefComment = combineReasonAndCause(process, deficiency);
+    this.changeReason = changeReason;
+  }
+  executeSign() {
+    // this.userID = userInfo.userid;
+    // this.userBadge = userInfo.badge;
+    // console.log(userInfo.givenname + " badgeee:" +userInfo.badge + " id:"+userInfo.userid)
+
+    const payload = initPrevAndKickRecordsPayload(
+      this.kickedRecords,
+      this.prevRecords,
+      this.recordToOpen,
+      this.userID,
+      this.userBadge,
+      this.processDefComment,
+      this.changeReason,
+      this.userDept
+    );
+
+    const url = "/PPLSCPJ/rest/adminUpdateRework";
+    const user = "weblogic";
+    const pwd = "welcome1";
+
+    axios
+      .post(url, payload, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(
+        response => {
+          if (response.data.success) {
+            notify(response.data.message, SUCCESS);
+
+            this.handleClose();
+            this.handleSubmit(this.xref);
+            displaySuccessfulResults(response);
+            this.setLoadingAction(false);
+          }
+        },
+        error => {
+          displayErrors(error);
+          notify(error.toString(), ERROR);
+          this.handleClose();
+          this.handleSubmit(this.xref);
+          this.setLoadingAction(false);
+        }
+      );
+  }
+}

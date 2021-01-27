@@ -35,8 +35,9 @@ const AdminUpdateReworkActions = ({
   updateRecordToOpen,
   clearUnnecessaryRecords,
   kickedRecords,
-  openRecord,
-  previousSeq
+  recordToOpen,
+  previousSeq,
+  highestWeldID
 }) => {
   const classes = useStyles();
   const [selection, setSelection] = React.useState(DEFAULT_SELECT);
@@ -96,7 +97,8 @@ const AdminUpdateReworkActions = ({
     const menuItems = [];
 
     if (rowData.signType === "S" || rowData.signType === "P") {
-      if(rowData.routingTypeRaw==="WELD INT OR FINAL"){
+      // highest weld int or final record can be opened to transition to a new layer
+      if(rowData.routingTypeRaw==="WELD INT OR FINAL" && rowData.signatureID === highestWeldID){
       menuItems.push(<MenuItem value={DEFAULT_SELECT}>Select</MenuItem>);
       menuItems.push(<MenuItem value={KICK_VALUE}>Kick</MenuItem>);
       menuItems.push(<MenuItem value={OPEN_VALUE}>Open</MenuItem>);
@@ -104,6 +106,7 @@ const AdminUpdateReworkActions = ({
       else{
         menuItems.push(<MenuItem value={DEFAULT_SELECT}>Select</MenuItem>);
         menuItems.push(<MenuItem value={KICK_VALUE}>Kick</MenuItem>);
+       // menuItems.push(<MenuItem value={PREV_VALUE}>Prev</MenuItem>);//TESTING PURPOSES
       }
       //menuItems.push(<MenuItem value={PREV_VALUE}>Prev</MenuItem>);//TESTING PURPOSES
     } else if (rowData.signType === "K" || rowData.xrefSeq === previousSeq) {
@@ -146,7 +149,7 @@ const AdminUpdateReworkActions = ({
     // If this is a kicked record
 
 
-    if(kickedRecords.length > 0){
+    if(kickedRecords.length > 0 || recordToOpen){
       // Put this here to clear all prevs off of the prev selection once we choose to kick something
       if(selection === PREV_VALUE){
         setSelection(DEFAULT_SELECT);
@@ -192,13 +195,13 @@ const AdminUpdateReworkActions = ({
     //console.log("TEST")
     //console.log(kickedRecords)
     // Once a signature is selected as kicked, kick everything below
-    if(openRecord && openRecord.key === rowData.key){
+    if(recordToOpen && recordToOpen.key === rowData.key){
       return true
     }
     else if(kickedRecords.length > 0){
       //console.log(rowData)
       //console.log(rowData[0])
-      if(!openRecord && kickedRecords[0].key === rowData.key){
+      if(!recordToOpen && kickedRecords[0].key === rowData.key){
         return true
       }
       else{

@@ -158,7 +158,7 @@ const GenerateXREFpdf = () => {
       const newLine = [sel.trim(), techSheet.trim(), rev.trim(), elect.trim(), proc.trim(), pos1.trim(), pos2.trim(), pos3.trim(), pos4.trim(), pos5.trim(), pos6.trim()]
       weldProcs.push(newLine)
     }
-    debugger
+
     //test xref 9BP5G 
 
     //document constants
@@ -171,9 +171,13 @@ const GenerateXREFpdf = () => {
 
     //document body
     //Header
+    doc.setFontSize(10)
+    doc.setFont('Helvetica')
     doc.text("Date: " + dateCreated, leftMargin, lineHeight)
 
     //EB Message
+    doc.setFontSize(18)
+    doc.setFont('Helvetica')
     doc.text("GENERAL DYNAMICS ELECTRIC BOAT DIVISION", docWidth / 2, lineHeight * 2, 'center')
     doc.text("SWSS/ERS XREF OBJECTIVE QUALITY EVIDENCE REPORT", docWidth / 2, lineHeight * 3, 'center')
 
@@ -187,7 +191,7 @@ const GenerateXREFpdf = () => {
       body: [
         ["NOT RETIRED", "XREF:  " + xref, "SEQ:  " + sequence, "THIS RECORD IS SOLD"],
         ["HULL: " + hull, "DRAWING: " + drawing, "REV: " + rev, "JOINT: " + jointNum, "JTDSN: " + jointDesignation],
-        ["FILLET: " + fillet, fillet2, "SYSTEM TYPE: " + systemType, "NDT VALUES: ", "DSS SOC: " + dsssoc, "SS: "],
+        ["FILLET: " + fillet, fillet2, "SYSTEM TYPE: " + systemType, "NDT VALUES: ", "DSS SOC: " + dsssoc, "SS: " + subSafe],
         ["ORDER: " + order, "LT: " + leadTrade, "QTY: " + quantity, "KEY EVENT: ", "RESILIENT: "],
         ["PART#: " + part1, part2, "CUT CHIT: "],
         ["ER: " + er1, "ER2: " + er2, "ER3: " + er3, "ER4: " + er4],
@@ -196,31 +200,55 @@ const GenerateXREFpdf = () => {
       ],
 
     })
-    //9bp6t - data with weld procedures
 
-    doc.text("JSI REMARKS", docWidth / 2, doc.lastAutoTable.finalY + 10)
+    let nextTableY = doc.lastAutoTable.finalY + 10
+    //9bp6t - data with weld procedures
+    /*doc.setFontSize(10)
+    doc.setFont('Helvetica')
+    doc.text("JSI REMARKS", docWidth / 2, doc.lastAutoTable.finalY + 10)*/
     //NDT INSP Notes
+
+    doc.autoTable({
+      startY: nextTableY,
+      body: [
+        ["JSI REMARKS"],
+        [jsiRemarks1],
+        [jsiRemarks2],
+        [jsiRemarks3]
+      ],
+      margin: { left: docWidth / 2 }
+    })
     doc.autoTable({
       startY: doc.lastAutoTable.finalY + 10,
       body: [
-        ["NDT INSP NOTES"],
-        ["MTF: "],
-        ["MTR: "],
-        ["PTF: "],
-        ["PTR: "],
-        [" UT: "],
-        [" RT: "],
-        ["VTF: "],
-        ["VTR: "],
-        [" 5X: "],
+        ["ADDITIONAL REQUIREMENTS"],
       ],
+      margin: { left: docWidth / 2 }
     })
 
-
+    doc.autoTable({
+      startY: nextTableY,
+      body: [
+        ["NDT INSP NOTES"],
+        ["MTF: " + mtfinal],
+        ["MTR: " + mtroot],
+        ["PTF: " + ptfinal],
+        ["PTR: " + ptroot],
+        [" UT: " + ut],
+        [" RT: " + rt],
+        ["VTF: " + vtfinal],
+        ["VTR: " + vtroot],
+        [" 5X: " + fiveXfinal],
+      ],
+      margin: { right: docWidth / 2 }
+    })
 
     //Weld Procedures Tabel
+    doc.setFontSize(10)
+    doc.setFont('Helvetica')
+    doc.text("WELD PROCEDURES", 15, doc.lastAutoTable.finalY + 10)
     doc.autoTable({
-      startY: doc.lastAutoTable.finalY + 10,
+      startY: doc.lastAutoTable.finalY + 15,
 
       head: [["SEL", "TECH SHEET", "REV", "ELECT", "PROC", "1", "2", "3", "4", "5", "6"]],
       body: weldProcs,
@@ -229,9 +257,27 @@ const GenerateXREFpdf = () => {
     doc.addPage('portrait')
     //Routing Signatures for given XREF
     //this info always lives on its own seperate page
+    doc.setFontSize(10)
+    doc.setFont('Helvetica')
+    doc.text("Date: " + dateCreated, leftMargin, lineHeight)
 
     doc.autoTable({
-      startY: lineHeight,
+      startY: lineHeight * 2,
+
+      body: [
+        [
+          {
+            content: "ROUTING SIGNATURES FOR XREF: " + xref,
+            colSpan: 3
+          }
+          , "SEQ: " + sequence],
+        ["HULL: " + hull, "DRAWING: " + drawing, "REV: " + rev, "JOINT: " + jointNum]
+      ],
+
+    })
+
+    doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 10,
 
       head: [["RECORD TYPE", "ST", "BADGE", "ES", "NAME", "DATE"]],
       body: [
@@ -239,6 +285,18 @@ const GenerateXREFpdf = () => {
       ],
 
     })
+
+
+    //after all the datat has been writen 
+    //add the page numbering at the top right
+    const pageInfo = doc.internal.getCurrentPageInfo()
+    const totalPages = pageInfo.pageNumber
+    for (let i = 0; i < totalPages; i++) {
+      doc.setPage(i + 1)
+      doc.setFontSize(10)
+      doc.setFont('Helvetica')
+      doc.text("Page " + (i + 1) + " of " + totalPages, docWidth - 30, lineHeight)
+    }
 
 
     //document output

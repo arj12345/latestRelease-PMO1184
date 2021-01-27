@@ -299,6 +299,8 @@ export default class SignCPJJoint {
         .catch(e => {
           console.log(e);
         });
+    }else{
+      notify("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.", ERROR, 20000)
     }
   }
 

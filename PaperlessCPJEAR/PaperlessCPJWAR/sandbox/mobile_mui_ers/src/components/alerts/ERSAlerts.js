@@ -38,7 +38,7 @@ const showCustomMessage = (message, severityState) => {
       </>
     );
   } else {
-    return message;
+    return message
   }
 };
 
@@ -86,7 +86,7 @@ const ERSAlerts = () => {
         onClose={handleClose}
       >
         <Alert onClose={handleClose} severity={severityState}>
-          {showCustomMessage(message, severityState)};
+          {showCustomMessage(message, severityState)}
         </Alert>
       </Snackbar>
     </div>

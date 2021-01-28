@@ -849,8 +849,9 @@ export default function SignatureContentCPJ({
           //console.log("GOT MAT DESIGN FROM RESPONSE " + materialDesign);
           const specification = res.data.materialnamedata.specification;
           //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
+          const remarks = res.data.materialnamedata.remarks;
 
-        if(materialType && (materialType.trim() === specification || materialType.trim() === materialDesign)){
+        if(materialType && (materialType.trim() === specification || materialType.trim() === materialDesign || materialType.trim() === remarks)){
           if(currentRouting === "FIT"){
               joint.executeSign();
               openCloseSignDrawer();

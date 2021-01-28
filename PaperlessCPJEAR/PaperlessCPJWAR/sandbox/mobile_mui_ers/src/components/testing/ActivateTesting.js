@@ -17,6 +17,7 @@ import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import ExtraQuestions from "./ExtraQuestions";
 import GenerateXREFpdf from "./GenerateXREFpdf";
+import GenerateXREFpdf_2 from "./GenerateXREFpdf_2";
 import PrepAndShowTable from "./PrepAndShowTable";
 // import ServicesReport from "./ServicesReport";
 import stopWatch from "./stopWatch";
@@ -353,6 +354,7 @@ const ActivateTesting = () => {
             </Typography>
             <ExtraQuestions />
             <GenerateXREFpdf />
+            <GenerateXREFpdf_2 />
             <TestPDFGenerator/>
             <Typography color="secondary" variant="h6">
               2. DXC Services Tests

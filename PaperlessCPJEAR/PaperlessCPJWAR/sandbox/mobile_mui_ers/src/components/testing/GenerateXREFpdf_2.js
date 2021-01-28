@@ -48,7 +48,7 @@ const GenerateXREFpdf_2 = () => {
   const [jsonERSData, setJsonERSData] = React.useState(null);
 
   const openPDFWhenReady = () => {
-    if(jsonComments && jsonERSData){
+    if (jsonComments && jsonERSData) {
       openReportPDF();
     }
   }
@@ -64,7 +64,7 @@ const GenerateXREFpdf_2 = () => {
 
     console.log(
       "Bunch of ERS JSON data to be passed to PDF.  " +
-        JSON.stringify(jsonERSData.data)
+      JSON.stringify(jsonERSData.data)
     );
 
     console.log("CPJ Comments **************************************");
@@ -76,7 +76,6 @@ const GenerateXREFpdf_2 = () => {
     // const cpjcomments = getCPJComments(xref);
     // console.log(cpjcomments)
 
-    debugger;
 
     const today = new Date();
     const dateCreated = today.toDateString();
@@ -148,7 +147,6 @@ const GenerateXREFpdf_2 = () => {
 
     //parse comments into table array
     const comments = [];
-    debugger;
     for (let i = 0; i < rawComments.length; i++) {
       const badge = rawComments[i].badge;
       const comment = rawComments[i].comment;
@@ -166,6 +164,38 @@ const GenerateXREFpdf_2 = () => {
         name.trim()
       ];
       comments.push(newLine);
+    }
+    const rawCPJComments = jsonComments.data
+    debugger
+    //parse CPJ comments
+    for (let i = 0; i < rawCPJComments.length; i++) {
+      const badge = rawCPJComments[i].badge;
+      const comment = rawCPJComments[i].comments;
+      const date = rawCPJComments[i].dateTime;
+      const dept = rawCPJComments[i].department;
+      const name = rawCPJComments[i].username;
+      const sequence = rawCPJComments[i].xrefSeq;
+
+      const newLine = [
+        comment,
+        sequence.trim(),
+        badge.trim(),
+        date.trim(),
+        dept.trim(),
+        name.trim()
+      ];
+      comments.push(newLine);
+    }
+
+    comments.sort(sortFunction)
+
+    function sortFunction(a, b) {
+      if (a[1] === b[1]) {
+        return 0
+      }
+      else {
+        return (a[1] < b[1] ? -1 : 1)
+      }
     }
 
     //parse weldProcs into table array
@@ -414,14 +444,14 @@ const GenerateXREFpdf_2 = () => {
       doc.text(dateCreated + " " + timeCreated, leftMargin, lineHeight);
     }
 
-    debugger
+
     console.log("DATA URL NEW WINDOW")
     //document output
     //doc.save("testPDF" + '_' + dateCreated + '.pdf')
     doc.output("dataurlnewwindow");
   };
 
-  const getXREFInformation = (xref, setJsonERSData,  setCommentsJSON, openPDFWhenReady) => {
+  const getXREFInformation = (xref, setJsonERSData, setCommentsJSON, openPDFWhenReady) => {
     const url = "/rest/ersso/" + xref;
 
     axios
@@ -439,7 +469,7 @@ const GenerateXREFpdf_2 = () => {
 
         setJsonERSData(response);
 
-        getCPJComments(xref, setCommentsJSON, openPDFWhenReady);
+        getCPJComments(xref.toUpperCase(), setCommentsJSON, openPDFWhenReady);
       })
       .catch(error => {
         console.log(error);
@@ -474,7 +504,7 @@ const GenerateXREFpdf_2 = () => {
           label="XREF for PDF 9bp6t "
           // fullWidth
           inputProps={{ maxLength: 200 }}
-          // onKeyDown={handleClickOpen}
+        // onKeyDown={handleClickOpen}
         />
         <CustomButton text="Generate PDF 2" onClick={handleClickOpen} />
       </Container>

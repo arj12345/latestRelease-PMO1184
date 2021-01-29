@@ -216,8 +216,8 @@ const getSignStatus = signatureRecord => {
   } else if (type === "K" && pendingFlag === "P") {
     // status = `Corrective Sign`
     status = `Pending (${auSignType})`;
-  } else if (type === "K" && pendingFlag === null) {
-    status = `Non-Pending (${auSignType})`;
+  } else if (type === "K" && pendingFlag === null) {  //Regulare Kick that is not pending from AU
+    status = ``;
   } else if (type === "S" && kickFlag === "K") {
     status = `Kicked (${auSignType})`;
   } else if (type === "K" && kickFlag === "P") {

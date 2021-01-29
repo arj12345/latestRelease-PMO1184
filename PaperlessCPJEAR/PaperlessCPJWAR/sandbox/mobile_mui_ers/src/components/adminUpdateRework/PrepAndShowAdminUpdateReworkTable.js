@@ -144,13 +144,12 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
       }
     }
 
-    //For Admin Update we only want to show the Signed Records ("S") and Prev Records ("P") that are not kicked and also show all Pending Kick Records.
+    //For Admin Update Rework we only want to show the Signed Records ("S") and Prev Records ("P") that are not kicked and also show all Pending Kick Records.
     if (
       ((signature.signature.signType === "S" ||
-        signature.signature.signType === "P") &&
-        signature.signature.kicked !== "K") ||
-      (signature.signature.signType === "K" &&
-        signature.signature.pending === "P")
+        signature.signature.signType === "P"
+        || signature.signature.signType === "K") &&
+        signature.signature.kicked !== "K")
     ) {
       //Format the date coming from the server from GMT to easier to read local time.
       const formattedDate = convertUTCDateToLocalDate(
@@ -202,18 +201,36 @@ const PrepAndShowAdminUpdateReworkTable = ({
   updateRecordToOpen,
   clearUnnecessaryRecords,
   kickedRecords,
-  openRecord,
+  recordToOpen,
   setFullListOfRecords,
   previousSeq,
-  previousSeqSummary
+  previousSeqSummary,
+  highestWeldID,
+  setHighestWeldID
 }) => {
   const rows = prepareRows(signatures, previousSeqSummary, previousSeq);
 
   // Use effect with its second parameter being [] acts the same as componentDidMount in class components
   useEffect(() => {
     setFullListOfRecords(rows);
+    findHighestWeldID(rows);
   }, []);
  
+  const findHighestWeldID = (rows) =>{
+    let highestID = 0
+
+    let i
+    
+    for(i in rows){
+      if(rows[i].routingTypeRaw === "WELD INT OR FINAL"){
+        if(rows[i].signatureID > highestID){
+          highestID = rows[i].signatureID
+        }
+      }
+    }
+
+    setHighestWeldID(highestID)
+  }
 
   return (
     <>
@@ -230,8 +247,9 @@ const PrepAndShowAdminUpdateReworkTable = ({
         updateRecordToOpen={updateRecordToOpen}
         clearUnnecessaryRecords={clearUnnecessaryRecords}
         kickedRecords={kickedRecords}
-        openRecord={openRecord}
+        recordToOpen={recordToOpen}
         previousSeq={previousSeq}
+        highestWeldID={highestWeldID}
       />
     </>
   );

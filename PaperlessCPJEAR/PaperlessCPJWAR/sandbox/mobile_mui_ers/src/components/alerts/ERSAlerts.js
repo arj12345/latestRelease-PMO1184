@@ -2,7 +2,9 @@ import Snackbar from "@material-ui/core/Snackbar";
 import { makeStyles } from "@material-ui/core/styles";
 import MuiAlert from "@material-ui/lab/Alert";
 import React, { useState } from "react";
-import { INFORMATION } from "./notifier";
+import { INFORMATION, SUCCESS, ERROR } from "./notifier";
+import Check from "@material-ui/icons/Check";
+import { Typography } from "@material-ui/core";
 
 function Alert(props) {
   return <MuiAlert elevation={6} variant="filled" {...props} />;
@@ -19,6 +21,27 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
+const showCustomMessage = (message, severityState) => {
+  if (severityState === SUCCESS) {
+    return (
+      <>
+        <Typography variant="h1">Success!</Typography>
+        <Check
+          style={{
+            fontSize: "300px",
+            textAlign: "center",
+            color: "white",
+            padding: "40px"
+          }}
+        />
+        {message}
+      </>
+    );
+  } else {
+    return message
+  }
+};
+
 const ERSAlerts = () => {
   const classes = useStyles();
 
@@ -27,15 +50,21 @@ const ERSAlerts = () => {
 
   //Default State wil be Information
   const [severityState, setSeverity] = useState(INFORMATION);
+  const [timeoutState, setTimeoutState] = useState(7000); //Set the Default hide time for the alert to be 7 seconds
 
-  const openSnackbar = ({ message, severity }) => {
+  const openSnackbar = ({ message, severity, timeout }) => {
     setMessage(message);
+
+    if (timeout) {
+      setTimeoutState(timeout); //Set hide time for alert if given a timeout value.
+    }
 
     if (severity) {
       setSeverity(severity); //Set Severity level if given one
     } else {
       setSeverity(INFORMATION); //Default
     }
+
     setOpen(true);
   };
 
@@ -51,17 +80,21 @@ const ERSAlerts = () => {
 
   return (
     <div className={classes.root}>
-      <Snackbar open={open} autoHideDuration={7000} onClose={handleClose}>
+      <Snackbar
+        open={open}
+        autoHideDuration={timeoutState}
+        onClose={handleClose}
+      >
         <Alert onClose={handleClose} severity={severityState}>
-          {message}
+          {showCustomMessage(message, severityState)}
         </Alert>
       </Snackbar>
     </div>
   );
 };
 
-export function showMessage({ message, severity }) {
-  showMessageFunction({ message, severity });
+export function showMessage({ message, severity, timeout }) {
+  showMessageFunction({ message, severity, timeout });
 }
 
 export default ERSAlerts;

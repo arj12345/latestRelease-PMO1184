@@ -72,8 +72,9 @@ const AdminUpdateReworkTable = ({
   updateRecordToOpen,
   clearUnnecessaryRecords,
   kickedRecords,
-  openRecord,
-  previousSeq
+  recordToOpen,
+  previousSeq,
+  highestWeldID
 }) => {
   const detailsToolTip = detailsTT.toString();
 
@@ -110,8 +111,9 @@ const AdminUpdateReworkTable = ({
                   updateRecordToOpen={updateRecordToOpen}
                   clearUnnecessaryRecords={clearUnnecessaryRecords}
                   kickedRecords={kickedRecords}
-                  openRecord={openRecord}
+                  recordToOpen={recordToOpen}
                   previousSeq={previousSeq}
+                  highestWeldID={highestWeldID}
                 />
               )
             }

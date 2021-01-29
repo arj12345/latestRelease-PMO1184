@@ -20,6 +20,7 @@ import SideNav from "../components/SideNav";
 import SignatureDrawer from "../components/sign/SignatureDrawer";
 import SignContentManager from "../components/sign/SignContentManager";
 import SignFAB from "../components/sign/SignFAB";
+import PrintPDFReport from "../components/pdfReports/PrintPDFReport";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import NewsAlerts from "../components/importantInfo/NewsAlerts";
@@ -223,6 +224,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
                   currentWeldLayer={propsData.currentWeldLayer}
                   currentRoutingCPJ={propsData.currentRoutingCPJ}
                   cpjSignatures={propsData.cpjSignatures}
+                  isJointButtWeld={propsData.isJointButtWeld}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}
@@ -234,6 +236,12 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
           <SignFAB
             openCloseSignDrawer={openCloseSignDrawer}
             currentRoutingCPJ={propsData.currentRoutingCPJ}
+          />
+        ) : null}
+
+        {!propsData.oqeLoading && !propsData.xrefLoading ? (
+          <PrintPDFReport
+            allJSONData={propsData}
           />
         ) : null}
 

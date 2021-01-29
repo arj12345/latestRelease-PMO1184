@@ -67,8 +67,9 @@ class App extends React.Component {
       currentRoutingCPJ: null,
       currentWeldLayer: null,
 
+      isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A"
       //DXC Services
-      workActivityQuals: null
+      workActivityQuals: null,
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -274,6 +275,9 @@ class App extends React.Component {
     //Set IC1 Process Type to check on CPJ joints if available
     json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
 
+    //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
+    json.Info.jointDesignation === "PN-1A" ? this.setState({ isJointButtWeld: true}) : null ;  
+
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
     //this.setState({ cpjJoint: P2})
 
@@ -290,6 +294,7 @@ class App extends React.Component {
 
     //Mech-BCI
     json.mechJoint ? this.setState({ mechJoint: json.mechJoint }) : null;
+
 
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData

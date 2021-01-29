@@ -24,7 +24,8 @@ const SignContentManager = ({
   oqeData,
   currentWeldLayer,
   cpjSignatures,
-  currentRoutingCPJ
+  currentRoutingCPJ,
+  isJointButtWeld
 }) => {
   const findPendingSigns = () => {
     // console.log("Current Routing: " + currentRoutingCPJ)
@@ -123,6 +124,7 @@ const SignContentManager = ({
           currentWeldLayer={currentWeldLayer}
           Info={Info}
           weldProcedures={weldProcedures}
+          isJointButtWeld={isJointButtWeld}
         />
       )
     ) : (

@@ -133,7 +133,8 @@ export default function SignatureContentCPJ({
   oqeData,
   currentWeldLayer,
   Info,
-  weldProcedures
+  weldProcedures,
+  isJointButtWeld
 }) {
  
   const classes = useStyles();
@@ -154,7 +155,7 @@ export default function SignatureContentCPJ({
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
 
-  const [jointDesign, setJointDesign]  = React.useState(Info.jointDesignation ? Info.jointDesignation : "?TBD?")
+  // const [jointDesign, setJointDesign]  = React.useState(Info.jointDesignation ? Info.jointDesignation : "?TBD?")
 
   const handleDynamicRadioSelections = (name, value) => {
     const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
@@ -662,7 +663,7 @@ export default function SignatureContentCPJ({
       cpjSignFillerData,
       [],  //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
-      jointDesign,
+      isJointButtWeld,
       weldProcedures
     );
 

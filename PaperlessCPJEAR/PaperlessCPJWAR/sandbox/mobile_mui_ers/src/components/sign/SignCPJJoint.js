@@ -48,7 +48,7 @@ export default class SignCPJJoint {
     cpjFillerData,
     allAdminUpdatePendingRecords,
     handleSubmit,
-    jointDesign,
+    isJointButtWeld,
     weldProcedures
   ) {
     // console.log(cpjSignOQEData);
@@ -70,12 +70,12 @@ export default class SignCPJJoint {
     this.cpjFillerData = cpjFillerData;
     this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
-    this.jointDesign = jointDesign ? jointDesign : "?";
+    this.isJointButtWeld = isJointButtWeld;
     this.weldProcedures = weldProcedures;
   }
   executeSign() {
     //This check is only required when the Joint is a Butt Weld
-    if (this.jointDesign === "PN-1A") {
+    if (this.isJointButtWeld) {
       //Now get a list of FILLER TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
       const userEnteredFillerTypes = this.getFillerTypeOQEs(
         this.cpjSignOQEData

@@ -16,7 +16,9 @@ const cpjUser = "weblogic";
 const cpjPWD = "welcome1";
 
 const getCPJComments = (xref, setCommentsJSON, openPDFWhenReady) => {
-  const url = `/PPLSCPJ/rest/getComments/${xref}`;
+  //const url = `/PPLSCPJ/rest/getComments/${xref}`;
+  const url = `/PPLSCPJ/rest/gatherAllData/${xref}/04`;
+
 
   // const url = "http://ah886223eb:7001/PPLSCPJ/rest/addComment/INPUT";
 
@@ -93,7 +95,7 @@ const GenerateXREFpdf_2 = () => {
     const mechJoint = data.mechJoint;
     const nextJob = data.nextJob;
     const rev = data.rev;
-    const routings = data.routings;
+    //const routings = data.routings;
     const sequence = data.sequence;
     const rawWeldProcs = data.weldProcs;
     const xref = data.xref;
@@ -165,7 +167,7 @@ const GenerateXREFpdf_2 = () => {
       ];
       comments.push(newLine);
     }
-    const rawCPJComments = jsonComments.data
+    const rawCPJComments = jsonComments.data.comments
     debugger
     //parse CPJ comments
     for (let i = 0; i < rawCPJComments.length; i++) {
@@ -228,6 +230,56 @@ const GenerateXREFpdf_2 = () => {
       ];
       weldProcs.push(newLine);
     }
+    //parse signatures
+    const signatures = []
+    const rawSignatures = jsonComments.data.signatures
+    for (let i = 0; i < rawSignatures.length; i++) {
+      const adminSignType = rawSignatures[i].adminSignType
+      const badge = rawSignatures[i].badge
+      const changeNumber = rawSignatures[i].changeNumber
+      const comments = rawSignatures[i].comments
+      const correctiveSignerBadge = rawSignatures[i].correctiveSignerBadge
+      const correctiveSignerId = rawSignatures[i].correctiveSignerId
+      const dateTime = rawSignatures[i].dateTime
+      const id = rawSignatures[i].id
+      const kicked = rawSignatures[i].kicked
+      const modifiedTime = rawSignatures[i].modifiedTime
+      const pending = rawSignatures[i].pending
+      const routingType = rawSignatures[i].routingType
+      const signType = rawSignatures[i].signType
+      const subRoute = rawSignatures[i].subRoute
+      const username = rawSignatures[i].username
+      const xrefId = rawSignatures[i].xrefId
+      const xrefSeq = rawSignatures[i].xrefSeq
+
+      const newLine = [routingType, signType, "", comments, username, dateTime, modifiedTime]
+      signatures.push(newLine)
+    }
+
+    // parse routings 
+    const routings = []
+    const rawRoutings = jsonComments.data.routingsSummary
+    for (let i = 0; i < rawRoutings.length; i++) {
+      const activated = rawRoutings[i].activated;
+      const creationDate = rawRoutings[i].creationDate;
+      const currentRouting = rawRoutings[i].currentRouting;
+      const details = rawRoutings[i].details;
+      const displayOrder = rawRoutings[i].displayOrder;
+      const hull = rawRoutings[i].hull;
+      const processType = rawRoutings[i].processType
+      const routingType = rawRoutings[i].routingType
+      const status = rawRoutings[i].status
+      const xrefId = rawRoutings[i].xrefId
+      const xrefSeq = rawRoutings[i].xrefSeq
+
+      const newLine = [
+        routingType,
+        status,
+        currentRouting
+      ];
+      routings.push(newLine);
+    }
+
 
     //test xref 9BP5G
 
@@ -367,6 +419,36 @@ const GenerateXREFpdf_2 = () => {
     });
 
     doc.addPage("portrait");
+    //Routing Summary for given XREF
+    //this info always lives on its own seperate page
+    doc.autoTable({
+      startY: lineHeight * 2,
+
+      body: [
+        [
+          {
+            content: "ROUTING SUMMARY FOR XREF: " + xref,
+            colSpan: 3
+          },
+          "SEQ: " + sequence
+        ],
+        [
+          "HULL: " + hull,
+          "DRAWING: " + drawing,
+          "REV: " + rev,
+          "JOINT: " + jointNum
+        ]
+      ]
+    });
+
+    doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 10,
+
+      head: [["ROUTING", "STATUS", "CURRENT ROUTING"]],
+      body: routings
+    });
+
+    doc.addPage("portrait");
     //Routing Signatures for given XREF
     //this info always lives on its own seperate page
     doc.autoTable({
@@ -392,8 +474,8 @@ const GenerateXREFpdf_2 = () => {
     doc.autoTable({
       startY: doc.lastAutoTable.finalY + 10,
 
-      head: [["RECORD TYPE", "ST", "BADGE", "ES", "NAME", "DATE"]],
-      body: [["LEAD TRADE FIT-UP", "S", "223147", "ES", "SAMEJA", "2020-06-02"]]
+      head: [["ROUTING", "ST", "STATUS", "COMMENTS", "USER", "DATE SIGNED", "MODIFIED"]],
+      body: signatures
     });
 
     //Comments Tabel

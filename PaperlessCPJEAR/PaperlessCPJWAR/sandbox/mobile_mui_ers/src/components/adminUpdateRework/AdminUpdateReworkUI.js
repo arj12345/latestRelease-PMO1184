@@ -184,13 +184,14 @@ useEffect(() => {
     
     let signature;
 
+    
     for(signature in rows){
-
+      console.log("!!!!!!!!!!!!!!!!!" + rows[signature].xrefSeq)
       if(rows[signature].key===rowData.key){
         setOpenDisplayRecord(rows[signature].routingTypeDisplay)
         kickedRecords.push(rows[signature])
       }
-      else if(rows[signature].key>rowData.key && rows[signature].signType != "K"){
+      else if(rows[signature].key>rowData.key && rows[signature].signType !== "K" && rows[signature].xrefSeq !== getPreviousSequence()){
         kickedRecords.push(rows[signature])
       }
 
@@ -429,6 +430,7 @@ useEffect(() => {
               setOpenDisplayRecord={setOpenDisplayRecord}
               routingsSummary={routingsSummary}
               recordToOpen={recordToOpen}
+              currentRouting={currentRouting}
             />
             <Button
               onClick={handleClose}

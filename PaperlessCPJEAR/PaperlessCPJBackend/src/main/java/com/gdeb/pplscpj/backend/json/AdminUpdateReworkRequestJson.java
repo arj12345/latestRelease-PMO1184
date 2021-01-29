@@ -8,9 +8,14 @@ public class AdminUpdateReworkRequestJson {
 	private String processDefComment;
 	private String reasonForChange;
 	private String userDept;
+	private String previousSeq;
 	
-	public AdminUpdateReworkRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String processDefComment, String reasonForChange, String userDept) {
+	public AdminUpdateReworkRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String processDefComment, String reasonForChange, String userDept, String previousSeq) {
 		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
+		this.processDefComment = processDefComment;
+		this.reasonForChange = reasonForChange;
+		this.userDept = userDept;
+		this.previousSeq = previousSeq;
 	}
 
 	public List<SignWithOqesRequestJson> getSignaturesWithOqesAndFillers() {
@@ -43,5 +48,13 @@ public class AdminUpdateReworkRequestJson {
 
 	public void setUserDept(String userDept) {
 		this.userDept = userDept;
+	}
+
+	public String getPreviousSeq() {
+		return previousSeq;
+	}
+
+	public void setPreviousSeq(String previousSeq) {
+		this.previousSeq = previousSeq;
 	}
 }

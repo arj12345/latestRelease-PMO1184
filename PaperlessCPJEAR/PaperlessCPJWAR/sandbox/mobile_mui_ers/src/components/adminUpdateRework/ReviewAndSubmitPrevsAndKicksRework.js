@@ -43,7 +43,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   openDisplayRecord,
   setOpenDisplayRecord,
   routingsSummary,
-  recordToOpen
+  recordToOpen,
+  currentRouting
 }) => {
   const classes = useStyles();
 
@@ -55,12 +56,19 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   const [changeReason, setChangeReason] = useState("");
 
 
-  console.log(process)
-  console.log(deficiency)
+  // console.log(process)
+  // console.log(deficiency)
+  console.log(currentRouting)
   const handleClickOpen = () => {
     setPreviewOn(true);
 
-    if (kickedRecords.length === 0 && prevRecords.length === 0 && !recordToOpen) {
+    if(currentRouting==="REFIT" && !checkForRefitPrev()){
+      notify("You cannot prev ahead until REFIT has been signed (or preved if available)", WARNING);
+    }
+    else if(prevRecords.length>0 && !isCurrentRoutingInPrevs()){
+      notify("You cannot prev ahead until the current routing " + currentRouting + " has been signed (or preved if available)", WARNING);
+    }
+    else if (kickedRecords.length === 0 && prevRecords.length === 0 && !recordToOpen) {
       notify("No Records selected to be Prev'd or Kicked.", WARNING);
     }
     else if (checkForMissingPrevs()) {
@@ -74,6 +82,30 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
     }
   };
+
+  const checkForRefitPrev = () =>{
+    let i
+    for(i in prevRecords){
+      if(prevRecords[i].routingTypeRaw==="REFIT"){
+        // there is a refit record
+        return true
+      }
+    }
+    // there is not a refit record
+    return false 
+  }
+
+  const isCurrentRoutingInPrevs = () =>{
+    let i
+    for(i in prevRecords){
+      if(prevRecords[i].routingTypeRaw===currentRouting){
+        // there is a currentRouting record
+        return true
+      }
+    }
+    // there is not a currentRouting record
+    return false 
+  }
 
   const handleCloseReviewSubmitPage = () => {
     setPreviewOn(false);
@@ -382,7 +414,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       setLoadingAction,
       process,
       deficiency,
-      changeReason
+      changeReason,
+      previousSeq
     );
 
     prevAndKickedRecords.executeSign();

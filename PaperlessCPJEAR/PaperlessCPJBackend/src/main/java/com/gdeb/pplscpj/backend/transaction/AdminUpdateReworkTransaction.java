@@ -2,7 +2,9 @@ package com.gdeb.pplscpj.backend.transaction;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -19,6 +21,7 @@ import com.gdeb.pplscpj.backend.json.FillerOqeJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
+import com.gdeb.pplscpj.backend.json.SignatureWithOqesAndFillersJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
@@ -28,6 +31,9 @@ import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.util.RoutingSignatureComparator;
+import com.gdeb.pplscpj.util.RoutingSignatureWithRoutingNumber;
+import com.google.common.collect.Lists;
 import com.google.gson.JsonElement;
 
 public class AdminUpdateReworkTransaction extends Transaction{
@@ -64,6 +70,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		String processDefComment = json.getProcessDefComment();
 		String reasonForChange = json.getReasonForChange();
 		String userDept = json.getUserDept();
+		String previousSeq = json.getPreviousSeq();
 		
 		String xref = "";
 		String seq = "";
@@ -78,6 +85,17 @@ public class AdminUpdateReworkTransaction extends Transaction{
 				if(signWithOqesAndFillersList.get(0).getRoutingSignatureRecord() !=null) {
 					xref = signWithOqesAndFillersList.get(0).getRoutingSignatureRecord().getXrefId();
 					seq = signWithOqesAndFillersList.get(0).getRoutingSignatureRecord().getXrefSeq();
+					//incase this record is from the last sequence, we need to make sure we update the seq to the current one
+					if(seq !=null && seq.equals(previousSeq)) {
+						Integer currentSeq = Integer.parseInt(previousSeq) + 1;
+						if(currentSeq<10) {
+							seq = "0" + currentSeq.toString();
+						}
+						else {
+							seq = currentSeq.toString();
+						}
+					}
+					System.out.println("SEQ: " + seq);
 					processType = signWithOqesAndFillersList.get(0).getProcessType();
 					jointNumber = signWithOqesAndFillersList.get(0).getJointNumber();
 					hull = signWithOqesAndFillersList.get(0).getHull();
@@ -107,6 +125,21 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			String badge = routingSignature.getBadge();
 			BigDecimal subRoute = routingSignature.getSubRoute();
 			
+			String signatureSeq = routingSignature.getXrefSeq();
+			
+			if(signatureSeq !=null && signatureSeq.equals(previousSeq)) {
+				Integer currentSeq = Integer.parseInt(previousSeq) + 1;
+				if(currentSeq<10) {
+					signatureSeq = "0" + currentSeq.toString();
+				}
+				else {
+					signatureSeq = currentSeq.toString();
+				}
+			}
+			
+			routingSignature.setXrefSeq(signatureSeq);
+			
+			System.out.println("SEQUENCE: " + signatureSeq);
 			System.out.println(routingType);
 			
 			if(signType != null && signType.equals("O")) {
@@ -165,14 +198,14 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			}
 			
 			if(isFirstKick) {
-				insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), signatureProcessType, routingType, signatureJointNumber, signatureHull, nextRouting, routingSignatureJpa.getDateTime());
+				insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), signatureSeq, routingSignatureJpa.getUsername(), signatureProcessType, routingType, signatureJointNumber, signatureHull, nextRouting, routingSignatureJpa.getDateTime());
 			
 				if(signType != null && signType.equals("K")) {
-					updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), signatureProcessType, routingType, routingSignatureJpa.getSignType());
+					updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), signatureSeq, signatureProcessType, routingType, routingSignatureJpa.getSignType());
 				}
 			}
 			else {
-				updateStatusRoutingsSummary(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), signatureProcessType, routingType, routingSignatureJpa.getSignType());
+				updateStatusRoutingsSummary(routingSignatureJpa.getXrefId(), signatureSeq, signatureProcessType, routingType, routingSignatureJpa.getSignType());
 			}
 			
 		}
@@ -193,7 +226,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		
 		// In this case, this was an admin updates with only prevs, need to determine what the next routing is
 		if(!foundFirstKick && !foundOpen) {
-			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull);
+			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull, previousSeq, signWithOqesAndFillersList);
 			System.out.println("Next ROUTING is: " + nextRouting);
 		}
 		
@@ -281,26 +314,33 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		return id;
 	}
 	
-	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull) {
+	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull, String previousSeq, List<SignWithOqesRequestJson> listOfSigs) {
 		String nextRouting = "";
-		RoutingSignature lastGoodSign = null;
+		RoutingSignatureJson lastGoodSign = null;
 		
-			//QUERY TO GET LIST IN SORTED ORDER
-			
-			//NEED TO MAKE SURE THAT IT DOES NOT GET SIGNATURES WITH SOMETHING IN THE "KICKED" COLUMN OR ANY "K" signs
-			Query query = em.createQuery(
-					"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.kicked = null and a.signType != 'K' order by a.changeNumber, a.routingType, a.dateTime");
-	
-			query.setParameter("arg1", xrefId);
-			query.setParameter("arg2", xrefSeq);
-			
-			List<RoutingSignature> resultList = query.getResultList();
-			
-			
+//			//QUERY TO GET LIST IN SORTED ORDER
+//			
+//			//NEED TO MAKE SURE THAT IT DOES NOT GET SIGNATURES WITH SOMETHING IN THE "KICKED" COLUMN OR ANY "K" signs
+//			Query query = em.createQuery(
+//					"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.kicked = null and a.signType != 'K' order by a.changeNumber, a.routingType, a.dateTime");
+//	
+//			query.setParameter("arg1", xrefId);
+//			query.setParameter("arg2", xrefSeq);
+//			
+//			List<RoutingSignature> resultList = query.getResultList();
+		    List<SignatureWithOqesAndFillersJson> signWithOqeList = getReworkSignatureList(xrefId, xrefSeq);
+		    
 			//Loop through until you find a good sign (partial(Z), sign(S), or prev(P), not kick)
-			for(RoutingSignature sig : resultList) {
+			for(SignatureWithOqesAndFillersJson sigWithOqe : signWithOqeList) {
+				RoutingSignatureJson sig = sigWithOqe.getSignature();
 				if(sig.getSignType() !=null && (sig.getSignType().equals("S") || sig.getSignType().equals("Z") || sig.getSignType().equals("P"))) {
-					lastGoodSign = sig;
+					if(sig.getXrefSeq().equals(xrefSeq)){
+						lastGoodSign = sig;
+					}
+					//IF SIG IS NOT IN CURRENT PREV LIST AND SIG IS FROM LAST SEQ ITS NOT A GOOD SIGN
+					else if((sig.getXrefSeq().equals(previousSeq) && isSigInList(sig, listOfSigs))) {
+						lastGoodSign = sig;
+					}
 				}
 			}
 			
@@ -317,14 +357,300 @@ public class AdminUpdateReworkTransaction extends Transaction{
 
 		
 		if(!nextRouting.equals("")) {
-			insertOrUpdateOverallDataTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), lastGoodSign.getUsername(), processType, lastGoodSign.getRoutingType(), jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
-			updateRoutingsSummaryTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), processType, nextRouting, lastGoodSign.getSignType());
+			insertOrUpdateOverallDataTable(lastGoodSign.getXrefId(), xrefSeq, lastGoodSign.getUsername(), processType, lastGoodSign.getRoutingType(), jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
+			updateRoutingsSummaryTable(lastGoodSign.getXrefId(), xrefSeq, processType, nextRouting, lastGoodSign.getSignType());
 		}
 		
 		return nextRouting;
 	}
 	
-	private String checkForConditions(RoutingSignature signature) {
+	private boolean isSigInList(RoutingSignatureJson sig, List<SignWithOqesRequestJson> listOfSigs) {
+		
+		for(SignWithOqesRequestJson sigFromList : listOfSigs){
+			if(sigFromList.getRoutingSignatureRecord().getChangeNumber() == sig.getChangeNumber()) {
+				return true;
+			}
+		}
+		
+		return false;
+	}
+	
+	private List<SignatureWithOqesAndFillersJson> getReworkSignatureList(String xrefId, String xrefSeq) {
+		Integer xrefSeqInt = Integer.parseInt(xrefSeq);
+		
+		if(xrefSeq != null && xrefSeqInt == 1) {
+			List<SignatureWithOqesAndFillersJson> signsWithOQEsFillersList = Lists.newArrayList();
+			
+			Query query = em.createQuery(
+					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+	
+			query.setParameter("arg1", xrefId);
+			query.setParameter("arg2", xrefSeq);
+	
+			List<RoutingSignature> resultList = query.getResultList();
+	
+			for (RoutingSignature rs : resultList) {
+				long signatureId = rs.getId();
+		
+				// Create query to find all the matching signature OQE records using this
+				// foreign key id
+				Query signatureOQEQuery = em
+						.createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
+				signatureOQEQuery.setParameter("arg1", signatureId);
+	
+				// Create query to find all the matching signature Filler records using this
+				// foreign key id
+				Query signatureFillerQuery = em
+						.createQuery("Select a from FillerOqe a where a.id.signatureId = :arg1 order by a.id.counter");
+				signatureFillerQuery.setParameter("arg1", signatureId);
+	
+				List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
+	
+				List<FillerOqe> signatureFillers = signatureFillerQuery.getResultList();
+	
+				List<SignatureOqeJson> convertedSignatureOQE = convertSignatureOQE(signatureOQEs);
+				List<FillerOqeJson> convertedSignatureFiller = convertSignatureFiller(signatureFillers);
+	
+				SignatureWithOqesAndFillersJson signatureWithOQEsAndFillers = new SignatureWithOqesAndFillersJson(
+						new RoutingSignatureJson(rs), convertedSignatureOQE, convertedSignatureFiller);
+	
+				signsWithOQEsFillersList.add(signatureWithOQEsAndFillers);
+			}
+			
+			return signsWithOQEsFillersList;
+		}
+		// If we are on an sequence greater than 1, than we need to get records from the current sequence and the previous one
+		else if(xrefSeq !=null && xrefSeqInt > 1) {
+			List<SignatureWithOqesAndFillersJson> signsWithOQEsFillersList = Lists.newArrayList();
+			//List<SignatureWithOqesAndFillersJson> prevSeqSignsWithOQEsFillersList = Lists.newArrayList();
+			
+			Integer pastSequenceInt = xrefSeqInt - 1;
+			
+			String pastSeq = "";
+			
+			// if single digits, append a "0" to the front 
+			if(pastSequenceInt<10) {
+				pastSeq = "0" + Integer.toString(pastSequenceInt);
+			}
+			else {
+				pastSeq = Integer.toString(pastSequenceInt);
+			}
+			
+			Query query = em.createQuery(
+					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+	
+			query.setParameter("arg1", xrefId);
+			query.setParameter("arg2", xrefSeq);
+			
+			Query queryPrev = em.createQuery(
+					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+	
+			queryPrev.setParameter("arg1", xrefId);
+			queryPrev.setParameter("arg2", pastSeq);
+	
+			List<RoutingSignature> resultList = query.getResultList();
+			List<RoutingSignature> prevSeqResultList = queryPrev.getResultList();
+			
+			List<RoutingSignature> currentSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(resultList);
+			List<RoutingSignature> prevSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(prevSeqResultList);
+			
+			List<RoutingSignature> combinedList = combineMissingRoutings(currentSequenceLastOfChangeNumber, prevSequenceLastOfChangeNumber);
+			
+			List<RoutingSignatureWithRoutingNumber> comparableList = Lists.newArrayList();
+			
+			for(RoutingSignature sig : combinedList) {
+				String routingType = sig.getRoutingType();
+				String processType = "P2"; //hardcoded for now
+				BigDecimal routingNumber = null;
+				
+				Query routingNumberQuery = em.createQuery(
+						"Select a.sequence from RoutingsDB a where a.routing_type = :arg1 and a.process_type = :arg2");
+		
+				routingNumberQuery.setParameter("arg1", routingType);
+				routingNumberQuery.setParameter("arg2", processType);
+				List<BigDecimal> routingNumberResultList = routingNumberQuery.getResultList();
+				
+				for(BigDecimal routingNum : routingNumberResultList) {
+					routingNumber = routingNum;
+				}
+				
+				RoutingSignatureWithRoutingNumber signatureWithNumber = new RoutingSignatureWithRoutingNumber(sig, routingNumber);
+				
+				comparableList.add(signatureWithNumber);
+			}
+			
+			//Sort here
+			Collections.sort(comparableList, new RoutingSignatureComparator());
+			
+			List<RoutingSignature> sortedSignatureList = Lists.newArrayList();
+			
+			for(RoutingSignatureWithRoutingNumber sigNumber : comparableList) {
+				RoutingSignature routingSig = convertBackToRoutingSignature(sigNumber);
+				
+				sortedSignatureList.add(routingSig);
+			}
+	
+			for (RoutingSignature rs : sortedSignatureList) {
+				long signatureId = rs.getId();
+	
+				// Create query to find all the matching signature OQE records using this
+				// foreign key id
+				Query signatureOQEQuery = em
+						.createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
+				signatureOQEQuery.setParameter("arg1", signatureId);
+	
+				// Create query to find all the matching signature Filler records using this
+				// foreign key id
+				Query signatureFillerQuery = em
+						.createQuery("Select a from FillerOqe a where a.id.signatureId = :arg1 order by a.id.counter");
+				signatureFillerQuery.setParameter("arg1", signatureId);
+	
+				List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
+	
+				List<FillerOqe> signatureFillers = signatureFillerQuery.getResultList();
+	
+				List<SignatureOqeJson> convertedSignatureOQE = convertSignatureOQE(signatureOQEs);
+				List<FillerOqeJson> convertedSignatureFiller = convertSignatureFiller(signatureFillers);
+	
+				SignatureWithOqesAndFillersJson signatureWithOQEsAndFillers = new SignatureWithOqesAndFillersJson(
+						new RoutingSignatureJson(rs), convertedSignatureOQE, convertedSignatureFiller);
+	
+				signsWithOQEsFillersList.add(signatureWithOQEsAndFillers);
+				
+			}
+			
+			return signsWithOQEsFillersList;
+		}
+		
+		return null;
+	}
+		
+		
+		private RoutingSignature convertBackToRoutingSignature(RoutingSignatureWithRoutingNumber routingSigNumber) {
+			RoutingSignature signature = new RoutingSignature();
+
+			signature.setId(routingSigNumber.getId());
+			signature.setBadge(routingSigNumber.getBadge());
+			signature.setComments(routingSigNumber.getComments());
+			signature.setDateTime(routingSigNumber.getDateTime());
+			signature.setRoutingType(routingSigNumber.getRoutingType());
+			signature.setXrefSeq(routingSigNumber.getXrefSeq());
+			signature.setSignType(routingSigNumber.getSignType());
+			signature.setUsername(routingSigNumber.getUsername());
+			signature.setXrefId(routingSigNumber.getXrefId());
+			signature.setChangeNumber(routingSigNumber.getChangeNumber());
+			signature.setModifiedTime(routingSigNumber.getModifiedTime());
+			signature.setAdminSignType(routingSigNumber.getAdminSignType());
+			signature.setPending(routingSigNumber.getPending());
+			signature.setCorrectiveSignerId(routingSigNumber.getCorrectiveSignerId());
+			signature.setCorrectiveSignerBadge(routingSigNumber.getCorrectiveSignerBadge());
+			signature.setKicked(routingSigNumber.getKicked());
+			signature.setSubRoute(routingSigNumber.getSubRoute());
+			
+			return signature;
+		}
+		
+		private List<RoutingSignature> combineMissingRoutings(List<RoutingSignature> currentSeqResultList, List<RoutingSignature> prevSeqResultList){
+			List<RoutingSignature> tempList = Lists.newArrayList();
+			
+			for(RoutingSignature prevSig : prevSeqResultList) {
+				String prevRoutingType = prevSig.getRoutingType();
+				boolean alreadyExists = false;
+				for(RoutingSignature currentSig : currentSeqResultList) {
+					String currentRoutingType = currentSig.getRoutingType();
+					if(prevRoutingType.equals(currentRoutingType)) {
+						alreadyExists = true;
+						break;
+					}
+				}
+				if(alreadyExists == false) {
+					tempList.add(prevSig);
+				}
+			}
+			
+			if(!tempList.isEmpty()) {
+				currentSeqResultList.addAll(tempList);
+			}
+			
+			return currentSeqResultList;
+		}
+		
+		private List<RoutingSignature> filterDownToLastOfRoutingType(List<RoutingSignature> routingList){
+			List<RoutingSignature> filteredList = Lists.newArrayList();
+			
+			
+			RoutingSignature previousRouting = null;
+			for(int i = 0; i < routingList.size(); i++) {//RoutingSignatureJson routing : routingList) {
+				// do this for the first in the list
+				RoutingSignature routing = routingList.get(i);
+				
+				if(i == 0) {
+					previousRouting = routingList.get(0);
+					continue;
+				}
+				
+				
+				
+				
+				// If the current routing = the previous, then we have not yet gotten to the last in a routing type group
+				if(routing.getRoutingType().equals(previousRouting.getRoutingType()) && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) 
+						&& subRoutesMatch(routing, previousRouting)) {
+					previousRouting = routing;
+				}
+				else {
+					// Else, it is a new routing type, meaning we got to the last of a routing type and we want to add that to the filtered list
+					filteredList.add(previousRouting);
+					previousRouting = routing;
+				}
+				
+				// The last in this list will be the last of a change # group for a routing
+				// because of the way the logic is, this had to be added or the last routing would be skipped over
+					if(i == routingList.size()-1) {
+						filteredList.add(routing);
+					}
+			}
+			
+			return filteredList;
+		}
+		
+		private boolean subRoutesMatch(RoutingSignature currentSeq, RoutingSignature previousSeq) {
+			
+			if(currentSeq.getSubRoute() == null && previousSeq.getSubRoute() == null) {
+				return true;
+			}
+			else if(currentSeq.getSubRoute() == null && previousSeq.getSubRoute() != null) {
+				return false;
+			}
+			else if(currentSeq.getSubRoute() != null && previousSeq.getSubRoute() == null) {
+				return false;
+			}
+			else if(currentSeq.getSubRoute().equals(previousSeq.getSubRoute())) {
+				return true;
+			}
+			else {
+				return false;
+			}
+		}
+		
+		private List<SignatureOqeJson> convertSignatureOQE(List<SignatureOqe> results) {
+			List<SignatureOqeJson> sigOqe = new ArrayList<>();
+			for (SignatureOqe signatureOQE : results) {
+				sigOqe.add(new SignatureOqeJson(signatureOQE));
+			}
+
+			return sigOqe;
+		}
+		
+		private List<FillerOqeJson> convertSignatureFiller(List<FillerOqe> results) {
+			List<FillerOqeJson> sigFiller = new ArrayList<>();
+			for (FillerOqe signatureFiller : results) {
+				sigFiller.add(new FillerOqeJson(signatureFiller));
+			}
+			
+			return sigFiller;
+		}	
+	
+	private String checkForConditions(RoutingSignatureJson signature) {
 		String oqeName = "";
 		String conditionValue = "";
 		String conditionName = "";
@@ -359,6 +685,11 @@ public class AdminUpdateReworkTransaction extends Transaction{
 				}
 			}
 		}
+		
+		System.out.println("ROUTING TYPE IS: " + routingType);
+		System.out.println(id);
+		System.out.println("CONDITION VALUE IS: " + conditionValue);
+		System.out.println("CONDITION NAME IS: " + conditionName);
 		
 		if(conditionValue.equals("Yes")) {
 			return conditionName;
@@ -468,6 +799,8 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		currentRouting.setStatus("O");
 
 		currentRouting.setCurrentRouting("Y");
+		
+		currentRouting.setActivated("Y");
 		
 		em.merge(currentRouting);
 		

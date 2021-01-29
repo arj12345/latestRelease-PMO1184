@@ -96,7 +96,7 @@ const AdminUpdateReworkActions = ({
   const getMenuItemSelections = () => {
     const menuItems = [];
 
-    if (rowData.signType === "S" || rowData.signType === "P") {
+    if ((rowData.signType === "S" || rowData.signType === "P") && rowData.xrefSeq != previousSeq) {
       // highest weld int or final record can be opened to transition to a new layer
       if(rowData.routingTypeRaw==="WELD INT OR FINAL" && rowData.signatureID === highestWeldID){
       menuItems.push(<MenuItem value={DEFAULT_SELECT}>Select</MenuItem>);

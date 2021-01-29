@@ -108,7 +108,8 @@ const initPrevAndKickRecordsPayload = (
   userBadge,
   processDefComment,
   changeReason,
-  userDept
+  userDept,
+  previousSeq
 ) => {
   const allRecords = [];
 
@@ -133,7 +134,8 @@ console.log(kickedRecords)
        signaturesWithOqesAndFillers: allRecords,
        processDefComment: processDefComment,
        reasonForChange: changeReason,
-       userDept: userDept
+       userDept: userDept,
+       previousSeq: previousSeq
         };
 };
 
@@ -149,7 +151,8 @@ export default class AdminUpdateReworkSignAllJoints {
     setLoadingAction,
     process,
     deficiency,
-    changeReason
+    changeReason,
+    previousSeq
   ) {
     this.xref = xref;
     this.kickedRecords = kickedRecords;
@@ -164,6 +167,7 @@ export default class AdminUpdateReworkSignAllJoints {
     this.setLoadingAction = setLoadingAction;
     this.processDefComment = combineReasonAndCause(process, deficiency);
     this.changeReason = changeReason;
+    this.previousSeq = previousSeq;
   }
   executeSign() {
     // this.userID = userInfo.userid;
@@ -178,7 +182,8 @@ export default class AdminUpdateReworkSignAllJoints {
       this.userBadge,
       this.processDefComment,
       this.changeReason,
-      this.userDept
+      this.userDept,
+      this.previousSeq
     );
 
     const url = "/PPLSCPJ/rest/adminUpdateRework";

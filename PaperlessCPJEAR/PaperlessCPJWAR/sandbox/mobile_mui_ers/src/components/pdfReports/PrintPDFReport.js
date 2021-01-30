@@ -2,6 +2,7 @@ import React from "react";
 import { makeStyles } from "@material-ui/core/styles";
 import Fab from "@material-ui/core/Fab";
 import PrintIcon from "@material-ui/icons/Print";
+import Tooltip from "@material-ui/core/Tooltip";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -51,7 +52,7 @@ const handleClickOpen = (
 export default function PrintPDFReport({ allJSONData }) {
   const classes = useStyles();
 
-  console.log(allJSONData);
+  // console.log(allJSONData);
 
   // xref={propsData.xref}
   // xrefSequence={propsData.sequence}
@@ -65,21 +66,23 @@ export default function PrintPDFReport({ allJSONData }) {
 
   return (
     <div className={classes.spacing}>
-      <Fab
-        className={classes.fab}
-        onClick={() =>
-          handleClickOpen(
-            allJSONData.userInfo,
-            allJSONData.Info,
-            allJSONData.weldProcedures,
-            allJSONData.comments,
-            allJSONData.cpjSignatures,
-            allJSONData.ebGatherAllData
-          )
-        }
-      >
-        <PrintIcon />
-      </Fab>
+      <Tooltip title="Print PDF Report" placement="left">
+        <Fab
+          className={classes.fab}
+          onClick={() =>
+            handleClickOpen(
+              allJSONData.userInfo,
+              allJSONData.Info,
+              allJSONData.weldProcedures,
+              allJSONData.comments,
+              allJSONData.cpjSignatures,
+              allJSONData.ebGatherAllData
+            )
+          }
+        >
+          <PrintIcon />
+        </Fab>
+      </Tooltip>
     </div>
   );
 }

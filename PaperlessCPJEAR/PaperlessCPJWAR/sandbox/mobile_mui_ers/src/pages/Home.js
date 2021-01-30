@@ -51,7 +51,7 @@ const Home = props => {
         style={{ paddingTop: "20px", color: "#BDC3C7" }}
       >
         To begin, enter the XREF of the record you would like to review and sign
-        for.
+        for and hit ENTER
       </Typography>
 
       <Grid container justify="center" style={{ paddingTop: "15px" }}>
@@ -60,6 +60,13 @@ const Home = props => {
           // handleXREFAction={handleXREFAction}
         />
       </Grid>
+
+      <Typography
+        align="center"
+        style={{ paddingTop: "20px", color: "#BDC3C7" }}
+      >
+        OR
+      </Typography>
 
       <Grid container justify="center" style={{ paddingTop: "25px" }}>
         <JointAndHullSearch

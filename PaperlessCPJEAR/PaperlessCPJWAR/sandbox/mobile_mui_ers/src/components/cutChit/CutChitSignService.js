@@ -84,10 +84,8 @@ const oneAURecord = (
       xrefId: record.xrefId,
       xrefSeq: record.xrefSeq,
       signType: signTypeAU,
-      // username: userID, // Single Sign On ID
-      // badge: userBadge,  // SS Badge
-      username: "kgagne",
-      badge: "065194",
+      username: userID, // Single Sign On ID
+      badge: userBadge,  // SS Badge
       correctiveSignerId: record.correctiveSignerId
         ? record.correctiveSignerId
         : record.username, //Corrective user from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.

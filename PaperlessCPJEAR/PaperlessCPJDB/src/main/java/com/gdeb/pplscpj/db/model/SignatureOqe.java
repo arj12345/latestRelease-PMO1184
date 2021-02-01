@@ -10,7 +10,7 @@ import java.math.BigDecimal;
  * 
  */
 @Entity
-@Table(name="SIGNATURE_OQE")
+@Table(name="SIGNATURE_OQE", schema="PPLSCPJ")
 @NamedQuery(name="SignatureOqe.findAll", query="SELECT s FROM SignatureOqe s")
 public class SignatureOqe implements Serializable {
 	private static final long serialVersionUID = 1L;

@@ -59,7 +59,7 @@ public class InitializeRoutingsSummaryTransaction extends Transaction {
 			record.setDisplayOrder(displayOrder);
 			record.setDetails(routingType.getDisplay_name());
 			record.setCreationDate(new Timestamp(new Date().getTime()));
-			record.setHullNumber(new BigDecimal(123));
+//			record.setHull("999");
 			record.setActivated("Y");
 
 			em.persist(record);

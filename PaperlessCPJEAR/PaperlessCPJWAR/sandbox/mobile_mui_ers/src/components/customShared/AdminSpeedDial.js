@@ -2,27 +2,33 @@ import { makeStyles } from "@material-ui/core/styles";
 import ClosedCaption from "@material-ui/icons/ClosedCaption";
 import DeviceHub from "@material-ui/icons/DeviceHub";
 import EditIcon from "@material-ui/icons/Edit";
-import SupervisorAccount from "@material-ui/icons/SupervisorAccount";
 import SpeedDial from "@material-ui/lab/SpeedDial";
 import SpeedDialAction from "@material-ui/lab/SpeedDialAction";
 import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
-import CPJJoint from "./CPJJoint";
-import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "../../Constants";
+import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING } from "../../Constants";
 import AdminUpdateUI from "../adminUpdate/AdminUpdateUI";
-import Tooltip from "@material-ui/core/Tooltip";
+import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
+import CutChitUI from "../cutChit/CutChitUI";
+import notify, { ERROR } from "../alerts/notifier";
+import CPJJoint from "./CPJJoint";
+
+const INIT_JOINT_KEY = "IJK";
+const UPDATE_WELD_PROC_KEY = "UWPK";
+const ADMIN_UPDATE_EDITORIAL_KEY = "AUE";
+const ADMIN_UPDATE_REWORK_KEY = "AUR";
 
 const useStyles = makeStyles(theme => ({
   speedDial: {
     position: "fixed",
-    bottom: theme.spacing(10),
-    right: theme.spacing(2),
+    bottom: theme.spacing(20),
+    right: theme.spacing(2)
     // fontSize: "16px"
   }
 }));
 
 const useTTStyles = makeStyles(theme => ({
-//Only use one of the below for overriding MUI speed dial tooltip styling.  If both left in then warnings/errors will show up.
+  //Only use one of the below for overriding MUI speed dial tooltip styling.  If both left in then warnings/errors will show up.
 
   //Use in combo with toolTipOpen flag disabled/off.  Will override tooltip styling
   // tooltip: {
@@ -37,7 +43,7 @@ const useTTStyles = makeStyles(theme => ({
     width: "110px",
     color: "darkblue",
     fontWeight: "bold",
-    fontSize: "16px",
+    fontSize: "16px"
   }
 }));
 
@@ -47,14 +53,17 @@ const AdminSpeedDial = ({
   processType,
   hull,
   jointNumber,
+  nextJob, //Not CPJ "current routing".  It is the routing from the DXC Service nextJob field.   Applies to SWSS joints e.g.  Structural
+  routings, //This is NOT the CPJ current routings.  It is the routings from the DXC Service call on the XREF.
   userInfo,
   handleSubmit,
   currentRoutingCPJ,
   info,
   comments,
-  weldProcedures
+  weldProcedures,
+  ebGatherAllData
 }) => {
-  const jointToInit = new CPJJoint(
+  const joint = new CPJJoint(
     xref,
     xrefSequence,
     processType,
@@ -82,17 +91,17 @@ const AdminSpeedDial = ({
     setOpen(false);
   };
 
-  //handler function
   function handleClick(e, operation) {
     e.preventDefault();
-    if (operation == "AU") {
+    if (operation == ADMIN_UPDATE_EDITORIAL_KEY) {
       // alert("Admin Update Selected!");
-    } else if (operation == "CC") {
-      alert("Cut Chit Selected");
-    } else if (operation == "UWP") {
-      //   alert('Update Weld Procedures');
-      //   jointToInit.getCurrentRoutingFromRoutingsSummaryTable();
-      jointToInit.initJoint();
+    }
+    else if (operation == INIT_JOINT_KEY) {
+      // alert("Initialize Joint");
+      joint.initJoint();
+    } else if (operation == UPDATE_WELD_PROC_KEY) {
+      // alert("Update Weld Procedures");
+      joint.updateWeldProcedures_DXCS();
     }
     setOpen(!open); // to close the speed dial, remove this line if not needed.
   }
@@ -114,11 +123,34 @@ const AdminSpeedDial = ({
               weldProcedures={weldProcedures}
             />
           ),
+
           name: "Admin Update Editorial",
-          operation: "AU"
+          operation: ADMIN_UPDATE_EDITORIAL_KEY
+        },
+        {
+          icon: (
+            <AdminUpdateReworkUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              nextJob={nextJob}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+              joint={joint}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
+            />
+          ),
+          name: "Admin Update Rework",
+          operation: ADMIN_UPDATE_REWORK_KEY
         },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
-        { icon: <DeviceHub />, name: "Initialize Joint", operation: "UWP" }
+        { icon: <DeviceHub />, name: "Initialize Joint", operation: INIT_JOINT_KEY }
       ];
     } else if (currentRoutingCPJ === FINAL_CPJ_ROUTING) {
       actions = [
@@ -137,7 +169,29 @@ const AdminSpeedDial = ({
             />
           ),
           name: "Admin Update Editorial",
-          operation: "AU"
+          operation: ADMIN_UPDATE_EDITORIAL_KEY
+        },
+        {
+          icon: (
+            <AdminUpdateReworkUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              nextJob={nextJob}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+              joint={joint}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
+            />
+          ),
+          name: "Admin Update Rework",
+          operation: ADMIN_UPDATE_REWORK_KEY
         },
         { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" }
       ];
@@ -158,13 +212,57 @@ const AdminSpeedDial = ({
             />
           ),
           name: "Admin Update Editorial",
-          operation: "AU"
+          operation: ADMIN_UPDATE_EDITORIAL_KEY
         },
-        { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
+        {
+          icon: (
+            <AdminUpdateReworkUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              nextJob={nextJob}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+              joint={joint}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
+            />
+          ),
+          name: "Admin Update Rework",
+          operation: ADMIN_UPDATE_REWORK_KEY
+        },
+        {
+          icon: (
+            <CutChitUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              nextJob={nextJob}
+              routings={routings}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+              joint={joint}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
+            />
+          ),
+          name: "Cut Chit",
+          operation: "CC"
+        },
         {
           icon: <DeviceHub />,
           name: "Update Weld Procedures",
-          operation: "UWP"
+          operation: UPDATE_WELD_PROC_KEY
         }
       ];
     }
@@ -194,7 +292,7 @@ const AdminSpeedDial = ({
             icon={action.icon}
             tooltipTitle={action.name}
             tooltipOpen
-            classes={ttClasses}  //Use in combo with persistant tooltipOpen flag
+            classes={ttClasses} //Use in combo with persistant tooltipOpen flag
             // TooltipClasses={ttClasses}  //Use in combo with toolTipOpen flag disabled/off.  Will override tooltip styling
             onClick={e => {
               handleClick(e, action.operation);

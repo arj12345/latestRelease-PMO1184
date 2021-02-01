@@ -22,6 +22,7 @@ public class RootService {
 	public static final String GET_USEFUL_INFO_BY_JOINT_HULL = "/getInfo/{joint}/{hull}";
 	public static final String GET_USEFUL_INFO = "/getInfo";
 	public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
+	public static final String GET_PENDING_SIGNATURES = "/getPendingSignatures/{xref}/{sequence}";
 	public static final String GET_ROUTINGS = "/getRoutings";
 	public static final String GET_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}/{sequence}";
 	public static final String GET_CURRENT_ROUTING = "/getCurrentRouting/{xref}/{sequence}";
@@ -40,7 +41,11 @@ public class RootService {
     public static final String GET_CURRENT_WELD_LAYER = "/getCurrentWeldLayer/{xref}/{sequence}";
     public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
     public static final String ADMIN_UPDATE_EDITORIAL = "/adminUpdateEditorial";
+    public static final String EXECUTE_CUTCHIT = "/cutChit";
     public static final String GET_OQE_FOR_FINAL_LAYER = "/getOQEForFinalLayer/{xref}/{sequence}/{weldLayer}";
+    public static final String GET_SIGNATURES_FOR_REWORK = "/getSignaturesForRework/{xref}/{sequence}";
+    public static final String GET_PREVIOUS_SEQUENCE_STATUS = "/getPreviousSeqStatus/{xref}/{sequence}";
+    public static final String ADMIN_UPDATE_REWORK = "/adminUpdateRework";
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -123,6 +128,14 @@ public class RootService {
 	public Response getSignatures(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		
 		return resource.getSignatures(xref, sequence);
+	}
+	
+	@GET
+	@Path(GET_PENDING_SIGNATURES)
+	@Produces("application/json")
+	public Response getPendingSignatures(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		
+		return resource.getPendingSignatures(xref, sequence);
 	}
 	
 	@GET
@@ -211,6 +224,13 @@ public class RootService {
 	}
 	
 	@POST
+	@Path(EXECUTE_CUTCHIT)
+	@Produces("application/json")
+	public Response executeCutChit(byte[] body){
+		return resource.executeCutChit(body);
+	}
+	
+	@POST
 	@Path(ADMIN_UPDATE_EDITORIAL)
 	@Produces("application/json")
 	public Response adminUpdateEditorial(byte[] body){
@@ -223,6 +243,26 @@ public class RootService {
 	public Response getOQEForFinalLayer(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("weldLayer") String weldLayer){
 		return resource.getOQEForFinalLayer(xref, sequence, weldLayer);
 	}
-
+	
+	@GET
+	@Path(GET_SIGNATURES_FOR_REWORK)
+	@Produces("application/json")
+	public Response getOQEForFinalLayer(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.getSignaturesForRework(xref, sequence);
+	}
+	
+	@GET
+	@Path(GET_PREVIOUS_SEQUENCE_STATUS)
+	@Produces("application/json")
+	public Response getPreviousSequenceStatus(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.getPreviousSequenceStatus(xref, sequence);
+	}
+	
+	@POST
+	@Path(ADMIN_UPDATE_REWORK)
+	@Produces("application/json")
+	public Response adminUpdateRework(byte[] body){
+		return resource.adminUpdateRework(body);
+	}
 }
 

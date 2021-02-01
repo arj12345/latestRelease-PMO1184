@@ -89,6 +89,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			String routingType = routingSignature.getRoutingType();
 			String userName = routingSignature.getUsername();
 			String badge = routingSignature.getBadge();
+			BigDecimal subRoute = routingSignature.getSubRoute();
 			
 			System.out.println(routingType);
 			
@@ -122,6 +123,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			routingSignatureJpa.setChangeNumber(changeNumber);
 			
 			routingSignatureJpa.setAdminSignType("Editorial");
+			routingSignatureJpa.setSubRoute(subRoute);
 			
 			setKickedFlagOnOriginalSignature(signType, signatureId, dateTime);
 			
@@ -176,35 +178,53 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 
 	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull) {
 		String nextRouting = "";
-		//QUERY TO GET LIST IN SORTED ORDER
-		
-		//NEED TO MAKE SURE THAT IT DOES NOT GET SIGNATURES WITH SOMETHING IN THE "KICKED" COLUMN OR ANY "K" signs
-		Query query = em.createQuery(
-				"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.kicked = null and a.signType != 'K' order by a.changeNumber, a.routingType, a.dateTime");
-
-		query.setParameter("arg1", xrefId);
-		query.setParameter("arg2", xrefSeq);
-		
-		
-		List<RoutingSignature> resultList = query.getResultList();
-		
 		RoutingSignature lastGoodSign = null;
-		//Loop through until you find a good sign (partial(Z), sign(S), or prev(P), not kick)
-		for(RoutingSignature sig : resultList) {
-			if(sig.getSignType() !=null && (sig.getSignType().equals("S") || sig.getSignType().equals("Z") || sig.getSignType().equals("P"))) {
-				lastGoodSign = sig;
-			}
+		
+		Query kickQuery = em.createQuery(
+				"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.signType = 'K' and a.pending = 'P' order by a.changeNumber, a.routingType, a.dateTime");
+
+		kickQuery.setParameter("arg1", xrefId);
+		kickQuery.setParameter("arg2", xrefSeq);
+		
+		List<RoutingSignature> kickResultList = kickQuery.getResultList();
+		
+		for(RoutingSignature pendingK : kickResultList) {
+			nextRouting = pendingK.getRoutingType();
+			lastGoodSign = pendingK;
+			break;
 		}
 		
-		//After loop, if the last good signature is a partial, then return that routing
-		if(lastGoodSign.getSignType().equals("Z")) {
-			nextRouting = lastGoodSign.getRoutingType();
-		}
-		//If it is a sign or prev then need to figure out what next routing is (not sure where to get the CONDITION here for transitioning)
-		//Query State transition OR oqe table to see what conditional oqes apply, then call getNextRouting
-		if(lastGoodSign.getSignType().equals("S") || lastGoodSign.getSignType().equals("P")) {
-			String condition = checkForConditions(lastGoodSign);
-			nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, lastGoodSign.getSignType(), condition);
+		//If there were no pending kicks, then we need to look for the last good signature
+		if(nextRouting.equals("")) {
+			//QUERY TO GET LIST IN SORTED ORDER
+			
+			//NEED TO MAKE SURE THAT IT DOES NOT GET SIGNATURES WITH SOMETHING IN THE "KICKED" COLUMN OR ANY "K" signs
+			Query query = em.createQuery(
+					"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.kicked = null and a.signType != 'K' order by a.changeNumber, a.routingType, a.dateTime");
+	
+			query.setParameter("arg1", xrefId);
+			query.setParameter("arg2", xrefSeq);
+			
+			List<RoutingSignature> resultList = query.getResultList();
+			
+			
+			//Loop through until you find a good sign (partial(Z), sign(S), or prev(P), not kick)
+			for(RoutingSignature sig : resultList) {
+				if(sig.getSignType() !=null && (sig.getSignType().equals("S") || sig.getSignType().equals("Z") || sig.getSignType().equals("P"))) {
+					lastGoodSign = sig;
+				}
+			}
+			
+			//After loop, if the last good signature is a partial, then return that routing
+			if(lastGoodSign.getSignType().equals("Z")) {
+				nextRouting = lastGoodSign.getRoutingType();
+			}
+			//If it is a sign or prev then need to figure out what next routing is (not sure where to get the CONDITION here for transitioning)
+			//Query State transition OR oqe table to see what conditional oqes apply, then call getNextRouting
+			if(lastGoodSign.getSignType().equals("S") || lastGoodSign.getSignType().equals("P")) {
+				String condition = checkForConditions(lastGoodSign);
+				nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, "S", condition);
+			}
 		}
 		
 		if(!nextRouting.equals("")) {
@@ -376,7 +396,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		OverallData overallDataJpa = new OverallData();
 		
 		overallDataJpa.setXrefId(xref);
-		overallDataJpa.setXrefSeq(sequence);
+		overallDataJpa.setCurrentXrefSeq(sequence);
 		overallDataJpa.setHull(hull);
 		overallDataJpa.setJointNo(jointNumber);
 		overallDataJpa.setLastModified(dateTime);

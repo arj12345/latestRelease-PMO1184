@@ -65,7 +65,7 @@ const WebServicesTable = ({ tableTitle, header, rows }) => {
     paging: true,
     // initialPage: numberOfRecords,
     // pageSize: numberOfRecords,
-    pageSize: 5,
+    pageSize: 25,
     pageSizeOptions: [numberOfRecords, 2, 5, 10, 25, 50, 100, 250, 5000, 10000],
     toolbar: true,
     showTitle: true,

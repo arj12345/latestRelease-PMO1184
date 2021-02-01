@@ -139,7 +139,7 @@ public class ExecuteSignTransaction extends Transaction {
 		// are no more nextRoutings
 		if (correctiveSign) {
 			playThroughToNextRouting(adminUpdateAllPrevsAndKicks, nextRouting, routingSignatureJpa, processType,
-					jointNumber, hull, changeNumber);
+					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq());
 		}
 
 		em.flush();
@@ -153,7 +153,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 	private void playThroughToNextRouting(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks, String nextRouting,
 			RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull,
-			BigDecimal changeNumber) {
+			BigDecimal changeNumber, String xrefId, String xrefSeq) {
 		// play through each prev or regular sign until it hits the first kick or there
 		// are no more valid signatures
 		boolean playThrough = true;
@@ -222,8 +222,8 @@ public class ExecuteSignTransaction extends Transaction {
 						playThrough = false; // end the play through and while loop
 						break;
 					} else if ((record.getSignType().equals("P") || record.getSignType().equals("S"))
-							&& !nextRouting.equals("WELD INT OR FINAL")) {
-
+							&& !record.getRoutingType().equals("WELD INT OR FINAL")) {
+						
 						nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "NONE");
 						System.out.println(
 								"A Valid Signature Record (Reg. Sign or AU Prev) was found.  Play through this routing and go to next routing = "
@@ -240,7 +240,77 @@ public class ExecuteSignTransaction extends Transaction {
 								processType, record.getRoutingType(), nextRouting, "S");
 
 //					return nextRouting;
+					}
+					else if((record.getSignType().equals("P") || record.getSignType().equals("S"))
+							&& record.getRoutingType().equals("WELD INT OR FINAL")) {
+						String finalLayerAnswer = "N";
+						
+						long idLong = Long.parseLong(record.getId());
+						
+						String weldCount = getWeldCount(idLong);
+						
+						Query subRouteQuery = em.createQuery("Select a.subRoute from RoutingSignature a where a.id = :arg1");
+						
+						subRouteQuery.setParameter("arg1", idLong);
+						
+						List<BigDecimal> resultList = (List<BigDecimal>)subRouteQuery.getResultList();
+						
+						BigDecimal subRoute = resultList.get(0);
+						
+						String currentWeldLayer = subRoute.toString();
+						
+						String verify = verifyWelderCount(xrefId, xrefSeq, currentWeldLayer, weldCount);
+						
+						// if this is the final sign for this layer
+						if(verify.equals("F")) {
+							Query sigsForLayerQuery = em.createQuery(
+									"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3");
+	
+							sigsForLayerQuery.setParameter("arg1", xrefId);
+							sigsForLayerQuery.setParameter("arg2", xrefSeq);
+							sigsForLayerQuery.setParameter("arg3", subRoute);
+							
+							List<Long> resultListSigsForLayer = (List<Long>)sigsForLayerQuery.getResultList();
+							
+							for(Long sigId : resultListSigsForLayer){
+								Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+								oqeQuery.setParameter("arg1", sigId);
+								
+								List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+								
+								for(SignatureOqe oqe : resultListOqe){
+									if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("FINAL_LAYER")) {
+										String finalLayer = oqe.getValue();
+										if(finalLayer!=null && finalLayer.equals("Yes")){
+											finalLayerAnswer = "Y";
+										}
+									}
+								}
+							
+							}
+						}
+						if(finalLayerAnswer.equals("N")) {
+							nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "FINAL_LAYER_NO");
+							System.out.println(
+									"A Valid Signature Record (Reg. Sign or AU Prev) was found.  Play through this routing and go to next routing = "
+											+ nextRouting);
+						}
+						else if(finalLayerAnswer.equals("Y")) {
+							nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "FINAL_LAYER_YES");
+							System.out.println(
+									"A Valid Signature Record (Reg. Sign or AU Prev) was found.  Play through this routing and go to next routing = "
+											+ nextRouting);
+						}
+						
+						clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), record.getRoutingType(), changeNumber);
 
+						insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(),
+								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
+								record.getRoutingType(), jointNumber, hull, nextRouting,
+								routingSignatureJpa.getDateTime());
+
+						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+								processType, record.getRoutingType(), nextRouting, "S");
 					}
 				} else {
 					System.out.println("Next Routing " + nextRouting + " and current analyzed routing "
@@ -253,6 +323,98 @@ public class ExecuteSignTransaction extends Transaction {
 
 	}
 
+	private String getWeldCount(long id) {
+		String weldCount = "";
+		
+		Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and a.id.name = 'WELDER_COUNT'");
+		
+		oqeQuery.setParameter("arg1", id);
+		
+		List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+		
+		for(SignatureOqe oqe: resultListOqe) {
+			weldCount = oqe.getValue();
+		}
+		
+		return weldCount;
+	}
+	
+	private String verifyWelderCount(String xrefId, String xrefSeq, String currentLayer, String welderCount) {
+		Query query = em.createQuery("SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+		
+		query.setParameter("arg1", xrefId);
+		query.setParameter("arg2", xrefSeq);
+		
+		List<RoutingSignature> resultList = query.getResultList();
+		
+		for(RoutingSignature resultLog : resultList) {
+			System.out.println("ID FOR ROUTING SIGNATURES: ");
+			System.out.println("ID: " + resultLog.getId() + " WELD LAYER: " + resultLog.getSubRoute());
+		}
+		
+		Integer signsForCurrentLayer = 0;
+		boolean welderCountMatches = true;
+		boolean isFinalSignForLayer = false;
+		
+		System.out.println("verifyWelderCount results List size = " + resultList.size() );
+		if(resultList.size()>0) {
+			
+			// for each signature record, we need to query the oqe table to get its corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
+			for(RoutingSignature result : resultList) {
+				long signatureId = result.getId();
+				Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')");
+				oqeQuery.setParameter("arg1", signatureId);
+				List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+				String weldCount = "";
+				String layer = "";
+				
+				System.out.println("SIgnature ID= " + signatureId );
+
+				
+				for(SignatureOqe oqe : resultListOqe) {
+					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("WELDER_COUNT")) {
+						weldCount = oqe.getValue();
+					}
+					else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("WELD_LAYER")) {
+						layer = oqe.getValue();
+					}
+				}
+				
+				// if the layer is equal to the currentLayer we are on, then we need to grab the
+				// welder count off of it
+				if(layer != null && layer.equals(currentLayer)) {
+					signsForCurrentLayer++;
+					// check to make sure the welderCount that was entered matches the welder counts entered for previous signs
+					if(!weldCount.equals(welderCount)) {
+						welderCountMatches = false;
+						break;
+					}
+				}
+				
+			}
+			
+			// If signs for current layer equals the welder count.. then we know this is the final sign for this layer.
+			//NOTE: this logic is different than the logic that exists in the VerifyWelderCountTransaction, it needs to be 
+			// treated differently for playthrough as opposed to a normal sign
+			if(signsForCurrentLayer == Integer.parseInt(welderCount)) {
+				isFinalSignForLayer = true;
+			}
+		}
+		
+		if(welderCountMatches==true && isFinalSignForLayer == true) {
+			System.out.println("RETURNING F");
+			return "F";
+		}
+		else if(welderCountMatches==true){
+			System.out.println("RETURNING Y");
+			return "Y";
+		}
+		else {
+			System.out.println("RETURNING N");
+			return "N";
+		}
+	}
+	
 	private void clearRoutingPendingFlag(String xref, String routingType, BigDecimal changeNumber) {
 		Query queryId = em.createQuery(
 				"select a from RoutingSignature a where a.xrefId = :arg1 and a.routingType = :arg2 and a.changeNumber = :arg3");
@@ -403,7 +565,7 @@ public class ExecuteSignTransaction extends Transaction {
 		OverallData overallDataJpa = new OverallData();
 
 		overallDataJpa.setXrefId(xref);
-		overallDataJpa.setXrefSeq(sequence);
+		overallDataJpa.setCurrentXrefSeq(sequence);
 		overallDataJpa.setHull(hull);
 		overallDataJpa.setJointNo(jointNumber);
 		overallDataJpa.setLastModified(dateTime);

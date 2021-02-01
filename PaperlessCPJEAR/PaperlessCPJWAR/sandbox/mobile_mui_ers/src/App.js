@@ -7,8 +7,14 @@ import {
   Route,
   Switch
 } from "react-router-dom";
-import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2, WEB_SERVER } from "./Constants";
-import HomeOrDashboard from "./pages/HomeOrDashboard"
+import {
+  EBDT_BASE,
+  INITIAL_CPJ_ROUTING,
+  FINAL_CPJ_ROUTING,
+  P2,
+  P2_FINAL_NDT
+} from "./Constants";
+import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 
@@ -60,6 +66,10 @@ class App extends React.Component {
       ebGatherAllData: null,
       currentRoutingCPJ: null,
       currentWeldLayer: null,
+
+      isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A"
+      //DXC Services
+      workActivityQuals: null,
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -72,14 +82,14 @@ class App extends React.Component {
   }
 
   getSignatures = () => {
-    const url = `${MOBILE_ERS_BASE}getSignatures/${this.state.xref}/${this.state.sequence}`;
-  
+    const url = `/PPLSCPJ/rest/getSignatures/${this.state.xref}/${this.state.sequence}`;
+
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
     const pwd = "welcome1";
 
     // console.log("Get Signatures CPJ Service: " + url)
-  
+
     axios
       .get(url, {
         auth: {
@@ -89,12 +99,7 @@ class App extends React.Component {
       })
       .then(response => {
         const res = response.data.data;
-
-        // console.log(res)
-  
-        // setSignatures(res);
-        this.setState({cpjSignatures: res});
-  
+        this.setState({ cpjSignatures: res });
       })
       .catch(function(error) {
         console.log(error);
@@ -102,31 +107,22 @@ class App extends React.Component {
   };
 
   gatherAllDataService = () => {
-    // alert(
-    //   " XREF/SEQ=" +
-    //     this.state.xref +        "/" +
-    //     this.state.sequence + "  About to call EB Service.  Enter weblogic creds next."
-    // );
-
     const url = "gatherAllData/" + this.state.xref + "/" + this.state.sequence;
 
     this.loadWebServiceCall(url);
-
-
   };
 
   getCurrentWeldLayer = () => {
-    
-    const url = "getCurrentWeldLayer/" + this.state.xref + "/" + this.state.sequence;
+    const url =
+      "getCurrentWeldLayer/" + this.state.xref + "/" + this.state.sequence;
 
     this.loadWebServiceCallWeldLayer(url);
-    
-  }
+  };
 
   loadWebServiceCall = webServiceURL => {
     this.setState({ pplsLoading: true });
 
-    const wsURL = MOBILE_ERS_BASE + webServiceURL;
+    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -149,17 +145,15 @@ class App extends React.Component {
 
         //Once response is returned from gatherAllData service, set the current CPJ routing.
         this.setCurrentCPJRouting(response.data.data);
-        
-        if(this.state.currentRoutingCPJ === "WELD INT OR FINAL"){
-          this.getCurrentWeldLayer()
-        }
-        else{
-          console.log(`Clear(null) Current Weld Layer for routing ${this.state.currentRoutingCPJ}`)
-          this.setState({ currentWeldLayer: null })
+
+        if (this.state.currentRoutingCPJ === "WELD INT OR FINAL") {
+          this.getCurrentWeldLayer();
+        } else {
+          // console.log(`Clear(null) Current Weld Layer for routing ${this.state.currentRoutingCPJ}`);
+          this.setState({ currentWeldLayer: null });
         }
 
         this.setState({ pplsLoading: false });
-
       })
       .catch(function(error) {
         notify(error.toString(), ERROR);
@@ -169,7 +163,7 @@ class App extends React.Component {
   };
 
   loadWebServiceCallWeldLayer = webServiceURL => {
-    const wsURL = MOBILE_ERS_BASE + webServiceURL;
+    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -184,7 +178,7 @@ class App extends React.Component {
       })
       .then(response => {
         this.setState({ currentWeldLayer: response.data.data });
-        console.log(`Current Weld Layer ${this.state.currentWeldLayer}`)
+        console.log(`Current Weld Layer ${this.state.currentWeldLayer}`);
       })
       .catch(function(error) {
         console.log(error);
@@ -210,6 +204,39 @@ class App extends React.Component {
     }
   };
 
+  getWorkActivityValidation = () => {
+    const payloadPQS = {
+      badge: this.state.userInfo.badge,
+      // badge: "136911", //In IMS/PQS TEST Database and qualified for below SSP311 and VTP
+      // badge: "065194",    //In IMS/PQS TEST Database but not qualified for below SSP311 and VTP
+      // badge: "125821",    //In IMS/PQS TEST Database but not qualified for below SSP311 and VTP
+      // badge: "153226", //Dev Test Badge ID not in IMS/PQS TEST Database
+      leadtrade: "000",
+      qualidlist: [
+        {
+          qualid: "VTP",
+          attribute: "D" //P = Process and D = Procedure
+        },
+        {
+          qualid: "SSP",
+          attribute: "P" //P = Process and D = Procedure
+        }
+      ]
+    };
+
+    const url = EBDT_BASE + "/rest/cpj/validwa";
+
+    return axios
+      .post(url, payloadPQS)
+      .then(response => {
+        this.setState({ workActivityQuals: response.data });
+        console.log(response.data);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
   setCurrentCPJRouting = gatherAllDataResponse => {
     const overallData = gatherAllDataResponse.overallData
       ? gatherAllDataResponse.overallData
@@ -222,11 +249,14 @@ class App extends React.Component {
       : INITIAL_CPJ_ROUTING;
 
     const status = overallDataFirstElement
-    ? overallDataFirstElement.status
-    : "";
+      ? overallDataFirstElement.status
+      : "";
 
-    if(currentRouting === "FINAL NDT" && status === "S"){
+    if (currentRouting === P2_FINAL_NDT && status === "S") {
       currentRouting = FINAL_CPJ_ROUTING;
+    } else if (currentRouting === P2_FINAL_NDT && status === "O") {
+      //If FINAL NDT for P2 joints then check on user's PQS work activity qualification using DXC service
+      this.getWorkActivityValidation();
     }
 
     this.setState({ currentRoutingCPJ: currentRouting });
@@ -245,8 +275,11 @@ class App extends React.Component {
     //Set IC1 Process Type to check on CPJ joints if available
     json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
 
+    //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
+    json.Info.jointDesignation === "PN-1A" ? this.setState({ isJointButtWeld: true}) : null ;  
+
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
-    //this.setState({ cpjJoint: P2}) 
+    //this.setState({ cpjJoint: P2})
 
     json.Info ? this.setState({ Info: json.Info }) : null;
 
@@ -262,11 +295,13 @@ class App extends React.Component {
     //Mech-BCI
     json.mechJoint ? this.setState({ mechJoint: json.mechJoint }) : null;
 
+
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
     //based XREF_ID and XREF_SEQ.
-    (this.state.sequence && this.state.cpjJoint === P2) ? this.gatherAllDataService() :     this.setState({ pplsLoading: false });
-
+    this.state.sequence && this.state.cpjJoint === P2
+      ? this.gatherAllDataService()
+      : this.setState({ pplsLoading: false });
   };
 
   setOQEData = json => {
@@ -305,7 +340,7 @@ class App extends React.Component {
     this.setState({ jointNum: null });
     this.setState({ nextJob: null });
 
-    this.setState({cpjJoint: null})
+    this.setState({ cpjJoint: null });
 
     this.setState({ ebGatherAllData: null });
 
@@ -370,7 +405,6 @@ class App extends React.Component {
   }
 
   handleSubmit(xref) {
-
     this.getXREFInformation(xref);
 
     this.fetchMyInfoOQE(xref);
@@ -395,7 +429,7 @@ class App extends React.Component {
             </>
           }
         >
-        <Switch>
+          <Switch>
             <Route
               path="/Mobile_ERS"
               exact
@@ -406,10 +440,9 @@ class App extends React.Component {
                   handleSubmit={this.handleSubmit}
                   queryStrings={props}
                 />
-                )
-              }
+              )}
             />
-        </Switch>
+          </Switch>
         </Suspense>
       </Router>
     );

@@ -10,7 +10,7 @@ import java.util.Date;
  * 
  */
 @Entity
-@Table(name="USEFUL_INFO")
+@Table(name="USEFUL_INFO", schema="PPLSCPJ")
 @NamedQuery(name="UsefulInfo.findAll", query="SELECT u FROM UsefulInfo u")
 public class UsefulInfo implements Serializable {
 	private static final long serialVersionUID = 1L;
@@ -28,7 +28,7 @@ public class UsefulInfo implements Serializable {
 	private String details;
 
 	@Temporal(TemporalType.DATE)
-	@Column(name="\"TIMESTAMP\"")
+	@Column(name="\"CREATED_TIME\"")
 	private Date timestamp;
 
 	private String url;

@@ -20,10 +20,13 @@ import SideNav from "../components/SideNav";
 import SignatureDrawer from "../components/sign/SignatureDrawer";
 import SignContentManager from "../components/sign/SignContentManager";
 import SignFAB from "../components/sign/SignFAB";
+import PrintPDFReport from "../components/pdfReports/PrintPDFReport";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
-import { P2 } from "../Constants";
-import queryString from 'query-string';
+import NewsAlerts from "../components/importantInfo/NewsAlerts";
+import { P2, P2_FINAL_NDT } from "../Constants";
+import notify, { ERROR }from "../components/alerts/notifier";
+
 
 export default function Dashboard({ xref, propsData, handleSubmit }) {
   // console.log(propsData);
@@ -39,7 +42,6 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
   const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
 
-
   if (!xref && !propsData.xrefLoading && !propsData.pplsLoading) {
     // alert("XREF Reload: " + xrefReload)
     history.push("/Mobile_ERS");
@@ -48,11 +50,44 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   // Use effect with its second parameter being [] acts the same as componentDidMount in class components
   useEffect(() => {
     handleSubmit(xref);
-  },[])
+  }, []);
+
+  const notWorkActivitySignAuthorized = () => {
+    
+    //For P2 this validation is only needed for FINAL NDT routing
+    if (propsData.currentRoutingCPJ === P2_FINAL_NDT) {
+      if (propsData.workActivityQuals) {
+
+        const waq = propsData.workActivityQuals;
+        //First check if this user does not exist in the PQS DB.
+        const badge = waq.isqualifiedoutput
+          ? waq.isqualifiedoutput.inputbadge
+          : null;
+
+        if (badge === null) {
+          return true;
+        } else {
+          const isQualified = waq.isqualifiedoutput.isqualifiedlist[0]
+            ? waq.isqualifiedoutput.isqualifiedlist[0].isqualified
+            : null;
+
+          if (!isQualified) {
+            return true;
+          }
+        }
+      }
+    }
+
+    return false;
+  };
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
-    setOpenSignDrawer(!drawerState); //toggle
+    if(notWorkActivitySignAuthorized()){
+        notify("You are not work activity authorized. Verify PQS DB account.", ERROR)
+    }else{
+      setOpenSignDrawer(!drawerState); //toggle
+    }
   };
 
   if (propsData.errorOnXREFSearch) {
@@ -98,7 +133,6 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               maxWidth={false}
               style={{ marginRight: "40px" }}
             >
-              {/* <Grid container spacing={spacing} style={{ paddingTop: "5%" }}> */}
               <Grid container spacing={3}>
                 <Grid item xs={3}>
                   <>
@@ -184,10 +218,13 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
                   jointNumber={propsData.jointNum}
                   handleSubmit={handleSubmit}
                   nextJob={propsData.nextJob}
+                  Info={propsData.Info}
+                  weldProcedures={propsData.weldProcedures}
                   openCloseSignDrawer={openCloseSignDrawer}
                   currentWeldLayer={propsData.currentWeldLayer}
                   currentRoutingCPJ={propsData.currentRoutingCPJ}
                   cpjSignatures={propsData.cpjSignatures}
+                  isJointButtWeld={propsData.isJointButtWeld}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}
@@ -198,7 +235,13 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
         {!propsData.oqeLoading && !propsData.xrefLoading ? (
           <SignFAB
             openCloseSignDrawer={openCloseSignDrawer}
-            currentRoutingCSP={propsData.currentRoutingCPJ}
+            currentRoutingCPJ={propsData.currentRoutingCPJ}
+          />
+        ) : null}
+
+        {!propsData.oqeLoading && !propsData.xrefLoading ? (
+          <PrintPDFReport
+            allJSONData={propsData}
           />
         ) : null}
 
@@ -211,12 +254,15 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
             processType={propsData.cpjJoint}
             hull={propsData.hull}
             jointNumber={propsData.jointNum}
+            nextJob={propsData.nextJob}
+            routings={propsData.routings}
             userInfo={propsData.userInfo}
             handleSubmit={handleSubmit}
             currentRoutingCPJ={propsData.currentRoutingCPJ}
             info={propsData.Info}
             comments={propsData.comments}
             weldProcedures={propsData.weldProcedures}
+            ebGatherAllData={propsData.ebGatherAllData}
           />
         ) : null}
 

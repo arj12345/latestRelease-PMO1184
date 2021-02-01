@@ -2,6 +2,8 @@ import React from "react";
 import ERSTables from "../customShared/ERSTables";
 import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
+import Check from "@material-ui/icons/Check";
+import SignRecordDetails from "./SignRecordDetails";
 
 const propTypes = {};
 const defaultProps = {};
@@ -35,16 +37,20 @@ const signaturesTableHeader = [
   //   title: "Kicked",
   //   field: "kicked"
   // },
-  { title: "Date Signed", field: "dateTime" },
-  { title: "Modified", field: "modifiedTime" },
   {
     title: "User",
     field: "username"
   },
+  { title: "Date Signed", field: "dateTime" },
+  { title: "Modified", field: "modifiedTime" },
+  // {
+  //   title: "Badge",
+  //   field: "badge"
+  // },
   {
-    title: "Badge",
-    field: "badge"
-  },
+    title: "Details",
+    field: "signDetails"
+  }
   // {
   //   title: "Change Number",
   //   field: "changeNumber"
@@ -54,12 +60,16 @@ const signaturesTableHeader = [
 const getWeldLayer = signature => {
   let weldLayerName = "";
 
-  const weldLayerCount = signature.oqes ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER"): null;
+  const weldLayerCount = signature.oqes
+    ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
+    : null;
 
-  weldLayerCount[0] ? weldLayerName = ` - Layer ${weldLayerCount[0].value}` : null;
+  weldLayerCount[0]
+    ? (weldLayerName = ` - Layer ${weldLayerCount[0].value}`)
+    : null;
 
   return weldLayerName;
-}
+};
 
 const getOQEDetails = signature => {
   const oqesList = [];
@@ -83,7 +93,7 @@ const getOQEDetails = signature => {
   signature.fillers
     ? signature.fillers.map((oqe, index) => {
         const fillerCounter = index + 1;
-        keyIndexCounter = keyIndexCounter + 10;  //Used to generate a unique key for react mapping and avoid react unique key warning message.
+        keyIndexCounter = keyIndexCounter + 10; //Used to generate a unique key for react mapping and avoid react unique key warning message.
         oqesList.push(
           <Grid key={keyIndexCounter} item xs={3}>
             <RoutingsOQERow
@@ -133,86 +143,95 @@ const prepareRows = signaturesMap => {
   signaturesMap.map((signature, index) => {
     const oqesList = signature ? getOQEDetails(signature) : null;
 
-    let routingName = signature.signature.routingType;  //Default, next check if it's in WELD INT OR FINAL routing and if so append with Layer count".
+    let routingName = signature.signature.routingType; //Default, next check if it's in WELD INT OR FINAL routing and if so append with Layer count".
 
-    if(routingName === 'WELD INT OR FINAL'){
+    if (routingName === "WELD INT OR FINAL") {
       routingName = routingName + getWeldLayer(signature);
     }
 
     //Format the date coming from the server from GMT to easier to read local time.
-    const formattedDate = signature.signature.dateTime ?(convertUTCDateToLocalDate(
-      new Date(signature.signature.dateTime)
-    )): null;
+    const formattedDate = signature.signature.dateTime
+      ? convertUTCDateToLocalDate(new Date(signature.signature.dateTime))
+      : null;
 
     //Format the date coming from the server from GMT to easier to read local time.
-    const formattedModifiedDate = signature.signature.modifiedTime ? (convertUTCDateToLocalDate(
-      new Date(signature.signature.modifiedTime)
-    )) : null;
+    const formattedModifiedDate = signature.signature.modifiedTime
+      ? convertUTCDateToLocalDate(new Date(signature.signature.modifiedTime))
+      : null;
 
     //Since there can be multiple Admin Update signature records in the table want to make sure to hide any previous ones that are no longer marked as Pending "P"
-    if (signature.signature.signType === "S"||"Z" || signature.signature.pending === "P"  || (signature.signature.signType === "K" && signature.signature.adminSignType === null) ) {
-
-    signatureRows.push({
-      key: index,
-      displayOrder: index + 1,
-      username: signature.signature.username,
-      routingType: routingName,
-      dateTime: formattedDate,
-      badge: signature.signature.badge,
-      signStatus: getSignStatus(signature.signature),
-      comments: signature.signature.comments,
-      signType: signature.signature.signType,
-      pending: signature.signature.pending,
-      kicked: signature.signature.kicked,
-      modifiedTime: formattedModifiedDate,
-      changeNumber: signature.signature.changeNumber,
-      details: oqesList
-    });
-  }
+    if (
+      signature.signature.signType === "S" ||
+      "Z" ||
+      signature.signature.pending === "P" ||
+      (signature.signature.signType === "K" &&
+        signature.signature.adminSignType === null)
+    ) {
+      signatureRows.push({
+        key: index,
+        displayOrder: index + 1,
+        username: signature.signature.username,
+        routingType: routingName,
+        dateTime: formattedDate,
+        badge: signature.signature.badge,
+        signDetails: (
+          <SignRecordDetails
+            routingType={routingName}
+            signType={signature.signature.signType}
+            dateTime={formattedDate}
+            user={signature.signature.username}
+            badge={signature.signature.badge}
+            comments={signature.signature.comments}
+            changeNumber={signature.signature.changeNumber}
+          />
+        ),
+        signStatus: getSignStatus(signature.signature),
+        comments: signature.signature.comments,
+        signType: signature.signature.signType,
+        pending: signature.signature.pending,
+        kicked: signature.signature.kicked,
+        modifiedTime: formattedModifiedDate,
+        changeNumber: signature.signature.changeNumber,
+        details: oqesList
+      });
+    }
   });
 
   return signatureRows;
 };
 
-const getSignStatus = (signatureRecord) =>{
-  let status = '';
+const getSignStatus = signatureRecord => {
+  let status = "";
 
-  const type = signatureRecord.signType;    // S, Z, K, or P 
-  const pendingFlag = signatureRecord.pending;  // P flag for pending else null
-  const kickFlag = signatureRecord.kicked;      // K for kicked Sign or Prev Record
-  const auSignType = signatureRecord.adminSignType  // Admin Update type.  e.g.  "Editorial"
+  const type = signatureRecord.signType; // S, Z, K, or P
+  const pendingFlag = signatureRecord.pending; // P flag for pending else null
+  const kickFlag = signatureRecord.kicked; // K for kicked Sign or Prev Record
+  const auSignType = signatureRecord.adminSignType ? `(${signatureRecord.adminSignType})` : ""; // Admin Update type.  e.g.  "Editorial"
 
   // status = `${type} - ${pendingFlag} - ${kickFlag} - ${auSignType}`;
   status = ``;
 
-  if(type === 'S' && pendingFlag === null && kickFlag === null){
-    status = `Successful Sign`
-  }
-  else if(type === 'K' && pendingFlag === 'P'){
+  if (type === "S" && pendingFlag === null && kickFlag === null) {
+    status = <Check style={{ color: "green" }} />;
+  } else if (type === "K" && pendingFlag === "P") {
     // status = `Corrective Sign`
-    status = `Pending (${auSignType})`
-  }
-  else if(type === 'K' && pendingFlag === null){
-    status = `Non-Pending (${auSignType})`
-  }
-  else if(type === 'S' && kickFlag === 'K'){
-    status = `Kicked (${auSignType})`
-  }
-  else if(type === 'K' && kickFlag === 'P'){
-    status = `Prev'd ${auSignType} Kick`
-  }
-  else if(type === 'P' && kickFlag === 'K'){
-    status = `Kicked ${auSignType} Prev`
-  }
-  else if(type === 'P' && kickFlag === null){
-    status = `Prev'd`
+    status = `Pending ${auSignType}`;
+  } else if (type === "K" && pendingFlag === null) {  //Regulare Kick that is not pending from AU
+    status = ``;
+  } else if (type === "S" && kickFlag === "K") {
+    status = `Kicked ${auSignType}`;
+  } else if (type === "K" && kickFlag === "P") {
+    status = `Prev'd ${auSignType} Kick`;
+  } else if (type === "P" && kickFlag === "K") {
+    status = `Kicked ${auSignType} Prev`;
+  } else if (type === "P" && kickFlag === null) {
+    status = `Prev'd`;
   }
 
   return status;
-}
+};
 
 const convertUTCDateToLocalDate = date => {
-
   const localDate = new Date(
     date.getTime() + date.getTimezoneOffset() * 60 * 1000
   );

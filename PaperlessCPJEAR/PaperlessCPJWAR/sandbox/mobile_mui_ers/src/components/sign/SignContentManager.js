@@ -19,10 +19,13 @@ const SignContentManager = ({
   handleSubmit,
   openCloseSignDrawer,
   nextJob,
+  Info,
+  weldProcedures,
   oqeData,
   currentWeldLayer,
   cpjSignatures,
-  currentRoutingCPJ
+  currentRoutingCPJ,
+  isJointButtWeld
 }) => {
   const findPendingSigns = () => {
     // console.log("Current Routing: " + currentRoutingCPJ)
@@ -103,6 +106,7 @@ const SignContentManager = ({
           currentWeldLayer={currentWeldLayer}
           pendingSign={pendingSign}
           cpjSignatures={cpjSignatures}
+          Info={Info}
         />
       ) : (
         <SignatureContentCPJ
@@ -118,6 +122,9 @@ const SignContentManager = ({
           nextJob={nextJob}
           openCloseSignDrawer={openCloseSignDrawer}
           currentWeldLayer={currentWeldLayer}
+          Info={Info}
+          weldProcedures={weldProcedures}
+          isJointButtWeld={isJointButtWeld}
         />
       )
     ) : (

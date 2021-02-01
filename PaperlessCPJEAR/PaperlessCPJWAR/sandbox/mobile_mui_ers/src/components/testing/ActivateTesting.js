@@ -1,25 +1,28 @@
 import { CircularProgress } from "@material-ui/core/";
 import Button from "@material-ui/core/Button";
+import ButtonGroup from "@material-ui/core/ButtonGroup";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
+import Typography from "@material-ui/core/Typography";
 import axios from "axios";
 import React, { useState } from "react";
+import { useHistory } from "react-router-dom";
+import { EBDT_BASE } from "../../Constants";
 import ERSAlerts from "../alerts/ERSAlerts";
-import notify, { SUCCESS, ERROR } from "../alerts/notifier";
+import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
+import ExtraQuestions from "./ExtraQuestions";
+import GenerateXREFpdf from "./GenerateXREFpdf";
 import PrepAndShowTable from "./PrepAndShowTable";
-import ServicesReport from './ServicesReport';
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
-import ExtraQuestions from "./ExtraQuestions";
-import { useHistory } from "react-router-dom";
-import AdminUpdateActions from "../adminUpdate/AdminUpdateActions";
-import { EBDT_BASE } from "../../Constants";
 
+const SingleSignOnUser = "EQACPJSign";
+const SingleSignOnPWD = "LDAP?test1";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -52,13 +55,12 @@ const ActivateTesting = () => {
 
   const history = useHistory();
 
-
   const handleClickOpen = () => {
     setOpen(true);
   };
 
   const handleClose = () => {
-    // setOpen(false);
+    setOpen(false);
     history.push("/Mobile_ERS");
   };
 
@@ -79,7 +81,6 @@ const ActivateTesting = () => {
         }
       })
       .then(response => {
-
         // console.log("Response Data Length:=" +response.data.data.length);
         // console.log("Response Data Length:=" +response.data.data.comments.length);
         // console.log(response.data.data.comments);
@@ -96,7 +97,6 @@ const ActivateTesting = () => {
           stopWatch(startTime);
 
         notify(alertMessage);
-
       })
       .catch(function(error) {
         setTableMap([]);
@@ -118,6 +118,132 @@ const ActivateTesting = () => {
     }
   };
 
+//   Cause_code = “O”
+// Reason_code = “9”
+// Reason_and_cause = “90 OTHER OTHER”
+
+// xref: "9BPWJ",
+// seq: "65",
+// event_code: "CC",
+// cause_code: "O",
+// reason_code: "9",
+// // event_code: "CC",
+// // cause_code: "A",
+// // reason_code: "1",
+// reason_and_cause: "90 OTHER OTHER",
+// change_reason: "user entered up to 44",
+// routing: [{ operation: "Value test", status: "OPEN" }]
+// // routing: [
+// //   { operation:"Value test", status:"PREV" } ,
+// //   { operation:"CSV test", status: "KICK"  } ,
+// //     ]
+// };
+
+// {"xref":"9BP6S","seq":"01","event_code":"CC","cause_code":"O","reason_code":"9","reason_and_cause":"9 - OTHER  O - OTHER","change_reason":"OTHER","routing":[{"operation":"Joint Finish - P2","status":"PREV"}]}
+
+  const bodyPayLoadUpdateWeldProcs = {
+    // xref: "9BP39",  //Dev
+    // xref: "9A5Z5",  //Stage
+    // xref: "9BP6S",  //Dev
+    xref: "9BP6X",  //Dev
+    seq: "01",
+    action : "W"
+  
+  };
+
+  const bodyPayLoadCutChit = {
+    xref: "9BP6S",
+    seq: "01",
+    // xref: "9BPWJ",
+    // seq: "68",
+    event_code: "CC",
+    cause_code: "A",
+    reason_code: "1",
+    reason_and_cause: "1A DESIGN ACCESS",
+    change_reason: "OPEN a open routing P1 to Sequence 02",
+    routing: [
+      { operation: "Joint Finish - P2", status: "PREV" }
+      // { operation: "LEAD TRADE FIT-UP", status: "PREV" }
+      // { operation: "QA/NQC NDT INSPECTION", status: "OPEN" }
+  ]
+
+    // routing: [{ operation: "Value test", status: "OPEN" }]
+    // routing: [
+    //   { operation:"Value test", status:"PREV" } ,
+    //   { operation:"CSV test", status: "KICK"  } ,
+    //     ]
+  };
+
+  const bodyCI = {
+    // weldtechsheet: "S34A23",
+    weldtechsheet: "S01J01",
+    weldrev: "I"
+    // weldtechsheet: "NE1A01",
+    // weldrev: "F"
+    // weldrev: "Z"
+    // organization: "EB"
+  };
+  
+  const testConsumableInsert = () => {
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/validci";
+
+    return axios
+      .post(url, bodyCI, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+  
+  const testUpdateWeldProcedures = () => {
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/weldproc";
+
+    return axios
+      .put(url, bodyPayLoadUpdateWeldProcs, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+  
+  const testDXCCutChitService = () => {
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/routing";
+
+    return axios
+      .put(url, bodyPayLoadCutChit, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
   const bodyPayLoad = {
     xref: "9A0DD",
     seq: "02",
@@ -125,85 +251,105 @@ const ActivateTesting = () => {
     next_job: "job"
   };
 
-  const testDXC = () =>{
+  const testDXC = () => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    const user = "EQACPJSign"
-
-    const pwd = "LDAP?test1"
-
     return axios
       .post(url, bodyPayLoad, {
         auth: {
-          username: user,
-          password: pwd
-        }})
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(res => {
-        
         showResults(res);
       })
       .catch(e => {
         console.log(e);
       });
-    
-  }
-
+  };
+  //070337
+  //070508
+  //093501
   const bodyPayLoadWelder = {
-      weldqualinputlist: [
-        {
-          welderbadge: "059752",
-          weldtechniquesheet: "S42E05",
-          weldrevision: "F"
-        },
-        {
-          welderbadge: "061204",
-          weldtechniquesheet: "S42E05",
-          weldrevision: "F"
-        },
-        {
-          welderbadge: "059752",
-          weldtechniquesheet: "S34A04",
-          weldrevision: "G"
-        },
-        {
-          welderbadge: "061204",
-          weldtechniquesheet: "S34A04",
-          weldrevision: "G"
-        }
-      ]
+    weldqualinputlist: [
+      {
+        welderbadge: "070508",
+        weldtechniquesheet: "S42E05",
+        weldrevision: "F",
+        ship: "071",
+        joint: "VNP2-2BMR9"
+      },
+      {
+        welderbadge: "070337",
+        weldtechniquesheet: "S42E05",
+        weldrevision: "F",
+        ship: "071",
+        joint: "VNP2-2BMR9"
+      },
+      {
+        welderbadge: "061204",
+        weldtechniquesheet: "S42E05",
+        weldrevision: "F",
+        ship: "071",
+        joint: "VNP2-2BMR9"
+      },
+      {
+        welderbadge: "061208",
+        weldtechniquesheet: "S42E05",
+        weldrevision: "F",
+        ship: "071",
+        joint: "VNP2-2BMR9"
+      }
+    ]
   };
 
-  const testDXCWelderQual = () =>{
+  const testDXCWelderQual = () => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
-    const user = "EQACPJSign"
-
-    const pwd = "LDAP?test1"
-
     return axios
       .post(url, bodyPayLoadWelder, {
         auth: {
-          username: user,
-          password: pwd
-        }})
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(res => {
-        
         showResults(res);
       })
       .catch(e => {
         console.log(e);
       });
-    
-  }
+  };
 
+  const testDXCMicService = () => {
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
+
+    return axios
+      .get(url, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
 
   const showResults = response => {
     console.log("Show results from service call");
     console.log(response.data);
+    notify(JSON.stringify(response.data));
   };
 
   return (
@@ -217,9 +363,7 @@ const ActivateTesting = () => {
           onClose={handleClose}
           aria-labelledby="form-dialog-title"
         >
-          <DialogTitle id="form-dialog-title">
-            ... Testing
-          </DialogTitle>
+          <DialogTitle id="form-dialog-title">... Testing</DialogTitle>
           <DialogContent>
             <CircularProgress color="primary" />
           </DialogContent>
@@ -231,18 +375,48 @@ const ActivateTesting = () => {
           onClose={handleClose}
           aria-labelledby="form-dialog-title"
         >
-        {/* <AdminUpdateActions/> */}
-        <ExtraQuestions />
-          <DialogTitle id="form-dialog-title">Web Services</DialogTitle>
           <DialogContent>
-          <CustomButton
-            text="Test DXC Status, NextJob"
-            onClick={()=>testDXC()}
-          />
-          <CustomButton
-            text="Test DXC Welder Quals"
-            onClick={()=>testDXCWelderQual()}
-          />
+            <Typography color="secondary" variant="h6">
+              1. Miscellaneous Tests
+            </Typography>
+            <ExtraQuestions />
+            <GenerateXREFpdf />
+            <Typography color="secondary" variant="h6">
+              2. DXC Services Tests
+            </Typography>
+            <ButtonGroup
+              size="large"
+              color="primary"
+              aria-label="large outlined primary button group"
+            >
+              <CustomButton
+                text="Test DXC Status, NextJob"
+                onClick={() => testDXC()}
+              />
+              <CustomButton
+                text="Test DXC Welder Quals"
+                onClick={() => testDXCWelderQual()}
+              />
+              <CustomButton
+                text="Test DXC Mic Service"
+                onClick={() => testDXCMicService()}
+              />
+              <CustomButton
+                text="Test DXC Cut Chit"
+                onClick={() => testDXCCutChitService()}
+              />
+              <CustomButton
+                text="DXC Update Weld Procedures"
+                onClick={() => testUpdateWeldProcedures()}
+              />
+              <CustomButton
+                text="DXC ConsumableInsert"
+                onClick={() => testConsumableInsert()}
+              />
+            </ButtonGroup>
+            <Typography color="error" variant="h6">
+              3. Paperless CPJ Services Tests
+            </Typography>
             <TextField
               InputLabelProps={{
                 classes: {
@@ -267,15 +441,12 @@ const ActivateTesting = () => {
               inputProps={{ maxLength: 200 }}
               onKeyDown={handleCustomServiceCall}
             />
-
             <WebServiceList
               setTableTitle={setTableTitle}
               setTableMap={setTableMap}
               customWebService={customWebService}
               loadWebServiceCall={loadWebServiceCall}
             />
-
-            <ServicesReport records={allRecords} title={titleOfTable} />
             <PrepAndShowTable records={allRecords} tableTitle={titleOfTable} />
           </DialogContent>
           <DialogActions>

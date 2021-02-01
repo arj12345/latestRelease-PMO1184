@@ -12,6 +12,8 @@ public interface PPLSCPJLocal {
 	
 	Response getSignatures(String xref, String sequence);
 	
+	Response getPendingSignatures(String xref, String sequence);
+	
 	Response getCommentsForXref(String xref);
 	
 	Response getRoutings();
@@ -48,5 +50,13 @@ public interface PPLSCPJLocal {
 	
 	Response adminUpdateEditorial(byte[] body);
 	
+	Response executeCutChit(byte[] body);
+	
 	Response getOQEForFinalLayer(String xref, String sequence, String weldLayer);
+	
+	Response getSignaturesForRework(String xref, String sequence);
+	
+	Response getPreviousSequenceStatus(String xref, String sequence);
+	
+	Response adminUpdateRework(byte[] body);
 }

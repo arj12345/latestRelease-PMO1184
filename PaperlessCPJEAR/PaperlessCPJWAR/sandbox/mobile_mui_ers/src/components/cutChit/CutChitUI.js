@@ -1,0 +1,777 @@
+import {
+  Box,
+  CircularProgress,
+  Container,
+  Divider,
+  Grid,
+  LinearProgress,
+  Typography
+} from "@material-ui/core/";
+import Button from "@material-ui/core/Button";
+import Dialog from "@material-ui/core/Dialog";
+import DialogActions from "@material-ui/core/DialogActions";
+import DialogContent from "@material-ui/core/DialogContent";
+import DialogContentText from "@material-ui/core/DialogContentText";
+import DialogTitle from "@material-ui/core/DialogTitle";
+import ExpansionPanel from "@material-ui/core/ExpansionPanel";
+import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import { makeStyles } from "@material-ui/core/styles";
+import ClosedCaption from "@material-ui/icons/ClosedCaption";
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import ToggleButton from "@material-ui/lab/ToggleButton";
+import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
+import React, { useState } from "react";
+import RoutingsOQERow from "../routings/RoutingsOQERow";
+import RoutingsSummary from "../routings/RoutingsSummary";
+import CutChitCPJSignatures from "./CutChitCPJSignatures";
+import CutChitDropDown from "./CutChitDropDown";
+import CutChitHelp from "./CutChitHelp";
+import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitCutChit";
+
+const useStyles = makeStyles(theme => ({
+  buttonColor: {
+    color: "#3498db !important"
+  },
+  root: {
+    "& .MuiTextField-root": {
+      margin: theme.spacing(1),
+      width: "1000px"
+    }
+  }
+}));
+
+const CutChitUI = ({
+  xref,
+  xrefSequence,
+  processType,
+  currentRouting,
+  nextJob,
+  routings,
+  handleSubmit,
+  userInfo,
+  info,
+  comments,
+  weldProcedures,
+  joint,
+  routingsSummary
+}) => {
+  const classes = useStyles();
+  const [open, setOpen] = useState(false);
+  const [prevRecords, setPrevRecords] = React.useState([]);
+  const [openRecords, setOpenRecords] = React.useState([]);
+
+  const [section, setSection] = React.useState(() => []);
+  const [pendingSignatures, setPendingSignatures] = React.useState([]);
+  const [validated, setValidate] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
+
+  const [signatures, setSignatures] = React.useState(null);
+
+
+  const processDropDownList =
+    "1 - DESIGN, 2 - PLANNING, 3 - MATERIAL, 4 - MACHINING, 5 - WELD, 6 - RECORD ENTRY ERROR, 7 - FABRICATION ERROR, 8 - INSTALLATION ERROR, 9 - OTHER";
+
+  const deficiencyDropDownList =
+    "A - ACCESS, B - OFF LOCATION, C - ORIENTATION, D - FAIRNESS/ALIGNMENT, E- CLEARANCE, F - SEQUENCE, G - DISTORTION, H - SIZE, I - TOLERANCE, J - VIOLATE SOLD NDT, K - TEST FAILURE, L - LOST, M - DAMAGED, N - VENDOR/GFE, O - OTHER";
+
+  const changeReasonList = "Deprogress Joint, Other";
+
+  const handleFormat = (event, newSection) => {
+    // console.log(newSection);
+    setSection(newSection);
+  };
+
+  const showSection = sectionName => {
+    if (section.includes(sectionName)) return true;
+
+    return false;
+  };
+
+  // alert(userInfo.givenname + " badge:" +userInfo.badge + " id:"+userInfo.userid)
+
+  const updateRecordToOpen = rowData => {
+    // setOpenRecords(openRecords.filter(openRecord => openRecord[0].record.key !== rowData[0].record.key));
+    setPrevRecords(
+      prevRecords.filter(
+        prevRecord => prevRecord[0].record.key !== rowData[0].record.key
+      )
+    );
+
+    const existingOpenRecord = openRecords.filter(
+      openRecord => openRecord[0].record.key === rowData[0].record.key
+    );
+
+    //If a existing Kick Record already exists skip this part.
+    existingOpenRecord.length === 0
+      ? setOpenRecords([...openRecords, rowData])
+      : null;
+  };
+
+  const updateRecordToPrev = rowData=> {
+
+    setOpenRecords(
+      openRecords.filter(
+        openRecord => openRecord[0].record.key !== rowData[0].record.key
+      )
+    );
+
+    const existingPrevRecord = prevRecords.filter(
+      prevRecord => prevRecord[0].record.key === rowData[0].record.key
+    );
+
+    existingPrevRecord.length === 0
+      ? setPrevRecords([...prevRecords, rowData])
+      : null;
+  };
+
+  const clearUnnecessaryRecords = rowData => {
+    setOpenRecords(
+      openRecords.filter(
+        openRecord => openRecord[0].record.key !== rowData[0].record.key
+      )
+    );
+
+    //Remove or filter out this record if it is in the  prevs list
+    const updatedPrevList = prevRecords.filter(
+      prevRecord => prevRecord[0].record.key !== rowData[0].record.key
+    );
+
+    setPrevRecords(updatedPrevList);
+  };
+
+  const handleClickOpen = () => {
+    setLoading(true);
+
+    //Cut Chit is only allowed to proceed if there are no pending AU kicked signatures.
+    joint.getPendingSignatures(
+      setPendingSignatures,
+      setValidate,
+      setLoading,
+      setOpen
+    );
+
+    // if (pendingSignatures) {
+    //   //Number of pending signatures
+    //   const pendingSignLength = pendingSignatures.length;
+    //   console.log("Length " + pendingSignLength);
+
+    //   pendingSignLength > 0 ? setOpen(false) : setOpen(true);
+    // }
+  };
+
+  const handleClose = () => {
+    //If User chooses to exit Admin Update Dialog page then we need to reset all kick, prev and open selections back to empty
+    setPrevRecords([]);
+    setOpenRecords([]);
+
+    setOpen(false);
+  };
+
+  return (
+    <>
+      <ClosedCaption onClick={handleClickOpen} />
+      {!validated && loading ? (
+        <Dialog
+          // fullScreen
+          // fullWidth={true}
+          maxWidth="xl"
+          open={true}
+          onClose={handleClose}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogContent>
+            <LinearProgress />
+            Validating Cut Chit Access.... {pendingSignatures.length}
+          </DialogContent>
+        </Dialog>
+      ) : (
+        <Dialog
+          fullScreen
+          fullWidth={true}
+          maxWidth="xl"
+          open={open}
+          onClose={handleClose}
+          aria-labelledby="form-dialog-title"
+        >
+          {/* alert(userInfo.givenname + " badge:" +userInfo.badge + " id:"+userInfo.userid) */}
+
+          <DialogTitle
+            style={{ font: "18px", color: "#6D80B6" }}
+            id="form-dialog-title"
+          >
+            <Typography variant="h5" align="center">
+              Welcome {userInfo.givenname} to CUT CHIT
+            </Typography>
+            <Typography variant="h6" align="center">
+              {xref} Sequence {xrefSequence}
+            </Typography>
+            <Typography variant="h6" align="center">
+              Current Routing: {currentRouting ? currentRouting : nextJob}
+            </Typography>
+
+            <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
+              <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+                {/* <Typography variant="b1">Minimize Control Area</Typography> */}
+              </ExpansionPanelSummary>
+
+              <Container
+                maxWidth="md"
+                style={{
+                  // backgroundColor: "#b2bec3",
+                  // backgroundColor: "#dfe6e9",  //City Lights
+                  paddingTop: "10px",
+                  paddingBottom: "10px",
+                  marginTop: "5px",
+                  borderStyle: "dotted"
+                }}
+              >
+                <Typography variant="h6" align="center">
+                  <ToggleButtonGroup
+                    value={section}
+                    onChange={handleFormat}
+                    aria-label="text formatting"
+                    style={{
+                      // backgroundColor: "#dfe6e9",  //City Lights
+                      // borderStyle: "dotted"
+                      padding: "10px",
+                      marginBottom: "10px"
+                    }}
+                  >
+                    <ToggleButton
+                      value="information"
+                      aria-label="information"
+                      style={{ padding: "5px" }}
+                    >
+                      Information
+                    </ToggleButton>
+                    <ToggleButton
+                      value="comments"
+                      aria-label="comments"
+                      style={{ padding: "5px" }}
+                    >
+                      Comments
+                    </ToggleButton>
+                    <ToggleButton
+                      value="weldProcedures"
+                      aria-label="weldProcedures"
+                      style={{ padding: "5px" }}
+                    >
+                      Weld Procedures
+                    </ToggleButton>
+                    <CutChitHelp />
+                  </ToggleButtonGroup>
+                </Typography>
+
+                <Grid container spacing={3}>
+                  <Grid item xs={6}>
+                    <CutChitDropDown
+                      id={"CC_PROCESS_DD"}
+                      title={"Process"}
+                      dropdownList={processDropDownList}
+                      maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                    />
+                  </Grid>
+                  <Grid item xs={6}>
+                    <CutChitDropDown
+                      id={"CC_DEFICIENCY_DD"}
+                      title={"Deficiency"}
+                      dropdownList={deficiencyDropDownList}
+                      maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                    />
+                  </Grid>
+                  <Grid item xs={12}>
+                    <CutChitDropDown
+                      id={"CC_CHANGEREASON_DD"}
+                      title={"Enter reason for change"}
+                      dropdownList={changeReasonList}
+                      maxNumberCharacters="40" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                      textFieldRows={2}
+                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                    />
+                  </Grid>
+                </Grid>
+              </Container>
+            </ExpansionPanel>
+
+            <DialogActions>
+              <ReviewAndSubmitPrevsAndKicks
+                xref={xref}
+                xrefSequence={xrefSequence}
+                currentRouting={currentRouting}
+                signatures={signatures}  //Filtered list in order of Signatures in displayed table.
+                routings={routings}
+                prevRecords={prevRecords}
+                openRecords={openRecords}
+                handleClose={handleClose}
+                userInfo={userInfo}
+                handleSubmit={handleSubmit}
+              />
+              <Button
+                onClick={handleClose}
+                classes={{ root: classes.buttonColor }}
+              >
+                Exit
+              </Button>
+            </DialogActions>
+            <Divider style={{ font: "18px", color: "#6D80B6" }} />
+          </DialogTitle>
+          <Divider style={{ font: "18px", color: "#6D80B6" }} />
+
+          <DialogContent className={classes.root}>
+            <Grid container spacing={3}>
+              <Grid item xs={3}>
+                <>
+                  {routingsSummary ? (
+                    <RoutingsSummary routingsSummary={routingsSummary} />
+                  ) : null}
+                </>
+              </Grid>
+              <Grid item xs={9}>
+                <CutChitCPJSignatures
+                  xref={xref}
+                  xrefSequence={xrefSequence}
+                  processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                  updateRecordToPrev={updateRecordToPrev}
+                  clearUnnecessaryRecords={clearUnnecessaryRecords}
+                  signatures={signatures}
+                  setSignatures={setSignatures}
+                />
+              </Grid>
+            </Grid>
+
+            {showSection("information")
+              ? [
+                  <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
+                    Information
+                  </DialogContentText>,
+                  <Divider style={{ font: "18px", color: "#6D80B6" }} />,
+                  info ? (
+                    <Grid container spacing={1}>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Lead Trade"}
+                          label={"Lead Trade"}
+                          labelData={info.leadTrade}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Work Order"}
+                          label={"Work Order"}
+                          labelData={info.order}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Parent Part"}
+                          label={"Parent Part"}
+                          labelData={info.parentPart}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"System Type"}
+                          label={"System Type"}
+                          labelData={info.systemType}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Quantity"}
+                          label={"Quantity"}
+                          labelData={info.quantity}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Joint Design"}
+                          label={"Joint Design"}
+                          labelData={info.jointDesignation}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Weld Spec"}
+                          label={"Weld Spec"}
+                          labelData={info.weldSpec}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Secondary ID"}
+                          label={"Secondary ID"}
+                          labelData={info.secondaryId}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Secondary ID Ext."}
+                          label={"Secondary ID Ext."}
+                          labelData={info.secondaryIdExt}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"NCC/NON"}
+                          label={"NCC/NON"}
+                          labelData={info.nqcnon}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Subsafe"}
+                          label={"Subsafe"}
+                          labelData={info.subSafe}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"DSS-SOC"}
+                          label={"DSS-SOC"}
+                          labelData={info.dsssoc}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Part 1"}
+                          label={"Part 1"}
+                          labelData={info.part1}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Part 2"}
+                          label={"Part 2"}
+                          labelData={info.part2}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"Part 3"}
+                          label={"Part 3"}
+                          labelData={info.part3}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"IC1"}
+                          label={"IC1"}
+                          labelData={info.ic1}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"IC2"}
+                          label={"IC2"}
+                          labelData={info.ic2}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"ER 1"}
+                          label={"ER 1"}
+                          labelData={info.er1}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"ER 2"}
+                          label={"ER 2"}
+                          labelData={info.er2}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"ER 3"}
+                          label={"ER 3"}
+                          labelData={info.er3}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"ER4"}
+                          label={"ER4"}
+                          labelData={info.er4}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"FR-1"}
+                          label={"FR-1"}
+                          labelData={info.fr1}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"FR-2"}
+                          label={"FR-2"}
+                          labelData={info.fr2}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"LOC"}
+                          label={"LOC"}
+                          labelData={info.loc}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"SHEET"}
+                          label={"SHEET"}
+                          labelData={info.sheet}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"ZONE"}
+                          label={"ZONE"}
+                          labelData={info.zone}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"FILLET 1"}
+                          label={"FILLET 1"}
+                          labelData={info.fillet1}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"FILLET 2"}
+                          label={"FILLET 2"}
+                          labelData={info.fillet2}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"GRIND FLUSH"}
+                          label={"GRIND FLUSH"}
+                          labelData={info.grindFlush}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"VT ROOT"}
+                          label={"VT ROOT"}
+                          labelData={info.vtroot}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"VT FINAL"}
+                          label={"VT FINAL"}
+                          labelData={info.vtfinal}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"MT ROOT"}
+                          label={"MT ROOT"}
+                          labelData={info.mtroot}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"MTFINAL"}
+                          label={"MTFINAL"}
+                          labelData={info.mtfinal}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"MT DELAY"}
+                          label={"MT DELAY"}
+                          labelData={info.mtdelay}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"5X ROOT"}
+                          label={"5X ROOT"}
+                          labelData={info.fiveXroot}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"5X FINAL"}
+                          label={"5X FINAL"}
+                          labelData={info.fiveXfinal}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"PT ROOT"}
+                          label={"PT ROOT"}
+                          labelData={info.ptroot}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"PT FINAL"}
+                          label={"PT FINAL"}
+                          labelData={info.ptfinal}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"UT"}
+                          label={"UT"}
+                          labelData={info.ut}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"RT"}
+                          label={"RT"}
+                          labelData={info.rt}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"JSI REMARKS 1"}
+                          label={"JSI REMARKS 1"}
+                          labelData={info.jsiRemarks1}
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"JSI REMARKS 2"}
+                          label={"JSI REMARKS 2"}
+                          labelData={info.jsiRemarks2}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={2}>
+                        <RoutingsOQERow
+                          key={"JSI REMARKS 3"}
+                          label={"JSI REMARKS 3"}
+                          labelData={info.jsiRemarks3}
+                          true
+                        />
+                      </Grid>
+                      <Grid item xs={12}>
+                        <RoutingsOQERow
+                          key={"ADDITIONAL REQUIREMENTS"}
+                          label={"ADDITIONAL REQUIREMENTS"}
+                          labelData={info.additionalReq}
+                          true
+                        />
+                      </Grid>
+                    </Grid>
+                  ) : null
+                ]
+              : null}
+
+            {showSection("comments")
+              ? [
+                  <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
+                    {comments ? `Comments (${comments.length})` : `Comments`}
+                  </DialogContentText>,
+                  <Divider style={{ font: "18px", color: "#6D80B6" }} />,
+                  comments ? (
+                    <Grid container direction="row">
+                      <Box p={1}>
+                        {comments.map((comment, index) => (
+                          <DialogContentText
+                            key={index}
+                            style={{ font: "11px", color: "#000000" }}
+                          >
+                            <li>
+                              {comment.comment} (<b>{comment.name}</b> Seq:{" "}
+                              <b>{comment.sequence}</b> badge:{" "}
+                              <b>{comment.badge}</b> dept:
+                              <b>{comment.dept}</b> date: <b>{comment.date}</b>)
+                            </li>
+                          </DialogContentText>
+                        ))}
+                      </Box>
+                    </Grid>
+                  ) : null
+                ]
+              : null}
+
+            {showSection("weldProcedures")
+              ? [
+                  <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
+                    {weldProcedures
+                      ? `Weld Procedures (${weldProcedures.length})`
+                      : `Weld Procedures`}
+                  </DialogContentText>,
+                  <Divider style={{ font: "18px", color: "#6D80B6" }} />,
+                  weldProcedures ? (
+                    <Grid container direction="row">
+                      <Box p={1}>
+                        {weldProcedures.map((wp, index) => (
+                          <DialogContentText
+                            key={index}
+                            style={{ font: "11px", color: "#000000" }}
+                          >
+                            <li>
+                              ACT: <b>{wp.wp_selected}</b> Tech. Sheet:{" "}
+                              <b>{wp.wp_tech_sht}</b> Rev:{" "}
+                              <b>{wp.wp_revision}</b> Electrode:{" "}
+                              <b>{wp.wp_consum}</b> Procedure:{" "}
+                              <b>{wp.wp_proc}</b> P1: <b>{wp.wp_pos1}</b> P2:{" "}
+                              <b>{wp.wp_pos2}</b> P3: <b>{wp.wp_pos3}</b> P4:{" "}
+                              <b>{wp.wp_pos4}</b> P5: <b>{wp.wp_pos5}</b> P6:{" "}
+                              <b>{wp.wp_pos6}</b> P7: <b>{wp.wp_pos7}</b>
+                            </li>
+                          </DialogContentText>
+                        ))}
+                      </Box>
+                    </Grid>
+                  ) : null
+                ]
+              : null}
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
+  );
+};
+
+// key={index}
+// xref={xref}
+// selected={weldProcedure.wp_selected}
+// wp_prev_sel={weldProcedure.wp_prev_sel}
+// techniqueSheet={weldProcedure.wp_tech_sht}
+// revision={weldProcedure.wp_revision}
+// electrode={weldProcedure.wp_consum}
+// procedure={weldProcedure.wp_proc}
+// position1={weldProcedure.wp_pos1}
+// position2={weldProcedure.wp_pos2}
+// position3={weldProcedure.wp_pos3}
+// position4={weldProcedure.wp_pos4}
+// position5={weldProcedure.wp_pos5}
+// position6={weldProcedure.wp_pos6}
+// sql_org_valu={weldProcedure.sql_org_valu}
+
+export default CutChitUI;

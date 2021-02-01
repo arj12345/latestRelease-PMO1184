@@ -25,10 +25,16 @@ public class InitializeJointTransaction extends Transaction {
 	private byte[] body;
 	private String xref;
 	private String sequence;
+	private String hull;
 	private String processType;
 
 	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A where a.process_type = :arg1";
 	private final String STATE_TRANSITION_QUERY = "SELECT A FROM StateTransition A";
+
+	// This query will check for a existing overall data record for the given XREF
+	// and at status NOT ISSUED. Covers the Cut Chit scenarios
+	// and prevents a new OverallData record from being created.
+	private final String CHECK_FOR_EXISTING_OVERALLDATA = "SELECT A FROM OverallData A where a.xrefId = :arg1 and a.currentRouting = 'NOT ISSUED'";
 
 	public InitializeJointTransaction(EntityManager em, SessionContext sc, byte[] body) {
 		super(em, sc);
@@ -46,20 +52,27 @@ public class InitializeJointTransaction extends Transaction {
 
 			// Covert JSON object to JPA for Overall Data Record
 			OverallData odRecord = Chason.convert(em, OverallData.class, json);
-			
-			this.xref = odRecord.getXrefId();
-			this.sequence = odRecord.getXrefSeq();
-			this.processType = odRecord.getProcessType();
-			
-			BigDecimal hullNumber = new BigDecimal(odRecord.getHull());
 
-			
+			this.xref = odRecord.getXrefId();
+			this.sequence = odRecord.getCurrentXrefSeq();
+			this.processType = odRecord.getProcessType();
+			this.hull = odRecord.getHull();
+
 			String initRoutingType = this.getInitialRouting();
 
 			// Validate and correct any potential issues with the record before em persist
 			this.validateRecord(odRecord, initRoutingType);
 
-			em.persist(odRecord);
+			// Only persist the record if none already exist.
+			if (!checkExistingODRecord()) {
+				em.persist(odRecord);
+			}
+			else {
+				//Cut Chit Scenario.  The Initial routing type for P2 joints needs to be REFIT.  
+				initRoutingType = "REFIT";
+				odRecord.setCurrentRouting(initRoutingType);
+				em.merge(odRecord);
+			}
 
 			// Query the Routing Table to get all available routings that are required to be
 			// created for this
@@ -83,7 +96,7 @@ public class InitializeJointTransaction extends Transaction {
 				RoutingsSummary record = new RoutingsSummary();
 
 				BigDecimal displayOrder = routingType.getSequence();
-				
+
 				String routing = routingType.getRouting_type();
 
 				// Set the PK data for this record
@@ -91,8 +104,8 @@ public class InitializeJointTransaction extends Transaction {
 				recordPK.setXrefSeq(this.sequence);
 				recordPK.setProcessType(this.processType);
 				recordPK.setRoutingType(routing); // Very important part that sets all the
-																		// available
-																		// routing types for this type of joint
+													// available
+													// routing types for this type of joint
 				record.setId(recordPK);
 
 				// Set additional data for routing summary record, can be updated through update
@@ -102,10 +115,14 @@ public class InitializeJointTransaction extends Transaction {
 				record.setDisplayOrder(displayOrder);
 				record.setDetails(routingType.getDisplay_name());
 				record.setCreationDate(new Timestamp(new Date().getTime()));
-				record.setHullNumber(hullNumber);
+				record.setHull(hull);
 
-				//For P2 Joints the below five routings are defined as initially optional.  Do not activate them until they become routings based on user oqe entries and state transition
-				if (routing.equalsIgnoreCase("REFIT") || routing.equalsIgnoreCase("GRADE A")  || routing.equalsIgnoreCase("BUDDY CHECK") || routing.equalsIgnoreCase("REMOVE INDICATIONS") || routing.equalsIgnoreCase("UNSAT CORRECTED")) {
+				// For P2 Joints the below five routings are defined as initially optional. Do
+				// not activate them until they become routings based on user oqe entries and
+				// state transition.  On REFIT we only hide if the XREF sequence is the first or "01".
+				if ((routing.equalsIgnoreCase("REFIT") && this.sequence.equals("01")) || routing.equalsIgnoreCase("GRADE A")
+						|| routing.equalsIgnoreCase("BUDDY CHECK") || routing.equalsIgnoreCase("REMOVE INDICATIONS")
+						|| routing.equalsIgnoreCase("UNSAT CORRECTED")) {
 					record.setActivated("N");
 				} else {
 					record.setActivated("Y");
@@ -131,11 +148,32 @@ public class InitializeJointTransaction extends Transaction {
 
 	}
 
+	// Will check the DB for a existing record and return true if verfied. (e.g
+	// created already but updated through Cut Chit).
+	// If no record already exists then we can proceed with persitsting a new record
+	// to the table.
+	private boolean checkExistingODRecord() {
+
+		Query query = em.createQuery(CHECK_FOR_EXISTING_OVERALLDATA);
+
+		query.setParameter("arg1", this.xref);
+		List<OverallData> odRecords = query.getResultList();
+
+		// Just need to check that we have one. In fact there should only be one record
+		// since XREF is a primary key in this table
+		if (odRecords.size() > 0) {
+			System.out.println("Overall Data Records found, do not create a new DB record.");
+			return true;
+		} else
+			return false;
+
+	}
+
 	private void validateRecord(OverallData record, String initRoutingType) {
 
 		// Set the XREF to be the input paramerter from service
 		record.setXrefId(this.xref);
-		record.setXrefSeq(this.sequence);
+		record.setCurrentXrefSeq(this.sequence);
 		record.setProcessType(this.processType);
 
 		// If we were able to obtain a valid record back from State Transition Table
@@ -167,7 +205,7 @@ public class InitializeJointTransaction extends Transaction {
 		String tableConditionPlusXREFSeq = "SEQUENCE=" + this.sequence;
 
 		int sequenceInt = Integer.parseInt(this.sequence);
-		
+
 		if (sequenceInt > 1) {
 			tableConditionPlusXREFSeq = "SEQUENCE>01";
 		}
@@ -178,7 +216,7 @@ public class InitializeJointTransaction extends Transaction {
 			List<StateTransition> stateTransitions = stQuery.getResultList();
 
 			for (StateTransition st : stateTransitions) {
-				System.out.println(st.toString());
+//				System.out.println(st.toString());
 
 				if (st.getId().getProcessType().equals(this.processType)
 						&& st.getId().getCurrentRoutingType().trim().equals("INITIAL")

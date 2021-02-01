@@ -68,7 +68,7 @@ export default function SignFillers({fillersArray, setFillersArray}) {
         <div>
         <TextField
             required
-            inputProps={{ maxLength: 10 }}
+            inputProps={{ maxLength: 15 }}
             margin="dense"
             id={"FillerMic"}
             label={"Filler MIC"}
@@ -81,7 +81,7 @@ export default function SignFillers({fillersArray, setFillersArray}) {
         />
         <TextField
             required
-            inputProps={{ maxLength: 10 }}
+            inputProps={{ maxLength: 15 }}
             margin="dense"
             id={"FillerMatType"}
             label={"Filler Material Type"}
@@ -94,7 +94,7 @@ export default function SignFillers({fillersArray, setFillersArray}) {
         />
         <TextField
             required
-            inputProps={{ maxLength: 10 }}
+            inputProps={{ maxLength: 15 }}
             margin="dense"
             id={"FillerMatSize"}
             label={"Filler Material Size"}

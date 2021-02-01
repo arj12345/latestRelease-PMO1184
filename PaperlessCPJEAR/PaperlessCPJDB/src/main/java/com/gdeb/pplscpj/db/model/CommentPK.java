@@ -23,7 +23,7 @@ public class CommentPK implements Serializable {
 	private String badge;
 
 	//@Temporal(TemporalType.TIMESTAMP)
-	@Column(name="DATE_TIME")
+	@Column(name="CREATED_TIME")
 	private Timestamp dateTime;
 
 	public CommentPK() {

@@ -140,6 +140,7 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
         username: signature.signature.username,
         routingTypeDisplay: routingName,
         routingTypeRaw: signature.signature.routingType,
+        subRoute: signature.signature.subRoute,
         dateTime: formattedDate,
         comments: signature.signature.comments,
         badge: signature.signature.badge,

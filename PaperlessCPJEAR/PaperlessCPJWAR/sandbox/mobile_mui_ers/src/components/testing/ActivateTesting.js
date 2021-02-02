@@ -68,7 +68,7 @@ const ActivateTesting = () => {
     //Clear out any loaded old records.
     setTableMap([]);
 
-    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
+    const wsURL = "/Mobile_ERS/rest/" + webServiceURL;
     const user = "weblogic";
     const pwd = "welcome1";
 

@@ -1,6 +1,6 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { EBDT_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -271,7 +271,7 @@ export default class CutChitSignService {
     console.log("CPJ Cut Chit Payload Stringify" + JSON.stringify(payloadCPJ));
 
 
-    const url = "/PPLSCPJ/rest/cutChit";
+    const url = `${MOBILE_ERS_BASE}/cutChit`;
     const user = "weblogic";
     const pwd = "welcome1";
 

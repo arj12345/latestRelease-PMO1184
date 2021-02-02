@@ -39,7 +39,7 @@ export default class CommentCPJ {
     };
     // openLoadingDialog(true);
 
-    const url = MOBILE_ERS_BASE + "addComment/" + this.xrefId;
+    const url = MOBILE_ERS_BASE + "/addComment/" + this.xrefId;
     const user = "weblogic";
     const pwd = "welcome1";
 

@@ -143,7 +143,7 @@ export default class AdminUpdateSignAllJoints {
       this.userBadge
     );
 
-    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}adminUpdateEditorial`;
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;
     const user = "weblogic";
     const pwd = "welcome1";
 

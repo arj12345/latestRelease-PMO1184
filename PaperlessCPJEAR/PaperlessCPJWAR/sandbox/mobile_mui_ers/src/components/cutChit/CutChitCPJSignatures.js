@@ -6,6 +6,7 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowCutChitCPJSignaturesTable from "./PrepAndShowCutChitCPJSignaturesTable";
 import axios from "axios";
+import {MOBILE_ERS_BASE} from "../../Constants";
 
 const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToPrev, clearUnnecessaryRecords, signatures, setSignatures}) => {
 CutChitCPJSignatures
@@ -24,8 +25,8 @@ const getSignatures = () => {
   loadWebServiceCall(url);
 };
 
-const loadWebServiceCall = webServiceURL => {
-  const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
+const loadWebServiceCall = url => {
+  const wsURL = `${MOBILE_ERS_BASE}/${url}`;
 
   //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
   const user = "weblogic";

@@ -9,6 +9,7 @@ import {
 } from "react-router-dom";
 import {
   EBDT_BASE,
+  MOBILE_ERS_BASE,
   INITIAL_CPJ_ROUTING,
   FINAL_CPJ_ROUTING,
   P2,
@@ -82,7 +83,7 @@ class App extends React.Component {
   }
 
   getSignatures = () => {
-    const url = `/PPLSCPJ/rest/getSignatures/${this.state.xref}/${this.state.sequence}`;
+    const url = `${MOBILE_ERS_BASE}/getSignatures/${this.state.xref}/${this.state.sequence}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -122,7 +123,7 @@ class App extends React.Component {
   loadWebServiceCall = webServiceURL => {
     this.setState({ pplsLoading: true });
 
-    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
+    const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -163,7 +164,7 @@ class App extends React.Component {
   };
 
   loadWebServiceCallWeldLayer = webServiceURL => {
-    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
+    const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";

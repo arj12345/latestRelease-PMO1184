@@ -4,6 +4,7 @@ import React from "react";
 import CustomButton from "../customShared/CustomButton";
 import axios from "axios";
 import notify, { ERROR } from "../alerts/notifier";
+import {MOBILE_ERS_BASE} from "../../Constants";
 
 const USER_XREF_ENTRY_KEY = "UXEK";
 const SingleSignOnUser = "EQACPJSign";
@@ -54,9 +55,7 @@ const GenerateXREFpdf = () => {
   };
 
   const getCPJComments = xref => {
-    const url = `/PPLSCPJ/rest/getComments/${xref}`;
-
-    // const url = "http://ah886223eb:7001/PPLSCPJ/rest/addComment/INPUT";
+    const url = `${MOBILE_ERS_BASE}/getComments/${xref}`;
 
     axios
       .get(url, {

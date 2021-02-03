@@ -17,9 +17,12 @@ import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import ExtraQuestions from "./ExtraQuestions";
 import GenerateXREFpdf from "./GenerateXREFpdf";
+import GenerateXREFpdf_2 from "./GenerateXREFpdf_2";
 import PrepAndShowTable from "./PrepAndShowTable";
+// import ServicesReport from "./ServicesReport";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
+import TestPDFGenerator from "./TestPDFGenerator"
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -172,36 +175,6 @@ const ActivateTesting = () => {
     //   { operation:"Value test", status:"PREV" } ,
     //   { operation:"CSV test", status: "KICK"  } ,
     //     ]
-  };
-
-  const bodyCI = {
-    // weldtechsheet: "S34A23",
-    weldtechsheet: "S01J01",
-    weldrev: "I"
-    // weldtechsheet: "NE1A01",
-    // weldrev: "F"
-    // weldrev: "Z"
-    // organization: "EB"
-  };
-  
-  const testConsumableInsert = () => {
-    const axios = require("axios");
-
-    const url = EBDT_BASE + "/rest/cpj/validci";
-
-    return axios
-      .post(url, bodyCI, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
-      .then(res => {
-        showResults(res);
-      })
-      .catch(e => {
-        console.log(e);
-      });
   };
   
   const testUpdateWeldProcedures = () => {
@@ -381,6 +354,8 @@ const ActivateTesting = () => {
             </Typography>
             <ExtraQuestions />
             <GenerateXREFpdf />
+            <GenerateXREFpdf_2 />
+            <TestPDFGenerator/>
             <Typography color="secondary" variant="h6">
               2. DXC Services Tests
             </Typography>
@@ -408,10 +383,6 @@ const ActivateTesting = () => {
               <CustomButton
                 text="DXC Update Weld Procedures"
                 onClick={() => testUpdateWeldProcedures()}
-              />
-              <CustomButton
-                text="DXC ConsumableInsert"
-                onClick={() => testConsumableInsert()}
               />
             </ButtonGroup>
             <Typography color="error" variant="h6">
@@ -447,6 +418,7 @@ const ActivateTesting = () => {
               customWebService={customWebService}
               loadWebServiceCall={loadWebServiceCall}
             />
+            {/* <ServicesReport records={allRecords} title={titleOfTable} /> */}
             <PrepAndShowTable records={allRecords} tableTitle={titleOfTable} />
           </DialogContent>
           <DialogActions>

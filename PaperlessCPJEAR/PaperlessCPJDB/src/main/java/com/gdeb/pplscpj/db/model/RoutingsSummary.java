@@ -11,7 +11,7 @@ import java.sql.Timestamp;
  * 
  */
 @Entity
-@Table(name="ROUTINGS_SUMMARY", schema="PPLSCPJ")
+@Table(name="ROUTINGS_SUMMARY")
 @NamedQuery(name="RoutingsSummary.findAll", query="SELECT r FROM RoutingsSummary r")
 public class RoutingsSummary implements Serializable {
 	private static final long serialVersionUID = 1L;

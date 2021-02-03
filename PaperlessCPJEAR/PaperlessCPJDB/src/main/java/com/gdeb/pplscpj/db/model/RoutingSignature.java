@@ -11,7 +11,7 @@ import java.sql.Timestamp;
  * 
  */
 @Entity
-@Table(name="ROUTING_SIGNATURES", schema="PPLSCPJ")
+@Table(name="ROUTING_SIGNATURES")
 @NamedQuery(name="RoutingSignature.findAll", query="SELECT r FROM RoutingSignature r")
 public class RoutingSignature implements Serializable {
 	private static final long serialVersionUID = 1L;

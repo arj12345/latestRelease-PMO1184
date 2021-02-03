@@ -57,6 +57,4 @@ public interface PPLSCPJLocal {
 	Response getSignaturesForRework(String xref, String sequence);
 	
 	Response getPreviousSequenceStatus(String xref, String sequence);
-	
-	Response adminUpdateRework(byte[] body);
 }

@@ -10,7 +10,7 @@ import java.sql.Timestamp;
  * 
  */
 @Entity
-@Table(name="OVERALL_DATA", schema="PPLSCPJ")
+@Table(name="OVERALL_DATA")
 @NamedQuery(name="OverallData.findAll", query="SELECT o FROM OverallData o")
 public class OverallData implements Serializable {
 	private static final long serialVersionUID = 1L;

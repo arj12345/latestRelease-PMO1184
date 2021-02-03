@@ -10,7 +10,7 @@ import java.math.BigDecimal;
  * 
  */
 @Entity
-@Table(name="ROUTING_TYPE_OQES", schema="PPLSCPJ")
+@Table(name="ROUTING_TYPE_OQES")
 @NamedQuery(name="RoutingTypeOqe.findAll", query="SELECT r FROM RoutingTypeOqe r")
 public class RoutingTypeOqe implements Serializable {
 	private static final long serialVersionUID = 1L;

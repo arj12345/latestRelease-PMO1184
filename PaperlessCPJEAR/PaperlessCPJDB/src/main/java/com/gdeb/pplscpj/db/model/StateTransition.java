@@ -9,7 +9,7 @@ import javax.persistence.*;
  * 
  */
 @Entity
-@Table(name="STATE_TRANSITION", schema="PPLSCPJ")
+@Table(name="STATE_TRANSITION")
 @NamedQuery(name="StateTransition.findAll", query="SELECT s FROM StateTransition s")
 public class StateTransition implements Serializable {
 	private static final long serialVersionUID = 1L;

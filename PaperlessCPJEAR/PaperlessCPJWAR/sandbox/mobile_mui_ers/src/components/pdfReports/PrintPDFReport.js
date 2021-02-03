@@ -2,6 +2,7 @@ import React from "react";
 import { makeStyles } from "@material-ui/core/styles";
 import Fab from "@material-ui/core/Fab";
 import PrintIcon from "@material-ui/icons/Print";
+import GeneratePDF from "./GeneratePDF"
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -24,7 +25,13 @@ const handleClickOpen = (
   ersWeldProcedures,
   ersComments,
   cpjSignatures,
-  cpjGatherAllData
+  cpjGatherAllData,
+  drawing,
+  hull,
+  jointNum,
+  rev,
+  sequence,
+  xref
 ) => {
   alert("Show me the Money!");
 
@@ -45,6 +52,7 @@ const handleClickOpen = (
   console.log(cpjGatherAllData);
 
   console.log("Generate and open up Report Call");
+  GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref)
   // <CPJ_ReportPDF/>
 };
 
@@ -74,7 +82,13 @@ export default function PrintPDFReport({ allJSONData }) {
             allJSONData.weldProcedures,
             allJSONData.comments,
             allJSONData.cpjSignatures,
-            allJSONData.ebGatherAllData
+            allJSONData.ebGatherAllData,
+            allJSONData.drawing,
+            allJSONData.hull,
+            allJSONData.jointNum,
+            allJSONData.rev,
+            allJSONData.sequence,
+            allJSONData.xref
           )
         }
       >

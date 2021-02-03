@@ -2,12 +2,13 @@ import React from "react";
 import { makeStyles } from "@material-ui/core/styles";
 import Fab from "@material-ui/core/Fab";
 import PrintIcon from "@material-ui/icons/Print";
-import GeneratePDF from "./GeneratePDF"
+import GeneratePDF from "./GeneratePDF";
+import Tooltip from "@material-ui/core/Tooltip";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
     position: "fixed",
-    bottom: theme.spacing(11),
+    bottom: theme.spacing(20),
     right: theme.spacing(2)
   },
   fab: {
@@ -52,7 +53,20 @@ const handleClickOpen = (
   console.log(cpjGatherAllData);
 
   console.log("Generate and open up Report Call");
-  GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref)
+  GeneratePDF(
+    userInfo,
+    ersInfo,
+    ersWeldProcedures,
+    ersComments,
+    cpjSignatures,
+    cpjGatherAllData,
+    drawing,
+    hull,
+    jointNum,
+    rev,
+    sequence,
+    xref
+  );
   // <CPJ_ReportPDF/>
 };
 
@@ -73,27 +87,29 @@ export default function PrintPDFReport({ allJSONData }) {
 
   return (
     <div className={classes.spacing}>
-      <Fab
-        className={classes.fab}
-        onClick={() =>
-          handleClickOpen(
-            allJSONData.userInfo,
-            allJSONData.Info,
-            allJSONData.weldProcedures,
-            allJSONData.comments,
-            allJSONData.cpjSignatures,
-            allJSONData.ebGatherAllData,
-            allJSONData.drawing,
-            allJSONData.hull,
-            allJSONData.jointNum,
-            allJSONData.rev,
-            allJSONData.sequence,
-            allJSONData.xref
-          )
-        }
-      >
-        <PrintIcon />
-      </Fab>
+      <Tooltip title="PDF Report" placement="left">
+        <Fab
+          className={classes.fab}
+          onClick={() =>
+            handleClickOpen(
+              allJSONData.userInfo,
+              allJSONData.Info,
+              allJSONData.weldProcedures,
+              allJSONData.comments,
+              allJSONData.cpjSignatures,
+              allJSONData.ebGatherAllData,
+              allJSONData.drawing,
+              allJSONData.hull,
+              allJSONData.jointNum,
+              allJSONData.rev,
+              allJSONData.sequence,
+              allJSONData.xref
+            )
+          }
+        >
+          <PrintIcon />
+        </Fab>
+      </Tooltip>
     </div>
   );
 }

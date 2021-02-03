@@ -7,7 +7,7 @@ import Tooltip from "@material-ui/core/Tooltip";
 const useStyles = makeStyles(theme => ({
   spacing: {
     position: "fixed",
-    bottom: theme.spacing(11),
+    bottom: theme.spacing(20),
     right: theme.spacing(2)
   },
   fab: {

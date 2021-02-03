@@ -21,7 +21,7 @@ const ADMIN_UPDATE_REWORK_KEY = "AUR";
 const useStyles = makeStyles(theme => ({
   speedDial: {
     position: "fixed",
-    bottom: theme.spacing(20),
+    bottom: theme.spacing(30),
     right: theme.spacing(2)
     // fontSize: "16px"
   }

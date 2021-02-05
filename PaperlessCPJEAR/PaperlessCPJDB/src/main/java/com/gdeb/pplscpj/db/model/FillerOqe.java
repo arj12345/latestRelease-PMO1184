@@ -9,7 +9,7 @@ import javax.persistence.*;
  * 
  */
 @Entity
-@Table(name="FILLER_OQE")
+@Table(name="FILLER_OQE", schema="PPLSCPJ")
 @NamedQuery(name="FillerOqe.findAll", query="SELECT f FROM FillerOqe f")
 public class FillerOqe implements Serializable {
 	private static final long serialVersionUID = 1L;

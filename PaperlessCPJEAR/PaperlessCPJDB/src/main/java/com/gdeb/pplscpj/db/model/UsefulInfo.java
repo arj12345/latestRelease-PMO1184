@@ -10,7 +10,7 @@ import java.util.Date;
  * 
  */
 @Entity
-@Table(name="USEFUL_INFO")
+@Table(name="USEFUL_INFO", schema="PPLSCPJ")
 @NamedQuery(name="UsefulInfo.findAll", query="SELECT u FROM UsefulInfo u")
 public class UsefulInfo implements Serializable {
 	private static final long serialVersionUID = 1L;

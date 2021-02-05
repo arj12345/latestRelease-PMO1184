@@ -37,7 +37,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 
 	@Override
 	public void execute() {
-
+		//Role validation needed
 		AdminUpdateEditorialRequestJson json = null;
 		
 		boolean foundFirstKick = false;
@@ -223,7 +223,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			//Query State transition OR oqe table to see what conditional oqes apply, then call getNextRouting
 			if(lastGoodSign.getSignType().equals("S") || lastGoodSign.getSignType().equals("P")) {
 				String condition = checkForConditions(lastGoodSign);
-				nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, lastGoodSign.getSignType(), condition);
+				nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, "S", condition);
 			}
 		}
 		

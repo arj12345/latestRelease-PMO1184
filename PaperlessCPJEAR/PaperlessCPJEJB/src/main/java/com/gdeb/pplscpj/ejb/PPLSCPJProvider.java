@@ -47,7 +47,7 @@ import com.gdeb.pplscpj.backend.transaction.Transaction;
 import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
 
 
-@DeclareRoles({})
+@DeclareRoles({AccessRoles.PPLSCPJ_USER})
 @Stateless
 @Local(PPLSCPJLocal.class)
 public class PPLSCPJProvider implements PPLSCPJLocal{

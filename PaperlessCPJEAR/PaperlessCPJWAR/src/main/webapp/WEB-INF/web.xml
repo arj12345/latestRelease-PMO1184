@@ -9,8 +9,9 @@
   </welcome-file-list>
 	
 	<security-role>
-		<role-name>negotiateAdminRole</role-name>
+		<role-name>eDT_ViewOnly</role-name>
 	</security-role>
+
 	
 	<filter>
 		<filter-name>UrlRewriteFilter</filter-name>
@@ -47,7 +48,7 @@
 		</web-resource-collection>
 		
 		<auth-constraint>
-			<role-name>negotiateAdminRole</role-name>
+			<role-name>eDT_ViewOnly</role-name>
 		</auth-constraint> 
 		<user-data-constraint>
 			<!-- In production environment it is advised to set the guarantee as CONFIDENTIAL -->

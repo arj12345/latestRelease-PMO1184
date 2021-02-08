@@ -1,22 +1,21 @@
-import { makeStyles } from "@material-ui/core/styles";
-import Fab from "@material-ui/core/Fab";
-import HistoryIcon from "@material-ui/icons/History";
-import Tooltip from "@material-ui/core/Tooltip";
+import Container from "@material-ui/core/Container";
 import Dialog from "@material-ui/core/Dialog";
-import Typography from "@material-ui/core/Typography";
 import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
+import Fab from "@material-ui/core/Fab";
 import Grid from "@material-ui/core/Grid";
-import Paper from "@material-ui/core/Paper";
-import Close from "@material-ui/icons/Close";
-import InfoIcon from "@material-ui/icons/Info";
-import React, { useState } from "react";
-import RoutingsOQERow from "../routings/RoutingsOQERow";
 import IconButton from "@material-ui/core/IconButton";
+import Paper from "@material-ui/core/Paper";
+import { makeStyles } from "@material-ui/core/styles";
+import Tooltip from "@material-ui/core/Tooltip";
+import Typography from "@material-ui/core/Typography";
+import Close from "@material-ui/icons/Close";
+import HistoryIcon from "@material-ui/icons/History";
 import NavigateBeforeIcon from "@material-ui/icons/NavigateBefore";
 import NavigateNextIcon from "@material-ui/icons/NavigateNext";
+import React, { useState } from "react";
+import CPJJoint from "../customShared/CPJJoint";
 import XREFSequenceCard from "./XREFSequenceCard";
+import notify, { ERROR } from "../../components/alerts/notifier";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -36,12 +35,26 @@ const useStyles = makeStyles(theme => ({
 export default function HistoryPreviousSequences({ allJSONData }) {
   const classes = useStyles();
 
+  const today = new Date();
+  const dateCreated = today.toDateString();
+  const timeCreated = today.toLocaleTimeString();
+
+  const joint = new CPJJoint(allJSONData.xref);
+
   const [open, setOpen] = useState(false);
-  const [defualtSequence, setDefaultSequence] = useState(
+  const [defaultSequence, setDefaultSequence] = useState(
     allJSONData.sequence ? parseInt(allJSONData.sequence) : "Unknown Sequence"
   );
   const [xrefSequenceDisplay, setXREFSequenceDisplay] = useState(
     allJSONData.sequence ? allJSONData.sequence : "Unknown Sequence"
+  );
+
+  const [cpjSignaturesBySeq, setCPJSignaturesBySeq] = useState([]);
+
+  const [userAndBadge, setUserAndBadge] = useState(
+    allJSONData.userInfo
+      ? `${allJSONData.userInfo.userid} (${allJSONData.userInfo.badge})`
+      : "Unknown User"
   );
 
   const handleClickOpen = (
@@ -72,7 +85,8 @@ export default function HistoryPreviousSequences({ allJSONData }) {
     console.log(cpjGatherAllData);
 
     console.log("Generate and open up Report Call");
-    // <CPJ_ReportPDF/>
+
+    joint.getAllSignatures(defaultSequence, setCPJSignaturesBySeq);
   };
 
   const handleClose = () => {
@@ -84,14 +98,11 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       ? parseInt(xrefSequenceDisplay) - 1
       : null;
 
-    console.log(
-      "New:" + newSequenceDisplay + " Default Seq:" + defualtSequence
-    );
-
     if (newSequenceDisplay < 1) {
-      alert("New Sequence cannot be less than one");
+      notify("Already on lowest sequence number", ERROR);
     } else {
       setXREFSequenceDisplay(newSequenceDisplay);
+      joint.getAllSignatures(newSequenceDisplay, setCPJSignaturesBySeq);
     }
   };
 
@@ -100,13 +111,11 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       ? parseInt(xrefSequenceDisplay) + 1
       : null;
 
-    console.log(
-      "New:" + newSequenceDisplay + " Default Seq:" + defualtSequence
-    );
-    if (newSequenceDisplay > defualtSequence) {
-      alert("New Sequence cannot be higher than default xref seq.");
+    if (newSequenceDisplay > defaultSequence) {
+      notify("Already on highest sequence number", ERROR);
     } else {
       setXREFSequenceDisplay(newSequenceDisplay);
+      joint.getAllSignatures(newSequenceDisplay, setCPJSignaturesBySeq);
     }
   };
 
@@ -154,23 +163,33 @@ export default function HistoryPreviousSequences({ allJSONData }) {
           </IconButton>{" "}
         </DialogActions>
         <Paper className={classes.paper}>
-          <Grid container wrap="nowrap" spacing={2}>
-            <IconButton component="span" onClick={sequenceDown}>
-              <NavigateBeforeIcon />
-            </IconButton>
-            <Typography variant="h6"> {xrefSequenceDisplay} </Typography>
-            <IconButton component="span" onClick={sequenceUp}>
-              <NavigateNextIcon />
-            </IconButton>
-          </Grid>
+          <Container maxWidth="lg">
+            <Typography variant="h6">
+              Report: {userAndBadge} {dateCreated} {timeCreated}
+            </Typography>
+            <Grid container wrap="nowrap" spacing={2} style={{marginTop: "10px"}}>
+              <IconButton component="span" onClick={sequenceDown}>
+                <Tooltip title="Previous Sequence" placement="left">
+                  <NavigateBeforeIcon />
+                </Tooltip>
+              </IconButton>
+              <Typography variant="h6">
+                {allJSONData.xref} Sequence {xrefSequenceDisplay} of{" "}
+                {defaultSequence}
+              </Typography>
+              <IconButton component="span" onClick={sequenceUp}>
+                <Tooltip title="Next Sequence" placement="right">
+                  <NavigateNextIcon />
+                </Tooltip>
+              </IconButton>
+            </Grid>
+          </Container>
 
-          <XREFSequenceCard xrefSequenceDisplay={xrefSequenceDisplay} allJSONData={allJSONData}/>
-
-          {/* <Grid container wrap="nowrap" spacing={2} direction="column">
-            <RoutingsOQERow label={"Routing"} labelData="ABC" />
-            <RoutingsOQERow label={"Sign Type"} labelData="ABC" />
-            <RoutingsOQERow label={"Sign Date"} labelData="ABC" />
-          </Grid> */}
+          <XREFSequenceCard
+            xrefSequenceDisplay={xrefSequenceDisplay}
+            allJSONData={allJSONData}
+            cpjSignaturesBySeq={cpjSignaturesBySeq}
+          />
         </Paper>
       </Dialog>
     </div>

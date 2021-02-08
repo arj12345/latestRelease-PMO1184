@@ -36,7 +36,7 @@ export default class CPJJoint {
     this.processType = processType;
     this.hull = hull;
     this.jointNumber = jointNumber;
-    this.userID = userInfo.userid;
+    this.userID = userInfo ? userInfo.userid : null;
     // this.userID = userInfo.surname;
     this.handleSubmit = handleSubmit;
   }
@@ -103,6 +103,36 @@ export default class CPJJoint {
       })
       .catch(error => {
         displayErrors(error);
+      });
+  }
+
+  getAllSignatures(sequenceI, setCPJSignaturesBySeq) {
+
+    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+    const updatedSequence = sequenceI < 10 ? `0${sequenceI.toString()}` : sequenceI.toString();
+    // debugger
+    
+    // const updatedSequence = newSequence.length === 1 ? `0${newSequence}` : newSequence;
+    // debugger
+
+    const url = `${EBDT_BASE}/PPLSCPJ/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
+
+    console.log("Calling:" + url);
+
+    return axios
+      .get(url, {
+        auth: {
+          username: localServerUser,
+          password: localServerPass
+        }
+      })
+      .then(response => {
+        setCPJSignaturesBySeq ? setCPJSignaturesBySeq(response.data.data) : null;
+        displaySuccessfulResults(response);
+        // return response.data.data;
+      })
+      .catch(error => {
+        console.log(error);
       });
   }
 

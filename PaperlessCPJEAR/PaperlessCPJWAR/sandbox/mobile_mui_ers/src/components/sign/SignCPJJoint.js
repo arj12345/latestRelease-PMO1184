@@ -118,8 +118,8 @@ export default class SignCPJJoint {
         routingType: this.routingType,
         subRoute: this.subRoute,
         comments: this.comment, //Must not exceed 20 characters.
-        dateTime: null
-        // id: null
+        dateTime: null,
+        id: null
       },
       routingOqeList: this.cpjSignOQEData,
       fillerOqeList: this.cpjFillerData,

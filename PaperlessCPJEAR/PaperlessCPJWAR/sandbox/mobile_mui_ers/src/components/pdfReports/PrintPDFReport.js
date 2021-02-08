@@ -32,9 +32,10 @@ const handleClickOpen = (
   jointNum,
   rev,
   sequence,
-  xref
+  xref,
+  extraDetails
 ) => {
-  alert("Show me the Money!");
+  // alert("Show me the Money!");
 
   console.log("Logged in user data.  Could be useful for report?");
   console.log(userInfo);
@@ -44,6 +45,10 @@ const handleClickOpen = (
   console.log(ersWeldProcedures);
   console.log(ersComments);
 
+  console.log("ERS Extra Details");
+  console.log(extraDetails);
+  debugger
+
   console.log("*** All CPJ Signatures including all OQEs and Filler OQES");
   console.log(cpjSignatures);
 
@@ -51,6 +56,7 @@ const handleClickOpen = (
     "*** The Rest of CPJ important stuff like routing summary and CPJ Comments.  Don't use signatures data here since there are no attached OQE values!"
   );
   console.log(cpjGatherAllData);
+
 
   console.log("Generate and open up Report Call");
   GeneratePDF(
@@ -73,7 +79,7 @@ const handleClickOpen = (
 export default function PrintPDFReport({ allJSONData }) {
   const classes = useStyles();
 
-  console.log(allJSONData);
+  // console.log(allJSONData);
 
   // xref={propsData.xref}
   // xrefSequence={propsData.sequence}
@@ -103,7 +109,8 @@ export default function PrintPDFReport({ allJSONData }) {
               allJSONData.jointNum,
               allJSONData.rev,
               allJSONData.sequence,
-              allJSONData.xref
+              allJSONData.xref,
+              allJSONData.extraDetails
             )
           }
         >

@@ -574,7 +574,8 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
 
     doc.addPage("portrait");
     //Routing Signatures for given XREF
-    //this info always lives on its own seperate page
+    //get what page this is
+
     doc.autoTable({
         startY: lineHeight * 2,
 

@@ -21,6 +21,7 @@ import SignatureDrawer from "../components/sign/SignatureDrawer";
 import SignContentManager from "../components/sign/SignContentManager";
 import SignFAB from "../components/sign/SignFAB";
 import PrintPDFReport from "../components/pdfReports/PrintPDFReport";
+import HistoryPreviousSequences from "../components/xrefHistory/HistoryPreviousSequences";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import NewsAlerts from "../components/importantInfo/NewsAlerts";
@@ -241,6 +242,12 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
 
         {!propsData.oqeLoading && !propsData.xrefLoading ? (
           <PrintPDFReport
+            allJSONData={propsData}
+          />
+        ) : null}
+
+        {!propsData.oqeLoading && !propsData.xrefLoading ? (
+          <HistoryPreviousSequences
             allJSONData={propsData}
           />
         ) : null}

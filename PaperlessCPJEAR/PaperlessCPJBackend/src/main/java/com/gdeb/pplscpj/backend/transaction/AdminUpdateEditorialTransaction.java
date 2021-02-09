@@ -37,7 +37,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 
 	@Override
 	public void execute() {
-
+		//Role validation needed
 		AdminUpdateEditorialRequestJson json = null;
 		
 		boolean foundFirstKick = false;
@@ -114,8 +114,9 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			}
 			
 			routingSignatureJpa.setDateTime(dateTime);
-			// Setting the id to 0 since null is not allowed to be inserted. However, the table will take care of the autogeneration of a new Id.
-			routingSignatureJpa.setId(0);
+			//Use routing signatures table sequence nextVal method to get the latest unique id.
+			long newSignatureId = routingSignatureJpa.getNextValue(em);
+			routingSignatureJpa.setId(newSignatureId);
 			
 			// Set the change number to be the same as the original signature so that they are grouped together
 			BigDecimal changeNumber = getChangeNumberFromOriginalSignature(signatureId);
@@ -129,7 +130,6 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			
 			em.persist(routingSignatureJpa);
 			
-			long newSignatureId = getIdForOqe(routingSignatureJpa.getXrefId(), routingSignatureJpa.getUsername());
 			
 			for(SignatureOqeJson oqe : oqeList) {
 				JsonElement signatureOqeElement = Chason.convert(oqe);
@@ -223,7 +223,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			//Query State transition OR oqe table to see what conditional oqes apply, then call getNextRouting
 			if(lastGoodSign.getSignType().equals("S") || lastGoodSign.getSignType().equals("P")) {
 				String condition = checkForConditions(lastGoodSign);
-				nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, "S", condition);
+				nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, lastGoodSign.getSignType(), condition);
 			}
 		}
 		

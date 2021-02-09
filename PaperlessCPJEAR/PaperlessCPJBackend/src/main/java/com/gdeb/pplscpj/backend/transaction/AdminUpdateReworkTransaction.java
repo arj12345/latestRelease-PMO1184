@@ -13,8 +13,6 @@ import javax.persistence.EntityManager;
 import javax.persistence.Query;
 import javax.ws.rs.BadRequestException;
 
-import org.apache.commons.net.ntp.TimeStamp;
-
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.AdminUpdateReworkRequestJson;
 import com.gdeb.pplscpj.backend.json.FillerOqeJson;
@@ -162,8 +160,10 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			Timestamp dateTime = new Timestamp(new Date().getTime());
 			
 			routingSignatureJpa.setDateTime(dateTime);
-			// Setting the id to 0 since null is not allowed to be inserted. However, the table will take care of the autogeneration of a new Id.
-			routingSignatureJpa.setId(0);
+
+			//Use routing signatures table sequence nextVal method to get the latest unique id.
+			long newSignatureId = routingSignatureJpa.getNextValue(em);
+			routingSignatureJpa.setId(newSignatureId);
 			
 			// Set the change number to be the same as the original signature so that they are grouped together
 			BigDecimal changeNumber = getChangeNumberFromOriginalSignature(signatureId);
@@ -176,8 +176,6 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			setKickedFlagOnOriginalSignature(signType, signatureId, dateTime);
 			
 			em.persist(routingSignatureJpa);
-			
-			long newSignatureId = getIdForOqe(routingSignatureJpa.getXrefId(), routingSignatureJpa.getUsername());
 			
 			for(SignatureOqeJson oqe : oqeList) {
 				JsonElement signatureOqeElement = Chason.convert(oqe);

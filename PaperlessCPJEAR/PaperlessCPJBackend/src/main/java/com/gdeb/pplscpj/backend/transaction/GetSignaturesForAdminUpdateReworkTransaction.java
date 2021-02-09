@@ -1,7 +1,6 @@
 package com.gdeb.pplscpj.backend.transaction;
 
 import java.math.BigDecimal;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -334,5 +333,4 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 	public String getOutput() {
 		return output;
 	}
-	
 }

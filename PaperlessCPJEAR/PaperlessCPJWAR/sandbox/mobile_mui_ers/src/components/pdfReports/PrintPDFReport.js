@@ -2,12 +2,13 @@ import React from "react";
 import { makeStyles } from "@material-ui/core/styles";
 import Fab from "@material-ui/core/Fab";
 import PrintIcon from "@material-ui/icons/Print";
+import GeneratePDF from "./GeneratePDF";
 import Tooltip from "@material-ui/core/Tooltip";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
     position: "fixed",
-    bottom: theme.spacing(11),
+    bottom: theme.spacing(20),
     right: theme.spacing(2)
   },
   fab: {
@@ -25,9 +26,16 @@ const handleClickOpen = (
   ersWeldProcedures,
   ersComments,
   cpjSignatures,
-  cpjGatherAllData
+  cpjGatherAllData,
+  drawing,
+  hull,
+  jointNum,
+  rev,
+  sequence,
+  xref,
+  extraDetails
 ) => {
-  alert("Show me the Money!");
+  // alert("Show me the Money!");
 
   console.log("Logged in user data.  Could be useful for report?");
   console.log(userInfo);
@@ -37,6 +45,10 @@ const handleClickOpen = (
   console.log(ersWeldProcedures);
   console.log(ersComments);
 
+  console.log("ERS Extra Details");
+  console.log(extraDetails);
+  debugger
+
   console.log("*** All CPJ Signatures including all OQEs and Filler OQES");
   console.log(cpjSignatures);
 
@@ -45,7 +57,22 @@ const handleClickOpen = (
   );
   console.log(cpjGatherAllData);
 
+
   console.log("Generate and open up Report Call");
+  GeneratePDF(
+    userInfo,
+    ersInfo,
+    ersWeldProcedures,
+    ersComments,
+    cpjSignatures,
+    cpjGatherAllData,
+    drawing,
+    hull,
+    jointNum,
+    rev,
+    sequence,
+    xref
+  );
   // <CPJ_ReportPDF/>
 };
 
@@ -66,7 +93,7 @@ export default function PrintPDFReport({ allJSONData }) {
 
   return (
     <div className={classes.spacing}>
-      <Tooltip title="Print PDF Report" placement="left">
+      <Tooltip title="PDF Report" placement="left">
         <Fab
           className={classes.fab}
           onClick={() =>
@@ -76,7 +103,14 @@ export default function PrintPDFReport({ allJSONData }) {
               allJSONData.weldProcedures,
               allJSONData.comments,
               allJSONData.cpjSignatures,
-              allJSONData.ebGatherAllData
+              allJSONData.ebGatherAllData,
+              allJSONData.drawing,
+              allJSONData.hull,
+              allJSONData.jointNum,
+              allJSONData.rev,
+              allJSONData.sequence,
+              allJSONData.xref,
+              allJSONData.extraDetails
             )
           }
         >

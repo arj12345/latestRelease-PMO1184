@@ -47,9 +47,9 @@ class App extends React.Component {
       routings: null,
       comments: null,
       weldProcedures: null,
-      //mech-bci
       mechJoint: null,
       oqeData: null,
+      extraDetails: null,
 
       userInfo: null,
       firstName: null,
@@ -373,6 +373,21 @@ class App extends React.Component {
     //console.log(this.state.xrefLoading);
   }
 
+  getXREFExtraDetails(xref) {
+
+    const url = EBDT_BASE + "/rest/ersso/info/" + xref;
+
+    axios
+      .get(url)
+      .then(response => {
+        this.setState({ extraDetails: response.data })
+
+      })
+      .catch(error => {
+        console.log(error);
+      });
+  }
+
   fetchMyInfoOQE(xref) {
     this.setState({ oqeLoading: true });
 
@@ -407,10 +422,10 @@ class App extends React.Component {
 
   handleSubmit(xref) {
     this.getXREFInformation(xref);
+    
+    this.getXREFExtraDetails(xref);
 
     this.fetchMyInfoOQE(xref);
-
-    // event.preventDefault();
   }
 
   render() {

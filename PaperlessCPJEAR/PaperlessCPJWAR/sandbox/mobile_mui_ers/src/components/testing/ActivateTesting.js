@@ -17,9 +17,12 @@ import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import ExtraQuestions from "./ExtraQuestions";
 import GenerateXREFpdf from "./GenerateXREFpdf";
+import GenerateXREFpdf_2 from "./GenerateXREFpdf_2";
 import PrepAndShowTable from "./PrepAndShowTable";
+// import ServicesReport from "./ServicesReport";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
+import TestPDFGenerator from "./TestPDFGenerator"
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -176,11 +179,10 @@ const ActivateTesting = () => {
 
   const bodyCI = {
     // weldtechsheet: "S34A23",
-    weldtechsheet: "S01J01",
-    weldrev: "I"
-    // weldtechsheet: "NE1A01",
-    // weldrev: "F"
-    // weldrev: "Z"
+    // weldtechsheet: "S01J01",
+    // weldrev: "I"
+    weldtechsheet: "NE1A01",
+    weldrev: "F"
     // organization: "EB"
   };
   
@@ -381,6 +383,8 @@ const ActivateTesting = () => {
             </Typography>
             <ExtraQuestions />
             <GenerateXREFpdf />
+            <GenerateXREFpdf_2 />
+            <TestPDFGenerator/>
             <Typography color="secondary" variant="h6">
               2. DXC Services Tests
             </Typography>
@@ -447,6 +451,7 @@ const ActivateTesting = () => {
               customWebService={customWebService}
               loadWebServiceCall={loadWebServiceCall}
             />
+            {/* <ServicesReport records={allRecords} title={titleOfTable} /> */}
             <PrepAndShowTable records={allRecords} tableTitle={titleOfTable} />
           </DialogContent>
           <DialogActions>

@@ -114,9 +114,10 @@ public class ExecuteCutChitTransaction extends Transaction {
 			}
 
 			routingSignatureJpa.setDateTime(dateTime);
-			// Setting the id to 0 since null is not allowed to be inserted. However, the
-			// table will take care of the autogeneration of a new Id.
-			routingSignatureJpa.setId(0);
+			
+			//Use routing signatures table sequence nextVal method to get the latest unique id.
+			long newSignatureId = routingSignatureJpa.getNextValue(em);
+			routingSignatureJpa.setId(newSignatureId);
 
 			// Set the change number to be the same as the original signature so that they
 			// are grouped together
@@ -141,7 +142,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 			em.persist(routingSignatureJpa);
 
-			long newSignatureId = getIdForOqe(routingSignatureJpa.getXrefId(), routingSignatureJpa.getUsername());
 
 			for (SignatureOqeJson oqe : oqeList) {
 				JsonElement signatureOqeElement = Chason.convert(oqe);
@@ -544,20 +544,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 		BigDecimal changeNumber = (BigDecimal) requiredRoutings.get(0);
 
 		return changeNumber;
-	}
-
-	private long getIdForOqe(String xref, String user) {
-		Query queryId = em
-				.createQuery("select max(a.id) from RoutingSignature a where a.xrefId = :arg1 and a.username = :arg2");
-
-		queryId.setParameter("arg1", xref);
-		queryId.setParameter("arg2", user);
-
-		List requiredRoutings = queryId.getResultList();
-
-		long id = (long) requiredRoutings.get(0);
-
-		return id;
 	}
 
 	private void insertOrUpdateOverallDataTable(String xref, String sequence, String username, String processType,

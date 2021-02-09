@@ -49,18 +49,7 @@ SET DEFINE OFF;
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM" ;
 --------------------------------------------------------
---  DDL for Trigger TRG_BI_IMP
---------------------------------------------------------
 
-  CREATE OR REPLACE TRIGGER "PPLSCPJ"."TRG_BI_IMP" 
-      before insert on ROUTING_SIGNATURES
-      for each row
-    begin
-     :new.id := seq_imp.nextval;
-    end;
-
-/
-ALTER TRIGGER "PPLSCPJ"."TRG_BI_IMP" ENABLE;
 --------------------------------------------------------
 --  Constraints for Table ROUTING_SIGNATURES
 --------------------------------------------------------

@@ -5,6 +5,8 @@ import javax.persistence.*;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 
+import javax.persistence.EntityManager;
+import javax.persistence.Query;
 
 /**
  * The persistent class for the ROUTING_SIGNATURES database table.
@@ -199,6 +201,16 @@ public class RoutingSignature implements Serializable {
 
 	public void setSubRoute(BigDecimal subRoute) {
 		this.subRoute = subRoute;
+	}
+	
+	public Long getNextValue(EntityManager em) {
+		
+//		select pplscpj.routing_signatures_id.nextVal from DUAL;
+//		select pplscpj.routing_signatures_id.currVal from DUAL;
+
+		Query q = em.createNativeQuery("SELECT PPLSCPJ.ROUTING_SIGNATURES_ID.NEXTVAL FROM DUAL");
+
+		return ((BigDecimal)q.getSingleResult()).longValue();
 	}
 
 }

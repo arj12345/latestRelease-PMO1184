@@ -71,7 +71,7 @@ const SignRecordDetails = ({
             <RoutingsOQERow label={"User"} labelData={user} />
             <RoutingsOQERow label={"Badge"} labelData={badge} />
             <RoutingsOQERow label={"Comments"} labelData={comments} />
-            <RoutingsOQERow label={"Change Number"} labelData={changeNumber} />
+            {/* <RoutingsOQERow label={"Change Number"} labelData={changeNumber} /> */}
           </Grid>
         </Paper>
       </Dialog>

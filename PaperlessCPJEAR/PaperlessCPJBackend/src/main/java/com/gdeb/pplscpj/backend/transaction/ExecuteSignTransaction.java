@@ -78,9 +78,17 @@ public class ExecuteSignTransaction extends Transaction {
 		String routingType = routingSignatureJpa.getRoutingType();
 
 		routingSignatureJpa.setDateTime(new Timestamp(new Date().getTime()));
-		// Setting the id to 0 since null is not allowed to be inserted. However, the
-		// table will take care of the autogeneration of a new Id.
-		routingSignatureJpa.setId(0);
+		
+		/*
+		 * We know the routing signatures table sequence is
+		 * pplscpj.routing_signatures_id. Do a select on this SEQUENCE to get a unique nextVal and set
+		 * this to Signatures and the two OQE child tables.
+		 */
+		long signatureId = routingSignatureJpa.getNextValue(em);
+		
+		System.out.println("Routing Signature Next Value: " + signatureId);
+
+		routingSignatureJpa.setId(signatureId);
 
 		// If this is a corrective sign get the Pending Kick Record and the change
 		// number from this record.
@@ -97,11 +105,6 @@ public class ExecuteSignTransaction extends Transaction {
 		checkForRequiredOqes(requiredRoutingStrings, oqeList);
 
 		em.persist(routingSignatureJpa);
-
-		// query the signature table to get record with same xref, user and HIGHEST id,
-		// so that
-		// we can set that id on the oqe that goes into the oqe table
-		long signatureId = getIdForOqe(routingSignatureJpa.getXrefId(), routingSignatureJpa.getUsername());
 
 		for (SignatureOqeJson oqe : oqeList) {
 			JsonElement signatureOqeElement = Chason.convert(oqe);
@@ -445,6 +448,25 @@ public class ExecuteSignTransaction extends Transaction {
 	private void setOutput(SimpleResponse response) {
 		output = Chason.toString(response.generateJson());
 	}
+	
+//	private Long getRoutingSignaturesNextValue() {
+//		
+////		select pplscpj.routing_signatures_id.nextVal from DUAL;
+////		select pplscpj.routing_signatures_id.currVal from DUAL;
+////		Query q = em.createNativeQuery("SELECT OWL.ASSIGNMENT_SEQ.NEXTVAL FROM DUAL");
+//
+//		
+//		Query q = em.createNativeQuery("select pplscpj.routing_signatures_id.nextVal from DUAL");
+//
+////		List queryResults = nextValQuery.getResultList();
+//
+////		long routingSignaturesSequenceNextValue = (long) queryResults.get(0);
+//		
+//		System.out.println("Signatures Sequene Next Value: " + ((BigDecimal)q.getSingleResult()).longValue());
+//
+//		return ((BigDecimal)q.getSingleResult()).longValue();
+////		return routingSignaturesSequenceNextValue;
+//	}
 
 	private Integer determineChangeNumberForSignature(String xref) {
 		Integer changeNumber = 1;
@@ -513,20 +535,6 @@ public class ExecuteSignTransaction extends Transaction {
 						"No Id was provided for the oqe record. The id is composed of a name as well as a signatureId.");
 			}
 		}
-	}
-
-	private long getIdForOqe(String xref, String user) {
-		Query queryId = em
-				.createQuery("select max(a.id) from RoutingSignature a where a.xrefId = :arg1 and a.username = :arg2");
-
-		queryId.setParameter("arg1", xref);
-		queryId.setParameter("arg2", user);
-
-		List requiredRoutings = queryId.getResultList();
-
-		long id = (long) requiredRoutings.get(0);
-
-		return id;
 	}
 
 	private String getNextRouting(String routingType, String processType, String signType, String condition) {

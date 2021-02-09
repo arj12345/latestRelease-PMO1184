@@ -176,6 +176,35 @@ const ActivateTesting = () => {
     //   { operation:"CSV test", status: "KICK"  } ,
     //     ]
   };
+
+  const bodyCI = {
+    // weldtechsheet: "S34A23",
+    // weldtechsheet: "S01J01",
+    // weldrev: "I"
+    weldtechsheet: "NE1A01",
+    weldrev: "F"
+    // organization: "EB"
+  };
+  
+  const testConsumableInsert = () => {
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/validci";
+
+    return axios
+      .post(url, bodyCI, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
   
   const testUpdateWeldProcedures = () => {
     const axios = require("axios");
@@ -383,6 +412,10 @@ const ActivateTesting = () => {
               <CustomButton
                 text="DXC Update Weld Procedures"
                 onClick={() => testUpdateWeldProcedures()}
+              />
+              <CustomButton
+                text="DXC ConsumableInsert"
+                onClick={() => testConsumableInsert()}
               />
             </ButtonGroup>
             <Typography color="error" variant="h6">

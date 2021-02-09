@@ -119,8 +119,8 @@ public class InitializeJointTransaction extends Transaction {
 
 				// For P2 Joints the below five routings are defined as initially optional. Do
 				// not activate them until they become routings based on user oqe entries and
-				// state transition
-				if (routing.equalsIgnoreCase("REFIT") || routing.equalsIgnoreCase("GRADE A")
+				// state transition.  On REFIT we only hide if the XREF sequence is the first or "01".
+				if ((routing.equalsIgnoreCase("REFIT") && this.sequence.equals("01")) || routing.equalsIgnoreCase("GRADE A")
 						|| routing.equalsIgnoreCase("BUDDY CHECK") || routing.equalsIgnoreCase("REMOVE INDICATIONS")
 						|| routing.equalsIgnoreCase("UNSAT CORRECTED")) {
 					record.setActivated("N");

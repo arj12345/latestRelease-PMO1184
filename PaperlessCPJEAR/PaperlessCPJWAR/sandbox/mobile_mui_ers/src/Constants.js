@@ -22,9 +22,9 @@ export const P2_FINAL_NDT = "FINAL NDT";
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest"; 
 
-// export const EBDT_BASE = ''                                       //Local Testing
+export const EBDT_BASE = ''                                       //Local Testing
 // export const WEB_SERVER = "http://ah886223eb:8080"
 // export const EBDT_BASE = 'http://ah886223eb:7001/'                                       //Local CPJ JEST Testing
-export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
+// export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
 // export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
 // export const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'               //PROD

@@ -8,7 +8,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { domainToASCII } from "url";
 
-function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref) {
+function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, extraDetails) {
     //const [jsonComments, setCommentsJSON] = React.useState(null);
     //const [jsonERSData, setJsonERSData] = React.useState(null);
 
@@ -68,6 +68,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     const additionalReq = ersInfo.additionalReq;
     const dsssoc = ersInfo.dsssoc;//+
     //missing DET DWG/LIA 1
+    const detDwglia1 = ""
     const er1 = ersInfo.er1;//+
     const er2 = ersInfo.er2;
     const er3 = ersInfo.er3;
@@ -82,27 +83,38 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     const grindFlush = ersInfo.grindFlush;
     const ic1 = ersInfo.ic1;//+
     const ic2 = ersInfo.ic2;//+
-    //missing INTERMEDIATE
+    const intermediate = extraDetails.intermediate
     const jointDesignation = ersInfo.jointDesignation;//is this the same as Joint Design?
     //missing Joint Rev
+    const jointRev = ""
     //missing Joint MIC Level
+    const jointMICLevel = ""
     //missing Joint Type
+    const jointType = ""
     const jsiRemarks1 = ersInfo.jsiRemarks1;//+
     const jsiRemarks2 = ersInfo.jsiRemarks2;//+
     const jsiRemarks3 = ersInfo.jsiRemarks3;//+
     const leadTrade = ersInfo.leadTrade;//+
     const loc = ersInfo.loc;//+
     //missing LIA 2 through 4
+    const lia1 = ""
+    const lia2 = ""
+    const lia3 = ""
+    const lia4 = ""
     //missing Level
+    const level = ""
     //missing L/T
+    const lt = ""
     //const mtdelay = ersInfo.mtdelay;
+    const mtDelay = ""
     const mtfinal = ersInfo.mtfinal;
     const mtroot = ersInfo.mtroot;
     //Not sure which MT they want. Root or Final
-    //missing MAT TYPE1
-    //missing MAT TYPE2
-    //missing MAT LVL1
-    //missing MAT LVL2
+    const matType1 = extraDetails.matlType1
+    const matType2 = extraDetails.matlType2
+    const matLvl1 = extraDetails.matlLevel1
+    const matLvl2 = extraDetails.matlLevel2
+
     const nqcnon = ersInfo.nqcnon;//+
     //missing NCC/NON
     const order = ersInfo.order;//+
@@ -115,19 +127,25 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     //not sure which PT they want. Root or Final
     const quantity = ersInfo.quantity;//+
     const rt = ersInfo.rt;//+
-    //missing RT Deg
+    const rtDeg = extraDetails.rtdeg
     //missing SAT
-    //missing SAT Date
+    const sat = ""
+    const satDate = extraDetails.satDate
     const secondaryId = ersInfo.secondaryId;//+
     const secondaryIdExt = ersInfo.secondaryIdExt;//+
     const sheet = ersInfo.sheet;//+
     const subSafe = ersInfo.subSafe;//+
     const systemType = ersInfo.systemType;//+
     //is system type the same is SYS?
-    //missing THK1/Pipe Size
-    //missing THK2/Wall DMT
-    //missing SSC
+    const thk1PipeSize = extraDetails.thickness1
+    const thk2WallDmt = extraDetails.thickness2
+    //const subsafe = extraDetails.subSafe
     //missing SPCL ATTR 1 through 4
+    const spclAttr1 = ""
+    const spclAttr2 = ""
+    const spclAttr3 = ""
+    const spclAttr4 = ""
+
     const ut = ersInfo.ut;//+
     const vtfinal = ersInfo.vtfinal;//+
     const vtroot = ersInfo.vtroot;
@@ -338,36 +356,95 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     //General Info
     doc.autoTable({
         startY: lineHeight * 4,
+        head: [[{
+            content: "INFORMATION",
+            colSpan: 4
+        },]],
         body: [
             [
                 "XREF:  " + xref,
                 "SEQ:  " + sequence,
-            ],
-            [
                 "HULL: " + hull,
                 "DRAWING: " + drawing,
-                "REV: " + rev,
+            ],
+            [
                 "JOINT: " + jointNum,
-                "JTDSN: " + jointDesignation
+                "JOINT REV: " + jointRev,
+                "JTDSN: " + jointDesignation,
+                "JOINT TYPE: " + jointType,
             ],
             [
-                "SYSTEM TYPE: " + systemType,
-                "NDT VALUES: ",
+                "JOINT MIC LEVEL:" + jointMICLevel,
                 "DSS SOC: " + dsssoc,
-                "SS: " + subSafe
+                "SS: " + subSafe,
+                "LT: " + leadTrade,
             ],
             [
+                "ZONE: " + zone,
+                "SYSTEM TYPE: " + systemType,
                 "ORDER: " + order,
-                "LT: " + leadTrade,
                 "QTY: " + quantity,
             ],
-            ["PART#: " + part1, part2],
-            ["ER: " + er1, "ER2: " + er2, "ER3: " + er3, "ER4: " + er4],
+            [
+                "PART1#: " + part1,
+                "PART2#: " + part2,
+                "PART3#: " + part3,
+                "PARENT PART: " + parentPart
+            ],
+            [
+                "ER: " + er1,
+                "ER2: " + er2,
+                "ER3: " + er3,
+                "ER4: " + er4
+            ],
+            [
+                "LIA1: " + lia1,
+                "LIA2: " + lia2,
+                "LIA3: " + lia3,
+                "LIA4: " + lia4,
+            ],
             [
                 "IC1: " + ic1,
                 "IC2: " + ic2,
+                "FR1: " + fr1,
+                "FR2: " + fr2
             ],
-            ["WLD SPC: " + weldSpec, "SCID: " + secondaryId]
+            [
+                "WLD SPC: " + weldSpec,
+                "SCID: " + secondaryId,
+                "SCIDEXT: " + secondaryIdExt,
+                "SHEET: " + sheet
+            ],
+            [
+                "DET/DWG LIA1: " + detDwglia1,
+                "GRIND FLUSH: " + grindFlush,
+                "INTERMEDIATE: " + intermediate,
+                "LOC: " + loc
+            ],
+            [
+                "MAT TYPE 1: " + matType1,
+                "MAT LVL 1: " + matLvl1,
+                "MAT TYPE 2: " + matType2,
+                "MAT LVL 2: " + matLvl2
+            ],
+            [
+                "LEVEL: " + level,
+                "L/T: " + lt,
+                "MT DELTAY: " + mtDelay,
+                "NQCNON: " + nqcnon
+            ],
+            [
+                "SAT: " + sat,
+                "SAT DATE: " + satDate,
+                "THK1/PIPESIZE: " + thk1PipeSize,
+                "THK2/WALLDMT: " + thk2WallDmt
+            ],
+            [
+                "SPCL ATTR 1: " + spclAttr1,
+                "SPCL ATTR 2: " + spclAttr2,
+                "SPCL ATTR 3: " + spclAttr3,
+                "SPCL ATTR 4: " + spclAttr4,
+            ]
         ]
     });
 
@@ -380,39 +457,72 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
 
     doc.autoTable({
         startY: nextTableY,
-        body: [["JSI REMARKS"], [jsiRemarks1], [jsiRemarks2], [jsiRemarks3]],
+        head: [[{
+            content: "JSI REMARKS",
+            colSpan: 2
+        },]],
+        body: [[jsiRemarks1], [jsiRemarks2], [jsiRemarks3]],
         margin: { left: docWidth / 2 }
     });
     doc.autoTable({
         startY: doc.lastAutoTable.finalY + 10,
-        body: [["ADDITIONAL REQUIREMENTS"]],
+        head: [[{
+            content: "ADDITIONAL REQUIREMENTS",
+            colSpan: 2
+        },]],
+        body: [
+            [additionalReq]],
         margin: { left: docWidth / 2 }
     });
 
     doc.autoTable({
         startY: nextTableY,
+        head: [[{
+            content: "NDT INSP NOTES",
+            colSpan: 2
+        },]],
         body: [
-            ["NDT INSP NOTES"],
-            ["MTF: " + mtfinal],
-            ["MTR: " + mtroot],
-            ["PTF: " + ptfinal],
-            ["PTR: " + ptroot],
-            [" UT: " + ut],
-            [" RT: " + rt],
-            ["VTF: " + vtfinal],
-            ["VTR: " + vtroot],
-            ["5XR: " + fiveXroot],
-            ["5XF: " + fiveXfinal]
+            ["MTF: ", mtfinal],
+            ["MTR: ", mtroot],
+            ["PTF: ", ptfinal],
+            ["PTR: ", ptroot],
+            [" UT: ", ut],
+            [" RT: ", rt],
+            ["RT DEG:", rtDeg],
+            ["VTF: ", vtfinal],
+            ["VTR: ", vtroot],
+            ["5XR: ", fiveXroot],
+            ["5XF: ", fiveXfinal]
         ],
         margin: { right: docWidth / 2 }
     });
 
-    //Weld Procedures Tabel
-    doc.setFontSize(10);
-    doc.setFont("Helvetica");
-    doc.text("WELD PROCEDURES", 15, doc.lastAutoTable.finalY + 10);
+    doc.addPage("portrait");
+    //Routing Summary for given XREF
+    //this info always lives on its own seperate page
     doc.autoTable({
-        startY: doc.lastAutoTable.finalY + 15,
+        startY: lineHeight * 2,
+
+        body: [
+            [
+                {
+                    content: "WELD PROCEDURES FOR XREF: " + xref,
+                    colSpan: 3
+                },
+                "SEQ: " + sequence
+            ],
+            [
+                "HULL: " + hull,
+                "DRAWING: " + drawing,
+                "REV: " + rev,
+                "JOINT: " + jointNum
+            ]
+        ]
+    });
+
+    //Weld Procedures Tabel
+    doc.autoTable({
+        startY: doc.lastAutoTable.finalY + 10,
 
         head: [
             [
@@ -528,6 +638,8 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     //add the page numbering at the top right
     const pageInfo = doc.internal.getCurrentPageInfo();
     const totalPages = pageInfo.pageNumber;
+    const username = userInfo.givenname + " " + userInfo.surname
+    const badgeNumber = userInfo.badge
     for (let i = 0; i < totalPages; i++) {
         doc.setPage(i + 1);
         doc.setFontSize(10);
@@ -537,6 +649,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
             docWidth - 30,
             lineHeight
         );
+        doc.text(username + " " + badgeNumber, docWidth / 2, lineHeight, "center");
         doc.text(dateCreated + " " + timeCreated, leftMargin, lineHeight);
     }
 

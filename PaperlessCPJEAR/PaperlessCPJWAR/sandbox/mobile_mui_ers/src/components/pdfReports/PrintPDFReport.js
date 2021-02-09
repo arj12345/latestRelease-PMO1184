@@ -71,7 +71,8 @@ const handleClickOpen = (
     jointNum,
     rev,
     sequence,
-    xref
+    xref,
+    extraDetails
   );
   // <CPJ_ReportPDF/>
 };

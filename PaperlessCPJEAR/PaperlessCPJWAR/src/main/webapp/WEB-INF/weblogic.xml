@@ -10,7 +10,7 @@
 
 	
 	<session-descriptor>
-	   <cookie-path>/PPLSCPJ</cookie-path>
+	   <cookie-path>/MOBILE_ERS</cookie-path>
 	   <cookie-secure>true</cookie-secure>
 	</session-descriptor>
 	

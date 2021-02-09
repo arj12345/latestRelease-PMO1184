@@ -21,6 +21,7 @@ import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import axios from "axios";
+import {MOBILE_ERS_BASE} from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -104,8 +105,8 @@ useEffect(() => {
     loadWebServiceCall(url)
   } 
 
-  const loadWebServiceCall = webServiceURL => {
-    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
+  const loadWebServiceCall = url => {
+    const wsURL = `${MOBILE_ERS_BASE}/${url}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";

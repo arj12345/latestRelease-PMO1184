@@ -1,4 +1,4 @@
-rootProject.name = 'PaperlessCPJEAR'
+rootProject.name = 'Mobile_ERS'
 
 include 'PaperlessCPJDB'
 include 'PaperlessCPJBackend'

@@ -26,7 +26,7 @@
 	
 
 	<servlet>
-		<servlet-name>PPLSCPJ</servlet-name>
+		<servlet-name>Mobile_ERS</servlet-name>
 		<servlet-class>org.glassfish.jersey.servlet.ServletContainer</servlet-class>
 		<init-param>
 			<param-name>javax.ws.rs.Application</param-name>
@@ -35,7 +35,7 @@
 		<load-on-startup>1</load-on-startup>
 	</servlet>
 	<servlet-mapping>
-		<servlet-name>PPLSCPJ</servlet-name> <!-- application root -->
+		<servlet-name>Mobile_ERS</servlet-name> <!-- application root -->
 		<url-pattern>/rest/*</url-pattern>
 	</servlet-mapping>
 

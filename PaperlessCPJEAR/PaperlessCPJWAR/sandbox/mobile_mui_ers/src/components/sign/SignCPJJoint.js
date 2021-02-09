@@ -154,7 +154,12 @@ export default class SignCPJJoint {
         },
         error => {
           displayErrors(error);
-          notify(error.toString(), ERROR);
+          if(error.response.data.message){
+            notify(error.response.data.message, ERROR);
+          }
+          else{
+            notify(error.toString(), ERROR);
+          }
         }
       );
   }

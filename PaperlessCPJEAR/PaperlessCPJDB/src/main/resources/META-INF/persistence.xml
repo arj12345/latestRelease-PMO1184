@@ -19,6 +19,8 @@
 	   	<class>com.gdeb.pplscpj.db.model.RoutingsSummaryPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.UsefulInfo</class>
 	   	<class>com.gdeb.pplscpj.db.model.RoutingSignature</class>
+	   	<class>com.gdeb.pplscpj.db.model.Authorization</class>
+	   	<class>com.gdeb.pplscpj.db.model.AuthorizationPK</class>
 
 		
 		<exclude-unlisted-classes>false</exclude-unlisted-classes>

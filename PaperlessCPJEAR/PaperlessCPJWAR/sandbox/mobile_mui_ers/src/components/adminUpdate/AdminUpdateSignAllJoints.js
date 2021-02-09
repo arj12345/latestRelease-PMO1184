@@ -167,7 +167,12 @@ export default class AdminUpdateSignAllJoints {
         },
         error => {
           displayErrors(error);
-          notify(error.toString(), ERROR);
+          if(error.response.data.message){
+            notify(error.response.data.message, ERROR);
+          }
+          else{
+            notify(error.toString(), ERROR);
+          }
           this.handleClose();
           this.handleSubmit(this.xref);
           this.setLoadingAction(false);

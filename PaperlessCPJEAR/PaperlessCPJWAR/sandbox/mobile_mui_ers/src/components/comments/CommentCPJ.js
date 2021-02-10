@@ -41,16 +41,9 @@ export default class CommentCPJ {
     // openLoadingDialog(true);
 
     const url = MOBILE_ERS_BASE + "/addComment/" + this.xrefId;
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     axios
-      .post(url, JSON.stringify(payload), {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, JSON.stringify(payload))
       .then(
         response => {
           // console.log("DATA:" + response.data.data);

@@ -12,23 +12,12 @@ const USER_XREF_ENTRY_KEY = "UXEK";
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
 
-const cpjUser = "weblogic";
-const cpjPWD = "welcome1";
-
 const getCPJComments = xref => {
 
-  const url = `/PPLSCPJ/rest/getComments/${xref}`;
-
-  // const url = "http://ah886223eb:7001/PPLSCPJ/rest/addComment/INPUT";
-
+  const url = `/Mobile_ERS/rest/getComments/${xref}`;
 
   axios
-    .get(url, {
-      auth: {
-        username: cpjUser,
-        password: cpjPWD
-      }
-    })
+    .get(url)
     .then(response => {
       console.log(response.data)
       notify(JSON.stringify(response.data));

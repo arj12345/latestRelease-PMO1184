@@ -15,9 +15,6 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
-const localServerUser = "weblogic";
-const localServerPass = "welcome1";
-
 const getOQEFormattedList = oqes => {
   const cpjSignOQEData = [];
   // const cpjSignFillerData = [];
@@ -272,16 +269,9 @@ export default class CutChitSignService {
 
 
     const url = `${MOBILE_ERS_BASE}/cutChit`;
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     axios
-      .post(url, payloadCPJ, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, payloadCPJ)
       .then(
         response => {
           if (response.data.success) {

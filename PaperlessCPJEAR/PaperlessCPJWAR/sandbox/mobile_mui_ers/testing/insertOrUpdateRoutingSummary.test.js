@@ -46,7 +46,7 @@ describe(DESCRIBE, () => {
   test(TEST, () => {
     const axios = require("axios");
 
-    const url = "http://ah886223eb:7001/PPLSCPJ/rest/addOrUpdateRoutingSummary/ADD_1/01";
+    const url = "http://ah886223eb:7001/Mobile_ERS/rest/addOrUpdateRoutingSummary/ADD_1/01";
     const user = "weblogic";
     const pwd = "welcome1";
 

@@ -32,7 +32,7 @@ describe(DESCRIBE, () => {
   test.skip(TEST, () => {
     const axios = require("axios");
 
-    const url = "http://ah886223eb:7001/PPLSCPJ/rest/addComment/INPUT";
+    const url = "http://ah886223eb:7001/Mobile_ERS/rest/addComment/INPUT";
     const user = "weblogic";
     const pwd = "welcome1";
 

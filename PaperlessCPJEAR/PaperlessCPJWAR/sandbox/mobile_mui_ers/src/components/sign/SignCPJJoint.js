@@ -127,16 +127,9 @@ export default class SignCPJJoint {
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     axios
-      .post(url, JSON.stringify(payload), {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, JSON.stringify(payload))
       .then(
         response => {
           // displaySuccessfulResults(response);

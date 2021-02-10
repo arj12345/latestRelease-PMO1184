@@ -42,7 +42,7 @@ describe(DESCRIBE, () => {
   test(TEST_INSERT, () => {
     const axios = require("axios");
 
-    const url = "http://ah886223eb:7001/PPLSCPJ/rest/routingSummary/ADD/ADD_2/01";
+    const url = "http://ah886223eb:7001/Mobile_ERS/rest/routingSummary/ADD/ADD_2/01";
     const user = "weblogic";
     const pwd = "welcome1";
 
@@ -74,10 +74,10 @@ describe(DESCRIBE, () => {
     const axios = require("axios");
 
     //Add service must be done first before it can be updated.  Run add service first.
-    // const url = "http://ah886223eb:7001/PPLSCPJ/rest/routingSummary/add/UPDTE/01";
+    // const url = "http://ah886223eb:7001/Mobile_ERS/rest/routingSummary/add/UPDTE/01";
 
     //Update service can be tested after existing record was added.  Change body payload to test update.
-    const url = "http://ah886223eb:7001/PPLSCPJ/rest/routingSummary/update/UPDTE/01";
+    const url = "http://ah886223eb:7001/Mobile_ERS/rest/routingSummary/update/UPDTE/01";
 
     const user = "weblogic";
     const pwd = "welcome1";

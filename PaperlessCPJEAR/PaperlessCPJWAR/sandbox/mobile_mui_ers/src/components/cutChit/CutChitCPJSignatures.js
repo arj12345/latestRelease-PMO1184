@@ -28,17 +28,8 @@ const getSignatures = () => {
 const loadWebServiceCall = url => {
   const wsURL = `${MOBILE_ERS_BASE}/${url}`;
 
-  //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-  const user = "weblogic";
-  const pwd = "welcome1";
-
   axios
-    .get(wsURL, {
-      auth: {
-        username: user,
-        password: pwd
-      }
-    })
+    .get(wsURL)
     .then(response => {
       const res = response.data.data;
 

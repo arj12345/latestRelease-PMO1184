@@ -210,17 +210,8 @@ export default function SignatureContentCPJ({
   const loadWebServiceCall = webServiceURL => {
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL)
       .then(response => {
         const res = response.data.data;
 
@@ -238,17 +229,8 @@ export default function SignatureContentCPJ({
   const getOQEs = (processType, currentRouting) => {
     const wsURL = `${MOBILE_ERS_BASE}/getOqe/${processType}/${currentRouting}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL)
       .then(response => {
         console.log(response.data.data);
         setCPJRequiredOQEs(response.data.data);
@@ -261,17 +243,8 @@ export default function SignatureContentCPJ({
   const verifyWelderCountWebService = (welderCount) => {
     const wsURL = `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL)
       .then(response => {
         const res = response.data.data;
 
@@ -298,17 +271,8 @@ export default function SignatureContentCPJ({
   const verifyLayerAndWelderCountWebService = (welderCount) => {
     const wsURL = `${MOBILE_ERS_BASE}/getCurrentWeldLayer/${xref}/${xrefSequence}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL)
       .then(response => {
         const res = response.data.data;
 

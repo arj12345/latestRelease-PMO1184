@@ -22,7 +22,7 @@ import PrepAndShowTable from "./PrepAndShowTable";
 // import ServicesReport from "./ServicesReport";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
-import TestPDFGenerator from "./TestPDFGenerator"
+import TestPDFGenerator from "./TestPDFGenerator";
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -114,37 +114,36 @@ const ActivateTesting = () => {
     }
   };
 
-//   Cause_code = “O”
-// Reason_code = “9”
-// Reason_and_cause = “90 OTHER OTHER”
+  //   Cause_code = “O”
+  // Reason_code = “9”
+  // Reason_and_cause = “90 OTHER OTHER”
 
-// xref: "9BPWJ",
-// seq: "65",
-// event_code: "CC",
-// cause_code: "O",
-// reason_code: "9",
-// // event_code: "CC",
-// // cause_code: "A",
-// // reason_code: "1",
-// reason_and_cause: "90 OTHER OTHER",
-// change_reason: "user entered up to 44",
-// routing: [{ operation: "Value test", status: "OPEN" }]
-// // routing: [
-// //   { operation:"Value test", status:"PREV" } ,
-// //   { operation:"CSV test", status: "KICK"  } ,
-// //     ]
-// };
+  // xref: "9BPWJ",
+  // seq: "65",
+  // event_code: "CC",
+  // cause_code: "O",
+  // reason_code: "9",
+  // // event_code: "CC",
+  // // cause_code: "A",
+  // // reason_code: "1",
+  // reason_and_cause: "90 OTHER OTHER",
+  // change_reason: "user entered up to 44",
+  // routing: [{ operation: "Value test", status: "OPEN" }]
+  // // routing: [
+  // //   { operation:"Value test", status:"PREV" } ,
+  // //   { operation:"CSV test", status: "KICK"  } ,
+  // //     ]
+  // };
 
-// {"xref":"9BP6S","seq":"01","event_code":"CC","cause_code":"O","reason_code":"9","reason_and_cause":"9 - OTHER  O - OTHER","change_reason":"OTHER","routing":[{"operation":"Joint Finish - P2","status":"PREV"}]}
+  // {"xref":"9BP6S","seq":"01","event_code":"CC","cause_code":"O","reason_code":"9","reason_and_cause":"9 - OTHER  O - OTHER","change_reason":"OTHER","routing":[{"operation":"Joint Finish - P2","status":"PREV"}]}
 
   const bodyPayLoadUpdateWeldProcs = {
     // xref: "9BP39",  //Dev
     // xref: "9A5Z5",  //Stage
     // xref: "9BP6S",  //Dev
-    xref: "9BP6X",  //Dev
+    xref: "9BP6X", //Dev
     seq: "01",
-    action : "W"
-  
+    action: "W"
   };
 
   const bodyPayLoadCutChit = {
@@ -161,7 +160,7 @@ const ActivateTesting = () => {
       { operation: "Joint Finish - P2", status: "PREV" }
       // { operation: "LEAD TRADE FIT-UP", status: "PREV" }
       // { operation: "QA/NQC NDT INSPECTION", status: "OPEN" }
-  ]
+    ]
 
     // routing: [{ operation: "Value test", status: "OPEN" }]
     // routing: [
@@ -178,7 +177,7 @@ const ActivateTesting = () => {
     weldrev: "F"
     // organization: "EB"
   };
-  
+
   const testConsumableInsert = () => {
     const axios = require("axios");
 
@@ -198,7 +197,7 @@ const ActivateTesting = () => {
         console.log(e);
       });
   };
-  
+
   const testUpdateWeldProcedures = () => {
     const axios = require("axios");
 
@@ -218,7 +217,7 @@ const ActivateTesting = () => {
         console.log(e);
       });
   };
-  
+
   const testDXCCutChitService = () => {
     const axios = require("axios");
 
@@ -377,7 +376,7 @@ const ActivateTesting = () => {
             <ExtraQuestions />
             <GenerateXREFpdf />
             <GenerateXREFpdf_2 />
-            <TestPDFGenerator/>
+            <TestPDFGenerator />
             <Typography color="secondary" variant="h6">
               2. DXC Services Tests
             </Typography>

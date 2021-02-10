@@ -91,7 +91,7 @@ describe(DESCRIBE, () => {
   test(TEST_TITLE, () => {
     const axios = require("axios");
 
-    const url = "http://ah886215eb:7001/PPLSCPJ/rest/executeSign";
+    const url = "http://ah886215eb:7001/Mobile_ERS/rest/executeSign";
     const user = "weblogic";
     const pwd = "welcome1";
 

@@ -186,16 +186,9 @@ export default class AdminUpdateReworkSignAllJoints {
     );
 
     const url = `${MOBILE_ERS_BASE}/adminUpdateRework`;
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     axios
-      .post(url, payload, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, payload)
       .then(
         response => {
           if (response.data.success) {

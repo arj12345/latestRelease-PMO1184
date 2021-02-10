@@ -80,7 +80,7 @@ describe(DESCRIBE, () => {
   test(TEST_TITLE, () => {
     const axios = require("axios");
 
-    const url = "http://ah886215eb:7001/PPLSCPJ/rest/adminUpdateEditorial";
+    const url = "http://ah886215eb:7001/MOBILE_ERS/rest/adminUpdateEditorial";
     const user = "weblogic";
     const pwd = "welcome1";
 

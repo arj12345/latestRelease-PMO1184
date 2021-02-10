@@ -21,7 +21,7 @@ describe(DESCRIBE, () => {
     //"/initializeJoint/{xref}/{sequence}/{processType}";
 
     const url =
-      "http://ah886223eb:7001/PPLSCPJ/rest/initializeJoint";
+      "http://ah886223eb:7001/Mobile_ERS/rest/initializeJoint";
     const user = "weblogic";
     const pwd = "welcome1";
 

@@ -14,9 +14,6 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
-const localServerUser = "weblogic";
-const localServerPass = "welcome1";
-
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
 
@@ -58,12 +55,7 @@ export default class CPJJoint {
     const url = `${MOBILE_ERS_BASE}/initializeJoint`;
 
     axios
-      .post(url, JSON.stringify(payload), {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .post(url, JSON.stringify(payload))
       .then(
         response => {
           // displaySuccessfulResults(response);
@@ -92,12 +84,7 @@ export default class CPJJoint {
     console.log(url);
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
       })
@@ -120,12 +107,7 @@ export default class CPJJoint {
     console.log("Calling:" + url);
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         setCPJSignaturesBySeq ? setCPJSignaturesBySeq(response.data.data) : null;
         displaySuccessfulResults(response);
@@ -142,12 +124,7 @@ export default class CPJJoint {
     console.log(`Calling ${url}`);
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
 
@@ -180,12 +157,7 @@ export default class CPJJoint {
     console.log(`Calling ${url}`);
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
       })

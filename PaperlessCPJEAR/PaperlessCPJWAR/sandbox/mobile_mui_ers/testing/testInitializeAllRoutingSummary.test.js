@@ -7,7 +7,7 @@ describe(DESCRIBE, () => {
   xtest(TEST, () => {
     const axios = require("axios");
 
-    const url = "http://ah886223eb:7001/PPLSCPJ/rest/initRoutingsSummary/ABCDE/01/P2";
+    const url = "http://ah886223eb:7001/Mobile_ERS/rest/initRoutingsSummary/ABCDE/01/P2";
     const user = "weblogic";
     const pwd = "welcome1";
 

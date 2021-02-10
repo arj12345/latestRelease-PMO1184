@@ -153,6 +153,10 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     const weldSpec = ersInfo.weldSpec;//+
     const infoXref = ersInfo.xref;
     const zone = ersInfo.zone;//+
+    const cpjStatus = extraDetails.cpjStatus
+    const badge = extraDetails.badge
+    const date = extraDetails.date
+    const name = extraDetails.name
 
     //parse comments into table array
     const comments = [];
@@ -245,7 +249,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         const oqes = cpjSignatures[i].oqes
 
         //const adminSignType = rawSignatures[i].adminSignType
-        //const badge = rawSignatures[i].badge
+        const sigBadge = rawSignatures.badge
         //const changeNumber = rawSignatures[i].changeNumber
         const comments = rawSignatures.comments
         //const correctiveSignerBadge = rawSignatures[i].correctiveSignerBadge
@@ -262,7 +266,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         //const xrefId = rawSignatures[i].xrefId
         //const xrefSeq = rawSignatures[i].xrefSeq
 
-        const newLine = [routingType, signType, kicked, comments, username, dateTime, modifiedTime]
+        const newLine = [routingType, signType, kicked, comments, username, sigBadge, dateTime, modifiedTime]
         signatures.push(newLine)
 
         const totalOQEs = []
@@ -352,7 +356,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         lineHeight * 3,
         "center"
     );
-
+    debugger
     /*doc.setLineWidth(docWidth - (leftMargin * 2))
     let splitLine = doc.splitTextToSize("This is a Test String for figuring out how the jspdf api functions work in relation to setting up the pdf document for pplcpj and im going to keep rambling on till I can figure out what each of these functions do and how I can manipulate them into doing what I need them to do.", docWidth / 2)
     doc.text(splitLine, 0, lineHeight * 10)*/
@@ -448,6 +452,10 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
                 "SPCL ATTR 2: " + spclAttr2,
                 "SPCL ATTR 3: " + spclAttr3,
                 "SPCL ATTR 4: " + spclAttr4,
+            ],
+            [
+                "CPJ STATUS: " + cpjStatus,
+                "NEXT JOB: " + nextJob
             ]
         ]
     });
@@ -615,7 +623,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     doc.autoTable({
         startY: doc.lastAutoTable.finalY + 10,
 
-        head: [["ROUTING", "ST", "STATUS", "COMMENTS", "USER", "DATE SIGNED", "MODIFIED"]],
+        head: [["ROUTING", "ST", "STATUS", "COMMENTS", "USER", "BADGE", "DATE SIGNED", "MODIFIED"]],
         body: signatures
     });
 

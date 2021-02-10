@@ -11,7 +11,7 @@ import EBServiceAllDataInfoSection from "../testing/EBServiceAllDataInfoSection"
 
 const Information = props => {
   const { Info, ExtraInfo, ebGatherAllData } = props;
-  debugger
+
 
   if (props.Info && props.ExtraInfo) {
     return (
@@ -343,6 +343,16 @@ const Information = props => {
               />
               <CustomLabelDataRow
                 label="Special Attribute 4"
+                labelData={""}
+              //hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="CPJ Status"
+                labelData={extraDetails.cpjStatus}
+              //hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="Next Job"
                 labelData={""}
               //hideIfEmpty="true"
               />

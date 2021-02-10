@@ -115,7 +115,7 @@ export default class CPJJoint {
     // const updatedSequence = newSequence.length === 1 ? `0${newSequence}` : newSequence;
     // debugger
 
-    const url = `${EBDT_BASE}/PPLSCPJ/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
+    const url = `${EBDT_BASE}/Mobile_ERS/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
 
     console.log("Calling:" + url);
 

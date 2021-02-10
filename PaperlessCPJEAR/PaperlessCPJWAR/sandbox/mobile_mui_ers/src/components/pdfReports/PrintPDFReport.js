@@ -4,6 +4,8 @@ import Fab from "@material-ui/core/Fab";
 import PrintIcon from "@material-ui/icons/Print";
 import GeneratePDF from "./GeneratePDF";
 import Tooltip from "@material-ui/core/Tooltip";
+import notify, { ERROR } from "../../components/alerts/notifier";
+
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -33,9 +35,11 @@ const handleClickOpen = (
   rev,
   sequence,
   xref,
+  nextJob,
   extraDetails
 ) => {
   // alert("Show me the Money!");
+  //notify("Error tests", ERROR)
 
   console.log("Logged in user data.  Could be useful for report?");
   console.log(userInfo);
@@ -47,7 +51,10 @@ const handleClickOpen = (
 
   console.log("ERS Extra Details");
   console.log(extraDetails);
-  debugger
+
+  console.log("Next Job");
+  console.log(nextJob);
+
 
   console.log("*** All CPJ Signatures including all OQEs and Filler OQES");
   console.log(cpjSignatures);
@@ -59,21 +66,28 @@ const handleClickOpen = (
 
 
   console.log("Generate and open up Report Call");
-  GeneratePDF(
-    userInfo,
-    ersInfo,
-    ersWeldProcedures,
-    ersComments,
-    cpjSignatures,
-    cpjGatherAllData,
-    drawing,
-    hull,
-    jointNum,
-    rev,
-    sequence,
-    xref
-  );
-  // <CPJ_ReportPDF/>
+  if (!extraDetails) {
+    notify("Error with Extra Details", ERROR)
+  }
+  else {
+    GeneratePDF(
+      userInfo,
+      ersInfo,
+      ersWeldProcedures,
+      ersComments,
+      cpjSignatures,
+      cpjGatherAllData,
+      drawing,
+      hull,
+      jointNum,
+      rev,
+      sequence,
+      xref,
+      nextJob,
+      extraDetails
+    );
+    // <CPJ_ReportPDF/>
+  }
 };
 
 export default function PrintPDFReport({ allJSONData }) {
@@ -110,6 +124,7 @@ export default function PrintPDFReport({ allJSONData }) {
               allJSONData.rev,
               allJSONData.sequence,
               allJSONData.xref,
+              allJSONData.nextJob,
               allJSONData.extraDetails
             )
           }

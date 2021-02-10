@@ -26,7 +26,7 @@ import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import NewsAlerts from "../components/importantInfo/NewsAlerts";
 import { P2, P2_FINAL_NDT } from "../Constants";
-import notify, { ERROR }from "../components/alerts/notifier";
+import notify, { ERROR } from "../components/alerts/notifier";
 
 
 export default function Dashboard({ xref, propsData, handleSubmit }) {
@@ -54,7 +54,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   }, []);
 
   const notWorkActivitySignAuthorized = () => {
-    
+
     //For P2 this validation is only needed for FINAL NDT routing
     if (propsData.currentRoutingCPJ === P2_FINAL_NDT) {
       if (propsData.workActivityQuals) {
@@ -84,9 +84,9 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
-    if(notWorkActivitySignAuthorized()){
-        notify("You are not work activity authorized. Verify PQS DB account.", ERROR)
-    }else{
+    if (notWorkActivitySignAuthorized()) {
+      notify("You are not work activity authorized. Verify PQS DB account.", ERROR)
+    } else {
       setOpenSignDrawer(!drawerState); //toggle
     }
   };
@@ -163,6 +163,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               <div ref={infoRef}>
                 <Information
                   Info={propsData.Info}
+                  ExtraInfo={propsData.extraDetails}
                   ebGatherAllData={propsData.ebGatherAllData}
                 />
               </div>
@@ -196,15 +197,15 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               </div>
             </Container>
           ) : (
-            <Container>
-              <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-                <CircularProgress style={{ color: "#3498db" }} />
+              <Container>
+                <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+                  <CircularProgress style={{ color: "#3498db" }} />
+                </Box>
+                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                  Loading....
               </Box>
-              <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-                Loading....
-              </Box>
-            </Container>
-          )}{" "}
+              </Container>
+            )}{" "}
           {drawerState ? (
             <SignatureDrawer
               content={
@@ -253,25 +254,25 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
         ) : null}
 
         {!propsData.oqeLoading &&
-        !propsData.xrefLoading &&
-        propsData.userInfo ? (
-          <AdminSpeedDial
-            xref={propsData.xref}
-            xrefSequence={propsData.sequence}
-            processType={propsData.cpjJoint}
-            hull={propsData.hull}
-            jointNumber={propsData.jointNum}
-            nextJob={propsData.nextJob}
-            routings={propsData.routings}
-            userInfo={propsData.userInfo}
-            handleSubmit={handleSubmit}
-            currentRoutingCPJ={propsData.currentRoutingCPJ}
-            info={propsData.Info}
-            comments={propsData.comments}
-            weldProcedures={propsData.weldProcedures}
-            ebGatherAllData={propsData.ebGatherAllData}
-          />
-        ) : null}
+          !propsData.xrefLoading &&
+          propsData.userInfo ? (
+            <AdminSpeedDial
+              xref={propsData.xref}
+              xrefSequence={propsData.sequence}
+              processType={propsData.cpjJoint}
+              hull={propsData.hull}
+              jointNumber={propsData.jointNum}
+              nextJob={propsData.nextJob}
+              routings={propsData.routings}
+              userInfo={propsData.userInfo}
+              handleSubmit={handleSubmit}
+              currentRoutingCPJ={propsData.currentRoutingCPJ}
+              info={propsData.Info}
+              comments={propsData.comments}
+              weldProcedures={propsData.weldProcedures}
+              ebGatherAllData={propsData.ebGatherAllData}
+            />
+          ) : null}
 
         <ERSAlerts />
       </div>

@@ -72,6 +72,7 @@ const handleClickOpen = (
     rev,
     sequence,
     xref,
+    nextJob,
     extraDetails
   );
   // <CPJ_ReportPDF/>
@@ -111,6 +112,7 @@ export default function PrintPDFReport({ allJSONData }) {
               allJSONData.rev,
               allJSONData.sequence,
               allJSONData.xref,
+              allJSONData.nextJob,
               allJSONData.extraDetails
             )
           }

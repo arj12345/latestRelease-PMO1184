@@ -8,7 +8,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { domainToASCII } from "url";
 
-function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, extraDetails) {
+function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails) {
     //const [jsonComments, setCommentsJSON] = React.useState(null);
     //const [jsonERSData, setJsonERSData] = React.useState(null);
 
@@ -267,9 +267,13 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
 
         const totalOQEs = []
         if (oqes.length > 0) {
-            for (let k = 0; k < Math.ceil(oqes.length / 2); k++) {
-                const oqeLine = [""]
-                totalOQEs.push(oqeLine)
+            const OQELabel = [{ content: "OQE:", styles: { halign: 'right' } }]
+            totalOQEs.push(OQELabel)
+            if (oqes.length > 1) {
+                for (let k = 1; k < Math.ceil(oqes.length / 2); k++) {
+                    const oqeLine = [""]
+                    totalOQEs.push(oqeLine)
+                }
             }
             let line = 0
 
@@ -377,7 +381,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
                 "JOINT MIC LEVEL:" + jointMICLevel,
                 "DSS SOC: " + dsssoc,
                 "SS: " + subSafe,
-                "LT: " + leadTrade,
+                "LEAD TRADE: " + leadTrade,
             ],
             [
                 "ZONE: " + zone,
@@ -410,7 +414,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
                 "FR2: " + fr2
             ],
             [
-                "WLD SPC: " + weldSpec,
+                "WELD SPEC: " + weldSpec,
                 "SCID: " + secondaryId,
                 "SCIDEXT: " + secondaryIdExt,
                 "SHEET: " + sheet
@@ -481,18 +485,19 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
             content: "NDT INSP NOTES",
             colSpan: 2
         },]],
+        columnStyles: { 0: { halign: 'right', columnWidth: 25 } },
         body: [
-            ["MTF: ", mtfinal],
-            ["MTR: ", mtroot],
-            ["PTF: ", ptfinal],
-            ["PTR: ", ptroot],
+            ["MT FINAL: ", mtfinal],
+            ["MT ROOT: ", mtroot],
+            ["PT FINAL: ", ptfinal],
+            ["PT ROOT: ", ptroot],
             [" UT: ", ut],
             [" RT: ", rt],
             ["RT DEG:", rtDeg],
-            ["VTF: ", vtfinal],
-            ["VTR: ", vtroot],
-            ["5XR: ", fiveXroot],
-            ["5XF: ", fiveXfinal]
+            ["VT FINAL: ", vtfinal],
+            ["VT ROOT: ", vtroot],
+            ["5X FINAL: ", fiveXfinal],
+            ["5X ROOT: ", fiveXroot],
         ],
         margin: { right: docWidth / 2 }
     });
@@ -502,6 +507,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     //this info always lives on its own seperate page
     doc.autoTable({
         startY: lineHeight * 2,
+        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
 
         body: [
             [
@@ -526,11 +532,19 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
 
         head: [
             [
-                "SEL",
-                "TECH SHEET",
+                "",
+                "",
+                "",
+                "",
+                "",
+                { content: "POSITION", colSpan: 6, styles: { halign: 'center' } }
+            ],
+            [
+                "ACT",
+                "TECHNIQUE SHEET",
                 "REV",
-                "ELECT",
-                "PROC",
+                "ELECTRODE",
+                "PROCEDURE",
                 "1",
                 "2",
                 "3",
@@ -547,6 +561,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     //this info always lives on its own seperate page
     doc.autoTable({
         startY: lineHeight * 2,
+        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
 
         body: [
             [
@@ -578,6 +593,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
 
     doc.autoTable({
         startY: lineHeight * 2,
+        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
 
         body: [
             [
@@ -608,6 +624,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
 
     doc.autoTable({
         startY: lineHeight * 2,
+        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
 
         body: [
             [
@@ -625,11 +642,8 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         ]
     });
 
-    doc.setFontSize(10);
-    doc.setFont("Helvetica");
-    doc.text("Comments", 15, doc.lastAutoTable.finalY + 10);
     doc.autoTable({
-        startY: doc.lastAutoTable.finalY + 15,
+        startY: doc.lastAutoTable.finalY + 10,
 
         head: [["COMMENT", "SEQUENCE", "BADGE", "DATE", "DEPT", "NAME"]],
         body: comments
@@ -650,7 +664,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
             docWidth - 30,
             lineHeight
         );
-        doc.text(username + " " + badgeNumber, docWidth / 2, lineHeight, "center");
+        doc.text("NAME: " + username + " BADGE NUMBER: " + badgeNumber, docWidth / 2, lineHeight, "center");
         doc.text(dateCreated + " " + timeCreated, leftMargin, lineHeight);
     }
 

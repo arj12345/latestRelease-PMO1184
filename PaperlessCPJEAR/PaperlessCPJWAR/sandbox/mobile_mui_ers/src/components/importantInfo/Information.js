@@ -182,6 +182,8 @@ const Information = props => {
                 labelData={Info.rt}
               //hideIfEmpty="true"
               />
+            </Box>
+            <Box p={1}>
               <CustomLabelDataRow
                 label="JSI Remarks 1"
                 labelData={Info.jsiRemarks1}
@@ -287,6 +289,8 @@ const Information = props => {
                 labelData={Info.nqcnon}
               //hideIfEmpty="true"
               />
+            </Box>
+            <Box p={1}>
               <CustomLabelDataRow
                 label="Order"
                 labelData={Info.order}

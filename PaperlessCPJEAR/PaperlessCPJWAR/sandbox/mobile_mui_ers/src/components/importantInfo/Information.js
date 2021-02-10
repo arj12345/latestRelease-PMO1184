@@ -348,7 +348,7 @@ const Information = props => {
               />
               <CustomLabelDataRow
                 label="CPJ Status"
-                labelData={extraDetails.cpjStatus}
+                labelData={ExtraInfo.cpjStatus}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow

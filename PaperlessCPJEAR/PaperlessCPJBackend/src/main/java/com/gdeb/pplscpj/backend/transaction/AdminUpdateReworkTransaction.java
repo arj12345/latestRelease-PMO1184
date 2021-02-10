@@ -49,31 +49,31 @@ public class AdminUpdateReworkTransaction extends Transaction{
 	public void execute() {
 		//query authorization table and get list of appropriate user roles
 		
-		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1");
-		
-		authQuery.setParameter("arg1", "REWORK");
-		
-		List<String> resultList = authQuery.getResultList();
-		
-		String roles = "";
-		
-		if(resultList.size()>0) {
-			roles = resultList.get(0);
-		}
-		
-		String[] userRoles = roles.split(",");
-		
-		boolean doesUserHavePermission = false;
-		for(String role : userRoles) {
-			if(sc.isCallerInRole(role)) {
-				doesUserHavePermission = true;
-				break;
-			}
-		}
-		
-		if(doesUserHavePermission == false) {
-			throw new UserAuthException("User does not have permissions to perform an admin update rework");
-		}
+//		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1");
+//		
+//		authQuery.setParameter("arg1", "REWORK");
+//		
+//		List<String> resultList = authQuery.getResultList();
+//		
+//		String roles = "";
+//		
+//		if(resultList.size()>0) {
+//			roles = resultList.get(0);
+//		}
+//		
+//		String[] userRoles = roles.split(",");
+//		
+//		boolean doesUserHavePermission = false;
+//		for(String role : userRoles) {
+//			if(sc.isCallerInRole(role)) {
+//				doesUserHavePermission = true;
+//				break;
+//			}
+//		}
+//		
+//		if(doesUserHavePermission == false) {
+//			throw new UserAuthException("User does not have permissions to perform an admin update rework");
+//		}
 		
 		AdminUpdateReworkRequestJson json = null;
 		

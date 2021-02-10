@@ -1,25 +1,12 @@
-import { makeStyles } from "@material-ui/core/styles";
-import Fab from "@material-ui/core/Fab";
-import HistoryIcon from "@material-ui/icons/History";
-import Tooltip from "@material-ui/core/Tooltip";
-import Dialog from "@material-ui/core/Dialog";
-import Typography from "@material-ui/core/Typography";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import Grid from "@material-ui/core/Grid";
 import Container from "@material-ui/core/Container";
+import Grid from "@material-ui/core/Grid";
 import Paper from "@material-ui/core/Paper";
-import Close from "@material-ui/icons/Close";
-import InfoIcon from "@material-ui/icons/Info";
-import React, { useState } from "react";
-import RoutingsOQERow from "../routings/RoutingsOQERow";
-import IconButton from "@material-ui/core/IconButton";
-import NavigateBeforeIcon from "@material-ui/icons/NavigateBefore";
-import NavigateNextIcon from "@material-ui/icons/NavigateNext";
-import CPJJoint from "../customShared/CPJJoint";
-import SignaturesTableBySeq from "./SignaturesTableBySeq";
+import { makeStyles } from "@material-ui/core/styles";
+import React from "react";
 import CommentsTableBySeq from "./CommentsTableBySeq";
+import ImportantHeaderInfo from "./ImportantHeaderInfo";
+import InformationBySeq from "./InformationBySeq";
+import SignaturesTableBySeq from "./SignaturesTableBySeq";
 import WeldProceduresBySeq from "./WeldProceduresBySeq";
 
 const useStyles = makeStyles(theme => ({
@@ -44,7 +31,7 @@ export default function XREFSequenceCard({
 }) {
   const classes = useStyles();
 
-  const allCPJComments = allJSONData ? allJSONData.comments : "";
+  const allCPJComments = allJSONData.ebGatherAllData ? allJSONData.ebGatherAllData.comments : [];
 
   console.log("CPJ Comments");
   console.log(allCPJComments);
@@ -158,6 +145,39 @@ export default function XREFSequenceCard({
     );
   };
 
+  const getAllERSandCPJFilteredComments = () => {
+    const cpjCommentsBySeq = allCPJComments.filter(
+      cpjComment =>
+        parseInt(cpjComment.xrefSeq) === parseInt(xrefSequenceDisplay)
+    );
+
+    debugger
+    const ersCommentsBySeq = allJSONData.comments.filter(
+      ersComment =>
+      parseInt(ersComment.sequence) === parseInt(xrefSequenceDisplay)
+      );
+      debugger
+      
+      const allCPJandERSCommentsBySeq = [...cpjCommentsBySeq, ...ersCommentsBySeq];
+      
+      debugger
+    // allCPJandERSCommentsBySeq.push(
+    //   allJSONData.comments.filter(
+    //     ersComment =>
+    //       parseInt(ersComment.sequence) === parseInt(xrefSequenceDisplay)
+    //   )
+    // );
+
+    // allCPJandERSCommentsBySeq.push(
+    //   allCPJComments.filter(
+    //     cpjComment =>
+    //       parseInt(cpjComment.sequence) === parseInt(xrefSequenceDisplay)
+    //   )
+    // );
+
+    return allCPJandERSCommentsBySeq;
+  };
+
   const showComments = () => {
     const commentsSection = [];
 
@@ -210,6 +230,16 @@ export default function XREFSequenceCard({
     <>
       <Paper className={classes.paper}>
         <Grid container wrap="nowrap" spacing={2} direction="column">
+          <ImportantHeaderInfo
+            userInfo={allJSONData.userInfo}
+            xref={allJSONData.xref}
+            sequence={allJSONData.sequence}
+            joint={allJSONData.jointNum}
+            hull={allJSONData.hull}
+            drawing={allJSONData.drawing}
+            drawingRev={allJSONData.rev}
+          />
+
           <SignaturesTableBySeq
             tableTitle="CPJ Signatures"
             tableHeader=""
@@ -218,18 +248,15 @@ export default function XREFSequenceCard({
           <CommentsTableBySeq
             tableTitle="Comments"
             tableHeader=""
-            records={allCPJComments.filter(
-              cpjComment =>
-                parseInt(cpjComment.sequence) === parseInt(xrefSequenceDisplay)
-            )}
+            records={getAllERSandCPJFilteredComments()}
           />
           <WeldProceduresBySeq
             tableTitle="Weld Procedures"
             tableHeader=""
             records={allJSONData.weldProcedures}
           />
-          {/* {showSignatures()} */}
-          {/* {showComments()} */}
+
+          <InformationBySeq info={allJSONData.Info} />
         </Grid>
       </Paper>
     </>

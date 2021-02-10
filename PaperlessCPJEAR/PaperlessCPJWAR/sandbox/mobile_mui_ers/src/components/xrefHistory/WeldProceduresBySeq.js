@@ -29,8 +29,8 @@ export default function WeldProceduresBySeq({
   if (!records) return null;
 
   return (
-    <Paper style={{ marginBottom: "3%", marginLeft: "3%", marginRight: "3%"}}>
-      <Toolbar>
+    <Paper style={{ marginBottom: "3%", marginLeft: "3%", marginRight: "3%" }}>
+      <Toolbar style={{ color: "#130f40" }}>
         <Typography
           className={classes.title}
           variant="h6"
@@ -65,23 +65,29 @@ export default function WeldProceduresBySeq({
             </TableRow>
           </TableHead>
           <TableBody>
-            {records.map((row, index) => (
-              <TableRow key={index}>
-                <TableCell component="th" scope="row">
-                  {row.wp_selected}
-                </TableCell>
-                <TableCell align="right">{row.wp_revision}</TableCell>
-                <TableCell align="right">{row.wp_tech_sht}</TableCell>
-                <TableCell align="right">{row.wp_consum}</TableCell>
-                <TableCell align="right">{row.wp_proc}</TableCell>
-                <TableCell align="right">{row.wp_pos1}</TableCell>
-                <TableCell align="right">{row.wp_pos2}</TableCell>
-                <TableCell align="right">{row.wp_pos3}</TableCell>
-                <TableCell align="right">{row.wp_pos4}</TableCell>
-                <TableCell align="right">{row.wp_pos5}</TableCell>
-                <TableCell align="right">{row.wp_pos6}</TableCell>
+            {records.length > 0 ? (
+              records.map((row, index) => (
+                <TableRow key={index}>
+                  <TableCell component="th" scope="row">
+                    {row.wp_selected}
+                  </TableCell>
+                  <TableCell align="right">{row.wp_revision}</TableCell>
+                  <TableCell align="right">{row.wp_tech_sht}</TableCell>
+                  <TableCell align="right">{row.wp_consum}</TableCell>
+                  <TableCell align="right">{row.wp_proc}</TableCell>
+                  <TableCell align="right">{row.wp_pos1}</TableCell>
+                  <TableCell align="right">{row.wp_pos2}</TableCell>
+                  <TableCell align="right">{row.wp_pos3}</TableCell>
+                  <TableCell align="right">{row.wp_pos4}</TableCell>
+                  <TableCell align="right">{row.wp_pos5}</TableCell>
+                  <TableCell align="right">{row.wp_pos6}</TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell align="left">No Records Found</TableCell>{" "}
               </TableRow>
-            ))}
+            )}{" "}
           </TableBody>
         </Table>
       </TableContainer>

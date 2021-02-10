@@ -17,6 +17,19 @@ const useStyles = makeStyles({
   }
 });
 
+const convertUTCDateToLocalDate = date => {
+  const localDate = new Date(
+    date.getTime() + date.getTimezoneOffset() * 60 * 1000
+  );
+
+  const offset = date.getTimezoneOffset() / 60;
+  const hours = date.getHours();
+
+  localDate.setHours(hours + offset);
+
+  return localDate.toLocaleString();
+};
+
 export default function SignaturesTableBySeq({
   tableTitle,
   tableHeader,
@@ -28,7 +41,7 @@ export default function SignaturesTableBySeq({
 
   return (
     <Paper style={{ marginBottom: "3%", marginLeft: "3%", marginRight: "3%" }}>
-      <Toolbar>
+      <Toolbar style={{ color: "#130f40" }}>
         <Typography
           className={classes.title}
           variant="h6"
@@ -50,24 +63,32 @@ export default function SignaturesTableBySeq({
         >
           <TableHead>
             <TableRow>
-              <TableCell>Routing</TableCell>
-              <TableCell align="right">Sign Type</TableCell>
-              <TableCell align="right">User</TableCell>
-              <TableCell align="right">Date Signed</TableCell>
+              <TableCell></TableCell>
+              <TableCell align="left">Routing</TableCell>
+              <TableCell align="left">Sign Type</TableCell>
+              <TableCell align="left">User</TableCell>
+              <TableCell align="left">Date Signed</TableCell>
               {/* <TableCell align="right">Protein&nbsp;(g)</TableCell> */}
             </TableRow>
           </TableHead>
           <TableBody>
-            {records.map(row => (
-              <TableRow key={row.signature.dateTime}>
-                <TableCell component="th" scope="row">
-                  {row.signature.routingType}
-                </TableCell>
-                <TableCell align="right">{row.signature.signType}</TableCell>
-                <TableCell align="right">{row.signature.username}</TableCell>
-                <TableCell align="right">{row.signature.dateTime}</TableCell>
+            {records.length > 0 ? (
+              records.map((row, index) => (
+                <TableRow key={row.signature.dateTime}>
+                  <TableCell component="th" scope="row">
+                    {index + 1}
+                  </TableCell>
+                  <TableCell align="left">{row.signature.routingType}</TableCell>
+                  <TableCell align="left">{row.signature.signType}</TableCell>
+                  <TableCell align="left">{row.signature.username}</TableCell>
+                  <TableCell align="left">{convertUTCDateToLocalDate(new Date(row.signature.dateTime))}</TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell align="left">No Records Found</TableCell>{" "}
               </TableRow>
-            ))}
+            )}
           </TableBody>
         </Table>
       </TableContainer>

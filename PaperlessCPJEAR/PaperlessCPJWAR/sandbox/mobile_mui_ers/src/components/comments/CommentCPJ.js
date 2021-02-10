@@ -1,6 +1,7 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import scrollToComponent from 'react-scroll-to-component';
+import {MOBILE_ERS_BASE } from "../../Constants";
 
 export default class CommentCPJ {
   constructor(

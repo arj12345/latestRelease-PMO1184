@@ -1,5 +1,7 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import {EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -141,7 +143,7 @@ export default class AdminUpdateSignAllJoints {
       this.userBadge
     );
 
-    const url = "/PPLSCPJ/rest/adminUpdateEditorial";
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;
     const user = "weblogic";
     const pwd = "welcome1";
 
@@ -165,7 +167,12 @@ export default class AdminUpdateSignAllJoints {
         },
         error => {
           displayErrors(error);
-          notify(error.toString(), ERROR);
+          if(error.response.data.message){
+            notify(error.response.data.message, ERROR);
+          }
+          else{
+            notify(error.toString(), ERROR);
+          }
           this.handleClose();
           this.handleSubmit(this.xref);
           this.setLoadingAction(false);

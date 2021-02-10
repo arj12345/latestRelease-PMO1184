@@ -24,6 +24,7 @@ import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.util.UserAuthException;
 import com.google.gson.JsonElement;
 
 public class ExecuteSignTransaction extends Transaction {
@@ -76,6 +77,36 @@ public class ExecuteSignTransaction extends Transaction {
 		RoutingSignature routingSignatureJpa = Chason.convert(em, RoutingSignature.class, routingSignatureElement);
 
 		String routingType = routingSignatureJpa.getRoutingType();
+		
+		//query authorization table and get list of appropriate user roles
+		
+		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
+		
+		authQuery.setParameter("arg1", routingType);
+		authQuery.setParameter("arg2", signType);
+		
+		List<String> resultList = authQuery.getResultList();
+		
+		String roles = "";
+		
+		if(resultList.size()>0) {
+			roles = resultList.get(0);
+		}
+		
+		String[] userRoles = roles.split(",");
+		
+		boolean doesUserHavePermission = false;
+		for(String role : userRoles) {
+			if(sc.isCallerInRole(role)) {
+				doesUserHavePermission = true;
+				System.out.println("User has permission to sign with role " + role);
+				break;
+			}
+		}
+		
+		if(doesUserHavePermission == false) {
+			throw new UserAuthException("User does not have permissions to sign off for the routing type: " + routingType);
+		}
 
 		routingSignatureJpa.setDateTime(new Timestamp(new Date().getTime()));
 		

@@ -54,7 +54,7 @@ module.exports = {
   mode: 'development',
   output: {
     path: path.resolve(__dirname, 'dist'),
-    publicPath: '/PPLSCPJ/',
+    publicPath: '/Mobile_ERS/',
     filename: 'index_bundle_[hash].js'
   },
   plugins: [
@@ -67,8 +67,8 @@ module.exports = {
   devServer: {
     contentBase: path.join(__dirname, 'dist'),
     hot: true,
-    historyApiFallback: {index: '/PPLSCPJ/index.html'},
-    publicPath: '/PPLSCPJ/',
+    historyApiFallback: {index: '/Mobile_ERS/index.html'},
+    publicPath: '/Mobile_ERS/',
     proxy: {
       '/rest_ejb': {
         target: EBDT_BASE,
@@ -134,8 +134,8 @@ module.exports = {
           }
         }
       },
-      '/PPLSCPJ/rest': {
-        target:SPARE_BOX,
+      '/Mobile_ERS/rest': {
+        target:WYNN_BASE,
         secure: false,
         changeOrigin: true,
         autoRewrite: true,
@@ -166,9 +166,9 @@ module.exports = {
           }
         }
       },
-      '/PPLSCPJ/*': {
-        target: 'http://ah886215eb:8080/',
-        pathRewrite: { '^/PPLSCPJ/': '' }
+      '/Mobile_ERS/*': {
+        target: 'http://ah886223eb:8080/',
+        pathRewrite: { '^/Mobile_ERS/': '' }
       }
     }
   },

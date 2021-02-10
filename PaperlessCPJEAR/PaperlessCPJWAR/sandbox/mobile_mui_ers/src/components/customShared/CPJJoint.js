@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 
 const displaySuccessfulResults = response => {
@@ -55,7 +55,7 @@ export default class CPJJoint {
       currentXrefSeq: this.currentXrefSeq
     };
 
-    const url = `/PPLSCPJ/rest/initializeJoint`;
+    const url = `${MOBILE_ERS_BASE}/initializeJoint`;
 
     axios
       .post(url, JSON.stringify(payload), {
@@ -87,7 +87,7 @@ export default class CPJJoint {
   }
 
   getCurrentRoutingFromRoutingsSummaryTable() {
-    const url = `${EBDT_BASE}/PPLSCPJ/rest/getCurrentRouting/${this.xrefId}/${this.currentXrefSeq}`;
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getCurrentRouting/${this.xrefId}/${this.currentXrefSeq}`;
 
     console.log(url);
 
@@ -115,7 +115,7 @@ export default class CPJJoint {
     // const updatedSequence = newSequence.length === 1 ? `0${newSequence}` : newSequence;
     // debugger
 
-    const url = `${EBDT_BASE}/PPLSCPJ/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
+    const url = `${EBDT_BASE}/Mobile_ERS/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
 
     console.log("Calling:" + url);
 
@@ -137,7 +137,7 @@ export default class CPJJoint {
   }
 
   getPendingSignatures(setPendingSignatures, setValidate, setLoading, setOpen) {
-    const url = `${EBDT_BASE}/PPLSCPJ/rest/getPendingSignatures/${this.xrefId}/${this.currentXrefSeq}`;
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getPendingSignatures/${this.xrefId}/${this.currentXrefSeq}`;
 
     console.log(`Calling ${url}`);
 
@@ -175,7 +175,7 @@ export default class CPJJoint {
   }
 
   getOverallDataRecord() {
-    const url = `${EBDT_BASE}/PPLSCPJ/rest/getOverallData/${this.xrefId}`;
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getOverallData/${this.xrefId}`;
 
     console.log(`Calling ${url}`);
 

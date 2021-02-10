@@ -1,6 +1,6 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { EBDT_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -126,7 +126,7 @@ export default class SignCPJJoint {
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords
     };
 
-    const url = "/PPLSCPJ/rest/executeSign";
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
     const user = "weblogic";
     const pwd = "welcome1";
 
@@ -154,7 +154,12 @@ export default class SignCPJJoint {
         },
         error => {
           displayErrors(error);
-          notify(error.toString(), ERROR);
+          if(error.response.data.message){
+            notify(error.response.data.message, ERROR);
+          }
+          else{
+            notify(error.toString(), ERROR);
+          }
         }
       );
   }
@@ -193,7 +198,7 @@ export default class SignCPJJoint {
       })
       .then(res => {
         this.showResults(res);
-        notify(res.data.status.description, SUCCESS, 20000);
+        notify(res.data.status.description, SUCCESS, 10000);
       })
       .catch(e => {
         notify(e.toString(), ERROR);
@@ -300,7 +305,7 @@ export default class SignCPJJoint {
           console.log(e);
         });
     }else{
-      notify("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.", ERROR, 20000)
+      notify("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.", ERROR, 10000)
     }
   }
 

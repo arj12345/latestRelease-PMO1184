@@ -46,6 +46,7 @@ import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransact
 import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
+import com.gdeb.pplscpj.util.UserAuthException;
 
 
 @DeclareRoles({AccessRoles.PPLSCPJ_USER})
@@ -305,6 +306,10 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		} catch (NotFoundException e){
 			transaction.setRollback();
 			return Response.status(404).entity(getNotFound(e)).build();	
+		}
+		catch(UserAuthException e){
+			transaction.setRollback();
+			return Response.status(500).entity(getUserUnauth(e)).build();
 		} catch (Throwable e){
 			transaction.setRollback();
 			StringWriter sw = new StringWriter();
@@ -316,6 +321,10 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		}
 	}
 
+	private String getUserUnauth(UserAuthException e) {
+		return Chason.toString(new SimpleResponse(false, e.getMessage()).generateJson());
+	}
+	
 	private String getNotFound(NotFoundException e) {
 		return Chason.toString(new SimpleResponse(false, e.getMessage(), null).generateJson());
 	}

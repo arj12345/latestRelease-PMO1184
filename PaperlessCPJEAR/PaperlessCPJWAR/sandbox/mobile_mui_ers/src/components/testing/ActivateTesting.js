@@ -71,18 +71,11 @@ const ActivateTesting = () => {
     //Clear out any loaded old records.
     setTableMap([]);
 
-    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
-    const user = "weblogic";
-    const pwd = "welcome1";
+    const wsURL = "/Mobile_ERS/rest/" + webServiceURL;
 
     let startTime = Date.now();
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL)
       .then(response => {
         // console.log("Response Data Length:=" +response.data.data.length);
         // console.log("Response Data Length:=" +response.data.data.comments.length);

@@ -35,9 +35,9 @@ const useStyles = makeStyles(theme => ({
 export default function HistoryPreviousSequences({ allJSONData }) {
   const classes = useStyles();
 
-  const today = new Date();
-  const dateCreated = today.toDateString();
-  const timeCreated = today.toLocaleTimeString();
+  // const today = new Date();
+  // const dateCreated = today.toDateString();
+  // const timeCreated = today.toLocaleTimeString();
 
   const joint = new CPJJoint(allJSONData.xref);
 
@@ -51,11 +51,11 @@ export default function HistoryPreviousSequences({ allJSONData }) {
 
   const [cpjSignaturesBySeq, setCPJSignaturesBySeq] = useState([]);
 
-  const [userAndBadge, setUserAndBadge] = useState(
-    allJSONData.userInfo
-      ? `${allJSONData.userInfo.userid} (${allJSONData.userInfo.badge})`
-      : "Unknown User"
-  );
+  // const [userAndBadge, setUserAndBadge] = useState(
+  //   allJSONData.userInfo
+  //     ? `${allJSONData.userInfo.userid} (${allJSONData.userInfo.badge})`
+  //     : "Unknown User"
+  // );
 
   const handleClickOpen = (
     userInfo,
@@ -99,7 +99,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       : null;
 
     if (newSequenceDisplay < 1) {
-      notify("Already on lowest sequence number", ERROR);
+      notify("Already on lowest sequence number", ERROR, 2000);
     } else {
       setXREFSequenceDisplay(newSequenceDisplay);
       joint.getAllSignatures(newSequenceDisplay, setCPJSignaturesBySeq);
@@ -112,7 +112,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       : null;
 
     if (newSequenceDisplay > defaultSequence) {
-      notify("Already on highest sequence number", ERROR);
+      notify("Already on highest sequence number", ERROR, 2000);
     } else {
       setXREFSequenceDisplay(newSequenceDisplay);
       joint.getAllSignatures(newSequenceDisplay, setCPJSignaturesBySeq);
@@ -164,25 +164,29 @@ export default function HistoryPreviousSequences({ allJSONData }) {
         </DialogActions>
         <Paper className={classes.paper}>
           <Container maxWidth="lg">
-            <Typography variant="h6">
-              Report: {userAndBadge} {dateCreated} {timeCreated}
-            </Typography>
-            <Grid container wrap="nowrap" spacing={2} style={{marginTop: "10px"}}>
-              <IconButton component="span" onClick={sequenceDown}>
-                <Tooltip title="Previous Sequence" placement="left">
-                  <NavigateBeforeIcon />
-                </Tooltip>
-              </IconButton>
-              <Typography variant="h6">
-                {allJSONData.xref} Sequence {xrefSequenceDisplay} of{" "}
-                {defaultSequence}
-              </Typography>
-              <IconButton component="span" onClick={sequenceUp}>
-                <Tooltip title="Next Sequence" placement="right">
-                  <NavigateNextIcon />
-                </Tooltip>
-              </IconButton>
-            </Grid>
+            <Container>
+              <Grid
+                container
+                wrap="nowrap"
+                spacing={2}
+                style={{ marginLeft: "15%", marginTop: "10px", color: "#273c75" }}
+              >
+                <IconButton component="span" onClick={sequenceDown}>
+                  <Tooltip title="Previous Sequence" placement="left">
+                    <NavigateBeforeIcon />
+                  </Tooltip>
+                </IconButton>
+                <Typography variant="h6">
+                  {allJSONData.xref} Sequence {xrefSequenceDisplay} of{" "}
+                  {defaultSequence}
+                </Typography>
+                <IconButton component="span" onClick={sequenceUp}>
+                  <Tooltip title="Next Sequence" placement="right">
+                    <NavigateNextIcon />
+                  </Tooltip>
+                </IconButton>
+              </Grid>
+            </Container>
           </Container>
 
           <XREFSequenceCard

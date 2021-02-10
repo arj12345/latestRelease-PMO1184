@@ -28,7 +28,7 @@ import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
-import { EBDT_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -208,7 +208,7 @@ export default function SignatureContentCPJ({
   };
 
   const loadWebServiceCall = webServiceURL => {
-    const wsURL = "/PPLSCPJ/rest/" + webServiceURL;
+    const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -236,7 +236,7 @@ export default function SignatureContentCPJ({
   };
 
   const getOQEs = (processType, currentRouting) => {
-    const wsURL = `/PPLSCPJ/rest/getOqe/${processType}/${currentRouting}`;
+    const wsURL = `${MOBILE_ERS_BASE}/getOqe/${processType}/${currentRouting}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -259,7 +259,7 @@ export default function SignatureContentCPJ({
   };
 
   const verifyWelderCountWebService = (welderCount) => {
-    const wsURL = `/PPLSCPJ/rest/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
+    const wsURL = `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";
@@ -296,7 +296,7 @@ export default function SignatureContentCPJ({
   };
 
   const verifyLayerAndWelderCountWebService = (welderCount) => {
-    const wsURL = `/PPLSCPJ/rest/getCurrentWeldLayer/${xref}/${xrefSequence}`;
+    const wsURL = `${MOBILE_ERS_BASE}/getCurrentWeldLayer/${xref}/${xrefSequence}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
     const user = "weblogic";

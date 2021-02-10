@@ -1,6 +1,7 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import scrollToComponent from 'react-scroll-to-component';
+import {MOBILE_ERS_BASE } from "../../Constants";
 
 export default class CommentCPJ {
   constructor(
@@ -39,7 +40,7 @@ export default class CommentCPJ {
     };
     // openLoadingDialog(true);
 
-    const url = "/PPLSCPJ/rest/addComment/" + this.xrefId;
+    const url = MOBILE_ERS_BASE + "/addComment/" + this.xrefId;
     const user = "weblogic";
     const pwd = "welcome1";
 

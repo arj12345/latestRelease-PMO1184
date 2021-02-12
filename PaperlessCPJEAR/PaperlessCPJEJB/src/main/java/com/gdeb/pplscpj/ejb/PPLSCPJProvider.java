@@ -27,6 +27,7 @@ import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCurrentWeldLayerTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
@@ -283,6 +284,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response adminUpdateRework(byte[] body) {
 		AdminUpdateReworkTransaction transaction = new AdminUpdateReworkTransaction(em,sc, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getKafkaCodeForEvent(byte[] body) {
+		GetKafkaCodeForEventTransaction transaction = new GetKafkaCodeForEventTransaction(em,sc, body);
 		
 		return executeTransaction(transaction);
 	}

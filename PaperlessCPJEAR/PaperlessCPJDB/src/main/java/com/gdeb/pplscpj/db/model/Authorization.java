@@ -9,16 +9,13 @@ import javax.persistence.*;
  * 
  */
 @Entity
-@Table(name="\"AUTHORIZATION\"")
+@Table(name="\"AUTHORIZATION\"", schema="PPLSCPJ")
 @NamedQuery(name="Authorization.findAll", query="SELECT a FROM Authorization a")
 public class Authorization implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@EmbeddedId
 	private AuthorizationPK id;
-
-	@Column(name="PROCESS_TYPE")
-	private String processType;
 
 	@Column(name="ROLES_ALLOWED")
 	private String rolesAllowed;
@@ -35,14 +32,6 @@ public class Authorization implements Serializable {
 
 	public void setId(AuthorizationPK id) {
 		this.id = id;
-	}
-
-	public String getProcessType() {
-		return this.processType;
-	}
-
-	public void setProcessType(String processType) {
-		this.processType = processType;
 	}
 
 	public String getRolesAllowed() {

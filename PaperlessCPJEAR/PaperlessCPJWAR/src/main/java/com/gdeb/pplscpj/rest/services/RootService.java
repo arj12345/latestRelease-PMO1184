@@ -46,7 +46,8 @@ public class RootService {
     public static final String GET_SIGNATURES_FOR_REWORK = "/getSignaturesForRework/{xref}/{sequence}";
     public static final String GET_PREVIOUS_SEQUENCE_STATUS = "/getPreviousSeqStatus/{xref}/{sequence}";
     public static final String ADMIN_UPDATE_REWORK = "/adminUpdateRework";
-
+    public static final String GET_KAFKA_CODE_FOR_EVENT = "/getKafkaCodeForEvent";
+    
 	@EJB
 	PPLSCPJLocal resource;
 	
@@ -265,5 +266,12 @@ public class RootService {
 		return resource.adminUpdateRework(body);
 	}
 
+	@POST
+	@Path(GET_KAFKA_CODE_FOR_EVENT)
+	@Produces("application/json")
+	public Response getKafkaCodeForEvent(byte[] body){
+		return resource.getKafkaCodeForEvent(body);
+	}
+	
 }
 

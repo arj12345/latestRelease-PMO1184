@@ -59,4 +59,6 @@ public interface PPLSCPJLocal {
 	Response getPreviousSequenceStatus(String xref, String sequence);
 	
 	Response adminUpdateRework(byte[] body);
+	
+	Response getKafkaCodeForEvent(byte[] body);
 }

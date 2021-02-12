@@ -1,5 +1,6 @@
 import Divider from "@material-ui/core/Divider";
 import Paper from "@material-ui/core/Paper";
+import Box from "@material-ui/core/Box";
 import { makeStyles } from "@material-ui/core/styles";
 import Table from "@material-ui/core/Table";
 import TableBody from "@material-ui/core/TableBody";
@@ -10,25 +11,13 @@ import TableRow from "@material-ui/core/TableRow";
 import Toolbar from "@material-ui/core/Toolbar";
 import Typography from "@material-ui/core/Typography";
 import React from "react";
+import { convertUTCDateToLocalDate, showOQEDetails } from "../helpers/cpjUtils";
 
 const useStyles = makeStyles({
   table: {
     minWidth: 650
   }
 });
-
-const convertUTCDateToLocalDate = date => {
-  const localDate = new Date(
-    date.getTime() + date.getTimezoneOffset() * 60 * 1000
-  );
-
-  const offset = date.getTimezoneOffset() / 60;
-  const hours = date.getHours();
-
-  localDate.setHours(hours + offset);
-
-  return localDate.toLocaleString();
-};
 
 export default function SignaturesTableBySeq({
   tableTitle,
@@ -38,6 +27,31 @@ export default function SignaturesTableBySeq({
   const classes = useStyles();
 
   if (!records) return null;
+  debugger;
+
+  const showSignatureRow = (row, index) => {
+    return (
+      <>
+        <TableRow key={row.signature.dateTime}>
+          <TableCell component="th" scope="row">
+            {index + 1}
+          </TableCell>
+          <TableCell align="left">{row.signature.routingType}</TableCell>
+          <TableCell align="left">{row.signature.signType}</TableCell>
+          <TableCell align="left">{row.signature.username}</TableCell>
+          <TableCell align="left">{row.signature.badge}</TableCell>
+          <TableCell align="left">
+            {convertUTCDateToLocalDate(new Date(row.signature.dateTime))}
+          </TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={6}>
+            <Box margin={1}>{showOQEDetails(row)}</Box>
+          </TableCell>
+        </TableRow>
+      </>
+    );
+  };
 
   return (
     <Paper style={{ marginBottom: "3%", marginLeft: "3%", marginRight: "3%" }}>
@@ -67,23 +81,14 @@ export default function SignaturesTableBySeq({
               <TableCell align="left">Routing</TableCell>
               <TableCell align="left">Sign Type</TableCell>
               <TableCell align="left">User</TableCell>
+              <TableCell align="left">Badge</TableCell>
               <TableCell align="left">Date Signed</TableCell>
               {/* <TableCell align="right">Protein&nbsp;(g)</TableCell> */}
             </TableRow>
           </TableHead>
           <TableBody>
             {records.length > 0 ? (
-              records.map((row, index) => (
-                <TableRow key={row.signature.dateTime}>
-                  <TableCell component="th" scope="row">
-                    {index + 1}
-                  </TableCell>
-                  <TableCell align="left">{row.signature.routingType}</TableCell>
-                  <TableCell align="left">{row.signature.signType}</TableCell>
-                  <TableCell align="left">{row.signature.username}</TableCell>
-                  <TableCell align="left">{convertUTCDateToLocalDate(new Date(row.signature.dateTime))}</TableCell>
-                </TableRow>
-              ))
+              records.map((row, index) => showSignatureRow(row, index))
             ) : (
               <TableRow>
                 <TableCell align="left">No Records Found</TableCell>{" "}

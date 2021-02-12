@@ -10,6 +10,7 @@ import Typography from "@material-ui/core/Typography";
 import Toolbar from "@material-ui/core/Toolbar";
 import Paper from "@material-ui/core/Paper";
 import Divider from "@material-ui/core/Divider";
+import {convertUTCDateToLocalDate} from "../helpers/cpjUtils";
 
 const useStyles = makeStyles({
   table: {
@@ -75,7 +76,7 @@ export default function CommentsTableBySeq({
                   <TableCell align="left">{row.name ? row.name : row.username}</TableCell>
                   <TableCell align="left">{row.badge}</TableCell>
                   <TableCell align="left">{row.dept ? row.dept : row.department}</TableCell>
-                  <TableCell align="left">{row.date ? row.date : row.dateTime}</TableCell>
+                  <TableCell align="left">{row.date ? convertUTCDateToLocalDate(new Date(row.date)) : convertUTCDateToLocalDate(new Date(row.dateTime))}</TableCell>
                 </TableRow>
               ))
             ) : (

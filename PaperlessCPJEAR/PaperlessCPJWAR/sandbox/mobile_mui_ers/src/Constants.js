@@ -1,3 +1,7 @@
+const subdomain = window.location.hostname.split('.')[0]
+const isDev = subdomain === 'localhost' || subdomain.indexOf('-dev') == (subdomain.length - 4)
+const isStage = subdomain.indexOf('-stg') == (subdomain.length - 4);
+
 export const GDEB_ERROR_MESSAGE =
   "GDEB Security has prevented this document from opening.  Try Internet Explorer if using Google Chrome."
 

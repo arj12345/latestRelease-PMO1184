@@ -86,6 +86,11 @@ export default class CPJJoint {
       );
   }
 
+  showResults(response) {
+    console.log("Show results from service call");
+    console.log(response.data);
+  }
+
   getCurrentRoutingFromRoutingsSummaryTable() {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getCurrentRouting/${this.xrefId}/${this.currentXrefSeq}`;
 
@@ -103,36 +108,6 @@ export default class CPJJoint {
       })
       .catch(error => {
         displayErrors(error);
-      });
-  }
-
-  getAllSignatures(sequenceI, setCPJSignaturesBySeq) {
-
-    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
-    const updatedSequence = sequenceI < 10 ? `0${sequenceI.toString()}` : sequenceI.toString();
-    // debugger
-    
-    // const updatedSequence = newSequence.length === 1 ? `0${newSequence}` : newSequence;
-    // debugger
-
-    const url = `${EBDT_BASE}/Mobile_ERS/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
-
-    console.log("Calling:" + url);
-
-    return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
-      .then(response => {
-        setCPJSignaturesBySeq ? setCPJSignaturesBySeq(response.data.data) : null;
-        displaySuccessfulResults(response);
-        // return response.data.data;
-      })
-      .catch(error => {
-        console.log(error);
       });
   }
 
@@ -257,8 +232,112 @@ export default class CPJJoint {
       });
   }
 
-  showResults(response) {
-    console.log("Show results from service call");
-    console.log(response.data);
+  // *** Below functions are used specially for XREF Sequence Viewer. *****//
+
+  //DXC call used specific for XREF Sequence Viewer Section
+  getExtraDetailsInfo_SV_DXCS(sequenceI, setExtraDetailsInformation) {
+    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+    const updatedSequence =
+      sequenceI < 10 ? `0${sequenceI.toString()}` : sequenceI.toString();
+
+    const url = `${EBDT_BASE}/rest/ersso/info/${this.xrefId}?seq=${updatedSequence}`;
+    // const url = `${EBDT_BASE}/rest/ersso/info/${this.xrefId}?seq=999`;  //Use this to test a failure
+ 
+    return axios
+      .get(url, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(response => {
+        // this.showResults(response);
+
+        const responseStatus = response.statusText; //If this DXC Service returns status "OK" then it means success.
+
+        if (responseStatus === "OK") {
+          setExtraDetailsInformation(response.data);
+          // notify(response.statusText, SUCCESS);
+        } else {
+          notify(
+            `ERS Information Service Call Failed - ${response.statusText}`,
+            ERROR
+          );
+          setExtraDetailsInformation(
+            JSON.parse(
+              `{"responseCode": "FAIL", "message": "ERS Information Service Call Failed"}`
+            )
+          );
+        }
+      })
+      .catch(e => {
+        notify(`ERS Information Service Call Failed - ${e.toString()}`, ERROR);
+        setExtraDetailsInformation(
+          JSON.parse(
+            `{"responseCode": "FAIL", "message": "ERS Information Service Call Failed"}`
+          )
+        );
+        // console.log(e);
+      });
+  }
+
+  //Get all CPJ Signatures used specific for XREF Sequence Viewer Section
+  getAllSignatures_SV(sequenceI, setCPJSignaturesBySeq) {
+    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+    const updatedSequence =
+      sequenceI < 10 ? `0${sequenceI.toString()}` : sequenceI.toString();
+
+    // const updatedSequence = newSequence.length === 1 ? `0${newSequence}` : newSequence;
+    // debugger
+
+    const url = `${EBDT_BASE}/Mobile_ERS/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
+
+    console.log("Calling:" + url);
+
+    return axios
+      .get(url, {
+        auth: {
+          username: localServerUser,
+          password: localServerPass
+        }
+      })
+      .then(response => {
+        setCPJSignaturesBySeq
+          ? setCPJSignaturesBySeq(response.data.data)
+          : null;
+        displaySuccessfulResults(response);
+        // return response.data.data;
+      })
+      .catch(error => {
+        console.log(error);
+      });
+  }
+
+  //Get CPJ Routing Summary Records by Seq used specific for XREF Sequence Viewer Section
+  getRoutingsSummaryBySeq_SV(sequenceI, setRoutingSummaryRecords) {
+    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+    const updatedSequence =
+      sequenceI < 10 ? `0${sequenceI.toString()}` : sequenceI.toString();
+
+    const url = `${EBDT_BASE}/Mobile_ERS/rest/getRoutingsSummary/${this.xrefId}/${updatedSequence}`;
+
+    return axios
+      .get(url, {
+        auth: {
+          username: localServerUser,
+          password: localServerPass
+        }
+      })
+      .then(response => {
+        debugger
+        setRoutingSummaryRecords
+          ? setRoutingSummaryRecords(response.data.data)
+          : null;
+        displaySuccessfulResults(response);
+        // return response.data.data;
+      })
+      .catch(error => {
+        console.log(error);
+      });
   }
 }

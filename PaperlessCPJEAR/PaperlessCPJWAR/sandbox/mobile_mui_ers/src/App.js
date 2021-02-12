@@ -79,6 +79,8 @@ class App extends React.Component {
   }
 
   componentDidMount() {
+    // const subdomain = window.location.hostname.split('.')[0]
+    // console.log("SubDomains: " + subdomain)
     this.getUserInformation();
   }
 

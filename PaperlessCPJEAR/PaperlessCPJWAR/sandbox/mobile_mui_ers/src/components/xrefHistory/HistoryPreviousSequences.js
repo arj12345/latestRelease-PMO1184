@@ -13,9 +13,9 @@ import HistoryIcon from "@material-ui/icons/History";
 import NavigateBeforeIcon from "@material-ui/icons/NavigateBefore";
 import NavigateNextIcon from "@material-ui/icons/NavigateNext";
 import React, { useState } from "react";
+import notify, { ERROR } from "../../components/alerts/notifier";
 import CPJJoint from "../customShared/CPJJoint";
 import XREFSequenceCard from "./XREFSequenceCard";
-import notify, { ERROR } from "../../components/alerts/notifier";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -34,11 +34,6 @@ const useStyles = makeStyles(theme => ({
 
 export default function HistoryPreviousSequences({ allJSONData }) {
   const classes = useStyles();
-
-  // const today = new Date();
-  // const dateCreated = today.toDateString();
-  // const timeCreated = today.toLocaleTimeString();
-
   const joint = new CPJJoint(allJSONData.xref);
 
   const [open, setOpen] = useState(false);
@@ -50,12 +45,8 @@ export default function HistoryPreviousSequences({ allJSONData }) {
   );
 
   const [cpjSignaturesBySeq, setCPJSignaturesBySeq] = useState([]);
-
-  // const [userAndBadge, setUserAndBadge] = useState(
-  //   allJSONData.userInfo
-  //     ? `${allJSONData.userInfo.userid} (${allJSONData.userInfo.badge})`
-  //     : "Unknown User"
-  // );
+  const [cpjRoutingsSummaryBySeq, setRoutingSummaryRecords] = useState([]);
+  const [extraDetailsInformation, setExtraDetailsInformation] = useState([]);
 
   const handleClickOpen = (
     userInfo,
@@ -68,60 +59,72 @@ export default function HistoryPreviousSequences({ allJSONData }) {
     // alert("Show me the Money!");
     setOpen(true);
 
-    console.log("Logged in user data.  Could be useful for report?");
-    console.log(userInfo);
+    // console.log("Logged in user data.  Could be useful for report?");
+    // console.log(userInfo);
 
-    console.log("ERS Info, Weld Procedures and ERS Comments only below.");
-    console.log(ersInfo);
-    console.log(ersWeldProcedures);
-    console.log(ersComments);
+    // console.log("ERS Info, Weld Procedures and ERS Comments only below.");
+    // console.log(ersInfo);
+    // console.log(ersWeldProcedures);
+    // console.log(ersComments);
 
-    console.log("*** All CPJ Signatures including all OQEs and Filler OQES");
-    console.log(cpjSignatures);
+    // console.log("*** All CPJ Signatures including all OQEs and Filler OQES");
+    // console.log(cpjSignatures);
 
-    console.log(
-      "*** The Rest of CPJ important stuff like routing summary and CPJ Comments.  Don't use signatures data here since there are no attached OQE values!"
-    );
-    console.log(cpjGatherAllData);
+    // console.log(
+    //   "*** The Rest of CPJ important stuff like routing summary and CPJ Comments.  Don't use signatures data here since there are no attached OQE values!"
+    // );
+    // console.log(cpjGatherAllData);
 
-    console.log("Generate and open up Report Call");
+    // console.log("Generate and open up Report Call");
 
-    joint.getAllSignatures(defaultSequence, setCPJSignaturesBySeq);
+    joint.getAllSignatures_SV(defaultSequence, setCPJSignaturesBySeq);
+    joint.getRoutingsSummaryBySeq_SV(defaultSequence, setRoutingSummaryRecords);
+    joint.getExtraDetailsInfo_SV_DXCS(defaultSequence, setExtraDetailsInformation);
   };
-
+  
   const handleClose = () => {
     setOpen(false);
   };
-
+  
   const sequenceDown = () => {
     const newSequenceDisplay = xrefSequenceDisplay
-      ? parseInt(xrefSequenceDisplay) - 1
-      : null;
-
+    ? parseInt(xrefSequenceDisplay) - 1
+    : null;
+    
     if (newSequenceDisplay < 1) {
       notify("Already on lowest sequence number", ERROR, 2000);
     } else {
       setXREFSequenceDisplay(newSequenceDisplay);
-      joint.getAllSignatures(newSequenceDisplay, setCPJSignaturesBySeq);
-    }
-  };
-
-  const sequenceUp = () => {
-    const newSequenceDisplay = xrefSequenceDisplay
+      joint.getAllSignatures_SV(newSequenceDisplay, setCPJSignaturesBySeq);
+      joint.getRoutingsSummaryBySeq_SV(newSequenceDisplay, setRoutingSummaryRecords);
+      joint.getExtraDetailsInfo_SV_DXCS(
+        newSequenceDisplay,
+        setExtraDetailsInformation
+        );
+      }
+    };
+    
+    const sequenceUp = () => {
+      const newSequenceDisplay = xrefSequenceDisplay
       ? parseInt(xrefSequenceDisplay) + 1
       : null;
-
-    if (newSequenceDisplay > defaultSequence) {
-      notify("Already on highest sequence number", ERROR, 2000);
-    } else {
-      setXREFSequenceDisplay(newSequenceDisplay);
-      joint.getAllSignatures(newSequenceDisplay, setCPJSignaturesBySeq);
-    }
-  };
-
-  // console.log(allJSONData);
-
-  // xref={propsData.xref}
+      
+      if (newSequenceDisplay > defaultSequence) {
+        notify("Already on highest sequence number", ERROR, 2000);
+      } else {
+        setXREFSequenceDisplay(newSequenceDisplay);
+        joint.getAllSignatures_SV(newSequenceDisplay, setCPJSignaturesBySeq);
+        joint.getRoutingsSummaryBySeq_SV(newSequenceDisplay, setRoutingSummaryRecords);
+        joint.getExtraDetailsInfo_SV_DXCS(
+          newSequenceDisplay,
+          setExtraDetailsInformation
+          );
+        }
+      };
+      
+      // console.log(allJSONData);
+      
+      // xref={propsData.xref}
   // xrefSequence={propsData.sequence}
   // userInfo={propsData.userInfo}
   // currentRoutingCPJ={propsData.currentRoutingCPJ}
@@ -169,7 +172,11 @@ export default function HistoryPreviousSequences({ allJSONData }) {
                 container
                 wrap="nowrap"
                 spacing={2}
-                style={{ marginLeft: "15%", marginTop: "10px", color: "#273c75" }}
+                style={{
+                  marginLeft: "15%",
+                  marginTop: "10px",
+                  color: "#273c75"
+                }}
               >
                 <IconButton component="span" onClick={sequenceDown}>
                   <Tooltip title="Previous Sequence" placement="left">
@@ -193,6 +200,8 @@ export default function HistoryPreviousSequences({ allJSONData }) {
             xrefSequenceDisplay={xrefSequenceDisplay}
             allJSONData={allJSONData}
             cpjSignaturesBySeq={cpjSignaturesBySeq}
+            cpjRoutingsSummaryBySeq={cpjRoutingsSummaryBySeq}
+            extraDetailsInformation={extraDetailsInformation}
           />
         </Paper>
       </Dialog>

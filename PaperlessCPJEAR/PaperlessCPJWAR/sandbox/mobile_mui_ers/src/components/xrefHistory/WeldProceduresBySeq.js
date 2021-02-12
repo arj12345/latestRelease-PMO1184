@@ -71,8 +71,8 @@ export default function WeldProceduresBySeq({
                   <TableCell component="th" scope="row">
                     {row.wp_selected}
                   </TableCell>
-                  <TableCell align="right">{row.wp_revision}</TableCell>
                   <TableCell align="right">{row.wp_tech_sht}</TableCell>
+                  <TableCell align="right">{row.wp_revision}</TableCell>
                   <TableCell align="right">{row.wp_consum}</TableCell>
                   <TableCell align="right">{row.wp_proc}</TableCell>
                   <TableCell align="right">{row.wp_pos1}</TableCell>

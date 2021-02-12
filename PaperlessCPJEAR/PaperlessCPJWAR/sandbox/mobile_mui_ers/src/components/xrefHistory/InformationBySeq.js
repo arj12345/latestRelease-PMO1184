@@ -3,6 +3,32 @@ import React from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 
 export default function InformationBySeq({ info }) {
+  // console.log(info.responseCode);
+  // console.log(info.message);
+
+  if (info.responseCode === "FAIL")
+    return (
+      <>
+        <Paper
+          style={{ marginBottom: "3%", marginLeft: "3%", marginRight: "3%" }}
+        >
+          <Toolbar style={{ color: "#130f40" }}>
+            <Typography
+              variant="h6"
+              component="div"
+              style={{ fontStyle: "italic" }}
+            >
+              Information
+            </Typography>
+          </Toolbar>
+          <Divider style={{ backgroundColor: "darkBlue" }} />
+          <Typography variant="h6" style={{ color: "red" }}>
+            {info.message}
+          </Typography>
+        </Paper>
+      </>
+    );
+
   return (
     <>
       <Paper

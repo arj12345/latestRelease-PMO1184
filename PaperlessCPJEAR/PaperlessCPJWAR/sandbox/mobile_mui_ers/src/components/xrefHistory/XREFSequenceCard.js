@@ -8,6 +8,7 @@ import ImportantHeaderInfo from "./ImportantHeaderInfo";
 import InformationBySeq from "./InformationBySeq";
 import SignaturesTableBySeq from "./SignaturesTableBySeq";
 import WeldProceduresBySeq from "./WeldProceduresBySeq";
+import RoutingsSummaryBySeq from "./RoutingsSummaryBySeq";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -27,11 +28,15 @@ const useStyles = makeStyles(theme => ({
 export default function XREFSequenceCard({
   xrefSequenceDisplay,
   allJSONData,
-  cpjSignaturesBySeq
+  cpjSignaturesBySeq,
+  cpjRoutingsSummaryBySeq,
+  extraDetailsInformation
 }) {
   const classes = useStyles();
 
-  const allCPJComments = allJSONData.ebGatherAllData ? allJSONData.ebGatherAllData.comments : [];
+  const allCPJComments = allJSONData.ebGatherAllData
+    ? allJSONData.ebGatherAllData.comments
+    : [];
 
   console.log("CPJ Comments");
   console.log(allCPJComments);
@@ -151,29 +156,15 @@ export default function XREFSequenceCard({
         parseInt(cpjComment.xrefSeq) === parseInt(xrefSequenceDisplay)
     );
 
-    debugger
     const ersCommentsBySeq = allJSONData.comments.filter(
       ersComment =>
-      parseInt(ersComment.sequence) === parseInt(xrefSequenceDisplay)
-      );
-      debugger
-      
-      const allCPJandERSCommentsBySeq = [...cpjCommentsBySeq, ...ersCommentsBySeq];
-      
-      debugger
-    // allCPJandERSCommentsBySeq.push(
-    //   allJSONData.comments.filter(
-    //     ersComment =>
-    //       parseInt(ersComment.sequence) === parseInt(xrefSequenceDisplay)
-    //   )
-    // );
+        parseInt(ersComment.sequence) === parseInt(xrefSequenceDisplay)
+    );
 
-    // allCPJandERSCommentsBySeq.push(
-    //   allCPJComments.filter(
-    //     cpjComment =>
-    //       parseInt(cpjComment.sequence) === parseInt(xrefSequenceDisplay)
-    //   )
-    // );
+    const allCPJandERSCommentsBySeq = [
+      ...cpjCommentsBySeq,
+      ...ersCommentsBySeq
+    ];
 
     return allCPJandERSCommentsBySeq;
   };
@@ -255,8 +246,13 @@ export default function XREFSequenceCard({
             tableHeader=""
             records={allJSONData.weldProcedures}
           />
+          <RoutingsSummaryBySeq
+            tableTitle="Routings Summary"
+            tableHeader=""
+            records={cpjRoutingsSummaryBySeq.filter(routingSummary => routingSummary.activated === "Y")}  //Only grab the routing summary records that have been activated.
+          />
 
-          <InformationBySeq info={allJSONData.Info} />
+          <InformationBySeq info={extraDetailsInformation} />
         </Grid>
       </Paper>
     </>

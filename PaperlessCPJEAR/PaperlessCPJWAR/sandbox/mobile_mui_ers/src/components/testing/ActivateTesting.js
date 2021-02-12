@@ -341,6 +341,57 @@ const ActivateTesting = () => {
       });
   };
 
+  const bodyPayloadKafka = {
+    action: "FIT",
+    signType: "S",
+    signDetails: "Regular",
+    processType: "P2",
+  }
+
+  const testGetKafkaEventCodeService = () => {
+    const axios = require("axios");
+
+    //const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
+
+    const url = "/Mobile_ERS/rest/getKafkaCodeForEvent";
+
+    return axios
+      .post(url, bodyPayloadKafka, {
+        auth: {
+          username: "weblogic",
+          password: "welcome1"
+        }
+      })
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
+  const testKafkaService = () => {
+    const axios = require("axios");
+
+    //http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/{eventcode}/{xref}/{badge}/{xrefSeq}
+
+    const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/1/testxref/153226/01" 
+
+    return axios
+      .post(url, {}, {
+        auth: {
+          username: "weblogic",
+          password: "welcome1"
+        }
+      })
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
   const showResults = response => {
     console.log("Show results from service call");
     console.log(response.data);
@@ -409,6 +460,14 @@ const ActivateTesting = () => {
               <CustomButton
                 text="DXC ConsumableInsert"
                 onClick={() => testConsumableInsert()}
+              />
+              <CustomButton
+                text="Test Kafka Service"
+                onClick={() => testKafkaService()}
+              />
+              <CustomButton
+                text="Test Get Kafka Code From Tables"
+                onClick={() => testGetKafkaEventCodeService()}
               />
             </ButtonGroup>
             <Typography color="error" variant="h6">

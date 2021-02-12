@@ -40,7 +40,7 @@ public class GetKafkaCodeForEventTransaction extends Transaction{
 		String processType = json.getProcessType();
 		
 		Query query = em.createQuery("select a.eventCode from KafkaCode a where a.id.action = :arg1 and a.id.signType = :arg2"
-				+ " and a.id.signDetails = :arg3 and a.processType = :arg4");
+				+ " and a.id.signDetails = :arg3 and a.id.processType = :arg4");
 
 		query.setParameter("arg1", action);
 		query.setParameter("arg2", signType);

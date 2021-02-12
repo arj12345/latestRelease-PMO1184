@@ -438,7 +438,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
             [
                 "LEVEL: " + level,
                 "L/T: " + lt,
-                "MT DELTAY: " + mtDelay,
+                "MT DELAY: " + mtDelay,
                 "NQCNON: " + nqcnon
             ],
             [
@@ -680,7 +680,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     console.log("DATA URL NEW WINDOW")
     //document output
     //doc.save("testPDF" + '_' + dateCreated + '.pdf')
-    doc.output("dataurlnewwindow");
+    doc.output("dataurlnewwindow", { filename: xref + "_report.pdf" });
 };
 
 

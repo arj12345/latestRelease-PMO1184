@@ -375,7 +375,7 @@ const ActivateTesting = () => {
 
     //http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/{eventcode}/{xref}/{badge}/{xrefSeq}
 
-    const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/1/testxref/153226/01" 
+    const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/test/test/test/test" 
 
     return axios
       .post(url, {}, {

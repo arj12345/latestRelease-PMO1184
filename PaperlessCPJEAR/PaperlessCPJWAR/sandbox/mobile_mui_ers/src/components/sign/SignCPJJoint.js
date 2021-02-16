@@ -31,6 +31,36 @@ const getSignAction = signatureType => {
   }
 };
 
+function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevValue) {
+  let techSheetValid = false
+  let techSheetRevValid = false
+  debugger
+
+  for (let j = 0; j < weldProcedures.length; j++) {
+    const validTechSheet = weldProcedures[j].wp_tech_sht
+    const validTechSheetRev = weldProcedures[j].wp_revision
+
+    if (techSheetValue === validTechSheet.trim()) {
+      techSheetValid = true
+    }
+    if (techSheetRevValue === validTechSheetRev.trim()) {
+      techSheetRevValid = true
+    }
+  }
+  if (!techSheetValid) {
+    notify("Tech Sheet is Invalid", ERROR);
+  }
+  if (!techSheetRevValid) {
+    notify("Tech Sheet Rev is Invalid", ERROR);
+  }
+  return (
+    {
+      techSheetValid: techSheetValid,
+      techSheetRevValid: techSheetRevValid
+    }
+  )
+}
+
 export default class SignCPJJoint {
   constructor(
     xrefId,
@@ -73,9 +103,40 @@ export default class SignCPJJoint {
     this.isJointButtWeld = isJointButtWeld;
     this.weldProcedures = weldProcedures;
   }
+
   executeSign() {
+    debugger
+    //if tech sheet required
+    let check1 = true
+
+    let techSheetValue = undefined
+    let techSheetRevValue = undefined
+    for (let i = 0; i < this.cpjSignOQEData.length; i++) {
+      const data = this.cpjSignOQEData[i]
+      if (data.id.name === "TECH_SHEET") {
+        techSheetValue = data.value
+      }
+      if (data.id.name === "TECH_SHEET_REV") {
+        techSheetRevValue = data.value
+      }
+      if (techSheetValue !== undefined && techSheetRevValue !== undefined) {
+        break
+      }
+    }
+
+    if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
+      const techAndRevValid = validateTechSheetAndRev(this.weldProcedures, techSheetValue, techSheetRevValue)
+      if (!techAndRevValid.techSheetValid || !techAndRevValid.techSheetRevValid) {
+        //its invalid, prevent signoff
+        check1 = false
+        //create a pop up telling the user that the tech sheet or rev is invalid
+        //if user is in superusers group, give them an option to override
+      }
+
+    }
+
     //This check is only required when the Joint is a Butt Weld
-    if (this.isJointButtWeld) {
+    if (this.isJointButtWeld && check1) {
       //Now get a list of FILLER TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
       const userEnteredFillerTypes = this.getFillerTypeOQEs(
         this.cpjSignOQEData
@@ -94,11 +155,14 @@ export default class SignCPJJoint {
         // Still need to sign this routing.
         this.executeSignValidated();
       }
-    } else {
+    }
+    else if (check1) {
       //Regular sign without extra validation for Consumable Insert
       this.executeSignValidated();
     }
   }
+
+
 
   executeSignValidated() {
     // alert(this.condition)  //Debug to see the condition that is being passed through
@@ -154,10 +218,10 @@ export default class SignCPJJoint {
         },
         error => {
           displayErrors(error);
-          if(error.response.data.message){
+          if (error.response.data.message) {
             notify(error.response.data.message, ERROR);
           }
-          else{
+          else {
             notify(error.toString(), ERROR);
           }
         }
@@ -304,7 +368,7 @@ export default class SignCPJJoint {
         .catch(e => {
           console.log(e);
         });
-    }else{
+    } else {
       notify("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.", ERROR, 10000)
     }
   }

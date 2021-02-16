@@ -264,14 +264,82 @@ export default class SignCPJJoint {
         }
       })
       .then(res => {
-        this.showResults(res);
-        notify(res.data.status.description, SUCCESS, 10000);
+        if (res.data.success) {
+          this.showResults(res);
+          notify(res.data.status.description, SUCCESS, 10000);
+          //this.getKafkaCode()
+        }
       })
       .catch(e => {
         notify(e.toString(), ERROR);
         console.log(e);
       });
   }
+
+  // getKafkaCode(){
+  //   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
+  //   const user = "weblogic";
+  //   const pwd = "welcome1";
+
+  //   const payload = {
+  //     action: this.routingType,
+  //     signType: this.action,
+  //     signDetails: "Regular",
+  //     processType: this.processType
+  //   };
+
+  //   axios
+  //     .post(url, JSON.stringify(payload), {
+  //       auth: {
+  //         username: user,
+  //         password: pwd
+  //       }
+  //     })
+  //     .then(
+  //       response => {
+
+  //         if (response.data.success) {
+  //           response.data.eventCode;
+  //           this.callKafkaService(eventCode)
+           
+  //         }
+  //       },
+  //       error => {
+  //         notify(error.toString(), ERROR);
+  //         console.log(error);
+  //       }
+  //     );
+
+  // }
+
+  // callKafkaService(eventCode){
+  //   const axios = require("axios");
+
+  //   const xref = this.xrefId;
+
+  //   const badge = this.badge;
+
+  //   const xrefSeq = this.xrefSeq;
+
+  //   //http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/{eventcode}/{xref}/{badge}/{xrefSeq}
+
+  //   const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/" + eventCode + "/" + xref + "/" + badge + "/" + xrefSeq
+
+  //   return axios
+  //     .post(url, {}, {
+  //       auth: {
+  //         username: "weblogic",
+  //         password: "welcome1"
+  //       }
+  //     })
+  //     .then(res => {
+  //       showResults(res);
+  //     })
+  //     .catch(e => {
+  //       console.log(e);
+  //     });
+  // }
+
 
   //This function is meant to help with the Consumable Insert Validation Check on Insert Type validation.
   //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all FILLER_MATERIAL_TYPE and values

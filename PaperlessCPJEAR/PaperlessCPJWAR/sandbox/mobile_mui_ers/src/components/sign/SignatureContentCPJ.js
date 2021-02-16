@@ -668,6 +668,7 @@ export default function SignatureContentCPJ({
       cpjSignFillerData,
       [],  //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
+      openCloseSignDrawer,
       isJointButtWeld,
       weldProcedures
     );
@@ -737,7 +738,6 @@ export default function SignatureContentCPJ({
     }
     else{
       joint.executeSign();
-      openCloseSignDrawer();
    }
   };
 
@@ -862,7 +862,7 @@ export default function SignatureContentCPJ({
         if(materialType && (materialType.trim() === specification || materialType.trim() === materialDesign || materialType.trim() === remarks)){
           if(currentRouting === "FIT"){
               joint.executeSign();
-              openCloseSignDrawer();
+              // openCloseSignDrawer();
           }
           else if(currentRouting === "WELD INT OR FINAL"){
             verifyWeldQuals(userInfo, cpjSignOQEData, joint)
@@ -908,7 +908,7 @@ export default function SignatureContentCPJ({
 
         if(qualified === true){
           joint.executeSign();
-          openCloseSignDrawer();
+          // openCloseSignDrawer();
         }
         else if(qualified === false){
           notify("The welder signing for this xref is not qualified for the recorded technique sheet", ERROR);
@@ -975,7 +975,8 @@ export default function SignatureContentCPJ({
       cpjSignOQEData,
       cpjSignFillerData,
       [],  //Regular Sign, pass in empty array of admin update prevs/kicks
-      handleSubmit
+      handleSubmit,
+      openCloseSignDrawer
     );
 
     // xrefId,
@@ -995,7 +996,7 @@ export default function SignatureContentCPJ({
 
     joint.executeSign();
 
-    openCloseSignDrawer();
+    // openCloseSignDrawer();
 
   };
 

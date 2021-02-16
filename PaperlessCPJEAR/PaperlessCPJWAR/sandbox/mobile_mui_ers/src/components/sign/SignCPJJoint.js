@@ -78,7 +78,8 @@ export default class SignCPJJoint {
     cpjFillerData,
     allAdminUpdatePendingRecords,
     handleSubmit,
-    isJointButtWeld,
+    openCloseSignDrawer,
+    isJointButtWeld,  
     weldProcedures
   ) {
     // console.log(cpjSignOQEData);
@@ -100,6 +101,7 @@ export default class SignCPJJoint {
     this.cpjFillerData = cpjFillerData;
     this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
+    this.openCloseSignDrawer = openCloseSignDrawer;
     this.isJointButtWeld = isJointButtWeld;
     this.weldProcedures = weldProcedures;
   }
@@ -212,6 +214,7 @@ export default class SignCPJJoint {
               response.data.data
             );
             //notify(response.data.message, SUCCESS);
+            this.openCloseSignDrawer();
             this.handleSubmit(this.xrefId);
             displaySuccessfulResults(response);
           }

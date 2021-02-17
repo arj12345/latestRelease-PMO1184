@@ -61,4 +61,6 @@ public interface PPLSCPJLocal {
 	Response adminUpdateRework(byte[] body);
 	
 	Response getKafkaCodeForEvent(byte[] body);
+	
+	Response checkForSuperUser();
 }

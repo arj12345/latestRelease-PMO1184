@@ -21,6 +21,7 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
+import com.gdeb.pplscpj.backend.transaction.CheckForSuperUserTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
@@ -295,6 +296,12 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 
+	@Override
+	public Response checkForSuperUser() {
+		CheckForSuperUserTransaction transaction = new CheckForSuperUserTransaction(em,sc);
+		
+		return executeTransaction(transaction);
+	}
 	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {

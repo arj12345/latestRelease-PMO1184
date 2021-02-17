@@ -47,6 +47,7 @@ public class RootService {
     public static final String GET_PREVIOUS_SEQUENCE_STATUS = "/getPreviousSeqStatus/{xref}/{sequence}";
     public static final String ADMIN_UPDATE_REWORK = "/adminUpdateRework";
     public static final String GET_KAFKA_CODE_FOR_EVENT = "/getKafkaCodeForEvent";
+    public static final String CHECK_FOR_SUPER_USER = "/checkForSuperUser";
     
 	@EJB
 	PPLSCPJLocal resource;
@@ -271,6 +272,13 @@ public class RootService {
 	@Produces("application/json")
 	public Response getKafkaCodeForEvent(byte[] body){
 		return resource.getKafkaCodeForEvent(body);
+	}
+	
+	@GET
+	@Path(CHECK_FOR_SUPER_USER)
+	@Produces("application/json")
+	public Response checkForSuperUser(){
+		return resource.checkForSuperUser();
 	}
 	
 }

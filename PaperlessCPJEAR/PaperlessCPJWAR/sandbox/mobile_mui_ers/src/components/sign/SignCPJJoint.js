@@ -42,10 +42,11 @@ function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevVal
 
     if (techSheetValue === validTechSheet.trim()) {
       techSheetValid = true
+      if (techSheetRevValue === validTechSheetRev.trim()) {
+        techSheetRevValid = true
+      }
     }
-    if (techSheetRevValue === validTechSheetRev.trim()) {
-      techSheetRevValid = true
-    }
+
   }
   if (!techSheetValid) {
     notify("Tech Sheet is Invalid", ERROR);
@@ -79,7 +80,7 @@ export default class SignCPJJoint {
     allAdminUpdatePendingRecords,
     handleSubmit,
     openCloseSignDrawer,
-    isJointButtWeld,  
+    isJointButtWeld,
     weldProcedures
   ) {
     // console.log(cpjSignOQEData);
@@ -301,7 +302,7 @@ export default class SignCPJJoint {
   //         if (response.data.success) {
   //           response.data.eventCode;
   //           this.callKafkaService(eventCode)
-           
+
   //         }
   //       },
   //       error => {

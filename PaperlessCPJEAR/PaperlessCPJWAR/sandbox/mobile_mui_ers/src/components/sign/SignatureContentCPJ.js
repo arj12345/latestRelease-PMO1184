@@ -724,7 +724,7 @@ export default function SignatureContentCPJ({
 
           // Verify all mics, if they all pass, then move on to welder quals
           validateListOfMics(micNumbers, micNumberMaterialMap).then(()=>
-            verifyWeldQuals(userInfo, cpjSignOQEData, joint)
+            verifyWeldQuals(userInfo, cpjSignOQEData, joint, currentRouting, processType)
           )
           .catch(e => {
             console.log(e);
@@ -732,7 +732,7 @@ export default function SignatureContentCPJ({
           
         }
         else{
-          verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+          verifyWeldQuals(userInfo, cpjSignOQEData, joint, currentRouting, processType);
         }
       }
     }
@@ -794,7 +794,7 @@ export default function SignatureContentCPJ({
     }
   }
 
-  const verifyWeldQuals = (userInfo, cpjSignOQEData, joint) =>{
+  const verifyWeldQuals = (userInfo, cpjSignOQEData, joint, currentRouting, processType) =>{
         let welderBadge;
         let welderTechSheet;
         let techSheetRev;
@@ -831,7 +831,7 @@ export default function SignatureContentCPJ({
           ]
         };
 
-        welderQualWebService(bodyPayLoadWelder, joint)
+        welderQualWebService(bodyPayLoadWelder, joint, currentRouting, processType)
   }
 
   const micService = (micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData) =>{
@@ -865,7 +865,7 @@ export default function SignatureContentCPJ({
               // openCloseSignDrawer();
           }
           else if(currentRouting === "WELD INT OR FINAL"){
-            verifyWeldQuals(userInfo, cpjSignOQEData, joint)
+            verifyWeldQuals(userInfo, cpjSignOQEData, joint, currentRouting, processType)
           }
           }
           else{
@@ -887,7 +887,7 @@ export default function SignatureContentCPJ({
     
   }
 
-  const welderQualWebService = (payload, joint) =>{
+  const welderQualWebService = (payload, joint, currentRouting, processType) =>{
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
@@ -912,6 +912,7 @@ export default function SignatureContentCPJ({
         }
         else if(qualified === false){
           notify("The welder signing for this xref is not qualified for the recorded technique sheet", ERROR);
+          //getKafkaCode(currentRouting, processType);
         }
 
       }
@@ -925,6 +926,70 @@ export default function SignatureContentCPJ({
       });
     
   }
+
+  // const getKafkaCode = (currentRouting, processType) =>{
+  //   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
+  //   const user = "weblogic";
+  //   const pwd = "welcome1";
+
+  //   const payload = {
+  //     action: currentRouting,
+  //     signType: "VALIDATION",
+  //     signDetails: "Regular",
+  //     processType: processType
+  //   };
+
+  //   axios
+  //     .post(url, JSON.stringify(payload), {
+  //       auth: {
+  //         username: user,
+  //         password: pwd
+  //       }
+  //     })
+  //     .then(
+  //       response => {
+
+  //         if (response.data.success) {
+  //           response.data.eventCode;
+  //           this.callKafkaService(eventCode)
+           
+  //         }
+  //       },
+  //       error => {
+  //         notify(error.toString(), ERROR);
+  //         console.log(error);
+  //       }
+  //     );
+
+  // }
+
+  // const callKafkaService = (eventCode) =>{
+  //   const axios = require("axios");
+
+  //   const xref = xrefId;
+
+  //   const badge = userInfo.userBadge;
+
+  //   const xrefSeq = xrefSeq;
+
+  //   //http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/{eventcode}/{xref}/{badge}/{xrefSeq}
+
+  //   const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/" + eventCode + "/" + xref + "/" + badge + "/" + xrefSeq
+
+  //   return axios
+  //     .post(url, {}, {
+  //       auth: {
+  //         username: "weblogic",
+  //         password: "welcome1"
+  //       }
+  //     })
+  //     .then(res => {
+  //       showResults(res);
+  //     })
+  //     .catch(e => {
+  //       console.log(e);
+  //     });
+  // }
 
   const executeKickSign = () => {
     const cpjSignOQEData = [];

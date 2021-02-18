@@ -157,6 +157,8 @@ export default function SignatureContentCPJ({
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
 
   const [warningMessages, setWarningMessages] = React.useState([])
+  const [openOverride, setOpenOverride] = React.useState(false)
+  const [continueWithErrors, setContinueWithErrors] = React.useState(false)
 
   const [hideOQEsList, setHideOQEsList] = React.useState(isJointButtWeld ? [] : ["FILLER_MIC", "FILLER_MATERIAL_TYPE", "FILLER_MATERIAL_SIZE"])  //If this is a butt weld then we need to hide or filter out these routings for P2
 
@@ -673,7 +675,13 @@ export default function SignatureContentCPJ({
       handleSubmit,
       openCloseSignDrawer,
       isJointButtWeld,
-      weldProcedures
+      weldProcedures,
+      warningMessages,
+      setWarningMessages,
+      openOverride,
+      setOpenOverride,
+      continueWithErrors,
+      setContinueWithErrors
     );
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
@@ -1047,7 +1055,12 @@ export default function SignatureContentCPJ({
       [],  //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,
-      setWarningMessages
+      warningMessages,
+      setWarningMessages,
+      openOverride,
+      setOpenOverride,
+      continueWithErrors,
+      setContinueWithErrors
     );
 
     // xrefId,

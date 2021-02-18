@@ -37,6 +37,7 @@ function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevVal
   let techSheetValid = false
   let techSheetRevValid = false
   //debugger
+  const warnings = []
 
   for (let j = 0; j < weldProcedures.length; j++) {
     const validTechSheet = weldProcedures[j].wp_tech_sht
@@ -50,16 +51,19 @@ function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevVal
     }
 
   }
-  if (!techSheetValid || !techSheetRevValid) {
+  if (!techSheetValid) {
     //notify("Tech Sheet is Invalid", ERROR);
+    warnings.push("Tech Sheet is Invalid")
   }
-  /*if (!techSheetRevValid) {
+  if (!techSheetRevValid) {
     //notify("Tech Sheet Rev is Invalid", ERROR);
-  }*/
+    warnings.push("Tech Sheet Rev is Invalid")
+  }
   return (
     {
       techSheetValid: techSheetValid,
-      techSheetRevValid: techSheetRevValid
+      techSheetRevValid: techSheetRevValid,
+      warnings: warnings
     }
   )
 }
@@ -141,25 +145,36 @@ export default class SignCPJJoint {
       }
     }
 
+    const superuser = true
+
+
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
       const techAndRevValid = validateTechSheetAndRev(this.weldProcedures, techSheetValue, techSheetRevValue)
       if (!techAndRevValid.techSheetValid || !techAndRevValid.techSheetRevValid) {
-        //its invalid, prevent signoff
-        check1 = false
-        //create a pop up telling the user that the tech sheet or rev is invalid
-        //if user is in superusers group, give them an option to override
+        //if the user is a super user and there are errors 
+        const validationWarnings = techAndRevValid.warnings
+        if (superuser && validationWarnings.length > 0) {
+          //give them the override option
+          //if they choose to continue change check1 to true
+          debugger
+          this.setOpenOverride(true)
+          console.log(this.openOverride)
+          const validationOverride = new override(
+            validationWarnings,
+            this.openOverride,
+            this.setOpenOverride,
+            this.setContinueWithErrors
+          )
+          check1 = continueWithErrors
+        }
+        else {
+          check1 = false
+        }
       }
-
     }
 
-    const superuser = true
 
-    //if the user is a super user and there are errors 
-    if (superuser && warningMessages.length > 0) {
-      //give them the override option
-      //if they choose to continue change check1 to true
 
-    }
 
 
     //This check is only required when the Joint is a Butt Weld

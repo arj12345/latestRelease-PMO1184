@@ -14,38 +14,39 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 
 function formatMessages(messages) {
     let fullMessage = "Invalid Sign:/n"
-    for (let i = 1; i < messages.length; i++) {
+    for (let i = 0; i < messages.length; i++) {
         fullMessage += (messages[i] + "/n")
     }
     fullMessage += "/n Are you sure you want to proceed?"
     return fullMessage
 }
 
-function override(/*open,*/ messages, setProceed) {
+function override(warningMessages, openOverride, setOpenOverride, setContinueWithErrors) {
     debugger
-    const [open, setOpen] = useState(true)
-    const fullMessage = formatMessages(messages)
+    const fullMessage = formatMessages(warningMessages)
 
     const handleClose = () => {
-        setOpen(false)
+        setOpenOverride(false)
     }
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
-        setProceed(true)
+        setContinueWithErrors(true)
         handleClose
     }
 
     const handleNo = () => {
         //Return user to sign drawer
-        setProceed(false)
+        setContinueWithErrors(false)
         handleClose
     }
+
+    setOpenOverride(true)
 
     return (
         <div>
             <Dialog
-                open={open}
+                open={openOverride}
                 onClose={handleClose}
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"

@@ -2,6 +2,7 @@ import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 import override from "../alerts/Override"
+import Override1 from "../alerts/Override1";
 import React from 'react';
 
 const SingleSignOnUser = "EQACPJSign";
@@ -68,6 +69,8 @@ function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevVal
   )
 }
 
+
+
 export default class SignCPJJoint {
   constructor(
     xrefId,
@@ -116,7 +119,7 @@ export default class SignCPJJoint {
     this.handleSubmit = handleSubmit;
     this.openCloseSignDrawer = openCloseSignDrawer;
     this.isJointButtWeld = isJointButtWeld;
-    this.weldProcedures = weldProcedures;
+    this.weldProcedures = weldProcedures ? weldProcedures : [];
     this.warningMessages = warningMessages
     this.setWarningMessages = setWarningMessages
     this.openOverride = openOverride
@@ -158,14 +161,7 @@ export default class SignCPJJoint {
           //if they choose to continue change check1 to true
           debugger
           this.setOpenOverride(true)
-          console.log(this.openOverride)
-          const validationOverride = new override(
-            validationWarnings,
-            this.openOverride,
-            this.setOpenOverride,
-            this.setContinueWithErrors
-          )
-          check1 = continueWithErrors
+          check1 = this.continueWithErrors
         }
         else {
           check1 = false

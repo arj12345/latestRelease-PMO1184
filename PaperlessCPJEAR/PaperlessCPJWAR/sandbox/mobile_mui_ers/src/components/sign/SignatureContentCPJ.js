@@ -30,6 +30,9 @@ import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 import override from "../alerts/Override"
+import Override1 from "../alerts/Override1";
+
+
 const theme = createMuiTheme({});
 theme.overrides = {
   MuiOutlinedInput: {
@@ -162,6 +165,7 @@ export default function SignatureContentCPJ({
   const [warningMessages, setWarningMessages] = React.useState([])
   const [openOverride, setOpenOverride] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
+  const [joint, setJoint] = React.useState()
 
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
@@ -728,6 +732,8 @@ export default function SignatureContentCPJ({
       setContinueWithErrors
     );
 
+    setJoint(joint);
+
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
     if((currentRouting === "FIT"  && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){
 
@@ -1163,6 +1169,7 @@ export default function SignatureContentCPJ({
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,
+      weldProcedures,
       warningMessages,
       setWarningMessages,
       openOverride,
@@ -1284,6 +1291,8 @@ export default function SignatureContentCPJ({
           <DialogActions></DialogActions>
         </Dialog>
       ) : null}
+
+       {openOverride ? ( <Override1 warningMessages={warningMessages} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint}/>) : null}
     </div>
   );
 }

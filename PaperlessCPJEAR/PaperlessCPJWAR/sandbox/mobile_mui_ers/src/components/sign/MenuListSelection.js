@@ -84,7 +84,7 @@ export default function MenuListSelection({ dropdownList, setTextfieldValue }) {
           style: {
             maxHeight: ITEM_HEIGHT * 4.5,
             width: "100%",
-            maxWidth: 250
+            maxWidth: 350
           }
         }}
       >

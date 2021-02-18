@@ -27,16 +27,13 @@ export default function SignaturesTableBySeq({
   const classes = useStyles();
 
   if (!records) return null;
-  debugger;
 
   const showSignatureRow = (row, index) => {
     return (
       <>
         <TableRow key={row.signature.dateTime}>
-          <TableCell component="th" scope="row">
-            {index + 1}
-          </TableCell>
-          <TableCell align="left">{row.signature.routingType}</TableCell>
+          {/* <TableCell align="left">{index + 1}</TableCell> */}
+          <TableCell align="left" style={{color: "#130f40"}}>{index + 1}. {row.signature.routingType}</TableCell>
           <TableCell align="left">{row.signature.signType}</TableCell>
           <TableCell align="left">{row.signature.username}</TableCell>
           <TableCell align="left">{row.signature.badge}</TableCell>
@@ -77,7 +74,7 @@ export default function SignaturesTableBySeq({
         >
           <TableHead>
             <TableRow>
-              <TableCell></TableCell>
+              {/* <TableCell align="left"></TableCell> */}
               <TableCell align="left">Routing</TableCell>
               <TableCell align="left">Sign Type</TableCell>
               <TableCell align="left">User</TableCell>

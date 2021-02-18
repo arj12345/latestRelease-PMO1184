@@ -84,7 +84,12 @@ export default class SignCPJJoint {
     openCloseSignDrawer,
     isJointButtWeld,
     weldProcedures,
-    setWarningMessages
+    warningMessages,
+    setWarningMessages,
+    openOverride,
+    setOpenOverride,
+    continueWithErrors,
+    setContinueWithErrors
   ) {
     // console.log(cpjSignOQEData);
 
@@ -108,7 +113,12 @@ export default class SignCPJJoint {
     this.openCloseSignDrawer = openCloseSignDrawer;
     this.isJointButtWeld = isJointButtWeld;
     this.weldProcedures = weldProcedures;
+    this.warningMessages = warningMessages
     this.setWarningMessages = setWarningMessages
+    this.openOverride = openOverride
+    this.setOpenOverride = setOpenOverride
+    this.continueWithErrors = continueWithErrors
+    this.setContinueWithErrors = setContinueWithErrors
   }
 
   executeSign() {
@@ -141,6 +151,16 @@ export default class SignCPJJoint {
       }
 
     }
+
+    const superuser = true
+
+    //if the user is a super user and there are errors 
+    if (superuser && warningMessages.length > 0) {
+      //give them the override option
+      //if they choose to continue change check1 to true
+
+    }
+
 
     //This check is only required when the Joint is a Butt Weld
     if (this.isJointButtWeld && check1) {

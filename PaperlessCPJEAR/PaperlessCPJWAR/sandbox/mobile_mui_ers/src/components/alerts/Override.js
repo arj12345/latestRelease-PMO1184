@@ -42,8 +42,6 @@ function override(/*open,*/ messages, setProceed) {
         handleClose
     }
 
-
-
     return (
         <div>
             <Dialog

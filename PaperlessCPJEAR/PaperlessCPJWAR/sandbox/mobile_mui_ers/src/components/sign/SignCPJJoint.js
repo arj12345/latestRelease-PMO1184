@@ -1,6 +1,8 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import override from "../alerts/Override"
+import React from 'react';
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -34,7 +36,7 @@ const getSignAction = signatureType => {
 function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevValue) {
   let techSheetValid = false
   let techSheetRevValid = false
-  debugger
+  //debugger
 
   for (let j = 0; j < weldProcedures.length; j++) {
     const validTechSheet = weldProcedures[j].wp_tech_sht
@@ -48,12 +50,12 @@ function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevVal
     }
 
   }
-  if (!techSheetValid) {
-    notify("Tech Sheet is Invalid", ERROR);
+  if (!techSheetValid || !techSheetRevValid) {
+    //notify("Tech Sheet is Invalid", ERROR);
   }
-  if (!techSheetRevValid) {
-    notify("Tech Sheet Rev is Invalid", ERROR);
-  }
+  /*if (!techSheetRevValid) {
+    //notify("Tech Sheet Rev is Invalid", ERROR);
+  }*/
   return (
     {
       techSheetValid: techSheetValid,
@@ -81,7 +83,8 @@ export default class SignCPJJoint {
     handleSubmit,
     openCloseSignDrawer,
     isJointButtWeld,
-    weldProcedures
+    weldProcedures,
+    setWarningMessages
   ) {
     // console.log(cpjSignOQEData);
 
@@ -105,10 +108,11 @@ export default class SignCPJJoint {
     this.openCloseSignDrawer = openCloseSignDrawer;
     this.isJointButtWeld = isJointButtWeld;
     this.weldProcedures = weldProcedures;
+    this.setWarningMessages = setWarningMessages
   }
 
   executeSign() {
-    debugger
+    //debugger
     //if tech sheet required
     let check1 = true
 

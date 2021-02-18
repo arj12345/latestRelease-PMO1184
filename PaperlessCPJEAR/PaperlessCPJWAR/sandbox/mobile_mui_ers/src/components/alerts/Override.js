@@ -1,0 +1,74 @@
+import Snackbar from "@material-ui/core/Snackbar";
+import { makeStyles } from "@material-ui/core/styles";
+import MuiAlert from "@material-ui/lab/Alert";
+import React, { useState } from "react";
+import { INFORMATION, SUCCESS, ERROR } from "./notifier";
+import Check from "@material-ui/icons/Check";
+import { Typography } from "@material-ui/core";
+import Button from '@material-ui/core/Button';
+import Dialog from '@material-ui/core/Dialog';
+import DialogActions from '@material-ui/core/DialogActions';
+import DialogContent from '@material-ui/core/DialogContent';
+import DialogContentText from '@material-ui/core/DialogContentText';
+import DialogTitle from '@material-ui/core/DialogTitle';
+
+function formatMessages(messages) {
+    let fullMessage = "Invalid Sign:/n"
+    for (let i = 1; i < messages.length; i++) {
+        fullMessage += (messages[i] + "/n")
+    }
+    fullMessage += "/n Are you sure you want to proceed?"
+    return fullMessage
+}
+
+function override(open, messages, setProceed) {
+    debugger
+    const [open, setOpen] = useState(open)
+    const fullMessage = formatMessages(messages)
+
+    const handleClose = () => {
+        setOpen(false)
+    }
+
+    const handleYes = () => {
+        //set a variable that lets the user proceed with sign
+        setProceed(true)
+        handleClose
+    }
+
+    const handleNo = () => {
+        //Return user to sign drawer
+        setProceed(false)
+        handleClose
+    }
+
+
+
+    return (
+        <div>
+            <Dialog
+                open={open}
+                onClose={handleClose}
+                aria-labelledby="alert-dialog-title"
+                aria-describedby="alert-dialog-description"
+            >
+                <DialogTitle id="alert-dialog-title">{"Input Validation"}</DialogTitle>
+                <DialogContent>
+                    <DialogContentText id="alert-dialog-description">
+                        {fullMessage}
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleNo} color="primary">
+                        No
+                    </Button>
+                    <Button onClick={handleYes} color="primary" autoFocus>
+                        Yes
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        </div>
+    );
+}
+
+export default override;

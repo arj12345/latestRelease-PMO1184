@@ -21,9 +21,9 @@ function formatMessages(messages) {
     return fullMessage
 }
 
-function override(open, messages, setProceed) {
+function override(/*open,*/ messages, setProceed) {
     debugger
-    const [open, setOpen] = useState(open)
+    const [open, setOpen] = useState(true)
     const fullMessage = formatMessages(messages)
 
     const handleClose = () => {

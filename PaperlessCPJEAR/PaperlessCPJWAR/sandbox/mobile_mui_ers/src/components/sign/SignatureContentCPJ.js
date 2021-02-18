@@ -160,6 +160,8 @@ export default function SignatureContentCPJ({
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
   const [warningMessages, setWarningMessages] = React.useState([])
+  const [openOverride, setOpenOverride] = React.useState(false)
+  const [continueWithErrors, setContinueWithErrors] = React.useState(false)
 
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
@@ -717,7 +719,13 @@ export default function SignatureContentCPJ({
       handleSubmit,
       openCloseSignDrawer,
       isJointButtWeld,
-      weldProcedures
+      weldProcedures,
+      warningMessages,
+      setWarningMessages,
+      openOverride,
+      setOpenOverride,
+      continueWithErrors,
+      setContinueWithErrors
     );
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
@@ -1155,8 +1163,33 @@ export default function SignatureContentCPJ({
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,
+<<<<<<< HEAD
       setWarningMessages
       );
+=======
+      warningMessages,
+      setWarningMessages,
+      openOverride,
+      setOpenOverride,
+      continueWithErrors,
+      setContinueWithErrors
+    );
+
+    // xrefId,
+    // xrefSeq,
+    // signatureType,
+    // routingType,
+    // processType,
+    // condition,
+    // hull,
+    // jointNumber,
+    // comment,
+    // userInfo,
+    // cpjSignOQEData,
+    // cpjFillerData,
+    // allAdminUpdatePendingRecords,
+    // handleSubmit
+>>>>>>> branch 'develop' of https://gitmo.ebnet.gdeb.com/ipde/paperless-cpj.git
 
     joint.executeSign();
   };

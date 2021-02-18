@@ -729,70 +729,70 @@ export default function SignatureContentCPJ({
     );
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
-    // if((currentRouting === "FIT"  && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){
+    if((currentRouting === "FIT"  && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){
 
-    //   console.log(cpjSignFillerData)
+      console.log(cpjSignFillerData)
 
-    //   // If we are on fit, than only one set of MIC #s and materials will exist, for
-    //   // other routings, it will be a list
-    //   //TEST CASE
-    //   //MIC # GN160001-XX
-    //   //material MDSGX or TESTSPECS
-    //   if((currentRouting === "FIT"  && isJointButtWeld) || currentRouting === "WELD INT OR FINAL"){
-    //     let oqe;
-    //     let micNumber;
-    //     let materialType;
+      // If we are on fit, than only one set of MIC #s and materials will exist, for
+      // other routings, it will be a list
+      //TEST CASE
+      //MIC # GN160001-XX
+      //material MDSGX or TESTSPECS
+      if((currentRouting === "FIT"  && isJointButtWeld) || currentRouting === "WELD INT OR FINAL"){
+        let oqe;
+        let micNumber;
+        let materialType;
 
-    //     for (oqe of cpjSignOQEData) {
-    //       if(oqe.id.name === "FILLER_MIC"){
-    //         micNumber = oqe.value;
-    //         console.log("got mic # " + micNumber)
-    //       }
-    //       else if(oqe.id.name === "FILLER_MATERIAL_TYPE"){
-    //         materialType = oqe.value;
-    //         console.log("got material type " + materialType)
-    //       }
-    //     }
+        for (oqe of cpjSignOQEData) {
+          if(oqe.id.name === "FILLER_MIC"){
+            micNumber = oqe.value;
+            console.log("got mic # " + micNumber)
+          }
+          else if(oqe.id.name === "FILLER_MATERIAL_TYPE"){
+            materialType = oqe.value;
+            console.log("got material type " + materialType)
+          }
+        }
 
-    //     micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
-    //   }
-    //   else if(currentRouting === "TACK" || currentRouting === "WELD ROOT"){ //if its TACK or WELD ROOT we need to do weld qual check
-    //      console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
-    //      // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
-    //     if(cpjSignFillerData.length>0 && (cpjSignFillerData[0].fillerMic &&  cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)){
-    //       // loop through filler oqes
-    //       let fillerData;
-    //       let micNumber;
-    //       let materialType;
+        micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
+      }
+      else if(currentRouting === "TACK" || currentRouting === "WELD ROOT"){ //if its TACK or WELD ROOT we need to do weld qual check
+         console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
+         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
+        if(cpjSignFillerData.length>0 && (cpjSignFillerData[0].fillerMic &&  cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)){
+          // loop through filler oqes
+          let fillerData;
+          let micNumber;
+          let materialType;
 
-    //       const micNumbers = []
-    //       let micNumberMaterialMap = new Map();
+          const micNumbers = []
+          let micNumberMaterialMap = new Map();
 
-    //       // Need to verify for each in the list
-    //       for(fillerData of cpjSignFillerData){
-    //         micNumber = fillerData.fillerMic;
-    //         materialType = fillerData.fillerMatType;
-    //         micNumberMaterialMap.set(micNumber, materialType);
-    //         micNumbers.push(micNumber);
-    //       }
+          // Need to verify for each in the list
+          for(fillerData of cpjSignFillerData){
+            micNumber = fillerData.fillerMic;
+            materialType = fillerData.fillerMatType;
+            micNumberMaterialMap.set(micNumber, materialType);
+            micNumbers.push(micNumber);
+          }
 
-    //       // Verify all mics, if they all pass, then move on to welder quals
-    //       validateListOfMics(micNumbers, micNumberMaterialMap).then(()=>
-    //         verifyWeldQuals(userInfo, cpjSignOQEData, joint)
-    //       )
-    //       .catch(e => {
-    //         console.log(e);
-    //       });
+          // Verify all mics, if they all pass, then move on to welder quals
+          validateListOfMics(micNumbers, micNumberMaterialMap).then(()=>
+            verifyWeldQuals(userInfo, cpjSignOQEData, joint)
+          )
+          .catch(e => {
+            console.log(e);
+          });
 
-    //     }
-    //     else{
-    //       verifyWeldQuals(userInfo, cpjSignOQEData, joint);
-    //     }
-    //   }
-    // }
-    // else{
+        }
+        else{
+          verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+        }
+      }
+    }
+    else{
     joint.executeSign();
-    //  }
+     }
   };
 
   const validateListOfMics = (micNumbers, micNumberMaterialMap) => {

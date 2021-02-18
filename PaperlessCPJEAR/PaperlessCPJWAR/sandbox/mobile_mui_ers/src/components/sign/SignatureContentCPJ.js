@@ -1163,10 +1163,6 @@ export default function SignatureContentCPJ({
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,
-<<<<<<< HEAD
-      setWarningMessages
-      );
-=======
       warningMessages,
       setWarningMessages,
       openOverride,
@@ -1189,7 +1185,6 @@ export default function SignatureContentCPJ({
     // cpjFillerData,
     // allAdminUpdatePendingRecords,
     // handleSubmit
->>>>>>> branch 'develop' of https://gitmo.ebnet.gdeb.com/ipde/paperless-cpj.git
 
     joint.executeSign();
   };

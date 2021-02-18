@@ -63,6 +63,16 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			}
 		}
 		
+		//checking for userID
+		if(doesUserHavePermission == false) {
+			for(String role : userRoles) {
+				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+					doesUserHavePermission = true;
+					break;
+				}
+			}
+		}
+		
 		if(doesUserHavePermission == false) {
 			throw new UserAuthException("User does not have permissions to perform an admin update editorial");
 		}

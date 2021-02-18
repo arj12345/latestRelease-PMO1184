@@ -1,6 +1,8 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import override from "../alerts/Override"
+import React from 'react';
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -34,7 +36,8 @@ const getSignAction = signatureType => {
 function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevValue) {
   let techSheetValid = false
   let techSheetRevValid = false
-  debugger
+  //debugger
+  const warnings = []
 
   for (let j = 0; j < weldProcedures.length; j++) {
     const validTechSheet = weldProcedures[j].wp_tech_sht
@@ -49,15 +52,18 @@ function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevVal
 
   }
   if (!techSheetValid) {
-    notify("Tech Sheet is Invalid", ERROR);
+    //notify("Tech Sheet is Invalid", ERROR);
+    warnings.push("Tech Sheet is Invalid")
   }
   if (!techSheetRevValid) {
-    notify("Tech Sheet Rev is Invalid", ERROR);
+    //notify("Tech Sheet Rev is Invalid", ERROR);
+    warnings.push("Tech Sheet Rev is Invalid")
   }
   return (
     {
       techSheetValid: techSheetValid,
-      techSheetRevValid: techSheetRevValid
+      techSheetRevValid: techSheetRevValid,
+      warnings: warnings
     }
   )
 }
@@ -81,7 +87,13 @@ export default class SignCPJJoint {
     handleSubmit,
     openCloseSignDrawer,
     isJointButtWeld,
-    weldProcedures
+    weldProcedures,
+    warningMessages,
+    setWarningMessages,
+    openOverride,
+    setOpenOverride,
+    continueWithErrors,
+    setContinueWithErrors
   ) {
     // console.log(cpjSignOQEData);
 
@@ -105,10 +117,16 @@ export default class SignCPJJoint {
     this.openCloseSignDrawer = openCloseSignDrawer;
     this.isJointButtWeld = isJointButtWeld;
     this.weldProcedures = weldProcedures;
+    this.warningMessages = warningMessages
+    this.setWarningMessages = setWarningMessages
+    this.openOverride = openOverride
+    this.setOpenOverride = setOpenOverride
+    this.continueWithErrors = continueWithErrors
+    this.setContinueWithErrors = setContinueWithErrors
   }
 
   executeSign() {
-    debugger
+    //debugger
     //if tech sheet required
     let check1 = true
 
@@ -127,16 +145,37 @@ export default class SignCPJJoint {
       }
     }
 
+    const superuser = true
+
+
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
       const techAndRevValid = validateTechSheetAndRev(this.weldProcedures, techSheetValue, techSheetRevValue)
       if (!techAndRevValid.techSheetValid || !techAndRevValid.techSheetRevValid) {
-        //its invalid, prevent signoff
-        check1 = false
-        //create a pop up telling the user that the tech sheet or rev is invalid
-        //if user is in superusers group, give them an option to override
+        //if the user is a super user and there are errors 
+        const validationWarnings = techAndRevValid.warnings
+        if (superuser && validationWarnings.length > 0) {
+          //give them the override option
+          //if they choose to continue change check1 to true
+          debugger
+          this.setOpenOverride(true)
+          console.log(this.openOverride)
+          const validationOverride = new override(
+            validationWarnings,
+            this.openOverride,
+            this.setOpenOverride,
+            this.setContinueWithErrors
+          )
+          check1 = continueWithErrors
+        }
+        else {
+          check1 = false
+        }
       }
-
     }
+
+
+
+
 
     //This check is only required when the Joint is a Butt Weld
     if (this.isJointButtWeld && check1) {

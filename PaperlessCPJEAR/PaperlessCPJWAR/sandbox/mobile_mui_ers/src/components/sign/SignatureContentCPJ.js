@@ -29,7 +29,7 @@ import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
-
+import override from "../alerts/Override"
 const theme = createMuiTheme({});
 theme.overrides = {
   MuiOutlinedInput: {
@@ -119,6 +119,12 @@ const useStyles = makeStyles(theme => ({
   cssCheckedRadio: {}
 }));
 
+//Below Constants are used keep names consitent within this component to reduce errors on check.  Used primarily for P2 Special Regular Kick scenarios.
+const WELD_INT_FINAL = "WELD INT OR FINAL";
+const GRADE_A = "GRADE A";
+const KICK_TO_GRADE_A = "KICK_TO_GRADE_A";  //Special condition field for P2 TACK routing only where we state transition to GRADE A if valid. Must match condition in State Transition table.
+const DO_NOT_CLEAR = "DO_NOT_CLEAR";        //Special condition field for P2 WELD INT OR FINAL routing where a kick signature is created but we leave the kicked signatures alone. Must match with value on executeSign service code.
+
 export default function SignatureContentCPJ({
   userInfo,
   ebGatherAllData,
@@ -136,7 +142,6 @@ export default function SignatureContentCPJ({
   weldProcedures,
   isJointButtWeld
 }) {
- 
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
@@ -154,8 +159,15 @@ export default function SignatureContentCPJ({
   const [value, setValue] = React.useState("Sign");
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
+  const [warningMessages, setWarningMessages] = React.useState([])
+  const [openOverride, setOpenOverride] = React.useState(false)
+  const [continueWithErrors, setContinueWithErrors] = React.useState(false)
 
-  const [hideOQEsList, setHideOQEsList] = React.useState(isJointButtWeld ? [] : ["FILLER_MIC", "FILLER_MATERIAL_TYPE", "FILLER_MATERIAL_SIZE"])  //If this is a butt weld then we need to hide or filter out these routings for P2
+  const [hideOQEsList, setHideOQEsList] = React.useState(
+    isJointButtWeld
+      ? []
+      : ["FILLER_MIC", "FILLER_MATERIAL_TYPE", "FILLER_MATERIAL_SIZE"]
+  ); //If this is a butt weld then we need to hide or filter out these routings for P2
 
   const handleDynamicRadioSelections = (name, value) => {
     const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
@@ -189,12 +201,12 @@ export default function SignatureContentCPJ({
   const setAnswerYes = () => {
     setOpenFinalLayer(false);
     executeRegularSign("FINAL_LAYER_YES");
-  }
+  };
 
   const setAnswerNo = () => {
     setOpenFinalLayer(false);
     executeRegularSign();
-  }
+  };
 
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
@@ -258,7 +270,7 @@ export default function SignatureContentCPJ({
       });
   };
 
-  const verifyWelderCountWebService = (welderCount) => {
+  const verifyWelderCountWebService = welderCount => {
     const wsURL = `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
@@ -275,18 +287,20 @@ export default function SignatureContentCPJ({
       .then(response => {
         const res = response.data.data;
 
-
         // If response is N then the welder counts do not match up
-        if(res === "N"){
-          notify("The welder count you entered does not match up with previous entries for this layer.", ERROR);
+        if (res === "N") {
+          notify(
+            "The welder count you entered does not match up with previous entries for this layer.",
+            ERROR
+          );
         }
         // If response is Y then the welder counts do match up, but this IS NOT the final sign for this layer
-        else if(res === "Y"){
+        else if (res === "Y") {
           executeRegularSign();
         }
         // If response is F then the welder counts do match up, and this IS the final sign for this layer
-        else if (res === "F"){
-          setOpenFinalLayer(true)
+        else if (res === "F") {
+          setOpenFinalLayer(true);
         }
       })
       .catch(function(error) {
@@ -295,7 +309,7 @@ export default function SignatureContentCPJ({
       });
   };
 
-  const verifyLayerAndWelderCountWebService = (welderCount) => {
+  const verifyLayerAndWelderCountWebService = welderCount => {
     const wsURL = `${MOBILE_ERS_BASE}/getCurrentWeldLayer/${xref}/${xrefSequence}`;
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
@@ -312,11 +326,13 @@ export default function SignatureContentCPJ({
       .then(response => {
         const res = response.data.data;
 
-        if(currentWeldLayer === res){
-          verifyWelderCountWebService(welderCount)
-        }
-        else{
-          notify("The weld layer you are signing for does not match up with current layer in the database.", ERROR);
+        if (currentWeldLayer === res) {
+          verifyWelderCountWebService(welderCount);
+        } else {
+          notify(
+            "The weld layer you are signing for does not match up with current layer in the database.",
+            ERROR
+          );
         }
       })
       .catch(function(error) {
@@ -382,8 +398,9 @@ export default function SignatureContentCPJ({
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
               {cpjRequiredOQEs.map((oqe, index) =>
-                !oqe.oqe.startsWith("KICKREASON") && ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld) 
-                  ? (
+                !oqe.oqe.startsWith("KICKREASON") &&
+                ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
+                  isJointButtWeld) ? (
                   <Grid key={index} item xs={12}>
                     {oqeFieldMap(oqe, index)}
                   </Grid>
@@ -409,11 +426,10 @@ export default function SignatureContentCPJ({
     let displayOQE = null;
 
     if (oqeRecord.displayType === "TEXTFIELD") {
-
       //Show these OQEs for a butt weld or if NOT a butt weld then hide the WB oqes.
       // if((!isJointButtWeld && !hideOQEsList.includes(oqeRecord.oqe)) || isJointButtWeld) {
-        displayOQE = (
-          <TextField
+      displayOQE = (
+        <TextField
           required
           InputLabelProps={{
             classes: {
@@ -437,11 +453,11 @@ export default function SignatureContentCPJ({
           fullWidth
           variant="outlined"
           // disabled={data.readOnly==='Y' ? true : false}
-          />
-          // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
-          );
-        // }
-        }else if (oqeRecord.displayType === "BOOLEAN") {
+        />
+        // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
+      );
+      // }
+    } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (
         <SignatureRadioButtons
           radioButtons={["Yes", "No"]}
@@ -500,43 +516,68 @@ export default function SignatureContentCPJ({
     return displayOQE;
   };
 
-  const getWelderCount = () =>{
-    let welderCount = ""
+  const getWelderCount = () => {
+    let welderCount = "";
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
 
       if (name === "WELDER_COUNT") {
-
         welderCount = document.getElementById(name).value;
-
       }
     });
 
-    return welderCount
-  }
+    return welderCount;
+  };
 
-  const executeWeldSign = () => {
-      const welderCount = getWelderCount()
+  const gradeARequired = () => {
+    const cpjSignatures = ebGatherAllData.signatures
+      ? ebGatherAllData.signatures
+      : [];
 
-      //verify that current layer in UI is same layer being signed for (in case someone at another computer signs without the other knowing)
-      //verify the welder count and check if it is final layer
-      verifyLayerAndWelderCountWebService(welderCount)
-  }
+    const validGradeASign = cpjSignatures.filter(
+      s =>
+        s.routingType === GRADE_A &&
+        (s.signType === "S" || s.signType === "P") &&
+        s.kicked !== "K"
+    );
 
-  const executeSign = () => {
-    if (signatureType === "Sign"  || signatureType === "Partial") {
-      if(currentRouting === "WELD INT OR FINAL"){
-        executeWeldSign()
-      }
-      else{
-        executeRegularSign();
-      }
-    } else if (signatureType === "Kick") {
-      executeKickSign();
+    if (validGradeASign.length > 0) {
+      console.log("Valid Grade A Sign found");
+      console.log(JSON.stringify(validGradeASign));
+      return true;
+    } else {
+      console.log("No Valid Grade A Signatures found");
+      return false;
     }
   };
 
-  const executeRegularSign = (finalLayer) => {
+  const executeWeldSign = () => {
+    const welderCount = getWelderCount();
+
+    //verify that current layer in UI is same layer being signed for (in case someone at another computer signs without the other knowing)
+    //verify the welder count and check if it is final layer
+    verifyLayerAndWelderCountWebService(welderCount);
+  };
+
+  const executeSign = () => {
+    if (signatureType === "Sign" || signatureType === "Partial") {
+      if (currentRouting === WELD_INT_FINAL) {
+        executeWeldSign();
+      } else {
+        executeRegularSign();
+      }
+    } else if (signatureType === "Kick") {    //Special P2 Kick scenarios need to be handled differently.  
+      if (currentRouting === WELD_INT_FINAL) {
+        executeKickSign(DO_NOT_CLEAR);
+      } else if (currentRouting === "TACK" && gradeARequired()) {
+        executeKickSign(KICK_TO_GRADE_A);
+      } else {
+        executeKickSign();
+      }
+    }
+  };
+
+  const executeRegularSign = finalLayer => {
     const cpjSignOQEData = [];
     const cpjSignFillerData = [];
 
@@ -546,22 +587,24 @@ export default function SignatureContentCPJ({
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
 
-      if (!oqe.oqe.startsWith("KICKREASON") && ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)) {
+      if (
+        !oqe.oqe.startsWith("KICKREASON") &&
+        ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
+          isJointButtWeld)
+      ) {
         let value = "";
         let fillersCollection = [];
-        
-        
+
         //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
         if (oqe.displayType === "BOOLEAN") {
           value = dynamicObjectsArray[name];
 
-          console.log("***** Signing RadioButton " + name + " Value =" +value)
+          console.log("***** Signing RadioButton " + name + " Value =" + value);
 
-          if(value){
-            console.log("Radio Button (BOOLEAN) value was set to " + value)
-          }
-          else {
-            console.log("A valid yes/no was not set properly, default No")
+          if (value) {
+            console.log("Radio Button (BOOLEAN) value was set to " + value);
+          } else {
+            console.log("A valid yes/no was not set properly, default No");
             value = "No";
           }
         } else if (
@@ -573,15 +616,18 @@ export default function SignatureContentCPJ({
         } else if (name === "FILLERS_COLLECTION") {
           fillersCollection = fillersArray;
         } else {
-          value = document.getElementById(oqe.oqe) ? document.getElementById(oqe.oqe).value : "";
+          value = document.getElementById(oqe.oqe)
+            ? document.getElementById(oqe.oqe).value
+            : "";
         }
 
         //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
         // For this case we check that the user selected YES in radio option, if so then set condition.
         if (oqe.condition !== null && oqe.condition !== "NONE") {
-
-          console.log(`Special Condition Found for this routing. Special Condition=${oqe.condition}`)
-          console.log(value)
+          console.log(
+            `Special Condition Found for this routing. Special Condition=${oqe.condition}`
+          );
+          console.log(value);
           if (value === "Yes") {
             specialCondition = oqe.condition;
           }
@@ -591,7 +637,12 @@ export default function SignatureContentCPJ({
         console.log(`Signing ${name}=${value}`);
 
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO PUT NULLS INTO THE DATABASE
-        if (fillersCollection.length > 0 && (fillersCollection[0].FillerMic &&  fillersCollection[0].FillerMatType && fillersCollection[0].FillerMatSize)) {
+        if (
+          fillersCollection.length > 0 &&
+          (fillersCollection[0].FillerMic &&
+            fillersCollection[0].FillerMatType &&
+            fillersCollection[0].FillerMatSize)
+        ) {
           let filler;
           for (filler of fillersCollection) {
             const fillerOqeRecord = {
@@ -622,33 +673,31 @@ export default function SignatureContentCPJ({
     });
 
     // If we are on WELD INT OR FINAL, we need to add the weld layer to the oqes
-    if(currentRouting === "WELD INT OR FINAL"){
+    if (currentRouting === WELD_INT_FINAL) {
       const weldLayerOqeRecord = {
-          id:{
-            name: "WELD_LAYER",
-            signatureId: 0
-          },
-          counter: cpjSignOQEData.length + 1,
-          value: currentWeldLayer
+        id: {
+          name: "WELD_LAYER",
+          signatureId: 0
+        },
+        counter: cpjSignOQEData.length + 1,
+        value: currentWeldLayer
       };
-      cpjSignOQEData.push(weldLayerOqeRecord)
+      cpjSignOQEData.push(weldLayerOqeRecord);
 
-      
-      if(!finalLayer){
-        specialCondition = "FINAL_LAYER_NO"
-      }
-      else{
+      if (!finalLayer) {
+        specialCondition = "FINAL_LAYER_NO";
+      } else {
         const finalLayerOqeRecord = {
-          id:{
+          id: {
             name: "FINAL_LAYER",
             signatureId: 0
           },
           counter: cpjSignOQEData.length + 1,
           value: "Yes"
         };
-        
-        cpjSignOQEData.push(finalLayerOqeRecord)
-        specialCondition = finalLayer
+
+        cpjSignOQEData.push(finalLayerOqeRecord);
+        specialCondition = finalLayer;
       }
     }
 
@@ -666,111 +715,122 @@ export default function SignatureContentCPJ({
       userInfo,
       cpjSignOQEData,
       cpjSignFillerData,
-      [],  //Regular Sign, pass in empty array of admin update prevs/kicks
+      [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,
       isJointButtWeld,
-      weldProcedures
+      weldProcedures,
+      warningMessages,
+      setWarningMessages,
+      openOverride,
+      setOpenOverride,
+      continueWithErrors,
+      setContinueWithErrors
     );
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
-    if((currentRouting === "FIT"  && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){
-      
+    // if((currentRouting === "FIT"  && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){
 
-      console.log(cpjSignFillerData)
+    //   console.log(cpjSignFillerData)
 
-      // If we are on fit, than only one set of MIC #s and materials will exist, for
-      // other routings, it will be a list
-      //TEST CASE
-      //MIC # GN160001-XX
-      //material MDSGX or TESTSPECS
-      if((currentRouting === "FIT"  && isJointButtWeld) || currentRouting === "WELD INT OR FINAL"){
-        let oqe;
-        let micNumber;
-        let materialType;
+    //   // If we are on fit, than only one set of MIC #s and materials will exist, for
+    //   // other routings, it will be a list
+    //   //TEST CASE
+    //   //MIC # GN160001-XX
+    //   //material MDSGX or TESTSPECS
+    //   if((currentRouting === "FIT"  && isJointButtWeld) || currentRouting === "WELD INT OR FINAL"){
+    //     let oqe;
+    //     let micNumber;
+    //     let materialType;
 
-        for (oqe of cpjSignOQEData) {
-          if(oqe.id.name === "FILLER_MIC"){
-            micNumber = oqe.value;
-            console.log("got mic # " + micNumber)
-          }
-          else if(oqe.id.name === "FILLER_MATERIAL_TYPE"){
-            materialType = oqe.value;
-            console.log("got material type " + materialType)
-          }
-        }
+    //     for (oqe of cpjSignOQEData) {
+    //       if(oqe.id.name === "FILLER_MIC"){
+    //         micNumber = oqe.value;
+    //         console.log("got mic # " + micNumber)
+    //       }
+    //       else if(oqe.id.name === "FILLER_MATERIAL_TYPE"){
+    //         materialType = oqe.value;
+    //         console.log("got material type " + materialType)
+    //       }
+    //     }
 
-        micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
-      }   
-      else if(currentRouting === "TACK" || currentRouting === "WELD ROOT"){ //if its TACK or WELD ROOT we need to do weld qual check
-         console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
-         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
-        if(cpjSignFillerData.length>0 && (cpjSignFillerData[0].fillerMic &&  cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)){
-          // loop through filler oqes
-          let fillerData;
-          let micNumber;
-          let materialType;
+    //     micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
+    //   }
+    //   else if(currentRouting === "TACK" || currentRouting === "WELD ROOT"){ //if its TACK or WELD ROOT we need to do weld qual check
+    //      console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
+    //      // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
+    //     if(cpjSignFillerData.length>0 && (cpjSignFillerData[0].fillerMic &&  cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)){
+    //       // loop through filler oqes
+    //       let fillerData;
+    //       let micNumber;
+    //       let materialType;
 
-          const micNumbers = []
-          let micNumberMaterialMap = new Map();
+    //       const micNumbers = []
+    //       let micNumberMaterialMap = new Map();
 
-          // Need to verify for each in the list
-          for(fillerData of cpjSignFillerData){
-            micNumber = fillerData.fillerMic;
-            materialType = fillerData.fillerMatType;
-            micNumberMaterialMap.set(micNumber, materialType);
-            micNumbers.push(micNumber);
-          }
+    //       // Need to verify for each in the list
+    //       for(fillerData of cpjSignFillerData){
+    //         micNumber = fillerData.fillerMic;
+    //         materialType = fillerData.fillerMatType;
+    //         micNumberMaterialMap.set(micNumber, materialType);
+    //         micNumbers.push(micNumber);
+    //       }
 
-          // Verify all mics, if they all pass, then move on to welder quals
-          validateListOfMics(micNumbers, micNumberMaterialMap).then(()=>
-            verifyWeldQuals(userInfo, cpjSignOQEData, joint, currentRouting, processType)
-          )
-          .catch(e => {
-            console.log(e);
-          });
-          
-        }
-        else{
-          verifyWeldQuals(userInfo, cpjSignOQEData, joint, currentRouting, processType);
-        }
-      }
-    }
-    else{
-      joint.executeSign();
-   }
+    //       // Verify all mics, if they all pass, then move on to welder quals
+    //       validateListOfMics(micNumbers, micNumberMaterialMap).then(()=>
+    //         verifyWeldQuals(userInfo, cpjSignOQEData, joint)
+    //       )
+    //       .catch(e => {
+    //         console.log(e);
+    //       });
+
+    //     }
+    //     else{
+    //       verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+    //     }
+    //   }
+    // }
+    // else{
+    joint.executeSign();
+    //  }
   };
 
+  const validateListOfMics = (micNumbers, micNumberMaterialMap) => {
+    const user = "EQACPJSign";
 
-  
-  const validateListOfMics = (micNumbers, micNumberMaterialMap) =>{
-     const user = "EQACPJSign"
-
-     const pwd = "LDAP?test1"
+    const pwd = "LDAP?test1";
 
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
-    const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
- 
-    const arrayOfPromises = micNumbers.map((micNumber) => fetchAndCheckMic(micNumber));
+    const fetchAndCheckMic = micNumber =>
+      axios
+        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber, {
+          auth: { username: user, password: pwd }
+        })
+        .then(response =>
+          checkForError(response, micNumber, micNumberMaterialMap)
+        );
+
+    const arrayOfPromises = micNumbers.map(micNumber =>
+      fetchAndCheckMic(micNumber)
+    );
 
     //Promise.all takes an array of promises as input, and then returns a single Promise as output.
     //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
-    return Promise.all(arrayOfPromises).then(() => {
-      //If all MICS existed in MQS and all materials matched, then we want to return this as a resolved promise,
-      //So that the next chunk of code will move on to the welder qualification
-      return Promise.resolve();
-    }
-    )
-    .catch(e => {
-      console.log(e);
-      return Promise.reject()
-    });
-}
+    return Promise.all(arrayOfPromises)
+      .then(() => {
+        //If all MICS existed in MQS and all materials matched, then we want to return this as a resolved promise,
+        //So that the next chunk of code will move on to the welder qualification
+        return Promise.resolve();
+      })
+      .catch(e => {
+        console.log(e);
+        return Promise.reject();
+      });
+  };
 
-  const checkForError = (response, micNumber, micNumberMaterialMap) =>{
-    
+  const checkForError = (response, micNumber, micNumberMaterialMap) => {
     //console.log(response.data.status.status);
-    if(response.data.status.status === "Success"){
+    if (response.data.status.status === "Success") {
       // Get the material for the mic number
       const materialType = micNumberMaterialMap.get(micNumber);
 
@@ -780,77 +840,94 @@ export default function SignatureContentCPJ({
       //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
       const remarks = res.data.materialnamedata.remarks;
 
-      if(materialType && (materialType.trim() === specification || materialType.trim() === materialDesign || materialType.trim() === remarks)){
-        return Promise.resolve()
+      if (
+        materialType &&
+        (materialType.trim() === specification ||
+          materialType.trim() === materialDesign ||
+          materialType.trim() === remarks)
+      ) {
+        return Promise.resolve();
+      } else {
+        notify(
+          "The material " +
+            materialType +
+            " for the MIC Number: " +
+            micNumber +
+            " does not match the material in MQS",
+          ERROR
+        );
+        return Promise.reject(micNumber);
       }
-      else{
-        notify("The material " + materialType + " for the MIC Number: "+ micNumber +" does not match the material in MQS", ERROR);
-        return Promise.reject(micNumber)
-      }
-    }
-    else if(response.data.status.status === "Failed"){
+    } else if (response.data.status.status === "Failed") {
       notify("The MIC Number: " + micNumber + " does not exist in MQS", ERROR);
-      return Promise.reject(micNumber)
+      return Promise.reject(micNumber);
     }
-  }
+  };
 
-  const verifyWeldQuals = (userInfo, cpjSignOQEData, joint, currentRouting, processType) =>{
-        let welderBadge;
-        let welderTechSheet;
-        let techSheetRev;
+  const verifyWeldQuals = (userInfo, cpjSignOQEData, joint) => {
+    let welderBadge;
+    let welderTechSheet;
+    let techSheetRev;
 
-        //HARDCODED FOR TESTING PURPOSES
-        welderBadge = "070337"; //userInfo.badge;
-        let hullTest = "071";
-        let jointNumberTest = "VNP2-2BMR9";
+    //HARDCODED FOR TESTING PURPOSES
+    welderBadge = "070337"; //userInfo.badge;
+    let hullTest = "071";
+    let jointNumberTest = "VNP2-2BMR9";
 
-        console.log("Welder badge is " + welderBadge)
+    console.log("Welder badge is " + welderBadge);
 
-        let oqe;
+    let oqe;
 
-        for (oqe of cpjSignOQEData) {
-          if(oqe.id.name === "TECH_SHEET"){
-            welderTechSheet = oqe.value;
-            console.log("Got Tech Sheet " + welderTechSheet)
-          }
-          else if(oqe.id.name === "TECH_SHEET_REV"){
-            techSheetRev = oqe.value;
-            console.log("Got Tech Sheet Rev " + techSheetRev)
-          }
+    for (oqe of cpjSignOQEData) {
+      if (oqe.id.name === "TECH_SHEET") {
+        welderTechSheet = oqe.value;
+        console.log("Got Tech Sheet " + welderTechSheet);
+      } else if (oqe.id.name === "TECH_SHEET_REV") {
+        techSheetRev = oqe.value;
+        console.log("Got Tech Sheet Rev " + techSheetRev);
+      }
+    }
+
+    const bodyPayLoadWelder = {
+      weldqualinputlist: [
+        {
+          welderbadge: welderBadge,
+          weldtechniquesheet: welderTechSheet,
+          weldrevision: techSheetRev,
+          ship: hullTest,
+          joint: jointNumberTest
         }
+      ]
+    };
 
-        const bodyPayLoadWelder = {
-          weldqualinputlist: [
-            {
-              welderbadge: welderBadge,
-              weldtechniquesheet: welderTechSheet,
-              weldrevision: techSheetRev,
-              ship: hullTest,
-              joint: jointNumberTest
-            }
-          ]
-        };
+    welderQualWebService(bodyPayLoadWelder, joint);
+  };
 
-        welderQualWebService(bodyPayLoadWelder, joint, currentRouting, processType)
-  }
-
-  const micService = (micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData) =>{
+  const micService = (
+    micNumber,
+    materialType,
+    joint,
+    currentRouting,
+    userInfo,
+    cpjSignOQEData
+  ) => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
 
-    const user = "EQACPJSign"
+    const user = "EQACPJSign";
 
-    const pwd = "LDAP?test1"
+    const pwd = "LDAP?test1";
 
     return axios
       .get(url, {
         auth: {
           username: user,
           password: pwd
-        }})
+        }
+      })
       .then(res => {
-        if(res.data.status.status === "Success"){
+        if (res.data.status.status === "Success") {
           //check material type matches and that mic # exists
           //if fit also executeSign and close sign drawer, if any other routing proceed to weld qual check
           const materialDesign = res.data.materialnamedata.materialdesign;
@@ -859,75 +936,90 @@ export default function SignatureContentCPJ({
           //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
           const remarks = res.data.materialnamedata.remarks;
 
-        if(materialType && (materialType.trim() === specification || materialType.trim() === materialDesign || materialType.trim() === remarks)){
-          if(currentRouting === "FIT"){
+          if (
+            materialType &&
+            (materialType.trim() === specification ||
+              materialType.trim() === materialDesign ||
+              materialType.trim() === remarks)
+          ) {
+            if (currentRouting === "FIT") {
               joint.executeSign();
               // openCloseSignDrawer();
-          }
-          else if(currentRouting === "WELD INT OR FINAL"){
-            verifyWeldQuals(userInfo, cpjSignOQEData, joint, currentRouting, processType)
-          }
-          }
-          else{
+            } else if (currentRouting === WELD_INT_FINAL) {
+              verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+            }
+          } else {
             //NOTIFY THAT MATERIAL DOES NOT MATCH
-            notify("The material " + materialType + " for the MIC Number: "+ micNumber +" does not match the material in MQS", ERROR);
+            notify(
+              "The material " +
+                materialType +
+                " for the MIC Number: " +
+                micNumber +
+                " does not match the material in MQS",
+              ERROR
+            );
             //setIsMicValid(false);
           }
-        }
-        else if(res.data.status.status === "Failed"){
-          notify("The MIC Number: "+ micNumber +" does not exist in MQS", ERROR);
+        } else if (res.data.status.status === "Failed") {
+          notify(
+            "The MIC Number: " + micNumber + " does not exist in MQS",
+            ERROR
+          );
           //setIsMicValid(false);
         }
       })
       .catch(e => {
         // NOTIFY THAT MIC NUMBER DOES NOT EXIST
-        notify("An error occured while attempting to verify the MIC number: " + micNumber + " in MQS", ERROR);
+        notify(
+          "An error occured while attempting to verify the MIC number: " +
+            micNumber +
+            " in MQS",
+          ERROR
+        );
         console.log(e);
       });
-    
-  }
+  };
 
-  const welderQualWebService = (payload, joint, currentRouting, processType) =>{
+  const welderQualWebService = (payload, joint) => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
-    const user = "EQACPJSign"
+    const user = "EQACPJSign";
 
-    const pwd = "LDAP?test1"
+    const pwd = "LDAP?test1";
 
     return axios
       .post(url, payload, {
         auth: {
           username: user,
           password: pwd
-        }})
+        }
+      })
       .then(res => {
-        if(res.data.status.status === "Success"){
-        const qualified = res.data.weldqualoutputlist[0].isqualified;
+        if (res.data.status.status === "Success") {
+          const qualified = res.data.weldqualoutputlist[0].isqualified;
 
-        if(qualified === true){
-          joint.executeSign();
-          // openCloseSignDrawer();
+          if (qualified === true) {
+            joint.executeSign();
+            // openCloseSignDrawer();
+          } else if (qualified === false) {
+            notify(
+              "The welder signing for this xref is not qualified for the recorded technique sheet",
+              ERROR
+            );
+          }
+        } else if (res.data.status.status === "Failed") {
+          notify(res.data.status.description, ERROR);
         }
-        else if(qualified === false){
-          notify("The welder signing for this xref is not qualified for the recorded technique sheet", ERROR);
-          //getKafkaCode(currentRouting, processType);
-        }
-
-      }
-      else if(res.data.status.status === "Failed"){
-        notify(res.data.status.description, ERROR);
-      }
-    })
+      })
       .catch(e => {
         notify(error.toString(), ERROR);
         console.log(e);
       });
-    
-  }
+  };
 
-  // const getKafkaCode = (currentRouting, processType) =>{
+   // const getKafkaCode = (currentRouting, processType) =>{
   //   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
   //   const user = "weblogic";
   //   const pwd = "welcome1";
@@ -952,7 +1044,7 @@ export default function SignatureContentCPJ({
   //         if (response.data.success) {
   //           response.data.eventCode;
   //           this.callKafkaService(eventCode)
-           
+
   //         }
   //       },
   //       error => {
@@ -991,10 +1083,11 @@ export default function SignatureContentCPJ({
   //     });
   // }
 
-  const executeKickSign = () => {
+
+  const executeKickSign = condition => {
     const cpjSignOQEData = [];
     const cpjSignFillerData = [];
-    const specialCondition = "NONE";
+    let specialCondition = condition ? condition : "NONE";
 
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
@@ -1003,10 +1096,38 @@ export default function SignatureContentCPJ({
         let value = "";
         let fillersCollection = [];
 
-        value = document.getElementById(oqe.oqe).value;
+        //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
+        if (oqe.displayType === "BOOLEAN") {
+          value = dynamicObjectsArray[name];
+
+          console.log("***** Signing RadioButton " + name + " Value =" + value);
+
+          if (value) {
+            console.log("Radio Button (BOOLEAN) value was set to " + value);
+          } else {
+            console.log("A valid yes/no was not set properly, default No");
+            value = "No";
+          }
+        } else {
+          value = document.getElementById(oqe.oqe)
+            ? document.getElementById(oqe.oqe).value
+            : "";
+        }
 
         value ? value : (value = " "); //Value cannot be null when inserted into the table.
         console.log(`Signing ${name}=${value}`);
+
+        //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
+        // For this case we check that the user selected YES in radio option, if so then set condition.
+        if (oqe.condition !== null && oqe.condition !== "NONE") {
+          console.log(
+            `Special Condition Found for this routing. Special Condition=${oqe.condition}`
+          );
+          console.log(value);
+          if (value === "Yes") {
+            specialCondition = oqe.condition;
+          }
+        }
 
         const oqeRecord = {
           id: {
@@ -1039,9 +1160,15 @@ export default function SignatureContentCPJ({
       userInfo,
       cpjSignOQEData,
       cpjSignFillerData,
-      [],  //Regular Sign, pass in empty array of admin update prevs/kicks
+      [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
-      openCloseSignDrawer
+      openCloseSignDrawer,
+      warningMessages,
+      setWarningMessages,
+      openOverride,
+      setOpenOverride,
+      continueWithErrors,
+      setContinueWithErrors
     );
 
     // xrefId,
@@ -1060,22 +1187,17 @@ export default function SignatureContentCPJ({
     // handleSubmit
 
     joint.executeSign();
-
-    // openCloseSignDrawer();
-
   };
 
-  const checkForWeldIntOrFinal = () =>{
-
-    if(currentRouting === "WELD INT OR FINAL"){
-      return(
+  const checkForWeldIntOrFinal = () => {
+    if (currentRouting === WELD_INT_FINAL) {
+      return (
         <Typography variant="body1" className={classes.signHeader}>
           {"CURRENT WELD LAYER: " + currentWeldLayer}
         </Typography>
       );
     }
-
-  }
+  };
 
   //Gets the proper Textfield based on sign or partial radio selection.
   //Comments are required for Partial Signs but not for Full Signs.
@@ -1137,15 +1259,14 @@ export default function SignatureContentCPJ({
         <Typography variant="h6" className={classes.signHeader}>
           {currentRouting}
         </Typography>
-        
+
         {checkForWeldIntOrFinal()}
 
         {getOQESignForm()}
         {/* <SignFillers fillersArray = {fillersArray} setFillersArray = {setFillersArray}/> */}
       </Container>
-{/* <FinalLayerDialog yesFunction={() => setAnswerYes()} noFunction={() => setAnswerNo()}/> */}
+      {/* <FinalLayerDialog yesFunction={() => setAnswerYes()} noFunction={() => setAnswerNo()}/> */}
       {openFinalLayer === true ? (
-        
         <Dialog
           open={openFinalLayer}
           //onClose={handleClose}
@@ -1156,19 +1277,13 @@ export default function SignatureContentCPJ({
             Is this the final weld layer?
           </DialogTitle>
           <DialogContent className={classes.root}>
-
             <CustomButton text="Yes" onClick={() => setAnswerYes()} />
 
             <CustomButton text="No" onClick={() => setAnswerNo()} />
-
           </DialogContent>
-          <DialogActions>
-
-          </DialogActions>
+          <DialogActions></DialogActions>
         </Dialog>
-          
-          ) 
-      : null}
+      ) : null}
     </div>
   );
 }

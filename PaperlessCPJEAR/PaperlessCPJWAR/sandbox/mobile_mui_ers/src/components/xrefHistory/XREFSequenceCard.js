@@ -38,75 +38,19 @@ export default function XREFSequenceCard({
     ? allJSONData.ebGatherAllData.comments
     : [];
 
-  console.log("CPJ Comments");
-  console.log(allCPJComments);
+  // console.log("CPJ Comments");
+  // console.log(allCPJComments);
 
-  console.log("Current Displayed sequence Number");
-  console.log(xrefSequenceDisplay);
+  // console.log("Current Displayed sequence Number");
+  // console.log(xrefSequenceDisplay);
 
-  console.log("CPJ Signatures");
-  console.log(cpjSignaturesBySeq);
+  // console.log("CPJ Signatures");
+  // console.log(cpjSignaturesBySeq);
 
   const showSignatures = () => {
     const signaturesSection = [];
 
     let newCounter = 0;
-
-    // {
-    //   "success": true,
-    //   "message": "Transaction completed successfully.",
-    //   "data": [
-    //     {
-    //       "signature": {
-    //         "id": 28,
-    //         "badge": "908044",
-    //         "comments": null,
-    //         "dateTime": "2021-02-05T10:44:48Z",
-    //         "routingType": "REFIT",
-    //         "xrefSeq": "05",
-    //         "signType": "S",
-    //         "username": "eqacpjsign",
-    //         "xrefId": "9BP6Y",
-    //         "changeNumber": 1,
-    //         "modifiedTime": null,
-    //         "adminSignType": null,
-    //         "pending": null,
-    //         "correctiveSignerId": null,
-    //         "correctiveSignerBadge": null,
-    //         "kicked": null,
-    //         "subRoute": null
-    //       },
-    //       "oqes": [
-    //         {
-    //           "id": {
-    //             "name": "IS_THIS_REFIT",
-    //             "signatureId": 28,
-    //             "_persistence_fetchGroup": null
-    //           },
-    //           "counter": 0,
-    //           "value": "Yes"
-    //         },
-    //         {
-    //           "id": {
-    //             "name": "5X_VT_PERF_MEMBER1",
-    //             "signatureId": 28,
-    //             "_persistence_fetchGroup": null
-    //           },
-    //           "counter": 1,
-    //           "value": "Yes"
-    //         },
-    //         {
-    //           "id": {
-    //             "name": "5X_VT_PERF_MEMBER2",
-    //             "signatureId": 28,
-    //             "_persistence_fetchGroup": null
-    //           },
-    //           "counter": 2,
-    //           "value": "Yes"
-    //         }
-    //       ],
-    //       "fillers": []
-    //     },
 
     if (cpjSignaturesBySeq) {
       console.log(cpjSignaturesBySeq);
@@ -224,7 +168,7 @@ export default function XREFSequenceCard({
           <ImportantHeaderInfo
             userInfo={allJSONData.userInfo}
             xref={allJSONData.xref}
-            sequence={allJSONData.sequence}
+            sequence={xrefSequenceDisplay}  //Needs to show the currently selected sequence in viewer
             joint={allJSONData.jointNum}
             hull={allJSONData.hull}
             drawing={allJSONData.drawing}

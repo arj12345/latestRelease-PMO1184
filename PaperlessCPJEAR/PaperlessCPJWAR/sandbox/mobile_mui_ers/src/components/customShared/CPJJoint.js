@@ -94,8 +94,6 @@ export default class CPJJoint {
   getCurrentRoutingFromRoutingsSummaryTable() {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getCurrentRouting/${this.xrefId}/${this.currentXrefSeq}`;
 
-    console.log(url);
-
     return axios
       .get(url, {
         auth: {
@@ -114,7 +112,7 @@ export default class CPJJoint {
   getPendingSignatures(setPendingSignatures, setValidate, setLoading, setOpen) {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getPendingSignatures/${this.xrefId}/${this.currentXrefSeq}`;
 
-    console.log(`Calling ${url}`);
+    // console.log(`Calling ${url}`);
 
     return axios
       .get(url, {
@@ -197,7 +195,7 @@ export default class CPJJoint {
   }
 
   updateWeldProcedures_DXCS() {
-    console.log(`XREF ${this.xrefId}  Sequence: ${this.currentXrefSeq}`);
+    // console.log(`XREF ${this.xrefId}  Sequence: ${this.currentXrefSeq}`);
 
     const url = EBDT_BASE + "/rest/cpj/weldproc";
 
@@ -224,6 +222,7 @@ export default class CPJJoint {
           notify(res.data.status.description, ERROR);
         } else {
           notify(res.data.status.description, SUCCESS);
+          this.handleSubmit(this.xrefId);
         }
       })
       .catch(e => {
@@ -291,8 +290,6 @@ export default class CPJJoint {
     // debugger
 
     const url = `${EBDT_BASE}/Mobile_ERS/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
-
-    console.log("Calling:" + url);
 
     return axios
       .get(url, {

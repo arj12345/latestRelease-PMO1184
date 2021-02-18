@@ -640,8 +640,9 @@ public class ExecuteSignTransaction extends Transaction {
 		em.merge(currentRouting);
 
 		// If we are signing for FINAL NDT we do not need to update the next routing
-		// since there isn't one
-		if (!routingType.equals("FINAL NDT")) {
+		// since there isn't one.  The exception is if we are kicking the FINAL NDT for P2.  In this case 
+		// we go to UNSAT CORRECTED routing
+		if (!routingType.equals("FINAL NDT") || (routingType.equals("FINAL NDT") && signType.equals("K"))) {
 			Query queryForNextRouting = em.createQuery(
 					"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
 

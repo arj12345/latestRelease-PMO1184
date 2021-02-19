@@ -8,7 +8,9 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { domainToASCII } from "url";
 
-function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails) {
+function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures,  allCPJRoutingsSummary) {
+
+    debugger
     //const [jsonComments, setCommentsJSON] = React.useState(null);
     //const [jsonERSData, setJsonERSData] = React.useState(null);
 

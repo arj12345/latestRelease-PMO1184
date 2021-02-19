@@ -231,6 +231,46 @@ export default class CPJJoint {
       });
   }
 
+  // *** Below functions are used specially for PDF Report. *****//
+  getAllCPJSignatures(setAllCPJSignatures) {
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getSignatures/${this.xrefId}`;
+
+    return axios
+      .get(url, {
+        auth: {
+          username: localServerUser,
+          password: localServerPass
+        }
+      })
+      .then(response => {
+        displaySuccessfulResults(response);
+        setAllCPJSignatures(response.data.data)
+      })
+      .catch(error => {
+        displayErrors(error);
+      });
+  }
+
+  getAllCPJRoutingsSummary(setAllCPJRoutingsSummary) {
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getRoutingsSummary/${this.xrefId}`;
+
+    return axios
+      .get(url, {
+        auth: {
+          username: localServerUser,
+          password: localServerPass
+        }
+      })
+      .then(response => {
+        displaySuccessfulResults(response);
+        setAllCPJRoutingsSummary(response.data.data);
+      })
+      .catch(error => {
+        displayErrors(error);
+      });
+  }
+
+
   // *** Below functions are used specially for XREF Sequence Viewer. *****//
 
   //DXC call used specific for XREF Sequence Viewer Section

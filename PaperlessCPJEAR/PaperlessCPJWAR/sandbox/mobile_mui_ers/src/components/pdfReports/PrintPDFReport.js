@@ -5,7 +5,7 @@ import PrintIcon from "@material-ui/icons/Print";
 import GeneratePDF from "./GeneratePDF";
 import Tooltip from "@material-ui/core/Tooltip";
 import notify, { ERROR } from "../../components/alerts/notifier";
-
+import CPJJoint from "../customShared/CPJJoint";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -36,7 +36,9 @@ const handleClickOpen = (
   sequence,
   xref,
   nextJob,
-  extraDetails
+  extraDetails,
+  allCPJSignatures,
+  allCPJRoutingsSummary,
 ) => {
   // alert("Show me the Money!");
   //notify("Error tests", ERROR)
@@ -66,10 +68,19 @@ const handleClickOpen = (
 
 
   console.log("Generate and open up Report Call");
-  if (!extraDetails) {
+  if(!allCPJSignatures  || !allCPJRoutingsSummary){
+    notify("The CPJ Signatures and CPJ Routings Summary Data is not ready.", ERROR);
+  }
+  else if (!extraDetails) {
     notify("Error with Extra Details", ERROR)
   }
   else {
+//  debugger
+//  console.log("****** ALL CPJ Signatures  ******")
+//  console.log(allCPJSignatures)
+//  console.log("****** ALL CPJ Routings Summary  ******")
+//  console.log(allCPJRoutingsSummary)
+
     GeneratePDF(
       userInfo,
       ersInfo,
@@ -84,7 +95,9 @@ const handleClickOpen = (
       sequence,
       xref,
       nextJob,
-      extraDetails
+      extraDetails,
+      allCPJSignatures,
+      allCPJRoutingsSummary
     );
     // <CPJ_ReportPDF/>
   }
@@ -93,6 +106,14 @@ const handleClickOpen = (
 export default function PrintPDFReport({ allJSONData }) {
   const classes = useStyles();
 
+  const [allCPJSignatures, setAllCPJSignatures] = React.useState();
+  const [allCPJRoutingsSummary, setAllCPJRoutingsSummary] = React.useState();
+
+  React.useEffect(() => {
+    const joint = new CPJJoint(allJSONData.xref);
+    joint.getAllCPJSignatures(setAllCPJSignatures);
+    joint.getAllCPJRoutingsSummary(setAllCPJRoutingsSummary);
+  }, [allJSONData.xref]);
   // console.log(allJSONData);
 
   // xref={propsData.xref}
@@ -104,6 +125,7 @@ export default function PrintPDFReport({ allJSONData }) {
   // weldProcedures={propsData.weldProcedures}
   // ebGatherAllData={propsData.ebGatherAllData}
   // cpjSignatures={propsData.cpjSignatures}
+
 
   return (
     <div className={classes.spacing}>
@@ -125,7 +147,9 @@ export default function PrintPDFReport({ allJSONData }) {
               allJSONData.sequence,
               allJSONData.xref,
               allJSONData.nextJob,
-              allJSONData.extraDetails
+              allJSONData.extraDetails,
+              allCPJSignatures,
+              allCPJRoutingsSummary,
             )
           }
         >

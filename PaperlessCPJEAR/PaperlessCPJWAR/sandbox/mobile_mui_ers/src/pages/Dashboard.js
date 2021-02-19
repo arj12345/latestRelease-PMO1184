@@ -51,7 +51,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   // Use effect with its second parameter being [] acts the same as componentDidMount in class components
   useEffect(() => {
     handleSubmit(xref);
-  }, []);
+  }, [xref]);
 
   const notWorkActivitySignAuthorized = () => {
 

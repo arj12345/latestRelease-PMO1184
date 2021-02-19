@@ -29,7 +29,7 @@ import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
-import warningOverride from "../alerts/WarningOverride";
+import WarningOverride from "../alerts/WarningOverride";
 
 
 const theme = createMuiTheme({});
@@ -1291,7 +1291,7 @@ export default function SignatureContentCPJ({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<warningOverride warningMessages={warningMessages} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
+      {openOverride ? (<WarningOverride warningMessages={warningMessages} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
     </div>
   );
 }

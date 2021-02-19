@@ -30,7 +30,7 @@ function formatMessages(messages) {
     )
 }
 
-export default function warningOverride({ warningMessages, openOverride, setOpenOverride, setContinueWithErrors, joint }) {
+export default function WarningOverride({ warningMessages, openOverride, setOpenOverride, setContinueWithErrors, joint }) {
     debugger
 
     const handleClose = () => {

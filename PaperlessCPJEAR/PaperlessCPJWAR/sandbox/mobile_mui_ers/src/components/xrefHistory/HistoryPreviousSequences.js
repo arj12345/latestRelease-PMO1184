@@ -16,6 +16,8 @@ import React, { useState } from "react";
 import notify, { ERROR } from "../../components/alerts/notifier";
 import CPJJoint from "../customShared/CPJJoint";
 import XREFSequenceCard from "./XREFSequenceCard";
+import FormControlLabel from "@material-ui/core/FormControlLabel";
+import Switch from "@material-ui/core/Switch";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -48,6 +50,10 @@ export default function HistoryPreviousSequences({ allJSONData }) {
   const [cpjRoutingsSummaryBySeq, setRoutingSummaryRecords] = useState([]);
   const [extraDetailsInformation, setExtraDetailsInformation] = useState([]);
 
+  const [showOQEs, setCheck] = useState({
+    state: false
+  });
+
   const handleClickOpen = (
     userInfo,
     ersInfo,
@@ -79,60 +85,65 @@ export default function HistoryPreviousSequences({ allJSONData }) {
 
     joint.getAllSignatures_SV(defaultSequence, setCPJSignaturesBySeq);
     joint.getRoutingsSummaryBySeq_SV(defaultSequence, setRoutingSummaryRecords);
-    joint.getExtraDetailsInfo_SV_DXCS(defaultSequence, setExtraDetailsInformation);
+    joint.getExtraDetailsInfo_SV_DXCS(
+      defaultSequence,
+      setExtraDetailsInformation
+    );
   };
-  
+
   const handleClose = () => {
     setOpen(false);
   };
-  
+
   const sequenceDown = () => {
     const newSequenceDisplay = xrefSequenceDisplay
-    ? parseInt(xrefSequenceDisplay) - 1
-    : null;
-    
+      ? parseInt(xrefSequenceDisplay) - 1
+      : null;
+
     if (newSequenceDisplay < 1) {
       notify("Already on lowest sequence number", ERROR, 2000);
     } else {
       setXREFSequenceDisplay(newSequenceDisplay);
       joint.getAllSignatures_SV(newSequenceDisplay, setCPJSignaturesBySeq);
-      joint.getRoutingsSummaryBySeq_SV(newSequenceDisplay, setRoutingSummaryRecords);
+      joint.getRoutingsSummaryBySeq_SV(
+        newSequenceDisplay,
+        setRoutingSummaryRecords
+      );
       joint.getExtraDetailsInfo_SV_DXCS(
         newSequenceDisplay,
         setExtraDetailsInformation
-        );
-      }
-    };
-    
-    const sequenceUp = () => {
-      const newSequenceDisplay = xrefSequenceDisplay
+      );
+    }
+  };
+
+  const sequenceUp = () => {
+    const newSequenceDisplay = xrefSequenceDisplay
       ? parseInt(xrefSequenceDisplay) + 1
       : null;
-      
-      if (newSequenceDisplay > defaultSequence) {
-        notify("Already on highest sequence number", ERROR, 2000);
-      } else {
-        setXREFSequenceDisplay(newSequenceDisplay);
-        joint.getAllSignatures_SV(newSequenceDisplay, setCPJSignaturesBySeq);
-        joint.getRoutingsSummaryBySeq_SV(newSequenceDisplay, setRoutingSummaryRecords);
-        joint.getExtraDetailsInfo_SV_DXCS(
-          newSequenceDisplay,
-          setExtraDetailsInformation
-          );
-        }
-      };
-      
-      // console.log(allJSONData);
-      
-      // xref={propsData.xref}
-  // xrefSequence={propsData.sequence}
-  // userInfo={propsData.userInfo}
-  // currentRoutingCPJ={propsData.currentRoutingCPJ}
-  // info={propsData.Info}
-  // comments={propsData.comments}
-  // weldProcedures={propsData.weldProcedures}
-  // ebGatherAllData={propsData.ebGatherAllData}
-  // cpjSignatures={propsData.cpjSignatures}
+
+    if (newSequenceDisplay > defaultSequence) {
+      notify("Already on highest sequence number", ERROR, 2000);
+    } else {
+      setXREFSequenceDisplay(newSequenceDisplay);
+      joint.getAllSignatures_SV(newSequenceDisplay, setCPJSignaturesBySeq);
+      joint.getRoutingsSummaryBySeq_SV(
+        newSequenceDisplay,
+        setRoutingSummaryRecords
+      );
+      joint.getExtraDetailsInfo_SV_DXCS(
+        newSequenceDisplay,
+        setExtraDetailsInformation
+      );
+    }
+  };
+
+  const handleSelectAction = state => event => {
+    setCheck({ ...showOQEs, [state]: event.target.checked });
+
+    console.log(showOQEs);
+    console.log(showOQEs.state);
+
+  };
 
   return (
     <div className={classes.spacing}>
@@ -192,6 +203,17 @@ export default function HistoryPreviousSequences({ allJSONData }) {
                     <NavigateNextIcon />
                   </Tooltip>
                 </IconButton>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={showOQEs.state}
+                      onChange={handleSelectAction("state")}
+                      color="primary"
+                      value="state"
+                    />
+                  }
+                  label="Show OQEs"
+                />
               </Grid>
             </Container>
           </Container>
@@ -202,6 +224,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
             cpjSignaturesBySeq={cpjSignaturesBySeq}
             cpjRoutingsSummaryBySeq={cpjRoutingsSummaryBySeq}
             extraDetailsInformation={extraDetailsInformation}
+            showOQEs={showOQEs}
           />
         </Paper>
       </Dialog>

@@ -22,9 +22,11 @@ public class RootService {
 	public static final String GET_USEFUL_INFO_BY_JOINT_HULL = "/getInfo/{joint}/{hull}";
 	public static final String GET_USEFUL_INFO = "/getInfo";
 	public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
+	public static final String GET_ALL_SIGNATURES = "/getSignatures/{xref}";
 	public static final String GET_PENDING_SIGNATURES = "/getPendingSignatures/{xref}/{sequence}";
 	public static final String GET_ROUTINGS = "/getRoutings";
 	public static final String GET_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}/{sequence}";
+	public static final String GET_ALL_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}";
 	public static final String GET_CURRENT_ROUTING = "/getCurrentRouting/{xref}/{sequence}";
     public static final String GET_COMMENTS = "/getComments/{xref}";
     public static final String GET_OVERALL_DATA = "/getOverallData/{xref}";
@@ -124,13 +126,21 @@ public class RootService {
     	return resource.insertOrUpdateRoutingSummaryMethod2(command, xref, sequence, body);
     }
 	
-	@GET
-	@Path(GET_SIGNATURES)
-	@Produces("application/json")
-	public Response getSignatures(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
-		
-		return resource.getSignatures(xref, sequence);
-	}
+    @GET
+    @Path(GET_SIGNATURES)
+    @Produces("application/json")
+    public Response getSignatures(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+    	
+    	return resource.getSignatures(xref, sequence);
+    }
+    
+    @GET
+    @Path(GET_ALL_SIGNATURES)
+    @Produces("application/json")
+    public Response getSignatures(@PathParam("xref") String xref){
+    	
+    	return resource.getSignatures(xref);
+    }
 	
 	@GET
 	@Path(GET_PENDING_SIGNATURES)
@@ -154,6 +164,14 @@ public class RootService {
 	public Response getRoutingsSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		
 		return resource.getRoutingsSummary(xref, sequence);
+	}
+	
+	@GET
+	@Path(GET_ALL_ROUTINGS_SUMMARY)
+	@Produces("application/json")
+	public Response getRoutingsSummary(@PathParam("xref") String xref){
+		
+		return resource.getRoutingsSummary(xref);
 	}
 	
 	@GET

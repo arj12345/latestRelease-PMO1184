@@ -30,7 +30,8 @@ export default function XREFSequenceCard({
   allJSONData,
   cpjSignaturesBySeq,
   cpjRoutingsSummaryBySeq,
-  extraDetailsInformation
+  extraDetailsInformation,
+  showOQEs
 }) {
   const classes = useStyles();
 
@@ -95,15 +96,15 @@ export default function XREFSequenceCard({
   };
 
   const getAllERSandCPJFilteredComments = () => {
-    const cpjCommentsBySeq = allCPJComments.filter(
+    const cpjCommentsBySeq = allCPJComments ? (allCPJComments.filter(
       cpjComment =>
         parseInt(cpjComment.xrefSeq) === parseInt(xrefSequenceDisplay)
-    );
+    )): [];
 
-    const ersCommentsBySeq = allJSONData.comments.filter(
+    const ersCommentsBySeq = allJSONData.comments ? (allJSONData.comments.filter(
       ersComment =>
         parseInt(ersComment.sequence) === parseInt(xrefSequenceDisplay)
-    );
+    )):[];
 
     const allCPJandERSCommentsBySeq = [
       ...cpjCommentsBySeq,
@@ -179,6 +180,7 @@ export default function XREFSequenceCard({
             tableTitle="CPJ Signatures"
             tableHeader=""
             records={cpjSignaturesBySeq}
+            showOQEs={showOQEs}
           />
           <CommentsTableBySeq
             tableTitle="Comments"

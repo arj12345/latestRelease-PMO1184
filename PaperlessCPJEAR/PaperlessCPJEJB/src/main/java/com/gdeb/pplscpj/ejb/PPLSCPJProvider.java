@@ -26,6 +26,7 @@ import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCurrentWeldLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
@@ -38,6 +39,7 @@ import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForAdminUpdateReworkTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
@@ -84,6 +86,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 			return executeTransaction(transaction);
 	
 	}
+	
+	@Override
+	public Response getSignatures(String xref) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
+		
+		GetSignaturesForXrefTransaction transaction = new GetSignaturesForXrefTransaction(em,sc, xref);
+		
+		return executeTransaction(transaction);
+	}	
 	
 	@Override
 	public Response getSignatures(String xref, String sequence) {
@@ -148,6 +159,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 			
 			return executeTransaction(transaction);
 	
+	}
+	
+	@Override
+	public Response getRoutingsSummary(String xref) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		
+		GetAllRoutingsSummaryTransactions transaction = new GetAllRoutingsSummaryTransactions(em,sc, xref, RoutingSummaryQueryTypes.ALL_ROUTINGS_SUMMARY_QUERY);
+		
+		return executeTransaction(transaction);
 	}
 	
 	@Override

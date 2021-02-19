@@ -22,7 +22,8 @@ const useStyles = makeStyles({
 export default function SignaturesTableBySeq({
   tableTitle,
   tableHeader,
-  records
+  records,
+  showOQEs
 }) {
   const classes = useStyles();
 
@@ -31,9 +32,11 @@ export default function SignaturesTableBySeq({
   const showSignatureRow = (row, index) => {
     return (
       <>
-        <TableRow key={row.signature.dateTime}>
+        <TableRow key={index}>
           {/* <TableCell align="left">{index + 1}</TableCell> */}
-          <TableCell align="left" style={{color: "#130f40"}}>{index + 1}. {row.signature.routingType}</TableCell>
+          <TableCell align="left" style={{ color: "#130f40" }}>
+            {index + 1}. {row.signature.routingType}
+          </TableCell>
           <TableCell align="left">{row.signature.signType}</TableCell>
           <TableCell align="left">{row.signature.username}</TableCell>
           <TableCell align="left">{row.signature.badge}</TableCell>
@@ -43,7 +46,9 @@ export default function SignaturesTableBySeq({
         </TableRow>
         <TableRow>
           <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={6}>
-            <Box margin={1}>{showOQEDetails(row)}</Box>
+            {showOQEs.state ? (
+              <Box margin={1}>{showOQEDetails(row)}</Box>
+            ) : null}
           </TableCell>
         </TableRow>
       </>

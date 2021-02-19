@@ -29,8 +29,7 @@ import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
-import override from "../alerts/Override"
-import Override1 from "../alerts/Override1";
+import warningOverride from "../alerts/WarningOverride";
 
 
 const theme = createMuiTheme({});
@@ -246,7 +245,7 @@ export default function SignatureContentCPJ({
 
         setCurrentRouting(res[0].currentRouting);
       })
-      .catch(function(error) {
+      .catch(function (error) {
         console.log(error);
       });
   };
@@ -269,7 +268,7 @@ export default function SignatureContentCPJ({
         console.log(response.data.data);
         setCPJRequiredOQEs(response.data.data);
       })
-      .catch(function(error) {
+      .catch(function (error) {
         console.log(error);
       });
   };
@@ -307,7 +306,7 @@ export default function SignatureContentCPJ({
           setOpenFinalLayer(true);
         }
       })
-      .catch(function(error) {
+      .catch(function (error) {
         notify(error.toString(), ERROR);
         console.log(error);
       });
@@ -339,7 +338,7 @@ export default function SignatureContentCPJ({
           );
         }
       })
-      .catch(function(error) {
+      .catch(function (error) {
         notify(error.toString(), ERROR);
         console.log(error);
       });
@@ -403,12 +402,12 @@ export default function SignatureContentCPJ({
             <Grid container item xs={12} spacing={1}>
               {cpjRequiredOQEs.map((oqe, index) =>
                 !oqe.oqe.startsWith("KICKREASON") &&
-                ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
-                  isJointButtWeld) ? (
-                  <Grid key={index} item xs={12}>
-                    {oqeFieldMap(oqe, index)}
-                  </Grid>
-                ) : null
+                  ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
+                    isJointButtWeld) ? (
+                    <Grid key={index} item xs={12}>
+                      {oqeFieldMap(oqe, index)}
+                    </Grid>
+                  ) : null
               )}
             </Grid>
           </Grid>
@@ -456,7 +455,7 @@ export default function SignatureContentCPJ({
           defaultValue={oqeRecord.value ? oqeRecord.value : ""}
           fullWidth
           variant="outlined"
-          // disabled={data.readOnly==='Y' ? true : false}
+        // disabled={data.readOnly==='Y' ? true : false}
         />
         // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
       );
@@ -735,7 +734,7 @@ export default function SignatureContentCPJ({
     setJoint(joint);
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
-    if((currentRouting === "FIT"  && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL"){
+    if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL") {
 
       console.log(cpjSignFillerData)
 
@@ -744,17 +743,17 @@ export default function SignatureContentCPJ({
       //TEST CASE
       //MIC # GN160001-XX
       //material MDSGX or TESTSPECS
-      if((currentRouting === "FIT"  && isJointButtWeld) || currentRouting === "WELD INT OR FINAL"){
+      if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "WELD INT OR FINAL") {
         let oqe;
         let micNumber;
         let materialType;
 
         for (oqe of cpjSignOQEData) {
-          if(oqe.id.name === "FILLER_MIC"){
+          if (oqe.id.name === "FILLER_MIC") {
             micNumber = oqe.value;
             console.log("got mic # " + micNumber)
           }
-          else if(oqe.id.name === "FILLER_MATERIAL_TYPE"){
+          else if (oqe.id.name === "FILLER_MATERIAL_TYPE") {
             materialType = oqe.value;
             console.log("got material type " + materialType)
           }
@@ -762,10 +761,10 @@ export default function SignatureContentCPJ({
 
         micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
       }
-      else if(currentRouting === "TACK" || currentRouting === "WELD ROOT"){ //if its TACK or WELD ROOT we need to do weld qual check
-         console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
-         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
-        if(cpjSignFillerData.length>0 && (cpjSignFillerData[0].fillerMic &&  cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)){
+      else if (currentRouting === "TACK" || currentRouting === "WELD ROOT") { //if its TACK or WELD ROOT we need to do weld qual check
+        console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
+        // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
+        if (cpjSignFillerData.length > 0 && (cpjSignFillerData[0].fillerMic && cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)) {
           // loop through filler oqes
           let fillerData;
           let micNumber;
@@ -775,7 +774,7 @@ export default function SignatureContentCPJ({
           let micNumberMaterialMap = new Map();
 
           // Need to verify for each in the list
-          for(fillerData of cpjSignFillerData){
+          for (fillerData of cpjSignFillerData) {
             micNumber = fillerData.fillerMic;
             materialType = fillerData.fillerMatType;
             micNumberMaterialMap.set(micNumber, materialType);
@@ -783,22 +782,22 @@ export default function SignatureContentCPJ({
           }
 
           // Verify all mics, if they all pass, then move on to welder quals
-          validateListOfMics(micNumbers, micNumberMaterialMap).then(()=>
+          validateListOfMics(micNumbers, micNumberMaterialMap).then(() =>
             verifyWeldQuals(userInfo, cpjSignOQEData, joint)
           )
-          .catch(e => {
-            console.log(e);
-          });
+            .catch(e => {
+              console.log(e);
+            });
 
         }
-        else{
+        else {
           verifyWeldQuals(userInfo, cpjSignOQEData, joint);
         }
       }
     }
-    else{
-    joint.executeSign();
-     }
+    else {
+      joint.executeSign();
+    }
   };
 
   const validateListOfMics = (micNumbers, micNumberMaterialMap) => {
@@ -856,10 +855,10 @@ export default function SignatureContentCPJ({
       } else {
         notify(
           "The material " +
-            materialType +
-            " for the MIC Number: " +
-            micNumber +
-            " does not match the material in MQS",
+          materialType +
+          " for the MIC Number: " +
+          micNumber +
+          " does not match the material in MQS",
           ERROR
         );
         return Promise.reject(micNumber);
@@ -958,10 +957,10 @@ export default function SignatureContentCPJ({
             //NOTIFY THAT MATERIAL DOES NOT MATCH
             notify(
               "The material " +
-                materialType +
-                " for the MIC Number: " +
-                micNumber +
-                " does not match the material in MQS",
+              materialType +
+              " for the MIC Number: " +
+              micNumber +
+              " does not match the material in MQS",
               ERROR
             );
             //setIsMicValid(false);
@@ -978,8 +977,8 @@ export default function SignatureContentCPJ({
         // NOTIFY THAT MIC NUMBER DOES NOT EXIST
         notify(
           "An error occured while attempting to verify the MIC number: " +
-            micNumber +
-            " in MQS",
+          micNumber +
+          " in MQS",
           ERROR
         );
         console.log(e);
@@ -1025,7 +1024,7 @@ export default function SignatureContentCPJ({
       });
   };
 
-   // const getKafkaCode = (currentRouting, processType) =>{
+  // const getKafkaCode = (currentRouting, processType) =>{
   //   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
   //   const user = "weblogic";
   //   const pwd = "welcome1";
@@ -1292,7 +1291,7 @@ export default function SignatureContentCPJ({
         </Dialog>
       ) : null}
 
-       {openOverride ? ( <Override1 warningMessages={warningMessages} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint}/>) : null}
+      {openOverride ? (<warningOverride warningMessages={warningMessages} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
     </div>
   );
 }

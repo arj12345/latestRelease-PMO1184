@@ -1,9 +1,6 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
-import override from "../alerts/Override"
-import Override1 from "../alerts/Override1";
-import React from 'react';
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -34,11 +31,12 @@ const getSignAction = signatureType => {
   }
 };
 
-function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevValue) {
+function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevValue, warningMessages, setWarningMessages) {
   let techSheetValid = false
   let techSheetRevValid = false
-  //debugger
-  const warnings = []
+  debugger
+
+  const warnings = JSON.parse(JSON.stringify(warningMessages))
 
   for (let j = 0; j < weldProcedures.length; j++) {
     const validTechSheet = weldProcedures[j].wp_tech_sht
@@ -60,6 +58,8 @@ function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevVal
     //notify("Tech Sheet Rev is Invalid", ERROR);
     warnings.push("Tech Sheet Rev is Invalid")
   }
+
+  setWarningMessages(warnings)
   return (
     {
       techSheetValid: techSheetValid,
@@ -152,7 +152,7 @@ export default class SignCPJJoint {
 
 
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
-      const techAndRevValid = validateTechSheetAndRev(this.weldProcedures, techSheetValue, techSheetRevValue)
+      const techAndRevValid = validateTechSheetAndRev(this.weldProcedures, techSheetValue, techSheetRevValue, this.warningMessages, this.setWarningMessages)
       if (!techAndRevValid.techSheetValid || !techAndRevValid.techSheetRevValid) {
         //if the user is a super user and there are errors 
         const validationWarnings = techAndRevValid.warnings

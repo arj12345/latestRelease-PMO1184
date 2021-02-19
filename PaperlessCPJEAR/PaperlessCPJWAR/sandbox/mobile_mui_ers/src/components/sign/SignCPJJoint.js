@@ -43,7 +43,13 @@ function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevVal
   for (let j = 0; j < weldProcedures.length; j++) {
     const validTechSheet = weldProcedures[j].wp_tech_sht
     const validTechSheetRev = weldProcedures[j].wp_revision
+    const selected = weldProcedures[j].wp_selected
 
+    //add an if statement to check if the 
+    //weld procedure has been selected
+    /*if(selected.trim === ""){
+
+    }*/
     if (techSheetValue === validTechSheet.trim()) {
       techSheetValid = true
       if (techSheetRevValue === validTechSheetRev.trim()) {

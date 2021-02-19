@@ -1291,7 +1291,7 @@ export default function SignatureContentCPJ({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<WarningOverride warningMessages={warningMessages} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
+      {openOverride ? (<WarningOverride warningMessages={warningMessages} setWarningMessages={setWarningMessages} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
     </div>
   );
 }

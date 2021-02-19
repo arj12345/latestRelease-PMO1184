@@ -30,8 +30,8 @@ function formatMessages(messages) {
     )
 }
 
-export default function WarningOverride({ warningMessages, openOverride, setOpenOverride, setContinueWithErrors, joint }) {
-    debugger
+export default function WarningOverride({ warningMessages, setWarningMessages, openOverride, setOpenOverride, setContinueWithErrors, joint }) {
+    
 
     const handleClose = () => {
         setOpenOverride(false)
@@ -39,13 +39,17 @@ export default function WarningOverride({ warningMessages, openOverride, setOpen
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
+        debugger
         setContinueWithErrors(true)
+        setWarningMessages([])
         joint.executeSignValidated()
         setOpenOverride(false)
     }
 
     const handleNo = () => {
         //Return user to sign drawer
+        debugger
+        setWarningMessages([])
         setContinueWithErrors(false)
         setOpenOverride(false)
     }

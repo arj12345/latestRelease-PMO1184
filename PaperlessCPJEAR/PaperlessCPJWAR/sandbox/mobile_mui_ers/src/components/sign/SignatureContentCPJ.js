@@ -585,6 +585,7 @@ export default function SignatureContentCPJ({
     const cpjSignFillerData = [];
 
     let specialCondition = "NONE";
+    let signDetails = "Regular"
 
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
@@ -704,6 +705,75 @@ export default function SignatureContentCPJ({
       }
     }
 
+    if(currentRouting === "REFIT"){
+      console.log("REFITTT")
+
+      let isRefit = "";
+      let newMaterialMemb1 = "";
+      let newMaterialMemb2 = "";
+      let vtMember1 = "";
+      let vtMember2 = "";
+
+    let oqe
+
+    for (oqe of cpjSignOQEData) {
+        if (oqe.id.name === "IS_THIS_REFIT") {
+          isRefit = oqe.value;
+        }
+        else if (oqe.id.name === "NEW_MATERIAL_MEMBER1") {
+          newMaterialMemb1 = oqe.value;
+        }
+        else if (oqe.id.name === "NEW_MATERIAL_MEMBER2") {
+          newMaterialMemb2 = oqe.value;
+        }
+        else if (oqe.id.name === "5X_VT_PERF_MEMBER1") {
+          vtMember1 = oqe.value;
+        }
+        else if (oqe.id.name === "5X_VT_PERF_MEMBER2") {
+          vtMember2 = oqe.value;
+        }
+      }
+
+      if(isRefit === "No"){
+        //Fitter Validation
+      }
+      else if (isRefit === "Yes"){
+        if(newMaterialMemb1 === "No" && newMaterialMemb2 === "No"){
+          signDetails = "Refit Not New Material"
+          if(vtMember1 === "Yes"){
+            //ERROR for saying 5xvt check with old material
+            warningMessages.push("5XVT of member 1 must be set to NO if it is not new material")
+          }
+          if(vtMember1 === "Yes"){
+            //ERROR for saying 5xvt check with old material
+            warningMessages.push("5XVT of member 2 must be set to NO if it is not new material")
+          }
+        }
+        if(newMaterialMemb1 === "Yes"){
+          //welderValidation
+          if(vtMember1 === "No"){
+            //ERROR for having no 5xvt check with new material
+            warningMessages.push("5XVT of member 1 must be performed before signing")
+          }
+          else if(vtMember1 === "Yes"){
+            //welderValidation
+            signDetails = "Refit New Material"
+          }
+        }
+        if(newMaterialMemb2 === "Yes"){
+          //welderValidation
+          if(vtMember2 === "No"){
+            //ERROR for having no 5xvt check with new material
+            warningMessages.push("5XVT of member 2 must be performed before signing")
+          }
+          else if(vtMember2 === "Yes"){
+            //welderValidation
+            signDetails = "Refit New Material"
+          }
+        }
+      }
+    }
+
     const joint = new SignCPJJoint(
       xref,
       xrefSequence,
@@ -728,7 +798,8 @@ export default function SignatureContentCPJ({
       openOverride,
       setOpenOverride,
       continueWithErrors,
-      setContinueWithErrors
+      setContinueWithErrors,
+      signDetails
     );
 
     setJoint(joint);
@@ -1093,6 +1164,7 @@ export default function SignatureContentCPJ({
     const cpjSignOQEData = [];
     const cpjSignFillerData = [];
     let specialCondition = condition ? condition : "NONE";
+    let signDetails = "Regular"
 
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
@@ -1174,7 +1246,8 @@ export default function SignatureContentCPJ({
       openOverride,
       setOpenOverride,
       continueWithErrors,
-      setContinueWithErrors
+      setContinueWithErrors,
+      signDetails
     );
 
     // xrefId,
@@ -1291,7 +1364,7 @@ export default function SignatureContentCPJ({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<WarningOverride warningOrError={"ERROR"} warningMessages={warningMessages} setWarningMessages={setWarningMessages} isSuperuser={true} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
+      {openOverride ? (<WarningOverride warningOrError={"ERROR"} warningMessages={warningMessages} setWarningMessages={setWarningMessages} isSuperuser={false} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
     </div>
   );
 }

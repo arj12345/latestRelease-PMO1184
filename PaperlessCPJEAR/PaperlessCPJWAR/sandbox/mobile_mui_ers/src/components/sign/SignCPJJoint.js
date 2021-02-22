@@ -104,7 +104,8 @@ export default class SignCPJJoint {
     openOverride,
     setOpenOverride,
     continueWithErrors,
-    setContinueWithErrors
+    setContinueWithErrors,
+    signDetails
   ) {
     // console.log(cpjSignOQEData);
 
@@ -134,6 +135,7 @@ export default class SignCPJJoint {
     this.setOpenOverride = setOpenOverride
     this.continueWithErrors = continueWithErrors
     this.setContinueWithErrors = setContinueWithErrors
+    this.signDetails = signDetails
   }
 
   executeSign() {
@@ -233,7 +235,8 @@ export default class SignCPJJoint {
       },
       routingOqeList: this.cpjSignOQEData,
       fillerOqeList: this.cpjFillerData,
-      adminUpdatePrevsList: this.allAdminUpdatePendingRecords
+      adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
+      signDetails: this.signDetails
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
@@ -409,7 +412,7 @@ export default class SignCPJJoint {
     //  const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
 
     const arrayOfPromises = weldProcedures.map(weldProcedure =>
-      this.addConsumableInsertValidValues(
+      this.addConsumableInserrtValidValues(
         weldProcedure.wp_tech_sht.trim(),
         weldProcedure.wp_revision.trim(),
         validConsumableInserts

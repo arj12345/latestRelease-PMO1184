@@ -72,6 +72,7 @@ public class ExecuteSignTransaction extends Transaction {
 		List<SignatureOqeJson> oqeList = json.getRoutingOqeList();
 		List<FillerOqeJson> fillerList = json.getFillerOqeList();
 		String signType = routingSignature.getSignType();
+		String signDetails = json.getSignDetails();
 
 		BigDecimal changeNumber;
 
@@ -82,10 +83,11 @@ public class ExecuteSignTransaction extends Transaction {
 		
 		//query authorization table and get list of appropriate user roles
 		
-		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
+		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3");
 		
 		authQuery.setParameter("arg1", routingType);
 		authQuery.setParameter("arg2", signType);
+		authQuery.setParameter("arg3", signDetails);
 		
 		List<String> resultList = authQuery.getResultList();
 		

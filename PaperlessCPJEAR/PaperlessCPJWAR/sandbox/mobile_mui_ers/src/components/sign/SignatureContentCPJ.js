@@ -706,7 +706,7 @@ export default function SignatureContentCPJ({
     }
 
     if(currentRouting === "REFIT"){
-      console.log("REFITTT")
+      
 
       let isRefit = "";
       let newMaterialMemb1 = "";
@@ -1364,7 +1364,7 @@ export default function SignatureContentCPJ({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<WarningOverride warningOrError={"ERROR"} warningMessages={warningMessages} setWarningMessages={setWarningMessages} isSuperuser={false} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
+      {openOverride ? (<WarningOverride warningOrError={"ERROR"} warningMessages={warningMessages} setWarningMessages={setWarningMessages} isSuperuser={true} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
     </div>
   );
 }

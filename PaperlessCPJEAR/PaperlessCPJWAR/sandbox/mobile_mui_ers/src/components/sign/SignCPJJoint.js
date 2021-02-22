@@ -412,7 +412,7 @@ export default class SignCPJJoint {
     //  const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
 
     const arrayOfPromises = weldProcedures.map(weldProcedure =>
-      this.addConsumableInserrtValidValues(
+      this.addConsumableInsertValidValues(
         weldProcedure.wp_tech_sht.trim(),
         weldProcedure.wp_revision.trim(),
         validConsumableInserts

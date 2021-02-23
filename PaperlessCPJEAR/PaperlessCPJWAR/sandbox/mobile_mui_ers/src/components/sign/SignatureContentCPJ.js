@@ -802,6 +802,8 @@ export default function SignatureContentCPJ({
       signDetails
     );
 
+    
+
     setJoint(joint);
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
@@ -1240,6 +1242,7 @@ export default function SignatureContentCPJ({
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,
+      "", //isJointButtWeld
       weldProcedures,
       warningMessages,
       setWarningMessages,

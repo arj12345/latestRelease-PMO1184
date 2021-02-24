@@ -736,37 +736,52 @@ export default function SignatureContentCPJ({
 
       if(isRefit === "No"){
         //Fitter Validation
+        signDetails = "Regular"
+
+        if(newMaterialMemb1 === "Yes"){
+          warningMessages.push("New material member 1 must be set to NO if this is not a refit")
+        }
+        if(newMaterialMemb2 === "Yes"){
+          warningMessages.push("New material member 2 must be set to NO if this is not a refit")
+        }
+        if(vtMember1 === "Yes"){
+          warningMessages.push("5XVT of member 1 must be set to NO if this is not a refit")
+        }
+        if(vtMember2 === "Yes"){
+          warningMessages.push("5XVT of member 2 must be set to NO if this is not a refit")
+        }
       }
       else if (isRefit === "Yes"){
-        if(newMaterialMemb1 === "No" && newMaterialMemb2 === "No"){
+        if(newMaterialMemb1 === "No"){
           signDetails = "Refit Not New Material"
-          if(vtMember1 === "Yes"){
-            //ERROR for saying 5xvt check with old material
-            warningMessages.push("5XVT of member 1 must be set to NO if it is not new material")
+          if(vtMember1 === "No"){
+            //ERROR for having no 5xvt check with old material
+            warningMessages.push("5XVT of member 1 must be performed before signing")
           }
-          if(vtMember1 === "Yes"){
-            //ERROR for saying 5xvt check with old material
-            warningMessages.push("5XVT of member 2 must be set to NO if it is not new material")
+        }
+        if(newMaterialMemb2 === "No"){
+          signDetails = "Refit Not New Material"
+          if(vtMember2 === "No"){
+            //ERROR for having no 5xvt check with old material
+            warningMessages.push("5XVT of member 2 must be performed before signing")
           }
         }
         if(newMaterialMemb1 === "Yes"){
-          //welderValidation
-          if(vtMember1 === "No"){
-            //ERROR for having no 5xvt check with new material
-            warningMessages.push("5XVT of member 1 must be performed before signing")
+          if(vtMember1 === "Yes"){
+            //ERROR for saying 5xvt check done with old material
+            warningMessages.push("5XVT of member 1 must be set to NO if it is new material")
           }
-          else if(vtMember1 === "Yes"){
+          else if(vtMember1 === "No"){
             //welderValidation
             signDetails = "Refit New Material"
           }
         }
         if(newMaterialMemb2 === "Yes"){
-          //welderValidation
-          if(vtMember2 === "No"){
-            //ERROR for having no 5xvt check with new material
-            warningMessages.push("5XVT of member 2 must be performed before signing")
+          if(vtMember2 === "Yes"){
+            //ERROR for saying 5xvt check done with old material
+            warningMessages.push("5XVT of member 2 must be set to NO if it is new material")
           }
-          else if(vtMember2 === "Yes"){
+          else if(vtMember2 === "No"){
             //welderValidation
             signDetails = "Refit New Material"
           }

@@ -270,6 +270,68 @@ export default class CPJJoint {
       });
   }
 
+  getAllERSInformation(allXREFSequences) {
+
+    debugger
+    const arrayOfPromises = allXREFSequences.map(xrefSequence =>
+      this.getXREFExtraDetails(this.xrefId, xrefSequence)
+    );
+
+    //Promise.all takes an array of promises as input, and then returns a single Promise as output.
+    //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
+    return Promise.all(arrayOfPromises)
+      .then(() => {
+        return Promise.resolve();
+      })
+      .catch(e => {
+        console.log(e);
+        return Promise.reject();
+      });
+  }
+
+  getXREFExtraDetails(xref, xrefSequence) {
+
+    const url = `${EBDT_BASE}/rest/ersso/info/${xref}?seq=${xrefSequence}`;
+    
+    debugger
+    // info/{xref}?seq={seq}
+
+    axios
+      .get(url)
+      .then(response => {
+          console.log(`ERS Information for sequence ${xrefSequence}`);
+          console.log(response.data)
+          debugger
+      })
+      .catch(error => {
+        console.log(error);
+      });
+  }
+
+  getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts) {
+    //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
+    //  const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
+
+    const arrayOfPromises = weldProcedures.map(weldProcedure =>
+      this.addConsumableInsertValidValues(
+        weldProcedure.wp_tech_sht.trim(),
+        weldProcedure.wp_revision.trim(),
+        validConsumableInserts
+      )
+    );
+
+    //Promise.all takes an array of promises as input, and then returns a single Promise as output.
+    //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
+    return Promise.all(arrayOfPromises)
+      .then(() => {
+        return Promise.resolve();
+      })
+      .catch(e => {
+        console.log(e);
+        return Promise.reject();
+      });
+  }
+
 
   // *** Below functions are used specially for XREF Sequence Viewer. *****//
 

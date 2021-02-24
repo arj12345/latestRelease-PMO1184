@@ -139,7 +139,8 @@ export default function SignatureContentCPJ_AU({
   oqeData,
   currentWeldLayer,
   pendingSign,
-  cpjSignatures
+  cpjSignatures, 
+  isCPJSuperUser,
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -736,6 +737,7 @@ export default function SignatureContentCPJ_AU({
       currentWeldLayer,
       "",
       userInfo,
+      isCPJSuperUser,
       cpjSignOQEData,
       cpjSignFillerData,
       allAdminUpdatePendingRecords,
@@ -793,6 +795,7 @@ export default function SignatureContentCPJ_AU({
       currentWeldLayer,
       "",
       userInfo,
+      isCPJSuperUser,
       cpjSignOQEData,
       cpjSignFillerData,
       handleSubmit

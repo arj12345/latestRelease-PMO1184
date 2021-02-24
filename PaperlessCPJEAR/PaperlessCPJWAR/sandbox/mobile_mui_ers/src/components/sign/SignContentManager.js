@@ -25,7 +25,8 @@ const SignContentManager = ({
   currentWeldLayer,
   cpjSignatures,
   currentRoutingCPJ,
-  isJointButtWeld
+  isJointButtWeld,
+  isCPJSuperUser
 }) => {
   const findPendingSigns = () => {
     // console.log("Current Routing: " + currentRoutingCPJ)
@@ -97,7 +98,7 @@ const SignContentManager = ({
           ebGatherAllData={ebGatherAllData}
           xref={xref}
           xrefSequence={xrefSequence}
-          processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+          processType={processType} 
           hull={hull}
           jointNumber={jointNumber}
           handleSubmit={handleSubmit}
@@ -107,6 +108,7 @@ const SignContentManager = ({
           pendingSign={pendingSign}
           cpjSignatures={cpjSignatures}
           Info={Info}
+          isCPJSuperUser={isCPJSuperUser}
         />
       ) : (
         <SignatureContentCPJ
@@ -115,7 +117,7 @@ const SignContentManager = ({
           ebGatherAllData={ebGatherAllData}
           xref={xref}
           xrefSequence={xrefSequence}
-          processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+          processType={processType} 
           hull={hull}
           jointNumber={jointNumber}
           handleSubmit={handleSubmit}
@@ -125,6 +127,7 @@ const SignContentManager = ({
           Info={Info}
           weldProcedures={weldProcedures}
           isJointButtWeld={isJointButtWeld}
+          isCPJSuperUser={isCPJSuperUser}
         />
       )
     ) : (

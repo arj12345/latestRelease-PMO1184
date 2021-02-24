@@ -101,7 +101,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       : null;
 
     if (newSequenceDisplay < 1) {
-      notify("Already on lowest sequence number", ERROR, 2000);
+      notify("Lowest sequence number reached.", ERROR, 2000);
     } else {
       setXREFSequenceDisplay(newSequenceDisplay);
       joint.getAllSignatures_SV(newSequenceDisplay, setCPJSignaturesBySeq);
@@ -122,7 +122,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       : null;
 
     if (newSequenceDisplay > defaultSequence) {
-      notify("Already on highest sequence number", ERROR, 2000);
+      notify("Highest sequence number reached.", ERROR, 2000);
     } else {
       setXREFSequenceDisplay(newSequenceDisplay);
       joint.getAllSignatures_SV(newSequenceDisplay, setCPJSignaturesBySeq);

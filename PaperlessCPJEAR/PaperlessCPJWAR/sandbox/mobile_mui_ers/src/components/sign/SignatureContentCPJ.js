@@ -142,7 +142,8 @@ export default function SignatureContentCPJ({
   currentWeldLayer,
   Info,
   weldProcedures,
-  isJointButtWeld
+  isJointButtWeld,
+  isCPJSuperUser
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -190,6 +191,8 @@ export default function SignatureContentCPJ({
   };
 
   const handleSignRadioChoice = event => {
+
+    alert(isCPJSuperUser)
     const { name, value } = event.target;
 
     // alert(`Name ${name} Value: ${value}`);
@@ -786,6 +789,7 @@ export default function SignatureContentCPJ({
       currentWeldLayer,
       "",
       userInfo,
+      isCPJSuperUser,
       cpjSignOQEData,
       cpjSignFillerData,
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
@@ -1237,6 +1241,7 @@ export default function SignatureContentCPJ({
       currentWeldLayer,
       "",
       userInfo,
+      isCPJSuperUser,
       cpjSignOQEData,
       cpjSignFillerData,
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
@@ -1367,7 +1372,7 @@ export default function SignatureContentCPJ({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<WarningOverride warningOrError={"ERROR"} warningMessages={warningMessages} setWarningMessages={setWarningMessages} isSuperuser={true} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
+      {openOverride ? (<WarningOverride warningOrError={"ERROR"} warningMessages={warningMessages} setWarningMessages={setWarningMessages} isSuperuser={isCPJSuperUser} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
     </div>
   );
 }

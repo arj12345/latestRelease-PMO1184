@@ -68,7 +68,8 @@ class App extends React.Component {
       currentRoutingCPJ: null,
       currentWeldLayer: null,
 
-      isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A"
+      isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A" and "PN-1B"
+      isCPJSuperUser: false,
       //DXC Services
       workActivityQuals: null,
     };
@@ -82,6 +83,9 @@ class App extends React.Component {
     // const subdomain = window.location.hostname.split('.')[0]
     // console.log("SubDomains: " + subdomain)
     this.getUserInformation();
+
+    //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
+    this.getCPJSuperUser();
   }
 
   getSignatures = () => {
@@ -105,6 +109,33 @@ class App extends React.Component {
         this.setState({ cpjSignatures: res });
       })
       .catch(function(error) {
+        console.log(error);
+      });
+  };
+
+  getCPJSuperUser = () => {
+
+    const wsURL = `${MOBILE_ERS_BASE}/checkForSuperUser`;
+
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
+    axios
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(response => {
+        this.setState({ isCPJSuperUser: response.data.data === "Y" ? true : false });
+        console.log(`CPJ SuperUser? ${response.data.data}`)
+        console.log(`checkForSuperUser Details`)
+        console.log(response)
+      })
+      .catch(function(error) {
+        // notify(error.toString(), ERROR);
         console.log(error);
       });
   };
@@ -279,7 +310,7 @@ class App extends React.Component {
     json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
 
     //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
-    json.Info.jointDesignation === "PN-1A" ? this.setState({ isJointButtWeld: true}) : null ;  
+    (json.Info.jointDesignation === "PN-1A" || json.Info.jointDesignation === "PN-1B")? this.setState({ isJointButtWeld: true}) : null ;  
 
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
     //this.setState({ cpjJoint: P2})

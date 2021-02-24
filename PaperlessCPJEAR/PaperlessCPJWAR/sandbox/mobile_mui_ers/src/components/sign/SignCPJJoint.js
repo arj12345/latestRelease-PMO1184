@@ -92,6 +92,7 @@ export default class SignCPJJoint {
     subRoute,
     comment,
     userInfo,
+    isCPJSuperUser,
     cpjSignOQEData,
     cpjFillerData,
     allAdminUpdatePendingRecords,
@@ -121,6 +122,7 @@ export default class SignCPJJoint {
     this.subRoute = subRoute;
     this.comment = comment;
     this.userID = userInfo.userid;
+    this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
     this.cpjSignOQEData = cpjSignOQEData;
     this.cpjFillerData = cpjFillerData;
@@ -158,15 +160,12 @@ export default class SignCPJJoint {
       }
     }
 
-    const superuser = true
-
-
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
       const techAndRevValid = validateTechSheetAndRev(this.weldProcedures, techSheetValue, techSheetRevValue, this.warningMessages, this.setWarningMessages)
       if (!techAndRevValid.techSheetValid || !techAndRevValid.techSheetRevValid) {
         //if the user is a super user and there are errors 
         const validationWarnings = techAndRevValid.warnings
-        if (superuser && validationWarnings.length > 0) {
+        if (this.isCPJSuperUser && validationWarnings.length > 0) {
           //give them the override option
           //if they choose to continue change check1 to true
           debugger

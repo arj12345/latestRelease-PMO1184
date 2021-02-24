@@ -81,47 +81,51 @@ public class ExecuteSignTransaction extends Transaction {
 
 		String routingType = routingSignatureJpa.getRoutingType();
 		
-		//query authorization table and get list of appropriate user roles
+		boolean isSuperUser = checkForSuperUser();
 		
-		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3");
-		
-		authQuery.setParameter("arg1", routingType);
-		authQuery.setParameter("arg2", signType);
-		authQuery.setParameter("arg3", signDetails);
-		
-		List<String> resultList = authQuery.getResultList();
-		
-		String roles = "";
-		
-		if(resultList.size()>0) {
-			roles = resultList.get(0);
-		}
-		
-		String[] userRoles = roles.split(",");
-		
-		boolean doesUserHavePermission = false;
-		for(String role : userRoles) {
-			if(sc.isCallerInRole(role)) {
-				doesUserHavePermission = true;
-				System.out.println("User has permission to sign with role " + role);
-				break;
+		if(isSuperUser == false) {
+			//query authorization table and get list of appropriate user roles
+			
+			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3");
+			
+			authQuery.setParameter("arg1", routingType);
+			authQuery.setParameter("arg2", signType);
+			authQuery.setParameter("arg3", signDetails);
+			
+			List<String> resultList = authQuery.getResultList();
+			
+			String roles = "";
+			
+			if(resultList.size()>0) {
+				roles = resultList.get(0);
 			}
-		}
-		
-		//checking for userID
-		if(doesUserHavePermission == false) {
+			
+			String[] userRoles = roles.split(",");
+			
+			boolean doesUserHavePermission = false;
 			for(String role : userRoles) {
-				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+				if(sc.isCallerInRole(role)) {
 					doesUserHavePermission = true;
+					System.out.println("User has permission to sign with role " + role);
 					break;
 				}
 			}
+			
+			//checking for userID
+			if(doesUserHavePermission == false) {
+				for(String role : userRoles) {
+					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+						doesUserHavePermission = true;
+						break;
+					}
+				}
+			}
+			
+			if(doesUserHavePermission == false) {
+				throw new UserAuthException("User does not have permissions to sign off for the routing type: " + routingType);
+			}
 		}
 		
-		if(doesUserHavePermission == false) {
-			throw new UserAuthException("User does not have permissions to sign off for the routing type: " + routingType);
-		}
-
 		routingSignatureJpa.setDateTime(new Timestamp(new Date().getTime()));
 		
 		/*
@@ -214,6 +218,47 @@ public class ExecuteSignTransaction extends Transaction {
 		output = nextRouting;
 	}
 
+	private boolean checkForSuperUser() {
+		boolean isSuperUser = false;
+		
+		//query authorization table and get list of appropriate user roles
+		
+		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
+		
+		authQuery.setParameter("arg1", "SUPERUSER");
+		authQuery.setParameter("arg2", "SUPERUSER");
+		
+		List<String> resultList = authQuery.getResultList();
+		
+		String roles = "";
+		
+		if(resultList.size()>0) {
+			roles = resultList.get(0);
+		}
+		
+		String[] userRoles = roles.split(",");
+		
+		//checking for super user role
+		for(String role : userRoles) {
+			if(sc.isCallerInRole(role)) {
+				isSuperUser = true;
+				break;
+			}
+		}
+		
+		//checking for userID
+		if(isSuperUser == false) {
+			for(String role : userRoles) {
+				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+					isSuperUser = true;
+					break;
+				}
+			}
+		}
+		
+		return isSuperUser;
+	}
+	
 	private void playThroughToNextRouting(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks, String nextRouting,
 			RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull,
 			BigDecimal changeNumber, String xrefId, String xrefSeq) {

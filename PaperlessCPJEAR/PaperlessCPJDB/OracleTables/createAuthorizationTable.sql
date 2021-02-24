@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Tuesday-February-23-2021   
+--  File created - Wednesday-February-24-2021   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table AUTHORIZATION
@@ -50,8 +50,8 @@ Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,V
 Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('FINAL NDT','S','eDT_ViewOnly','Regular',null,'P2');
 Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('UNSAT CORRECTED','S','eDT_ViewOnly','Regular',null,'P2');
 Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('UNSAT CORRECTED','K','eDT_ViewOnly','Regular',null,'P2');
-Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('REFIT','S','eDT_ViewOnly,weldRole','Refit New Material',null,'P2');
-Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('REFIT','S','eDT_ViewOnly,fitterRole','Refit Not New Material',null,'P2');
+Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('REFIT','S','eDT_ViewOnly,testFitterRole','Refit New Material',null,'P2');
+Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('REFIT','S','eDT_ViewOnly,testWelderRole','Refit Not New Material',null,'P2');
 Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('SUPERUSER','SUPERUSER','CPJSuper,cluzzi,nla,jhakes,weblogic','Regular',null,'P2');
 --------------------------------------------------------
 --  DDL for Index AUTHORIZATION_PK

@@ -38,43 +38,46 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 
 	@Override
 	public void execute() {
-
-		//query authorization table and get list of appropriate user roles
-
-		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1");
+		boolean isSuperUser = checkForSuperUser();
 		
-		authQuery.setParameter("arg1", "EDITORIAL");
-		
-		List<String> resultList = authQuery.getResultList();
-		
-		String roles = "";
-		
-		if(resultList.size()>0) {
-			roles = resultList.get(0);
-		}
-		
-		String[] userRoles = roles.split(",");
-		
-		boolean doesUserHavePermission = false;
-		for(String role : userRoles) {
-			if(sc.isCallerInRole(role)) {
-				doesUserHavePermission = true;
-				break;
+		if(isSuperUser == false) {
+			//query authorization table and get list of appropriate user roles
+	
+			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1");
+			
+			authQuery.setParameter("arg1", "EDITORIAL");
+			
+			List<String> resultList = authQuery.getResultList();
+			
+			String roles = "";
+			
+			if(resultList.size()>0) {
+				roles = resultList.get(0);
 			}
-		}
-		
-		//checking for userID
-		if(doesUserHavePermission == false) {
+			
+			String[] userRoles = roles.split(",");
+			
+			boolean doesUserHavePermission = false;
 			for(String role : userRoles) {
-				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+				if(sc.isCallerInRole(role)) {
 					doesUserHavePermission = true;
 					break;
 				}
 			}
-		}
-		
-		if(doesUserHavePermission == false) {
-			throw new UserAuthException("User does not have permissions to perform an admin update editorial");
+			
+			//checking for userID
+			if(doesUserHavePermission == false) {
+				for(String role : userRoles) {
+					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+						doesUserHavePermission = true;
+						break;
+					}
+				}
+			}
+			
+			if(doesUserHavePermission == false) {
+				throw new UserAuthException("User does not have permissions to perform an admin update editorial");
+			}
 		}
 		
 		AdminUpdateEditorialRequestJson json = null;
@@ -215,6 +218,47 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		setOutput(response);
 	}
 
+	private boolean checkForSuperUser() {
+		boolean isSuperUser = false;
+		
+		//query authorization table and get list of appropriate user roles
+		
+		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
+		
+		authQuery.setParameter("arg1", "SUPERUSER");
+		authQuery.setParameter("arg2", "SUPERUSER");
+		
+		List<String> resultList = authQuery.getResultList();
+		
+		String roles = "";
+		
+		if(resultList.size()>0) {
+			roles = resultList.get(0);
+		}
+		
+		String[] userRoles = roles.split(",");
+		
+		//checking for super user role
+		for(String role : userRoles) {
+			if(sc.isCallerInRole(role)) {
+				isSuperUser = true;
+				break;
+			}
+		}
+		
+		//checking for userID
+		if(isSuperUser == false) {
+			for(String role : userRoles) {
+				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+					isSuperUser = true;
+					break;
+				}
+			}
+		}
+		
+		return isSuperUser;
+	}
+	
 	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull) {
 		String nextRouting = "";
 		RoutingSignature lastGoodSign = null;

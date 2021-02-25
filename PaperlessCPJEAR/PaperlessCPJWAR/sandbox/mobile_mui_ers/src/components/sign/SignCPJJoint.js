@@ -33,48 +33,88 @@ const getSignAction = signatureType => {
   }
 };
 
-function validateTechSheetAndRev(weldProcedures, techSheetValue, techSheetRevValue, warningMessages, setWarningMessages) {
-  let techSheetValid = false
-  let techSheetRevValid = false
-  debugger
+function getWeldProcedureValue(weldProcedure, weldProcedureName) {
+  let weldProcedureValue = undefined
+  if (weldProcedureName === "sql_org_valu") {
+    weldProcedureValue = weldProcedure.sql_org_valu
+  }
+  else if (weldProcedureName === "consum") {
+    weldProcedureValue = weldProcedure.wp_consum
+  }
+  else if (weldProcedureName === "pos1") {
+    weldProcedureValue = weldProcedure.wp_pos1
+  }
+  else if (weldProcedureName === "pos2") {
+    weldProcedureValue = weldProcedure.wp_pos2
+  }
+  else if (weldProcedureName === "pos3") {
+    weldProcedureValue = weldProcedure.wp_pos3
+  }
+  else if (weldProcedureName === "pos4") {
+    weldProcedureValue = weldProcedure.wp_pos4
+  }
+  else if (weldProcedureName === "pos5") {
+    weldProcedureValue = weldProcedure.wp_pos5
+  }
+  else if (weldProcedureName === "pos6") {
+    weldProcedureValue = weldProcedure.wp_pos6
+  }
+  else if (weldProcedureName === "prev_sel") {
+    weldProcedureValue = weldProcedure.wp_prev_sel
+  }
+  else if (weldProcedureName === "proc") {
+    weldProcedureValue = weldProcedure.wp_proc
+  }
+  else if (weldProcedureName === "revision") {
+    weldProcedureValue = weldProcedure.wp_revision
+  }
+  else if (weldProcedureName === "selected") {
+    weldProcedureValue = weldProcedure.wp_selected
+  }
+  else if (weldProcedureName === "tech_sht") {
+    weldProcedureValue = weldProcedure.wp_tech_sht
+  }
+  return weldProcedureValue.trim()
+}
 
+function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, warningMessages, setWarningMessages) {
   const warnings = JSON.parse(JSON.stringify(warningMessages))
+  let weldProcedureCheck1 = false
+  let weldProcedureCheck2 = true
 
-  for (let j = 0; j < weldProcedures.length; j++) {
-    const validTechSheet = weldProcedures[j].wp_tech_sht
-    const validTechSheetRev = weldProcedures[j].wp_revision
-    const selected = weldProcedures[j].wp_selected
-
-    //add an if statement to check if the 
-    //weld procedure has been selected
-    /*if(selected.trim === ""){
-
-    }*/
-    if (techSheetValue === validTechSheet.trim()) {
-      techSheetValid = true
-      if (techSheetRevValue === validTechSheetRev.trim()) {
-        techSheetRevValid = true
+  for (let i = 0; i < weldProcedures.length; i++) {
+    let selected = undefined
+    let weldProcedureValidation1 = undefined
+    let weldProcedureValidation2 = undefined
+    if (selectedOnly) {
+      selected = getWeldProcedureValue(weldProcedures[i], "selected")
+    }
+    if (weldProcedureName1 !== "") {
+      weldProcedureValidation1 = getWeldProcedureValue(weldProcedures[i], weldProcedureName1)
+    }
+    if (weldProcedureName2 !== "") {
+      weldProcedureValidation2 = getWeldProcedureValue(weldProcedures[i], weldProcedureName2)
+      weldProcedureCheck2 = false
+    }
+    //if selectedOnly check the values that indication selection
+    //if not selected will be undefined and the check will procede
+    if (selected === undefined) {
+      if (weldProcedureValidation1 === weldProcedureValue1) {
+        weldProcedureCheck1 = true
+        if (weldProcedureValidation2 === weldProcedureValue2) {
+          weldProcedureCheck2 = true
+        }
       }
     }
-
-  }
-  if (!techSheetValid) {
-    //notify("Tech Sheet is Invalid", ERROR);
-    warnings.push("Tech Sheet is Invalid")
-  }
-  if (!techSheetRevValid) {
-    //notify("Tech Sheet Rev is Invalid", ERROR);
-    warnings.push("Tech Sheet Rev is Invalid")
   }
 
+  if (!weldProcedureCheck1) {
+    warnings.push(weldProcedureName1 + " is invalid")
+  }
+  if (!weldProcedureCheck2) {
+    warnings.push(weldProcedureName2 + " is invalid")
+  }
   setWarningMessages(warnings)
-  return (
-    {
-      techSheetValid: techSheetValid,
-      techSheetRevValid: techSheetRevValid,
-      warnings: warnings
-    }
-  )
 }
 
 
@@ -141,12 +181,12 @@ export default class SignCPJJoint {
   }
 
   executeSign() {
-    //debugger
+    debugger
     //if tech sheet required
-    let check1 = true
 
     let techSheetValue = undefined
     let techSheetRevValue = undefined
+    let fillerMaterialValue = undefined
     for (let i = 0; i < this.cpjSignOQEData.length; i++) {
       const data = this.cpjSignOQEData[i]
       if (data.id.name === "TECH_SHEET") {
@@ -155,35 +195,29 @@ export default class SignCPJJoint {
       if (data.id.name === "TECH_SHEET_REV") {
         techSheetRevValue = data.value
       }
-      if (techSheetValue !== undefined && techSheetRevValue !== undefined) {
-        break
+      if (data.id.name === "FILLER_MATERIAL_TYPE") {
+        fillerMaterialValue = data.value
       }
     }
+
+    const selectedOnly = false
 
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
-      const techAndRevValid = validateTechSheetAndRev(this.weldProcedures, techSheetValue, techSheetRevValue, this.warningMessages, this.setWarningMessages)
-      if (!techAndRevValid.techSheetValid || !techAndRevValid.techSheetRevValid) {
-        //if the user is a super user and there are errors 
-        const validationWarnings = techAndRevValid.warnings
-        if (this.isCPJSuperUser && validationWarnings.length > 0) {
-          //give them the override option
-          //if they choose to continue change check1 to true
-          debugger
-          this.setOpenOverride(true)
-          check1 = this.continueWithErrors
-        }
-        else {
-          check1 = false
-        }
-      }
+      validateWeldProcedures(this.weldProcedures, "tech_sht", techSheetValue, "revision", techSheetRevValue, selectedOnly, this.warningMessages, this.setWarningMessages)
+    }
+    if (fillerMaterialValue !== undefined) {
+      validateWeldProcedures(this.weldProcedures, "consum", fillerMaterialValue, "", 0, selectedOnly, this.warningMessages, this.setWarningMessages)
     }
 
 
 
 
+    if (this.warningMessages.length > 0) {
+      this.setOpenOverride(true)
+    }
 
     //This check is only required when the Joint is a Butt Weld
-    if (this.isJointButtWeld && check1) {
+    if (this.isJointButtWeld) {
       //Now get a list of FILLER TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
       const userEnteredFillerTypes = this.getFillerTypeOQEs(
         this.cpjSignOQEData
@@ -203,7 +237,7 @@ export default class SignCPJJoint {
         this.executeSignValidated();
       }
     }
-    else if (check1) {
+    else {
       //Regular sign without extra validation for Consumable Insert
       this.executeSignValidated();
     }

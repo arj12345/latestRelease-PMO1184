@@ -63,10 +63,10 @@ export default function WarningOverride({ warningOrError, warningMessages, setWa
                 <Typography variant="body1">CONTINUE?</Typography>
                 <Button onClick={handleNo} color="primary">
                     No
-                        </Button>
+                </Button>
                 <Button onClick={handleYes} color="primary" autoFocus>
                     Yes
-                        </Button>
+                </Button>
             </>
         )
     }
@@ -76,7 +76,7 @@ export default function WarningOverride({ warningOrError, warningMessages, setWa
             <>
                 <Button onClick={handleNo} color="primary">
                     Close
-                        </Button>
+                </Button>
 
             </>
         )

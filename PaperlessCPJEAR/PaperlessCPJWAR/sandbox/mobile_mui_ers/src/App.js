@@ -45,8 +45,8 @@ class App extends React.Component {
       xref: null,
       Info: null,
       routings: null,
-      comments: null,
-      weldProcedures: null,
+      comments: [],
+      weldProcedures: [],
       mechJoint: null,
       oqeData: null,
       extraDetails: null,
@@ -321,10 +321,10 @@ class App extends React.Component {
     json.routings ? this.setState({ routings: json.routings }) : null;
 
     //Comments
-    json.comments ? this.setState({ comments: json.comments }) : null;
+    json.comments ? this.setState({ comments: json.comments }) : [];
 
     //Weld Procures
-    json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : null;
+    json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : [];
 
     //Mech-BCI
     json.mechJoint ? this.setState({ mechJoint: json.mechJoint }) : null;
@@ -355,9 +355,9 @@ class App extends React.Component {
     //Info
     this.setState({ Info: null });
     //Comments
-    this.setState({ comments: null });
+    this.setState({ comments: [] });
     //Weld Procedures
-    this.setState({ weldProcedures: null });
+    this.setState({ weldProcedures: [] });
     //Routings
     this.setState({ routings: null });
     //Mech-BCI

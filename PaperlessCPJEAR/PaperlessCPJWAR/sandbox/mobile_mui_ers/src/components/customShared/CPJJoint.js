@@ -150,8 +150,6 @@ export default class CPJJoint {
   getOverallDataRecord() {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getOverallData/${this.xrefId}`;
 
-    console.log(`Calling ${url}`);
-
     return axios
       .get(url, {
         auth: {
@@ -244,7 +242,7 @@ export default class CPJJoint {
       })
       .then(response => {
         displaySuccessfulResults(response);
-        setAllCPJSignatures(response.data.data)
+        setAllCPJSignatures(response.data.data);
       })
       .catch(error => {
         displayErrors(error);
@@ -270,16 +268,19 @@ export default class CPJJoint {
       });
   }
 
-  getAllERSInformation(allXREFSequences) {
-
-    debugger
-    const arrayOfPromises = allXREFSequences.map(xrefSequence =>
-      this.getXREFExtraDetails(this.xrefId, xrefSequence)
+  getAllERSInformation(allXREFSequences, allSeqERSInfo, setAllSeqERSInfo) {
+    const allSeqERSInfoCalls = allXREFSequences.map(xrefSequence =>
+      this.getXREFExtraDetails(
+        this.xrefId,
+        xrefSequence,
+        allSeqERSInfo,
+        setAllSeqERSInfo
+      )
     );
 
     //Promise.all takes an array of promises as input, and then returns a single Promise as output.
     //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
-    return Promise.all(arrayOfPromises)
+    return Promise.all(allSeqERSInfoCalls)
       .then(() => {
         return Promise.resolve();
       })
@@ -289,19 +290,31 @@ export default class CPJJoint {
       });
   }
 
-  getXREFExtraDetails(xref, xrefSequence) {
+  getXREFExtraDetails(xref, xrefSequence, allSeqERSInfo, setAllSeqERSInfo) {
+    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+    const updatedSequence =
+      xrefSequence < 10
+        ? `0${xrefSequence.toString()}`
+        : xrefSequence.toString();
 
-    const url = `${EBDT_BASE}/rest/ersso/info/${xref}?seq=${xrefSequence}`;
-    
-    debugger
-    // info/{xref}?seq={seq}
+    const url = `${EBDT_BASE}/rest/ersso/info/${xref}?seq=${updatedSequence}`;
 
     axios
       .get(url)
       .then(response => {
-          console.log(`ERS Information for sequence ${xrefSequence}`);
-          console.log(response.data)
-          debugger
+        // console.log(`ERS Information for sequence ${updatedSequence}`);
+        // console.log(response.data);
+
+        const resJSONString = JSON.stringify(response.data);
+
+        const packagedERSInfoData = JSON.parse(
+          `{"xrefSequence": "${updatedSequence}", "info": ${resJSONString}}`
+        );
+
+        setAllSeqERSInfo(allSeqERSInfo => [
+          ...allSeqERSInfo,
+          packagedERSInfoData
+        ]);
       })
       .catch(error => {
         console.log(error);
@@ -332,7 +345,6 @@ export default class CPJJoint {
       });
   }
 
-
   // *** Below functions are used specially for XREF Sequence Viewer. *****//
 
   //DXC call used specific for XREF Sequence Viewer Section
@@ -343,7 +355,7 @@ export default class CPJJoint {
 
     const url = `${EBDT_BASE}/rest/ersso/info/${this.xrefId}?seq=${updatedSequence}`;
     // const url = `${EBDT_BASE}/rest/ersso/info/${this.xrefId}?seq=999`;  //Use this to test a failure
- 
+
     return axios
       .get(url, {
         auth: {
@@ -428,12 +440,11 @@ export default class CPJJoint {
         }
       })
       .then(response => {
-        debugger
+        // debugger;
         setRoutingSummaryRecords
           ? setRoutingSummaryRecords(response.data.data)
           : null;
         displaySuccessfulResults(response);
-        // return response.data.data;
       })
       .catch(error => {
         console.log(error);

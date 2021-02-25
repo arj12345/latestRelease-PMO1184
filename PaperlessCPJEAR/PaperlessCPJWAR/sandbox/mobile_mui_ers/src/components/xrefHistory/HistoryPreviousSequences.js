@@ -62,26 +62,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
     cpjSignatures,
     cpjGatherAllData
   ) => {
-    // alert("Show me the Money!");
     setOpen(true);
-
-    // console.log("Logged in user data.  Could be useful for report?");
-    // console.log(userInfo);
-
-    // console.log("ERS Info, Weld Procedures and ERS Comments only below.");
-    // console.log(ersInfo);
-    // console.log(ersWeldProcedures);
-    // console.log(ersComments);
-
-    // console.log("*** All CPJ Signatures including all OQEs and Filler OQES");
-    // console.log(cpjSignatures);
-
-    // console.log(
-    //   "*** The Rest of CPJ important stuff like routing summary and CPJ Comments.  Don't use signatures data here since there are no attached OQE values!"
-    // );
-    // console.log(cpjGatherAllData);
-
-    // console.log("Generate and open up Report Call");
 
     joint.getAllSignatures_SV(defaultSequence, setCPJSignaturesBySeq);
     joint.getRoutingsSummaryBySeq_SV(defaultSequence, setRoutingSummaryRecords);

@@ -192,7 +192,6 @@ export default function SignatureContentCPJ({
 
   const handleSignRadioChoice = event => {
 
-    alert(isCPJSuperUser)
     const { name, value } = event.target;
 
     // alert(`Name ${name} Value: ${value}`);

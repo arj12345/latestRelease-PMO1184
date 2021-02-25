@@ -24,7 +24,7 @@ public class GetCommentsForXrefTransaction extends Transaction{
 	@Override
 	public void execute() {
 		
-		Query query = em.createQuery("Select a from Comment a where a.id.xrefId = :arg1 order by a.id.dateTime");
+		Query query = em.createQuery("Select a from Comment a where a.id.xrefId = :arg1 order by a.id.createdTime");
 		
 		query.setParameter("arg1", xrefId);
 		

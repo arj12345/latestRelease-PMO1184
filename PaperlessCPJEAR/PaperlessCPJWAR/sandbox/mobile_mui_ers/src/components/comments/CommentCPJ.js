@@ -31,9 +31,9 @@ export default class CommentCPJ {
       id: {
         xrefId: this.xrefId,
         xrefSeq: this.xrefSeq,
-        badge: this.badge,
-        dateTime: null //Web Service Side will take care of current timestamp.
+        createdTime: null //Web Service Side will take care of current timestamp.
       },
+      badge: this.badge,
       comments: this.comments,
       department: this.department,
       username: this.username

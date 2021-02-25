@@ -34,7 +34,7 @@ public class GatherAllDataTransaction extends Transaction{
 	@Override
 	public void execute() {
 		
-		Query commentQuery = em.createQuery("Select a from Comment a where a.id.xrefId = :arg1 order by a.id.dateTime");
+		Query commentQuery = em.createQuery("Select a from Comment a where a.id.xrefId = :arg1 order by a.id.createdTime");
 		Query overallDataQuery = em.createQuery("Select a from OverallData a where a.xrefId = :arg1");
 		Query routingsSummaryQuery = em.createQuery("Select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 order by a.displayOrder ASC");
 		Query signatureQuery = em.createQuery("Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 order by a.dateTime");

@@ -342,10 +342,10 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		CommentPK pk = new CommentPK();
 		pk.setXrefId(xref);
 		pk.setXrefSeq(seq);
-		pk.setBadge(badge);
-		pk.setDateTime(dateTime);
+		pk.setCreatedTime(dateTime);
 		 
 		commentRecord.setId(pk);
+		commentRecord.setBadge(badge);
 		commentRecord.setComments(comment);
 		commentRecord.setUsername(userId);
 		commentRecord.setDepartment(dept);

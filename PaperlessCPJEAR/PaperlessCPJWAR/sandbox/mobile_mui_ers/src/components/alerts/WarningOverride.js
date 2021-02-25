@@ -15,25 +15,49 @@ import { WARNING } from "./notifier"
 
 
 function formatMessages(messages) {
-    let warnings = []
+    let formatedMessages = []
     for (let i = 0; i < messages.length; i++) {
-        warnings.push(<Typography variant="body1">{messages[i]}</Typography>)
+        formatedMessages.push(<Typography variant="body1">{messages[i]}</Typography>)
     }
     return (
         <>
-            {warnings}
+            {formatedMessages}
+        </>
+    )
+}
+
+function formatWarningsAndErrors(errorMessages, warningMessages) {
+    const getWarningHeader = () => {
+        if (warningMessages.length > 0) {
+            return <Typography variant="h5">WARNINGS:</Typography>
+        }
+        else {
+            return <></>
+        }
+    }
+    const getErrorHeader = () => {
+        if (errorMessages.length > 0) {
+            return <Typography variant="h5">ERRORS:</Typography>
+        }
+        else {
+            return <></>
+        }
+    }
+
+
+    return (
+        <>
+            {getErrorHeader}
+            {formatMessages(errorMessages)}
+            {getWarningHeader}
+            {formatMessages(warningMessages)}
         </>
     )
 }
 
 
 
-export default function WarningOverride({ warningOrError, warningMessages, setWarningMessages, isSuperuser, openOverride, setOpenOverride, setContinueWithErrors, joint }) {
-    //add something for if an error or a warning
-
-
-    //add something to check if super user
-
+export default function WarningOverride({ errorMessages, setErrorMessages, warningMessages, setWarningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint }) {
     const handleClose = () => {
         setOpenOverride(false)
     }
@@ -43,6 +67,8 @@ export default function WarningOverride({ warningOrError, warningMessages, setWa
         debugger
         setContinueWithErrors(true)
         setWarningMessages([])
+        setErrorMessages([])
+        setSuperuserStop(false)
         joint.executeSignValidated()
         setOpenOverride(false)
     }
@@ -51,6 +77,8 @@ export default function WarningOverride({ warningOrError, warningMessages, setWa
         //Return user to sign drawer
         debugger
         setWarningMessages([])
+        setErrorMessages([])
+        setSuperuserStop(false)
         setContinueWithErrors(false)
         setOpenOverride(false)
     }
@@ -83,7 +111,10 @@ export default function WarningOverride({ warningOrError, warningMessages, setWa
     }
 
     function buttonsForUser() {
-        if (isSuperuser || warningOrError === WARNING) {
+        if (isSuperuser && !superuserStop) {
+            return superuserOverrideButtons()
+        }
+        else if (errorMessages.length === 0) {
             return superuserOverrideButtons()
         }
         else {
@@ -99,10 +130,10 @@ export default function WarningOverride({ warningOrError, warningMessages, setWa
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
             >
-                <DialogTitle id="alert-dialog-title">{warningOrError}</DialogTitle>
+                <DialogTitle id="alert-dialog-title">Validation Checks</DialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
-                        {formatMessages(warningMessages)}
+                        {formatWarningsAndErrors(errorMessages, warningMessages)}
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>

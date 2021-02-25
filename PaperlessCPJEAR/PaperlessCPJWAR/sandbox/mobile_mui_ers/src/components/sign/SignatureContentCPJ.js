@@ -158,10 +158,12 @@ export default function SignatureContentCPJ({
     { FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: 1 }
   ]);
 
+  const [superuserStop, setSuperuserStop] = React.useState(false)
   const [open, setOpen] = React.useState(true);
   const [value, setValue] = React.useState("Sign");
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
+  const [errorMessages, setErrorMessages] = React.useState([])
   const [warningMessages, setWarningMessages] = React.useState([])
   const [openOverride, setOpenOverride] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
@@ -707,8 +709,8 @@ export default function SignatureContentCPJ({
       }
     }
 
-    if(currentRouting === "REFIT"){
-      
+    if (currentRouting === "REFIT") {
+
 
       let isRefit = "";
       let newMaterialMemb1 = "";
@@ -716,9 +718,9 @@ export default function SignatureContentCPJ({
       let vtMember1 = "";
       let vtMember2 = "";
 
-    let oqe
+      let oqe
 
-    for (oqe of cpjSignOQEData) {
+      for (oqe of cpjSignOQEData) {
         if (oqe.id.name === "IS_THIS_REFIT") {
           isRefit = oqe.value;
         }
@@ -736,54 +738,54 @@ export default function SignatureContentCPJ({
         }
       }
 
-      if(isRefit === "No"){
+      if (isRefit === "No") {
         //Fitter Validation
         signDetails = "Regular"
 
-        if(newMaterialMemb1 === "Yes"){
+        if (newMaterialMemb1 === "Yes") {
           warningMessages.push("New material member 1 must be set to NO if this is not a refit")
         }
-        if(newMaterialMemb2 === "Yes"){
+        if (newMaterialMemb2 === "Yes") {
           warningMessages.push("New material member 2 must be set to NO if this is not a refit")
         }
-        if(vtMember1 === "Yes"){
+        if (vtMember1 === "Yes") {
           warningMessages.push("5XVT of member 1 must be set to NO if this is not a refit")
         }
-        if(vtMember2 === "Yes"){
+        if (vtMember2 === "Yes") {
           warningMessages.push("5XVT of member 2 must be set to NO if this is not a refit")
         }
       }
-      else if (isRefit === "Yes"){
-        if(newMaterialMemb1 === "No"){
+      else if (isRefit === "Yes") {
+        if (newMaterialMemb1 === "No") {
           signDetails = "Refit Not New Material"
-          if(vtMember1 === "No"){
+          if (vtMember1 === "No") {
             //ERROR for having no 5xvt check with old material
             warningMessages.push("5XVT of member 1 must be performed before signing")
           }
         }
-        if(newMaterialMemb2 === "No"){
+        if (newMaterialMemb2 === "No") {
           signDetails = "Refit Not New Material"
-          if(vtMember2 === "No"){
+          if (vtMember2 === "No") {
             //ERROR for having no 5xvt check with old material
             warningMessages.push("5XVT of member 2 must be performed before signing")
           }
         }
-        if(newMaterialMemb1 === "Yes"){
-          if(vtMember1 === "Yes"){
+        if (newMaterialMemb1 === "Yes") {
+          if (vtMember1 === "Yes") {
             //ERROR for saying 5xvt check done with old material
             warningMessages.push("5XVT of member 1 must be set to NO if it is new material")
           }
-          else if(vtMember1 === "No"){
+          else if (vtMember1 === "No") {
             //welderValidation
             signDetails = "Refit New Material"
           }
         }
-        if(newMaterialMemb2 === "Yes"){
-          if(vtMember2 === "Yes"){
+        if (newMaterialMemb2 === "Yes") {
+          if (vtMember2 === "Yes") {
             //ERROR for saying 5xvt check done with old material
             warningMessages.push("5XVT of member 2 must be set to NO if it is new material")
           }
-          else if(vtMember2 === "No"){
+          else if (vtMember2 === "No") {
             //welderValidation
             signDetails = "Refit New Material"
           }
@@ -811,8 +813,11 @@ export default function SignatureContentCPJ({
       openCloseSignDrawer,
       isJointButtWeld,
       weldProcedures,
+      errorMessages,
+      setErrorMessages,
       warningMessages,
       setWarningMessages,
+      setSuperuserStop,
       openOverride,
       setOpenOverride,
       continueWithErrors,
@@ -820,7 +825,7 @@ export default function SignatureContentCPJ({
       signDetails
     );
 
-    
+
 
     setJoint(joint);
 
@@ -1261,10 +1266,13 @@ export default function SignatureContentCPJ({
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,
-      "", //isJointButtWeld
+      isJointButtWeld,
       weldProcedures,
+      errorMessages,
+      setErrorMessages,
       warningMessages,
       setWarningMessages,
+      setSuperuserStop,
       openOverride,
       setOpenOverride,
       continueWithErrors,
@@ -1386,7 +1394,7 @@ export default function SignatureContentCPJ({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<WarningOverride warningOrError={"ERROR"} warningMessages={warningMessages} setWarningMessages={setWarningMessages} isSuperuser={isCPJSuperUser} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} setErrorMessages={setErrorMessages} warningMessages={warningMessages} setWarningMessages={setWarningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
     </div>
   );
 }

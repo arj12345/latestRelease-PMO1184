@@ -77,8 +77,8 @@ function getWeldProcedureValue(weldProcedure, weldProcedureName) {
   return weldProcedureValue.trim()
 }
 
-function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, warningMessages, setWarningMessages) {
-  const warnings = JSON.parse(JSON.stringify(warningMessages))
+function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, errorMessages, setErrorMessages) {
+  const warnings = JSON.parse(JSON.stringify(errorMessages))
   let weldProcedureCheck1 = false
   let weldProcedureCheck2 = true
 
@@ -114,7 +114,7 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
   if (!weldProcedureCheck2) {
     warnings.push(weldProcedureName2 + " is invalid")
   }
-  setWarningMessages(warnings)
+  setErrorMessages(warnings)
 }
 
 
@@ -140,8 +140,11 @@ export default class SignCPJJoint {
     openCloseSignDrawer,
     isJointButtWeld,
     weldProcedures,
+    errorMessages,
+    setErrorMessages,
     warningMessages,
     setWarningMessages,
+    setSuperuserStop,
     openOverride,
     setOpenOverride,
     continueWithErrors,
@@ -171,8 +174,11 @@ export default class SignCPJJoint {
     this.openCloseSignDrawer = openCloseSignDrawer;
     this.isJointButtWeld = isJointButtWeld;
     this.weldProcedures = weldProcedures ? weldProcedures : [];
+    this.errorMessages = errorMessages
+    this.setErrorMessages = setErrorMessages
     this.warningMessages = warningMessages
     this.setWarningMessages = setWarningMessages
+    this.setSuperuserStop = setSuperuserStop
     this.openOverride = openOverride
     this.setOpenOverride = setOpenOverride
     this.continueWithErrors = continueWithErrors
@@ -203,16 +209,16 @@ export default class SignCPJJoint {
     const selectedOnly = false
 
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "tech_sht", techSheetValue, "revision", techSheetRevValue, selectedOnly, this.warningMessages, this.setWarningMessages)
+      validateWeldProcedures(this.weldProcedures, "tech_sht", techSheetValue, "revision", techSheetRevValue, selectedOnly, this.errorMessages, this.setErrorMessages)
     }
     if (fillerMaterialValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "consum", fillerMaterialValue, "", 0, selectedOnly, this.warningMessages, this.setWarningMessages)
+      validateWeldProcedures(this.weldProcedures, "consum", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages, this.setErrorMessages)
     }
 
 
 
 
-    if (this.warningMessages.length > 0) {
+    if (this.warningMessages.length > 0 || this.errorMessages.length > 0) {
       this.setOpenOverride(true)
     }
 

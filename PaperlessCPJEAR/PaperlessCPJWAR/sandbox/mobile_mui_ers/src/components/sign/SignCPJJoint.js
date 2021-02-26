@@ -216,14 +216,9 @@ export default class SignCPJJoint {
     }
 
 
-
-
-    if (this.warningMessages.length > 0 || this.errorMessages.length > 0) {
-      this.setOpenOverride(true)
-    }
-
     //This check is only required when the Joint is a Butt Weld
     if (this.isJointButtWeld) {
+      console.log("This is a butt weld")
       //Now get a list of FILLER TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
       const userEnteredFillerTypes = this.getFillerTypeOQEs(
         this.cpjSignOQEData
@@ -237,16 +232,26 @@ export default class SignCPJJoint {
           this.weldProcedures,
           userEnteredFillerTypes
         );
-      } else {
+      } //else {
         //Valid P2 Butt Weld Joint but the routing does not have any FILLER MATERIAL TYPE OQES to validate against.
         // Still need to sign this routing.
-        this.executeSignValidated();
-      }
+        //this.executeSignValidated();
+      //}
     }
-    else {
+    //else {
       //Regular sign without extra validation for Consumable Insert
+      //this.executeSignValidated();
+    //}
+
+
+    if (this.warningMessages.length > 0 || this.errorMessages.length > 0) {
+      this.setOpenOverride(true)
+    }
+    else{
       this.executeSignValidated();
     }
+
+    
   }
 
 
@@ -526,7 +531,8 @@ export default class SignCPJJoint {
           console.log(e);
         });
     } else {
-      notify("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.", ERROR, 10000)
+      console.log("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+      this.errorMessages.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
     }
   }
 
@@ -555,12 +561,10 @@ export default class SignCPJJoint {
 
     if (allowExecuteFlag) {
       //Finally execute the regular sign service if all validation has passed.
-      this.executeSignValidated();
+      //this.executeSignValidated();
     } else {
-      notify(
-        `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`,
-        ERROR,
-        20000
+      this.warningMessages.push(
+        `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`
       );
     }
   }

@@ -909,7 +909,16 @@ export default function SignatureContentCPJ({
         })
         .then(response =>
           checkForError(response, micNumber, micNumberMaterialMap)
+        ).catch(e => {
+        // NOTIFY THAT AN ERROR OCCURRED
+        notify(
+          "An error occured while attempting to verify the MIC number: " +
+          micNumber +
+          " in MQS",
+          ERROR
         );
+        console.log(e);
+      });
 
     const arrayOfPromises = micNumbers.map(micNumber =>
       fetchAndCheckMic(micNumber)
@@ -949,19 +958,18 @@ export default function SignatureContentCPJ({
       ) {
         return Promise.resolve();
       } else {
-        notify(
+        warningMessages.push(
           "The material " +
           materialType +
           " for the MIC Number: " +
           micNumber +
           " does not match the material in MQS",
-          ERROR
         );
-        return Promise.reject(micNumber);
+        return Promise.resolve();
       }
     } else if (response.data.status.status === "Failed") {
-      notify("The MIC Number: " + micNumber + " does not exist in MQS", ERROR);
-      return Promise.reject(micNumber);
+      warningMessages.push("The MIC Number: " + micNumber + " does not exist in MQS");
+      return Promise.resolve();
     }
   };
 
@@ -1045,32 +1053,38 @@ export default function SignatureContentCPJ({
           ) {
             if (currentRouting === "FIT") {
               joint.executeSign();
-              // openCloseSignDrawer();
             } else if (currentRouting === WELD_INT_FINAL) {
               verifyWeldQuals(userInfo, cpjSignOQEData, joint);
             }
           } else {
-            //NOTIFY THAT MATERIAL DOES NOT MATCH
-            notify(
+            // ADD WARNING MESSAGE THAT MATERIAL DOES NOT MATCH
+            warningMessages.push(
               "The material " +
               materialType +
               " for the MIC Number: " +
               micNumber +
-              " does not match the material in MQS",
-              ERROR
+              " does not match the material in MQS"
             );
-            //setIsMicValid(false);
+            if (currentRouting === "FIT") {
+              joint.executeSign();
+            } else if (currentRouting === WELD_INT_FINAL) {
+              verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+            }
           }
         } else if (res.data.status.status === "Failed") {
-          notify(
-            "The MIC Number: " + micNumber + " does not exist in MQS",
-            ERROR
+          // ADD WARNING MESSAGE THAT MIC NUMBER DOES NOT EXIST
+          warningMessages.push(
+            "The MIC Number: " + micNumber + " does not exist in MQS"
           );
-          //setIsMicValid(false);
+          if (currentRouting === "FIT") {
+            joint.executeSign();
+          } else if (currentRouting === WELD_INT_FINAL) {
+            verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+          }
         }
       })
       .catch(e => {
-        // NOTIFY THAT MIC NUMBER DOES NOT EXIST
+        // NOTIFY THAT AN ERROR OCCURRED
         notify(
           "An error occured while attempting to verify the MIC number: " +
           micNumber +
@@ -1103,15 +1117,15 @@ export default function SignatureContentCPJ({
 
           if (qualified === true) {
             joint.executeSign();
-            // openCloseSignDrawer();
           } else if (qualified === false) {
-            notify(
-              "The welder signing for this xref is not qualified for the recorded technique sheet",
-              ERROR
+            errorMessages.push(
+              "The welder signing for this xref is not qualified for the recorded technique sheet"
             );
+            joint.executeSign();
           }
         } else if (res.data.status.status === "Failed") {
-          notify(res.data.status.description, ERROR);
+          errorMessages.push(res.data.status.description);
+          joint.executeSign();
         }
       })
       .catch(e => {

@@ -38,7 +38,7 @@ function getWeldProcedureValue(weldProcedure, weldProcedureName) {
   if (weldProcedureName === "sql_org_valu") {
     weldProcedureValue = weldProcedure.sql_org_valu
   }
-  else if (weldProcedureName === "consum") {
+  else if (weldProcedureName === "Consumable Insert Material Type") {
     weldProcedureValue = weldProcedure.wp_consum
   }
   else if (weldProcedureName === "pos1") {
@@ -65,13 +65,13 @@ function getWeldProcedureValue(weldProcedure, weldProcedureName) {
   else if (weldProcedureName === "proc") {
     weldProcedureValue = weldProcedure.wp_proc
   }
-  else if (weldProcedureName === "revision") {
+  else if (weldProcedureName === "Technique Sheet Rev") {
     weldProcedureValue = weldProcedure.wp_revision
   }
   else if (weldProcedureName === "selected") {
     weldProcedureValue = weldProcedure.wp_selected
   }
-  else if (weldProcedureName === "tech_sht") {
+  else if (weldProcedureName === "Technique Sheet") {
     weldProcedureValue = weldProcedure.wp_tech_sht
   }
   return weldProcedureValue.trim()
@@ -96,13 +96,15 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
       weldProcedureValidation2 = getWeldProcedureValue(weldProcedures[i], weldProcedureName2)
       weldProcedureCheck2 = false
     }
+    debugger
     //if selectedOnly check the values that indication selection
     //if not selected will be undefined and the check will procede
     if (selected === undefined) {
-      if (weldProcedureValidation1 === weldProcedureValue1) {
+      if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
         weldProcedureCheck1 = true
-        if (weldProcedureValidation2 === weldProcedureValue2) {
+        if (weldProcedureValidation2.trim() === weldProcedureValue2.trim()) {
           weldProcedureCheck2 = true
+          break
         }
       }
     }
@@ -209,21 +211,16 @@ export default class SignCPJJoint {
     const selectedOnly = false
 
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "tech_sht", techSheetValue, "revision", techSheetRevValue, selectedOnly, this.errorMessages, this.setErrorMessages)
+      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, selectedOnly, this.errorMessages, this.setErrorMessages)
     }
     if (fillerMaterialValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "consum", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages, this.setErrorMessages)
+      validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages, this.setErrorMessages)
     }
 
-
-
-
-    if (this.warningMessages.length > 0 || this.errorMessages.length > 0) {
-      this.setOpenOverride(true)
-    }
 
     //This check is only required when the Joint is a Butt Weld
     if (this.isJointButtWeld) {
+      console.log("This is a butt weld")
       //Now get a list of FILLER TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
       const userEnteredFillerTypes = this.getFillerTypeOQEs(
         this.cpjSignOQEData
@@ -237,16 +234,26 @@ export default class SignCPJJoint {
           this.weldProcedures,
           userEnteredFillerTypes
         );
-      } else {
-        //Valid P2 Butt Weld Joint but the routing does not have any FILLER MATERIAL TYPE OQES to validate against.
-        // Still need to sign this routing.
-        this.executeSignValidated();
-      }
+      } //else {
+      //Valid P2 Butt Weld Joint but the routing does not have any FILLER MATERIAL TYPE OQES to validate against.
+      // Still need to sign this routing.
+      //this.executeSignValidated();
+      //}
+    }
+    //else {
+    //Regular sign without extra validation for Consumable Insert
+    //this.executeSignValidated();
+    //}
+
+
+    if (this.warningMessages.length > 0 || this.errorMessages.length > 0) {
+      this.setOpenOverride(true)
     }
     else {
-      //Regular sign without extra validation for Consumable Insert
       this.executeSignValidated();
     }
+
+
   }
 
 
@@ -526,7 +533,8 @@ export default class SignCPJJoint {
           console.log(e);
         });
     } else {
-      notify("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.", ERROR, 10000)
+      console.log("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+      this.errorMessages.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
     }
   }
 
@@ -555,12 +563,10 @@ export default class SignCPJJoint {
 
     if (allowExecuteFlag) {
       //Finally execute the regular sign service if all validation has passed.
-      this.executeSignValidated();
+      //this.executeSignValidated();
     } else {
-      notify(
-        `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`,
-        ERROR,
-        20000
+      this.warningMessages.push(
+        `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`
       );
     }
   }

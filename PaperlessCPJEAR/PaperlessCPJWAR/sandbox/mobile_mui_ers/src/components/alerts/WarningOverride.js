@@ -47,9 +47,9 @@ function formatWarningsAndErrors(errorMessages, warningMessages) {
 
     return (
         <>
-            {getErrorHeader}
+            {getErrorHeader()}
             {formatMessages(errorMessages)}
-            {getWarningHeader}
+            {getWarningHeader()}
             {formatMessages(warningMessages)}
         </>
     )

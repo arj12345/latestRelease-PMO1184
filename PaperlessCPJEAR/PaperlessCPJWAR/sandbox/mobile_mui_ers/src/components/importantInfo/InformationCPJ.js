@@ -204,7 +204,7 @@ const InformationCPJ = ({infoPlusCPJ}) => {
               />
               <CustomLabelDataRow
                 label="DET DWG LIA 1"
-                labelData={""}
+                labelData={infoPlusCPJ.er1}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
@@ -214,52 +214,57 @@ const InformationCPJ = ({infoPlusCPJ}) => {
               />
               <CustomLabelDataRow
                 label="Joint Rev"
-                labelData={""}
+                labelData={infoPlusCPJ.rev}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="Joint MIC Level"
-                labelData={""}
+                labelData={infoPlusCPJ.jointMicLevel}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="Joint Type"
-                labelData={""}
+                labelData={infoPlusCPJ.jointType}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="LIA 1"
-                labelData={""}
+                labelData={infoPlusCPJ.er1}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="LIA 2"
-                labelData={""}
+                labelData={infoPlusCPJ.er2}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="LIA 3"
-                labelData={""}
+                labelData={infoPlusCPJ.er3}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="LIA 4"
-                labelData={""}
+                labelData={infoPlusCPJ.er4}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="Level"
-                labelData={""}
+                labelData={infoPlusCPJ.level}
               //hideIfEmpty="true"
               />
-              <CustomLabelDataRow
+              {/* <CustomLabelDataRow
                 label="L/T"
                 labelData={""}
               //hideIfEmpty="true"
-              />
+              /> */}
               <CustomLabelDataRow
                 label="Material Type 1"
                 labelData={infoPlusCPJ.matlType1}
+              //hideIfEmpty="true"
+              />
+              <CustomLabelDataRow
+                label="UF Material Type 1"
+                labelData={infoPlusCPJ.ufMatlType1}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
@@ -273,8 +278,8 @@ const InformationCPJ = ({infoPlusCPJ}) => {
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
-                label="Material Level 2"
-                labelData={infoPlusCPJ.matlLevel2}
+                label="UF Material Type 2"
+                labelData={infoPlusCPJ.ufMatlType}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
@@ -306,7 +311,7 @@ const InformationCPJ = ({infoPlusCPJ}) => {
               />
               <CustomLabelDataRow
                 label="SAT"
-                labelData={""}
+                labelData={infoPlusCPJ.swssStatus}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
@@ -326,22 +331,22 @@ const InformationCPJ = ({infoPlusCPJ}) => {
               />
               <CustomLabelDataRow
                 label="Special Attribute 1"
-                labelData={""}
+                labelData={infoPlusCPJ.textAttr1}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="Special Attribute 2"
-                labelData={""}
+                labelData={infoPlusCPJ.textAttr2}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="Special Attribute 3"
-                labelData={""}
+                labelData={infoPlusCPJ.textAttr3}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="Special Attribute 4"
-                labelData={""}
+                labelData={infoPlusCPJ.textAttr4}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
@@ -350,8 +355,8 @@ const InformationCPJ = ({infoPlusCPJ}) => {
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
-                label="Next Job"
-                labelData={""}
+                label="Status"
+                labelData={infoPlusCPJ.openStatus}
               //hideIfEmpty="true"
               />
             </Box>

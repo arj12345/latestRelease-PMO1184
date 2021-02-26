@@ -65,13 +65,13 @@ function getWeldProcedureValue(weldProcedure, weldProcedureName) {
   else if (weldProcedureName === "proc") {
     weldProcedureValue = weldProcedure.wp_proc
   }
-  else if (weldProcedureName === "revision") {
+  else if (weldProcedureName === "Technique Sheet Rev") {
     weldProcedureValue = weldProcedure.wp_revision
   }
   else if (weldProcedureName === "selected") {
     weldProcedureValue = weldProcedure.wp_selected
   }
-  else if (weldProcedureName === "tech_sht") {
+  else if (weldProcedureName === "Technique Sheet") {
     weldProcedureValue = weldProcedure.wp_tech_sht
   }
   return weldProcedureValue.trim()
@@ -96,13 +96,15 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
       weldProcedureValidation2 = getWeldProcedureValue(weldProcedures[i], weldProcedureName2)
       weldProcedureCheck2 = false
     }
+    debugger
     //if selectedOnly check the values that indication selection
     //if not selected will be undefined and the check will procede
     if (selected === undefined) {
-      if (weldProcedureValidation1 === weldProcedureValue1) {
+      if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
         weldProcedureCheck1 = true
-        if (weldProcedureValidation2 === weldProcedureValue2) {
+        if (weldProcedureValidation2.trim() === weldProcedureValue2.trim()) {
           weldProcedureCheck2 = true
+          break
         }
       }
     }
@@ -209,7 +211,7 @@ export default class SignCPJJoint {
     const selectedOnly = false
 
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "tech_sht", techSheetValue, "revision", techSheetRevValue, selectedOnly, this.errorMessages, this.setErrorMessages)
+      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, selectedOnly, this.errorMessages, this.setErrorMessages)
     }
     if (fillerMaterialValue !== undefined) {
       validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages, this.setErrorMessages)

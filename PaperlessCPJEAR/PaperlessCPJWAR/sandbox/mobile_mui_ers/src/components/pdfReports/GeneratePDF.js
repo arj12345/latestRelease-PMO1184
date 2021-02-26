@@ -8,160 +8,24 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { domainToASCII } from "url";
 
-function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures,  allCPJRoutingsSummary, allSeqERSInfo) {
-
-    debugger
-    //const [jsonComments, setCommentsJSON] = React.useState(null);
-    //const [jsonERSData, setJsonERSData] = React.useState(null);
-
-    /*const openPDFWhenReady = () => {
-        if (jsonComments && jsonERSData) {
-            openReportPDF();
-        }
-    }*/
-
-    //const openReportPDF = () => {
-    //response is the raw json object. take the data out of that
-    /*console.log(jsonERSData);
-    //test xref 9BP5G
-    //console.log(
-    //  "Bunch of JSON data to be passed to PDF.  " + jsonData
-    //);
-    console.log("Now setup, generate and show PDF!");
-
-    console.log(
-        "Bunch of ERS JSON data to be passed to PDF.  " +
-        JSON.stringify(jsonERSData.data)
-    );
-
-    console.log("CPJ Comments **************************************");
-    console.log(jsonComments);
-
-    // alert(JSON.stringify(response.data));
-    console.log("ERS get all Data completed now get CPJ information.");
-
-    // const cpjcomments = getCPJComments(xref);
-    // console.log(cpjcomments)*/
-
-
-    const today = new Date();
-    const dateCreated = today.toDateString();
-    const timeCreated = today.toLocaleTimeString();
-
-    //all of this will have to be done for each sequence
-
-    //json parsing
-
-    /*//const data = jsonERSData.data;
-    //const info = data.Info;
-    //const rawComments = data.comments;
-    const drawing = data.drawing;//+
-    const hull = data.hull;//+
-    const jointNum = data.jointNum;//+
-    const mechJoint = data.mechJoint;
-    const nextJob = data.nextJob;
-    const rev = data.rev;//+
-    //const routings = data.routings;
-    const sequence = data.sequence;
-    const rawWeldProcs = data.weldProcs;
-    const xref = data.xref;//+*/
-
-    //parse info
-    const additionalReq = ersInfo.additionalReq;
-    const dsssoc = ersInfo.dsssoc;//+
-    //missing DET DWG/LIA 1
-    const detDwglia1 = ""
-    const er1 = ersInfo.er1;//+
-    const er2 = ersInfo.er2;
-    const er3 = ersInfo.er3;
-    const er4 = ersInfo.er4;
-    //const fillet = ersInfo.fillet;
-    //const fillet2 = ersInfo.fillet2;
-    const fiveXfinal = ersInfo.fiveXfinal;
-    const fiveXroot = ersInfo.fiveXroot;
-    //not sure which fiveX they want. root or final
-    const fr1 = ersInfo.fr1;//+
-    const fr2 = ersInfo.fr2;//+
-    const grindFlush = ersInfo.grindFlush;
-    const ic1 = ersInfo.ic1;//+
-    const ic2 = ersInfo.ic2;//+
-    const intermediate = extraDetails.intermediate
-    const jointDesignation = ersInfo.jointDesignation;//is this the same as Joint Design?
-    //missing Joint Rev
-    const jointRev = ""
-    //missing Joint MIC Level
-    const jointMICLevel = ""
-    //missing Joint Type
-    const jointType = ""
-    const jsiRemarks1 = ersInfo.jsiRemarks1;//+
-    const jsiRemarks2 = ersInfo.jsiRemarks2;//+
-    const jsiRemarks3 = ersInfo.jsiRemarks3;//+
-    const leadTrade = ersInfo.leadTrade;//+
-    const loc = ersInfo.loc;//+
-    //missing LIA 2 through 4
-    const lia1 = ""
-    const lia2 = ""
-    const lia3 = ""
-    const lia4 = ""
-    //missing Level
-    const level = ""
-    //missing L/T
-    const lt = ""
-    //const mtdelay = ersInfo.mtdelay;
-    const mtDelay = ""
-    const mtfinal = ersInfo.mtfinal;
-    const mtroot = ersInfo.mtroot;
-    //Not sure which MT they want. Root or Final
-    const matType1 = extraDetails.matlType1
-    const matType2 = extraDetails.matlType2
-    const matLvl1 = extraDetails.matlLevel1
-    const matLvl2 = extraDetails.matlLevel2
-
-    const nqcnon = ersInfo.nqcnon;//+
-    //missing NCC/NON
-    const order = ersInfo.order;//+
-    const parentPart = ersInfo.parentPart;//+
-    const part1 = ersInfo.part1;//+
-    const part2 = ersInfo.part2;//+
-    const part3 = ersInfo.part3;
-    const ptfinal = ersInfo.ptfinal;
-    const ptroot = ersInfo.ptroot;
-    //not sure which PT they want. Root or Final
-    const quantity = ersInfo.quantity;//+
-    const rt = ersInfo.rt;//+
-    const rtDeg = extraDetails.rtdeg
-    //missing SAT
-    const sat = ""
-    const satDate = extraDetails.satDate
-    const secondaryId = ersInfo.secondaryId;//+
-    const secondaryIdExt = ersInfo.secondaryIdExt;//+
-    const sheet = ersInfo.sheet;//+
-    const subSafe = ersInfo.subSafe;//+
-    const systemType = ersInfo.systemType;//+
-    //is system type the same is SYS?
-    const thk1PipeSize = extraDetails.thickness1
-    const thk2WallDmt = extraDetails.thickness2
-    //const subsafe = extraDetails.subSafe
-    //missing SPCL ATTR 1 through 4
-    const spclAttr1 = ""
-    const spclAttr2 = ""
-    const spclAttr3 = ""
-    const spclAttr4 = ""
-
-    const ut = ersInfo.ut;//+
-    const vtfinal = ersInfo.vtfinal;//+
-    const vtroot = ersInfo.vtroot;
-    //not sure which they want. Root or final
-    const weldSpec = ersInfo.weldSpec;//+
-    const infoXref = ersInfo.xref;
-    const zone = ersInfo.zone;//+
-    const cpjStatus = extraDetails.cpjStatus
-    const badge = extraDetails.badge
-    const date = extraDetails.date
-    const name = extraDetails.name
-
-    //parse comments into table array
+function parseAllComments(ersComments, cpjComments) {
     const comments = [];
+    parseERSComments(comments, ersComments)
+    parseCPJComments(comments, cpjComments)
+    function sortFunction(a, b) {
+        if (a[1] === b[1]) {
+            return 0
+        }
+        else {
+            return (a[1] < b[1] ? -1 : 1)
+        }
+    }
+    comments.sort(sortFunction)
+    return comments
+}
+
+function parseERSComments(comments, ersComments) {
+    //parse comments into table array
     for (let i = 0; i < ersComments.length; i++) {
         const badge = ersComments[i].badge;
         const comment = ersComments[i].comment;
@@ -180,16 +44,16 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         ];
         comments.push(newLine);
     }
-    const rawCPJComments = cpjGatherAllData.comments
-
+}
+function parseCPJComments(comments, cpjComments) {
     //parse CPJ comments
-    for (let i = 0; i < rawCPJComments.length; i++) {
-        const badge = rawCPJComments[i].badge;
-        const comment = rawCPJComments[i].comments;
-        const date = rawCPJComments[i].dateTime;
-        const dept = rawCPJComments[i].department;
-        const name = rawCPJComments[i].username;
-        const sequence = rawCPJComments[i].xrefSeq;
+    for (let i = 0; i < cpjComments.length; i++) {
+        const badge = cpjComments[i].badge;
+        const comment = cpjComments[i].comments;
+        const date = cpjComments[i].dateTime;
+        const dept = cpjComments[i].department;
+        const name = cpjComments[i].username;
+        const sequence = cpjComments[i].xrefSeq;
 
         const newLine = [
             comment,
@@ -202,17 +66,8 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         comments.push(newLine);
     }
 
-    comments.sort(sortFunction)
-
-    function sortFunction(a, b) {
-        if (a[1] === b[1]) {
-            return 0
-        }
-        else {
-            return (a[1] < b[1] ? -1 : 1)
-        }
-    }
-
+}
+function parseWeldProcedures(ersWeldProcedures, sequence) {
     //parse weldProcs into table array
     const weldProcs = [];
     for (let i = 0; i < ersWeldProcedures.length; i++) {
@@ -243,6 +98,9 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         ];
         weldProcs.push(newLine);
     }
+    return weldProcs
+}
+function parseSignatures(cpjSignatures, sequence) {
     //parse signatures
     const signatures = []
     debugger
@@ -250,246 +108,245 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         const rawSignatures = cpjSignatures[i].signature
         const oqes = cpjSignatures[i].oqes
 
-        //const adminSignType = rawSignatures[i].adminSignType
-        const sigBadge = rawSignatures.badge
-        //const changeNumber = rawSignatures[i].changeNumber
-        const comments = rawSignatures.comments
-        //const correctiveSignerBadge = rawSignatures[i].correctiveSignerBadge
-        //const correctiveSignerId = rawSignatures[i].correctiveSignerId
-        const dateTime = rawSignatures.dateTime
-        //const id = rawSignatures[i].id
-        const kicked = rawSignatures.kicked
-        const modifiedTime = rawSignatures.modifiedTime
-        //const pending = rawSignatures[i].pending
-        const routingType = rawSignatures.routingType
-        const signType = rawSignatures.signType
-        //const subRoute = rawSignatures[i].subRoute
-        const username = rawSignatures.username
-        //const xrefId = rawSignatures[i].xrefId
-        //const xrefSeq = rawSignatures[i].xrefSeq
+        const xrefSeq = rawSignatures.xrefSeq
+        if (xrefSeq.trim() === sequence.trim()) {
+            //const adminSignType = rawSignatures[i].adminSignType
+            const sigBadge = rawSignatures.badge
+            //const changeNumber = rawSignatures[i].changeNumber
+            const comments = rawSignatures.comments
+            //const correctiveSignerBadge = rawSignatures[i].correctiveSignerBadge
+            //const correctiveSignerId = rawSignatures[i].correctiveSignerId
+            const dateTime = rawSignatures.dateTime
+            //const id = rawSignatures[i].id
+            const kicked = rawSignatures.kicked
+            const modifiedTime = rawSignatures.modifiedTime
+            //const pending = rawSignatures[i].pending
+            const routingType = rawSignatures.routingType
+            const signType = rawSignatures.signType
+            //const subRoute = rawSignatures[i].subRoute
+            const username = rawSignatures.username
+            //const xrefId = rawSignatures[i].xrefId
 
-        const newLine = [routingType, signType, kicked, comments, username, sigBadge, dateTime, modifiedTime]
-        signatures.push(newLine)
+            const newLine = [routingType, signType, kicked, comments, username, sigBadge, dateTime, modifiedTime]
+            signatures.push(newLine)
 
-        const totalOQEs = []
-        if (oqes.length > 0) {
-            const OQELabel = [{ content: "OQE:", styles: { halign: 'right' } }]
-            totalOQEs.push(OQELabel)
-            if (oqes.length > 1) {
-                for (let k = 1; k < Math.ceil(oqes.length / 2); k++) {
-                    const oqeLine = [""]
-                    totalOQEs.push(oqeLine)
+            const totalOQEs = []
+            if (oqes.length > 0) {
+                const OQELabel = [{ content: "OQE:", styles: { halign: 'right' } }]
+                totalOQEs.push(OQELabel)
+                if (oqes.length > 1) {
+                    for (let k = 1; k < Math.ceil(oqes.length / 2); k++) {
+                        const oqeLine = [""]
+                        totalOQEs.push(oqeLine)
+                    }
                 }
-            }
-            let line = 0
+                let line = 0
 
-            for (let j = 0; j < oqes.length; j++) {
-                const oqeName = oqes[j].id.name
-                const oqeSignatureId = oqes[j].id.signatureId
-                const value = oqes[j].value
+                for (let j = 0; j < oqes.length; j++) {
+                    const oqeName = oqes[j].id.name
+                    const oqeSignatureId = oqes[j].id.signatureId
+                    const value = oqes[j].value
 
-                const newLine = totalOQEs[line]
-                newLine.push({
-                    content: oqeName + ": " + value,
-                    colSpan: 3
-                })
-                if (j !== 0 && j % 2 !== 0) {
-                    line++
+                    const newLine = totalOQEs[line]
+                    newLine.push({
+                        content: oqeName + ": " + value,
+                        colSpan: 3
+                    })
+                    if (j !== 0 && j % 2 !== 0) {
+                        line++
+                    }
                 }
-            }
-            for (let k = 0; k < totalOQEs.length; k++) {
-                const newLine = totalOQEs[k]
-                signatures.push(newLine)
+                for (let k = 0; k < totalOQEs.length; k++) {
+                    const newLine = totalOQEs[k]
+                    signatures.push(newLine)
+                }
             }
         }
-
-
     }
-
+    return signatures
+}
+function parseRoutingsSummary(cpjRoutings, sequence) {
     // parse routings 
-    const routings = []
-    const rawRoutings = cpjGatherAllData.routingsSummary
-    for (let i = 0; i < rawRoutings.length; i++) {
-        const activated = rawRoutings[i].activated;
-        const creationDate = rawRoutings[i].creationDate;
-        const currentRouting = rawRoutings[i].currentRouting;
-        const details = rawRoutings[i].details;
-        const displayOrder = rawRoutings[i].displayOrder;
-        const hull = rawRoutings[i].hull;
-        const processType = rawRoutings[i].processType
-        const routingType = rawRoutings[i].routingType
-        const status = rawRoutings[i].status
-        const xrefId = rawRoutings[i].xrefId
-        const xrefSeq = rawRoutings[i].xrefSeq
-
-        const newLine = [
-            routingType,
-            status,
-            currentRouting
-        ];
-        routings.push(newLine);
-    }
-
-
-    //test xref 9BP5G
-
-    //document constants
-    let doc = new jsPDF("portrait");
-    const leftMargin = 5;
-    const lineHeight = 10;
-    const docWidth = doc.internal.pageSize.getWidth();
-    const docHeight = doc.internal.pageSize.getHeight();
-    const tab = "    ";
-
-    //document body
-
-    //EB Message
-    doc.setFontSize(18);
-    doc.setFont("Helvetica");
-    doc.text(
-        "GENERAL DYNAMICS ELECTRIC BOAT DIVISION",
-        docWidth / 2,
-        lineHeight * 2,
-        "center"
-    );
-    doc.text(
-        "SWSS/ERS XREF OBJECTIVE QUALITY EVIDENCE REPORT",
-        docWidth / 2,
-        lineHeight * 3,
-        "center"
-    );
     debugger
-    /*doc.setLineWidth(docWidth - (leftMargin * 2))
-    let splitLine = doc.splitTextToSize("This is a Test String for figuring out how the jspdf api functions work in relation to setting up the pdf document for pplcpj and im going to keep rambling on till I can figure out what each of these functions do and how I can manipulate them into doing what I need them to do.", docWidth / 2)
-    doc.text(splitLine, 0, lineHeight * 10)*/
+    const routings = []
+    //const cpjRoutings = cpjRoutings.routingsSummary
+    for (let i = 0; i < cpjRoutings.length; i++) {
+        const xrefSeq = cpjRoutings[i].xrefSeq
+        if (sequence.trim() === xrefSeq.trim()) {
+            const activated = cpjRoutings[i].activated;
+            const creationDate = cpjRoutings[i].creationDate;
+            const currentRouting = cpjRoutings[i].currentRouting;
+            const details = cpjRoutings[i].details;
+            const displayOrder = cpjRoutings[i].displayOrder;
+            const hull = cpjRoutings[i].hull;
+            const processType = cpjRoutings[i].processType
+            const routingType = cpjRoutings[i].routingType
+            const status = cpjRoutings[i].status
+            const xrefId = cpjRoutings[i].xrefId
+
+            const newLine = [
+                routingType,
+                status,
+                currentRouting
+            ];
+            routings.push(newLine);
+        }
+
+    }
+    return routings
+}
+
+function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSequence) {
+
+    const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
+    const pageNumber = pageInfo.pageNumber;
+    debugger
+    if(pageNumber !== 1){
+        documentProperties.doc.addPage("portrait");
+    }
+    //EB Message
+    documentProperties.doc.setFontSize(18);
+    documentProperties.doc.setFont("Helvetica");
+    documentProperties.doc.text(
+        "GENERAL DYNAMICS ELECTRIC BOAT DIVISION",
+        documentProperties.docWidth / 2,
+        documentProperties.lineHeight * 2,
+        "center"
+    );
+    documentProperties.doc.text(
+        "SWSS/ERS XREF OBJECTIVE QUALITY EVIDENCE REPORT",
+        documentProperties.docWidth / 2,
+        documentProperties.lineHeight * 3,
+        "center"
+    );
 
     //General Info
-    doc.autoTable({
-        startY: lineHeight * 4,
+    documentProperties.doc.autoTable({
+        startY: documentProperties.lineHeight * 4,
         head: [[{
             content: "INFORMATION",
             colSpan: 4
         },]],
         body: [
             [
-                "XREF:  " + xref,
-                "SEQ:  " + sequence,
-                "HULL: " + hull,
-                "DRAWING: " + drawing,
+                "XREF:  " + headerInfo.xref,
+                "SEQ:  " + currentSequence,
+                "HULL: " + headerInfo.hull,
+                "DRAWING: " + headerInfo.drawing,
             ],
             [
-                "JOINT: " + jointNum,
-                "JOINT REV: " + jointRev,
-                "JTDSN: " + jointDesignation,
-                "JOINT TYPE: " + jointType,
+                "JOINT: " + headerInfo.jointNum,
+                "JOINT REV: " + headerInfo.rev,
+                "JTDSN: " + sequenceInfo.jointDesignation,
+                "JOINT TYPE: " //+ sequenceInfo.jointType,
             ],
             [
-                "JOINT MIC LEVEL:" + jointMICLevel,
-                "DSS SOC: " + dsssoc,
-                "SS: " + subSafe,
-                "LEAD TRADE: " + leadTrade,
+                "JOINT MIC LEVEL:",//+ sequenceInfo.jointMICLevel,
+                "DSS SOC: " + sequenceInfo.dsssoc,
+                "SS: " + sequenceInfo.subSafe,
+                "LEAD TRADE: " + sequenceInfo.leadTrade,
             ],
             [
-                "ZONE: " + zone,
-                "SYSTEM TYPE: " + systemType,
-                "ORDER: " + order,
-                "QTY: " + quantity,
+                "ZONE: " + sequenceInfo.zone,
+                "SYSTEM TYPE: " + sequenceInfo.systemType,
+                "ORDER: " + sequenceInfo.order,
+                "QTY: " //+ sequenceInfo.quantity,
             ],
             [
-                "PART1#: " + part1,
-                "PART2#: " + part2,
-                "PART3#: " + part3,
-                "PARENT PART: " + parentPart
+                "PART1#: " + sequenceInfo.part1,
+                "PART2#: " + sequenceInfo.part2,
+                "PART3#: " + sequenceInfo.part3,
+                "PARENT PART: " + sequenceInfo.parentPart
             ],
             [
-                "ER: " + er1,
-                "ER2: " + er2,
-                "ER3: " + er3,
-                "ER4: " + er4
+                "ER1: " + sequenceInfo.er1,
+                "ER2: " + sequenceInfo.er2,
+                "ER3: " + sequenceInfo.er3,
+                "ER4: " + sequenceInfo.er4
             ],
             [
-                "LIA1: " + lia1,
-                "LIA2: " + lia2,
-                "LIA3: " + lia3,
-                "LIA4: " + lia4,
+                "LIA1: ", //+ sequenceInfo.lia1,
+                "LIA2: ", //+ sequenceInfo.lia2,
+                "LIA3: ", //+ sequenceInfo.lia3,
+                "LIA4: ", //+ sequenceInfo.lia4,
             ],
             [
-                "IC1: " + ic1,
-                "IC2: " + ic2,
-                "FR1: " + fr1,
-                "FR2: " + fr2
+                "IC1: " + sequenceInfo.ic1,
+                "IC2: " + sequenceInfo.ic2,
+                "FR1: " + sequenceInfo.fr1,
+                "FR2: " + sequenceInfo.fr2
             ],
             [
-                "WELD SPEC: " + weldSpec,
-                "SCID: " + secondaryId,
-                "SCIDEXT: " + secondaryIdExt,
-                "SHEET: " + sheet
+                "WELD SPEC: " + sequenceInfo.weldSpec,
+                "SCID: " + sequenceInfo.secondaryId,
+                "SCIDEXT: " + sequenceInfo.secondaryIdExt,
+                "SHEET: " + sequenceInfo.sheet
             ],
             [
-                "DET/DWG LIA1: " + detDwglia1,
-                "GRIND FLUSH: " + grindFlush,
-                "INTERMEDIATE: " + intermediate,
-                "LOC: " + loc
+                "DET/DWG LIA1: ",//+ sequenceInfo.detDwglia1,
+                "GRIND FLUSH: " + sequenceInfo.grindFlush,
+                "INTERMEDIATE: " + sequenceInfo.intermediate,
+                "LOC: " + sequenceInfo.loc
             ],
             [
-                "MAT TYPE 1: " + matType1,
-                "MAT LVL 1: " + matLvl1,
-                "MAT TYPE 2: " + matType2,
-                "MAT LVL 2: " + matLvl2
+                "MAT TYPE 1: " + sequenceInfo.matlType1,
+                "MAT LVL 1: " + sequenceInfo.matlLevel1,
+                "MAT TYPE 2: " + sequenceInfo.matlType2,
+                "MAT LVL 2: " + sequenceInfo.matlLevel2
             ],
             [
-                "LEVEL: " + level,
-                "L/T: " + lt,
-                "MT DELAY: " + mtDelay,
-                "NQCNON: " + nqcnon
+                "LEVEL: ",//+ sequenceInfo.level,
+                "L/T: ",//+ sequenceInfo.lt,
+                "MT DELAY: " + sequenceInfo.mtDelay,
+                "NQCNON: " + sequenceInfo.nqcnon
             ],
             [
-                "SAT: " + sat,
-                "SAT DATE: " + satDate,
-                "THK1/PIPESIZE: " + thk1PipeSize,
-                "THK2/WALLDMT: " + thk2WallDmt
+                "SAT: ",//+ sequenceInfo.sat,
+                "SAT DATE: " + sequenceInfo.satDate,
+                "THK1/PIPESIZE: " + sequenceInfo.thickness1,
+                "THK2/WALLDMT: " + sequenceInfo.thickness2
             ],
             [
-                "SPCL ATTR 1: " + spclAttr1,
-                "SPCL ATTR 2: " + spclAttr2,
-                "SPCL ATTR 3: " + spclAttr3,
-                "SPCL ATTR 4: " + spclAttr4,
+                "SPCL ATTR 1: " + sequenceInfo.attr1,
+                "SPCL ATTR 2: " + sequenceInfo.attr2,
+                "SPCL ATTR 3: " + sequenceInfo.attr3,
+                "SPCL ATTR 4: " + sequenceInfo.attr4,
             ],
             [
-                "CPJ STATUS: " + cpjStatus,
-                "NEXT JOB: " + nextJob
+                "CPJ STATUS: " + sequenceInfo.cpjStatus,
+                "NEXT JOB: " + sequenceInfo.nextJob
             ]
         ]
     });
 
-    let nextTableY = doc.lastAutoTable.finalY + 10;
+    let nextTableY = documentProperties.doc.lastAutoTable.finalY + 10;
     //9bp6t - data with weld procedures
     /*doc.setFontSize(10)
     doc.setFont('Helvetica')
     doc.text("JSI REMARKS", docWidth / 2, doc.lastAutoTable.finalY + 10)*/
     //NDT INSP Notes
 
-    doc.autoTable({
+    documentProperties.doc.autoTable({
         startY: nextTableY,
         head: [[{
             content: "JSI REMARKS",
             colSpan: 2
         },]],
-        body: [[jsiRemarks1], [jsiRemarks2], [jsiRemarks3]],
-        margin: { left: docWidth / 2 }
+        body: [[sequenceInfo.jsiRemarks1], [sequenceInfo.jsiRemarks2], [sequenceInfo.jsiRemarks3]],
+        margin: { left: documentProperties.docWidth / 2 }
     });
-    doc.autoTable({
-        startY: doc.lastAutoTable.finalY + 10,
+    documentProperties.doc.autoTable({
+        startY: documentProperties.doc.lastAutoTable.finalY + 10,
         head: [[{
             content: "ADDITIONAL REQUIREMENTS",
             colSpan: 2
         },]],
         body: [
-            [additionalReq]],
-        margin: { left: docWidth / 2 }
+            [sequenceInfo.additionalReq]],
+        margin: { left: documentProperties.docWidth / 2 }
     });
 
-    doc.autoTable({
+    documentProperties.doc.autoTable({
         startY: nextTableY,
         head: [[{
             content: "NDT INSP NOTES",
@@ -497,48 +354,50 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         },]],
         columnStyles: { 0: { halign: 'right', columnWidth: 25 } },
         body: [
-            ["MT FINAL: ", mtfinal],
-            ["MT ROOT: ", mtroot],
-            ["PT FINAL: ", ptfinal],
-            ["PT ROOT: ", ptroot],
-            [" UT: ", ut],
-            [" RT: ", rt],
-            ["RT DEG:", rtDeg],
-            ["VT FINAL: ", vtfinal],
-            ["VT ROOT: ", vtroot],
-            ["5X FINAL: ", fiveXfinal],
-            ["5X ROOT: ", fiveXroot],
+            ["MT FINAL: ", sequenceInfo.mtfinal],
+            ["MT ROOT: ", sequenceInfo.mtroot],
+            ["PT FINAL: ", sequenceInfo.ptfinal],
+            ["PT ROOT: ", sequenceInfo.ptroot],
+            [" UT: ", sequenceInfo.ut],
+            [" RT: ", sequenceInfo.rt],
+            ["RT DEG:", sequenceInfo.rtDeg],
+            ["VT FINAL: ", sequenceInfo.vtfinal],
+            ["VT ROOT: ", sequenceInfo.vtroot],
+            ["5X FINAL: ", sequenceInfo.fiveXfinal],
+            ["5X ROOT: ", sequenceInfo.fiveXroot],
         ],
-        margin: { right: docWidth / 2 }
+        margin: { right: documentProperties.docWidth / 2 }
     });
+}
 
-    doc.addPage("portrait");
+function createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcs) {
+    documentProperties.doc.addPage("portrait");
     //Routing Summary for given XREF
     //this info always lives on its own seperate page
-    doc.autoTable({
-        startY: lineHeight * 2,
+    documentProperties.doc.autoTable({
+        startY: documentProperties.lineHeight * 2,
         styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
 
         body: [
             [
                 {
-                    content: "WELD PROCEDURES FOR XREF: " + xref,
+                    content: "WELD PROCEDURES FOR XREF: " + headerInfo.xref,
                     colSpan: 3
                 },
-                "SEQ: " + sequence
+                "SEQ: " + currentSequence
             ],
             [
-                "HULL: " + hull,
-                "DRAWING: " + drawing,
-                "REV: " + rev,
-                "JOINT: " + jointNum
+                "HULL: " + headerInfo.hull,
+                "DRAWING: " + headerInfo.drawing,
+                "REV: " + headerInfo.rev,
+                "JOINT: " + headerInfo.jointNum
             ]
         ]
     });
 
     //Weld Procedures Tabel
-    doc.autoTable({
-        startY: doc.lastAutoTable.finalY + 10,
+    documentProperties.doc.autoTable({
+        startY: documentProperties.doc.lastAutoTable.finalY + 10,
 
         head: [
             [
@@ -565,118 +424,173 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         ],
         body: weldProcs
     });
+}
 
-    doc.addPage("portrait");
+function createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routings) {
+    documentProperties.doc.addPage("portrait");
     //Routing Summary for given XREF
     //this info always lives on its own seperate page
-    doc.autoTable({
-        startY: lineHeight * 2,
+    documentProperties.doc.autoTable({
+        startY: documentProperties.lineHeight * 2,
         styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
 
         body: [
             [
                 {
-                    content: "ROUTING SUMMARY FOR XREF: " + xref,
+                    content: "ROUTING SUMMARY FOR XREF: " + headerInfo.xref,
                     colSpan: 3
                 },
-                "SEQ: " + sequence
+                "SEQ: " + currentSequence
             ],
             [
-                "HULL: " + hull,
-                "DRAWING: " + drawing,
-                "REV: " + rev,
-                "JOINT: " + jointNum
+                "HULL: " + headerInfo.hull,
+                "DRAWING: " + headerInfo.drawing,
+                "REV: " + headerInfo.rev,
+                "JOINT: " + headerInfo.jointNum
             ]
         ]
     });
 
-    doc.autoTable({
-        startY: doc.lastAutoTable.finalY + 10,
+    documentProperties.doc.autoTable({
+        startY: documentProperties.doc.lastAutoTable.finalY + 10,
 
         head: [["ROUTING", "STATUS", "CURRENT ROUTING"]],
         body: routings
     });
+}
 
-    doc.addPage("portrait");
+function createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures) {
+    documentProperties.doc.addPage("portrait");
     //Routing Signatures for given XREF
     //get what page this is
 
-    doc.autoTable({
-        startY: lineHeight * 2,
+    documentProperties.doc.autoTable({
+        startY: documentProperties.lineHeight * 2,
         styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
 
         body: [
             [
                 {
-                    content: "ROUTING SIGNATURES FOR XREF: " + xref,
+                    content: "ROUTING SIGNATURES FOR XREF: " + headerInfo.xref,
                     colSpan: 3
                 },
-                "SEQ: " + sequence
+                "SEQ: " + currentSequence
             ],
             [
-                "HULL: " + hull,
-                "DRAWING: " + drawing,
-                "REV: " + rev,
-                "JOINT: " + jointNum
+                "HULL: " + headerInfo.hull,
+                "DRAWING: " + headerInfo.drawing,
+                "REV: " + headerInfo.rev,
+                "JOINT: " + headerInfo.jointNum
             ]
         ]
     });
 
-    doc.autoTable({
-        startY: doc.lastAutoTable.finalY + 10,
+    documentProperties.doc.autoTable({
+        startY: documentProperties.doc.lastAutoTable.finalY + 10,
 
         head: [["ROUTING", "ST", "STATUS", "COMMENTS", "USER", "BADGE", "DATE SIGNED", "MODIFIED"]],
         body: signatures
     });
+}
 
+function createCommentsPage(documentProperties, headerInfo, currentSequence, comments) {
     //Comments Tabel
-    doc.addPage("portrait");
+    documentProperties.doc.addPage("portrait");
 
-    doc.autoTable({
-        startY: lineHeight * 2,
+    documentProperties.doc.autoTable({
+        startY: documentProperties.lineHeight * 2,
         styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
 
         body: [
             [
                 {
-                    content: "COMMENTS FOR XREF: " + xref,
+                    content: "COMMENTS FOR XREF: " + headerInfo.xref,
                     colSpan: 3
                 }
             ],
             [
-                "HULL: " + hull,
-                "DRAWING: " + drawing,
-                "REV: " + rev,
-                "JOINT: " + jointNum
+                "HULL: " + headerInfo.hull,
+                "DRAWING: " + headerInfo.drawing,
+                "REV: " + headerInfo.rev,
+                "JOINT: " + headerInfo.jointNum
             ]
         ]
     });
 
-    doc.autoTable({
-        startY: doc.lastAutoTable.finalY + 10,
+    documentProperties.doc.autoTable({
+        startY: documentProperties.doc.lastAutoTable.finalY + 10,
 
         head: [["COMMENT", "SEQUENCE", "BADGE", "DATE", "DEPT", "NAME"]],
         body: comments
     });
+}
 
+function addDateAndPageHeader(documentProperties, today, userInfo) {
+    const dateCreated = today.toDateString();
+    const timeCreated = today.toLocaleTimeString();
     //after all the datat has been writen
     //add the page numbering at the top right
-    const pageInfo = doc.internal.getCurrentPageInfo();
+    const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     const totalPages = pageInfo.pageNumber;
     const username = userInfo.givenname + " " + userInfo.surname
     const badgeNumber = userInfo.badge
     for (let i = 0; i < totalPages; i++) {
-        doc.setPage(i + 1);
-        doc.setFontSize(10);
-        doc.setFont("Helvetica");
-        doc.text(
+        documentProperties.doc.setPage(i + 1);
+        documentProperties.doc.setFontSize(10);
+        documentProperties.doc.setFont("Helvetica");
+        documentProperties.doc.text(
             "Page " + (i + 1) + " of " + totalPages,
-            docWidth - 30,
-            lineHeight
+            documentProperties.docWidth - 30,
+            documentProperties.lineHeight
         );
-        doc.text("NAME: " + username + " BADGE NUMBER: " + badgeNumber, docWidth / 2, lineHeight, "center");
-        doc.text(dateCreated + " " + timeCreated, leftMargin, lineHeight);
+        documentProperties.doc.text("NAME: " + username + " BADGE NUMBER: " + badgeNumber, documentProperties.docWidth / 2, documentProperties.lineHeight, "center");
+        documentProperties.doc.text(dateCreated + " " + timeCreated, documentProperties.leftMargin, documentProperties.lineHeight);
     }
+}
+
+function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo) {
+    const today = new Date();
+    const rawCPJComments = cpjGatherAllData.comments
+
+    //document constants
+    let doc = new jsPDF("portrait");
+    const leftMargin = 5;
+    const lineHeight = 10;
+    const docWidth = doc.internal.pageSize.getWidth();
+    const docHeight = doc.internal.pageSize.getHeight();
+    const tab = "    ";
+    const documentProperties = {
+        doc: doc,
+        leftMargin: leftMargin,
+        lineHeight: lineHeight,
+        docWidth: docWidth,
+        docHeight: docHeight,
+        tab: tab
+    }
+
+    const headerInfo = {
+        xref: xref,
+        hull: hull,
+        drawing: drawing,
+        rev: rev,
+        jointNum: jointNum
+    }
+
+    for (let i = 0; i < allSeqERSInfo.length; i++) {
+        const currentSequence = allSeqERSInfo[i].xrefSequence
+        createInfoPage(documentProperties, headerInfo, allSeqERSInfo[i].info, currentSequence)
+        debugger
+        const weldProcedures = parseWeldProcedures(ersWeldProcedures, currentSequence)
+        createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures)
+        const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)
+        createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary)
+        const signatures = parseSignatures(allCPJSignatures, currentSequence)
+        createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
+    }
+    const comments = parseAllComments(ersComments, rawCPJComments)
+    createCommentsPage(documentProperties, headerInfo, 0, comments)
+    addDateAndPageHeader(documentProperties, today, userInfo)
+
 
 
     console.log("DATA URL NEW WINDOW")

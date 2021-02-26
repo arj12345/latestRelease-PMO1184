@@ -38,7 +38,7 @@ function getWeldProcedureValue(weldProcedure, weldProcedureName) {
   if (weldProcedureName === "sql_org_valu") {
     weldProcedureValue = weldProcedure.sql_org_valu
   }
-  else if (weldProcedureName === "consum") {
+  else if (weldProcedureName === "Consumable Insert Material Type") {
     weldProcedureValue = weldProcedure.wp_consum
   }
   else if (weldProcedureName === "pos1") {
@@ -212,7 +212,7 @@ export default class SignCPJJoint {
       validateWeldProcedures(this.weldProcedures, "tech_sht", techSheetValue, "revision", techSheetRevValue, selectedOnly, this.errorMessages, this.setErrorMessages)
     }
     if (fillerMaterialValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "consum", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages, this.setErrorMessages)
+      validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages, this.setErrorMessages)
     }
 
 
@@ -233,25 +233,25 @@ export default class SignCPJJoint {
           userEnteredFillerTypes
         );
       } //else {
-        //Valid P2 Butt Weld Joint but the routing does not have any FILLER MATERIAL TYPE OQES to validate against.
-        // Still need to sign this routing.
-        //this.executeSignValidated();
+      //Valid P2 Butt Weld Joint but the routing does not have any FILLER MATERIAL TYPE OQES to validate against.
+      // Still need to sign this routing.
+      //this.executeSignValidated();
       //}
     }
     //else {
-      //Regular sign without extra validation for Consumable Insert
-      //this.executeSignValidated();
+    //Regular sign without extra validation for Consumable Insert
+    //this.executeSignValidated();
     //}
 
 
     if (this.warningMessages.length > 0 || this.errorMessages.length > 0) {
       this.setOpenOverride(true)
     }
-    else{
+    else {
       this.executeSignValidated();
     }
 
-    
+
   }
 
 

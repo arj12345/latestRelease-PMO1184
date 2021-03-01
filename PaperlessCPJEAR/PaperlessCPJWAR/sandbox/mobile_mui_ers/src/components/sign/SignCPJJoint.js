@@ -102,9 +102,11 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
     if (selected === undefined) {
       if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
         weldProcedureCheck1 = true
-        if (weldProcedureValidation2.trim() === weldProcedureValue2.trim()) {
-          weldProcedureCheck2 = true
-          break
+        if(weldProcedureValidation2!==undefined){
+          if (weldProcedureValidation2.trim() === weldProcedureValue2.trim()) {
+            weldProcedureCheck2 = true
+            break
+          }
         }
       }
     }

@@ -238,10 +238,10 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "JOINT: " + headerInfo.jointNum,
                 "JOINT REV: " + headerInfo.rev,
                 "JTDSN: " + sequenceInfo.jointDesignation,
-                "JOINT TYPE: " //+ sequenceInfo.jointType,
+                "JOINT TYPE: " + sequenceInfo.jointType,
             ],
             [
-                "JOINT MIC LEVEL:",//+ sequenceInfo.jointMICLevel,
+                "JOINT MIC LEVEL:",+ sequenceInfo.jointMicLevel,
                 "DSS SOC: " + sequenceInfo.dsssoc,
                 "SS: " + sequenceInfo.subSafe,
                 "LEAD TRADE: " + sequenceInfo.leadTrade,
@@ -250,7 +250,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "ZONE: " + sequenceInfo.zone,
                 "SYSTEM TYPE: " + sequenceInfo.systemType,
                 "ORDER: " + sequenceInfo.order,
-                "QTY: " //+ sequenceInfo.quantity,
+                "QTY: " + sequenceInfo.quantity,
             ],
             [
                 "PART1#: " + sequenceInfo.part1,
@@ -265,10 +265,10 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "ER4: " + sequenceInfo.er4
             ],
             [
-                "LIA1: ", //+ sequenceInfo.lia1,
-                "LIA2: ", //+ sequenceInfo.lia2,
-                "LIA3: ", //+ sequenceInfo.lia3,
-                "LIA4: ", //+ sequenceInfo.lia4,
+                "LIA1: ", + sequenceInfo.er1,
+                "LIA2: ", + sequenceInfo.er2,
+                "LIA3: ", + sequenceInfo.er3,
+                "LIA4: ", + sequenceInfo.er4,
             ],
             [
                 "IC1: " + sequenceInfo.ic1,
@@ -283,7 +283,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "SHEET: " + sequenceInfo.sheet
             ],
             [
-                "DET/DWG LIA1: ",//+ sequenceInfo.detDwglia1,
+                "DET/DWG LIA1: ",+ sequenceInfo.er1,
                 "GRIND FLUSH: " + sequenceInfo.grindFlush,
                 "INTERMEDIATE: " + sequenceInfo.intermediate,
                 "LOC: " + sequenceInfo.loc
@@ -295,25 +295,26 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "MAT LVL 2: " + sequenceInfo.matlLevel2
             ],
             [
-                "LEVEL: ",//+ sequenceInfo.level,
-                "L/T: ",//+ sequenceInfo.lt,
+                "LEVEL: ",+ sequenceInfo.jointMicLevel,
+                "L/T: ",+ sequenceInfo.leadTrade,
                 "MT DELAY: " + sequenceInfo.mtDelay,
                 "NQCNON: " + sequenceInfo.nqcnon
             ],
             [
-                "SAT: ",//+ sequenceInfo.sat,
+                "SAT: ",+ sequenceInfo.swssStatus,
                 "SAT DATE: " + sequenceInfo.satDate,
                 "THK1/PIPESIZE: " + sequenceInfo.thickness1,
                 "THK2/WALLDMT: " + sequenceInfo.thickness2
             ],
             [
-                "SPCL ATTR 1: " + sequenceInfo.attr1,
-                "SPCL ATTR 2: " + sequenceInfo.attr2,
-                "SPCL ATTR 3: " + sequenceInfo.attr3,
-                "SPCL ATTR 4: " + sequenceInfo.attr4,
+                "SPCL ATTR 1: " + sequenceInfo.textAttr1,
+                "SPCL ATTR 2: " + sequenceInfo.textAttr2,
+                "SPCL ATTR 3: " + sequenceInfo.textAttr3,
+                "SPCL ATTR 4: " + sequenceInfo.textAttr4,
             ],
             [
                 "CPJ STATUS: " + sequenceInfo.cpjStatus,
+                "Status: "+sequenceInfo.openStatus,
                 "NEXT JOB: " + sequenceInfo.nextJob
             ]
         ]

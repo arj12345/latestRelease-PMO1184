@@ -294,11 +294,11 @@ const InformationCPJ = ({infoPlusCPJ}) => {
               />
             </Box>
             <Box p={1}>
-              <CustomLabelDataRow
+              {/* <CustomLabelDataRow
                 label="Order"
                 labelData={infoPlusCPJ.order}
               //hideIfEmpty="true"
-              />
+              /> */}
               <CustomLabelDataRow
                 label="Quantity"
                 labelData={infoPlusCPJ.quantity}

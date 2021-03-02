@@ -264,7 +264,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
             userInfo={propsData.userInfo}
             handleSubmit={handleSubmit}
             currentRoutingCPJ={propsData.currentRoutingCPJ}
-            info={propsData.Info}
+            info={propsData.extraDetails}
             comments={propsData.comments}
             weldProcedures={propsData.weldProcedures}
             ebGatherAllData={propsData.ebGatherAllData}

@@ -221,6 +221,10 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			
 			em.persist(routingSignatureJpa);
 			
+			//The children table foreign key constraints to signatures table might not recognized unless we explicitly call flush to insert the record into table.  
+			//  This does not mean that the transaction will commit so if anything fails within the transaction everything will still gracefully roll back.
+			em.flush();
+			
 			for(SignatureOqeJson oqe : oqeList) {
 				JsonElement signatureOqeElement = Chason.convert(oqe);
 				SignatureOqe signatureOqeJpa = Chason.convert(em, SignatureOqe.class, signatureOqeElement);

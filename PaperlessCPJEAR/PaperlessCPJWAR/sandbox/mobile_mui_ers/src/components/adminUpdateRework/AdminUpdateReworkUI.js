@@ -16,7 +16,7 @@ import ReviewAndSubmitPrevsAndKicksRework from "./ReviewAndSubmitPrevsAndKicksRe
 import notify, { ERROR } from "../alerts/notifier";
 import TextField from "@material-ui/core/TextField";
 import RoutingsSummary from "../routings/RoutingsSummary";
-import CutChitDropDown from "../cutChit/CutChitDropDown";
+import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
@@ -385,25 +385,25 @@ useEffect(() => {
 
           <Grid container spacing={3}>
                   <Grid item xs={6}>
-                    <CutChitDropDown
+                    <CustomCPJDropDrown
                       id={"AUR_PROCESS_DD"}
                       title={"Process"}
                       dropdownList={processDropDownList}
                       maxNumberCharacters="10" 
-                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                      disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                     />
                   </Grid>
                   <Grid item xs={6}>
-                    <CutChitDropDown
+                    <CustomCPJDropDrown
                       id={"AUR_DEFICIENCY_DD"}
                       title={"Deficiency"}
                       dropdownList={deficiencyDropDownList}
                       maxNumberCharacters="10" 
-                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                      disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                     />
                   </Grid>
                   <Grid item xs={12}>
-                    <CutChitDropDown
+                    <CustomCPJDropDrown
                       id={"AUR_CHANGEREASON_DD"}
                       title={"Enter reason for change"}
                       maxNumberCharacters="40" 

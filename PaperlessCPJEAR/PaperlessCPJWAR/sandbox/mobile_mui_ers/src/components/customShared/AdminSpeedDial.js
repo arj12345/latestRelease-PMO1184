@@ -7,7 +7,7 @@ import SpeedDialAction from "@material-ui/lab/SpeedDialAction";
 import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
 import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING } from "../../Constants";
-import AdminUpdateUI from "../adminUpdate/AdminUpdateUI";
+import AdminUpdateUI from "../adminUpdateEditorial/AdminUpdateUI";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR } from "../alerts/notifier";
@@ -116,6 +116,7 @@ const AdminSpeedDial = ({
               xrefSequence={xrefSequence}
               processType={processType}
               currentRouting={currentRoutingCPJ}
+              nextJob={nextJob}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
               info={info}
@@ -161,6 +162,7 @@ const AdminSpeedDial = ({
               xrefSequence={xrefSequence}
               processType={processType}
               currentRouting={currentRoutingCPJ}
+              nextJob={nextJob}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
               info={info}
@@ -204,6 +206,7 @@ const AdminSpeedDial = ({
               xrefSequence={xrefSequence}
               processType={processType}
               currentRouting={currentRoutingCPJ}
+              nextJob={nextJob}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
               info={info}

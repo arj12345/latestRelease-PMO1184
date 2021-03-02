@@ -109,6 +109,8 @@ const SignContentManager = ({
           cpjSignatures={cpjSignatures}
           Info={Info}
           isCPJSuperUser={isCPJSuperUser}
+          weldProcedures={weldProcedures}
+          isJointButtWeld={isJointButtWeld}
         />
       ) : (
         <SignatureContentCPJ

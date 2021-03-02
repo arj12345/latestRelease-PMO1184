@@ -24,7 +24,7 @@ import React, { useState } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import RoutingsSummary from "../routings/RoutingsSummary";
 import CutChitCPJSignatures from "./CutChitCPJSignatures";
-import CutChitDropDown from "./CutChitDropDown";
+import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
 import CutChitHelp from "./CutChitHelp";
 import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitCutChit";
 
@@ -264,7 +264,7 @@ const CutChitUI = ({
 
                 <Grid container spacing={3}>
                   <Grid item xs={6}>
-                    <CutChitDropDown
+                    <CustomCPJDropDrown
                       id={"CC_PROCESS_DD"}
                       title={"Process"}
                       dropdownList={processDropDownList}
@@ -273,7 +273,7 @@ const CutChitUI = ({
                     />
                   </Grid>
                   <Grid item xs={6}>
-                    <CutChitDropDown
+                    <CustomCPJDropDrown
                       id={"CC_DEFICIENCY_DD"}
                       title={"Deficiency"}
                       dropdownList={deficiencyDropDownList}
@@ -282,7 +282,7 @@ const CutChitUI = ({
                     />
                   </Grid>
                   <Grid item xs={12}>
-                    <CutChitDropDown
+                    <CustomCPJDropDrown
                       id={"CC_CHANGEREASON_DD"}
                       title={"Enter reason for change"}
                       dropdownList={changeReasonList}

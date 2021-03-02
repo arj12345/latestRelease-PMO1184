@@ -1,4 +1,4 @@
-import { Box, Divider, Grid } from "@material-ui/core/";
+import { Box, Divider, Grid, Typography, Container } from "@material-ui/core/";
 import Button from "@material-ui/core/Button";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
@@ -13,6 +13,12 @@ import React, { useState } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import AdminUpdateSignatures from "./AdminUpdateSignatures";
 import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitPrevsAndKicks";
+import ExpansionPanel from "@material-ui/core/ExpansionPanel";
+import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import ClosedCaption from "@material-ui/icons/ClosedCaption";
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import AUEditorialHelp from "./AUEditorialHelp";
+import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -45,6 +51,7 @@ const AdminUpdateUI = ({
   xrefSequence,
   processType,
   currentRouting,
+  nextJob,
   handleSubmit,
   userInfo,
   info,
@@ -58,6 +65,14 @@ const AdminUpdateUI = ({
 
   const [section, setSection] = React.useState(() => []);
 
+  const processDropDownList =
+    "1 - DESIGN, 2 - PLANNING, 3 - MATERIAL, 4 - MACHINING, 5 - WELD, 6 - RECORD ENTRY ERROR, 7 - FABRICATION ERROR, 8 - INSTALLATION ERROR, 9 - OTHER";
+
+  const deficiencyDropDownList =
+    "A - ACCESS, B - OFF LOCATION, C - ORIENTATION, D - FAIRNESS/ALIGNMENT, E- CLEARANCE, F - SEQUENCE, G - DISTORTION, H - SIZE, I - TOLERANCE, J - VIOLATE SOLD NDT, K - TEST FAILURE, L - LOST, M - DAMAGED, N - VENDOR/GFE, O - OTHER";
+
+  const changeReasonList = "";
+
   const handleFormat = (event, newSection) => {
     // console.log(newSection);
     setSection(newSection);
@@ -70,24 +85,14 @@ const AdminUpdateUI = ({
   };
 
   const getKickRecords = () => {
-
     return kickedRecords;
   };
 
   const getPrevRecords = () => {
-
     return prevRecords;
   };
 
-  // alert(userInfo.givenname + " badge:" +userInfo.badge + " id:"+userInfo.userid)
-
   const updateRecordToPrev = rowData => {
-    //Remove or filter out this record if it is in the  kicks list
-    // const updatedKickList = kickedRecords.filter(
-    //   kickRecord => kickRecord.key !== rowData.key
-    // );
-
-    // setKickRecords(updatedKickList);
 
     const existingPrevRecord = prevRecords.filter(
       prevRecord => prevRecord[0].record.key === rowData[0].record.key
@@ -101,10 +106,8 @@ const AdminUpdateUI = ({
 
   const updateRecordToKick = rowData => {
     console.log("Existing Kick Record?=" + kickedRecords);
-    
-    console.log("Kick Comments=" + rowData[0].cm);
 
-    // setKickRecords([...kickedRecords, rowData])
+    console.log("Kick Comments=" + rowData[0].cm);
 
     const existingKickRecord = kickedRecords.filter(
       kickRecord => kickRecord[0].record.key === rowData[0].record.key
@@ -126,14 +129,10 @@ const AdminUpdateUI = ({
 
     //Remove or filter out this record if it is in the  kicks list
     const updatedKickList = kickedRecords.filter(
-
-      kickRecord =>(
-        kickRecord[0].record.key !== rowData[0].record.key
-      ) 
+      kickRecord => kickRecord[0].record.key !== rowData[0].record.key
     );
 
     setKickRecords(updatedKickList);
-
   };
 
   const handleClickOpen = () => {
@@ -160,19 +159,106 @@ const AdminUpdateUI = ({
         onClose={handleClose}
         aria-labelledby="form-dialog-title"
       >
-        {/* alert(userInfo.givenname + " badge:" +userInfo.badge + " id:"+userInfo.userid) */}
-
         <DialogTitle
           style={{ font: "18px", color: "#6D80B6" }}
           id="form-dialog-title"
         >
-          Welcome {userInfo.givenname} to Admin Update Editorial ({xref}/
-          {xrefSequence}/{processType}) Current Routing: {currentRouting}
+          <Typography variant="h5" align="center">
+            Welcome {userInfo.givenname} to ADMIN UPDATE EDITORIAL
+          </Typography>
+          <Typography variant="h6" align="center">
+            {xref} Sequence {xrefSequence}
+          </Typography>
+          <Typography variant="h6" align="center">
+            Current Routing: {currentRouting ? currentRouting : nextJob}
+          </Typography>
+
+          <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
+            <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+            </ExpansionPanelSummary>
+
+            <Container
+              maxWidth="md"
+              style={{
+                paddingTop: "10px",
+                paddingBottom: "10px",
+                marginTop: "5px",
+                borderStyle: "dotted"
+              }}
+            >
+              <Typography variant="h6" align="center">
+                <ToggleButtonGroup
+                  value={section}
+                  onChange={handleFormat}
+                  aria-label="text formatting"
+                  style={{
+                    // backgroundColor: "#dfe6e9",  //City Lights
+                    // borderStyle: "dotted"
+                    padding: "10px",
+                    marginBottom: "10px"
+                  }}
+                >
+                  <ToggleButton
+                    value="information"
+                    aria-label="information"
+                    style={{ padding: "5px" }}
+                  >
+                    Information
+                  </ToggleButton>
+                  <ToggleButton
+                    value="comments"
+                    aria-label="comments"
+                    style={{ padding: "5px" }}
+                  >
+                    Comments
+                  </ToggleButton>
+                  <ToggleButton
+                    value="weldProcedures"
+                    aria-label="weldProcedures"
+                    style={{ padding: "5px" }}
+                  >
+                    Weld Procedures
+                  </ToggleButton>
+                  <AUEditorialHelp />
+                </ToggleButtonGroup>
+              </Typography>
+
+              <Grid container spacing={3}>
+                <Grid item xs={6}>
+                  <CustomCPJDropDrown
+                    id={"CC_PROCESS_DD"}
+                    title={"Process"}
+                    dropdownList={processDropDownList}
+                    maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                    disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                  />
+                </Grid>
+                <Grid item xs={6}>
+                  <CustomCPJDropDrown
+                    id={"CC_DEFICIENCY_DD"}
+                    title={"Deficiency"}
+                    dropdownList={deficiencyDropDownList}
+                    maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                    disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <CustomCPJDropDrown
+                    id={"CC_CHANGEREASON_DD"}
+                    title={"Enter reason for change"}
+                    // dropdownList={changeReasonList}
+                    maxNumberCharacters="40" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                    textFieldRows={2}
+                    disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                  />
+                </Grid>
+              </Grid>
+            </Container>
+          </ExpansionPanel>
+
           <DialogActions>
             <ReviewAndSubmitPrevsAndKicks
               xref={xref}
-              // getKickRecords={getKickRecords}
-              // getPrevRecords={getPrevRecords}
               kickedRecords={kickedRecords}
               prevRecords={prevRecords}
               handleClose={handleClose}
@@ -186,31 +272,8 @@ const AdminUpdateUI = ({
               Exit
             </Button>
           </DialogActions>
-          <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
-            Select signatures to kick. A previously AU kicked sign can be
-            prev'd. Toggle on Information, Comments, Weld Procedures to
-            show/hide sections.
-          </DialogContentText>
           <Divider style={{ font: "18px", color: "#6D80B6" }} />
         </DialogTitle>
-        <Divider style={{ font: "18px", color: "#6D80B6" }} />
-
-        <ToggleButtonGroup
-          value={section}
-          onChange={handleFormat}
-          aria-label="text formatting"
-        >
-          <ToggleButton value="information" aria-label="information">
-            {/* <FormatBoldIcon />*/}
-            Information
-          </ToggleButton>
-          <ToggleButton value="comments" aria-label="comments">
-            Comments
-          </ToggleButton>
-          <ToggleButton value="weldProcedures" aria-label="weldProcedures">
-            Weld Procedures
-          </ToggleButton>
-        </ToggleButtonGroup>
         <DialogContent className={classes.root}>
           <AdminUpdateSignatures
             xref={xref}
@@ -220,51 +283,6 @@ const AdminUpdateUI = ({
             updateRecordToPrev={updateRecordToPrev}
             clearUnnecessaryRecords={clearUnnecessaryRecords}
           />
-
-          {/* <leadTrade>904</leadTrade>
-<order>XJ415810</order>
-<parentPart>H7833102-A1</parentPart>
-<systemType>3</systemType>
-<quantity>1</quantity>
-<jointDesignation>SL</jointDesignation>
-<weldSpec>250-1500-1</weldSpec>
-<secondaryId/>
-<secondaryIdExt/>
-<nqcnon>N</nqcnon>
-<subSafe>N</subSafe>
-<dsssoc>N</dsssoc>
-<part1>H7833102-F53</part1>
-<part2>CD-47 SEAL RING</part2>
-<part3/>
-<ic1>NAV</ic1>
-<ic2/>
-<er1/>
-<er2/>
-<er3/>
-<er4/>
-<fr1>999</fr1>
-<fr2/>
-<loc>9</loc>
-<sheet/>
-<zone/>
-<fillet/>
-<fillet2/>
-<grindFlush/>
-<vtroot/>
-<vtfinal>VT</vtfinal>
-<mtroot/>
-<mtfinal/>
-<mtdelay>???</mtdelay>
-<fiveXroot/>
-<fiveXfinal/>
-<ptroot>PT</ptroot>
-<ptfinal>PT</ptfinal>
-<ut/>
-<rt/>
-<jsiRemarks1>SEE NOTE 4015</jsiRemarks1>
-<jsiRemarks2/>
-<jsiRemarks3/>
-<additionalReq/> */}
 
           {showSection("information")
             ? [

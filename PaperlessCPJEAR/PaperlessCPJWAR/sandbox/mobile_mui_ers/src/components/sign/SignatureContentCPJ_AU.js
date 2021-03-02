@@ -141,6 +141,8 @@ export default function SignatureContentCPJ_AU({
   pendingSign,
   cpjSignatures, 
   isCPJSuperUser,
+  weldProcedures,
+  isJointButtWeld,
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -148,17 +150,29 @@ export default function SignatureContentCPJ_AU({
   const [dynamicObjectsArray, setdynamicObjectsArray] = React.useState([]);
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
-  const signRadioChoices = ["Sign", "Partial", "Kick"];
+  const signRadioChoices = ["Sign"];
   const [signatureType, setSignatureType] = React.useState("Sign");
 
   const [fillersArray, setFillersArray] = React.useState([
     { FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: 1 }
   ]);
 
+  const [superuserStop, setSuperuserStop] = React.useState(false)
   const [open, setOpen] = React.useState(true);
   const [value, setValue] = React.useState("Sign");
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
+  const [errorMessages, setErrorMessages] = React.useState([])
+  const [warningMessages, setWarningMessages] = React.useState([])
+  const [openOverride, setOpenOverride] = React.useState(false)
+  const [continueWithErrors, setContinueWithErrors] = React.useState(false)
+  const [joint, setJoint] = React.useState()
+
+  const [hideOQEsList, setHideOQEsList] = React.useState(
+    isJointButtWeld
+      ? []
+      : ["FILLER_MIC", "FILLER_MATERIAL_TYPE", "FILLER_MATERIAL_SIZE"]
+  ); //If this is a butt weld then we need to hide or filter out these routings for P2
 
   const getAllPendingPrevs = () => {
     const allPendingPrevsJSONFormatted = [];
@@ -429,25 +443,6 @@ export default function SignatureContentCPJ_AU({
   };
 
   const getOQESignForm = () => {
-    //If Kick is selected by user show only the kick OQEs
-    if (signatureType === "Kick") {
-      return (
-        <>
-          <Grid item xs={12}>
-            <Grid container item xs={12} spacing={1}>
-              {cpjRequiredOQEs.map((oqe, index) =>
-                oqe.oqe.startsWith("KICKREASON") ? (
-                  <Grid key={index} item xs={12}>
-                    {oqeFieldMap(oqe, index)}
-                  </Grid>
-                ) : null
-              )}
-            </Grid>
-          </Grid>
-        </>
-      );
-    } //Regular Sign, do not show any Kick OQEs
-    else
       return (
         <>
           <Grid item xs={12}>
@@ -615,8 +610,6 @@ export default function SignatureContentCPJ_AU({
       } else {
         executeRegularSign();
       }
-    } else if (signatureType === "Kick") {
-      executeKickSign();
     }
   };
 
@@ -625,6 +618,7 @@ export default function SignatureContentCPJ_AU({
     const cpjSignFillerData = [];
 
     let specialCondition = "NONE";
+    let signDetails = "Regular"
 
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
@@ -741,64 +735,20 @@ export default function SignatureContentCPJ_AU({
       cpjSignOQEData,
       cpjSignFillerData,
       allAdminUpdatePendingRecords,
-      handleSubmit
-    );
-
-    joint.executeSign();
-
-    openCloseSignDrawer();
-  };
-
-  const executeKickSign = () => {
-    const cpjSignOQEData = [];
-    const cpjSignFillerData = [];
-    const specialCondition = "NONE";
-
-    cpjRequiredOQEs.map((oqe, index) => {
-      const name = oqe.oqe;
-
-      if (name.startsWith("KICKREASON")) {
-        let value = "";
-        let fillersCollection = [];
-
-        value = document.getElementById(oqe.oqe).value;
-
-        value ? value : (value = " "); //Value cannot be null when inserted into the table.
-        console.log(`Signing ${name}=${value}`);
-
-        const oqeRecord = {
-          id: {
-            name: name,
-            signatureId: 0
-          },
-          counter: index,
-          value: value
-        };
-
-        cpjSignOQEData.push(oqeRecord);
-      }
-    });
-
-    console.log(
-      `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
-    );
-
-    const joint = new SignCPJJoint(
-      xref,
-      xrefSequence,
-      signatureType,
-      currentRouting,
-      processType,
-      specialCondition,
-      hull,
-      jointNumber,
-      currentWeldLayer,
-      "",
-      userInfo,
-      isCPJSuperUser,
-      cpjSignOQEData,
-      cpjSignFillerData,
-      handleSubmit
+      handleSubmit,
+      openCloseSignDrawer,
+      isJointButtWeld,
+      weldProcedures,
+      errorMessages,
+      setErrorMessages,
+      warningMessages,
+      setWarningMessages,
+      setSuperuserStop,
+      openOverride,
+      setOpenOverride,
+      continueWithErrors,
+      setContinueWithErrors,
+      signDetails
     );
 
     joint.executeSign();

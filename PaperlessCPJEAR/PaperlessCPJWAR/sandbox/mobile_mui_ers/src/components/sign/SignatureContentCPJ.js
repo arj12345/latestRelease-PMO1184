@@ -738,21 +738,23 @@ export default function SignatureContentCPJ({
         }
       }
 
+      const errors = JSON.parse(JSON.stringify(errorMessages))
+
       if (isRefit === "No") {
         //Fitter Validation
         signDetails = "Regular"
 
         if (newMaterialMemb1 === "Yes") {
-          warningMessages.push("New material member 1 must be set to NO if this is not a refit")
+          errors.push("New material member 1 must be set to NO if this is not a refit")
         }
         if (newMaterialMemb2 === "Yes") {
-          warningMessages.push("New material member 2 must be set to NO if this is not a refit")
+          errors.push("New material member 2 must be set to NO if this is not a refit")
         }
         if (vtMember1 === "Yes") {
-          warningMessages.push("5XVT of member 1 must be set to NO if this is not a refit")
+          errors.push("5XVT of member 1 must be set to NO if this is not a refit")
         }
         if (vtMember2 === "Yes") {
-          warningMessages.push("5XVT of member 2 must be set to NO if this is not a refit")
+          errors.push("5XVT of member 2 must be set to NO if this is not a refit")
         }
       }
       else if (isRefit === "Yes") {
@@ -760,20 +762,20 @@ export default function SignatureContentCPJ({
           signDetails = "Refit Not New Material"
           if (vtMember1 === "No") {
             //ERROR for having no 5xvt check with old material
-            warningMessages.push("5XVT of member 1 must be performed before signing")
+            errors.push("5XVT of member 1 must be performed before signing")
           }
         }
         if (newMaterialMemb2 === "No") {
           signDetails = "Refit Not New Material"
           if (vtMember2 === "No") {
             //ERROR for having no 5xvt check with old material
-            warningMessages.push("5XVT of member 2 must be performed before signing")
+            errors.push("5XVT of member 2 must be performed before signing")
           }
         }
         if (newMaterialMemb1 === "Yes") {
           if (vtMember1 === "Yes") {
             //ERROR for saying 5xvt check done with old material
-            warningMessages.push("5XVT of member 1 must be set to NO if it is new material")
+            errors.push("5XVT of member 1 must be set to NO if it is new material")
           }
           else if (vtMember1 === "No") {
             //welderValidation
@@ -783,7 +785,7 @@ export default function SignatureContentCPJ({
         if (newMaterialMemb2 === "Yes") {
           if (vtMember2 === "Yes") {
             //ERROR for saying 5xvt check done with old material
-            warningMessages.push("5XVT of member 2 must be set to NO if it is new material")
+            errors.push("5XVT of member 2 must be set to NO if it is new material")
           }
           else if (vtMember2 === "No") {
             //welderValidation
@@ -791,6 +793,7 @@ export default function SignatureContentCPJ({
           }
         }
       }
+      setErrorMessages(errors)
     }
 
     const joint = new SignCPJJoint(
@@ -855,7 +858,11 @@ export default function SignatureContentCPJ({
           }
         }
 
-        micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
+        const warnings = JSON.parse(JSON.stringify(warningMessages))
+
+        micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData, warnings);
+
+        setWarningMessages(warnings)
       }
       else if (currentRouting === "TACK" || currentRouting === "WELD ROOT") { //if its TACK or WELD ROOT we need to do weld qual check
         console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
@@ -901,6 +908,8 @@ export default function SignatureContentCPJ({
 
     const pwd = "LDAP?test1";
 
+    const warnings = JSON.parse(JSON.stringify(warningMessages))
+
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
     const fetchAndCheckMic = micNumber =>
       axios
@@ -908,7 +917,7 @@ export default function SignatureContentCPJ({
           auth: { username: user, password: pwd }
         })
         .then(response =>
-          checkForError(response, micNumber, micNumberMaterialMap)
+          checkForError(response, micNumber, micNumberMaterialMap, warnings)
         ).catch(e => {
         // NOTIFY THAT AN ERROR OCCURRED
         notify(
@@ -924,6 +933,8 @@ export default function SignatureContentCPJ({
       fetchAndCheckMic(micNumber)
     );
 
+    setWarningMessages(warnings)
+
     //Promise.all takes an array of promises as input, and then returns a single Promise as output.
     //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
     return Promise.all(arrayOfPromises)
@@ -938,7 +949,8 @@ export default function SignatureContentCPJ({
       });
   };
 
-  const checkForError = (response, micNumber, micNumberMaterialMap) => {
+  const checkForError = (response, micNumber, micNumberMaterialMap, warnings) => {
+    
     //console.log(response.data.status.status);
     if (response.data.status.status === "Success") {
       // Get the material for the mic number
@@ -958,7 +970,7 @@ export default function SignatureContentCPJ({
       ) {
         return Promise.resolve();
       } else {
-        warningMessages.push(
+        warnings.push(
           "The material " +
           materialType +
           " for the MIC Number: " +
@@ -968,7 +980,7 @@ export default function SignatureContentCPJ({
         return Promise.resolve();
       }
     } else if (response.data.status.status === "Failed") {
-      warningMessages.push("The MIC Number: " + micNumber + " does not exist in MQS");
+      warnings.push("The MIC Number: " + micNumber + " does not exist in MQS");
       return Promise.resolve();
     }
   };
@@ -978,6 +990,8 @@ export default function SignatureContentCPJ({
     let welderTechSheet;
     let techSheetRev;
 
+    const errors = JSON.parse(JSON.stringify(errorMessages))
+    
     //HARDCODED FOR TESTING PURPOSES
     welderBadge = "070337"; //userInfo.badge;
     let hullTest = "071";
@@ -1009,7 +1023,9 @@ export default function SignatureContentCPJ({
       ]
     };
 
-    welderQualWebService(bodyPayLoadWelder, joint);
+    welderQualWebService(bodyPayLoadWelder, joint, errors);
+
+    setErrorMessages(errors)
   };
 
   const micService = (
@@ -1018,7 +1034,8 @@ export default function SignatureContentCPJ({
     joint,
     currentRouting,
     userInfo,
-    cpjSignOQEData
+    cpjSignOQEData,
+    warnings
   ) => {
     const axios = require("axios");
 
@@ -1028,6 +1045,7 @@ export default function SignatureContentCPJ({
 
     const pwd = "LDAP?test1";
 
+    
     return axios
       .get(url, {
         auth: {
@@ -1058,7 +1076,7 @@ export default function SignatureContentCPJ({
             }
           } else {
             // ADD WARNING MESSAGE THAT MATERIAL DOES NOT MATCH
-            warningMessages.push(
+            warnings.push(
               "The material " +
               materialType +
               " for the MIC Number: " +
@@ -1073,7 +1091,7 @@ export default function SignatureContentCPJ({
           }
         } else if (res.data.status.status === "Failed") {
           // ADD WARNING MESSAGE THAT MIC NUMBER DOES NOT EXIST
-          warningMessages.push(
+          warnings.push(
             "The MIC Number: " + micNumber + " does not exist in MQS"
           );
           if (currentRouting === "FIT") {
@@ -1095,7 +1113,7 @@ export default function SignatureContentCPJ({
       });
   };
 
-  const welderQualWebService = (payload, joint) => {
+  const welderQualWebService = (payload, joint, errors) => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
@@ -1118,13 +1136,13 @@ export default function SignatureContentCPJ({
           if (qualified === true) {
             joint.executeSign();
           } else if (qualified === false) {
-            errorMessages.push(
+            errors.push(
               "The welder signing for this xref is not qualified for the recorded technique sheet"
             );
             joint.executeSign();
           }
         } else if (res.data.status.status === "Failed") {
-          errorMessages.push(res.data.status.description);
+          errors.push(res.data.status.description);
           joint.executeSign();
         }
       })

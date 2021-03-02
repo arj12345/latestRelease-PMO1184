@@ -520,6 +520,8 @@ export default class SignCPJJoint {
   validateConsumableInsertAndExecute(weldProcedures, userEnteredFillerTypes) {
     const validConsumableInserts = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert types.
 
+    const errors = JSON.parse(JSON.stringify(this.errorMessages))
+
     if (weldProcedures) {
       console.log(
         "Number of Weld Procedures to check: " + weldProcedures.length
@@ -528,7 +530,8 @@ export default class SignCPJJoint {
         .then(() =>
           this.checkUserFillerEntriesAndExecute(
             validConsumableInserts,
-            userEnteredFillerTypes
+            userEnteredFillerTypes,
+            errors
           )
         )
         .catch(e => {
@@ -536,13 +539,15 @@ export default class SignCPJJoint {
         });
     } else {
       console.log("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
-      this.errorMessages.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+      errors.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
     }
+    this.setErrorMessages(errors)
   }
 
   checkUserFillerEntriesAndExecute(
     validConsumableInserts,
-    userEnteredFillerTypes
+    userEnteredFillerTypes,
+    errors
   ) {
     let allowExecuteFlag = true;
 
@@ -567,7 +572,7 @@ export default class SignCPJJoint {
       //Finally execute the regular sign service if all validation has passed.
       //this.executeSignValidated();
     } else {
-      this.warningMessages.push(
+      errors.push(
         `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`
       );
     }

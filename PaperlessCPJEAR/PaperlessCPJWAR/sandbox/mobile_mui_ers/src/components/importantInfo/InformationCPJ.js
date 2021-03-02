@@ -359,6 +359,11 @@ const InformationCPJ = ({infoPlusCPJ}) => {
                 labelData={infoPlusCPJ.openStatus}
               //hideIfEmpty="true"
               />
+              <CustomLabelDataRow
+                label="Next Job"
+                labelData={infoPlusCPJ.nextJob}
+              //hideIfEmpty="true"
+              />
             </Box>
             <Box p={1}>
             </Box>

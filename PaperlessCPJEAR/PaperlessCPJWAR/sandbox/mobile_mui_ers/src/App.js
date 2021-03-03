@@ -18,6 +18,7 @@ import {
 import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
+import checkp2JointExceptions from "./components/helpers/CheckP2JointExceptions"
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -108,7 +109,7 @@ class App extends React.Component {
         const res = response.data.data;
         this.setState({ cpjSignatures: res });
       })
-      .catch(function(error) {
+      .catch(function (error) {
         console.log(error);
       });
   };
@@ -134,7 +135,7 @@ class App extends React.Component {
         console.log(`checkForSuperUser Details`)
         console.log(response)
       })
-      .catch(function(error) {
+      .catch(function (error) {
         // notify(error.toString(), ERROR);
         console.log(error);
       });
@@ -189,7 +190,7 @@ class App extends React.Component {
 
         this.setState({ pplsLoading: false });
       })
-      .catch(function(error) {
+      .catch(function (error) {
         notify(error.toString(), ERROR);
         console.log(error);
         this.setState({ pplsLoading: false });
@@ -214,7 +215,7 @@ class App extends React.Component {
         this.setState({ currentWeldLayer: response.data.data });
         console.log(`Current Weld Layer ${this.state.currentWeldLayer}`);
       })
-      .catch(function(error) {
+      .catch(function (error) {
         console.log(error);
       });
   };
@@ -232,7 +233,7 @@ class App extends React.Component {
           this.setState({ jobTitle: response.data.title });
           this.setState({ userInfo: response.data });
         })
-        .catch(function(error) {
+        .catch(function (error) {
           console.log(error);
         });
     }
@@ -307,10 +308,14 @@ class App extends React.Component {
     this.setState({ nextJob: json.nextJob });
 
     //Set IC1 Process Type to check on CPJ joints if available
-    json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
+    //json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
+
+    //place p2 validation check here
+    debugger
+    json.Info.ic1 ? this.setState({ cpjJoint: checkp2JointExceptions(json) }) : null;
 
     //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
-    (json.Info.jointDesignation === "PN-1A" || json.Info.jointDesignation === "PN-1B")? this.setState({ isJointButtWeld: true}) : null ;  
+    (json.Info.jointDesignation === "PN-1A" || json.Info.jointDesignation === "PN-1B") ? this.setState({ isJointButtWeld: true }) : null;
 
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
     //this.setState({ cpjJoint: P2})
@@ -455,7 +460,7 @@ class App extends React.Component {
 
   handleSubmit(xref) {
     this.getXREFInformation(xref);
-    
+
     this.getXREFExtraDetails(xref);
 
     this.fetchMyInfoOQE(xref);

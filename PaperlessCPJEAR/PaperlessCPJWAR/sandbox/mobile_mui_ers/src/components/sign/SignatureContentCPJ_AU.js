@@ -508,7 +508,7 @@ export default function SignatureContentCPJ_AU({
             }
           }}
           key={index}
-          inputProps={{ maxLength: oqeRecord.length }}
+          inputProps={{ maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
           label={oqeRecord.oqeDisplayname}

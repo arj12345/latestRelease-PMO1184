@@ -633,6 +633,16 @@ export default function SignatureContentCPJ({
             : "";
         }
 
+        if (oqe.oqeRequired === "Y") {
+          if (value === "" || value.trim().length === 0) {
+            //the required oqe value is empty. Create an error
+            debugger
+            errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
+            setSuperuserStop(true)
+          }
+
+        }
+
         //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
         // For this case we check that the user selected YES in radio option, if so then set condition.
         if (oqe.condition !== null && oqe.condition !== "NONE") {
@@ -923,15 +933,15 @@ export default function SignatureContentCPJ({
         .then(response =>
           checkForError(response, micNumber, micNumberMaterialMap)
         ).catch(e => {
-        // NOTIFY THAT AN ERROR OCCURRED
-        notify(
-          "An error occured while attempting to verify the MIC number: " +
-          micNumber +
-          " in MQS",
-          ERROR
-        );
-        console.log(e);
-      });
+          // NOTIFY THAT AN ERROR OCCURRED
+          notify(
+            "An error occured while attempting to verify the MIC number: " +
+            micNumber +
+            " in MQS",
+            ERROR
+          );
+          console.log(e);
+        });
 
     const arrayOfPromises = micNumbers.map(micNumber =>
       fetchAndCheckMic(micNumber)
@@ -954,7 +964,7 @@ export default function SignatureContentCPJ({
   };
 
   const checkForError = (response, micNumber, micNumberMaterialMap) => {
-    
+
     //console.log(response.data.status.status);
     if (response.data.status.status === "Success") {
       // Get the material for the mic number
@@ -995,7 +1005,7 @@ export default function SignatureContentCPJ({
     let techSheetRev;
 
     //const errors = JSON.parse(JSON.stringify(errorMessages))
-    
+
     //HARDCODED FOR TESTING PURPOSES
     welderBadge = "070337"; //userInfo.badge;
     let hullTest = "071";
@@ -1048,7 +1058,7 @@ export default function SignatureContentCPJ({
 
     const pwd = "LDAP?test1";
 
-    
+
     return axios
       .get(url, {
         auth: {

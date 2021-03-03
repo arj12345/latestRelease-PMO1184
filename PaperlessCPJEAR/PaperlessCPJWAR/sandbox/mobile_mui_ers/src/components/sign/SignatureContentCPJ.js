@@ -863,20 +863,28 @@ export default function SignatureContentCPJ({
 
         for (oqe of cpjSignOQEData) {
           if (oqe.id.name === "FILLER_MIC") {
-            micNumber = oqe.value;
-            console.log("got mic # " + micNumber)
+            if(oqe.value.trim().length>0){
+              micNumber = oqe.value;
+              console.log("got mic # " + micNumber)
+            }
           }
           else if (oqe.id.name === "FILLER_MATERIAL_TYPE") {
-            materialType = oqe.value;
-            console.log("got material type " + materialType)
+            if(oqe.value.trim().length>0){
+              materialType = oqe.value;
+              console.log("got material type " + materialType)
+            }
           }
         }
 
-        //const warnings = JSON.parse(JSON.stringify(warningMessages))
-
-        micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
-
-        //setWarningMessages(warnings)
+        if(micNumber && materialType){
+          micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
+        }
+        else if (currentRouting === "WELD INT OR FINAL") {
+          verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+        }else if(currentRouting === "FIT"){
+          console.log("Mic Number and/or material type left empty")
+          joint.executeSign();
+        }
       }
       else if (currentRouting === "TACK" || currentRouting === "WELD ROOT") { //if its TACK or WELD ROOT we need to do weld qual check
         console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)

@@ -57,7 +57,7 @@ function formatWarningsAndErrors(errorMessages, warningMessages) {
 
 
 
-export default function WarningOverride({ errorMessages, setErrorMessages, warningMessages, setWarningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint }) {
+export default function WarningOverride({ errorMessages, warningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint }) {
     const handleClose = () => {
         setOpenOverride(false)
     }
@@ -66,8 +66,12 @@ export default function WarningOverride({ errorMessages, setErrorMessages, warni
         //set a variable that lets the user proceed with sign
         debugger
         setContinueWithErrors(true)
-        setWarningMessages([])
-        setErrorMessages([])
+        while(warningMessages.current.length>0){
+            warningMessages.current.pop();
+        }
+        while(errorMessages.current.length>0){
+            errorMessages.current.pop();
+        }
         setSuperuserStop(false)
         joint.executeSignValidated()
         setOpenOverride(false)
@@ -76,8 +80,12 @@ export default function WarningOverride({ errorMessages, setErrorMessages, warni
     const handleNo = () => {
         //Return user to sign drawer
         debugger
-        setWarningMessages([])
-        setErrorMessages([])
+        while(warningMessages.current.length>0){
+            warningMessages.current.pop();
+        }
+        while(errorMessages.current.length>0){
+            errorMessages.current.pop();
+        }
         setSuperuserStop(false)
         setContinueWithErrors(false)
         setOpenOverride(false)
@@ -114,7 +122,7 @@ export default function WarningOverride({ errorMessages, setErrorMessages, warni
         if (isSuperuser && !superuserStop) {
             return superuserOverrideButtons()
         }
-        else if (errorMessages.length === 0) {
+        else if (errorMessages.current.length === 0) {
             return superuserOverrideButtons()
         }
         else {
@@ -133,7 +141,7 @@ export default function WarningOverride({ errorMessages, setErrorMessages, warni
                 <DialogTitle id="alert-dialog-title">Validation Checks</DialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
-                        {formatWarningsAndErrors(errorMessages, warningMessages)}
+                        {formatWarningsAndErrors(errorMessages.current, warningMessages.current)}
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>

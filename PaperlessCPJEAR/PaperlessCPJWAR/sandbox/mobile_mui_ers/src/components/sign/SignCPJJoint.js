@@ -77,8 +77,7 @@ function getWeldProcedureValue(weldProcedure, weldProcedureName) {
   return weldProcedureValue.trim()
 }
 
-function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, errorMessages, setErrorMessages) {
-  const warnings = JSON.parse(JSON.stringify(errorMessages))
+function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, errorMessages) {
   let weldProcedureCheck1 = false
   let weldProcedureCheck2 = true
 
@@ -113,12 +112,12 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
   }
 
   if (!weldProcedureCheck1) {
-    warnings.push(weldProcedureName1 + " is invalid")
+    errorMessages.current.push(weldProcedureName1 + " is invalid")
   }
   if (!weldProcedureCheck2) {
-    warnings.push(weldProcedureName2 + " is invalid")
+    errorMessages.current.push(weldProcedureName2 + " is invalid")
   }
-  setErrorMessages(warnings)
+
 }
 
 
@@ -145,9 +144,7 @@ export default class SignCPJJoint {
     isJointButtWeld,
     weldProcedures,
     errorMessages,
-    setErrorMessages,
     warningMessages,
-    setWarningMessages,
     setSuperuserStop,
     openOverride,
     setOpenOverride,
@@ -171,17 +168,15 @@ export default class SignCPJJoint {
     this.userID = userInfo.userid;
     this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
-    this.cpjSignOQEData = cpjSignOQEData;
+    this.cpjSignOQEData = cpjSignOQEData ? cpjSignOQEData : [];
     this.cpjFillerData = cpjFillerData;
     this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
     this.openCloseSignDrawer = openCloseSignDrawer;
     this.isJointButtWeld = isJointButtWeld;
     this.weldProcedures = weldProcedures ? weldProcedures : [];
-    this.errorMessages = errorMessages;
-    this.setErrorMessages = setErrorMessages
-    this.warningMessages = warningMessages;
-    this.setWarningMessages = setWarningMessages
+    this.errorMessages = errorMessages ? errorMessages : [];
+    this.warningMessages = warningMessages ? warningMessages : [];
     this.setSuperuserStop = setSuperuserStop
     this.openOverride = openOverride
     this.setOpenOverride = setOpenOverride
@@ -212,11 +207,13 @@ export default class SignCPJJoint {
 
     const selectedOnly = false
 
+
+
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, selectedOnly, this.errorMessages, this.setErrorMessages)
+      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, selectedOnly, this.errorMessages)
     }
     if (fillerMaterialValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages, this.setErrorMessages)
+      validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
     }
 
 
@@ -247,9 +244,11 @@ export default class SignCPJJoint {
     //this.executeSignValidated();
     //}
 
+    console.log("ERRORS CURRENT " + this.errorMessages.current.length)
+    console.log("WARNINGS CURRENT " + this.warningMessages.current.length)
     console.log("ERRORS " + this.errorMessages.length)
     console.log("WARNINGS " + this.warningMessages.length)
-    if (this.warningMessages.length > 0 || this.errorMessages.length > 0) {
+    if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
       this.setOpenOverride(true)
     }
     else {
@@ -539,7 +538,7 @@ export default class SignCPJJoint {
         });
     } else {
       console.log("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
-      this.errorMessages.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+      this.errorMessages.current.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
     }
     //this.setErrorMessages(errors)
   }
@@ -571,7 +570,7 @@ export default class SignCPJJoint {
       //Finally execute the regular sign service if all validation has passed.
       //this.executeSignValidated();
     } else {
-      this.errorMessages.push(
+      this.errorMessages.current.push(
         `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`
       );
     }

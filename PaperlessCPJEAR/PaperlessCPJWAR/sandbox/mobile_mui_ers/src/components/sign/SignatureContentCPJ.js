@@ -163,8 +163,8 @@ export default function SignatureContentCPJ({
   const [value, setValue] = React.useState("Sign");
   const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
-  const [errorMessages, setErrorMessages] = React.useState([])
-  const [warningMessages, setWarningMessages] = React.useState([])
+  const errorMessages = React.useRef([])
+  const warningMessages = React.useRef([])
   const [openOverride, setOpenOverride] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
   const [joint, setJoint] = React.useState()
@@ -749,16 +749,16 @@ export default function SignatureContentCPJ({
         signDetails = "Regular"
 
         if (newMaterialMemb1 === "Yes") {
-          errorMessages.push("New material member 1 must be set to NO if this is not a refit")
+          errorMessages.current.push("New material member 1 must be set to NO if this is not a refit")
         }
         if (newMaterialMemb2 === "Yes") {
-          errorMessages.push("New material member 2 must be set to NO if this is not a refit")
+          errorMessages.current.push("New material member 2 must be set to NO if this is not a refit")
         }
         if (vtMember1 === "Yes") {
-          errorMessages.push("5XVT of member 1 must be set to NO if this is not a refit")
+          errorMessages.current.push("5XVT of member 1 must be set to NO if this is not a refit")
         }
         if (vtMember2 === "Yes") {
-          errorMessages.push("5XVT of member 2 must be set to NO if this is not a refit")
+          errorMessages.current.push("5XVT of member 2 must be set to NO if this is not a refit")
         }
       }
       else if (isRefit === "Yes") {
@@ -766,20 +766,20 @@ export default function SignatureContentCPJ({
           signDetails = "Refit Not New Material"
           if (vtMember1 === "No") {
             //ERROR for having no 5xvt check with old material
-            errorMessages.push("5XVT of member 1 must be performed before signing")
+            errorMessages.current.push("5XVT of member 1 must be performed before signing")
           }
         }
         if (newMaterialMemb2 === "No") {
           signDetails = "Refit Not New Material"
           if (vtMember2 === "No") {
             //ERROR for having no 5xvt check with old material
-            errorMessages.push("5XVT of member 2 must be performed before signing")
+            errorMessages.current.push("5XVT of member 2 must be performed before signing")
           }
         }
         if (newMaterialMemb1 === "Yes") {
           if (vtMember1 === "Yes") {
             //ERROR for saying 5xvt check done with old material
-            errorMessages.push("5XVT of member 1 must be set to NO if it is new material")
+            errorMessages.current.push("5XVT of member 1 must be set to NO if it is new material")
           }
           else if (vtMember1 === "No") {
             //welderValidation
@@ -789,7 +789,7 @@ export default function SignatureContentCPJ({
         if (newMaterialMemb2 === "Yes") {
           if (vtMember2 === "Yes") {
             //ERROR for saying 5xvt check done with old material
-            errorMessages.push("5XVT of member 2 must be set to NO if it is new material")
+            errorMessages.current.push("5XVT of member 2 must be set to NO if it is new material")
           }
           else if (vtMember2 === "No") {
             //welderValidation
@@ -821,9 +821,7 @@ export default function SignatureContentCPJ({
       isJointButtWeld,
       weldProcedures,
       errorMessages,
-      setErrorMessages,
       warningMessages,
-      setWarningMessages,
       setSuperuserStop,
       openOverride,
       setOpenOverride,
@@ -976,7 +974,7 @@ export default function SignatureContentCPJ({
       ) {
         return Promise.resolve();
       } else {
-        warningMessages.push(
+        warningMessages.current.push(
           "The material " +
           materialType +
           " for the MIC Number: " +
@@ -986,7 +984,7 @@ export default function SignatureContentCPJ({
         return Promise.resolve();
       }
     } else if (response.data.status.status === "Failed") {
-      warningMessages.push("The MIC Number: " + micNumber + " does not exist in MQS");
+      warningMessages.current.push("The MIC Number: " + micNumber + " does not exist in MQS");
       return Promise.resolve();
     }
   };
@@ -1081,7 +1079,7 @@ export default function SignatureContentCPJ({
             }
           } else {
             // ADD WARNING MESSAGE THAT MATERIAL DOES NOT MATCH
-            warningMessages.push(
+            warningMessages.current.push(
               "The material " +
               materialType +
               " for the MIC Number: " +
@@ -1096,7 +1094,7 @@ export default function SignatureContentCPJ({
           }
         } else if (res.data.status.status === "Failed") {
           // ADD WARNING MESSAGE THAT MIC NUMBER DOES NOT EXIST
-          warningMessages.push(
+          warningMessages.current.push(
             "The MIC Number: " + micNumber + " does not exist in MQS"
           );
           if (currentRouting === "FIT") {
@@ -1141,13 +1139,13 @@ export default function SignatureContentCPJ({
           if (qualified === true) {
             joint.executeSign();
           } else if (qualified === false) {
-            errorMessages.push(
+            errorMessages.current.push(
               "The welder signing for this xref is not qualified for the recorded technique sheet"
             );
             joint.executeSign();
           }
         } else if (res.data.status.status === "Failed") {
-          errorMessages.push(res.data.status.description);
+          errorMessages.current.push(res.data.status.description);
           joint.executeSign();
         }
       })
@@ -1306,9 +1304,7 @@ export default function SignatureContentCPJ({
       isJointButtWeld,
       weldProcedures,
       errorMessages,
-      setErrorMessages,
       warningMessages,
-      setWarningMessages,
       setSuperuserStop,
       openOverride,
       setOpenOverride,
@@ -1431,7 +1427,7 @@ export default function SignatureContentCPJ({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<WarningOverride errorMessages={errorMessages} setErrorMessages={setErrorMessages} warningMessages={warningMessages} setWarningMessages={setWarningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
     </div>
   );
 }

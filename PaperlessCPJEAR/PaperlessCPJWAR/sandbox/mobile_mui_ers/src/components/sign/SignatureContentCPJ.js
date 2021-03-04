@@ -847,7 +847,7 @@ export default function SignatureContentCPJ({
     console.log("TEST END")
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
-    if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === "WELD INT OR FINAL") {
+    if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === WELD_INT_FINAL) {
 
       console.log(cpjSignFillerData)
 
@@ -856,7 +856,7 @@ export default function SignatureContentCPJ({
       //TEST CASE
       //MIC # GN160001-XX
       //material MDSGX or TESTSPECS
-      if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "WELD INT OR FINAL") {
+      if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === WELD_INT_FINAL) {
         let oqe;
         let micNumber;
         let materialType;
@@ -879,7 +879,7 @@ export default function SignatureContentCPJ({
         if(micNumber && materialType){
           micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
         }
-        else if (currentRouting === "WELD INT OR FINAL") {
+        else if (currentRouting === WELD_INT_FINAL) {
           verifyWeldQuals(userInfo, cpjSignOQEData, joint);
         }else if(currentRouting === "FIT"){
           console.log("Mic Number and/or material type left empty")

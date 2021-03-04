@@ -1,12 +1,32 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING} from "../../Constants";
+
+const SingleSignOnUser = "EQACPJSign";
+const SingleSignOnPWD = "LDAP?test1";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
   console.log("Status: " + response.statusText);
   console.log("Response===" + response);
   console.log(response.data);
+};
+
+const signSuccessResultsCPJFormatted = (messageTitle, response) => {
+  console.log(``);
+  console.log(`******* Log BEGIN: ${messageTitle} ****************`);
+  console.log("Code: " + response.status);
+  console.log("Status: " + response.statusText);
+  console.log(response.data);
+  console.log(`******* Log END: ${messageTitle} ****************`);
+};
+
+const showResultsERSFormatted = (messageTitle, response) => {
+  console.log(``);
+  console.log(`******* Log BEGIN: ${messageTitle} ****************`);
+  console.log("Show results from service call");
+  console.log(response.data);
+  console.log(`******* Log END: ${messageTitle} ****************`);
 };
 
 const displayErrors = error => {
@@ -156,7 +176,15 @@ const getFirstCharacterCode = completeString => {
 };
 
 const combineReasonAndCause = (process, deficiency) => {
-  return process + "  " + deficiency;
+
+  //Both process and deficiency codes and descriptions are broken out by "-", split and trim using this as delimitter.
+  //Codes and Descriptions should never be null or empty if dropdown list is properly formatted.
+  const processSplit = process.split("-");
+  const deficiencySplit = deficiency.split("-");
+
+  debugger
+
+  return `${processSplit[0].trim()}${deficiencySplit[0].trim()} ${processSplit[1].trim()} ${deficiencySplit[1].trim()}`
 };
 
 //The DXC CC Service requires ERS routings and status to be passed in.  For CPJ joints there is only ONE routing in ERS. (e.g.  P2 -> Joint Finish - P2)
@@ -282,11 +310,7 @@ export default class CutChitSignService {
       .then(
         response => {
           if (response.data.success) {
-            // notify(response.data.message, SUCCESS);
-
-            // this.handleClose();
-            // this.handleSubmit(this.xref);
-            displaySuccessfulResults(response);
+            signSuccessResultsCPJFormatted("Execute CPJ CC Step 1: ", response);
             this.setLoadingAction(false);
 
             this.executeERSCutChit_DXCS();
@@ -318,29 +342,38 @@ export default class CutChitSignService {
         ? `0${nextSequence.toString()}`
         : nextSequence.toString();
 
+    //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to REFIT else set it to routingFromCC.
+    const refitOrNewRouting =  routingFromCC === INITIAL_CPJ_ROUTING ? "REFIT" :  routingFromCC ;
+
     const payload = {
       xref: xref,
       seq: updatedSequence,
       cpj_status: routingFromCC,
-      next_job: routingFromCC
+      next_job: refitOrNewRouting
     };
 
-    debugger;
+    // debugger;
     return axios
-      .post(url, payload)
+      // .post(url, payload)
+      .post(url, payload, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(res => {
-        debugger;
+        // debugger;
         if (res.data.statusText === "OK") {
           debugger;
           notify(res.data.status.description, SUCCESS, 10000);
           this.handleClose();
           this.handleSubmit(this.xref);
-          displaySuccessfulResults(res);
+          signSuccessResultsCPJFormatted("Final CPJ CC Step to set cpj status and nextJob", res);
           this.setLoadingAction(false);
 
           //this.getKafkaCode()
         } else {
-          debugger;
+          // debugger;
           console.log(res);
           this.handleClose();
           this.handleSubmit(this.xref);
@@ -357,6 +390,7 @@ export default class CutChitSignService {
   }
 
   executeERSCutChit_DXCS() {
+    debugger
     const payloadERS = {
       xref: this.xref,
       seq: this.seq,
@@ -386,8 +420,8 @@ export default class CutChitSignService {
 
           // this.handleClose();
           // this.handleSubmit(this.xref);
-          displaySuccessfulResults(response);
-          // this.setLoadingAction(false);
+          signSuccessResultsCPJFormatted("Execute ERS CC Call Step 2: ", response);
+          this.setLoadingAction(false);
         } else {
           notify("Error trying to Cut Chit DXC", SUCCESS);
 

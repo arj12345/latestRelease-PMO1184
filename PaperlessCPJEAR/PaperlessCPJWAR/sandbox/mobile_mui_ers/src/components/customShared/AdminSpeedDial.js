@@ -213,7 +213,7 @@ const AdminSpeedDial = ({
 
   function getInitializeJoint() {
     if (nextJobDefined !== JFP2
-      && cpjStatus === "SOLD"
+      && cpjStatus === INITIAL_CPJ_ROUTING
       && currentRoutingCPJ === INITIAL_CPJ_ROUTING) {
       return (
         { icon: <DeviceHub />, name: "Initialize Joint", operation: INIT_JOINT_KEY }

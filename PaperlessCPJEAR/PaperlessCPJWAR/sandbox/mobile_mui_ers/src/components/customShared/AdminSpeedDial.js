@@ -101,7 +101,7 @@ const AdminSpeedDial = ({
       joint.initJoint();
     } else if (operation == UPDATE_WELD_PROC_KEY) {
       // alert("Update Weld Procedures");
-      joint.updateWeldProcedures_DXCS();
+      joint.updateWeldProcedures_DXCS("W");
     }
     setOpen(!open); // to close the speed dial, remove this line if not needed.
   }

@@ -85,7 +85,7 @@ const oneAURecord = (
       xrefSeq: record.xrefSeq,
       signType: signTypeAU,
       username: userID, // Single Sign On ID
-      badge: userBadge,  // SS Badge
+      badge: userBadge, // SS Badge
       correctiveSignerId: record.correctiveSignerId
         ? record.correctiveSignerId
         : record.username, //Corrective user from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
@@ -112,7 +112,7 @@ const initPrevAndKickRecordsPayload = (
 ) => {
   const allRecords = [];
 
-  console.log("Init PREV REcords: " + prevRecords)
+  console.log("Init PREV REcords: " + prevRecords);
   // console.log("Init PREV REcords Stringify: " + JSON.stringify(prevRecords));
 
   // kickedRecords.map((kickRecord, index) => {
@@ -159,8 +159,8 @@ const combineReasonAndCause = (process, deficiency) => {
   return process + "  " + deficiency;
 };
 
-//The DXC CC Service requires ERS routings and status to be passed in.  For CPJ joints there is only ONE routing in ERS. (e.g.  P2 -> Joint Finish - P2)  
-//We will always call open on the passed in ERS routing in order to deprogress correctly and reopen this routing.  The PREV'ing of the CPJ Signatures will be 
+//The DXC CC Service requires ERS routings and status to be passed in.  For CPJ joints there is only ONE routing in ERS. (e.g.  P2 -> Joint Finish - P2)
+//We will always call open on the passed in ERS routing in order to deprogress correctly and reopen this routing.  The PREV'ing of the CPJ Signatures will be
 //handled as a separate EB Cut Chit Service.
 const initERSRoutings = ersRoutings => {
   const ccRoutingsArray = [];
@@ -251,7 +251,6 @@ export default class CutChitSignService {
     this.routingsArray = initERSRoutings(ersRoutings);
   }
 
-
   executeCPJCutChit() {
     // this.userID = userInfo.userid;
     // this.userBadge = userInfo.badge;
@@ -266,10 +265,8 @@ export default class CutChitSignService {
       this.userBadge
     );
 
-
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
     console.log("CPJ Cut Chit Payload Stringify" + JSON.stringify(payloadCPJ));
-
 
     const url = `${MOBILE_ERS_BASE}/cutChit`;
     const user = "weblogic";
@@ -292,16 +289,14 @@ export default class CutChitSignService {
             displaySuccessfulResults(response);
             this.setLoadingAction(false);
 
-            this.executeERSCutChit();
-
+            this.executeERSCutChit_DXCS();
           }
         },
         error => {
           displayErrors(error);
-          if(error.response.data.message){
+          if (error.response.data.message) {
             notify(error.response.data.message, ERROR);
-          }
-          else{
+          } else {
             notify("Cut Chit CPJ Service Failed | " + error.toString(), ERROR);
           }
           this.handleClose();
@@ -311,7 +306,57 @@ export default class CutChitSignService {
       );
   }
 
-  executeERSCutChit() {
+  statusNextJob_DXCS(xref, sequence, routingFromCC) {
+    const url = EBDT_BASE + "/rest/cpj/routing";
+
+    //Since for CC we actually need to set the cpj status and nextJob on the next Sequence number we increment the INT form.
+    const nextSequence = parseInt(sequence) + 1;
+
+    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+    const updatedSequence =
+      nextSequence < 10
+        ? `0${nextSequence.toString()}`
+        : nextSequence.toString();
+
+    const payload = {
+      xref: xref,
+      seq: updatedSequence,
+      cpj_status: routingFromCC,
+      next_job: routingFromCC
+    };
+
+    debugger;
+    return axios
+      .post(url, payload)
+      .then(res => {
+        debugger;
+        if (res.data.statusText === "OK") {
+          debugger;
+          notify(res.data.status.description, SUCCESS, 10000);
+          this.handleClose();
+          this.handleSubmit(this.xref);
+          displaySuccessfulResults(res);
+          this.setLoadingAction(false);
+
+          //this.getKafkaCode()
+        } else {
+          debugger;
+          console.log(res);
+          this.handleClose();
+          this.handleSubmit(this.xref);
+          this.setLoadingAction(false);
+        }
+      })
+      .catch(error => {
+        displayErrors(error);
+        notify(error.toString(), ERROR);
+        this.handleClose();
+        this.handleSubmit(this.xref);
+        this.setLoadingAction(false);
+      });
+  }
+
+  executeERSCutChit_DXCS() {
     const payloadERS = {
       xref: this.xref,
       seq: this.seq,
@@ -327,41 +372,37 @@ export default class CutChitSignService {
     // notify(JSON.stringify(payload));
 
     const url = EBDT_BASE + "/rest/cpj/routing";
-    const user = "EQACPJSign";
-    const pwd = "LDAP?test1";
+    // const user = "EQACPJSign";
+    // const pwd = "LDAP?test1";
 
-    axios
-      .put(url, payloadERS, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
-      .then(
-        response => {
-          console.log(response);
-          if (response) {
-            notify(response.data.status.description, SUCCESS);
+    axios.put(url, payloadERS).then(
+      response => {
+        console.log(response);
+        if (response) {
+          //Main ERS Cut Chit execution went through successfully now update the cpj status and nextJob in ERS
+          this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
 
-            this.handleClose();
-            this.handleSubmit(this.xref);
-            displaySuccessfulResults(response);
-            this.setLoadingAction(false);
-          } else {
-            notify("Error trying to Cut Chit DXC", SUCCESS);
+          // notify(response.data.status.description, SUCCESS);
 
-            this.handleClose();
-            this.handleSubmit(this.xref);
-            this.setLoadingAction(false);
-          }
-        },
-        error => {
-          displayErrors(error);
-          notify(error.toString(), ERROR);
+          // this.handleClose();
+          // this.handleSubmit(this.xref);
+          displaySuccessfulResults(response);
+          // this.setLoadingAction(false);
+        } else {
+          notify("Error trying to Cut Chit DXC", SUCCESS);
+
           this.handleClose();
-          this.handleSubmit(this.xref);
+          // this.handleSubmit(this.xref);
           this.setLoadingAction(false);
         }
-      );
+      },
+      error => {
+        displayErrors(error);
+        notify(error.toString(), ERROR);
+        this.handleClose();
+        // this.handleSubmit(this.xref);
+        this.setLoadingAction(false);
+      }
+    );
   }
 }

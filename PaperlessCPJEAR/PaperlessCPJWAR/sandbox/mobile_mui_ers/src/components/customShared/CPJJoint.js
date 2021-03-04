@@ -70,12 +70,14 @@ export default class CPJJoint {
 
           if (response.data.success) {
             //notify(response.data.message, SUCCESS);
-            this.statusNextJob_DXCS(
-              this.xrefId,
-              this.currentXrefSeq,
-              response.data.data.currentRouting
-            );
-            this.handleSubmit(this.xrefId);
+            this.initJointGetWeldProcsAndSetCPJStatus(response.data.data.currentRouting);
+
+            // this.statusNextJob_DXCS(
+            //   this.xrefId,
+            //   this.currentXrefSeq,
+            //   response.data.data.currentRouting
+            // );
+            // this.handleSubmit(this.xrefId);
             displaySuccessfulResults(response);
           }
         },
@@ -171,7 +173,7 @@ export default class CPJJoint {
     const payload = {
       xref: xref,
       seq: sequence,
-      cpj_status: currentRouting, //TEST
+      cpj_status: currentRouting, 
       next_job: currentRouting
     };
 
@@ -184,6 +186,7 @@ export default class CPJJoint {
       })
       .then(res => {
         this.showResults(res);
+        this.handleSubmit(xref);
         notify(res.data.status.description, SUCCESS);
       })
       .catch(e => {
@@ -192,15 +195,16 @@ export default class CPJJoint {
       });
   }
 
-  updateWeldProcedures_DXCS() {
-    // console.log(`XREF ${this.xrefId}  Sequence: ${this.currentXrefSeq}`);
+  initJointGetWeldProcsAndSetCPJStatus(currentRouting) {
 
     const url = EBDT_BASE + "/rest/cpj/weldproc";
 
     const payload = {
       xref: this.xrefId,
       seq: this.currentXrefSeq,
-      action: "W"
+      action: "A"
+      //action: "A"   //A action will do All or everything. equivalent of a ERS PrintCPJ card action?
+      // action: "W"  //W action will ONLY update weld procedures
       // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
     };
 
@@ -213,7 +217,47 @@ export default class CPJJoint {
       })
       .then(res => {
         this.showResults(res);
+        debugger;
+        const responseStatus = res.data.status.status;
 
+        if (responseStatus === "Failed") {
+          notify(res.data.status.description, ERROR);
+        } else {
+          debugger;
+          notify(res.data.status.description, SUCCESS);
+          this.statusNextJob_DXCS(this.xrefId, this.currentXrefSeq, currentRouting)
+
+        }
+      })
+      .catch(e => {
+        notify(e.toString(), ERROR);
+        console.log(e);
+      });
+  }
+
+  updateWeldProcedures_DXCS(actionString) {
+    // console.log(`XREF ${this.xrefId}  Sequence: ${this.currentXrefSeq}`);
+
+    const url = EBDT_BASE + "/rest/cpj/weldproc";
+
+    const payload = {
+      xref: this.xrefId,
+      seq: this.currentXrefSeq,
+      action: actionString
+      //action: "A"   //A action will do All or everything. equivalent of a ERS PrintCPJ card action?
+      // action: "W"  //W action will ONLY update weld procedures
+      // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
+    };
+
+    return axios
+      .put(url, payload, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(res => {
+        this.showResults(res);
         const responseStatus = res.data.status.status;
 
         if (responseStatus === "Failed") {

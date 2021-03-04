@@ -3,14 +3,24 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 
-
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
 
-const displaySuccessfulResults = response => {
+const signSuccessResultsCPJFormatted = (messageTitle, response) => {
+  console.log(``);
+  console.log(`******* Log BEGIN: ${messageTitle} ****************`);
   console.log("Code: " + response.status);
   console.log("Status: " + response.statusText);
   console.log(response.data);
+  console.log(`******* Log END: ${messageTitle} ****************`);
+};
+
+const showResultsERSFormatted = (messageTitle, response) => {
+  console.log(``);
+  console.log(`******* Log BEGIN: ${messageTitle} ****************`);
+  console.log("Show results from service call");
+  console.log(response.data);
+  console.log(`******* Log END: ${messageTitle} ****************`);
 };
 
 const displayErrors = error => {
@@ -34,77 +44,79 @@ const getSignAction = signatureType => {
 };
 
 function getWeldProcedureValue(weldProcedure, weldProcedureName) {
-  let weldProcedureValue = undefined
+  let weldProcedureValue = undefined;
   if (weldProcedureName === "sql_org_valu") {
-    weldProcedureValue = weldProcedure.sql_org_valu
+    weldProcedureValue = weldProcedure.sql_org_valu;
+  } else if (weldProcedureName === "Consumable Insert Material Type") {
+    weldProcedureValue = weldProcedure.wp_consum;
+  } else if (weldProcedureName === "pos1") {
+    weldProcedureValue = weldProcedure.wp_pos1;
+  } else if (weldProcedureName === "pos2") {
+    weldProcedureValue = weldProcedure.wp_pos2;
+  } else if (weldProcedureName === "pos3") {
+    weldProcedureValue = weldProcedure.wp_pos3;
+  } else if (weldProcedureName === "pos4") {
+    weldProcedureValue = weldProcedure.wp_pos4;
+  } else if (weldProcedureName === "pos5") {
+    weldProcedureValue = weldProcedure.wp_pos5;
+  } else if (weldProcedureName === "pos6") {
+    weldProcedureValue = weldProcedure.wp_pos6;
+  } else if (weldProcedureName === "prev_sel") {
+    weldProcedureValue = weldProcedure.wp_prev_sel;
+  } else if (weldProcedureName === "proc") {
+    weldProcedureValue = weldProcedure.wp_proc;
+  } else if (weldProcedureName === "Technique Sheet Rev") {
+    weldProcedureValue = weldProcedure.wp_revision;
+  } else if (weldProcedureName === "selected") {
+    weldProcedureValue = weldProcedure.wp_selected;
+  } else if (weldProcedureName === "Technique Sheet") {
+    weldProcedureValue = weldProcedure.wp_tech_sht;
   }
-  else if (weldProcedureName === "Consumable Insert Material Type") {
-    weldProcedureValue = weldProcedure.wp_consum
-  }
-  else if (weldProcedureName === "pos1") {
-    weldProcedureValue = weldProcedure.wp_pos1
-  }
-  else if (weldProcedureName === "pos2") {
-    weldProcedureValue = weldProcedure.wp_pos2
-  }
-  else if (weldProcedureName === "pos3") {
-    weldProcedureValue = weldProcedure.wp_pos3
-  }
-  else if (weldProcedureName === "pos4") {
-    weldProcedureValue = weldProcedure.wp_pos4
-  }
-  else if (weldProcedureName === "pos5") {
-    weldProcedureValue = weldProcedure.wp_pos5
-  }
-  else if (weldProcedureName === "pos6") {
-    weldProcedureValue = weldProcedure.wp_pos6
-  }
-  else if (weldProcedureName === "prev_sel") {
-    weldProcedureValue = weldProcedure.wp_prev_sel
-  }
-  else if (weldProcedureName === "proc") {
-    weldProcedureValue = weldProcedure.wp_proc
-  }
-  else if (weldProcedureName === "Technique Sheet Rev") {
-    weldProcedureValue = weldProcedure.wp_revision
-  }
-  else if (weldProcedureName === "selected") {
-    weldProcedureValue = weldProcedure.wp_selected
-  }
-  else if (weldProcedureName === "Technique Sheet") {
-    weldProcedureValue = weldProcedure.wp_tech_sht
-  }
-  return weldProcedureValue.trim()
+  return weldProcedureValue.trim();
 }
 
-function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, errorMessages) {
-  let weldProcedureCheck1 = false
-  let weldProcedureCheck2 = true
+function validateWeldProcedures(
+  weldProcedures,
+  weldProcedureName1,
+  weldProcedureValue1,
+  weldProcedureName2,
+  weldProcedureValue2,
+  selectedOnly,
+  errorMessages
+) {
+  let weldProcedureCheck1 = false;
+  let weldProcedureCheck2 = true;
 
   for (let i = 0; i < weldProcedures.length; i++) {
-    let selected = undefined
-    let weldProcedureValidation1 = undefined
-    let weldProcedureValidation2 = undefined
+    let selected = undefined;
+    let weldProcedureValidation1 = undefined;
+    let weldProcedureValidation2 = undefined;
     if (selectedOnly) {
-      selected = getWeldProcedureValue(weldProcedures[i], "selected")
+      selected = getWeldProcedureValue(weldProcedures[i], "selected");
     }
     if (weldProcedureName1 !== "") {
-      weldProcedureValidation1 = getWeldProcedureValue(weldProcedures[i], weldProcedureName1)
+      weldProcedureValidation1 = getWeldProcedureValue(
+        weldProcedures[i],
+        weldProcedureName1
+      );
     }
     if (weldProcedureName2 !== "") {
-      weldProcedureValidation2 = getWeldProcedureValue(weldProcedures[i], weldProcedureName2)
-      weldProcedureCheck2 = false
+      weldProcedureValidation2 = getWeldProcedureValue(
+        weldProcedures[i],
+        weldProcedureName2
+      );
+      weldProcedureCheck2 = false;
     }
-    debugger
+    debugger;
     //if selectedOnly check the values that indication selection
     //if not selected will be undefined and the check will procede
     if (selected === undefined) {
       if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
-        weldProcedureCheck1 = true
-        if(weldProcedureValidation2!==undefined){
+        weldProcedureCheck1 = true;
+        if (weldProcedureValidation2 !== undefined) {
           if (weldProcedureValidation2.trim() === weldProcedureValue2.trim()) {
-            weldProcedureCheck2 = true
-            break
+            weldProcedureCheck2 = true;
+            break;
           }
         }
       }
@@ -112,15 +124,12 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
   }
 
   if (!weldProcedureCheck1) {
-    errorMessages.current.push(weldProcedureName1 + " is invalid")
+    errorMessages.current.push(weldProcedureName1 + " is invalid");
   }
   if (!weldProcedureCheck2) {
-    errorMessages.current.push(weldProcedureName2 + " is invalid")
+    errorMessages.current.push(weldProcedureName2 + " is invalid");
   }
-
 }
-
-
 
 export default class SignCPJJoint {
   constructor(
@@ -177,49 +186,62 @@ export default class SignCPJJoint {
     this.weldProcedures = weldProcedures ? weldProcedures : [];
     this.errorMessages = errorMessages ? errorMessages : [];
     this.warningMessages = warningMessages ? warningMessages : [];
-    this.setSuperuserStop = setSuperuserStop
-    this.openOverride = openOverride
-    this.setOpenOverride = setOpenOverride
-    this.continueWithErrors = continueWithErrors
-    this.setContinueWithErrors = setContinueWithErrors
-    this.signDetails = signDetails
+    this.setSuperuserStop = setSuperuserStop;
+    this.openOverride = openOverride;
+    this.setOpenOverride = setOpenOverride;
+    this.continueWithErrors = continueWithErrors;
+    this.setContinueWithErrors = setContinueWithErrors;
+    this.signDetails = signDetails;
   }
 
   executeSign() {
-    debugger
+    debugger;
     //if tech sheet required
 
-    let techSheetValue = undefined
-    let techSheetRevValue = undefined
-    let fillerMaterialValue = undefined
+    let techSheetValue = undefined;
+    let techSheetRevValue = undefined;
+    let fillerMaterialValue = undefined;
     for (let i = 0; i < this.cpjSignOQEData.length; i++) {
-      const data = this.cpjSignOQEData[i]
+      const data = this.cpjSignOQEData[i];
       if (data.id.name === "TECH_SHEET") {
-        techSheetValue = data.value
+        techSheetValue = data.value;
       }
       if (data.id.name === "TECH_SHEET_REV") {
-        techSheetRevValue = data.value
+        techSheetRevValue = data.value;
       }
       if (data.id.name === "FILLER_MATERIAL_TYPE") {
-        fillerMaterialValue = data.value
+        fillerMaterialValue = data.value;
       }
     }
 
-    const selectedOnly = false
-
-
+    const selectedOnly = false;
 
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, selectedOnly, this.errorMessages)
+      validateWeldProcedures(
+        this.weldProcedures,
+        "Technique Sheet",
+        techSheetValue,
+        "Technique Sheet Rev",
+        techSheetRevValue,
+        selectedOnly,
+        this.errorMessages
+      );
     }
     if (fillerMaterialValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
+      validateWeldProcedures(
+        this.weldProcedures,
+        "Consumable Insert Material Type",
+        fillerMaterialValue,
+        "",
+        0,
+        selectedOnly,
+        this.errorMessages
+      );
     }
-
 
     //This check is only required when the Joint is a Butt Weld
     if (this.isJointButtWeld) {
-      console.log("This is a butt weld")
+      console.log("This is a butt weld");
       //Now get a list of FILLER TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
       const userEnteredFillerTypes = this.getFillerTypeOQEs(
         this.cpjSignOQEData
@@ -244,21 +266,19 @@ export default class SignCPJJoint {
     //this.executeSignValidated();
     //}
 
-    console.log("ERRORS CURRENT " + this.errorMessages.current.length)
-    console.log("WARNINGS CURRENT " + this.warningMessages.current.length)
-    console.log("ERRORS " + this.errorMessages.length)
-    console.log("WARNINGS " + this.warningMessages.length)
-    if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-      this.setOpenOverride(true)
-    }
-    else {
+    console.log("ERRORS CURRENT " + this.errorMessages.current.length);
+    console.log("WARNINGS CURRENT " + this.warningMessages.current.length);
+    console.log("ERRORS " + this.errorMessages.length);
+    console.log("WARNINGS " + this.warningMessages.length);
+    if (
+      this.warningMessages.current.length > 0 ||
+      this.errorMessages.current.length > 0
+    ) {
+      this.setOpenOverride(true);
+    } else {
       this.executeSignValidated();
     }
-
-
   }
-
-
 
   executeSignValidated() {
     // alert(this.condition)  //Debug to see the condition that is being passed through
@@ -300,8 +320,6 @@ export default class SignCPJJoint {
       })
       .then(
         response => {
-          // displaySuccessfulResults(response);
-
           if (response.data.success) {
             this.statusNextJob_DXCS(
               this.xrefId,
@@ -310,16 +328,15 @@ export default class SignCPJJoint {
             );
             //notify(response.data.message, SUCCESS);
             this.openCloseSignDrawer();
-            this.handleSubmit(this.xrefId);
-            displaySuccessfulResults(response);
+            // this.handleSubmit(this.xrefId);
+            signSuccessResultsCPJFormatted("Execute CPJ Sign step 1", response);
           }
         },
         error => {
           displayErrors(error);
           if (error.response.data.message) {
             notify(error.response.data.message, ERROR);
-          }
-          else {
+          } else {
             notify(error.toString(), ERROR);
           }
         }
@@ -328,11 +345,6 @@ export default class SignCPJJoint {
 
   statusNextJob_DXCS(xref, sequence, currentRouting) {
     const url = EBDT_BASE + "/rest/cpj/routing";
-
-    //Below credentials are strictly used for testing locally.  This shall be removed prior to TO.
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
 
     let cpjStatus = currentRouting;
 
@@ -354,15 +366,25 @@ export default class SignCPJJoint {
     return axios
       .post(url, payload, {
         auth: {
-          username: user,
-          password: pwd
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
         }
       })
       .then(res => {
-        if (res.data.success) {
-          this.showResults(res);
+        debugger;
+        if (res.data.status.status === "Success") {
+          debugger;
+          showResultsERSFormatted("SignCPJ statusNextJob_DXCS", res);
+          this.handleSubmit(this.xrefId);
           notify(res.data.status.description, SUCCESS, 10000);
+
           //this.getKafkaCode()
+        } else {
+          notify(
+            "Error occurred while DXC call to set cpj status and nextJob",
+            ERROR,
+            100000
+          );
         }
       })
       .catch(e => {
@@ -434,7 +456,6 @@ export default class SignCPJJoint {
   //       console.log(e);
   //     });
   // }
-
 
   //This function is meant to help with the Consumable Insert Validation Check on Insert Type validation.
   //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all FILLER_MATERIAL_TYPE and values
@@ -537,8 +558,12 @@ export default class SignCPJJoint {
           console.log(e);
         });
     } else {
-      console.log("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
-      this.errorMessages.current.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+      console.log(
+        "Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed."
+      );
+      this.errorMessages.current.push(
+        "Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed."
+      );
     }
     //this.setErrorMessages(errors)
   }
@@ -574,10 +599,5 @@ export default class SignCPJJoint {
         `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`
       );
     }
-  }
-
-  showResults(response) {
-    console.log("Show results from service call");
-    console.log(response.data);
   }
 }

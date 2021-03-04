@@ -6,7 +6,7 @@ import SpeedDial from "@material-ui/lab/SpeedDial";
 import SpeedDialAction from "@material-ui/lab/SpeedDialAction";
 import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
-import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING } from "../../Constants";
+import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP2 } from "../../Constants";
 import AdminUpdateUI from "../adminUpdateEditorial/AdminUpdateUI";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import CutChitUI from "../cutChit/CutChitUI";
@@ -78,6 +78,8 @@ const AdminSpeedDial = ({
   const [open, setOpen] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
   let actions = [];
+  const cpjStatus = getCPJStatus()
+  const nextJobDefined = getNextJob()
 
   const handleVisibility = () => {
     setHidden(prevHidden => !prevHidden);
@@ -101,14 +103,90 @@ const AdminSpeedDial = ({
       joint.initJoint();
     } else if (operation == UPDATE_WELD_PROC_KEY) {
       // alert("Update Weld Procedures");
-      joint.updateWeldProcedures_DXCS("W");
+      joint.updateWeldProcedures_DXCS();
     }
     setOpen(!open); // to close the speed dial, remove this line if not needed.
   }
 
-  const determineActions = () => {
-    if (currentRoutingCPJ === INITIAL_CPJ_ROUTING) {
-      actions = [
+  function getCPJStatus() {
+    let cpjStatus = ""
+    if (info.cpjStatus !== undefined) {
+      cpjStatus = info.cpjStatus
+    }
+    return cpjStatus.trim()
+  }
+
+  function getNextJob() {
+    let nextJobDefined = ""
+    if (nextJob !== undefined) {
+      nextJobDefined = nextJob
+    }
+    return nextJobDefined
+  }
+
+  function getCutChit() {
+    if (nextJobDefined === JFP2 ||
+      cpjStatus !== INITIAL_CPJ_ROUTING) {
+      return ({
+        icon: (
+          < CutChitUI
+            xref={xref}
+            xrefSequence={xrefSequence}
+            processType={processType}
+            currentRouting={currentRoutingCPJ}
+            nextJob={nextJob}
+            routings={routings}
+            userInfo={userInfo}
+            handleSubmit={handleSubmit}
+            info={info}
+            comments={comments}
+            weldProcedures={weldProcedures}
+            joint={joint}
+            routingsSummary={
+              ebGatherAllData ? ebGatherAllData.routingsSummary : null
+            }
+          />
+        ),
+        name: "Cut Chit",
+        operation: "CC"
+      })
+    }
+  }
+
+  function getAdminUpdateRework() {
+    if (nextJobDefined !== JFP2
+      && cpjStatus !== "SOLD") {
+      return (
+        {
+          icon: (
+            <AdminUpdateReworkUI
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRoutingCPJ}
+              nextJob={nextJob}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              weldProcedures={weldProcedures}
+              joint={joint}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
+            />
+          ),
+          name: "Admin Update Rework",
+          operation: ADMIN_UPDATE_REWORK_KEY
+        }
+      )
+    }
+
+  }
+  function getAdminUpdateEditorial() {
+    if (nextJobDefined !== JFP2
+      && cpjStatus !== "SOLD") {
+      return (
         {
           icon: (
             <AdminUpdateUI
@@ -127,148 +205,59 @@ const AdminSpeedDial = ({
 
           name: "Admin Update Editorial",
           operation: ADMIN_UPDATE_EDITORIAL_KEY
-        },
-        {
-          icon: (
-            <AdminUpdateReworkUI
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRoutingCPJ}
-              nextJob={nextJob}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              weldProcedures={weldProcedures}
-              joint={joint}
-              routingsSummary={
-                ebGatherAllData ? ebGatherAllData.routingsSummary : null
-              }
-            />
-          ),
-          name: "Admin Update Rework",
-          operation: ADMIN_UPDATE_REWORK_KEY
-        },
-        { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" },
+        }
+      )
+    }
+
+  }
+
+  function getInitializeJoint() {
+    if (nextJobDefined !== JFP2
+      && cpjStatus === "SOLD"
+      && currentRoutingCPJ === INITIAL_CPJ_ROUTING) {
+      return (
         { icon: <DeviceHub />, name: "Initialize Joint", operation: INIT_JOINT_KEY }
-      ];
-    } else if (currentRoutingCPJ === FINAL_CPJ_ROUTING) {
-      actions = [
-        {
-          icon: (
-            <AdminUpdateUI
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRoutingCPJ}
-              nextJob={nextJob}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              weldProcedures={weldProcedures}
-            />
-          ),
-          name: "Admin Update Editorial",
-          operation: ADMIN_UPDATE_EDITORIAL_KEY
-        },
-        {
-          icon: (
-            <AdminUpdateReworkUI
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRoutingCPJ}
-              nextJob={nextJob}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              weldProcedures={weldProcedures}
-              joint={joint}
-              routingsSummary={
-                ebGatherAllData ? ebGatherAllData.routingsSummary : null
-              }
-            />
-          ),
-          name: "Admin Update Rework",
-          operation: ADMIN_UPDATE_REWORK_KEY
-        },
-        { icon: <ClosedCaption />, name: "Cut Chit", operation: "CC" }
-      ];
-    } else {
-      actions = [
-        {
-          icon: (
-            <AdminUpdateUI
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRoutingCPJ}
-              nextJob={nextJob}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              weldProcedures={weldProcedures}
-            />
-          ),
-          name: "Admin Update Editorial",
-          operation: ADMIN_UPDATE_EDITORIAL_KEY
-        },
-        {
-          icon: (
-            <AdminUpdateReworkUI
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRoutingCPJ}
-              nextJob={nextJob}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              weldProcedures={weldProcedures}
-              joint={joint}
-              routingsSummary={
-                ebGatherAllData ? ebGatherAllData.routingsSummary : null
-              }
-            />
-          ),
-          name: "Admin Update Rework",
-          operation: ADMIN_UPDATE_REWORK_KEY
-        },
-        {
-          icon: (
-            <CutChitUI
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRoutingCPJ}
-              nextJob={nextJob}
-              routings={routings}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              weldProcedures={weldProcedures}
-              joint={joint}
-              routingsSummary={
-                ebGatherAllData ? ebGatherAllData.routingsSummary : null
-              }
-            />
-          ),
-          name: "Cut Chit",
-          operation: "CC"
-        },
+      )
+    }
+  }
+
+  function getUpdateWeldProcedures() {
+    if (nextJobDefined !== JFP2
+      && cpjStatus !== "SOLD"
+      && cpjStatus !== INITIAL_CPJ_ROUTING
+      && currentRoutingCPJ !== INITIAL_CPJ_ROUTING
+      && currentRoutingCPJ !== FINAL_CPJ_ROUTING) {
+      return (
         {
           icon: <DeviceHub />,
           name: "Update Weld Procedures",
           operation: UPDATE_WELD_PROC_KEY
         }
-      ];
+      )
     }
+
+  }
+
+
+
+
+  const determineActions = () => {
+    debugger
+    const totalActions = [
+      getAdminUpdateEditorial(),
+      getAdminUpdateRework(),
+      getCutChit(),
+      getInitializeJoint(),
+      getUpdateWeldProcedures()
+    ]
+    const newActions = []
+    for (let i = 0; i < totalActions.length; i++) {
+      if (totalActions[i] !== undefined) {
+        newActions.push(totalActions[i])
+      }
+    }
+    actions = newActions
+
   };
 
   return (

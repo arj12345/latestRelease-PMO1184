@@ -192,7 +192,7 @@ const ReviewAndSubmitCutChit = ({
     return (
       <>
         <Button
-          onClick={executeKickAndPrevSigns}
+          onClick={executeCutChit}
           disabled={disableExecuteButton}
           color="primary"
         >
@@ -320,10 +320,9 @@ const ReviewAndSubmitCutChit = ({
   };
 
   //Web Service call code goes here to execute kick and prev signs
-  const executeKickAndPrevSigns = () => {
+  const executeCutChit = () => {
     // debugger
     setLoadingAction(true);
-    // handleCloseReviewSubmitPage();
 
     const cutChit = new CutChitSignService(
       xref,
@@ -342,8 +341,6 @@ const ReviewAndSubmitCutChit = ({
     );
 
     cutChit.executeCPJCutChit();
-
-    setLoadingAction(false);
   };
 
   return (
@@ -357,7 +354,7 @@ const ReviewAndSubmitCutChit = ({
           aria-labelledby="form-dialog-title"
         >
           <DialogTitle id="form-dialog-title">
-            ... Executing Prev and Kick Signs for Admin Update
+            ... Executing Cut Chit 
           </DialogTitle>
           <DialogContent>
             <CircularProgress color="primary" />

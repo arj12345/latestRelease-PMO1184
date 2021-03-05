@@ -251,7 +251,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
 
         {!propsData.oqeLoading &&
         !propsData.xrefLoading &&
-        propsData.userInfo &&
+        propsData.extraDetails &&
         propsData.cpjJoint === P2 ? (
           <AdminSpeedDial
             xref={propsData.xref}

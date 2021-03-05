@@ -311,8 +311,6 @@ export default class CutChitSignService {
         response => {
           if (response.data.success) {
             signSuccessResultsCPJFormatted("Execute CPJ CC Step 1: ", response);
-            this.setLoadingAction(false);
-
             this.executeERSCutChit_DXCS();
           }
         },
@@ -373,7 +371,6 @@ export default class CutChitSignService {
 
           //this.getKafkaCode()
         } else {
-          // debugger;
           console.log(res);
           this.handleClose();
           this.handleSubmit(this.xref);
@@ -418,10 +415,7 @@ export default class CutChitSignService {
 
           // notify(response.data.status.description, SUCCESS);
 
-          // this.handleClose();
-          // this.handleSubmit(this.xref);
           signSuccessResultsCPJFormatted("Execute ERS CC Call Step 2: ", response);
-          this.setLoadingAction(false);
         } else {
           notify("Error trying to Cut Chit DXC", SUCCESS);
 

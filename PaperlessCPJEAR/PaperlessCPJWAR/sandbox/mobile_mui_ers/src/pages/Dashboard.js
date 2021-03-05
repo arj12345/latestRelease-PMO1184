@@ -25,7 +25,7 @@ import PrintPDFReport from "../components/pdfReports/PrintPDFReport";
 import HistoryPreviousSequences from "../components/xrefHistory/HistoryPreviousSequences";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
-import { P2, P2_FINAL_NDT } from "../Constants";
+import { P2, P2_FINAL_NDT, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
 import notify, { ERROR } from "../components/alerts/notifier";
 
 export default function Dashboard({ xref, propsData, handleSubmit }) {
@@ -104,6 +104,17 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
     );
   }
 
+  function getCPJStatus() {
+    debugger
+    let cpjStatus = ""
+    if (propsData.Info) {
+      if (propsData.Info.cpjStatus !== undefined /*&& propsData.Info.cpjStatus !== null*/) {
+        cpjStatus = propsData.Info.cpjStatus
+      }
+    }
+    return cpjStatus.trim()
+  }
+
   return (
     // May need to revisit. Created a background grey that is the full size, and also one that expands with the components
     <div style={{ backgroundColor: "#ecf0f1", height: "100vh" }}>
@@ -164,8 +175,8 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
                 {propsData.cpjJoint === P2 ? (
                   <InformationCPJ infoPlusCPJ={propsData.extraDetails} />
                 ) : (
-                  <Information Info={propsData.Info} />
-                )}
+                    <Information Info={propsData.Info} />
+                  )}
               </div>
               <div ref={routingsRef}>
                 <Routings routings={propsData.routings} />
@@ -194,15 +205,15 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               </div>
             </Container>
           ) : (
-            <Container>
-              <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-                <CircularProgress style={{ color: "#3498db" }} />
+              <Container>
+                <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+                  <CircularProgress style={{ color: "#3498db" }} />
+                </Box>
+                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                  Loading....
               </Box>
-              <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-                Loading....
-              </Box>
-            </Container>
-          )}{" "}
+              </Container>
+            )}{" "}
           {drawerState ? (
             <SignatureDrawer
               content={
@@ -232,44 +243,49 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
           ) : null}
         </Toolbar>
 
-        {!propsData.oqeLoading && !propsData.xrefLoading ? (
-          <SignFAB
-            openCloseSignDrawer={openCloseSignDrawer}
-            currentRoutingCPJ={propsData.currentRoutingCPJ}
-          />
-        ) : null}
+        {!propsData.oqeLoading &&
+          !propsData.xrefLoading &&
+          propsData.nextJob !== JFP2 &&
+          getCPJStatus() !== "SOLD" &&
+          getCPJStatus() !== INITIAL_CPJ_ROUTING
+          ? (
+            <SignFAB
+              openCloseSignDrawer={openCloseSignDrawer}
+              currentRoutingCPJ={propsData.currentRoutingCPJ}
+            />
+          ) : null}
 
         {!propsData.oqeLoading &&
-        !propsData.xrefLoading &&
-        propsData.cpjJoint === P2 ? (
-          <PrintPDFReport allJSONData={propsData} />
-        ) : null}
+          !propsData.xrefLoading &&
+          propsData.cpjJoint === P2 ? (
+            <PrintPDFReport allJSONData={propsData} />
+          ) : null}
 
         {!propsData.oqeLoading && !propsData.xrefLoading ? (
           <HistoryPreviousSequences allJSONData={propsData} />
         ) : null}
 
         {!propsData.oqeLoading &&
-        !propsData.xrefLoading &&
-        propsData.extraDetails &&
-        propsData.cpjJoint === P2 ? (
-          <AdminSpeedDial
-            xref={propsData.xref}
-            xrefSequence={propsData.sequence}
-            processType={propsData.cpjJoint}
-            hull={propsData.hull}
-            jointNumber={propsData.jointNum}
-            nextJob={propsData.nextJob}
-            routings={propsData.routings}
-            userInfo={propsData.userInfo}
-            handleSubmit={handleSubmit}
-            currentRoutingCPJ={propsData.currentRoutingCPJ}
-            info={propsData.extraDetails}
-            comments={propsData.comments}
-            weldProcedures={propsData.weldProcedures}
-            ebGatherAllData={propsData.ebGatherAllData}
-          />
-        ) : null}
+          !propsData.xrefLoading &&
+          propsData.extraDetails &&
+          propsData.cpjJoint === P2 ? (
+            <AdminSpeedDial
+              xref={propsData.xref}
+              xrefSequence={propsData.sequence}
+              processType={propsData.cpjJoint}
+              hull={propsData.hull}
+              jointNumber={propsData.jointNum}
+              nextJob={propsData.nextJob}
+              routings={propsData.routings}
+              userInfo={propsData.userInfo}
+              handleSubmit={handleSubmit}
+              currentRoutingCPJ={propsData.currentRoutingCPJ}
+              info={propsData.extraDetails}
+              comments={propsData.comments}
+              weldProcedures={propsData.weldProcedures}
+              ebGatherAllData={propsData.ebGatherAllData}
+            />
+          ) : null}
 
         <ERSAlerts />
       </div>

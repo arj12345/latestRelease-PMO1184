@@ -311,7 +311,7 @@ class App extends React.Component {
     //json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
 
     //place p2 validation check here
-    debugger
+    //debugger
     json.Info.ic1 ? this.setState({ cpjJoint: checkp2JointExceptions(json) }) : null;
 
     //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
@@ -391,8 +391,14 @@ class App extends React.Component {
 
     const url = EBDT_BASE + "/rest/ersso/" + xref;
 
+    const SingleSignOnUser = "EQACPJSign";
+    const SingleSignOnPWD = "LDAP?test1";
+
     axios
-      .get(url)
+      .get(url,{auth: {
+        username: SingleSignOnUser,
+        password: SingleSignOnPWD
+      }})
       .then(response => {
         this.setXREFData(response.data);
         this.setState({ responseCode: response.status });
@@ -415,8 +421,14 @@ class App extends React.Component {
 
     const url = EBDT_BASE + "/rest/ersso/info/" + xref;
 
+    const SingleSignOnUser = "EQACPJSign";
+    const SingleSignOnPWD = "LDAP?test1";
+
     axios
-      .get(url)
+      .get(url,{auth: {
+        username: SingleSignOnUser,
+        password: SingleSignOnPWD
+      }})
       .then(response => {
         this.setState({ extraDetails: response.data })
 
@@ -431,8 +443,14 @@ class App extends React.Component {
 
     const url = EBDT_BASE + "/rest/ersso/signature/" + xref;
 
+    const SingleSignOnUser = "EQACPJSign";
+    const SingleSignOnPWD = "LDAP?test1";
+
     axios
-      .get(url)
+      .get(url,{auth: {
+        username: SingleSignOnUser,
+        password: SingleSignOnPWD
+      }})
       .then(response => {
         this.setOQEData(response.data);
         this.setState({ responseCode: response.status });

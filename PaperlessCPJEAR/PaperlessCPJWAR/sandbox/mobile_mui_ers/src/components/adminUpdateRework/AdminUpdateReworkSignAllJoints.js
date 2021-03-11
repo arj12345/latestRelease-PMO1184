@@ -105,8 +105,11 @@ const initPrevAndKickRecordsPayload = (
   recordToOpen,
   userID,
   userBadge,
-  processDefComment,
-  changeReason,
+  comment,
+  processCode,
+  processDescription,
+  deficiencyCode,
+  deficiencyDescription,
   userDept,
   previousSeq
 ) => {
@@ -131,8 +134,11 @@ console.log(kickedRecords)
 
   return {
        signaturesWithOqesAndFillers: allRecords,
-       processDefComment: processDefComment,
-       reasonForChange: changeReason,
+       comment: comment,
+       processCode: processCode,
+       processDescription: processDescription,
+       deficiencyCode: deficiencyCode,
+       deficiencyDescription: deficiencyDescription,
        userDept: userDept,
        previousSeq: previousSeq
         };
@@ -164,8 +170,10 @@ export default class AdminUpdateReworkSignAllJoints {
     this.handleClose = handleClose;
     this.handleSubmit = handleSubmit;
     this.setLoadingAction = setLoadingAction;
-    this.processDefComment = combineReasonAndCause(process, deficiency);
-    this.changeReason = changeReason;
+    this.process = process;
+    this.deficiency = deficiency;
+    //this.processDefComment = combineReasonAndCause(process, deficiency);
+    this.comment = changeReason;
     this.previousSeq = previousSeq;
   }
   executeSign() {
@@ -173,14 +181,23 @@ export default class AdminUpdateReworkSignAllJoints {
     // this.userBadge = userInfo.badge;
     // console.log(userInfo.givenname + " badgeee:" +userInfo.badge + " id:"+userInfo.userid)
 
+    const processCode = this.process.substring(0, 1).trim()
+    const processDescription = this.process.substring(3, this.process.length).trim()
+
+    const deficiencyCode = this.deficiency.substring(0, 1).trim()
+    const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
+
     const payload = initPrevAndKickRecordsPayload(
       this.kickedRecords,
       this.prevRecords,
       this.recordToOpen,
       this.userID,
       this.userBadge,
-      this.processDefComment,
-      this.changeReason,
+      this.comment,
+      processCode,
+      processDescription,
+      deficiencyCode,
+      deficiencyDescription,
       this.userDept,
       this.previousSeq
     );

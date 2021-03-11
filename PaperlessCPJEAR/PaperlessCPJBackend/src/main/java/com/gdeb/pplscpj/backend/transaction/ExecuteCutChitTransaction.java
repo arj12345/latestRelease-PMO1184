@@ -18,6 +18,8 @@ import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.Comment;
+import com.gdeb.pplscpj.db.model.CommentPK;
 import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
@@ -99,6 +101,14 @@ public class ExecuteCutChitTransaction extends Transaction {
 		String xrefId = "";
 		String xrefSeq = "";
 		Integer nextSequenceI = -1;
+		String comment = "";
+		String processCode = "";
+		String processDescription = "";
+		String deficiencyCode = "";
+		String deficiencyDescription = "";
+		String userDept = "";
+		String userId = "";
+		String userBadge = "";
 
 		try {
 			json = gson.fromJson(toJson(content), CutChitRequestJson.class);
@@ -106,6 +116,14 @@ public class ExecuteCutChitTransaction extends Transaction {
 			xrefSeq = json.getXrefSeq();
 			cutChitRouting = json.getCutChitRouting();
 			nextSequenceI = Integer.parseInt(xrefSeq) + 1;
+			comment = json.getComment();
+			processCode = json.getProcessCode();
+			processDescription = json.getProcessDescription();
+			deficiencyCode = json.getDeficiencyCode();
+			deficiencyDescription = json.getDeficiencyDescription();
+			userDept = json.getUserDept();
+			userId = json.getUserId();
+			userBadge = json.getUserBadge();
 		} catch (Throwable e) {
 		}
 		if (json == null) {
@@ -113,7 +131,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 		}
 
 		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();
-
+		
 		// The below list will be used to store all the routings that were passed in as
 		// being PREV'd. This list will be used
 		// to validate and set the correct statuses in the Routings Summary
@@ -220,10 +238,33 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O");
 
+		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xrefId, xrefSeq, userId, userBadge, userDept, new Timestamp(new Date().getTime()));
+		
 		em.getEntityManagerFactory().getCache().evictAll();
 
 		SimpleResponse response = createResponse(nextRouting);
 		setOutput(response);
+	}
+	
+	private void insertComment(String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String xref, String seq, String userId, String badge, String dept, Timestamp dateTime) {
+		Comment commentRecord = new Comment();
+		CommentPK pk = new CommentPK();
+		pk.setXrefId(xref);
+		pk.setXrefSeq(seq);
+		pk.setCreatedTime(dateTime);
+		 
+		commentRecord.setId(pk);
+		commentRecord.setBadge(badge);
+		commentRecord.setComments(comment);
+		commentRecord.setProcessCode(processCode);
+		commentRecord.setProcessDescription(processDescription);
+		commentRecord.setDeficiencyCode(deficiencyCode);
+		commentRecord.setDeficiencyDescription(deficiencyDescription);
+		commentRecord.setUsername(userId);
+		commentRecord.setDepartment(dept);
+		commentRecord.setCommentType("CC");
+		
+		em.persist(commentRecord);
 	}
 
 	private boolean checkForSuperUser() {

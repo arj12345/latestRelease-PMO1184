@@ -109,8 +109,11 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		}
 		
 		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();
-		String processDefComment = json.getProcessDefComment();
-		String reasonForChange = json.getReasonForChange();
+		String comment = json.getComment();
+		String processCode = json.getProcessCode();
+		String processDescription = json.getProcessDescription();
+		String deficiencyCode = json.getDeficiencyCode();
+		String deficiencyDescription = json.getDeficiencyDescription();
 		String userDept = json.getUserDept();
 		String previousSeq = json.getPreviousSeq();
 		
@@ -276,21 +279,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			System.out.println("Next ROUTING is: " + nextRouting);
 		}
 		
-		insertComment(processDefComment, xref, seq, correctiveSignerId, correctiveSignerBadge, userDept, new Timestamp(new Date().getTime()));
-		
-		if(reasonForChange != null && reasonForChange != "" && reasonForChange.length()>0) {
-			//Need to add 1 second to the time of the second comment in the table, since the timestamp is part of the PK
-			//And inserting both comments at the same time violated that PK
-			int sec = 6;
-
-	        Timestamp originalTime = new Timestamp(new Date().getTime());
-	        Calendar cal = Calendar.getInstance();
-	        cal.setTimeInMillis(originalTime.getTime());
-	        cal.add(Calendar.SECOND, sec);
-	        Timestamp laterTime = new Timestamp(cal.getTime().getTime());
-	        
-			insertComment(reasonForChange, xref, seq, correctiveSignerId, correctiveSignerBadge, userDept, laterTime);
-		}
+		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xref, seq, correctiveSignerId, correctiveSignerBadge, userDept, new Timestamp(new Date().getTime()));
 		
 		em.flush();
 		em.getEntityManagerFactory().getCache().evictAll();
@@ -341,7 +330,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		return isSuperUser;
 	}
 	
-	private void insertComment(String comment, String xref, String seq, String userId, String badge, String dept, Timestamp dateTime) {
+	private void insertComment(String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String xref, String seq, String userId, String badge, String dept, Timestamp dateTime) {
 		Comment commentRecord = new Comment();
 		CommentPK pk = new CommentPK();
 		pk.setXrefId(xref);
@@ -351,8 +340,13 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		commentRecord.setId(pk);
 		commentRecord.setBadge(badge);
 		commentRecord.setComments(comment);
+		commentRecord.setProcessCode(processCode);
+		commentRecord.setProcessDescription(processDescription);
+		commentRecord.setDeficiencyCode(deficiencyCode);
+		commentRecord.setDeficiencyDescription(deficiencyDescription);
 		commentRecord.setUsername(userId);
 		commentRecord.setDepartment(dept);
+		commentRecord.setCommentType("AUR");
 		
 		em.persist(commentRecord);
 	}

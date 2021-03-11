@@ -5,15 +5,21 @@ import java.util.List;
 public class AdminUpdateReworkRequestJson {
 	
 	private List<SignWithOqesRequestJson> signaturesWithOqesAndFillers;
-	private String processDefComment;
-	private String reasonForChange;
+	private String comment;
+	private String processCode;
+	private String processDescription;
+	private String deficiencyCode;
+	private String deficiencyDescription;
 	private String userDept;
 	private String previousSeq;
 	
-	public AdminUpdateReworkRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String processDefComment, String reasonForChange, String userDept, String previousSeq) {
+	public AdminUpdateReworkRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String previousSeq) {
 		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
-		this.processDefComment = processDefComment;
-		this.reasonForChange = reasonForChange;
+		this.comment = comment;
+		this.processCode = processCode;
+		this.processDescription = processDescription;
+		this.deficiencyCode = deficiencyCode;
+		this.deficiencyDescription = deficiencyDescription;
 		this.userDept = userDept;
 		this.previousSeq = previousSeq;
 	}
@@ -26,20 +32,12 @@ public class AdminUpdateReworkRequestJson {
 		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
 	}
 
-	public String getProcessDefComment() {
-		return processDefComment;
+	public String getComment() {
+		return comment;
 	}
 
-	public void setProcessDefComment(String processDefComment) {
-		this.processDefComment = processDefComment;
-	}
-
-	public String getReasonForChange() {
-		return reasonForChange;
-	}
-
-	public void setReasonForChange(String reasonForChange) {
-		this.reasonForChange = reasonForChange;
+	public void setComment(String comment) {
+		this.comment = comment;
 	}
 
 	public String getUserDept() {
@@ -56,5 +54,37 @@ public class AdminUpdateReworkRequestJson {
 
 	public void setPreviousSeq(String previousSeq) {
 		this.previousSeq = previousSeq;
+	}
+
+	public String getProcessCode() {
+		return processCode;
+	}
+
+	public void setProcessCode(String processCode) {
+		this.processCode = processCode;
+	}
+
+	public String getProcessDescription() {
+		return processDescription;
+	}
+
+	public void setProcessDescription(String processDescription) {
+		this.processDescription = processDescription;
+	}
+
+	public String getDeficiencyCode() {
+		return deficiencyCode;
+	}
+
+	public void setDeficiencyCode(String deficiencyCode) {
+		this.deficiencyCode = deficiencyCode;
+	}
+
+	public String getDeficiencyDescription() {
+		return deficiencyDescription;
+	}
+
+	public void setDeficiencyDescription(String deficiencyDescription) {
+		this.deficiencyDescription = deficiencyDescription;
 	}
 }

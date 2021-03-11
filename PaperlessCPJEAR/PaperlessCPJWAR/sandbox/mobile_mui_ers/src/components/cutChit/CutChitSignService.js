@@ -128,8 +128,15 @@ const initPrevAndKickRecordsPayload = (
   cutChitRouting,
   prevRecords,
   userID,
-  userBadge
+  userBadge,
+  comment,
+  processCode,
+  processDescription,
+  deficiencyCode,
+  deficiencyDescription,
+  userDept
 ) => {
+ 
   const allRecords = [];
 
   console.log("Init PREV REcords: " + prevRecords);
@@ -167,7 +174,15 @@ const initPrevAndKickRecordsPayload = (
     xrefId: xref,
     xrefSeq: seq,
     cutChitRouting: cutChitRouting,
-    signaturesWithOqesAndFillers: allRecords
+    signaturesWithOqesAndFillers: allRecords,
+    comment: comment,
+    processCode: processCode,
+    processDescription: processDescription,
+    deficiencyCode: deficiencyCode,
+    deficiencyDescription: deficiencyDescription,
+    userDept: userDept,
+    userId: userID,
+    userBadge: userBadge
   };
 };
 
@@ -268,13 +283,16 @@ export default class CutChitSignService {
     this.userInfo = userInfo;
     this.userID = userInfo.userid;
     this.userBadge = userInfo.badge;
+    this.userDept = userInfo.departmentnumber;
     this.handleClose = handleClose;
     this.handleSubmit = handleSubmit;
     this.setLoadingAction = setLoadingAction;
-    this.cause_code = getFirstCharacterCode(deficiency);
-    this.reason_code = getFirstCharacterCode(process);
-    this.reason_and_cause = combineReasonAndCause(process, deficiency);
-    this.change_reason = changeReason;
+    //this.cause_code = getFirstCharacterCode(deficiency);
+    //this.reason_code = getFirstCharacterCode(process);
+   //this.reason_and_cause = combineReasonAndCause(process, deficiency);
+    this.process = process;
+    this.deficiency = deficiency;
+    this.comment = changeReason;
     // this.routingsArray = initRoutingsArray(openRecords, prevRecords, kickedRecords);
     this.routingsArray = initERSRoutings(ersRoutings);
   }
@@ -284,13 +302,26 @@ export default class CutChitSignService {
     // this.userBadge = userInfo.badge;
     // console.log(userInfo.givenname + " badgeee:" +userInfo.badge + " id:"+userInfo.userid)
 
+
+    const processCode = this.process.substring(0, 1).trim()
+    const processDescription = this.process.substring(3, this.process.length).trim()
+
+    const deficiencyCode = this.deficiency.substring(0, 1).trim()
+    const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
+
     const payloadCPJ = initPrevAndKickRecordsPayload(
       this.xref,
       this.seq,
       this.cutChitRouting,
       this.prevRecords,
       this.userID,
-      this.userBadge
+      this.userBadge,
+      this.comment,
+      processCode,
+      processDescription,
+      deficiencyCode,
+      deficiencyDescription,
+      this.userDept
     );
 
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);

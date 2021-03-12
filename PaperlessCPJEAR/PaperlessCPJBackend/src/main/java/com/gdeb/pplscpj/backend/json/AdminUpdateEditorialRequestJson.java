@@ -6,9 +6,21 @@ public class AdminUpdateEditorialRequestJson {
 
 	
 	private List<SignWithOqesRequestJson> signaturesWithOqesAndFillers;
+	private String comment;
+	private String processCode;
+	private String processDescription;
+	private String deficiencyCode;
+	private String deficiencyDescription;
+	private String userDept;
 	
-	public AdminUpdateEditorialRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers) {
+	public AdminUpdateEditorialRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept) {
 		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
+		this.comment = comment;
+		this.processCode = processCode;
+		this.processDescription = processDescription;
+		this.deficiencyCode = deficiencyCode;
+		this.deficiencyDescription = deficiencyDescription;
+		this.userDept = userDept;
 	}
 
 	public List<SignWithOqesRequestJson> getSignaturesWithOqesAndFillers() {
@@ -17,6 +29,54 @@ public class AdminUpdateEditorialRequestJson {
 
 	public void setSignaturesWithOqesAndFillers(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers) {
 		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
+	}
+
+	public String getComment() {
+		return comment;
+	}
+
+	public void setComment(String comment) {
+		this.comment = comment;
+	}
+
+	public String getProcessCode() {
+		return processCode;
+	}
+
+	public void setProcessCode(String processCode) {
+		this.processCode = processCode;
+	}
+
+	public String getProcessDescription() {
+		return processDescription;
+	}
+
+	public void setProcessDescription(String processDescription) {
+		this.processDescription = processDescription;
+	}
+
+	public String getDeficiencyCode() {
+		return deficiencyCode;
+	}
+
+	public void setDeficiencyCode(String deficiencyCode) {
+		this.deficiencyCode = deficiencyCode;
+	}
+
+	public String getDeficiencyDescription() {
+		return deficiencyDescription;
+	}
+
+	public void setDeficiencyDescription(String deficiencyDescription) {
+		this.deficiencyDescription = deficiencyDescription;
+	}
+
+	public String getUserDept() {
+		return userDept;
+	}
+
+	public void setUserDept(String userDept) {
+		this.userDept = userDept;
 	}
 
 }

@@ -17,6 +17,8 @@ import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.Comment;
+import com.gdeb.pplscpj.db.model.CommentPK;
 import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
@@ -96,11 +98,20 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();
 		
+		String comment = json.getComment();
+		String processCode = json.getProcessCode();
+		String processDescription = json.getProcessDescription();
+		String deficiencyCode = json.getDeficiencyCode();
+		String deficiencyDescription = json.getDeficiencyDescription();
+		String userDept = json.getUserDept();
+		
 		String xref = "";
 		String seq = "";
 		String processType = "";
 		String jointNumber = "";
 		String hull = "";
+		String correctiveSignerId = "";
+		String correctiveSignerBadge = "";
 		
 		if(signWithOqesAndFillersList !=null) {
 			if(signWithOqesAndFillersList.get(0) != null) {
@@ -110,6 +121,8 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 					processType = signWithOqesAndFillersList.get(0).getProcessType();
 					jointNumber = signWithOqesAndFillersList.get(0).getJointNumber();
 					hull = signWithOqesAndFillersList.get(0).getHull();
+					correctiveSignerId = signWithOqesAndFillersList.get(0).getRoutingSignatureRecord().getCorrectiveSignerId();
+					correctiveSignerBadge = signWithOqesAndFillersList.get(0).getRoutingSignatureRecord().getCorrectiveSignerBadge();
 				}
 			}
 		}
@@ -214,12 +227,34 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			System.out.println("Next ROUTING is: " + nextRouting);
 		}
 		
+		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xref, seq, correctiveSignerId, correctiveSignerBadge, userDept, new Timestamp(new Date().getTime()));
 		
 		em.flush();
 		em.getEntityManagerFactory().getCache().evictAll();
 		
 		SimpleResponse response = createResponse(nextRouting);
 		setOutput(response);
+	}
+	
+	private void insertComment(String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String xref, String seq, String userId, String badge, String dept, Timestamp dateTime) {
+		Comment commentRecord = new Comment();
+		CommentPK pk = new CommentPK();
+		pk.setXrefId(xref);
+		pk.setXrefSeq(seq);
+		pk.setCreatedTime(dateTime);
+		 
+		commentRecord.setId(pk);
+		commentRecord.setBadge(badge);
+		commentRecord.setComments(comment);
+		commentRecord.setProcessCode(processCode);
+		commentRecord.setProcessDescription(processDescription);
+		commentRecord.setDeficiencyCode(deficiencyCode);
+		commentRecord.setDeficiencyDescription(deficiencyDescription);
+		commentRecord.setUsername(userId);
+		commentRecord.setDepartment(dept);
+		commentRecord.setCommentType("AUE");
+		
+		em.persist(commentRecord);
 	}
 
 	private boolean checkForSuperUser() {

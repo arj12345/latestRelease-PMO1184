@@ -93,7 +93,13 @@ const initPrevAndKickRecordsPayload = (
   kickedRecords,
   prevRecords,
   userID,
-  userBadge
+  userBadge,
+  comment,
+  processCode,
+  processDescription,
+  deficiencyCode,
+  deficiencyDescription,
+  userDept,
 ) => {
   const allRecords = [];
 
@@ -108,7 +114,13 @@ const initPrevAndKickRecordsPayload = (
     allRecords.push(oneAURecord(prevRecord[0].record, prevRecord[0].cm, userID, userBadge, "P"));
   });
 
-  return { signaturesWithOqesAndFillers: allRecords };
+  return { signaturesWithOqesAndFillers: allRecords,
+          comment: comment,
+          processCode: processCode,
+          processDescription: processDescription,
+          deficiencyCode: deficiencyCode,
+          deficiencyDescription: deficiencyDescription,
+          userDept: userDept};
 };
 
 export default class AdminUpdateSignAllJoints {
@@ -119,7 +131,10 @@ export default class AdminUpdateSignAllJoints {
     prevRecords,
     handleClose,
     handleSubmit,
-    setLoadingAction
+    setLoadingAction,
+    process,
+    deficiency,
+    changeReason
   ) {
     this.xref = xref;
     this.kickedRecords = kickedRecords;
@@ -127,20 +142,37 @@ export default class AdminUpdateSignAllJoints {
     this.userInfo = userInfo;
     this.userID = userInfo.userid;
     this.userBadge = userInfo.badge;
+    this.userDept = userInfo.departmentnumber;
     this.handleClose = handleClose;
     this.handleSubmit = handleSubmit;
     this.setLoadingAction = setLoadingAction;
+    this.process = process;
+    this.deficiency = deficiency;
+    this.comment = changeReason;
+    
   }
   executeSign() {
     // this.userID = userInfo.userid;
     // this.userBadge = userInfo.badge;
     // console.log(userInfo.givenname + " badgeee:" +userInfo.badge + " id:"+userInfo.userid)
 
+    const processCode = this.process.substring(0, 1).trim()
+    const processDescription = this.process.substring(3, this.process.length).trim()
+
+    const deficiencyCode = this.deficiency.substring(0, 1).trim()
+    const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
+
     const payload = initPrevAndKickRecordsPayload(
       this.kickedRecords,
       this.prevRecords,
       this.userID,
-      this.userBadge
+      this.userBadge,
+      this.comment,
+      processCode,
+      processDescription,
+      deficiencyCode,
+      deficiencyDescription,
+      this.userDept
     );
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;

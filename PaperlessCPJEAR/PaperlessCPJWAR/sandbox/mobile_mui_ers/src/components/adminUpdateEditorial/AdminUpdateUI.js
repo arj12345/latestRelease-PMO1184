@@ -227,7 +227,7 @@ const AdminUpdateUI = ({
               <Grid container spacing={3}>
                 <Grid item xs={6}>
                   <CustomCPJDropDrown
-                    id={"CC_PROCESS_DD"}
+                    id={"AUE_PROCESS_DD"}
                     title={"Process"}
                     dropdownList={processDropDownList}
                     maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
@@ -236,7 +236,7 @@ const AdminUpdateUI = ({
                 </Grid>
                 <Grid item xs={6}>
                   <CustomCPJDropDrown
-                    id={"CC_DEFICIENCY_DD"}
+                    id={"AUE_DEFICIENCY_DD"}
                     title={"Deficiency"}
                     dropdownList={deficiencyDropDownList}
                     maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
@@ -245,7 +245,7 @@ const AdminUpdateUI = ({
                 </Grid>
                 <Grid item xs={12}>
                   <CustomCPJDropDrown
-                    id={"CC_CHANGEREASON_DD"}
+                    id={"AUE_CHANGEREASON_DD"}
                     title={"Enter reason for change"}
                     // dropdownList={changeReasonList}
                     maxNumberCharacters="40" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.

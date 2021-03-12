@@ -43,6 +43,9 @@ const ReviewAndSubmitPrevsAndKicks = ({
   const [open, setOpen] = useState(false);
   const [previewOn, setPreviewOn] = useState(false);
   const [loadingAction, setLoadingAction] = useState(false);
+  const [process, setProcess] = useState("");
+  const [deficiency, setDeficiency] = useState("");
+  const [changeReason, setChangeReason] = useState("");
 
   const handleClickOpen = () => {
     setPreviewOn(true);
@@ -54,6 +57,10 @@ const ReviewAndSubmitPrevsAndKicks = ({
     //   notify("To proceeed, at least one record needs to be kicked.", WARNING);
     // }
     else {
+      setProcess(document.getElementById("AUE_PROCESS_DD").value);
+      setDeficiency(document.getElementById("AUE_DEFICIENCY_DD").value);
+      setChangeReason(document.getElementById("AUE_CHANGEREASON_DD").value);
+
       setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
     }
   };
@@ -197,7 +204,10 @@ const ReviewAndSubmitPrevsAndKicks = ({
       prevRecords,
       handleClose,
       handleSubmit,
-      setLoadingAction
+      setLoadingAction,
+      process,
+      deficiency,
+      changeReason
     );
 
     prevAndKickedRecords.executeSign();

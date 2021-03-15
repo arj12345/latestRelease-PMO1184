@@ -774,6 +774,7 @@ export default function SignatureContentCPJ({
       else if (isRefit === "Yes") {
         if (newMaterialMemb1 === "No") {
           signDetails = "Refit Not New Material"
+          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures, joint)
           if (vtMember1 === "No") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 1 must be performed before signing")
@@ -781,6 +782,7 @@ export default function SignatureContentCPJ({
         }
         if (newMaterialMemb2 === "No") {
           signDetails = "Refit Not New Material"
+          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures, joint)
           if (vtMember2 === "No") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 2 must be performed before signing")
@@ -863,25 +865,25 @@ export default function SignatureContentCPJ({
 
         for (oqe of cpjSignOQEData) {
           if (oqe.id.name === "FILLER_MIC") {
-            if(oqe.value.trim().length>0){
+            if (oqe.value.trim().length > 0) {
               micNumber = oqe.value;
               console.log("got mic # " + micNumber)
             }
           }
           else if (oqe.id.name === "FILLER_MATERIAL_TYPE") {
-            if(oqe.value.trim().length>0){
+            if (oqe.value.trim().length > 0) {
               materialType = oqe.value;
               console.log("got material type " + materialType)
             }
           }
         }
 
-        if(micNumber && materialType){
+        if (micNumber && materialType) {
           micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
         }
         else if (currentRouting === WELD_INT_FINAL) {
           verifyWeldQuals(userInfo, cpjSignOQEData, joint);
-        }else if(currentRouting === "FIT"){
+        } else if (currentRouting === "FIT") {
           console.log("Mic Number and/or material type left empty")
           joint.executeSign();
         }
@@ -1006,6 +1008,47 @@ export default function SignatureContentCPJ({
       return Promise.resolve();
     }
   };
+
+  function verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcs, joint) {
+    debugger
+    //go through each tech sheet weld procs and call 
+    let welderBadge;
+    let welderTechSheet;
+    let techSheetRev;
+
+    //const errors = JSON.parse(JSON.stringify(errorMessages))
+
+    //HARDCODED FOR TESTING PURPOSES
+    welderBadge = "070337"; //userInfo.badge;
+    let hullTest = "071";
+    let jointNumberTest = "VNP2-2BMR9";
+    let isQualified = false
+
+    for (let i = 0; i < weldProcs.length; i++) {
+      welderTechSheet = weldProcs[i].wp_tech_sht
+      techSheetRev = weldProcs[i].wp_revision
+
+      const bodyPayLoadWelder = {
+        weldqualinputlist: [
+          {
+            welderbadge: welderBadge,
+            weldtechniquesheet: welderTechSheet,
+            weldrevision: techSheetRev,
+            ship: hullTest,
+            joint: jointNumberTest
+          }
+        ]
+      };
+
+      checkTechSheetWelderQual(bodyPayLoadWelder, joint, isQualified);
+      if (isQualified) {
+        break
+      }
+    }
+    if (!isQualified) {
+      errorMessages.current.push("This welder is not qualified for any of the technique sheets from the given weld procedures.")
+    }
+  }
 
   const verifyWeldQuals = (userInfo, cpjSignOQEData, joint) => {
     let welderBadge;
@@ -1133,6 +1176,41 @@ export default function SignatureContentCPJ({
         console.log(e);
       });
   };
+
+  function checkTechSheetWelderQual(payload, joint, isQualified) {
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/weldqual";
+
+    const user = "EQACPJSign";
+
+    const pwd = "LDAP?test1";
+
+    return axios
+      .post(url, payload, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(res => {
+        if (res.data.status.status === "Success") {
+          if (qualified === true) {
+            isQualified = true
+          }
+          else if (qualified === false) {
+            isQualified = false
+          }
+        }
+        else if (res.data.status.status === "Failed") {
+
+        }
+      })
+      .catch(e => {
+        notify(error.toString(), ERROR);
+        console.log(e);
+      });
+  }
 
   const welderQualWebService = (payload, joint) => {
     const axios = require("axios");

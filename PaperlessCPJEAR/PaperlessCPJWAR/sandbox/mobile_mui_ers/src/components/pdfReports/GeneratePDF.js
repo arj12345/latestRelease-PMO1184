@@ -276,13 +276,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "PARENT PART: " + sequenceInfo.parentPart
             ],
             [
-                "ER1: " + sequenceInfo.er1,
-                "ER2: " + sequenceInfo.er2,
-                "ER3: " + sequenceInfo.er3,
-                "ER4: " + sequenceInfo.er4
-            ],
-            [
-                "LIA1: " + sequenceInfo.er1,
+                "DET/DWG LIA1: " + sequenceInfo.er1,
                 "LIA2: " + sequenceInfo.er2,
                 "LIA3: " + sequenceInfo.er3,
                 "LIA4: " + sequenceInfo.er4,
@@ -298,12 +292,6 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "SCID: " + sequenceInfo.secondaryId,
                 "SCIDEXT: " + sequenceInfo.secondaryIdExt,
                 "SHEET: " + sequenceInfo.sheet
-            ],
-            [
-                "DET/DWG LIA1: " + sequenceInfo.er1,
-                "GRIND FLUSH: " + sequenceInfo.grindFlush,
-                "INTERMEDIATE: " + sequenceInfo.intermediate,
-                "LOC: " + sequenceInfo.loc
             ],
             [
                 "MAT TYPE 1: " + sequenceInfo.matlType1,
@@ -326,6 +314,11 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
             [
                 "ORDER: " + sequenceInfo.order,
                 "QTY: " + sequenceInfo.quantity,
+                "INTERMEDIATE: " + sequenceInfo.intermediate,
+                "LOC: " + sequenceInfo.loc,
+            ],
+            [
+                "GRIND FLUSH: " + sequenceInfo.grindFlush,
             ],
             [
                 "SPCL ATTR 1: " + sequenceInfo.textAttr1,

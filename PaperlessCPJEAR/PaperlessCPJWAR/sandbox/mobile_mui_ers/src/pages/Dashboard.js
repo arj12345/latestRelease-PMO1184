@@ -105,7 +105,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   }
 
   function getCPJStatus() {
-    debugger
+    // debugger
     let cpjStatus = ""
     if (propsData.Info) {
       if (propsData.Info.cpjStatus !== undefined /*&& propsData.Info.cpjStatus !== null*/) {

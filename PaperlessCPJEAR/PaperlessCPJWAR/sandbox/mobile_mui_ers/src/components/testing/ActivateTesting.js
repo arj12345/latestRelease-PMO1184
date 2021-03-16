@@ -156,8 +156,8 @@ const ActivateTesting = () => {
   };
 
   const bodyPayLoadCutChit = {
-    xref: "9BP6S",
-    seq: "01",
+    xref: "9BP6Y",
+    seq: "21",
     // xref: "9BPWJ",
     // seq: "68",
     event_code: "CC",
@@ -166,7 +166,7 @@ const ActivateTesting = () => {
     reason_and_cause: "1A DESIGN ACCESS",
     change_reason: "OPEN a open routing P1 to Sequence 02",
     routing: [
-      { operation: "Joint Finish - P2", status: "PREV" }
+      { operation: "Joint Finish - P2", status: "OPEN" }
       // { operation: "LEAD TRADE FIT-UP", status: "PREV" }
       // { operation: "QA/NQC NDT INSPECTION", status: "OPEN" }
   ]
@@ -248,10 +248,10 @@ const ActivateTesting = () => {
   };
 
   const bodyPayLoad = {
-    xref: "9A0DD",
-    seq: "02",
-    cpj_status: "stat",
-    next_job: "job"
+    xref: "9BP61",
+    seq: "01",
+    cpj_status: "NOT ISSUED",
+    next_job: "FIT"
   };
 
   const testDXC = () => {

@@ -1,6 +1,6 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING} from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING } from "../../Constants";
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -136,7 +136,7 @@ const initPrevAndKickRecordsPayload = (
   deficiencyDescription,
   userDept
 ) => {
- 
+
   const allRecords = [];
 
   console.log("Init PREV REcords: " + prevRecords);
@@ -197,8 +197,6 @@ const combineReasonAndCause = (process, deficiency) => {
   const processSplit = process.split("-");
   const deficiencySplit = deficiency.split("-");
 
-  debugger
-
   return `${processSplit[0].trim()}${deficiencySplit[0].trim()} ${processSplit[1].trim()} ${deficiencySplit[1].trim()}`
 };
 
@@ -210,18 +208,18 @@ const initERSRoutings = ersRoutings => {
 
   ersRoutings
     ? ersRoutings.map(ersRouting => {
-        console.log("All: " + JSON.stringify(ersRoutings));
-        console.log("Operation: " + ersRoutings[0].operation);
+      console.log("All: " + JSON.stringify(ersRoutings));
+      console.log("Operation: " + ersRoutings[0].operation);
 
-        const operation = ersRoutings[0].operation;
+      const operation = ersRoutings[0].operation;
 
-        const record = {
-          operation: operation,
-          status: "OPEN"
-        };
+      const record = {
+        operation: operation,
+        status: "OPEN"
+      };
 
-        ccRoutingsArray.push(record);
-      })
+      ccRoutingsArray.push(record);
+    })
     : null;
 
   return ccRoutingsArray;
@@ -287,9 +285,10 @@ export default class CutChitSignService {
     this.handleClose = handleClose;
     this.handleSubmit = handleSubmit;
     this.setLoadingAction = setLoadingAction;
-    //this.cause_code = getFirstCharacterCode(deficiency);
-    //this.reason_code = getFirstCharacterCode(process);
-   //this.reason_and_cause = combineReasonAndCause(process, deficiency);
+    this.cause_code = getFirstCharacterCode(deficiency);
+    this.reason_code = getFirstCharacterCode(process);
+    this.reason_and_cause = combineReasonAndCause(process, deficiency);
+    this.change_reason = changeReason;
     this.process = process;
     this.deficiency = deficiency;
     this.comment = changeReason;
@@ -298,10 +297,6 @@ export default class CutChitSignService {
   }
 
   executeCPJCutChit() {
-    // this.userID = userInfo.userid;
-    // this.userBadge = userInfo.badge;
-    // console.log(userInfo.givenname + " badgeee:" +userInfo.badge + " id:"+userInfo.userid)
-
 
     const processCode = this.process.substring(0, 1).trim()
     const processDescription = this.process.substring(3, this.process.length).trim()
@@ -372,7 +367,7 @@ export default class CutChitSignService {
         : nextSequence.toString();
 
     //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to REFIT else set it to routingFromCC.
-    const refitOrNewRouting =  routingFromCC === INITIAL_CPJ_ROUTING ? "REFIT" :  routingFromCC ;
+    const refitOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? "REFIT" : routingFromCC;
 
     const payload = {
       xref: xref,
@@ -381,7 +376,6 @@ export default class CutChitSignService {
       next_job: refitOrNewRouting
     };
 
-    // debugger;
     return axios
       // .post(url, payload)
       .post(url, payload, {
@@ -391,9 +385,7 @@ export default class CutChitSignService {
         }
       })
       .then(res => {
-        // debugger;
         if (res.data.statusText === "OK") {
-          debugger;
           notify(res.data.status.description, SUCCESS, 10000);
           this.handleClose();
           this.handleSubmit(this.xref);
@@ -418,7 +410,6 @@ export default class CutChitSignService {
   }
 
   executeERSCutChit_DXCS() {
-    debugger
     const payloadERS = {
       xref: this.xref,
       seq: this.seq,
@@ -431,13 +422,15 @@ export default class CutChitSignService {
     };
 
     console.log(JSON.stringify(payloadERS));
-    // notify(JSON.stringify(payload));
 
     const url = EBDT_BASE + "/rest/cpj/routing";
-    // const user = "EQACPJSign";
-    // const pwd = "LDAP?test1";
 
-    axios.put(url, payloadERS).then(
+    axios.put(url, payloadERS, {
+      auth: {
+        username: SingleSignOnUser,
+        password: SingleSignOnPWD
+      }
+    }).then(
       response => {
         console.log(response);
         if (response) {

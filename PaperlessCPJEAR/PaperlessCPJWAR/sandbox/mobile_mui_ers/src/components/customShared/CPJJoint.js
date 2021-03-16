@@ -40,8 +40,8 @@ export default class CPJJoint {
     // this.userID = userInfo.surname;
     this.handleSubmit = handleSubmit;
   }
-  initJoint() {
-    console.log("Initialize Joint ->" + this.xrefId);
+  initJointCPJ() {
+    console.log("Initialize Joint Last Step 3 CPJ Side Only->" + this.xrefId);
 
     const payload = {
       xrefId: this.xrefId,
@@ -69,15 +69,8 @@ export default class CPJJoint {
           // displaySuccessfulResults(response);
 
           if (response.data.success) {
-            //notify(response.data.message, SUCCESS);
-            this.initJointGetWeldProcsAndSetCPJStatus(response.data.data.currentRouting);
-
-            // this.statusNextJob_DXCS(
-            //   this.xrefId,
-            //   this.currentXrefSeq,
-            //   response.data.data.currentRouting
-            // );
-            // this.handleSubmit(this.xrefId);
+            notify(response.data.message, SUCCESS);
+            this.handleSubmit(this.xrefId);
             displaySuccessfulResults(response);
           }
         },
@@ -170,6 +163,8 @@ export default class CPJJoint {
   statusNextJob_DXCS(xref, sequence, currentRouting) {
     const url = EBDT_BASE + "/rest/cpj/routing";
 
+    debugger
+
     const payload = {
       xref: xref,
       seq: sequence,
@@ -186,8 +181,9 @@ export default class CPJJoint {
       })
       .then(res => {
         this.showResults(res);
-        this.handleSubmit(xref);
-        notify(res.data.status.description, SUCCESS);
+        this.initJointCPJ()
+        // this.handleSubmit(xref);
+        // notify(res.data.status.description, SUCCESS);
       })
       .catch(e => {
         notify(e.toString(), ERROR);
@@ -195,8 +191,8 @@ export default class CPJJoint {
       });
   }
 
-  initJointGetWeldProcsAndSetCPJStatus(currentRouting) {
-
+  initJoint() {
+debugger
     const url = EBDT_BASE + "/rest/cpj/weldproc";
 
     const payload = {
@@ -224,9 +220,10 @@ export default class CPJJoint {
           notify(res.data.status.description, ERROR);
         } else {
           debugger;
-          notify(res.data.status.description, SUCCESS);
-          this.statusNextJob_DXCS(this.xrefId, this.currentXrefSeq, currentRouting)
-
+          
+          this.statusNextJob_DXCS(this.xrefId, this.currentXrefSeq, this.currentRouting)
+          // notify(res.data.status.description, SUCCESS);
+          
         }
       })
       .catch(e => {

@@ -23,6 +23,8 @@
 	   	<class>com.gdeb.pplscpj.db.model.AuthorizationPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.KafkaCode</class>
 	   	<class>com.gdeb.pplscpj.db.model.KafkaCodePK</class>
+	   	<class>com.gdeb.pplscpj.db.model.OverallXrefSeqData</class>
+	   	<class>com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK</class>
 
 		
 		<exclude-unlisted-classes>false</exclude-unlisted-classes>

@@ -33,6 +33,7 @@ import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetOverallSeqDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPendingSignsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPreviousSequenceStatusTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
@@ -323,6 +324,12 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 	
+	@Override
+	public Response getOverallSeqDataForXref(String xref) {
+		GetOverallSeqDataForXrefTransaction transaction = new GetOverallSeqDataForXrefTransaction(em,sc, xref);
+		
+		return executeTransaction(transaction);
+	}
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());

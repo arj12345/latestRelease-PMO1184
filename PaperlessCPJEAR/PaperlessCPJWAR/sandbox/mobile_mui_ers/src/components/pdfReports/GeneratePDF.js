@@ -201,7 +201,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
     const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     const pageNumber = pageInfo.pageNumber;
     debugger
-    if(pageNumber !== 1){
+    if (pageNumber !== 1) {
         documentProperties.doc.addPage("portrait");
     }
     //EB Message
@@ -220,37 +220,54 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
         "center"
     );
 
-    //General Info
+    //Routing Summary for given XREF
+    //this info always lives on its own seperate page
     documentProperties.doc.autoTable({
         startY: documentProperties.lineHeight * 4,
+        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
+
+        body: [
+            [
+                {
+                    content: "INFO FOR XREF: " + headerInfo.xref,
+                    colSpan: 3
+                },
+                "SEQ: " + currentSequence
+            ],
+            [
+                "HULL: " + headerInfo.hull,
+                "DRAWING: " + headerInfo.drawing,
+                "REV: " + headerInfo.rev,
+                "JOINT: " + headerInfo.jointNum
+            ]
+        ]
+    });
+
+    //General Info
+    documentProperties.doc.autoTable({
+        startY: documentProperties.doc.lastAutoTable.finalY + 10,
         head: [[{
             content: "INFORMATION",
             colSpan: 4
         },]],
         body: [
             [
-                "XREF:  " + headerInfo.xref,
-                "SEQ:  " + currentSequence,
-                "HULL: " + headerInfo.hull,
-                "DRAWING: " + headerInfo.drawing,
+                "CPJ STATUS: " + sequenceInfo.cpjStatus,
+                "Status: " + sequenceInfo.openStatus,
+                "NEXT JOB: " + sequenceInfo.nextJob,
+                "NQCNON: " + sequenceInfo.nqcnon,
             ],
             [
-                "JOINT: " + headerInfo.jointNum,
-                "JOINT REV: " + headerInfo.rev,
                 "JTDSN: " + sequenceInfo.jointDesignation,
                 "JOINT TYPE: " + sequenceInfo.jointType,
+                "JOINT MIC LEVEL:" + sequenceInfo.jointMicLevel,
+                "DSS SOC: " + sequenceInfo.dsssoc,
             ],
             [
-                "JOINT MIC LEVEL:",+ sequenceInfo.jointMicLevel,
-                "DSS SOC: " + sequenceInfo.dsssoc,
                 "SS: " + sequenceInfo.subSafe,
                 "LEAD TRADE: " + sequenceInfo.leadTrade,
-            ],
-            [
                 "ZONE: " + sequenceInfo.zone,
                 "SYSTEM TYPE: " + sequenceInfo.systemType,
-                "ORDER: " + sequenceInfo.order,
-                "QTY: " + sequenceInfo.quantity,
             ],
             [
                 "PART1#: " + sequenceInfo.part1,
@@ -265,10 +282,10 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "ER4: " + sequenceInfo.er4
             ],
             [
-                "LIA1: ", + sequenceInfo.er1,
-                "LIA2: ", + sequenceInfo.er2,
-                "LIA3: ", + sequenceInfo.er3,
-                "LIA4: ", + sequenceInfo.er4,
+                "LIA1: " + sequenceInfo.er1,
+                "LIA2: " + sequenceInfo.er2,
+                "LIA3: " + sequenceInfo.er3,
+                "LIA4: " + sequenceInfo.er4,
             ],
             [
                 "IC1: " + sequenceInfo.ic1,
@@ -283,28 +300,32 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "SHEET: " + sequenceInfo.sheet
             ],
             [
-                "DET/DWG LIA1: ",+ sequenceInfo.er1,
+                "DET/DWG LIA1: " + sequenceInfo.er1,
                 "GRIND FLUSH: " + sequenceInfo.grindFlush,
                 "INTERMEDIATE: " + sequenceInfo.intermediate,
                 "LOC: " + sequenceInfo.loc
             ],
             [
                 "MAT TYPE 1: " + sequenceInfo.matlType1,
-                "MAT LVL 1: " + sequenceInfo.matlLevel1,
+                "UF MAT TYPE 1:" + sequenceInfo.ufMatlType1,
                 "MAT TYPE 2: " + sequenceInfo.matlType2,
-                "MAT LVL 2: " + sequenceInfo.matlLevel2
+                "UF MAT TYPE 2:" + sequenceInfo.ufMatlType2,
             ],
             [
-                "LEVEL: ",+ sequenceInfo.jointMicLevel,
-                "L/T: ",+ sequenceInfo.leadTrade,
+                "MAT LVL 1: " + sequenceInfo.matlLevel1,
+                "MAT LVL 2: " + sequenceInfo.matlLevel2,
+                "LEVEL: " + sequenceInfo.jointMicLevel,
                 "MT DELAY: " + sequenceInfo.mtDelay,
-                "NQCNON: " + sequenceInfo.nqcnon
             ],
             [
-                "SAT: ",+ sequenceInfo.swssStatus,
+                "SAT: " + sequenceInfo.swssStatus,
                 "SAT DATE: " + sequenceInfo.satDate,
                 "THK1/PIPESIZE: " + sequenceInfo.thickness1,
                 "THK2/WALLDMT: " + sequenceInfo.thickness2
+            ],
+            [
+                "ORDER: " + sequenceInfo.order,
+                "QTY: " + sequenceInfo.quantity,
             ],
             [
                 "SPCL ATTR 1: " + sequenceInfo.textAttr1,
@@ -312,10 +333,29 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "SPCL ATTR 3: " + sequenceInfo.textAttr3,
                 "SPCL ATTR 4: " + sequenceInfo.textAttr4,
             ],
+        ]
+    });
+
+    documentProperties.doc.addPage("portrait");
+    //Routing Summary for given XREF
+    //this info always lives on its own seperate page
+    documentProperties.doc.autoTable({
+        startY: documentProperties.lineHeight * 2,
+        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
+
+        body: [
             [
-                "CPJ STATUS: " + sequenceInfo.cpjStatus,
-                "Status: "+sequenceInfo.openStatus,
-                "NEXT JOB: " + sequenceInfo.nextJob
+                {
+                    content: "NDT INFO FOR XREF: " + headerInfo.xref,
+                    colSpan: 3
+                },
+                "SEQ: " + currentSequence
+            ],
+            [
+                "HULL: " + headerInfo.hull,
+                "DRAWING: " + headerInfo.drawing,
+                "REV: " + headerInfo.rev,
+                "JOINT: " + headerInfo.jointNum
             ]
         ]
     });

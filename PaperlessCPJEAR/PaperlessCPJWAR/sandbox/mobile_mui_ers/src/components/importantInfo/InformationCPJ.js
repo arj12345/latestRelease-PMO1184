@@ -67,19 +67,19 @@ const InformationCPJ = ({infoPlusCPJ}) => {
                 labelData={infoPlusCPJ.ic2}
               //hideIfEmpty="true"
               />
-              <CustomLabelDataRow label="ER 1" labelData={infoPlusCPJ.er1} />
+              <CustomLabelDataRow label="ER 1/LIA 1/DET DWG" labelData={infoPlusCPJ.er1} />
               <CustomLabelDataRow
-                label="ER 2"
+                label="ER/LIA 2"
                 labelData={infoPlusCPJ.er2}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
-                label="ER 3"
+                label="ER/LIA 3"
                 labelData={infoPlusCPJ.er3}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
-                label="ER 4"
+                label="ER/LIA 4"
                 labelData={infoPlusCPJ.er4}
               //hideIfEmpty="true"
               />
@@ -203,11 +203,6 @@ const InformationCPJ = ({infoPlusCPJ}) => {
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
-                label="DET DWG LIA 1"
-                labelData={infoPlusCPJ.er1}
-              //hideIfEmpty="true"
-              />
-              <CustomLabelDataRow
                 label="Intermediate"
                 labelData={infoPlusCPJ.intermediate}
               //hideIfEmpty="true"
@@ -225,26 +220,6 @@ const InformationCPJ = ({infoPlusCPJ}) => {
               <CustomLabelDataRow
                 label="Joint Type"
                 labelData={infoPlusCPJ.jointType}
-              //hideIfEmpty="true"
-              />
-              <CustomLabelDataRow
-                label="LIA 1"
-                labelData={infoPlusCPJ.er1}
-              //hideIfEmpty="true"
-              />
-              <CustomLabelDataRow
-                label="LIA 2"
-                labelData={infoPlusCPJ.er2}
-              //hideIfEmpty="true"
-              />
-              <CustomLabelDataRow
-                label="LIA 3"
-                labelData={infoPlusCPJ.er3}
-              //hideIfEmpty="true"
-              />
-              <CustomLabelDataRow
-                label="LIA 4"
-                labelData={infoPlusCPJ.er4}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow

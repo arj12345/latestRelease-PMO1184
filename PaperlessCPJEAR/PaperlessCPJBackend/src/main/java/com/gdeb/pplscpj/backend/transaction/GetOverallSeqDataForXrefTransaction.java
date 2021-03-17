@@ -26,7 +26,7 @@ public class GetOverallSeqDataForXrefTransaction extends Transaction{
 		@Override
 		public void execute() {
 			
-			Query query = em.createQuery("Select a from OverallXrefSeqData a where a.xrefId = :arg1");
+			Query query = em.createQuery("Select a from OverallXrefSeqData a where a.id.xrefId = :arg1");
 			
 			query.setParameter("arg1", xrefId);
 			

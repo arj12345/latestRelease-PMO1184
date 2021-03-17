@@ -65,7 +65,6 @@ function parseCPJComments(comments, cpjComments) {
         ];
         comments.push(newLine);
     }
-
 }
 function parseWeldProcedures(ersWeldProcedures, sequence) {
     //parse weldProcs into table array
@@ -276,10 +275,10 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "PARENT PART: " + sequenceInfo.parentPart
             ],
             [
-                "DET/DWG LIA1: " + sequenceInfo.er1,
-                "LIA2: " + sequenceInfo.er2,
-                "LIA3: " + sequenceInfo.er3,
-                "LIA4: " + sequenceInfo.er4,
+                "DET/DWG/ER1/LIA1: " + sequenceInfo.er1,
+                "ER/LIA 2: " + sequenceInfo.er2,
+                "ER/LIA 3: " + sequenceInfo.er3,
+                "ER/LIA 4: " + sequenceInfo.er4,
             ],
             [
                 "IC1: " + sequenceInfo.ic1,

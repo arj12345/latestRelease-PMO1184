@@ -8,7 +8,7 @@ import InfoOutlined from "@material-ui/icons/InfoOutlined";
 import React from "react";
 import CustomLabelDataRow from "../customShared/CustomLabelDataRow";
 
-const Information = ({Info}) => {
+const Information = ({ Info }) => {
 
   if (Info) {
     return (
@@ -66,19 +66,19 @@ const Information = ({Info}) => {
                 labelData={Info.ic2}
                 hideIfEmpty="true"
               />
-              <CustomLabelDataRow label="ER 1" labelData={Info.er1} />
+              <CustomLabelDataRow label="DET/DWG/ER1/LIA1" labelData={Info.er1} />
               <CustomLabelDataRow
-                label="ER 2"
+                label="ER/LIA 2"
                 labelData={Info.er2}
                 hideIfEmpty="true"
               />
               <CustomLabelDataRow
-                label="ER 3"
+                label="ER/LIA 3"
                 labelData={Info.er3}
                 hideIfEmpty="true"
               />
               <CustomLabelDataRow
-                label="ER 4"
+                label="ER/LIA 4"
                 labelData={Info.er4}
                 hideIfEmpty="true"
               />

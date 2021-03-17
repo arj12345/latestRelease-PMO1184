@@ -279,7 +279,7 @@ const InformationCPJ = ({infoPlusCPJ}) => {
               />
               <CustomLabelDataRow
                 label="UF Material Type 2"
-                labelData={infoPlusCPJ.ufMatlType}
+                labelData={infoPlusCPJ.ufMatlType2}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow

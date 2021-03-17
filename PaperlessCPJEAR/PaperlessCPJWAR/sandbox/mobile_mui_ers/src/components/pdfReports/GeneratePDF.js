@@ -275,7 +275,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "PARENT PART: " + sequenceInfo.parentPart
             ],
             [
-                "DET/DWG/ER1/LIA1: " + sequenceInfo.er1,
+                "ER 1/LIA 1/DET DWG: " + sequenceInfo.er1,
                 "ER/LIA 2: " + sequenceInfo.er2,
                 "ER/LIA 3: " + sequenceInfo.er3,
                 "ER/LIA 4: " + sequenceInfo.er4,

@@ -335,7 +335,7 @@ export default function InformationBySeq({ info }) {
             <RoutingsOQERow label="Joint Type" labelData={info.jointType} />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow label="DET/DWG/ER1/LIA1" labelData={info.er1} />
+            <RoutingsOQERow label="ER 1/LIA 1/DET DWG" labelData={info.er1} />
           </Grid>
           <Grid item xs={2}>
             <RoutingsOQERow label="ER/LIA 2" labelData={info.er2} />
@@ -376,7 +376,7 @@ export default function InformationBySeq({ info }) {
           <Grid item xs={2}>
             <RoutingsOQERow
               label="UF Material Type 2"
-              labelData={info.ufMatlType}
+              labelData={info.ufMatlType2}
             />
           </Grid>
           <Grid item xs={2}>

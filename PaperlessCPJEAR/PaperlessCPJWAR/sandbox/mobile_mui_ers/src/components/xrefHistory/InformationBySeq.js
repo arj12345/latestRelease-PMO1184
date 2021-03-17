@@ -99,7 +99,7 @@ export default function InformationBySeq({ info }) {
               key={"Secondary ID"}
               label={"Secondary ID"}
               labelData={info.secondaryId}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -107,7 +107,7 @@ export default function InformationBySeq({ info }) {
               key={"Secondary ID Ext."}
               label={"Secondary ID Ext."}
               labelData={info.secondaryIdExt}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -115,7 +115,7 @@ export default function InformationBySeq({ info }) {
               key={"NCC/NON"}
               label={"NCC/NON"}
               labelData={info.nqcnon}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -123,7 +123,7 @@ export default function InformationBySeq({ info }) {
               key={"Subsafe"}
               label={"Subsafe"}
               labelData={info.subSafe}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -131,7 +131,7 @@ export default function InformationBySeq({ info }) {
               key={"DSS-SOC"}
               label={"DSS-SOC"}
               labelData={info.dsssoc}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -139,7 +139,7 @@ export default function InformationBySeq({ info }) {
               key={"Part 1"}
               label={"Part 1"}
               labelData={info.part1}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -147,7 +147,7 @@ export default function InformationBySeq({ info }) {
               key={"Part 2"}
               label={"Part 2"}
               labelData={info.part2}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -155,7 +155,7 @@ export default function InformationBySeq({ info }) {
               key={"Part 3"}
               label={"Part 3"}
               labelData={info.part3}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -166,34 +166,7 @@ export default function InformationBySeq({ info }) {
               key={"IC2"}
               label={"IC2"}
               labelData={info.ic2}
-              // true
-            />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow key={"ER 1"} label={"ER 1"} labelData={info.er1} />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow
-              key={"ER 2"}
-              label={"ER 2"}
-              labelData={info.er2}
-              // true
-            />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow
-              key={"ER 3"}
-              label={"ER 3"}
-              labelData={info.er3}
-              // true
-            />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow
-              key={"ER4"}
-              label={"ER4"}
-              labelData={info.er4}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -210,7 +183,7 @@ export default function InformationBySeq({ info }) {
               key={"SHEET"}
               label={"SHEET"}
               labelData={info.sheet}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -218,7 +191,7 @@ export default function InformationBySeq({ info }) {
               key={"ZONE"}
               label={"ZONE"}
               labelData={info.zone}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -233,7 +206,7 @@ export default function InformationBySeq({ info }) {
               key={"FILLET 2"}
               label={"FILLET 2"}
               labelData={info.fillet2}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -248,7 +221,7 @@ export default function InformationBySeq({ info }) {
               key={"VT ROOT"}
               label={"VT ROOT"}
               labelData={info.vtroot}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -263,7 +236,7 @@ export default function InformationBySeq({ info }) {
               key={"MT ROOT"}
               label={"MT ROOT"}
               labelData={info.mtroot}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -271,7 +244,7 @@ export default function InformationBySeq({ info }) {
               key={"MTFINAL"}
               label={"MTFINAL"}
               labelData={info.mtfinal}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -279,7 +252,7 @@ export default function InformationBySeq({ info }) {
               key={"MT DELAY"}
               label={"MT DELAY"}
               labelData={info.mtdelay}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -287,7 +260,7 @@ export default function InformationBySeq({ info }) {
               key={"5X ROOT"}
               label={"5X ROOT"}
               labelData={info.fiveXroot}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -295,7 +268,7 @@ export default function InformationBySeq({ info }) {
               key={"5X FINAL"}
               label={"5X FINAL"}
               labelData={info.fiveXfinal}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -303,7 +276,7 @@ export default function InformationBySeq({ info }) {
               key={"PT ROOT"}
               label={"PT ROOT"}
               labelData={info.ptroot}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -311,7 +284,7 @@ export default function InformationBySeq({ info }) {
               key={"PT FINAL"}
               label={"PT FINAL"}
               labelData={info.ptfinal}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -332,7 +305,7 @@ export default function InformationBySeq({ info }) {
               key={"JSI REMARKS 2"}
               label={"JSI REMARKS 2"}
               labelData={info.jsiRemarks2}
-              // true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -340,12 +313,8 @@ export default function InformationBySeq({ info }) {
               key={"JSI REMARKS 3"}
               label={"JSI REMARKS 3"}
               labelData={info.jsiRemarks3}
-              // true
+            // true
             />
-          </Grid>
-
-          <Grid item xs={2}>
-            <RoutingsOQERow label="DET DWG LIA 1" labelData={info.er1} />
           </Grid>
           <Grid item xs={2}>
             <RoutingsOQERow
@@ -366,16 +335,16 @@ export default function InformationBySeq({ info }) {
             <RoutingsOQERow label="Joint Type" labelData={info.jointType} />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow label="LIA 1" labelData={info.er1} />
+            <RoutingsOQERow label="DET/DWG/ER1/LIA1" labelData={info.er1} />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow label="LIA 2" labelData={info.er2} />
+            <RoutingsOQERow label="ER/LIA 2" labelData={info.er2} />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow label="LIA 3" labelData={info.er3} />
+            <RoutingsOQERow label="ER/LIA 3" labelData={info.er3} />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow label="LIA 4" labelData={info.er4} />
+            <RoutingsOQERow label="ER/LIA 4" labelData={info.er4} />
           </Grid>
           <Grid item xs={2}>
             <RoutingsOQERow label="Level" labelData={info.level} />
@@ -482,7 +451,7 @@ export default function InformationBySeq({ info }) {
               key={"ADDITIONAL REQUIREMENTS"}
               label={"ADDITIONAL REQUIREMENTS"}
               labelData={info.additionalReq}
-              // true
+            // true
             />
           </Grid>
         </Grid>

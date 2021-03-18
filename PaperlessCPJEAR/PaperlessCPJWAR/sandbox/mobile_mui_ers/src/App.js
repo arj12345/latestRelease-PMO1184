@@ -13,7 +13,8 @@ import {
   INITIAL_CPJ_ROUTING,
   FINAL_CPJ_ROUTING,
   P2,
-  P2_FINAL_NDT
+  P2_FINAL_NDT,
+  BUTT_WELD
 } from "./Constants";
 import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
@@ -315,7 +316,7 @@ class App extends React.Component {
     json.Info.ic1 ? this.setState({ cpjJoint: checkp2JointExceptions(json) }) : null;
 
     //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
-    (json.Info.jointDesignation === "PN-1A" || json.Info.jointDesignation === "PN-1B") ? this.setState({ isJointButtWeld: true }) : null;
+    (json.Info.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
 
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
     //this.setState({ cpjJoint: P2})

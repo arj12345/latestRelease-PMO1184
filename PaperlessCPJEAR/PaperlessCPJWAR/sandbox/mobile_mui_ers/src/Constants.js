@@ -18,6 +18,7 @@ export const MECHANICAL = 'Mechanical'
 export const NAVS = 'NAVS'
 
 export const JFP2 = "JFP2"
+export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
 
 //CPJ Important States in defining Transition Routing
 export const INITIAL_CPJ_ROUTING = "NOT ISSUED";

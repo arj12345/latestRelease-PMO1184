@@ -418,8 +418,7 @@ useEffect(() => {
           <DialogActions>
             <ReviewAndSubmitPrevsAndKicksRework
               xref={xref}
-              // getKickRecords={getKickRecords}
-              // getPrevRecords={getPrevRecords}
+              xrefSequence={xrefSequence}
               kickedRecords={kickedRecords}
               prevRecords={prevRecords}
               handleClose={handleClose}

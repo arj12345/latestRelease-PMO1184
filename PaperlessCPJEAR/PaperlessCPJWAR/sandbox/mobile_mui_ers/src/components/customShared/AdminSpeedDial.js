@@ -70,7 +70,8 @@ const AdminSpeedDial = ({
     hull,
     jointNumber,
     userInfo,
-    handleSubmit
+    handleSubmit,
+    info
   );
 
   const classes = useStyles();
@@ -99,10 +100,8 @@ const AdminSpeedDial = ({
       // alert("Admin Update Selected!");
     }
     else if (operation == INIT_JOINT_KEY) {
-      // alert("Initialize Joint");
-      joint.initJoint();
+      joint.initialize();
     } else if (operation == UPDATE_WELD_PROC_KEY) {
-      // alert("Update Weld Procedures");
       joint.updateWeldProcedures_DXCS("W");
     }
     setOpen(!open); // to close the speed dial, remove this line if not needed.

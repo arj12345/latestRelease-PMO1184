@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 
 const displaySuccessfulResults = response => {
@@ -28,57 +28,17 @@ export default class CPJJoint {
     hull,
     jointNumber,
     userInfo,
-    handleSubmit
+    handleSubmit,
+    info
   ) {
-    // console.log(userInfo);
     this.xrefId = xrefId;
     this.currentXrefSeq = currentXrefSeq;
     this.processType = processType;
     this.hull = hull;
     this.jointNumber = jointNumber;
     this.userID = userInfo ? userInfo.userid : null;
-    // this.userID = userInfo.surname;
     this.handleSubmit = handleSubmit;
-  }
-  initJointCPJ() {
-    console.log("Initialize Joint Last Step 3 CPJ Side Only->" + this.xrefId);
-
-    const payload = {
-      xrefId: this.xrefId,
-      currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
-      hull: this.hull,
-      jointNo: this.jointNumber,
-      lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
-      lastModifiedUser: this.userID,
-      processType: this.processType,
-      status: "O", //Initial Joint Record inserted should always be Open = "O"
-      currentXrefSeq: this.currentXrefSeq
-    };
-
-    const url = `${MOBILE_ERS_BASE}/initializeJoint`;
-
-    axios
-      .post(url, JSON.stringify(payload), {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
-      .then(
-        response => {
-          // displaySuccessfulResults(response);
-
-          if (response.data.success) {
-            notify(response.data.message, SUCCESS);
-            this.handleSubmit(this.xrefId);
-            displaySuccessfulResults(response);
-          }
-        },
-        error => {
-          displayErrors(error);
-          notify(error.toString(), ERROR);
-        }
-      );
+    this.info = info;
   }
 
   showResults(response) {
@@ -130,9 +90,9 @@ export default class CPJJoint {
         // response.data.data.length > 0 ? setOpen(false) : setOpen(true);
         pendingKickSigns.length > 0
           ? notify(
-              `There are Pending Kick Signatures. Cut Chit cannot be used until these are all cleared. Pendings Left: ${pendingKickSigns.length}`,
-              ERROR
-            )
+            `There are Pending Kick Signatures. Cut Chit cannot be used until these are all cleared. Pendings Left: ${pendingKickSigns.length}`,
+            ERROR
+          )
           : null;
         setLoading(false);
       })
@@ -160,42 +120,55 @@ export default class CPJJoint {
       });
   }
 
-  statusNextJob_DXCS(xref, sequence, currentRouting) {
-    const url = EBDT_BASE + "/rest/cpj/routing";
+  async initialize() {
 
-    debugger
+    console.log("***** BEGIN Initializing Joint  *******")
+    console.log(`Next Job ${this.info.nextJob}`)
 
-    const payload = {
-      xref: xref,
-      seq: sequence,
-      cpj_status: currentRouting, 
-      next_job: currentRouting
-    };
+    //If the nextJob is JFP2, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
+    if (this.info.nextJob === JFP2) {
 
-    return axios
-      .post(url, payload, {
+      const forceCompatiblePayload = {
+        xref: this.xrefId,
+        seq: this.currentXrefSeq,
+        cpj_status: INITIAL_CPJ_ROUTING,
+        next_job: "FIT"
+      };
+
+      await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload, {
         auth: {
           username: SingleSignOnUser,
           password: SingleSignOnPWD
         }
       })
-      .then(res => {
-        this.showResults(res);
-        this.initJointCPJ()
-        // this.handleSubmit(xref);
-        // notify(res.data.status.description, SUCCESS);
+    }
+
+    const initializeJointPayload = {
+      xrefId: this.xrefId,
+      currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
+      hull: this.hull,
+      jointNo: this.jointNumber,
+      lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
+      lastModifiedUser: this.userID,
+      processType: this.processType,
+      status: "O", //Initial Joint Record inserted should always be Open = "O"
+      currentXrefSeq: this.currentXrefSeq
+    };
+
+    const initJointCPJService = await axios
+      .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload, {
+        auth: {
+          username: localServerUser,
+          password: localServerPass
+        }
       })
-      .catch(e => {
-        notify(e.toString(), ERROR);
-        console.log(e);
-      });
-  }
 
-  initJoint() {
-debugger
-    const url = EBDT_BASE + "/rest/cpj/weldproc";
+    console.log("Step 1: Initialize Joint CPJ Side")
+    console.log(initJointCPJService);
 
-    const payload = {
+    const cpjStatusAndNextJob = await initJointCPJService.data.data.currentRouting;
+
+    const printCPJCardPayload = {
       xref: this.xrefId,
       seq: this.currentXrefSeq,
       action: "A"
@@ -204,32 +177,35 @@ debugger
       // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
     };
 
-    return axios
-      .put(url, payload, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
-      .then(res => {
-        this.showResults(res);
-        debugger;
-        const responseStatus = res.data.status.status;
+    const printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload, {
+      auth: {
+        username: SingleSignOnUser,
+        password: SingleSignOnPWD
+      }
+    })
+    console.log("Step 2: PrintCPJCard DXC Service Completed")
+    console.log(printCPJCardResponse);
 
-        if (responseStatus === "Failed") {
-          notify(res.data.status.description, ERROR);
-        } else {
-          debugger;
-          
-          this.statusNextJob_DXCS(this.xrefId, this.currentXrefSeq, this.currentRouting)
-          // notify(res.data.status.description, SUCCESS);
-          
-        }
-      })
-      .catch(e => {
-        notify(e.toString(), ERROR);
-        console.log(e);
-      });
+    const statusNextJobPayload = {
+      xref: this.xrefId,
+      seq: this.currentXrefSeq,
+      cpj_status: cpjStatusAndNextJob,
+      next_job: cpjStatusAndNextJob
+    };
+
+    const cpjStatusNextJob = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, statusNextJobPayload, {
+      auth: {
+        username: SingleSignOnUser,
+        password: SingleSignOnPWD
+      }
+    }).then(res => {
+      notify(res.data.status.description, SUCCESS);
+      this.handleSubmit(this.xrefId);
+    })
+
+    console.log(`Step 3:  CPJ Status and Next Job set to ${cpjStatusAndNextJob}`)
+    console.log(cpjStatusNextJob);
+
   }
 
   updateWeldProcedures_DXCS(actionString) {
@@ -341,7 +317,12 @@ debugger
     const url = `${EBDT_BASE}/rest/ersso/info/${xref}?seq=${updatedSequence}`;
 
     axios
-      .get(url)
+      .get(url, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(response => {
         // console.log(`ERS Information for sequence ${updatedSequence}`);
         // console.log(response.data);

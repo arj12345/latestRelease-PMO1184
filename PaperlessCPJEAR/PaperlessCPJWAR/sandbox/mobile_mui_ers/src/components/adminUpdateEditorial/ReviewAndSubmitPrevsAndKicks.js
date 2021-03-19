@@ -32,6 +32,8 @@ const useStyles = makeStyles(theme => ({
 
 const ReviewAndSubmitPrevsAndKicks = ({
   xref,
+  xrefSequence,
+  currentRouting,
   kickedRecords,
   prevRecords,
   handleClose,
@@ -98,10 +100,10 @@ const ReviewAndSubmitPrevsAndKicks = ({
     });
 
     kickedRecords.map((kickRecord, index) => {
-      console.log("Kick Object " + kickRecord);
-      console.log(
-        "Kick: " + kickRecord[0].record.key + " Comment=" + kickRecord[0].cm
-      );
+      // console.log("Kick Object " + kickRecord);
+      // console.log(
+      //   "Kick: " + kickRecord[0].record.key + " Comment=" + kickRecord[0].cm
+      // );
 
       previewKickDetails.push(
         <Typography
@@ -162,19 +164,6 @@ const ReviewAndSubmitPrevsAndKicks = ({
   const executeKickAndPrevSigns = () => {
     setLoadingAction(true);
 
-    // key: index,
-    // username: signature.signature.username,
-    // routingType: signature.signature.routingType,
-    // dateTime: formattedDate,
-    // badge: signature.signature.badge,
-    // signType: signature.signature.signType,
-    // details: oqesList,
-    // oqes: signature.oqes,
-    // fillers: signature.fillers,
-    // signatureID: signature.signature.id,
-    // xrefId: signature.signature.xrefId,
-    // xrefSeq: signature.signature.xrefSeq
-
     console.log(
       `Number of kick records ${kickedRecords.length}.  Number of Prev records ${prevRecords.length}`
     );
@@ -199,6 +188,7 @@ const ReviewAndSubmitPrevsAndKicks = ({
 
     const prevAndKickedRecords = new AdminUpdateSignAllJoints(
       xref,
+      xrefSequence,
       userInfo,
       kickedRecords,
       prevRecords,
@@ -212,7 +202,94 @@ const ReviewAndSubmitPrevsAndKicks = ({
 
     prevAndKickedRecords.executeSign();
 
-    // setLoadingAction(false);
+  };
+
+  const showExecuteButton = () => {
+    let disableExecuteButton = false;
+
+    if (
+      process.length === 0 ||
+      deficiency.length === 0 ||
+      changeReason.length === 0
+    ) {
+      disableExecuteButton = true;
+    } else {
+      disableExecuteButton = false;
+    }
+
+    return (
+      <>
+        <Button
+          onClick={executeKickAndPrevSigns}
+          disabled={disableExecuteButton}
+          color="primary"
+        >
+          Execute
+        </Button>
+      </>
+    );
+  };
+
+  const showMissingInputErrorMessage = () => {
+    return (
+      <>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {process.length === 0 ? "*Process field cannot be empty." : null}
+        </Typography>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {deficiency.length === 0 ? "*Deficiency field cannot be empty" : null}
+        </Typography>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {changeReason.length === 0
+            ? "*Change Reason field cannot be empty"
+            : null}
+        </Typography>
+      </>
+    );
+  };
+
+  const showSummary = () => {
+
+    if (
+      process.length === 0 ||
+      deficiency.length === 0 ||
+      changeReason.length === 0
+    ) {
+      return showMissingInputErrorMessage();
+    } else {
+      return showDetails();
+    }
+  };
+
+  const showDetails = () => {
+    return (
+      <div>
+        <Typography
+          variant="h6"
+          style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+        >
+          {xref} sequence {xrefSequence} 
+        </Typography>
+        <Typography variant="body2" style={{ paddingLeft: "10px" }}>
+          Process: {process}
+        </Typography>
+        <Typography variant="body2" style={{ paddingLeft: "10px" }}>
+          Deficiency: {deficiency}
+        </Typography>
+        <Typography variant="body2" style={{ paddingLeft: "10px" }}>
+          Change Reason: {changeReason}
+        </Typography>
+      </div>
+    );
   };
 
   return (
@@ -233,35 +310,28 @@ const ReviewAndSubmitPrevsAndKicks = ({
           </DialogContent>
         </Dialog>
       ) : (
-        <Dialog
-          open={open}
-          onClose={handleCloseReviewSubmitPage}
-          aria-labelledby="form-dialog-title"
-        >
-          <DialogContent>
-            {previewOn ? showKickRecords() : null}
-            {previewOn ? showPrevDetails() : null}
-          </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={handleCloseReviewSubmitPage}
-              color="primary"
+          <Dialog
+            open={open}
+            onClose={handleCloseReviewSubmitPage}
+            aria-labelledby="form-dialog-title"
+          >
+            <DialogContent>
+              {previewOn ? showSummary() : null}
+              {previewOn ? showKickRecords() : null}
+              {previewOn ? showPrevDetails() : null}
+            </DialogContent>
+            <DialogActions>
+              <Button
+                onClick={handleCloseReviewSubmitPage}
+                color="primary"
               // classes={{ root: classes.buttonColor }}
-            >
-              Cancel
+              >
+                Cancel
             </Button>
-
-            <Button
-              onClick={executeKickAndPrevSigns}
-              color="primary"
-              // classes={{ root: classes.buttonColor }}
-            >
-              Execute Signs
-              {/* Execute Kick/Prev Signs */}
-            </Button>
-          </DialogActions>
-        </Dialog>
-      )}
+              {showExecuteButton()}
+            </DialogActions>
+          </Dialog>
+        )}
     </>
   );
 };

@@ -33,20 +33,6 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-{
-  /* <AdminUpdateUI
-xref={xref}
-xrefSequence={xrefSequence}
-processType={processType}
-currentRouting={currentRoutingCPJ}
-userInfo={userInfo}
-handleSubmit={handleSubmit}
-info={info}
-comments={comments}
-weldProcedures={weldProcedures}
-/> */
-}
-
 const AdminUpdateUI = ({
   xref,
   xrefSequence,
@@ -260,6 +246,8 @@ const AdminUpdateUI = ({
           <DialogActions>
             <ReviewAndSubmitPrevsAndKicks
               xref={xref}
+              xrefSequence={xrefSequence}
+              currentRouting={currentRouting}
               kickedRecords={kickedRecords}
               prevRecords={prevRecords}
               handleClose={handleClose}
@@ -354,21 +342,5 @@ const AdminUpdateUI = ({
     </>
   );
 };
-
-// key={index}
-// xref={xref}
-// selected={weldProcedure.wp_selected}
-// wp_prev_sel={weldProcedure.wp_prev_sel}
-// techniqueSheet={weldProcedure.wp_tech_sht}
-// revision={weldProcedure.wp_revision}
-// electrode={weldProcedure.wp_consum}
-// procedure={weldProcedure.wp_proc}
-// position1={weldProcedure.wp_pos1}
-// position2={weldProcedure.wp_pos2}
-// position3={weldProcedure.wp_pos3}
-// position4={weldProcedure.wp_pos4}
-// position5={weldProcedure.wp_pos5}
-// position6={weldProcedure.wp_pos6}
-// sql_org_valu={weldProcedure.sql_org_valu}
 
 export default AdminUpdateUI;

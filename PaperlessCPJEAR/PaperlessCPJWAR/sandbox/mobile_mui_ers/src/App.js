@@ -315,9 +315,6 @@ class App extends React.Component {
     //debugger
     json.Info.ic1 ? this.setState({ cpjJoint: checkp2JointExceptions(json) }) : null;
 
-    //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
-    (json.Info.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
-
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
     //this.setState({ cpjJoint: P2})
 
@@ -432,6 +429,9 @@ class App extends React.Component {
       }})
       .then(response => {
         this.setState({ extraDetails: response.data })
+
+        //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
+        (response.data.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
 
       })
       .catch(error => {

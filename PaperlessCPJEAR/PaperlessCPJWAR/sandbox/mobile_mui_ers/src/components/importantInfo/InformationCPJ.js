@@ -7,7 +7,6 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import InfoOutlined from "@material-ui/icons/InfoOutlined";
 import React from "react";
 import CustomLabelDataRow from "../customShared/CustomLabelDataRow";
-import EBServiceAllDataInfoSection from "../testing/EBServiceAllDataInfoSection";
 
 const InformationCPJ = ({infoPlusCPJ}) => {
 

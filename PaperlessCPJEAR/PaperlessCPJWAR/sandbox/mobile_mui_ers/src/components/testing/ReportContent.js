@@ -7,7 +7,6 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import InfoOutlined from "@material-ui/icons/InfoOutlined";
 import React from "react";
 import CustomLabelDataRow from "../customShared/CustomLabelDataRow";
-import EBServiceAllDataInfoSection from "../testing/EBServiceAllDataInfoSection";
 
 const ReportContent = props => {
   // const { Info, ebGatherAllData } = props;
@@ -41,9 +40,6 @@ const ReportContent = props => {
                 hideIfEmpty="true"
               />
             </Box>
-            {/* <Box p={1}>
-              <EBServiceAllDataInfoSection ebGatherAllData={ebGatherAllData}/>
-            </Box> */}
           </Grid>
         </ExpansionPanel>
       </>

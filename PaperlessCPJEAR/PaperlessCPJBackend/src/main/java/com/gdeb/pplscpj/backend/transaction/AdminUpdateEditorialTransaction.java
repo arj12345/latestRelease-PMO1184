@@ -21,6 +21,8 @@ import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
 import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.OverallData;
+import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
+import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
@@ -211,6 +213,8 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			if(isFirstKick) {
 				insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), signatureProcessType, routingType, signatureJointNumber, signatureHull, nextRouting, routingSignatureJpa.getDateTime());
 			
+				insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), signatureProcessType, signatureJointNumber, signatureHull, nextRouting, routingSignatureJpa.getDateTime(), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
+
 				if(signType != null && signType.equals("K")) {
 					updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), signatureProcessType, routingType, routingSignatureJpa.getSignType());
 				}
@@ -223,7 +227,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		// In this case, this was an admin updates with only prevs and no kicks, need to determine what the next routing is
 		if(!foundFirstKick) {
-			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull);
+			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull, processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
 			System.out.println("Next ROUTING is: " + nextRouting);
 		}
 		
@@ -298,7 +302,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		return isSuperUser;
 	}
 	
-	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull) {
+	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment) {
 		String nextRouting = "";
 		RoutingSignature lastGoodSign = null;
 		
@@ -351,6 +355,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		if(!nextRouting.equals("")) {
 			insertOrUpdateOverallDataTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), lastGoodSign.getUsername(), processType, lastGoodSign.getRoutingType(), jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
+			insertOrUpdateOverallSeqDataTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), lastGoodSign.getUsername(), processType, jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
 			updateRoutingsSummaryTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), processType, nextRouting, lastGoodSign.getSignType());
 		}
 		
@@ -536,6 +541,56 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		// if the xref does not yet exist, we need to insert it into the table
 		else {
 			em.persist(overallDataJpa);
+		}
+	}
+	
+	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, String username, String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment) {
+		Query queryForXref = em.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
+		
+		queryForXref.setParameter("arg1", xref);
+		queryForXref.setParameter("arg2", sequence);
+		
+		List<OverallXrefSeqData> overallDataList = queryForXref.getResultList();
+		
+		OverallXrefSeqData existingRecord = null;
+		
+		OverallXrefSeqData overallSeqDataJpa = new OverallXrefSeqData();
+		
+		OverallXrefSeqDataPK overallSeqDataPK = new OverallXrefSeqDataPK();
+		
+		overallSeqDataPK.setXrefId(xref);
+		overallSeqDataPK.setXrefSeq(sequence);
+		overallSeqDataJpa.setId(overallSeqDataPK);
+		//overallSeqDataJpa.setCreatedTime(createdTime);//for intialize joint
+		overallSeqDataJpa.setCurrentRouting(nextRouting);
+		overallSeqDataJpa.setDeficiencyCode(deficiencyCode);
+		overallSeqDataJpa.setDeficiencyDescription(deficiencyDescription);
+		overallSeqDataJpa.setEventType("AUE");
+		overallSeqDataJpa.setHull(hull);
+		//overallSeqDataJpa.setIssuedTime(issuedTime);//for intialize joint
+		overallSeqDataJpa.setJointNo(jointNumber);
+		overallSeqDataJpa.setLastModifiedUser(username);
+		overallSeqDataJpa.setModifiedTime(dateTime);
+		overallSeqDataJpa.setOtherDescription(comment);
+		overallSeqDataJpa.setProcessCode(processCode);
+		overallSeqDataJpa.setProcessDescription(processDescription);
+		overallSeqDataJpa.setProcessType(processType);
+		overallSeqDataJpa.setStatus("O");
+		
+		// if the xref already exists in the table, we need to update the record
+		if(overallDataList.size()>0) {
+			existingRecord = overallDataList.get(0);
+			
+			if(existingRecord != null) {
+				overallSeqDataJpa.setCreatedTime(existingRecord.getCreatedTime()); //getting these values off the existing record so that when we merge the records they are not set to null
+				overallSeqDataJpa.setIssuedTime(existingRecord.getIssuedTime());
+			}
+			
+			em.merge(overallSeqDataJpa);
+		}
+		// if the xref does not yet exist, we need to insert it into the table
+		else {
+			em.persist(overallSeqDataJpa);
 		}
 	}
 	

@@ -428,10 +428,10 @@ class App extends React.Component {
         password: SingleSignOnPWD
       }})
       .then(response => {
-        this.setState({ extraDetails: response.data })
-
         //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
         (response.data.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
+        this.setState({ extraDetails: response.data })
+
 
       })
       .catch(error => {

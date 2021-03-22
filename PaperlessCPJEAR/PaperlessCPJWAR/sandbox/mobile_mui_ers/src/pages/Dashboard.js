@@ -42,7 +42,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
   const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
 
-  if (!xref && !propsData.xrefLoading && !propsData.pplsLoading) {
+  if (!xref && !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails) {
     // alert("XREF Reload: " + xrefReload)
     history.push("/Mobile_ERS");
   }
@@ -138,7 +138,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
             currentWeldLayer={propsData.currentWeldLayer}
             processType={propsData.cpjJoint}
           />
-          {!propsData.xrefLoading && !propsData.pplsLoading ? (
+          {!propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails ? (
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
             <Container
               display="flex"
@@ -245,6 +245,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
 
         {!propsData.oqeLoading &&
           !propsData.xrefLoading &&
+          propsData.extraDetails &&
           propsData.nextJob !== JFP2 &&
           getCPJStatus() !== "SOLD" &&
           getCPJStatus() !== INITIAL_CPJ_ROUTING
@@ -257,11 +258,12 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
 
         {!propsData.oqeLoading &&
           !propsData.xrefLoading &&
+          propsData.extraDetails  &&
           propsData.cpjJoint === P2 ? (
             <PrintPDFReport allJSONData={propsData} />
           ) : null}
 
-        {!propsData.oqeLoading && !propsData.xrefLoading ? (
+        {!propsData.oqeLoading && !propsData.xrefLoading && propsData.extraDetails ? (
           <HistoryPreviousSequences allJSONData={propsData} />
         ) : null}
 

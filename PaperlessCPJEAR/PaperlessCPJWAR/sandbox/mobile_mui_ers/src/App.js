@@ -72,6 +72,7 @@ class App extends React.Component {
 
       isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A" and "PN-1B"
       isCPJSuperUser: false,
+      cpjSequences: null,
       //DXC Services
       workActivityQuals: null,
     };
@@ -114,6 +115,42 @@ class App extends React.Component {
         console.log(error);
       });
   };
+
+  createCPJSequenceArray = (data) => {
+    debugger
+    const sequences = []
+    for (let i = 0; i < data.length; i++) {
+      sequences.push(data[i].xrefSeq)
+    }
+    this.setState({ cpjSequences: sequences })
+  }
+
+  getCPJSequences = (xref) => {
+    debugger
+    const wsURL = MOBILE_ERS_BASE + "/getOverallSeqData/" + xref.toUpperCase();
+
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
+    axios
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(response => {
+        this.createCPJSequenceArray(response.data.data)
+        //this.setState({ cpjSequences: response.data.data });
+        console.log(`cpjSequences Details`)
+        console.log(response)
+      })
+      .catch(function (error) {
+        // notify(error.toString(), ERROR);
+        console.log(error);
+      });
+  }
 
   getCPJSuperUser = () => {
 
@@ -393,10 +430,12 @@ class App extends React.Component {
     const SingleSignOnPWD = "LDAP?test1";
 
     axios
-      .get(url,{auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }})
+      .get(url, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(response => {
         this.setXREFData(response.data);
         this.setState({ responseCode: response.status });
@@ -423,10 +462,12 @@ class App extends React.Component {
     const SingleSignOnPWD = "LDAP?test1";
 
     axios
-      .get(url,{auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }})
+      .get(url, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(response => {
         //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
         (response.data.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
@@ -448,10 +489,12 @@ class App extends React.Component {
     const SingleSignOnPWD = "LDAP?test1";
 
     axios
-      .get(url,{auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }})
+      .get(url, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(response => {
         this.setOQEData(response.data);
         this.setState({ responseCode: response.status });
@@ -483,6 +526,8 @@ class App extends React.Component {
     this.getXREFExtraDetails(xref);
 
     this.fetchMyInfoOQE(xref);
+
+    this.getCPJSequences(xref);
   }
 
   render() {

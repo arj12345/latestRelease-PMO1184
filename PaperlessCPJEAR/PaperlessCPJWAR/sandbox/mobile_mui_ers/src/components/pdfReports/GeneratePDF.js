@@ -8,9 +8,9 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { domainToASCII } from "url";
 
-function parseAllComments(ersComments, cpjComments) {
+function parseAllComments(ersComments, cpjComments, cpjSequences) {
     const comments = [];
-    parseERSComments(comments, ersComments)
+    parseERSComments(comments, ersComments, cpjSequences)
     parseCPJComments(comments, cpjComments)
     function sortFunction(a, b) {
         if (a[1] === b[1]) {
@@ -24,7 +24,7 @@ function parseAllComments(ersComments, cpjComments) {
     return comments
 }
 
-function parseERSComments(comments, ersComments) {
+function parseERSComments(comments, ersComments, cpjSequences) {
     //parse comments into table array
     for (let i = 0; i < ersComments.length; i++) {
         const badge = ersComments[i].badge;
@@ -581,7 +581,7 @@ function addDateAndPageHeader(documentProperties, today, userInfo) {
     }
 }
 
-function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo) {
+function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, cpjSequences, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
 
@@ -620,7 +620,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         const signatures = parseSignatures(allCPJSignatures, currentSequence)
         createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
     }
-    const comments = parseAllComments(ersComments, rawCPJComments)
+    const comments = parseAllComments(ersComments, rawCPJComments, cpjSequences)
     createCommentsPage(documentProperties, headerInfo, 0, comments)
     addDateAndPageHeader(documentProperties, today, userInfo)
 

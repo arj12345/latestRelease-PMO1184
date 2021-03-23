@@ -72,6 +72,7 @@ class App extends React.Component {
 
       isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A" and "PN-1B"
       isCPJSuperUser: false,
+      overallCPJSequenceData: null,
       cpjSequences: null,
       //DXC Services
       workActivityQuals: null,
@@ -141,6 +142,8 @@ class App extends React.Component {
         }
       })
       .then(response => {
+        //overallCPJSequenceData
+        this.setState({ overallCPJSequenceData: response.data.data })
         this.createCPJSequenceArray(response.data.data)
         //this.setState({ cpjSequences: response.data.data });
         console.log(`cpjSequences Details`)
@@ -238,7 +241,7 @@ class App extends React.Component {
   loadWebServiceCallWeldLayer = webServiceURL => {
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO. 
     const user = "weblogic";
     const pwd = "welcome1";
 
@@ -335,6 +338,20 @@ class App extends React.Component {
     this.setState({ currentRoutingCPJ: currentRouting });
   };
 
+  filterComments = (jsonComments) => {
+    debugger
+    const filteredComments = []
+    if (this.state.cpjSequences !== null) {
+      for (let i = 0; i < jsonComments.length; i++) {
+        const commentSequence = jsonComments[i].sequence
+        if (!this.state.cpjSequences.includes(commentSequence)) {
+          filteredComments.push(jsonComments[i])
+        }
+      }
+    }
+    this.setState({ comments: filteredComments })
+  }
+
   setXREFData = json => {
     // console.log(json)
     this.setState({ xref: json.xref });
@@ -361,7 +378,10 @@ class App extends React.Component {
     json.routings ? this.setState({ routings: json.routings }) : null;
 
     //Comments
-    json.comments ? this.setState({ comments: json.comments }) : [];
+    //json.comments ? this.setState({ comments: json.comments }) : [];
+    //console.log(this.state.cpjSequences)
+    debugger
+    this.filterComments(json.comments)
 
     //Weld Procures
     json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : [];
@@ -521,13 +541,15 @@ class App extends React.Component {
   }
 
   handleSubmit(xref) {
+    this.getCPJSequences(xref);
+    console.log(this.state.cpjSequences);
+    debugger
+
     this.getXREFInformation(xref);
 
     this.getXREFExtraDetails(xref);
 
     this.fetchMyInfoOQE(xref);
-
-    this.getCPJSequences(xref);
   }
 
   render() {

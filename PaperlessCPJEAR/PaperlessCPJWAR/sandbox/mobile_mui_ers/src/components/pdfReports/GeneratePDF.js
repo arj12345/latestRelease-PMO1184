@@ -8,9 +8,9 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { domainToASCII } from "url";
 
-function parseAllComments(ersComments, cpjComments, cpjSequences) {
+function parseAllComments(ersComments, cpjComments) {
     const comments = [];
-    parseERSComments(comments, ersComments, cpjSequences)
+    parseERSComments(comments, ersComments)
     parseCPJComments(comments, cpjComments)
     function sortFunction(a, b) {
         if (a[1] === b[1]) {
@@ -24,28 +24,27 @@ function parseAllComments(ersComments, cpjComments, cpjSequences) {
     return comments
 }
 
-function parseERSComments(comments, ersComments, cpjSequences) {
+function parseERSComments(comments, ersComments) {
     //parse comments into table array
     debugger
     for (let i = 0; i < ersComments.length; i++) {
         const sequence = ersComments[i].sequence;
-        if (!cpjSequences.includes(sequence)) {
-            const badge = ersComments[i].badge;
-            const comment = ersComments[i].comment;
-            const date = ersComments[i].date;
-            const dept = ersComments[i].dept;
-            const name = ersComments[i].name;
+        const badge = ersComments[i].badge;
+        const comment = ersComments[i].comment;
+        const date = ersComments[i].date;
+        const dept = ersComments[i].dept;
+        const name = ersComments[i].name;
 
-            const newLine = [
-                comment,
-                sequence.trim(),
-                badge.trim(),
-                date.trim(),
-                dept.trim(),
-                name.trim()
-            ];
-            comments.push(newLine);
-        }
+        const newLine = [
+            comment,
+            sequence.trim(),
+            badge.trim(),
+            date.trim(),
+            dept.trim(),
+            name.trim()
+        ];
+        comments.push(newLine);
+
     }
 }
 function parseCPJComments(comments, cpjComments) {
@@ -584,7 +583,7 @@ function addDateAndPageHeader(documentProperties, today, userInfo) {
     }
 }
 
-function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, cpjSequences, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo) {
+function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
 
@@ -623,7 +622,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         const signatures = parseSignatures(allCPJSignatures, currentSequence)
         createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
     }
-    const comments = parseAllComments(ersComments, rawCPJComments, cpjSequences)
+    const comments = parseAllComments(ersComments, rawCPJComments)
     createCommentsPage(documentProperties, headerInfo, 0, comments)
     addDateAndPageHeader(documentProperties, today, userInfo)
 

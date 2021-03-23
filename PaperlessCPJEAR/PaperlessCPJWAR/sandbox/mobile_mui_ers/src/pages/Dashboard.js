@@ -258,7 +258,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
 
         {!propsData.oqeLoading &&
           !propsData.xrefLoading &&
-          propsData.extraDetails  &&
+          propsData.extraDetails &&
           propsData.cpjJoint === P2 ? (
             <PrintPDFReport allJSONData={propsData} />
           ) : null}

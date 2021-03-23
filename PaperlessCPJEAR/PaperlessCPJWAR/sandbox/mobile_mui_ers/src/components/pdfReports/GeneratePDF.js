@@ -26,23 +26,26 @@ function parseAllComments(ersComments, cpjComments, cpjSequences) {
 
 function parseERSComments(comments, ersComments, cpjSequences) {
     //parse comments into table array
+    debugger
     for (let i = 0; i < ersComments.length; i++) {
-        const badge = ersComments[i].badge;
-        const comment = ersComments[i].comment;
-        const date = ersComments[i].date;
-        const dept = ersComments[i].dept;
-        const name = ersComments[i].name;
         const sequence = ersComments[i].sequence;
+        if (!cpjSequences.includes(sequence)) {
+            const badge = ersComments[i].badge;
+            const comment = ersComments[i].comment;
+            const date = ersComments[i].date;
+            const dept = ersComments[i].dept;
+            const name = ersComments[i].name;
 
-        const newLine = [
-            comment,
-            sequence.trim(),
-            badge.trim(),
-            date.trim(),
-            dept.trim(),
-            name.trim()
-        ];
-        comments.push(newLine);
+            const newLine = [
+                comment,
+                sequence.trim(),
+                badge.trim(),
+                date.trim(),
+                dept.trim(),
+                name.trim()
+            ];
+            comments.push(newLine);
+        }
     }
 }
 function parseCPJComments(comments, cpjComments) {

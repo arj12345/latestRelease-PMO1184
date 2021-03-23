@@ -2,6 +2,7 @@ import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
+import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 
 
 const SingleSignOnUser = "EQACPJSign";
@@ -101,7 +102,7 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
     if (selected === undefined) {
       if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
         weldProcedureCheck1 = true
-        if(weldProcedureValidation2!==undefined){
+        if (weldProcedureValidation2 !== undefined) {
           if (weldProcedureValidation2.trim() === weldProcedureValue2.trim()) {
             weldProcedureCheck2 = true
             break
@@ -186,7 +187,7 @@ export default class SignCPJJoint {
   }
 
   executeSign() {
-    debugger
+    // debugger
     //if tech sheet required
 
     let techSheetValue = undefined
@@ -300,17 +301,31 @@ export default class SignCPJJoint {
       .then(
         response => {
           // displaySuccessfulResults(response);
+          // debugger
 
           if (response.data.success) {
-            this.statusNextJob_DXCS(
-              this.xrefId,
-              this.xrefSeq,
-              response.data.data
-            );
-            //notify(response.data.message, SUCCESS);
-            this.openCloseSignDrawer();
-            this.handleSubmit(this.xrefId);
-            displaySuccessfulResults(response);
+            const currentRouting = response.data.data;  //After succesful CPJ Sign this is the next routing from state transition table
+            if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
+              const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.openCloseSignDrawer, this.handleSubmit);
+              finalERSSignOff.sign().catch(error => {
+                console.log("Final P2 Signoff to ERS Failed.")
+                notify("Final P2 Signoff to ERS Failed.", ERROR);
+                this.openCloseSignDrawer();
+                this.handleSubmit(this.xrefId);
+              })
+            }
+            else {
+
+              this.statusNextJob_DXCS(
+                this.xrefId,
+                this.xrefSeq,
+                response.data.data
+              );
+              //notify(response.data.message, SUCCESS);
+              this.openCloseSignDrawer();
+              this.handleSubmit(this.xrefId);
+              displaySuccessfulResults(response);
+            }
           }
         },
         error => {

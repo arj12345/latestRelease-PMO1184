@@ -9,11 +9,6 @@ import UserInfo from "../components/UserInfo";
 import XREF from "../components/XREF";
 import Feather from "../images/Feather.svg";
 
-const HomePageStyle = styled.div`
-    background: blue,
-    height: "100vh"
-`;
-
 const useStyles = makeStyles({
   root: {
     width: 500
@@ -36,7 +31,11 @@ const Home = props => {
   return (
     <div className={classes.bgc}>
       <Grid container justify="center" style={{ paddingTop: "5%" }}>
-        <img src={Feather} style={{ marginLeft: "2.5%" }} alt="homePageLogo" />
+        <img
+          src={Feather}
+          style={{ marginLeft: "2.5%", width: "150px", height: "150px" }}
+          alt="homePageLogo"
+        />
       </Grid>
       <Typography align="center" style={{ paddingTop: "20px", color: "white" }}>
         <UserInfo
@@ -55,10 +54,7 @@ const Home = props => {
       </Typography>
 
       <Grid container justify="center" style={{ paddingTop: "15px" }}>
-        <XREF
-          handleChange={props.handleChange}
-          // handleXREFAction={handleXREFAction}
-        />
+        <XREF handleChange={props.handleChange} />
       </Grid>
 
       <Typography

@@ -1,6 +1,9 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import {MOBILE_ERS_BASE} from "../../Constants";
+import { MOBILE_ERS_BASE, EBDT_BASE } from "../../Constants";
+
+const SingleSignOnUser = "EQACPJSign";
+const SingleSignOnPWD = "LDAP?test1";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -75,7 +78,7 @@ const oneAURecord = (record, userID, userBadge, signTypeAU) => {
       signType: signTypeAU,
       username: userID, // Single Sign On ID
       badge: userBadge,  // SS Badge
-      correctiveSignerId: record.correctiveSignerId  ? record.correctiveSignerId : record.username,  //Corrective user from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
+      correctiveSignerId: record.correctiveSignerId ? record.correctiveSignerId : record.username,  //Corrective user from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
       correctiveSignerBadge: record.correctiveSignerBadge ? record.correctiveSignerBadge : record.badge,  //Corrective badge from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
       routingType: record.routingTypeRaw,
       subRoute: record.subRoute,
@@ -87,16 +90,16 @@ const oneAURecord = (record, userID, userBadge, signTypeAU) => {
     fillerOqeList: getFillersFormattedList(record.fillers),
   };
 };
-  
+
 const combineReasonAndCause = (process, deficiency) => {
-    const processNumber = process.substring(0, 1).trim()
-    const processString = process.substring(3, process.length).trim()
+  const processNumber = process.substring(0, 1).trim()
+  const processString = process.substring(3, process.length).trim()
 
-    const deficiencyCharacter = deficiency.substring(0, 1).trim()
-    const deficiencyString = deficiency.substring(3, deficiency.length).trim()
+  const deficiencyCharacter = deficiency.substring(0, 1).trim()
+  const deficiencyString = deficiency.substring(3, deficiency.length).trim()
 
 
-    return processNumber+deficiencyCharacter + " " + processString + " " + deficiencyString;
+  return processNumber + deficiencyCharacter + " " + processString + " " + deficiencyString;
 };
 
 const initPrevAndKickRecordsPayload = (
@@ -105,17 +108,20 @@ const initPrevAndKickRecordsPayload = (
   recordToOpen,
   userID,
   userBadge,
-  processDefComment,
-  changeReason,
+  comment,
+  processCode,
+  processDescription,
+  deficiencyCode,
+  deficiencyDescription,
   userDept,
   previousSeq
 ) => {
   const allRecords = [];
 
-console.log(kickedRecords)
+  console.log(kickedRecords)
 
-  if(recordToOpen!=null){
-      allRecords.push(oneAURecord(recordToOpen, userID, userBadge, "O"));
+  if (recordToOpen != null) {
+    allRecords.push(oneAURecord(recordToOpen, userID, userBadge, "O"));
   }
 
   kickedRecords.map((kickRecord, index) => {
@@ -130,17 +136,21 @@ console.log(kickedRecords)
   });
 
   return {
-       signaturesWithOqesAndFillers: allRecords,
-       processDefComment: processDefComment,
-       reasonForChange: changeReason,
-       userDept: userDept,
-       previousSeq: previousSeq
-        };
+    signaturesWithOqesAndFillers: allRecords,
+    comment: comment,
+    processCode: processCode,
+    processDescription: processDescription,
+    deficiencyCode: deficiencyCode,
+    deficiencyDescription: deficiencyDescription,
+    userDept: userDept,
+    previousSeq: previousSeq
+  };
 };
 
 export default class AdminUpdateReworkSignAllJoints {
   constructor(
     xref,
+    xrefSequence,
     userInfo,
     kickedRecords,
     prevRecords,
@@ -151,9 +161,11 @@ export default class AdminUpdateReworkSignAllJoints {
     process,
     deficiency,
     changeReason,
-    previousSeq
+    previousSeq,
+    openDisplayRecord
   ) {
     this.xref = xref;
+    this.xrefSequence = xrefSequence;
     this.kickedRecords = kickedRecords;
     this.prevRecords = prevRecords;
     this.recordToOpen = recordToOpen;
@@ -164,14 +176,57 @@ export default class AdminUpdateReworkSignAllJoints {
     this.handleClose = handleClose;
     this.handleSubmit = handleSubmit;
     this.setLoadingAction = setLoadingAction;
-    this.processDefComment = combineReasonAndCause(process, deficiency);
-    this.changeReason = changeReason;
+    this.process = process;
+    this.deficiency = deficiency;
+    //this.processDefComment = combineReasonAndCause(process, deficiency);
+    this.comment = changeReason;
     this.previousSeq = previousSeq;
+    this.openDisplayRecord = openDisplayRecord;
   }
   executeSign() {
-    // this.userID = userInfo.userid;
-    // this.userBadge = userInfo.badge;
-    // console.log(userInfo.givenname + " badgeee:" +userInfo.badge + " id:"+userInfo.userid)
+
+    console.log("***** BEGIN AU Rework Execution  *******")
+    console.log(`CPJ Status and NextJob set to: ${this.openDisplayRecord}`)
+    console.log("Step 1 AUR: Set ERS CPJ Status and NextJob")
+
+    const cpjStatusNextJobPayload = {
+      xref: this.xref,
+      seq: this.xrefSequence,
+      cpj_status: this.openDisplayRecord,
+      next_job: this.openDisplayRecord
+    };
+
+    axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload, {
+      auth: {
+        username: SingleSignOnUser,
+        password: SingleSignOnPWD
+      }
+    }).then(response => {
+
+      //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
+      if (response.data.status.status === "Failed") {
+        this.handleClose();
+        this.handleSubmit(this.xref);
+        this.setLoadingAction(false);
+        notify(response.data.status.description, ERROR)
+      } else {
+        console.log(response)
+        this.executeCPJReworkService()
+      }
+    })
+
+  }
+
+  //This CPJ Side service will only execute if the CPJ Status/NextJob DXC Service passed.
+  executeCPJReworkService() {
+
+    console.log("Step 2 AUR: CPJ AU Rework Service")
+
+    const processCode = this.process.substring(0, 1).trim()
+    const processDescription = this.process.substring(3, this.process.length).trim()
+
+    const deficiencyCode = this.deficiency.substring(0, 1).trim()
+    const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
 
     const payload = initPrevAndKickRecordsPayload(
       this.kickedRecords,
@@ -179,8 +234,11 @@ export default class AdminUpdateReworkSignAllJoints {
       this.recordToOpen,
       this.userID,
       this.userBadge,
-      this.processDefComment,
-      this.changeReason,
+      this.comment,
+      processCode,
+      processDescription,
+      deficiencyCode,
+      deficiencyDescription,
       this.userDept,
       this.previousSeq
     );
@@ -202,10 +260,10 @@ export default class AdminUpdateReworkSignAllJoints {
         },
         error => {
           displayErrors(error);
-          if(error.response.data.message){
+          if (error.response.data.message) {
             notify(error.response.data.message, ERROR);
           }
-          else{
+          else {
             notify(error.toString(), ERROR);
           }
           this.handleClose();

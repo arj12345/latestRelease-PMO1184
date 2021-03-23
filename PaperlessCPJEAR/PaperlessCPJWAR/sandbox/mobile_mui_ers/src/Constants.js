@@ -1,8 +1,12 @@
+const subdomain = window.location.hostname.split('.')[0]
+const isDev = subdomain === 'localhost' || subdomain.indexOf('-dev') == (subdomain.length - 4)
+const isStage = subdomain.indexOf('-stg') == (subdomain.length - 4);
+
 export const GDEB_ERROR_MESSAGE =
   "GDEB Security has prevented this document from opening.  Try Internet Explorer if using Google Chrome."
 
-export const SHIPYARD_SP_22_01_URL = 
-"https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_081816.pdf?form_id=10003426885338&access_id=11290426920850&application_id=10101202541506"
+export const SHIPYARD_SP_22_01_URL =
+  "https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_081816.pdf?form_id=10003426885338&access_id=11290426920850&application_id=10101202541506"
 
 export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electronic_Desktop_Help\\Mobile ERS Web App Training Guide.pdf"
 
@@ -13,6 +17,9 @@ export const P3 = 'P3'   //P3 Brazed
 export const MECHANICAL = 'Mechanical'
 export const NAVS = 'NAVS'
 
+export const JFP2 = "JFP2"
+export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
+
 //CPJ Important States in defining Transition Routing
 export const INITIAL_CPJ_ROUTING = "NOT ISSUED";
 export const FINAL_CPJ_ROUTING = "COMPLETE";
@@ -20,7 +27,7 @@ export const FINAL_CPJ_ROUTING = "COMPLETE";
 //P2 Joints currently contains one routing where SSP Work Activity PQS validation is needed.  FINAL NDT
 export const P2_FINAL_NDT = "FINAL NDT";
 
-export const MOBILE_ERS_BASE = "/Mobile_ERS/rest"; 
+export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 
 // export const EBDT_BASE = ''                                       //Local Testing
 // export const WEB_SERVER = "http://ah886223eb:8080"

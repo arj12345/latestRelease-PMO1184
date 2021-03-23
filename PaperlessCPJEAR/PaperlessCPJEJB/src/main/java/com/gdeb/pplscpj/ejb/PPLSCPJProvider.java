@@ -21,21 +21,26 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
+import com.gdeb.pplscpj.backend.transaction.CheckForSuperUserTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCurrentWeldLayerTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetOverallSeqDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPendingSignsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPreviousSequenceStatusTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForAdminUpdateReworkTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
@@ -82,6 +87,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 			return executeTransaction(transaction);
 	
 	}
+	
+	@Override
+	public Response getSignatures(String xref) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
+		
+		GetSignaturesForXrefTransaction transaction = new GetSignaturesForXrefTransaction(em,sc, xref);
+		
+		return executeTransaction(transaction);
+	}	
 	
 	@Override
 	public Response getSignatures(String xref, String sequence) {
@@ -146,6 +160,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 			
 			return executeTransaction(transaction);
 	
+	}
+	
+	@Override
+	public Response getRoutingsSummary(String xref) {
+		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		
+		GetAllRoutingsSummaryTransactions transaction = new GetAllRoutingsSummaryTransactions(em,sc, xref, RoutingSummaryQueryTypes.ALL_ROUTINGS_SUMMARY_QUERY);
+		
+		return executeTransaction(transaction);
 	}
 	
 	@Override
@@ -286,8 +309,27 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		return executeTransaction(transaction);
 	}
-
 	
+	@Override
+	public Response getKafkaCodeForEvent(byte[] body) {
+		GetKafkaCodeForEventTransaction transaction = new GetKafkaCodeForEventTransaction(em,sc, body);
+		
+		return executeTransaction(transaction);
+	}
+
+	@Override
+	public Response checkForSuperUser() {
+		CheckForSuperUserTransaction transaction = new CheckForSuperUserTransaction(em,sc);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getOverallSeqDataForXref(String xref) {
+		GetOverallSeqDataForXrefTransaction transaction = new GetOverallSeqDataForXrefTransaction(em,sc, xref);
+		
+		return executeTransaction(transaction);
+	}
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());

@@ -1,0 +1,78 @@
+import { Typography } from "@material-ui/core";
+import ExpansionPanel from "@material-ui/core/ExpansionPanel";
+import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import CallSplitIcon from "@material-ui/icons/CallSplit";
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import React from "react";
+import PrepAndShowAdminUpdateTable from "./PrepAndShowAdminUpdateTable";
+import axios from "axios";
+import {MOBILE_ERS_BASE } from "../../Constants";
+
+const AdminUpdateSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, clearUnnecessaryRecords}) => {
+
+  let signatureCount = 0;
+  const [signatures, setSignatures] = React.useState(null);
+
+ // Similar to componentDidMount and componentDidUpdate:
+ React.useEffect(() => {setSignatures
+  getSignatures();
+}, []);
+
+const getSignatures = () => {
+  const url = `getSignatures/${xref}/${xrefSequence}`;
+  // const url = `getSignatures/9BPQU/01`;
+
+  loadWebServiceCall(url);
+};
+
+const loadWebServiceCall = webServiceURL => {
+  const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
+
+  //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+  const user = "weblogic";
+  const pwd = "welcome1";
+
+  axios
+    .get(wsURL, {
+      auth: {
+        username: user,
+        password: pwd
+      }
+    })
+    .then(response => {
+      const res = response.data.data;
+
+      setSignatures(res);
+
+    })
+    .catch(function(error) {
+      console.log(error);
+    });
+};
+
+
+  // if (signatures) {
+  //   // signatures = ebGatherAllData.signatures;
+  //   // console.log(signatures);
+  //   signatureCount = signatures ? signatures.length : 0;
+  // }
+  // const title = `${processType} Signatures (${signatureCount})`;
+
+  const title = `${processType} Signatures`;
+  
+  return (
+    <>
+      <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
+        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+          {/* <CallSplitIcon style={{ marginRight: "10px" }} /> */}
+          <Typography variant="h6"> {title}</Typography>
+        </ExpansionPanelSummary>
+        {signatures ? (
+        <PrepAndShowAdminUpdateTable signatures={signatures} updateRecordToKick={updateRecordToKick} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords}/>
+        ) : null}
+      </ExpansionPanel>
+    </>
+  );
+};
+
+export default AdminUpdateSignatures;

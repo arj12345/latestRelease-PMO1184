@@ -32,6 +32,7 @@ const useStyles = makeStyles(theme => ({
 
 const ReviewAndSubmitPrevsAndKicksRework = ({
   xref,
+  xrefSequence,
   kickedRecords,
   prevRecords,
   handleClose,
@@ -405,6 +406,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
 
     const prevAndKickedRecords = new AdminUpdateReworkSignAllJoints(
       xref,
+      xrefSequence,
       userInfo,
       kickedRecords,
       prevRecords,
@@ -415,7 +417,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       process,
       deficiency,
       changeReason,
-      previousSeq
+      previousSeq,
+      openDisplayRecord
     );
 
     prevAndKickedRecords.executeSign();

@@ -20,11 +20,8 @@ public class CommentPK implements Serializable {
 	@Column(name="XREF_SEQ")
 	private String xrefSeq;
 
-	private String badge;
-
-	//@Temporal(TemporalType.TIMESTAMP)
 	@Column(name="CREATED_TIME")
-	private Timestamp dateTime;
+	private Timestamp createdTime;
 
 	public CommentPK() {
 	}
@@ -40,17 +37,11 @@ public class CommentPK implements Serializable {
 	public void setXrefSeq(String xrefSeq) {
 		this.xrefSeq = xrefSeq;
 	}
-	public String getBadge() {
-		return this.badge;
+	public Timestamp getCreatedTime() {
+		return this.createdTime;
 	}
-	public void setBadge(String badge) {
-		this.badge = badge;
-	}
-	public Timestamp getDateTime() {
-		return this.dateTime;
-	}
-	public void setDateTime(Timestamp dateTime) {
-		this.dateTime = dateTime;
+	public void setCreatedTime(Timestamp createdTime) {
+		this.createdTime = createdTime;
 	}
 
 	public boolean equals(Object other) {
@@ -64,8 +55,7 @@ public class CommentPK implements Serializable {
 		return 
 			this.xrefId.equals(castOther.xrefId)
 			&& this.xrefSeq.equals(castOther.xrefSeq)
-			&& this.badge.equals(castOther.badge)
-			&& this.dateTime.equals(castOther.dateTime);
+			&& this.createdTime.equals(castOther.createdTime);
 	}
 
 	public int hashCode() {
@@ -73,15 +63,14 @@ public class CommentPK implements Serializable {
 		int hash = 17;
 		hash = hash * prime + this.xrefId.hashCode();
 		hash = hash * prime + this.xrefSeq.hashCode();
-		hash = hash * prime + this.badge.hashCode();
-		hash = hash * prime + this.dateTime.hashCode();
+		hash = hash * prime + this.createdTime.hashCode();
 		
 		return hash;
 	}
 	
 	@Override
 	public String toString() {
-		return "CommentPK [xrefId=" + xrefId + ", xrefSeq=" + xrefSeq + ", badge=" + badge + ", dateTime=" + dateTime
+		return "CommentPK [xrefId=" + xrefId + ", xrefSeq=" + xrefSeq + ", createdTime=" + createdTime
 				+ "]";
 	}
 }

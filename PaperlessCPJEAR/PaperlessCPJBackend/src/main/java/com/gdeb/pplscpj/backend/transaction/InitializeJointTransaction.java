@@ -13,6 +13,8 @@ import javax.ws.rs.BadRequestException;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.OverallData;
+import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
+import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
 import com.gdeb.pplscpj.db.model.RoutingsDB;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
@@ -44,9 +46,20 @@ public class InitializeJointTransaction extends Transaction {
 	@Override
 	public void execute() {
 
+		
+//		private String xrefId;
+//		private String currentRouting;
+//		private String hull;
+//		private String jointNo;
+//		private Timestamp lastModified;
+//		private String lastModifiedUser;
+//		private String processType;
+//		private String status;
+//		private String currentXrefSeq;
+		
 		JsonElement json = null;
 
-		try {
+//		try {
 			// Convert from byte[] to JSON object thru the used of GSON..
 			json = gson.fromJson(new String(body), JsonElement.class);
 
@@ -58,6 +71,10 @@ public class InitializeJointTransaction extends Transaction {
 			this.processType = odRecord.getProcessType();
 			this.hull = odRecord.getHull();
 
+			String userName = odRecord.getLastModifiedUser();
+			String jointNumber = odRecord.getJointNo();
+			//String 
+			
 			String initRoutingType = this.getInitialRouting();
 
 			// Validate and correct any potential issues with the record before em persist
@@ -73,6 +90,8 @@ public class InitializeJointTransaction extends Transaction {
 				odRecord.setCurrentRouting(initRoutingType);
 				em.merge(odRecord);
 			}
+			
+			insertOrUpdateOverallSeqDataTable(this.xref, this.sequence, userName, processType, jointNumber, hull, initRoutingType, new Timestamp(new Date().getTime()));
 
 			// Query the Routing Table to get all available routings that are required to be
 			// created for this
@@ -140,12 +159,56 @@ public class InitializeJointTransaction extends Transaction {
 			SimpleResponse response = createResponse(odRecord);
 			setOutput(response);
 
-		} catch (Throwable e) {
-			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
-			System.out.println("Output:" + output);
-			throw new BadRequestException("Form submitted was improperly formatted.");
-		}
+//		} catch (Throwable e) {
+//			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
+//			System.out.println("Output:" + output);
+//			throw new BadRequestException("Form submitted was improperly formatted.");
+//		}
 
+	}
+	
+	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, String username, String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime) {
+		Query queryForXref = em.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
+		
+		queryForXref.setParameter("arg1", xref);
+		queryForXref.setParameter("arg2", sequence);
+		
+		List<OverallXrefSeqData> overallDataList = queryForXref.getResultList();
+		
+		OverallXrefSeqData overallSeqDataJpa = new OverallXrefSeqData();
+		
+		OverallXrefSeqDataPK overallSeqDataPK = new OverallXrefSeqDataPK();
+		
+		overallSeqDataPK.setXrefId(xref);
+		overallSeqDataPK.setXrefSeq(sequence);
+		
+		
+		overallSeqDataJpa.setId(overallSeqDataPK);
+		overallSeqDataJpa.setCreatedTime(dateTime);//for intialize joint
+		overallSeqDataJpa.setCurrentRouting(nextRouting);
+		overallSeqDataJpa.setDeficiencyCode(null);
+		overallSeqDataJpa.setDeficiencyDescription(null);
+		overallSeqDataJpa.setEventType("INIT");
+		overallSeqDataJpa.setHull(hull);
+		overallSeqDataJpa.setIssuedTime(dateTime);//for intialize joint
+		overallSeqDataJpa.setJointNo(jointNumber);
+		overallSeqDataJpa.setLastModifiedUser(username);
+		overallSeqDataJpa.setModifiedTime(dateTime);
+		overallSeqDataJpa.setOtherDescription(null);
+		overallSeqDataJpa.setProcessCode(null);
+		overallSeqDataJpa.setProcessDescription(null);
+		overallSeqDataJpa.setProcessType(processType);
+		overallSeqDataJpa.setStatus("O");
+		
+		
+		// if the xref already exists in the table, we need to update the record
+		if(overallDataList.size()>0) {
+			em.merge(overallSeqDataJpa);
+		}
+		// if the xref does not yet exist, we need to insert it into the table
+		else {
+			em.persist(overallSeqDataJpa);
+		}
 	}
 
 	// Will check the DB for a existing record and return true if verfied. (e.g

@@ -58,8 +58,6 @@ const ReviewAndSubmitCutChit = ({
   const PREV = "PREV";
 
   const invalidOpenPrevOrdering = () => {
-    // console.log("Signatures length in CC Table: " + signatures.length);
-    // console.log("Signatures : " + JSON.stringify(signatures));
 
     if (numberOfPrevRecords === 0) {
       //Nothing was PREVd and everything is left open. OK
@@ -86,9 +84,6 @@ const ReviewAndSubmitCutChit = ({
         if (firstOpenFound && firstPrevFound) {
           //If both have been found then we need to make sure that the next routing Type will always match the last.
 
-          // console.log(
-          //   "BOTH OPEN and PREVs found. last ACTION check =" + lastAction
-          // );
           if (isRoutingOpen(signature.signature.routingType)) {
             if (lastAction !== OPEN) {
               invalidConditionFound = true;
@@ -129,7 +124,6 @@ const ReviewAndSubmitCutChit = ({
 
       if (prevRoutingType === routingType) {
         routingIsPrevd = true;
-        // console.log("PREV match found");
       }
     });
 
@@ -151,11 +145,6 @@ const ReviewAndSubmitCutChit = ({
       let openRoutingType = currentRouting;
 
       for (const signature of signatures) {
-        // console.log(
-        //   "Checking to see if this is OPEN Routing: " +
-        //     signature.signature.routingType
-        // );
-
         if (isRoutingOpen(signature.signature.routingType)) {
           openRoutingType = signature.signature.routingType;
           break;
@@ -169,10 +158,7 @@ const ReviewAndSubmitCutChit = ({
   const handleClickOpen = () => {
     setPreviewOn(true);
 
-    // console.log(signatures);
-
     const openRouting = getFirstOpenRouting();
-    // console.log("Cut CHIT OPEN Routing:" + openRouting);
 
     setCutChitRouting(openRouting);
 
@@ -186,7 +172,6 @@ const ReviewAndSubmitCutChit = ({
 
   const handleCloseReviewSubmitPage = () => {
     setOpen(false);
-    // setPreviewOn(false);
   };
 
   const showExecuteButton = () => {
@@ -207,7 +192,7 @@ const ReviewAndSubmitCutChit = ({
     return (
       <>
         <Button
-          onClick={executeKickAndPrevSigns}
+          onClick={executeCutChit}
           disabled={disableExecuteButton}
           color="primary"
         >
@@ -286,12 +271,6 @@ const ReviewAndSubmitCutChit = ({
   };
 
   const showSummary = () => {
-    // console.log("Process=" + process)
-    // console.log("length=" + process.length)
-    // console.log("deficiency=" + deficiency)
-    // console.log("length=" + deficiency.length)
-    // console.log("changeReason=" + changeReason)
-    // console.log("length=" + changeReason.length)
 
     if (
       process.length === 0 ||
@@ -333,8 +312,6 @@ const ReviewAndSubmitCutChit = ({
           style={{ paddingLeft: "20px" }}
         >
           {prevRecord[0].record.routingTypeRaw}
-          {/* {prevRecord[0].record.key} -> {prevRecord[0].record.routingTypeRaw} */}
-          {/* {prevRecord[0].record.signatureID} */}
         </Typography>
       );
     });
@@ -342,52 +319,10 @@ const ReviewAndSubmitCutChit = ({
     return previewPrevDetails;
   };
 
-  const showOpenDetails = () => {
-    const previewDetails = [];
-
-    const numberOfOpenRecords = openRecords.length;
-
-    if (numberOfOpenRecords === 0) {
-      return null;
-    }
-
-    previewDetails.push(
-      <DialogContentText
-        style={{
-          paddingTop: "15px",
-          paddingBottom: "0px",
-          marginBottom: "0px"
-        }}
-      >
-        {numberOfOpenRecords} routings will become Open.
-      </DialogContentText>
-    );
-
-    openRecords.map((openRecord, index) => {
-      previewDetails.push(
-        <Typography
-          key={openRecord}
-          variant="body2"
-          style={{ paddingLeft: "20px" }}
-        >
-          {openRecord[0].record.operation}
-        </Typography>
-      );
-    });
-
-    return previewDetails;
-  };
-
   //Web Service call code goes here to execute kick and prev signs
-  const executeKickAndPrevSigns = () => {
+  const executeCutChit = () => {
+    // debugger
     setLoadingAction(true);
-
-    //Show Prev Records
-    // prevRecords.map((prevRecord, index) => {
-    //   console.log(
-    //     `PREV: ${prevRecord[0].record.signatureID} , ${prevRecord[0].record.xrefId} ,  ${prevRecord[0].record.xrefSeq},  ${prevRecord[0].record.routingTypeRaw}, ${prevRecord[0].record.dateTime} ${prevRecord[0].record.oqes}`
-    //   );
-    // });
 
     const cutChit = new CutChitSignService(
       xref,
@@ -405,10 +340,7 @@ const ReviewAndSubmitCutChit = ({
       setLoadingAction
     );
 
-    // cutChit.executeERSCutChit();
     cutChit.executeCPJCutChit();
-
-    setLoadingAction(false);
   };
 
   return (
@@ -422,7 +354,7 @@ const ReviewAndSubmitCutChit = ({
           aria-labelledby="form-dialog-title"
         >
           <DialogTitle id="form-dialog-title">
-            ... Executing Prev and Kick Signs for Admin Update
+            ... Executing Cut Chit 
           </DialogTitle>
           <DialogContent>
             <CircularProgress color="primary" />

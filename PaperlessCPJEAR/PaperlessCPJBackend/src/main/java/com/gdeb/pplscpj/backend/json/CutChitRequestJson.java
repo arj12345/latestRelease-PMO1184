@@ -9,12 +9,28 @@ public class CutChitRequestJson {
 	private String xrefSeq;
 	private String xrefId;
 	private String cutChitRouting; //This will be the routing that the new sequence will start with.
+	private String comment;
+	private String processCode;
+	private String processDescription;
+	private String deficiencyCode;
+	private String deficiencyDescription;
+	private String userDept;
+	private String userId;
+	private String userBadge;
 	
-	public CutChitRequestJson(String xrefId, String xrefSeq, String cutChitRouting, List<SignWithOqesRequestJson> signaturesWithOqesAndFillers) {
+	
+	public CutChitRequestJson(String xrefId, String xrefSeq, String cutChitRouting, List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge) {
 		this.xrefId = xrefId;
 		this.xrefSeq = xrefSeq;
 		this.cutChitRouting = cutChitRouting;
 		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
+		this.processCode = processCode;
+		this.processDescription = processDescription;
+		this.deficiencyCode = deficiencyCode;
+		this.deficiencyDescription = deficiencyDescription;
+		this.userDept = userDept;
+		this.userId = userId;
+		this.userBadge = userBadge;
 	}
 
 	public List<SignWithOqesRequestJson> getSignaturesWithOqesAndFillers() {
@@ -65,6 +81,70 @@ public class CutChitRequestJson {
 	 */
 	public void setCutChitRouting(String cutChitRouting) {
 		this.cutChitRouting = cutChitRouting;
+	}
+
+	public String getComment() {
+		return comment;
+	}
+
+	public void setComment(String comment) {
+		this.comment = comment;
+	}
+
+	public String getProcessCode() {
+		return processCode;
+	}
+
+	public void setProcessCode(String processCode) {
+		this.processCode = processCode;
+	}
+
+	public String getProcessDescription() {
+		return processDescription;
+	}
+
+	public void setProcessDescription(String processDescription) {
+		this.processDescription = processDescription;
+	}
+
+	public String getDeficiencyCode() {
+		return deficiencyCode;
+	}
+
+	public void setDeficiencyCode(String deficiencyCode) {
+		this.deficiencyCode = deficiencyCode;
+	}
+
+	public String getDeficiencyDescription() {
+		return deficiencyDescription;
+	}
+
+	public void setDeficiencyDescription(String deficiencyDescription) {
+		this.deficiencyDescription = deficiencyDescription;
+	}
+
+	public String getUserDept() {
+		return userDept;
+	}
+
+	public void setUserDept(String userDept) {
+		this.userDept = userDept;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public String getUserBadge() {
+		return userBadge;
+	}
+
+	public void setUserBadge(String userBadge) {
+		this.userBadge = userBadge;
 	}
 
 

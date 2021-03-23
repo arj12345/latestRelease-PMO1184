@@ -1,0 +1,346 @@
+import { Box, Divider, Grid, Typography, Container } from "@material-ui/core/";
+import Button from "@material-ui/core/Button";
+import Dialog from "@material-ui/core/Dialog";
+import DialogActions from "@material-ui/core/DialogActions";
+import DialogContent from "@material-ui/core/DialogContent";
+import DialogContentText from "@material-ui/core/DialogContentText";
+import DialogTitle from "@material-ui/core/DialogTitle";
+import { makeStyles } from "@material-ui/core/styles";
+import SupervisorAccount from "@material-ui/icons/SupervisorAccount";
+import ToggleButton from "@material-ui/lab/ToggleButton";
+import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
+import React, { useState } from "react";
+import RoutingsOQERow from "../routings/RoutingsOQERow";
+import AdminUpdateSignatures from "./AdminUpdateSignatures";
+import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitPrevsAndKicks";
+import ExpansionPanel from "@material-ui/core/ExpansionPanel";
+import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import ClosedCaption from "@material-ui/icons/ClosedCaption";
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import AUEditorialHelp from "./AUEditorialHelp";
+import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
+import InformationBySeq from "../xrefHistory/InformationBySeq";
+
+const useStyles = makeStyles(theme => ({
+  buttonColor: {
+    color: "#3498db !important"
+  },
+  root: {
+    "& .MuiTextField-root": {
+      margin: theme.spacing(1),
+      width: "1000px"
+    }
+  }
+}));
+
+const AdminUpdateUI = ({
+  xref,
+  xrefSequence,
+  processType,
+  currentRouting,
+  nextJob,
+  handleSubmit,
+  userInfo,
+  info,
+  comments,
+  weldProcedures
+}) => {
+  const classes = useStyles();
+  const [open, setOpen] = useState(false);
+  const [kickedRecords, setKickRecords] = React.useState([]);
+  const [prevRecords, setPrevRecords] = React.useState([]);
+
+  const [section, setSection] = React.useState(() => []);
+
+  const processDropDownList =
+    "1 - DESIGN, 2 - PLANNING, 3 - MATERIAL, 4 - MACHINING, 5 - WELD, 6 - RECORD ENTRY ERROR, 7 - FABRICATION ERROR, 8 - INSTALLATION ERROR, 9 - OTHER";
+
+  const deficiencyDropDownList =
+    "A - ACCESS, B - OFF LOCATION, C - ORIENTATION, D - FAIRNESS/ALIGNMENT, E- CLEARANCE, F - SEQUENCE, G - DISTORTION, H - SIZE, I - TOLERANCE, J - VIOLATE SOLD NDT, K - TEST FAILURE, L - LOST, M - DAMAGED, N - VENDOR/GFE, O - OTHER";
+
+  const changeReasonList = "";
+
+  const handleFormat = (event, newSection) => {
+    // console.log(newSection);
+    setSection(newSection);
+  };
+
+  const showSection = sectionName => {
+    if (section.includes(sectionName)) return true;
+
+    return false;
+  };
+
+  const getKickRecords = () => {
+    return kickedRecords;
+  };
+
+  const getPrevRecords = () => {
+    return prevRecords;
+  };
+
+  const updateRecordToPrev = rowData => {
+    const existingPrevRecord = prevRecords.filter(
+      prevRecord => prevRecord[0].record.key === rowData[0].record.key
+    );
+
+    //If a existing Kick Record already exists skip this part.
+    existingPrevRecord.length === 0
+      ? setPrevRecords([...prevRecords, rowData])
+      : null;
+  };
+
+  const updateRecordToKick = rowData => {
+    console.log("Existing Kick Record?=" + kickedRecords);
+
+    console.log("Kick Comments=" + rowData[0].cm);
+
+    const existingKickRecord = kickedRecords.filter(
+      kickRecord => kickRecord[0].record.key === rowData[0].record.key
+    );
+
+    //If a existing Kick Record already exists skip this part.
+    existingKickRecord.length === 0
+      ? setKickRecords([...kickedRecords, rowData])
+      : null;
+  };
+
+  const clearUnnecessaryRecords = rowData => {
+    //Remove or filter out this record if it is in the  prevs list
+    const updatedPrevList = prevRecords.filter(
+      prevRecord => prevRecord[0].record.key !== rowData[0].record.key
+    );
+
+    setPrevRecords(updatedPrevList);
+
+    //Remove or filter out this record if it is in the  kicks list
+    const updatedKickList = kickedRecords.filter(
+      kickRecord => kickRecord[0].record.key !== rowData[0].record.key
+    );
+
+    setKickRecords(updatedKickList);
+  };
+
+  const handleClickOpen = () => {
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    //If User chooses to exit Admin Update Dialog page then we need to reset all kick and prev selections back to empty
+    setKickRecords([]);
+    setPrevRecords([]);
+
+    setOpen(false);
+  };
+
+  return (
+    <>
+      <SupervisorAccount onClick={handleClickOpen} />
+
+      <Dialog
+        fullScreen
+        fullWidth={true}
+        maxWidth="xl"
+        open={open}
+        onClose={handleClose}
+        aria-labelledby="form-dialog-title"
+      >
+        <DialogTitle
+          style={{ font: "18px", color: "#6D80B6" }}
+          id="form-dialog-title"
+        >
+          <Typography variant="h5" align="center">
+            Welcome {userInfo.givenname} to ADMIN UPDATE EDITORIAL
+          </Typography>
+          <Typography variant="h6" align="center">
+            {xref} Sequence {xrefSequence}
+          </Typography>
+          <Typography variant="h6" align="center">
+            Current Routing: {currentRouting ? currentRouting : nextJob}
+          </Typography>
+
+          <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
+            <ExpansionPanelSummary
+              expandIcon={<ExpandMoreIcon />}
+            ></ExpansionPanelSummary>
+
+            <Container
+              maxWidth="md"
+              style={{
+                paddingTop: "10px",
+                paddingBottom: "10px",
+                marginTop: "5px",
+                borderStyle: "dotted"
+              }}
+            >
+              <Typography variant="h6" align="center">
+                <ToggleButtonGroup
+                  value={section}
+                  onChange={handleFormat}
+                  aria-label="text formatting"
+                  style={{
+                    // backgroundColor: "#dfe6e9",  //City Lights
+                    // borderStyle: "dotted"
+                    padding: "10px",
+                    marginBottom: "10px"
+                  }}
+                >
+                  <ToggleButton
+                    value="information"
+                    aria-label="information"
+                    style={{ padding: "5px" }}
+                  >
+                    Information
+                  </ToggleButton>
+                  <ToggleButton
+                    value="comments"
+                    aria-label="comments"
+                    style={{ padding: "5px" }}
+                  >
+                    Comments
+                  </ToggleButton>
+                  <ToggleButton
+                    value="weldProcedures"
+                    aria-label="weldProcedures"
+                    style={{ padding: "5px" }}
+                  >
+                    Weld Procedures
+                  </ToggleButton>
+                  <AUEditorialHelp />
+                </ToggleButtonGroup>
+              </Typography>
+
+              <Grid container spacing={3}>
+                <Grid item xs={6}>
+                  <CustomCPJDropDrown
+                    id={"AUE_PROCESS_DD"}
+                    title={"Process"}
+                    dropdownList={processDropDownList}
+                    maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                    disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                  />
+                </Grid>
+                <Grid item xs={6}>
+                  <CustomCPJDropDrown
+                    id={"AUE_DEFICIENCY_DD"}
+                    title={"Deficiency"}
+                    dropdownList={deficiencyDropDownList}
+                    maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                    disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <CustomCPJDropDrown
+                    id={"AUE_CHANGEREASON_DD"}
+                    title={"Enter reason for change"}
+                    // dropdownList={changeReasonList}
+                    maxNumberCharacters="40" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                    textFieldRows={2}
+                    disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                  />
+                </Grid>
+              </Grid>
+            </Container>
+          </ExpansionPanel>
+
+          <DialogActions>
+            <ReviewAndSubmitPrevsAndKicks
+              xref={xref}
+              xrefSequence={xrefSequence}
+              currentRouting={currentRouting}
+              kickedRecords={kickedRecords}
+              prevRecords={prevRecords}
+              handleClose={handleClose}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+            />
+            <Button
+              onClick={handleClose}
+              classes={{ root: classes.buttonColor }}
+            >
+              Exit
+            </Button>
+          </DialogActions>
+          <Divider style={{ font: "18px", color: "#6D80B6" }} />
+        </DialogTitle>
+        <DialogContent className={classes.root}>
+          <AdminUpdateSignatures
+            xref={xref}
+            xrefSequence={xrefSequence}
+            processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+            updateRecordToKick={updateRecordToKick}
+            updateRecordToPrev={updateRecordToPrev}
+            clearUnnecessaryRecords={clearUnnecessaryRecords}
+          />
+
+          {showSection("information")
+            ? [<InformationBySeq info={info} />]
+            : null}
+
+          {showSection("comments")
+            ? [
+                <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
+                  {comments ? `Comments (${comments.length})` : `Comments`}
+                </DialogContentText>,
+                <Divider style={{ font: "18px", color: "#6D80B6" }} />,
+                comments ? (
+                  <Grid container direction="row">
+                    <Box p={1}>
+                      {comments.map((comment, index) => (
+                        <DialogContentText
+                          key={index}
+                          style={{ font: "11px", color: "#000000" }}
+                        >
+                          <li>
+                            {comment.comment} (<b>{comment.name}</b> Seq:{" "}
+                            <b>{comment.sequence}</b> badge:{" "}
+                            <b>{comment.badge}</b> dept:
+                            <b>{comment.dept}</b> date: <b>{comment.date}</b>)
+                          </li>
+                        </DialogContentText>
+                      ))}
+                    </Box>
+                  </Grid>
+                ) : null
+              ]
+            : null}
+
+          {showSection("weldProcedures")
+            ? [
+                <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
+                  {weldProcedures
+                    ? `Weld Procedures (${weldProcedures.length})`
+                    : `Weld Procedures`}
+                </DialogContentText>,
+                <Divider style={{ font: "18px", color: "#6D80B6" }} />,
+                weldProcedures ? (
+                  <Grid container direction="row">
+                    <Box p={1}>
+                      {weldProcedures.map((wp, index) => (
+                        <DialogContentText
+                          key={index}
+                          style={{ font: "11px", color: "#000000" }}
+                        >
+                          <li>
+                            ACT: <b>{wp.wp_selected}</b> Tech. Sheet:{" "}
+                            <b>{wp.wp_tech_sht}</b> Rev: <b>{wp.wp_revision}</b>{" "}
+                            Electrode: <b>{wp.wp_consum}</b> Procedure:{" "}
+                            <b>{wp.wp_proc}</b> P1: <b>{wp.wp_pos1}</b> P2:{" "}
+                            <b>{wp.wp_pos2}</b> P3: <b>{wp.wp_pos3}</b> P4:{" "}
+                            <b>{wp.wp_pos4}</b> P5: <b>{wp.wp_pos5}</b> P6:{" "}
+                            <b>{wp.wp_pos6}</b> P7: <b>{wp.wp_pos7}</b>
+                          </li>
+                        </DialogContentText>
+                      ))}
+                    </Box>
+                  </Grid>
+                ) : null
+              ]
+            : null}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+export default AdminUpdateUI;

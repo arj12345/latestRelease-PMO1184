@@ -20,6 +20,8 @@ import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.OverallData;
+import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
+import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
@@ -31,6 +33,8 @@ public class ExecuteSignTransaction extends Transaction {
 
 	private byte[] content;
 	private String output;
+	
+	private static final String DO_NOT_CLEAR = "DO_NOT_CLEAR";
 
 	public ExecuteSignTransaction(EntityManager em, SessionContext sc, byte[] content) {
 		super(em, sc);
@@ -70,6 +74,7 @@ public class ExecuteSignTransaction extends Transaction {
 		List<SignatureOqeJson> oqeList = json.getRoutingOqeList();
 		List<FillerOqeJson> fillerList = json.getFillerOqeList();
 		String signType = routingSignature.getSignType();
+		String signDetails = json.getSignDetails();
 
 		BigDecimal changeNumber;
 
@@ -78,36 +83,51 @@ public class ExecuteSignTransaction extends Transaction {
 
 		String routingType = routingSignatureJpa.getRoutingType();
 		
-		//query authorization table and get list of appropriate user roles
+		boolean isSuperUser = checkForSuperUser();
 		
-//		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
-//		
-//		authQuery.setParameter("arg1", routingType);
-//		authQuery.setParameter("arg2", signType);
-//		
-//		List<String> resultList = authQuery.getResultList();
-//		
-//		String roles = "";
-//		
-//		if(resultList.size()>0) {
-//			roles = resultList.get(0);
-//		}
-//		
-//		String[] userRoles = roles.split(",");
-//		
-//		boolean doesUserHavePermission = false;
-//		for(String role : userRoles) {
-//			if(sc.isCallerInRole(role)) {
-//				doesUserHavePermission = true;
-//				System.out.println("User has permission to sign with role " + role);
-//				break;
-//			}
-//		}
-//		
-//		if(doesUserHavePermission == false) {
-//			throw new UserAuthException("User does not have permissions to sign off for the routing type: " + routingType);
-//		}
-
+		if(isSuperUser == false) {
+			//query authorization table and get list of appropriate user roles
+			
+			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3");
+			
+			authQuery.setParameter("arg1", routingType);
+			authQuery.setParameter("arg2", signType);
+			authQuery.setParameter("arg3", signDetails);
+			
+			List<String> resultList = authQuery.getResultList();
+			
+			String roles = "";
+			
+			if(resultList.size()>0) {
+				roles = resultList.get(0);
+			}
+			
+			String[] userRoles = roles.split(",");
+			
+			boolean doesUserHavePermission = false;
+			for(String role : userRoles) {
+				if(sc.isCallerInRole(role)) {
+					doesUserHavePermission = true;
+					System.out.println("User has permission to sign with role " + role);
+					break;
+				}
+			}
+			
+			//checking for userID
+			if(doesUserHavePermission == false) {
+				for(String role : userRoles) {
+					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+						doesUserHavePermission = true;
+						break;
+					}
+				}
+			}
+			
+			if(doesUserHavePermission == false) {
+				throw new UserAuthException("User does not have permissions to sign off for the routing type: " + routingType);
+			}
+		}
+		
 		routingSignatureJpa.setDateTime(new Timestamp(new Date().getTime()));
 		
 		/*
@@ -136,6 +156,10 @@ public class ExecuteSignTransaction extends Transaction {
 		checkForRequiredOqes(requiredRoutingStrings, oqeList);
 
 		em.persist(routingSignatureJpa);
+		
+		//The children table foreign key constraints to signatures table might not recognized unless we explicitly call flush to insert the record into table.  
+		//  This does not mean that the transaction will commit so if anything fails within the transaction everything will still gracefully roll back.
+		em.flush();
 
 		for (SignatureOqeJson oqe : oqeList) {
 			JsonElement signatureOqeElement = Chason.convert(oqe);
@@ -154,8 +178,15 @@ public class ExecuteSignTransaction extends Transaction {
 				em.persist(fillerOqeJpa);
 			}
 		}
-
-		String nextRouting = getNextRouting(routingType, processType, signType, condition);
+		
+		//Special Case for WELD INT OR FINAL Kicks where we need to use "NONE" even though the condition is passed in as DO_NOT_CLEAR
+		String nextRouting = "";
+		
+		if(condition.equals(DO_NOT_CLEAR)) {
+			nextRouting = getNextRouting(routingType, processType, signType, "NONE");
+		}else {
+			nextRouting = getNextRouting(routingType, processType, signType, condition);
+		}
 
 		System.out.println("Current Routing: " + routingType + " Going to Next Routing: " + nextRouting);
 
@@ -165,6 +196,8 @@ public class ExecuteSignTransaction extends Transaction {
 		insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 				routingSignatureJpa.getUsername(), processType, routingType, jointNumber, hull, nextRouting,
 				routingSignatureJpa.getDateTime());
+		
+		insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(), signType);
 
 		updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
 				routingType, nextRouting, routingSignatureJpa.getSignType());
@@ -174,6 +207,14 @@ public class ExecuteSignTransaction extends Transaction {
 		if (correctiveSign) {
 			playThroughToNextRouting(adminUpdateAllPrevsAndKicks, nextRouting, routingSignatureJpa, processType,
 					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq());
+		}
+		
+		
+		//If this sign is a CPJ regular kick sign then a query is needed to get all the existing signatures or prevs for the routing that is being kicked
+		//This should match with the NextRouting on a kick.  e.g.  PRE-TACK INSP kick will go to nextRouting FIT.  valid FIT signs or prevs will then marked and updated 
+		//with Kick flag.  For P2 joints a special case is required during WELD INT OR FINAL kicked signatures where we leave everything alone using the DO_NOT_CLEAR condition flag.
+		if(signType.equals("K")  && !condition.equals(DO_NOT_CLEAR)) {
+			setSignaturesToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
 		}
 
 		em.flush();
@@ -185,60 +226,101 @@ public class ExecuteSignTransaction extends Transaction {
 		output = nextRouting;
 	}
 
+	private boolean checkForSuperUser() {
+		boolean isSuperUser = false;
+		
+		//query authorization table and get list of appropriate user roles
+		
+		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
+		
+		authQuery.setParameter("arg1", "SUPERUSER");
+		authQuery.setParameter("arg2", "SUPERUSER");
+		
+		List<String> resultList = authQuery.getResultList();
+		
+		String roles = "";
+		
+		if(resultList.size()>0) {
+			roles = resultList.get(0);
+		}
+		
+		String[] userRoles = roles.split(",");
+		
+		//checking for super user role
+		for(String role : userRoles) {
+			if(sc.isCallerInRole(role)) {
+				isSuperUser = true;
+				break;
+			}
+		}
+		
+		//checking for userID
+		if(isSuperUser == false) {
+			for(String role : userRoles) {
+				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+					isSuperUser = true;
+					break;
+				}
+			}
+		}
+		
+		return isSuperUser;
+	}
+	
+	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, String username, String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime, String signType) {
+		Query queryForXref = em.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
+		
+		queryForXref.setParameter("arg1", xref);
+		queryForXref.setParameter("arg2", sequence);
+		
+		List<OverallXrefSeqData> overallDataList = queryForXref.getResultList();
+		
+		OverallXrefSeqData existingRecord = null;
+		
+		OverallXrefSeqData overallSeqDataJpa = new OverallXrefSeqData();
+		
+		OverallXrefSeqDataPK overallSeqDataPK = new OverallXrefSeqDataPK();
+		
+		overallSeqDataPK.setXrefId(xref);
+		overallSeqDataPK.setXrefSeq(sequence);
+		overallSeqDataJpa.setId(overallSeqDataPK);
+		overallSeqDataJpa.setCurrentRouting(nextRouting);
+		overallSeqDataJpa.setDeficiencyCode(null);
+		overallSeqDataJpa.setDeficiencyDescription(null);
+		overallSeqDataJpa.setEventType(signType);
+		overallSeqDataJpa.setHull(hull);
+		overallSeqDataJpa.setJointNo(jointNumber);
+		overallSeqDataJpa.setLastModifiedUser(username);
+		overallSeqDataJpa.setModifiedTime(dateTime);
+		overallSeqDataJpa.setOtherDescription(null);
+		overallSeqDataJpa.setProcessCode(null);
+		overallSeqDataJpa.setProcessDescription(null);
+		overallSeqDataJpa.setProcessType(processType);
+		overallSeqDataJpa.setStatus("O");
+		
+		// if the xref already exists in the table, we need to update the record
+		if(overallDataList.size()>0) {
+			existingRecord = overallDataList.get(0);
+			
+			if(existingRecord != null) {
+				overallSeqDataJpa.setCreatedTime(existingRecord.getCreatedTime()); //getting these values off the existing record so that when we merge the records they are not set to null
+				overallSeqDataJpa.setIssuedTime(existingRecord.getIssuedTime());
+			}
+			
+			em.merge(overallSeqDataJpa);
+		}
+		// if the xref does not yet exist, we need to insert it into the table
+		else {
+			em.persist(overallSeqDataJpa);
+		}
+	}
+	
 	private void playThroughToNextRouting(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks, String nextRouting,
 			RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull,
 			BigDecimal changeNumber, String xrefId, String xrefSeq) {
 		// play through each prev or regular sign until it hits the first kick or there
 		// are no more valid signatures
 		boolean playThrough = true;
-
-		// If the routing we are looking at is WELD INT OR FINAL we will need to stop on
-		// Pending Kicks within the layers and end the play through. If we hit a valid
-		// good sign (S or P) that indicates
-		// to that it is final layer answered as "Yes" then we will getNextRouting which
-		// should be FINAL NDT
-//		if (nextRouting.equals("WELD INT OR FINAL")) {
-//			for (AdminUpdateRecordJson record : adminUpdateAllPrevsAndKicks) {
-//
-//				System.out.println("\nAnalyzing a possible Play Through Kick/Prev/Reg. Signature: "
-//						+ record.getRoutingType() + " - " + record.getSignType() + " - " + record.getId()
-//						+ " condition: " + record.getCondition());
-//
-//				if (record.getRoutingType().equals(nextRouting)) {
-//					// If the play thru has already started and we find a admin update kick
-//					// then we need to stop any further play thru's and
-//					// finish up this transaction.
-//					if (record.getSignType().equals("K")) {
-//						System.out.println("A Admin Update Editorial Kick record was found.  Stop the play through.");
-//						playThrough = false; // end the play through and while loop
-////					break;
-//					}
-////					else if (record.getSignType().equals("P") || record.getSignType().equals("S")  && record.getIsFinalLayer = true) {
-////
-////						nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "NONE");
-////						System.out.println(
-////								"A Valid Signature Record (Reg. Sign or AU Prev) was found.  Play through this routing and go to next routing = "
-////										+ nextRouting);
-////
-////						clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), record.getRoutingType());
-////
-////						insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(),
-////								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
-////								record.getRoutingType(), jointNumber, hull, nextRouting,
-////								routingSignatureJpa.getDateTime());
-////
-////						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
-////								processType, record.getRoutingType(), nextRouting, "S");
-////
-//////					return nextRouting;
-////
-////					}
-//				} else {
-//					System.out.println("Next Routing " + nextRouting + " and current analyzed routing "
-//							+ record.getRoutingType() + " do not match, go to next play through routing.");
-//				}
-//			}
-//		}
 
 		while (playThrough) {
 			for (AdminUpdateRecordJson record : adminUpdateAllPrevsAndKicks) {
@@ -269,6 +351,8 @@ public class ExecuteSignTransaction extends Transaction {
 								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
 								record.getRoutingType(), jointNumber, hull, nextRouting,
 								routingSignatureJpa.getDateTime());
+						
+						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(), record.getSignType());
 
 						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 								processType, record.getRoutingType(), nextRouting, "S");
@@ -342,6 +426,8 @@ public class ExecuteSignTransaction extends Transaction {
 								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
 								record.getRoutingType(), jointNumber, hull, nextRouting,
 								routingSignatureJpa.getDateTime());
+						
+						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(), record.getSignType());
 
 						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 								processType, record.getRoutingType(), nextRouting, "S");
@@ -480,25 +566,6 @@ public class ExecuteSignTransaction extends Transaction {
 		output = Chason.toString(response.generateJson());
 	}
 	
-//	private Long getRoutingSignaturesNextValue() {
-//		
-////		select pplscpj.routing_signatures_id.nextVal from DUAL;
-////		select pplscpj.routing_signatures_id.currVal from DUAL;
-////		Query q = em.createNativeQuery("SELECT OWL.ASSIGNMENT_SEQ.NEXTVAL FROM DUAL");
-//
-//		
-//		Query q = em.createNativeQuery("select pplscpj.routing_signatures_id.nextVal from DUAL");
-//
-////		List queryResults = nextValQuery.getResultList();
-//
-////		long routingSignaturesSequenceNextValue = (long) queryResults.get(0);
-//		
-//		System.out.println("Signatures Sequene Next Value: " + ((BigDecimal)q.getSingleResult()).longValue());
-//
-//		return ((BigDecimal)q.getSingleResult()).longValue();
-////		return routingSignaturesSequenceNextValue;
-//	}
-
 	private Integer determineChangeNumberForSignature(String xref) {
 		Integer changeNumber = 1;
 
@@ -680,8 +747,9 @@ public class ExecuteSignTransaction extends Transaction {
 		em.merge(currentRouting);
 
 		// If we are signing for FINAL NDT we do not need to update the next routing
-		// since there isn't one
-		if (!routingType.equals("FINAL NDT")) {
+		// since there isn't one.  The exception is if we are kicking the FINAL NDT for P2.  In this case 
+		// we go to UNSAT CORRECTED routing
+		if (!routingType.equals("FINAL NDT") || (routingType.equals("FINAL NDT") && signType.equals("K"))) {
 			Query queryForNextRouting = em.createQuery(
 					"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
 
@@ -706,6 +774,25 @@ public class ExecuteSignTransaction extends Transaction {
 			nextRouting.setActivated("Y");
 
 			em.merge(nextRouting);
+		}
+
+	}
+	
+	private void setSignaturesToKick(String xref, String sequence, String routingToBeKicked) {
+
+		Query q = em.createQuery(
+				"select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P')");
+
+		q.setParameter("arg1", xref);
+		q.setParameter("arg2", sequence);
+		q.setParameter("arg3", routingToBeKicked);
+
+		List<RoutingSignature> signaturesToBeKicked = q.getResultList();
+		
+		for(RoutingSignature signature : signaturesToBeKicked) {
+			signature.setKicked("K");
+			signature.setModifiedTime(new Timestamp(new Date().getTime()));
+			em.merge(signature);
 		}
 
 	}

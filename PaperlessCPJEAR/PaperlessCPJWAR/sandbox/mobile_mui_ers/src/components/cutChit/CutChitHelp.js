@@ -52,7 +52,7 @@ const CutChitHelp = () => {
             <Close />
           </IconButton>
         </DialogActions>
-        <Box component="span" m={2}>
+        <Box component="span" m={2} style={{color: "#5F5F5F"}}>
           <Typography variant="h6" align="left">
             1. Review ERS Comments, Tech-Pub-278 and Weld Procedures.
           </Typography>

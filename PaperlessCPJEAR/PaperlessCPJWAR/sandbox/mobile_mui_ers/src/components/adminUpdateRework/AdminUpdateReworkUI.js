@@ -16,10 +16,11 @@ import ReviewAndSubmitPrevsAndKicksRework from "./ReviewAndSubmitPrevsAndKicksRe
 import notify, { ERROR } from "../alerts/notifier";
 import TextField from "@material-ui/core/TextField";
 import RoutingsSummary from "../routings/RoutingsSummary";
-import CutChitDropDown from "../cutChit/CutChitDropDown";
+import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import InformationBySeq from "../xrefHistory/InformationBySeq";
 import axios from "axios";
 import {MOBILE_ERS_BASE} from "../../Constants";
 
@@ -86,8 +87,8 @@ const deficiencyDropDownList =
 
 const changeReasonList = "Deprogress Joint, Other";
 
-console.log(routingsSummary)
-console.log("TEST")
+// console.log(routingsSummary)
+// console.log("TEST")
 //     console.log(prevRecords)
 //     console.log(openRecord)
 // Use effect with its second parameter being [] acts the same as componentDidMount in class components
@@ -108,8 +109,17 @@ useEffect(() => {
   const loadWebServiceCall = url => {
     const wsURL = `${MOBILE_ERS_BASE}/${url}`;
 
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
     axios
-      .get(wsURL)
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(response => {
         console.log(response)
         console.log(response.data.data)
@@ -376,25 +386,25 @@ useEffect(() => {
 
           <Grid container spacing={3}>
                   <Grid item xs={6}>
-                    <CutChitDropDown
+                    <CustomCPJDropDrown
                       id={"AUR_PROCESS_DD"}
                       title={"Process"}
                       dropdownList={processDropDownList}
                       maxNumberCharacters="10" 
-                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                      disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                     />
                   </Grid>
                   <Grid item xs={6}>
-                    <CutChitDropDown
+                    <CustomCPJDropDrown
                       id={"AUR_DEFICIENCY_DD"}
                       title={"Deficiency"}
                       dropdownList={deficiencyDropDownList}
                       maxNumberCharacters="10" 
-                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                      disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                     />
                   </Grid>
                   <Grid item xs={12}>
-                    <CutChitDropDown
+                    <CustomCPJDropDrown
                       id={"AUR_CHANGEREASON_DD"}
                       title={"Enter reason for change"}
                       maxNumberCharacters="40" 
@@ -408,8 +418,7 @@ useEffect(() => {
           <DialogActions>
             <ReviewAndSubmitPrevsAndKicksRework
               xref={xref}
-              // getKickRecords={getKickRecords}
-              // getPrevRecords={getPrevRecords}
+              xrefSequence={xrefSequence}
               kickedRecords={kickedRecords}
               prevRecords={prevRecords}
               handleClose={handleClose}
@@ -514,353 +523,8 @@ useEffect(() => {
 <additionalReq/> */}
 
           {showSection("information")
-            ? [
-                <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
-                  Information
-                </DialogContentText>,
-                <Divider style={{ font: "18px", color: "#6D80B6" }} />,
-                info ? (
-                  <Grid container spacing={1}>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Lead Trade"}
-                        label={"Lead Trade"}
-                        labelData={info.leadTrade}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Work Order"}
-                        label={"Work Order"}
-                        labelData={info.order}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Parent Part"}
-                        label={"Parent Part"}
-                        labelData={info.parentPart}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"System Type"}
-                        label={"System Type"}
-                        labelData={info.systemType}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Quantity"}
-                        label={"Quantity"}
-                        labelData={info.quantity}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Joint Design"}
-                        label={"Joint Design"}
-                        labelData={info.jointDesignation}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Weld Spec"}
-                        label={"Weld Spec"}
-                        labelData={info.weldSpec}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Secondary ID"}
-                        label={"Secondary ID"}
-                        labelData={info.secondaryId}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Secondary ID Ext."}
-                        label={"Secondary ID Ext."}
-                        labelData={info.secondaryIdExt}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"NCC/NON"}
-                        label={"NCC/NON"}
-                        labelData={info.nqcnon}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Subsafe"}
-                        label={"Subsafe"}
-                        labelData={info.subSafe}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"DSS-SOC"}
-                        label={"DSS-SOC"}
-                        labelData={info.dsssoc}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Part 1"}
-                        label={"Part 1"}
-                        labelData={info.part1}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Part 2"}
-                        label={"Part 2"}
-                        labelData={info.part2}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"Part 3"}
-                        label={"Part 3"}
-                        labelData={info.part3}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"IC1"}
-                        label={"IC1"}
-                        labelData={info.ic1}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"IC2"}
-                        label={"IC2"}
-                        labelData={info.ic2}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"ER 1"}
-                        label={"ER 1"}
-                        labelData={info.er1}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"ER 2"}
-                        label={"ER 2"}
-                        labelData={info.er2}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"ER 3"}
-                        label={"ER 3"}
-                        labelData={info.er3}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"ER4"}
-                        label={"ER4"}
-                        labelData={info.er4}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"FR-1"}
-                        label={"FR-1"}
-                        labelData={info.fr1}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"FR-2"}
-                        label={"FR-2"}
-                        labelData={info.fr2}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"LOC"}
-                        label={"LOC"}
-                        labelData={info.loc}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"SHEET"}
-                        label={"SHEET"}
-                        labelData={info.sheet}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"ZONE"}
-                        label={"ZONE"}
-                        labelData={info.zone}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"FILLET 1"}
-                        label={"FILLET 1"}
-                        labelData={info.fillet1}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"FILLET 2"}
-                        label={"FILLET 2"}
-                        labelData={info.fillet2}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"GRIND FLUSH"}
-                        label={"GRIND FLUSH"}
-                        labelData={info.grindFlush}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"VT ROOT"}
-                        label={"VT ROOT"}
-                        labelData={info.vtroot}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"VT FINAL"}
-                        label={"VT FINAL"}
-                        labelData={info.vtfinal}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"MT ROOT"}
-                        label={"MT ROOT"}
-                        labelData={info.mtroot}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"MTFINAL"}
-                        label={"MTFINAL"}
-                        labelData={info.mtfinal}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"MT DELAY"}
-                        label={"MT DELAY"}
-                        labelData={info.mtdelay}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"5X ROOT"}
-                        label={"5X ROOT"}
-                        labelData={info.fiveXroot}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"5X FINAL"}
-                        label={"5X FINAL"}
-                        labelData={info.fiveXfinal}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"PT ROOT"}
-                        label={"PT ROOT"}
-                        labelData={info.ptroot}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"PT FINAL"}
-                        label={"PT FINAL"}
-                        labelData={info.ptfinal}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"UT"}
-                        label={"UT"}
-                        labelData={info.ut}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"RT"}
-                        label={"RT"}
-                        labelData={info.rt}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"JSI REMARKS 1"}
-                        label={"JSI REMARKS 1"}
-                        labelData={info.jsiRemarks1}
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"JSI REMARKS 2"}
-                        label={"JSI REMARKS 2"}
-                        labelData={info.jsiRemarks2}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={2}>
-                      <RoutingsOQERow
-                        key={"JSI REMARKS 3"}
-                        label={"JSI REMARKS 3"}
-                        labelData={info.jsiRemarks3}
-                        true
-                      />
-                    </Grid>
-                    <Grid item xs={12}>
-                      <RoutingsOQERow
-                        key={"ADDITIONAL REQUIREMENTS"}
-                        label={"ADDITIONAL REQUIREMENTS"}
-                        labelData={info.additionalReq}
-                        true
-                      />
-                    </Grid>
-                  </Grid>
-                ) : null
-              ]
-            : null}
+              ? [<InformationBySeq info={info}/>]
+              : null}
 
           {showSection("comments")
             ? [

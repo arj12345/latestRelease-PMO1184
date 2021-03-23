@@ -12,6 +12,7 @@ import ERSAlerts from "../components/alerts/ERSAlerts";
 import Comments from "../components/comments/Comments";
 import AdminSpeedDial from "../components/customShared/AdminSpeedDial";
 import Information from "../components/importantInfo/Information";
+import InformationCPJ from "../components/importantInfo/InformationCPJ";
 import Signatures from "../components/routings/Signatures";
 import MechBCI from "../components/mechBCI/MechBCI";
 import Routings from "../components/routings/Routings";
@@ -24,10 +25,8 @@ import PrintPDFReport from "../components/pdfReports/PrintPDFReport";
 import HistoryPreviousSequences from "../components/xrefHistory/HistoryPreviousSequences";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
-import NewsAlerts from "../components/importantInfo/NewsAlerts";
-import { P2, P2_FINAL_NDT } from "../Constants";
+import { P2, P2_FINAL_NDT, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
 import notify, { ERROR } from "../components/alerts/notifier";
-
 
 export default function Dashboard({ xref, propsData, handleSubmit }) {
   // console.log(propsData);
@@ -43,7 +42,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
   const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
 
-  if (!xref && !propsData.xrefLoading && !propsData.pplsLoading) {
+  if (!xref && !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails) {
     // alert("XREF Reload: " + xrefReload)
     history.push("/Mobile_ERS");
   }
@@ -54,11 +53,9 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   }, []);
 
   const notWorkActivitySignAuthorized = () => {
-
     //For P2 this validation is only needed for FINAL NDT routing
     if (propsData.currentRoutingCPJ === P2_FINAL_NDT) {
       if (propsData.workActivityQuals) {
-
         const waq = propsData.workActivityQuals;
         //First check if this user does not exist in the PQS DB.
         const badge = waq.isqualifiedoutput
@@ -85,7 +82,10 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
     if (notWorkActivitySignAuthorized()) {
-      notify("You are not work activity authorized. Verify PQS DB account.", ERROR)
+      notify(
+        "You are not work activity authorized. Verify PQS DB account.",
+        ERROR
+      );
     } else {
       setOpenSignDrawer(!drawerState); //toggle
     }
@@ -102,6 +102,17 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
         </Container>
       </>
     );
+  }
+
+  function getCPJStatus() {
+    // debugger
+    let cpjStatus = ""
+    if (propsData.Info) {
+      if (propsData.Info.cpjStatus !== undefined /*&& propsData.Info.cpjStatus !== null*/) {
+        cpjStatus = propsData.Info.cpjStatus
+      }
+    }
+    return cpjStatus.trim()
   }
 
   return (
@@ -127,7 +138,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
             currentWeldLayer={propsData.currentWeldLayer}
             processType={propsData.cpjJoint}
           />
-          {!propsData.xrefLoading && !propsData.pplsLoading ? (
+          {!propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails ? (
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
             <Container
               display="flex"
@@ -161,18 +172,15 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
                 </Grid>
               </Grid>
               <div ref={infoRef}>
-                <Information
-                  Info={propsData.Info}
-                  ExtraInfo={propsData.extraDetails}
-                  ebGatherAllData={propsData.ebGatherAllData}
-                />
+                {propsData.cpjJoint === P2 ? (
+                  <InformationCPJ infoPlusCPJ={propsData.extraDetails} />
+                ) : (
+                    <Information Info={propsData.Info} />
+                  )}
               </div>
               <div ref={routingsRef}>
                 <Routings routings={propsData.routings} />
               </div>
-              {/* <div ref={routingsRef}>
-                <TablePage1/>
-              </div> */}
               <div ref={commentsRef}>
                 <Comments
                   comments={propsData.comments}
@@ -227,6 +235,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
                   currentRoutingCPJ={propsData.currentRoutingCPJ}
                   cpjSignatures={propsData.cpjSignatures}
                   isJointButtWeld={propsData.isJointButtWeld}
+                  isCPJSuperUser={propsData.isCPJSuperUser}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}
@@ -234,28 +243,34 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
           ) : null}
         </Toolbar>
 
-        {!propsData.oqeLoading && !propsData.xrefLoading ? (
-          <SignFAB
-            openCloseSignDrawer={openCloseSignDrawer}
-            currentRoutingCPJ={propsData.currentRoutingCPJ}
-          />
-        ) : null}
+        {!propsData.oqeLoading &&
+          !propsData.xrefLoading &&
+          propsData.extraDetails &&
+          propsData.nextJob !== JFP2 &&
+          getCPJStatus() !== "SOLD" &&
+          getCPJStatus() !== INITIAL_CPJ_ROUTING
+          ? (
+            <SignFAB
+              openCloseSignDrawer={openCloseSignDrawer}
+              currentRoutingCPJ={propsData.currentRoutingCPJ}
+            />
+          ) : null}
 
-        {!propsData.oqeLoading && !propsData.xrefLoading ? (
-          <PrintPDFReport
-            allJSONData={propsData}
-          />
-        ) : null}
+        {!propsData.oqeLoading &&
+          !propsData.xrefLoading &&
+          propsData.extraDetails  &&
+          propsData.cpjJoint === P2 ? (
+            <PrintPDFReport allJSONData={propsData} />
+          ) : null}
 
-        {!propsData.oqeLoading && !propsData.xrefLoading ? (
-          <HistoryPreviousSequences
-            allJSONData={propsData}
-          />
+        {!propsData.oqeLoading && !propsData.xrefLoading && propsData.extraDetails ? (
+          <HistoryPreviousSequences allJSONData={propsData} />
         ) : null}
 
         {!propsData.oqeLoading &&
           !propsData.xrefLoading &&
-          propsData.userInfo ? (
+          propsData.extraDetails &&
+          propsData.cpjJoint === P2 ? (
             <AdminSpeedDial
               xref={propsData.xref}
               xrefSequence={propsData.sequence}
@@ -267,7 +282,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               userInfo={propsData.userInfo}
               handleSubmit={handleSubmit}
               currentRoutingCPJ={propsData.currentRoutingCPJ}
-              info={propsData.Info}
+              info={propsData.extraDetails}
               comments={propsData.comments}
               weldProcedures={propsData.weldProcedures}
               ebGatherAllData={propsData.ebGatherAllData}

@@ -13,8 +13,9 @@ public class SignWithOqesRequestJson {
 	private List<SignatureOqeJson> routingOqeList;
 	private List<FillerOqeJson> fillerOqeList;
 	private List<AdminUpdateRecordJson> adminUpdatePrevsList;
+	private String signDetails;
 	
-	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String processType, long originalSignatureId, String condition, String jointNumber, String hull, List<FillerOqeJson> fillerOqeList, List<AdminUpdateRecordJson> adminUpdatePrevsList) {
+	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String processType, long originalSignatureId, String condition, String jointNumber, String hull, List<FillerOqeJson> fillerOqeList, List<AdminUpdateRecordJson> adminUpdatePrevsList, String signDetails) {
 
 		this.processType = processType;
 		this.originalSignatureId = originalSignatureId;
@@ -25,6 +26,7 @@ public class SignWithOqesRequestJson {
 		this.setRoutingOqeList(routingOqeList);
 		this.setFillerOqeList(fillerOqeList);
 		this.setAdminUpdatePrevsList(adminUpdatePrevsList);
+		this.signDetails = signDetails;
 	}
 
 	public RoutingSignatureJson getRoutingSignatureRecord() {
@@ -97,6 +99,14 @@ public class SignWithOqesRequestJson {
 
 	public void setAdminUpdatePrevsList(List<AdminUpdateRecordJson> adminUpdatePrevsList) {
 		this.adminUpdatePrevsList = adminUpdatePrevsList;
+	}
+
+	public String getSignDetails() {
+		return signDetails;
+	}
+
+	public void setSignDetails(String signDetails) {
+		this.signDetails = signDetails;
 	}
 	
 }

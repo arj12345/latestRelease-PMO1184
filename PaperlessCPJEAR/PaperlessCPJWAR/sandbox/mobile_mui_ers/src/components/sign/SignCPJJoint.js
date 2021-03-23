@@ -1,6 +1,9 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import WarningOverride from "../alerts/WarningOverride";
+import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
+
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -31,6 +34,95 @@ const getSignAction = signatureType => {
   }
 };
 
+function getWeldProcedureValue(weldProcedure, weldProcedureName) {
+  let weldProcedureValue = undefined
+  if (weldProcedureName === "sql_org_valu") {
+    weldProcedureValue = weldProcedure.sql_org_valu
+  }
+  else if (weldProcedureName === "Consumable Insert Material Type") {
+    weldProcedureValue = weldProcedure.wp_consum
+  }
+  else if (weldProcedureName === "pos1") {
+    weldProcedureValue = weldProcedure.wp_pos1
+  }
+  else if (weldProcedureName === "pos2") {
+    weldProcedureValue = weldProcedure.wp_pos2
+  }
+  else if (weldProcedureName === "pos3") {
+    weldProcedureValue = weldProcedure.wp_pos3
+  }
+  else if (weldProcedureName === "pos4") {
+    weldProcedureValue = weldProcedure.wp_pos4
+  }
+  else if (weldProcedureName === "pos5") {
+    weldProcedureValue = weldProcedure.wp_pos5
+  }
+  else if (weldProcedureName === "pos6") {
+    weldProcedureValue = weldProcedure.wp_pos6
+  }
+  else if (weldProcedureName === "prev_sel") {
+    weldProcedureValue = weldProcedure.wp_prev_sel
+  }
+  else if (weldProcedureName === "proc") {
+    weldProcedureValue = weldProcedure.wp_proc
+  }
+  else if (weldProcedureName === "Technique Sheet Rev") {
+    weldProcedureValue = weldProcedure.wp_revision
+  }
+  else if (weldProcedureName === "selected") {
+    weldProcedureValue = weldProcedure.wp_selected
+  }
+  else if (weldProcedureName === "Technique Sheet") {
+    weldProcedureValue = weldProcedure.wp_tech_sht
+  }
+  return weldProcedureValue.trim()
+}
+
+function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, errorMessages) {
+  let weldProcedureCheck1 = false
+  let weldProcedureCheck2 = true
+
+  for (let i = 0; i < weldProcedures.length; i++) {
+    let selected = undefined
+    let weldProcedureValidation1 = undefined
+    let weldProcedureValidation2 = undefined
+    if (selectedOnly) {
+      selected = getWeldProcedureValue(weldProcedures[i], "selected")
+    }
+    if (weldProcedureName1 !== "") {
+      weldProcedureValidation1 = getWeldProcedureValue(weldProcedures[i], weldProcedureName1)
+    }
+    if (weldProcedureName2 !== "") {
+      weldProcedureValidation2 = getWeldProcedureValue(weldProcedures[i], weldProcedureName2)
+      weldProcedureCheck2 = false
+    }
+    debugger
+    //if selectedOnly check the values that indication selection
+    //if not selected will be undefined and the check will procede
+    if (selected === undefined) {
+      if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
+        weldProcedureCheck1 = true
+        if (weldProcedureValidation2 !== undefined) {
+          if (weldProcedureValidation2.trim() === weldProcedureValue2.trim()) {
+            weldProcedureCheck2 = true
+            break
+          }
+        }
+      }
+    }
+  }
+
+  if (!weldProcedureCheck1) {
+    errorMessages.current.push(weldProcedureName1 + " is invalid")
+  }
+  if (!weldProcedureCheck2) {
+    errorMessages.current.push(weldProcedureName2 + " is invalid")
+  }
+
+}
+
+
+
 export default class SignCPJJoint {
   constructor(
     xrefId,
@@ -44,12 +136,22 @@ export default class SignCPJJoint {
     subRoute,
     comment,
     userInfo,
+    isCPJSuperUser,
     cpjSignOQEData,
     cpjFillerData,
     allAdminUpdatePendingRecords,
     handleSubmit,
+    openCloseSignDrawer,
     isJointButtWeld,
-    weldProcedures
+    weldProcedures,
+    errorMessages,
+    warningMessages,
+    setSuperuserStop,
+    openOverride,
+    setOpenOverride,
+    continueWithErrors,
+    setContinueWithErrors,
+    signDetails
   ) {
     // console.log(cpjSignOQEData);
 
@@ -65,17 +167,60 @@ export default class SignCPJJoint {
     this.subRoute = subRoute;
     this.comment = comment;
     this.userID = userInfo.userid;
+    this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
-    this.cpjSignOQEData = cpjSignOQEData;
+    this.cpjSignOQEData = cpjSignOQEData ? cpjSignOQEData : [];
     this.cpjFillerData = cpjFillerData;
     this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
+    this.openCloseSignDrawer = openCloseSignDrawer;
     this.isJointButtWeld = isJointButtWeld;
-    this.weldProcedures = weldProcedures;
+    this.weldProcedures = weldProcedures ? weldProcedures : [];
+    this.errorMessages = errorMessages ? errorMessages : [];
+    this.warningMessages = warningMessages ? warningMessages : [];
+    this.setSuperuserStop = setSuperuserStop
+    this.openOverride = openOverride
+    this.setOpenOverride = setOpenOverride
+    this.continueWithErrors = continueWithErrors
+    this.setContinueWithErrors = setContinueWithErrors
+    this.signDetails = signDetails
   }
+
   executeSign() {
+    // debugger
+    //if tech sheet required
+
+    let techSheetValue = undefined
+    let techSheetRevValue = undefined
+    let fillerMaterialValue = undefined
+    for (let i = 0; i < this.cpjSignOQEData.length; i++) {
+      const data = this.cpjSignOQEData[i]
+      if (data.id.name === "TECH_SHEET") {
+        techSheetValue = data.value
+      }
+      if (data.id.name === "TECH_SHEET_REV") {
+        techSheetRevValue = data.value
+      }
+      if (data.id.name === "FILLER_MATERIAL_TYPE") {
+        fillerMaterialValue = data.value
+      }
+    }
+
+    const selectedOnly = false
+
+
+
+    if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
+      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, selectedOnly, this.errorMessages)
+    }
+    if (fillerMaterialValue !== undefined) {
+      validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
+    }
+
+
     //This check is only required when the Joint is a Butt Weld
     if (this.isJointButtWeld) {
+      console.log("This is a butt weld")
       //Now get a list of FILLER TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
       const userEnteredFillerTypes = this.getFillerTypeOQEs(
         this.cpjSignOQEData
@@ -89,16 +234,31 @@ export default class SignCPJJoint {
           this.weldProcedures,
           userEnteredFillerTypes
         );
-      } else {
-        //Valid P2 Butt Weld Joint but the routing does not have any FILLER MATERIAL TYPE OQES to validate against.
-        // Still need to sign this routing.
-        this.executeSignValidated();
-      }
-    } else {
-      //Regular sign without extra validation for Consumable Insert
+      } //else {
+      //Valid P2 Butt Weld Joint but the routing does not have any FILLER MATERIAL TYPE OQES to validate against.
+      // Still need to sign this routing.
+      //this.executeSignValidated();
+      //}
+    }
+    //else {
+    //Regular sign without extra validation for Consumable Insert
+    //this.executeSignValidated();
+    //}
+
+    console.log("ERRORS CURRENT " + this.errorMessages.current.length)
+    console.log("WARNINGS CURRENT " + this.warningMessages.current.length)
+
+    if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
+      this.setOpenOverride(true)
+    }
+    else {
       this.executeSignValidated();
     }
+
+
   }
+
+
 
   executeSignValidated() {
     // alert(this.condition)  //Debug to see the condition that is being passed through
@@ -123,7 +283,8 @@ export default class SignCPJJoint {
       },
       routingOqeList: this.cpjSignOQEData,
       fillerOqeList: this.cpjFillerData,
-      adminUpdatePrevsList: this.allAdminUpdatePendingRecords
+      adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
+      signDetails: this.signDetails
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
@@ -133,24 +294,39 @@ export default class SignCPJJoint {
       .then(
         response => {
           // displaySuccessfulResults(response);
+          // debugger
 
           if (response.data.success) {
-            this.statusNextJob_DXCS(
-              this.xrefId,
-              this.xrefSeq,
-              response.data.data
-            );
-            //notify(response.data.message, SUCCESS);
-            this.handleSubmit(this.xrefId);
-            displaySuccessfulResults(response);
+            const currentRouting = response.data.data;  //After succesful CPJ Sign this is the next routing from state transition table
+            if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
+              const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.openCloseSignDrawer, this.handleSubmit);
+              finalERSSignOff.sign().catch(error => {
+                console.log("Final P2 Signoff to ERS Failed.")
+                notify("Final P2 Signoff to ERS Failed.", ERROR);
+                this.openCloseSignDrawer();
+                this.handleSubmit(this.xrefId);
+              })
+            }
+            else {
+
+              this.statusNextJob_DXCS(
+                this.xrefId,
+                this.xrefSeq,
+                response.data.data
+              );
+              //notify(response.data.message, SUCCESS);
+              this.openCloseSignDrawer();
+              this.handleSubmit(this.xrefId);
+              displaySuccessfulResults(response);
+            }
           }
         },
         error => {
           displayErrors(error);
-          if(error.response.data.message){
+          if (error.response.data.message) {
             notify(error.response.data.message, ERROR);
           }
-          else{
+          else {
             notify(error.toString(), ERROR);
           }
         }
@@ -190,14 +366,82 @@ export default class SignCPJJoint {
         }
       })
       .then(res => {
-        this.showResults(res);
-        notify(res.data.status.description, SUCCESS, 10000);
+        if (res.data.success) {
+          this.showResults(res);
+          notify(res.data.status.description, SUCCESS, 10000);
+          //this.getKafkaCode()
+        }
       })
       .catch(e => {
         notify(e.toString(), ERROR);
         console.log(e);
       });
   }
+
+  // getKafkaCode(){
+  //   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
+  //   const user = "weblogic";
+  //   const pwd = "welcome1";
+
+  //   const payload = {
+  //     action: this.routingType,
+  //     signType: this.action,
+  //     signDetails: "Regular",
+  //     processType: this.processType
+  //   };
+
+  //   axios
+  //     .post(url, JSON.stringify(payload), {
+  //       auth: {
+  //         username: user,
+  //         password: pwd
+  //       }
+  //     })
+  //     .then(
+  //       response => {
+
+  //         if (response.data.success) {
+  //           response.data.eventCode;
+  //           this.callKafkaService(eventCode)
+
+  //         }
+  //       },
+  //       error => {
+  //         notify(error.toString(), ERROR);
+  //         console.log(error);
+  //       }
+  //     );
+
+  // }
+
+  // callKafkaService(eventCode){
+  //   const axios = require("axios");
+
+  //   const xref = this.xrefId;
+
+  //   const badge = this.badge;
+
+  //   const xrefSeq = this.xrefSeq;
+
+  //   //http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/{eventcode}/{xref}/{badge}/{xrefSeq}
+
+  //   const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/" + eventCode + "/" + xref + "/" + badge + "/" + xrefSeq
+
+  //   return axios
+  //     .post(url, {}, {
+  //       auth: {
+  //         username: "weblogic",
+  //         password: "welcome1"
+  //       }
+  //     })
+  //     .then(res => {
+  //       showResults(res);
+  //     })
+  //     .catch(e => {
+  //       console.log(e);
+  //     });
+  // }
+
 
   //This function is meant to help with the Consumable Insert Validation Check on Insert Type validation.
   //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all FILLER_MATERIAL_TYPE and values
@@ -283,6 +527,8 @@ export default class SignCPJJoint {
   validateConsumableInsertAndExecute(weldProcedures, userEnteredFillerTypes) {
     const validConsumableInserts = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert types.
 
+    //const errors = JSON.parse(JSON.stringify(this.errorMessages))
+
     if (weldProcedures) {
       console.log(
         "Number of Weld Procedures to check: " + weldProcedures.length
@@ -297,9 +543,11 @@ export default class SignCPJJoint {
         .catch(e => {
           console.log(e);
         });
-    }else{
-      notify("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.", ERROR, 10000)
+    } else {
+      console.log("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+      this.errorMessages.current.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
     }
+    //this.setErrorMessages(errors)
   }
 
   checkUserFillerEntriesAndExecute(
@@ -327,12 +575,10 @@ export default class SignCPJJoint {
 
     if (allowExecuteFlag) {
       //Finally execute the regular sign service if all validation has passed.
-      this.executeSignValidated();
+      //this.executeSignValidated();
     } else {
-      notify(
-        `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`,
-        ERROR,
-        20000
+      this.errorMessages.current.push(
+        `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`
       );
     }
   }

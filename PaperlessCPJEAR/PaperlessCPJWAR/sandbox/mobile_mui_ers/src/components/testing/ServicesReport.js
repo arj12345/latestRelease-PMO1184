@@ -107,7 +107,6 @@ export default function ServicesReport({ records, title }) {
           <DialogContentText>This Web Services Report does not currently work!</DialogContentText>
           <Grid container direction="row">
             <Box p={1}>
-              {/* <EBServiceAllDataInfoSection ebGatherAllData={records} /> */}
               {getAllCustumLabels(records)}
               <ReportContent />
             </Box>

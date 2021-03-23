@@ -16,13 +16,14 @@ import ERSAlerts from "../alerts/ERSAlerts";
 import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import ExtraQuestions from "./ExtraQuestions";
+import FinalSignTesting from "./FinalSignTesting";
 import GenerateXREFpdf from "./GenerateXREFpdf";
 import GenerateXREFpdf_2 from "./GenerateXREFpdf_2";
 import PrepAndShowTable from "./PrepAndShowTable";
 // import ServicesReport from "./ServicesReport";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
-import TestPDFGenerator from "./TestPDFGenerator";
+import TestPDFGenerator from "./TestPDFGenerator"
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -73,9 +74,17 @@ const ActivateTesting = () => {
 
     const wsURL = "/Mobile_ERS/rest/" + webServiceURL;
 
+    const user = "weblogic";
+    const pwd = "welcome1";
+
     let startTime = Date.now();
     axios
-      .get(wsURL)
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(response => {
         // console.log("Response Data Length:=" +response.data.data.length);
         // console.log("Response Data Length:=" +response.data.data.comments.length);
@@ -94,7 +103,7 @@ const ActivateTesting = () => {
 
         notify(alertMessage);
       })
-      .catch(function(error) {
+      .catch(function (error) {
         setTableMap([]);
         notify(error.toString(), ERROR);
         console.log(error);
@@ -141,14 +150,15 @@ const ActivateTesting = () => {
     // xref: "9BP39",  //Dev
     // xref: "9A5Z5",  //Stage
     // xref: "9BP6S",  //Dev
-    xref: "9BP6X", //Dev
+    xref: "9BP6X",  //Dev
     seq: "01",
     action: "W"
+
   };
 
   const bodyPayLoadCutChit = {
-    xref: "9BP6S",
-    seq: "01",
+    xref: "9BP6Y",
+    seq: "21",
     // xref: "9BPWJ",
     // seq: "68",
     event_code: "CC",
@@ -157,7 +167,7 @@ const ActivateTesting = () => {
     reason_and_cause: "1A DESIGN ACCESS",
     change_reason: "OPEN a open routing P1 to Sequence 02",
     routing: [
-      { operation: "Joint Finish - P2", status: "PREV" }
+      { operation: "Joint Finish - P2", status: "OPEN" }
       // { operation: "LEAD TRADE FIT-UP", status: "PREV" }
       // { operation: "QA/NQC NDT INSPECTION", status: "OPEN" }
     ]
@@ -222,7 +232,6 @@ const ActivateTesting = () => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/routing";
-
     return axios
       .put(url, bodyPayLoadCutChit, {
         auth: {
@@ -239,10 +248,10 @@ const ActivateTesting = () => {
   };
 
   const bodyPayLoad = {
-    xref: "9A0DD",
+    xref: "9BP7N",
     seq: "02",
-    cpj_status: "stat",
-    next_job: "job"
+    cpj_status: "FINAL NDT",
+    next_job: "FINAL NDT"
   };
 
   const testDXC = () => {
@@ -340,6 +349,57 @@ const ActivateTesting = () => {
       });
   };
 
+  const bodyPayloadKafka = {
+    action: "FIT",
+    signType: "S",
+    signDetails: "Regular",
+    processType: "P2",
+  }
+
+  const testGetKafkaEventCodeService = () => {
+    const axios = require("axios");
+
+    //const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
+
+    const url = "/Mobile_ERS/rest/getKafkaCodeForEvent";
+
+    return axios
+      .post(url, bodyPayloadKafka, {
+        auth: {
+          username: "weblogic",
+          password: "welcome1"
+        }
+      })
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
+  const testKafkaService = () => {
+    const axios = require("axios");
+
+    //http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/{eventcode}/{xref}/{badge}/{xrefSeq}
+
+    const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/test/test/test/test"
+
+    return axios
+      .post(url, {}, {
+        auth: {
+          username: "weblogic",
+          password: "welcome1"
+        }
+      })
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
   const showResults = response => {
     console.log("Show results from service call");
     console.log(response.data);
@@ -363,99 +423,108 @@ const ActivateTesting = () => {
           </DialogContent>
         </Dialog>
       ) : (
-        <Dialog
-          fullScreen
-          open={open}
-          onClose={handleClose}
-          aria-labelledby="form-dialog-title"
-        >
-          <DialogContent>
-            <Typography color="secondary" variant="h6">
-              1. Miscellaneous Tests
+          <Dialog
+            fullScreen
+            open={open}
+            onClose={handleClose}
+            aria-labelledby="form-dialog-title"
+          >
+            <DialogContent>
+              <Typography color="secondary" variant="h6">
+                1. Miscellaneous Tests
             </Typography>
-            <ExtraQuestions />
-            <GenerateXREFpdf />
-            <GenerateXREFpdf_2 />
-            <TestPDFGenerator />
-            <Typography color="secondary" variant="h6">
-              2. DXC Services Tests
+              <FinalSignTesting />
+              <ExtraQuestions />
+              <GenerateXREFpdf />
+              <GenerateXREFpdf_2 />
+              <TestPDFGenerator />
+              <Typography color="secondary" variant="h6">
+                2. DXC Services Tests
             </Typography>
-            <ButtonGroup
-              size="large"
-              color="primary"
-              aria-label="large outlined primary button group"
-            >
-              <CustomButton
-                text="Test DXC Status, NextJob"
-                onClick={() => testDXC()}
-              />
-              <CustomButton
-                text="Test DXC Welder Quals"
-                onClick={() => testDXCWelderQual()}
-              />
-              <CustomButton
-                text="Test DXC Mic Service"
-                onClick={() => testDXCMicService()}
-              />
-              <CustomButton
-                text="Test DXC Cut Chit"
-                onClick={() => testDXCCutChitService()}
-              />
-              <CustomButton
-                text="DXC Update Weld Procedures"
-                onClick={() => testUpdateWeldProcedures()}
-              />
-              <CustomButton
-                text="DXC ConsumableInsert"
-                onClick={() => testConsumableInsert()}
-              />
-            </ButtonGroup>
-            <Typography color="error" variant="h6">
-              3. Paperless CPJ Services Tests
+              <ButtonGroup
+                size="large"
+                color="primary"
+                aria-label="large outlined primary button group"
+              >
+                <CustomButton
+                  text="Test DXC Status, NextJob"
+                  onClick={() => testDXC()}
+                />
+                <CustomButton
+                  text="Test DXC Welder Quals"
+                  onClick={() => testDXCWelderQual()}
+                />
+                <CustomButton
+                  text="Test DXC Mic Service"
+                  onClick={() => testDXCMicService()}
+                />
+                <CustomButton
+                  text="Test DXC Cut Chit"
+                  onClick={() => testDXCCutChitService()}
+                />
+                <CustomButton
+                  text="DXC Update Weld Procedures"
+                  onClick={() => testUpdateWeldProcedures()}
+                />
+                <CustomButton
+                  text="DXC ConsumableInsert"
+                  onClick={() => testConsumableInsert()}
+                />
+                <CustomButton
+                  text="Test Kafka Service"
+                  onClick={() => testKafkaService()}
+                />
+                <CustomButton
+                  text="Test Get Kafka Code From Tables"
+                  onClick={() => testGetKafkaEventCodeService()}
+                />
+              </ButtonGroup>
+              <Typography color="error" variant="h6">
+                3. Paperless CPJ Services Tests
             </Typography>
-            <TextField
-              InputLabelProps={{
-                classes: {
-                  root: classes.cssLabel,
-                  focused: classes.cssFocused
-                }
-              }}
-              InputProps={{
-                classes: {
-                  root: classes.cssOutlinedInput,
-                  focused: classes.cssFocused,
-                  notchedOutline: classes.notchedOutline
-                }
-              }}
-              // required
-              autoFocus
-              variant="outlined"
-              margin="dense"
-              id="userEntryWebService"
-              label="Type in Web Service Call Then Hit Enter!"
-              fullWidth
-              inputProps={{ maxLength: 200 }}
-              onKeyDown={handleCustomServiceCall}
-            />
-            <WebServiceList
-              setTableTitle={setTableTitle}
-              setTableMap={setTableMap}
-              customWebService={customWebService}
-              loadWebServiceCall={loadWebServiceCall}
-            />
-            {/* <ServicesReport records={allRecords} title={titleOfTable} /> */}
-            <PrepAndShowTable records={allRecords} tableTitle={titleOfTable} />
-          </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={handleClose}
-              classes={{ root: classes.buttonColor }}
-            >
-              Exit Testing
+              <TextField
+                InputLabelProps={{
+                  classes: {
+                    root: classes.cssLabel,
+                    focused: classes.cssFocused
+                  }
+                }}
+                InputProps={{
+                  classes: {
+                    root: classes.cssOutlinedInput,
+                    focused: classes.cssFocused,
+                    notchedOutline: classes.notchedOutline
+                  }
+                }}
+                // required
+                autoFocus
+                variant="outlined"
+                margin="dense"
+                id="userEntryWebService"
+                label="Type in Web Service Call Then Hit Enter!"
+                fullWidth
+                inputProps={{ maxLength: 200 }}
+                onKeyDown={handleCustomServiceCall}
+              />
+              <WebServiceList
+                setTableTitle={setTableTitle}
+                setTableMap={setTableMap}
+                customWebService={customWebService}
+                loadWebServiceCall={loadWebServiceCall}
+              />
+              {/* <ServicesReport records={allRecords} title={titleOfTable} /> */}
+              <PrepAndShowTable records={allRecords} tableTitle={titleOfTable} />
+            </DialogContent>
+            <DialogActions>
+              <Button
+                onClick={handleClose}
+                classes={{ root: classes.buttonColor }}
+              >
+                Exit Testing
             </Button>
-          </DialogActions>
-        </Dialog>
-      )}
+            </DialogActions>
+          </Dialog>
+        )}
 
       <ERSAlerts />
     </>

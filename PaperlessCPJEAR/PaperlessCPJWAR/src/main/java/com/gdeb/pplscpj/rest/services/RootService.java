@@ -22,9 +22,11 @@ public class RootService {
 	public static final String GET_USEFUL_INFO_BY_JOINT_HULL = "/getInfo/{joint}/{hull}";
 	public static final String GET_USEFUL_INFO = "/getInfo";
 	public static final String GET_SIGNATURES = "/getSignatures/{xref}/{sequence}";
+	public static final String GET_ALL_SIGNATURES = "/getSignatures/{xref}";
 	public static final String GET_PENDING_SIGNATURES = "/getPendingSignatures/{xref}/{sequence}";
 	public static final String GET_ROUTINGS = "/getRoutings";
 	public static final String GET_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}/{sequence}";
+	public static final String GET_ALL_ROUTINGS_SUMMARY = "/getRoutingsSummary/{xref}";
 	public static final String GET_CURRENT_ROUTING = "/getCurrentRouting/{xref}/{sequence}";
     public static final String GET_COMMENTS = "/getComments/{xref}";
     public static final String GET_OVERALL_DATA = "/getOverallData/{xref}";
@@ -46,7 +48,10 @@ public class RootService {
     public static final String GET_SIGNATURES_FOR_REWORK = "/getSignaturesForRework/{xref}/{sequence}";
     public static final String GET_PREVIOUS_SEQUENCE_STATUS = "/getPreviousSeqStatus/{xref}/{sequence}";
     public static final String ADMIN_UPDATE_REWORK = "/adminUpdateRework";
-
+    public static final String GET_KAFKA_CODE_FOR_EVENT = "/getKafkaCodeForEvent";
+    public static final String CHECK_FOR_SUPER_USER = "/checkForSuperUser";
+    public static final String GET_OVERALL_SEQ_DATA = "/getOverallSeqData/{xref}";
+    
 	@EJB
 	PPLSCPJLocal resource;
 	
@@ -122,13 +127,21 @@ public class RootService {
     	return resource.insertOrUpdateRoutingSummaryMethod2(command, xref, sequence, body);
     }
 	
-	@GET
-	@Path(GET_SIGNATURES)
-	@Produces("application/json")
-	public Response getSignatures(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
-		
-		return resource.getSignatures(xref, sequence);
-	}
+    @GET
+    @Path(GET_SIGNATURES)
+    @Produces("application/json")
+    public Response getSignatures(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+    	
+    	return resource.getSignatures(xref, sequence);
+    }
+    
+    @GET
+    @Path(GET_ALL_SIGNATURES)
+    @Produces("application/json")
+    public Response getSignatures(@PathParam("xref") String xref){
+    	
+    	return resource.getSignatures(xref);
+    }
 	
 	@GET
 	@Path(GET_PENDING_SIGNATURES)
@@ -152,6 +165,14 @@ public class RootService {
 	public Response getRoutingsSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		
 		return resource.getRoutingsSummary(xref, sequence);
+	}
+	
+	@GET
+	@Path(GET_ALL_ROUTINGS_SUMMARY)
+	@Produces("application/json")
+	public Response getRoutingsSummary(@PathParam("xref") String xref){
+		
+		return resource.getRoutingsSummary(xref);
 	}
 	
 	@GET
@@ -265,5 +286,26 @@ public class RootService {
 		return resource.adminUpdateRework(body);
 	}
 
+	@POST
+	@Path(GET_KAFKA_CODE_FOR_EVENT)
+	@Produces("application/json")
+	public Response getKafkaCodeForEvent(byte[] body){
+		return resource.getKafkaCodeForEvent(body);
+	}
+	
+	@GET
+	@Path(CHECK_FOR_SUPER_USER)
+	@Produces("application/json")
+	public Response checkForSuperUser(){
+		return resource.checkForSuperUser();
+	}
+	
+	@GET
+	@Path(GET_OVERALL_SEQ_DATA)
+	@Produces("application/json")
+	public Response getOverallSeqDataForXref(@PathParam("xref") String xref){
+		return resource.getOverallSeqDataForXref(xref);
+	}
+	
 }
 

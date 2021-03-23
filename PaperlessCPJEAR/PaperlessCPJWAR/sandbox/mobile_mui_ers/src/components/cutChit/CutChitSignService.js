@@ -1,12 +1,32 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING } from "../../Constants";
+
+const SingleSignOnUser = "EQACPJSign";
+const SingleSignOnPWD = "LDAP?test1";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
   console.log("Status: " + response.statusText);
   console.log("Response===" + response);
   console.log(response.data);
+};
+
+const signSuccessResultsCPJFormatted = (messageTitle, response) => {
+  console.log(``);
+  console.log(`******* Log BEGIN: ${messageTitle} ****************`);
+  console.log("Code: " + response.status);
+  console.log("Status: " + response.statusText);
+  console.log(response.data);
+  console.log(`******* Log END: ${messageTitle} ****************`);
+};
+
+const showResultsERSFormatted = (messageTitle, response) => {
+  console.log(``);
+  console.log(`******* Log BEGIN: ${messageTitle} ****************`);
+  console.log("Show results from service call");
+  console.log(response.data);
+  console.log(`******* Log END: ${messageTitle} ****************`);
 };
 
 const displayErrors = error => {
@@ -82,7 +102,7 @@ const oneAURecord = (
       xrefSeq: record.xrefSeq,
       signType: signTypeAU,
       username: userID, // Single Sign On ID
-      badge: userBadge,  // SS Badge
+      badge: userBadge, // SS Badge
       correctiveSignerId: record.correctiveSignerId
         ? record.correctiveSignerId
         : record.username, //Corrective user from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
@@ -105,11 +125,18 @@ const initPrevAndKickRecordsPayload = (
   cutChitRouting,
   prevRecords,
   userID,
-  userBadge
+  userBadge,
+  comment,
+  processCode,
+  processDescription,
+  deficiencyCode,
+  deficiencyDescription,
+  userDept
 ) => {
+
   const allRecords = [];
 
-  console.log("Init PREV REcords: " + prevRecords)
+  console.log("Init PREV REcords: " + prevRecords);
   // console.log("Init PREV REcords Stringify: " + JSON.stringify(prevRecords));
 
   // kickedRecords.map((kickRecord, index) => {
@@ -144,7 +171,15 @@ const initPrevAndKickRecordsPayload = (
     xrefId: xref,
     xrefSeq: seq,
     cutChitRouting: cutChitRouting,
-    signaturesWithOqesAndFillers: allRecords
+    signaturesWithOqesAndFillers: allRecords,
+    comment: comment,
+    processCode: processCode,
+    processDescription: processDescription,
+    deficiencyCode: deficiencyCode,
+    deficiencyDescription: deficiencyDescription,
+    userDept: userDept,
+    userId: userID,
+    userBadge: userBadge
   };
 };
 
@@ -153,29 +188,35 @@ const getFirstCharacterCode = completeString => {
 };
 
 const combineReasonAndCause = (process, deficiency) => {
-  return process + "  " + deficiency;
+
+  //Both process and deficiency codes and descriptions are broken out by "-", split and trim using this as delimitter.
+  //Codes and Descriptions should never be null or empty if dropdown list is properly formatted.
+  const processSplit = process.split("-");
+  const deficiencySplit = deficiency.split("-");
+
+  return `${processSplit[0].trim()}${deficiencySplit[0].trim()} ${processSplit[1].trim()} ${deficiencySplit[1].trim()}`
 };
 
-//The DXC CC Service requires ERS routings and status to be passed in.  For CPJ joints there is only ONE routing in ERS. (e.g.  P2 -> Joint Finish - P2)  
-//We will always call open on the passed in ERS routing in order to deprogress correctly and reopen this routing.  The PREV'ing of the CPJ Signatures will be 
+//The DXC CC Service requires ERS routings and status to be passed in.  For CPJ joints there is only ONE routing in ERS. (e.g.  P2 -> Joint Finish - P2)
+//We will always call open on the passed in ERS routing in order to deprogress correctly and reopen this routing.  The PREV'ing of the CPJ Signatures will be
 //handled as a separate EB Cut Chit Service.
 const initERSRoutings = ersRoutings => {
   const ccRoutingsArray = [];
 
   ersRoutings
     ? ersRoutings.map(ersRouting => {
-        console.log("All: " + JSON.stringify(ersRoutings));
-        console.log("Operation: " + ersRoutings[0].operation);
+      console.log("All: " + JSON.stringify(ersRoutings));
+      console.log("Operation: " + ersRoutings[0].operation);
 
-        const operation = ersRoutings[0].operation;
+      const operation = ersRoutings[0].operation;
 
-        const record = {
-          operation: operation,
-          status: "OPEN"
-        };
+      const record = {
+        operation: operation,
+        status: "OPEN"
+      };
 
-        ccRoutingsArray.push(record);
-      })
+      ccRoutingsArray.push(record);
+    })
     : null;
 
   return ccRoutingsArray;
@@ -237,6 +278,7 @@ export default class CutChitSignService {
     this.userInfo = userInfo;
     this.userID = userInfo.userid;
     this.userBadge = userInfo.badge;
+    this.userDept = userInfo.departmentnumber;
     this.handleClose = handleClose;
     this.handleSubmit = handleSubmit;
     this.setLoadingAction = setLoadingAction;
@@ -244,15 +286,20 @@ export default class CutChitSignService {
     this.reason_code = getFirstCharacterCode(process);
     this.reason_and_cause = combineReasonAndCause(process, deficiency);
     this.change_reason = changeReason;
+    this.process = process;
+    this.deficiency = deficiency;
+    this.comment = changeReason;
     // this.routingsArray = initRoutingsArray(openRecords, prevRecords, kickedRecords);
     this.routingsArray = initERSRoutings(ersRoutings);
   }
 
-
   executeCPJCutChit() {
-    // this.userID = userInfo.userid;
-    // this.userBadge = userInfo.badge;
-    // console.log(userInfo.givenname + " badgeee:" +userInfo.badge + " id:"+userInfo.userid)
+
+    const processCode = this.process.substring(0, 1).trim()
+    const processDescription = this.process.substring(3, this.process.length).trim()
+
+    const deficiencyCode = this.deficiency.substring(0, 1).trim()
+    const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
 
     const payloadCPJ = initPrevAndKickRecordsPayload(
       this.xref,
@@ -260,13 +307,17 @@ export default class CutChitSignService {
       this.cutChitRouting,
       this.prevRecords,
       this.userID,
-      this.userBadge
+      this.userBadge,
+      this.comment,
+      processCode,
+      processDescription,
+      deficiencyCode,
+      deficiencyDescription,
+      this.userDept
     );
-
 
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
     console.log("CPJ Cut Chit Payload Stringify" + JSON.stringify(payloadCPJ));
-
 
     const url = `${MOBILE_ERS_BASE}/cutChit`;
 
@@ -275,23 +326,15 @@ export default class CutChitSignService {
       .then(
         response => {
           if (response.data.success) {
-            // notify(response.data.message, SUCCESS);
-
-            // this.handleClose();
-            // this.handleSubmit(this.xref);
-            displaySuccessfulResults(response);
-            this.setLoadingAction(false);
-
-            this.executeERSCutChit();
-
+            signSuccessResultsCPJFormatted("Execute CPJ CC Step 1: ", response);
+            this.executeERSCutChit_DXCS();
           }
         },
         error => {
           displayErrors(error);
-          if(error.response.data.message){
+          if (error.response.data.message) {
             notify(error.response.data.message, ERROR);
-          }
-          else{
+          } else {
             notify("Cut Chit CPJ Service Failed | " + error.toString(), ERROR);
           }
           this.handleClose();
@@ -301,7 +344,62 @@ export default class CutChitSignService {
       );
   }
 
-  executeERSCutChit() {
+  statusNextJob_DXCS(xref, sequence, routingFromCC) {
+    const url = EBDT_BASE + "/rest/cpj/routing";
+
+    //Since for CC we actually need to set the cpj status and nextJob on the next Sequence number we increment the INT form.
+    const nextSequence = parseInt(sequence) + 1;
+
+    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+    const updatedSequence =
+      nextSequence < 10
+        ? `0${nextSequence.toString()}`
+        : nextSequence.toString();
+
+    //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to REFIT else set it to routingFromCC.
+    const refitOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? "REFIT" : routingFromCC;
+
+    const payload = {
+      xref: xref,
+      seq: updatedSequence,
+      cpj_status: routingFromCC,
+      next_job: refitOrNewRouting
+    };
+
+    return axios
+      // .post(url, payload)
+      .post(url, payload, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(res => {
+        if (res.data.statusText === "OK") {
+          notify(res.data.status.description, SUCCESS, 10000);
+          this.handleClose();
+          this.handleSubmit(this.xref);
+          signSuccessResultsCPJFormatted("Final CPJ CC Step to set cpj status and nextJob", res);
+          this.setLoadingAction(false);
+
+          //this.getKafkaCode()
+        } else {
+          console.log(res);
+          this.handleClose();
+          this.handleSubmit(this.xref);
+          this.setLoadingAction(false);
+        }
+      })
+      .catch(error => {
+        displayErrors(error);
+        notify(error.toString(), ERROR);
+        this.handleClose();
+        this.handleSubmit(this.xref);
+        this.setLoadingAction(false);
+      });
+  }
+
+  executeERSCutChit_DXCS() {
     const payloadERS = {
       xref: this.xref,
       seq: this.seq,
@@ -314,44 +412,39 @@ export default class CutChitSignService {
     };
 
     console.log(JSON.stringify(payloadERS));
-    // notify(JSON.stringify(payload));
 
     const url = EBDT_BASE + "/rest/cpj/routing";
-    const user = "EQACPJSign";
-    const pwd = "LDAP?test1";
 
-    axios
-      .put(url, payloadERS, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
-      .then(
-        response => {
-          console.log(response);
-          if (response) {
-            notify(response.data.status.description, SUCCESS);
+    axios.put(url, payloadERS, {
+      auth: {
+        username: SingleSignOnUser,
+        password: SingleSignOnPWD
+      }
+    }).then(
+      response => {
+        console.log(response);
+        if (response) {
+          //Main ERS Cut Chit execution went through successfully now update the cpj status and nextJob in ERS
+          this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
 
-            this.handleClose();
-            this.handleSubmit(this.xref);
-            displaySuccessfulResults(response);
-            this.setLoadingAction(false);
-          } else {
-            notify("Error trying to Cut Chit DXC", SUCCESS);
+          // notify(response.data.status.description, SUCCESS);
 
-            this.handleClose();
-            this.handleSubmit(this.xref);
-            this.setLoadingAction(false);
-          }
-        },
-        error => {
-          displayErrors(error);
-          notify(error.toString(), ERROR);
+          signSuccessResultsCPJFormatted("Execute ERS CC Call Step 2: ", response);
+        } else {
+          notify("Error trying to Cut Chit DXC", SUCCESS);
+
           this.handleClose();
-          this.handleSubmit(this.xref);
+          // this.handleSubmit(this.xref);
           this.setLoadingAction(false);
         }
-      );
+      },
+      error => {
+        displayErrors(error);
+        notify(error.toString(), ERROR);
+        this.handleClose();
+        // this.handleSubmit(this.xref);
+        this.setLoadingAction(false);
+      }
+    );
   }
 }

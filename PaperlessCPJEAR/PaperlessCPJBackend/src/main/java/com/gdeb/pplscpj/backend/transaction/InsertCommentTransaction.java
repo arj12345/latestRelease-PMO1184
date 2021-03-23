@@ -62,7 +62,7 @@ public class InsertCommentTransaction extends Transaction {
 		
 		//Comments table has a timestamp field that always needs to be set to now time right before persisting to DB.  
 		//Handle this  within the java webservice.  
-		record.getId().setDateTime(new Timestamp(new Date().getTime()));
+		record.getId().setCreatedTime(new Timestamp(new Date().getTime()));
 		
 		System.out.println("Comment Record before persist:" + record.toString());
 

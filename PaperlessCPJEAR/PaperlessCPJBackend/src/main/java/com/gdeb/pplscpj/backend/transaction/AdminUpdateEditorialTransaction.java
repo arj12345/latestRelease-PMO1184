@@ -17,8 +17,12 @@ import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.Comment;
+import com.gdeb.pplscpj.db.model.CommentPK;
 import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.OverallData;
+import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
+import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
@@ -38,34 +42,47 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 
 	@Override
 	public void execute() {
-
-		//query authorization table and get list of appropriate user roles
-
-//		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1");
-//		
-//		authQuery.setParameter("arg1", "EDITORIAL");
-//		
-//		List<String> resultList = authQuery.getResultList();
-//		
-//		String roles = "";
-//		
-//		if(resultList.size()>0) {
-//			roles = resultList.get(0);
-//		}
-//		
-//		String[] userRoles = roles.split(",");
-//		
-//		boolean doesUserHavePermission = false;
-//		for(String role : userRoles) {
-//			if(sc.isCallerInRole(role)) {
-//				doesUserHavePermission = true;
-//				break;
-//			}
-//		}
-//		
-//		if(doesUserHavePermission == false) {
-//			throw new UserAuthException("User does not have permissions to perform an admin update editorial");
-//		}
+		boolean isSuperUser = checkForSuperUser();
+		
+		if(isSuperUser == false) {
+			//query authorization table and get list of appropriate user roles
+	
+			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1");
+			
+			authQuery.setParameter("arg1", "EDITORIAL");
+			
+			List<String> resultList = authQuery.getResultList();
+			
+			String roles = "";
+			
+			if(resultList.size()>0) {
+				roles = resultList.get(0);
+			}
+			
+			String[] userRoles = roles.split(",");
+			
+			boolean doesUserHavePermission = false;
+			for(String role : userRoles) {
+				if(sc.isCallerInRole(role)) {
+					doesUserHavePermission = true;
+					break;
+				}
+			}
+			
+			//checking for userID
+			if(doesUserHavePermission == false) {
+				for(String role : userRoles) {
+					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+						doesUserHavePermission = true;
+						break;
+					}
+				}
+			}
+			
+			if(doesUserHavePermission == false) {
+				throw new UserAuthException("User does not have permissions to perform an admin update editorial");
+			}
+		}
 		
 		AdminUpdateEditorialRequestJson json = null;
 		
@@ -83,11 +100,20 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();
 		
+		String comment = json.getComment();
+		String processCode = json.getProcessCode();
+		String processDescription = json.getProcessDescription();
+		String deficiencyCode = json.getDeficiencyCode();
+		String deficiencyDescription = json.getDeficiencyDescription();
+		String userDept = json.getUserDept();
+		
 		String xref = "";
 		String seq = "";
 		String processType = "";
 		String jointNumber = "";
 		String hull = "";
+		String correctiveSignerId = "";
+		String correctiveSignerBadge = "";
 		
 		if(signWithOqesAndFillersList !=null) {
 			if(signWithOqesAndFillersList.get(0) != null) {
@@ -97,6 +123,8 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 					processType = signWithOqesAndFillersList.get(0).getProcessType();
 					jointNumber = signWithOqesAndFillersList.get(0).getJointNumber();
 					hull = signWithOqesAndFillersList.get(0).getHull();
+					correctiveSignerId = signWithOqesAndFillersList.get(0).getRoutingSignatureRecord().getCorrectiveSignerId();
+					correctiveSignerBadge = signWithOqesAndFillersList.get(0).getRoutingSignatureRecord().getCorrectiveSignerBadge();
 				}
 			}
 		}
@@ -159,6 +187,10 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			
 			em.persist(routingSignatureJpa);
 			
+			//The children table foreign key constraints to signatures table might not recognized unless we explicitly call flush to insert the record into table.  
+			//  This does not mean that the transaction will commit so if anything fails within the transaction everything will still gracefully roll back.
+			em.flush();
+			
 			
 			for(SignatureOqeJson oqe : oqeList) {
 				JsonElement signatureOqeElement = Chason.convert(oqe);
@@ -181,6 +213,8 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			if(isFirstKick) {
 				insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), signatureProcessType, routingType, signatureJointNumber, signatureHull, nextRouting, routingSignatureJpa.getDateTime());
 			
+				insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), signatureProcessType, signatureJointNumber, signatureHull, nextRouting, routingSignatureJpa.getDateTime(), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
+
 				if(signType != null && signType.equals("K")) {
 					updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), signatureProcessType, routingType, routingSignatureJpa.getSignType());
 				}
@@ -193,10 +227,11 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		// In this case, this was an admin updates with only prevs and no kicks, need to determine what the next routing is
 		if(!foundFirstKick) {
-			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull);
+			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull, processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
 			System.out.println("Next ROUTING is: " + nextRouting);
 		}
 		
+		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xref, seq, correctiveSignerId, correctiveSignerBadge, userDept, new Timestamp(new Date().getTime()));
 		
 		em.flush();
 		em.getEntityManagerFactory().getCache().evictAll();
@@ -204,8 +239,70 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		SimpleResponse response = createResponse(nextRouting);
 		setOutput(response);
 	}
+	
+	private void insertComment(String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String xref, String seq, String userId, String badge, String dept, Timestamp dateTime) {
+		Comment commentRecord = new Comment();
+		CommentPK pk = new CommentPK();
+		pk.setXrefId(xref);
+		pk.setXrefSeq(seq);
+		pk.setCreatedTime(dateTime);
+		 
+		commentRecord.setId(pk);
+		commentRecord.setBadge(badge);
+		commentRecord.setComments(comment);
+		commentRecord.setProcessCode(processCode);
+		commentRecord.setProcessDescription(processDescription);
+		commentRecord.setDeficiencyCode(deficiencyCode);
+		commentRecord.setDeficiencyDescription(deficiencyDescription);
+		commentRecord.setUsername(userId);
+		commentRecord.setDepartment(dept);
+		commentRecord.setCommentType("AUE");
+		
+		em.persist(commentRecord);
+	}
 
-	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull) {
+	private boolean checkForSuperUser() {
+		boolean isSuperUser = false;
+		
+		//query authorization table and get list of appropriate user roles
+		
+		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
+		
+		authQuery.setParameter("arg1", "SUPERUSER");
+		authQuery.setParameter("arg2", "SUPERUSER");
+		
+		List<String> resultList = authQuery.getResultList();
+		
+		String roles = "";
+		
+		if(resultList.size()>0) {
+			roles = resultList.get(0);
+		}
+		
+		String[] userRoles = roles.split(",");
+		
+		//checking for super user role
+		for(String role : userRoles) {
+			if(sc.isCallerInRole(role)) {
+				isSuperUser = true;
+				break;
+			}
+		}
+		
+		//checking for userID
+		if(isSuperUser == false) {
+			for(String role : userRoles) {
+				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+					isSuperUser = true;
+					break;
+				}
+			}
+		}
+		
+		return isSuperUser;
+	}
+	
+	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment) {
 		String nextRouting = "";
 		RoutingSignature lastGoodSign = null;
 		
@@ -258,6 +355,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		if(!nextRouting.equals("")) {
 			insertOrUpdateOverallDataTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), lastGoodSign.getUsername(), processType, lastGoodSign.getRoutingType(), jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
+			insertOrUpdateOverallSeqDataTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), lastGoodSign.getUsername(), processType, jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
 			updateRoutingsSummaryTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), processType, nextRouting, lastGoodSign.getSignType());
 		}
 		
@@ -443,6 +541,56 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		// if the xref does not yet exist, we need to insert it into the table
 		else {
 			em.persist(overallDataJpa);
+		}
+	}
+	
+	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, String username, String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment) {
+		Query queryForXref = em.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
+		
+		queryForXref.setParameter("arg1", xref);
+		queryForXref.setParameter("arg2", sequence);
+		
+		List<OverallXrefSeqData> overallDataList = queryForXref.getResultList();
+		
+		OverallXrefSeqData existingRecord = null;
+		
+		OverallXrefSeqData overallSeqDataJpa = new OverallXrefSeqData();
+		
+		OverallXrefSeqDataPK overallSeqDataPK = new OverallXrefSeqDataPK();
+		
+		overallSeqDataPK.setXrefId(xref);
+		overallSeqDataPK.setXrefSeq(sequence);
+		overallSeqDataJpa.setId(overallSeqDataPK);
+		//overallSeqDataJpa.setCreatedTime(createdTime);//for intialize joint
+		overallSeqDataJpa.setCurrentRouting(nextRouting);
+		overallSeqDataJpa.setDeficiencyCode(deficiencyCode);
+		overallSeqDataJpa.setDeficiencyDescription(deficiencyDescription);
+		overallSeqDataJpa.setEventType("AUE");
+		overallSeqDataJpa.setHull(hull);
+		//overallSeqDataJpa.setIssuedTime(issuedTime);//for intialize joint
+		overallSeqDataJpa.setJointNo(jointNumber);
+		overallSeqDataJpa.setLastModifiedUser(username);
+		overallSeqDataJpa.setModifiedTime(dateTime);
+		overallSeqDataJpa.setOtherDescription(comment);
+		overallSeqDataJpa.setProcessCode(processCode);
+		overallSeqDataJpa.setProcessDescription(processDescription);
+		overallSeqDataJpa.setProcessType(processType);
+		overallSeqDataJpa.setStatus("O");
+		
+		// if the xref already exists in the table, we need to update the record
+		if(overallDataList.size()>0) {
+			existingRecord = overallDataList.get(0);
+			
+			if(existingRecord != null) {
+				overallSeqDataJpa.setCreatedTime(existingRecord.getCreatedTime()); //getting these values off the existing record so that when we merge the records they are not set to null
+				overallSeqDataJpa.setIssuedTime(existingRecord.getIssuedTime());
+			}
+			
+			em.merge(overallSeqDataJpa);
+		}
+		// if the xref does not yet exist, we need to insert it into the table
+		else {
+			em.persist(overallSeqDataJpa);
 		}
 	}
 	

@@ -10,6 +10,8 @@ public interface PPLSCPJLocal {
 	
 	Response getUsefulInfo();
 	
+	Response getSignatures(String xref);
+	
 	Response getSignatures(String xref, String sequence);
 	
 	Response getPendingSignatures(String xref, String sequence);
@@ -17,6 +19,8 @@ public interface PPLSCPJLocal {
 	Response getCommentsForXref(String xref);
 	
 	Response getRoutings();
+	
+	Response getRoutingsSummary(String xref);
 	
 	Response getRoutingsSummary(String xref, String sequence);
 	
@@ -59,4 +63,10 @@ public interface PPLSCPJLocal {
 	Response getPreviousSequenceStatus(String xref, String sequence);
 	
 	Response adminUpdateRework(byte[] body);
+	
+	Response getKafkaCodeForEvent(byte[] body);
+	
+	Response checkForSuperUser();
+
+	Response getOverallSeqDataForXref(String xref);
 }

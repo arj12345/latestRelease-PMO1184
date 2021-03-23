@@ -17,9 +17,26 @@ public class Comment implements Serializable {
 	@EmbeddedId
 	private CommentPK id;
 
+	private String badge;
+
+	@Column(name="COMMENT_TYPE")
+	private String commentType;
+
 	private String comments;
 
+	@Column(name="DEFICIENCY_CODE")
+	private String deficiencyCode;
+
+	@Column(name="DEFICIENCY_DESCRIPTION")
+	private String deficiencyDescription;
+
 	private String department;
+
+	@Column(name="PROCESS_CODE")
+	private String processCode;
+
+	@Column(name="PROCESS_DESCRIPTION")
+	private String processDescription;
 
 	private String username;
 
@@ -34,6 +51,22 @@ public class Comment implements Serializable {
 		this.id = id;
 	}
 
+	public String getBadge() {
+		return this.badge;
+	}
+
+	public void setBadge(String badge) {
+		this.badge = badge;
+	}
+
+	public String getCommentType() {
+		return this.commentType;
+	}
+
+	public void setCommentType(String commentType) {
+		this.commentType = commentType;
+	}
+
 	public String getComments() {
 		return this.comments;
 	}
@@ -42,12 +75,44 @@ public class Comment implements Serializable {
 		this.comments = comments;
 	}
 
+	public String getDeficiencyCode() {
+		return this.deficiencyCode;
+	}
+
+	public void setDeficiencyCode(String deficiencyCode) {
+		this.deficiencyCode = deficiencyCode;
+	}
+
+	public String getDeficiencyDescription() {
+		return this.deficiencyDescription;
+	}
+
+	public void setDeficiencyDescription(String deficiencyDescription) {
+		this.deficiencyDescription = deficiencyDescription;
+	}
+
 	public String getDepartment() {
 		return this.department;
 	}
 
 	public void setDepartment(String department) {
 		this.department = department;
+	}
+
+	public String getProcessCode() {
+		return this.processCode;
+	}
+
+	public void setProcessCode(String processCode) {
+		this.processCode = processCode;
+	}
+
+	public String getProcessDescription() {
+		return this.processDescription;
+	}
+
+	public void setProcessDescription(String processDescription) {
+		this.processDescription = processDescription;
 	}
 
 	public String getUsername() {

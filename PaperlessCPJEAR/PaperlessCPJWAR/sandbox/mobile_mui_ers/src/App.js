@@ -13,11 +13,13 @@ import {
   INITIAL_CPJ_ROUTING,
   FINAL_CPJ_ROUTING,
   P2,
-  P2_FINAL_NDT
+  P2_FINAL_NDT,
+  BUTT_WELD
 } from "./Constants";
 import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
+import checkp2JointExceptions from "./components/helpers/CheckP2JointExceptions"
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -45,8 +47,8 @@ class App extends React.Component {
       xref: null,
       Info: null,
       routings: null,
-      comments: null,
-      weldProcedures: null,
+      comments: [],
+      weldProcedures: [],
       mechJoint: null,
       oqeData: null,
       extraDetails: null,
@@ -68,7 +70,9 @@ class App extends React.Component {
       currentRoutingCPJ: null,
       currentWeldLayer: null,
 
-      isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A"
+      isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A" and "PN-1B"
+      isCPJSuperUser: false,
+      cpjSequences: null,
       //DXC Services
       workActivityQuals: null,
     };
@@ -79,7 +83,12 @@ class App extends React.Component {
   }
 
   componentDidMount() {
+    // const subdomain = window.location.hostname.split('.')[0]
+    // console.log("SubDomains: " + subdomain)
     this.getUserInformation();
+
+    //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
+    this.getCPJSuperUser();
   }
 
   getSignatures = () => {
@@ -91,7 +100,70 @@ class App extends React.Component {
         const res = response.data.data;
         this.setState({ cpjSignatures: res });
       })
-      .catch(function(error) {
+      .catch(function (error) {
+        console.log(error);
+      });
+  };
+
+  createCPJSequenceArray = (data) => {
+    debugger
+    const sequences = []
+    for (let i = 0; i < data.length; i++) {
+      sequences.push(data[i].xrefSeq)
+    }
+    this.setState({ cpjSequences: sequences })
+  }
+
+  getCPJSequences = (xref) => {
+    debugger
+    const wsURL = MOBILE_ERS_BASE + "/getOverallSeqData/" + xref.toUpperCase();
+
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
+    axios
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(response => {
+        this.createCPJSequenceArray(response.data.data)
+        //this.setState({ cpjSequences: response.data.data });
+        console.log(`cpjSequences Details`)
+        console.log(response)
+      })
+      .catch(function (error) {
+        // notify(error.toString(), ERROR);
+        console.log(error);
+      });
+  }
+
+  getCPJSuperUser = () => {
+
+    const wsURL = `${MOBILE_ERS_BASE}/checkForSuperUser`;
+
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
+    axios
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
+      .then(response => {
+        this.setState({ isCPJSuperUser: response.data.data === "Y" ? true : false });
+        console.log(`CPJ SuperUser? ${response.data.data}`)
+        console.log(`checkForSuperUser Details`)
+        console.log(response)
+      })
+      .catch(function (error) {
+        // notify(error.toString(), ERROR);
         console.log(error);
       });
   };
@@ -136,7 +208,7 @@ class App extends React.Component {
 
         this.setState({ pplsLoading: false });
       })
-      .catch(function(error) {
+      .catch(function (error) {
         notify(error.toString(), ERROR);
         console.log(error);
         this.setState({ pplsLoading: false });
@@ -152,7 +224,7 @@ class App extends React.Component {
         this.setState({ currentWeldLayer: response.data.data });
         console.log(`Current Weld Layer ${this.state.currentWeldLayer}`);
       })
-      .catch(function(error) {
+      .catch(function (error) {
         console.log(error);
       });
   };
@@ -170,7 +242,7 @@ class App extends React.Component {
           this.setState({ jobTitle: response.data.title });
           this.setState({ userInfo: response.data });
         })
-        .catch(function(error) {
+        .catch(function (error) {
           console.log(error);
         });
     }
@@ -245,10 +317,11 @@ class App extends React.Component {
     this.setState({ nextJob: json.nextJob });
 
     //Set IC1 Process Type to check on CPJ joints if available
-    json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
+    //json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
 
-    //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
-    json.Info.jointDesignation === "PN-1A" ? this.setState({ isJointButtWeld: true}) : null ;  
+    //place p2 validation check here
+    //debugger
+    json.Info.ic1 ? this.setState({ cpjJoint: checkp2JointExceptions(json) }) : null;
 
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
     //this.setState({ cpjJoint: P2})
@@ -259,10 +332,10 @@ class App extends React.Component {
     json.routings ? this.setState({ routings: json.routings }) : null;
 
     //Comments
-    json.comments ? this.setState({ comments: json.comments }) : null;
+    json.comments ? this.setState({ comments: json.comments }) : [];
 
     //Weld Procures
-    json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : null;
+    json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : [];
 
     //Mech-BCI
     json.mechJoint ? this.setState({ mechJoint: json.mechJoint }) : null;
@@ -293,9 +366,9 @@ class App extends React.Component {
     //Info
     this.setState({ Info: null });
     //Comments
-    this.setState({ comments: null });
+    this.setState({ comments: [] });
     //Weld Procedures
-    this.setState({ weldProcedures: null });
+    this.setState({ weldProcedures: [] });
     //Routings
     this.setState({ routings: null });
     //Mech-BCI
@@ -324,8 +397,16 @@ class App extends React.Component {
 
     const url = EBDT_BASE + "/rest/ersso/" + xref;
 
+    const SingleSignOnUser = "EQACPJSign";
+    const SingleSignOnPWD = "LDAP?test1";
+
     axios
-      .get(url)
+      .get(url, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(response => {
         this.setXREFData(response.data);
         this.setState({ responseCode: response.status });
@@ -348,10 +429,21 @@ class App extends React.Component {
 
     const url = EBDT_BASE + "/rest/ersso/info/" + xref;
 
+    const SingleSignOnUser = "EQACPJSign";
+    const SingleSignOnPWD = "LDAP?test1";
+
     axios
-      .get(url)
+      .get(url, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(response => {
+        //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
+        (response.data.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
         this.setState({ extraDetails: response.data })
+
 
       })
       .catch(error => {
@@ -364,8 +456,16 @@ class App extends React.Component {
 
     const url = EBDT_BASE + "/rest/ersso/signature/" + xref;
 
+    const SingleSignOnUser = "EQACPJSign";
+    const SingleSignOnPWD = "LDAP?test1";
+
     axios
-      .get(url)
+      .get(url, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(response => {
         this.setOQEData(response.data);
         this.setState({ responseCode: response.status });
@@ -393,10 +493,12 @@ class App extends React.Component {
 
   handleSubmit(xref) {
     this.getXREFInformation(xref);
-    
+
     this.getXREFExtraDetails(xref);
 
     this.fetchMyInfoOQE(xref);
+
+    this.getCPJSequences(xref);
   }
 
   render() {

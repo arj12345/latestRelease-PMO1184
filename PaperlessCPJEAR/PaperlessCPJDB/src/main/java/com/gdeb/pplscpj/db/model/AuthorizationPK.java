@@ -21,6 +21,9 @@ public class AuthorizationPK implements Serializable {
 	@Column(name="SIGN_DETAILS")
 	private String signDetails;
 
+	@Column(name="PROCESS_TYPE")
+	private String processType;
+
 	public AuthorizationPK() {
 	}
 	public String getAction() {
@@ -41,6 +44,12 @@ public class AuthorizationPK implements Serializable {
 	public void setSignDetails(String signDetails) {
 		this.signDetails = signDetails;
 	}
+	public String getProcessType() {
+		return this.processType;
+	}
+	public void setProcessType(String processType) {
+		this.processType = processType;
+	}
 
 	public boolean equals(Object other) {
 		if (this == other) {
@@ -53,7 +62,8 @@ public class AuthorizationPK implements Serializable {
 		return 
 			this.action.equals(castOther.action)
 			&& this.signType.equals(castOther.signType)
-			&& this.signDetails.equals(castOther.signDetails);
+			&& this.signDetails.equals(castOther.signDetails)
+			&& this.processType.equals(castOther.processType);
 	}
 
 	public int hashCode() {
@@ -62,6 +72,7 @@ public class AuthorizationPK implements Serializable {
 		hash = hash * prime + this.action.hashCode();
 		hash = hash * prime + this.signType.hashCode();
 		hash = hash * prime + this.signDetails.hashCode();
+		hash = hash * prime + this.processType.hashCode();
 		
 		return hash;
 	}

@@ -3,6 +3,32 @@ import React from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 
 export default function InformationBySeq({ info }) {
+  // console.log(info.responseCode);
+  // console.log(info.message);
+
+  if (info.responseCode === "FAIL")
+    return (
+      <>
+        <Paper
+          style={{ marginBottom: "3%", marginLeft: "3%", marginRight: "3%" }}
+        >
+          <Toolbar style={{ color: "#130f40" }}>
+            <Typography
+              variant="h6"
+              component="div"
+              style={{ fontStyle: "italic" }}
+            >
+              Information
+            </Typography>
+          </Toolbar>
+          <Divider style={{ backgroundColor: "darkBlue" }} />
+          <Typography variant="h6" style={{ color: "red" }}>
+            {info.message}
+          </Typography>
+        </Paper>
+      </>
+    );
+
   return (
     <>
       <Paper
@@ -73,7 +99,7 @@ export default function InformationBySeq({ info }) {
               key={"Secondary ID"}
               label={"Secondary ID"}
               labelData={info.secondaryId}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -81,7 +107,7 @@ export default function InformationBySeq({ info }) {
               key={"Secondary ID Ext."}
               label={"Secondary ID Ext."}
               labelData={info.secondaryIdExt}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -89,7 +115,7 @@ export default function InformationBySeq({ info }) {
               key={"NCC/NON"}
               label={"NCC/NON"}
               labelData={info.nqcnon}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -97,7 +123,7 @@ export default function InformationBySeq({ info }) {
               key={"Subsafe"}
               label={"Subsafe"}
               labelData={info.subSafe}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -105,7 +131,7 @@ export default function InformationBySeq({ info }) {
               key={"DSS-SOC"}
               label={"DSS-SOC"}
               labelData={info.dsssoc}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -113,7 +139,7 @@ export default function InformationBySeq({ info }) {
               key={"Part 1"}
               label={"Part 1"}
               labelData={info.part1}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -121,7 +147,7 @@ export default function InformationBySeq({ info }) {
               key={"Part 2"}
               label={"Part 2"}
               labelData={info.part2}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -129,7 +155,7 @@ export default function InformationBySeq({ info }) {
               key={"Part 3"}
               label={"Part 3"}
               labelData={info.part3}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -140,34 +166,7 @@ export default function InformationBySeq({ info }) {
               key={"IC2"}
               label={"IC2"}
               labelData={info.ic2}
-              true
-            />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow key={"ER 1"} label={"ER 1"} labelData={info.er1} />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow
-              key={"ER 2"}
-              label={"ER 2"}
-              labelData={info.er2}
-              true
-            />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow
-              key={"ER 3"}
-              label={"ER 3"}
-              labelData={info.er3}
-              true
-            />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow
-              key={"ER4"}
-              label={"ER4"}
-              labelData={info.er4}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -184,7 +183,7 @@ export default function InformationBySeq({ info }) {
               key={"SHEET"}
               label={"SHEET"}
               labelData={info.sheet}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -192,7 +191,7 @@ export default function InformationBySeq({ info }) {
               key={"ZONE"}
               label={"ZONE"}
               labelData={info.zone}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -207,7 +206,7 @@ export default function InformationBySeq({ info }) {
               key={"FILLET 2"}
               label={"FILLET 2"}
               labelData={info.fillet2}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -222,7 +221,7 @@ export default function InformationBySeq({ info }) {
               key={"VT ROOT"}
               label={"VT ROOT"}
               labelData={info.vtroot}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -237,7 +236,7 @@ export default function InformationBySeq({ info }) {
               key={"MT ROOT"}
               label={"MT ROOT"}
               labelData={info.mtroot}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -245,7 +244,7 @@ export default function InformationBySeq({ info }) {
               key={"MTFINAL"}
               label={"MTFINAL"}
               labelData={info.mtfinal}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -253,7 +252,7 @@ export default function InformationBySeq({ info }) {
               key={"MT DELAY"}
               label={"MT DELAY"}
               labelData={info.mtdelay}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -261,7 +260,7 @@ export default function InformationBySeq({ info }) {
               key={"5X ROOT"}
               label={"5X ROOT"}
               labelData={info.fiveXroot}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -269,7 +268,7 @@ export default function InformationBySeq({ info }) {
               key={"5X FINAL"}
               label={"5X FINAL"}
               labelData={info.fiveXfinal}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -277,7 +276,7 @@ export default function InformationBySeq({ info }) {
               key={"PT ROOT"}
               label={"PT ROOT"}
               labelData={info.ptroot}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -285,14 +284,14 @@ export default function InformationBySeq({ info }) {
               key={"PT FINAL"}
               label={"PT FINAL"}
               labelData={info.ptfinal}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow key={"UT"} label={"UT"} labelData={info.ut} true />
+            <RoutingsOQERow key={"UT"} label={"UT"} labelData={info.ut} />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow key={"RT"} label={"RT"} labelData={info.rt} true />
+            <RoutingsOQERow key={"RT"} label={"RT"} labelData={info.rt} />
           </Grid>
           <Grid item xs={2}>
             <RoutingsOQERow
@@ -306,7 +305,7 @@ export default function InformationBySeq({ info }) {
               key={"JSI REMARKS 2"}
               label={"JSI REMARKS 2"}
               labelData={info.jsiRemarks2}
-              true
+            // true
             />
           </Grid>
           <Grid item xs={2}>
@@ -314,15 +313,145 @@ export default function InformationBySeq({ info }) {
               key={"JSI REMARKS 3"}
               label={"JSI REMARKS 3"}
               labelData={info.jsiRemarks3}
-              true
+            // true
             />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="Intermediate"
+              labelData={info.intermediate}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="Joint Rev" labelData={info.rev} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="Joint MIC Level"
+              labelData={info.jointMicLevel}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="Joint Type" labelData={info.jointType} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="ER 1/LIA 1/DET DWG" labelData={info.er1} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="ER/LIA 2" labelData={info.er2} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="ER/LIA 3" labelData={info.er3} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="ER/LIA 4" labelData={info.er4} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="Level" labelData={info.level} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="Material Type 1"
+              labelData={info.matlType1}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="UF Material Type 1"
+              labelData={info.ufMatlType1}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="Material Level 1"
+              labelData={info.matlLevel1}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="Material Type 2"
+              labelData={info.matlType2}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="UF Material Type 2"
+              labelData={info.ufMatlType2}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="Material Level 2"
+              labelData={info.matlLevel2}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="NQCNON" labelData={info.nqcnon} />
+          </Grid>
+          {/* <Grid item xs={2}>
+            <RoutingsOQERow label="Order" labelData={info.order} />
+          </Grid> */}
+          <Grid item xs={2}>
+            <RoutingsOQERow label="Quantity" labelData={info.quantity} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="RT Deg" labelData={info.rtdeg} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="SAT" labelData={info.swssStatus} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="SAT Date" labelData={info.satDate} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="Thickness 1/ Pipe Size"
+              labelData={info.thickness1}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="Thickness 2/ Wall Dmt"
+              labelData={info.thickness2}
+            />
+            <RoutingsOQERow
+              label="Special Attribute 1"
+              labelData={info.textAttr1}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="Special Attribute 2"
+              labelData={info.textAttr2}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="Special Attribute 3"
+              labelData={info.textAttr3}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
+              label="Special Attribute 4"
+              labelData={info.textAttr4}
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="CPJ Status" labelData={info.cpjStatus} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="Status" labelData={info.openStatus} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="Next Job" labelData={info.nextJob} />
           </Grid>
           <Grid item xs={12}>
             <RoutingsOQERow
               key={"ADDITIONAL REQUIREMENTS"}
               label={"ADDITIONAL REQUIREMENTS"}
               labelData={info.additionalReq}
-              true
+            // true
             />
           </Grid>
         </Grid>

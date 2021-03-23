@@ -1,12 +1,17 @@
 const webpack = require('webpack')
 const path = require('path')
 var HtmlWebpackPlugin = require('html-webpack-plugin')
+
+//hostname path for DXC web services
  const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
 //const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
 // const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
+
+//hostname for CPJ local testing
 const WYNN_BASE = 'http://ah886223eb:7001/'
-const SPARE_BOX = 'http://ah935370eb:7001/'
 const CALLHANSBASE = 'http://ah886215eb:7001/'
+const JORDAN_BASE = 'http://ah944057eb:7001/'
+const SPARE_BOX = 'http://ah935370eb:7001/'
 const IMAGESITE_BASE = 'https://ipde-pdfcn-prd.ipde.gdeb.com'
 
 module.exports = {
@@ -136,6 +141,8 @@ module.exports = {
       },
       '/Mobile_ERS/rest': {
         target:WYNN_BASE,
+        // target:CALLHAN_BASE,
+        // target:JORDAN_BASE,
         secure: false,
         changeOrigin: true,
         autoRewrite: true,
@@ -168,6 +175,8 @@ module.exports = {
       },
       '/Mobile_ERS/*': {
         target: 'http://ah886223eb:8080/',
+        // target: 'http://ah886215eb:8080/',
+        // target: 'http://ah944057eb:8080/',
         pathRewrite: { '^/Mobile_ERS/': '' }
       }
     }

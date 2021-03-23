@@ -18,8 +18,12 @@ import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.Comment;
+import com.gdeb.pplscpj.db.model.CommentPK;
 import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.OverallData;
+import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
+import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsDB;
@@ -46,34 +50,48 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 	@Override
 	public void execute() {
-
-		//query authorization table and get list of appropriate user roles
 		
-//		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1");
-//		
-//		authQuery.setParameter("arg1", "CUT CHIT");
-//		
-//		List<String> resultList = authQuery.getResultList();
-//		
-//		String roles = "";
-//		
-//		if(resultList.size()>0) {
-//			roles = resultList.get(0);
-//		}
-//		
-//		String[] userRoles = roles.split(",");
-//		
-//		boolean doesUserHavePermission = false;
-//		for(String role : userRoles) {
-//			if(sc.isCallerInRole(role)) {
-//				doesUserHavePermission = true;
-//				break;
-//			}
-//		}
-//		
-//		if(doesUserHavePermission == false) {
-//			throw new UserAuthException("User does not have permissions to perform a cut chit");
-//		}
+		boolean isSuperUser = checkForSuperUser();
+		
+		if(isSuperUser == false) {
+			//query authorization table and get list of appropriate user roles
+			
+			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1");
+			
+			authQuery.setParameter("arg1", "CUT CHIT");
+			
+			List<String> resultList = authQuery.getResultList();
+			
+			String roles = "";
+			
+			if(resultList.size()>0) {
+				roles = resultList.get(0);
+			}
+			
+			String[] userRoles = roles.split(",");
+			
+			boolean doesUserHavePermission = false;
+			for(String role : userRoles) {
+				if(sc.isCallerInRole(role)) {
+					doesUserHavePermission = true;
+					break;
+				}
+			}
+			
+			//checking for userID
+			if(doesUserHavePermission == false) {
+				for(String role : userRoles) {
+					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+						doesUserHavePermission = true;
+						break;
+					}
+				}
+			}
+			
+			if(doesUserHavePermission == false) {
+				throw new UserAuthException("User does not have permissions to perform a cut chit");
+			}
+		}
 		
 		System.out.println("Executing CPJ Cut Chit");
 
@@ -85,6 +103,14 @@ public class ExecuteCutChitTransaction extends Transaction {
 		String xrefId = "";
 		String xrefSeq = "";
 		Integer nextSequenceI = -1;
+		String comment = "";
+		String processCode = "";
+		String processDescription = "";
+		String deficiencyCode = "";
+		String deficiencyDescription = "";
+		String userDept = "";
+		String userId = "";
+		String userBadge = "";
 
 		try {
 			json = gson.fromJson(toJson(content), CutChitRequestJson.class);
@@ -92,6 +118,14 @@ public class ExecuteCutChitTransaction extends Transaction {
 			xrefSeq = json.getXrefSeq();
 			cutChitRouting = json.getCutChitRouting();
 			nextSequenceI = Integer.parseInt(xrefSeq) + 1;
+			comment = json.getComment();
+			processCode = json.getProcessCode();
+			processDescription = json.getProcessDescription();
+			deficiencyCode = json.getDeficiencyCode();
+			deficiencyDescription = json.getDeficiencyDescription();
+			userDept = json.getUserDept();
+			userId = json.getUserId();
+			userBadge = json.getUserBadge();
 		} catch (Throwable e) {
 		}
 		if (json == null) {
@@ -99,7 +133,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 		}
 
 		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();
-
+		
 		// The below list will be used to store all the routings that were passed in as
 		// being PREV'd. This list will be used
 		// to validate and set the correct statuses in the Routings Summary
@@ -110,11 +144,26 @@ public class ExecuteCutChitTransaction extends Transaction {
 		System.out
 				.println("CUT CHIT -> XREF " + xrefId + " Sequence " + xrefSeq + " CC Open Routing " + cutChitRouting);
 
+		String processType = "";
+		String jointNumber = "";
+		String hull = "";
+		
 		for (SignWithOqesRequestJson signWithOqesAndFillers : signWithOqesAndFillersList) {
 
 			String signatureProcessType = signWithOqesAndFillers.getProcessType();
 			String signatureJointNumber = signWithOqesAndFillers.getJointNumber();
 			String signatureHull = signWithOqesAndFillers.getHull();
+			
+			if(processType.equals("")) {
+				processType = signatureProcessType;
+			}
+			if(jointNumber.equals("")) {
+				jointNumber = signatureJointNumber;
+			}
+			if(hull.equals("")) {
+				hull = signatureHull;
+			}
+
 			String condition = signWithOqesAndFillers.getCondition();
 			long signatureId = signWithOqesAndFillers.getOriginalSignatureId();
 			RoutingSignatureJson routingSignature = signWithOqesAndFillers.getRoutingSignatureRecord();
@@ -170,6 +219,10 @@ public class ExecuteCutChitTransaction extends Transaction {
 //			setKickedFlagOnOriginalSignature(signType, signatureId, dateTime);
 
 			em.persist(routingSignatureJpa);
+			
+			//The children table foreign key constraints to signatures table might not recognized unless we explicitly call flush to insert the record into table.  
+			//  This does not mean that the transaction will commit so if anything fails within the transaction everything will still gracefully roll back.
+			em.flush();
 
 
 			for (SignatureOqeJson oqe : oqeList) {
@@ -201,13 +254,167 @@ public class ExecuteCutChitTransaction extends Transaction {
 		}
 
 		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O");
+		
+		insertOrUpdateOverallSeqDataTable(xrefId, xrefSeq, nextSequenceI, userId, processType, jointNumber, hull, cutChitRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
 
+		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xrefId, xrefSeq, userId, userBadge, userDept, new Timestamp(new Date().getTime()));
+		
 		em.getEntityManagerFactory().getCache().evictAll();
 
 		SimpleResponse response = createResponse(nextRouting);
 		setOutput(response);
 	}
+	
+	private void insertComment(String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String xref, String seq, String userId, String badge, String dept, Timestamp dateTime) {
+		Comment commentRecord = new Comment();
+		CommentPK pk = new CommentPK();
+		pk.setXrefId(xref);
+		pk.setXrefSeq(seq);
+		pk.setCreatedTime(dateTime);
+		 
+		commentRecord.setId(pk);
+		commentRecord.setBadge(badge);
+		commentRecord.setComments(comment);
+		commentRecord.setProcessCode(processCode);
+		commentRecord.setProcessDescription(processDescription);
+		commentRecord.setDeficiencyCode(deficiencyCode);
+		commentRecord.setDeficiencyDescription(deficiencyDescription);
+		commentRecord.setUsername(userId);
+		commentRecord.setDepartment(dept);
+		commentRecord.setCommentType("CC");
+		
+		em.persist(commentRecord);
+	}
+	
+	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, Integer nextSequenceI, String username, String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment) {
+		Query queryForXref = em.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
+		
+		queryForXref.setParameter("arg1", xref);
+		queryForXref.setParameter("arg2", sequence);
+		
+		List<OverallXrefSeqData> overallDataList = queryForXref.getResultList();
+		
+		OverallXrefSeqData existingRecord = null;
+		
+		OverallXrefSeqData overallSeqDataJpa = new OverallXrefSeqData();
+		
+		OverallXrefSeqDataPK overallSeqDataPK = new OverallXrefSeqDataPK();
+		
+		String paddedNextSequence = nextSequenceI.toString();
 
+		// If the next sequence number is less than it needs to be padded with a leading
+		// zero to match with ERS sequence number pattern
+		if (nextSequenceI < 10) {
+			DecimalFormat df = new DecimalFormat("00");
+			paddedNextSequence = df.format(nextSequenceI);
+		}
+		
+		if(nextRouting !=null && nextRouting.equals("NOT ISSUED")) {
+			existingRecord = overallDataList.get(0);
+			
+			if(existingRecord != null) {
+				existingRecord.setDeficiencyCode(deficiencyCode);
+				existingRecord.setDeficiencyDescription(deficiencyDescription);
+				existingRecord.setOtherDescription(comment);
+				existingRecord.setProcessCode(processCode);
+				existingRecord.setProcessDescription(processDescription);
+				existingRecord.setEventType("CC");
+				existingRecord.setLastModifiedUser(username);
+				existingRecord.setModifiedTime(dateTime);
+			
+				em.merge(existingRecord);
+			}
+		}
+		else {		
+			overallSeqDataPK.setXrefId(xref);
+			overallSeqDataPK.setXrefSeq(paddedNextSequence);
+			
+			
+			overallSeqDataJpa.setId(overallSeqDataPK);
+			overallSeqDataJpa.setCreatedTime(dateTime);
+			overallSeqDataJpa.setCurrentRouting(nextRouting);
+			overallSeqDataJpa.setDeficiencyCode(null);
+			overallSeqDataJpa.setDeficiencyDescription(null);
+			overallSeqDataJpa.setEventType("CC");
+			overallSeqDataJpa.setHull(hull);
+			overallSeqDataJpa.setIssuedTime(dateTime);
+			overallSeqDataJpa.setJointNo(jointNumber);
+			overallSeqDataJpa.setLastModifiedUser(username);
+			overallSeqDataJpa.setModifiedTime(dateTime);
+			overallSeqDataJpa.setOtherDescription(null);
+			overallSeqDataJpa.setProcessCode(null);
+			overallSeqDataJpa.setProcessDescription(null);
+			overallSeqDataJpa.setProcessType(processType);
+			overallSeqDataJpa.setStatus("O");
+			overallSeqDataJpa.setCreatedTime(dateTime);
+			overallSeqDataJpa.setIssuedTime(dateTime);
+			
+			// update the old record, and insert a new one
+			if(overallDataList.size()>0) {
+				existingRecord = overallDataList.get(0);
+				
+				if(existingRecord != null) {
+					existingRecord.setDeficiencyCode(deficiencyCode);
+					existingRecord.setDeficiencyDescription(deficiencyDescription);
+					existingRecord.setOtherDescription(comment);
+					existingRecord.setProcessCode(processCode);
+					existingRecord.setProcessDescription(processDescription);
+					existingRecord.setEventType("CC");
+					existingRecord.setLastModifiedUser(username);
+					existingRecord.setModifiedTime(dateTime);
+					
+					em.merge(existingRecord);
+				}
+				em.persist(overallSeqDataJpa);
+			}
+			// if the xref does not yet exist, we need to insert it into the table
+			else {
+				em.persist(overallSeqDataJpa);
+			}
+		}
+	}
+
+	private boolean checkForSuperUser() {
+		boolean isSuperUser = false;
+		
+		//query authorization table and get list of appropriate user roles
+		
+		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
+		
+		authQuery.setParameter("arg1", "SUPERUSER");
+		authQuery.setParameter("arg2", "SUPERUSER");
+		
+		List<String> resultList = authQuery.getResultList();
+		
+		String roles = "";
+		
+		if(resultList.size()>0) {
+			roles = resultList.get(0);
+		}
+		
+		String[] userRoles = roles.split(",");
+		
+		//checking for super user role
+		for(String role : userRoles) {
+			if(sc.isCallerInRole(role)) {
+				isSuperUser = true;
+				break;
+			}
+		}
+		
+		//checking for userID
+		if(isSuperUser == false) {
+			for(String role : userRoles) {
+				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+					isSuperUser = true;
+					break;
+				}
+			}
+		}
+		
+		return isSuperUser;
+	}
+	
 	public void updateOverallDataRecord(String xrefId, Integer nextSequenceI, String cutChitRouting, String status) {
 
 		System.out.println("Updating Overall Data Record for Cut Chit!!!");

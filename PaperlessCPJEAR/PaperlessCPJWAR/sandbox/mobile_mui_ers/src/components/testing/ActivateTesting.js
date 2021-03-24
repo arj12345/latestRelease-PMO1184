@@ -74,17 +74,9 @@ const ActivateTesting = () => {
 
     const wsURL = "/Mobile_ERS/rest/" + webServiceURL;
 
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     let startTime = Date.now();
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL)
       .then(response => {
         // console.log("Response Data Length:=" +response.data.data.length);
         // console.log("Response Data Length:=" +response.data.data.comments.length);
@@ -364,12 +356,7 @@ const ActivateTesting = () => {
     const url = "/Mobile_ERS/rest/getKafkaCodeForEvent";
 
     return axios
-      .post(url, bodyPayloadKafka, {
-        auth: {
-          username: "weblogic",
-          password: "welcome1"
-        }
-      })
+      .post(url, bodyPayloadKafka)
       .then(res => {
         showResults(res);
       })

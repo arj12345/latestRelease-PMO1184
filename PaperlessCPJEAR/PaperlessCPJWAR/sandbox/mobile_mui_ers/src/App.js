@@ -115,20 +115,10 @@ class App extends React.Component {
   }
 
   getCPJSequences = (xref) => {
-    debugger
     const wsURL = MOBILE_ERS_BASE + "/getOverallSeqData/" + xref.toUpperCase();
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL)
       .then(response => {
         this.createCPJSequenceArray(response.data.data)
         //this.setState({ cpjSequences: response.data.data });
@@ -145,17 +135,8 @@ class App extends React.Component {
 
     const wsURL = `${MOBILE_ERS_BASE}/checkForSuperUser`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL)
       .then(response => {
         this.setState({ isCPJSuperUser: response.data.data === "Y" ? true : false });
         console.log(`CPJ SuperUser? ${response.data.data}`)

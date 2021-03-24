@@ -15,9 +15,6 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
-const localServerUser = "weblogic";
-const localServerPass = "welcome1";
-
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
 
@@ -79,19 +76,8 @@ export default class CPJFinalSignoff {
   getSignatures = () => {
     const url = `${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
-    // console.log("Get Signatures CPJ Service: " + url)
-
     axios
-      .get(url, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(url)
       .then(response => {
         const res = response.data.data;
         this.setState({ cpjSignatures: res });
@@ -106,12 +92,7 @@ export default class CPJFinalSignoff {
     console.log("***** BEGIN FINAL ERS Signoff *******")
 
     const allCPJSignsResponse = await axios
-      .get(`${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(`${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`)
 
     console.log("Step 1: get CPJ Signatures Response")
     console.log(allCPJSignsResponse);

@@ -14,9 +14,6 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
-const localServerUser = "weblogic";
-const localServerPass = "welcome1";
-
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
 
@@ -50,12 +47,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getCurrentRouting/${this.xrefId}/${this.currentXrefSeq}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
       })
@@ -70,12 +62,7 @@ export default class CPJJoint {
     // console.log(`Calling ${url}`);
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
 
@@ -106,12 +93,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getOverallData/${this.xrefId}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
       })
@@ -156,12 +138,7 @@ export default class CPJJoint {
     };
 
     const initJointCPJService = await axios
-      .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload)
 
     console.log("Step 1: Initialize Joint CPJ Side")
     console.log(initJointCPJService);
@@ -251,12 +228,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getSignatures/${this.xrefId}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
         setAllCPJSignatures(response.data.data);
@@ -270,12 +242,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getRoutingsSummary/${this.xrefId}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
         setAllCPJRoutingsSummary(response.data.data);
@@ -428,12 +395,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/Mobile_ERS/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         setCPJSignaturesBySeq
           ? setCPJSignaturesBySeq(response.data.data)
@@ -455,12 +417,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/Mobile_ERS/rest/getRoutingsSummary/${this.xrefId}/${updatedSequence}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         // debugger;
         setRoutingSummaryRecords

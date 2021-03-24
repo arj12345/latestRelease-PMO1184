@@ -3,8 +3,8 @@ const path = require('path')
 var HtmlWebpackPlugin = require('html-webpack-plugin')
 
 //hostname path for DXC web services
- const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
-//const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
+//  const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
+const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
 // const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
 
 //hostname for CPJ local testing

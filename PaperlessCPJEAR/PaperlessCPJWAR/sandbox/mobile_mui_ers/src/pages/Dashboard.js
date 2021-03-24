@@ -81,7 +81,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
-    if (notWorkActivitySignAuthorized()) {
+    if (notWorkActivitySignAuthorized() && !propsData.isCPJSuperUser) {
       notify(
         "You are not work activity authorized. Verify PQS DB account.",
         ERROR

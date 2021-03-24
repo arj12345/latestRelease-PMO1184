@@ -42,7 +42,7 @@ const signaturesTableHeader = [
     field: "username"
   },
   { title: "Date Signed", field: "dateTime" },
-  { title: "Modified", field: "modifiedTime" },
+  // { title: "Modified", field: "modifiedTime" },
   // {
   //   title: "Badge",
   //   field: "badge"
@@ -179,6 +179,7 @@ const prepareRows = signaturesMap => {
             routingType={routingName}
             signType={signature.signature.signType}
             dateTime={formattedDate}
+            formattedModifiedDate={formattedModifiedDate}
             user={signature.signature.username}
             badge={signature.signature.badge}
             comments={signature.signature.comments}

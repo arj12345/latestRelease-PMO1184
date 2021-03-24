@@ -29,6 +29,7 @@ const SignRecordDetails = ({
   routingType,
   signType,
   dateTime,
+  formattedModifiedDate,
   user,
   badge,
   comments,
@@ -68,6 +69,7 @@ const SignRecordDetails = ({
             <RoutingsOQERow label={"Routing"} labelData={routingType} />
             <RoutingsOQERow label={"Sign Type"} labelData={signType} />
             <RoutingsOQERow label={"Sign Date"} labelData={dateTime} />
+            <RoutingsOQERow label={"Modified Date"} labelData={formattedModifiedDate} />
             <RoutingsOQERow label={"User"} labelData={user} />
             <RoutingsOQERow label={"Badge"} labelData={badge} />
             <RoutingsOQERow label={"Comments"} labelData={comments} />

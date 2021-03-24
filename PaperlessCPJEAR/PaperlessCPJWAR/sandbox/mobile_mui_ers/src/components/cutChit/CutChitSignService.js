@@ -89,7 +89,9 @@ const oneAURecord = (
   prevKickComment,
   userID,
   userBadge,
-  signTypeAU
+  signTypeAU,
+  jointNumber,
+  hull
 ) => {
   console.log(userID + " Badge:" + userBadge);
 
@@ -98,8 +100,8 @@ const oneAURecord = (
     processType: "P2",
     originalSignatureId: record.signatureID,
     condition: "",
-    jointNumber: "",
-    hull: "",
+    jointNumber: jointNumber,
+    hull: hull,
     routingSignatureRecord: {
       xrefId: record.xrefId,
       xrefSeq: record.xrefSeq,
@@ -134,7 +136,9 @@ const initPrevAndKickRecordsPayload = (
   processDescription,
   deficiencyCode,
   deficiencyDescription,
-  userDept
+  userDept,
+  jointNumber,
+  hull
 ) => {
 
   const allRecords = [];
@@ -165,7 +169,9 @@ const initPrevAndKickRecordsPayload = (
         prevRecord[0].cm,
         userID,
         userBadge,
-        "P"
+        "P",
+        jointNumber,
+        hull
       )
     );
   });
@@ -270,7 +276,9 @@ export default class CutChitSignService {
     openRecords,
     handleClose,
     handleSubmit,
-    setLoadingAction
+    setLoadingAction,
+    jointNumber,
+    hull
   ) {
     this.xref = xref;
     this.seq = seq;
@@ -294,6 +302,8 @@ export default class CutChitSignService {
     this.comment = changeReason;
     // this.routingsArray = initRoutingsArray(openRecords, prevRecords, kickedRecords);
     this.routingsArray = initERSRoutings(ersRoutings);
+    this.jointNumber = jointNumber;
+    this.hull = hull;
   }
 
   executeCPJCutChit() {
@@ -316,7 +326,9 @@ export default class CutChitSignService {
       processDescription,
       deficiencyCode,
       deficiencyDescription,
-      this.userDept
+      this.userDept,
+      this.jointNumber,
+      this.hull
     );
 
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);

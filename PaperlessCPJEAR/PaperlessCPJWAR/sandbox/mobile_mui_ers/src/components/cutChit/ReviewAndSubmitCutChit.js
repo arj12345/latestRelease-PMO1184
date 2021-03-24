@@ -39,7 +39,9 @@ const ReviewAndSubmitCutChit = ({
   openRecords,
   handleClose,
   userInfo,
-  handleSubmit
+  handleSubmit,
+  jointNumber,
+  hull
 }) => {
   const classes = useStyles();
 
@@ -337,7 +339,9 @@ const ReviewAndSubmitCutChit = ({
       openRecords,
       handleClose,
       handleSubmit,
-      setLoadingAction
+      setLoadingAction,
+      jointNumber,
+      hull
     );
 
     cutChit.executeCPJCutChit();

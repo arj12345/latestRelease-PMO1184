@@ -144,6 +144,8 @@ const AdminSpeedDial = ({
             routingsSummary={
               ebGatherAllData ? ebGatherAllData.routingsSummary : null
             }
+            jointNumber={jointNumber}
+            hull={hull}
           />
         ),
         name: "Cut Chit",
@@ -173,6 +175,8 @@ const AdminSpeedDial = ({
               routingsSummary={
                 ebGatherAllData ? ebGatherAllData.routingsSummary : null
               }
+              jointNumber={jointNumber}
+              hull={hull}
             />
           ),
           name: "Admin Update Rework",
@@ -199,6 +203,8 @@ const AdminSpeedDial = ({
               info={info}
               comments={comments}
               weldProcedures={weldProcedures}
+              jointNumber={jointNumber}
+              hull={hull}
             />
           ),
 

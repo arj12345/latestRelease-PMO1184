@@ -342,10 +342,12 @@ class App extends React.Component {
     debugger
     const filteredComments = []
     if (this.state.cpjSequences !== null) {
-      for (let i = 0; i < jsonComments.length; i++) {
-        const commentSequence = jsonComments[i].sequence
-        if (!this.state.cpjSequences.includes(commentSequence)) {
-          filteredComments.push(jsonComments[i])
+      if (jsonComments !== null && jsonComments !== undefined) {
+        for (let i = 0; i < jsonComments.length; i++) {
+          const commentSequence = jsonComments[i].sequence
+          if (!this.state.cpjSequences.includes(commentSequence)) {
+            filteredComments.push(jsonComments[i])
+          }
         }
       }
     }

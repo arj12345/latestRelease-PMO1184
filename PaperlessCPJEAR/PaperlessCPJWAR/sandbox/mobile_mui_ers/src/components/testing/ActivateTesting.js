@@ -248,10 +248,10 @@ const ActivateTesting = () => {
   };
 
   const bodyPayLoad = {
-    xref: "9BP7N",
+    xref: "9ZT8G",
     seq: "02",
-    cpj_status: "FINAL NDT",
-    next_job: "FINAL NDT"
+    cpj_status: "SOLD",
+    next_job: "COMPLM"
   };
 
   const testDXC = () => {

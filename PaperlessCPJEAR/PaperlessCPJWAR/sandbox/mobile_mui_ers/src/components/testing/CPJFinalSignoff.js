@@ -18,8 +18,8 @@ const displayErrors = error => {
 const localServerUser = "weblogic";
 const localServerPass = "welcome1";
 
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
+// const SingleSignOnUser = "EQACPJSign";
+// const SingleSignOnPWD = "LDAP?test1";
 
 const singleOQEPayload = (
   labelName,
@@ -145,12 +145,7 @@ export default class CPJFinalSignoff {
 
     };
     debugger
-    const ersFinalSignoff = await axios.post(`${EBDT_BASE}/rest/cpj/signature/signoff/${this.xref}`, cpjSignPayload, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    })
+    const ersFinalSignoff = await axios.post(`${EBDT_BASE}/rest/cpj/signature/signoff/${this.xref}`, cpjSignPayload)
     console.log("Step 2: FINAL Sign ERS DXC Service Completed")
     console.log(ersFinalSignoff);
 

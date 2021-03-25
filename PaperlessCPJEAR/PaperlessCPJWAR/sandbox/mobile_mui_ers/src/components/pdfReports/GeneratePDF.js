@@ -68,36 +68,43 @@ function parseCPJComments(comments, cpjComments) {
         comments.push(newLine);
     }
 }
-function parseWeldProcedures(ersWeldProcedures, sequence) {
+function parseWeldProcedures(allSeqWeldProcs, sequence) {
     //parse weldProcs into table array
+    debugger
     const weldProcs = [];
-    for (let i = 0; i < ersWeldProcedures.length; i++) {
-        const sel = ersWeldProcedures[i].wp_selected;
-        const techSheet = ersWeldProcedures[i].wp_tech_sht;
-        const rev = ersWeldProcedures[i].wp_revision;
-        const elect = ersWeldProcedures[i].wp_consum;
-        const proc = ersWeldProcedures[i].wp_proc;
-        const pos1 = ersWeldProcedures[i].wp_pos1;
-        const pos2 = ersWeldProcedures[i].wp_pos2;
-        const pos3 = ersWeldProcedures[i].wp_pos3;
-        const pos4 = ersWeldProcedures[i].wp_pos4;
-        const pos5 = ersWeldProcedures[i].wp_pos5;
-        const pos6 = ersWeldProcedures[i].wp_pos6;
+    for (let k = 0; k < allSeqWeldProcs.length; k++) {
+        if (sequence.trim() === allSeqWeldProcs[k].xrefSequence.trim()) {
+            const weldProcedure = allSeqWeldProcs[k].weldProcedures.weldProcedure
+            for (let i = 0; i < weldProcedure.length; i++) {
+                const sel = weldProcedure[i].wp_selected;
+                const techSheet = weldProcedure[i].wp_tech_sht;
+                const rev = weldProcedure[i].wp_revision;
+                const elect = weldProcedure[i].wp_consum;
+                const proc = weldProcedure[i].wp_proc;
+                const pos1 = weldProcedure[i].wp_pos1;
+                const pos2 = weldProcedure[i].wp_pos2;
+                const pos3 = weldProcedure[i].wp_pos3;
+                const pos4 = weldProcedure[i].wp_pos4;
+                const pos5 = weldProcedure[i].wp_pos5;
+                const pos6 = weldProcedure[i].wp_pos6;
 
-        const newLine = [
-            sel.trim(),
-            techSheet.trim(),
-            rev.trim(),
-            elect.trim(),
-            proc.trim(),
-            pos1.trim(),
-            pos2.trim(),
-            pos3.trim(),
-            pos4.trim(),
-            pos5.trim(),
-            pos6.trim()
-        ];
-        weldProcs.push(newLine);
+                const newLine = [
+                    sel.trim(),
+                    techSheet.trim(),
+                    rev.trim(),
+                    elect.trim(),
+                    proc.trim(),
+                    pos1.trim(),
+                    pos2.trim(),
+                    pos3.trim(),
+                    pos4.trim(),
+                    pos5.trim(),
+                    pos6.trim()
+                ];
+                weldProcs.push(newLine);
+            }
+            break
+        }
     }
     return weldProcs
 }
@@ -583,7 +590,7 @@ function addDateAndPageHeader(documentProperties, today, userInfo) {
     }
 }
 
-function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo) {
+function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
 
@@ -615,7 +622,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         const currentSequence = allSeqERSInfo[i].xrefSequence
         createInfoPage(documentProperties, headerInfo, allSeqERSInfo[i].info, currentSequence)
         debugger
-        const weldProcedures = parseWeldProcedures(ersWeldProcedures, currentSequence)
+        const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence)
         createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures)
         const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)
         createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary)

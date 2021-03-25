@@ -39,7 +39,8 @@ const handleClickOpen = (
   extraDetails,
   allCPJSignatures,
   allCPJRoutingsSummary,
-  allSeqERSInfo
+  allSeqERSInfo,
+  allSeqWeldProcs
 ) => {
 
   // console.log("Logged in user data.  Could be useful for report?");
@@ -97,7 +98,8 @@ const handleClickOpen = (
       extraDetails,
       allCPJSignatures,
       allCPJRoutingsSummary,
-      allSeqERSInfo
+      allSeqERSInfo,
+      allSeqWeldProcs
     );
     // <CPJ_ReportPDF/>
   }
@@ -127,6 +129,8 @@ export default function PrintPDFReport({ allJSONData }) {
   const [allCPJRoutingsSummary, setAllCPJRoutingsSummary] = React.useState();
   const [allSequences, setAllSequences] = React.useState(allJSONData ? generateAllXREFSequenceArray(allJSONData.sequence) : []);   //This will store array of all sequence numbers
   const [allSeqERSInfo, setAllSeqERSInfo] = React.useState([]);
+  const [allSeqWeldProcs, setAllSeqWeldProcs] = React.useState([]);
+
 
   const joint = new CPJJoint(allJSONData.xref);
 
@@ -140,6 +144,14 @@ export default function PrintPDFReport({ allJSONData }) {
 
   React.useEffect(() => {
     joint.getAllERSInformation(allSequences, allSeqERSInfo, setAllSeqERSInfo).then(() => console.log("All XREF Sequence Information Promises Resolved!" + allSeqERSInfo)
+    )
+      .catch(e => {
+        console.log(e);
+      });
+  }, []);
+
+  React.useEffect(() => {
+    joint.getAllWeldProcedures(allSequences, allSeqWeldProcs, setAllSeqWeldProcs).then(() => console.log("All XREF Sequence Weld Procedures Promises Resolved!" + allSeqWeldProcs)
     )
       .catch(e => {
         console.log(e);
@@ -181,7 +193,8 @@ export default function PrintPDFReport({ allJSONData }) {
               allJSONData.extraDetails,
               allCPJSignatures,
               allCPJRoutingsSummary,
-              allSeqERSInfo
+              allSeqERSInfo,
+              allSeqWeldProcs
             )
           }
         >

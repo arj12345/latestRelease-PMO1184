@@ -2,9 +2,6 @@ import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING } from "../../Constants";
 
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
   console.log("Status: " + response.statusText);
@@ -380,12 +377,7 @@ export default class CutChitSignService {
 
     return axios
       // .post(url, payload)
-      .post(url, payload, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .post(url, payload)
       .then(res => {
         if (res.data.statusText === "OK") {
           notify(res.data.status.description, SUCCESS, 10000);
@@ -427,12 +419,7 @@ export default class CutChitSignService {
 
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    axios.put(url, payloadERS, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    }).then(
+    axios.put(url, payloadERS).then(
       response => {
         console.log(response);
         if (response) {

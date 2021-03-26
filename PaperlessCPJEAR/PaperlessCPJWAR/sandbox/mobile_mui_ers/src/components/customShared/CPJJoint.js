@@ -13,10 +13,6 @@ const displayErrors = error => {
   console.log("Status: " + error.response.statusText);
   console.log(error.response.data);
 };
-
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
 export default class CPJJoint {
   constructor(
     xrefId,
@@ -117,12 +113,7 @@ export default class CPJJoint {
         next_job: "FIT"
       };
 
-      await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload)
     }
 
     const initializeJointPayload = {
@@ -154,12 +145,7 @@ export default class CPJJoint {
       // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
     };
 
-    const printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    })
+    const printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload)
     console.log("Step 2: PrintCPJCard DXC Service Completed")
     console.log(printCPJCardResponse);
 
@@ -170,12 +156,7 @@ export default class CPJJoint {
       next_job: cpjStatusAndNextJob
     };
 
-    const cpjStatusNextJob = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, statusNextJobPayload, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    }).then(res => {
+    const cpjStatusNextJob = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, statusNextJobPayload).then(res => {
       notify(res.data.status.description, SUCCESS);
       this.handleSubmit(this.xrefId);
     })
@@ -200,12 +181,7 @@ export default class CPJJoint {
     };
 
     return axios
-      .put(url, payload, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .put(url, payload)
       .then(res => {
         this.showResults(res);
         const responseStatus = res.data.status.status;
@@ -306,12 +282,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${updatedSequence}`;
 
     axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url)
       .then(response => {
         // console.log(`ERS Information for sequence ${updatedSequence}`);
         // console.log(response.data);
@@ -342,12 +313,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/rest/ersso/info/${xref}?seq=${updatedSequence}`;
 
     axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url)
       .then(response => {
         // console.log(`ERS Information for sequence ${updatedSequence}`);
         // console.log(response.data);
@@ -370,8 +336,6 @@ export default class CPJJoint {
 
   getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts) {
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
-    //  const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
-
     const arrayOfPromises = weldProcedures.map(weldProcedure =>
       this.addConsumableInsertValidValues(
         weldProcedure.wp_tech_sht.trim(),
@@ -404,12 +368,7 @@ export default class CPJJoint {
     // const url = `${EBDT_BASE}/rest/ersso/info/${this.xrefId}?seq=999`;  //Use this to test a failure
 
     return axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url)
       .then(response => {
         // this.showResults(response);
 

@@ -57,6 +57,8 @@ export default function CommentsTableBySeq({
             <TableRow>
               <TableCell></TableCell>
               <TableCell align="left">Comment</TableCell>
+              <TableCell align="left">Process</TableCell>
+              <TableCell align="left">Deficiency</TableCell>
               <TableCell align="left">Sequence</TableCell>
               <TableCell align="left">User</TableCell>
               <TableCell align="left">Badge</TableCell>
@@ -72,11 +74,13 @@ export default function CommentsTableBySeq({
                     {index + 1}
                   </TableCell>
                   <TableCell align="left">{row.comment ? row.comment : row.comments}</TableCell>  
+                  <TableCell align="left">{row.processCode ? row.processCode + " " + row.processDescription : ""}</TableCell>  
+                  <TableCell align="left">{row.deficiencyCode ? row.deficiencyCode + " " + row.deficiencyDescription: ""}</TableCell>  
                   <TableCell align="left">{row.sequence ? row.sequence : row.xrefSeq}</TableCell>  
                   <TableCell align="left">{row.name ? row.name : row.username}</TableCell>
                   <TableCell align="left">{row.badge}</TableCell>
                   <TableCell align="left">{row.dept ? row.dept : row.department}</TableCell>
-                  <TableCell align="left">{row.date ? convertUTCDateToLocalDate(new Date(row.date)) : convertUTCDateToLocalDate(new Date(row.dateTime))}</TableCell>
+                  <TableCell align="left">{row.date ? row.date : convertUTCDateToLocalDate(new Date(row.dateTime))}</TableCell>
                 </TableRow>
               ))
             ) : (

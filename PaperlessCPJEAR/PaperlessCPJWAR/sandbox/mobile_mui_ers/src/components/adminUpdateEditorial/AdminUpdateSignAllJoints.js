@@ -2,9 +2,6 @@ import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
   console.log("Status: " + response.statusText);
@@ -188,12 +185,7 @@ export default class AdminUpdateSignAllJoints {
       next_job: this.cpjStatusNextJob
     };
 
-    axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    }).then(response => {
+    axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload).then(response => {
 
       //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
       if (response.data.status.status === "Failed") {

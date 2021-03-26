@@ -274,6 +274,64 @@ export default class CPJJoint {
       });
   }
 
+  getAllWeldProcedures(allXREFSequences, allSeqWeldProcs, setAllSeqWeldProcs) {
+    const allSeqWeldProcCalls = allXREFSequences.map(xrefSequence =>
+      this.getWeldProcedureBySequence(
+        this.xrefId,
+        xrefSequence,
+        allSeqWeldProcs,
+        setAllSeqWeldProcs
+      )
+    );
+
+    //Promise.all takes an array of promises as input, and then returns a single Promise as output.
+    //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
+    return Promise.all(allSeqWeldProcCalls)
+      .then(() => {
+        return Promise.resolve();
+      })
+      .catch(e => {
+        console.log(e);
+        return Promise.reject();
+      });
+  }
+
+  getWeldProcedureBySequence(xref, xrefSequence, allSeqWeldProcs, setAllSeqWeldProcs) {
+    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+    const updatedSequence =
+      xrefSequence < 10
+        ? `0${xrefSequence.toString()}`
+        : xrefSequence.toString();
+
+    const url = `${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${updatedSequence}`;
+
+    axios
+      .get(url, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(response => {
+        // console.log(`ERS Information for sequence ${updatedSequence}`);
+        // console.log(response.data);
+
+        const resJSONString = JSON.stringify(response.data);
+
+        const packagedWeldProcData = JSON.parse(
+          `{"xrefSequence": "${updatedSequence}", "weldProcedures": ${resJSONString}}`
+        );
+
+        setAllSeqWeldProcs(allSeqWeldProcs => [
+          ...allSeqWeldProcs,
+          packagedWeldProcData
+        ]);
+      })
+      .catch(error => {
+        console.log(error);
+      });
+  }
+
   getXREFExtraDetails(xref, xrefSequence, allSeqERSInfo, setAllSeqERSInfo) {
     //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
     const updatedSequence =

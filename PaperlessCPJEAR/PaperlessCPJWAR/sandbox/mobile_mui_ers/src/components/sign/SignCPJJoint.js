@@ -4,10 +4,6 @@ import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 
-
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
   console.log("Status: " + response.statusText);
@@ -299,8 +295,13 @@ export default class SignCPJJoint {
           if (response.data.success) {
             const currentRouting = response.data.data;  //After succesful CPJ Sign this is the next routing from state transition table
             if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
-              const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.openCloseSignDrawer, this.handleSubmit);
-              finalERSSignOff.sign().catch(error => {
+              const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld);
+
+              finalERSSignOff.sign().then(()=>{
+                this.openCloseSignDrawer();
+                this.handleSubmit(this.xref);
+                notify("ERS Final Signoff Completed", SUCCESS);
+              }).catch(error => {
                 console.log("Final P2 Signoff to ERS Failed.")
                 notify("Final P2 Signoff to ERS Failed.", ERROR);
                 this.openCloseSignDrawer();
@@ -336,11 +337,6 @@ export default class SignCPJJoint {
   statusNextJob_DXCS(xref, sequence, currentRouting) {
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    //Below credentials are strictly used for testing locally.  This shall be removed prior to TO.
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     let cpjStatus = currentRouting;
 
     if (this.action === "K") {
@@ -359,12 +355,7 @@ export default class SignCPJJoint {
     };
 
     return axios
-      .post(url, payload, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, payload)
       .then(res => {
         if (res.data.success) {
           this.showResults(res);
@@ -464,7 +455,6 @@ export default class SignCPJJoint {
 
   getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts) {
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
-    //  const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
 
     const arrayOfPromises = weldProcedures.map(weldProcedure =>
       this.addConsumableInsertValidValues(
@@ -500,12 +490,7 @@ export default class SignCPJJoint {
     // eb7hel3tabledata
 
     return axios
-      .post(url, body, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .post(url, body)
       .then(response => {
         // console.log("VALIDCI Data Response:"+ JSON.stringify(response))
         console.log(response.data.eb7hel3tabledata);

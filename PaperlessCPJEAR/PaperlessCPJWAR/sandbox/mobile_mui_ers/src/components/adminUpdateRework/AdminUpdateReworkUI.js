@@ -62,7 +62,9 @@ const AdminUpdateReworkUI = ({
   comments,
   weldProcedures,
   joint,
-  routingsSummary
+  routingsSummary,
+  jointNumber,
+  hull
 }) => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
@@ -423,6 +425,8 @@ useEffect(() => {
               routingsSummary={routingsSummary}
               recordToOpen={recordToOpen}
               currentRouting={currentRouting}
+              jointNumber={jointNumber}
+              hull={hull}
             />
             <Button
               onClick={handleClose}
@@ -463,8 +467,8 @@ useEffect(() => {
                 setFullListOfRecords={setFullListOfRecords}
                 previousSeq={getPreviousSequence()}
                 previousSeqSummary={previousSeqSummary}
-                highestWeldID = {highestWeldID}
-                setHighestWeldID = {setHighestWeldID}
+                highestWeldID={highestWeldID}
+                setHighestWeldID={setHighestWeldID}
               />
               </Grid>
             </Grid>

@@ -38,7 +38,9 @@ const ReviewAndSubmitPrevsAndKicks = ({
   prevRecords,
   handleClose,
   userInfo,
-  handleSubmit
+  handleSubmit,
+  jointNumber,
+  hull
 }) => {
   const classes = useStyles();
 
@@ -197,7 +199,9 @@ const ReviewAndSubmitPrevsAndKicks = ({
       setLoadingAction,
       process,
       deficiency,
-      changeReason
+      changeReason,
+      jointNumber,
+      hull
     );
 
     prevAndKickedRecords.executeSign();

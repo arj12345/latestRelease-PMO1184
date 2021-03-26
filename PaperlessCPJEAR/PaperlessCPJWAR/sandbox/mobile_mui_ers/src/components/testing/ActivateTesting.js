@@ -240,10 +240,10 @@ const ActivateTesting = () => {
   };
 
   const bodyPayLoad = {
-    xref: "9BP7N",
+    xref: "9ZT8G",
     seq: "02",
-    cpj_status: "FINAL NDT",
-    next_job: "FINAL NDT"
+    cpj_status: "SOLD",
+    next_job: "COMPLM"
   };
 
   const testDXC = () => {
@@ -370,15 +370,12 @@ const ActivateTesting = () => {
 
     //http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/{eventcode}/{xref}/{badge}/{xrefSeq}
 
-    const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/test/test/test/test"
+    //const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/test/test/test/test"
+
+    const url = "http://ipde-wlkafka-dev1.ipde.gdeb.com:7010/KafkaWebSocket/kafka/cpj/test"
 
     return axios
-      .post(url, {}, {
-        auth: {
-          username: "weblogic",
-          password: "welcome1"
-        }
-      })
+      .get(url)
       .then(res => {
         showResults(res);
       })

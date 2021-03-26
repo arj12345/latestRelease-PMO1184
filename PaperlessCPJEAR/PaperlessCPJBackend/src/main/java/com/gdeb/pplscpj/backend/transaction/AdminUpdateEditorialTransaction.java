@@ -349,7 +349,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			//Query State transition OR oqe table to see what conditional oqes apply, then call getNextRouting
 			if(lastGoodSign.getSignType().equals("S") || lastGoodSign.getSignType().equals("P")) {
 				String condition = checkForConditions(lastGoodSign);
-				nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, lastGoodSign.getSignType(), condition);
+				nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, "S", condition);
 			}
 		}
 		
@@ -412,7 +412,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		Query queryId = em.createQuery(
 				"select a.id.nextRoutingType from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2"
 						+ " and a.action = :arg3 and a.condition = :arg4");
-
+		
 		queryId.setParameter("arg1", routingType);
 		queryId.setParameter("arg2", processType);
 		queryId.setParameter("arg3", signType);

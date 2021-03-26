@@ -892,18 +892,13 @@ export default function SignatureContentCPJ({
   };
 
   const validateListOfMics = (micNumbers, micNumberMaterialMap) => {
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
 
     //const warnings = JSON.parse(JSON.stringify(warningMessages))
 
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
     const fetchAndCheckMic = micNumber =>
       axios
-        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber, {
-          auth: { username: user, password: pwd }
-        })
+        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber)
         .then(response =>
           checkForError(response, micNumber, micNumberMaterialMap)
         ).catch(e => {
@@ -1069,18 +1064,8 @@ export default function SignatureContentCPJ({
 
     const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
-
     return axios
-      .get(url, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(url)
       .then(res => {
         if (res.data.status.status === "Success") {
           //check material type matches and that mic # exists
@@ -1146,17 +1131,8 @@ export default function SignatureContentCPJ({
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     return axios
-      .post(url, payload, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, payload)
       .then(res => {
         if (res.data.status.status === "Success") {
           if (qualified === true) {
@@ -1181,17 +1157,8 @@ export default function SignatureContentCPJ({
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     return axios
-      .post(url, payload, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, payload)
       .then(res => {
         if (res.data.status.status === "Success") {
           const qualified = res.data.weldqualoutputlist[0].isqualified;

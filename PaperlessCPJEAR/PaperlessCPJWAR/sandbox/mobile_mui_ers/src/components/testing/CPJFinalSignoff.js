@@ -15,9 +15,6 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
 const singleOQEPayload = (
   labelName,
   legacyName,
@@ -126,12 +123,7 @@ export default class CPJFinalSignoff {
 
     };
     debugger
-    const ersFinalSignoff = await axios.post(`${EBDT_BASE}/rest/cpj/signature/signoff/${this.xref}`, cpjSignPayload, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    })
+    const ersFinalSignoff = await axios.post(`${EBDT_BASE}/rest/cpj/signature/signoff/${this.xref}`, cpjSignPayload)
     console.log("Step 2: FINAL Sign ERS DXC Service Completed")
     console.log(ersFinalSignoff);
 

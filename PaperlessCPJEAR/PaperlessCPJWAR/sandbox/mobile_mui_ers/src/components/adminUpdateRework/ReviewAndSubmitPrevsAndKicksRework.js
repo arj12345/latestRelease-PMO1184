@@ -45,7 +45,9 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   setOpenDisplayRecord,
   routingsSummary,
   recordToOpen,
-  currentRouting
+  currentRouting,
+  jointNumber,
+  hull
 }) => {
   const classes = useStyles();
 
@@ -418,7 +420,9 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       deficiency,
       changeReason,
       previousSeq,
-      openDisplayRecord
+      openDisplayRecord,
+      jointNumber,
+      hull
     );
 
     prevAndKickedRecords.executeSign();

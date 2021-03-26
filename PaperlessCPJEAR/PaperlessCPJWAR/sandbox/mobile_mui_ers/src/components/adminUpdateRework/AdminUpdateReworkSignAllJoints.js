@@ -62,7 +62,7 @@ const getFillersFormattedList = fillers => {
   return cpjSignFillerData;
 };
 
-const oneAURecord = (record, userID, userBadge, signTypeAU) => {
+const oneAURecord = (record, userID, userBadge, signTypeAU, jointNumber, hull) => {
   console.log(userID + " Badge:" + userBadge);
 
   // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
@@ -70,8 +70,8 @@ const oneAURecord = (record, userID, userBadge, signTypeAU) => {
     processType: "P2",
     originalSignatureId: record.signatureID,
     condition: "",
-    jointNumber: "",
-    hull: "",
+    jointNumber: jointNumber,
+    hull: hull,
     routingSignatureRecord: {
       xrefId: record.xrefId,
       xrefSeq: record.xrefSeq,
@@ -114,25 +114,27 @@ const initPrevAndKickRecordsPayload = (
   deficiencyCode,
   deficiencyDescription,
   userDept,
-  previousSeq
+  previousSeq,
+  jointNumber,
+  hull
 ) => {
   const allRecords = [];
 
   console.log(kickedRecords)
 
   if (recordToOpen != null) {
-    allRecords.push(oneAURecord(recordToOpen, userID, userBadge, "O"));
+    allRecords.push(oneAURecord(recordToOpen, userID, userBadge, "O", jointNumber, hull));
   }
 
   kickedRecords.map((kickRecord, index) => {
-    allRecords.push(oneAURecord(kickRecord, userID, userBadge, "K"));
+    allRecords.push(oneAURecord(kickRecord, userID, userBadge, "K", jointNumber, hull));
   });
 
   prevRecords.map((prevRecord, index) => {
     // console.log(
     //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
     // );
-    allRecords.push(oneAURecord(prevRecord, userID, userBadge, "P"));
+    allRecords.push(oneAURecord(prevRecord, userID, userBadge, "P", jointNumber, hull));
   });
 
   return {
@@ -162,7 +164,9 @@ export default class AdminUpdateReworkSignAllJoints {
     deficiency,
     changeReason,
     previousSeq,
-    openDisplayRecord
+    openDisplayRecord,
+    jointNumber,
+    hull
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -182,6 +186,8 @@ export default class AdminUpdateReworkSignAllJoints {
     this.comment = changeReason;
     this.previousSeq = previousSeq;
     this.openDisplayRecord = openDisplayRecord;
+    this.jointNumber = jointNumber;
+    this.hull = hull;
   }
   executeSign() {
 
@@ -240,7 +246,9 @@ export default class AdminUpdateReworkSignAllJoints {
       deficiencyCode,
       deficiencyDescription,
       this.userDept,
-      this.previousSeq
+      this.previousSeq,
+      this.jointNumber,
+      this.hull
     );
 
     const url = `${MOBILE_ERS_BASE}/adminUpdateRework`;

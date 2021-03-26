@@ -27,11 +27,25 @@ export const FINAL_CPJ_ROUTING = "COMPLETE";
 //P2 Joints currently contains one routing where SSP Work Activity PQS validation is needed.  FINAL NDT
 export const P2_FINAL_NDT = "FINAL NDT";
 
+//Below are P2's as defined in our CPJ Routings Table
+export const P2_REFIT = "REFIT";
+export const P2_FIT = "FIT";
+export const P2_GRADE_A = "GRADE A";
+export const P2_PRETACK = "PRE-TACK INSP";
+export const P2_TACK = "TACK";
+export const P2_POSTTACK = "POST TACK INSP";
+export const P2_BUDDYCHECK = "BUDDY CHECK";
+export const P2_WELDROOT = "WELD ROOT";
+export const P2_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X NDT
+export const P2_REMOVE_INDICATIONS= "REMOVE INDICATIONS";
+export const P2_WELDINT_OR_FINAL = "WELD INT OR FINAL";
+export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
+
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 
 // export const EBDT_BASE = ''                                       //Local Testing
 // export const WEB_SERVER = "http://ah886223eb:8080"
 // export const EBDT_BASE = 'http://ah886223eb:7001/'                                       //Local CPJ JEST Testing
-export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
-// export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
+// export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
+export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
 // export const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'               //PROD

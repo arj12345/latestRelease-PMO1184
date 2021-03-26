@@ -54,7 +54,9 @@ const CutChitUI = ({
   comments,
   weldProcedures,
   joint,
-  routingsSummary
+  routingsSummary,
+  jointNumber,
+  hull
 }) => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
@@ -308,6 +310,8 @@ const CutChitUI = ({
                 handleClose={handleClose}
                 userInfo={userInfo}
                 handleSubmit={handleSubmit}
+                jointNumber={jointNumber}
+                hull={hull}
               />
               <Button
                 onClick={handleClose}

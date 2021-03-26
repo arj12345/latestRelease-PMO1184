@@ -62,7 +62,7 @@ const getFillersFormattedList = fillers => {
   return cpjSignFillerData;
 };
 
-const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU) => {
+const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, jointNumber, hull) => {
   console.log(userID + " Badge:" + userBadge);
 
   // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
@@ -70,8 +70,8 @@ const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU) => 
     processType: "P2",
     originalSignatureId: record.signatureID,
     condition: "",
-    jointNumber: "",
-    hull: "",
+    jointNumber: jointNumber,
+    hull: hull,
     routingSignatureRecord: {
       xrefId: record.xrefId,
       xrefSeq: record.xrefSeq,
@@ -102,18 +102,20 @@ const initPrevAndKickRecordsPayload = (
   deficiencyCode,
   deficiencyDescription,
   userDept,
+  jointNumber,
+  hull
 ) => {
   const allRecords = [];
 
   kickedRecords.map((kickRecord, index) => {
-    allRecords.push(oneAURecord(kickRecord[0].record, kickRecord[0].cm, userID, userBadge, "K"));
+    allRecords.push(oneAURecord(kickRecord[0].record, kickRecord[0].cm, userID, userBadge, "K", jointNumber, hull));
   });
 
   prevRecords.map((prevRecord, index) => {
     // console.log(
     //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
     // );
-    allRecords.push(oneAURecord(prevRecord[0].record, prevRecord[0].cm, userID, userBadge, "P"));
+    allRecords.push(oneAURecord(prevRecord[0].record, prevRecord[0].cm, userID, userBadge, "P", jointNumber, hull));
   });
 
   return {
@@ -123,7 +125,7 @@ const initPrevAndKickRecordsPayload = (
     processDescription: processDescription,
     deficiencyCode: deficiencyCode,
     deficiencyDescription: deficiencyDescription,
-    userDept: userDept
+    userDept: userDept,
   };
 };
 
@@ -151,6 +153,8 @@ export default class AdminUpdateSignAllJoints {
     process,
     deficiency,
     changeReason,
+    jointNumber,
+    hull
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -167,6 +171,8 @@ export default class AdminUpdateSignAllJoints {
     this.deficiency = deficiency;
     this.comment = changeReason;
     this.cpjStatusNextJob = getCPJStatusNextJob(kickedRecords);
+    this.jointNumber = jointNumber;
+    this.hull = hull;
 
   }
   executeSign() {
@@ -225,7 +231,9 @@ export default class AdminUpdateSignAllJoints {
       processDescription,
       deficiencyCode,
       deficiencyDescription,
-      this.userDept
+      this.userDept,
+      this.jointNumber,
+      this.hull
     );
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;

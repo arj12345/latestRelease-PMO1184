@@ -39,7 +39,8 @@ const handleClickOpen = (
   extraDetails,
   allCPJSignatures,
   allCPJRoutingsSummary,
-  allSeqERSInfo
+  allSeqERSInfo,
+  allSeqWeldProcs
 ) => {
 
   // console.log("Logged in user data.  Could be useful for report?");
@@ -67,18 +68,18 @@ const handleClickOpen = (
 
 
   // console.log("Generate and open up Report Call");
-  if(!allCPJSignatures  || !allCPJRoutingsSummary){
+  if (!allCPJSignatures || !allCPJRoutingsSummary) {
     notify("The CPJ Signatures and CPJ Routings Summary Data is not ready.", ERROR);
   }
   else if (!extraDetails) {
     notify("Error with Extra Details", ERROR)
   }
   else {
-//  debugger
-//  console.log("****** ALL CPJ Signatures  ******")
-//  console.log(allCPJSignatures)
-//  console.log("****** ALL CPJ Routings Summary  ******")
-//  console.log(allCPJRoutingsSummary)
+    //  debugger
+    //  console.log("****** ALL CPJ Signatures  ******")
+    //  console.log(allCPJSignatures)
+    //  console.log("****** ALL CPJ Routings Summary  ******")
+    //  console.log(allCPJRoutingsSummary)
 
     GeneratePDF(
       userInfo,
@@ -97,23 +98,24 @@ const handleClickOpen = (
       extraDetails,
       allCPJSignatures,
       allCPJRoutingsSummary,
-      allSeqERSInfo
+      allSeqERSInfo,
+      allSeqWeldProcs
     );
     // <CPJ_ReportPDF/>
   }
 };
 
 //ERS get all info function will need a list of all sequences for this xref.  Generate and set array of sequences.
-const generateAllXREFSequenceArray = (defaultSequence) =>{
+const generateAllXREFSequenceArray = (defaultSequence) => {
 
   const seqArray = [];
 
   let currentSeq = parseInt(defaultSequence);
 
-  if(currentSeq > 1){
-    currentSeq ? (seqArray.push(currentSeq)): null;  //Add default seq to array first.
-    while(--currentSeq){  //Decrement and add sequences until none left
-      currentSeq ? (seqArray.push(currentSeq)): null;
+  if (currentSeq > 1) {
+    currentSeq ? (seqArray.push(currentSeq)) : null;  //Add default seq to array first.
+    while (--currentSeq) {  //Decrement and add sequences until none left
+      currentSeq ? (seqArray.push(currentSeq)) : null;
     }
   }
 
@@ -127,6 +129,8 @@ export default function PrintPDFReport({ allJSONData }) {
   const [allCPJRoutingsSummary, setAllCPJRoutingsSummary] = React.useState();
   const [allSequences, setAllSequences] = React.useState(allJSONData ? generateAllXREFSequenceArray(allJSONData.sequence) : []);   //This will store array of all sequence numbers
   const [allSeqERSInfo, setAllSeqERSInfo] = React.useState([]);
+  const [allSeqWeldProcs, setAllSeqWeldProcs] = React.useState([]);
+
 
   const joint = new CPJJoint(allJSONData.xref);
 
@@ -139,11 +143,19 @@ export default function PrintPDFReport({ allJSONData }) {
   }, []);
 
   React.useEffect(() => {
-    joint.getAllERSInformation(allSequences, allSeqERSInfo,  setAllSeqERSInfo).then(() => console.log("All XREF Sequence Information Promises Resolved!" + allSeqERSInfo)
+    joint.getAllERSInformation(allSequences, allSeqERSInfo, setAllSeqERSInfo).then(() => console.log("All XREF Sequence Information Promises Resolved!" + allSeqERSInfo)
     )
-    .catch(e => {
-      console.log(e);
-    });
+      .catch(e => {
+        console.log(e);
+      });
+  }, []);
+
+  React.useEffect(() => {
+    joint.getAllWeldProcedures(allSequences, allSeqWeldProcs, setAllSeqWeldProcs).then(() => console.log("All XREF Sequence Weld Procedures Promises Resolved!" + allSeqWeldProcs)
+    )
+      .catch(e => {
+        console.log(e);
+      });
   }, []);
 
 
@@ -181,7 +193,8 @@ export default function PrintPDFReport({ allJSONData }) {
               allJSONData.extraDetails,
               allCPJSignatures,
               allCPJRoutingsSummary,
-              allSeqERSInfo
+              allSeqERSInfo,
+              allSeqWeldProcs
             )
           }
         >

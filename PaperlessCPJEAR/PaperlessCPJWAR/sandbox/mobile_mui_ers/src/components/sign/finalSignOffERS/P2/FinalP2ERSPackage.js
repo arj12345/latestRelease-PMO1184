@@ -1,10 +1,77 @@
 
 
+import { P2_FIT, P2_TACK, P2_WELDROOT, P2_WELDINT_OR_FINAL, P2_POSTTACK, P2_FINAL_NDT } from "../../../../Constants"
+
+// Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
+// Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
+// Fitter Badge – find the last Post Tack get the last signer badge.
+// Welder Badger (could be more than 6) – all distinct badges of welders.  Rtgs include Tack, Root, Weld Int or Final
+// Root NDT – For P2, write back “5X”.
+// Final NDT – For P2, write back “VT”.
+// Final VT NDT – For P2, write back “VT”.
+// Final Inspection Badge – Find last routing signature badge for Final NDT.
+// NDT Disposition – if Final NDT then use “A”.  But if prior to Cut Chit then “R” if current routing step is Final NDT.  For any other routing use blank.  Note, prior to Cut Chit, need to do a Partial Sign to ERS.  Note Cut Chit results in that other status field as being DEPROGRESSED
+// ID OK – Final NDT oqe ID OK value  Y or N
+// ID Accessibility – add percent real number to OQE for Final NDT but this does not get written back to ERS.
+// NDT Disposition Date – Add new OQE to enter the date when NDT was performed.  Write back that date to ERS.   Final NDT.  (Entered 02/19/2021 but saved as 02/19/21 in Desktop.)
+// Sold Date – date when Final NDT was signed.  (Entered 02/19/2021 but saved as 02/19/21 in Desktop.)
+// Filler Material 1 – for BW this is the consumable insert MIC Number from FIT.  For non-BW, this is the first Filler Mic from TACK routing step.
+// Compl Loc – (C or K or S or H or R or N), - fyi we currently have FIT routing 2 OQEs ship or shop (ship joint or shop joint), location (Groton, Q.P., NNS, or Other). If shop and Q.P. then value should be K.  If Ship and Q.P. then value should be C (cylinder).  If Groton then S for shop and H for ship.  If NNS, if ship then value should be R and shop the value should be N.  Remove Other from selection for P2 scenarios.
+// GT 6 – if the distinct welders is more than 6, then the value must be Y otherwise N. 
+
+
+//Welder Badger (could be more than 6) – all distinct badges of welders.  Rtgs include Tack, Root, Weld Int or Final
+const getAllWeldIntOrFinalSigns = (allCPJSignatures) => {
+  const allWelderBadges = [];
+
+  //Filter out Tack signatures
+  const tackSignatures = allCPJSignatures.filter(
+    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_TACK)
+  );
+
+  //Build the list of all welder signature badges
+  if (tackSignatures) {
+    tackSignatures.map(s => {
+      allWelderBadges.push(s.signature.badge);
+    })
+  }
+
+  //Filter out Weld Root signatures
+  const weldRootSignatures = allCPJSignatures.filter(
+    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_WELDROOT)
+  );
+
+  //Build the list of all welder signature badges
+  if (weldRootSignatures) {
+    weldRootSignatures.map(s => {
+      allWelderBadges.push(s.signature.badge);
+    })
+  }
+
+  //Filter out WELD INT or FINAL signatures
+  const weldIntOrFinalSignatures = allCPJSignatures.filter(
+    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_WELDINT_OR_FINAL)
+  );
+
+  //Build the list of all welder signature badges
+  if (weldIntOrFinalSignatures) {
+    weldIntOrFinalSignatures.map(s => {
+      allWelderBadges.push(s.signature.badge);
+    })
+  }
+
+  //Only return the distinct list of welder badges
+  return [...new Set(allWelderBadges)];
+}
+
 export default class FinalP2ERSPackage {
   constructor(
-    allCPJSignatures
+    allCPJSignatures,
+    isJointButtWeld
   ) {
     this.allCPJSignatures = allCPJSignatures;
+    this.isJointButtWeld = isJointButtWeld;
+    this.distinctWelderBadges = getAllWeldIntOrFinalSigns(allCPJSignatures);
   }
 
   getAllSignatures() {
@@ -17,7 +84,7 @@ export default class FinalP2ERSPackage {
   getRevUsed() {
     //Filter out FIT signature based on Sign or Prev and Not Kicked.
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === "FIT")
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
     );
 
     let drawingRev = signature[0].oqes.find(oqe => oqe.id.name.trim() === "DRAWING_REV")
@@ -31,7 +98,7 @@ export default class FinalP2ERSPackage {
   //Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
   getMotherHoodRev() {
     const signatureTACK = this.allCPJSignatures.filter(
-      signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === "TACK")
+      signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === P2_TACK)
     );
 
     let motherHoodRev = signatureTACK[0].oqes.find(oqe => oqe.id.name.trim() === "MOTHERHOOD_REV")
@@ -45,7 +112,7 @@ export default class FinalP2ERSPackage {
   //Fitter Badge – find the last Post Tack get the last signer badge.
   getFitterBadge() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === "POST TACK INSP")
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_POSTTACK)
     );
 
     console.log("Fitter Badge: " + signature[0] ? signature[0].signature.badge : "")
@@ -68,11 +135,16 @@ export default class FinalP2ERSPackage {
     return "VT"
   }
 
+  // NDT Disposition – if Final NDT then use “A”.  But if prior to Cut Chit then “R” if current routing step is Final NDT.  For any other routing use blank.  Note, prior to Cut Chit, need to do a Partial Sign to ERS.  Note Cut Chit results in that other status field as being DEPROGRESSED
+  getNDTDisp() {
+    return "A"
+  }
+
   //For P2 this is defined as the signer of the FINAL NDT Routing
   //Final Inspection Badge – Find last routing signature badge for Final NDT.
   getFinalInspectionBadge() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === "FINAL NDT")
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
 
     console.log("Final Inspector Badge: " + signature[0] ? signature[0].signature.badge : "")
@@ -82,7 +154,7 @@ export default class FinalP2ERSPackage {
 
   getFinalIdOk() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === "FINAL NDT")
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
 
     let finalIDOK = signature[0].oqes.find(oqe => oqe.id.name.trim() === "ID_OK")
@@ -93,37 +165,25 @@ export default class FinalP2ERSPackage {
     return finalIDOK === true ? "Y" : "N";
   }
 
-  getFinalIdAccessibility() {
-    const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === "FINAL NDT")
-    );
-
-    let finalIDAccessibility = signature[0].oqes.find(oqe => oqe.id.name.trim() === "ID_ACCESSIBILITY")
-
-    console.log(finalIDAccessibility ? ("Final ID ACCESSIBILITY: " + finalIDAccessibility.value ): "")
-
-    return finalIDAccessibility ? finalIDAccessibility.value : "";
-  }
-
   //NDT Disposition Date – Add new OQE to enter the date when NDT was performed.  Write back that date to ERS.   Final NDT.  (Entered 02/19/2021 but saved as 02/19/21 in Desktop.)
   getFinalNDTDispositionDate() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === "FINAL NDT")
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
 
     let finalDispositionDate = signature[0].oqes.find(oqe => oqe.id.name.trim() === "NDT_DISPOSITION_DATE")
 
-    console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate.value ): "")
+    console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate.value) : "")
 
     return finalDispositionDate ? finalDispositionDate.value : "";
   }
 
   getSoldDate() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === "FINAL NDT")
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
 
-    console.log(signature[0] ? ("Sold Date: " + signature[0].signature.dateTime ) : "Sold Date: ")
+    console.log(signature[0] ? ("Sold Date: " + signature[0].signature.dateTime) : "Sold Date: ")
 
 
     return signature[0] ? signature[0].signature.dateTime : "";
@@ -138,7 +198,7 @@ export default class FinalP2ERSPackage {
     let locationCode = "";
 
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === "FIT")
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
     );
 
     const shipOrShop = signature[0] ? signature[0].oqes.find(oqe => oqe.id.name.trim() === "SHIP_SHOP") : "";
@@ -175,31 +235,58 @@ export default class FinalP2ERSPackage {
   }
 
 
+  //Filler Material 1 – for BW this is the consumable insert MIC Number from FIT.  For non-BW, this is the first Filler Mic from TACK routing step.
+  getFillerMaterial1() {
+
+    let fillerMaterial1 = "";
+
+    if (this.isJointButtWeld) {
+      const fitSignatures = this.allCPJSignatures.filter(
+        s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
+      );
+
+      fillerMaterial1 = fitSignatures[0] ? fitSignatures[0].oqes.find(oqe => oqe.id.name.trim() === "FILLER_MIC") : "";
+
+    }
+    else {
+      const tackSignatures = this.allCPJSignatures.filter(
+        s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_TACK)
+      );
+      fillerMaterial1 = tackSignatures[0].fillers[0] ? tackSignatures[0].fillers[0].fillerMic : "";
+    }
+
+    console.log("Filler Material 1: " + fillerMaterial1.value)
+
+    return fillerMaterial1.value;
+
+  }
+
+  getWelderBadge1() {
+    return this.distinctWelderBadges[0] ? this.distinctWelderBadges[0] : "";
+  }
+
+  getWelderBadge2() {
+    return this.distinctWelderBadges[1] ? this.distinctWelderBadges[1] : "";
+  }
+
+  getWelderBadge3() {
+    return this.distinctWelderBadges[2] ? this.distinctWelderBadges[2] : "";
+  }
+
+  getWelderBadge4() {
+    return this.distinctWelderBadges[3] ? this.distinctWelderBadges[3] : "";
+  }
+
+  getWelderBadge5() {
+    return this.distinctWelderBadges[4] ? this.distinctWelderBadges[4] : "";
+  }
+
+  getWelderBadge6() {
+    return this.distinctWelderBadges[5] ? this.distinctWelderBadges[5] : "";
+  }
+
+  getGreaterThanSixWelders() {
+    return this.distinctWelderBadges.length > 6 ? "T" : "F";
+
+  }
 }
-
-
-// Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
-//Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
-// Fitter Badge – find the last Post Tack get the last signer badge.
-
-//******************* */ Welder Badger (could be more than 6) – all distinct badges of welders.  Rtgs include Tack, Root, Weld Int or Final
-
-// Root NDT – For P2, write back “5X”.
-// Final NDT – For P2, write back “VT”.
-// Final VT NDT – For P2, write back “VT”.
-// Final Inspection Badge – Find last routing signature badge for Final NDT.
-
-// ********NDT Disposition – if Final NDT then use “A”.  But if prior to Cut Chit then “R” if current routing step is Final NDT.  For any other routing use blank.  Note, prior to Cut Chit, need to do a Partial Sign to ERS.  Note Cut Chit results in that other status field as being DEPROGRESSED
-
-// ID OK – Final NDT oqe ID OK value  Y or N
-
-// ID Accessibility – add percent real number to OQE for Final NDT but this does not get written back to ERS.
-
-// NDT Disposition Date – Add new OQE to enter the date when NDT was performed.  Write back that date to ERS.   Final NDT.  (Entered 02/19/2021 but saved as 02/19/21 in Desktop.)
-
-// Sold Date – date when Final NDT was signed.  (Entered 02/19/2021 but saved as 02/19/21 in Desktop.)
-
-//  ******** Filler Material 1 – for BW this is the consumable insert MIC Number from FIT.  For non-BW, this is the first Filler Mic from TACK routing step.
-
-// Compl Loc – (C or K or S or H or R or N), - fyi we currently have FIT routing 2 OQEs ship or shop (ship joint or shop joint), location (Groton, Q.P., NNS, or Other). If shop and Q.P. then value should be K.  If Ship and Q.P. then value should be C (cylinder).  If Groton then S for shop and H for ship.  If NNS, if ship then value should be R and shop the value should be N.  Remove Other from selection for P2 scenarios.
-// GT 6 – if the distinct welders is more than 6, then the value must be Y otherwise N. 

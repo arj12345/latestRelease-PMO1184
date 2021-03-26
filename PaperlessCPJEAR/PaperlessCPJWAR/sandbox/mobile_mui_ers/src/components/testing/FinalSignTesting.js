@@ -18,12 +18,6 @@ const USER_SEQ_ENTRY_KEY = "UXEK_SEQ";
 const USER_SIGN_KEY = "UXEK_SIGN";
 const USER_COMMENT_KEY = "UXEK_COMMENT";
 
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
-const cpjUser = "weblogic";
-const cpjPWD = "welcome1";
-
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
     "&$cssFocused $notchedOutline": {

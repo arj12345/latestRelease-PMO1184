@@ -385,7 +385,7 @@ const ActivateTesting = () => {
 
     //const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/test/test/test/test"
 
-    const url = "http://ipde-wlkafka-dev1.ipde.gdeb.com:7010/KafkaWebSocket/kafka/cpj/test"
+    const url = "https://ipde-wlkafka-dev1.ipde.gdeb.com:7010/KafkaWebSocket/kafka/cpj/test"
 
     return axios
       .get(url)

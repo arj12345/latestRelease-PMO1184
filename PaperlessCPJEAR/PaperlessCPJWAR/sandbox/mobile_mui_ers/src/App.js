@@ -448,16 +448,8 @@ class App extends React.Component {
 
     const url = EBDT_BASE + "/rest/ersso/" + xref;
 
-    const SingleSignOnUser = "EQACPJSign";
-    const SingleSignOnPWD = "LDAP?test1";
-
     axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url)
       .then(response => {
         this.setXREFData(response.data);
         this.setState({ responseCode: response.status });
@@ -480,16 +472,8 @@ class App extends React.Component {
 
     const url = EBDT_BASE + "/rest/ersso/info/" + xref;
 
-    const SingleSignOnUser = "EQACPJSign";
-    const SingleSignOnPWD = "LDAP?test1";
-
     axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url)
       .then(response => {
         //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
         (response.data.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
@@ -507,16 +491,8 @@ class App extends React.Component {
 
     const url = EBDT_BASE + "/rest/ersso/signature/" + xref;
 
-    const SingleSignOnUser = "EQACPJSign";
-    const SingleSignOnPWD = "LDAP?test1";
-
     axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url)
       .then(response => {
         this.setOQEData(response.data);
         this.setState({ responseCode: response.status });

@@ -306,8 +306,13 @@ export default class SignCPJJoint {
           if (response.data.success) {
             const currentRouting = response.data.data;  //After succesful CPJ Sign this is the next routing from state transition table
             if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
-              const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.openCloseSignDrawer, this.handleSubmit);
-              finalERSSignOff.sign().catch(error => {
+              const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld);
+
+              finalERSSignOff.sign().then(()=>{
+                this.openCloseSignDrawer();
+                this.handleSubmit(this.xref);
+                notify("ERS Final Signoff Completed", SUCCESS);
+              }).catch(error => {
                 console.log("Final P2 Signoff to ERS Failed.")
                 notify("Final P2 Signoff to ERS Failed.", ERROR);
                 this.openCloseSignDrawer();

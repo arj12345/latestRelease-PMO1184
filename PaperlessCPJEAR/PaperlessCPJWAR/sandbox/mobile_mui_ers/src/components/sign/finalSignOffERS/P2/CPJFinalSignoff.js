@@ -80,7 +80,6 @@ export default class CPJFinalSignoff {
     //  console.log("Welder 6 Badge=" + finalP2Package.getWelderBadge6());
     //  console.log("Greater than Six=" + finalP2Package.getGreaterThanSixWelders());
 
-
     const cpjSignPayload = {
       signoffOption: this.signType,
       comment: this.comment,
@@ -112,6 +111,33 @@ export default class CPJFinalSignoff {
           { labelName: "NDT Disp Date", legacyName: "NDT Disp Date", required: "T", value: finalP2Package.getFinalNDTDispositionDate(), length: "10", sequence: "24" },
           { labelName: "RT Deg Act", legacyName: "RT Deg Act", required: "T", value: "", length: "3", sequence: "25" },
           { labelName: "Sold Date", legacyName: "Sold Date", required: "T", value: finalP2Package.getSoldDate(), length: "10", sequence: "26" },
+          { labelName: "RT Disp", legacyName: "RT Disp", required: "T", value: "", length: "1", sequence: "27" },
+          { labelName: "RT Disp Date", legacyName: "RT Disp Date", required: "T", value: "", length: "10", sequence: "28" },
+          { labelName: "Viewer", legacyName: "Viewer", required: "T", value: "", length: "9", sequence: "29" },
+          { labelName: "RT Defect 1", legacyName: "RT Defect 1", required: "T", value: "", length: "4", sequence: "30" },
+          { labelName: "RT Defect 2", legacyName: "RT Defect 2", required: "T", value: "", length: "4", sequence: "31" },
+          { labelName: "RT Defect 3", legacyName: "RT Defect 3", required: "T", value: "", length: "4", sequence: "32" },
+          { labelName: "RT Defect 4", legacyName: "RT Defect 4", required: "T", value: "", length: "4", sequence: "33" },
+          { labelName: "RT Defect 5", legacyName: "RT Defect 5", required: "T", value: "", length: "4", sequence: "34" },
+          { labelName: "Shooter", legacyName: "Shooter", required: "T", value: "", length: "9", sequence: "35" },
+          { labelName: "Shot 1", legacyName: "Shot 1", required: "T", value: "", length: "2", sequence: "36" },
+          { labelName: "Shot 2", legacyName: "Shot 2", required: "T", value: "", length: "2", sequence: "37" },
+          { labelName: "Shot 3", legacyName: "Shot 3", required: "T", value: "", length: "2", sequence: "38" },
+          { labelName: "Reshoot Badge 1", legacyName: "Reshoot Badge 1", required: "T", value: "", length: "9", sequence: "39" },
+          { labelName: "Reshoot Reason 1", legacyName: "Reshoot Reason 1", required: "T", value: "", length: "1", sequence: "40" },
+          { labelName: "Reshoot Badge 2", legacyName: "Reshoot Badge 1", required: "T", value: "", length: "9", sequence: "41" },
+          { labelName: "Reshoot Reason 2", legacyName: "Reshoot Reason 2", required: "T", value: "", length: "1", sequence: "42" },
+          { labelName: "GT 2 Reshoots", legacyName: "GT 2 Reshoots", required: "T", value: "", length: "1", sequence: "43" },
+          { labelName: "Grinder Badge", legacyName: "Grinder Badge", required: "T", value: "", length: "9", sequence: "44" },
+          { labelName: "Grinder Req", legacyName: "Grinder Req", required: "T", value: "", length: "1", sequence: "45" },
+          { labelName: "CC Num", legacyName: "CC Num", required: "T", value: "", length: "6", sequence: "46" },
+          { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: "", length: "4", sequence: "47" },
+          { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: "", length: "10", sequence: "48" },
+          { labelName: "Kick Reason", legacyName: "Kick Reason", required: "T", value: "", length: "10", sequence: "49" },
+          { labelName: "Kick Dept 1", legacyName: "Kick Dept 1", required: "T", value: "", length: "3", sequence: "50" },
+          { labelName: "Kick Dept 2", legacyName: "Kick Dept 2", required: "T", value: "", length: "3", sequence: "51" },
+          { labelName: "Additional Information", legacyName: "UserDefinedElem", required: "F", value: "", length: "200", sequence: "52" },
+          { labelName: "Reject Document", legacyName: "UserDefinedElem", required: "F", value: "", length: "20", sequence: "53" },
         ]
       }
 
@@ -121,10 +147,6 @@ export default class CPJFinalSignoff {
     console.log("Step 2: ERS DXC Signoff Service to send OQE data")
     console.log(ersFinalSignoff);
 
-    // const signoffResponseData = await ersFinalSignoff.data.status;
-    // debugger
-    
-    // if(signoffResponseData === "Success"){
       const finalNextJobPayload = {
         xref: this.xref,
         seq: this.sequence,
@@ -132,37 +154,14 @@ export default class CPJFinalSignoff {
         next_job: "COMPLM"
       };
       
-      debugger
       const ersSetNextJobOnFinalSign = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, finalNextJobPayload,  {
         auth: {
           username: SingleSignOnUser,
           password: SingleSignOnPWD
         }
       })
-      debugger
       console.log("Step 3: Set CPJ Status to SOLD and NextJob to COMPLM")
       console.log(ersSetNextJobOnFinalSign);
-    // }
   }
 
-  async setERSSoldNextJob() {
-
-    const finalNextJobPayload = {
-      xref: this.xref,
-      seq: this.sequence,
-      cpj_status: "SOLD",
-      next_job: "COMPLM"
-    };
-
-    const ersSetNextJobOnFinalSign = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, finalNextJobPayload
-    , {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    }
-    )
-    console.log("Step 3: Set CPJ Status to SOLD and NextJob to COMPLM")
-    console.log(ersSetNextJobOnFinalSign);
-  }
 }

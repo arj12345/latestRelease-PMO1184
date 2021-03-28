@@ -5,6 +5,9 @@ import FinalP2ERSPackage from "./FinalP2ERSPackage";
 const localServerUser = "weblogic";
 const localServerPass = "welcome1";
 
+const SingleSignOnUser = "EQACPJSign";
+const SingleSignOnPWD = "LDAP?test1";
+
 export default class CPJFinalSignoff {
   constructor(
     xref,
@@ -118,10 +121,10 @@ export default class CPJFinalSignoff {
     console.log("Step 2: ERS DXC Signoff Service to send OQE data")
     console.log(ersFinalSignoff);
 
-    const signoffResponseData = await ersFinalSignoff.data.status;
-    debugger
+    // const signoffResponseData = await ersFinalSignoff.data.status;
+    // debugger
     
-    if(signoffResponseData === "Success"){
+    // if(signoffResponseData === "Success"){
       const finalNextJobPayload = {
         xref: this.xref,
         seq: this.sequence,
@@ -130,11 +133,16 @@ export default class CPJFinalSignoff {
       };
       
       debugger
-      const ersSetNextJobOnFinalSign = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, finalNextJobPayload)
+      const ersSetNextJobOnFinalSign = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, finalNextJobPayload,  {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       debugger
       console.log("Step 3: Set CPJ Status to SOLD and NextJob to COMPLM")
       console.log(ersSetNextJobOnFinalSign);
-    }
+    // }
   }
 
   async setERSSoldNextJob() {
@@ -146,7 +154,14 @@ export default class CPJFinalSignoff {
       next_job: "COMPLM"
     };
 
-    const ersSetNextJobOnFinalSign = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, finalNextJobPayload)
+    const ersSetNextJobOnFinalSign = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, finalNextJobPayload
+    , {
+      auth: {
+        username: SingleSignOnUser,
+        password: SingleSignOnPWD
+      }
+    }
+    )
     console.log("Step 3: Set CPJ Status to SOLD and NextJob to COMPLM")
     console.log(ersSetNextJobOnFinalSign);
   }

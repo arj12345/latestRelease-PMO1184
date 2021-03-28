@@ -255,9 +255,9 @@ export default class FinalP2ERSPackage {
       fillerMaterial1 = tackSignatures[0].fillers[0] ? tackSignatures[0].fillers[0].fillerMic : "";
     }
 
-    console.log("Filler Material 1: " + fillerMaterial1.value)
+    console.log("Filler Material 1: " + fillerMaterial1)
 
-    return fillerMaterial1.value;
+    return fillerMaterial1;
 
   }
 

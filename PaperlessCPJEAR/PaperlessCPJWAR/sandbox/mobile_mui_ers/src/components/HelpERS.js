@@ -14,6 +14,7 @@ import {
   SHIPYARD_SP_22_01_URL,
   MOBILE_ERS_TRAINING_GUIDE
 } from "../Constants";
+import BuildVersion from "./customShared/BuildVersion";
 
 const StyledMenu = withStyles({
   paper: {
@@ -36,20 +37,6 @@ const StyledMenu = withStyles({
 ));
 
 const StyledMenuItem = withStyles(theme => ({
-  // root: {
-  //   "&:focus": {
-  //     backgroundColor: '#3498db',
-  //     "& .MuiListItemIcon-root, & .MuiListItemText-primary": {
-  //       color: theme.palette.common.white
-  //     }
-  //   }
-  // },
-  // colors: {
-  //   backgroundColor: "#3498db",
-  //   "&:hover": {
-  //     backgroundColor: fade("#3498db", 0.7)
-  //   }
-  // }
 }))(MenuItem);
 
 export default function HelpERS() {
@@ -87,22 +74,12 @@ export default function HelpERS() {
 
   return (
     <div>
-      {/* <Button
-        aria-controls="customized-menu"
-        aria-haspopup="true"
-        variant="contained"
-        color="primary"
-        onClick={handleClick}
-      >
-        Help
-        <Help />
-      </Button> */}
-      <IconButton 
+      <IconButton
         aria-controls="customized-menu"
         //aria-haspopup="true"
         variant="contained"
         //color="primary"
-        style={{color: '#ffffff'}}
+        style={{ color: '#ffffff' }}
         onClick={handleClick}
       >
         <Help />
@@ -131,6 +108,9 @@ export default function HelpERS() {
             <ListItemText primary="Mobile ERS Web App Training Guide" />
           </ListItem>
         </StyledMenuItem>
+
+        <BuildVersion />
+
       </StyledMenu>
     </div>
   );

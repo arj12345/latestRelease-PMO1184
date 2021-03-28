@@ -49,3 +49,5 @@ export const EBDT_BASE = ''                                       //Local Testin
 // export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
 // export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
 // export const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'               //PROD
+
+export const BUILD_VERSION = "5.4";

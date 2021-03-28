@@ -245,7 +245,7 @@ export default class FinalP2ERSPackage {
         s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
       );
 
-      fillerMaterial1 = fitSignatures[0] ? fitSignatures[0].oqes.find(oqe => oqe.id.name.trim() === "FILLER_MIC") : "";
+      fillerMaterial1 = fitSignatures[0] ? fitSignatures[0].oqes.find(oqe => oqe.id.name.trim() === "FILLER_MIC").value : "";
 
     }
     else {
@@ -255,9 +255,9 @@ export default class FinalP2ERSPackage {
       fillerMaterial1 = tackSignatures[0].fillers[0] ? tackSignatures[0].fillers[0].fillerMic : "";
     }
 
-    console.log("Filler Material 1: " + fillerMaterial1.value)
+    console.log("Filler Material 1: " + fillerMaterial1)
 
-    return fillerMaterial1.value;
+    return fillerMaterial1;
 
   }
 

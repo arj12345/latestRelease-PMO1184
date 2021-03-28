@@ -17,6 +17,7 @@ import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import ExtraQuestions from "./ExtraQuestions";
 import FinalSignTesting from "./FinalSignTesting";
+import NextJobCPJStatusTest from "./NextJobCPJStatusTest";
 import GenerateXREFpdf from "./GenerateXREFpdf";
 import GenerateXREFpdf_2 from "./GenerateXREFpdf_2";
 import PrepAndShowTable from "./PrepAndShowTable";
@@ -115,33 +116,7 @@ const ActivateTesting = () => {
     }
   };
 
-  //   Cause_code = “O”
-  // Reason_code = “9”
-  // Reason_and_cause = “90 OTHER OTHER”
-
-  // xref: "9BPWJ",
-  // seq: "65",
-  // event_code: "CC",
-  // cause_code: "O",
-  // reason_code: "9",
-  // // event_code: "CC",
-  // // cause_code: "A",
-  // // reason_code: "1",
-  // reason_and_cause: "90 OTHER OTHER",
-  // change_reason: "user entered up to 44",
-  // routing: [{ operation: "Value test", status: "OPEN" }]
-  // // routing: [
-  // //   { operation:"Value test", status:"PREV" } ,
-  // //   { operation:"CSV test", status: "KICK"  } ,
-  // //     ]
-  // };
-
-  // {"xref":"9BP6S","seq":"01","event_code":"CC","cause_code":"O","reason_code":"9","reason_and_cause":"9 - OTHER  O - OTHER","change_reason":"OTHER","routing":[{"operation":"Joint Finish - P2","status":"PREV"}]}
-
   const bodyPayLoadUpdateWeldProcs = {
-    // xref: "9BP39",  //Dev
-    // xref: "9A5Z5",  //Stage
-    // xref: "9BP6S",  //Dev
     xref: "9BP6X",  //Dev
     seq: "01",
     action: "W"
@@ -151,8 +126,6 @@ const ActivateTesting = () => {
   const bodyPayLoadCutChit = {
     xref: "9BP6Y",
     seq: "21",
-    // xref: "9BPWJ",
-    // seq: "68",
     event_code: "CC",
     cause_code: "A",
     reason_code: "1",
@@ -239,35 +212,6 @@ const ActivateTesting = () => {
       });
   };
 
-  const bodyPayLoad = {
-    xref: "9ZT8G",
-    seq: "02",
-    cpj_status: "SOLD",
-    next_job: "COMPLM"
-  };
-
-  const testDXC = () => {
-    const axios = require("axios");
-
-    const url = EBDT_BASE + "/rest/cpj/routing";
-
-    return axios
-      .post(url, bodyPayLoad, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
-      .then(res => {
-        showResults(res);
-      })
-      .catch(e => {
-        console.log(e);
-      });
-  };
-  //070337
-  //070508
-  //093501
   const bodyPayLoadWelder = {
     weldqualinputlist: [
       {
@@ -372,7 +316,7 @@ const ActivateTesting = () => {
 
     //const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/test/test/test/test"
 
-    const url = "http://ipde-wlkafka-dev1.ipde.gdeb.com:7010/KafkaWebSocket/kafka/cpj/test"
+    const url = "https://ipde-wlkafka-dev1.ipde.gdeb.com:7010/KafkaWebSocket/kafka/cpj/test"
 
     return axios
       .get(url)
@@ -430,10 +374,8 @@ const ActivateTesting = () => {
                 color="primary"
                 aria-label="large outlined primary button group"
               >
-                <CustomButton
-                  text="Test DXC Status, NextJob"
-                  onClick={() => testDXC()}
-                />
+                <NextJobCPJStatusTest />
+
                 <CustomButton
                   text="Test DXC Welder Quals"
                   onClick={() => testDXCWelderQual()}

@@ -473,8 +473,6 @@ class App extends React.Component {
 
   handleSubmit(xref) {
     this.getCPJSequences(xref);
-    console.log(this.state.cpjSequences);
-    debugger
 
     this.getXREFInformation(xref);
 

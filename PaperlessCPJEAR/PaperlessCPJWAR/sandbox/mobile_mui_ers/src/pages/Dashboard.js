@@ -114,6 +114,16 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
     }
     return cpjStatus.trim()
   }
+  function getNextJob() {
+    // debugger
+    let nextJobDefined = ""
+    if (propsData) {
+      if (propsData.nextJob !== undefined /*&& propsData.Info.cpjStatus !== null*/) {
+        nextJobDefined = propsData.nextJob
+      }
+    }
+    return nextJobDefined.trim()
+  }
 
   return (
     // May need to revisit. Created a background grey that is the full size, and also one that expands with the components
@@ -246,7 +256,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
         {!propsData.oqeLoading &&
           !propsData.xrefLoading &&
           propsData.extraDetails &&
-          propsData.nextJob !== JFP2 &&
+          getNextJob() !== JFP2 &&
           getCPJStatus() !== "SOLD" &&
           getCPJStatus() !== INITIAL_CPJ_ROUTING
           ? (
@@ -286,6 +296,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               comments={propsData.comments}
               weldProcedures={propsData.weldProcedures}
               ebGatherAllData={propsData.ebGatherAllData}
+              isCPJSuperUser={propsData.isCPJSuperUser}
             />
           ) : null}
 

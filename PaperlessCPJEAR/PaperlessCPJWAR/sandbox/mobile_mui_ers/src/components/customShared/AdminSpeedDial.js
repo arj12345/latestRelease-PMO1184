@@ -12,6 +12,7 @@ import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR } from "../alerts/notifier";
 import CPJJoint from "./CPJJoint";
+import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
 
 const INIT_JOINT_KEY = "IJK";
 const UPDATE_WELD_PROC_KEY = "UWPK";
@@ -61,7 +62,8 @@ const AdminSpeedDial = ({
   info,
   comments,
   weldProcedures,
-  ebGatherAllData
+  ebGatherAllData,
+  isCPJSuperUser
 }) => {
   const joint = new CPJJoint(
     xref,
@@ -77,10 +79,13 @@ const AdminSpeedDial = ({
   const classes = useStyles();
   const ttClasses = useTTStyles();
   const [open, setOpen] = React.useState(false);
+  const [openPopUp, setOpenPopUp] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
   let actions = [];
   const cpjStatus = getCPJStatus()
   const nextJobDefined = getNextJob()
+
+  debugger
 
   const handleVisibility = () => {
     setHidden(prevHidden => !prevHidden);
@@ -104,6 +109,11 @@ const AdminSpeedDial = ({
     } else if (operation == UPDATE_WELD_PROC_KEY) {
       joint.updateWeldProcedures_DXCS("W");
     }
+    else if (operation == "JFP2") {
+      if (openPopUp === false) {
+        openDialog()
+      }
+    }
     setOpen(!open); // to close the speed dial, remove this line if not needed.
   }
 
@@ -120,7 +130,31 @@ const AdminSpeedDial = ({
     if (nextJob !== undefined) {
       nextJobDefined = nextJob
     }
-    return nextJobDefined
+    return nextJobDefined.trim()
+  }
+
+  function openDialog() {
+    setOpenPopUp(true)
+  }
+  function closeDialog() {
+    setOpenPopUp(false)
+  }
+
+  function getSuperUserConvertToJFP2() {
+    if (isCPJSuperUser && nextJobDefined !== JFP2) {
+      return ({
+        icon: (
+          <SuperUserConvertToJFP2
+            xref={xref}
+            xrefSequence={xrefSequence}
+            openDialog={openPopUp}
+            closeDialog={closeDialog}
+          />
+        ),
+        name: "Convert To JFP2",
+        operation: "JFP2"
+      })
+    }
   }
 
   function getCutChit() {
@@ -253,7 +287,8 @@ const AdminSpeedDial = ({
       getAdminUpdateRework(),
       getCutChit(),
       getInitializeJoint(),
-      getUpdateWeldProcedures()
+      getUpdateWeldProcedures(),
+      getSuperUserConvertToJFP2()
     ]
     const newActions = []
     for (let i = 0; i < totalActions.length; i++) {

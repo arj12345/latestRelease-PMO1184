@@ -2,9 +2,6 @@ import axios from "axios";
 import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING } from "../../../../Constants";
 import FinalP2ERSPackage from "./FinalP2ERSPackage";
 
-const localServerUser = "weblogic";
-const localServerPass = "welcome1";
-
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
 
@@ -23,42 +20,26 @@ export default class CPJFinalSignoff {
     this.isJointButtWeld = isJointButtWeld;
   }
 
-  getSignatures = () => {
-    const url = `${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`;
+  // getSignatures = () => {
+  //   const url = `${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
-    // console.log("Get Signatures CPJ Service: " + url)
-
-    axios
-      .get(url, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
-      .then(response => {
-        const res = response.data.data;
-        this.setState({ cpjSignatures: res });
-      })
-      .catch(function (error) {
-        console.log(error);
-      });
-  };
+  //   axios
+  //     .get(url)
+  //     .then(response => {
+  //       const res = response.data.data;
+  //       this.setState({ cpjSignatures: res });
+  //     })
+  //     .catch(function (error) {
+  //       console.log(error);
+  //     });
+  // };
 
   async sign() {
 
     console.log("***** BEGIN FINAL ERS Signoff *******")
 
     const allCPJSignsResponse = await axios
-      .get(`${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(`${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`)
 
     console.log("Step 1: get CPJ Signatures Response")
     console.log(allCPJSignsResponse);

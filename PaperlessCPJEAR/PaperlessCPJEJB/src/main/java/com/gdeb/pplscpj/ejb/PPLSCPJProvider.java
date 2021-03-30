@@ -23,6 +23,7 @@ import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckForSuperUserTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
+import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
@@ -327,6 +328,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getOverallSeqDataForXref(String xref) {
 		GetOverallSeqDataForXrefTransaction transaction = new GetOverallSeqDataForXrefTransaction(em,sc, xref);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response deleteForJFP2(String xref, String sequence) {
+		DeleteForJFP2Transaction transaction = new DeleteForJFP2Transaction(em,sc, xref, sequence);
 		
 		return executeTransaction(transaction);
 	}

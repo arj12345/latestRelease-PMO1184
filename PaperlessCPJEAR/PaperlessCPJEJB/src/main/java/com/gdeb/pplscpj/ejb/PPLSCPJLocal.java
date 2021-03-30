@@ -69,4 +69,6 @@ public interface PPLSCPJLocal {
 	Response checkForSuperUser();
 
 	Response getOverallSeqDataForXref(String xref);
+	
+	Response deleteForJFP2(String xref, String sequence);
 }

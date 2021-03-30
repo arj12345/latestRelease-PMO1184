@@ -51,6 +51,7 @@ public class RootService {
     public static final String GET_KAFKA_CODE_FOR_EVENT = "/getKafkaCodeForEvent";
     public static final String CHECK_FOR_SUPER_USER = "/checkForSuperUser";
     public static final String GET_OVERALL_SEQ_DATA = "/getOverallSeqData/{xref}";
+    public static final String DELETE_FOR_JFP2 = "/deleteForJFP2/{xref}/{sequence}";
     
 	@EJB
 	PPLSCPJLocal resource;
@@ -306,6 +307,11 @@ public class RootService {
 	public Response getOverallSeqDataForXref(@PathParam("xref") String xref){
 		return resource.getOverallSeqDataForXref(xref);
 	}
-	
+	@GET
+	@Path(DELETE_FOR_JFP2)
+	@Produces("application/json")
+	public Response deleteForJFP2(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.deleteForJFP2(xref, sequence);
+	}
 }
 

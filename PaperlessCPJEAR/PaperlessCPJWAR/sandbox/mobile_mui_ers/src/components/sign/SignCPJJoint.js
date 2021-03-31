@@ -1,5 +1,5 @@
 import axios from "axios";
-import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import notify, { ERROR, SUCCESS, INFORMATION } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
@@ -295,13 +295,15 @@ export default class SignCPJJoint {
           if (response.data.success) {
             const currentRouting = response.data.data;  //After succesful CPJ Sign this is the next routing from state transition table
             if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
-              const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld);
+              const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting);
 
               finalERSSignOff.sign().then(()=>{
+                // debugger
                 this.openCloseSignDrawer();
-                this.handleSubmit(this.xref);
+                this.handleSubmit(this.xrefId);
                 notify("ERS Final Signoff Completed", SUCCESS);
               }).catch(error => {
+                debugger
                 console.log("Final P2 Signoff to ERS Failed.")
                 notify("Final P2 Signoff to ERS Failed.", ERROR);
                 this.openCloseSignDrawer();
@@ -315,9 +317,6 @@ export default class SignCPJJoint {
                 this.xrefSeq,
                 response.data.data
               );
-              //notify(response.data.message, SUCCESS);
-              this.openCloseSignDrawer();
-              this.handleSubmit(this.xrefId);
               displaySuccessfulResults(response);
             }
           }
@@ -362,10 +361,18 @@ export default class SignCPJJoint {
         }
       })
       .then(res => {
-        if (res.data.success) {
+        if (res.data.status.status === "Success") {
+          debugger
           this.showResults(res);
+          this.openCloseSignDrawer();
+          this.handleSubmit(this.xrefId);
           notify(res.data.status.description, SUCCESS, 10000);
           //this.getKafkaCode()
+        }
+        else{
+          this.openCloseSignDrawer();
+          this.handleSubmit(this.xrefId);
+          notify(res.data.status.description, INFORMATION, 20000);
         }
       })
       .catch(e => {

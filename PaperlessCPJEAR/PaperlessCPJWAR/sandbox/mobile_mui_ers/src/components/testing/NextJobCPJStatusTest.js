@@ -31,12 +31,7 @@ const setNextJob = async (xref, sequence, cpjStatus, nextJob, testerID) => {
     next_job: nextJob
   };
 
-  const response = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, bodyPayLoad, {
-    auth: {
-      username: testerID,
-      password: SingleSignOnPWD
-    }
-  })
+  const response = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, bodyPayLoad)
 
   return response;
 

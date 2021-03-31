@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING } from "../../../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_FINAL_NDT } from "../../../../Constants";
 import FinalP2ERSPackage from "./FinalP2ERSPackage";
 
 const SingleSignOnUser = "EQACPJSign";
@@ -12,12 +12,14 @@ export default class CPJFinalSignoff {
     signType,
     comment,
     isJointButtWeld,
+    currentRouting //Used along with Partial Cut Chit to determine if NDT Disposition oqe should be "R" or blank. On P2 Final Sign it should be COMPLETE and oqe will be set to "A"
   ) {
     this.xref = xref;
     this.sequence = sequence;
     this.signType = signType;
     this.comment = comment;
     this.isJointButtWeld = isJointButtWeld;
+    this.currentRouting = currentRouting;
   }
 
   // getSignatures = () => {
@@ -46,20 +48,10 @@ export default class CPJFinalSignoff {
 
     const allCPJSignatures = await allCPJSignsResponse.data.data;
 
-    const finalP2Package = new FinalP2ERSPackage(allCPJSignatures, this.isJointButtWeld);
+    const finalP2Package = new FinalP2ERSPackage(allCPJSignatures, this.isJointButtWeld, this.signType);
 
     // console.log("All Signatures: " + finalP2Package.getAllSignatures());
-    // console.log("Drawing Rev: " + finalP2Package.getRevUsed())
     // console.log("MotherHoodRev: " + finalP2Package.getMotherHoodRev());
-    // console.log("Fitter Badge: " + finalP2Package.getFitterBadge());
-    // console.log("Final Inspection Badge: " + finalP2Package.getFinalInspectionBadge());
-    // console.log("Completion location Code: " + finalP2Package.getCompletionLocation())
-    // console.log("Root NDT: " + finalP2Package.getRootNDT());
-    // console.log("Final NDT: " + finalP2Package.getFinalNDT());
-    //  console.log("Filler Material 1" + finalP2Package.getFillerMaterial1());
-    //  console.log("Welder 1 Badge=" + finalP2Package.getWelderBadge1());
-    //  console.log("Welder 6 Badge=" + finalP2Package.getWelderBadge6());
-    //  console.log("Greater than Six=" + finalP2Package.getGreaterThanSixWelders());
 
     const cpjSignPayload = {
       signoffOption: this.signType,
@@ -86,7 +78,7 @@ export default class CPJFinalSignoff {
           { labelName: "Final NDT", legacyName: "Final NDT", required: "T", value: finalP2Package.getFinalNDT(), length: "2", sequence: "18" },
           { labelName: "Final VT NDT", legacyName: "Final VT NDT", required: "T", value: finalP2Package.getFinalVTNDT(), length: "2", sequence: "19" },
           { labelName: "Final Insp Badge", legacyName: "Final Insp Badge", required: "T", value: finalP2Package.getFinalInspectionBadge(), length: "9", sequence: "20" },
-          { labelName: "NDT Disp", legacyName: "NDT Disp", required: "T", value: finalP2Package.getNDTDisp(), length: "1", sequence: "21" },
+          { labelName: "NDT Disp", legacyName: "NDT Disp", required: "T", value: finalP2Package.getNDTDisp(this.currentRouting), length: "1", sequence: "21" },
           { labelName: "ID OK", legacyName: "ID OK", required: "T", value: finalP2Package.getFinalIdOk(), length: "1", sequence: "22" },
           { labelName: "GTA", legacyName: "GTA", required: "T", value: "", length: "1", sequence: "23" },
           { labelName: "NDT Disp Date", legacyName: "NDT Disp Date", required: "T", value: finalP2Package.getFinalNDTDispositionDate(), length: "10", sequence: "24" },
@@ -128,21 +120,20 @@ export default class CPJFinalSignoff {
     console.log("Step 2: ERS DXC Signoff Service to send OQE data")
     console.log(ersFinalSignoff);
 
+    //Only execute step 3 of setting nextJob to COMPLM if this is a sign on FINAL NDT routing.  
+    // Partial signs being called from Cut Chit will not require this step to be executed.
+    if (this.signType = "Sign") {
       const finalNextJobPayload = {
         xref: this.xref,
         seq: this.sequence,
         cpj_status: "SOLD",
         next_job: "COMPLM"
       };
-      
-      const ersSetNextJobOnFinalSign = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, finalNextJobPayload,  {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+
+      const ersSetNextJobOnFinalSign = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, finalNextJobPayload)
       console.log("Step 3: Set CPJ Status to SOLD and NextJob to COMPLM")
       console.log(ersSetNextJobOnFinalSign);
+    }
   }
 
 }

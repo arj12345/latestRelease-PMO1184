@@ -10,7 +10,7 @@ import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
 import notify from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
-import CPJFinalSignoff from "./CPJFinalSignoff";
+import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
 
 
 const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
@@ -65,8 +65,10 @@ const FinalSignTesting = props => {
     const commentInput = document.getElementById(USER_COMMENT_KEY).value;
     notify(`${xrefInput} - ${signTypeInput} - ${commentInput}`)
 
-    const finalERSSignOff = new CPJFinalSignoff(xrefInput, sequenceInput, signTypeInput, commentInput);
-    finalERSSignOff.initialize();
+    const finalERSSignOff = new CPJFinalSignoff(xrefInput, sequenceInput, signTypeInput, commentInput, true, "TACK");
+
+
+    finalERSSignOff.sign()
   };
 
   const handleCheckBox = event => {

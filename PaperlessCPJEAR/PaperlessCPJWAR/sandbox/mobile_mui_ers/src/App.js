@@ -65,7 +65,7 @@ class App extends React.Component {
       errorOnXREFSearch: false,
       responseCode: "Unknown",
       cpjJoint: null,
-      cpjSignatures: null,
+      cpjSignatures: [],
       ebGatherAllData: null,
       currentRoutingCPJ: null,
       currentWeldLayer: null,
@@ -118,7 +118,6 @@ class App extends React.Component {
   };
 
   createCPJSequenceArray = (data) => {
-    debugger
     const sequences = []
     for (let i = 0; i < data.length; i++) {
       sequences.push(data[i].xrefSeq)
@@ -127,7 +126,6 @@ class App extends React.Component {
   }
 
   getCPJSequences = (xref) => {
-    debugger
     const wsURL = MOBILE_ERS_BASE + "/getOverallSeqData/" + xref.toUpperCase();
 
     //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
@@ -339,7 +337,6 @@ class App extends React.Component {
   };
 
   filterComments = (jsonComments) => {
-    debugger
     const filteredComments = []
     if (this.state.cpjSequences !== null) {
       if (jsonComments !== null && jsonComments !== undefined) {
@@ -382,7 +379,6 @@ class App extends React.Component {
     //Comments
     //json.comments ? this.setState({ comments: json.comments }) : [];
     //console.log(this.state.cpjSequences)
-    debugger
     this.filterComments(json.comments)
 
     //Weld Procures

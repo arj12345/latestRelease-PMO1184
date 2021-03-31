@@ -86,7 +86,7 @@ const AdminSpeedDial = ({
   const cpjStatus = getCPJStatus()
   const nextJobDefined = getNextJob()
 
-  debugger
+  // debugger
 
   const handleVisibility = () => {
     setHidden(prevHidden => !prevHidden);

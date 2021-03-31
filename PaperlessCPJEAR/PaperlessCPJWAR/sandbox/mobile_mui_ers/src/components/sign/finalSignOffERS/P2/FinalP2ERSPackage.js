@@ -1,6 +1,6 @@
 
 
-import { P2_FIT, P2_TACK, P2_WELDROOT, P2_WELDINT_OR_FINAL, P2_POSTTACK, P2_FINAL_NDT } from "../../../../Constants"
+import { P2_FIT, P2_TACK, P2_WELDROOT, P2_WELDINT_OR_FINAL, P2_POSTTACK, P2_FINAL_NDT, P2_ROOT_NDT } from "../../../../Constants"
 
 // Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
 // Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
@@ -67,11 +67,13 @@ const getAllWeldIntOrFinalSigns = (allCPJSignatures) => {
 export default class FinalP2ERSPackage {
   constructor(
     allCPJSignatures,
-    isJointButtWeld
+    isJointButtWeld,
+    signOrPartial
   ) {
     this.allCPJSignatures = allCPJSignatures;
     this.isJointButtWeld = isJointButtWeld;
     this.distinctWelderBadges = getAllWeldIntOrFinalSigns(allCPJSignatures);
+    this.signOrPartial = signOrPartial;
   }
 
   getAllSignatures() {
@@ -87,7 +89,7 @@ export default class FinalP2ERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
     );
 
-    let drawingRev = signature[0].oqes.find(oqe => oqe.id.name.trim() === "DRAWING_REV")
+    let drawingRev = signature[0] ? signature[0].oqes.find(oqe => oqe.id.name.trim() === "DRAWING_REV") : "";
     console.log("Drawing Rev: " + drawingRev ? drawingRev.value : "")
 
     return drawingRev ? drawingRev.value : "";
@@ -101,7 +103,7 @@ export default class FinalP2ERSPackage {
       signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === P2_TACK)
     );
 
-    let motherHoodRev = signatureTACK[0].oqes.find(oqe => oqe.id.name.trim() === "MOTHERHOOD_REV")
+    let motherHoodRev = signatureTACK[0] ? signatureTACK[0].oqes.find(oqe => oqe.id.name.trim() === "MOTHERHOOD_REV") : "";
 
     console.log("MotherHood Rev: " + motherHoodRev ? motherHoodRev.value : "")
 
@@ -115,29 +117,45 @@ export default class FinalP2ERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_POSTTACK)
     );
 
-    console.log("Fitter Badge: " + signature[0] ? signature[0].signature.badge : "")
+    console.log(signature[0] ? ("Fitter Badge: " + signature[0].signature.badge) : "")
 
     return signature[0] ? signature[0].signature.badge : "";
   }
 
   //Root NDT – For P2, write back “5X”.
   getRootNDT() {
-    return "5X"
+    const signature = this.allCPJSignatures.filter(
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_ROOT_NDT)
+    );
+
+    return signature[0] ? "5X" : "";
   }
 
   //Final NDT – For P2, write back “VT”.
   getFinalNDT() {
-    return "VT"
+
+    return this.signOrPartial === "Sign" ? "VT" : "";
   }
 
   //Final VT NDT – For P2, write back “VT”.
   getFinalVTNDT() {
-    return "VT"
+    return this.signOrPartial === "Sign" ? "VT" : "";
   }
 
   // NDT Disposition – if Final NDT then use “A”.  But if prior to Cut Chit then “R” if current routing step is Final NDT.  For any other routing use blank.  Note, prior to Cut Chit, need to do a Partial Sign to ERS.  Note Cut Chit results in that other status field as being DEPROGRESSED
-  getNDTDisp() {
-    return "A"
+  getNDTDisp(currentRouting) {
+    let ndtDisposition = "";
+    if (this.signOrPartial === "Partial" && currentRouting === P2_FINAL_NDT) {
+      ndtDisposition = "R";
+    }
+    else if (this.signOrPartial === "Partial" && currentRouting !== P2_FINAL_NDT) {
+      ndtDisposition = "";
+    }
+    else {
+      ndtDisposition = "A";
+    }
+
+    return ndtDisposition;
   }
 
   //For P2 this is defined as the signer of the FINAL NDT Routing
@@ -147,22 +165,26 @@ export default class FinalP2ERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
 
-    console.log("Final Inspector Badge: " + signature[0] ? signature[0].signature.badge : "")
+    console.log(signature[0] ? ("Final Inspector Badge: " + signature[0].signature.badge) : "")
 
-    return signature[0] ? signature[0].signature.badge : "?";
+    return signature[0] ? signature[0].signature.badge : "";
   }
 
   getFinalIdOk() {
     const signature = this.allCPJSignatures.filter(
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
+    // debugger
 
-    let finalIDOK = signature[0].oqes.find(oqe => oqe.id.name.trim() === "ID_OK")
+    let finalIDOK = signature[0] ? signature[0].oqes.find(oqe => oqe.id.name.trim() === "ID_OK") : "";
 
-    console.log("Final ID OK: " + finalIDOK ? finalIDOK.value : "")
+    console.log(finalIDOK ? ("Final ID OK: " + finalIDOK.value) : "")
+    // debugger
 
-    //ERS only takes in one character.  convert true/false to Y/N
-    return finalIDOK === true ? "Y" : "N";
+    //ERS only takes in one character.  convert true/false to Y/N if on Sign.  If Partial leave alone.
+    this.signOrPartial === "Sign" ? (finalIDOK.value === "Yes" ? finalIDOK = "Y" : finalIDOK = "N") : "";
+    // debugger
+    return finalIDOK;
   }
 
   //NDT Disposition Date – Add new OQE to enter the date when NDT was performed.  Write back that date to ERS.   Final NDT.  (Entered 02/19/2021 but saved as 02/19/21 in Desktop.)
@@ -171,7 +193,7 @@ export default class FinalP2ERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
 
-    let finalDispositionDate = signature[0].oqes.find(oqe => oqe.id.name.trim() === "NDT_DISPOSITION_DATE")
+    let finalDispositionDate = signature[0] ? signature[0].oqes.find(oqe => oqe.id.name.trim() === "NDT_DISPOSITION_DATE") : "";
 
     console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate.value) : "")
 
@@ -286,7 +308,12 @@ export default class FinalP2ERSPackage {
   }
 
   getGreaterThanSixWelders() {
-    return this.distinctWelderBadges.length > 6 ? "T" : "F";
+    let greaterThanSix = "";
+    greaterThanSix = this.distinctWelderBadges.length > 6 ? "T" : "F";
+
+    (this.signOrPartial === "Partial" && this.distinctWelderBadges.length <= 6) ? greaterThanSix = "" : null;
+
+    return greaterThanSix;
 
   }
 }

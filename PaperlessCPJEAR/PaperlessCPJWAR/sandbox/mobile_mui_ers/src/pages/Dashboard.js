@@ -122,7 +122,9 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
         nextJobDefined = propsData.nextJob
       }
     }
-    return nextJobDefined.trim()
+
+
+    return nextJobDefined ? nextJobDefined.trim() :"";
   }
 
   return (

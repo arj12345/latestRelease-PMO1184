@@ -55,7 +55,8 @@ import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
 import com.gdeb.pplscpj.util.UserAuthException;
 
 
-@DeclareRoles({AccessRoles.PPLSCPJ_USER})
+@DeclareRoles({AccessRoles.EDT_VIEWONLY, AccessRoles.CPJ_AU, AccessRoles.CPJAU_P2, AccessRoles.CPJAUQA, AccessRoles.CPJCC, AccessRoles.CPJCC_P2, AccessRoles.CPJCCQA, 
+	AccessRoles.CPJFIT, AccessRoles.CPJFITNAV, AccessRoles.CPJGRADEA, AccessRoles.CPJISSUE, AccessRoles.CPJSUPER, AccessRoles.CPJSUPER_P2, AccessRoles.CPJVT, AccessRoles.CPJWELDER})
 @Stateless
 @Local(PPLSCPJLocal.class)
 public class PPLSCPJProvider implements PPLSCPJLocal{

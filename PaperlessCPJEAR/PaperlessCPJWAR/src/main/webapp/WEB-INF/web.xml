@@ -11,6 +11,48 @@
 	<security-role>
 		<role-name>eDT_ViewOnly</role-name>
 	</security-role>
+	<security-role>
+		<role-name>CPJAU</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJAU_P2</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJAUQA</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJCC</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJCC_P2</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJCCQA</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJFit</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJFITNAV</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJGRADEA</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJIssue</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJSuper</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJSuper_P2</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJVT</role-name>
+	</security-role>
+	<security-role>
+		<role-name>CPJWelder</role-name>
+	</security-role>
 
 	
 	<filter>
@@ -49,7 +91,22 @@
 		
 		<auth-constraint>
 			<role-name>eDT_ViewOnly</role-name>
+			<role-name>CPJAU</role-name>
+			<role-name>CPJAU_P2</role-name>
+			<role-name>CPJAUQA</role-name>
+			<role-name>CPJCC</role-name>
+			<role-name>CPJCC_P2</role-name>
+			<role-name>CPJCCQA</role-name>
+			<role-name>CPJFit</role-name>
+			<role-name>CPJFITNAV</role-name>
+			<role-name>CPJGRADEA</role-name>
+			<role-name>CPJIssue</role-name>
+			<role-name>CPJSuper</role-name>
+			<role-name>CPJSuper_P2</role-name>
+			<role-name>CPJVT</role-name>
+			<role-name>CPJWelder</role-name>
 		</auth-constraint> 
+		
 		<user-data-constraint>
 			<!-- In production environment it is advised to set the guarantee as CONFIDENTIAL -->
 			<transport-guarantee>NONE</transport-guarantee>

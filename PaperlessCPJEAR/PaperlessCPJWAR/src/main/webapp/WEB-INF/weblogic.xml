@@ -7,6 +7,62 @@
 		<wls:role-name>eDT_ViewOnly</wls:role-name>
 		<wls:principal-name>eDT_ViewOnly</wls:principal-name>
 	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJAU</wls:role-name>
+		<wls:principal-name>CPJAU</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJAU_P2</wls:role-name>
+		<wls:principal-name>CPJAU_P2</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJAUQA</wls:role-name>
+		<wls:principal-name>CPJAUQA</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJCC</wls:role-name>
+		<wls:principal-name>CPJCC</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJCC_P2</wls:role-name>
+		<wls:principal-name>CPJCC_P2</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJCCQA</wls:role-name>
+		<wls:principal-name>CPJCCQA</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJFit</wls:role-name>
+		<wls:principal-name>CPJFit</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJFITNAV</wls:role-name>
+		<wls:principal-name>CPJFITNAV</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJGRADEA</wls:role-name>
+		<wls:principal-name>CPJGRADEA</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJIssue</wls:role-name>
+		<wls:principal-name>CPJIssue</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJSuper</wls:role-name>
+		<wls:principal-name>CPJSuper</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJSuper_P2</wls:role-name>
+		<wls:principal-name>CPJSuper_P2</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJVT</wls:role-name>
+		<wls:principal-name>CPJVT</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJWelder</wls:role-name>
+		<wls:principal-name>CPJWelder</wls:principal-name>
+	</wls:security-role-assignment>
 
 	
 	<session-descriptor>

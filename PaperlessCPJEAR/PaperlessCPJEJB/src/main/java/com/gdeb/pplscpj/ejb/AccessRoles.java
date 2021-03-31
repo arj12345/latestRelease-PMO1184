@@ -13,8 +13,8 @@ public class AccessRoles {
 		_roles = usersRoles;
 	}
 
-	public boolean isAMMAPUser() {
-		return inTheGroup(PPLSCPJ_USER);
+	public boolean isAPPLSCPJUser() {
+		return inTheGroup(EDT_VIEWONLY);
 	}
 
 

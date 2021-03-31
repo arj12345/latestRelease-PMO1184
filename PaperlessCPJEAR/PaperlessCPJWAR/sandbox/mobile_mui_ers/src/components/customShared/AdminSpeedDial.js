@@ -63,7 +63,8 @@ const AdminSpeedDial = ({
   comments,
   weldProcedures,
   ebGatherAllData,
-  isCPJSuperUser
+  isCPJSuperUser,
+  cpjSignatures
 }) => {
   const joint = new CPJJoint(
     xref,
@@ -141,7 +142,10 @@ const AdminSpeedDial = ({
   }
 
   function getSuperUserConvertToJFP2() {
-    if (isCPJSuperUser && nextJobDefined !== JFP2) {
+    if (isCPJSuperUser &&
+      nextJobDefined !== JFP2 &&
+      comments.length === 0 &&
+      cpjSignatures.length === 0) {
       return ({
         icon: (
           <SuperUserConvertToJFP2
@@ -251,8 +255,8 @@ const AdminSpeedDial = ({
   }
 
   function getInitializeJoint() {
-    if (nextJobDefined !== JFP2
-      && cpjStatus === INITIAL_CPJ_ROUTING
+    if (
+      cpjStatus === INITIAL_CPJ_ROUTING
       && currentRoutingCPJ === INITIAL_CPJ_ROUTING) {
       return (
         { icon: <DeviceHub />, name: "Initialize Joint", operation: INIT_JOINT_KEY }

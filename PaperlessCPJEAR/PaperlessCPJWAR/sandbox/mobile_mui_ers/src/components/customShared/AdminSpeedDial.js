@@ -141,11 +141,19 @@ const AdminSpeedDial = ({
     setOpenPopUp(false)
   }
 
+  function lengthCheck(data) {
+    let length = 0
+    if (data !== undefined && data !== null) {
+      length = data.length
+    }
+    return length
+  }
+
   function getSuperUserConvertToJFP2() {
     if (isCPJSuperUser &&
       nextJobDefined !== JFP2 &&
-      comments.length === 0 &&
-      cpjSignatures.length === 0) {
+      lengthCheck(comments) === 0 &&
+      lengthCheck(cpjSignatures) === 0) {
       return ({
         icon: (
           <SuperUserConvertToJFP2

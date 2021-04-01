@@ -8,12 +8,6 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING } from "../../Constants";
 
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
-
-
-
 function setNextJobAndCPJStatus(xref, sequence) {
     const axios = require("axios");
 
@@ -27,12 +21,7 @@ function setNextJobAndCPJStatus(xref, sequence) {
     };
 
     return axios
-        .post(url, bodyPayLoad, {
-            auth: {
-                username: SingleSignOnUser,
-                password: SingleSignOnPWD
-            }
-        })
+        .post(url, bodyPayLoad)
         .then(res => {
             showResults(res);
             console.log("Set to JFP2 Results:")

@@ -199,12 +199,7 @@ export default class AdminUpdateReworkSignAllJoints {
       next_job: this.openDisplayRecord
     };
 
-    axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload, {
-      auth: {
-        username: "EQACPJSign",
-        password: "LDAP?test1"
-      }
-    }).then(response => {
+    axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload).then(response => {
 
       //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
       if (response.data.status.status === "Failed") {

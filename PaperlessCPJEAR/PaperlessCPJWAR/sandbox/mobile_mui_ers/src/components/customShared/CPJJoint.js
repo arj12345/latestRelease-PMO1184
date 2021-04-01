@@ -113,12 +113,7 @@ export default class CPJJoint {
         next_job: "FIT"
       };
 
-      await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload, {
-        auth: {
-          username: "EQACPJSign",
-          password: "LDAP?test1"
-        }
-      })
+      await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload)
     }
 
     const initializeJointPayload = {
@@ -161,12 +156,7 @@ export default class CPJJoint {
       next_job: cpjStatusAndNextJob
     };
 
-    const cpjStatusNextJob = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, statusNextJobPayload, {
-      auth: {
-        username: "EQACPJSign",
-        password: "LDAP?test1"
-      }
-    }).then(res => {
+    const cpjStatusNextJob = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, statusNextJobPayload).then(res => {
       notify(res.data.status.description, SUCCESS);
       this.handleSubmit(this.xrefId);
     })

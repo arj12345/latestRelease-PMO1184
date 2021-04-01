@@ -354,12 +354,7 @@ export default class SignCPJJoint {
     };
 
     return axios
-      .post(url, payload, {
-        auth: {
-          username: "EQACPJSign",
-          password: "LDAP?test1"
-        }
-      })
+      .post(url, payload)
       .then(res => {
         if (res.data.status.status === "Success") {
           debugger

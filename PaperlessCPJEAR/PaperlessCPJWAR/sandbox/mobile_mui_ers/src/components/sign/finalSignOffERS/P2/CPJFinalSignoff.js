@@ -2,9 +2,6 @@ import axios from "axios";
 import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_FINAL_NDT } from "../../../../Constants";
 import FinalP2ERSPackage from "./FinalP2ERSPackage";
 
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
 export default class CPJFinalSignoff {
   constructor(
     xref,

@@ -124,7 +124,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
     }
 
 
-    return nextJobDefined ? nextJobDefined.trim() :"";
+    return nextJobDefined ? nextJobDefined.trim() : "";
   }
 
   return (
@@ -299,6 +299,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               weldProcedures={propsData.weldProcedures}
               ebGatherAllData={propsData.ebGatherAllData}
               isCPJSuperUser={propsData.isCPJSuperUser}
+              cpjSignatures={propsData.cpjSignatures}
             />
           ) : null}
 

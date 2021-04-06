@@ -142,6 +142,7 @@ const AdminSpeedDial = ({
   }
 
   function lengthCheck(data) {
+
     let length = 0
     if (data !== undefined && data !== null) {
       length = data.length

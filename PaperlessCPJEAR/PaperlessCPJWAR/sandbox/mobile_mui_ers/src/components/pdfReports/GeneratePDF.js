@@ -618,10 +618,28 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         jointNum: jointNum
     }
 
+    const allSequences = []
+
+    function sortFunction(a, b) {
+        if (a[1] === b[1]) {
+            return 0
+        }
+        else {
+            return (a[1] > b[1] ? -1 : 1)
+        }
+    }
+
     for (let i = 0; i < allSeqERSInfo.length; i++) {
         const currentSequence = allSeqERSInfo[i].xrefSequence
-        createInfoPage(documentProperties, headerInfo, allSeqERSInfo[i].info, currentSequence)
-        debugger
+        allSequences.push(currentSequence)
+    }
+
+    allSequences.sort(sortFunction)
+    debugger
+
+    for (let j = 0; j < allSequences.length; j++) {
+        const currentSequence = allSequences[j]
+        createInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)
         const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence)
         createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures)
         const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)

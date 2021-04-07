@@ -19,6 +19,7 @@ import com.gdeb.pplscpj.db.model.RoutingsDB;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 import com.gdeb.pplscpj.db.model.StateTransition;
+import com.gdeb.pplscpj.util.UserAuthException;
 import com.google.gson.JsonElement;
 
 public class InitializeJointTransaction extends Transaction {
@@ -56,6 +57,51 @@ public class InitializeJointTransaction extends Transaction {
 //		private String processType;
 //		private String status;
 //		private String currentXrefSeq;
+		
+		boolean isSuperUser = checkForSuperUser();
+		
+		if(isSuperUser == false) {
+			//query authorization table and get list of appropriate user roles
+			
+			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3");
+			
+			authQuery.setParameter("arg1", "ISSUE JOINT");
+			authQuery.setParameter("arg2", "ISSUE JOINT");
+			authQuery.setParameter("arg3", "Regular");
+			
+			List<String> resultList = authQuery.getResultList();
+			
+			String roles = "";
+			
+			if(resultList.size()>0) {
+				roles = resultList.get(0);
+			}
+			
+			String[] userRoles = roles.split(",");
+			
+			boolean doesUserHavePermission = false;
+			for(String role : userRoles) {
+				if(sc.isCallerInRole(role)) {
+					doesUserHavePermission = true;
+					System.out.println("User has permission to sign with role " + role);
+					break;
+				}
+			}
+			
+			//checking for userID
+			if(doesUserHavePermission == false) {
+				for(String role : userRoles) {
+					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+						doesUserHavePermission = true;
+						break;
+					}
+				}
+			}
+			
+			if(doesUserHavePermission == false) {
+				throw new UserAuthException("User does not have permissions to initialize joint");
+			}
+		}
 		
 		JsonElement json = null;
 
@@ -165,6 +211,47 @@ public class InitializeJointTransaction extends Transaction {
 //			throw new BadRequestException("Form submitted was improperly formatted.");
 //		}
 
+	}
+	
+	private boolean checkForSuperUser() {
+		boolean isSuperUser = false;
+		
+		//query authorization table and get list of appropriate user roles
+		
+		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
+		
+		authQuery.setParameter("arg1", "SUPERUSER");
+		authQuery.setParameter("arg2", "SUPERUSER");
+		
+		List<String> resultList = authQuery.getResultList();
+		
+		String roles = "";
+		
+		if(resultList.size()>0) {
+			roles = resultList.get(0);
+		}
+		
+		String[] userRoles = roles.split(",");
+		
+		//checking for super user role
+		for(String role : userRoles) {
+			if(sc.isCallerInRole(role)) {
+				isSuperUser = true;
+				break;
+			}
+		}
+		
+		//checking for userID
+		if(isSuperUser == false) {
+			for(String role : userRoles) {
+				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+					isSuperUser = true;
+					break;
+				}
+			}
+		}
+		
+		return isSuperUser;
 	}
 	
 	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, String username, String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime) {

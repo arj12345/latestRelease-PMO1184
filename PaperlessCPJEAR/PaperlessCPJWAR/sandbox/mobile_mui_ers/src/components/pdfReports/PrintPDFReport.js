@@ -143,7 +143,7 @@ export default function PrintPDFReport({ allJSONData }) {
   }, []);
 
   React.useEffect(() => {
-    debugger
+
     joint.getAllERSInformation(allSequences, allSeqERSInfo, setAllSeqERSInfo).then(() => console.log("All XREF Sequence Information Promises Resolved!" + allSeqERSInfo)
     )
       .catch(e => {

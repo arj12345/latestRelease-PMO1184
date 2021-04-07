@@ -112,7 +112,7 @@ const generateAllXREFSequenceArray = (defaultSequence) => {
 
   let currentSeq = parseInt(defaultSequence);
 
-  if (currentSeq > 1) {
+  if (currentSeq > 0) {
     currentSeq ? (seqArray.push(currentSeq)) : null;  //Add default seq to array first.
     while (--currentSeq) {  //Decrement and add sequences until none left
       currentSeq ? (seqArray.push(currentSeq)) : null;
@@ -143,6 +143,7 @@ export default function PrintPDFReport({ allJSONData }) {
   }, []);
 
   React.useEffect(() => {
+
     joint.getAllERSInformation(allSequences, allSeqERSInfo, setAllSeqERSInfo).then(() => console.log("All XREF Sequence Information Promises Resolved!" + allSeqERSInfo)
     )
       .catch(e => {

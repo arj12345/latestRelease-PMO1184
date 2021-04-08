@@ -106,7 +106,7 @@ public class ExecuteSignTransaction extends Transaction {
 			
 			boolean doesUserHavePermission = false;
 			for(String role : userRoles) {
-				if(sc.isCallerInRole(role)) {
+				if(sc.isCallerInRole(role.trim())) {
 					doesUserHavePermission = true;
 					System.out.println("User has permission to sign with role " + role);
 					break;
@@ -116,7 +116,7 @@ public class ExecuteSignTransaction extends Transaction {
 			//checking for userID
 			if(doesUserHavePermission == false) {
 				for(String role : userRoles) {
-					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
 						doesUserHavePermission = true;
 						break;
 					}
@@ -248,7 +248,7 @@ public class ExecuteSignTransaction extends Transaction {
 		
 		//checking for super user role
 		for(String role : userRoles) {
-			if(sc.isCallerInRole(role)) {
+			if(sc.isCallerInRole(role.trim())) {
 				isSuperUser = true;
 				break;
 			}
@@ -257,7 +257,7 @@ public class ExecuteSignTransaction extends Transaction {
 		//checking for userID
 		if(isSuperUser == false) {
 			for(String role : userRoles) {
-				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
 					isSuperUser = true;
 					break;
 				}

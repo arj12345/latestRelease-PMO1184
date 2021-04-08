@@ -42,7 +42,7 @@ public class CheckForSuperUserTransaction extends Transaction{
 		//checking for super user role
 		boolean doesUserHavePermission = false;
 		for(String role : userRoles) {
-			if(sc.isCallerInRole(role)) {
+			if(sc.isCallerInRole(role.trim())) {
 				doesUserHavePermission = true;
 				break;
 			}
@@ -51,7 +51,7 @@ public class CheckForSuperUserTransaction extends Transaction{
 		//checking for userID
 		if(doesUserHavePermission == false) {
 			for(String role : userRoles) {
-				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role)) {
+				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
 					doesUserHavePermission = true;
 					break;
 				}

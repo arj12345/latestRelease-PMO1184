@@ -18,6 +18,7 @@ import CustomButton from "../customShared/CustomButton";
 import ExtraQuestions from "./ExtraQuestions";
 import FinalSignTesting from "./FinalSignTesting";
 import NextJobCPJStatusTest from "./NextJobCPJStatusTest";
+import GetWeldProcsBySequence from "./GetWeldProcsBySequence";
 import GenerateXREFpdf from "./GenerateXREFpdf";
 import GenerateXREFpdf_2 from "./GenerateXREFpdf_2";
 import PrepAndShowTable from "./PrepAndShowTable";
@@ -387,6 +388,8 @@ const ActivateTesting = () => {
                 color="primary"
                 aria-label="large outlined primary button group"
               >
+                <GetWeldProcsBySequence />
+
                 <NextJobCPJStatusTest />
 
                 <CustomButton

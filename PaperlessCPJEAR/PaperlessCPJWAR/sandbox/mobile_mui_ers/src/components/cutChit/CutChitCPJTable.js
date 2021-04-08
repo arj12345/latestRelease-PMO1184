@@ -106,6 +106,8 @@ const CutChitCPJTable = ({
           ]}
           data={rows}
           options={{
+            cellStyle: { padding: '0.01em'},
+            headerStyle: { padding: '0.01em'},
             paging: false,
             toolbar: toolBarFlag,
             showTitle: false,

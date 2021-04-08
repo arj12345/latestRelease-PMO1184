@@ -104,29 +104,6 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
     );
   }
 
-  function getCPJStatus() {
-    // debugger
-    let cpjStatus = ""
-    if (propsData.Info) {
-      if (propsData.Info.cpjStatus !== undefined /*&& propsData.Info.cpjStatus !== null*/) {
-        cpjStatus = propsData.Info.cpjStatus
-      }
-    }
-    return cpjStatus.trim()
-  }
-  function getNextJob() {
-    // debugger
-    let nextJobDefined = ""
-    if (propsData) {
-      if (propsData.nextJob !== undefined /*&& propsData.Info.cpjStatus !== null*/) {
-        nextJobDefined = propsData.nextJob
-      }
-    }
-
-
-    return nextJobDefined ? nextJobDefined.trim() : "";
-  }
-
   return (
     // May need to revisit. Created a background grey that is the full size, and also one that expands with the components
     <div style={{ backgroundColor: "#ecf0f1", height: "100vh" }}>
@@ -257,14 +234,13 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
 
         {!propsData.oqeLoading &&
           !propsData.xrefLoading &&
-          propsData.extraDetails &&
-          getNextJob() !== JFP2 &&
-          getCPJStatus() !== "SOLD" &&
-          getCPJStatus() !== INITIAL_CPJ_ROUTING
+          propsData.extraDetails
           ? (
             <SignFAB
               openCloseSignDrawer={openCloseSignDrawer}
               currentRoutingCPJ={propsData.currentRoutingCPJ}
+              cpjStatus={propsData.Info.cpjStatus}
+              nextJob={propsData.nextJob}
             />
           ) : null}
 

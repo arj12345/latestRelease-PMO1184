@@ -6,7 +6,7 @@ import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
-import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT } from "../../Constants";
+import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE } from "../../Constants";
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -48,7 +48,7 @@ function setNextJobAndCPJStatus(xref, sequence) {
 
 function deleteCPJRecords(xref, sequence, handleSubmit) {
     const axios = require("axios");
-    const url = EBDT_BASE + "/Mobile_ERS/rest/deleteForJFP2/" + xref + "/" + sequence;
+    const url = EBDT_BASE + MOBILE_ERS_BASE + "/deleteForJFP2/" + xref + "/" + sequence;
     //http://ah935529eb:7001/Mobile_ERS/rest/deleteForJFP2/9ZT0W/01 
 
     /*const bodyPayLoad = {

@@ -239,7 +239,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
             <SignFAB
               openCloseSignDrawer={openCloseSignDrawer}
               currentRoutingCPJ={propsData.currentRoutingCPJ}
-              cpjStatus={propsData.Info.cpjStatus}
+              cpjStatus={propsData.extraDetails.cpjStatus}
               nextJob={propsData.nextJob}
             />
           ) : null}

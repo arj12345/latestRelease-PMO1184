@@ -162,6 +162,7 @@ const AdminSpeedDial = ({
             xrefSequence={xrefSequence}
             openDialog={openPopUp}
             closeDialog={closeDialog}
+            handleSubmit={handleSubmit}
           />
         ),
         name: "Convert To JFP2",

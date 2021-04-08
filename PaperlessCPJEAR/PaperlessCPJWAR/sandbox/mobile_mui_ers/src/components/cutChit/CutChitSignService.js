@@ -1,6 +1,7 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING } from "../../Constants";
+import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -266,6 +267,7 @@ export default class CutChitSignService {
   constructor(
     xref,
     seq,
+    currentRouting,
     cutChitRouting,
     ersRoutings,
     userInfo,
@@ -278,10 +280,12 @@ export default class CutChitSignService {
     handleSubmit,
     setLoadingAction,
     jointNumber,
-    hull
+    hull,
+    isJointButtWeld
   ) {
     this.xref = xref;
     this.seq = seq;
+    this.currentRouting = currentRouting;
     this.cutChitRouting = cutChitRouting;
     this.ersRoutings = ersRoutings;
     this.prevRecords = prevRecords;
@@ -304,8 +308,23 @@ export default class CutChitSignService {
     this.routingsArray = initERSRoutings(ersRoutings);
     this.jointNumber = jointNumber;
     this.hull = hull;
+    this.isJointButtWeld = isJointButtWeld;
   }
 
+  //Real Step 1 called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Service Step 1. 
+  // Go directly to Step 3 call to ERS Cut Chit and set next job.  Alos no need to Partial Sign OQE values since there should be zero.
+  execute() {
+    if(this.currentRouting === INITIAL_CPJ_ROUTING){
+      debugger
+      this.executeERSCutChit_DXCS();
+    }
+    else{
+      debugger
+      this.executeCPJCutChit();
+    }
+  }
+
+  //Step 1
   executeCPJCutChit() {
 
     const processCode = this.process.substring(0, 1).trim()
@@ -347,9 +366,13 @@ export default class CutChitSignService {
       })
       .then(
         response => {
+          debugger
           if (response.data.success) {
+            debugger
             signSuccessResultsCPJFormatted("Execute CPJ CC Step 1: ", response);
-            this.executeERSCutChit_DXCS();
+
+            // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.
+            this.partialOQESignoff_DXCS();
           }
         },
         error => {
@@ -366,6 +389,27 @@ export default class CutChitSignService {
       );
   }
 
+  //Step 2
+  partialOQESignoff_DXCS() {
+    debugger
+    const partialCCSignoff = new CPJFinalSignoff(this.xref, this.seq, "Partial", this.comment, this.isJointButtWeld, this.currentRouting);
+
+    partialCCSignoff.sign().then(() => {
+      debugger
+
+      // DXC OQEs were added as part of partial signoff for current routing.  Now do DXC side Cut Chit to depropgress joint.
+      this.executeERSCutChit_DXCS();
+
+      console.log("Partial Cut Chit OQE Signoff Completed.")
+    }).catch(error => {
+      debugger
+      console.log("Partial Cut Chit OQE Signoff Failed.")
+      notify("Partial Cut Chit OQE Signoff Failed.", ERROR);
+      this.handleSubmit(this.xref);
+    })
+  }
+
+  //Step 4
   statusNextJob_DXCS(xref, sequence, routingFromCC) {
     const url = EBDT_BASE + "/rest/cpj/routing";
 
@@ -397,7 +441,9 @@ export default class CutChitSignService {
         }
       })
       .then(res => {
-        if (res.data.statusText === "OK") {
+        debugger
+        if (res.statusText === "OK") {
+          debugger
           notify(res.data.status.description, SUCCESS, 10000);
           this.handleClose();
           this.handleSubmit(this.xref);
@@ -421,6 +467,7 @@ export default class CutChitSignService {
       });
   }
 
+  // Step 3.  
   executeERSCutChit_DXCS() {
     const payloadERS = {
       xref: this.xref,
@@ -445,13 +492,12 @@ export default class CutChitSignService {
     }).then(
       response => {
         console.log(response);
-        if (response) {
+        if (response.statusText === "OK") {
+          debugger
           //Main ERS Cut Chit execution went through successfully now update the cpj status and nextJob in ERS
           this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
 
-          // notify(response.data.status.description, SUCCESS);
-
-          signSuccessResultsCPJFormatted("Execute ERS CC Call Step 2: ", response);
+          signSuccessResultsCPJFormatted("Step 3.  Execute Cut Chit Service ERS Side ", response);
         } else {
           notify("Error trying to Cut Chit DXC", SUCCESS);
 

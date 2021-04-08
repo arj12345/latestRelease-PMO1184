@@ -198,10 +198,12 @@ export default class CPJJoint {
         username: SingleSignOnUser,
         password: SingleSignOnPWD
       }
-    }).then(res => {
-      notify(res.data.status.description, SUCCESS);
-      this.handleSubmit(this.xrefId);
     })
+    
+    // .then(res => {
+    //   notify(res.data.status.description, SUCCESS);
+    //   this.handleSubmit(this.xrefId);
+    // })
 
     console.log(`Step 3:  CPJ Status and Next Job set to ${cpjStatusAndNextJob}`)
     console.log(cpjStatusNextJob);

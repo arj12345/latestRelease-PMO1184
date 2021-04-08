@@ -41,7 +41,8 @@ const ReviewAndSubmitCutChit = ({
   userInfo,
   handleSubmit,
   jointNumber,
-  hull
+  hull,
+  isJointButtWeld
 }) => {
   const classes = useStyles();
 
@@ -326,9 +327,12 @@ const ReviewAndSubmitCutChit = ({
     // debugger
     setLoadingAction(true);
 
+    debugger
+
     const cutChit = new CutChitSignService(
       xref,
       xrefSequence,
+      currentRouting,
       cutChitRouting,
       routings,
       userInfo,
@@ -341,10 +345,11 @@ const ReviewAndSubmitCutChit = ({
       handleSubmit,
       setLoadingAction,
       jointNumber,
-      hull
+      hull,
+      isJointButtWeld
     );
 
-    cutChit.executeCPJCutChit();
+    cutChit.execute();
   };
 
   return (

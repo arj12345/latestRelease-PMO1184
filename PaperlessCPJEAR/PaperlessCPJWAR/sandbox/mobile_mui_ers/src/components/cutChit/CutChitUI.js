@@ -26,7 +26,7 @@ import RoutingsSummary from "../routings/RoutingsSummary";
 import CutChitCPJSignatures from "./CutChitCPJSignatures";
 import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
 import CutChitHelp from "./CutChitHelp";
-import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitCutChit";
+import ReviewAndSubmitCutChit from "./ReviewAndSubmitCutChit";
 import InformationBySeq from "../xrefHistory/InformationBySeq";
 
 const useStyles = makeStyles(theme => ({
@@ -48,15 +48,16 @@ const CutChitUI = ({
   currentRouting,
   nextJob,
   routings,
-  handleSubmit,
   userInfo,
+  handleSubmit,
   info,
   comments,
   weldProcedures,
   joint,
   routingsSummary,
   jointNumber,
-  hull
+  hull,
+  isJointButtWeld
 }) => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
@@ -299,7 +300,7 @@ const CutChitUI = ({
             </ExpansionPanel>
 
             <DialogActions>
-              <ReviewAndSubmitPrevsAndKicks
+              <ReviewAndSubmitCutChit
                 xref={xref}
                 xrefSequence={xrefSequence}
                 currentRouting={currentRouting}
@@ -312,6 +313,7 @@ const CutChitUI = ({
                 handleSubmit={handleSubmit}
                 jointNumber={jointNumber}
                 hull={hull}
+                isJointButtWeld={isJointButtWeld}
               />
               <Button
                 onClick={handleClose}

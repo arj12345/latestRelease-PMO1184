@@ -276,6 +276,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               ebGatherAllData={propsData.ebGatherAllData}
               isCPJSuperUser={propsData.isCPJSuperUser}
               cpjSignatures={propsData.cpjSignatures}
+              isJointButtWeld={propsData.isJointButtWeld}
             />
           ) : null}
 

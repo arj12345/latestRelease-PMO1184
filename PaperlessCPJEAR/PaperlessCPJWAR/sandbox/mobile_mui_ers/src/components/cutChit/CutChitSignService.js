@@ -315,11 +315,9 @@ export default class CutChitSignService {
   // Go directly to Step 3 call to ERS Cut Chit and set next job.  Alos no need to Partial Sign OQE values since there should be zero.
   execute() {
     if(this.currentRouting === INITIAL_CPJ_ROUTING){
-      debugger
       this.executeERSCutChit_DXCS();
     }
     else{
-      debugger
       this.executeCPJCutChit();
     }
   }
@@ -366,9 +364,7 @@ export default class CutChitSignService {
       })
       .then(
         response => {
-          debugger
           if (response.data.success) {
-            debugger
             signSuccessResultsCPJFormatted("Execute CPJ CC Step 1: ", response);
 
             // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.
@@ -391,18 +387,15 @@ export default class CutChitSignService {
 
   //Step 2
   partialOQESignoff_DXCS() {
-    debugger
     const partialCCSignoff = new CPJFinalSignoff(this.xref, this.seq, "Partial", this.comment, this.isJointButtWeld, this.currentRouting);
 
     partialCCSignoff.sign().then(() => {
-      debugger
 
       // DXC OQEs were added as part of partial signoff for current routing.  Now do DXC side Cut Chit to depropgress joint.
       this.executeERSCutChit_DXCS();
 
       console.log("Partial Cut Chit OQE Signoff Completed.")
     }).catch(error => {
-      debugger
       console.log("Partial Cut Chit OQE Signoff Failed.")
       notify("Partial Cut Chit OQE Signoff Failed.", ERROR);
       this.handleSubmit(this.xref);
@@ -441,18 +434,17 @@ export default class CutChitSignService {
         }
       })
       .then(res => {
-        debugger
-        if (res.statusText === "OK") {
-          debugger
+        if (response.data.status.status === "Success") {
           notify(res.data.status.description, SUCCESS, 10000);
           this.handleClose();
           this.handleSubmit(this.xref);
           signSuccessResultsCPJFormatted("Final CPJ CC Step to set cpj status and nextJob", res);
           this.setLoadingAction(false);
-
+          
           //this.getKafkaCode()
         } else {
           console.log(res);
+          notify(res.data.status.description, ERROR, 20000);
           this.handleClose();
           this.handleSubmit(this.xref);
           this.setLoadingAction(false);
@@ -492,8 +484,7 @@ export default class CutChitSignService {
     }).then(
       response => {
         console.log(response);
-        if (response.statusText === "OK") {
-          debugger
+        if (response.data.status.status === "Success") {
           //Main ERS Cut Chit execution went through successfully now update the cpj status and nextJob in ERS
           this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
 

@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Wednesday-April-07-2021   
+--  File created - Friday-April-09-2021   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table AUTHORIZATION
@@ -19,6 +19,7 @@
   TABLESPACE "SYSTEM" ;
 REM INSERTING into PPLSCPJ.AUTHORIZATION
 SET DEFINE OFF;
+Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('DELETE','DELETE','CPJSuper,CPJSuper_P2','Regular',null,'P2');
 Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('BUDDY CHECK','K','CPJFit','Regular',null,'P2');
 Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('BUDDY CHECK','S','CPJFit','Regular',null,'P2');
 Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('CUT CHIT','CUT CHIT','CPJCC_P2,CPJCCQA,CPJCC','Regular',null,'P2');

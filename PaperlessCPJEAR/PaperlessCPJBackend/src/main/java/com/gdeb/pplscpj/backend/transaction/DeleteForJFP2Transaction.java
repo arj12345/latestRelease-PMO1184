@@ -12,6 +12,7 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
+import com.gdeb.pplscpj.util.UserAuthException;
 
 public class DeleteForJFP2Transaction extends Transaction{
 	private String output;
@@ -27,6 +28,51 @@ public class DeleteForJFP2Transaction extends Transaction{
 	@Override
 	public void execute() {
 
+		boolean isSuperUser = checkForSuperUser();
+		
+		if(isSuperUser == false) {
+			//query authorization table and get list of appropriate user roles
+			
+			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3");
+			
+			authQuery.setParameter("arg1", "DELETE");
+			authQuery.setParameter("arg2", "DELETE");
+			authQuery.setParameter("arg3", "Regular");
+			
+			List<String> resultList = authQuery.getResultList();
+			
+			String roles = "";
+			
+			if(resultList.size()>0) {
+				roles = resultList.get(0);
+			}
+			
+			String[] userRoles = roles.split(",");
+			
+			boolean doesUserHavePermission = false;
+			for(String role : userRoles) {
+				if(sc.isCallerInRole(role.trim())) {
+					doesUserHavePermission = true;
+					System.out.println("User has permission to sign with role " + role);
+					break;
+				}
+			}
+			
+			//checking for userID
+			if(doesUserHavePermission == false) {
+				for(String role : userRoles) {
+					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
+						doesUserHavePermission = true;
+						break;
+					}
+				}
+			}
+			
+			if(doesUserHavePermission == false) {
+				throw new UserAuthException("User does not have permissions to delete records");
+			}
+		}
+		
 		int deleteCount = 0;
 		
 		if(xref!=null) {
@@ -84,6 +130,46 @@ public class DeleteForJFP2Transaction extends Transaction{
 
 	}
 
+	private boolean checkForSuperUser() {
+		boolean isSuperUser = false;
+		
+		//query authorization table and get list of appropriate user roles
+		
+		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
+		
+		authQuery.setParameter("arg1", "SUPERUSER");
+		authQuery.setParameter("arg2", "SUPERUSER");
+		
+		List<String> resultList = authQuery.getResultList();
+		
+		String roles = "";
+		
+		if(resultList.size()>0) {
+			roles = resultList.get(0);
+		}
+		
+		String[] userRoles = roles.split(",");
+		
+		//checking for super user role
+		for(String role : userRoles) {
+			if(sc.isCallerInRole(role.trim())) {
+				isSuperUser = true;
+				break;
+			}
+		}
+		
+		//checking for userID
+		if(isSuperUser == false) {
+			for(String role : userRoles) {
+				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
+					isSuperUser = true;
+					break;
+				}
+			}
+		}
+		
+		return isSuperUser;
+	}
 
 	private SimpleResponse createResponse(String result) {
 		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(result));

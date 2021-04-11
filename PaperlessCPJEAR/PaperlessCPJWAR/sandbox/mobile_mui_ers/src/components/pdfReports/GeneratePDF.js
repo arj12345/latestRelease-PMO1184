@@ -28,25 +28,25 @@ function parseAllComments(ersComments, cpjComments) {
 function parseERSComments(comments, ersComments) {
     //parse comments into table array
 
-    for (let i = 0; i < ersComments.length; i++) {
-        const sequence = ersComments[i].sequence;
-        const badge = ersComments[i].badge;
-        const comment = ersComments[i].comment;
-        const date = ersComments[i].date;
-        const dept = ersComments[i].dept;
-        const name = ersComments[i].name;
-
-        const newLine = [
-            comment,
-            sequence.trim(),
-            badge.trim(),
-            date.trim(),
-            dept.trim(),
-            name.trim()
-        ];
-        comments.push(newLine);
-
-    }
+for (let i = 0; i < ersComments.length; i++) {
+    const sequence = ersComments[i].sequence;
+    const badge = ersComments[i].badge;
+    const comment = ersComments[i].comment;
+    const date = ersComments[i].date;
+    const dept = ersComments[i].dept;
+    const name = ersComments[i].name;
+    
+    const newLine = [
+        comment,
+        sequence.trim(),
+        badge.trim(),
+        date.trim(),
+        dept.trim(),
+        name.trim()
+    ];
+    comments.push(newLine);
+    
+}
 }
 function parseCPJComments(comments, cpjComments) {
     //parse CPJ comments
@@ -71,27 +71,28 @@ function parseCPJComments(comments, cpjComments) {
 }
 function parseWeldProcedures(allSeqWeldProcs, sequence) {
     //parse weldProcs into table array
-
+    
     const weldProcs = [];
     for (let k = 0; k < allSeqWeldProcs.length; k++) {
         if (sequence.trim() === allSeqWeldProcs[k].xrefSequence.trim()) {
             const weldProcedure = allSeqWeldProcs[k].weldProcedures.weldProcedure
-            for (let i = 0; i < weldProcedure.length; i++) {
-                const sel = weldProcedure[i].wp_selected;
-                const techSheet = weldProcedure[i].wp_tech_sht;
-                const rev = weldProcedure[i].wp_revision;
-                const elect = weldProcedure[i].wp_consum;
-                const proc = weldProcedure[i].wp_proc;
-                const pos1 = weldProcedure[i].wp_pos1;
-                const pos2 = weldProcedure[i].wp_pos2;
-                const pos3 = weldProcedure[i].wp_pos3;
-                const pos4 = weldProcedure[i].wp_pos4;
-                const pos5 = weldProcedure[i].wp_pos5;
-                const pos6 = weldProcedure[i].wp_pos6;
-
-                const newLine = [
-                    sel.trim(),
-                    techSheet.trim(),
+            if(weldProcedure){
+                for (let i = 0; i < weldProcedure.length; i++) {
+                    const sel = weldProcedure[i].wp_selected;
+                    const techSheet = weldProcedure[i].wp_tech_sht;
+                    const rev = weldProcedure[i].wp_revision;
+                    const elect = weldProcedure[i].wp_consum;
+                    const proc = weldProcedure[i].wp_proc;
+                    const pos1 = weldProcedure[i].wp_pos1;
+                    const pos2 = weldProcedure[i].wp_pos2;
+                    const pos3 = weldProcedure[i].wp_pos3;
+                    const pos4 = weldProcedure[i].wp_pos4;
+                    const pos5 = weldProcedure[i].wp_pos5;
+                    const pos6 = weldProcedure[i].wp_pos6;
+                    
+                    const newLine = [
+                        sel.trim(),
+                        techSheet.trim(),
                     rev.trim(),
                     elect.trim(),
                     proc.trim(),
@@ -103,6 +104,7 @@ function parseWeldProcedures(allSeqWeldProcs, sequence) {
                     pos6.trim()
                 ];
                 weldProcs.push(newLine);
+                }
             }
             break
         }
@@ -670,7 +672,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     addDateAndPageHeader(documentProperties, today, userInfo)
 
 
-
+    
     console.log("DATA URL NEW WINDOW")
     //document output
     //doc.save("testPDF" + '_' + dateCreated + '.pdf')

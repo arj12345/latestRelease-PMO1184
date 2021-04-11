@@ -109,7 +109,6 @@ const AdminSpeedDial = ({
     }
     else if (operation == INIT_JOINT_KEY) {
       joint.initialize().then(()=>{
-        debugger
         handleSubmit(xref);
         notify("Initialize Joint (PrintCPJ Card) Completed", SUCCESS);
       }).catch(error => {

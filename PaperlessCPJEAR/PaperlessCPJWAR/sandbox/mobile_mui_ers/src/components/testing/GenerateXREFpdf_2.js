@@ -168,7 +168,6 @@ const GenerateXREFpdf_2 = () => {
       comments.push(newLine);
     }
     const rawCPJComments = jsonComments.data.comments
-    debugger
     //parse CPJ comments
     for (let i = 0; i < rawCPJComments.length; i++) {
       const badge = rawCPJComments[i].badge;

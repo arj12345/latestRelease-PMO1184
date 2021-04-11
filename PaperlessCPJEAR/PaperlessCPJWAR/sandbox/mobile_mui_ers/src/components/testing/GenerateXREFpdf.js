@@ -63,8 +63,6 @@ const GenerateXREFpdf = () => {
     const cpjcomments = getCPJComments(xref);
     console.log(cpjcomments)
 
-    debugger
-
 
     const today = new Date
     const dateCreated = today.toDateString()
@@ -136,7 +134,6 @@ const GenerateXREFpdf = () => {
 
     //parse comments into table array
     const comments = []
-    debugger
     for (let i = 0; i < rawComments.length; i++) {
       const badge = rawComments[i].badge
       const comment = rawComments[i].comment

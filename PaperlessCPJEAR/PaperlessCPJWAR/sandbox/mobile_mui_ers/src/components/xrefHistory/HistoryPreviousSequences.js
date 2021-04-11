@@ -49,6 +49,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
   const [cpjSignaturesBySeq, setCPJSignaturesBySeq] = useState([]);
   const [cpjRoutingsSummaryBySeq, setRoutingSummaryRecords] = useState([]);
   const [extraDetailsInformation, setExtraDetailsInformation] = useState([]);
+  const [weldProcedures, setWeldProcedures] = useState([]);  //Weld Procedures By Sequence
 
   const [showOQEs, setCheck] = useState({
     state: false
@@ -69,6 +70,10 @@ export default function HistoryPreviousSequences({ allJSONData }) {
     joint.getExtraDetailsInfo_SV_DXCS(
       defaultSequence,
       setExtraDetailsInformation
+    );
+    joint.getWeldProceduresBySeq_SV_DXCS(
+      defaultSequence,
+      setWeldProcedures
     );
   };
 
@@ -94,6 +99,10 @@ export default function HistoryPreviousSequences({ allJSONData }) {
         newSequenceDisplay,
         setExtraDetailsInformation
       );
+      joint.getWeldProceduresBySeq_SV_DXCS(
+        newSequenceDisplay,
+        setWeldProcedures
+      );
     }
   };
 
@@ -114,6 +123,10 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       joint.getExtraDetailsInfo_SV_DXCS(
         newSequenceDisplay,
         setExtraDetailsInformation
+      );
+      joint.getWeldProceduresBySeq_SV_DXCS(
+        newSequenceDisplay,
+        setWeldProcedures
       );
     }
   };
@@ -205,6 +218,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
             cpjSignaturesBySeq={cpjSignaturesBySeq}
             cpjRoutingsSummaryBySeq={cpjRoutingsSummaryBySeq}
             extraDetailsInformation={extraDetailsInformation}
+            weldProcedures={weldProcedures}
             showOQEs={showOQEs}
           />
         </Paper>

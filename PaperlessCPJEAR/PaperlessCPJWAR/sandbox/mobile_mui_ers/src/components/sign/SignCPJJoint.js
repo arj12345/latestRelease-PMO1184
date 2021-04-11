@@ -187,7 +187,6 @@ export default class SignCPJJoint {
   }
 
   executeSign() {
-    // debugger
     //if tech sheet required
 
     let techSheetValue = undefined
@@ -300,8 +299,6 @@ export default class SignCPJJoint {
       })
       .then(
         response => {
-          // displaySuccessfulResults(response);
-          // debugger
 
           if (response.data.success) {
             const currentRouting = response.data.data;  //After succesful CPJ Sign this is the next routing from state transition table
@@ -309,12 +306,10 @@ export default class SignCPJJoint {
               const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting);
 
               finalERSSignOff.sign().then(()=>{
-                // debugger
                 this.openCloseSignDrawer();
                 this.handleSubmit(this.xrefId);
                 notify("ERS Final Signoff Completed", SUCCESS);
               }).catch(error => {
-                debugger
                 console.log("Final P2 Signoff to ERS Failed.")
                 notify("Final P2 Signoff to ERS Failed.", ERROR);
                 this.openCloseSignDrawer();
@@ -378,7 +373,6 @@ export default class SignCPJJoint {
       })
       .then(res => {
         if (res.data.status.status === "Success") {
-          debugger
           this.showResults(res);
           this.openCloseSignDrawer();
           this.handleSubmit(this.xrefId);

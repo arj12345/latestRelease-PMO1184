@@ -73,14 +73,10 @@ const GetWeldProcsBySequence = () => {
     const sequenceInput = document.getElementById(USER_SEQ_ENTRY_KEY).value;
 
     getWeldProceduresBySequence(xrefInput, sequenceInput).then((response) => {
-      debugger
       if (response.request.statusText === "OK") {
-        debugger
-
         notify(JSON.stringify(response.data));
       }
     }).catch((error) => {
-      debugger
       notify(error.toString(), ERROR);
     })
   };

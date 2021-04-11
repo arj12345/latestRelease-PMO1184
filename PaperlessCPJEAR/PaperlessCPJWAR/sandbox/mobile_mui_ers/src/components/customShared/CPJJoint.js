@@ -301,7 +301,7 @@ export default class CPJJoint {
     //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
     return Promise.all(allSeqERSInfoCalls)
       .then(() => {
-        return Promise.resolve();
+        return Promise.resolve("Success");
       })
       .catch(e => {
         console.log(e);
@@ -323,7 +323,7 @@ export default class CPJJoint {
     //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
     return Promise.all(allSeqWeldProcCalls)
       .then(() => {
-        return Promise.resolve();
+        return Promise.resolve("Success");
       })
       .catch(e => {
         console.log(e);
@@ -473,6 +473,48 @@ export default class CPJJoint {
           )
         );
         // console.log(e);
+      });
+  }
+
+  //DXC call to get Weld Procedures By Sequence used specific for XREF Sequence Viewer Section 
+  getWeldProceduresBySeq_SV_DXCS(sequenceI, setWeldProcedures) {
+    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+    const updatedSequence =
+      sequenceI < 10 ? `0${sequenceI.toString()}` : sequenceI.toString();
+
+    const url = `${EBDT_BASE}/rest/ersso/weldprocedure/${this.xrefId}?seq=${updatedSequence}`;
+
+    return axios
+      .get(url, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
+      .then(response => {
+        const responseStatus = response.statusText; //If this DXC Service returns status "OK" then it means success.
+
+        if (responseStatus === "OK") {
+          setWeldProcedures(response.data.weldProcedure ? response.data.weldProcedure : []);
+        } else {
+          notify(
+            `ERS Weld Procedures Service Call Failed - ${response.statusText}`,
+            ERROR
+          );
+          setWeldProcedures(
+            JSON.parse(
+              `{"responseCode": "FAIL", "message": "ERS Weld Procedures Service Call Failed"}`
+            )
+          );
+        }
+      })
+      .catch(e => {
+        notify(`ERS Weld Procedures Service Call Failed - ${e.toString()}`, ERROR);
+        setWeldProcedures(
+          JSON.parse(
+            `{"responseCode": "FAIL", "message": "ERS Weld Procedures Service Call Failed"}`
+          )
+        );
       });
   }
 

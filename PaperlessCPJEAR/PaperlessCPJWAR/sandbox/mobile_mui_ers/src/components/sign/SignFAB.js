@@ -33,7 +33,7 @@ export default function SignFAB({
     currentRoutingCPJ === FINAL_CPJ_ROUTING ||
     cpjStatus.trim() === "SOLD" ||
     cpjStatus.trim() === INITIAL_CPJ_ROUTING ||
-    nextJob.trim() === JFP2
+    (nextJob ? nextJob.trim(): nextJob) === JFP2
   ) {
     return null; // If current CPJ routing is initial or final completed then don't allow user to see Sign FAB.  If
   }

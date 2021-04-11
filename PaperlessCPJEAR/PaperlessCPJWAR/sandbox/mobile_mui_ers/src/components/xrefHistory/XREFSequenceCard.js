@@ -31,6 +31,7 @@ export default function XREFSequenceCard({
   cpjSignaturesBySeq,
   cpjRoutingsSummaryBySeq,
   extraDetailsInformation,
+  weldProcedures,
   showOQEs
 }) {
   const classes = useStyles();
@@ -190,7 +191,7 @@ export default function XREFSequenceCard({
           <WeldProceduresBySeq
             tableTitle="Weld Procedures"
             tableHeader=""
-            records={allJSONData.weldProcedures}
+            records={weldProcedures}
           />
           <RoutingsSummaryBySeq
             tableTitle="Routings Summary"

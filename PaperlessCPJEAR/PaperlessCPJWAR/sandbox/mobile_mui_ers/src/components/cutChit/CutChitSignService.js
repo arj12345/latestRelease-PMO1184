@@ -433,9 +433,9 @@ export default class CutChitSignService {
           password: SingleSignOnPWD
         }
       })
-      .then(res => {
+      .then(response => {
         if (response.data.status.status === "Success") {
-          notify(res.data.status.description, SUCCESS, 10000);
+          notify(response.data.status.description, SUCCESS, 10000);
           this.handleClose();
           this.handleSubmit(this.xref);
           signSuccessResultsCPJFormatted("Final CPJ CC Step to set cpj status and nextJob", res);
@@ -443,8 +443,8 @@ export default class CutChitSignService {
           
           //this.getKafkaCode()
         } else {
-          console.log(res);
-          notify(res.data.status.description, ERROR, 20000);
+          console.log(response);
+          notify(response.data.status.description, ERROR, 20000);
           this.handleClose();
           this.handleSubmit(this.xref);
           this.setLoadingAction(false);
@@ -489,21 +489,19 @@ export default class CutChitSignService {
           this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
 
           signSuccessResultsCPJFormatted("Step 3.  Execute Cut Chit Service ERS Side ", response);
+
         } else {
           notify("Error trying to Cut Chit DXC", SUCCESS);
-
           this.handleClose();
           // this.handleSubmit(this.xref);
           this.setLoadingAction(false);
         }
-      },
-      error => {
+      })
+      .catch(error => {
         displayErrors(error);
         notify(error.toString(), ERROR);
         this.handleClose();
-        // this.handleSubmit(this.xref);
         this.setLoadingAction(false);
-      }
-    );
+      });
   }
 }

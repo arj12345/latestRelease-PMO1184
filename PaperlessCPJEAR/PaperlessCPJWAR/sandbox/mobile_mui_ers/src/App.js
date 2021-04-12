@@ -364,9 +364,15 @@ class App extends React.Component {
     //Set IC1 Process Type to check on CPJ joints if available
     //json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
 
+    // We ONLY want to call the signature service if we are not on a P2 joint. If it is P2, this service has no value to us
+    const jointType = checkp2JointExceptions(json)
+    //console.log(jointType)
+    if(jointType==="Other"){
+      this.fetchMyInfoOQE(json.xref)
+    }
     //place p2 validation check here
     //debugger
-    json.Info.ic1 ? this.setState({ cpjJoint: checkp2JointExceptions(json) }) : null;
+    json.Info.ic1 ? this.setState({ cpjJoint: jointType }) : null;
 
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
     //this.setState({ cpjJoint: P2})
@@ -521,7 +527,7 @@ class App extends React.Component {
 
     this.getXREFExtraDetails(xref);
 
-    this.fetchMyInfoOQE(xref);
+    //this.fetchMyInfoOQE(xref);
   }
 
   render() {

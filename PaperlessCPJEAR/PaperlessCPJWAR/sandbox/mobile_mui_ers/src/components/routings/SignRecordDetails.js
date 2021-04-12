@@ -11,6 +11,7 @@ import InfoIcon from "@material-ui/icons/Info";
 import React, { useState } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import IconButton from "@material-ui/core/IconButton";
+import PhoneBookLinkToOwl from "./PhoneBookLinkToOwl";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -73,7 +74,9 @@ const SignRecordDetails = ({
             <RoutingsOQERow label={"User"} labelData={user} />
             <RoutingsOQERow label={"Badge"} labelData={badge} />
             <RoutingsOQERow label={"Comments"} labelData={comments} />
+            <RoutingsOQERow label={"PhoneBook"} labelData={ <PhoneBookLinkToOwl/>} />
             {/* <RoutingsOQERow label={"Change Number"} labelData={changeNumber} /> */}
+            {/* <PhoneBookLinkToOwl/> */}
           </Grid>
         </Paper>
       </Dialog>

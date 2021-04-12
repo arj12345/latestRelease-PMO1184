@@ -28,25 +28,25 @@ function parseAllComments(ersComments, cpjComments) {
 function parseERSComments(comments, ersComments) {
     //parse comments into table array
 
-for (let i = 0; i < ersComments.length; i++) {
-    const sequence = ersComments[i].sequence;
-    const badge = ersComments[i].badge;
-    const comment = ersComments[i].comment;
-    const date = ersComments[i].date;
-    const dept = ersComments[i].dept;
-    const name = ersComments[i].name;
-    
-    const newLine = [
-        comment,
-        sequence.trim(),
-        badge.trim(),
-        date.trim(),
-        dept.trim(),
-        name.trim()
-    ];
-    comments.push(newLine);
-    
-}
+    for (let i = 0; i < ersComments.length; i++) {
+        const sequence = ersComments[i].sequence;
+        const badge = ersComments[i].badge;
+        const comment = ersComments[i].comment;
+        const date = ersComments[i].date;
+        const dept = ersComments[i].dept;
+        const name = ersComments[i].name;
+
+        const newLine = [
+            comment,
+            sequence.trim(),
+            badge.trim(),
+            date.trim(),
+            dept.trim(),
+            name.trim()
+        ];
+        comments.push(newLine);
+
+    }
 }
 function parseCPJComments(comments, cpjComments) {
     //parse CPJ comments
@@ -71,12 +71,12 @@ function parseCPJComments(comments, cpjComments) {
 }
 function parseWeldProcedures(allSeqWeldProcs, sequence) {
     //parse weldProcs into table array
-    
+
     const weldProcs = [];
     for (let k = 0; k < allSeqWeldProcs.length; k++) {
         if (sequence.trim() === allSeqWeldProcs[k].xrefSequence.trim()) {
             const weldProcedure = allSeqWeldProcs[k].weldProcedures.weldProcedure
-            if(weldProcedure){
+            if (weldProcedure) {
                 for (let i = 0; i < weldProcedure.length; i++) {
                     const sel = weldProcedure[i].wp_selected;
                     const techSheet = weldProcedure[i].wp_tech_sht;
@@ -89,21 +89,21 @@ function parseWeldProcedures(allSeqWeldProcs, sequence) {
                     const pos4 = weldProcedure[i].wp_pos4;
                     const pos5 = weldProcedure[i].wp_pos5;
                     const pos6 = weldProcedure[i].wp_pos6;
-                    
+
                     const newLine = [
                         sel.trim(),
                         techSheet.trim(),
-                    rev.trim(),
-                    elect.trim(),
-                    proc.trim(),
-                    pos1.trim(),
-                    pos2.trim(),
-                    pos3.trim(),
-                    pos4.trim(),
-                    pos5.trim(),
-                    pos6.trim()
-                ];
-                weldProcs.push(newLine);
+                        rev.trim(),
+                        elect.trim(),
+                        proc.trim(),
+                        pos1.trim(),
+                        pos2.trim(),
+                        pos3.trim(),
+                        pos4.trim(),
+                        pos5.trim(),
+                        pos6.trim()
+                    ];
+                    weldProcs.push(newLine);
                 }
             }
             break
@@ -641,22 +641,22 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     const allSequences = []
 
     function sortFunction(a, b) {
-        if (a[1] === b[1]) {
+        if (a === b) {
             return 0
         }
         else {
-            return (a[1] > b[1] ? -1 : 1)
+            return (a > b ? -1 : 1)
         }
     }
 
     for (let i = 0; i < allSeqERSInfo.length; i++) {
         const currentSequence = allSeqERSInfo[i].xrefSequence
-        allSequences.push(currentSequence)
+        allSequences.push(currentSequence/*parseInt(currentSequence, 10)*/)
     }
 
     allSequences.sort(sortFunction)
 
-
+    debugger
     for (let j = 0; j < allSequences.length; j++) {
         const currentSequence = allSequences[j]
         createInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)
@@ -672,7 +672,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     addDateAndPageHeader(documentProperties, today, userInfo)
 
 
-    
+
     console.log("DATA URL NEW WINDOW")
     //document output
     //doc.save("testPDF" + '_' + dateCreated + '.pdf')

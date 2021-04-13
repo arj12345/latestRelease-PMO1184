@@ -192,7 +192,6 @@ const AdminUpdateReworkActions = ({
   };
 
   const checkForKicks = () =>{
-    //console.log("TEST")
     //console.log(kickedRecords)
     // Once a signature is selected as kicked, kick everything below
     if(recordToOpen && recordToOpen.key === rowData.key){

@@ -64,7 +64,6 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
-        debugger
         setContinueWithErrors(true)
         while(warningMessages.current.length>0){
             warningMessages.current.pop();
@@ -79,7 +78,6 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
 
     const handleNo = () => {
         //Return user to sign drawer
-        debugger
         while(warningMessages.current.length>0){
             warningMessages.current.pop();
         }

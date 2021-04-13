@@ -40,7 +40,6 @@ function checkLeadTrade(leadTrade) {
 }
 
 export default function checkP2JointExceptions(json) {
-    // debugger
     let ic1 = json.Info.ic1
     if (ic1.trim() === "P2") {
         if (checkIfJointNumberEndsWithE(json.jointNum.trim())

@@ -8,14 +8,6 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE } from "../../Constants";
 
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
-const weblogicUser = "weblogic"
-const weblogicPassword = "welcome1"
-
-
-
 
 function setNextJobAndCPJStatus(xref, sequence) {
     const axios = require("axios");
@@ -30,12 +22,7 @@ function setNextJobAndCPJStatus(xref, sequence) {
     };
 
     return axios
-        .post(url, bodyPayLoad, {
-            auth: {
-                username: SingleSignOnUser,
-                password: SingleSignOnPWD
-            }
-        })
+        .post(url, bodyPayLoad)
         .then(res => {
             console.log("Set to JFP2 Results:")
             console.log(res)
@@ -61,19 +48,12 @@ function deleteCPJRecords(xref, sequence, handleSubmit) {
     //9DT98 stage
 
     return axios
-        .get(url, {
-            auth: {
-                username: weblogicUser,
-                password: weblogicPassword
-            }
-        })
+        .get(url)
         .then(res => {
-            debugger
             console.log("Success " + res)
             handleSubmit(xref)
         })
         .catch(e => {
-            debugger
             console.log('Error Deleting Records: ' + e)
         });
 }
@@ -87,7 +67,6 @@ export default function SuperUserConvertToJFP2({ xref, xrefSequence, openDialog,
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
-        debugger
         setNextJobAndCPJStatus(xref, xrefSequence)
         deleteCPJRecords(xref, xrefSequence, handleSubmit)
         closeDialog()
@@ -96,7 +75,6 @@ export default function SuperUserConvertToJFP2({ xref, xrefSequence, openDialog,
 
     const handleNo = () => {
         //Return user to sign drawer
-        debugger
         closeDialog()
 
     }

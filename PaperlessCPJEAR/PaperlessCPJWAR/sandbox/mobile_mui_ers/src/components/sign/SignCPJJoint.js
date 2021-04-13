@@ -92,7 +92,6 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
       weldProcedureValidation2 = getWeldProcedureValue(weldProcedures[i], weldProcedureName2)
       weldProcedureCheck2 = false
     }
-    debugger
     //if selectedOnly check the values that indication selection
     //if not selected will be undefined and the check will procede
     if (selected === undefined) {

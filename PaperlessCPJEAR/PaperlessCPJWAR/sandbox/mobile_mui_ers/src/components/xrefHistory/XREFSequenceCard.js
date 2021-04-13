@@ -112,7 +112,6 @@ export default function XREFSequenceCard({
       ...ersCommentsBySeq
     ];
 
-    debugger
     return allCPJandERSCommentsBySeq;
   };
 

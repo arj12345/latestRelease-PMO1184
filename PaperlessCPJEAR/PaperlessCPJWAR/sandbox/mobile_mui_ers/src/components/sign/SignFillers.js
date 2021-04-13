@@ -36,7 +36,6 @@ export default function SignFillers({fillersArray, setFillersArray}) {
     fillersArrayCopy[event.target.name][event.target.id] = event.target.value;
     // console.log(event.target.name)
     // console.log(event.target.value)
-    // console.log("TEST")
     // console.log(fillersArrayCopy)
     setFillersArray(fillersArrayCopy);
     //console.log(fillersArrayCopy)

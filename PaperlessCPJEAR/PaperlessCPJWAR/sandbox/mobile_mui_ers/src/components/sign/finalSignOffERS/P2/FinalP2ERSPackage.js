@@ -174,16 +174,13 @@ export default class FinalP2ERSPackage {
     const signature = this.allCPJSignatures.filter(
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
-    // debugger
 
     let finalIDOK = signature[0] ? signature[0].oqes.find(oqe => oqe.id.name.trim() === "ID_OK") : "";
 
     console.log(finalIDOK ? ("Final ID OK: " + finalIDOK.value) : "")
-    // debugger
 
     //ERS only takes in one character.  convert true/false to Y/N if on Sign.  If Partial leave alone.
     this.signOrPartial === "Sign" ? (finalIDOK.value === "Yes" ? finalIDOK = "Y" : finalIDOK = "N") : "";
-    // debugger
     return finalIDOK;
   }
 

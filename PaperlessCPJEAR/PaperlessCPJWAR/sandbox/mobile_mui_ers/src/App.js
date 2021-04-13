@@ -324,7 +324,6 @@ class App extends React.Component {
       this.fetchMyInfoOQE(json.xref)
     }
     //place p2 validation check here
-    //debugger
     json.Info.ic1 ? this.setState({ cpjJoint: jointType }) : null;
 
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly

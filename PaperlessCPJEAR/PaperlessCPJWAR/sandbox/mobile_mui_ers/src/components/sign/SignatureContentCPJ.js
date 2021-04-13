@@ -600,7 +600,6 @@ export default function SignatureContentCPJ({
         if (oqe.oqeRequired === "Y") {
           if (value === "" || value.trim().length === 0) {
             //the required oqe value is empty. Create an error
-            debugger
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
             setSuperuserStop(true)
           }
@@ -810,8 +809,6 @@ export default function SignatureContentCPJ({
 
     setJoint(joint);
 
-    console.log("TEST END")
-
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
     if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === WELD_INT_FINAL) {
 
@@ -969,7 +966,6 @@ export default function SignatureContentCPJ({
   };
 
   function verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcs, joint) {
-    debugger
     //go through each tech sheet weld procs and call 
     let welderBadge;
     let welderTechSheet;

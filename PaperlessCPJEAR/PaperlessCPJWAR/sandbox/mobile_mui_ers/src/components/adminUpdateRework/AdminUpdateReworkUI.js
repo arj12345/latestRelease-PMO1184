@@ -90,7 +90,6 @@ const deficiencyDropDownList =
 const changeReasonList = "Deprogress Joint, Other";
 
 // console.log(routingsSummary)
-// console.log("TEST")
 //     console.log(prevRecords)
 //     console.log(openRecord)
 // Use effect with its second parameter being [] acts the same as componentDidMount in class components

@@ -16,12 +16,21 @@ export default function SignatureRadioButtons({
   oqeMaxSize,
   previousOQEValue,
 }) {
+
+  // Similar to componentDidMount and componentDidUpdate:
+  // React.useEffect(() => {
+  //   //handleDynamicRadioSelections(id, previousOQEValue);
+  //   dynamicObjectsArray.current.push({id, previousOQEValue})
+  // }, []);
+  
   //Initial show/hide state for this OQE.  Default should always be to hide.  However if this is part of 
   //  Admin Update then we could already have a previousOQE value in which case we would want to show this value.
   //  Previous OQE value can be empty string which we will check for.
   const radioSelectionInitialState = (previousOQEValue && previousOQEValue.trim().length > 0) ? previousOQEValue : "No";
 
   const [radioSelectionValue, setRadioSelectionValue] = React.useState(radioSelectionInitialState);
+
+  const updatedTitle = (required === "Y") ? title + " *" : title;
 
   // const [value1, setValue] = React.useState("No");
 
@@ -39,7 +48,7 @@ export default function SignatureRadioButtons({
 
   return (
     <>
-      {title}
+      {updatedTitle}
       <RadioGroup
         aria-label={id}
         name={id}

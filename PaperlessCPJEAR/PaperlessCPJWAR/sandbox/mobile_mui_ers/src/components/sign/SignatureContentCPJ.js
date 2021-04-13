@@ -118,7 +118,10 @@ const useStyles = makeStyles(theme => ({
       color: "#3498db !important"
     }
   },
-  cssCheckedRadio: {}
+  cssCheckedRadio: {},
+  cssRequiredLabel: {
+    "&$cssFocused": { color: "#ff0000 !important" }
+  },
 }));
 
 //Below Constants are used keep names consitent within this component to reduce errors on check.  Used primarily for P2 Special Regular Kick scenarios.
@@ -439,9 +442,15 @@ export default function SignatureContentCPJ({
     if (oqeRecord.displayType === "TEXTFIELD") {
       //Show these OQEs for a butt weld or if NOT a butt weld then hide the WB oqes.
       // if((!isJointButtWeld && !hideOQEsList.includes(oqeRecord.oqe)) || isJointButtWeld) {
+      let label
+      if(oqeRecord.oqeRequired === "Y"){
+        label = oqeRecord.oqeDisplayname + " *"
+      }
+      else{
+        label = oqeRecord.oqeDisplayname
+      }
       displayOQE = (
         <TextField
-          required
           InputLabelProps={{
             classes: {
               root: classes.cssLabel,
@@ -459,7 +468,7 @@ export default function SignatureContentCPJ({
           inputProps={{ maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
-          label={oqeRecord.oqeDisplayname}
+          label={label}
           defaultValue={oqeRecord.value ? oqeRecord.value : ""}
           fullWidth
           variant="outlined"
@@ -467,21 +476,22 @@ export default function SignatureContentCPJ({
         />
         // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
       );
+    
       // }
     } else if (oqeRecord.displayType === "BOOLEAN") {
-      displayOQE = (
-        <SignatureRadioButtons
-          radioButtons={["Yes", "No"]}
-          id={oqeRecord.oqe}
-          title={oqeRecord.oqeDisplayname}
-          required={true}
-          dynamicObjectsArray={dynamicObjectsArray}
-          handleDynamicRadioSelections={handleDynamicRadioSelections}
-          oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
-          oqeMaxSize={oqeRecord.maxLength}
-        />
-      );
+        displayOQE = (
+          <SignatureRadioButtons
+            radioButtons={["Yes", "No"]}
+            id={oqeRecord.oqe}
+            title={oqeRecord.oqeDisplayname + " *"}
+            required={oqeRecord.oqeRequired}
+            dynamicObjectsArray={dynamicObjectsArray}
+            handleDynamicRadioSelections={handleDynamicRadioSelections}
+            oqeDetails={oqeRecord.oqeDetails}
+            oqeRequired={oqeRecord.oqeRequired}
+            oqeMaxSize={oqeRecord.maxLength}
+          />
+        );
     } else if (oqeRecord.displayType === "DROPDOWN") {
       displayOQE = (
         <SignDropDownInput
@@ -506,15 +516,24 @@ export default function SignatureContentCPJ({
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
+      let label
+      if(oqeRecord.oqeRequired === "Y"){
+        label =  oqeRecord.oqeDisplayname + " *"
+      }
+      else{
+        label = oqeRecord.oqeDisplayname
+      }
+
       displayOQE = (
         <SignBooleanSingleEntryHideShow
           radioButtons={["Yes", "No"]}
           id={oqeRecord.oqe}
-          title={oqeRecord.oqeDisplayname}
+          title={label}
           handleBSEObjects={handleBSEObjects}
           clearTextField={clearTextField}
         />
       );
+      
     } else if (oqeRecord.oqe === "FILLERS_COLLECTION") {
       displayOQE = (
         <SignFillers

@@ -42,6 +42,8 @@ export default function SignDropDownInput({
   const maxCharacters = oqeMaxSize ? oqeMaxSize : 0;  //Default to 0, DB value for maxLength must be set!
 
   const [fieldValue, setFieldValue] = React.useState(previousOQEValue ? previousOQEValue : ""); //Default value
+
+  const updatedTitle = (oqeRequired === "Y") ? title + " *" : title;
   
   const handleChange = event => {
     const { value } = event.target;
@@ -63,7 +65,7 @@ export default function SignDropDownInput({
           margin="dense"
           id={id}
           name={id}
-          label={title}
+          label={updatedTitle}
           fullWidth
           onChange={handleChange}
           value={fieldValue}

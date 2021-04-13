@@ -495,9 +495,15 @@ export default function SignatureContentCPJ_AU({
     let displayOQE = null;
 
     if (oqeRecord.displayType === "TEXTFIELD") {
+      let label
+      if(oqeRecord.oqeRequired === "Y"){
+        label = oqeRecord.oqeDisplayname + " *"
+      }
+      else{
+        label = oqeRecord.oqeDisplayname
+      }
       displayOQE = (
         <TextField
-          required
           InputLabelProps={{
             classes: {
               root: classes.cssLabel,
@@ -515,7 +521,7 @@ export default function SignatureContentCPJ_AU({
           inputProps={{ maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
-          label={oqeRecord.oqeDisplayname}
+          label={label}
           defaultValue={previousOQEValue}
           fullWidth
           variant="outlined"
@@ -564,11 +570,19 @@ export default function SignatureContentCPJ_AU({
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
+      let label
+      if(oqeRecord.oqeRequired === "Y"){
+        label =  oqeRecord.oqeDisplayname + " *"
+      }
+      else{
+        label = oqeRecord.oqeDisplayname
+      }
+
       displayOQE = (
         <SignBooleanSingleEntryHideShow
           radioButtons={["Yes", "No"]}
           id={oqeRecord.oqe}
-          title={oqeRecord.oqeDisplayname}
+          title={label}
           handleBSEObjects={handleBSEObjects}
           clearTextField={clearTextField}
           previousOQEValue={previousOQEValue}

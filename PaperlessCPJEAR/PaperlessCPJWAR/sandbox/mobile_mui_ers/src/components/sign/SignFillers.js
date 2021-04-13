@@ -67,7 +67,6 @@ export default function SignFillers({fillersArray, setFillersArray}) {
     return(
         <div>
         <TextField
-            required
             inputProps={{ maxLength: 15 }}
             margin="dense"
             id={"FillerMic"}
@@ -80,7 +79,6 @@ export default function SignFillers({fillersArray, setFillersArray}) {
             // disabled={data.readOnly==='Y' ? true : false}
         />
         <TextField
-            required
             inputProps={{ maxLength: 15 }}
             margin="dense"
             id={"FillerMatType"}
@@ -93,7 +91,6 @@ export default function SignFillers({fillersArray, setFillersArray}) {
             // disabled={data.readOnly==='Y' ? true : false}
         />
         <TextField
-            required
             inputProps={{ maxLength: 15 }}
             margin="dense"
             id={"FillerMatSize"}

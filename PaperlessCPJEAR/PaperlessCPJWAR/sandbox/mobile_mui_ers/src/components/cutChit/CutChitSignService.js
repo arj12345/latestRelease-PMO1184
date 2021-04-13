@@ -1,6 +1,6 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "../../Constants";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
 
 const SingleSignOnUser = "EQACPJSign";
@@ -281,7 +281,8 @@ export default class CutChitSignService {
     setLoadingAction,
     jointNumber,
     hull,
-    isJointButtWeld
+    isJointButtWeld,
+    nextJob
   ) {
     this.xref = xref;
     this.seq = seq;
@@ -309,6 +310,7 @@ export default class CutChitSignService {
     this.jointNumber = jointNumber;
     this.hull = hull;
     this.isJointButtWeld = isJointButtWeld;
+    this.nextJob = nextJob;
   }
 
   //Real Step 1 called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Service Step 1. 
@@ -367,8 +369,13 @@ export default class CutChitSignService {
           if (response.data.success) {
             signSuccessResultsCPJFormatted("Execute CPJ CC Step 1: ", response);
 
-            // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.
-            this.partialOQESignoff_DXCS();
+            // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.  
+            // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
+            if(!this.nextJob.startsWith("COMPL")){
+              this.partialOQESignoff_DXCS();
+            }else{
+              this.executeERSCutChit_DXCS();
+            }
           }
         })
       .catch(error => {

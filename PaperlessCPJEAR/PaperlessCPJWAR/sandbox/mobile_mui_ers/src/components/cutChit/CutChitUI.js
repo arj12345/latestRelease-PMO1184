@@ -314,6 +314,7 @@ const CutChitUI = ({
                 jointNumber={jointNumber}
                 hull={hull}
                 isJointButtWeld={isJointButtWeld}
+                nextJob={nextJob}
               />
               <Button
                 onClick={handleClose}

@@ -42,7 +42,8 @@ const ReviewAndSubmitCutChit = ({
   handleSubmit,
   jointNumber,
   hull,
-  isJointButtWeld
+  isJointButtWeld,
+  nextJob
 }) => {
   const classes = useStyles();
 
@@ -343,7 +344,8 @@ const ReviewAndSubmitCutChit = ({
       setLoadingAction,
       jointNumber,
       hull,
-      isJointButtWeld
+      isJointButtWeld,
+      nextJob
     );
 
     cutChit.execute();

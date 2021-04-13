@@ -1,5 +1,5 @@
 import React from "react";
-import ERSTables from "../customShared/ERSTables";
+import ERSTablesDense from "../customShared/ERSTablesDense";
 import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import Check from "@material-ui/icons/Check";
@@ -252,7 +252,7 @@ const PrepAndShowSignaturesTable = ({ signatures, setTableCount }) => {
 
   return (
     <>
-      <ERSTables
+      <ERSTablesDense
         tableTitle="Signatures"
         header={signaturesTableHeader}
         rows={rows}

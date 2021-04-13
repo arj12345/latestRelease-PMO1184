@@ -41,7 +41,9 @@ const ReviewAndSubmitCutChit = ({
   userInfo,
   handleSubmit,
   jointNumber,
-  hull
+  hull,
+  isJointButtWeld,
+  nextJob
 }) => {
   const classes = useStyles();
 
@@ -323,12 +325,12 @@ const ReviewAndSubmitCutChit = ({
 
   //Web Service call code goes here to execute kick and prev signs
   const executeCutChit = () => {
-    // debugger
     setLoadingAction(true);
 
     const cutChit = new CutChitSignService(
       xref,
       xrefSequence,
+      currentRouting,
       cutChitRouting,
       routings,
       userInfo,
@@ -341,10 +343,12 @@ const ReviewAndSubmitCutChit = ({
       handleSubmit,
       setLoadingAction,
       jointNumber,
-      hull
+      hull,
+      isJointButtWeld,
+      nextJob
     );
 
-    cutChit.executeCPJCutChit();
+    cutChit.execute();
   };
 
   return (

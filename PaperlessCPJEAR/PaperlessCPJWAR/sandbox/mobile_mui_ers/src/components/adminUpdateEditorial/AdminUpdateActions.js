@@ -3,6 +3,7 @@ import InputLabel from "@material-ui/core/InputLabel";
 import MenuItem from "@material-ui/core/MenuItem";
 import TextField from "@material-ui/core/TextField";
 import Grid from "@material-ui/core/Grid";
+import Box from "@material-ui/core/Box";
 import Select from "@material-ui/core/Select";
 import { makeStyles } from "@material-ui/core/styles";
 import React from "react";
@@ -15,10 +16,13 @@ const PREV_VALUE = "PREV";
 const KICK_VALUE = "KICK";
 
 const useStyles = makeStyles(theme => ({
+  root: {
+    flexGrow: 1,
+  },
   formControl: {
     margin: theme.spacing(0.2),
     minWidth: 200,
-    width: 500
+    width: 200
   },
   selectEmpty: {
     marginTop: theme.spacing(2)
@@ -56,10 +60,10 @@ const AdminUpdateActions = ({
       clearUnnecessaryRecords(recordWithComment);
     }
   };
-  
+
   const handleChangeComment = event => {
     const commentPorK = document.getElementById(rowData.key).value;
-    
+
     if (commentPorK.trim().length > 0) {
       setEnableMenuSelections(true);
       setRecordWIthComment([{ record: rowData, cm: commentPorK }]);
@@ -120,25 +124,27 @@ const AdminUpdateActions = ({
   };
 
   return (
-    <>
-      <FormControl className={classes.formControl}>
-
-        <Grid container>
-
-          <Grid item>
-            {enableMenuSelections ? getMenuItemSelections() : null}
-          </Grid>
-          <Grid item>{getPrevOrKickIcon()}</Grid>
-          <TextField
-              id={rowData.key}
-              label="Required Prev/Kick Comment"
-              onChange={handleChangeComment}
-              disabled={disableTF}
-            />
-        </Grid>
-
-      </FormControl>
-    </>
+    // <div className={classes.formControl}>
+    <Grid container>
+      <Grid item xs={2} >
+        {enableMenuSelections ? getMenuItemSelections() : null}
+      </Grid>
+      <Grid item xs={1}  >{getPrevOrKickIcon()}</Grid>
+      <Grid item xs={6} style={{ marginLeft: "0px", marginRight: "100px" }}  >
+        {/* <Grid item xs={6} style={{marginLeft: "0px", marginRight: "100px" }}  > */}
+        <TextField
+          variant="outlined"
+          size="small"
+          inputProps={{ maxLength: 255 }}
+          margin="dense"
+          id={rowData.key}
+          label="Required Prev/Kick Comment"
+          onChange={handleChangeComment}
+          disabled={disableTF}
+        />
+      </Grid>
+    </Grid>
+    // </div>
   );
 };
 

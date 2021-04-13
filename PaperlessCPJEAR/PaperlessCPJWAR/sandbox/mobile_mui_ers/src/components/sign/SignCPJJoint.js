@@ -183,7 +183,6 @@ export default class SignCPJJoint {
   }
 
   executeSign() {
-    // debugger
     //if tech sheet required
 
     let techSheetValue = undefined
@@ -289,25 +288,22 @@ export default class SignCPJJoint {
       .post(url, JSON.stringify(payload))
       .then(
         response => {
-          // displaySuccessfulResults(response);
-          // debugger
 
           if (response.data.success) {
             const currentRouting = response.data.data;  //After succesful CPJ Sign this is the next routing from state transition table
             if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
               const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting);
 
-              finalERSSignOff.sign().then(()=>{
-                // debugger
+              finalERSSignOff.sign().then((response)=>{
                 this.openCloseSignDrawer();
                 this.handleSubmit(this.xrefId);
-                notify("ERS Final Signoff Completed", SUCCESS);
+                notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
               }).catch(error => {
-                debugger
                 console.log("Final P2 Signoff to ERS Failed.")
-                notify("Final P2 Signoff to ERS Failed.", ERROR);
+                // notify("Final P2 Signoff to ERS Failed.", ERROR);
                 this.openCloseSignDrawer();
                 this.handleSubmit(this.xrefId);
+                notify(error.toString(), ERROR);
               })
             }
             else {
@@ -357,7 +353,6 @@ export default class SignCPJJoint {
       .post(url, payload)
       .then(res => {
         if (res.data.status.status === "Success") {
-          debugger
           this.showResults(res);
           this.openCloseSignDrawer();
           this.handleSubmit(this.xrefId);
@@ -519,25 +514,29 @@ export default class SignCPJJoint {
   validateConsumableInsertAndExecute(weldProcedures, userEnteredFillerTypes) {
     const validConsumableInserts = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert types.
 
-    //const errors = JSON.parse(JSON.stringify(this.errorMessages))
-
     if (weldProcedures) {
-      console.log(
-        "Number of Weld Procedures to check: " + weldProcedures.length
-      );
-      this.getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts)
-        .then(() =>
-          this.checkUserFillerEntriesAndExecute(
-            validConsumableInserts,
-            userEnteredFillerTypes
+
+      //For all the available Weld Procedures we need to validate OQE entry against only the selected ones.  Either "S" or "M" for manual weld proc addition. 
+      const onlySelectedWeldProcedures = weldProcedures.filter(weldProcedure => (weldProcedure.wp_selected === "S" || weldProcedure.wp_selected === "M"))
+
+      console.log("Number of Original Weld Procedures: " + weldProcedures.length);
+      console.log("Number of Selected or Manual Weld Procedures to check: " + onlySelectedWeldProcedures.length);
+
+      if (onlySelectedWeldProcedures.length) {
+        this.getAllWeldProcInsertTypes(onlySelectedWeldProcedures, validConsumableInserts)
+          .then(() =>
+            this.checkUserFillerEntriesAndExecute(
+              validConsumableInserts,
+              userEnteredFillerTypes
+            )
           )
-        )
-        .catch(e => {
-          console.log(e);
-        });
-    } else {
-      console.log("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
-      this.errorMessages.current.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+          .catch(e => {
+            console.log(e);
+          });
+      } else {
+        console.log("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+        this.errorMessages.current.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+      }
     }
     //this.setErrorMessages(errors)
   }

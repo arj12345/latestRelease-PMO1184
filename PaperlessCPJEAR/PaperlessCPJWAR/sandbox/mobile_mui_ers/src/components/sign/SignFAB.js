@@ -2,7 +2,7 @@ import React from "react";
 import { makeStyles } from "@material-ui/core/styles";
 import Fab from "@material-ui/core/Fab";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
-import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2_FINAL_NDT } from "../../Constants";
+import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2_FINAL_NDT, JFP2 } from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -22,13 +22,18 @@ const useStyles = makeStyles(theme => ({
 export default function SignFAB({
   openCloseSignDrawer,
   currentRoutingCPJ,
+  cpjStatus,
+  nextJob
 }) {
   const classes = useStyles();
   // console.log("(SignFAB Component) current Routing=" + currentRoutingCPJ);
 
   if (
     currentRoutingCPJ === INITIAL_CPJ_ROUTING ||
-    currentRoutingCPJ === FINAL_CPJ_ROUTING 
+    currentRoutingCPJ === FINAL_CPJ_ROUTING ||
+    cpjStatus.trim() === "SOLD" ||
+    cpjStatus.trim() === INITIAL_CPJ_ROUTING ||
+    (nextJob ? nextJob.trim(): nextJob) === JFP2
   ) {
     return null; // If current CPJ routing is initial or final completed then don't allow user to see Sign FAB.  If
   }

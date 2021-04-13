@@ -7,6 +7,7 @@ import notify, { ERROR } from "../alerts/notifier";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { domainToASCII } from "url";
+import { P2_WELDINT_OR_FINAL } from "../../Constants"
 
 function parseAllComments(ersComments, cpjComments) {
     const comments = [];
@@ -26,7 +27,7 @@ function parseAllComments(ersComments, cpjComments) {
 
 function parseERSComments(comments, ersComments) {
     //parse comments into table array
-    debugger
+
     for (let i = 0; i < ersComments.length; i++) {
         const sequence = ersComments[i].sequence;
         const badge = ersComments[i].badge;
@@ -70,54 +71,74 @@ function parseCPJComments(comments, cpjComments) {
 }
 function parseWeldProcedures(allSeqWeldProcs, sequence) {
     //parse weldProcs into table array
-    debugger
+
     const weldProcs = [];
     for (let k = 0; k < allSeqWeldProcs.length; k++) {
         if (sequence.trim() === allSeqWeldProcs[k].xrefSequence.trim()) {
             const weldProcedure = allSeqWeldProcs[k].weldProcedures.weldProcedure
-            for (let i = 0; i < weldProcedure.length; i++) {
-                const sel = weldProcedure[i].wp_selected;
-                const techSheet = weldProcedure[i].wp_tech_sht;
-                const rev = weldProcedure[i].wp_revision;
-                const elect = weldProcedure[i].wp_consum;
-                const proc = weldProcedure[i].wp_proc;
-                const pos1 = weldProcedure[i].wp_pos1;
-                const pos2 = weldProcedure[i].wp_pos2;
-                const pos3 = weldProcedure[i].wp_pos3;
-                const pos4 = weldProcedure[i].wp_pos4;
-                const pos5 = weldProcedure[i].wp_pos5;
-                const pos6 = weldProcedure[i].wp_pos6;
+            if (weldProcedure) {
+                for (let i = 0; i < weldProcedure.length; i++) {
+                    const sel = weldProcedure[i].wp_selected;
+                    const techSheet = weldProcedure[i].wp_tech_sht;
+                    const rev = weldProcedure[i].wp_revision;
+                    const elect = weldProcedure[i].wp_consum;
+                    const proc = weldProcedure[i].wp_proc;
+                    const pos1 = weldProcedure[i].wp_pos1;
+                    const pos2 = weldProcedure[i].wp_pos2;
+                    const pos3 = weldProcedure[i].wp_pos3;
+                    const pos4 = weldProcedure[i].wp_pos4;
+                    const pos5 = weldProcedure[i].wp_pos5;
+                    const pos6 = weldProcedure[i].wp_pos6;
 
-                const newLine = [
-                    sel.trim(),
-                    techSheet.trim(),
-                    rev.trim(),
-                    elect.trim(),
-                    proc.trim(),
-                    pos1.trim(),
-                    pos2.trim(),
-                    pos3.trim(),
-                    pos4.trim(),
-                    pos5.trim(),
-                    pos6.trim()
-                ];
-                weldProcs.push(newLine);
+                    const newLine = [
+                        sel.trim(),
+                        techSheet.trim(),
+                        rev.trim(),
+                        elect.trim(),
+                        proc.trim(),
+                        pos1.trim(),
+                        pos2.trim(),
+                        pos3.trim(),
+                        pos4.trim(),
+                        pos5.trim(),
+                        pos6.trim()
+                    ];
+                    weldProcs.push(newLine);
+                }
             }
             break
         }
     }
     return weldProcs
 }
+function getWeldLayer(oqes) {
+    let layer = 0
+    for (let j = 0; j < oqes.length; j++) {
+        const oqeName = oqes[j].id.name
+        if (oqeName === "WELD_LAYER") {
+            layer = oqes[j].value
+            break
+        }
+    }
+    return layer
+}
+
 function parseSignatures(cpjSignatures, sequence) {
     //parse signatures
     const signatures = []
-    debugger
     for (let i = 0; i < cpjSignatures.length; i++) {
         const rawSignatures = cpjSignatures[i].signature
         const oqes = cpjSignatures[i].oqes
 
         const xrefSeq = rawSignatures.xrefSeq
         if (xrefSeq.trim() === sequence.trim()) {
+            let routingType = rawSignatures.routingType
+            if (routingType === P2_WELDINT_OR_FINAL) {
+                //get the weld layer and append it to the end of the routing type
+                const layer = " - Layer " + getWeldLayer(oqes)
+                routingType += layer
+            }
+
             //const adminSignType = rawSignatures[i].adminSignType
             const sigBadge = rawSignatures.badge
             //const changeNumber = rawSignatures[i].changeNumber
@@ -129,7 +150,6 @@ function parseSignatures(cpjSignatures, sequence) {
             const kicked = rawSignatures.kicked
             const modifiedTime = rawSignatures.modifiedTime
             //const pending = rawSignatures[i].pending
-            const routingType = rawSignatures.routingType
             const signType = rawSignatures.signType
             //const subRoute = rawSignatures[i].subRoute
             const username = rawSignatures.username
@@ -175,7 +195,7 @@ function parseSignatures(cpjSignatures, sequence) {
 }
 function parseRoutingsSummary(cpjRoutings, sequence) {
     // parse routings 
-    debugger
+
     const routings = []
     //const cpjRoutings = cpjRoutings.routingsSummary
     for (let i = 0; i < cpjRoutings.length; i++) {
@@ -208,7 +228,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
 
     const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     const pageNumber = pageInfo.pageNumber;
-    debugger
+
     if (pageNumber !== 1) {
         documentProperties.doc.addPage("portrait");
     }
@@ -618,10 +638,28 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         jointNum: jointNum
     }
 
+    const allSequences = []
+
+    function sortFunction(a, b) {
+        if (a === b) {
+            return 0
+        }
+        else {
+            return (a > b ? -1 : 1)
+        }
+    }
+
     for (let i = 0; i < allSeqERSInfo.length; i++) {
         const currentSequence = allSeqERSInfo[i].xrefSequence
-        createInfoPage(documentProperties, headerInfo, allSeqERSInfo[i].info, currentSequence)
-        debugger
+        allSequences.push(currentSequence/*parseInt(currentSequence, 10)*/)
+    }
+
+    allSequences.sort(sortFunction)
+
+    debugger
+    for (let j = 0; j < allSequences.length; j++) {
+        const currentSequence = allSequences[j]
+        createInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)
         const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence)
         createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures)
         const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)

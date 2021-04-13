@@ -3,7 +3,7 @@ import ResignSignatureAlert from "./ResignSignatureAlert";
 import SignatureContent from "./SignatureContent";
 import SignatureContentCPJ from "./SignatureContentCPJ";
 import SignatureContentCPJ_AU from "./SignatureContentCPJ_AU";
-import {P2} from "../../Constants";
+import { P2 } from "../../Constants";
 
 //Wrapper manager component to divert to the correct sign off pages.  Currently we only need to support CPJ P2 joints
 //and non CPJ joints such as structural joints which should be handled only using DXC web services.
@@ -54,7 +54,7 @@ const SignContentManager = ({
     );
     console.log(
       "Corrective Signer Badge=" +
-        pendingSign[0].signature.correctiveSignerBadge
+      pendingSign[0].signature.correctiveSignerBadge
     );
     console.log("Admin Sign Type=" + pendingSign[0].signature.adminSignType);
     console.log(
@@ -66,26 +66,28 @@ const SignContentManager = ({
     // console.log("Pending Length: " + pendingSign.length)
 
     //Validate that the current user from SS is the same person by badge as the required corrective signer.
-    if (pendingSign[0].signature.correctiveSignerBadge !== userInfo.badge) {
+    if (pendingSign[0].signature.correctiveSignerBadge !== userInfo.badge && !isCPJSuperUser) {
+      //for superuser allow to sign otherwise show alert
       return (
         <ResignSignatureAlert
           pendingSign={pendingSign[0]}
           openCloseSignDrawer={openCloseSignDrawer}
         />
       );
+
     }
   }
 
   const checkForCorrectionFactor = () => {
-    if(oqeData){
+    if (oqeData) {
       let i;
-      for(i = 0; i<oqeData.length; i++){
-        if(oqeData[i] && oqeData[i].correctionFactor==="T"){
+      for (i = 0; i < oqeData.length; i++) {
+        if (oqeData[i] && oqeData[i].correctionFactor === "T") {
           return "T";
         }
       }
     }
-    
+
     return "F";
   }
 
@@ -98,7 +100,7 @@ const SignContentManager = ({
           ebGatherAllData={ebGatherAllData}
           xref={xref}
           xrefSequence={xrefSequence}
-          processType={processType} 
+          processType={processType}
           hull={hull}
           jointNumber={jointNumber}
           handleSubmit={handleSubmit}
@@ -113,35 +115,35 @@ const SignContentManager = ({
           isJointButtWeld={isJointButtWeld}
         />
       ) : (
-        <SignatureContentCPJ
+          <SignatureContentCPJ
+            oqeData={oqeData}
+            userInfo={userInfo}
+            ebGatherAllData={ebGatherAllData}
+            xref={xref}
+            xrefSequence={xrefSequence}
+            processType={processType}
+            hull={hull}
+            jointNumber={jointNumber}
+            handleSubmit={handleSubmit}
+            nextJob={nextJob}
+            openCloseSignDrawer={openCloseSignDrawer}
+            currentWeldLayer={currentWeldLayer}
+            Info={Info}
+            weldProcedures={weldProcedures}
+            isJointButtWeld={isJointButtWeld}
+            isCPJSuperUser={isCPJSuperUser}
+          />
+        )
+    ) : (
+        <SignatureContent
           oqeData={oqeData}
-          userInfo={userInfo}
-          ebGatherAllData={ebGatherAllData}
           xref={xref}
-          xrefSequence={xrefSequence}
-          processType={processType} 
-          hull={hull}
-          jointNumber={jointNumber}
           handleSubmit={handleSubmit}
           nextJob={nextJob}
           openCloseSignDrawer={openCloseSignDrawer}
-          currentWeldLayer={currentWeldLayer}
-          Info={Info}
-          weldProcedures={weldProcedures}
-          isJointButtWeld={isJointButtWeld}
-          isCPJSuperUser={isCPJSuperUser}
+          correctionFactor={checkForCorrectionFactor()}
         />
-      )
-    ) : (
-      <SignatureContent
-        oqeData={oqeData}
-        xref={xref}
-        handleSubmit={handleSubmit}
-        nextJob={nextJob}
-        openCloseSignDrawer={openCloseSignDrawer}
-        correctionFactor={checkForCorrectionFactor()}
-      />
-    );
+      );
 
   return <>{content}</>;
 };

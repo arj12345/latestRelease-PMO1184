@@ -1,11 +1,11 @@
-import React from "react";
-import { makeStyles } from "@material-ui/core/styles";
 import Fab from "@material-ui/core/Fab";
-import PrintIcon from "@material-ui/icons/Print";
-import GeneratePDF from "./GeneratePDF";
+import { makeStyles } from "@material-ui/core/styles";
 import Tooltip from "@material-ui/core/Tooltip";
+import PrintIcon from "@material-ui/icons/Print";
+import React from "react";
 import notify, { ERROR } from "../../components/alerts/notifier";
 import CPJJoint from "../customShared/CPJJoint";
+import ConfirmOpenPDF from "./ConfirmOpenPDF";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -22,87 +22,57 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
+//Async function to get Information as well as Weld Procedures for all xref sequences.  Puts the data into JSON ready arrays which the 
+//  PDF Report then can use.  There is currently no individual service to get All data for all sequences.  Drop 2 or in the future this should be
+//  revisited.  Potential LDAP issues if we spam the server with too many service calls at the same time.  e.g.  6 Sequences would require 6 separate ERS service calls to piece the data together!
+const getDataForReport = async (xref, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs) => {
+
+  setAllSeqERSInfo([]);
+  setAllSeqWeldProcs([]);
+
+  const joint = new CPJJoint(xref);
+
+  await joint.getAllERSInformation(allSequences, allSeqERSInfo, setAllSeqERSInfo)
+
+  await joint.getAllWeldProcedures(allSequences, allSeqWeldProcs, setAllSeqWeldProcs)
+
+  return await "Success";
+};
+
 const handleClickOpen = (
-  userInfo,
-  ersInfo,
-  ersWeldProcedures,
-  ersComments,
-  cpjSignatures,
-  cpjGatherAllData,
-  drawing,
-  hull,
-  jointNum,
-  rev,
-  sequence,
   xref,
-  nextJob,
   extraDetails,
   allCPJSignatures,
   allCPJRoutingsSummary,
+  allSequences,
   allSeqERSInfo,
-  allSeqWeldProcs
+  setAllSeqERSInfo,
+  allSeqWeldProcs,
+  setAllSeqWeldProcs,
+  setOpenPDFDialog
 ) => {
 
-  // console.log("Logged in user data.  Could be useful for report?");
-  // console.log(userInfo);
 
-  // console.log("ERS Info, Weld Procedures and ERS Comments only below.");
-  // console.log(ersInfo);
-  // console.log(ersWeldProcedures);
-  // console.log(ersComments);
+  getDataForReport(xref, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs).then((response) => {
 
-  // console.log("ERS Extra Details");
-  // console.log(extraDetails);
+    if (response === "Success") {
 
-  // console.log("Next Job");
-  // console.log(nextJob);
-
-
-  // console.log("*** All CPJ Signatures including all OQEs and Filler OQES");
-  // console.log(cpjSignatures);
-
-  // console.log(
-  //   "*** The Rest of CPJ important stuff like routing summary and CPJ Comments.  Don't use signatures data here since there are no attached OQE values!"
-  // );
-  // console.log(cpjGatherAllData);
-
-
-  // console.log("Generate and open up Report Call");
-  if (!allCPJSignatures || !allCPJRoutingsSummary) {
-    notify("The CPJ Signatures and CPJ Routings Summary Data is not ready.", ERROR);
+      if (!allCPJSignatures || !allCPJRoutingsSummary) {
+        notify("The CPJ Signatures and CPJ Routings Summary Data is not ready.", ERROR);
+      }
+      else if (!extraDetails) {
+        notify("Error with Extra Details", ERROR)
+      }
+      else {
+        setOpenPDFDialog(true);
+      }
+    }
+    else{
+        notify("There was a problem getting inforomation and weld procedure data. Try again later.", ERROR)
+    }
   }
-  else if (!extraDetails) {
-    notify("Error with Extra Details", ERROR)
-  }
-  else {
-    //  debugger
-    //  console.log("****** ALL CPJ Signatures  ******")
-    //  console.log(allCPJSignatures)
-    //  console.log("****** ALL CPJ Routings Summary  ******")
-    //  console.log(allCPJRoutingsSummary)
+  )
 
-    GeneratePDF(
-      userInfo,
-      ersInfo,
-      ersWeldProcedures,
-      ersComments,
-      cpjSignatures,
-      cpjGatherAllData,
-      drawing,
-      hull,
-      jointNum,
-      rev,
-      sequence,
-      xref,
-      nextJob,
-      extraDetails,
-      allCPJSignatures,
-      allCPJRoutingsSummary,
-      allSeqERSInfo,
-      allSeqWeldProcs
-    );
-    // <CPJ_ReportPDF/>
-  }
 };
 
 //ERS get all info function will need a list of all sequences for this xref.  Generate and set array of sequences.
@@ -112,7 +82,7 @@ const generateAllXREFSequenceArray = (defaultSequence) => {
 
   let currentSeq = parseInt(defaultSequence);
 
-  if (currentSeq > 1) {
+  if (currentSeq > 0) {
     currentSeq ? (seqArray.push(currentSeq)) : null;  //Add default seq to array first.
     while (--currentSeq) {  //Decrement and add sequences until none left
       currentSeq ? (seqArray.push(currentSeq)) : null;
@@ -130,8 +100,9 @@ export default function PrintPDFReport({ allJSONData }) {
   const [allSequences, setAllSequences] = React.useState(allJSONData ? generateAllXREFSequenceArray(allJSONData.sequence) : []);   //This will store array of all sequence numbers
   const [allSeqERSInfo, setAllSeqERSInfo] = React.useState([]);
   const [allSeqWeldProcs, setAllSeqWeldProcs] = React.useState([]);
+  const [openPDFDialog, setOpenPDFDialog] = React.useState(false)
 
-
+  //On Component Mount load all the CPJ Signatures as well as all CPJ Routing Summary Records.
   const joint = new CPJJoint(allJSONData.xref);
 
   React.useEffect(() => {
@@ -142,34 +113,6 @@ export default function PrintPDFReport({ allJSONData }) {
     joint.getAllCPJRoutingsSummary(setAllCPJRoutingsSummary);
   }, []);
 
-  React.useEffect(() => {
-    joint.getAllERSInformation(allSequences, allSeqERSInfo, setAllSeqERSInfo).then(() => console.log("All XREF Sequence Information Promises Resolved!" + allSeqERSInfo)
-    )
-      .catch(e => {
-        console.log(e);
-      });
-  }, []);
-
-  React.useEffect(() => {
-    joint.getAllWeldProcedures(allSequences, allSeqWeldProcs, setAllSeqWeldProcs).then(() => console.log("All XREF Sequence Weld Procedures Promises Resolved!" + allSeqWeldProcs)
-    )
-      .catch(e => {
-        console.log(e);
-      });
-  }, []);
-
-
-  // xref={propsData.xref}
-  // xrefSequence={propsData.sequence}
-  // userInfo={propsData.userInfo}
-  // currentRoutingCPJ={propsData.currentRoutingCPJ}
-  // info={propsData.Info}
-  // comments={propsData.comments}
-  // weldProcedures={propsData.weldProcedures}
-  // ebGatherAllData={propsData.ebGatherAllData}
-  // cpjSignatures={propsData.cpjSignatures}
-
-
   return (
     <div className={classes.spacing}>
       <Tooltip title="PDF Report" placement="left">
@@ -177,30 +120,33 @@ export default function PrintPDFReport({ allJSONData }) {
           className={classes.fab}
           onClick={() =>
             handleClickOpen(
-              allJSONData.userInfo,
-              allJSONData.Info,
-              allJSONData.weldProcedures,
-              allJSONData.comments,
-              allJSONData.cpjSignatures,
-              allJSONData.ebGatherAllData,
-              allJSONData.drawing,
-              allJSONData.hull,
-              allJSONData.jointNum,
-              allJSONData.rev,
-              allJSONData.sequence,
               allJSONData.xref,
-              allJSONData.nextJob,
               allJSONData.extraDetails,
               allCPJSignatures,
               allCPJRoutingsSummary,
+              allSequences,
               allSeqERSInfo,
-              allSeqWeldProcs
+              setAllSeqERSInfo,
+              allSeqWeldProcs,
+              setAllSeqWeldProcs,
+              setOpenPDFDialog
             )
           }
         >
           <PrintIcon />
         </Fab>
       </Tooltip>
+
+      {openPDFDialog ? (<ConfirmOpenPDF
+        openPDFDialog={openPDFDialog}
+        setOpenPDFDialog={setOpenPDFDialog}
+        allJSONData={allJSONData}
+        allCPJSignatures={allCPJSignatures}
+        allCPJRoutingsSummary={allCPJRoutingsSummary}
+        allSeqERSInfo={allSeqERSInfo}
+        allSeqWeldProcs={allSeqWeldProcs}
+      />) : null}
+
     </div>
   );
 }

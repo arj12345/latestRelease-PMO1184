@@ -6,7 +6,16 @@ import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
-import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING } from "../../Constants";
+import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE } from "../../Constants";
+
+const SingleSignOnUser = "EQACPJSign";
+const SingleSignOnPWD = "LDAP?test1";
+
+const weblogicUser = "weblogic"
+const weblogicPassword = "welcome1"
+
+
+
 
 function setNextJobAndCPJStatus(xref, sequence) {
     const axios = require("axios");
@@ -21,9 +30,13 @@ function setNextJobAndCPJStatus(xref, sequence) {
     };
 
     return axios
-        .post(url, bodyPayLoad)
+        .post(url, bodyPayLoad, {
+            auth: {
+                username: SingleSignOnUser,
+                password: SingleSignOnPWD
+            }
+        })
         .then(res => {
-            showResults(res);
             console.log("Set to JFP2 Results:")
             console.log(res)
         })
@@ -33,9 +46,41 @@ function setNextJobAndCPJStatus(xref, sequence) {
         });
 };
 
+function deleteCPJRecords(xref, sequence, handleSubmit) {
+    const axios = require("axios");
+    const url = EBDT_BASE + MOBILE_ERS_BASE + "/deleteForJFP2/" + xref + "/" + sequence;
+    //http://ah935529eb:7001/Mobile_ERS/rest/deleteForJFP2/9ZT0W/01 
+
+    /*const bodyPayLoad = {
+        xref: xref,
+        seq: sequence,
+        cpj_status: INITIAL_CPJ_ROUTING,
+        next_job: JFP2
+    };*/
+
+    //9DT98 stage
+
+    return axios
+        .get(url, {
+            auth: {
+                username: weblogicUser,
+                password: weblogicPassword
+            }
+        })
+        .then(res => {
+            debugger
+            console.log("Success " + res)
+            handleSubmit(xref)
+        })
+        .catch(e => {
+            debugger
+            console.log('Error Deleting Records: ' + e)
+        });
+}
+
 
 //9ZT0Z
-export default function SuperUserConvertToJFP2({ xref, xrefSequence, openDialog, closeDialog }) {
+export default function SuperUserConvertToJFP2({ xref, xrefSequence, openDialog, closeDialog, handleSubmit }) {
     const handleClose = () => {
         closeDialog()
     }
@@ -44,6 +89,7 @@ export default function SuperUserConvertToJFP2({ xref, xrefSequence, openDialog,
         //set a variable that lets the user proceed with sign
         debugger
         setNextJobAndCPJStatus(xref, xrefSequence)
+        deleteCPJRecords(xref, xrefSequence, handleSubmit)
         closeDialog()
 
     }

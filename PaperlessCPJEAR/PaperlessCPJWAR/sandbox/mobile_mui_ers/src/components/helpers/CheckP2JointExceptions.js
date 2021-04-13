@@ -49,6 +49,9 @@ export default function checkP2JointExceptions(json) {
             ic1 = "Other"
         }
     }
+    else{
+        ic1 ="Other"
+    }
 
     return ic1
 }

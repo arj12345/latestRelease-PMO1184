@@ -24,9 +24,30 @@ export default function WeldProceduresBySeq({
 }) {
   const classes = useStyles();
 
-  // console.log("SEQ VIEWER TABLE DATA:" + records);
-
   if (!records) return null;
+
+  if (records.responseCode === "FAIL")
+  return (
+    <>
+      <Paper
+        style={{ marginBottom: "3%", marginLeft: "3%", marginRight: "3%" }}
+      >
+        <Toolbar style={{ color: "#130f40" }}>
+          <Typography
+            variant="h6"
+            component="div"
+            style={{ fontStyle: "italic" }}
+          >
+            Weld Procedures
+          </Typography>
+        </Toolbar>
+        <Divider style={{ backgroundColor: "darkBlue" }} />
+        <Typography variant="h6" style={{ color: "red" }}>
+          {records.message}
+        </Typography>
+      </Paper>
+    </>
+  );
 
   return (
     <Paper style={{ marginBottom: "3%", marginLeft: "3%", marginRight: "3%" }}>

@@ -10,7 +10,7 @@ import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP2 } from "../../Constants";
 import AdminUpdateUI from "../adminUpdateEditorial/AdminUpdateUI";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import CutChitUI from "../cutChit/CutChitUI";
-import notify, { ERROR } from "../alerts/notifier";
+import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CPJJoint from "./CPJJoint";
 import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
 
@@ -48,6 +48,7 @@ const useTTStyles = makeStyles(theme => ({
   }
 }));
 
+
 const AdminSpeedDial = ({
   xref,
   xrefSequence,
@@ -64,7 +65,8 @@ const AdminSpeedDial = ({
   weldProcedures,
   ebGatherAllData,
   isCPJSuperUser,
-  cpjSignatures
+  cpjSignatures,
+  isJointButtWeld
 }) => {
   const joint = new CPJJoint(
     xref,
@@ -100,14 +102,20 @@ const AdminSpeedDial = ({
     setOpen(false);
   };
 
-  function handleClick(e, operation) {
+  function handleClick(e, operation, handleSubmit) {
     e.preventDefault();
     if (operation == ADMIN_UPDATE_EDITORIAL_KEY) {
       // alert("Admin Update Selected!");
     }
     else if (operation == INIT_JOINT_KEY) {
-      joint.initialize();
-    } else if (operation == UPDATE_WELD_PROC_KEY) {
+      joint.initialize().then((response)=>{
+        handleSubmit(xref);
+        notify("Initialize Joint (PrintCPJ Card) Completed - " + response.data.status.description, SUCCESS);
+      }).catch(error => {
+        notify(error.toString(), ERROR);
+        // notify("Initialize Joint (PrintCPJ Card) Failed", ERROR);
+        handleSubmit(xref);
+      })    } else if (operation == UPDATE_WELD_PROC_KEY) {
       joint.updateWeldProcedures_DXCS("W");
     }
     else if (operation == "JFP2") {
@@ -142,6 +150,7 @@ const AdminSpeedDial = ({
   }
 
   function lengthCheck(data) {
+
     let length = 0
     if (data !== undefined && data !== null) {
       length = data.length
@@ -161,6 +170,7 @@ const AdminSpeedDial = ({
             xrefSequence={xrefSequence}
             openDialog={openPopUp}
             closeDialog={closeDialog}
+            handleSubmit={handleSubmit}
           />
         ),
         name: "Convert To JFP2",
@@ -192,6 +202,7 @@ const AdminSpeedDial = ({
             }
             jointNumber={jointNumber}
             hull={hull}
+            isJointButtWeld={isJointButtWeld}
           />
         ),
         name: "Cut Chit",
@@ -339,7 +350,7 @@ const AdminSpeedDial = ({
             classes={ttClasses} //Use in combo with persistant tooltipOpen flag
             // TooltipClasses={ttClasses}  //Use in combo with toolTipOpen flag disabled/off.  Will override tooltip styling
             onClick={e => {
-              handleClick(e, action.operation);
+              handleClick(e, action.operation, handleSubmit);
             }}
             style={{ paddingTop: "20px" }}
           />

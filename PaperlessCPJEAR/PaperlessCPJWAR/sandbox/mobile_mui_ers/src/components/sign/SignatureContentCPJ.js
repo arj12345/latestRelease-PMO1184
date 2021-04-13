@@ -483,7 +483,7 @@ export default function SignatureContentCPJ({
           <SignatureRadioButtons
             radioButtons={["Yes", "No"]}
             id={oqeRecord.oqe}
-            title={oqeRecord.oqeDisplayname + " *"}
+            title={oqeRecord.oqeDisplayname}
             required={oqeRecord.oqeRequired}
             dynamicObjectsArray={dynamicObjectsArray}
             handleDynamicRadioSelections={handleDynamicRadioSelections}

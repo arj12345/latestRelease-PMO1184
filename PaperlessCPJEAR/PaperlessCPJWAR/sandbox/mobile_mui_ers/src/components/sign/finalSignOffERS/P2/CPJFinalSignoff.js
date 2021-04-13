@@ -134,10 +134,14 @@ export default class CPJFinalSignoff {
       }
 
     };
-
     const ersFinalSignoff = await axios.post(`${EBDT_BASE}/rest/cpj/signature/signoff/${this.xref}`, cpjSignPayload)
     console.log("Step 2: ERS DXC Signoff Service to send OQE data")
     console.log(ersFinalSignoff);
+
+    //Have to be careful here since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if FINAL Sign ERS Service really did "Succes" or Failed.
+    if (ersFinalSignoff.data.status !== "Success") {
+      throw new Error(ersFinalSignoff.data.description);
+    }
 
     //Only execute step 3 of setting nextJob to COMPLM if this is a sign on FINAL NDT routing.  
     // Partial signs being called from Cut Chit will not require this step to be executed.
@@ -153,6 +157,8 @@ export default class CPJFinalSignoff {
       console.log("Step 3: Set CPJ Status to SOLD and NextJob to COMPLM")
       console.log(ersSetNextJobOnFinalSign);
     }
+
+    return ersFinalSignoff;
   }
 
 }

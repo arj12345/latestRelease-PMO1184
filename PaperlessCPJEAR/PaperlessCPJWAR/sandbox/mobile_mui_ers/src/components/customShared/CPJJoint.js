@@ -124,25 +124,30 @@ export default class CPJJoint {
 
     console.log("***** BEGIN Initializing Joint  *******")
     console.log(`Next Job ${this.info.nextJob}`)
-
+    
     //If the nextJob is JFP2, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
     if (this.info.nextJob === JFP2) {
-
+      
       const forceCompatiblePayload = {
         xref: this.xrefId,
         seq: this.currentXrefSeq,
         cpj_status: INITIAL_CPJ_ROUTING,
         next_job: "FIT"
       };
-
-      await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload, {
+      
+      const forceJFP2toFITResponse = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload, {
         auth: {
           username: SingleSignOnUser,
           password: SingleSignOnPWD
         }
       })
+      
+      //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
+      if (forceJFP2toFITResponse.data.status.status !== "Success") {
+        throw new Error(forceJFP2toFITResponse.data.description);
+      }
     }
-
+    
     const initializeJointPayload = {
       xrefId: this.xrefId,
       currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
@@ -156,18 +161,18 @@ export default class CPJJoint {
     };
 
     const initJointCPJService = await axios
-      .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
-
+    .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload, {
+      auth: {
+        username: localServerUser,
+        password: localServerPass
+      }
+    })
+    
     console.log("Step 1: Initialize Joint CPJ Side")
     console.log(initJointCPJService);
-
+    
     const cpjStatusAndNextJob = await initJointCPJService.data.data.currentRouting;
-
+    
     const printCPJCardPayload = {
       xref: this.xrefId,
       seq: this.currentXrefSeq,
@@ -176,7 +181,7 @@ export default class CPJJoint {
       // action: "W"  //W action will ONLY update weld procedures
       // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
     };
-
+    
     const printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload, {
       auth: {
         username: SingleSignOnUser,
@@ -185,14 +190,19 @@ export default class CPJJoint {
     })
     console.log("Step 2: PrintCPJCard DXC Service Completed")
     console.log(printCPJCardResponse);
-
+    
+    //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
+    if (printCPJCardResponse.data.status.status !== "Success") {
+      throw new Error(printCPJCardResponse.data.description);
+    }
+    
     const statusNextJobPayload = {
       xref: this.xrefId,
       seq: this.currentXrefSeq,
       cpj_status: cpjStatusAndNextJob,
       next_job: cpjStatusAndNextJob
     };
-
+    
     const cpjStatusNextJob = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, statusNextJobPayload, {
       auth: {
         username: SingleSignOnUser,
@@ -200,16 +210,17 @@ export default class CPJJoint {
       }
     })
     
-    // .then(res => {
-    //   notify(res.data.status.description, SUCCESS);
-    //   this.handleSubmit(this.xrefId);
-    // })
-
     console.log(`Step 3:  CPJ Status and Next Job set to ${cpjStatusAndNextJob}`)
     console.log(cpjStatusNextJob);
-
+    
+    //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
+    if (cpjStatusNextJob.data.status.status !== "Success") {
+      throw new Error(cpjStatusNextJob.data.description);
+    }
+    
+    return printCPJCardResponse;
   }
-
+  
   updateWeldProcedures_DXCS(actionString) {
     // console.log(`XREF ${this.xrefId}  Sequence: ${this.currentXrefSeq}`);
 

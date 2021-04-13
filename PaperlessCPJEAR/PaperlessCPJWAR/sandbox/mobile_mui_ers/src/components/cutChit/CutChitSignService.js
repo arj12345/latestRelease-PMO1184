@@ -31,9 +31,9 @@ const showResultsERSFormatted = (messageTitle, response) => {
 };
 
 const displayErrors = error => {
-  console.log("Code: " + error.response.status);
-  console.log("Status: " + error.response.statusText);
-  console.log(error.response.data);
+    console.log("Code: " + error.response.status);
+    console.log("Status: " + error.response.statusText);
+    console.log(error.response.data);
 };
 
 const localServerUser = "weblogic";
@@ -314,10 +314,10 @@ export default class CutChitSignService {
   //Real Step 1 called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Service Step 1. 
   // Go directly to Step 3 call to ERS Cut Chit and set next job.  Alos no need to Partial Sign OQE values since there should be zero.
   execute() {
-    if(this.currentRouting === INITIAL_CPJ_ROUTING){
+    if (this.currentRouting === INITIAL_CPJ_ROUTING) {
       this.executeERSCutChit_DXCS();
     }
-    else{
+    else {
       this.executeCPJCutChit();
     }
   }
@@ -370,19 +370,18 @@ export default class CutChitSignService {
             // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.
             this.partialOQESignoff_DXCS();
           }
-        },
-        error => {
-          displayErrors(error);
-          if (error.response.data.message) {
-            notify(error.response.data.message, ERROR);
-          } else {
-            notify("Cut Chit CPJ Service Failed | " + error.toString(), ERROR);
-          }
-          this.handleClose();
-          this.handleSubmit(this.xref);
-          this.setLoadingAction(false);
+        })
+      .catch(error => {
+        displayErrors(error);
+        if (error.response.data.message) {
+          notify(error.response.data.message, ERROR);
+        } else {
+          notify("Cut Chit CPJ Service Failed | " + error.toString(), ERROR);
         }
-      );
+        this.handleClose();
+        this.handleSubmit(this.xref);
+        this.setLoadingAction(false);
+      })
   }
 
   //Step 2
@@ -424,7 +423,6 @@ export default class CutChitSignService {
       cpj_status: routingFromCC,
       next_job: refitOrNewRouting
     };
-
     return axios
       // .post(url, payload)
       .post(url, payload, {
@@ -434,13 +432,14 @@ export default class CutChitSignService {
         }
       })
       .then(response => {
+
         if (response.data.status.status === "Success") {
           notify(response.data.status.description, SUCCESS, 10000);
           this.handleClose();
           this.handleSubmit(this.xref);
-          signSuccessResultsCPJFormatted("Final CPJ CC Step to set cpj status and nextJob", res);
+          signSuccessResultsCPJFormatted("Final CPJ CC Step to set cpj status and nextJob", response);
           this.setLoadingAction(false);
-          
+
           //this.getKafkaCode()
         } else {
           console.log(response);
@@ -450,13 +449,14 @@ export default class CutChitSignService {
           this.setLoadingAction(false);
         }
       })
-      .catch(error => {
-        displayErrors(error);
-        notify(error.toString(), ERROR);
-        this.handleClose();
-        this.handleSubmit(this.xref);
-        this.setLoadingAction(false);
-      });
+      // .catch(error => {
+      //   debugger
+      //   displayErrors(error);
+      //   notify(error.toString(), ERROR);
+      //   this.handleClose();
+      //   this.handleSubmit(this.xref);
+      //   this.setLoadingAction(false);
+      // });
   }
 
   // Step 3.  

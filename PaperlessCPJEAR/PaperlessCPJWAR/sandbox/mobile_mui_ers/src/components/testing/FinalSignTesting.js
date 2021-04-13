@@ -8,7 +8,7 @@ import DialogTitle from "@material-ui/core/DialogTitle";
 import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
-import notify from "../alerts/notifier";
+import notify, { ERROR, SUCCESS, INFORMATION } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
 
@@ -69,12 +69,19 @@ const FinalSignTesting = props => {
     const sequenceInput = document.getElementById(USER_SEQ_ENTRY_KEY).value;
     const signTypeInput = document.getElementById(USER_SIGN_KEY).value;
     const commentInput = document.getElementById(USER_COMMENT_KEY).value;
-    notify(`${xrefInput} - ${signTypeInput} - ${commentInput}`)
+    // notify(`${xrefInput} - ${signTypeInput} - ${commentInput}`)
 
     const finalERSSignOff = new CPJFinalSignoff(xrefInput, sequenceInput, signTypeInput, commentInput, true, "TACK");
 
+    finalERSSignOff.sign().then((response)=>{
+      // notify("ERS Final Signoff Completed");
+      notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
+    }).catch(error => {
+      console.log("Final P2 Signoff to ERS Failed.")
+      notify(error.toString(), ERROR);
+    })
 
-    finalERSSignOff.sign()
+
   };
 
   const handleCheckBox = event => {

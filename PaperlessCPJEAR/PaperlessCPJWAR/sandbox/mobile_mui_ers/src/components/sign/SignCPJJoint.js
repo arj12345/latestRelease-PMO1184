@@ -541,25 +541,29 @@ export default class SignCPJJoint {
   validateConsumableInsertAndExecute(weldProcedures, userEnteredFillerTypes) {
     const validConsumableInserts = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert types.
 
-    //const errors = JSON.parse(JSON.stringify(this.errorMessages))
-
     if (weldProcedures) {
-      console.log(
-        "Number of Weld Procedures to check: " + weldProcedures.length
-      );
-      this.getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts)
-        .then(() =>
-          this.checkUserFillerEntriesAndExecute(
-            validConsumableInserts,
-            userEnteredFillerTypes
+
+      //For all the available Weld Procedures we need to validate OQE entry against only the selected ones.  Either "S" or "M" for manual weld proc addition. 
+      const onlySelectedWeldProcedures = weldProcedures.filter(weldProcedure => (weldProcedure.wp_selected === "S" || weldProcedure.wp_selected === "M"))
+
+      console.log("Number of Original Weld Procedures: " + weldProcedures.length);
+      console.log("Number of Selected or Manual Weld Procedures to check: " + onlySelectedWeldProcedures.length);
+
+      if (onlySelectedWeldProcedures.length) {
+        this.getAllWeldProcInsertTypes(onlySelectedWeldProcedures, validConsumableInserts)
+          .then(() =>
+            this.checkUserFillerEntriesAndExecute(
+              validConsumableInserts,
+              userEnteredFillerTypes
+            )
           )
-        )
-        .catch(e => {
-          console.log(e);
-        });
-    } else {
-      console.log("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
-      this.errorMessages.current.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+          .catch(e => {
+            console.log(e);
+          });
+      } else {
+        console.log("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+        this.errorMessages.current.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+      }
     }
     //this.setErrorMessages(errors)
   }

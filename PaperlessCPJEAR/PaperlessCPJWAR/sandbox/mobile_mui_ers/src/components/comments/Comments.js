@@ -249,6 +249,10 @@ const Comments = ({
                   name={comment.username}
                   badge={comment.badge}
                   dept={comment.department}
+                  processCode={comment.processCode}
+                  processDescription={comment.processDescription}
+                  deficiencyCode={comment.deficiencyCode}
+                  deficiencyDescription={comment.deficiencyDescription}
                 />
               ))}
             </Box>

@@ -13,11 +13,9 @@ import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
 import SignatureRadioButtons from "./SignatureRadioButtons";
-import SignBooleanSingleEntry from "./SignBooleanSingleEntry";
 import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
 import SignCPJJoint from "./SignCPJJoint";
 import SignDropDownInput from "./SignDropDownInput";
-import DetailedOQEInformation from "./DetailedOQEInformation";
 import SignFillers from "./SignFillers";
 import Radio from "@material-ui/core/Radio";
 import RadioGroup from "@material-ui/core/RadioGroup";
@@ -151,7 +149,6 @@ export default function SignatureContentCPJ({
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
-  const [dynamicObjectsArray, setdynamicObjectsArray] = React.useState([]);
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
   const signRadioChoices = ["Sign", "Partial", "Kick"];
@@ -162,9 +159,6 @@ export default function SignatureContentCPJ({
   ]);
 
   const [superuserStop, setSuperuserStop] = React.useState(false)
-  const [open, setOpen] = React.useState(true);
-  const [value, setValue] = React.useState("Sign");
-  const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
   const errorMessages = React.useRef([])
   const warningMessages = React.useRef([])
@@ -178,16 +172,6 @@ export default function SignatureContentCPJ({
       : ["FILLER_MIC", "FILLER_MATERIAL_TYPE", "FILLER_MATERIAL_SIZE"]
   ); //If this is a butt weld then we need to hide or filter out these routings for P2
 
-
-  //console.log(errorMessages)
-  //console.log(warningMessages)
-
-  const handleDynamicRadioSelections = (name, value) => {
-    const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
-    dynamicObjectsArrayCopy[name] = value;
-    setdynamicObjectsArray(dynamicObjectsArrayCopy);
-    // console.log(dynamicObjectsArrayCopy);
-  };
 
   const handleBSEObjects = event => {
     console.log("Name: " + event.target.name);
@@ -364,7 +348,7 @@ export default function SignatureContentCPJ({
               // aria-label={id}
               name={"signRadio"}
               id={"signRadio"}
-              label={"Test Title"}
+              label={"signOptions"}
               row={true}
               // defaultValue="No"
               value={signatureType}
@@ -485,8 +469,6 @@ export default function SignatureContentCPJ({
             id={oqeRecord.oqe}
             title={oqeRecord.oqeDisplayname}
             required={oqeRecord.oqeRequired}
-            dynamicObjectsArray={dynamicObjectsArray}
-            handleDynamicRadioSelections={handleDynamicRadioSelections}
             oqeDetails={oqeRecord.oqeDetails}
             oqeRequired={oqeRecord.oqeRequired}
             oqeMaxSize={oqeRecord.maxLength}
@@ -628,7 +610,8 @@ export default function SignatureContentCPJ({
 
         //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
         if (oqe.displayType === "BOOLEAN") {
-          value = dynamicObjectsArray[name];
+          
+          value = document.querySelector(`input[name="${name}"]:checked`).value
 
           console.log("***** Signing RadioButton " + name + " Value =" + value);
 
@@ -864,8 +847,6 @@ export default function SignatureContentCPJ({
 
 
     setJoint(joint);
-
-    console.log("TEST END")
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
     if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === WELD_INT_FINAL) {
@@ -1350,7 +1331,7 @@ export default function SignatureContentCPJ({
 
         //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
         if (oqe.displayType === "BOOLEAN") {
-          value = dynamicObjectsArray[name];
+          value = document.querySelector(`input[name="${name}"]:checked`).value
 
           console.log("***** Signing RadioButton " + name + " Value =" + value);
 

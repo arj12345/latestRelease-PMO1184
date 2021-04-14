@@ -9,20 +9,12 @@ export default function SignatureRadioButtons({
   id,
   title,
   required,
-  dynamicObjectsArray,
-  handleDynamicRadioSelections,
   oqeDetails,
   oqeRequired,
   oqeMaxSize,
   previousOQEValue,
 }) {
 
-  // Similar to componentDidMount and componentDidUpdate:
-  // React.useEffect(() => {
-  //   //handleDynamicRadioSelections(id, previousOQEValue);
-  //   dynamicObjectsArray.current.push({id, previousOQEValue})
-  // }, []);
-  
   //Initial show/hide state for this OQE.  Default should always be to hide.  However if this is part of 
   //  Admin Update then we could already have a previousOQE value in which case we would want to show this value.
   //  Previous OQE value can be empty string which we will check for.
@@ -32,19 +24,13 @@ export default function SignatureRadioButtons({
 
   const updatedTitle = (required === "Y") ? title + " *" : title;
 
-  // const [value1, setValue] = React.useState("No");
-
   const handleChange = event => {
 
-    const { name, value} = event.target;
-
+    const { name, value } = event.target;
     // alert(`Name ${name} Value: ${value}`);
 
     setRadioSelectionValue(value);
-    handleDynamicRadioSelections(name, value);
   };
-
-  // const radioButtonTitle = required ? title + "*" : title;
 
   return (
     <>
@@ -59,7 +45,7 @@ export default function SignatureRadioButtons({
         value={radioSelectionValue}
         onChange={handleChange}
       >
-      
+
         {radioButtons.map((radioButton, index) => (
           <FormControlLabel
             key={index}
@@ -69,7 +55,7 @@ export default function SignatureRadioButtons({
             label={radioButton}
           />
         ))}
-      <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired}/>
+        <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} />
       </RadioGroup>
     </>
   );

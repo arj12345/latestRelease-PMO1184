@@ -151,7 +151,6 @@ export default function SignatureContentCPJ_AU({
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
-  const [dynamicObjectsArray, setdynamicObjectsArray] = React.useState([]);
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
   const signRadioChoices = ["Sign"];
@@ -162,9 +161,6 @@ export default function SignatureContentCPJ_AU({
   ]);
 
   const [superuserStop, setSuperuserStop] = React.useState(false)
-  const [open, setOpen] = React.useState(true);
-  const [value, setValue] = React.useState("Sign");
-  const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
   const errorMessages = React.useRef([])
   const warningMessages = React.useRef([])
@@ -205,13 +201,6 @@ export default function SignatureContentCPJ_AU({
     console.log("ALL PENDING PREVS " + allPendingPrevs);
 
     return allPendingPrevsJSONFormatted;
-  };
-
-  const handleDynamicRadioSelections = (name, value) => {
-    const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
-    dynamicObjectsArrayCopy[name] = value;
-    setdynamicObjectsArray(dynamicObjectsArrayCopy);
-    // console.log(dynamicObjectsArrayCopy);
   };
 
   const handleBSEObjects = event => {
@@ -536,8 +525,6 @@ export default function SignatureContentCPJ_AU({
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           required={true}
-          dynamicObjectsArray={dynamicObjectsArray}
-          handleDynamicRadioSelections={handleDynamicRadioSelections}
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
@@ -648,7 +635,8 @@ export default function SignatureContentCPJ_AU({
 
         //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
         if (oqe.displayType === "BOOLEAN") {
-          value = dynamicObjectsArray[name];
+          
+          value = document.querySelector(`input[name="${name}"]:checked`).value
 
           console.log("***** Signing RadioButton " + name + " Value =" +value)
 

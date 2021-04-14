@@ -440,6 +440,7 @@ export default function SignatureContentCPJ_AU({
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
+              {getCommentField()}
               {cpjRequiredOQEs.map((oqe, index) =>
                 !oqe.oqe.startsWith("KICKREASON") ? (
                   <Grid key={index} item xs={12}>
@@ -465,6 +466,37 @@ export default function SignatureContentCPJ_AU({
     console.log("FIND OQE ID: " + find_OQE_ID + " Value=" + matchingOQEValue);
     return matchingOQEValue;
   };
+
+  const getCommentField = () => {
+
+    return (
+      <TextField
+        InputLabelProps={{
+          classes: {
+            root: classes.cssLabel,
+            focused: classes.cssFocused
+          }
+        }}
+        InputProps={{
+          classes: {
+            root: classes.cssOutlinedInput,
+            focused: classes.cssFocused,
+            notchedOutline: classes.notchedOutline
+          }
+        }}
+        key={"Comment"}
+        inputProps={{ maxLength: 255 }}
+        margin="dense"
+        id={"Comment"}
+        label={"Comment"}
+        defaultValue={""}
+        fullWidth
+        variant="outlined"
+      // disabled={data.readOnly==='Y' ? true : false}
+      />
+      // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
+    );
+  }
 
   const oqeFieldMap = (oqeRecord, index) => {
     // console.log(oqeRecord);
@@ -624,6 +656,8 @@ export default function SignatureContentCPJ_AU({
 
     let specialCondition = "NONE";
     let signDetails = "Regular"
+
+    let comment = document.getElementById("Comment").value
 
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
@@ -832,7 +866,7 @@ export default function SignatureContentCPJ_AU({
       hull,
       jointNumber,
       currentWeldLayer,
-      "",
+      comment,
       userInfo,
       isCPJSuperUser,
       cpjSignOQEData,

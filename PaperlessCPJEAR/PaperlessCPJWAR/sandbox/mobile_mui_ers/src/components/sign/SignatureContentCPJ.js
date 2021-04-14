@@ -378,6 +378,7 @@ export default function SignatureContentCPJ({
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
+            {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
                 oqe.oqe.startsWith("KICKREASON") ? (
                   <Grid key={index} item xs={12}>
@@ -395,6 +396,7 @@ export default function SignatureContentCPJ({
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
+            {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
                 !oqe.oqe.startsWith("KICKREASON") &&
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
@@ -409,6 +411,45 @@ export default function SignatureContentCPJ({
         </>
       );
   };
+
+  const getCommentField = (signatureType) => {
+    let label
+    
+    if(signatureType === "Partial"){
+      label = "Comment *"
+    }
+    else{
+      label = "Comment"
+    }
+
+    return (
+      <TextField
+        InputLabelProps={{
+          classes: {
+            root: classes.cssLabel,
+            focused: classes.cssFocused
+          }
+        }}
+        InputProps={{
+          classes: {
+            root: classes.cssOutlinedInput,
+            focused: classes.cssFocused,
+            notchedOutline: classes.notchedOutline
+          }
+        }}
+        key={"Comment"}
+        inputProps={{ maxLength: 255 }}
+        margin="dense"
+        id={"Comment"}
+        label={label}
+        defaultValue={""}
+        fullWidth
+        variant="outlined"
+      // disabled={data.readOnly==='Y' ? true : false}
+      />
+      // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
+    );
+  }
 
   const oqeFieldMap = (oqeRecord, index) => {
     // console.log(oqeRecord);
@@ -595,6 +636,8 @@ export default function SignatureContentCPJ({
 
     let specialCondition = "NONE";
     let signDetails = "Regular"
+
+    let comment = document.getElementById("Comment").value
 
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
@@ -814,6 +857,11 @@ export default function SignatureContentCPJ({
       //setErrorMessages(errors)
     }
 
+    if(signatureType==="Partial" && comment.trim()===""){
+      errorMessages.current.push("A comment is required for partial signs")
+      setSuperuserStop(true)
+    }
+
     const joint = new SignCPJJoint(
       xref,
       xrefSequence,
@@ -824,7 +872,7 @@ export default function SignatureContentCPJ({
       hull,
       jointNumber,
       currentWeldLayer,
-      "",
+      comment,
       userInfo,
       isCPJSuperUser,
       cpjSignOQEData,

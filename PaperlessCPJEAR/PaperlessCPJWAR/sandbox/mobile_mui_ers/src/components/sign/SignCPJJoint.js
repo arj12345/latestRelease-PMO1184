@@ -276,7 +276,7 @@ export default class SignCPJJoint {
         badge: this.userBadge,
         routingType: this.routingType,
         subRoute: this.subRoute,
-        comments: this.comment, //Must not exceed 20 characters.
+        comments: this.comment,
         dateTime: null,
         id: null
       },

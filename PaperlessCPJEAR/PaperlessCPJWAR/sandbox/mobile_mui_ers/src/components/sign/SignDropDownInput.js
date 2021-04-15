@@ -26,6 +26,7 @@ const useStyles = makeStyles(theme => ({
 }));
 
 export default function SignDropDownInput({
+  requiredTextFieldRed,
   id,
   title,
   dropdownList,
@@ -33,7 +34,8 @@ export default function SignDropDownInput({
   oqeRequired,
   oqeMaxSize,
   disableTextField,
-  previousOQEValue
+  previousOQEValue,
+  setCheckForKickReasonOther
 }) {
   const classes = useStyles();
 
@@ -44,7 +46,7 @@ export default function SignDropDownInput({
   const [fieldValue, setFieldValue] = React.useState(previousOQEValue ? previousOQEValue : ""); //Default value
 
   const updatedTitle = (oqeRequired === "Y") ? title + " *" : title;
-  
+
   const handleChange = event => {
     const { value } = event.target;
     // console.log(` Selected Option is: ${value}`);
@@ -52,13 +54,18 @@ export default function SignDropDownInput({
   };
 
   const setTextfieldValue = selectedValueFromList => {
-    setFieldValue(selectedValueFromList);
+    //Set the actual value for this OQE
+    setFieldValue(selectedValueFromList)
+
+    //Set value in order for kick sign page to know to show/hide the Comments field for regular CPJ kicks.
+    setCheckForKickReasonOther ? setCheckForKickReasonOther(selectedValueFromList) : null;
   };
 
   return (
     <>
       <Paper component="form" className={classes.root}>
         <TextField
+          error={requiredTextFieldRed}
           disabled={disableTextField}
           variant="outlined"
           inputProps={{ maxLength: maxCharacters }}

@@ -172,6 +172,8 @@ export default function SignatureContentCPJ({
       : ["FILLER_MIC", "FILLER_MATERIAL_TYPE", "FILLER_MATERIAL_SIZE"]
   ); //If this is a butt weld then we need to hide or filter out these routings for P2
 
+  //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
+  const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
 
   const handleBSEObjects = event => {
     console.log("Name: " + event.target.name);
@@ -378,22 +380,22 @@ export default function SignatureContentCPJ({
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
-            {getCommentField(signatureType)}
+            {checkForKickReasonOther ? getKickReasonOtherComment():null}
               {cpjRequiredOQEs.map((oqe, index) =>
                 oqe.oqe.startsWith("KICKREASON") ? (
                   <Grid key={index} item xs={12}>
                     {oqeFieldMap(oqe, index)}
                   </Grid>
                 ) : null
-              )}
+                )}
             </Grid>
           </Grid>
         </>
       );
     } //Regular Sign, do not show any Kick OQEs
     else
-      return (
-        <>
+    return (
+      <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
             {getCommentField(signatureType)}
@@ -451,6 +453,30 @@ export default function SignatureContentCPJ({
     );
   }
 
+  const getKickReasonOtherComment = () => {
+
+    console.log("Kick Reason: " + checkForKickReasonOther)
+
+    //06 - Other are hard coded predefined dropdown options for CPJ regular kicks.  Only show comments if this is true.
+    if(!checkForKickReasonOther.includes("06") && !checkForKickReasonOther.includes("Other")){
+      return null;
+    }
+
+    return (
+      <TextField
+        error
+        key={"Comment"}
+        inputProps={{ maxLength: 255 }}
+        margin="dense"
+        id={"Comment"}
+        label={"Kick Reason Other requires a comment."}
+        defaultValue={""}
+        fullWidth
+        variant="outlined"
+        />
+    );
+  }
+
   const oqeFieldMap = (oqeRecord, index) => {
     // console.log(oqeRecord);
 
@@ -462,33 +488,25 @@ export default function SignatureContentCPJ({
     //  5.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
     //  6.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
 
+    let requiredTextFieldRed = false
+
     let displayOQE = null;
+
+    let label
+    if(oqeRecord.oqeRequired === "Y"){
+      label = oqeRecord.oqeDisplayname + " *"
+      requiredTextFieldRed = true;
+    }
+    else{
+      label = oqeRecord.oqeDisplayname
+    }
 
     if (oqeRecord.displayType === "TEXTFIELD") {
       //Show these OQEs for a butt weld or if NOT a butt weld then hide the WB oqes.
       // if((!isJointButtWeld && !hideOQEsList.includes(oqeRecord.oqe)) || isJointButtWeld) {
-      let label
-      if(oqeRecord.oqeRequired === "Y"){
-        label = oqeRecord.oqeDisplayname + " *"
-      }
-      else{
-        label = oqeRecord.oqeDisplayname
-      }
       displayOQE = (
         <TextField
-          InputLabelProps={{
-            classes: {
-              root: classes.cssLabel,
-              focused: classes.cssFocused
-            }
-          }}
-          InputProps={{
-            classes: {
-              root: classes.cssOutlinedInput,
-              focused: classes.cssFocused,
-              notchedOutline: classes.notchedOutline
-            }
-          }}
+          error={requiredTextFieldRed}
           key={index}
           inputProps={{ maxLength: oqeRecord.maxLength }}
           margin="dense"
@@ -518,6 +536,7 @@ export default function SignatureContentCPJ({
     } else if (oqeRecord.displayType === "DROPDOWN") {
       displayOQE = (
         <SignDropDownInput
+          requiredTextFieldRed={requiredTextFieldRed}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
@@ -530,12 +549,14 @@ export default function SignatureContentCPJ({
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
       displayOQE = (
         <SignDropDownInput
+          requiredTextFieldRed={requiredTextFieldRed}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
+          setCheckForKickReasonOther={setCheckForKickReasonOther}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -1427,6 +1448,8 @@ export default function SignatureContentCPJ({
       `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
     );
 
+    let comment = document.getElementById("Comment") ? document.getElementById("Comment").value : "";
+
     const joint = new SignCPJJoint(
       xref,
       xrefSequence,
@@ -1437,7 +1460,7 @@ export default function SignatureContentCPJ({
       hull,
       jointNumber,
       currentWeldLayer,
-      "",
+      comment,
       userInfo,
       isCPJSuperUser,
       cpjSignOQEData,
@@ -1456,21 +1479,6 @@ export default function SignatureContentCPJ({
       setContinueWithErrors,
       signDetails
     );
-
-    // xrefId,
-    // xrefSeq,
-    // signatureType,
-    // routingType,
-    // processType,
-    // condition,
-    // hull,
-    // jointNumber,
-    // comment,
-    // userInfo,
-    // cpjSignOQEData,
-    // cpjFillerData,
-    // allAdminUpdatePendingRecords,
-    // handleSubmit
 
     joint.executeSign();
   };

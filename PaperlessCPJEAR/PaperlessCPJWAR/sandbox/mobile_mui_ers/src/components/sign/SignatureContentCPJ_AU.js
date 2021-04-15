@@ -533,32 +533,23 @@ export default function SignatureContentCPJ_AU({
     //  4.  DROPDOWN_ENTRY        - display question with list of dropdown choices that come from this record.  Entry can come from dropdown list or user entry.
     //  5.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
     //  6.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
+    let requiredTextFieldRed = false
 
     let displayOQE = null;
 
+    let label
+    if(oqeRecord.oqeRequired === "Y"){
+      label = oqeRecord.oqeDisplayname + " *"
+      requiredTextFieldRed = true
+    }
+    else{
+      label = oqeRecord.oqeDisplayname
+    }
+
     if (oqeRecord.displayType === "TEXTFIELD") {
-      let label
-      if(oqeRecord.oqeRequired === "Y"){
-        label = oqeRecord.oqeDisplayname + " *"
-      }
-      else{
-        label = oqeRecord.oqeDisplayname
-      }
       displayOQE = (
         <TextField
-          InputLabelProps={{
-            classes: {
-              root: classes.cssLabel,
-              focused: classes.cssFocused
-            }
-          }}
-          InputProps={{
-            classes: {
-              root: classes.cssOutlinedInput,
-              focused: classes.cssFocused,
-              notchedOutline: classes.notchedOutline
-            }
-          }}
+          error={requiredTextFieldRed}
           key={index}
           inputProps={{ maxLength: oqeRecord.maxLength }}
           margin="dense"
@@ -587,6 +578,7 @@ export default function SignatureContentCPJ_AU({
     } else if (oqeRecord.displayType === "DROPDOWN") {
       displayOQE = (
         <SignDropDownInput
+          requiredTextFieldRed={requiredTextFieldRed}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
@@ -600,6 +592,7 @@ export default function SignatureContentCPJ_AU({
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
       displayOQE = (
         <SignDropDownInput
+          requiredTextFieldRed={requiredTextFieldRed}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}

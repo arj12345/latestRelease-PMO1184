@@ -99,39 +99,80 @@ const ExtraQuestions = props => {
           </DialogContent>
         </Dialog>
       ) : (
-        <Dialog
-          fullScreen
-          open={open}
-          onClose={handleClose}
-          aria-labelledby="form-dialog-title"
-        >
-          <DialogTitle id="form-dialog-title">
-            Signature Extra Questions Examples
+          <Dialog
+            fullScreen
+            open={open}
+            onClose={handleClose}
+            aria-labelledby="form-dialog-title"
+          >
+            <DialogTitle id="form-dialog-title">
+              Signature Extra Questions Examples
           </DialogTitle>
-          <DialogContent>
-            <DialogContentText>* Indicates required field.</DialogContentText>
+            <DialogContent>
+              <DialogContentText>* Indicates required field.</DialogContentText>
 
-            <SignDropDownInput
-              id={"test"}
-              title={"test"}
-              dropdownList={"A, B, C, D"}
-              required={true}
-              dynamicObjectsArray={"TBD"}
-              handleChangeDynamicObjects={null}
-            />
+              <SignDropDownInput
+                requiredTextFieldRed={""}
+                id={"test"}
+                title={"test"}
+                dropdownList={"A, B, C, D"}
+                required={true}
+                dynamicObjectsArray={"TBD"}
+                handleChangeDynamicObjects={null}
+              />
 
-            <Typography variant="h6">
-              Example 1. Checkbox question with hide/show of textfield entry.
+              <Typography variant="h6">
+                Example 1. Checkbox question with hide/show of textfield entry.
             </Typography>
 
-            <FormControlLabel
-              value="start"
-              control={<Checkbox onChange={handleCheckBox} color="primary" />}
-              label="Is a non-lanyarded plug installed?"
-              labelPlacement="start"
-            />
+              <FormControlLabel
+                value="start"
+                control={<Checkbox onChange={handleCheckBox} color="primary" />}
+                label="Is a non-lanyarded plug installed?"
+                labelPlacement="start"
+              />
 
-            {enterPlugSerial ? (
+              {enterPlugSerial ? (
+                <TextField
+                  InputLabelProps={{
+                    classes: {
+                      root: classes.cssLabel,
+                      focused: classes.cssFocused
+                    }
+                  }}
+                  InputProps={{
+                    classes: {
+                      root: classes.cssOutlinedInput,
+                      focused: classes.cssFocused,
+                      notchedOutline: classes.notchedOutline
+                    }
+                  }}
+                  variant="outlined"
+                  inputProps={{ maxLength: 20 }}
+                  margin="dense"
+                  id="plugSerialNumber"
+                  label="Plug Serial Number (max 20 chars)"
+                  fullWidth
+                />
+              ) : null}
+
+              <Typography variant="h6">
+                Example 2. Checkbox question with enable and disable of textfield
+                entry.
+            </Typography>
+
+              <FormControlLabel
+                value="start2"
+                control={
+                  <Checkbox
+                    onChange={handleCheckBoxDisableTextField}
+                    color="primary"
+                  />
+                }
+                label="Is a non-lanyarded plug installed?"
+                labelPlacement="start"
+              />
+
               <TextField
                 InputLabelProps={{
                   classes: {
@@ -146,6 +187,7 @@ const ExtraQuestions = props => {
                     notchedOutline: classes.notchedOutline
                   }
                 }}
+                disabled={disableTF}
                 variant="outlined"
                 inputProps={{ maxLength: 20 }}
                 margin="dense"
@@ -153,82 +195,97 @@ const ExtraQuestions = props => {
                 label="Plug Serial Number (max 20 chars)"
                 fullWidth
               />
-            ) : null}
 
-            <Typography variant="h6">
-              Example 2. Checkbox question with enable and disable of textfield
-              entry.
+              <Typography variant="h6">
+                {" "}
+                Example 3. RadioButton Yes/No question that will show or hide
+                textfield to enter LanYard Plug Data
             </Typography>
 
-            <FormControlLabel
-              value="start2"
-              control={
-                <Checkbox
-                  onChange={handleCheckBoxDisableTextField}
-                  color="primary"
-                />
-              }
-              label="Is a non-lanyarded plug installed?"
-              labelPlacement="start"
-            />
-
-            <TextField
-              InputLabelProps={{
-                classes: {
-                  root: classes.cssLabel,
-                  focused: classes.cssFocused
-                }
-              }}
-              InputProps={{
-                classes: {
-                  root: classes.cssOutlinedInput,
-                  focused: classes.cssFocused,
-                  notchedOutline: classes.notchedOutline
-                }
-              }}
-              disabled={disableTF}
-              variant="outlined"
-              inputProps={{ maxLength: 20 }}
-              margin="dense"
-              id="plugSerialNumber"
-              label="Plug Serial Number (max 20 chars)"
-              fullWidth
-            />
-
-            <Typography variant="h6">
-              {" "}
-              Example 3. RadioButton Yes/No question that will show or hide
-              textfield to enter LanYard Plug Data
-            </Typography>
-
-            <FormControl component="fieldset">
-              <FormLabel component="legend">
-                Is a non-lanyarded plug installed?
+              <FormControl component="fieldset">
+                <FormLabel component="legend">
+                  Is a non-lanyarded plug installed?
               </FormLabel>
-              <RadioGroup
-                row
-                aria-label="lanyardPlug"
-                name="lanyardPlug"
-                value={radioSelectionValue}
-                onChange={handleRadioSelection}
-              >
-                <FormControlLabel
-                  value="Yes"
-                  labelPlacement="start"
-                  control={<Radio color="primary" />}
-                  label="Yes"
-                />
-                <FormControlLabel
-                  value="No"
-                  labelPlacement="start"
-                  control={<Radio color="primary" />}
-                  label="No"
-                />
-                {/* <FormControlLabel value="disabled" disabled control={<Radio />} label="(Disabled option)" /> */}
-              </RadioGroup>
-            </FormControl>
+                <RadioGroup
+                  row
+                  aria-label="lanyardPlug"
+                  name="lanyardPlug"
+                  value={radioSelectionValue}
+                  onChange={handleRadioSelection}
+                >
+                  <FormControlLabel
+                    value="Yes"
+                    labelPlacement="start"
+                    control={<Radio color="primary" />}
+                    label="Yes"
+                  />
+                  <FormControlLabel
+                    value="No"
+                    labelPlacement="start"
+                    control={<Radio color="primary" />}
+                    label="No"
+                  />
+                  {/* <FormControlLabel value="disabled" disabled control={<Radio />} label="(Disabled option)" /> */}
+                </RadioGroup>
+              </FormControl>
 
-            {radioSelectionValue === "Yes" ? (
+              {radioSelectionValue === "Yes" ? (
+                <TextField
+                  InputLabelProps={{
+                    classes: {
+                      root: classes.cssLabel,
+                      focused: classes.cssFocused
+                    }
+                  }}
+                  InputProps={{
+                    classes: {
+                      root: classes.cssOutlinedInput,
+                      focused: classes.cssFocused,
+                      notchedOutline: classes.notchedOutline
+                    }
+                  }}
+                  variant="outlined"
+                  inputProps={{ maxLength: 20 }}
+                  margin="dense"
+                  id="plugSerialNumber"
+                  label="Plug Serial Number (max 20 chars)"
+                  fullWidth
+                />
+              ) : null}
+
+              <Typography variant="h6">
+                {" "}
+                Example 4. RadioButton Yes/No question that will enable or disable
+                textfield to enter LanYard Plug Data
+            </Typography>
+
+              <FormControl component="fieldset">
+                <FormLabel component="legend">
+                  Is a non-lanyarded plug installed?
+              </FormLabel>
+                <RadioGroup
+                  row
+                  aria-label="lanyardPlug"
+                  name="lanyardPlug"
+                  value={radioSelectionValue2}
+                  onChange={handleTFDisableRadioSelection}
+                >
+                  <FormControlLabel
+                    value="Yes"
+                    labelPlacement="start"
+                    control={<Radio color="primary" />}
+                    label="Yes"
+                  />
+                  <FormControlLabel
+                    value="No"
+                    labelPlacement="start"
+                    control={<Radio color="primary" />}
+                    label="No"
+                  />
+                  {/* <FormControlLabel value="disabled" disabled control={<Radio />} label="(Disabled option)" /> */}
+                </RadioGroup>
+              </FormControl>
+
               <TextField
                 InputLabelProps={{
                   classes: {
@@ -243,115 +300,59 @@ const ExtraQuestions = props => {
                     notchedOutline: classes.notchedOutline
                   }
                 }}
+                disabled={disableRadioTF}
                 variant="outlined"
-                inputProps={{ maxLength: 20 }}
+                inputProps={{ maxLength: 50 }}
                 margin="dense"
                 id="plugSerialNumber"
-                label="Plug Serial Number (max 20 chars)"
+                label="Plug Serial Number (max 50 chars)"
                 fullWidth
               />
-            ) : null}
 
-            <Typography variant="h6">
-              {" "}
-              Example 4. RadioButton Yes/No question that will enable or disable
-              textfield to enter LanYard Plug Data
+              <Typography variant="h6">
+                {" "}
+                Example 5. RadioButton Yes/No question during FIT Routing of is
+                Grade A Inspection required.
             </Typography>
 
-            <FormControl component="fieldset">
-              <FormLabel component="legend">
-                Is a non-lanyarded plug installed?
+              <FormControl component="fieldset">
+                <FormLabel component="legend">
+                  Is Grade A Final Closure Inspection required?
               </FormLabel>
-              <RadioGroup
-                row
-                aria-label="lanyardPlug"
-                name="lanyardPlug"
-                value={radioSelectionValue2}
-                onChange={handleTFDisableRadioSelection}
-              >
-                <FormControlLabel
-                  value="Yes"
-                  labelPlacement="start"
-                  control={<Radio color="primary" />}
-                  label="Yes"
-                />
-                <FormControlLabel
-                  value="No"
-                  labelPlacement="start"
-                  control={<Radio color="primary" />}
-                  label="No"
-                />
-                {/* <FormControlLabel value="disabled" disabled control={<Radio />} label="(Disabled option)" /> */}
-              </RadioGroup>
-            </FormControl>
-
-            <TextField
-              InputLabelProps={{
-                classes: {
-                  root: classes.cssLabel,
-                  focused: classes.cssFocused
-                }
-              }}
-              InputProps={{
-                classes: {
-                  root: classes.cssOutlinedInput,
-                  focused: classes.cssFocused,
-                  notchedOutline: classes.notchedOutline
-                }
-              }}
-              disabled={disableRadioTF}
-              variant="outlined"
-              inputProps={{ maxLength: 50 }}
-              margin="dense"
-              id="plugSerialNumber"
-              label="Plug Serial Number (max 50 chars)"
-              fullWidth
-            />
-
-            <Typography variant="h6">
-              {" "}
-              Example 5. RadioButton Yes/No question during FIT Routing of is
-              Grade A Inspection required.
-            </Typography>
-
-            <FormControl component="fieldset">
-              <FormLabel component="legend">
-                Is Grade A Final Closure Inspection required?
-              </FormLabel>
-              <RadioGroup
-                row
-                aria-label="gradeA"
-                name="gradeA"
+                <RadioGroup
+                  row
+                  aria-label="gradeA"
+                  name="gradeA"
                 // value={radioSelectionGradeA}
+                >
+                  <FormControlLabel
+                    value="Yes"
+                    labelPlacement="start"
+                    control={<Radio color="primary" />}
+                    label="Yes"
+                  />
+                  <FormControlLabel
+                    value="No"
+                    labelPlacement="start"
+                    control={<Radio color="primary" />}
+                    label="No"
+                  />
+                </RadioGroup>
+              </FormControl>
+            </DialogContent>
+            <DialogActions>
+              <Button
+                onClick={handleClose}
+                classes={{ root: classes.buttonColor }}
               >
-                <FormControlLabel
-                  value="Yes"
-                  labelPlacement="start"
-                  control={<Radio color="primary" />}
-                  label="Yes"
-                />
-                <FormControlLabel
-                  value="No"
-                  labelPlacement="start"
-                  control={<Radio color="primary" />}
-                  label="No"
-                />
-              </RadioGroup>
-            </FormControl>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={handleClose}
-              classes={{ root: classes.buttonColor }}
-            >
-              Cancel
+                Cancel
             </Button>
-            {/* <Button onClick={addWeldProcedure} classes={{root: classes.buttonColor}}>
+              {/* <Button onClick={addWeldProcedure} classes={{root: classes.buttonColor}}>
               Add Weld
             </Button> */}
-          </DialogActions>
-        </Dialog>
-      )}
+            </DialogActions>
+          </Dialog>
+        )}
     </>
   );
 };

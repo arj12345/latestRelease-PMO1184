@@ -498,10 +498,31 @@ export default function SignatureContentCPJ_AU({
     );
   }
 
-  const oqeFieldMap = (oqeRecord, index) => {
-    // console.log(oqeRecord);
+  //Method is used for SignFillers to get a correctly formatted list of any previous fillers from original signature.
+  const getFillersCollection = () => {
 
+    let previousFillersArray = []
+
+    const prevFillers = pendingSign ? pendingSign[0].fillers : [];
+
+    prevFillers.map((filler, index) =>{
+      previousFillersArray.push({ FillerMic: filler.fillerMic, FillerMatType: filler.fillerMatType, FillerMatSize: filler.fillerMatSize, Counter: index + 1})
+    })
+
+    return previousFillersArray;
+  };
+
+  const oqeFieldMap = (oqeRecord, index) => {
+    
     const previousOQEValue = getOQEPendingPreviousValues(oqeRecord.oqe);
+
+    //previousOQEValue works for all cases except for Fillers Collection.  
+    //With Fillers Collection we have to drill down one more level to fillers table and 
+    // initialize previous fillers data oqe correctly to be passed on to SignFillers display component.
+    let previousFillers = [];
+    if(oqeRecord.oqe === "FILLERS_COLLECTION"){
+       previousFillers = getFillersCollection();
+    }
 
     // console.log("Previous Value: " + previousOQEValue);
 
@@ -612,6 +633,7 @@ export default function SignatureContentCPJ_AU({
         <SignFillers
           fillersArray={fillersArray}
           setFillersArray={setFillersArray}
+          previousFillers={previousFillers}
         />
       );
     }

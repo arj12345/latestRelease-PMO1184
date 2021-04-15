@@ -135,7 +135,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               style={{ marginRight: "40px" }}
             >
               <Grid container spacing={3}>
-                <Grid item xs={3}>
+                <Grid item xs={2}>
                   <>
                     {propsData.ebGatherAllData ? (
                       <RoutingsSummary
@@ -146,7 +146,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
                     ) : null}
                   </>
                 </Grid>
-                <Grid item xs={9}>
+                <Grid item xs={10}>
                   <>
                     {propsData.cpjJoint === P2 ? (
                       <Signatures

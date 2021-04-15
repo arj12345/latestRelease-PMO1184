@@ -7,7 +7,8 @@ const defaultProps = {};
 const routingsSummaryTableHeader = [
   {
     title: "Routing",
-    field: "routingType"
+    field: "routingType",
+    width: "50%",
   },
   {
     title: "Status",

@@ -27,8 +27,14 @@ theme.overrides = {
   }
 };
 
+export default function SignFillers({fillersArray, setFillersArray, previousFillers}) {
 
-export default function SignFillers({fillersArray, setFillersArray}) {
+  //This useEffect loading is only done on corrective signs.  Needed to load any original filler oqe data.  
+  // On a regular sign previousFillers will be undefined and thus not try to load anything.  Initial fillersArray
+  // List will still be set to default Counter 1 with empty data.
+  React.useEffect(() => {
+    previousFillers ? (setFillersArray(previousFillers)): null;
+  }, []);
 
   const handleChangeFillers = event => {
     //console.log(fillersArray)

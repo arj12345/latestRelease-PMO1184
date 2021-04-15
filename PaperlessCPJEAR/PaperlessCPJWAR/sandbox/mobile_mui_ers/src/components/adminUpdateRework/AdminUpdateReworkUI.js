@@ -409,7 +409,7 @@ useEffect(() => {
                     <CustomCPJDropDrown
                       id={"AUR_CHANGEREASON_DD"}
                       title={"Enter reason for change"}
-                      maxNumberCharacters="40" 
+                      maxNumberCharacters="255" //changed to 255 chars to match the table 
                       textFieldRows={2}
                       disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                     />

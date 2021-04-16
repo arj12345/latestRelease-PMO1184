@@ -1,12 +1,4 @@
-import {
-  Box,
-  CircularProgress,
-  Container,
-  Divider,
-  Grid,
-  LinearProgress,
-  Typography
-} from "@material-ui/core/";
+import { Box, Container, Divider, Grid, LinearProgress, Typography } from "@material-ui/core/";
 import Button from "@material-ui/core/Button";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
@@ -21,15 +13,14 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import ToggleButton from "@material-ui/lab/ToggleButton";
 import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
 import React, { useState } from "react";
-import RoutingsOQERow from "../routings/RoutingsOQERow";
-import RoutingsSummary from "../routings/RoutingsSummary";
-import CutChitCPJSignatures from "./CutChitCPJSignatures";
+import CommentsSimple from "../comments/CommentsSimple";
 import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
+import RoutingsSummary from "../routings/RoutingsSummary";
+import HistoryPreviousSequencesLight from "../xrefHistory/HistoryPreviousSequencesLight";
+import InformationBySeq from "../xrefHistory/InformationBySeq";
+import CutChitCPJSignatures from "./CutChitCPJSignatures";
 import CutChitHelp from "./CutChitHelp";
 import ReviewAndSubmitCutChit from "./ReviewAndSubmitCutChit";
-import InformationBySeq from "../xrefHistory/InformationBySeq";
-import HistoryPreviousSequencesLight from "../xrefHistory/HistoryPreviousSequencesLight";
-import {convertUTCDateToLocalDate} from "../helpers/cpjUtils";
 
 
 const useStyles = makeStyles(theme => ({
@@ -267,7 +258,7 @@ const CutChitUI = ({
                         Weld Procedures
                     </ToggleButton>
 
-                      <HistoryPreviousSequencesLight allJSONData={allJSONData}/>
+                      <HistoryPreviousSequencesLight allJSONData={allJSONData} />
 
                       <CutChitHelp />
                     </ToggleButtonGroup>
@@ -358,53 +349,13 @@ const CutChitUI = ({
 
               {showSection("information")
                 ? [
-                  <InformationBySeq info={info} />
+                  <InformationBySeq key={info} info={info} />
                 ]
                 : null}
 
               {showSection("comments")
                 ? [
-                  <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
-                    {comments ? `Comments (${comments.length + cpjComments.length})` : `Comments`}
-                  </DialogContentText>,
-                  <Divider style={{ font: "18px", color: "#6D80B6" }} />,
-                  comments ? (
-                    <Grid container direction="row">
-                      <Box p={1}>
-                        {comments.map((comment, index) => (
-                          <DialogContentText
-                            key={index}
-                            style={{ font: "11px", color: "#000000" }}
-                          >
-                            <li>
-                              {comment.comment} (<b>{comment.name}</b> Seq:{" "}
-                              <b>{comment.sequence}</b> badge:{" "}
-                              <b>{comment.badge}</b> dept:
-                              <b>{comment.dept}</b> date: <b>{comment.date}</b>)
-                            </li>
-                          </DialogContentText>
-                        ))}
-                        {cpjComments.map((cpjComment, index) => (
-                          <DialogContentText
-                            key={index}
-                            style={{ font: "11px", color: "#000000" }}
-                          >
-                            <li>
-                              {cpjComment.comments} (
-                              <b>{cpjComment.username}</b>  Seq:{" "}
-                              <b>{cpjComment.xrefSeq}</b>  badge:{" "}
-                              <b>{cpjComment.badge}</b>  dept:{" "}
-                              <b>{cpjComment.department}</b>  date:{" "} 
-                              <b>{convertUTCDateToLocalDate(new Date(cpjComment.dateTime))}</b>
-                              )
-                              {cpjComment.processCode ? (`  Process Code & Description=${cpjComment.processCode} - ${cpjComment.processDescription},`): null}
-                              {cpjComment.deficiencyCode ? (`   Deficiency Code & Description=${cpjComment.deficiencyCode} - ${cpjComment.deficiencyDescription}`): null}
-                            </li>
-                          </DialogContentText>
-                        ))}
-                      </Box>
-                    </Grid>
-                  ) : null
+                  <CommentsSimple key={comments} ersComments={comments} cpjComments={cpjComments} />
                 ]
                 : null}
 

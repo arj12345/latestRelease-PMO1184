@@ -150,7 +150,7 @@ const Comments = ({
       userInfo.badge,
       comment,
       userInfo.departmentnumber,
-      userInfo.userid,
+      userInfo.surname,
       cleanup,
       closeLoadingDialog
     );

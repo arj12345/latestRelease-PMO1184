@@ -98,13 +98,13 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			}
 
 			Query query = em.createQuery(
-					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type and a.kicked != 'K' order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type and a.kicked <> 'K' order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
 
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
 			
 			Query queryPrev = em.createQuery(
-					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type and a.kicked != 'K' and a.signType != 'K' order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type and a.kicked <> 'K' and a.signType <> 'K' order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
 	
 			queryPrev.setParameter("arg1", xrefId);
 			queryPrev.setParameter("arg2", pastSeq);

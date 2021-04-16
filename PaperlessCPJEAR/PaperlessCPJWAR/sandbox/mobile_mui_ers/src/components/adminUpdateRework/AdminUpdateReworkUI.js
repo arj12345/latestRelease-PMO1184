@@ -289,7 +289,7 @@ useEffect(() => {
       seqString = "0" + prevSequence
     }
     else{
-      seqString = prevSequence
+      seqString = prevSequence.toString()
     }
 
     return seqString

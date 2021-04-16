@@ -260,6 +260,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
           propsData.extraDetails &&
           propsData.cpjJoint === P2 ? (
             <AdminSpeedDial
+              allJSONData={propsData}
               xref={propsData.xref}
               xrefSequence={propsData.sequence}
               processType={propsData.cpjJoint}

@@ -380,25 +380,25 @@ export default function SignatureContentCPJ({
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
-            {checkForKickReasonOther ? getKickReasonOtherComment():null}
+              {checkForKickReasonOther ? getKickReasonOtherComment() : null}
               {cpjRequiredOQEs.map((oqe, index) =>
                 oqe.oqe.startsWith("KICKREASON") ? (
                   <Grid key={index} item xs={12}>
                     {oqeFieldMap(oqe, index)}
                   </Grid>
                 ) : null
-                )}
+              )}
             </Grid>
           </Grid>
         </>
       );
     } //Regular Sign, do not show any Kick OQEs
     else
-    return (
-      <>
+      return (
+        <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
-            {getCommentField(signatureType)}
+              {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
                 !oqe.oqe.startsWith("KICKREASON") &&
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
@@ -416,11 +416,11 @@ export default function SignatureContentCPJ({
 
   const getCommentField = (signatureType) => {
     let label
-    
-    if(signatureType === "Partial"){
+
+    if (signatureType === "Partial") {
       label = "Comment *"
     }
-    else{
+    else {
       label = "Comment"
     }
 
@@ -458,7 +458,7 @@ export default function SignatureContentCPJ({
     console.log("Kick Reason: " + checkForKickReasonOther)
 
     //06 - Other are hard coded predefined dropdown options for CPJ regular kicks.  Only show comments if this is true.
-    if(!checkForKickReasonOther.includes("06") && !checkForKickReasonOther.includes("Other")){
+    if (!checkForKickReasonOther.includes("06") && !checkForKickReasonOther.includes("Other")) {
       return null;
     }
 
@@ -473,7 +473,7 @@ export default function SignatureContentCPJ({
         defaultValue={""}
         fullWidth
         variant="outlined"
-        />
+      />
     );
   }
 
@@ -493,11 +493,11 @@ export default function SignatureContentCPJ({
     let displayOQE = null;
 
     let label
-    if(oqeRecord.oqeRequired === "Y"){
+    if (oqeRecord.oqeRequired === "Y") {
       label = oqeRecord.oqeDisplayname + " *"
       requiredTextFieldRed = true;
     }
-    else{
+    else {
       label = oqeRecord.oqeDisplayname
     }
 
@@ -519,20 +519,20 @@ export default function SignatureContentCPJ({
         />
         // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
       );
-    
+
       // }
     } else if (oqeRecord.displayType === "BOOLEAN") {
-        displayOQE = (
-          <SignatureRadioButtons
-            radioButtons={["Yes", "No"]}
-            id={oqeRecord.oqe}
-            title={oqeRecord.oqeDisplayname}
-            required={oqeRecord.oqeRequired}
-            oqeDetails={oqeRecord.oqeDetails}
-            oqeRequired={oqeRecord.oqeRequired}
-            oqeMaxSize={oqeRecord.maxLength}
-          />
-        );
+      displayOQE = (
+        <SignatureRadioButtons
+          radioButtons={["Yes", "No"]}
+          id={oqeRecord.oqe}
+          title={oqeRecord.oqeDisplayname}
+          required={oqeRecord.oqeRequired}
+          oqeDetails={oqeRecord.oqeDetails}
+          oqeRequired={oqeRecord.oqeRequired}
+          oqeMaxSize={oqeRecord.maxLength}
+        />
+      );
     } else if (oqeRecord.displayType === "DROPDOWN") {
       displayOQE = (
         <SignDropDownInput
@@ -561,10 +561,10 @@ export default function SignatureContentCPJ({
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
       let label
-      if(oqeRecord.oqeRequired === "Y"){
-        label =  oqeRecord.oqeDisplayname + " *"
+      if (oqeRecord.oqeRequired === "Y") {
+        label = oqeRecord.oqeDisplayname + " *"
       }
-      else{
+      else {
         label = oqeRecord.oqeDisplayname
       }
 
@@ -577,7 +577,7 @@ export default function SignatureContentCPJ({
           clearTextField={clearTextField}
         />
       );
-      
+
     } else if (oqeRecord.oqe === "FILLERS_COLLECTION") {
       displayOQE = (
         <SignFillers
@@ -674,7 +674,7 @@ export default function SignatureContentCPJ({
 
         //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
         if (oqe.displayType === "BOOLEAN") {
-          
+
           value = document.querySelector(`input[name="${name}"]:checked`).value
 
           console.log("***** Signing RadioButton " + name + " Value =" + value);
@@ -840,7 +840,7 @@ export default function SignatureContentCPJ({
       else if (isRefit === "Yes") {
         if (newMaterialMemb1 === "No") {
           signDetails = "Refit Not New Material"
-          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures, joint)
+          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures)
           if (vtMember1 === "No") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 1 must be performed before signing")
@@ -848,7 +848,7 @@ export default function SignatureContentCPJ({
         }
         if (newMaterialMemb2 === "No") {
           signDetails = "Refit Not New Material"
-          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures, joint)
+          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures)
           if (vtMember2 === "No") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 2 must be performed before signing")
@@ -878,7 +878,7 @@ export default function SignatureContentCPJ({
       //setErrorMessages(errors)
     }
 
-    if(signatureType==="Partial" && comment.trim()===""){
+    if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")
       setSuperuserStop(true)
     }
@@ -1078,7 +1078,7 @@ export default function SignatureContentCPJ({
     }
   };
 
-  function verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcs, joint) {
+  function verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcs) {
     debugger
     //go through each tech sheet weld procs and call 
     let welderBadge;
@@ -1088,9 +1088,7 @@ export default function SignatureContentCPJ({
     //const errors = JSON.parse(JSON.stringify(errorMessages))
 
     //HARDCODED FOR TESTING PURPOSES
-    welderBadge = "070337"; //userInfo.badge;
-    let hullTest = "071";
-    let jointNumberTest = "VNP2-2BMR9";
+    welderBadge = userInfo.badge;
     let isQualified = false
 
     for (let i = 0; i < weldProcs.length; i++) {
@@ -1103,13 +1101,13 @@ export default function SignatureContentCPJ({
             welderbadge: welderBadge,
             weldtechniquesheet: welderTechSheet,
             weldrevision: techSheetRev,
-            ship: hullTest,
-            joint: jointNumberTest
+            ship: hull,
+            joint: jointNumber
           }
         ]
       };
 
-      checkTechSheetWelderQual(bodyPayLoadWelder, joint, isQualified);
+      checkTechSheetWelderQual(bodyPayLoadWelder, isQualified);
       if (isQualified) {
         break
       }
@@ -1127,7 +1125,7 @@ export default function SignatureContentCPJ({
     //const errors = JSON.parse(JSON.stringify(errorMessages))
 
     //HARDCODED FOR TESTING PURPOSES
-    welderBadge = "070337"; //userInfo.badge;
+    welderBadge = userInfo.badge;
     let hullTest = "071";
     let jointNumberTest = "VNP2-2BMR9";
 
@@ -1151,8 +1149,8 @@ export default function SignatureContentCPJ({
           welderbadge: welderBadge,
           weldtechniquesheet: welderTechSheet,
           weldrevision: techSheetRev,
-          ship: hullTest,
-          joint: jointNumberTest
+          ship: hull,
+          joint: jointNumber
         }
       ]
     };
@@ -1246,7 +1244,7 @@ export default function SignatureContentCPJ({
       });
   };
 
-  function checkTechSheetWelderQual(payload, joint, isQualified) {
+  function checkTechSheetWelderQual(payload, isQualified) {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";

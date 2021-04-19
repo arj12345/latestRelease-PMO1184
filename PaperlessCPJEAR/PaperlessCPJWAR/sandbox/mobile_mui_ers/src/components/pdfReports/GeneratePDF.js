@@ -594,7 +594,7 @@ function addDateAndPageHeader(documentProperties, today, userInfo) {
     //add the page numbering at the top right
     const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     const totalPages = pageInfo.pageNumber;
-    const username = userInfo.givenname + " " + userInfo.surname
+    const username = userInfo.givenname + " " + userInfo.surname.toUpperCase()
     const badgeNumber = userInfo.badge
     for (let i = 0; i < totalPages; i++) {
         documentProperties.doc.setPage(i + 1);

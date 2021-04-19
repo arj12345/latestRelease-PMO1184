@@ -150,7 +150,7 @@ const Comments = ({
       userInfo.badge,
       comment,
       userInfo.departmentnumber,
-      userInfo.surname,
+      userInfo.surname.toUpperCase(),
       cleanup,
       closeLoadingDialog
     );

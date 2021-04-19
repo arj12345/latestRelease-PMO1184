@@ -292,7 +292,7 @@ export default class CutChitSignService {
     this.prevRecords = prevRecords;
     this.openRecords = openRecords;
     this.userInfo = userInfo;
-    this.userID = userInfo.surname;
+    this.userID = userInfo.surname.toUpperCase();
     this.userBadge = userInfo.badge;
     this.userDept = userInfo.departmentnumber;
     this.handleClose = handleClose;

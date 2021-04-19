@@ -174,7 +174,7 @@ export default class AdminUpdateReworkSignAllJoints {
     this.prevRecords = prevRecords;
     this.recordToOpen = recordToOpen;
     this.userInfo = userInfo;
-    this.userID = userInfo.surname;
+    this.userID = userInfo.surname.toUpperCase();
     this.userBadge = userInfo.badge;
     this.userDept = userInfo.departmentnumber;
     this.handleClose = handleClose;

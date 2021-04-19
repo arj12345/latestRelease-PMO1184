@@ -166,7 +166,7 @@ export default class SignCPJJoint {
     this.jointNumber = jointNumber;
     this.subRoute = subRoute;
     this.comment = comment;
-    this.userID = userInfo.surname;
+    this.userID = userInfo.surname.toUpperCase();
     this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
     this.cpjSignOQEData = cpjSignOQEData ? cpjSignOQEData : [];

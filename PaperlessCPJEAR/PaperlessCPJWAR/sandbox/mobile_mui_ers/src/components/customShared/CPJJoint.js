@@ -36,7 +36,7 @@ export default class CPJJoint {
     this.processType = processType;
     this.hull = hull;
     this.jointNumber = jointNumber;
-    this.userID = userInfo ? userInfo.surname : null;
+    this.userID = userInfo ? userInfo.surname.toUpperCase() : null;
     this.handleSubmit = handleSubmit;
     this.info = info;
   }

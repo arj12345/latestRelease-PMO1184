@@ -58,7 +58,7 @@ const SignContentManager = ({
     );
     console.log("Admin Sign Type=" + pendingSign[0].signature.adminSignType);
     console.log(
-      "Current SS User/badge " + userInfo.surname + "/" + userInfo.badge
+      "Current SS User/badge " + userInfo.surname.toUpperCase() + "/" + userInfo.badge
     );
 
     console.log("Pendings: " + pendingSign);

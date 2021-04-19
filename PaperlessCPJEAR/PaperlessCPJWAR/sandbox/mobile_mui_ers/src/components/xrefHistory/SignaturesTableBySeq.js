@@ -43,6 +43,7 @@ export default function SignaturesTableBySeq({
           <TableCell align="left">
             {convertUTCDateToLocalDate(new Date(row.signature.dateTime))}
           </TableCell>
+          <TableCell align="left">{row.signature.comments}</TableCell>
         </TableRow>
         <TableRow>
           <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={6}>
@@ -82,9 +83,10 @@ export default function SignaturesTableBySeq({
               {/* <TableCell align="left"></TableCell> */}
               <TableCell align="left">Routing</TableCell>
               <TableCell align="left">Sign Type</TableCell>
-              <TableCell align="left">User</TableCell>
+              <TableCell align="left">ES Name</TableCell>
               <TableCell align="left">Badge</TableCell>
               <TableCell align="left">Date Signed</TableCell>
+              <TableCell align="left">Comments</TableCell>
               {/* <TableCell align="right">Protein&nbsp;(g)</TableCell> */}
             </TableRow>
           </TableHead>

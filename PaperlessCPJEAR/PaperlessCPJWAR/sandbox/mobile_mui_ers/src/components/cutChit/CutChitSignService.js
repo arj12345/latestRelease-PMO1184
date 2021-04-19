@@ -31,9 +31,9 @@ const showResultsERSFormatted = (messageTitle, response) => {
 };
 
 const displayErrors = error => {
-    console.log("Code: " + error.response.status);
-    console.log("Status: " + error.response.statusText);
-    console.log(error.response.data);
+  console.log("Code: " + error.response.status);
+  console.log("Status: " + error.response.statusText);
+  console.log(error.response.data);
 };
 
 const localServerUser = "weblogic";
@@ -292,7 +292,7 @@ export default class CutChitSignService {
     this.prevRecords = prevRecords;
     this.openRecords = openRecords;
     this.userInfo = userInfo;
-    this.userID = userInfo.userid;
+    this.userID = userInfo.surname;
     this.userBadge = userInfo.badge;
     this.userDept = userInfo.departmentnumber;
     this.handleClose = handleClose;
@@ -371,9 +371,9 @@ export default class CutChitSignService {
 
             // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.  
             // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
-            if(!this.nextJob.startsWith("COMPL")){
+            if (!this.nextJob.startsWith("COMPL")) {
               this.partialOQESignoff_DXCS();
-            }else{
+            } else {
               this.executeERSCutChit_DXCS();
             }
           }
@@ -456,14 +456,14 @@ export default class CutChitSignService {
           this.setLoadingAction(false);
         }
       })
-      // .catch(error => {
-      //   debugger
-      //   displayErrors(error);
-      //   notify(error.toString(), ERROR);
-      //   this.handleClose();
-      //   this.handleSubmit(this.xref);
-      //   this.setLoadingAction(false);
-      // });
+    // .catch(error => {
+    //   debugger
+    //   displayErrors(error);
+    //   notify(error.toString(), ERROR);
+    //   this.handleClose();
+    //   this.handleSubmit(this.xref);
+    //   this.setLoadingAction(false);
+    // });
   }
 
   // Step 3.  

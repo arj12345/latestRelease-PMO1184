@@ -186,7 +186,7 @@ public class InitializeJointTransaction extends Transaction {
 				// not activate them until they become routings based on user oqe entries and
 				// state transition.  On REFIT we only hide if the XREF sequence is the first or "01".
 				if ((routing.equalsIgnoreCase("REFIT") && this.sequence.equals("01")) || routing.equalsIgnoreCase("GRADE A")
-						|| routing.equalsIgnoreCase("BUDDY CHECK") || routing.equalsIgnoreCase("REMOVE INDICATIONS")
+						|| routing.equalsIgnoreCase("BUDDY CHECK") || routing.equalsIgnoreCase("ROOT UNSAT CORRECTED")
 						|| routing.equalsIgnoreCase("UNSAT CORRECTED")) {
 					record.setActivated("N");
 				} else {

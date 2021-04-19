@@ -40,7 +40,7 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
               <CustomLabelDataRow label="Part 3" labelData={infoPlusCPJ.part3} />
               <CustomLabelDataRow label="IC1" labelData={infoPlusCPJ.ic1} />
               <CustomLabelDataRow label="IC2" labelData={infoPlusCPJ.ic2} />
-              <CustomLabelDataRow label="ER 1/LIA 1/DET DWG" labelData={infoPlusCPJ.er1} />
+              <CustomLabelDataRow label="ER 1/LIA 1/DET DWG" labelData={infoPlusCPJ.er1 ? infoPlusCPJ.er1 : infoPlusCPJ.drawing} />
               <CustomLabelDataRow
                 label="ER/LIA 2"
                 labelData={infoPlusCPJ.er2}
@@ -155,16 +155,14 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
                 label="Intermediate"
                 labelData={infoPlusCPJ.intermediate}
               />
-              <CustomLabelDataRow
+              {/* <CustomLabelDataRow
                 label="Joint Rev"
                 labelData={infoPlusCPJ.rev}
-              />
+              /> */}
               <CustomLabelDataRow
                 label="Joint MIC Level"
                 labelData={infoPlusCPJ.jointMicLevel}
               />
-            </Box>
-            <Box p={1}>
               <CustomLabelDataRow
                 label="Joint Type"
                 labelData={infoPlusCPJ.jointType}
@@ -173,6 +171,8 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
                 label="Level"
                 labelData={infoPlusCPJ.level}
               />
+            </Box>
+            <Box p={1}>
               <CustomLabelDataRow
                 label="Material Type 1"
                 labelData={infoPlusCPJ.matlType1}
@@ -221,8 +221,6 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
                 labelData={infoPlusCPJ.swssStatus}
               //hideIfEmpty="true"
               />
-            </Box>
-            <Box p={1}>
               <CustomLabelDataRow
                 label="SAT Date"
                 labelData={infoPlusCPJ.satDate}
@@ -233,6 +231,8 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
                 labelData={infoPlusCPJ.thickness1}
               //hideIfEmpty="true"
               />
+            </Box>
+            <Box p={1}>
               <CustomLabelDataRow
                 label="Thickness 2/ Wall Dmt"
                 labelData={infoPlusCPJ.thickness2}

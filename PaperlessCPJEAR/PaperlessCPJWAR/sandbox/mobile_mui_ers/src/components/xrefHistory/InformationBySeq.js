@@ -322,9 +322,9 @@ export default function InformationBySeq({ info }) {
               labelData={info.intermediate}
             />
           </Grid>
-          <Grid item xs={2}>
+          {/* <Grid item xs={2}>
             <RoutingsOQERow label="Joint Rev" labelData={info.rev} />
-          </Grid>
+          </Grid> */}
           <Grid item xs={2}>
             <RoutingsOQERow
               label="Joint MIC Level"
@@ -335,7 +335,7 @@ export default function InformationBySeq({ info }) {
             <RoutingsOQERow label="Joint Type" labelData={info.jointType} />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow label="ER 1/LIA 1/DET DWG" labelData={info.er1} />
+            <RoutingsOQERow label="ER 1/LIA 1/DET DWG" labelData={info.er1 ? info.er1 : info.drawing} />
           </Grid>
           <Grid item xs={2}>
             <RoutingsOQERow label="ER/LIA 2" labelData={info.er2} />

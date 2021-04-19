@@ -67,8 +67,8 @@ const handleClickOpen = (
         setOpenPDFDialog(true);
       }
     }
-    else{
-        notify("There was a problem getting inforomation and weld procedure data. Try again later.", ERROR)
+    else {
+      notify("There was a problem getting inforomation and weld procedure data. Try again later.", ERROR)
     }
   }
   )

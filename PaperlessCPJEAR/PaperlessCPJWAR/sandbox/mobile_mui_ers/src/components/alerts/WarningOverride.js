@@ -55,23 +55,24 @@ function formatWarningsAndErrors(errorMessages, warningMessages) {
     )
 }
 
+function removeMessages(warningMessages, errorMessages) {
+    while (warningMessages.current.length > 0) {
+        warningMessages.current.pop();
+    }
+    while (errorMessages.current.length > 0) {
+        errorMessages.current.pop();
+    }
+}
+
 
 
 export default function WarningOverride({ errorMessages, warningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint }) {
-    const handleClose = () => {
-        setOpenOverride(false)
-    }
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
         debugger
         setContinueWithErrors(true)
-        while(warningMessages.current.length>0){
-            warningMessages.current.pop();
-        }
-        while(errorMessages.current.length>0){
-            errorMessages.current.pop();
-        }
+        removeMessages(warningMessages, errorMessages)
         setSuperuserStop(false)
         joint.executeSignValidated()
         setOpenOverride(false)
@@ -80,12 +81,7 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
     const handleNo = () => {
         //Return user to sign drawer
         debugger
-        while(warningMessages.current.length>0){
-            warningMessages.current.pop();
-        }
-        while(errorMessages.current.length>0){
-            errorMessages.current.pop();
-        }
+        removeMessages(warningMessages, errorMessages)
         setSuperuserStop(false)
         setContinueWithErrors(false)
         setOpenOverride(false)
@@ -134,7 +130,7 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
         <div>
             <Dialog
                 open={openOverride}
-                onClose={handleClose}
+                onClose={handleNo}
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
             >

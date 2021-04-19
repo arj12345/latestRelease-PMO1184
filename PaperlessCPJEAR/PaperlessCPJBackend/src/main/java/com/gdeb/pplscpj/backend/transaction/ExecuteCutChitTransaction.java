@@ -250,7 +250,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 		// routings summary records should not be created until the user Initializes the
 		// JOINT gain in the UI.
 		if (!cutChitRouting.equals("NOT ISSUED")) {
-			initRoutingSummary(xrefId, nextSequenceI, cutChitRouting, prevsListForRoutingsSummaryCheck);
+			initRoutingSummary(xrefId, xrefSeq, nextSequenceI, cutChitRouting, prevsListForRoutingsSummaryCheck);
 		}
 
 		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O");
@@ -417,8 +417,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 	
 	public void updateOverallDataRecord(String xrefId, Integer nextSequenceI, String cutChitRouting, String status) {
 
-		System.out.println("Updating Overall Data Record for Cut Chit!!!");
-
 		String paddedNextSequence = nextSequenceI.toString();
 
 		// If the next sequence number is less than it needs to be padded with a leading
@@ -445,15 +443,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 				em.persist(overallDataRecord);
 			}
 
-//			em.flush();
-//
-//			// To remove all instances of a particular entity class, including subclasses,
-//			// completely clear the cache.
-//			em.getEntityManagerFactory().getCache().evictAll();
-//
-//			SimpleResponse response = createResponse("Routngs Summary Results!");
-//			setOutput(response);
-
 		} catch (Throwable e) {
 			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
 			System.out.println("Output:" + output);
@@ -462,8 +451,12 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 	}
 
-	public void initRoutingSummary(String xrefId, Integer nextSequenceI, String cutChitRouting,
+	public void initRoutingSummary(String xrefId, String xrefSeq, Integer nextSequenceI, String cutChitRouting,
 			List<String> prevsListForRoutingsSummaryCheck) {
+		
+		System.out.println("\n\n\t *** Cut Chit Init Routings Summary Records Start.");
+		System.out.println("\tPrevs " + prevsListForRoutingsSummaryCheck.toString());
+		System.out.println("\tCurrent Sequence: " + xrefSeq);
 
 		String paddedNextSequence = nextSequenceI.toString();
 
@@ -474,30 +467,10 @@ public class ExecuteCutChitTransaction extends Transaction {
 			paddedNextSequence = df.format(nextSequenceI);
 		}
 
-		System.out.println("Cut Chit Init Routings Summary Records.");
-		System.out.println(prevsListForRoutingsSummaryCheck.toString());
 
 		JsonElement json = null;
 
 		try {
-			// Convert from byte[] to JSON object thru the used of GSON..
-//			json = gson.fromJson(new String(content), JsonElement.class);
-//
-//			// Covert JSON object to JPA for Overall Data Record
-//			OverallData odRecord = Chason.convert(em, OverallData.class, json);
-//			
-//			this.xref = odRecord.getXrefId();
-//			this.sequence = odRecord.getCurrentXrefSeq();
-//			this.processType = odRecord.getProcessType();
-//			this.hull = odRecord.getHull();
-
-//			String initRoutingType = this.getInitialRouting();
-
-			// Validate and correct any potential issues with the record before em persist
-//			this.validateRecord(odRecord, initRoutingType);
-
-//			em.persist(odRecord);
-
 			// Query the Routing Table to get all available routings that are required to be
 			// created for this
 			// Joint during initialization.
@@ -550,10 +523,12 @@ public class ExecuteCutChitTransaction extends Transaction {
 				// not activate them until they become routings based on user oqe entries and
 				// state transition
 				if (routing.equalsIgnoreCase("GRADE A") || routing.equalsIgnoreCase("BUDDY CHECK")
-						|| routing.equalsIgnoreCase("REMOVE INDICATIONS")
+						|| routing.equalsIgnoreCase("ROOT UNSAT CORRECTED")
 						|| routing.equalsIgnoreCase("UNSAT CORRECTED")) {
+				} else if(prevsListForRoutingsSummaryCheck.size() > 0 && routing.equalsIgnoreCase("REFIT") && xrefSeq.equalsIgnoreCase("01") ) { // Special Case only off Seq 01.  If routing is prev'd past REFIT then we do not open or activate REFIT
 					record.setActivated("N");
-				} else {
+				}
+				else {
 					record.setActivated("Y");
 				}
 

@@ -27,7 +27,7 @@ export default function ImportantHeaderInfo({
             component="div"
             style={{ fontStyle: "italic" }}
           >
-            Printed {dateCreated} {timeCreated} by {userInfo.userid} ({userInfo.badge})
+            Printed {dateCreated} {timeCreated} by {userInfo.surname} ({userInfo.badge})
           </Typography>
         </Toolbar>
         <Divider style={{ backgroundColor: "darkBlue" }} />

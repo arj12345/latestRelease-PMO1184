@@ -175,6 +175,7 @@ export default function XREFSequenceCard({
             hull={allJSONData.hull}
             drawing={allJSONData.drawing}
             drawingRev={allJSONData.rev}
+            info={extraDetailsInformation}
           />
 
           <SignaturesTableBySeq

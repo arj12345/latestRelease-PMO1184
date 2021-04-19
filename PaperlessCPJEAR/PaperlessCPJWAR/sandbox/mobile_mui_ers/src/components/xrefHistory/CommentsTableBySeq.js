@@ -60,7 +60,7 @@ export default function CommentsTableBySeq({
               <TableCell align="left">Process</TableCell>
               <TableCell align="left">Deficiency</TableCell>
               <TableCell align="left">Sequence</TableCell>
-              <TableCell align="left">User</TableCell>
+              <TableCell align="left">ES Name</TableCell>
               <TableCell align="left">Badge</TableCell>
               <TableCell align="left">Department</TableCell>
               <TableCell align="left">Created Date</TableCell>

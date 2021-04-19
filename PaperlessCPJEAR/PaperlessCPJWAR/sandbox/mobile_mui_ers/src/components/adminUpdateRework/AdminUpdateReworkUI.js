@@ -90,6 +90,7 @@ const deficiencyDropDownList =
 const changeReasonList = "Deprogress Joint, Other";
 
 // console.log(routingsSummary)
+// console.log("TEST")
 //     console.log(prevRecords)
 //     console.log(openRecord)
 // Use effect with its second parameter being [] acts the same as componentDidMount in class components
@@ -110,8 +111,17 @@ useEffect(() => {
   const loadWebServiceCall = url => {
     const wsURL = `${MOBILE_ERS_BASE}/${url}`;
 
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
     axios
-      .get(wsURL)
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(response => {
         console.log(response)
         console.log(response.data.data)
@@ -279,7 +289,7 @@ useEffect(() => {
       seqString = "0" + prevSequence
     }
     else{
-      seqString = prevSequence
+      seqString = prevSequence.toString()
     }
 
     return seqString
@@ -399,7 +409,7 @@ useEffect(() => {
                     <CustomCPJDropDrown
                       id={"AUR_CHANGEREASON_DD"}
                       title={"Enter reason for change"}
-                      maxNumberCharacters="40" 
+                      maxNumberCharacters="255" //changed to 255 chars to match the table 
                       textFieldRows={2}
                       disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                     />

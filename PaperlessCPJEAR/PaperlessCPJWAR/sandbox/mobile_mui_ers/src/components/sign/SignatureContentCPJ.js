@@ -13,11 +13,9 @@ import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
 import SignatureRadioButtons from "./SignatureRadioButtons";
-import SignBooleanSingleEntry from "./SignBooleanSingleEntry";
 import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
 import SignCPJJoint from "./SignCPJJoint";
 import SignDropDownInput from "./SignDropDownInput";
-import DetailedOQEInformation from "./DetailedOQEInformation";
 import SignFillers from "./SignFillers";
 import Radio from "@material-ui/core/Radio";
 import RadioGroup from "@material-ui/core/RadioGroup";
@@ -118,7 +116,10 @@ const useStyles = makeStyles(theme => ({
       color: "#3498db !important"
     }
   },
-  cssCheckedRadio: {}
+  cssCheckedRadio: {},
+  cssRequiredLabel: {
+    "&$cssFocused": { color: "#ff0000 !important" }
+  },
 }));
 
 //Below Constants are used keep names consitent within this component to reduce errors on check.  Used primarily for P2 Special Regular Kick scenarios.
@@ -148,7 +149,6 @@ export default function SignatureContentCPJ({
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
-  const [dynamicObjectsArray, setdynamicObjectsArray] = React.useState([]);
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
   const signRadioChoices = ["Sign", "Partial", "Kick"];
@@ -159,9 +159,6 @@ export default function SignatureContentCPJ({
   ]);
 
   const [superuserStop, setSuperuserStop] = React.useState(false)
-  const [open, setOpen] = React.useState(true);
-  const [value, setValue] = React.useState("Sign");
-  const nextJobTrimmed = nextJob ? nextJob.trim() : null;
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
   const errorMessages = React.useRef([])
   const warningMessages = React.useRef([])
@@ -175,16 +172,8 @@ export default function SignatureContentCPJ({
       : ["FILLER_MIC", "FILLER_MATERIAL_TYPE", "FILLER_MATERIAL_SIZE"]
   ); //If this is a butt weld then we need to hide or filter out these routings for P2
 
-
-  //console.log(errorMessages)
-  //console.log(warningMessages)
-
-  const handleDynamicRadioSelections = (name, value) => {
-    const dynamicObjectsArrayCopy = { ...dynamicObjectsArray };
-    dynamicObjectsArrayCopy[name] = value;
-    setdynamicObjectsArray(dynamicObjectsArrayCopy);
-    // console.log(dynamicObjectsArrayCopy);
-  };
+  //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
+  const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
 
   const handleBSEObjects = event => {
     console.log("Name: " + event.target.name);
@@ -233,8 +222,17 @@ export default function SignatureContentCPJ({
   const loadWebServiceCall = webServiceURL => {
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
     axios
-      .get(wsURL)
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(response => {
         const res = response.data.data;
 
@@ -252,8 +250,17 @@ export default function SignatureContentCPJ({
   const getOQEs = (processType, currentRouting) => {
     const wsURL = `${MOBILE_ERS_BASE}/getOqe/${processType}/${currentRouting}`;
 
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
     axios
-      .get(wsURL)
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(response => {
         console.log(response.data.data);
         setCPJRequiredOQEs(response.data.data);
@@ -266,8 +273,17 @@ export default function SignatureContentCPJ({
   const verifyWelderCountWebService = welderCount => {
     const wsURL = `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
 
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
     axios
-      .get(wsURL)
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(response => {
         const res = response.data.data;
 
@@ -296,8 +312,17 @@ export default function SignatureContentCPJ({
   const verifyLayerAndWelderCountWebService = welderCount => {
     const wsURL = `${MOBILE_ERS_BASE}/getCurrentWeldLayer/${xref}/${xrefSequence}`;
 
+    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
+    const user = "weblogic";
+    const pwd = "welcome1";
+
     axios
-      .get(wsURL)
+      .get(wsURL, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(response => {
         const res = response.data.data;
 
@@ -325,7 +350,7 @@ export default function SignatureContentCPJ({
               // aria-label={id}
               name={"signRadio"}
               id={"signRadio"}
-              label={"Test Title"}
+              label={"signOptions"}
               row={true}
               // defaultValue="No"
               value={signatureType}
@@ -355,6 +380,7 @@ export default function SignatureContentCPJ({
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
+              {checkForKickReasonOther ? getKickReasonOtherComment() : null}
               {cpjRequiredOQEs.map((oqe, index) =>
                 oqe.oqe.startsWith("KICKREASON") ? (
                   <Grid key={index} item xs={12}>
@@ -372,6 +398,7 @@ export default function SignatureContentCPJ({
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
+              {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
                 !oqe.oqe.startsWith("KICKREASON") &&
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
@@ -387,6 +414,69 @@ export default function SignatureContentCPJ({
       );
   };
 
+  const getCommentField = (signatureType) => {
+    let label
+
+    if (signatureType === "Partial") {
+      label = "Comment *"
+    }
+    else {
+      label = "Comment"
+    }
+
+    return (
+      <TextField
+        InputLabelProps={{
+          classes: {
+            root: classes.cssLabel,
+            focused: classes.cssFocused
+          }
+        }}
+        InputProps={{
+          classes: {
+            root: classes.cssOutlinedInput,
+            focused: classes.cssFocused,
+            notchedOutline: classes.notchedOutline
+          }
+        }}
+        key={"Comment"}
+        inputProps={{ maxLength: 255 }}
+        margin="dense"
+        id={"Comment"}
+        label={label}
+        defaultValue={""}
+        fullWidth
+        variant="outlined"
+      // disabled={data.readOnly==='Y' ? true : false}
+      />
+      // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
+    );
+  }
+
+  const getKickReasonOtherComment = () => {
+
+    console.log("Kick Reason: " + checkForKickReasonOther)
+
+    //06 - Other are hard coded predefined dropdown options for CPJ regular kicks.  Only show comments if this is true.
+    if (!checkForKickReasonOther.includes("06") && !checkForKickReasonOther.includes("Other")) {
+      return null;
+    }
+
+    return (
+      <TextField
+        error
+        key={"Comment"}
+        inputProps={{ maxLength: 255 }}
+        margin="dense"
+        id={"Comment"}
+        label={"Kick Reason Other requires a comment."}
+        defaultValue={""}
+        fullWidth
+        variant="outlined"
+      />
+    );
+  }
+
   const oqeFieldMap = (oqeRecord, index) => {
     // console.log(oqeRecord);
 
@@ -398,32 +488,30 @@ export default function SignatureContentCPJ({
     //  5.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
     //  6.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
 
+    let requiredTextFieldRed = false
+
     let displayOQE = null;
+
+    let label
+    if (oqeRecord.oqeRequired === "Y") {
+      label = oqeRecord.oqeDisplayname + " *"
+      requiredTextFieldRed = true;
+    }
+    else {
+      label = oqeRecord.oqeDisplayname
+    }
 
     if (oqeRecord.displayType === "TEXTFIELD") {
       //Show these OQEs for a butt weld or if NOT a butt weld then hide the WB oqes.
       // if((!isJointButtWeld && !hideOQEsList.includes(oqeRecord.oqe)) || isJointButtWeld) {
       displayOQE = (
         <TextField
-          required
-          InputLabelProps={{
-            classes: {
-              root: classes.cssLabel,
-              focused: classes.cssFocused
-            }
-          }}
-          InputProps={{
-            classes: {
-              root: classes.cssOutlinedInput,
-              focused: classes.cssFocused,
-              notchedOutline: classes.notchedOutline
-            }
-          }}
+          error={requiredTextFieldRed}
           key={index}
           inputProps={{ maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
-          label={oqeRecord.oqeDisplayname}
+          label={label}
           defaultValue={oqeRecord.value ? oqeRecord.value : ""}
           fullWidth
           variant="outlined"
@@ -431,6 +519,7 @@ export default function SignatureContentCPJ({
         />
         // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
       );
+
       // }
     } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (
@@ -438,9 +527,7 @@ export default function SignatureContentCPJ({
           radioButtons={["Yes", "No"]}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
-          required={true}
-          dynamicObjectsArray={dynamicObjectsArray}
-          handleDynamicRadioSelections={handleDynamicRadioSelections}
+          required={oqeRecord.oqeRequired}
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
@@ -449,6 +536,7 @@ export default function SignatureContentCPJ({
     } else if (oqeRecord.displayType === "DROPDOWN") {
       displayOQE = (
         <SignDropDownInput
+          requiredTextFieldRed={requiredTextFieldRed}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
@@ -461,24 +549,35 @@ export default function SignatureContentCPJ({
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
       displayOQE = (
         <SignDropDownInput
+          requiredTextFieldRed={requiredTextFieldRed}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
+          setCheckForKickReasonOther={setCheckForKickReasonOther}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
+      let label
+      if (oqeRecord.oqeRequired === "Y") {
+        label = oqeRecord.oqeDisplayname + " *"
+      }
+      else {
+        label = oqeRecord.oqeDisplayname
+      }
+
       displayOQE = (
         <SignBooleanSingleEntryHideShow
           radioButtons={["Yes", "No"]}
           id={oqeRecord.oqe}
-          title={oqeRecord.oqeDisplayname}
+          title={label}
           handleBSEObjects={handleBSEObjects}
           clearTextField={clearTextField}
         />
       );
+
     } else if (oqeRecord.oqe === "FILLERS_COLLECTION") {
       displayOQE = (
         <SignFillers
@@ -559,6 +658,8 @@ export default function SignatureContentCPJ({
     let specialCondition = "NONE";
     let signDetails = "Regular"
 
+    let comment = document.getElementById("Comment").value
+
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
@@ -573,7 +674,8 @@ export default function SignatureContentCPJ({
 
         //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
         if (oqe.displayType === "BOOLEAN") {
-          value = dynamicObjectsArray[name];
+
+          value = document.querySelector(`input[name="${name}"]:checked`).value
 
           console.log("***** Signing RadioButton " + name + " Value =" + value);
 
@@ -600,6 +702,7 @@ export default function SignatureContentCPJ({
         if (oqe.oqeRequired === "Y") {
           if (value === "" || value.trim().length === 0) {
             //the required oqe value is empty. Create an error
+            debugger
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
             setSuperuserStop(true)
           }
@@ -737,7 +840,7 @@ export default function SignatureContentCPJ({
       else if (isRefit === "Yes") {
         if (newMaterialMemb1 === "No") {
           signDetails = "Refit Not New Material"
-          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures, joint)
+          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures)
           if (vtMember1 === "No") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 1 must be performed before signing")
@@ -745,7 +848,7 @@ export default function SignatureContentCPJ({
         }
         if (newMaterialMemb2 === "No") {
           signDetails = "Refit Not New Material"
-          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures, joint)
+          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures)
           if (vtMember2 === "No") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 2 must be performed before signing")
@@ -775,6 +878,11 @@ export default function SignatureContentCPJ({
       //setErrorMessages(errors)
     }
 
+    if (signatureType === "Partial" && comment.trim() === "") {
+      errorMessages.current.push("A comment is required for partial signs")
+      setSuperuserStop(true)
+    }
+
     const joint = new SignCPJJoint(
       xref,
       xrefSequence,
@@ -785,7 +893,7 @@ export default function SignatureContentCPJ({
       hull,
       jointNumber,
       currentWeldLayer,
-      "",
+      comment,
       userInfo,
       isCPJSuperUser,
       cpjSignOQEData,
@@ -889,13 +997,18 @@ export default function SignatureContentCPJ({
   };
 
   const validateListOfMics = (micNumbers, micNumberMaterialMap) => {
+    const user = "EQACPJSign";
+
+    const pwd = "LDAP?test1";
 
     //const warnings = JSON.parse(JSON.stringify(warningMessages))
 
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
     const fetchAndCheckMic = micNumber =>
       axios
-        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber)
+        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber, {
+          auth: { username: user, password: pwd }
+        })
         .then(response =>
           checkForError(response, micNumber, micNumberMaterialMap)
         ).catch(e => {
@@ -965,7 +1078,8 @@ export default function SignatureContentCPJ({
     }
   };
 
-  function verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcs, joint) {
+  function verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcs) {
+    debugger
     //go through each tech sheet weld procs and call 
     let welderBadge;
     let welderTechSheet;
@@ -974,9 +1088,7 @@ export default function SignatureContentCPJ({
     //const errors = JSON.parse(JSON.stringify(errorMessages))
 
     //HARDCODED FOR TESTING PURPOSES
-    welderBadge = "070337"; //userInfo.badge;
-    let hullTest = "071";
-    let jointNumberTest = "VNP2-2BMR9";
+    welderBadge = userInfo.badge;
     let isQualified = false
 
     for (let i = 0; i < weldProcs.length; i++) {
@@ -989,13 +1101,13 @@ export default function SignatureContentCPJ({
             welderbadge: welderBadge,
             weldtechniquesheet: welderTechSheet,
             weldrevision: techSheetRev,
-            ship: hullTest,
-            joint: jointNumberTest
+            ship: hull,
+            joint: jointNumber
           }
         ]
       };
 
-      checkTechSheetWelderQual(bodyPayLoadWelder, joint, isQualified);
+      checkTechSheetWelderQual(bodyPayLoadWelder, isQualified);
       if (isQualified) {
         break
       }
@@ -1013,7 +1125,7 @@ export default function SignatureContentCPJ({
     //const errors = JSON.parse(JSON.stringify(errorMessages))
 
     //HARDCODED FOR TESTING PURPOSES
-    welderBadge = "070337"; //userInfo.badge;
+    welderBadge = userInfo.badge;
     let hullTest = "071";
     let jointNumberTest = "VNP2-2BMR9";
 
@@ -1037,8 +1149,8 @@ export default function SignatureContentCPJ({
           welderbadge: welderBadge,
           weldtechniquesheet: welderTechSheet,
           weldrevision: techSheetRev,
-          ship: hullTest,
-          joint: jointNumberTest
+          ship: hull,
+          joint: jointNumber
         }
       ]
     };
@@ -1060,8 +1172,18 @@ export default function SignatureContentCPJ({
 
     const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
 
+    const user = "EQACPJSign";
+
+    const pwd = "LDAP?test1";
+
+
     return axios
-      .get(url)
+      .get(url, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(res => {
         if (res.data.status.status === "Success") {
           //check material type matches and that mic # exists
@@ -1122,13 +1244,22 @@ export default function SignatureContentCPJ({
       });
   };
 
-  function checkTechSheetWelderQual(payload, joint, isQualified) {
+  function checkTechSheetWelderQual(payload, isQualified) {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
+    const user = "EQACPJSign";
+
+    const pwd = "LDAP?test1";
+
     return axios
-      .post(url, payload)
+      .post(url, payload, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(res => {
         if (res.data.status.status === "Success") {
           if (qualified === true) {
@@ -1153,8 +1284,17 @@ export default function SignatureContentCPJ({
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
+    const user = "EQACPJSign";
+
+    const pwd = "LDAP?test1";
+
     return axios
-      .post(url, payload)
+      .post(url, payload, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(res => {
         if (res.data.status.status === "Success") {
           const qualified = res.data.weldqualoutputlist[0].isqualified;
@@ -1258,7 +1398,7 @@ export default function SignatureContentCPJ({
 
         //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
         if (oqe.displayType === "BOOLEAN") {
-          value = dynamicObjectsArray[name];
+          value = document.querySelector(`input[name="${name}"]:checked`).value
 
           console.log("***** Signing RadioButton " + name + " Value =" + value);
 
@@ -1276,6 +1416,14 @@ export default function SignatureContentCPJ({
 
         value ? value : (value = " "); //Value cannot be null when inserted into the table.
         console.log(`Signing ${name}=${value}`);
+
+        if (oqe.oqeRequired === "Y") {
+          if (value === "" || value.trim().length === 0) {
+            //the required oqe value is empty. Create an error
+            errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
+            setSuperuserStop(true)
+          }
+        }
 
         //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
         // For this case we check that the user selected YES in radio option, if so then set condition.
@@ -1306,6 +1454,8 @@ export default function SignatureContentCPJ({
       `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
     );
 
+    let comment = document.getElementById("Comment") ? document.getElementById("Comment").value : "";
+
     const joint = new SignCPJJoint(
       xref,
       xrefSequence,
@@ -1316,7 +1466,7 @@ export default function SignatureContentCPJ({
       hull,
       jointNumber,
       currentWeldLayer,
-      "",
+      comment,
       userInfo,
       isCPJSuperUser,
       cpjSignOQEData,
@@ -1335,21 +1485,6 @@ export default function SignatureContentCPJ({
       setContinueWithErrors,
       signDetails
     );
-
-    // xrefId,
-    // xrefSeq,
-    // signatureType,
-    // routingType,
-    // processType,
-    // condition,
-    // hull,
-    // jointNumber,
-    // comment,
-    // userInfo,
-    // cpjSignOQEData,
-    // cpjFillerData,
-    // allAdminUpdatePendingRecords,
-    // handleSubmit
 
     joint.executeSign();
   };

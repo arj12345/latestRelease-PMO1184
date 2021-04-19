@@ -50,6 +50,7 @@ const useTTStyles = makeStyles(theme => ({
 
 
 const AdminSpeedDial = ({
+  allJSONData,
   xref,
   xrefSequence,
   processType,
@@ -183,6 +184,7 @@ const AdminSpeedDial = ({
       return ({
         icon: (
           < CutChitUI
+            allJSONData={allJSONData}
             xref={xref}
             xrefSequence={xrefSequence}
             processType={processType}
@@ -193,6 +195,7 @@ const AdminSpeedDial = ({
             handleSubmit={handleSubmit}
             info={info}
             comments={comments}
+            cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
             weldProcedures={weldProcedures}
             joint={joint}
             routingsSummary={
@@ -248,6 +251,7 @@ const AdminSpeedDial = ({
         {
           icon: (
             <AdminUpdateUI
+              allJSONData={allJSONData}
               xref={xref}
               xrefSequence={xrefSequence}
               processType={processType}
@@ -257,6 +261,7 @@ const AdminSpeedDial = ({
               handleSubmit={handleSubmit}
               info={info}
               comments={comments}
+              cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
               weldProcedures={weldProcedures}
               jointNumber={jointNumber}
               hull={hull}

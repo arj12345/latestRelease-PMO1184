@@ -12,7 +12,7 @@ const useStyles = makeStyles(theme => ({
   root: {
     flexGrow: 1,
     overflow: "hidden",
-    padding: theme.spacing(0, 3)
+    padding: theme.spacing(0, 1)
   },
   paper: {
     maxWidth: 700,

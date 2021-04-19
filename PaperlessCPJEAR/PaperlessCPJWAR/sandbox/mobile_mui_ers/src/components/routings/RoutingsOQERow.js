@@ -5,7 +5,7 @@ import Grid from "@material-ui/core/Grid";
 import Box from "@material-ui/core/Box";
 
 const RoutingsOQERow = ({ label, labelData, hideIfEmpty }) => {
-  
+
   const BLANK = "--";
 
   const labelDataValue = labelData ? labelData : BLANK;
@@ -23,7 +23,7 @@ const RoutingsOQERow = ({ label, labelData, hideIfEmpty }) => {
           <Grid container direction="row" spacing={2}>
             <RoutingsLabel label={label} />
             <Box p={1}>
-              <Typography style={{ fontSize: "12px" }}>
+              <Typography style={{ fontSize: "12px", wordBreak: "break-all" }}>
                 {labelDataValue}
               </Typography>
             </Box>

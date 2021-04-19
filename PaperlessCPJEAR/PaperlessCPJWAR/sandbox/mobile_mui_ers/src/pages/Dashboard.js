@@ -134,7 +134,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               maxWidth={false}
               style={{ marginRight: "40px" }}
             >
-              <Grid container spacing={3}>
+              <Grid container spacing={1}>
                 <Grid item xs={3}>
                   <>
                     {propsData.ebGatherAllData ? (
@@ -260,6 +260,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
           propsData.extraDetails &&
           propsData.cpjJoint === P2 ? (
             <AdminSpeedDial
+              allJSONData={propsData}
               xref={propsData.xref}
               xrefSequence={propsData.sequence}
               processType={propsData.cpjJoint}

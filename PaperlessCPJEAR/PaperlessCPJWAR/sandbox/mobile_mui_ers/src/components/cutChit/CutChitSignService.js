@@ -3,6 +3,9 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "../../Constants";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
 
+const SingleSignOnUser = "EQACPJSign";
+const SingleSignOnPWD = "LDAP?test1";
+
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
   console.log("Status: " + response.statusText);
@@ -28,10 +31,13 @@ const showResultsERSFormatted = (messageTitle, response) => {
 };
 
 const displayErrors = error => {
-    console.log("Code: " + error.response.status);
-    console.log("Status: " + error.response.statusText);
-    console.log(error.response.data);
+  console.log("Code: " + error.response.status);
+  console.log("Status: " + error.response.statusText);
+  console.log(error.response.data);
 };
+
+const localServerUser = "weblogic";
+const localServerPass = "welcome1";
 
 const getOQEFormattedList = oqes => {
   const cpjSignOQEData = [];
@@ -286,7 +292,7 @@ export default class CutChitSignService {
     this.prevRecords = prevRecords;
     this.openRecords = openRecords;
     this.userInfo = userInfo;
-    this.userID = userInfo.userid;
+    this.userID = userInfo.surname.toUpperCase();
     this.userBadge = userInfo.badge;
     this.userDept = userInfo.departmentnumber;
     this.handleClose = handleClose;
@@ -348,9 +354,16 @@ export default class CutChitSignService {
     console.log("CPJ Cut Chit Payload Stringify" + JSON.stringify(payloadCPJ));
 
     const url = `${MOBILE_ERS_BASE}/cutChit`;
+    const user = "weblogic";
+    const pwd = "welcome1";
 
     axios
-      .post(url, payloadCPJ)
+      .post(url, payloadCPJ, {
+        auth: {
+          username: user,
+          password: pwd
+        }
+      })
       .then(
         response => {
           if (response.data.success) {
@@ -358,9 +371,9 @@ export default class CutChitSignService {
 
             // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.  
             // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
-            if(!this.nextJob.startsWith("COMPL")){
+            if (!this.nextJob.startsWith("COMPL")) {
               this.partialOQESignoff_DXCS();
-            }else{
+            } else {
               this.executeERSCutChit_DXCS();
             }
           }
@@ -419,7 +432,12 @@ export default class CutChitSignService {
     };
     return axios
       // .post(url, payload)
-      .post(url, payload)
+      .post(url, payload, {
+        auth: {
+          username: SingleSignOnUser,
+          password: SingleSignOnPWD
+        }
+      })
       .then(response => {
 
         if (response.data.status.status === "Success") {
@@ -438,13 +456,14 @@ export default class CutChitSignService {
           this.setLoadingAction(false);
         }
       })
-      // .catch(error => {
-      //   displayErrors(error);
-      //   notify(error.toString(), ERROR);
-      //   this.handleClose();
-      //   this.handleSubmit(this.xref);
-      //   this.setLoadingAction(false);
-      // });
+    // .catch(error => {
+    //   debugger
+    //   displayErrors(error);
+    //   notify(error.toString(), ERROR);
+    //   this.handleClose();
+    //   this.handleSubmit(this.xref);
+    //   this.setLoadingAction(false);
+    // });
   }
 
   // Step 3.  
@@ -464,7 +483,12 @@ export default class CutChitSignService {
 
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    axios.put(url, payloadERS).then(
+    axios.put(url, payloadERS, {
+      auth: {
+        username: SingleSignOnUser,
+        password: SingleSignOnPWD
+      }
+    }).then(
       response => {
         console.log(response);
         if (response.data.status.status === "Success") {

@@ -1,12 +1,4 @@
-import {
-  Box,
-  CircularProgress,
-  Container,
-  Divider,
-  Grid,
-  LinearProgress,
-  Typography
-} from "@material-ui/core/";
+import { Box, Container, Divider, Grid, LinearProgress, Typography } from "@material-ui/core/";
 import Button from "@material-ui/core/Button";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
@@ -21,13 +13,15 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import ToggleButton from "@material-ui/lab/ToggleButton";
 import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
 import React, { useState } from "react";
-import RoutingsOQERow from "../routings/RoutingsOQERow";
-import RoutingsSummary from "../routings/RoutingsSummary";
-import CutChitCPJSignatures from "./CutChitCPJSignatures";
+import CommentsSimple from "../comments/CommentsSimple";
 import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
+import RoutingsSummary from "../routings/RoutingsSummary";
+import HistoryPreviousSequencesLight from "../xrefHistory/HistoryPreviousSequencesLight";
+import InformationBySeq from "../xrefHistory/InformationBySeq";
+import CutChitCPJSignatures from "./CutChitCPJSignatures";
 import CutChitHelp from "./CutChitHelp";
 import ReviewAndSubmitCutChit from "./ReviewAndSubmitCutChit";
-import InformationBySeq from "../xrefHistory/InformationBySeq";
+
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -42,6 +36,7 @@ const useStyles = makeStyles(theme => ({
 }));
 
 const CutChitUI = ({
+  allJSONData,
   xref,
   xrefSequence,
   processType,
@@ -52,6 +47,7 @@ const CutChitUI = ({
   handleSubmit,
   info,
   comments,
+  cpjComments,
   weldProcedures,
   joint,
   routingsSummary,
@@ -90,7 +86,6 @@ const CutChitUI = ({
 
     return false;
   };
-
   // alert(userInfo.givenname + " badge:" +userInfo.badge + " id:"+userInfo.userid)
 
   const updateRecordToOpen = rowData => {
@@ -111,7 +106,7 @@ const CutChitUI = ({
       : null;
   };
 
-  const updateRecordToPrev = rowData=> {
+  const updateRecordToPrev = rowData => {
 
     setOpenRecords(
       openRecords.filter(
@@ -189,202 +184,183 @@ const CutChitUI = ({
           </DialogContent>
         </Dialog>
       ) : (
-        <Dialog
-          fullScreen
-          fullWidth={true}
-          maxWidth="xl"
-          open={open}
-          onClose={handleClose}
-          aria-labelledby="form-dialog-title"
-        >
-          {/* alert(userInfo.givenname + " badge:" +userInfo.badge + " id:"+userInfo.userid) */}
-
-          <DialogTitle
-            style={{ font: "18px", color: "#6D80B6" }}
-            id="form-dialog-title"
+          <Dialog
+            fullScreen
+            fullWidth={true}
+            maxWidth="xl"
+            open={open}
+            onClose={handleClose}
+            aria-labelledby="form-dialog-title"
           >
-            <Typography variant="h5" align="center">
-              Welcome {userInfo.givenname} to CUT CHIT
+            {/* alert(userInfo.givenname + " badge:" +userInfo.badge + " id:"+userInfo.userid) */}
+
+            <DialogTitle
+              style={{ font: "18px", color: "#6D80B6" }}
+              id="form-dialog-title"
+            >
+              <Typography variant="h5" align="center">
+                Welcome {userInfo.givenname} to CUT CHIT
             </Typography>
-            <Typography variant="h6" align="center">
-              {xref} Sequence {xrefSequence}
-            </Typography>
-            <Typography variant="h6" align="center">
-              Current Routing: {currentRouting ? currentRouting : nextJob}
-            </Typography>
+              <Typography variant="h6" align="center">
+                {xref} Sequence {xrefSequence}
+              </Typography>
+              <Typography variant="h6" align="center">
+                Current Routing: {currentRouting ? currentRouting : nextJob}
+              </Typography>
 
-            <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
-              <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-                {/* <Typography variant="b1">Minimize Control Area</Typography> */}
-              </ExpansionPanelSummary>
+              <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
+                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+                  {/* <Typography variant="b1">Minimize Control Area</Typography> */}
+                </ExpansionPanelSummary>
 
-              <Container
-                maxWidth="md"
-                style={{
-                  // backgroundColor: "#b2bec3",
-                  // backgroundColor: "#dfe6e9",  //City Lights
-                  paddingTop: "10px",
-                  paddingBottom: "10px",
-                  marginTop: "5px",
-                  borderStyle: "dotted"
-                }}
-              >
-                <Typography variant="h6" align="center">
-                  <ToggleButtonGroup
-                    value={section}
-                    onChange={handleFormat}
-                    aria-label="text formatting"
-                    style={{
-                      // backgroundColor: "#dfe6e9",  //City Lights
-                      // borderStyle: "dotted"
-                      padding: "10px",
-                      marginBottom: "10px"
-                    }}
-                  >
-                    <ToggleButton
-                      value="information"
-                      aria-label="information"
-                      style={{ padding: "5px" }}
+                <Container
+                  maxWidth="md"
+                  style={{
+                    // backgroundColor: "#b2bec3",
+                    // backgroundColor: "#dfe6e9",  //City Lights
+                    paddingTop: "10px",
+                    paddingBottom: "10px",
+                    marginTop: "5px",
+                    borderStyle: "dotted"
+                  }}
+                >
+                  <Typography variant="h6" align="center">
+                    <ToggleButtonGroup
+                      value={section}
+                      onChange={handleFormat}
+                      aria-label="text formatting"
+                      style={{
+                        // backgroundColor: "#dfe6e9",  //City Lights
+                        // borderStyle: "dotted"
+                        padding: "10px",
+                        marginBottom: "10px"
+                      }}
                     >
-                      Information
+                      <ToggleButton
+                        value="information"
+                        aria-label="information"
+                        style={{ padding: "5px" }}
+                      >
+                        Information
                     </ToggleButton>
-                    <ToggleButton
-                      value="comments"
-                      aria-label="comments"
-                      style={{ padding: "5px" }}
-                    >
-                      Comments
+                      <ToggleButton
+                        value="comments"
+                        aria-label="comments"
+                        style={{ padding: "5px" }}
+                      >
+                        Comments
                     </ToggleButton>
-                    <ToggleButton
-                      value="weldProcedures"
-                      aria-label="weldProcedures"
-                      style={{ padding: "5px" }}
-                    >
-                      Weld Procedures
+                      <ToggleButton
+                        value="weldProcedures"
+                        aria-label="weldProcedures"
+                        style={{ padding: "5px" }}
+                      >
+                        Weld Procedures
                     </ToggleButton>
-                    <CutChitHelp />
-                  </ToggleButtonGroup>
-                </Typography>
 
-                <Grid container spacing={3}>
-                  <Grid item xs={6}>
-                    <CustomCPJDropDrown
-                      id={"CC_PROCESS_DD"}
-                      title={"Process"}
-                      dropdownList={processDropDownList}
-                      maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
-                      disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
-                    />
-                  </Grid>
-                  <Grid item xs={6}>
-                    <CustomCPJDropDrown
-                      id={"CC_DEFICIENCY_DD"}
-                      title={"Deficiency"}
-                      dropdownList={deficiencyDropDownList}
-                      maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
-                      disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
-                    />
-                  </Grid>
-                  <Grid item xs={12}>
-                    <CustomCPJDropDrown
-                      id={"CC_CHANGEREASON_DD"}
-                      title={"Enter reason for change"}
-                      dropdownList={changeReasonList}
-                      maxNumberCharacters="40" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
-                      textFieldRows={2}
-                      disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
-                    />
-                  </Grid>
-                </Grid>
-              </Container>
-            </ExpansionPanel>
+                      <HistoryPreviousSequencesLight allJSONData={allJSONData} />
 
-            <DialogActions>
-              <ReviewAndSubmitCutChit
-                xref={xref}
-                xrefSequence={xrefSequence}
-                currentRouting={currentRouting}
-                signatures={signatures}  //Filtered list in order of Signatures in displayed table.
-                routings={routings}
-                prevRecords={prevRecords}
-                openRecords={openRecords}
-                handleClose={handleClose}
-                userInfo={userInfo}
-                handleSubmit={handleSubmit}
-                jointNumber={jointNumber}
-                hull={hull}
-                isJointButtWeld={isJointButtWeld}
-                nextJob={nextJob}
-              />
-              <Button
-                onClick={handleClose}
-                classes={{ root: classes.buttonColor }}
-              >
-                Exit
-              </Button>
-            </DialogActions>
-            <Divider style={{ font: "18px", color: "#6D80B6" }} />
-          </DialogTitle>
-          <Divider style={{ font: "18px", color: "#6D80B6" }} />
+                      <CutChitHelp />
+                    </ToggleButtonGroup>
+                  </Typography>
 
-          <DialogContent className={classes.root}>
-            <Grid container spacing={3}>
-              <Grid item xs={3}>
-                <>
-                  {routingsSummary ? (
-                    <RoutingsSummary routingsSummary={routingsSummary} />
-                  ) : null}
-                </>
-              </Grid>
-              <Grid item xs={9}>
-                <CutChitCPJSignatures
+                  <Grid container spacing={3}>
+                    <Grid item xs={6}>
+                      <CustomCPJDropDrown
+                        id={"CC_PROCESS_DD"}
+                        title={"Process"}
+                        dropdownList={processDropDownList}
+                        maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                        disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                      />
+                    </Grid>
+                    <Grid item xs={6}>
+                      <CustomCPJDropDrown
+                        id={"CC_DEFICIENCY_DD"}
+                        title={"Deficiency"}
+                        dropdownList={deficiencyDropDownList}
+                        maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                        disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                      />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <CustomCPJDropDrown
+                        id={"CC_CHANGEREASON_DD"}
+                        title={"Enter reason for change"}
+                        dropdownList={changeReasonList}
+                        maxNumberCharacters="40" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                        textFieldRows={2}
+                        disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+                      />
+                    </Grid>
+                  </Grid>
+                </Container>
+              </ExpansionPanel>
+
+              <DialogActions>
+                <ReviewAndSubmitCutChit
                   xref={xref}
                   xrefSequence={xrefSequence}
-                  processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
-                  updateRecordToPrev={updateRecordToPrev}
-                  clearUnnecessaryRecords={clearUnnecessaryRecords}
-                  signatures={signatures}
-                  setSignatures={setSignatures}
+                  currentRouting={currentRouting}
+                  signatures={signatures}  //Filtered list in order of Signatures in displayed table.
+                  routings={routings}
+                  prevRecords={prevRecords}
+                  openRecords={openRecords}
+                  handleClose={handleClose}
+                  userInfo={userInfo}
+                  handleSubmit={handleSubmit}
+                  jointNumber={jointNumber}
+                  hull={hull}
+                  isJointButtWeld={isJointButtWeld}
+                  nextJob={nextJob}
                 />
+                <Button
+                  onClick={handleClose}
+                  classes={{ root: classes.buttonColor }}
+                >
+                  Exit
+              </Button>
+              </DialogActions>
+              <Divider style={{ font: "18px", color: "#6D80B6" }} />
+            </DialogTitle>
+            <Divider style={{ font: "18px", color: "#6D80B6" }} />
+
+            <DialogContent className={classes.root}>
+              <Grid container spacing={3}>
+                <Grid item xs={3}>
+                  <>
+                    {routingsSummary ? (
+                      <RoutingsSummary routingsSummary={routingsSummary} />
+                    ) : null}
+                  </>
+                </Grid>
+                <Grid item xs={9}>
+                  <CutChitCPJSignatures
+                    xref={xref}
+                    xrefSequence={xrefSequence}
+                    processType={processType} //Hard coded for now.  Until Enough Data is gathered to determine this, additional DXC services might be needed.
+                    updateRecordToPrev={updateRecordToPrev}
+                    clearUnnecessaryRecords={clearUnnecessaryRecords}
+                    signatures={signatures}
+                    setSignatures={setSignatures}
+                  />
+                </Grid>
               </Grid>
-            </Grid>
 
-            {showSection("information")
-              ? [
-                  <InformationBySeq info={info}/>
+              {showSection("information")
+                ? [
+                  <InformationBySeq key={info} info={info} />
                 ]
-              : null}
+                : null}
 
-            {showSection("comments")
-              ? [
-                  <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
-                    {comments ? `Comments (${comments.length})` : `Comments`}
-                  </DialogContentText>,
-                  <Divider style={{ font: "18px", color: "#6D80B6" }} />,
-                  comments ? (
-                    <Grid container direction="row">
-                      <Box p={1}>
-                        {comments.map((comment, index) => (
-                          <DialogContentText
-                            key={index}
-                            style={{ font: "11px", color: "#000000" }}
-                          >
-                            <li>
-                              {comment.comment} (<b>{comment.name}</b> Seq:{" "}
-                              <b>{comment.sequence}</b> badge:{" "}
-                              <b>{comment.badge}</b> dept:
-                              <b>{comment.dept}</b> date: <b>{comment.date}</b>)
-                            </li>
-                          </DialogContentText>
-                        ))}
-                      </Box>
-                    </Grid>
-                  ) : null
+              {showSection("comments")
+                ? [
+                  <CommentsSimple key={comments} ersComments={comments} cpjComments={cpjComments} />
                 ]
-              : null}
+                : null}
 
-            {showSection("weldProcedures")
-              ? [
+              {showSection("weldProcedures")
+                ? [
                   <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
                     {weldProcedures
                       ? `Weld Procedures (${weldProcedures.length})`
@@ -415,10 +391,10 @@ const CutChitUI = ({
                     </Grid>
                   ) : null
                 ]
-              : null}
-          </DialogContent>
-        </Dialog>
-      )}
+                : null}
+            </DialogContent>
+          </Dialog>
+        )}
     </>
   );
 };

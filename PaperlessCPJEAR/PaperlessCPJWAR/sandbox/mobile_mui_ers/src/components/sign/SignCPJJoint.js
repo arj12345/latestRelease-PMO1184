@@ -161,7 +161,7 @@ export default class SignCPJJoint {
     this.jointNumber = jointNumber;
     this.subRoute = subRoute;
     this.comment = comment;
-    this.userID = userInfo.userid;
+    this.userID = userInfo.surname.toUpperCase();
     this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
     this.cpjSignOQEData = cpjSignOQEData ? cpjSignOQEData : [];
@@ -183,7 +183,7 @@ export default class SignCPJJoint {
 
   executeSign() {
     //if tech sheet required
-
+    debugger
     let techSheetValue = undefined
     let techSheetRevValue = undefined
     let fillerMaterialValue = undefined
@@ -271,7 +271,7 @@ export default class SignCPJJoint {
         badge: this.userBadge,
         routingType: this.routingType,
         subRoute: this.subRoute,
-        comments: this.comment, //Must not exceed 20 characters.
+        comments: this.comment,
         dateTime: null,
         id: null
       },
@@ -293,7 +293,7 @@ export default class SignCPJJoint {
             if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
               const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting);
 
-              finalERSSignOff.sign().then((response)=>{
+              finalERSSignOff.sign().then((response) => {
                 this.openCloseSignDrawer();
                 this.handleSubmit(this.xrefId);
                 notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
@@ -358,7 +358,7 @@ export default class SignCPJJoint {
           notify(res.data.status.description, SUCCESS, 10000);
           //this.getKafkaCode()
         }
-        else{
+        else {
           this.openCloseSignDrawer();
           this.handleSubmit(this.xrefId);
           notify(res.data.status.description, INFORMATION, 20000);

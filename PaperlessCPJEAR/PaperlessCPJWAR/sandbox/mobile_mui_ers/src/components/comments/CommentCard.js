@@ -25,11 +25,15 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const CommentCard = ({sequence, name, badge, dept, date, comment }) => {
+const CommentCard = ({sequence, name, badge, dept, date, comment, processCode, processDescription, deficiencyCode, deficiencyDescription }) => {
   const classes = useStyles();
 
   let badgeLabel = "";
   let department = "";
+  let processCodeLabel = "";
+  let processDescriptionLabel = "";
+  let deficiencyCodeLabel = "";
+  let deficiencyDescriptionLabel = ""
 
   //default color
   let badgeColor = classes.sequenceDefault;
@@ -51,6 +55,22 @@ const CommentCard = ({sequence, name, badge, dept, date, comment }) => {
   if (badge) {
     //If badge is not empty create the label that will show
     badgeLabel = "  Badge: " + badge;
+  }
+
+  if (processCode) {
+    processCodeLabel =  "Process Code: " + processCode;
+  }
+
+  if (processDescription) {
+    processDescriptionLabel = "  Process Description: " + processDescription;
+  }
+
+  if (deficiencyCode) {
+    deficiencyCodeLabel =  "Deficiency Code: " + deficiencyCode;
+  }
+
+  if (deficiencyDescription) {
+    deficiencyDescriptionLabel = "  Deficiency Description: " + deficiencyDescription;
   }
 
   return (
@@ -83,6 +103,16 @@ const CommentCard = ({sequence, name, badge, dept, date, comment }) => {
                 <Grid item>
                   <font className="badgeSG">
                     {badgeLabel}  &nbsp;&nbsp;&nbsp;  {department}
+                  </font>
+                </Grid>
+                <Grid item>
+                  <font className="badgeSG">
+                    {processCodeLabel}  &nbsp;&nbsp;&nbsp;  {processDescriptionLabel}
+                  </font>
+                </Grid>
+                <Grid item>
+                  <font className="badgeSG">
+                    {deficiencyCodeLabel}  &nbsp;&nbsp;&nbsp;  {deficiencyDescriptionLabel}
                   </font>
                 </Grid>
               </Grid>

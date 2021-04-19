@@ -53,8 +53,8 @@ const CutChitCPJActions = ({
     const menuItems = [];
 
     if (rowData.signType === "S" || rowData.signType === "P") {
-      menuItems.push(<MenuItem value={OPEN_VALUE}>OPEN</MenuItem>);
-      menuItems.push(<MenuItem value={PREV_VALUE}>PREV</MenuItem>);
+      menuItems.push(<MenuItem key={OPEN_VALUE} value={OPEN_VALUE}>OPEN</MenuItem>);
+      menuItems.push(<MenuItem key={PREV_VALUE} value={PREV_VALUE}>PREV</MenuItem>);
     }
 
     return (

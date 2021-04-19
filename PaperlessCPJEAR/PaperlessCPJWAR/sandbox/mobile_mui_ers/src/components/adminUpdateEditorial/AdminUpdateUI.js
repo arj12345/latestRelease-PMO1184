@@ -20,6 +20,8 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import AUEditorialHelp from "./AUEditorialHelp";
 import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
 import InformationBySeq from "../xrefHistory/InformationBySeq";
+import CommentsSimple from "../comments/CommentsSimple";
+import HistoryPreviousSequencesLight from "../xrefHistory/HistoryPreviousSequencesLight";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -34,6 +36,7 @@ const useStyles = makeStyles(theme => ({
 }));
 
 const AdminUpdateUI = ({
+  allJSONData,
   xref,
   xrefSequence,
   processType,
@@ -43,6 +46,7 @@ const AdminUpdateUI = ({
   userInfo,
   info,
   comments,
+  cpjComments,
   weldProcedures,
   jointNumber,
   hull
@@ -208,6 +212,8 @@ const AdminUpdateUI = ({
                   >
                     Weld Procedures
                   </ToggleButton>
+                  <HistoryPreviousSequencesLight allJSONData={allJSONData} />
+
                   <AUEditorialHelp />
                 </ToggleButtonGroup>
               </Typography>
@@ -236,7 +242,7 @@ const AdminUpdateUI = ({
                     id={"AUE_CHANGEREASON_DD"}
                     title={"Enter reason for change"}
                     // dropdownList={changeReasonList}
-                    maxNumberCharacters="40" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                    maxNumberCharacters="255" //Changed to 255 characters to match the database  Do not allow this.
                     textFieldRows={2}
                     disableTextField={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
                   />
@@ -283,29 +289,7 @@ const AdminUpdateUI = ({
 
           {showSection("comments")
             ? [
-                <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
-                  {comments ? `Comments (${comments.length})` : `Comments`}
-                </DialogContentText>,
-                <Divider style={{ font: "18px", color: "#6D80B6" }} />,
-                comments ? (
-                  <Grid container direction="row">
-                    <Box p={1}>
-                      {comments.map((comment, index) => (
-                        <DialogContentText
-                          key={index}
-                          style={{ font: "11px", color: "#000000" }}
-                        >
-                          <li>
-                            {comment.comment} (<b>{comment.name}</b> Seq:{" "}
-                            <b>{comment.sequence}</b> badge:{" "}
-                            <b>{comment.badge}</b> dept:
-                            <b>{comment.dept}</b> date: <b>{comment.date}</b>)
-                          </li>
-                        </DialogContentText>
-                      ))}
-                    </Box>
-                  </Grid>
-                ) : null
+              <CommentsSimple key={comments} ersComments={comments} cpjComments={cpjComments} />
               ]
             : null}
 

@@ -35,7 +35,7 @@ const signaturesTableHeader = [
     }
   },
   {
-    title: "User",
+    title: "ES Name",
     field: "username",
   },
   { title: "Date Signed", field: "dateTime" },
@@ -172,6 +172,8 @@ const prepareRows = signaturesMap => {
             badge={signature.signature.badge}
             comments={signature.signature.comments}
             changeNumber={signature.signature.changeNumber}
+            kicked={signature.signature.kicked}
+            adminSignType={signature.signature.adminSignType}
           />
         ),
         signStatus: getSignStatus(signature.signature),

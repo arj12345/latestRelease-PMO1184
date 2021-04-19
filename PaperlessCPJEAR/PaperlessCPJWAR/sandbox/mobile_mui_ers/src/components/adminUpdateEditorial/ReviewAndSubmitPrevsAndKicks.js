@@ -302,6 +302,8 @@ const ReviewAndSubmitPrevsAndKicks = ({
 
       {loadingAction ? (
         <Dialog
+          disableBackdropClick
+          disableEscapeKeyDown
           open={open}
           onClose={handleCloseReviewSubmitPage}
           aria-labelledby="form-dialog-title"

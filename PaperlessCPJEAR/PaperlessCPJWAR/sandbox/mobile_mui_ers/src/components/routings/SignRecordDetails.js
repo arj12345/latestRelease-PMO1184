@@ -34,7 +34,9 @@ const SignRecordDetails = ({
   user,
   badge,
   comments,
-  changeNumber
+  changeNumber,
+  kicked,
+  adminSignType
 }) => {
   const classes = useStyles();
 
@@ -69,10 +71,12 @@ const SignRecordDetails = ({
           <Grid container wrap="nowrap" spacing={2} direction="column">
             <RoutingsOQERow label={"Routing"} labelData={routingType} />
             <RoutingsOQERow label={"Sign Type"} labelData={signType} />
+            <RoutingsOQERow label={"Admin Signed"} labelData={adminSignType} />
             <RoutingsOQERow label={"Sign Date"} labelData={dateTime} />
             <RoutingsOQERow label={"Modified Date"} labelData={formattedModifiedDate} />
-            <RoutingsOQERow label={"User"} labelData={user} />
+            <RoutingsOQERow label={"ES Name"} labelData={user} />
             <RoutingsOQERow label={"Badge"} labelData={badge} />
+            <RoutingsOQERow label={"Kicked"} labelData={kicked} />
             <RoutingsOQERow label={"Comments"} labelData={comments} />
             <RoutingsOQERow label={"PhoneBook"} labelData={ <PhoneBookLinkToOwl/>} />
             {/* <RoutingsOQERow label={"Change Number"} labelData={changeNumber} /> */}

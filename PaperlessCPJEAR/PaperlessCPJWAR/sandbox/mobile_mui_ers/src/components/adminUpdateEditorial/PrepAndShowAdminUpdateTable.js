@@ -21,7 +21,7 @@ const signaturesTableHeader = [
     field: "comments"
   },
   {
-    title: "User",
+    title: "ES Name",
     field: "username"
   },
   {

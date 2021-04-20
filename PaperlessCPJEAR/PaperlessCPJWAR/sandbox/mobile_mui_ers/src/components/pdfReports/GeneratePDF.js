@@ -10,6 +10,7 @@ import { domainToASCII } from "url";
 import { P2_WELDINT_OR_FINAL } from "../../Constants"
 
 function parseAllComments(ersComments, cpjComments) {
+    debugger
     const comments = [];
     parseERSComments(comments, ersComments)
     parseCPJComments(comments, cpjComments)
@@ -22,6 +23,7 @@ function parseAllComments(ersComments, cpjComments) {
         }
     }
     comments.sort(sortFunction)
+    checkForProcessOrDeficiency(comments)
     return comments
 }
 
@@ -57,6 +59,10 @@ function parseCPJComments(comments, cpjComments) {
         const dept = cpjComments[i].department;
         const name = cpjComments[i].username;
         const sequence = cpjComments[i].xrefSeq;
+        const deficiencyCode = cpjComments[i].deficiencyCode;
+        const deficiencyDescription = cpjComments[i].deficiencyDescription;
+        const processCode = cpjComments[i].processCode;
+        const processDescription = cpjComments[i].processDescription;
 
         const newLine = [
             comment,
@@ -64,11 +70,51 @@ function parseCPJComments(comments, cpjComments) {
             badge.trim(),
             date.trim(),
             dept.trim(),
-            name.trim()
+            name.trim(),
+            deficiencyCode,
+            deficiencyDescription,
+            processCode,
+            processDescription
         ];
         comments.push(newLine);
+
+        /*if (deficiencyCode !== undefined && deficiencyCode !== "") {
+            const extraLine = [
+                "",
+                "Deficiency Code: " + deficiencyCode,
+
+            ]
+
+        }*/
     }
 }
+
+function checkForProcessOrDeficiency(comments) {
+    for (let i = 0; i < comments.length; i++) {
+        let spliceModifier = 0
+        if (comments[i][8] !== null && comments[i][8] !== undefined && comments[i][8] !== "") {
+            //processcode
+            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Process Code:", styles: { halign: 'right' } }, comments[i][8]])
+            spliceModifier++
+        }
+        if (comments[i][9] !== null && comments[i][9] !== undefined && comments[i][9] !== "") {
+            //processdescription
+            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Process Description:", styles: { halign: 'right' } }, comments[i][9]])
+            spliceModifier++
+        }
+        if (comments[i][6] !== null && comments[i][6] !== undefined && comments[i][6] !== "") {
+            //deficiencycode
+            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Deficiency Code:", styles: { halign: 'right' } }, comments[i][6]])
+            spliceModifier++
+        }
+        if (comments[i][7] !== null && comments[i][7] !== undefined && comments[i][7] !== "") {
+            //deficiencydescription
+            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Deficiency Description:", styles: { halign: 'right' } }, comments[i][7]])
+            spliceModifier++
+        }
+    }
+}
+
 function parseWeldProcedures(allSeqWeldProcs, sequence) {
     //parse weldProcs into table array
 
@@ -270,6 +316,10 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
             ]
         ]
     });
+    let er1 = headerInfo.drawing
+    if (sequenceInfo.er1 !== "" && sequenceInfo.er1 !== null && sequenceInfo.er1 !== undefined) {
+        er1 = sequenceInfo.er1
+    }
 
     //General Info
     documentProperties.doc.autoTable({
@@ -304,7 +354,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "PARENT PART: " + sequenceInfo.parentPart
             ],
             [
-                "ER 1/LIA 1/DET DWG: " + sequenceInfo.er1,
+                "ER 1/LIA 1/DET DWG: " + er1,
                 "ER/LIA 2: " + sequenceInfo.er2,
                 "ER/LIA 3: " + sequenceInfo.er3,
                 "ER/LIA 4: " + sequenceInfo.er4,
@@ -550,7 +600,7 @@ function createRoutingsSignaturesPage(documentProperties, headerInfo, currentSeq
     documentProperties.doc.autoTable({
         startY: documentProperties.doc.lastAutoTable.finalY + 10,
 
-        head: [["ROUTING", "ST", "STATUS", "COMMENTS", "USER", "BADGE", "DATE SIGNED", "MODIFIED"]],
+        head: [["ROUTING", "ST", "STATUS", "COMMENTS", "ES NAME", "BADGE", "DATE SIGNED", "MODIFIED"]],
         body: signatures
     });
 }
@@ -594,7 +644,7 @@ function addDateAndPageHeader(documentProperties, today, userInfo) {
     //add the page numbering at the top right
     const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     const totalPages = pageInfo.pageNumber;
-    const username = userInfo.givenname + " " + userInfo.surname.toUpperCase()
+    const username = userInfo.givenname + " " + userInfo.surname
     const badgeNumber = userInfo.badge
     for (let i = 0; i < totalPages; i++) {
         documentProperties.doc.setPage(i + 1);

@@ -3,9 +3,6 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "../../Constants";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
 
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
   console.log("Status: " + response.statusText);
@@ -35,9 +32,6 @@ const displayErrors = error => {
   console.log("Status: " + error.response.statusText);
   console.log(error.response.data);
 };
-
-const localServerUser = "weblogic";
-const localServerPass = "welcome1";
 
 const getOQEFormattedList = oqes => {
   const cpjSignOQEData = [];
@@ -354,16 +348,9 @@ export default class CutChitSignService {
     console.log("CPJ Cut Chit Payload Stringify" + JSON.stringify(payloadCPJ));
 
     const url = `${MOBILE_ERS_BASE}/cutChit`;
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     axios
-      .post(url, payloadCPJ, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, payloadCPJ)
       .then(
         response => {
           if (response.data.success) {
@@ -432,12 +419,7 @@ export default class CutChitSignService {
     };
     return axios
       // .post(url, payload)
-      .post(url, payload, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .post(url, payload)
       .then(response => {
 
         if (response.data.status.status === "Success") {
@@ -483,12 +465,7 @@ export default class CutChitSignService {
 
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    axios.put(url, payloadERS, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    }).then(
+    axios.put(url, payloadERS).then(
       response => {
         console.log(response);
         if (response.data.status.status === "Success") {

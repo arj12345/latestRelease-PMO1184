@@ -14,12 +14,6 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
-const localServerUser = "weblogic";
-const localServerPass = "welcome1";
-
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
 export default class CPJJoint {
   constructor(
     xrefId,
@@ -50,12 +44,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getCurrentRouting/${this.xrefId}/${this.currentXrefSeq}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
       })
@@ -70,12 +59,7 @@ export default class CPJJoint {
     // console.log(`Calling ${url}`);
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
 
@@ -106,12 +90,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getOverallData/${this.xrefId}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
       })
@@ -135,12 +114,7 @@ export default class CPJJoint {
         next_job: "FIT"
       };
 
-      const forceJFP2toFITResponse = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      const forceJFP2toFITResponse = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload)
 
       //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
       if (forceJFP2toFITResponse.data.status.status !== "Success") {
@@ -161,12 +135,7 @@ export default class CPJJoint {
     };
 
     const initJointCPJService = await axios
-      .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload)
 
     console.log("Step 1: Initialize Joint CPJ Side")
     console.log(initJointCPJService);
@@ -182,12 +151,7 @@ export default class CPJJoint {
       // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
     };
 
-    const printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    })
+    const printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload)
     console.log("Step 2: PrintCPJCard DXC Service Completed")
     console.log(printCPJCardResponse);
 
@@ -203,12 +167,7 @@ export default class CPJJoint {
       next_job: cpjStatusAndNextJob
     };
 
-    const cpjStatusNextJob = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, statusNextJobPayload, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    })
+    const cpjStatusNextJob = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, statusNextJobPayload)
 
     console.log(`Step 3:  CPJ Status and Next Job set to ${cpjStatusAndNextJob}`)
     console.log(cpjStatusNextJob);
@@ -236,12 +195,7 @@ export default class CPJJoint {
     };
 
     return axios
-      .put(url, payload, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .put(url, payload)
       .then(res => {
         this.showResults(res);
         const responseStatus = res.data.status.status;
@@ -264,12 +218,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getSignatures/${this.xrefId}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
         setAllCPJSignatures(response.data.data);
@@ -283,12 +232,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getRoutingsSummary/${this.xrefId}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         displaySuccessfulResults(response);
         setAllCPJRoutingsSummary(response.data.data);
@@ -352,12 +296,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${updatedSequence}`;
 
     axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url)
       .then(response => {
         // console.log(`ERS Information for sequence ${updatedSequence}`);
         // console.log(response.data);
@@ -388,12 +327,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/rest/ersso/info/${xref}?seq=${updatedSequence}`;
 
     axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url)
       .then(response => {
         // console.log(`ERS Information for sequence ${updatedSequence}`);
         // console.log(response.data);
@@ -416,8 +350,6 @@ export default class CPJJoint {
 
   getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts) {
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
-    //  const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
-
     const arrayOfPromises = weldProcedures.map(weldProcedure =>
       this.addConsumableInsertValidValues(
         weldProcedure.wp_tech_sht.trim(),
@@ -450,12 +382,7 @@ export default class CPJJoint {
     // const url = `${EBDT_BASE}/rest/ersso/info/${this.xrefId}?seq=999`;  //Use this to test a failure
 
     return axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url)
       .then(response => {
         // this.showResults(response);
 
@@ -496,12 +423,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/rest/ersso/weldprocedure/${this.xrefId}?seq=${updatedSequence}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url)
       .then(response => {
         const responseStatus = response.statusText; //If this DXC Service returns status "OK" then it means success.
 
@@ -541,12 +463,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/Mobile_ERS/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         setCPJSignaturesBySeq
           ? setCPJSignaturesBySeq(response.data.data)
@@ -568,12 +485,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/Mobile_ERS/rest/getRoutingsSummary/${this.xrefId}/${updatedSequence}`;
 
     return axios
-      .get(url, {
-        auth: {
-          username: localServerUser,
-          password: localServerPass
-        }
-      })
+      .get(url)
       .then(response => {
         // debugger;
         setRoutingSummaryRecords

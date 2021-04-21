@@ -166,7 +166,23 @@ export default class CPJJoint {
           username: localServerUser,
           password: localServerPass
         }
-      })
+      }).then(
+        response => {
+
+        },
+        error => {
+          if (error.response.data.message) {
+            debugger
+            notify(error.response.data.message, ERROR);
+          }
+          else {
+            notify(error.toString(), ERROR);
+          }
+        }
+      )
+
+
+
 
     console.log("Step 1: Initialize Joint CPJ Side")
     console.log(initJointCPJService);

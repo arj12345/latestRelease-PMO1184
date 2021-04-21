@@ -166,24 +166,8 @@ export default class CPJJoint {
           username: localServerUser,
           password: localServerPass
         }
-      }).then(
-        response => {
-
-        },
-        error => {
-          if (error.response.data.message) {
-            debugger
-            notify(error.response.data.message, ERROR);
-          }
-          else {
-            notify(error.toString(), ERROR);
-          }
-        }
-      )
-
-
-
-
+      }).catch(e => {throw new Error(e.response.data.message)});  //Important to catch the correct message from 500 error that will get thrown from service side code.
+      
     console.log("Step 1: Initialize Joint CPJ Side")
     console.log(initJointCPJService);
 

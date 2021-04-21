@@ -96,7 +96,6 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
       weldProcedureValidation2 = getWeldProcedureValue(weldProcedures[i], weldProcedureName2)
       weldProcedureCheck2 = false
     }
-    debugger
     //if selectedOnly check the values that indication selection
     //if not selected will be undefined and the check will procede
     if (selected === undefined) {
@@ -188,7 +187,6 @@ export default class SignCPJJoint {
 
   executeSign() {
     //if tech sheet required
-    debugger
     let techSheetValue = undefined
     let techSheetRevValue = undefined
     let fillerMaterialValue = undefined
@@ -220,10 +218,9 @@ export default class SignCPJJoint {
     //This check is only required when the Joint is a Butt Weld
     if (this.isJointButtWeld) {
       console.log("This is a butt weld")
+
       //Now get a list of FILLER TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
-      const userEnteredFillerTypes = this.getFillerTypeOQEs(
-        this.cpjSignOQEData
-      );
+      const userEnteredFillerTypes = this.getFillerTypeOQEs(this.cpjSignOQEData);
 
       console.log("User Entered FILLER MAT TYPES: " + userEnteredFillerTypes);
 
@@ -233,28 +230,29 @@ export default class SignCPJJoint {
           this.weldProcedures,
           userEnteredFillerTypes
         );
-      } //else {
-      //Valid P2 Butt Weld Joint but the routing does not have any FILLER MATERIAL TYPE OQES to validate against.
-      // Still need to sign this routing.
-      //this.executeSignValidated();
-      //}
-    }
-    //else {
-    //Regular sign without extra validation for Consumable Insert
-    //this.executeSignValidated();
-    //}
-
-    console.log("ERRORS CURRENT " + this.errorMessages.current.length)
-    console.log("WARNINGS CURRENT " + this.warningMessages.current.length)
-
-    if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-      this.setOpenOverride(true)
+      } else {
+        //Valid P2 Butt Weld Joint but the routing does not have any FILLER MATERIAL TYPE OQES to validate against.
+        // Still need to sign this routing.
+        if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
+          this.setOpenOverride(true)
+        }
+        else {
+          this.executeSignValidated();
+        }
+      }
     }
     else {
-      this.executeSignValidated();
+      //Regular sign without extra validation for Consumable Insert
+      console.log("ERRORS CURRENT " + this.errorMessages.current.length)
+      console.log("WARNINGS CURRENT " + this.warningMessages.current.length)
+
+      if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
+        this.setOpenOverride(true)
+      }
+      else {
+        this.executeSignValidated();
+      }
     }
-
-
   }
 
 
@@ -467,19 +465,17 @@ export default class SignCPJJoint {
       console.log(cpjSignOQEData);
 
       cpjSignOQEData.map(oqeRecord => {
-        if (oqeRecord.id.name === "FILLER_MATERIAL_TYPE") {
+        if (oqeRecord.id.name === "INSERT_MATERIAL_TYPE") {
           console.log(oqeRecord.value), listOfFillerTypes.push(oqeRecord.value);
         }
       });
     }
-
     return listOfFillerTypes;
   }
 
   getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts) {
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
     //  const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
-
     const arrayOfPromises = weldProcedures.map(weldProcedure =>
       this.addConsumableInsertValidValues(
         weldProcedure.wp_tech_sht.trim(),
@@ -487,7 +483,6 @@ export default class SignCPJJoint {
         validConsumableInserts
       )
     );
-
     //Promise.all takes an array of promises as input, and then returns a single Promise as output.
     //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
     return Promise.all(arrayOfPromises)
@@ -544,18 +539,26 @@ export default class SignCPJJoint {
     if (weldProcedures) {
 
       //For all the available Weld Procedures we need to validate OQE entry against only the selected ones.  Either "S" or "M" for manual weld proc addition. 
-      const onlySelectedWeldProcedures = weldProcedures.filter(weldProcedure => (weldProcedure.wp_selected === "S" || weldProcedure.wp_selected === "M"))
+      const onlySelectedWeldProcedures = weldProcedures;
+      // const onlySelectedWeldProcedures = weldProcedures.filter(weldProcedure => (weldProcedure.wp_selected === "S" || weldProcedure.wp_selected === "M"))
 
       console.log("Number of Original Weld Procedures: " + weldProcedures.length);
       console.log("Number of Selected or Manual Weld Procedures to check: " + onlySelectedWeldProcedures.length);
-
       if (onlySelectedWeldProcedures.length) {
         this.getAllWeldProcInsertTypes(onlySelectedWeldProcedures, validConsumableInserts)
-          .then(() =>
+          .then(() => {
             this.checkUserFillerEntriesAndExecute(
               validConsumableInserts,
               userEnteredFillerTypes
             )
+
+            if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
+              this.setOpenOverride(true)
+            }
+            else {
+              this.executeSignValidated();
+            }
+          }
           )
           .catch(e => {
             console.log(e);
@@ -595,9 +598,8 @@ export default class SignCPJJoint {
       //Finally execute the regular sign service if all validation has passed.
       //this.executeSignValidated();
     } else {
-      this.errorMessages.current.push(
-        `Invalid Consumable Insert Type: ${listOfInvalidEntries}  ---------------  Valid Insert Types: ${validConsumableInserts}`
-      );
+      this.errorMessages.current.push(`Insert Material Type ${listOfInvalidEntries} entered is invalid`);
+      this.errorMessages.current.push(`Valid Insert Material Types: ${validConsumableInserts}`);
     }
   }
 

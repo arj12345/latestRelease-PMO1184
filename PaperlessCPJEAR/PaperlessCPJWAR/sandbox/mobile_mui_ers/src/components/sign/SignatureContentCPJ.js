@@ -878,7 +878,7 @@ export default function SignatureContentCPJ({
       //setErrorMessages(errors)
     }
     else if(currentRouting === "ROOT NDT"){
-      testFunction(userInfo, weldProcedures)
+      verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)
     }
     else if(currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED"){//VERIFY WITH VICTOR IF THIS IS CORRECT
       let moreWeldingRequired = "";
@@ -1096,7 +1096,7 @@ export default function SignatureContentCPJ({
     }
   };
 
-  function verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcs) {
+  const verifyWeldQualsForAllSelectableTechSheets = (userInfo, weldProcs) =>{
     debugger
     //go through each tech sheet weld procs and call 
     let welderBadge;
@@ -1262,7 +1262,7 @@ export default function SignatureContentCPJ({
       });
   };
 
-  function checkTechSheetWelderQual(payload, isQualified) {
+  const checkTechSheetWelderQual = (payload, isQualified) =>{
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";

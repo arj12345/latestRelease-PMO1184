@@ -279,9 +279,7 @@ const AdminSpeedDial = ({
   }
 
   function getInitializeJoint() {
-    if (
-      cpjStatus === INITIAL_CPJ_ROUTING
-      && currentRoutingCPJ === INITIAL_CPJ_ROUTING) {
+    if (cpjStatus === INITIAL_CPJ_ROUTING) {
       return (
         { icon: <DeviceHub />, name: "Initialize Joint", operation: INIT_JOINT_KEY }
       )

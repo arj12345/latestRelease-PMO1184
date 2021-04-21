@@ -657,6 +657,7 @@ export default function SignatureContentCPJ({
 
     let specialCondition = "NONE";
     let signDetails = "Regular"
+    let refitWeldQualValidationsNeeded = false;
 
     let comment = document.getElementById("Comment").value
 
@@ -840,7 +841,7 @@ export default function SignatureContentCPJ({
       else if (isRefit === "Yes") {
         if (newMaterialMemb1 === "No") {
           signDetails = "Refit Not New Material"
-          verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)
+          refitWeldQualValidationsNeeded = true;
           if (vtMember1 === "No") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 1 must be performed before signing")
@@ -848,7 +849,7 @@ export default function SignatureContentCPJ({
         }
         if (newMaterialMemb2 === "No") {
           signDetails = "Refit Not New Material"
-          verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)
+          refitWeldQualValidationsNeeded = true;
           if (vtMember2 === "No") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 2 must be performed before signing")
@@ -877,24 +878,31 @@ export default function SignatureContentCPJ({
       }
       //setErrorMessages(errors)
     }
-    else if(currentRouting === "ROOT NDT"){
-      verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)
-    }
-    else if(currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED"){//VERIFY WITH VICTOR IF THIS IS CORRECT
-      let moreWeldingRequired = "";
+    // else if(currentRouting === "ROOT NDT"){
+    //   await verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)//.then((isQualified) => 
+    //   // {
+    //   //   console.log("IS QUALIFIED AFTER METHOD")
+    //   //   console.log(isQualified)
+    //   //   if (isQualified === false) {
+    //   //     console.log("STEPPED IN TO FALSE IF")
+    //   //     errorMessages.current.push("This welder is not qualified for any of the technique sheets from the given weld procedures.")
+    //   // }})
+    // }
+    // else if(currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED"){//VERIFY WITH VICTOR IF THIS IS CORRECT
+    //   let moreWeldingRequired = "";
 
-      let oqe
+    //   let oqe
 
-      for (oqe of cpjSignOQEData) {
-        if (oqe.id.name === "WELDING_REQUIRED") {
-          moreWeldingRequired = oqe.value;
-        }
-      }
+    //   for (oqe of cpjSignOQEData) {
+    //     if (oqe.id.name === "WELDING_REQUIRED") {
+    //       moreWeldingRequired = oqe.value;
+    //     }
+    //   }
 
-      if(moreWeldingRequired === "Yes"){
-        verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)
-      }
-    }
+    //   if(moreWeldingRequired === "Yes"){
+    //     verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)
+    //   }
+    // }
 
     if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")
@@ -1009,6 +1017,32 @@ export default function SignatureContentCPJ({
         }
       }
     }
+    else if(currentRouting === "ROOT NDT" || currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED" || currentRouting === "REFIT"){
+      if(currentRouting === "ROOT NDT"){
+        verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+      }
+      else if(currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED"){//VERIFY WITH VICTOR IF THIS IS CORRECT
+        let moreWeldingRequired = "";
+  
+        let oqe
+  
+        for (oqe of cpjSignOQEData) {
+          if (oqe.id.name === "WELDING_REQUIRED") {
+            moreWeldingRequired = oqe.value;
+          }
+        }
+  
+        if(moreWeldingRequired === "Yes"){
+          verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+        }
+        else{
+          joint.executeSign();
+        }
+      }
+      else if (currentRouting === "REFIT" && refitWeldQualValidationsNeeded === true){
+        verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+      }
+    }
     else {
       joint.executeSign();
     }
@@ -1096,43 +1130,31 @@ export default function SignatureContentCPJ({
     }
   };
 
-  const verifyWeldQualsForAllSelectableTechSheets = (userInfo, weldProcs) =>{
+  const verifyWeldQualsForAllSelectableTechSheets = async (userInfo, weldProcs, joint) =>{
     debugger
-    //go through each tech sheet weld procs and call 
-    let welderBadge;
-    let welderTechSheet;
-    let techSheetRev;
 
-    //const errors = JSON.parse(JSON.stringify(errorMessages))
+    let isQualifiedArray = await weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 
-    //HARDCODED FOR TESTING PURPOSES
-    welderBadge = userInfo.badge;
-    let isQualified = false
+    await checkWeldQualArray(isQualifiedArray).then(
+      joint.executeSign()
+    )
 
-    for (let i = 0; i < weldProcs.length; i++) {
-      welderTechSheet = weldProcs[i].wp_tech_sht
-      techSheetRev = weldProcs[i].wp_revision
+  }
 
-      const bodyPayLoadWelder = {
-        weldqualinputlist: [
-          {
-            welderbadge: welderBadge,
-            weldtechniquesheet: welderTechSheet,
-            weldrevision: techSheetRev,
-            ship: hull,
-            joint: jointNumber
-          }
-        ]
-      };
-
-      checkTechSheetWelderQual(bodyPayLoadWelder, isQualified);
-      if (isQualified) {
-        break
+  const checkWeldQualArray = (isQualifiedArray) =>{
+    let isQualified = false;
+    for(let i = 0; i < isQualifiedArray.length; i++){
+      if(isQualifiedArray[i] === true){
+        isQualified = true;
+        return Promise.resolve()
       }
     }
+
     if (!isQualified) {
       errorMessages.current.push("This welder is not qualified for any of the technique sheets from the given weld procedures.")
     }
+
+    return Promise.resolve()
   }
 
   const verifyWeldQuals = (userInfo, cpjSignOQEData, joint) => {
@@ -1262,7 +1284,28 @@ export default function SignatureContentCPJ({
       });
   };
 
-  const checkTechSheetWelderQual = (payload, isQualified) =>{
+  const checkTechSheetWelderQual = (userInfo, weldProc) =>{
+    let welderBadge;
+    let welderTechSheet;
+    let techSheetRev;
+
+    welderBadge = userInfo.badge;
+
+    welderTechSheet = weldProc.wp_tech_sht
+    techSheetRev = weldProc.wp_revision
+
+      const bodyPayLoadWelder = {
+        weldqualinputlist: [
+          {
+            welderbadge: welderBadge,
+            weldtechniquesheet: welderTechSheet,
+            weldrevision: techSheetRev,
+            ship: hull,
+            joint: jointNumber
+          }
+        ]
+      };
+
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
@@ -1272,7 +1315,7 @@ export default function SignatureContentCPJ({
     const pwd = "LDAP?test1";
 
     return axios
-      .post(url, payload, {
+      .post(url, bodyPayLoadWelder, {
         auth: {
           username: user,
           password: pwd
@@ -1281,19 +1324,20 @@ export default function SignatureContentCPJ({
       .then(res => {
         if (res.data.status.status === "Success") {
           if (qualified === true) {
-            isQualified = true
+            return Promise.resolve(true)
           }
           else if (qualified === false) {
-            isQualified = false
+            return Promise.resolve(false)
           }
         }
         else if (res.data.status.status === "Failed") {
-
+          return Promise.resolve(false)
         }
       })
       .catch(e => {
         notify(error.toString(), ERROR);
         console.log(e);
+        return Promise.resolve(false)
       });
   }
 

@@ -39,18 +39,26 @@ function checkLeadTrade(leadTrade) {
     return check
 }
 
+function checkIC2ForOPTO(ic2) {
+    let check = false
+    if (ic2 === "OPTO") {
+        check = true
+    }
+    return check
+}
+
 export default function checkP2JointExceptions(json) {
-    // debugger
     let ic1 = json.Info.ic1
     if (ic1.trim() === "P2") {
         if (checkIfJointNumberEndsWithE(json.jointNum.trim())
             || checkLeadTrade(json.Info.leadTrade.trim())
-            || checkNDTForVT(json.Info)) {
+            || checkNDTForVT(json.Info)
+            || checkIC2ForOPTO(json.Info.ic2.trim())) {
             ic1 = "Other"
         }
     }
-    else{
-        ic1 ="Other"
+    else {
+        ic1 = "Other"
     }
 
     return ic1

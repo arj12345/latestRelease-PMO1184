@@ -840,7 +840,7 @@ export default function SignatureContentCPJ({
       else if (isRefit === "Yes") {
         if (newMaterialMemb1 === "No") {
           signDetails = "Refit Not New Material"
-          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures)
+          verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)
           if (vtMember1 === "No") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 1 must be performed before signing")
@@ -848,7 +848,7 @@ export default function SignatureContentCPJ({
         }
         if (newMaterialMemb2 === "No") {
           signDetails = "Refit Not New Material"
-          verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcedures)
+          verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)
           if (vtMember2 === "No") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 2 must be performed before signing")
@@ -876,6 +876,24 @@ export default function SignatureContentCPJ({
         }
       }
       //setErrorMessages(errors)
+    }
+    else if(currentRouting === "ROOT NDT"){
+      testFunction(userInfo, weldProcedures)
+    }
+    else if(currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED"){//VERIFY WITH VICTOR IF THIS IS CORRECT
+      let moreWeldingRequired = "";
+
+      let oqe
+
+      for (oqe of cpjSignOQEData) {
+        if (oqe.id.name === "WELDING_REQUIRED") {
+          moreWeldingRequired = oqe.value;
+        }
+      }
+
+      if(moreWeldingRequired === "Yes"){
+        verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)
+      }
     }
 
     if (signatureType === "Partial" && comment.trim() === "") {
@@ -1078,7 +1096,7 @@ export default function SignatureContentCPJ({
     }
   };
 
-  function verifyRefitNotNewMaterialWeldQuals(userInfo, weldProcs) {
+  function verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcs) {
     debugger
     //go through each tech sheet weld procs and call 
     let welderBadge;

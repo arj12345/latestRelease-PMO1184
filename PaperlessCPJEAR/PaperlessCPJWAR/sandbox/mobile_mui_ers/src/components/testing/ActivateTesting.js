@@ -157,8 +157,8 @@ const ActivateTesting = () => {
     // weldtechsheet: "S34A23",
     // weldtechsheet: "S01J01",
     // weldrev: "I"
-    weldtechsheet: "NE1A01",
-    weldrev: "F"
+    weldtechsheet: "S34A21",
+    weldrev: "H"
     // organization: "EB"
   };
 

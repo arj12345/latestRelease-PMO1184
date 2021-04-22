@@ -171,7 +171,7 @@ export default function SignatureContentCPJ_AU({
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
       ? []
-      : ["FILLER_MIC", "FILLER_MATERIAL_TYPE", "FILLER_MATERIAL_SIZE"]
+      : ["FILLER_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
   ); //If this is a butt weld then we need to hide or filter out these routings for P2
 
   const getAllPendingPrevs = () => {
@@ -442,7 +442,9 @@ export default function SignatureContentCPJ_AU({
           <Grid container item xs={12} spacing={1}>
             {getCommentField()}
             {cpjRequiredOQEs.map((oqe, index) =>
-              !oqe.oqe.startsWith("KICKREASON") ? (
+              !oqe.oqe.startsWith("KICKREASON") &&
+              ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
+                isJointButtWeld)  ? (
                 <Grid key={index} item xs={12}>
                   {oqeFieldMap(oqe, index)}
                 </Grid>

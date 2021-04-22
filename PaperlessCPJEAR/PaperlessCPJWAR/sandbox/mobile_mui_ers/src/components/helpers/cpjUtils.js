@@ -16,6 +16,16 @@ export const convertUTCDateToLocalDate = date => {
   return localDate.toLocaleString();
 };
 
+export const getDistinctList = (entireList) => {
+
+  if (!entireList) {
+    return ""
+  }
+  else {
+    return [...new Set(entireList)]
+  }
+}
+
 export const getWeldLayer = signature => {
   let weldLayerName = "";
 

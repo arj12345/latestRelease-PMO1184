@@ -1,9 +1,9 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS, INFORMATION } from "../alerts/notifier";
-import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, P2_WELDROOT } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
-
+import { getDistinctList } from "../helpers/cpjUtils";
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -215,23 +215,27 @@ export default class SignCPJJoint {
     }
 
 
-    //This check is only required when the Joint is a Butt Weld
+    //This check is only required when the Joint is a Butt Weld.  Will Execute the Consumbale Insert Type and Insert Size checks on OQEs that match
     if (this.isJointButtWeld) {
-      console.log("This is a butt weld")
 
-      //Now get a list of FILLER TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
-      const userEnteredFillerTypes = this.getFillerTypeOQEs(this.cpjSignOQEData);
+      //Now get a list of INSERT MATERIAL TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
+      const userEnteredInsertTypes = this.getInsertMaterialTypeOQEs(this.cpjSignOQEData);
 
-      console.log("User Entered FILLER MAT TYPES: " + userEnteredFillerTypes);
+      //Now get a list of INSERT MATERIAL TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
+      const userEnteredInsertSizes = this.getInsertSizeOQEs(this.cpjSignOQEData);
 
-      if (userEnteredFillerTypes.length > 0) {
+      console.log("User Entered INSERT MAT TYPES: " + userEnteredInsertTypes);
+      console.log("User Entered INSERT SIZES: " + userEnteredInsertSizes);
+
+      if (userEnteredInsertTypes.length > 0 || userEnteredInsertSizes.length > 0) {
         //For Consumable Insert Check the Joint needs to be a butt weld or "WB".  For now we need to check on Joint Design equal to PN-1A
         this.validateConsumableInsertAndExecute(
           this.weldProcedures,
-          userEnteredFillerTypes
+          userEnteredInsertTypes,
+          userEnteredInsertSizes
         );
       } else {
-        //Valid P2 Butt Weld Joint but the routing does not have any FILLER MATERIAL TYPE OQES to validate against.
+        //Valid P2 Butt Weld Joint but the routing does not have any INSERT MATERIAL TYPE OR SIZE OQES to validate against.
         // Still need to sign this routing.
         if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
           this.setOpenOverride(true)
@@ -242,7 +246,7 @@ export default class SignCPJJoint {
       }
     }
     else {
-      //Regular sign without extra validation for Consumable Insert
+      //Regular sign without extra validation for Consumable Insert Type and Size
       console.log("ERRORS CURRENT " + this.errorMessages.current.length)
       console.log("WARNINGS CURRENT " + this.warningMessages.current.length)
 
@@ -456,31 +460,50 @@ export default class SignCPJJoint {
 
 
   //This function is meant to help with the Consumable Insert Validation Check on Insert Type validation.
-  //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all FILLER_MATERIAL_TYPE and values
+  //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all INSERT_MATERIAL_TYPE and values
   //entered in by the user.  This list will then be validated before signing is allowed.
-  getFillerTypeOQEs(cpjSignOQEData) {
-    const listOfFillerTypes = [];
+  getInsertMaterialTypeOQEs(cpjSignOQEData) {
+    const listOfMaterialTypes = [];
 
     if (cpjSignOQEData) {
       console.log(cpjSignOQEData);
 
       cpjSignOQEData.map(oqeRecord => {
         if (oqeRecord.id.name === "INSERT_MATERIAL_TYPE") {
-          console.log(oqeRecord.value), listOfFillerTypes.push(oqeRecord.value);
+          console.log(oqeRecord.value), listOfMaterialTypes.push(oqeRecord.value);
         }
       });
     }
-    return listOfFillerTypes;
+    return listOfMaterialTypes;
   }
 
-  getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts) {
+  //This function is meant to help with the Consumable Insert Validation Check on Insert Size validation.
+  //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all INSERT_SIZE and values
+  //entered in by the user.  This list will then be validated before signing is allowed.
+  getInsertSizeOQEs(cpjSignOQEData) {
+    const listOfInsertSizes = [];
+
+    if (cpjSignOQEData) {
+      console.log(cpjSignOQEData);
+
+      cpjSignOQEData.map(oqeRecord => {
+        if (oqeRecord.id.name === "INSERT_SIZE") {
+          console.log(oqeRecord.value), listOfInsertSizes.push(oqeRecord.value);
+        }
+      });
+    }
+    return listOfInsertSizes;
+  }
+
+  getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts, validInsertSizes) {
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
     //  const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
     const arrayOfPromises = weldProcedures.map(weldProcedure =>
       this.addConsumableInsertValidValues(
         weldProcedure.wp_tech_sht.trim(),
         weldProcedure.wp_revision.trim(),
-        validConsumableInserts
+        validConsumableInserts,
+        validInsertSizes
       )
     );
     //Promise.all takes an array of promises as input, and then returns a single Promise as output.
@@ -498,7 +521,8 @@ export default class SignCPJJoint {
   addConsumableInsertValidValues(
     weldtechsheet,
     weldrev,
-    validConsumableInserts
+    validConsumableInserts,
+    validInsertSizes
   ) {
     const body = {
       weldtechsheet: weldtechsheet,
@@ -520,11 +544,13 @@ export default class SignCPJJoint {
         console.log(response.data.eb7hel3tabledata);
 
         if (response.data.eb7hel3tabledata) {
-          response.data.eb7hel3tabledata.map((eb7hWeldRecord, index) =>
-            // console.log("Insert Type:" + eb7hWeldRecord.inserttype),
-            validConsumableInserts.push(
-              eb7hWeldRecord.inserttype ? eb7hWeldRecord.inserttype.trim() : ""
-            )
+          response.data.eb7hel3tabledata.map((eb7hWeldRecord, index) => {
+
+            console.log("Insert Material Type:" + eb7hWeldRecord.inserttype)
+            console.log("Insert Size:" + eb7hWeldRecord.insertsize)
+            validConsumableInserts.push(eb7hWeldRecord.inserttype ? eb7hWeldRecord.inserttype.trim() : "")
+            validInsertSizes.push(eb7hWeldRecord.insertsize ? eb7hWeldRecord.insertsize.trim() : "")
+          }
           );
         }
       })
@@ -533,23 +559,31 @@ export default class SignCPJJoint {
       });
   }
 
-  validateConsumableInsertAndExecute(weldProcedures, userEnteredFillerTypes) {
-    const validConsumableInserts = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert types.
+  validateConsumableInsertAndExecute(weldProcedures, userEnteredFillerTypes, userEnteredInsertSizes) {
+    const validInsertMaterialTypes = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert types.
+    const validInsertSizes = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert sizes.
 
     if (weldProcedures) {
-
-      //For all the available Weld Procedures we need to validate OQE entry against only the selected ones.  Either "S" or "M" for manual weld proc addition. 
-      const onlySelectedWeldProcedures = weldProcedures;
-      // const onlySelectedWeldProcedures = weldProcedures.filter(weldProcedure => (weldProcedure.wp_selected === "S" || weldProcedure.wp_selected === "M"))
-
+      let weldProceduresToUse = weldProcedures;  //Default to all available Weld Procs and use for FIT routing validation.
+      
+      //For WELD ROOT routing we need to validate OQE entry against only the selected ones.  Either "S" or "M" for manual weld proc addition. 
+      if (this.routingType === P2_WELDROOT) {
+        weldProceduresToUse = weldProcedures.filter(weldProcedure => (weldProcedure.wp_selected === "S" || weldProcedure.wp_selected === "M"))
+      }
       console.log("Number of Original Weld Procedures: " + weldProcedures.length);
-      console.log("Number of Selected or Manual Weld Procedures to check: " + onlySelectedWeldProcedures.length);
-      if (onlySelectedWeldProcedures.length) {
-        this.getAllWeldProcInsertTypes(onlySelectedWeldProcedures, validConsumableInserts)
+      console.log("Number of Selected or Manual Weld Procedures to check: " + weldProceduresToUse.length);
+
+      if (weldProceduresToUse.length) {
+        this.getAllWeldProcInsertTypes(weldProceduresToUse, validInsertMaterialTypes, validInsertSizes)
           .then(() => {
-            this.checkUserFillerEntriesAndExecute(
-              validConsumableInserts,
+            this.checkUserInsertMaterialTypeForErrors(
+              validInsertMaterialTypes,
               userEnteredFillerTypes
+            )
+
+            this.checkUserInsertSizeForErrors(
+              validInsertSizes,
+              userEnteredInsertSizes
             )
 
             if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
@@ -564,14 +598,15 @@ export default class SignCPJJoint {
             console.log(e);
           });
       } else {
-        console.log("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
-        this.errorMessages.current.push("Zero Weld Procedures selected to validate Material Type Inserts.  Signoff not allowed.")
+        this.errorMessages.current.push("Zero Weld Procedures to validated against.")
+        if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
+          this.setOpenOverride(true)
+        }
       }
     }
-    //this.setErrorMessages(errors)
   }
 
-  checkUserFillerEntriesAndExecute(
+  checkUserInsertMaterialTypeForErrors(
     validConsumableInserts,
     userEnteredFillerTypes
   ) {
@@ -599,7 +634,40 @@ export default class SignCPJJoint {
       //this.executeSignValidated();
     } else {
       this.errorMessages.current.push(`Insert Material Type ${listOfInvalidEntries} entered is invalid`);
-      this.errorMessages.current.push(`Valid Insert Material Types: ${validConsumableInserts}`);
+      const distinctMaterialInsertTypes = getDistinctList(validConsumableInserts)
+      this.errorMessages.current.push(`Valid Insert Material Types: ${distinctMaterialInsertTypes.toString()}`);
+    }
+  }
+
+  checkUserInsertSizeForErrors(
+    validInsertSizes,
+    userEnteredInsertSizes
+  ) {
+    let allowExecuteFlag = true;
+    const listOfInvalidEntries = [];
+
+    if (userEnteredInsertSizes) {
+      // console.log(userEnteredFillerTypes);
+      // console.log(validConsumableInserts);
+
+      userEnteredInsertSizes.map(userInsertSize => {
+        if (validInsertSizes.includes(userInsertSize)) {
+          console.log("Match found for " + userInsertSize);
+        } else {
+          console.log("No Match found for " + userInsertSize);
+          listOfInvalidEntries.push(userInsertSize);
+          allowExecuteFlag = false; //If any of the user entries for FILLER does not validate against the list of insertTypes returned by the service then do not allow user to sign.
+        }
+      });
+    }
+
+    if (allowExecuteFlag) {
+      //Finally execute the regular sign service if all validation has passed.
+      //this.executeSignValidated();
+    } else {
+      this.errorMessages.current.push(`Insert Material Size ${listOfInvalidEntries} entered is invalid`);
+      const distinctInsertSizes = getDistinctList(validInsertSizes)
+      this.errorMessages.current.push(`Valid Insert Sizes: ${distinctInsertSizes.toString()}`);
     }
   }
 
@@ -607,4 +675,6 @@ export default class SignCPJJoint {
     console.log("Show results from service call");
     console.log(response.data);
   }
+
+
 }

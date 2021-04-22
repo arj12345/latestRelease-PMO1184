@@ -169,7 +169,7 @@ export default function SignatureContentCPJ({
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
       ? []
-      : ["FILLER_MIC", "FILLER_MATERIAL_TYPE", "FILLER_MATERIAL_SIZE"]
+      : ["FILLER_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
   ); //If this is a butt weld then we need to hide or filter out these routings for P2
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
@@ -703,7 +703,7 @@ export default function SignatureContentCPJ({
         if (oqe.oqeRequired === "Y") {
           if (value === "" || value.trim().length === 0) {
             //the required oqe value is empty. Create an error
-            debugger
+            // debugger
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
             setSuperuserStop(true)
           }
@@ -1131,7 +1131,7 @@ export default function SignatureContentCPJ({
   };
 
   const verifyWeldQualsForAllSelectableTechSheets = async (userInfo, weldProcs, joint) =>{
-    debugger
+    // debugger
 
     let isQualifiedArray = await weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 

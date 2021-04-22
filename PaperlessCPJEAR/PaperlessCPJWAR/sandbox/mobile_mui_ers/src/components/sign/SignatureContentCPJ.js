@@ -991,28 +991,29 @@ export default function SignatureContentCPJ({
         }
       }
     }
-    else if(currentRouting === "ROOT NDT" || currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED" || currentRouting === "REFIT"){
+    //|| currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED" 
+    else if(currentRouting === "ROOT NDT" || currentRouting === "REFIT"){
       if(currentRouting === "ROOT NDT"){
         verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
       }
-      else if(currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED"){//VERIFY WITH VICTOR IF THIS IS CORRECT
-        let moreWeldingRequired = "";
+      // else if(currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED"){//VERIFY WITH VICTOR IF THIS IS CORRECT
+      //   let moreWeldingRequired = "";
   
-        let oqe
+      //   let oqe
   
-        for (oqe of cpjSignOQEData) {
-          if (oqe.id.name === "WELDING_REQUIRED") {
-            moreWeldingRequired = oqe.value;
-          }
-        }
+      //   for (oqe of cpjSignOQEData) {
+      //     if (oqe.id.name === "WELDING_REQUIRED") {
+      //       moreWeldingRequired = oqe.value;
+      //     }
+      //   }
   
-        if(moreWeldingRequired === "Yes"){
-          verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
-        }
-        else{
-          joint.executeSign();
-        }
-      }
+      //   if(moreWeldingRequired === "Yes"){
+      //     verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+      //   }
+      //   else{
+      //     joint.executeSign();
+      //   }
+      // }
       else if (currentRouting === "REFIT"){
         if(refitWeldQualValidationsNeeded === true){
           verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)

@@ -53,13 +53,13 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			
 			List<String> resultList = authQuery.getResultList();
 			
+			String[] userRoles = null;
 			String roles = "";
 			
 			if(resultList.size()>0) {
 				roles = resultList.get(0);
+				userRoles = roles.split(",");
 			}
-			
-			String[] userRoles = roles.split(",");
 			
 			boolean doesUserHavePermission = false;
 			for(String role : userRoles) {
@@ -273,13 +273,13 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		List<String> resultList = authQuery.getResultList();
 		
+		String[] userRoles = null;
 		String roles = "";
 		
 		if(resultList.size()>0) {
 			roles = resultList.get(0);
+			userRoles = roles.split(",");
 		}
-		
-		String[] userRoles = roles.split(",");
 		
 		//checking for super user role
 		for(String role : userRoles) {

@@ -31,13 +31,13 @@ public class CheckForSuperUserTransaction extends Transaction{
 		
 		List<String> resultList = authQuery.getResultList();
 		
+		String[] userRoles = null;
 		String roles = "";
 		
 		if(resultList.size()>0) {
 			roles = resultList.get(0);
+			userRoles = roles.split(",");
 		}
-		
-		String[] userRoles = roles.split(",");
 		
 		//checking for super user role
 		boolean doesUserHavePermission = false;

@@ -193,7 +193,7 @@ export default class CPJJoint {
 
     //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
     if (printCPJCardResponse.data.status.status !== "Success") {
-      throw new Error(printCPJCardResponse.data.description);
+      throw new Error(printCPJCardResponse.data.status.description);
     }
 
     const statusNextJobPayload = {
@@ -215,7 +215,7 @@ export default class CPJJoint {
 
     //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
     if (cpjStatusNextJob.data.status.status !== "Success") {
-      throw new Error(cpjStatusNextJob.data.description);
+      throw new Error(cpjStatusNextJob.data.status.description);
     }
 
     return printCPJCardResponse;

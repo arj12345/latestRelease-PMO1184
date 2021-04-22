@@ -876,33 +876,7 @@ export default function SignatureContentCPJ({
           }
         }
       }
-      //setErrorMessages(errors)
     }
-    // else if(currentRouting === "ROOT NDT"){
-    //   await verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)//.then((isQualified) => 
-    //   // {
-    //   //   console.log("IS QUALIFIED AFTER METHOD")
-    //   //   console.log(isQualified)
-    //   //   if (isQualified === false) {
-    //   //     console.log("STEPPED IN TO FALSE IF")
-    //   //     errorMessages.current.push("This welder is not qualified for any of the technique sheets from the given weld procedures.")
-    //   // }})
-    // }
-    // else if(currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED"){//VERIFY WITH VICTOR IF THIS IS CORRECT
-    //   let moreWeldingRequired = "";
-
-    //   let oqe
-
-    //   for (oqe of cpjSignOQEData) {
-    //     if (oqe.id.name === "WELDING_REQUIRED") {
-    //       moreWeldingRequired = oqe.value;
-    //     }
-    //   }
-
-    //   if(moreWeldingRequired === "Yes"){
-    //     verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures)
-    //   }
-    // }
 
     if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")
@@ -1039,8 +1013,13 @@ export default function SignatureContentCPJ({
           joint.executeSign();
         }
       }
-      else if (currentRouting === "REFIT" && refitWeldQualValidationsNeeded === true){
-        verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+      else if (currentRouting === "REFIT"){
+        if(refitWeldQualValidationsNeeded === true){
+          verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+        }
+        else{
+          joint.executeSign();
+        }
       }
     }
     else {

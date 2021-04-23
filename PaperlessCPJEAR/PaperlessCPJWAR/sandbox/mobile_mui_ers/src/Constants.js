@@ -36,8 +36,8 @@ export const P2_TACK = "TACK";
 export const P2_POSTTACK = "POST TACK INSP";
 export const P2_BUDDYCHECK = "BUDDY CHECK";
 export const P2_WELDROOT = "WELD ROOT";
-export const P2_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X NDT
-export const P2_REMOVE_INDICATIONS= "REMOVE INDICATIONS";
+export const P2_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X VT
+export const P2_ROOT_UNSAT_CORRECTED = "ROOT UNSAT CORRECTED"  //Formerly REMOVE INDICATIONS;
 export const P2_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
 

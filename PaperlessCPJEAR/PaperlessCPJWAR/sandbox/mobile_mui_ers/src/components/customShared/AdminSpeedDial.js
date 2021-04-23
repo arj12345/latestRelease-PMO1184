@@ -107,14 +107,15 @@ const AdminSpeedDial = ({
       // alert("Admin Update Selected!");
     }
     else if (operation == INIT_JOINT_KEY) {
-      joint.initialize().then((response)=>{
+      joint.initialize().then((response) => {
         handleSubmit(xref);
         notify("Initialize Joint (PrintCPJ Card) Completed - " + response.data.status.description, SUCCESS);
       }).catch(error => {
         notify(error.toString(), ERROR);
         // notify("Initialize Joint (PrintCPJ Card) Failed", ERROR);
-        handleSubmit(xref);
-      })    } else if (operation == UPDATE_WELD_PROC_KEY) {
+        // handleSubmit(xref);
+      })
+    } else if (operation == UPDATE_WELD_PROC_KEY) {
       joint.updateWeldProcedures_DXCS("W");
     }
     else if (operation == "JFP2") {
@@ -277,9 +278,7 @@ const AdminSpeedDial = ({
   }
 
   function getInitializeJoint() {
-    if (
-      cpjStatus === INITIAL_CPJ_ROUTING
-      && currentRoutingCPJ === INITIAL_CPJ_ROUTING) {
+    if (cpjStatus === INITIAL_CPJ_ROUTING) {
       return (
         { icon: <DeviceHub />, name: "Initialize Joint", operation: INIT_JOINT_KEY }
       )

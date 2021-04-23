@@ -61,13 +61,15 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			
 			List<String> resultList = authQuery.getResultList();
 			
+			String[] userRoles = new String[0];
 			String roles = "";
 			
 			if(resultList.size()>0) {
 				roles = resultList.get(0);
+				if(roles != null) {
+					userRoles = roles.split(",");
+				}
 			}
-			
-			String[] userRoles = roles.split(",");
 			
 			boolean doesUserHavePermission = false;
 			for(String role : userRoles) {
@@ -306,13 +308,15 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		
 		List<String> resultList = authQuery.getResultList();
 		
+		String[] userRoles = new String[0];
 		String roles = "";
 		
 		if(resultList.size()>0) {
 			roles = resultList.get(0);
+			if(roles != null) {
+				userRoles = roles.split(",");
+			}
 		}
-		
-		String[] userRoles = roles.split(",");
 		
 		//checking for super user role
 		for(String role : userRoles) {

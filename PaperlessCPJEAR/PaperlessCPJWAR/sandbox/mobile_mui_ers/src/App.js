@@ -20,6 +20,7 @@ import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 import checkp2JointExceptions from "./components/helpers/CheckP2JointExceptions"
+import {JFP2} from "./Constants";
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -286,7 +287,12 @@ class App extends React.Component {
       this.getWorkActivityValidation();
     }
 
-    this.setState({ currentRoutingCPJ: currentRouting });
+    if(this.state.nextJob.startsWith(JFP2)){
+      this.setState({ currentRoutingCPJ: JFP2 });
+    }
+    else{
+      this.setState({ currentRoutingCPJ: currentRouting });
+    }
   };
 
   filterComments = (jsonComments) => {

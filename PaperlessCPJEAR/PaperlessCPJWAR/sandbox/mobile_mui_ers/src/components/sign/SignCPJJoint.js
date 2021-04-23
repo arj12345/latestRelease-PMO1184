@@ -611,7 +611,7 @@ export default class SignCPJJoint {
             console.log(e);
           });
       } else {
-        this.errorMessages.current.push("No Weld Procedures to validated Insert Material Type and Insert Size. Check to see if one is selected (ACT = 'S' or 'M')")
+        this.errorMessages.current.push("No Weld Procedures to validate Insert Material Type and Insert Size. Check to see if one was selected (ACT = 'S' or 'M')")
         if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
           this.setOpenOverride(true)
         }

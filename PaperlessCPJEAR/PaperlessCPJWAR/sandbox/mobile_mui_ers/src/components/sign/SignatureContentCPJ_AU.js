@@ -922,17 +922,35 @@ export default function SignatureContentCPJ_AU({
         let micNumber;
         let materialType;
 
-        for (oqe of cpjSignOQEData) {
-          if (oqe.id.name === "FILLER_MIC") {
-            if (oqe.value.trim().length > 0) {
-              micNumber = oqe.value;
-              console.log("got mic # " + micNumber)
+        if(currentRouting === WELD_INT_FINAL){
+          for (oqe of cpjSignOQEData) {
+            if (oqe.id.name === "FILLER_MIC") {
+              if (oqe.value.trim().length > 0) {
+                micNumber = oqe.value;
+                console.log("got mic # " + micNumber)
+              }
+            }
+            else if (oqe.id.name === "FILLER_MATERIAL_TYPE") {
+              if (oqe.value.trim().length > 0) {
+                materialType = oqe.value;
+                console.log("got material type " + materialType)
+              }
             }
           }
-          else if (oqe.id.name === "FILLER_MATERIAL_TYPE") {
-            if (oqe.value.trim().length > 0) {
-              materialType = oqe.value;
-              console.log("got material type " + materialType)
+        }
+        else if(currentRouting === "FIT"){
+          for (oqe of cpjSignOQEData) {
+            if (oqe.id.name === "INSERT_MIC") {
+              if (oqe.value.trim().length > 0) {
+                micNumber = oqe.value;
+                console.log("got mic # " + micNumber)
+              }
+            }
+            else if (oqe.id.name === "INSERT_MATERIAL_TYPE") {
+              if (oqe.value.trim().length > 0) {
+                materialType = oqe.value;
+                console.log("got material type " + materialType)
+              }
             }
           }
         }
@@ -981,29 +999,42 @@ export default function SignatureContentCPJ_AU({
         }
       }
     }
-    //|| currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED"
-    else if(currentRouting === "ROOT NDT"  || currentRouting === "REFIT"){
+    else if(currentRouting === "ROOT NDT"  || currentRouting === "REFIT" || currentRouting === "ROOT UNSAT CORRECTED"){
       if(currentRouting === "ROOT NDT"){
         verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
       }
-      // else if(currentRouting === "ROOT UNSAT CORRECTED" || currentRouting === "UNSAT CORRECTED"){//VERIFY WITH VICTOR IF THIS IS CORRECT
-      //   let moreWeldingRequired = "";
+      else if(currentRouting === "ROOT UNSAT CORRECTED"){
+        let moreWeldingRequired = "";
+        let excavation = "";
+        
+        let oqe
   
-      //   let oqe
-  
-      //   for (oqe of cpjSignOQEData) {
-      //     if (oqe.id.name === "WELDING_REQUIRED") {
-      //       moreWeldingRequired = oqe.value;
-      //     }
-      //   }
-  
-      //   if(moreWeldingRequired === "Yes"){
-      //     verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
-      //   }
-      //   else{
-      //     joint.executeSign();
-      //   }
-      // }
+        for (oqe of cpjSignOQEData) {
+          if (oqe.id.name === "WELDING_REQUIRED") {
+            moreWeldingRequired = oqe.value;
+          }
+          else if(oqe.id.name === "5XVT_EXCAVATION"){
+            excavation = oqe.value;
+          }
+        }
+
+        if(moreWeldingRequired === "Yes"){
+          if(excavation === "Yes"){
+            verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+          }
+          else if(excavation === "No"){
+            errorMessages.current.push("If more welding is required, 5XVT Excavation must be performed")
+            joint.executeSign();
+          }
+        }
+        else if(moreWeldingRequired === "No" && excavation === "Yes"){
+          errorMessages.current.push("5XVT Excavation can only be selected as 'Yes' if more welding is required")
+          joint.executeSign();
+        }
+        else{//both oqes are set to "No" in this case
+          joint.executeSign();
+        }
+      }
       else if (currentRouting === "REFIT"){
         if(refitWeldQualValidationsNeeded === true){
           verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)

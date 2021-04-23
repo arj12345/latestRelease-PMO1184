@@ -182,12 +182,7 @@ export default class CPJJoint {
       // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
     };
 
-    const printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    })
+    const printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload)
     console.log("Step 2: PrintCPJCard DXC Service Completed")
     console.log(printCPJCardResponse);
 

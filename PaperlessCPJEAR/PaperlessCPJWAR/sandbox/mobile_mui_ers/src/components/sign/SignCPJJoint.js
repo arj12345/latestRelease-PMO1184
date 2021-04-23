@@ -1,9 +1,8 @@
 import axios from "axios";
-import notify, { ERROR, SUCCESS, INFORMATION } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, P2_WELDROOT } from "../../Constants";
-import WarningOverride from "../alerts/WarningOverride";
-import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
+import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList } from "../helpers/cpjUtils";
+import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -495,16 +494,20 @@ export default class SignCPJJoint {
     return listOfInsertSizes;
   }
 
-  getAllWeldProcInsertTypes(weldProcedures, validConsumableInserts, validInsertSizes) {
+  loadAllValidWeldProcRecords(weldProcedures, validConsumableInserts, validInsertSizes, noProcedureCondition) {
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
     //  const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
     const arrayOfPromises = weldProcedures.map(weldProcedure =>
-      this.addConsumableInsertValidValues(
+
+      //We have at least one weld procedure at this point, now check if it is "NO PROC" and set flag if found
+      this.loadWeldProcedureRecord(
         weldProcedure.wp_tech_sht.trim(),
         weldProcedure.wp_revision.trim(),
         validConsumableInserts,
-        validInsertSizes
+        validInsertSizes,
+        noProcedureCondition
       )
+
     );
     //Promise.all takes an array of promises as input, and then returns a single Promise as output.
     //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
@@ -518,12 +521,14 @@ export default class SignCPJJoint {
       });
   }
 
-  addConsumableInsertValidValues(
+  loadWeldProcedureRecord(
     weldtechsheet,
     weldrev,
     validConsumableInserts,
-    validInsertSizes
+    validInsertSizes,
+    noProcedureCondition
   ) {
+
     const body = {
       weldtechsheet: weldtechsheet,
       weldrev: weldrev
@@ -542,6 +547,9 @@ export default class SignCPJJoint {
       .then(response => {
         // console.log("VALIDCI Data Response:"+ JSON.stringify(response))
         console.log(response.data.eb7hel3tabledata);
+        if (weldtechsheet === "NO PROC") {
+          noProcedureCondition.push("NO PROC")
+        }
 
         if (response.data.eb7hel3tabledata) {
           response.data.eb7hel3tabledata.map((eb7hWeldRecord, index) => {
@@ -549,7 +557,7 @@ export default class SignCPJJoint {
             console.log("Insert Material Type:" + eb7hWeldRecord.inserttype)
             console.log("Insert Size:" + eb7hWeldRecord.insertsize)
             validConsumableInserts.push(eb7hWeldRecord.inserttype ? eb7hWeldRecord.inserttype.trim() : "")
-            validInsertSizes.push(eb7hWeldRecord.insertsize ? eb7hWeldRecord.insertsize.trim() : "")
+            validInsertSizes.push(eb7hWeldRecord.insertsize ? Number.parseFloat(eb7hWeldRecord.insertsize.trim()) : "")
           }
           );
         }
@@ -562,10 +570,11 @@ export default class SignCPJJoint {
   validateConsumableInsertAndExecute(weldProcedures, userEnteredFillerTypes, userEnteredInsertSizes) {
     const validInsertMaterialTypes = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert types.
     const validInsertSizes = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert sizes.
+    const noProcedureCondition = [];  //Scenario where there is 1 Weld Procedure but it is defined int tech sheet name as "NO PROC".  Added specifically to get "No Proc" condition where validation for type and size should be skipped.
 
     if (weldProcedures) {
       let weldProceduresToUse = weldProcedures;  //Default to all available Weld Procs and use for FIT routing validation.
-      
+
       //For WELD ROOT routing we need to validate OQE entry against only the selected ones.  Either "S" or "M" for manual weld proc addition. 
       if (this.routingType === P2_WELDROOT) {
         weldProceduresToUse = weldProcedures.filter(weldProcedure => (weldProcedure.wp_selected === "S" || weldProcedure.wp_selected === "M"))
@@ -574,17 +583,21 @@ export default class SignCPJJoint {
       console.log("Number of Selected or Manual Weld Procedures to check: " + weldProceduresToUse.length);
 
       if (weldProceduresToUse.length) {
-        this.getAllWeldProcInsertTypes(weldProceduresToUse, validInsertMaterialTypes, validInsertSizes)
+        this.loadAllValidWeldProcRecords(weldProceduresToUse, validInsertMaterialTypes, validInsertSizes, noProcedureCondition)
           .then(() => {
-            this.checkUserInsertMaterialTypeForErrors(
-              validInsertMaterialTypes,
-              userEnteredFillerTypes
-            )
 
-            this.checkUserInsertSizeForErrors(
-              validInsertSizes,
-              userEnteredInsertSizes
-            )
+            if (!noProcedureCondition.length > 0) {  //Skip Validation if "NO PROC" record was found
+
+              this.checkUserInsertMaterialTypeForErrors(
+                validInsertMaterialTypes,
+                userEnteredFillerTypes
+              )
+
+              this.checkUserInsertSizeForErrors(
+                validInsertSizes,
+                userEnteredInsertSizes
+              )
+            }
 
             if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
               this.setOpenOverride(true)
@@ -598,7 +611,7 @@ export default class SignCPJJoint {
             console.log(e);
           });
       } else {
-        this.errorMessages.current.push("Zero Weld Procedures to validated against.")
+        this.errorMessages.current.push("No Weld Procedures to validated Insert Material Type and Insert Size. Check to see if one is selected (ACT = 'S' or 'M')")
         if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
           this.setOpenOverride(true)
         }
@@ -651,11 +664,12 @@ export default class SignCPJJoint {
       // console.log(validConsumableInserts);
 
       userEnteredInsertSizes.map(userInsertSize => {
-        if (validInsertSizes.includes(userInsertSize)) {
-          console.log("Match found for " + userInsertSize);
+        const insertSizeI = Number.parseFloat(userInsertSize);
+        if (validInsertSizes.includes(insertSizeI)) {
+          console.log("Match found for " + insertSizeI);
         } else {
-          console.log("No Match found for " + userInsertSize);
-          listOfInvalidEntries.push(userInsertSize);
+          console.log("No Match found for " + insertSizeI);
+          listOfInvalidEntries.push(insertSizeI);
           allowExecuteFlag = false; //If any of the user entries for FILLER does not validate against the list of insertTypes returned by the service then do not allow user to sign.
         }
       });
@@ -665,7 +679,12 @@ export default class SignCPJJoint {
       //Finally execute the regular sign service if all validation has passed.
       //this.executeSignValidated();
     } else {
-      this.errorMessages.current.push(`Insert Material Size ${listOfInvalidEntries} entered is invalid`);
+      // debugger
+      if (listOfInvalidEntries.toString() === "NaN") { //If user entered in Not a Number then tell them
+        this.errorMessages.current.push(`Insert Size must be in decimal format.  ( e.g. 0.1234)`);
+      } else {
+        this.errorMessages.current.push(`Insert Size ${listOfInvalidEntries} entered is invalid`);
+      }
       const distinctInsertSizes = getDistinctList(validInsertSizes)
       this.errorMessages.current.push(`Valid Insert Sizes: ${distinctInsertSizes.toString()}`);
     }

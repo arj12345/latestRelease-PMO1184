@@ -225,6 +225,9 @@ export default class SignCPJJoint {
       if (data.id.name === "PLUG_REMOVED") {
         plugRemoved = data.value
       }
+      if (data.id.name === "DRAWING_REV") {
+        enteredDrawingRev = data.value.trim();
+      }
     }
 
     const selectedOnly = false
@@ -236,6 +239,12 @@ export default class SignCPJJoint {
     }
     if (fillerMaterialValue !== undefined) {
       validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
+    }
+
+    if (enteredDrawingRev !== undefined && enteredDrawingRev !== "") {
+      if (enteredDrawingRev.trim() !== this.drawingRev) {
+        this.errorMessages.current.push("The entered drawing rev does not match the drawing rev on file for this joint.");
+      }
     }
 
     if (this.routingType === P2_PRETACK) {
@@ -324,7 +333,7 @@ export default class SignCPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
 
     axios
-      .post(url, JSON.stringify(payload),CREDS_LOCAL)
+      .post(url, JSON.stringify(payload), CREDS_LOCAL)
       .then(
         response => {
 
@@ -389,7 +398,7 @@ export default class SignCPJJoint {
     };
 
     return axios
-      .post(url, payload,CREDS_ERS)
+      .post(url, payload, CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           this.showResults(res);
@@ -542,7 +551,7 @@ export default class SignCPJJoint {
     // eb7hel3tabledata
 
     return axios
-      .post(url, body,CREDS_ERS)
+      .post(url, body, CREDS_ERS)
       .then(response => {
         // console.log("VALIDCI Data Response:"+ JSON.stringify(response))
         console.log(response.data.eb7hel3tabledata);

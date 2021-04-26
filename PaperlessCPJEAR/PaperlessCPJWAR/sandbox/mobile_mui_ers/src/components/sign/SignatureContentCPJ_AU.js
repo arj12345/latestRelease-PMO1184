@@ -902,7 +902,8 @@ export default function SignatureContentCPJ_AU({
       setOpenOverride,
       continueWithErrors,
       setContinueWithErrors,
-      signDetails
+      signDetails,
+      cpjSignatures
     );
 
     setJoint(joint);

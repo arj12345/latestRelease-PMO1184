@@ -911,7 +911,8 @@ debugger
       setOpenOverride,
       continueWithErrors,
       setContinueWithErrors,
-      signDetails
+      signDetails,
+      cpjSignatures
     );
 
 
@@ -1557,7 +1558,8 @@ debugger
       setOpenOverride,
       continueWithErrors,
       setContinueWithErrors,
-      signDetails
+      signDetails,
+      cpjSignatures
     );
 
     joint.executeSign();

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, P2_WELDROOT } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, P2_WELDROOT, P2_PRETACK, P2_FIT } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
@@ -119,6 +119,24 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
 
 }
 
+function getPlugOQEValue(cpjSignatures) {
+  let plugSerialNumber = undefined
+  for (let i = 0; i < cpjSignatures.length; i++) {
+    const routingType = cpjSignatures[i].signature.routingType
+    if (routingType === P2_FIT) {
+      const oqes = cpjSignatures[i].oqes
+      for (let j = 0; j < oqes.length; j++) {
+        if (oqes[j].id.name === "PLUG_SERIAL_NUMBER") {
+          plugSerialNumber = oqes[j].value
+          break
+        }
+      }
+      break
+    }
+  }
+  return plugSerialNumber
+}
+
 
 
 export default class SignCPJJoint {
@@ -149,7 +167,8 @@ export default class SignCPJJoint {
     setOpenOverride,
     continueWithErrors,
     setContinueWithErrors,
-    signDetails
+    signDetails,
+    cpjSignatures
   ) {
     // console.log(cpjSignOQEData);
 
@@ -182,13 +201,17 @@ export default class SignCPJJoint {
     this.continueWithErrors = continueWithErrors
     this.setContinueWithErrors = setContinueWithErrors
     this.signDetails = signDetails
+    this.cpjSignatures = cpjSignatures
   }
 
   executeSign() {
     //if tech sheet required
+    debugger
+    //"PLUG_REMOVED"
     let techSheetValue = undefined
     let techSheetRevValue = undefined
     let fillerMaterialValue = undefined
+    let plugRemoved = undefined
     for (let i = 0; i < this.cpjSignOQEData.length; i++) {
       const data = this.cpjSignOQEData[i]
       if (data.id.name === "TECH_SHEET") {
@@ -199,6 +222,9 @@ export default class SignCPJJoint {
       }
       if (data.id.name === "FILLER_MATERIAL_TYPE") {
         fillerMaterialValue = data.value
+      }
+      if (data.id.name === "PLUG_REMOVED") {
+        plugRemoved = data.value
       }
     }
 
@@ -211,6 +237,15 @@ export default class SignCPJJoint {
     }
     if (fillerMaterialValue !== undefined) {
       validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
+    }
+
+    if (this.routingType === P2_PRETACK) {
+      const plugSerialNumber = getPlugOQEValue(this.cpjSignatures)
+      if (plugSerialNumber !== undefined || plugRemoved !== undefined) {
+        if (plugSerialNumber !== plugRemoved) {
+          this.errorMessages.current.push("The Plug Serial Number Entered Does Not Match the Plug Serial Number Entered in the Fit Routing.")
+        }
+      }
     }
 
 

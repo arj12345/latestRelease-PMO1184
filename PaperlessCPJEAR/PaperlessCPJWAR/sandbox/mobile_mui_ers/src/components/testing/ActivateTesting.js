@@ -11,7 +11,7 @@ import Typography from "@material-ui/core/Typography";
 import axios from "axios";
 import React, { useState } from "react";
 import { useHistory } from "react-router-dom";
-import { EBDT_BASE } from "../../Constants";
+import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
 import ERSAlerts from "../alerts/ERSAlerts";
 import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
@@ -26,9 +26,6 @@ import PrepAndShowTable from "./PrepAndShowTable";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
 import TestPDFGenerator from "./TestPDFGenerator"
-
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -76,17 +73,9 @@ const ActivateTesting = () => {
 
     const wsURL = "/Mobile_ERS/rest/" + webServiceURL;
 
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     let startTime = Date.now();
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         // console.log("Response Data Length:=" +response.data.data.length);
         // console.log("Response Data Length:=" +response.data.data.comments.length);
@@ -168,12 +157,7 @@ const ActivateTesting = () => {
     const url = EBDT_BASE + "/rest/cpj/validci";
 
     return axios
-      .post(url, bodyCI, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .post(url, bodyCI,CREDS_ERS)
       .then(res => {
         showResults(res);
       })
@@ -188,12 +172,7 @@ const ActivateTesting = () => {
     const url = EBDT_BASE + "/rest/cpj/weldproc";
 
     return axios
-      .put(url, bodyPayLoadUpdateWeldProcs, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .put(url, bodyPayLoadUpdateWeldProcs,CREDS_ERS)
       .then(res => {
         showResults(res);
       })
@@ -207,12 +186,7 @@ const ActivateTesting = () => {
 
     const url = EBDT_BASE + "/rest/cpj/routing";
     return axios
-      .put(url, bodyPayLoadCutChit, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .put(url, bodyPayLoadCutChit,CREDS_ERS)
       .then(res => {
         showResults(res);
       })
@@ -260,12 +234,7 @@ const ActivateTesting = () => {
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
     return axios
-      .post(url, bodyPayLoadWelder, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .post(url, bodyPayLoadWelder,CREDS_ERS)
       .then(res => {
         showResults(res);
       })
@@ -280,12 +249,7 @@ const ActivateTesting = () => {
     const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
 
     return axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url,CREDS_ERS)
       .then(res => {
         showResults(res);
       })
@@ -309,12 +273,7 @@ const ActivateTesting = () => {
     const url = "/Mobile_ERS/rest/getKafkaCodeForEvent";
 
     return axios
-      .post(url, bodyPayloadKafka, {
-        auth: {
-          username: "weblogic",
-          password: "welcome1"
-        }
-      })
+      .post(url, bodyPayloadKafka,CREDS_LOCAL)
       .then(res => {
         showResults(res);
       })

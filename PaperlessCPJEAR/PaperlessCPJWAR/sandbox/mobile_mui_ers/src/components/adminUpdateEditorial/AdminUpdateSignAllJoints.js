@@ -1,6 +1,6 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 
 const SingleSignOnUser = "EQACPJSign";
 const SingleSignOnPWD = "LDAP?test1";
@@ -188,12 +188,7 @@ export default class AdminUpdateSignAllJoints {
       next_job: this.cpjStatusNextJob
     };
 
-    axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    }).then(response => {
+    axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload,CREDS_ERS).then(response => {
 
       //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
       if (response.data.status.status === "Failed") {
@@ -237,16 +232,9 @@ export default class AdminUpdateSignAllJoints {
     );
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     axios
-      .post(url, payload, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, payload,CREDS_LOCAL)
       .then(
         response => {
           if (response.data.success) {

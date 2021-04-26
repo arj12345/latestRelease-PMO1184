@@ -16,6 +16,7 @@ const SignContentManager = ({
   processType,
   hull,
   jointNumber,
+  drawingRev,
   handleSubmit,
   openCloseSignDrawer,
   nextJob,
@@ -103,6 +104,7 @@ const SignContentManager = ({
           processType={processType}
           hull={hull}
           jointNumber={jointNumber}
+          drawingRev={drawingRev}
           handleSubmit={handleSubmit}
           nextJob={nextJob}
           openCloseSignDrawer={openCloseSignDrawer}
@@ -125,6 +127,7 @@ const SignContentManager = ({
             processType={processType}
             hull={hull}
             jointNumber={jointNumber}
+            drawingRev={drawingRev}
             handleSubmit={handleSubmit}
             nextJob={nextJob}
             openCloseSignDrawer={openCloseSignDrawer}

@@ -1,9 +1,6 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { MOBILE_ERS_BASE, EBDT_BASE } from "../../Constants";
-
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
+import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS} from "../../Constants";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -202,12 +199,7 @@ export default class AdminUpdateReworkSignAllJoints {
       next_job: this.openDisplayRecord
     };
 
-    axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload, {
-      auth: {
-        username: SingleSignOnUser,
-        password: SingleSignOnPWD
-      }
-    }).then(response => {
+    axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload,CREDS_ERS).then(response => {
 
       //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
       if (response.data.status.status === "Failed") {
@@ -252,16 +244,9 @@ export default class AdminUpdateReworkSignAllJoints {
     );
 
     const url = `${MOBILE_ERS_BASE}/adminUpdateRework`;
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     axios
-      .post(url, payload, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, payload,CREDS_LOCAL)
       .then(
         response => {
           if (response.data.success) {

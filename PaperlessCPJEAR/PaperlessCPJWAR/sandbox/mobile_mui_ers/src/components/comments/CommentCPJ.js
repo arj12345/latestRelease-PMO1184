@@ -1,7 +1,7 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import scrollToComponent from 'react-scroll-to-component';
-import {MOBILE_ERS_BASE } from "../../Constants";
+import {MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 
 export default class CommentCPJ {
   constructor(
@@ -41,16 +41,9 @@ export default class CommentCPJ {
     // openLoadingDialog(true);
 
     const url = MOBILE_ERS_BASE + "/addComment/" + this.xrefId;
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     axios
-      .post(url, JSON.stringify(payload), {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, JSON.stringify(payload),CREDS_LOCAL)
       .then(
         response => {
           // console.log("DATA:" + response.data.data);

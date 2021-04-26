@@ -1,6 +1,6 @@
-const subdomain = window.location.hostname.split('.')[0]
-const isDev = subdomain === 'localhost' || subdomain.indexOf('-dev') == (subdomain.length - 4)
-const isStage = subdomain.indexOf('-stg') == (subdomain.length - 4);
+export const SERVERDOMAIN = window.location.hostname.split('.')[0]
+const isDev = SERVERDOMAIN === 'localhost' || SERVERDOMAIN.indexOf('-dev') == (SERVERDOMAIN.length - 4)
+const isStage = SERVERDOMAIN.indexOf('-stg') == (SERVERDOMAIN.length - 4);
 
 export const GDEB_ERROR_MESSAGE =
   "GDEB Security has prevented this document from opening.  Try Internet Explorer if using Google Chrome."
@@ -41,6 +41,13 @@ export const P2_ROOT_UNSAT_CORRECTED = "ROOT UNSAT CORRECTED"  //Formerly REMOVE
 export const P2_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
 
+
+// export const CREDS_LOCAL = null;
+// export const CREDS_ERS = null;
+export const CREDS_LOCAL = {auth: {username: "weblogic",password: "welcome1"}};
+export const CREDS_ERS = {auth: {username: "EQACPJSign",password: "LDAP?test1"}};
+
+
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 
 export const EBDT_BASE = ''                                       //Local Testing
@@ -50,4 +57,4 @@ export const EBDT_BASE = ''                                       //Local Testin
 // export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
 // export const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'               //PROD
 
-export const BUILD_VERSION = "5.7";
+export const BUILD_VERSION = "5.8";

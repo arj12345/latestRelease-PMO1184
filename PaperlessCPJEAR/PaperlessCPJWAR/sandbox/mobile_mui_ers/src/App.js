@@ -14,7 +14,10 @@ import {
   FINAL_CPJ_ROUTING,
   P2,
   P2_FINAL_NDT,
-  BUTT_WELD
+  BUTT_WELD,
+  CREDS_ERS,
+  CREDS_LOCAL,
+  SERVERDOMAIN
 } from "./Constants";
 import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
@@ -96,19 +99,8 @@ class App extends React.Component {
   getSignatures = () => {
     const url = `${MOBILE_ERS_BASE}/getSignatures/${this.state.xref}/${this.state.sequence}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
-    // console.log("Get Signatures CPJ Service: " + url)
-
     axios
-      .get(url, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(url,CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
         this.setState({ cpjSignatures: res });
@@ -129,17 +121,8 @@ class App extends React.Component {
   getCPJSequences = (xref) => {
     const wsURL = MOBILE_ERS_BASE + "/getOverallSeqData/" + xref.toUpperCase();
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         //overallCPJSequenceData
         this.setState({ overallCPJSequenceData: response.data.data })
@@ -158,17 +141,8 @@ class App extends React.Component {
 
     const wsURL = `${MOBILE_ERS_BASE}/checkForSuperUser`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         this.setState({ isCPJSuperUser: response.data.data === "Y" ? true : false });
         console.log(`CPJ SuperUser? ${response.data.data}`)
@@ -199,17 +173,8 @@ class App extends React.Component {
 
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         // console.log(`Response Data from CPJ ${wsURL} Service`);
         // console.log(JSON.stringify(response.data));
@@ -240,17 +205,8 @@ class App extends React.Component {
   loadWebServiceCallWeldLayer = webServiceURL => {
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO. 
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         this.setState({ currentWeldLayer: response.data.data });
         console.log(`Current Weld Layer ${this.state.currentWeldLayer}`);
@@ -261,6 +217,9 @@ class App extends React.Component {
   };
 
   getUserInformation = () => {
+
+    console.log("Server Domain: " + SERVERDOMAIN)
+
     const userInformation = EBDT_BASE + "/rest_ejb/was.1/user/personInfo";
 
     if (this.state.userInfoResponse == undefined) {

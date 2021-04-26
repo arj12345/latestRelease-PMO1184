@@ -149,6 +149,7 @@ export default class SignCPJJoint {
     condition,
     hull,
     jointNumber,
+    drawingRev,
     subRoute,
     comment,
     userInfo,
@@ -181,6 +182,7 @@ export default class SignCPJJoint {
     this.condition = condition;
     this.hull = hull;
     this.jointNumber = jointNumber;
+    this.drawingRev = drawingRev ? drawingRev.trim() : "";
     this.subRoute = subRoute;
     this.comment = comment;
     this.userID = userInfo.surname.toUpperCase();

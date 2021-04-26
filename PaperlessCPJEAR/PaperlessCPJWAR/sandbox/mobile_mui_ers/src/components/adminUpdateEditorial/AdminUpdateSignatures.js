@@ -6,7 +6,7 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowAdminUpdateTable from "./PrepAndShowAdminUpdateTable";
 import axios from "axios";
-import {MOBILE_ERS_BASE } from "../../Constants";
+import {MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 
 const AdminUpdateSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, clearUnnecessaryRecords}) => {
 
@@ -28,17 +28,8 @@ const getSignatures = () => {
 const loadWebServiceCall = webServiceURL => {
   const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
-  //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-  const user = "weblogic";
-  const pwd = "welcome1";
-
   axios
-    .get(wsURL, {
-      auth: {
-        username: user,
-        password: pwd
-      }
-    })
+    .get(wsURL,CREDS_LOCAL)
     .then(response => {
       const res = response.data.data;
 

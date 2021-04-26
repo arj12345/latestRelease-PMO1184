@@ -119,6 +119,7 @@ const SignContentManager = ({
             oqeData={oqeData}
             userInfo={userInfo}
             ebGatherAllData={ebGatherAllData}
+            cpjSignatures={cpjSignatures}
             xref={xref}
             xrefSequence={xrefSequence}
             processType={processType}

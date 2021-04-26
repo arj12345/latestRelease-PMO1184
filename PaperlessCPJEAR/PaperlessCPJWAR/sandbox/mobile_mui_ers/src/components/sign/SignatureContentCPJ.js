@@ -131,6 +131,7 @@ const DO_NOT_CLEAR = "DO_NOT_CLEAR";        //Special condition field for P2 WEL
 export default function SignatureContentCPJ({
   userInfo,
   ebGatherAllData,
+  cpjSignatures,
   xref,
   xrefSequence,
   processType,
@@ -174,7 +175,7 @@ export default function SignatureContentCPJ({
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
-
+debugger
   const handleBSEObjects = event => {
     console.log("Name: " + event.target.name);
     console.log("Id: " + event.target.id);

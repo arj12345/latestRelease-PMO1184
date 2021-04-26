@@ -11,7 +11,6 @@ import React, { useState } from "react";
 import ERSAlerts from "../components/alerts/ERSAlerts";
 import notify, { ERROR } from "../components/alerts/notifier";
 import CustomButton from "../components/customShared/CustomButton";
-import stopWatch from "../components/testing/stopWatch";
 import JointHullERSList from "./JointHullERSList";
 import { useHistory } from "react-router-dom";
 import { EBDT_BASE } from "../Constants";

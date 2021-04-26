@@ -1,4 +1,5 @@
 import axios from "axios";
+import {CREDS_ERS} from "../src/Constants";
 
 const DESCRIBE = "*********** PPLSCPJ GET Web Service Test(s) **************";
 const TEST = "Test getCurrentRouting Record from Routing Summary Table";
@@ -10,18 +11,8 @@ const getUserInformation = () => {
   const pwd = "";
   const userInformation = "https://ebdtw-dev.ebnet.gdeb.com/rest_ejb/was.1/user/personInfo";
 
-  // .post(url, JSON.stringify(payload), {
-  //   auth: {
-  //     username: user,
-  //     password: pwd
-  //   }
-  // })
-
     axios
-      .get(userInformation, {auth: {
-        username: user,
-        password: pwd
-      }})
+      .get(userInformation,CREDS_ERS)
       .then(response => {
         console.log(response);
       })

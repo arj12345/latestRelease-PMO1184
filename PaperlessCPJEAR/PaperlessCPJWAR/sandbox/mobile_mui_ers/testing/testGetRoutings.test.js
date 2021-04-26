@@ -1,3 +1,5 @@
+import {CREDS_LOCAL} from "../src/Constants";
+
 const DESCRIBE = "*********** PPLSCPJ GET Web Service Test(s) **************";
 const TEST = "Testing getRoutings";
 
@@ -6,16 +8,9 @@ describe(DESCRIBE, () => {
     const axios = require("axios");
 
     const url = "http://ah886223eb:7001/PPLSCPJ/rest/getRoutings";
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     return axios
-      .get(url, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(url,CREDS_LOCAL)
       .then(response => {
         displaySuccessfulResults(response);
       })

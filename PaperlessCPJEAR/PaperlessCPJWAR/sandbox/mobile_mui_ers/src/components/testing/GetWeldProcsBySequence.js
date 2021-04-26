@@ -10,28 +10,15 @@ import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
-import { EBDT_BASE } from "../../Constants";
+import { EBDT_BASE, CREDS_ERS} from "../../Constants";
 import axios from "axios";
 
 const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
 const USER_SEQ_ENTRY_KEY = "UXEK_SEQ";
 
-const credBasic =  `{
-  auth: {
-    username: "EQACPJSign",
-    password: "LDAP?test1"
-  }
-}`
-
 const getWeldProceduresBySequence = async (xref, sequence) => {
 
-  // const response = await axios.get(`${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${sequence}`, {
-  //   auth: {
-  //     username: SingleSignOnUser,
-  //     password: SingleSignOnPWD
-  //   }
-  // })
-  const response = await axios.get(`${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${sequence}`, credBasic)
+  const response = await axios.get(`${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${sequence}`,CREDS_ERS)
 
   return response;
 

@@ -1,3 +1,5 @@
+import {CREDS_LOCAL} from "../src/Constants";
+
 const DESCRIBE =
   "*********** PPLSCPJ Insert or Update Web Service Test(s) **************";
 const TEST_INSERT = "Testing Insert RoutingSummary";
@@ -43,18 +45,11 @@ describe(DESCRIBE, () => {
     const axios = require("axios");
 
     const url = "http://ah886223eb:7001/PPLSCPJ/rest/routingSummary/ADD/ADD_2/01";
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     let returnedResponseCode = "";
 
     return axios
-      .post(url, bodyPayLoad, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, bodyPayLoad,CREDS_LOCAL)
       .then(response => {
         returnedResponseCode = response.status;
         displaySuccessfulResults(response);
@@ -79,18 +74,10 @@ describe(DESCRIBE, () => {
     //Update service can be tested after existing record was added.  Change body payload to test update.
     const url = "http://ah886223eb:7001/PPLSCPJ/rest/routingSummary/update/UPDTE/01";
 
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     let returnedResponseCode = "";
 
     return axios
-      .post(url, updateBodyPayLoad, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, updateBodyPayLoad,CREDS_LOCAL)
       .then(response => {
         returnedResponseCode = response.status;
         displaySuccessfulResults(response);

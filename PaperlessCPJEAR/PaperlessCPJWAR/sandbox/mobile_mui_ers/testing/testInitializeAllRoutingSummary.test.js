@@ -1,3 +1,5 @@
+import {CREDS_LOCAL} from "../src/Constants";
+
 const DESCRIBE =
   "*********** PPLSCPJ Initialize All Routing Summary Test(s) **************";
 const TEST = "Initialize All RoutingSummary";
@@ -8,20 +10,13 @@ describe(DESCRIBE, () => {
     const axios = require("axios");
 
     const url = "http://ah886223eb:7001/PPLSCPJ/rest/initRoutingsSummary/ABCDE/01/P2";
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     let returnedResponseCode = "";
 
     //Post Call still seems to need a body parameter so give it null.  Everything will be initialized through the header parameters 
     // And data records from the Routing Types table.  Nothing in JSON boday payload is needed for this call.
     return axios
-      .post(url, null, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, null,CREDS_LOCAL)
       .then(response => {
         returnedResponseCode = response.status;
         displaySuccessfulResults(response);

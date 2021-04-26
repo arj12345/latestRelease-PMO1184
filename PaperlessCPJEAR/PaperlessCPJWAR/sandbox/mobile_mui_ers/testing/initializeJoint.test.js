@@ -1,3 +1,5 @@
+import {CREDS_LOCAL} from "../src/Constants";
+
 const DESCRIBE =
   "*********** PPLSCPJ Initialize Joint (Add Weld Procedure aka Print CPJ Card) Test(s) **************";
 const TEST = "Initialize Joint Test";
@@ -22,18 +24,11 @@ describe(DESCRIBE, () => {
 
     const url =
       "http://ah886223eb:7001/PPLSCPJ/rest/initializeJoint";
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     let returnedResponseCode = "";
 
     return axios
-      .post(url, bodyPayLoad, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, bodyPayLoad,CREDS_LOCAL)
       .then(response => {
         returnedResponseCode = response.status;
         displaySuccessfulResults(response);

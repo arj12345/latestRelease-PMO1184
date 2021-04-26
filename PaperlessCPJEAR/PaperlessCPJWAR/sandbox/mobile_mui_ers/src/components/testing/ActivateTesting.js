@@ -19,7 +19,6 @@ import ExtraQuestions from "./ExtraQuestions";
 import FinalSignTesting from "./FinalSignTesting";
 import NextJobCPJStatusTest from "./NextJobCPJStatusTest";
 import GetWeldProcsBySequence from "./GetWeldProcsBySequence";
-import GenerateXREFpdf from "./GenerateXREFpdf";
 import GenerateXREFpdf_2 from "./GenerateXREFpdf_2";
 import PrepAndShowTable from "./PrepAndShowTable";
 // import ServicesReport from "./ServicesReport";
@@ -336,7 +335,6 @@ const ActivateTesting = () => {
             </Typography>
               <FinalSignTesting />
               <ExtraQuestions />
-              <GenerateXREFpdf />
               <GenerateXREFpdf_2 />
               <TestPDFGenerator />
               <Typography color="secondary" variant="h6">

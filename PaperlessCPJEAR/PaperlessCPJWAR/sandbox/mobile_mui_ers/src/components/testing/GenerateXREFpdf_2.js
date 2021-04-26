@@ -7,28 +7,16 @@ import notify, { ERROR } from "../alerts/notifier";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { domainToASCII } from "url";
+import {CREDS_LOCAL, CREDS_ERS} from "../../Constants";
 
 const USER_XREF_ENTRY_KEY = "UXEK_2";
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
-const cpjUser = "weblogic";
-const cpjPWD = "welcome1";
 
 const getCPJComments = (xref, setCommentsJSON, openPDFWhenReady) => {
   //const url = `/PPLSCPJ/rest/getComments/${xref}`;
   const url = `/PPLSCPJ/rest/gatherAllData/${xref}/04`;
 
-
-  // const url = "http://ah886223eb:7001/PPLSCPJ/rest/addComment/INPUT";
-
   axios
-    .get(url, {
-      auth: {
-        username: cpjUser,
-        password: cpjPWD
-      }
-    })
+    .get(url,CREDS_LOCAL)
     .then(response => {
       console.log("COMMENTS FROM CPJ");
       console.log(response.data);
@@ -536,12 +524,7 @@ const GenerateXREFpdf_2 = () => {
     const url = "/rest/ersso/" + xref;
 
     axios
-      .get(url, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .get(url,CREDS_ERS)
       .then(response => {
         // notify(JSON.stringify(response.data));
 

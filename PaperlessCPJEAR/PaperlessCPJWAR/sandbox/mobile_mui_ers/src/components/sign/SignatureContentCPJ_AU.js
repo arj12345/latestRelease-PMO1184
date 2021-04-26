@@ -28,7 +28,7 @@ import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
-import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 
 const theme = createMuiTheme({});
@@ -251,17 +251,8 @@ export default function SignatureContentCPJ_AU({
   const loadWebServiceCall = url => {
     const wsURL = `${MOBILE_ERS_BASE}/${url}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -279,17 +270,8 @@ export default function SignatureContentCPJ_AU({
   const getOQEs = (processType, currentRouting) => {
     const wsURL = `${MOBILE_ERS_BASE}/getOqe/${processType}/${currentRouting}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         console.log(response.data.data);
         setCPJRequiredOQEs(response.data.data);
@@ -302,17 +284,8 @@ export default function SignatureContentCPJ_AU({
   const verifyWelderCountWebService = welderCount => {
     const wsURL = `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -343,17 +316,8 @@ export default function SignatureContentCPJ_AU({
   const checkForFinalLayerOQE = () => {
     const wsURL = `${MOBILE_ERS_BASE}/getOQEForFinalLayer/${xref}/${xrefSequence}/${currentWeldLayer}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_ERS)
       .then(response => {
         const res = response.data.data;
 
@@ -375,17 +339,8 @@ export default function SignatureContentCPJ_AU({
   const verifyLayerAndWelderCountWebService = welderCount => {
     const wsURL = `${MOBILE_ERS_BASE}/getCurrentWeldLayer/${xref}/${xrefSequence}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -1053,18 +1008,12 @@ export default function SignatureContentCPJ_AU({
   };
 
   const validateListOfMics = (micNumbers, micNumberMaterialMap) => {
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     //const warnings = JSON.parse(JSON.stringify(warningMessages))
 
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
     const fetchAndCheckMic = micNumber =>
       axios
-        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber, {
-          auth: { username: user, password: pwd }
-        })
+        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber,CREDS_ERS)
         .then(response =>
           checkForError(response, micNumber, micNumberMaterialMap)
         ).catch(e => {
@@ -1216,18 +1165,8 @@ export default function SignatureContentCPJ_AU({
 
     const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
-
     return axios
-      .get(url, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(url,CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           //check material type matches and that mic # exists
@@ -1314,17 +1253,8 @@ export default function SignatureContentCPJ_AU({
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     return axios
-      .post(url, bodyPayLoadWelder, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, bodyPayLoadWelder,CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           if (qualified === true) {
@@ -1350,17 +1280,8 @@ export default function SignatureContentCPJ_AU({
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     return axios
-      .post(url, payload, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, payload,CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           const qualified = res.data.weldqualoutputlist[0].isqualified;

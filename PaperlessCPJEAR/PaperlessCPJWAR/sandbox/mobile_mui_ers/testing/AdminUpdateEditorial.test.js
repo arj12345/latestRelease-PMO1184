@@ -1,3 +1,5 @@
+import {CREDS_LOCAL} from "../src/Constants";
+
 const DESCRIBE = "*********** PPLSCPJ INSERT services   **************";
 const TEST_TITLE = "Testing PPLSCPJ adminUpdateEditorial service";
 
@@ -81,18 +83,10 @@ describe(DESCRIBE, () => {
     const axios = require("axios");
 
     const url = "http://ah886215eb:7001/PPLSCPJ/rest/adminUpdateEditorial";
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     return axios
       .post(url, signoffPayLoad
-      , {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      }
-      )
+      ,CREDS_LOCAL)
       .then(res => {
         showResults(res);
       })

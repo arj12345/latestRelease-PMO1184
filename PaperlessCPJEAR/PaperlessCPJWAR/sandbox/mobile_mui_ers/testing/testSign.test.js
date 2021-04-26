@@ -1,3 +1,5 @@
+import {CREDS_LOCAL} from "../src/Constants";
+
 const DESCRIBE = "*********** PPLSCPJ INSERT services   **************";
 const TEST_TITLE = "Testing PPLSCPJ executeSign service";
 
@@ -92,18 +94,9 @@ describe(DESCRIBE, () => {
     const axios = require("axios");
 
     const url = "http://ah886215eb:7001/PPLSCPJ/rest/executeSign";
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     return axios
-      .post(url, signoffPayLoad
-      , {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      }
-      )
+      .post(url, signoffPayLoad,CREDS_LOCAL)
       .then(res => {
         showResults(res);
       })

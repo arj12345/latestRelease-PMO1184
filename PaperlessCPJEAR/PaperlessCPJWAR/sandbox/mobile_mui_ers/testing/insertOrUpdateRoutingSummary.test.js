@@ -1,3 +1,5 @@
+import {CREDS_LOCAL} from "../src/Constants";
+
 const DESCRIBE =
   "*********** PPLSCPJ Insert Web Service Test(s) **************";
 const TEST = "Testing Insert RoutingSummary";
@@ -47,18 +49,11 @@ describe(DESCRIBE, () => {
     const axios = require("axios");
 
     const url = "http://ah886223eb:7001/PPLSCPJ/rest/addOrUpdateRoutingSummary/ADD_1/01";
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     let returnedResponseCode = "";
 
     return axios
-      .post(url, bodyPayLoad, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, bodyPayLoad,CREDS_LOCAL)
       .then(response => {
         returnedResponseCode = response.status;
         displaySuccessfulResults(response);

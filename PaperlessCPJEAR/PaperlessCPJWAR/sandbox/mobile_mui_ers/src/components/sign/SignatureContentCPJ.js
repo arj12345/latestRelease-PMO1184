@@ -26,7 +26,7 @@ import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
-import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 
 
@@ -224,17 +224,8 @@ debugger
   const loadWebServiceCall = webServiceURL => {
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -252,17 +243,8 @@ debugger
   const getOQEs = (processType, currentRouting) => {
     const wsURL = `${MOBILE_ERS_BASE}/getOqe/${processType}/${currentRouting}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         console.log(response.data.data);
         setCPJRequiredOQEs(response.data.data);
@@ -275,17 +257,8 @@ debugger
   const verifyWelderCountWebService = welderCount => {
     const wsURL = `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -314,17 +287,8 @@ debugger
   const verifyLayerAndWelderCountWebService = welderCount => {
     const wsURL = `${MOBILE_ERS_BASE}/getCurrentWeldLayer/${xref}/${xrefSequence}`;
 
-    //Below credentials are strictly used for testing local DBs.  This shall be removed prior to TO.
-    const user = "weblogic";
-    const pwd = "welcome1";
-
     axios
-      .get(wsURL, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -1064,18 +1028,12 @@ debugger
   };
 
   const validateListOfMics = (micNumbers, micNumberMaterialMap) => {
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     //const warnings = JSON.parse(JSON.stringify(warningMessages))
 
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
     const fetchAndCheckMic = micNumber =>
       axios
-        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber, {
-          auth: { username: user, password: pwd }
-        })
+        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber,CREDS_ERS)
         .then(response =>
           checkForError(response, micNumber, micNumberMaterialMap)
         ).catch(e => {
@@ -1227,18 +1185,8 @@ debugger
 
     const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
-
     return axios
-      .get(url, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .get(url,CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           //check material type matches and that mic # exists
@@ -1325,17 +1273,8 @@ debugger
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     return axios
-      .post(url, bodyPayLoadWelder, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, bodyPayLoadWelder,CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           if (qualified === true) {
@@ -1361,17 +1300,8 @@ debugger
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
-
     return axios
-      .post(url, payload, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, payload,CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           const qualified = res.data.weldqualoutputlist[0].isqualified;
@@ -1397,8 +1327,6 @@ debugger
 
   // const getKafkaCode = (currentRouting, processType) =>{
   //   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
-  //   const user = "weblogic";
-  //   const pwd = "welcome1";
 
   //   const payload = {
   //     action: currentRouting,
@@ -1408,12 +1336,7 @@ debugger
   //   };
 
   //   axios
-  //     .post(url, JSON.stringify(payload), {
-  //       auth: {
-  //         username: user,
-  //         password: pwd
-  //       }
-  //     })
+  //     .post(url, JSON.stringify(payload),CREDS_LOCAL)
   //     .then(
   //       response => {
 
@@ -1445,12 +1368,7 @@ debugger
   //   const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/" + eventCode + "/" + xref + "/" + badge + "/" + xrefSeq
 
   //   return axios
-  //     .post(url, {}, {
-  //       auth: {
-  //         username: "weblogic",
-  //         password: "welcome1"
-  //       }
-  //     })
+  //     .post(url, {},CREDS_LOCAL)
   //     .then(res => {
   //       showResults(res);
   //     })

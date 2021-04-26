@@ -4,9 +4,6 @@ import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 
-const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
   console.log("Status: " + response.statusText);
@@ -288,16 +285,9 @@ export default class SignCPJJoint {
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
-    const user = "weblogic";
-    const pwd = "welcome1";
 
     axios
-      .post(url, JSON.stringify(payload), {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, JSON.stringify(payload))
       .then(
         response => {
 
@@ -344,10 +334,6 @@ export default class SignCPJJoint {
   statusNextJob_DXCS(xref, sequence, currentRouting) {
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    //Below credentials are strictly used for testing locally.  This shall be removed prior to TO.
-    const user = "EQACPJSign";
-
-    const pwd = "LDAP?test1";
 
     let cpjStatus = currentRouting;
 
@@ -367,12 +353,7 @@ export default class SignCPJJoint {
     };
 
     return axios
-      .post(url, payload, {
-        auth: {
-          username: user,
-          password: pwd
-        }
-      })
+      .post(url, payload)
       .then(res => {
         if (res.data.status.status === "Success") {
           this.showResults(res);
@@ -496,7 +477,6 @@ export default class SignCPJJoint {
 
   loadAllValidWeldProcRecords(weldProcedures, validConsumableInserts, validInsertSizes, noProcedureCondition) {
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
-    //  const fetchAndCheckMic = ((micNumber) => axios.get(EBDT_BASE + "/rest/cpj/md/" + micNumber,{auth: {username: user,password: pwd}}).then(response => checkForError(response, micNumber, micNumberMaterialMap)));
     const arrayOfPromises = weldProcedures.map(weldProcedure =>
 
       //We have at least one weld procedure at this point, now check if it is "NO PROC" and set flag if found
@@ -538,12 +518,7 @@ export default class SignCPJJoint {
     // eb7hel3tabledata
 
     return axios
-      .post(url, body, {
-        auth: {
-          username: SingleSignOnUser,
-          password: SingleSignOnPWD
-        }
-      })
+      .post(url, body)
       .then(response => {
         // console.log("VALIDCI Data Response:"+ JSON.stringify(response))
         console.log(response.data.eb7hel3tabledata);

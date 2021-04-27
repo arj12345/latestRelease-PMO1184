@@ -117,10 +117,13 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
 }
 
 function getPlugOQEValue(cpjSignatures) {
+  debugger
   let plugSerialNumber = undefined
   for (let i = 0; i < cpjSignatures.length; i++) {
     const routingType = cpjSignatures[i].signature.routingType
-    if (routingType === P2_FIT) {
+    const signType = cpjSignatures[i].signature.signType
+
+    if (routingType === P2_FIT && signType === "S") {
       const oqes = cpjSignatures[i].oqes
       for (let j = 0; j < oqes.length; j++) {
         if (oqes[j].id.name === "PLUG_SERIAL_NUMBER") {
@@ -211,6 +214,7 @@ export default class SignCPJJoint {
     let techSheetRevValue = undefined
     let fillerMaterialValue = undefined
     let plugRemoved = undefined
+    let enteredDrawingRev = undefined
     for (let i = 0; i < this.cpjSignOQEData.length; i++) {
       const data = this.cpjSignOQEData[i]
       if (data.id.name === "TECH_SHEET") {

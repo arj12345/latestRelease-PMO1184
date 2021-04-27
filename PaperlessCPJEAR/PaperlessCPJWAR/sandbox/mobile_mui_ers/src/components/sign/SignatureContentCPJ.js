@@ -171,7 +171,7 @@ export default function SignatureContentCPJ({
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
       ? []
-      : ["FILLER_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
+      : ["INSERT_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
   ); //If this is a butt weld then we need to hide or filter out these routings for P2
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.

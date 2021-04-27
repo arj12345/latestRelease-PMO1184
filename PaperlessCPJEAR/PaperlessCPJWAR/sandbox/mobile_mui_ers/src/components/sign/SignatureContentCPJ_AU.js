@@ -172,7 +172,7 @@ export default function SignatureContentCPJ_AU({
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
       ? []
-      : ["FILLER_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
+      : ["INSERT_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
   ); //If this is a butt weld then we need to hide or filter out these routings for P2
 
   const getAllPendingPrevs = () => {

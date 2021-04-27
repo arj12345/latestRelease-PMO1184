@@ -1,6 +1,7 @@
 import axios from "axios";
 import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import {convertP2Routing2ERS} from "../helpers/cpjUtils";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -163,8 +164,8 @@ export default class CPJJoint {
     const statusNextJobPayload = {
       xref: this.xrefId,
       seq: this.currentXrefSeq,
-      cpj_status: cpjStatusAndNextJob,
-      next_job: cpjStatusAndNextJob
+      cpj_status: convertP2Routing2ERS(cpjStatusAndNextJob),
+      next_job: convertP2Routing2ERS(cpjStatusAndNextJob)
     };
 
     const cpjStatusNextJob = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, statusNextJobPayload,CREDS_ERS)

@@ -1,7 +1,7 @@
 import axios from "axios";
 import { EBDT_BASE, MOBILE_ERS_BASE, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
-import { getDistinctList } from "../helpers/cpjUtils";
+import { getDistinctList, convertP2Routing2ERS} from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 
 const displaySuccessfulResults = response => {
@@ -397,8 +397,8 @@ export default class SignCPJJoint {
     const payload = {
       xref: xref,
       seq: sequence,
-      cpj_status: cpjStatus,
-      next_job: currentRouting
+      cpj_status: convertP2Routing2ERS(cpjStatus),
+      next_job: convertP2Routing2ERS(currentRouting)
     };
 
     return axios

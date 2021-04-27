@@ -24,8 +24,8 @@ const setNextJob = async (xref, sequence, cpjStatus, nextJob) => {
   const bodyPayLoad = {
     xref: xref,
     seq: sequence,
-    cpj_status: cpjStatus,
-    next_job: nextJob
+    cpj_status: convertP2Routing2ERS(cpjStatus),
+    next_job: convertP2Routing2ERS(nextJob)
   };
 
   const response = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, bodyPayLoad)

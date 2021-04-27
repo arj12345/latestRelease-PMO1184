@@ -1,6 +1,7 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS} from "../../Constants";
+import {convertP2Routing2ERS} from "../helpers/cpjUtils";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -195,8 +196,8 @@ export default class AdminUpdateReworkSignAllJoints {
     const cpjStatusNextJobPayload = {
       xref: this.xref,
       seq: this.xrefSequence,
-      cpj_status: this.openDisplayRecord,
-      next_job: this.openDisplayRecord
+      cpj_status: convertP2Routing2ERS(this.openDisplayRecord),
+      next_job: convertP2Routing2ERS(this.openDisplayRecord)
     };
 
     axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload,CREDS_ERS).then(response => {

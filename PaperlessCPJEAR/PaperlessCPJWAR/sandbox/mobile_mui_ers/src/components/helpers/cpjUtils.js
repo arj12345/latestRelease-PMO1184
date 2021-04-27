@@ -1,6 +1,69 @@
 import Grid from "@material-ui/core/Grid";
 import React from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
+import { P2_BUDDYCHECK, P2_PRETACK, P2_POSTTACK, P2_ROOT_UNSAT_CORRECTED, P2_UNSAT_CORRECTED, P2_WELDINT_OR_FINAL } from "../../Constants";
+
+// Here is a revised list of the CPJ Status and Next Job values to be used by Paperless CPJ app.  
+//The 9 characters on the right column is what is written to ERS in the CPJ Status and Next Job.  Paperless CPJ will always use the full string on the left column.  
+//CPJ Status allows for 10 characters.  Next Job is limited to 9 characters.
+// BUDDY CHECK               --->  BUDDY CHK
+// FINAL NDT                 --->  FINAL NDT 
+// FIT                       --->  FIT
+// GRADE A                   --->  GRADE A
+// POST TACK INSP            --->  POST TK I
+// PRE-TACK INSP             --->  PRE TK I
+// REFIT                     --->  REFIT
+// ROOT NDT                  --->  ROOT NDT
+// ROOT UNSAT CORRECTED      --->  ROOT FIX
+// TACK                      --->  TACK
+// UNSAT CORRECTED           --->  FINAL FIX
+// WELD INT OR FINAL         --->  WELD I/F
+// WELD ROOT                 --->  WELD ROOT
+
+
+// We also had the following which must also be removed:
+// ROOT 5X VT
+// REMOVE INDICATIONS
+//
+// Fuction will take in the existing routing from CPJ Routings DB table and convert it to the agreed more readable 9 char names to send over to ERS
+// Both CPJ Status and NextJob will then be set to this mapped value.  For any routings that are already 9 chars or less there is no conversion needed.
+// Note: some special items listed as follow will also not need conversion, they are also all 9 chars or less.  NOT ISSUED, JFP2, SOLD, COMPLM
+export const convertP2Routing2ERS = (cpjRoutingLongName) => {
+
+  let nineCharacterRoutingName = cpjRoutingLongName;
+
+  switch (cpjRoutingLongName) {
+    case P2_BUDDYCHECK:
+      console.log("BUDDY CHECK found")
+      nineCharacterRoutingName = `BUDDY CHK`;
+      break;
+    case P2_PRETACK:
+      console.log("PRE-TACK INSP found")
+      nineCharacterRoutingName = `PRE TK I`;
+      break;
+    case P2_POSTTACK:
+      console.log("POST TACK INSP found")
+      nineCharacterRoutingName = `POST TK I`;
+      break;
+    case P2_ROOT_UNSAT_CORRECTED:
+      console.log("ROOT UNSAT CORRECTED")
+      nineCharacterRoutingName = `ROOT FIX`;
+      break;
+    case P2_UNSAT_CORRECTED:
+      console.log("UNSAT CORRECTED")
+      nineCharacterRoutingName = `FINAL FIX`;
+      break;
+    case P2_WELDINT_OR_FINAL:
+      console.log("WELD INT OR FINAL")
+      nineCharacterRoutingName = `WELD I/F`;
+      break;
+    default:
+      console.log("Default, no matches so return value passed in.")
+      break;
+  }
+
+  return nineCharacterRoutingName;
+}
 
 //Function to help convert DB timestamp to a more user friendly UI date and time
 export const convertUTCDateToLocalDate = date => {
@@ -107,4 +170,7 @@ export const showOQEDetails = signature => {
       </Grid>
     </>
   );
+
+
+
 };

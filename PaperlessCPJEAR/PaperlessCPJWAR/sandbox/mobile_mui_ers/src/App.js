@@ -416,7 +416,7 @@ class App extends React.Component {
     const url = EBDT_BASE + "/rest/ersso/" + xref;
 
     axios
-      .get(url)
+      .get(url,CREDS_ERS)
       .then(response => {
         this.setXREFData(response.data);
         this.setState({ responseCode: response.status });
@@ -440,7 +440,7 @@ class App extends React.Component {
     const url = EBDT_BASE + "/rest/ersso/info/" + xref;
 
     axios
-      .get(url)
+      .get(url,CREDS_ERS)
       .then(response => {
         //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
         (response.data.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
@@ -459,7 +459,7 @@ class App extends React.Component {
     const url = EBDT_BASE + "/rest/ersso/signature/" + xref;
 
     axios
-      .get(url)
+      .get(url,CREDS_ERS)
       .then(response => {
         this.setOQEData(response.data);
         this.setState({ responseCode: response.status });

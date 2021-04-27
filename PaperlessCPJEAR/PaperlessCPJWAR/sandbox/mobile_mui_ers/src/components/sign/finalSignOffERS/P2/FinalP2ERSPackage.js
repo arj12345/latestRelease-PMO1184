@@ -267,7 +267,7 @@ export default class FinalP2ERSPackage {
         s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
       );
 
-      fillerMaterial1 = fitSignatures[0] ? fitSignatures[0].oqes.find(oqe => oqe.id.name.trim() === "FILLER_MIC").value : "";
+      fillerMaterial1 = fitSignatures[0] ? fitSignatures[0].oqes.find(oqe => oqe.id.name.trim() === "INSERT_MIC").value : "";
 
     }
     else {

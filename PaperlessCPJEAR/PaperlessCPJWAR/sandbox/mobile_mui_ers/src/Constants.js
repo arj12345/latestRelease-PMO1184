@@ -41,12 +41,8 @@ export const P2_ROOT_UNSAT_CORRECTED = "ROOT UNSAT CORRECTED"  //Formerly REMOVE
 export const P2_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
 
-
-// export const CREDS_LOCAL = null;
-// export const CREDS_ERS = null;
-export const CREDS_LOCAL = {auth: {username: "weblogic",password: "welcome1"}};
-export const CREDS_ERS = {auth: {username: "EQACPJSign",password: "LDAP?test1"}};
-
+export const CREDS_LOCAL = null;
+export const CREDS_ERS = null;
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 
@@ -57,4 +53,4 @@ export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
 // export const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'               //PROD
 
-export const BUILD_VERSION = "5.8";
+export const BUILD_VERSION = "5.9";

@@ -308,8 +308,9 @@ const ActivateTesting = () => {
 
   return (
     <>
-      <CustomButton text="Testing" onClick={handleClickOpen} />
-
+      {/* <CustomButton text="" onClick={handleClickOpen} /> */}
+      <Button size="small" onClick={handleClickOpen}>.</Button>
+      
       {loadingAction ? (
         <Dialog
           fullScreen

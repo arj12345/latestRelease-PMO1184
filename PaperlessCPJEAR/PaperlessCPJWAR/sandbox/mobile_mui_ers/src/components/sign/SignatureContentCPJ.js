@@ -1458,6 +1458,7 @@ export default function SignatureContentCPJ({
       specialCondition,
       hull,
       jointNumber,
+      drawingRev,
       currentWeldLayer,
       comment,
       userInfo,
@@ -1479,6 +1480,7 @@ export default function SignatureContentCPJ({
       signDetails,
       cpjSignatures
     );
+    
 
     joint.executeSign();
   };

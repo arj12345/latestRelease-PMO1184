@@ -6,8 +6,7 @@ import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
-import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE } from "../../Constants";
-
+import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE, CREDS_ERS, CREDS_LOCAL} from "../../Constants";
 
 function setNextJobAndCPJStatus(xref, sequence) {
     const axios = require("axios");
@@ -22,7 +21,7 @@ function setNextJobAndCPJStatus(xref, sequence) {
     };
 
     return axios
-        .post(url, bodyPayLoad)
+        .post(url, bodyPayLoad,CREDS_ERS)
         .then(res => {
             console.log("Set to JFP2 Results:")
             console.log(res)
@@ -48,7 +47,7 @@ function deleteCPJRecords(xref, sequence, handleSubmit) {
     //9DT98 stage
 
     return axios
-        .get(url)
+        .get(url,CREDS_LOCAL)
         .then(res => {
             console.log("Success " + res)
             handleSubmit(xref)

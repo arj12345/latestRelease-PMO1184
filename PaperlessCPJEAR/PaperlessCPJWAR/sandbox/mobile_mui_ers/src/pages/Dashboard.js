@@ -215,6 +215,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
                   processType={propsData.cpjJoint}
                   hull={propsData.hull}
                   jointNumber={propsData.jointNum}
+                  drawingRev={propsData.rev}
                   handleSubmit={handleSubmit}
                   nextJob={propsData.nextJob}
                   Info={propsData.Info}

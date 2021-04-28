@@ -22,7 +22,7 @@ import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import InformationBySeq from "../xrefHistory/InformationBySeq";
 import axios from "axios";
-import {MOBILE_ERS_BASE} from "../../Constants";
+import {MOBILE_ERS_BASE,CREDS_LOCAL} from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -112,7 +112,7 @@ useEffect(() => {
     const wsURL = `${MOBILE_ERS_BASE}/${url}`;
 
     axios
-      .get(wsURL)
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         console.log(response)
         console.log(response.data.data)

@@ -1,7 +1,7 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, P2_WELDROOT } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
-import { getDistinctList } from "../helpers/cpjUtils";
+import { getDistinctList, convertP2Routing2ERS} from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 
 const displaySuccessfulResults = response => {
@@ -116,6 +116,26 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
 
 }
 
+function getPlugOQEValue(cpjSignatures) {
+  let plugSerialNumber = undefined
+  for (let i = 0; i < cpjSignatures.length; i++) {
+    const routingType = cpjSignatures[i].signature.routingType
+    const signType = cpjSignatures[i].signature.signType
+
+    if (routingType === P2_FIT && signType === "S") {
+      const oqes = cpjSignatures[i].oqes
+      for (let j = 0; j < oqes.length; j++) {
+        if (oqes[j].id.name === "PLUG_SERIAL_NUMBER") {
+          plugSerialNumber = oqes[j].value
+          break
+        }
+      }
+      break
+    }
+  }
+  return plugSerialNumber
+}
+
 
 
 export default class SignCPJJoint {
@@ -128,6 +148,7 @@ export default class SignCPJJoint {
     condition,
     hull,
     jointNumber,
+    drawingRev,
     subRoute,
     comment,
     userInfo,
@@ -146,7 +167,8 @@ export default class SignCPJJoint {
     setOpenOverride,
     continueWithErrors,
     setContinueWithErrors,
-    signDetails
+    signDetails,
+    cpjSignatures
   ) {
     // console.log(cpjSignOQEData);
 
@@ -159,6 +181,7 @@ export default class SignCPJJoint {
     this.condition = condition;
     this.hull = hull;
     this.jointNumber = jointNumber;
+    this.drawingRev = drawingRev ? drawingRev.trim() : "";
     this.subRoute = subRoute;
     this.comment = comment;
     this.userID = userInfo.surname.toUpperCase();
@@ -179,6 +202,7 @@ export default class SignCPJJoint {
     this.continueWithErrors = continueWithErrors
     this.setContinueWithErrors = setContinueWithErrors
     this.signDetails = signDetails
+    this.cpjSignatures = cpjSignatures
   }
 
   executeSign() {
@@ -186,6 +210,8 @@ export default class SignCPJJoint {
     let techSheetValue = undefined
     let techSheetRevValue = undefined
     let fillerMaterialValue = undefined
+    let plugRemoved = undefined
+    let enteredDrawingRev = undefined
     for (let i = 0; i < this.cpjSignOQEData.length; i++) {
       const data = this.cpjSignOQEData[i]
       if (data.id.name === "TECH_SHEET") {
@@ -196,6 +222,12 @@ export default class SignCPJJoint {
       }
       if (data.id.name === "FILLER_MATERIAL_TYPE") {
         fillerMaterialValue = data.value
+      }
+      if (data.id.name === "PLUG_REMOVED") {
+        plugRemoved = data.value
+      }
+      if (data.id.name === "DRAWING_REV") {
+        enteredDrawingRev = data.value.trim();
       }
     }
 
@@ -208,6 +240,21 @@ export default class SignCPJJoint {
     }
     if (fillerMaterialValue !== undefined) {
       validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
+    }
+
+    if (enteredDrawingRev !== undefined && enteredDrawingRev !== "") {
+      if (enteredDrawingRev.trim() !== this.drawingRev) {
+        this.errorMessages.current.push("The entered drawing rev does not match the drawing rev on file for this joint.");
+      }
+    }
+
+    if (this.routingType === P2_PRETACK) {
+      const plugSerialNumber = getPlugOQEValue(this.cpjSignatures)
+      if (plugSerialNumber !== undefined || plugRemoved !== undefined) {
+        if (plugSerialNumber !== plugRemoved) {
+          this.errorMessages.current.push("The Plug Serial Number Entered Does Not Match the Plug Serial Number Entered in the Fit Routing.")
+        }
+      }
     }
 
 
@@ -287,7 +334,7 @@ export default class SignCPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
 
     axios
-      .post(url, JSON.stringify(payload))
+      .post(url, JSON.stringify(payload), CREDS_LOCAL)
       .then(
         response => {
 
@@ -334,7 +381,6 @@ export default class SignCPJJoint {
   statusNextJob_DXCS(xref, sequence, currentRouting) {
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-
     let cpjStatus = currentRouting;
 
     if (this.action === "K") {
@@ -348,12 +394,12 @@ export default class SignCPJJoint {
     const payload = {
       xref: xref,
       seq: sequence,
-      cpj_status: cpjStatus,
-      next_job: currentRouting
+      cpj_status: convertP2Routing2ERS(cpjStatus),
+      next_job: convertP2Routing2ERS(currentRouting)
     };
 
     return axios
-      .post(url, payload)
+      .post(url, payload, CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           this.showResults(res);
@@ -376,8 +422,6 @@ export default class SignCPJJoint {
 
   // getKafkaCode(){
   //   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
-  //   const user = "weblogic";
-  //   const pwd = "welcome1";
 
   //   const payload = {
   //     action: this.routingType,
@@ -387,12 +431,7 @@ export default class SignCPJJoint {
   //   };
 
   //   axios
-  //     .post(url, JSON.stringify(payload), {
-  //       auth: {
-  //         username: user,
-  //         password: pwd
-  //       }
-  //     })
+  //     .post(url, JSON.stringify(payload),CREDS_LOCAL)
   //     .then(
   //       response => {
 
@@ -424,12 +463,7 @@ export default class SignCPJJoint {
   //   const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/" + eventCode + "/" + xref + "/" + badge + "/" + xrefSeq
 
   //   return axios
-  //     .post(url, {}, {
-  //       auth: {
-  //         username: "weblogic",
-  //         password: "welcome1"
-  //       }
-  //     })
+  //     .post(url, {},CREDS_LOCAL)
   //     .then(res => {
   //       showResults(res);
   //     })
@@ -518,7 +552,7 @@ export default class SignCPJJoint {
     // eb7hel3tabledata
 
     return axios
-      .post(url, body)
+      .post(url, body, CREDS_ERS)
       .then(response => {
         // console.log("VALIDCI Data Response:"+ JSON.stringify(response))
         console.log(response.data.eb7hel3tabledata);
@@ -654,7 +688,6 @@ export default class SignCPJJoint {
       //Finally execute the regular sign service if all validation has passed.
       //this.executeSignValidated();
     } else {
-      // debugger
       if (listOfInvalidEntries.toString() === "NaN") { //If user entered in Not a Number then tell them
         this.errorMessages.current.push(`Insert Size must be in decimal format.  ( e.g. 0.1234)`);
       } else {

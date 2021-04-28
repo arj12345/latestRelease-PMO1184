@@ -1,41 +1,22 @@
 import Button from "@material-ui/core/Button";
 import Container from "@material-ui/core/Container";
+import Grid from "@material-ui/core/Grid";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
-import Grid from "@material-ui/core/Grid";
 import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
-import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import notify, { ERROR, SUCCESS, INFORMATION } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
-import { EBDT_BASE } from "../../Constants";
-import axios from "axios";
+import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
+
 
 const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
 const USER_SEQ_ENTRY_KEY = "UXEK_SEQ";
-
-const credBasic =  `{
-  auth: {
-    username: "EQACPJSign",
-    password: "LDAP?test1"
-  }
-}`
-
-const getWeldProceduresBySequence = async (xref, sequence) => {
-
-  // const response = await axios.get(`${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${sequence}`, {
-  //   auth: {
-  //     username: SingleSignOnUser,
-  //     password: SingleSignOnPWD
-  //   }
-  // })
-  const response = await axios.get(`${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${sequence}`, credBasic)
-
-  return response;
-
-};
+const USER_SIGN_KEY = "UXEK_SIGN";
+const USER_COMMENT_KEY = "UXEK_COMMENT";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -55,9 +36,18 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const GetWeldProcsBySequence = () => {
+const FinalSignTesting = props => {
   const classes = useStyles();
+  const [checked, setChecked] = React.useState(false);
+  const [disableTF, setDisableTF] = React.useState(true);
+  const [enterPlugSerial, setEnterPlugSerial] = React.useState(false);
+  const [radioSelectionValue, setRadioSelectionValue] = React.useState("No");
+  const [radioSelectionValue2, setRadioSelectionValue2] = React.useState("No");
+  const [disableRadioTF, setDisableRadioTF] = React.useState(true);
+
   const [open, setOpen] = useState(false);
+
+  const [loadingAction, setLoadingAction] = useState(false);
 
   const handleClickOpen = () => {
     setOpen(true);
@@ -67,23 +57,54 @@ const GetWeldProcsBySequence = () => {
     setOpen(false);
   };
 
-  const handleClick = () => {
+  const handleFinalSignoff = () => {
 
     const xrefInput = document.getElementById(USER_XREF_ENTRY_KEY).value;
     const sequenceInput = document.getElementById(USER_SEQ_ENTRY_KEY).value;
+    const signTypeInput = document.getElementById(USER_SIGN_KEY).value;
+    const commentInput = document.getElementById(USER_COMMENT_KEY).value;
+    // notify(`${xrefInput} - ${signTypeInput} - ${commentInput}`)
 
-    getWeldProceduresBySequence(xrefInput, sequenceInput).then((response) => {
-      if (response.request.statusText === "OK") {
-        notify(JSON.stringify(response.data));
-      }
-    }).catch((error) => {
+    const finalERSSignOff = new CPJFinalSignoff(xrefInput, sequenceInput, signTypeInput, commentInput, true, "TACK");
+
+    finalERSSignOff.sign().then((response)=>{
+      // notify("ERS Final Signoff Completed");
+      notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
+    }).catch(error => {
+      console.log("Final P2 Signoff to ERS Failed.")
       notify(error.toString(), ERROR);
     })
+
+
+  };
+
+  const handleCheckBox = event => {
+    setChecked(event.target.checked);
+    // alert(event.target.checked);  //Check box true or false
+    setEnterPlugSerial(!enterPlugSerial);
+  };
+
+  const handleCheckBoxDisableTextField = event => {
+    setDisableTF(!event.target.checked);
+  };
+
+  const handleRadioSelection = event => {
+    setRadioSelectionValue(event.target.value);
+  };
+
+  const handleTFDisableRadioSelection = event => {
+    setRadioSelectionValue2(event.target.value);
+
+    if (event.target.value === "Yes") {
+      setDisableRadioTF(false);
+    } else {
+      setDisableRadioTF(true);
+    }
   };
 
   return (
     <>
-      <CustomButton text="Test Get Weld Procedures By Sequence" onClick={handleClickOpen} />
+      <CustomButton text="Final Sign Off Test" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen
@@ -92,7 +113,7 @@ const GetWeldProcsBySequence = () => {
         aria-labelledby="form-dialog-title"
       >
         <DialogTitle id="form-dialog-title">
-          Test Get Weld Procedures By Sequence
+          Test FINAL ERS Signoff
           </DialogTitle>
         <DialogContent>
           <Container
@@ -127,7 +148,27 @@ const GetWeldProcsBySequence = () => {
                 />
               </Grid>
               <Grid item>
-                <CustomButton text="Get Weld Procedures By Sequence" onClick={handleClick} />
+                <TextField
+                  autoFocus
+                  variant="outlined"
+                  margin="dense"
+                  id={USER_SIGN_KEY}
+                  label="Sign, Partial, or Kick"
+                  inputProps={{ maxLength: 200 }}
+                />
+              </Grid>
+              <Grid item>
+                <TextField
+                  autoFocus
+                  variant="outlined"
+                  margin="dense"
+                  id={USER_COMMENT_KEY}
+                  label="Comment with Sign"
+                  inputProps={{ maxLength: 200 }}
+                />
+              </Grid>
+              <Grid item>
+                <CustomButton text="FINAL ERS SIGNOFF" onClick={handleFinalSignoff} />
               </Grid>
             </Grid>
           </Container>
@@ -145,4 +186,4 @@ const GetWeldProcsBySequence = () => {
   );
 };
 
-export default GetWeldProcsBySequence;
+export default FinalSignTesting;

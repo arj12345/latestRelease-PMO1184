@@ -1,7 +1,8 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
+import {convertP2Routing2ERS} from "../helpers/cpjUtils";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -350,7 +351,7 @@ export default class CutChitSignService {
     const url = `${MOBILE_ERS_BASE}/cutChit`;
 
     axios
-      .post(url, payloadCPJ)
+      .post(url, payloadCPJ,CREDS_LOCAL)
       .then(
         response => {
           if (response.data.success) {
@@ -414,12 +415,11 @@ export default class CutChitSignService {
     const payload = {
       xref: xref,
       seq: updatedSequence,
-      cpj_status: routingFromCC,
-      next_job: refitOrNewRouting
+      cpj_status: convertP2Routing2ERS(routingFromCC),
+      next_job: convertP2Routing2ERS(refitOrNewRouting)
     };
     return axios
-      // .post(url, payload)
-      .post(url, payload)
+      .post(url, payload,CREDS_ERS)
       .then(response => {
 
         if (response.data.status.status === "Success") {
@@ -438,14 +438,6 @@ export default class CutChitSignService {
           this.setLoadingAction(false);
         }
       })
-    // .catch(error => {
-    //   debugger
-    //   displayErrors(error);
-    //   notify(error.toString(), ERROR);
-    //   this.handleClose();
-    //   this.handleSubmit(this.xref);
-    //   this.setLoadingAction(false);
-    // });
   }
 
   // Step 3.  
@@ -465,7 +457,7 @@ export default class CutChitSignService {
 
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    axios.put(url, payloadERS).then(
+    axios.put(url, payloadERS,CREDS_ERS).then(
       response => {
         console.log(response);
         if (response.data.status.status === "Success") {

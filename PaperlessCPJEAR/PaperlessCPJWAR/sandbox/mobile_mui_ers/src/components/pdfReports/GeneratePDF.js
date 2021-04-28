@@ -10,7 +10,6 @@ import { domainToASCII } from "url";
 import { P2_WELDINT_OR_FINAL } from "../../Constants"
 
 function parseAllComments(ersComments, cpjComments) {
-    debugger
     const comments = [];
     parseERSComments(comments, ersComments)
     parseCPJComments(comments, cpjComments)

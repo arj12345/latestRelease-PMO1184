@@ -26,7 +26,7 @@ import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
-import { EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 
 
@@ -131,11 +131,13 @@ const DO_NOT_CLEAR = "DO_NOT_CLEAR";        //Special condition field for P2 WEL
 export default function SignatureContentCPJ({
   userInfo,
   ebGatherAllData,
+  cpjSignatures,
   xref,
   xrefSequence,
   processType,
   hull,
   jointNumber,
+  drawingRev,
   handleSubmit,
   openCloseSignDrawer,
   nextJob,
@@ -169,7 +171,7 @@ export default function SignatureContentCPJ({
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
       ? []
-      : ["FILLER_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
+      : ["INSERT_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
   ); //If this is a butt weld then we need to hide or filter out these routings for P2
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
@@ -223,7 +225,7 @@ export default function SignatureContentCPJ({
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
     axios
-      .get(wsURL)
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -242,7 +244,7 @@ export default function SignatureContentCPJ({
     const wsURL = `${MOBILE_ERS_BASE}/getOqe/${processType}/${currentRouting}`;
 
     axios
-      .get(wsURL)
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         console.log(response.data.data);
         setCPJRequiredOQEs(response.data.data);
@@ -256,7 +258,7 @@ export default function SignatureContentCPJ({
     const wsURL = `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
 
     axios
-      .get(wsURL)
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -286,7 +288,7 @@ export default function SignatureContentCPJ({
     const wsURL = `${MOBILE_ERS_BASE}/getCurrentWeldLayer/${xref}/${xrefSequence}`;
 
     axios
-      .get(wsURL)
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -667,7 +669,6 @@ export default function SignatureContentCPJ({
         if (oqe.oqeRequired === "Y") {
           if (value === "" || value.trim().length === 0) {
             //the required oqe value is empty. Create an error
-            // debugger
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
             setSuperuserStop(true)
           }
@@ -856,6 +857,7 @@ export default function SignatureContentCPJ({
       specialCondition,
       hull,
       jointNumber,
+      drawingRev,
       currentWeldLayer,
       comment,
       userInfo,
@@ -874,7 +876,8 @@ export default function SignatureContentCPJ({
       setOpenOverride,
       continueWithErrors,
       setContinueWithErrors,
-      signDetails
+      signDetails,
+      cpjSignatures
     );
 
 
@@ -1024,13 +1027,12 @@ export default function SignatureContentCPJ({
   };
 
   const validateListOfMics = (micNumbers, micNumberMaterialMap) => {
-
     //const warnings = JSON.parse(JSON.stringify(warningMessages))
 
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
     const fetchAndCheckMic = micNumber =>
       axios
-        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber)
+        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber,CREDS_ERS)
         .then(response =>
           checkForError(response, micNumber, micNumberMaterialMap)
         ).catch(e => {
@@ -1101,7 +1103,6 @@ export default function SignatureContentCPJ({
   };
 
   const verifyWeldQualsForAllSelectableTechSheets = async (userInfo, weldProcs, joint) =>{
-    // debugger
 
     let isQualifiedArray = await weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 
@@ -1182,9 +1183,8 @@ export default function SignatureContentCPJ({
 
     const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
 
-
     return axios
-      .get(url)
+      .get(url,CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           //check material type matches and that mic # exists
@@ -1272,7 +1272,7 @@ export default function SignatureContentCPJ({
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
     return axios
-      .post(url, bodyPayLoadWelder)
+      .post(url, bodyPayLoadWelder,CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           if (qualified === true) {
@@ -1299,7 +1299,7 @@ export default function SignatureContentCPJ({
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
     return axios
-      .post(url, payload)
+      .post(url, payload,CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           const qualified = res.data.weldqualoutputlist[0].isqualified;
@@ -1325,8 +1325,6 @@ export default function SignatureContentCPJ({
 
   // const getKafkaCode = (currentRouting, processType) =>{
   //   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
-  //   const user = "weblogic";
-  //   const pwd = "welcome1";
 
   //   const payload = {
   //     action: currentRouting,
@@ -1336,12 +1334,7 @@ export default function SignatureContentCPJ({
   //   };
 
   //   axios
-  //     .post(url, JSON.stringify(payload), {
-  //       auth: {
-  //         username: user,
-  //         password: pwd
-  //       }
-  //     })
+  //     .post(url, JSON.stringify(payload),CREDS_LOCAL)
   //     .then(
   //       response => {
 
@@ -1373,12 +1366,7 @@ export default function SignatureContentCPJ({
   //   const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/" + eventCode + "/" + xref + "/" + badge + "/" + xrefSeq
 
   //   return axios
-  //     .post(url, {}, {
-  //       auth: {
-  //         username: "weblogic",
-  //         password: "welcome1"
-  //       }
-  //     })
+  //     .post(url, {},CREDS_LOCAL)
   //     .then(res => {
   //       showResults(res);
   //     })
@@ -1488,7 +1476,8 @@ export default function SignatureContentCPJ({
       setOpenOverride,
       continueWithErrors,
       setContinueWithErrors,
-      signDetails
+      signDetails,
+      cpjSignatures
     );
 
     joint.executeSign();

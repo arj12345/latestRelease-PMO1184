@@ -17,18 +17,15 @@ const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
 const USER_SEQ_ENTRY_KEY = "UXEK_SEQ";
 const CPJ_STATUS = "CPJ_STATUS";
 const NEXT_JOB = "NEXT_JOB";
-const TESTER_ID = "TESTER_ID";
+// const TESTER_ID = "TESTER_ID";
 
-// const SingleSignOnUser = "EQACPJSign";
-const SingleSignOnPWD = "LDAP?test1";
-
-const setNextJob = async (xref, sequence, cpjStatus, nextJob, testerID) => {
+const setNextJob = async (xref, sequence, cpjStatus, nextJob) => {
 
   const bodyPayLoad = {
     xref: xref,
     seq: sequence,
-    cpj_status: cpjStatus,
-    next_job: nextJob
+    cpj_status: convertP2Routing2ERS(cpjStatus),
+    next_job: convertP2Routing2ERS(nextJob)
   };
 
   const response = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, bodyPayLoad)
@@ -73,9 +70,8 @@ const NextJobCPJStatusTest = props => {
     const sequenceInput = document.getElementById(USER_SEQ_ENTRY_KEY).value;
     const cpjStatusInput = document.getElementById(CPJ_STATUS).value;
     const nextJobInput = document.getElementById(NEXT_JOB).value;
-    const testerID = document.getElementById(TESTER_ID).value;
 
-    setNextJob(xrefInput, sequenceInput, cpjStatusInput, nextJobInput, testerID).then((res) => {
+    setNextJob(xrefInput, sequenceInput, cpjStatusInput, nextJobInput).then((res) => {
       notify(res.data.status.description);
     }).catch((error) => {
       notify(error.toString(), ERROR);
@@ -147,7 +143,7 @@ const NextJobCPJStatusTest = props => {
                   inputProps={{ maxLength: 200 }}
                 />
               </Grid>
-              <Grid item>
+              {/* <Grid item>
                 <TextField
                   autoFocus
                   variant="outlined"
@@ -156,7 +152,7 @@ const NextJobCPJStatusTest = props => {
                   label="Tester ID, e.g. eqacpjsign"
                   inputProps={{ maxLength: 200 }}
                 />
-              </Grid>
+              </Grid> */}
               <Grid item>
                 <CustomButton text="Set CPJ Status and NextJob" onClick={handleClick} />
               </Grid>

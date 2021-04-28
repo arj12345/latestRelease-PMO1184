@@ -6,7 +6,7 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowCutChitCPJSignaturesTable from "./PrepAndShowCutChitCPJSignaturesTable";
 import axios from "axios";
-import {MOBILE_ERS_BASE} from "../../Constants";
+import {MOBILE_ERS_BASE, CREDS_LOCAL} from "../../Constants";
 
 const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToPrev, clearUnnecessaryRecords, signatures, setSignatures}) => {
 CutChitCPJSignatures
@@ -29,7 +29,7 @@ const loadWebServiceCall = url => {
   const wsURL = `${MOBILE_ERS_BASE}/${url}`;
 
   axios
-    .get(wsURL)
+    .get(wsURL,CREDS_LOCAL)
     .then(response => {
       const res = response.data.data;
 

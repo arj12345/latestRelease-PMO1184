@@ -1,7 +1,7 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import scrollToComponent from 'react-scroll-to-component';
-import {MOBILE_ERS_BASE } from "../../Constants";
+import {MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 
 export default class CommentCPJ {
   constructor(
@@ -43,7 +43,7 @@ export default class CommentCPJ {
     const url = MOBILE_ERS_BASE + "/addComment/" + this.xrefId;
 
     axios
-      .post(url, JSON.stringify(payload))
+      .post(url, JSON.stringify(payload),CREDS_LOCAL)
       .then(
         response => {
           // console.log("DATA:" + response.data.data);

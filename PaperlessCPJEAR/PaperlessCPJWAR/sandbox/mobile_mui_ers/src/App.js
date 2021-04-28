@@ -14,7 +14,10 @@ import {
   FINAL_CPJ_ROUTING,
   P2,
   P2_FINAL_NDT,
-  BUTT_WELD
+  BUTT_WELD,
+  CREDS_ERS,
+  CREDS_LOCAL,
+  SERVERDOMAIN
 } from "./Constants";
 import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
@@ -97,7 +100,7 @@ class App extends React.Component {
     const url = `${MOBILE_ERS_BASE}/getSignatures/${this.state.xref}/${this.state.sequence}`;
 
     axios
-      .get(url)
+      .get(url,CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
         this.setState({ cpjSignatures: res });
@@ -119,7 +122,7 @@ class App extends React.Component {
     const wsURL = MOBILE_ERS_BASE + "/getOverallSeqData/" + xref.toUpperCase();
 
     axios
-      .get(wsURL)
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         //overallCPJSequenceData
         this.setState({ overallCPJSequenceData: response.data.data })
@@ -139,7 +142,7 @@ class App extends React.Component {
     const wsURL = `${MOBILE_ERS_BASE}/checkForSuperUser`;
 
     axios
-      .get(wsURL)
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         this.setState({ isCPJSuperUser: response.data.data === "Y" ? true : false });
         console.log(`CPJ SuperUser? ${response.data.data}`)
@@ -171,7 +174,7 @@ class App extends React.Component {
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
     axios
-      .get(wsURL)
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         // console.log(`Response Data from CPJ ${wsURL} Service`);
         // console.log(JSON.stringify(response.data));
@@ -203,7 +206,7 @@ class App extends React.Component {
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
     axios
-      .get(wsURL)
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
         this.setState({ currentWeldLayer: response.data.data });
         console.log(`Current Weld Layer ${this.state.currentWeldLayer}`);
@@ -214,6 +217,9 @@ class App extends React.Component {
   };
 
   getUserInformation = () => {
+
+    console.log("Server Domain: " + SERVERDOMAIN)
+
     const userInformation = EBDT_BASE + "/rest_ejb/was.1/user/personInfo";
 
     if (this.state.userInfoResponse == undefined) {
@@ -409,7 +415,7 @@ class App extends React.Component {
     const url = EBDT_BASE + "/rest/ersso/" + xref;
 
     axios
-      .get(url)
+      .get(url,CREDS_ERS)
       .then(response => {
         this.setXREFData(response.data);
         this.setState({ responseCode: response.status });
@@ -433,7 +439,7 @@ class App extends React.Component {
     const url = EBDT_BASE + "/rest/ersso/info/" + xref;
 
     axios
-      .get(url)
+      .get(url,CREDS_ERS)
       .then(response => {
         //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
         (response.data.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
@@ -452,7 +458,7 @@ class App extends React.Component {
     const url = EBDT_BASE + "/rest/ersso/signature/" + xref;
 
     axios
-      .get(url)
+      .get(url,CREDS_ERS)
       .then(response => {
         this.setOQEData(response.data);
         this.setState({ responseCode: response.status });

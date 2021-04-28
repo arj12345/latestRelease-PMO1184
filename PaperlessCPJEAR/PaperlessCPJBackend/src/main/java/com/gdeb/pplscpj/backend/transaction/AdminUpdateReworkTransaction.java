@@ -911,8 +911,22 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		
 		List<RoutingsSummary> allRoutingsList = queryForAllRoutings.getResultList();
 		
-		for(RoutingsSummary routing : allRoutingsList) {
-			if(routing.getCurrentRouting()!=null && !routing.getCurrentRouting().equals("N")) {
+		for (RoutingsSummary routing : allRoutingsList) {
+
+			String routingTypeName = routing.getId().getRoutingType();
+			
+			System.out.println("Routing Summary Current Record: " + routingTypeName);
+
+			// If status of routing is "O" Open and one of the Optional Defined Routing for P2 then set to not activated
+			if ((routing.getCurrentRouting() != null && routing.getStatus().equalsIgnoreCase("O"))
+					&& (routingTypeName.equalsIgnoreCase("GRADE A") || routingTypeName.equalsIgnoreCase("BUDDY CHECK")
+							|| routingTypeName.equalsIgnoreCase("ROOT UNSAT CORRECTED")
+							|| routingTypeName.equalsIgnoreCase("UNSAT CORRECTED"))) {
+				System.out.println("Deactivating and Set Current Routing 'N'" + routingTypeName);
+				routing.setCurrentRouting("N");
+				routing.setActivated("N");
+				em.merge(routing);
+			} else if (routing.getCurrentRouting() != null && !routing.getCurrentRouting().equals("N")) {
 				routing.setCurrentRouting("N");
 				em.merge(routing);
 			}

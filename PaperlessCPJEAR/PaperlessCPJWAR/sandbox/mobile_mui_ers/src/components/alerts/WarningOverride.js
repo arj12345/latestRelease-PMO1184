@@ -70,7 +70,6 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
-        debugger
         setContinueWithErrors(true)
         removeMessages(warningMessages, errorMessages)
         setSuperuserStop(false)
@@ -80,7 +79,6 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
 
     const handleNo = () => {
         //Return user to sign drawer
-        debugger
         removeMessages(warningMessages, errorMessages)
         setSuperuserStop(false)
         setContinueWithErrors(false)

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_FINAL_NDT } from "../../../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_FINAL_NDT, CREDS_LOCAL} from "../../../../Constants";
 import FinalP2ERSPackage from "./FinalP2ERSPackage";
 
 export default class CPJFinalSignoff {
@@ -19,26 +19,26 @@ export default class CPJFinalSignoff {
     this.currentRouting = currentRouting;
   }
 
-  // getSignatures = () => {
-  //   const url = `${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`;
+  getSignatures = () => {
+    const url = `${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`;
 
-  //   axios
-  //     .get(url)
-  //     .then(response => {
-  //       const res = response.data.data;
-  //       this.setState({ cpjSignatures: res });
-  //     })
-  //     .catch(function (error) {
-  //       console.log(error);
-  //     });
-  // };
+    axios
+      .get(url,CREDS_LOCAL)
+      .then(response => {
+        const res = response.data.data;
+        this.setState({ cpjSignatures: res });
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+  };
 
   async sign() {
 
     console.log("***** BEGIN FINAL ERS Signoff *******")
 
     const allCPJSignsResponse = await axios
-      .get(`${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`)
+      .get(`${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`,CREDS_LOCAL)
 
     console.log("Step 1: get CPJ Signatures Response")
     console.log(allCPJSignsResponse);

@@ -117,7 +117,6 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
 }
 
 function getPlugOQEValue(cpjSignatures) {
-  debugger
   let plugSerialNumber = undefined
   for (let i = 0; i < cpjSignatures.length; i++) {
     const routingType = cpjSignatures[i].signature.routingType
@@ -208,8 +207,6 @@ export default class SignCPJJoint {
 
   executeSign() {
     //if tech sheet required
-    debugger
-    //"PLUG_REMOVED"
     let techSheetValue = undefined
     let techSheetRevValue = undefined
     let fillerMaterialValue = undefined
@@ -691,7 +688,6 @@ export default class SignCPJJoint {
       //Finally execute the regular sign service if all validation has passed.
       //this.executeSignValidated();
     } else {
-      // debugger
       if (listOfInvalidEntries.toString() === "NaN") { //If user entered in Not a Number then tell them
         this.errorMessages.current.push(`Insert Size must be in decimal format.  ( e.g. 0.1234)`);
       } else {

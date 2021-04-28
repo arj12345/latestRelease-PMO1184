@@ -174,7 +174,6 @@ export default class AdminUpdateSignAllJoints {
 
   }
   executeSign() {
-    debugger
     console.log("***** BEGIN AU Editorial Execution  *******")
     console.log(`CPJ Status and NextJob set to: ${this.cpjStatusNextJob}`)
     console.log("Step 1 AUE: Set ERS CPJ Status and NextJob")

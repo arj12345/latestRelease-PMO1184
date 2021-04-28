@@ -10,7 +10,6 @@ import { domainToASCII } from "url";
 import { P2_WELDINT_OR_FINAL } from "../../Constants"
 
 function parseAllComments(ersComments, cpjComments) {
-    debugger
     const comments = [];
     parseERSComments(comments, ersComments)
     parseCPJComments(comments, cpjComments)
@@ -706,7 +705,6 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
 
     allSequences.sort(sortFunction)
 
-    debugger
     for (let j = 0; j < allSequences.length; j++) {
         const currentSequence = allSequences[j]
         createInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)

@@ -176,7 +176,7 @@ export default function SignatureContentCPJ({
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
-debugger
+
   const handleBSEObjects = event => {
     console.log("Name: " + event.target.name);
     console.log("Id: " + event.target.id);
@@ -669,7 +669,6 @@ debugger
         if (oqe.oqeRequired === "Y") {
           if (value === "" || value.trim().length === 0) {
             //the required oqe value is empty. Create an error
-            // debugger
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
             setSuperuserStop(true)
           }
@@ -1104,7 +1103,6 @@ debugger
   };
 
   const verifyWeldQualsForAllSelectableTechSheets = async (userInfo, weldProcs, joint) =>{
-    // debugger
 
     let isQualifiedArray = await weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 

@@ -49,12 +49,10 @@ function deleteCPJRecords(xref, sequence, handleSubmit) {
     return axios
         .get(url,CREDS_LOCAL)
         .then(res => {
-            debugger
             console.log("Success " + res)
             handleSubmit(xref)
         })
         .catch(e => {
-            debugger
             console.log('Error Deleting Records: ' + e)
         });
 }
@@ -68,7 +66,6 @@ export default function SuperUserConvertToJFP2({ xref, xrefSequence, openDialog,
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
-        debugger
         setNextJobAndCPJStatus(xref, xrefSequence)
         deleteCPJRecords(xref, xrefSequence, handleSubmit)
         closeDialog()
@@ -77,7 +74,6 @@ export default function SuperUserConvertToJFP2({ xref, xrefSequence, openDialog,
 
     const handleNo = () => {
         //Return user to sign drawer
-        debugger
         closeDialog()
 
     }

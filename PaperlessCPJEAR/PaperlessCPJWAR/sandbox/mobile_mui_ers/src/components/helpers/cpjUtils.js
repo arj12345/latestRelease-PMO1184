@@ -34,27 +34,22 @@ export const convertP2Routing2ERS = (cpjRoutingLongName) => {
 
   switch (cpjRoutingLongName) {
     case P2_BUDDYCHECK:
-      console.log("BUDDY CHECK found")
+      // console.log("BUDDY CHECK found")
       nineCharacterRoutingName = `BUDDY CHK`;
       break;
     case P2_PRETACK:
-      console.log("PRE-TACK INSP found")
       nineCharacterRoutingName = `PRE TK I`;
       break;
     case P2_POSTTACK:
-      console.log("POST TACK INSP found")
       nineCharacterRoutingName = `POST TK I`;
       break;
     case P2_ROOT_UNSAT_CORRECTED:
-      console.log("ROOT UNSAT CORRECTED")
       nineCharacterRoutingName = `ROOT FIX`;
       break;
     case P2_UNSAT_CORRECTED:
-      console.log("UNSAT CORRECTED")
       nineCharacterRoutingName = `FINAL FIX`;
       break;
     case P2_WELDINT_OR_FINAL:
-      console.log("WELD INT OR FINAL")
       nineCharacterRoutingName = `WELD I/F`;
       break;
     default:
@@ -65,7 +60,7 @@ export const convertP2Routing2ERS = (cpjRoutingLongName) => {
   return nineCharacterRoutingName;
 }
 
-//Function to help convert DB timestamp to a more user friendly UI date and time
+//Function to help convert DB timestamp to a more user friendly UI date and time.  This applies to CPJ DB records only and not ERS timestamps.
 export const convertUTCDateToLocalDate = date => {
   const localDate = new Date(
     date.getTime() + date.getTimezoneOffset() * 60 * 1000

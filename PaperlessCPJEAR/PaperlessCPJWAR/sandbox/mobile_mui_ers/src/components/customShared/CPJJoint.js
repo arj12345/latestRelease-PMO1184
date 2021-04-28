@@ -460,7 +460,6 @@ export default class CPJJoint {
       sequenceI < 10 ? `0${sequenceI.toString()}` : sequenceI.toString();
 
     // const updatedSequence = newSequence.length === 1 ? `0${newSequence}` : newSequence;
-    // debugger
 
     const url = `${EBDT_BASE}/Mobile_ERS/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
 
@@ -489,7 +488,6 @@ export default class CPJJoint {
     return axios
       .get(url,CREDS_LOCAL)
       .then(response => {
-        // debugger;
         setRoutingSummaryRecords
           ? setRoutingSummaryRecords(response.data.data)
           : null;

@@ -1084,7 +1084,6 @@ export default function SignatureContentCPJ_AU({
   };
 
   const verifyWeldQualsForAllSelectableTechSheets = async (userInfo, weldProcs, joint) =>{
-    // debugger
 
     let isQualifiedArray = await weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 

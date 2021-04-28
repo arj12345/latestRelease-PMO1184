@@ -438,14 +438,6 @@ export default class CutChitSignService {
           this.setLoadingAction(false);
         }
       })
-    // .catch(error => {
-    //   debugger
-    //   displayErrors(error);
-    //   notify(error.toString(), ERROR);
-    //   this.handleClose();
-    //   this.handleSubmit(this.xref);
-    //   this.setLoadingAction(false);
-    // });
   }
 
   // Step 3.  

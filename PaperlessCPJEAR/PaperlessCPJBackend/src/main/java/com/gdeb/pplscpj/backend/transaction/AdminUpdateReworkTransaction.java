@@ -741,11 +741,10 @@ public class AdminUpdateReworkTransaction extends Transaction{
 					if(!routing.getRoutingType().equals("WELD INT OR FINAL")) {
 						previousRouting = routing;
 					}
-					
-					if(routing.getRoutingType().equals("WELD INT OR FINAL") && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) ) {
+					else if(routing.getRoutingType().equals("WELD INT OR FINAL") && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) ) {
 						previousRouting = routing;
 					}
-					else {
+					else if(routing.getRoutingType().equals("WELD INT OR FINAL")){
 						// Else, it is a new routing type, meaning we got to the last of a routing type and we want to add that to the filtered list
 						filteredList.add(previousRouting);
 						previousRouting = routing;

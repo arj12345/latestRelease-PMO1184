@@ -927,8 +927,8 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			
 			System.out.println("Routing Summary Current Record: " + routingTypeName);
 
-			// If status of routing is "O" Open and one of the Optional Defined Routing for P2 then set to not activated
-			if ((routing.getCurrentRouting() != null && routing.getStatus().equalsIgnoreCase("O"))
+			// If one of the Optional Defined Routing for P2 then set to not activated
+			if ((routing.getCurrentRouting() != null)
 					&& (routingTypeName.equalsIgnoreCase("GRADE A") || routingTypeName.equalsIgnoreCase("BUDDY CHECK")
 							|| routingTypeName.equalsIgnoreCase("ROOT UNSAT CORRECTED")
 							|| routingTypeName.equalsIgnoreCase("UNSAT CORRECTED"))) {

@@ -42,8 +42,10 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			List<SignatureWithOqesAndFillersJson> signsWithOQEsFillersList = Lists.newArrayList();
 			
 			Query query = em.createQuery(
-					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type and a.kicked = null order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
 	
+			
+			
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
 	
@@ -258,7 +260,17 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			// If the current routing = the previous, then we have not yet gotten to the last in a routing type group
 			if(routing.getRoutingType().equals(previousRouting.getRoutingType()) //&& routing.getChangeNumber().equals(previousRouting.getChangeNumber()) 
 					&& subRoutesMatch(routing, previousRouting)) {
-				previousRouting = routing;
+				if(!routing.getRoutingType().equals("WELD INT OR FINAL")) {
+					previousRouting = routing;
+				}
+				if(routing.getRoutingType().equals("WELD INT OR FINAL") && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) ) {
+					previousRouting = routing;
+				}
+				else {
+					// Else, it is a new routing type, meaning we got to the last of a routing type and we want to add that to the filtered list
+					filteredList.add(previousRouting);
+					previousRouting = routing;
+				}
 			}
 			else {
 				// Else, it is a new routing type, meaning we got to the last of a routing type and we want to add that to the filtered list

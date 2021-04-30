@@ -594,7 +594,9 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			List<RoutingSignature> resultList = query.getResultList();
 			List<RoutingSignature> prevSeqResultList = queryPrev.getResultList();
 			
-			List<RoutingSignature> currentSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(resultList);
+			List<RoutingSignature> listWithoutRegularKicks = filterOutNonReworkKicksOnCurrentSequence(resultList);
+			
+			List<RoutingSignature> currentSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(listWithoutRegularKicks);
 			List<RoutingSignature> prevSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(prevSeqResultList);
 			
 			List<RoutingSignature> combinedList = combineMissingRoutings(currentSequenceLastOfChangeNumber, prevSequenceLastOfChangeNumber);
@@ -668,6 +670,18 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		return null;
 	}
 		
+	private List<RoutingSignature> filterOutNonReworkKicksOnCurrentSequence(List<RoutingSignature> resultList){
+		List<RoutingSignature> filteredList = Lists.newArrayList();;
+		
+		//filter out any KICK routings that are missing the admin sign type
+		for(RoutingSignature sig : resultList) {
+			if(!(sig.getSignType().equals("K") && sig.getAdminSignType() == null)) {
+				filteredList.add(sig);
+			}
+		}
+		
+		return filteredList;
+	}
 		
 		private RoutingSignature convertBackToRoutingSignature(RoutingSignatureWithRoutingNumber routingSigNumber) {
 			RoutingSignature signature = new RoutingSignature();

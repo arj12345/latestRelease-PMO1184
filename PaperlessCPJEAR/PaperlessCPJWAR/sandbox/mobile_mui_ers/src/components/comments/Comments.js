@@ -15,6 +15,7 @@ import CustomButton from "../customShared/CustomButton";
 import CommentCard from "./CommentCard";
 import CommentCPJ from "./CommentCPJ";
 import CommentDXC from "./CommentDXC";
+import { convertUTCDateToLocalDate } from "../helpers/cpjUtils";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -245,7 +246,7 @@ const Comments = ({
                   key={index}
                   sequence={comment.xrefSeq}
                   comment={comment.comments}
-                  date={comment.dateTime}
+                  date={convertUTCDateToLocalDate(new Date(comment.dateTime))}
                   name={comment.username}
                   badge={comment.badge}
                   dept={comment.department}

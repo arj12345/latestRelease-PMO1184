@@ -225,7 +225,7 @@ export default function SignatureContentCPJ({
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
     axios
-      .get(wsURL,CREDS_LOCAL)
+      .get(wsURL, CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -244,7 +244,7 @@ export default function SignatureContentCPJ({
     const wsURL = `${MOBILE_ERS_BASE}/getOqe/${processType}/${currentRouting}`;
 
     axios
-      .get(wsURL,CREDS_LOCAL)
+      .get(wsURL, CREDS_LOCAL)
       .then(response => {
         console.log(response.data.data);
         setCPJRequiredOQEs(response.data.data);
@@ -258,7 +258,7 @@ export default function SignatureContentCPJ({
     const wsURL = `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
 
     axios
-      .get(wsURL,CREDS_LOCAL)
+      .get(wsURL, CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -288,7 +288,7 @@ export default function SignatureContentCPJ({
     const wsURL = `${MOBILE_ERS_BASE}/getCurrentWeldLayer/${xref}/${xrefSequence}`;
 
     axios
-      .get(wsURL,CREDS_LOCAL)
+      .get(wsURL, CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -899,7 +899,7 @@ export default function SignatureContentCPJ({
         let micNumber;
         let materialType;
 
-        if(currentRouting === WELD_INT_FINAL){
+        if (currentRouting === WELD_INT_FINAL) {
           for (oqe of cpjSignOQEData) {
             if (oqe.id.name === "FILLER_MIC") {
               if (oqe.value.trim().length > 0) {
@@ -915,7 +915,7 @@ export default function SignatureContentCPJ({
             }
           }
         }
-        else if(currentRouting === "FIT"){
+        else if (currentRouting === "FIT") {
           for (oqe of cpjSignOQEData) {
             if (oqe.id.name === "INSERT_MIC") {
               if (oqe.value.trim().length > 0) {
@@ -976,47 +976,47 @@ export default function SignatureContentCPJ({
         }
       }
     }
-    else if(currentRouting === "ROOT NDT" || currentRouting === "REFIT" || currentRouting === "ROOT UNSAT CORRECTED"){
-      if(currentRouting === "ROOT NDT"){
+    else if (currentRouting === "ROOT NDT" || currentRouting === "REFIT" || currentRouting === "ROOT UNSAT CORRECTED") {
+      if (currentRouting === "ROOT NDT") {
         verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
       }
-      else if(currentRouting === "ROOT UNSAT CORRECTED"){
+      else if (currentRouting === "ROOT UNSAT CORRECTED") {
         let moreWeldingRequired = "";
         let excavation = "";
-  
+
         let oqe
-  
+
         for (oqe of cpjSignOQEData) {
           if (oqe.id.name === "WELDING_REQUIRED") {
             moreWeldingRequired = oqe.value;
           }
-          else if(oqe.id.name === "5XVT_EXCAVATION"){
+          else if (oqe.id.name === "5XVT_EXCAVATION") {
             excavation = oqe.value;
           }
         }
 
-        if(moreWeldingRequired === "Yes"){
-          if(excavation === "Yes"){
+        if (moreWeldingRequired === "Yes") {
+          if (excavation === "Yes") {
             verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
           }
-          else if(excavation === "No"){
+          else if (excavation === "No") {
             errorMessages.current.push("If more welding is required, 5XVT Excavation must be performed")
             joint.executeSign();
           }
         }
-        else if(moreWeldingRequired === "No" && excavation === "Yes"){
+        else if (moreWeldingRequired === "No" && excavation === "Yes") {
           errorMessages.current.push("5XVT Excavation can only be selected as 'Yes' if more welding is required")
           joint.executeSign();
         }
-        else{//both oqes are set to "No" in this case
+        else {//both oqes are set to "No" in this case
           joint.executeSign();
         }
       }
-      else if (currentRouting === "REFIT"){
-        if(refitWeldQualValidationsNeeded === true){
+      else if (currentRouting === "REFIT") {
+        if (refitWeldQualValidationsNeeded === true) {
           verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
         }
-        else{
+        else {
           joint.executeSign();
         }
       }
@@ -1032,7 +1032,7 @@ export default function SignatureContentCPJ({
     //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
     const fetchAndCheckMic = micNumber =>
       axios
-        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber,CREDS_ERS)
+        .get(EBDT_BASE + "/rest/cpj/md/" + micNumber, CREDS_ERS)
         .then(response =>
           checkForError(response, micNumber, micNumberMaterialMap)
         ).catch(e => {
@@ -1102,7 +1102,7 @@ export default function SignatureContentCPJ({
     }
   };
 
-  const verifyWeldQualsForAllSelectableTechSheets = async (userInfo, weldProcs, joint) =>{
+  const verifyWeldQualsForAllSelectableTechSheets = async (userInfo, weldProcs, joint) => {
 
     let isQualifiedArray = await weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 
@@ -1112,10 +1112,10 @@ export default function SignatureContentCPJ({
 
   }
 
-  const checkWeldQualArray = (isQualifiedArray) =>{
+  const checkWeldQualArray = (isQualifiedArray) => {
     let isQualified = false;
-    for(let i = 0; i < isQualifiedArray.length; i++){
-      if(isQualifiedArray[i] === true){
+    for (let i = 0; i < isQualifiedArray.length; i++) {
+      if (isQualifiedArray[i] === true) {
         isQualified = true;
         return Promise.resolve()
       }
@@ -1184,7 +1184,7 @@ export default function SignatureContentCPJ({
     const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
 
     return axios
-      .get(url,CREDS_ERS)
+      .get(url, CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           //check material type matches and that mic # exists
@@ -1245,7 +1245,7 @@ export default function SignatureContentCPJ({
       });
   };
 
-  const checkTechSheetWelderQual = (userInfo, weldProc) =>{
+  const checkTechSheetWelderQual = (userInfo, weldProc) => {
     let welderBadge;
     let welderTechSheet;
     let techSheetRev;
@@ -1255,24 +1255,24 @@ export default function SignatureContentCPJ({
     welderTechSheet = weldProc.wp_tech_sht
     techSheetRev = weldProc.wp_revision
 
-      const bodyPayLoadWelder = {
-        weldqualinputlist: [
-          {
-            welderbadge: welderBadge,
-            weldtechniquesheet: welderTechSheet,
-            weldrevision: techSheetRev,
-            ship: hull,
-            joint: jointNumber
-          }
-        ]
-      };
+    const bodyPayLoadWelder = {
+      weldqualinputlist: [
+        {
+          welderbadge: welderBadge,
+          weldtechniquesheet: welderTechSheet,
+          weldrevision: techSheetRev,
+          ship: hull,
+          joint: jointNumber
+        }
+      ]
+    };
 
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
     return axios
-      .post(url, bodyPayLoadWelder,CREDS_ERS)
+      .post(url, bodyPayLoadWelder, CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           if (qualified === true) {
@@ -1299,7 +1299,7 @@ export default function SignatureContentCPJ({
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
     return axios
-      .post(url, payload,CREDS_ERS)
+      .post(url, payload, CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
           const qualified = res.data.weldqualoutputlist[0].isqualified;
@@ -1382,6 +1382,21 @@ export default function SignatureContentCPJ({
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
 
+    debugger
+    // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
+    if (currentRouting === WELD_INT_FINAL) {
+      const weldLayerOqeRecord = {
+        id: {
+          name: "WELD_LAYER",
+          signatureId: 0
+        },
+        counter: cpjSignOQEData.length + 1,
+        value: currentWeldLayer
+      };
+      debugger
+      cpjSignOQEData.push(weldLayerOqeRecord);
+    }
+
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
 
@@ -1458,6 +1473,7 @@ export default function SignatureContentCPJ({
       specialCondition,
       hull,
       jointNumber,
+      drawingRev,
       currentWeldLayer,
       comment,
       userInfo,
@@ -1479,6 +1495,7 @@ export default function SignatureContentCPJ({
       signDetails,
       cpjSignatures
     );
+
 
     joint.executeSign();
   };

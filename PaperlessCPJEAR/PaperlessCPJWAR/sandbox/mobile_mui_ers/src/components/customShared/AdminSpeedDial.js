@@ -220,6 +220,7 @@ const AdminSpeedDial = ({
         {
           icon: (
             <AdminUpdateReworkUI
+              allJSONData={allJSONData}
               xref={xref}
               xrefSequence={xrefSequence}
               processType={processType}
@@ -229,6 +230,7 @@ const AdminSpeedDial = ({
               handleSubmit={handleSubmit}
               info={info}
               comments={comments}
+              cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
               weldProcedures={weldProcedures}
               joint={joint}
               routingsSummary={

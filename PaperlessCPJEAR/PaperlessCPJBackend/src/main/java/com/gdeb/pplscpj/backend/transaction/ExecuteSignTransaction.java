@@ -217,6 +217,8 @@ public class ExecuteSignTransaction extends Transaction {
 		//with Kick flag.  For P2 joints a special case is required during WELD INT OR FINAL kicked signatures where we leave everything alone using the DO_NOT_CLEAR condition flag.
 		if(signType.equals("K")  && !condition.equals(DO_NOT_CLEAR)) {
 			setSignaturesToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
+		}else if(condition.equals(DO_NOT_CLEAR)) {
+			setLastLayerSignatureToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
 		}
 
 		em.flush();
@@ -797,6 +799,35 @@ public class ExecuteSignTransaction extends Transaction {
 			signature.setKicked("K");
 			signature.setModifiedTime(new Timestamp(new Date().getTime()));
 			em.merge(signature);
+		}
+
+	}
+	
+	//Method for Regular Kick scenario on WELD INTO OR FINAL P2 Routing.
+	//Get the list of all WELD I/F signatures in proper order and set the last one to be kicked.  Update modified time of this kicked signature.
+	
+	private void setLastLayerSignatureToKick(String xref, String sequence, String routingToBeKicked) {
+
+		Query q = em.createQuery(
+				"select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and (a.kicked = null) order by a.subRoute, a.changeNumber, a.dateTime asc");  //ASC order probably not needed and default behavior but just to be safe with JPA.
+
+		q.setParameter("arg1", xref);
+		q.setParameter("arg2", sequence);
+		q.setParameter("arg3", routingToBeKicked);
+
+		List<RoutingSignature> signaturesToBeKicked = q.getResultList();
+		
+		//If we have at least one Weld Int or Final valid Signature we mark the first one from the list as being kicked and update the time.
+		//The list is already ordered correctly in descending order.
+		if(signaturesToBeKicked.size() > 0) {
+			
+			RoutingSignature lastWeldIntOrFinalSignature = signaturesToBeKicked.get(signaturesToBeKicked.size() - 1);  //Last signature in list
+			
+			System.out.println(lastWeldIntOrFinalSignature.getId() + " Change Number: " + lastWeldIntOrFinalSignature.getChangeNumber() + " Created Time: " + lastWeldIntOrFinalSignature.getDateTime() + " Layer: " + lastWeldIntOrFinalSignature.getSubRoute());
+			
+			lastWeldIntOrFinalSignature.setKicked("K");
+			lastWeldIntOrFinalSignature.setModifiedTime(new Timestamp(new Date().getTime()));
+			em.merge(lastWeldIntOrFinalSignature);
 		}
 
 	}

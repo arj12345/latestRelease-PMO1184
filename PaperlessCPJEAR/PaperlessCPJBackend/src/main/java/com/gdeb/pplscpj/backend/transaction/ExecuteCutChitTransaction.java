@@ -512,10 +512,16 @@ public class ExecuteCutChitTransaction extends Transaction {
 				// Set additional data for routing summary record, can be updated through update service
 				if (prevsListForRoutingsSummaryCheck.contains(routing)) {
 					record.setStatus("P");  //If this routing was PREV'd by the user then we need to set status to P for new sequence.
+					record.setActivated("Y");
 
-				} else {
+				} else if(cutChitRouting.equals(routingType.getRouting_type())){
+					record.setActivated("Y"); 
 					record.setStatus("O");
 				}
+				else {
+					record.setStatus("O");
+				}
+				
 				record.setCurrentRouting(currentRoutingFlag);
 				record.setDisplayOrder(displayOrder);
 				record.setDetails(routingType.getDisplay_name());

@@ -9,13 +9,13 @@
       font-family: Roboto;
       font-size: 14px;
       font-weight: 400;
-      color: #BDC3C7;
+      color: rgb(111, 115, 117);
     }
     .dateSG {
         font-family: Roboto;
         font-size: 12px;
         font-weight: 400;
-        color: #BDC3C7;
+        color: rgb(111, 115, 117);
         margin-top: 12px;
     }
     .commentSG {

@@ -1,7 +1,7 @@
 import axios from "axios";
 import { EBDT_BASE, MOBILE_ERS_BASE, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
-import { getDistinctList, convertP2Routing2ERS} from "../helpers/cpjUtils";
+import { getDistinctList, convertP2Routing2ERS } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 
 const displaySuccessfulResults = response => {
@@ -121,12 +121,13 @@ function getPlugOQEValue(cpjSignatures) {
   for (let i = 0; i < cpjSignatures.length; i++) {
     const routingType = cpjSignatures[i].signature.routingType
     const signType = cpjSignatures[i].signature.signType
+    const kicked = cpjSignatures[i].signature.kicked
 
-    if (routingType === P2_FIT && signType === "S") {
+    if (routingType === P2_FIT && signType === "S" && kicked !== "K") {
       const oqes = cpjSignatures[i].oqes
       for (let j = 0; j < oqes.length; j++) {
         if (oqes[j].id.name === "PLUG_SERIAL_NUMBER") {
-          plugSerialNumber = oqes[j].value
+          plugSerialNumber = oqes[j].value.trim();
           break
         }
       }
@@ -215,16 +216,16 @@ export default class SignCPJJoint {
     for (let i = 0; i < this.cpjSignOQEData.length; i++) {
       const data = this.cpjSignOQEData[i]
       if (data.id.name === "TECH_SHEET") {
-        techSheetValue = data.value
+        techSheetValue = data.value.trim();
       }
       if (data.id.name === "TECH_SHEET_REV") {
-        techSheetRevValue = data.value
+        techSheetRevValue = data.value.trim();
       }
       if (data.id.name === "FILLER_MATERIAL_TYPE") {
-        fillerMaterialValue = data.value
+        fillerMaterialValue = data.value.trim();
       }
       if (data.id.name === "PLUG_REMOVED") {
-        plugRemoved = data.value
+        plugRemoved = data.value.trim();
       }
       if (data.id.name === "DRAWING_REV") {
         enteredDrawingRev = data.value.trim();
@@ -251,8 +252,11 @@ export default class SignCPJJoint {
     if (this.routingType === P2_PRETACK) {
       const plugSerialNumber = getPlugOQEValue(this.cpjSignatures)
       if (plugSerialNumber !== undefined || plugRemoved !== undefined) {
-        if (plugSerialNumber !== plugRemoved) {
-          this.errorMessages.current.push("The Plug Serial Number Entered Does Not Match the Plug Serial Number Entered in the Fit Routing.")
+        //make sure this is a sign rather than a kick
+        if (this.action !== "K") {
+          if (plugSerialNumber !== plugRemoved) {
+            this.errorMessages.current.push("The Plug Serial Number Entered Does Not Match the Plug Serial Number Entered in the Fit Routing.")
+          }
         }
       }
     }

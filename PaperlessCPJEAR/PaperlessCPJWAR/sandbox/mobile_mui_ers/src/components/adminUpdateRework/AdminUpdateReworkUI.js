@@ -23,6 +23,8 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import InformationBySeq from "../xrefHistory/InformationBySeq";
 import axios from "axios";
 import {MOBILE_ERS_BASE,CREDS_LOCAL} from "../../Constants";
+import CommentsSimple from "../comments/CommentsSimple";
+import HistoryPreviousSequencesLight from "../xrefHistory/HistoryPreviousSequencesLight";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -51,6 +53,7 @@ weldProcedures={weldProcedures}
 }
 
 const AdminUpdateReworkUI = ({
+  allJSONData,
   xref,
   xrefSequence,
   processType,
@@ -60,6 +63,7 @@ const AdminUpdateReworkUI = ({
   userInfo,
   info,
   comments,
+  cpjComments,
   weldProcedures,
   joint,
   routingsSummary,
@@ -374,6 +378,9 @@ useEffect(() => {
           <ToggleButton value="weldProcedures" aria-label="weldProcedures">
             Weld Procedures
           </ToggleButton>
+
+          <HistoryPreviousSequencesLight allJSONData={allJSONData} />
+
         </ToggleButtonGroup>
         </Typography>
 
@@ -521,33 +528,10 @@ useEffect(() => {
               ? [<InformationBySeq info={info}/>]
               : null}
 
+
           {showSection("comments")
-            ? [
-                <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
-                  {comments ? `Comments (${comments.length})` : `Comments`}
-                </DialogContentText>,
-                <Divider style={{ font: "18px", color: "#6D80B6" }} />,
-                comments ? (
-                  <Grid container direction="row">
-                    <Box p={1}>
-                      {comments.map((comment, index) => (
-                        <DialogContentText
-                          key={index}
-                          style={{ font: "11px", color: "#000000" }}
-                        >
-                          <li>
-                            {comment.comment} (<b>{comment.name}</b> Seq:{" "}
-                            <b>{comment.sequence}</b> badge:{" "}
-                            <b>{comment.badge}</b> dept:
-                            <b>{comment.dept}</b> date: <b>{comment.date}</b>)
-                          </li>
-                        </DialogContentText>
-                      ))}
-                    </Box>
-                  </Grid>
-                ) : null
-              ]
-            : null}
+                ? [ <CommentsSimple key={comments} ersComments={comments} cpjComments={cpjComments} />]
+                : null}
 
           {showSection("weldProcedures")
             ? [

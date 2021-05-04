@@ -173,7 +173,8 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
         correctiveSignerBadge: signature.signature.correctiveSignerBadge,
         xrefId: signature.signature.xrefId,
         xrefSeq: signature.signature.xrefSeq,
-        previousSigStatus: previousSignatureStatus
+        previousSigStatus: previousSignatureStatus,
+        subRoute: signature.signature.subRoute
       });
     }
   });

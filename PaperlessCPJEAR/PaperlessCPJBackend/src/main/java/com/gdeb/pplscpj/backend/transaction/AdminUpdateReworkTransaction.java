@@ -525,7 +525,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			List<SignatureWithOqesAndFillersJson> signsWithOQEsFillersList = Lists.newArrayList();
 			
 			Query query = em.createQuery(
-					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type and a.kicked = null order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
 	
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
@@ -580,13 +580,13 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			}
 			
 			Query query = em.createQuery(
-					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type and a.kicked = null order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
 	
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
 			
 			Query queryPrev = em.createQuery(
-					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type and a.kicked = null and a.signType != 'K' order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
 	
 			queryPrev.setParameter("arg1", xrefId);
 			queryPrev.setParameter("arg2", pastSeq);
@@ -594,7 +594,9 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			List<RoutingSignature> resultList = query.getResultList();
 			List<RoutingSignature> prevSeqResultList = queryPrev.getResultList();
 			
-			List<RoutingSignature> currentSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(resultList);
+			List<RoutingSignature> listWithoutRegularKicks = filterOutNonReworkKicksOnCurrentSequence(resultList);
+			
+			List<RoutingSignature> currentSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(listWithoutRegularKicks);
 			List<RoutingSignature> prevSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(prevSeqResultList);
 			
 			List<RoutingSignature> combinedList = combineMissingRoutings(currentSequenceLastOfChangeNumber, prevSequenceLastOfChangeNumber);
@@ -668,6 +670,18 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		return null;
 	}
 		
+	private List<RoutingSignature> filterOutNonReworkKicksOnCurrentSequence(List<RoutingSignature> resultList){
+		List<RoutingSignature> filteredList = Lists.newArrayList();;
+		
+		//filter out any KICK routings that are missing the admin sign type
+		for(RoutingSignature sig : resultList) {
+			if(!(sig.getSignType().equals("K") && sig.getAdminSignType() == null)) {
+				filteredList.add(sig);
+			}
+		}
+		
+		return filteredList;
+	}
 		
 		private RoutingSignature convertBackToRoutingSignature(RoutingSignatureWithRoutingNumber routingSigNumber) {
 			RoutingSignature signature = new RoutingSignature();
@@ -736,9 +750,19 @@ public class AdminUpdateReworkTransaction extends Transaction{
 				
 				
 				// If the current routing = the previous, then we have not yet gotten to the last in a routing type group
-				if(routing.getRoutingType().equals(previousRouting.getRoutingType()) && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) 
+				if(routing.getRoutingType().equals(previousRouting.getRoutingType())// && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) 
 						&& subRoutesMatch(routing, previousRouting)) {
-					previousRouting = routing;
+					if(!routing.getRoutingType().equals("WELD INT OR FINAL")) {
+						previousRouting = routing;
+					}
+					else if(routing.getRoutingType().equals("WELD INT OR FINAL") && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) ) {
+						previousRouting = routing;
+					}
+					else if(routing.getRoutingType().equals("WELD INT OR FINAL")){
+						// Else, it is a new routing type, meaning we got to the last of a routing type and we want to add that to the filtered list
+						filteredList.add(previousRouting);
+						previousRouting = routing;
+					}
 				}
 				else {
 					// Else, it is a new routing type, meaning we got to the last of a routing type and we want to add that to the filtered list
@@ -917,8 +941,8 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			
 			System.out.println("Routing Summary Current Record: " + routingTypeName);
 
-			// If status of routing is "O" Open and one of the Optional Defined Routing for P2 then set to not activated
-			if ((routing.getCurrentRouting() != null && routing.getStatus().equalsIgnoreCase("O"))
+			// If one of the Optional Defined Routing for P2 then set to not activated
+			if ((routing.getCurrentRouting() != null)
 					&& (routingTypeName.equalsIgnoreCase("GRADE A") || routingTypeName.equalsIgnoreCase("BUDDY CHECK")
 							|| routingTypeName.equalsIgnoreCase("ROOT UNSAT CORRECTED")
 							|| routingTypeName.equalsIgnoreCase("UNSAT CORRECTED"))) {

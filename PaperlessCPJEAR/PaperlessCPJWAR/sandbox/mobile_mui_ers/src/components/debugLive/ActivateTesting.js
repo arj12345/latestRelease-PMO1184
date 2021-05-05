@@ -288,7 +288,9 @@ const ActivateTesting = () => {
 
     //const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/test/test/test/test"
 
-    const url = "https://ipde-wlkafka-dev1.ipde.gdeb.com:7010/KafkaWebSocket/kafka/cpj/test"
+    const url = "https://ebdtw-dev.ebnet.gdeb.com/OCIKafkaApp/gradle-examples/simple/hello/messages/mobileERStestMessage"
+    //"https://ebdtw-dev.ebnet.gdeb.com/OCIKafkaApp/gradle-examples/simple/hello"
+    //"https://ipde-wlkafka-dev1.ipde.gdeb.com:7010/KafkaWebSocket/kafka/cpj/test"
 
     return axios
       .get(url)

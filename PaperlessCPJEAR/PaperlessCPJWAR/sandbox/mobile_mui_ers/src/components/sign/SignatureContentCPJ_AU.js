@@ -368,7 +368,7 @@ export default function SignatureContentCPJ_AU({
               // aria-label={id}
               name={"signRadio"}
               id={"signRadio"}
-              label={"Test Title"}
+              label={""}
               row={true}
               // defaultValue="No"
               value={signatureType}

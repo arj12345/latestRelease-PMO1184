@@ -13,7 +13,7 @@ import RoutingCard from "./RoutingCard";
 const Routings = ({ routings }) => {
   const routingsLength = routings ? routings.length : 0;
 
-  const title = "Routings (" + routingsLength + ")";
+  const title = "Electronic Desktop Routings (" + routingsLength + ")";
 
   const routingsTableHeader = [
     "Operation",

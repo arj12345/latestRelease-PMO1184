@@ -1,17 +1,14 @@
-import FormControl from "@material-ui/core/FormControl";
-import InputLabel from "@material-ui/core/InputLabel";
-import MenuItem from "@material-ui/core/MenuItem";
-import TextField from "@material-ui/core/TextField";
+import Button from "@material-ui/core/Button";
 import Grid from "@material-ui/core/Grid";
-import Box from "@material-ui/core/Box";
-import Select from "@material-ui/core/Select";
 import { makeStyles } from "@material-ui/core/styles";
-import React from "react";
+import TextField from "@material-ui/core/TextField";
 import Check from "@material-ui/icons/Check";
-import Minimize from "@material-ui/icons/Minimize";
 import KeyboardBackspace from "@material-ui/icons/KeyboardBackspace";
+import Minimize from "@material-ui/icons/Minimize";
+import React from "react";
+import notify, { ERROR, SUCCESS} from "../../components/alerts/notifier";
 
-const DEFAULT_SELECT = "SELECT";
+const DEFAULT = "RESET";  //Reset the state and icons to let the user know they need to PREV or KICK the record after comments have been modified.
 const PREV_VALUE = "PREV";
 const KICK_VALUE = "KICK";
 
@@ -36,69 +33,73 @@ const AdminUpdateActions = ({
   clearUnnecessaryRecords
 }) => {
   const classes = useStyles();
-  const [selection, setSelection] = React.useState(DEFAULT_SELECT);
+  const [selection, setSelection] = React.useState(DEFAULT);
   const [disableTF, setDisableTF] = React.useState(false);
-  const [enableMenuSelections, setEnableMenuSelections] = React.useState(false);
+  const [requiredTextFieldRed, setRequiredTextFieldRed] = React.useState(false);
   const [recordWithComment, setRecordWIthComment] = React.useState([
     { record: rowData, cm: "" }
   ]);
 
   const handleChange = event => {
-    // console.log(
-    //   `Setting data on row ${rowData.key} Routing Type: ${rowData.routingTypeRaw}`
-    // );
-    setSelection(event.target.value);
+    console.log(
+      `Setting data on row ${rowData.key} Routing Type: ${rowData.routingTypeRaw}`
+    );
 
-    const choice = event.target.value;
-    console.log(choice);
+    const choice = event.currentTarget.value;
 
-    if (choice === KICK_VALUE) {
-      updateRecordToKick(recordWithComment);
-    } else if (choice === PREV_VALUE) {
-      updateRecordToPrev(recordWithComment);
-    } else if (choice === DEFAULT_SELECT) {
+    const commentPorK = document.getElementById(rowData.key).value;
+
+    if (commentPorK.trim().length > 0) {
+      setSelection(choice);
+      setRecordWIthComment([{ record: rowData, cm: commentPorK }]);
+
+      if (choice === KICK_VALUE) {
+        updateRecordToKick(recordWithComment);
+        // notify("Signature Kicked")
+      } else if (choice === PREV_VALUE) {
+        updateRecordToPrev(recordWithComment);
+        // notify("Signature Prev'd")
+      } else if (choice === DEFAULT) {
+        clearUnnecessaryRecords(recordWithComment);
+      }
+      
+    } else {
+      setSelection(DEFAULT);
       clearUnnecessaryRecords(recordWithComment);
+      setRequiredTextFieldRed(true);
+      notify("To Kick or Prev a Signature you must enter a reason in the comments field.", ERROR)
     }
+
+
+
   };
 
   const handleChangeComment = event => {
     const commentPorK = document.getElementById(rowData.key).value;
 
-    if (commentPorK.trim().length > 0) {
-      setEnableMenuSelections(true);
-      setRecordWIthComment([{ record: rowData, cm: commentPorK }]);
-    } else {
-      setEnableMenuSelections(false);
-      setSelection(DEFAULT_SELECT);
+    console.log("Current Selection: " + selection)
+
+    //Reset the state and icons to let the user know they need to PREV or KICK the record after comments have been modified.
+    if(selection !== DEFAULT){
+      setSelection(DEFAULT);
       clearUnnecessaryRecords(recordWithComment);
     }
-
+    else{  //If not locked into PREV or KICK  then set the  comment data
+      setRecordWIthComment([{ record: rowData, cm: commentPorK }]);
+    }
   };
 
-  const getMenuItemSelections = () => {
+  //If it is a S or P then show the Kick button.   If it is a Kick signature then show the Prev option.
+  const getButtonAUE = () => {
     const menuItems = [];
 
     if (rowData.signType === "S" || rowData.signType === "P") {
-      menuItems.push(<MenuItem value={DEFAULT_SELECT}>Select</MenuItem>);
-      menuItems.push(<MenuItem value={KICK_VALUE}>Kick</MenuItem>);
+      menuItems.push(<Button onClick={handleChange} variant="contained" color="primary" size="medium" label={KICK_VALUE} value={KICK_VALUE} style={{marginTop: "15px", minWidth: "100px"}}>KICK</Button>);
     } else if (rowData.signType === "K") {
-      menuItems.push(<MenuItem value={DEFAULT_SELECT}>Select</MenuItem>);
-      menuItems.push(<MenuItem value={PREV_VALUE}>Prev</MenuItem>);
+      menuItems.push(<Button onClick={handleChange} variant="contained" color="primary" size="medium" label={PREV_VALUE} value={PREV_VALUE} style={{marginTop: "15px", minWidth: "100px"}}>PREV</Button>);
     }
 
-    return (
-      <>
-        <InputLabel id="admin-update-actions-label">Prev or Kick.</InputLabel>
-        <Select
-          labelId="admin-update-actions-label"
-          id="admin-update-actions"
-          value={selection}
-          onChange={handleChange}
-        >
-          {menuItems}
-        </Select>
-      </>
-    );
+    return menuItems;
   };
 
   const getPrevOrKickIcon = () => {
@@ -124,27 +125,26 @@ const AdminUpdateActions = ({
   };
 
   return (
-    // <div className={classes.formControl}>
     <Grid container>
-      <Grid item xs={2} >
-        {enableMenuSelections ? getMenuItemSelections() : null}
+      <Grid item xs={2} style={{maxWidth: "10%"}}>
+        {getButtonAUE()}
       </Grid>
-      <Grid item xs={1}  >{getPrevOrKickIcon()}</Grid>
-      <Grid item xs={6} style={{ marginLeft: "0px", marginRight: "100px" }}  >
-        {/* <Grid item xs={6} style={{marginLeft: "0px", marginRight: "100px" }}  > */}
+      <Grid item xs={1} style={{maxWidth: "10%"}}>{getPrevOrKickIcon()}</Grid>
+      <Grid item xs={6} style={{ marginLeft: "0px", marginRight: "100px"}}  >
         <TextField
+          error={requiredTextFieldRed}
           variant="outlined"
           size="small"
           inputProps={{ maxLength: 255 }}
           margin="dense"
           id={rowData.key}
-          label="Required Prev/Kick Comment"
+          label="To Kick or Prev a reason is required."
           onChange={handleChangeComment}
           disabled={disableTF}
+          style={{maxWidth: "100%"}}
         />
       </Grid>
     </Grid>
-    // </div>
   );
 };
 

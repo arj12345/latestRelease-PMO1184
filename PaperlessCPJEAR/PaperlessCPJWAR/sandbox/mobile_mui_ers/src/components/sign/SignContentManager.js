@@ -21,6 +21,7 @@ const SignContentManager = ({
   openCloseSignDrawer,
   nextJob,
   Info,
+  infoCPJDetails,
   weldProcedures,
   oqeData,
   currentWeldLayer,
@@ -112,6 +113,7 @@ const SignContentManager = ({
           pendingSign={pendingSign}
           cpjSignatures={cpjSignatures}
           Info={Info}
+          infoCPJDetails={infoCPJDetails}
           isCPJSuperUser={isCPJSuperUser}
           weldProcedures={weldProcedures}
           isJointButtWeld={isJointButtWeld}
@@ -133,6 +135,7 @@ const SignContentManager = ({
             openCloseSignDrawer={openCloseSignDrawer}
             currentWeldLayer={currentWeldLayer}
             Info={Info}
+            infoCPJDetails={infoCPJDetails}
             weldProcedures={weldProcedures}
             isJointButtWeld={isJointButtWeld}
             isCPJSuperUser={isCPJSuperUser}

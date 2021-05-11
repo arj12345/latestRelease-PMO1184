@@ -28,6 +28,7 @@ import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
 import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
+import {hideActualWallThicknessOQE} from "../helpers/cpjOQEValidator";
 
 
 const theme = createMuiTheme({});
@@ -144,6 +145,7 @@ export default function SignatureContentCPJ({
   oqeData,
   currentWeldLayer,
   Info,
+  infoCPJDetails,
   weldProcedures,
   isJointButtWeld,
   isCPJSuperUser
@@ -339,7 +341,7 @@ export default function SignatureContentCPJ({
     // }
   };
 
-  const getOQESignForm = () => {
+  const getOQESignForm = (infoCPJDetails) => {
     //If Kick is selected by user show only the kick OQEs
     if (signatureType === "Kick") {
       return (
@@ -366,7 +368,7 @@ export default function SignatureContentCPJ({
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                !oqe.oqe.startsWith("KICKREASON") &&
+                !oqe.oqe.startsWith("KICKREASON") && (!hideActualWallThicknessOQE(oqe, infoCPJDetails)) && 
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
                     isJointButtWeld) ? (
                     <Grid key={index} item xs={12}>
@@ -1382,7 +1384,6 @@ export default function SignatureContentCPJ({
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
 
-    debugger
     // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
     if (currentRouting === WELD_INT_FINAL) {
       const weldLayerOqeRecord = {
@@ -1393,7 +1394,6 @@ export default function SignatureContentCPJ({
         counter: cpjSignOQEData.length + 1,
         value: currentWeldLayer
       };
-      debugger
       cpjSignOQEData.push(weldLayerOqeRecord);
     }
 
@@ -1573,7 +1573,7 @@ export default function SignatureContentCPJ({
 
         {checkForWeldIntOrFinal()}
 
-        {getOQESignForm()}
+        {getOQESignForm(infoCPJDetails)}
         {/* <SignFillers fillersArray = {fillersArray} setFillersArray = {setFillersArray}/> */}
       </Container>
       {/* <FinalLayerDialog yesFunction={() => setAnswerYes()} noFunction={() => setAnswerNo()}/> */}

@@ -143,6 +143,7 @@ export default function SignatureContentCPJ_AU({
   nextJob,
   oqeData,
   currentWeldLayer,
+  infoCPJDetails,
   pendingSign,
   cpjSignatures,
   isCPJSuperUser,

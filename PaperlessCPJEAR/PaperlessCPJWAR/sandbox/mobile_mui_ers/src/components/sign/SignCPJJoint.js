@@ -387,9 +387,9 @@ export default class SignCPJJoint {
 
     let cpjStatus = currentRouting;
 
-    if (this.action === "K") {
-      cpjStatus = "KICKED";
-    }
+    // if (this.action === "K") {
+    //   cpjStatus = "KICKED";
+    // }
 
     if (currentRouting === "COMPLETE") {
       cpjStatus = "SOLD";

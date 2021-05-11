@@ -123,7 +123,8 @@ export default class CPJFinalSignoff {
 
     //Only execute step 3 of setting nextJob to COMPLM if this is a sign on FINAL NDT routing.  
     // Partial signs being called from Cut Chit will not require this step to be executed.
-    if (this.signType = "Sign") {
+    if (this.signType === "Sign") {
+
       const finalNextJobPayload = {
         xref: this.xref,
         seq: this.sequence,

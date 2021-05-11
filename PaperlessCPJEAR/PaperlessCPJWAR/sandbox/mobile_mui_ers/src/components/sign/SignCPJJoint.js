@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertP2Routing2ERS } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
@@ -271,8 +271,8 @@ export default class SignCPJJoint {
       //Now get a list of INSERT MATERIAL TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
       const userEnteredInsertSizes = this.getInsertSizeOQEs(this.cpjSignOQEData);
 
-      console.log("User Entered INSERT MAT TYPES: " + userEnteredInsertTypes);
-      console.log("User Entered INSERT SIZES: " + userEnteredInsertSizes);
+      // console.log("User Entered INSERT MAT TYPES: " + userEnteredInsertTypes);
+      // console.log("User Entered INSERT SIZES: " + userEnteredInsertSizes);
 
       if (userEnteredInsertTypes.length > 0 || userEnteredInsertSizes.length > 0) {
         //For Consumable Insert Check the Joint needs to be a butt weld or "WB".  For now we need to check on Joint Design equal to PN-1A
@@ -588,8 +588,8 @@ export default class SignCPJJoint {
     if (weldProcedures) {
       let weldProceduresToUse = weldProcedures;  //Default to all available Weld Procs and use for FIT routing validation.
 
-      //For WELD ROOT routing we need to validate OQE entry against only the selected ones.  Either "S" or "M" for manual weld proc addition. 
-      if (this.routingType === P2_WELDROOT) {
+      //For TACK routing we need to validate OQE entry against only the selected ones.  Either "S" or "M" for manual weld proc addition. 
+      if (this.routingType === P2_TACK) {
         weldProceduresToUse = weldProcedures.filter(weldProcedure => (weldProcedure.wp_selected === "S" || weldProcedure.wp_selected === "M"))
       }
       console.log("Number of Original Weld Procedures: " + weldProcedures.length);

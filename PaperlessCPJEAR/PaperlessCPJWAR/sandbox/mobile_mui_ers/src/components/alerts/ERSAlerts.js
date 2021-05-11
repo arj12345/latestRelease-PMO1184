@@ -50,7 +50,7 @@ const ERSAlerts = () => {
 
   //Default State wil be Information
   const [severityState, setSeverity] = useState(INFORMATION);
-  const [timeoutState, setTimeoutState] = useState(7000); //Set the Default hide time for the alert to be 7 seconds
+  const [timeoutState, setTimeoutState] = useState(600000); //Set the Default hide time for the alert to be 10 minutes.  60 * 1000 = 60 seconds * 10 minutes 
 
   const openSnackbar = ({ message, severity, timeout }) => {
     setMessage(message);

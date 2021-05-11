@@ -277,10 +277,10 @@ const Comments = ({
           }}
           style={{ marginTop: "10px", marginBottom: "10px" }}
           id="newCommentsEntry"
-          label="Comments (max 50 chars)"
+          label="Comments (max 44 chars)"
           variant="outlined"
           fullWidth
-          inputProps={{ maxLength: 50 }}
+          inputProps={{ maxLength: 44 }}  //Even though the service takes max 50 chars we need to reduce down to 44 since that is the MF max.
         />
 
         <CustomButton text={buttonTitle} onClick={e => addNewComment()} />

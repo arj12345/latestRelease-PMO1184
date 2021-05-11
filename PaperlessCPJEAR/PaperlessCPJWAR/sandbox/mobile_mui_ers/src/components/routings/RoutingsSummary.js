@@ -12,7 +12,7 @@ import RoutingCard from "./RoutingCard";
 
 const RoutingsSummary = ({ routingsSummary }) => {
 
-  const title = "Routings Summary";
+  const title = "CPJ Mobile Routing Status";
 
   return (
     <>

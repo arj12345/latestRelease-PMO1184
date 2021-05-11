@@ -399,7 +399,7 @@ export default class CutChitSignService {
   //Step 4
   statusNextJob_DXCS(xref, sequence, routingFromCC) {
     const url = EBDT_BASE + "/rest/cpj/routing";
-
+    
     //Since for CC we actually need to set the cpj status and nextJob on the next Sequence number we increment the INT form.
     const nextSequence = parseInt(sequence) + 1;
 
@@ -457,7 +457,7 @@ export default class CutChitSignService {
 
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    axios.put(url, payloadERS,CREDS_ERS).then(
+    axios.put(url, payloadERS).then(
       response => {
         console.log(response);
         if (response.data.status.status === "Success") {

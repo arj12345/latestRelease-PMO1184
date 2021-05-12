@@ -70,8 +70,10 @@ export const convertUTCDateToLocalDate = date => {
   const hours = date.getHours();
 
   localDate.setHours(hours + offset);
+  const intlDateTime = new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeStyle: 'long', hour12: false }).format(localDate)
+  console.log(intlDateTime)
 
-  return localDate.toLocaleString();
+  return intlDateTime;
 };
 
 export const getDistinctList = (entireList) => {

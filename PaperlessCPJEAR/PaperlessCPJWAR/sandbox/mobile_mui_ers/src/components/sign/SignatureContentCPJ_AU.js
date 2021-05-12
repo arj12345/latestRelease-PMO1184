@@ -148,7 +148,9 @@ export default function SignatureContentCPJ_AU({
   cpjSignatures,
   isCPJSuperUser,
   weldProcedures,
-  isJointButtWeld
+  isJointButtWeld,
+  dxcNextJob,
+  dxcCPJStatus
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -861,7 +863,9 @@ export default function SignatureContentCPJ_AU({
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
-      cpjSignatures
+      cpjSignatures,
+      dxcNextJob,
+      dxcCPJStatus
     );
 
     setJoint(joint);

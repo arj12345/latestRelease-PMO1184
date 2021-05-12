@@ -35,7 +35,10 @@ function getWeldProcedureValue(weldProcedure, weldProcedureName) {
   if (weldProcedureName === "sql_org_valu") {
     weldProcedureValue = weldProcedure.sql_org_valu
   }
-  else if (weldProcedureName === "Consumable Insert Material Type") {
+  /*else if (weldProcedureName === "Consumable Insert Material Type") {
+    weldProcedureValue = weldProcedure.wp_consum
+  }*/
+  else if (weldProcedureName === "Filler Material Type") {
     weldProcedureValue = weldProcedure.wp_consum
   }
   else if (weldProcedureName === "pos1") {
@@ -243,8 +246,8 @@ export default class SignCPJJoint {
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
       validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, selectedOnly, this.errorMessages)
     }
-    if (fillerMaterialValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
+    if (fillerMaterialValue !== undefined && fillerMaterialValue !== "") {
+      validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
     }
 
     if (enteredDrawingRev !== undefined && enteredDrawingRev !== "") {
@@ -373,24 +376,24 @@ export default class SignCPJJoint {
               // if (this.action === "K") {
               //   cpjStatus = "KICKED";
               // }
-          
+
               if (currentRouting === "COMPLETE") {
                 cpjStatus = "SOLD";
               }
-              else{
+              else {
                 cpjStatus = convertP2Routing2ERS(currentRouting);
               }
 
               nextJob = convertP2Routing2ERS(currentRouting)
 
-              if(this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob){
+              if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
                 //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
                 console.log("SKIPPED THE SERVICE CALL")
                 this.openCloseSignDrawer();
                 this.handleSubmit(this.xrefId);
                 notify("Success", SUCCESS, 10000);
               }
-              else{
+              else {
                 this.statusNextJob_DXCS(
                   this.xrefId,
                   this.xrefSeq,

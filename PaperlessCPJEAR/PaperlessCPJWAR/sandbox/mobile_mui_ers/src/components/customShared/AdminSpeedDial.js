@@ -207,8 +207,6 @@ const AdminSpeedDial = ({
             jointNumber={jointNumber}
             hull={hull}
             isJointButtWeld={isJointButtWeld}
-            dxcNextJob={dxcNextJob}
-            dxcCPJStatus={dxcCPJStatus}
           />
         ),
         name: "Cut Chit",

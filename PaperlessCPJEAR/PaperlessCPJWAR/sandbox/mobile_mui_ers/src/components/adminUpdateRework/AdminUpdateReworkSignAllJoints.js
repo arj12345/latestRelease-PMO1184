@@ -164,7 +164,9 @@ export default class AdminUpdateReworkSignAllJoints {
     previousSeq,
     openDisplayRecord,
     jointNumber,
-    hull
+    hull,
+    dxcNextJob,
+    dxcCPJStatus
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -186,6 +188,8 @@ export default class AdminUpdateReworkSignAllJoints {
     this.openDisplayRecord = openDisplayRecord;
     this.jointNumber = jointNumber;
     this.hull = hull;
+    this.dxcNextJob = dxcNextJob;
+    this.dxcCPJStatus = dxcCPJStatus;
   }
   executeSign() {
 
@@ -193,27 +197,53 @@ export default class AdminUpdateReworkSignAllJoints {
     console.log(`CPJ Status and NextJob set to: ${this.openDisplayRecord}`)
     console.log("Step 1 AUR: Set ERS CPJ Status and NextJob")
 
-    const cpjStatusNextJobPayload = {
-      xref: this.xref,
-      seq: this.xrefSequence,
-      cpj_status: convertP2Routing2ERS(this.openDisplayRecord),
-      next_job: convertP2Routing2ERS(this.openDisplayRecord)
-    };
+    console.log("OPEN DISPLAY RECORD")
+    console.log(this.openDisplayRecord)
 
-    axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload,CREDS_ERS).then(response => {
+    console.log("RECORD TO OPEN")
+    console.log(this.recordToOpen)
 
-      //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
-      if (response.data.status.status === "Failed") {
-        this.handleClose();
-        this.handleSubmit(this.xref);
-        this.setLoadingAction(false);
-        notify(response.data.status.description, ERROR)
-      } else {
-        console.log(response)
-        this.executeCPJReworkService()
-      }
-    })
+    let cpjStatus
+    let nextJob 
 
+    // need to trim off the layer part of the string here so we can convert it accordingly
+    if(this.openDisplayRecord.startsWith("WELD INT OR FINAL")){
+      cpjStatus = convertP2Routing2ERS("WELD INT OR FINAL");
+      nextJob = convertP2Routing2ERS("WELD INT OR FINAL");
+    }
+    else{
+      cpjStatus = convertP2Routing2ERS(this.openDisplayRecord);
+      nextJob = convertP2Routing2ERS(this.openDisplayRecord);
+    }
+
+
+    if(this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob){
+      //NO CHANGES TO CPJ STATUS OR NEXTJOB, SKIP THE /routing service
+      console.log("SKIPPING SERVICE")
+      this.executeCPJReworkService()
+    }
+    else{
+      const cpjStatusNextJobPayload = {
+        xref: this.xref,
+        seq: this.xrefSequence,
+        cpj_status: cpjStatus,
+        next_job: nextJob
+      };
+  
+      axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload,CREDS_ERS).then(response => {
+  
+        //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
+        if (response.data.status.status === "Failed") {
+          this.handleClose();
+          this.handleSubmit(this.xref);
+          this.setLoadingAction(false);
+          notify(response.data.status.description, ERROR)
+        } else {
+          console.log(response)
+          this.executeCPJReworkService()
+        }
+      })
+    }
   }
 
   //This CPJ Side service will only execute if the CPJ Status/NextJob DXC Service passed.

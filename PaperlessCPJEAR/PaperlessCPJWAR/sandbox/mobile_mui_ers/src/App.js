@@ -56,6 +56,8 @@ class App extends React.Component {
       mechJoint: null,
       oqeData: null,
       extraDetails: null,
+      dxcNextJob: null,
+      dxcCPJStatus: null,
 
       userInfo: null,
       firstName: null,
@@ -444,6 +446,8 @@ class App extends React.Component {
         //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
         (response.data.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
         this.setState({ extraDetails: response.data })
+        this.setState({dxcNextJob: response.data.nextJob })
+        this.setState({dxcCPJStatus: response.data.cpjStatus })
 
 
       })

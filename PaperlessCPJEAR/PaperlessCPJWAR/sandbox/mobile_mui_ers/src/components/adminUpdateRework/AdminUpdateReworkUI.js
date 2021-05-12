@@ -68,7 +68,9 @@ const AdminUpdateReworkUI = ({
   joint,
   routingsSummary,
   jointNumber,
-  hull
+  hull,
+  dxcNextJob,
+  dxcCPJStatus
 }) => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
@@ -434,6 +436,8 @@ useEffect(() => {
               currentRouting={currentRouting}
               jointNumber={jointNumber}
               hull={hull}
+              dxcNextJob={dxcNextJob}
+              dxcCPJStatus={dxcCPJStatus}
             />
             <Button
               onClick={handleClose}

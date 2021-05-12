@@ -227,6 +227,8 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
                   cpjSignatures={propsData.cpjSignatures}
                   isJointButtWeld={propsData.isJointButtWeld}
                   isCPJSuperUser={propsData.isCPJSuperUser}
+                  dxcNextJob={propsData.dxcNextJob}
+                  dxcCPJStatus={propsData.dxcCPJStatus}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}
@@ -280,6 +282,8 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
               isCPJSuperUser={propsData.isCPJSuperUser}
               cpjSignatures={propsData.cpjSignatures}
               isJointButtWeld={propsData.isJointButtWeld}
+              dxcNextJob={propsData.dxcNextJob}
+              dxcCPJStatus={propsData.dxcCPJStatus}
             />
           ) : null}
 

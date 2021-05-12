@@ -47,7 +47,9 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   recordToOpen,
   currentRouting,
   jointNumber,
-  hull
+  hull,
+  dxcNextJob,
+  dxcCPJStatus
 }) => {
   const classes = useStyles();
 
@@ -422,7 +424,9 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       previousSeq,
       openDisplayRecord,
       jointNumber,
-      hull
+      hull,
+      dxcNextJob,
+      dxcCPJStatus
     );
 
     prevAndKickedRecords.executeSign();

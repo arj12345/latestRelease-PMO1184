@@ -28,7 +28,9 @@ const SignContentManager = ({
   cpjSignatures,
   currentRoutingCPJ,
   isJointButtWeld,
-  isCPJSuperUser
+  isCPJSuperUser,
+  dxcNextJob,
+  dxcCPJStatus
 }) => {
   const findPendingSigns = () => {
     // console.log("Current Routing: " + currentRoutingCPJ)
@@ -117,6 +119,8 @@ const SignContentManager = ({
           isCPJSuperUser={isCPJSuperUser}
           weldProcedures={weldProcedures}
           isJointButtWeld={isJointButtWeld}
+          dxcNextJob={dxcNextJob}
+          dxcCPJStatus={dxcCPJStatus}
         />
       ) : (
           <SignatureContentCPJ
@@ -139,6 +143,8 @@ const SignContentManager = ({
             weldProcedures={weldProcedures}
             isJointButtWeld={isJointButtWeld}
             isCPJSuperUser={isCPJSuperUser}
+            dxcNextJob={dxcNextJob}
+            dxcCPJStatus={dxcCPJStatus}
           />
         )
     ) : (

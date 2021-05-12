@@ -148,7 +148,9 @@ export default function SignatureContentCPJ({
   infoCPJDetails,
   weldProcedures,
   isJointButtWeld,
-  isCPJSuperUser
+  isCPJSuperUser,
+  dxcNextJob,
+  dxcCPJStatus
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -879,7 +881,9 @@ export default function SignatureContentCPJ({
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
-      cpjSignatures
+      cpjSignatures,
+      dxcNextJob,
+      dxcCPJStatus
     );
 
 
@@ -1493,7 +1497,9 @@ export default function SignatureContentCPJ({
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
-      cpjSignatures
+      cpjSignatures,
+      dxcNextJob,
+      dxcCPJStatus
     );
 
 

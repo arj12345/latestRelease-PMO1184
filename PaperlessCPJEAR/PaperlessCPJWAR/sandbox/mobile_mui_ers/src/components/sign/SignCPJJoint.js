@@ -169,7 +169,9 @@ export default class SignCPJJoint {
     continueWithErrors,
     setContinueWithErrors,
     signDetails,
-    cpjSignatures
+    cpjSignatures,
+    dxcNextJob,
+    dxcCPJStatus
   ) {
     // console.log(cpjSignOQEData);
 
@@ -204,6 +206,8 @@ export default class SignCPJJoint {
     this.setContinueWithErrors = setContinueWithErrors
     this.signDetails = signDetails
     this.cpjSignatures = cpjSignatures
+    this.dxcNextJob = dxcNextJob
+    this.dxcCPJStatus = dxcCPJStatus
   }
 
   executeSign() {
@@ -361,12 +365,40 @@ export default class SignCPJJoint {
             }
             else {
 
-              this.statusNextJob_DXCS(
-                this.xrefId,
-                this.xrefSeq,
-                response.data.data
-              );
-              displaySuccessfulResults(response);
+              let currentRouting = response.data.data;
+
+              let cpjStatus
+              let nextJob
+
+              // if (this.action === "K") {
+              //   cpjStatus = "KICKED";
+              // }
+          
+              if (currentRouting === "COMPLETE") {
+                cpjStatus = "SOLD";
+              }
+              else{
+                cpjStatus = convertP2Routing2ERS(currentRouting);
+              }
+
+              nextJob = convertP2Routing2ERS(currentRouting)
+
+              if(this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob){
+                //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
+                console.log("SKIPPED THE SERVICE CALL")
+                this.openCloseSignDrawer();
+                this.handleSubmit(this.xrefId);
+                notify("Success", SUCCESS, 10000);
+              }
+              else{
+                this.statusNextJob_DXCS(
+                  this.xrefId,
+                  this.xrefSeq,
+                  cpjStatus,
+                  nextJob
+                );
+                displaySuccessfulResults(response);
+              }
             }
           }
         },
@@ -382,24 +414,24 @@ export default class SignCPJJoint {
       );
   }
 
-  statusNextJob_DXCS(xref, sequence, currentRouting) {
+  statusNextJob_DXCS(xref, sequence, cpjStatus, nextJob) {
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    let cpjStatus = currentRouting;
+    // let cpjStatus = currentRouting;
 
-    // if (this.action === "K") {
-    //   cpjStatus = "KICKED";
+    // // if (this.action === "K") {
+    // //   cpjStatus = "KICKED";
+    // // }
+
+    // if (currentRouting === "COMPLETE") {
+    //   cpjStatus = "SOLD";
     // }
-
-    if (currentRouting === "COMPLETE") {
-      cpjStatus = "SOLD";
-    }
 
     const payload = {
       xref: xref,
       seq: sequence,
-      cpj_status: convertP2Routing2ERS(cpjStatus),
-      next_job: convertP2Routing2ERS(currentRouting)
+      cpj_status: cpjStatus,
+      next_job: nextJob
     };
 
     return axios

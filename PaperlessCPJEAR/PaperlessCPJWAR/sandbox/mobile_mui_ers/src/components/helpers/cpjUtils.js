@@ -70,7 +70,7 @@ export const convertUTCDateToLocalDate = date => {
   const hours = date.getHours();
 
   localDate.setHours(hours + offset);
-  const intlDateTime = new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeStyle: 'long', hour12: false }).format(localDate)
+  const intlDateTime = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: '2-digit', day: '2-digit', year: 'numeric', hour12: false, hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(localDate)
   console.log(intlDateTime)
 
   return intlDateTime;

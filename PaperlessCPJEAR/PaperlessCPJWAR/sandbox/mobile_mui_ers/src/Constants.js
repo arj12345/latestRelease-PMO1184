@@ -41,6 +41,11 @@ export const P2_ROOT_UNSAT_CORRECTED = "ROOT UNSAT CORRECTED"  //Formerly REMOVE
 export const P2_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
 
+//P2 Special OQE checks 
+export const P2_FIT_SHIP_WELD_OQE = "SHIP JOINT";
+export const P2_FIT_SHOP_WELD_OQE = "SHOP JOINT";
+export const P2_FIT_FRAME_COMP_LVL_CLOCK_OQE = "FRAME_COMP_LVL_CLOCK";
+
 
 // export const CREDS_LOCAL = null;
 // export const CREDS_ERS = null;
@@ -57,4 +62,4 @@ export const EBDT_BASE = ''                                       //Local Testin
 // export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
 // export const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'               //PROD
 
-export const BUILD_VERSION = "6.0";
+export const BUILD_VERSION = "6.1";

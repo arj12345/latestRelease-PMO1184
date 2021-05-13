@@ -42,6 +42,7 @@ export const P2_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
 
 //P2 Special OQE checks 
+export const P2_FIT_SHIP_SHOP = "SHIP_SHOP";
 export const P2_FIT_SHIP_WELD_OQE = "SHIP JOINT";
 export const P2_FIT_SHOP_WELD_OQE = "SHOP JOINT";
 export const P2_FIT_FRAME_COMP_LVL_CLOCK_OQE = "FRAME_COMP_LVL_CLOCK";

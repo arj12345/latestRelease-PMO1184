@@ -49,6 +49,11 @@ export default function SignDropDownInput({
 
   const updatedTitle = (oqeRequired === "Y") ? title + " *" : title;
 
+  React.useEffect(() => {
+    //Check previousOQEValue for special case SHIP JOINT, if so show the FRAME OQE
+    previousOQEValue === P2_FIT_SHIP_WELD_OQE && setHideSpecialOQECases([""])
+  }, []);
+
   const handleChange = event => {
     const { value } = event.target;
     // console.log(` Selected Option is: ${value}`);
@@ -59,7 +64,6 @@ export default function SignDropDownInput({
     //Set the actual value for this OQE
     setFieldValue(selectedValueFromList)
     // console.log(selectedValueFromList)
-
     //Should be made more flexible if more special scenarios comes up in the future.  For now we will hard code for the one know case on
     // P2 FIT routing for SHI WELD or SHOP WELD dropdown selection
     if (selectedValueFromList === P2_FIT_SHIP_WELD_OQE) {

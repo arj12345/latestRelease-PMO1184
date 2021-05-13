@@ -120,24 +120,16 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
 }
 
 function getPlugOQEValue(cpjSignatures) {
-  let plugSerialNumber = undefined
-  for (let i = 0; i < cpjSignatures.length; i++) {
-    const routingType = cpjSignatures[i].signature.routingType
-    const signType = cpjSignatures[i].signature.signType
-    const kicked = cpjSignatures[i].signature.kicked
 
-    if (routingType === P2_FIT && signType === "S" && kicked !== "K") {
-      const oqes = cpjSignatures[i].oqes
-      for (let j = 0; j < oqes.length; j++) {
-        if (oqes[j].id.name === "PLUG_SERIAL_NUMBER") {
-          plugSerialNumber = oqes[j].value.trim();
-          break
-        }
-      }
-      break
-    }
-  }
-  return plugSerialNumber
+  const fitSignature = cpjSignatures.filter(
+    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
+  );
+
+  const plugSerialNumber = fitSignature[0] ? fitSignature[0].oqes.find(oqe => oqe.id.name.trim() === "PLUG_SERIAL_NUMBER") : "";
+
+  console.log(`Fit Plug Serial Number to check against: ${plugSerialNumber.value}`)
+debugger
+  return plugSerialNumber.value.trim()
 }
 
 
@@ -258,6 +250,7 @@ export default class SignCPJJoint {
 
     if (this.routingType === P2_PRETACK) {
       const plugSerialNumber = getPlugOQEValue(this.cpjSignatures)
+      debugger
       if (plugSerialNumber !== undefined || plugRemoved !== undefined) {
         //make sure this is a sign rather than a kick
         if (this.action !== "K") {

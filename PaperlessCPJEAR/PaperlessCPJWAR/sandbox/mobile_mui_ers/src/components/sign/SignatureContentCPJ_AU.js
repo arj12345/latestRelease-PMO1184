@@ -28,8 +28,15 @@ import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
-import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
+import { 
+  EBDT_BASE, 
+  MOBILE_ERS_BASE, 
+  P2_WELDINT_OR_FINAL,
+  P2_FIT_FRAME_COMP_LVL_CLOCK_OQE,
+   CREDS_LOCAL, 
+   CREDS_ERS } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
+import {hideActualWallThicknessOQE, passSpecialCaseCheck} from "../helpers/cpjOQEValidator";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -126,9 +133,6 @@ const useStyles = makeStyles(theme => ({
   cssCheckedRadio: {}
 }));
 
-//Below Constants are used keep names consitent within this component to reduce errors on check.
-const WELD_INT_FINAL = "WELD INT OR FINAL";
-
 export default function SignatureContentCPJ_AU({
   userInfo,
   ebGatherAllData,
@@ -177,6 +181,10 @@ export default function SignatureContentCPJ_AU({
       ? []
       : ["INSERT_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
   ); //If this is a butt weld then we need to hide or filter out these routings for P2
+
+    //Added to handle special scenarios where oqe needs to hide or show based on user OQE selections.  e.g. P2 FIT routing where user selects SHIP or SHOP WELD.  Need to hide or show FRAME, CLOCK LOCATION TextField
+  //By Default we hide it initially until user selects SHIP JOINT
+  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE]); 
 
   const getAllPendingPrevs = () => {
     const allPendingPrevsJSONFormatted = [];
@@ -401,7 +409,7 @@ export default function SignatureContentCPJ_AU({
           <Grid container item xs={12} spacing={1}>
             {getCommentField()}
             {cpjRequiredOQEs.map((oqe, index) =>
-              !oqe.oqe.startsWith("KICKREASON") &&
+              !oqe.oqe.startsWith("KICKREASON") && (!hideActualWallThicknessOQE(oqe, infoCPJDetails)) &&  (!hideSpecialOQECases.includes(oqe.oqe)) &&
               ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
                 isJointButtWeld)  ? (
                 <Grid key={index} item xs={12}>
@@ -425,6 +433,7 @@ export default function SignatureContentCPJ_AU({
     const matchingOQEValue = matchingOQE[0] ? matchingOQE[0].value : null;
 
     console.log("FIND OQE ID: " + find_OQE_ID + " Value=" + matchingOQEValue);
+
     return matchingOQEValue;
   };
 
@@ -548,6 +557,7 @@ export default function SignatureContentCPJ_AU({
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           previousOQEValue={previousOQEValue}
+          setHideSpecialOQECases={setHideSpecialOQECases}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -618,7 +628,7 @@ export default function SignatureContentCPJ_AU({
 
   const executeSign = () => {
     if (signatureType === "Sign") {
-      if (currentRouting === WELD_INT_FINAL) {
+      if (currentRouting === P2_WELDINT_OR_FINAL) {
         executeWeldSign();
       } else {
         executeRegularSign();
@@ -667,7 +677,7 @@ export default function SignatureContentCPJ_AU({
         } else if (name === "FILLERS_COLLECTION") {
           fillersCollection = fillersArray;
         } else {
-          value = document.getElementById(oqe.oqe).value;
+          value = document.getElementById(oqe.oqe) && document.getElementById(oqe.oqe).value;
         }
 
         //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
@@ -716,7 +726,7 @@ export default function SignatureContentCPJ_AU({
     });
 
     // If we are on WELD INT OR FINAL, we need to add the weld layer to the oqes
-    if (currentRouting === WELD_INT_FINAL) {
+    if (currentRouting === P2_WELDINT_OR_FINAL) {
       const weldLayerOqeRecord = {
         id: {
           name: "WELD_LAYER",
@@ -871,7 +881,7 @@ export default function SignatureContentCPJ_AU({
     setJoint(joint);
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
-    if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === WELD_INT_FINAL) {
+    if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
 
       console.log(cpjSignFillerData)
 
@@ -880,12 +890,12 @@ export default function SignatureContentCPJ_AU({
       //TEST CASE
       //MIC # GN160001-XX
       //material MDSGX or TESTSPECS
-      if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === WELD_INT_FINAL) {
+      if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === P2_WELDINT_OR_FINAL) {
         let oqe;
         let micNumber;
         let materialType;
 
-        if(currentRouting === WELD_INT_FINAL){
+        if(currentRouting === P2_WELDINT_OR_FINAL){
           for (oqe of cpjSignOQEData) {
             if (oqe.id.name === "FILLER_MIC") {
               if (oqe.value.trim().length > 0) {
@@ -921,7 +931,7 @@ export default function SignatureContentCPJ_AU({
         if (micNumber && materialType) {
           micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
         }
-        else if (currentRouting === WELD_INT_FINAL) {
+        else if (currentRouting === P2_WELDINT_OR_FINAL) {
           verifyWeldQuals(userInfo, cpjSignOQEData, joint);
         } else if (currentRouting === "FIT") {
           console.log("Mic Number and/or material type left empty")
@@ -1189,7 +1199,7 @@ export default function SignatureContentCPJ_AU({
           ) {
             if (currentRouting === "FIT") {
               joint.executeSign();
-            } else if (currentRouting === WELD_INT_FINAL) {
+            } else if (currentRouting === P2_WELDINT_OR_FINAL) {
               verifyWeldQuals(userInfo, cpjSignOQEData, joint);
             }
           } else {
@@ -1203,7 +1213,7 @@ export default function SignatureContentCPJ_AU({
             );
             if (currentRouting === "FIT") {
               joint.executeSign();
-            } else if (currentRouting === WELD_INT_FINAL) {
+            } else if (currentRouting === P2_WELDINT_OR_FINAL) {
               verifyWeldQuals(userInfo, cpjSignOQEData, joint);
             }
           }
@@ -1214,7 +1224,7 @@ export default function SignatureContentCPJ_AU({
           );
           if (currentRouting === "FIT") {
             joint.executeSign();
-          } else if (currentRouting === WELD_INT_FINAL) {
+          } else if (currentRouting === P2_WELDINT_OR_FINAL) {
             verifyWeldQuals(userInfo, cpjSignOQEData, joint);
           }
         }
@@ -1311,7 +1321,7 @@ export default function SignatureContentCPJ_AU({
 
 
   const checkForWeldIntOrFinal = () => {
-    if (currentRouting === WELD_INT_FINAL) {
+    if (currentRouting === P2_WELDINT_OR_FINAL) {
       return (
         <Typography variant="body1" className={classes.signHeader}>
           {"CURRENT WELD LAYER: " + currentWeldLayer}

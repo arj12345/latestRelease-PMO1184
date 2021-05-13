@@ -29,7 +29,6 @@ export const passSpecialCaseCheck = (oqe, hideSpecialOQECases) => {
   if(oqe.processType === P2 && oqe.routingType === P2_FIT && oqe.oqe === P2_FIT_FRAME_COMP_LVL_CLOCK_OQE ){
     //In the correct OQE special case now check if it is set to hidden
     (hideSpecialOQECases[0] === P2_FIT_FRAME_COMP_LVL_CLOCK_OQE)  && (checkPass = false)
-    debugger
   }
 
   return checkPass;

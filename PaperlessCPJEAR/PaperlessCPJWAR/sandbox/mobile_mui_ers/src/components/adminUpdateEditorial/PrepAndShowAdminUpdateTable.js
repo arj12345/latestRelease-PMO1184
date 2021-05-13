@@ -2,6 +2,7 @@ import React from "react";
 import AdminUpdateTable from "./AdminUpdateTable";
 import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
+import {convertUTCDateToLocalDate} from "../helpers/cpjUtils";
 
 const propTypes = {};
 const defaultProps = {};
@@ -158,19 +159,6 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
   });
 
   return signatureRows;
-};
-
-const convertUTCDateToLocalDate = date => {
-  const localDate = new Date(
-    date.getTime() + date.getTimezoneOffset() * 60 * 1000
-  );
-
-  const offset = date.getTimezoneOffset() / 60;
-  const hours = date.getHours();
-
-  localDate.setHours(hours + offset);
-
-  return localDate.toLocaleString();
 };
 
 const PrepAndShowAdminUpdateTable = ({

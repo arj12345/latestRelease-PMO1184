@@ -24,12 +24,6 @@ const prepareRows = routingsSummaryMap => {
   let routingsSummaryRows = [];
 
   routingsSummaryMap.map((summaryData, index) => {
-    //Format the date coming from the server from GMT to easier to read local time.
-    // const formattedDate = convertUTCDateToLocalDate(
-    //   new Date(summaryData.dateTime)
-    // );
-
-    // console.log(summaryData);
 
     const currentRoutingDisplay = summaryData.currentRouting === "Y" ? "Y" : "";
 
@@ -46,17 +40,6 @@ const prepareRows = routingsSummaryMap => {
 
   return routingsSummaryRows;
 };
-
-// const convertUTCDateToLocalDate = date => {
-//   const localDate = new Date(date.getTime() + date.getTimezoneOffset() * 60 * 1000);
-
-//   const offset = date.getTimezoneOffset() / 60;
-//   const hours = date.getHours();
-
-//   localDate.setHours(hours + offset);
-
-//   return localDate.toLocaleString();
-// };
 
 const PrepAndShowRoutingsSummaryTable = ({ summaryData }) => {
   const rows = prepareRows(summaryData);

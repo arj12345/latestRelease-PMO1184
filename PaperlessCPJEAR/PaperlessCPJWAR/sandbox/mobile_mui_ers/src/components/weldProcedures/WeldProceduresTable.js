@@ -35,10 +35,8 @@ const useStyles = makeStyles({
   }
 });
 
-const WeldProceduresTable = (props) => {
+const WeldProceduresTable = ({weldProcedures, xref, handleSubmit, setLoadingState, activateSelect}) => {
 
-  const {weldProcedures, xref, setLoadingState, activateSelect} = props;
- 
   const classes = useStyles();
 
   return (
@@ -83,6 +81,7 @@ const WeldProceduresTable = (props) => {
                 sql_org_valu={weldProcedure.sql_org_valu}
                 setLoadingState={setLoadingState}
                 activateSelect={activateSelect}
+                handleSubmit={handleSubmit}
                 />
           ))}
         </TableBody>

@@ -28,7 +28,7 @@ import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
 import { EBDT_BASE, MOBILE_ERS_BASE, P2_FIT_SHIP_WELD_OQE, P2_FIT_SHOP_WELD_OQE, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
-import {hideActualWallThicknessOQE, passSpecialCaseCheck} from "../helpers/cpjOQEValidator";
+import { hideActualWallThicknessOQE, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -156,8 +156,8 @@ export default function SignatureContentCPJ({
   const [currentRouting, setCurrentRouting] = React.useState("?");
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
-  const signRadioChoices = ["Sign", "Partial", "Kick"];
-  const [signatureType, setSignatureType] = React.useState("Sign");
+  const signRadioChoices = ["SAT", "Partial", "Kick"];
+  const [signatureType, setSignatureType] = React.useState("SAT");
 
   const [fillersArray, setFillersArray] = React.useState([
     { FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: 1 }
@@ -179,7 +179,7 @@ export default function SignatureContentCPJ({
 
   //Added to handle special scenarios where oqe needs to hide or show based on user OQE selections.  e.g. P2 FIT routing where user selects SHIP or SHOP WELD.  Need to hide or show FRAME, CLOCK LOCATION TextField
   //By Default we hide it initially until user selects SHIP JOINT
-  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE]); 
+  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE]);
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
@@ -373,7 +373,7 @@ export default function SignatureContentCPJ({
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                !oqe.oqe.startsWith("KICKREASON") && (!hideActualWallThicknessOQE(oqe, infoCPJDetails)) &&  (!hideSpecialOQECases.includes(oqe.oqe)) &&
+                !oqe.oqe.startsWith("KICKREASON") && (!hideActualWallThicknessOQE(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(oqe.oqe)) &&
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
                     isJointButtWeld) ? (
                     <Grid key={index} item xs={12}>
@@ -413,7 +413,7 @@ export default function SignatureContentCPJ({
           }
         }}
         key={"Comment"}
-        inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
+        inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
         margin="dense"
         id={"Comment"}
         label={label}
@@ -439,7 +439,7 @@ export default function SignatureContentCPJ({
       <TextField
         error
         key={"Comment"}
-        inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
+        inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
         margin="dense"
         id={"Comment"}
         label={"Kick Reason Other requires a comment."}
@@ -479,7 +479,7 @@ export default function SignatureContentCPJ({
         <TextField
           error={requiredTextFieldRed}
           key={index}
-          inputProps={{style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
+          inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
           label={label}
@@ -605,7 +605,7 @@ export default function SignatureContentCPJ({
   };
 
   const executeSign = () => {
-    if (signatureType === "Sign" || signatureType === "Partial") {
+    if (signatureType === "SAT" || signatureType === "Partial") {
       if (currentRouting === WELD_INT_FINAL) {
         executeWeldSign();
       } else {
@@ -1544,7 +1544,7 @@ export default function SignatureContentCPJ({
           }}
           //className={classes.commentField}
           required={requiredProp}
-          inputProps={{style: { textTransform: "uppercase" }, maxLength: 50 }}
+          inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
           margin="dense"
           id="comment"
           label="Comment"

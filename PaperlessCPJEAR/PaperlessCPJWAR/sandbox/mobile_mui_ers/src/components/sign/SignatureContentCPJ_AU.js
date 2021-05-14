@@ -161,8 +161,8 @@ export default function SignatureContentCPJ_AU({
   const [currentRouting, setCurrentRouting] = React.useState("?");
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
-  const signRadioChoices = ["Sign"];
-  const [signatureType, setSignatureType] = React.useState("Sign");
+  const signRadioChoices = ["SAT"];
+  const [signatureType, setSignatureType] = React.useState("SAT");
 
   const [fillersArray, setFillersArray] = React.useState([
     { FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: 1 }
@@ -627,7 +627,7 @@ export default function SignatureContentCPJ_AU({
   };
 
   const executeSign = () => {
-    if (signatureType === "Sign") {
+    if (signatureType === "SAT") {
       if (currentRouting === P2_WELDINT_OR_FINAL) {
         executeWeldSign();
       } else {

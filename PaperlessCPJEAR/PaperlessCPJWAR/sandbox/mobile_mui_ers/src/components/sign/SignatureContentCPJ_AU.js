@@ -161,8 +161,8 @@ export default function SignatureContentCPJ_AU({
   const [currentRouting, setCurrentRouting] = React.useState("?");
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
-  const signRadioChoices = ["Sign"];
-  const [signatureType, setSignatureType] = React.useState("Sign");
+  const signRadioChoices = ["SAT"];
+  const [signatureType, setSignatureType] = React.useState("SAT");
 
   const [fillersArray, setFillersArray] = React.useState([
     { FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: 1 }
@@ -220,7 +220,7 @@ export default function SignatureContentCPJ_AU({
     console.log("Id: " + event.target.id);
     console.log("Value: " + event.target.value);
     const booleanSingleEntryCopy = { ...booleanSingleEntry };
-    booleanSingleEntryCopy[event.target.name] = event.target.value;
+    booleanSingleEntryCopy[event.target.name] = event.target.value.toUpperCase();
     setBooleanSingleEntry(booleanSingleEntryCopy);
     // console.log(booleanSingleEntryCopy);
   };
@@ -381,7 +381,7 @@ export default function SignatureContentCPJ_AU({
               id={"signRadio"}
               label={""}
               row={true}
-              // defaultValue="No"
+              // defaultValue="NO"
               value={signatureType}
               onChange={handleSignRadioChoice}
             >
@@ -535,7 +535,7 @@ export default function SignatureContentCPJ_AU({
     } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (
         <SignatureRadioButtons
-          radioButtons={["Yes", "No"]}
+          radioButtons={["YES", "NO"]}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           required={true}
@@ -584,7 +584,7 @@ export default function SignatureContentCPJ_AU({
 
       displayOQE = (
         <SignBooleanSingleEntryHideShow
-          radioButtons={["Yes", "No"]}
+          radioButtons={["YES", "NO"]}
           id={oqeRecord.oqe}
           title={label}
           handleBSEObjects={handleBSEObjects}
@@ -627,7 +627,7 @@ export default function SignatureContentCPJ_AU({
   };
 
   const executeSign = () => {
-    if (signatureType === "Sign") {
+    if (signatureType === "SAT") {
       if (currentRouting === P2_WELDINT_OR_FINAL) {
         executeWeldSign();
       } else {
@@ -644,7 +644,7 @@ export default function SignatureContentCPJ_AU({
     let signDetails = "Regular"
     let refitWeldQualValidationsNeeded = false;
 
-    let comment = document.getElementById("Comment").value
+    let comment = document.getElementById("Comment").value.toUpperCase()
 
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
@@ -666,7 +666,7 @@ export default function SignatureContentCPJ_AU({
           }
           else {
             console.log("A valid yes/no was not set properly, default No")
-            value = "No";
+            value = "NO";
           }
         } else if (
           booleanSingleEntry[name] &&
@@ -678,6 +678,8 @@ export default function SignatureContentCPJ_AU({
           fillersCollection = fillersArray;
         } else {
           value = document.getElementById(oqe.oqe) && document.getElementById(oqe.oqe).value;
+
+          value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
         //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
@@ -687,7 +689,7 @@ export default function SignatureContentCPJ_AU({
             `Special Condition Found for this routing. Special Condition=${oqe.condition}`
           );
           console.log(value);
-          if (value === "Yes") {
+          if (value === "YES") {
             specialCondition = oqe.condition;
           }
         }
@@ -746,7 +748,7 @@ export default function SignatureContentCPJ_AU({
             signatureId: 0
           },
           counter: cpjSignOQEData.length + 1,
-          value: "Yes"
+          value: "YES"
         };
 
         cpjSignOQEData.push(finalLayerOqeRecord);
@@ -785,56 +787,56 @@ export default function SignatureContentCPJ_AU({
 
       //const errors = JSON.parse(JSON.stringify(errorMessages))
 
-      if (isRefit === "No") {
+      if (isRefit === "NO") {
         //Fitter Validation
         signDetails = "Regular"
 
-        if (newMaterialMemb1 === "Yes") {
+        if (newMaterialMemb1 === "YES") {
           errorMessages.current.push("New material member 1 must be set to NO if this is not a refit")
         }
-        if (newMaterialMemb2 === "Yes") {
+        if (newMaterialMemb2 === "YES") {
           errorMessages.current.push("New material member 2 must be set to NO if this is not a refit")
         }
-        if (vtMember1 === "Yes") {
+        if (vtMember1 === "YES") {
           errorMessages.current.push("5XVT of member 1 must be set to NO if this is not a refit")
         }
-        if (vtMember2 === "Yes") {
+        if (vtMember2 === "YES") {
           errorMessages.current.push("5XVT of member 2 must be set to NO if this is not a refit")
         }
       }
-      else if (isRefit === "Yes") {
-        if (newMaterialMemb1 === "No") {
+      else if (isRefit === "YES") {
+        if (newMaterialMemb1 === "NO") {
           signDetails = "Refit Not New Material"
           refitWeldQualValidationsNeeded = true;
-          if (vtMember1 === "No") {
+          if (vtMember1 === "NO") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 1 must be performed before signing")
           }
         }
-        if (newMaterialMemb2 === "No") {
+        if (newMaterialMemb2 === "NO") {
           signDetails = "Refit Not New Material"
           refitWeldQualValidationsNeeded = true;
-          if (vtMember2 === "No") {
+          if (vtMember2 === "NO") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 2 must be performed before signing")
           }
         }
-        if (newMaterialMemb1 === "Yes") {
-          if (vtMember1 === "Yes") {
+        if (newMaterialMemb1 === "YES") {
+          if (vtMember1 === "YES") {
             //ERROR for saying 5xvt check done with old material
             errorMessages.current.push("5XVT of member 1 must be set to NO if it is new material")
           }
-          else if (vtMember1 === "No") {
+          else if (vtMember1 === "NO") {
             //welderValidation
             signDetails = "Refit New Material"
           }
         }
-        if (newMaterialMemb2 === "Yes") {
-          if (vtMember2 === "Yes") {
+        if (newMaterialMemb2 === "YES") {
+          if (vtMember2 === "YES") {
             //ERROR for saying 5xvt check done with old material
             errorMessages.current.push("5XVT of member 2 must be set to NO if it is new material")
           }
-          else if (vtMember2 === "No") {
+          else if (vtMember2 === "NO") {
             //welderValidation
             signDetails = "Refit New Material"
           }
@@ -991,20 +993,20 @@ export default function SignatureContentCPJ_AU({
           }
         }
 
-        if(moreWeldingRequired === "Yes"){
-          if(excavation === "Yes"){
+        if(moreWeldingRequired === "YES"){
+          if(excavation === "YES"){
             verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
           }
-          else if(excavation === "No"){
+          else if(excavation === "NO"){
             errorMessages.current.push("If more welding is required, 5XVT Excavation must be performed")
             joint.executeSign();
           }
         }
-        else if(moreWeldingRequired === "No" && excavation === "Yes"){
+        else if(moreWeldingRequired === "NO" && excavation === "YES"){
           errorMessages.current.push("5XVT Excavation can only be selected as 'Yes' if more welding is required")
           joint.executeSign();
         }
-        else{//both oqes are set to "No" in this case
+        else{//both oqes are set to "NO" in this case
           joint.executeSign();
         }
       }
@@ -1409,14 +1411,14 @@ export default function SignatureContentCPJ_AU({
             Is this the final weld layer?
           </DialogTitle>
           {/* <DialogContent className={classes.root}>
-            <CustomButton text="Yes" onClick={() => setAnswerYes()} />
+            <CustomButton text="YES" onClick={() => setAnswerYes()} />
 
-            <CustomButton text="No" onClick={() => setAnswerNo()} />
+            <CustomButton text="NO" onClick={() => setAnswerNo()} />
           </DialogContent> */}
           <DialogActions>
-            <CustomButton text="Yes" onClick={() => setAnswerYes()} />
+            <CustomButton text="YES" onClick={() => setAnswerYes()} />
 
-            <CustomButton text="No" onClick={() => setAnswerNo()} />
+            <CustomButton text="NO" onClick={() => setAnswerNo()} />
           </DialogActions>
         </Dialog>
       ) : null}

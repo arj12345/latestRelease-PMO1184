@@ -12,7 +12,7 @@ export default function SignBooleanSingleEntry({
   handleBSEObjects,
   clearTextField
 }) {
-  const [radioSelectionValue, setRadioSelectionValue] = React.useState("No");
+  const [radioSelectionValue, setRadioSelectionValue] = React.useState("NO");
   // const [textFieldValue, setTextFieldValue] = React.useState("");
 
   const [disableRadioTF, setDisableRadioTF] = React.useState(true);
@@ -20,7 +20,7 @@ export default function SignBooleanSingleEntry({
   const handleTFDisableRadioSelection = event => {
     setRadioSelectionValue(event.target.value);
 
-    if (event.target.value === "Yes") {
+    if (event.target.value === "YES") {
       setDisableRadioTF(false);
     } else { //No
       clearTextField(id);
@@ -38,7 +38,7 @@ export default function SignBooleanSingleEntry({
           id={id}
           label={title}
           row={true}
-          defaultValue="No"
+          defaultValue="NO"
           value={radioSelectionValue}
           onChange={handleTFDisableRadioSelection}
         >

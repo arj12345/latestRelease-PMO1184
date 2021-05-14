@@ -74,7 +74,7 @@ const ActivateTesting = () => {
 
     let startTime = Date.now();
     axios
-      .get(wsURL,CREDS_LOCAL)
+      .get(wsURL, CREDS_LOCAL)
       .then(response => {
         // console.log("Response Data Length:=" +response.data.data.length);
         // console.log("Response Data Length:=" +response.data.data.comments.length);
@@ -156,7 +156,7 @@ const ActivateTesting = () => {
     const url = EBDT_BASE + "/rest/cpj/validci";
 
     return axios
-      .post(url, bodyCI,CREDS_ERS)
+      .post(url, bodyCI, CREDS_ERS)
       .then(res => {
         showResults(res);
       })
@@ -171,7 +171,7 @@ const ActivateTesting = () => {
     const url = EBDT_BASE + "/rest/cpj/weldproc";
 
     return axios
-      .put(url, bodyPayLoadUpdateWeldProcs,CREDS_ERS)
+      .put(url, bodyPayLoadUpdateWeldProcs, CREDS_ERS)
       .then(res => {
         showResults(res);
       })
@@ -185,7 +185,7 @@ const ActivateTesting = () => {
 
     const url = EBDT_BASE + "/rest/cpj/routing";
     return axios
-      .put(url, bodyPayLoadCutChit,CREDS_ERS)
+      .put(url, bodyPayLoadCutChit, CREDS_ERS)
       .then(res => {
         showResults(res);
       })
@@ -197,6 +197,13 @@ const ActivateTesting = () => {
   const bodyPayLoadWelder = {
     weldqualinputlist: [
       {
+        welderbadge: "549595",
+        weldtechniquesheet: "S42A03",
+        weldrevision: "D",
+        ship: "071",
+        joint: "SG-JHTEST2"
+      },
+      /*{
         welderbadge: "070508",
         weldtechniquesheet: "S42E05",
         weldrevision: "F",
@@ -223,7 +230,7 @@ const ActivateTesting = () => {
         weldrevision: "F",
         ship: "071",
         joint: "VNP2-2BMR9"
-      }
+      }*/
     ]
   };
 
@@ -233,7 +240,7 @@ const ActivateTesting = () => {
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
     return axios
-      .post(url, bodyPayLoadWelder,CREDS_ERS)
+      .post(url, bodyPayLoadWelder, CREDS_ERS)
       .then(res => {
         showResults(res);
       })
@@ -248,7 +255,7 @@ const ActivateTesting = () => {
     const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
 
     return axios
-      .get(url,CREDS_ERS)
+      .get(url, CREDS_ERS)
       .then(res => {
         showResults(res);
       })
@@ -272,7 +279,7 @@ const ActivateTesting = () => {
     const url = "/Mobile_ERS/rest/getKafkaCodeForEvent";
 
     return axios
-      .post(url, bodyPayloadKafka,CREDS_LOCAL)
+      .post(url, bodyPayloadKafka, CREDS_LOCAL)
       .then(res => {
         showResults(res);
       })

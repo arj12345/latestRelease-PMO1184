@@ -191,7 +191,7 @@ export default class FinalP2ERSPackage {
     console.log(finalIDOK ? ("Final ID OK: " + finalIDOK.value) : "")
 
     //ERS only takes in one character.  convert true/false to Y/N if on Sign.  If Partial leave alone.
-    this.signOrPartial === "Sign" ? (finalIDOK.value === "Yes" ? finalIDOK = "Y" : finalIDOK = "N") : "";
+    this.signOrPartial === "Sign" ? (finalIDOK.value === "YES" ? finalIDOK = "Y" : finalIDOK = "N") : "";
     return finalIDOK;
   }
 

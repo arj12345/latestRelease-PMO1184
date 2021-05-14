@@ -178,7 +178,7 @@ const Comments = ({
   const addNewComment = () => {
     // alert("CPJ Joint? " + jointType);
 
-    const newComment = document.getElementById("newCommentsEntry").value.trim();
+    const newComment = document.getElementById("newCommentsEntry").value.trim().toUpperCase();
 
     //Recognize if the user tried to submit a blank or empty comment.  Notify user of their mistake and no need to go any further.
     if (newComment) {

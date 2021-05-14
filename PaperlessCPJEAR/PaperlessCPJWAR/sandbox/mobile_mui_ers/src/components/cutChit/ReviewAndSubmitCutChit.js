@@ -167,9 +167,9 @@ const ReviewAndSubmitCutChit = ({
     setCutChitRouting(openRouting);
 
     //Below element ids MUST match up with dropdown selection IDs in order to get user values.
-    setProcess(document.getElementById("CC_PROCESS_DD").value);
-    setDeficiency(document.getElementById("CC_DEFICIENCY_DD").value);
-    setChangeReason(document.getElementById("CC_CHANGEREASON_DD").value);
+    setProcess(document.getElementById("CC_PROCESS_DD").value.toUpperCase());
+    setDeficiency(document.getElementById("CC_DEFICIENCY_DD").value.toUpperCase());
+    setChangeReason(document.getElementById("CC_CHANGEREASON_DD").value.toUpperCase());
 
     setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
   };

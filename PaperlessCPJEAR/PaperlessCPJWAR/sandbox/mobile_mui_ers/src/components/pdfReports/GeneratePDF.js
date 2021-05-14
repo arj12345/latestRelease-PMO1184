@@ -274,24 +274,26 @@ function parseRoutingsSummary(cpjRoutings, sequence) {
 
 function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSequence) {
 
-    const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
-    const pageNumber = pageInfo.pageNumber;
+    //const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
+    //const pageNumber = pageInfo.pageNumber;
 
-    if (pageNumber !== 1) {
-        documentProperties.doc.addPage("a4", "p");
-    }
+    //if (pageNumber !== 1) {
+    documentProperties.doc.addPage("a4", "l");
+    const docWidth = documentProperties.doc.internal.pageSize.getWidth();
+
+    //}
     //EB Message
     documentProperties.doc.setFontSize(18);
     documentProperties.doc.setFont("Helvetica");
     documentProperties.doc.text(
         "GENERAL DYNAMICS ELECTRIC BOAT DIVISION",
-        documentProperties.docWidth / 2,
+        docWidth / 2,
         documentProperties.lineHeight * 2,
         "center"
     );
     documentProperties.doc.text(
         "SWSS/ERS XREF OBJECTIVE QUALITY EVIDENCE REPORT",
-        documentProperties.docWidth / 2,
+        docWidth / 2,
         documentProperties.lineHeight * 3,
         "center"
     );
@@ -300,20 +302,20 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
     //this info always lives on its own seperate page
     documentProperties.doc.autoTable({
         startY: documentProperties.lineHeight * 4,
-        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
-
+        headStyles: { fontStyle: 'bold', halign: 'center', fontSize: 16, fillColor: "#103859" },
+        bodyStyles: { fontStyle: 'bold', halign: 'center', fontSize: 12, textColor: "000000" },
+        head: [[{
+            content: "INFO FOR XREF: " + headerInfo.xref,
+            colSpan: 4
+        }]],
         body: [
             [
-                {
-                    content: "INFO FOR XREF: " + headerInfo.xref,
-                    colSpan: 3
-                },
-                "SEQ: " + currentSequence
-            ],
-            [
+                "SEQ: " + currentSequence,
                 "HULL: " + headerInfo.hull,
                 "DRAWING: " + headerInfo.drawing,
                 "REV: " + headerInfo.rev,
+            ],
+            [
                 "JOINT: " + headerInfo.jointNum
             ]
         ]
@@ -322,165 +324,108 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
     if (sequenceInfo.er1 !== "" && sequenceInfo.er1 !== null && sequenceInfo.er1 !== undefined) {
         er1 = sequenceInfo.er1
     }
-
+    debugger
     //General Info
     documentProperties.doc.autoTable({
         startY: documentProperties.doc.lastAutoTable.finalY + 10,
+        headStyles: { fontStyle: 'bold', halign: 'left', fontSize: 10, fillColor: "#ffffff", textColor: "000000" },
+        bodyStyles: { fontSize: 6, textColor: "000000" },
         head: [[{
             content: "INFORMATION",
-            colSpan: 4
+            colSpan: 5
         },]],
         body: [
             [
-                "CPJ STATUS: " + sequenceInfo.cpjStatus,
-                "Status: " + sequenceInfo.openStatus,
-                "NEXT JOB: " + sequenceInfo.nextJob,
-                "NQCNON: " + sequenceInfo.nqcnon,
-            ],
-            [
-                "JTDSN: " + sequenceInfo.jointDesignation,
-                "JOINT TYPE: " + sequenceInfo.jointType,
-                "JOINT MIC LEVEL:" + sequenceInfo.jointMicLevel,
-                "DSS SOC: " + sequenceInfo.dsssoc,
-            ],
-            [
-                "SS: " + sequenceInfo.subSafe,
                 "LEAD TRADE: " + sequenceInfo.leadTrade,
-                "ZONE: " + sequenceInfo.zone,
-                "SYSTEM TYPE: " + sequenceInfo.systemType,
-            ],
-            [
                 "PART1#: " + sequenceInfo.part1,
                 "PART2#: " + sequenceInfo.part2,
-                "PART3#: " + sequenceInfo.part3,
-                "PARENT PART: " + sequenceInfo.parentPart
-            ],
-            [
-                "ER 1/LIA 1/DET DWG: " + er1,
-                "ER/LIA 2: " + sequenceInfo.er2,
-                "ER/LIA 3: " + sequenceInfo.er3,
-                "ER/LIA 4: " + sequenceInfo.er4,
-            ],
-            [
-                "IC1: " + sequenceInfo.ic1,
-                "IC2: " + sequenceInfo.ic2,
-                "FR1: " + sequenceInfo.fr1,
-                "FR2: " + sequenceInfo.fr2
-            ],
-            [
-                "WELD SPEC: " + sequenceInfo.weldSpec,
-                "SCID: " + sequenceInfo.secondaryId,
-                "SCIDEXT: " + sequenceInfo.secondaryIdExt,
-                "SHEET: " + sequenceInfo.sheet
-            ],
-            [
-                "MAT TYPE 1: " + sequenceInfo.matlType1,
-                "UF MAT TYPE 1:" + sequenceInfo.ufMatlType1,
-                "MAT TYPE 2: " + sequenceInfo.matlType2,
-                "UF MAT TYPE 2:" + sequenceInfo.ufMatlType2,
-            ],
-            [
-                "MAT LVL 1: " + sequenceInfo.matlLevel1,
-                "MAT LVL 2: " + sequenceInfo.matlLevel2,
-                "LEVEL: " + sequenceInfo.jointMicLevel,
-                "MT DELAY: " + sequenceInfo.mtDelay,
-            ],
-            [
-                "SAT: " + sequenceInfo.swssStatus,
-                "SAT DATE: " + sequenceInfo.satDate,
-                "THK1/PIPESIZE: " + sequenceInfo.thickness1,
-                "THK2/WALLDMT: " + sequenceInfo.thickness2
+                "VT:",
+                "RT:"
             ],
             [
                 "ORDER: " + sequenceInfo.order,
-                "QTY: " + sequenceInfo.quantity,
-                "INTERMEDIATE: " + sequenceInfo.intermediate,
+                "THICKNESS1/PIPESIZE: " + sequenceInfo.thickness1,
+                "THICKNESS2/WALLDMT: " + sequenceInfo.thickness2,
+                "VT ROOT: " + sequenceInfo.vtroot,
+                "RT DEG:" + sequenceInfo.rtDeg
+            ],
+            [
+                "PARENT PART: " + sequenceInfo.parentPart,
+                "MATERIAL TYPE 1: " + sequenceInfo.matlType1,
+                "MATERIAL TYPE 2: " + sequenceInfo.matlType2,
+                "VT FINAL: " + sequenceInfo.vtfinal,
+                "UT: " + sequenceInfo.ut
+            ],
+            [
+                "QUANTITY: " + sequenceInfo.quantity,
+                "UF MATERIAL TYPE 1: " + sequenceInfo.ufMatlType1,
+                "UF MATERIAL TYPE 2: " + sequenceInfo.ufMatlType2,
+                "MT: ",
+                "JSI REMARKS 1: " + sequenceInfo.jsiRemarks1,
+            ],
+            [
+                "WELD SPEC: " + sequenceInfo.weldSpec,
+                "MAT LVL 1: " + sequenceInfo.matlLevel1,
+                "MAT LVL 2: " + sequenceInfo.matlLevel2,
+                "MT ROOT: " + sequenceInfo.mtroot,
+                "JSI REMARKS 2: " + sequenceInfo.jsiRemarks2
+            ],
+            [
+                "NQC/NON: " + sequenceInfo.nqcnon,
+                "JOINT MIC LEVEL:" + sequenceInfo.jointMicLevel,
+                "ER 1/LIA 1/DET DWG: " + er1,
+                "MT FINAL: " + sequenceInfo.mtfinal,
+                "JSI REMARKS 3: " + sequenceInfo.jsiRemarks3
+            ],
+            [
+                "JOINT DESIGN: " + sequenceInfo.jointDesignation,
+                "SECONDARY ID: " + sequenceInfo.secondaryId,
+                "ER2/LIA2: " + sequenceInfo.er2,
+                "PT: ",
+                "SPECIAL ATTRIBUTE 1: " + sequenceInfo.textAttr1,
+            ],
+            [
+                "JOINT TYPE: " + sequenceInfo.jointType,
+                "SEC ID EXT: " + sequenceInfo.secondaryIdExt,
+                "ER3/LIA3: " + sequenceInfo.er3,
+                "PT ROOT: " + sequenceInfo.ptroot,
+                "SPECIAL ATTRIBUTE 2: " + sequenceInfo.textAttr2,
+            ],
+            [
+                "JOINT REV: ",
+                "SWSS SAT: " + sequenceInfo.swssStatus,
+                "ER4/LIA4: " + sequenceInfo.er4,
+                "PT FINAL: " + sequenceInfo.ptfinal,
+                "SPECIAL ATTRIBUTE 3: " + sequenceInfo.textAttr3,
+            ],
+            [
+                "IC1: " + sequenceInfo.ic1,
+                "ERS STATUS: " + sequenceInfo.openStatus,
+                "FR1: " + sequenceInfo.fr1,
+                "5X: ",
+                "SPECIAL ATTRIBUTE 4: " + sequenceInfo.textAttr4,
+            ],
+            [
+                "IC2: " + sequenceInfo.ic2,
+                "CPJ STATUS: " + sequenceInfo.cpjStatus,
+                "FR2: " + sequenceInfo.fr2,
+                "5X ROOT: " + sequenceInfo.fiveXroot,
+                "ADDITIONAL REQUIREMENTS: " + sequenceInfo.additionalReq,
+            ],
+            [
+                "SUBSAFE: " + sequenceInfo.subSafe,
+                "NEXT JOB: " + sequenceInfo.nextJob,
                 "LOC: " + sequenceInfo.loc,
+                "5X FINAL: " + sequenceInfo.fiveXfinal,
+                "SYSTEM TYPE: " + sequenceInfo.systemType,
             ],
             [
-                "GRIND FLUSH: " + sequenceInfo.grindFlush,
-            ],
-            [
-                "SPCL ATTR 1: " + sequenceInfo.textAttr1,
-                "SPCL ATTR 2: " + sequenceInfo.textAttr2,
-                "SPCL ATTR 3: " + sequenceInfo.textAttr3,
-                "SPCL ATTR 4: " + sequenceInfo.textAttr4,
+                "DSS-SOC: " + sequenceInfo.dsssoc,
+                "SAT DATE: " + sequenceInfo.satDate,
+                "LEVEL: " + sequenceInfo.jointMicLevel,
+                "INTERMEDIATE: " + sequenceInfo.intermediate,
             ],
         ]
-    });
-
-    documentProperties.doc.addPage("a4", "p");
-    //Routing Summary for given XREF
-    //this info always lives on its own seperate page
-    documentProperties.doc.autoTable({
-        startY: documentProperties.lineHeight * 2,
-        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
-
-        body: [
-            [
-                {
-                    content: "NDT INFO FOR XREF: " + headerInfo.xref,
-                    colSpan: 3
-                },
-                "SEQ: " + currentSequence
-            ],
-            [
-                "HULL: " + headerInfo.hull,
-                "DRAWING: " + headerInfo.drawing,
-                "REV: " + headerInfo.rev,
-                "JOINT: " + headerInfo.jointNum
-            ]
-        ]
-    });
-
-    let nextTableY = documentProperties.doc.lastAutoTable.finalY + 10;
-    //9bp6t - data with weld procedures
-    /*doc.setFontSize(10)
-    doc.setFont('Helvetica')
-    doc.text("JSI REMARKS", docWidth / 2, doc.lastAutoTable.finalY + 10)*/
-    //NDT INSP Notes
-
-    documentProperties.doc.autoTable({
-        startY: nextTableY,
-        head: [[{
-            content: "JSI REMARKS",
-            colSpan: 2
-        },]],
-        body: [[sequenceInfo.jsiRemarks1], [sequenceInfo.jsiRemarks2], [sequenceInfo.jsiRemarks3]],
-        margin: { left: documentProperties.docWidth / 2 }
-    });
-    documentProperties.doc.autoTable({
-        startY: documentProperties.doc.lastAutoTable.finalY + 10,
-        head: [[{
-            content: "ADDITIONAL REQUIREMENTS",
-            colSpan: 2
-        },]],
-        body: [
-            [sequenceInfo.additionalReq]],
-        margin: { left: documentProperties.docWidth / 2 }
-    });
-
-    documentProperties.doc.autoTable({
-        startY: nextTableY,
-        head: [[{
-            content: "NDT INSP NOTES",
-            colSpan: 2
-        },]],
-        columnStyles: { 0: { halign: 'right', columnWidth: 25 } },
-        body: [
-            ["MT FINAL: ", sequenceInfo.mtfinal],
-            ["MT ROOT: ", sequenceInfo.mtroot],
-            ["PT FINAL: ", sequenceInfo.ptfinal],
-            ["PT ROOT: ", sequenceInfo.ptroot],
-            [" UT: ", sequenceInfo.ut],
-            [" RT: ", sequenceInfo.rt],
-            ["RT DEG:", sequenceInfo.rtDeg],
-            ["VT FINAL: ", sequenceInfo.vtfinal],
-            ["VT ROOT: ", sequenceInfo.vtroot],
-            ["5X FINAL: ", sequenceInfo.fiveXfinal],
-            ["5X ROOT: ", sequenceInfo.fiveXroot],
-        ],
-        margin: { right: documentProperties.docWidth / 2 }
     });
 }
 
@@ -490,20 +435,20 @@ function createWeldProceduresPage(documentProperties, headerInfo, currentSequenc
     //this info always lives on its own seperate page
     documentProperties.doc.autoTable({
         startY: documentProperties.lineHeight * 2,
-        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
-
+        headStyles: { fontStyle: 'bold', halign: 'center', fontSize: 16, fillColor: "#103859" },
+        bodyStyles: { fontStyle: 'bold', halign: 'center', fontSize: 12, textColor: "000000" },
+        head: [[{
+            content: "WELD PROCEDURES FOR XREF: " + headerInfo.xref,
+            colSpan: 4
+        }]],
         body: [
             [
-                {
-                    content: "WELD PROCEDURES FOR XREF: " + headerInfo.xref,
-                    colSpan: 3
-                },
-                "SEQ: " + currentSequence
-            ],
-            [
+                "SEQ: " + currentSequence,
                 "HULL: " + headerInfo.hull,
                 "DRAWING: " + headerInfo.drawing,
                 "REV: " + headerInfo.rev,
+            ],
+            [
                 "JOINT: " + headerInfo.jointNum
             ]
         ]
@@ -512,6 +457,8 @@ function createWeldProceduresPage(documentProperties, headerInfo, currentSequenc
     //Weld Procedures Tabel
     documentProperties.doc.autoTable({
         startY: documentProperties.doc.lastAutoTable.finalY + 10,
+        headStyles: { fontStyle: 'bold', halign: 'left', fontSize: 10, fillColor: "#ffffff", textColor: "000000" },
+        bodyStyles: { fontSize: 6, textColor: "000000" },
 
         head: [
             [
@@ -546,20 +493,20 @@ function createRoutingsSummaryPage(documentProperties, headerInfo, currentSequen
     //this info always lives on its own seperate page
     documentProperties.doc.autoTable({
         startY: documentProperties.lineHeight * 2,
-        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
-
+        headStyles: { fontStyle: 'bold', halign: 'center', fontSize: 16, fillColor: "#103859" },
+        bodyStyles: { fontStyle: 'bold', halign: 'center', fontSize: 12, textColor: "000000" },
+        head: [[{
+            content: "ROUTING SUMMARY FOR XREF: " + headerInfo.xref,
+            colSpan: 4
+        }]],
         body: [
             [
-                {
-                    content: "ROUTING SUMMARY FOR XREF: " + headerInfo.xref,
-                    colSpan: 3
-                },
-                "SEQ: " + currentSequence
-            ],
-            [
+                "SEQ: " + currentSequence,
                 "HULL: " + headerInfo.hull,
                 "DRAWING: " + headerInfo.drawing,
                 "REV: " + headerInfo.rev,
+            ],
+            [
                 "JOINT: " + headerInfo.jointNum
             ]
         ]
@@ -567,6 +514,8 @@ function createRoutingsSummaryPage(documentProperties, headerInfo, currentSequen
 
     documentProperties.doc.autoTable({
         startY: documentProperties.doc.lastAutoTable.finalY + 10,
+        headStyles: { fontStyle: 'bold', halign: 'left', fontSize: 10, fillColor: "#ffffff", textColor: "000000" },
+        bodyStyles: { fontSize: 6, textColor: "000000" },
 
         head: [["ROUTING", "STATUS", "CURRENT ROUTING"]],
         body: routings
@@ -617,26 +566,26 @@ function createCommentsPage(documentProperties, headerInfo, currentSequence, com
 
     documentProperties.doc.autoTable({
         startY: documentProperties.lineHeight * 2,
-        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
-
+        headStyles: { fontStyle: 'bold', halign: 'center', fontSize: 16, fillColor: "#103859" },
+        bodyStyles: { fontStyle: 'bold', halign: 'center', fontSize: 12, textColor: "000000" },
+        head: [[{
+            content: "COMMENTS FOR XREF: " + headerInfo.xref,
+            colSpan: 4
+        }]],
         body: [
-            [
-                {
-                    content: "COMMENTS FOR XREF: " + headerInfo.xref,
-                    colSpan: 3
-                }
-            ],
             [
                 "HULL: " + headerInfo.hull,
                 "DRAWING: " + headerInfo.drawing,
                 "REV: " + headerInfo.rev,
                 "JOINT: " + headerInfo.jointNum
-            ]
+            ],
         ]
     });
 
     documentProperties.doc.autoTable({
         startY: documentProperties.doc.lastAutoTable.finalY + 10,
+        headStyles: { fontStyle: 'bold', halign: 'left', fontSize: 10, fillColor: "#ffffff", textColor: "000000" },
+        bodyStyles: { fontSize: 6, textColor: "000000" },
 
         head: [["COMMENT", "SEQUENCE", "BADGE", "DATE", "DEPT", "NAME"]],
         body: comments
@@ -677,7 +626,8 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
     const rawCPJComments = cpjGatherAllData.comments
 
     //document constants
-    let doc = new jsPDF("portrait");
+    let doc = new jsPDF('portrait');
+
     const leftMargin = 5;
     const lineHeight = 10;
     const docWidth = doc.internal.pageSize.getWidth();
@@ -691,6 +641,7 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
         docHeight: docHeight,
         tab: tab
     }
+    doc.deletePage(1)
 
     const headerInfo = {
         xref: xref,

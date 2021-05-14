@@ -63,9 +63,9 @@ const ReviewAndSubmitPrevsAndKicks = ({
     //   notify("To proceeed, at least one record needs to be kicked.", WARNING);
     // }
     else {
-      setProcess(document.getElementById("AUE_PROCESS_DD").value);
-      setDeficiency(document.getElementById("AUE_DEFICIENCY_DD").value);
-      setChangeReason(document.getElementById("AUE_CHANGEREASON_DD").value);
+      setProcess(document.getElementById("AUE_PROCESS_DD").value.toUpperCase());
+      setDeficiency(document.getElementById("AUE_DEFICIENCY_DD").value.toUpperCase());
+      setChangeReason(document.getElementById("AUE_CHANGEREASON_DD").value.toUpperCase());
 
       setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
     }

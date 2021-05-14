@@ -20,7 +20,7 @@ export default function SignBooleanSingleEntryHideShow({
   //  Admin Update then we could already have a previousOQE value in which case we would want to show this value.
   //  Previous OQE value can be empty string which we will check for.
   const showTextFieldInitialState = (previousOQEValue && previousOQEValue.trim().length > 0) ? true : false;
-  const radioSelectionInitialState = (previousOQEValue && previousOQEValue.trim().length > 0) ? "Yes" : "No";
+  const radioSelectionInitialState = (previousOQEValue && previousOQEValue.trim().length > 0) ? "YES" : "NO";
 
   const [radioSelectionValue, setRadioSelectionValue] = React.useState(radioSelectionInitialState);
   const [showTextField, setShowTextField] = React.useState(showTextFieldInitialState);
@@ -30,7 +30,7 @@ export default function SignBooleanSingleEntryHideShow({
 
     setShowTextField(!showTextField);
 
-    if (event.target.value === "No") {
+    if (event.target.value === "NO") {
       clearTextField(id);
     }
     
@@ -46,7 +46,7 @@ export default function SignBooleanSingleEntryHideShow({
           id={id}
           label={title}
           row={true}
-          defaultValue="No"
+          defaultValue="NO"
           value={radioSelectionValue}
           onChange={handleHideShowTextField}
         >

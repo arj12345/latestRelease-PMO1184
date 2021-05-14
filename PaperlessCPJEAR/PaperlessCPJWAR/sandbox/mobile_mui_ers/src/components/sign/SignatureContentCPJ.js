@@ -28,7 +28,7 @@ import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
 import { EBDT_BASE, MOBILE_ERS_BASE, P2_FIT_SHIP_WELD_OQE, P2_FIT_SHOP_WELD_OQE, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
-import {hideActualWallThicknessOQE, passSpecialCaseCheck} from "../helpers/cpjOQEValidator";
+import { hideActualWallThicknessOQE, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -156,8 +156,8 @@ export default function SignatureContentCPJ({
   const [currentRouting, setCurrentRouting] = React.useState("?");
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
-  const signRadioChoices = ["Sign", "Partial", "Kick"];
-  const [signatureType, setSignatureType] = React.useState("Sign");
+  const signRadioChoices = ["SAT", "Partial", "Kick"];
+  const [signatureType, setSignatureType] = React.useState("SAT");
 
   const [fillersArray, setFillersArray] = React.useState([
     { FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: 1 }
@@ -179,7 +179,7 @@ export default function SignatureContentCPJ({
 
   //Added to handle special scenarios where oqe needs to hide or show based on user OQE selections.  e.g. P2 FIT routing where user selects SHIP or SHOP WELD.  Need to hide or show FRAME, CLOCK LOCATION TextField
   //By Default we hide it initially until user selects SHIP JOINT
-  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE]); 
+  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE]);
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
@@ -189,7 +189,7 @@ export default function SignatureContentCPJ({
     console.log("Id: " + event.target.id);
     console.log("Value: " + event.target.value);
     const booleanSingleEntryCopy = { ...booleanSingleEntry };
-    booleanSingleEntryCopy[event.target.name] = event.target.value;
+    booleanSingleEntryCopy[event.target.name] = event.target.value.toUpperCase();
     setBooleanSingleEntry(booleanSingleEntryCopy);
     // console.log(booleanSingleEntryCopy);
   };
@@ -325,7 +325,7 @@ export default function SignatureContentCPJ({
               id={"signRadio"}
               label={"signOptions"}
               row={true}
-              // defaultValue="No"
+              // defaultValue="NO"
               value={signatureType}
               onChange={handleSignRadioChoice}
             >
@@ -373,7 +373,7 @@ export default function SignatureContentCPJ({
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                !oqe.oqe.startsWith("KICKREASON") && (!hideActualWallThicknessOQE(oqe, infoCPJDetails)) &&  (!hideSpecialOQECases.includes(oqe.oqe)) &&
+                !oqe.oqe.startsWith("KICKREASON") && (!hideActualWallThicknessOQE(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(oqe.oqe)) &&
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
                     isJointButtWeld) ? (
                     <Grid key={index} item xs={12}>
@@ -413,7 +413,7 @@ export default function SignatureContentCPJ({
           }
         }}
         key={"Comment"}
-        inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
+        inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
         margin="dense"
         id={"Comment"}
         label={label}
@@ -439,7 +439,7 @@ export default function SignatureContentCPJ({
       <TextField
         error
         key={"Comment"}
-        inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
+        inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
         margin="dense"
         id={"Comment"}
         label={"Kick Reason Other requires a comment."}
@@ -479,11 +479,11 @@ export default function SignatureContentCPJ({
         <TextField
           error={requiredTextFieldRed}
           key={index}
-          inputProps={{style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
+          inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
           label={label}
-          defaultValue={oqeRecord.value ? oqeRecord.value : ""}
+          defaultValue={oqeRecord.value ? oqeRecord.value.toUpperCase() : ""}
           fullWidth
           variant="outlined"
         />
@@ -494,7 +494,7 @@ export default function SignatureContentCPJ({
     } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (
         <SignatureRadioButtons
-          radioButtons={["Yes", "No"]}
+          radioButtons={["YES", "NO"]}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           required={oqeRecord.oqeRequired}
@@ -541,7 +541,7 @@ export default function SignatureContentCPJ({
 
       displayOQE = (
         <SignBooleanSingleEntryHideShow
-          radioButtons={["Yes", "No"]}
+          radioButtons={["YES", "NO"]}
           id={oqeRecord.oqe}
           title={label}
           handleBSEObjects={handleBSEObjects}
@@ -605,7 +605,7 @@ export default function SignatureContentCPJ({
   };
 
   const executeSign = () => {
-    if (signatureType === "Sign" || signatureType === "Partial") {
+    if (signatureType === "SAT" || signatureType === "Partial") {
       if (currentRouting === WELD_INT_FINAL) {
         executeWeldSign();
       } else {
@@ -629,8 +629,7 @@ export default function SignatureContentCPJ({
     let specialCondition = "NONE";
     let signDetails = "Regular"
     let refitWeldQualValidationsNeeded = false;
-
-    let comment = document.getElementById("Comment").value
+    let comment = document.getElementById("Comment").value.toUpperCase()
 
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
@@ -655,7 +654,7 @@ export default function SignatureContentCPJ({
             console.log("Radio Button (BOOLEAN) value was set to " + value);
           } else {
             console.log("A valid yes/no was not set properly, default No");
-            value = "No";
+            value = "NO";
           }
         } else if (
           booleanSingleEntry[name] &&
@@ -669,6 +668,8 @@ export default function SignatureContentCPJ({
           value = document.getElementById(oqe.oqe)
             ? document.getElementById(oqe.oqe).value
             : "";
+
+           value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
         if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
@@ -687,7 +688,7 @@ export default function SignatureContentCPJ({
             `Special Condition Found for this routing. Special Condition=${oqe.condition}`
           );
           console.log(value);
-          if (value === "Yes") {
+          if (value === "YES") {
             specialCondition = oqe.condition;
           }
         }
@@ -752,7 +753,7 @@ export default function SignatureContentCPJ({
             signatureId: 0
           },
           counter: cpjSignOQEData.length + 1,
-          value: "Yes"
+          value: "YES"
         };
 
         cpjSignOQEData.push(finalLayerOqeRecord);
@@ -791,56 +792,56 @@ export default function SignatureContentCPJ({
 
       //const errors = JSON.parse(JSON.stringify(errorMessages))
 
-      if (isRefit === "No") {
+      if (isRefit === "NO") {
         //Fitter Validation
         signDetails = "Regular"
 
-        if (newMaterialMemb1 === "Yes") {
+        if (newMaterialMemb1 === "YES") {
           errorMessages.current.push("New material member 1 must be set to NO if this is not a refit")
         }
-        if (newMaterialMemb2 === "Yes") {
+        if (newMaterialMemb2 === "YES") {
           errorMessages.current.push("New material member 2 must be set to NO if this is not a refit")
         }
-        if (vtMember1 === "Yes") {
+        if (vtMember1 === "YES") {
           errorMessages.current.push("5XVT of member 1 must be set to NO if this is not a refit")
         }
-        if (vtMember2 === "Yes") {
+        if (vtMember2 === "YES") {
           errorMessages.current.push("5XVT of member 2 must be set to NO if this is not a refit")
         }
       }
-      else if (isRefit === "Yes") {
-        if (newMaterialMemb1 === "No") {
+      else if (isRefit === "YES") {
+        if (newMaterialMemb1 === "NO") {
           signDetails = "Refit Not New Material"
           refitWeldQualValidationsNeeded = true;
-          if (vtMember1 === "No") {
+          if (vtMember1 === "NO") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 1 must be performed before signing")
           }
         }
-        if (newMaterialMemb2 === "No") {
+        if (newMaterialMemb2 === "NO") {
           signDetails = "Refit Not New Material"
           refitWeldQualValidationsNeeded = true;
-          if (vtMember2 === "No") {
+          if (vtMember2 === "NO") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 2 must be performed before signing")
           }
         }
-        if (newMaterialMemb1 === "Yes") {
-          if (vtMember1 === "Yes") {
+        if (newMaterialMemb1 === "YES") {
+          if (vtMember1 === "YES") {
             //ERROR for saying 5xvt check done with old material
             errorMessages.current.push("5XVT of member 1 must be set to NO if it is new material")
           }
-          else if (vtMember1 === "No") {
+          else if (vtMember1 === "NO") {
             //welderValidation
             signDetails = "Refit New Material"
           }
         }
-        if (newMaterialMemb2 === "Yes") {
-          if (vtMember2 === "Yes") {
+        if (newMaterialMemb2 === "YES") {
+          if (vtMember2 === "YES") {
             //ERROR for saying 5xvt check done with old material
             errorMessages.current.push("5XVT of member 2 must be set to NO if it is new material")
           }
-          else if (vtMember2 === "No") {
+          else if (vtMember2 === "NO") {
             //welderValidation
             signDetails = "Refit New Material"
           }
@@ -1002,20 +1003,20 @@ export default function SignatureContentCPJ({
           }
         }
 
-        if (moreWeldingRequired === "Yes") {
-          if (excavation === "Yes") {
+        if (moreWeldingRequired === "YES") {
+          if (excavation === "YES") {
             verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
           }
-          else if (excavation === "No") {
+          else if (excavation === "NO") {
             errorMessages.current.push("If more welding is required, 5XVT Excavation must be performed")
             joint.executeSign();
           }
         }
-        else if (moreWeldingRequired === "No" && excavation === "Yes") {
+        else if (moreWeldingRequired === "NO" && excavation === "YES") {
           errorMessages.current.push("5XVT Excavation can only be selected as 'Yes' if more welding is required")
           joint.executeSign();
         }
-        else {//both oqes are set to "No" in this case
+        else {//both oqes are set to "NO" in this case
           joint.executeSign();
         }
       }
@@ -1419,7 +1420,7 @@ export default function SignatureContentCPJ({
             console.log("Radio Button (BOOLEAN) value was set to " + value);
           } else {
             console.log("A valid yes/no was not set properly, default No");
-            value = "No";
+            value = "NO";
           }
         } else {
           value = document.getElementById(oqe.oqe)
@@ -1445,7 +1446,7 @@ export default function SignatureContentCPJ({
             `Special Condition Found for this routing. Special Condition=${oqe.condition}`
           );
           console.log(value);
-          if (value === "Yes") {
+          if (value === "YES") {
             specialCondition = oqe.condition;
           }
         }
@@ -1544,7 +1545,7 @@ export default function SignatureContentCPJ({
           }}
           //className={classes.commentField}
           required={requiredProp}
-          inputProps={{style: { textTransform: "uppercase" }, maxLength: 50 }}
+          inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
           margin="dense"
           id="comment"
           label="Comment"
@@ -1595,9 +1596,9 @@ export default function SignatureContentCPJ({
             Is this the final weld layer?
           </DialogTitle>
           <DialogContent className={classes.root}>
-            <CustomButton text="Yes" onClick={() => setAnswerYes()} />
+            <CustomButton text="YES" onClick={() => setAnswerYes()} />
 
-            <CustomButton text="No" onClick={() => setAnswerNo()} />
+            <CustomButton text="NO" onClick={() => setAnswerNo()} />
           </DialogContent>
           <DialogActions></DialogActions>
         </Dialog>

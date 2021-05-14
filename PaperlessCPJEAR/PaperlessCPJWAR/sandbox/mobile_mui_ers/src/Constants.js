@@ -1,6 +1,3 @@
-export const SERVERDOMAIN = window.location.hostname.split('.')[0]
-const isDev = SERVERDOMAIN === 'localhost' || SERVERDOMAIN.indexOf('-dev') == (SERVERDOMAIN.length - 4)
-const isStage = SERVERDOMAIN.indexOf('-stg') == (SERVERDOMAIN.length - 4);
 
 export const GDEB_ERROR_MESSAGE =
   "GDEB Security has prevented this document from opening.  Try Internet Explorer if using Google Chrome."
@@ -41,16 +38,47 @@ export const P2_ROOT_UNSAT_CORRECTED = "ROOT UNSAT CORRECTED"  //Formerly REMOVE
 export const P2_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
 
-export const CREDS_LOCAL = null;
-export const CREDS_ERS = null;
+//P2 Special OQE checks 
+export const P2_FIT_SHIP_SHOP = "SHIP_SHOP";
+export const P2_FIT_SHIP_WELD_OQE = "SHIP JOINT";
+export const P2_FIT_SHOP_WELD_OQE = "SHOP JOINT";
+export const P2_FIT_FRAME_COMP_LVL_CLOCK_OQE = "FRAME_COMP_LVL_CLOCK";
+
+
+// export const CREDS_LOCAL = null;
+// export const CREDS_ERS = null;
+export const CREDS_LOCAL = {auth: {username: "weblogic",password: "welcome1"}};
+export const CREDS_ERS = {auth: {username: "EQACPJSign",password: "LDAP?test1"}};
+
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 
-// export const EBDT_BASE = ''                                       //Local Testing
-// export const WEB_SERVER = "http://ah886223eb:8080"
-// export const EBDT_BASE = 'http://ah886223eb:7001/'                                       //Local CPJ JEST Testing
-export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
-// export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'               //STAGE
-// export const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'               //PROD
+
+export const SERVERDOMAIN = window.location.hostname.split('.')[0]
+// const isDev = SERVERDOMAIN === 'localhost' || SERVERDOMAIN.indexOf('-dev') == (SERVERDOMAIN.length - 4)
+// const isStage = SERVERDOMAIN.indexOf('-stg') == (SERVERDOMAIN.length - 4);
+
+// export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
+// export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'        //STAGE
+// export const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'        //PROD
+const getServer = () => {
+
+  let serverURL = '';  //LOCAL Testing
+
+  if(SERVERDOMAIN.includes("-prd")){  //PROD
+    serverURL = 'https://ebdtw-prd.ebnet.gdeb.com' ;
+  }
+  else if(SERVERDOMAIN.includes("-stg")){   //STAGE
+    serverURL = 'https://ebdtw-stg.ebnet.gdeb.com'
+  }
+  else if(SERVERDOMAIN.includes("-dev")){  //DEV
+    return 'https://ebdtw-dev.ebnet.gdeb.com'
+  }
+
+  return serverURL;
+}
+
+export const EBDT_BASE = getServer();           
+
 
 export const BUILD_VERSION = "6.1";

@@ -8,6 +8,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { domainToASCII } from "url";
 import { P2_WELDINT_OR_FINAL } from "../../Constants"
+import { convertUTCDateToLocalDate } from "../helpers/cpjUtils"
 
 function parseAllComments(ersComments, cpjComments) {
     const comments = [];
@@ -33,7 +34,7 @@ function parseERSComments(comments, ersComments) {
         const sequence = ersComments[i].sequence;
         const badge = ersComments[i].badge;
         const comment = ersComments[i].comment;
-        const date = ersComments[i].date;
+        const date = convertUTCDateToLocalDate(new Date(ersComments[i].date));
         const dept = ersComments[i].dept;
         const name = ersComments[i].name;
 
@@ -54,7 +55,7 @@ function parseCPJComments(comments, cpjComments) {
     for (let i = 0; i < cpjComments.length; i++) {
         const badge = cpjComments[i].badge;
         const comment = cpjComments[i].comments;
-        const date = cpjComments[i].dateTime;
+        const date = convertUTCDateToLocalDate(new Date(cpjComments[i].dateTime));
         const dept = cpjComments[i].department;
         const name = cpjComments[i].username;
         const sequence = cpjComments[i].xrefSeq;
@@ -171,6 +172,7 @@ function getWeldLayer(oqes) {
 function parseSignatures(cpjSignatures, sequence) {
     //parse signatures
     const signatures = []
+    let j = 1;
     for (let i = 0; i < cpjSignatures.length; i++) {
         const rawSignatures = cpjSignatures[i].signature
         const oqes = cpjSignatures[i].oqes
@@ -183,33 +185,34 @@ function parseSignatures(cpjSignatures, sequence) {
                 const layer = " - Layer " + getWeldLayer(oqes)
                 routingType += layer
             }
-
-            //const adminSignType = rawSignatures[i].adminSignType
+            debugger
+            const adminSignType = rawSignatures.adminSignType
             const sigBadge = rawSignatures.badge
-            //const changeNumber = rawSignatures[i].changeNumber
+            const changeNumber = rawSignatures.changeNumber
             const comments = rawSignatures.comments
-            //const correctiveSignerBadge = rawSignatures[i].correctiveSignerBadge
-            //const correctiveSignerId = rawSignatures[i].correctiveSignerId
-            const dateTime = rawSignatures.dateTime
-            //const id = rawSignatures[i].id
+            //const correctiveSignerBadge = rawSignatures.correctiveSignerBadge
+            //const correctiveSignerId = rawSignatures.correctiveSignerId
+            const dateTime = convertUTCDateToLocalDate(new Date(rawSignatures.dateTime))
+            const id = rawSignatures.id
             const kicked = rawSignatures.kicked
-            const modifiedTime = rawSignatures.modifiedTime
-            //const pending = rawSignatures[i].pending
+            const modifiedTime = convertUTCDateToLocalDate(new Date(rawSignatures.modifiedTime))
+            //const pending = rawSignatures.pending
             const signType = rawSignatures.signType
-            //const subRoute = rawSignatures[i].subRoute
+            //const subRoute = rawSignatures.subRoute
             const username = rawSignatures.username
-            //const xrefId = rawSignatures[i].xrefId
+            //const xrefId = rawSignatures.xrefId
 
-            const newLine = [routingType, signType, kicked, comments, username, sigBadge, dateTime, modifiedTime]
+            const newLine = [j, routingType, signType, kicked, comments, username, sigBadge, dateTime, modifiedTime]
             signatures.push(newLine)
+            j++
 
             const totalOQEs = []
             if (oqes.length > 0) {
-                const OQELabel = [{ content: "OQE:", styles: { halign: 'right' } }]
+                const OQELabel = ["", { content: "OQES:", styles: { halign: 'right' } }]
                 totalOQEs.push(OQELabel)
                 if (oqes.length > 1) {
                     for (let k = 1; k < Math.ceil(oqes.length / 2); k++) {
-                        const oqeLine = [""]
+                        const oqeLine = ["", ""]
                         totalOQEs.push(oqeLine)
                     }
                 }
@@ -223,9 +226,9 @@ function parseSignatures(cpjSignatures, sequence) {
                     const newLine = totalOQEs[line]
                     newLine.push({
                         content: oqeName + ": " + value,
-                        colSpan: 3
+                        colSpan: 2
                     })
-                    if (j !== 0 && j % 2 !== 0) {
+                    if (j !== 0 && j % 2 === 0) {
                         line++
                     }
                 }
@@ -247,7 +250,7 @@ function parseRoutingsSummary(cpjRoutings, sequence) {
         const xrefSeq = cpjRoutings[i].xrefSeq
         if (sequence.trim() === xrefSeq.trim()) {
             const activated = cpjRoutings[i].activated;
-            const creationDate = cpjRoutings[i].creationDate;
+            const creationDate = convertUTCDateToLocalDate(new Date(cpjRoutings[i].creationDate));
             const currentRouting = cpjRoutings[i].currentRouting;
             const details = cpjRoutings[i].details;
             const displayOrder = cpjRoutings[i].displayOrder;
@@ -275,7 +278,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
     const pageNumber = pageInfo.pageNumber;
 
     if (pageNumber !== 1) {
-        documentProperties.doc.addPage("portrait");
+        documentProperties.doc.addPage("a4", "p");
     }
     //EB Message
     documentProperties.doc.setFontSize(18);
@@ -406,7 +409,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
         ]
     });
 
-    documentProperties.doc.addPage("portrait");
+    documentProperties.doc.addPage("a4", "p");
     //Routing Summary for given XREF
     //this info always lives on its own seperate page
     documentProperties.doc.autoTable({
@@ -482,7 +485,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
 }
 
 function createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcs) {
-    documentProperties.doc.addPage("portrait");
+    documentProperties.doc.addPage("a4", "p");
     //Routing Summary for given XREF
     //this info always lives on its own seperate page
     documentProperties.doc.autoTable({
@@ -538,7 +541,7 @@ function createWeldProceduresPage(documentProperties, headerInfo, currentSequenc
 }
 
 function createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routings) {
-    documentProperties.doc.addPage("portrait");
+    documentProperties.doc.addPage("a4", "p");
     //Routing Summary for given XREF
     //this info always lives on its own seperate page
     documentProperties.doc.autoTable({
@@ -571,23 +574,22 @@ function createRoutingsSummaryPage(documentProperties, headerInfo, currentSequen
 }
 
 function createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures) {
-    documentProperties.doc.addPage("portrait");
+    documentProperties.doc.addPage("a4", "l");
     //Routing Signatures for given XREF
     //get what page this is
 
     documentProperties.doc.autoTable({
         startY: documentProperties.lineHeight * 2,
-        styles: { fontStyle: 'bold', halign: 'center', fontSize: 12 },
+        headStyles: { fontStyle: 'bold', halign: 'center', fontSize: 16, fillColor: "#103859" },
+        bodyStyles: { fontStyle: 'bold', halign: 'center', fontSize: 12, textColor: "000000" },
 
+        head: [[{
+            content: "ROUTING SIGNATURES FOR XREF: " + headerInfo.xref,
+            colSpan: 5
+        }]],
         body: [
             [
-                {
-                    content: "ROUTING SIGNATURES FOR XREF: " + headerInfo.xref,
-                    colSpan: 3
-                },
-                "SEQ: " + currentSequence
-            ],
-            [
+                "SEQ: " + currentSequence,
                 "HULL: " + headerInfo.hull,
                 "DRAWING: " + headerInfo.drawing,
                 "REV: " + headerInfo.rev,
@@ -598,15 +600,20 @@ function createRoutingsSignaturesPage(documentProperties, headerInfo, currentSeq
 
     documentProperties.doc.autoTable({
         startY: documentProperties.doc.lastAutoTable.finalY + 10,
+        headStyles: { fontStyle: 'bold', halign: 'left', fontSize: 10, fillColor: "#ffffff", textColor: "000000" },
+        bodyStyles: { fontSize: 6, textColor: "000000" },
+        columnStyles: {
+            0: { cellWidth: 6 }
+        },
 
-        head: [["ROUTING", "ST", "STATUS", "COMMENTS", "ES NAME", "BADGE", "DATE SIGNED", "MODIFIED"]],
+        head: [["", "ROUTING", "ST", "STATUS", "COMMENTS", "ES NAME", "BADGE", "DATE SIGNED", "MODIFIED"]],
         body: signatures
     });
 }
 
 function createCommentsPage(documentProperties, headerInfo, currentSequence, comments) {
     //Comments Tabel
-    documentProperties.doc.addPage("portrait");
+    documentProperties.doc.addPage("a4", "p");
 
     documentProperties.doc.autoTable({
         startY: documentProperties.lineHeight * 2,
@@ -637,8 +644,12 @@ function createCommentsPage(documentProperties, headerInfo, currentSequence, com
 }
 
 function addDateAndPageHeader(documentProperties, today, userInfo) {
-    const dateCreated = today.toDateString();
-    const timeCreated = today.toLocaleTimeString();
+    //const dateCreated = today.toDateString();
+    //const timeCreated = today.toLocaleTimeString();
+    //const utcDate = today.getUTCDate()
+
+    const convertedDate = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: '2-digit', day: '2-digit', year: 'numeric', hour12: false, hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(today)
+
     //after all the datat has been writen
     //add the page numbering at the top right
     const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
@@ -647,15 +658,17 @@ function addDateAndPageHeader(documentProperties, today, userInfo) {
     const badgeNumber = userInfo.badge
     for (let i = 0; i < totalPages; i++) {
         documentProperties.doc.setPage(i + 1);
+        const docWidth = documentProperties.doc.internal.pageSize.getWidth();
+        debugger
         documentProperties.doc.setFontSize(10);
         documentProperties.doc.setFont("Helvetica");
         documentProperties.doc.text(
             "Page " + (i + 1) + " of " + totalPages,
-            documentProperties.docWidth - 30,
+            docWidth - 30,
             documentProperties.lineHeight
         );
-        documentProperties.doc.text("NAME: " + username + " BADGE NUMBER: " + badgeNumber, documentProperties.docWidth / 2, documentProperties.lineHeight, "center");
-        documentProperties.doc.text(dateCreated + " " + timeCreated, documentProperties.leftMargin, documentProperties.lineHeight);
+        //documentProperties.doc.text("NAME: " + username + " BADGE NUMBER: " + badgeNumber, docWidth / 2, documentProperties.lineHeight, "center");
+        documentProperties.doc.text(convertedDate, documentProperties.leftMargin, documentProperties.lineHeight);
     }
 }
 

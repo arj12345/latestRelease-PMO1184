@@ -152,7 +152,9 @@ export default class AdminUpdateSignAllJoints {
     deficiency,
     changeReason,
     jointNumber,
-    hull
+    hull,
+    dxcNextJob,
+    dxcCPJStatus
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -171,33 +173,44 @@ export default class AdminUpdateSignAllJoints {
     this.cpjStatusNextJob = getCPJStatusNextJob(kickedRecords);
     this.jointNumber = jointNumber;
     this.hull = hull;
-
+    this.dxcNextJob = dxcNextJob;
+    this.dxcCPJStatus = dxcCPJStatus;
   }
   executeSign() {
     console.log("***** BEGIN AU Editorial Execution  *******")
     console.log(`CPJ Status and NextJob set to: ${this.cpjStatusNextJob}`)
     console.log("Step 1 AUE: Set ERS CPJ Status and NextJob")
 
-    const cpjStatusNextJobPayload = {
-      xref: this.xref,
-      seq: this.xrefSequence,
-      cpj_status: convertP2Routing2ERS(this.cpjStatusNextJob),
-      next_job: convertP2Routing2ERS(this.cpjStatusNextJob)
-    };
+    let cpjStatus = convertP2Routing2ERS(this.cpjStatusNextJob);
+    let nextJob = convertP2Routing2ERS(this.cpjStatusNextJob);
 
-    axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload,CREDS_ERS).then(response => {
+    if(this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob){
+      //NO CHANGES TO CPJ STATUS OR NEXTJOB, SKIP THE /routing service
+      console.log("SKIPPING SERVICE")
+      this.executeCPJEditorialService()
+    }
+    else{
+      const cpjStatusNextJobPayload = {
+        xref: this.xref,
+        seq: this.xrefSequence,
+        cpj_status: cpjStatus,
+        next_job: nextJob
+      };
 
-      //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
-      if (response.data.status.status === "Failed") {
-        this.handleClose();
-        this.handleSubmit(this.xref);
-        this.setLoadingAction(false);
-        notify(response.data.status.description, ERROR)
-      } else {
-        console.log(response)
-        this.executeCPJEditorialService()
-      }
-    })
+      axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload,CREDS_ERS).then(response => {
+
+        //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
+        if (response.data.status.status === "Failed") {
+          this.handleClose();
+          this.handleSubmit(this.xref);
+          this.setLoadingAction(false);
+          notify(response.data.status.description, ERROR)
+        } else {
+          console.log(response)
+          this.executeCPJEditorialService()
+        }
+      })
+    }
 
   }
 

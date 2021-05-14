@@ -35,7 +35,10 @@ function getWeldProcedureValue(weldProcedure, weldProcedureName) {
   if (weldProcedureName === "sql_org_valu") {
     weldProcedureValue = weldProcedure.sql_org_valu
   }
-  else if (weldProcedureName === "Consumable Insert Material Type") {
+  /*else if (weldProcedureName === "Consumable Insert Material Type") {
+    weldProcedureValue = weldProcedure.wp_consum
+  }*/
+  else if (weldProcedureName === "Filler Material Type") {
     weldProcedureValue = weldProcedure.wp_consum
   }
   else if (weldProcedureName === "pos1") {
@@ -117,24 +120,16 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
 }
 
 function getPlugOQEValue(cpjSignatures) {
-  let plugSerialNumber = undefined
-  for (let i = 0; i < cpjSignatures.length; i++) {
-    const routingType = cpjSignatures[i].signature.routingType
-    const signType = cpjSignatures[i].signature.signType
-    const kicked = cpjSignatures[i].signature.kicked
 
-    if (routingType === P2_FIT && signType === "S" && kicked !== "K") {
-      const oqes = cpjSignatures[i].oqes
-      for (let j = 0; j < oqes.length; j++) {
-        if (oqes[j].id.name === "PLUG_SERIAL_NUMBER") {
-          plugSerialNumber = oqes[j].value.trim();
-          break
-        }
-      }
-      break
-    }
-  }
-  return plugSerialNumber
+  const fitSignature = cpjSignatures.filter(
+    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
+  );
+
+  const plugSerialNumber = fitSignature[0] ? fitSignature[0].oqes.find(oqe => oqe.id.name.trim() === "PLUG_SERIAL_NUMBER") : "";
+
+  console.log(`Fit Plug Serial Number to check against: ${plugSerialNumber.value}`)
+ 
+  return plugSerialNumber.value.trim()
 }
 
 
@@ -169,7 +164,9 @@ export default class SignCPJJoint {
     continueWithErrors,
     setContinueWithErrors,
     signDetails,
-    cpjSignatures
+    cpjSignatures,
+    dxcNextJob,
+    dxcCPJStatus
   ) {
     // console.log(cpjSignOQEData);
 
@@ -204,6 +201,8 @@ export default class SignCPJJoint {
     this.setContinueWithErrors = setContinueWithErrors
     this.signDetails = signDetails
     this.cpjSignatures = cpjSignatures
+    this.dxcNextJob = dxcNextJob
+    this.dxcCPJStatus = dxcCPJStatus
   }
 
   executeSign() {
@@ -239,8 +238,8 @@ export default class SignCPJJoint {
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
       validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, selectedOnly, this.errorMessages)
     }
-    if (fillerMaterialValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "Consumable Insert Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
+    if (fillerMaterialValue !== undefined && fillerMaterialValue !== "") {
+      validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
     }
 
     if (enteredDrawingRev !== undefined && enteredDrawingRev !== "") {
@@ -251,6 +250,7 @@ export default class SignCPJJoint {
 
     if (this.routingType === P2_PRETACK) {
       const plugSerialNumber = getPlugOQEValue(this.cpjSignatures)
+     
       if (plugSerialNumber !== undefined || plugRemoved !== undefined) {
         //make sure this is a sign rather than a kick
         if (this.action !== "K") {
@@ -361,12 +361,40 @@ export default class SignCPJJoint {
             }
             else {
 
-              this.statusNextJob_DXCS(
-                this.xrefId,
-                this.xrefSeq,
-                response.data.data
-              );
-              displaySuccessfulResults(response);
+              let currentRouting = response.data.data;
+
+              let cpjStatus
+              let nextJob
+
+              // if (this.action === "K") {
+              //   cpjStatus = "KICKED";
+              // }
+
+              if (currentRouting === "COMPLETE") {
+                cpjStatus = "SOLD";
+              }
+              else {
+                cpjStatus = convertP2Routing2ERS(currentRouting);
+              }
+
+              nextJob = convertP2Routing2ERS(currentRouting)
+
+              if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
+                //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
+                console.log("SKIPPED THE SERVICE CALL")
+                this.openCloseSignDrawer();
+                this.handleSubmit(this.xrefId);
+                notify("Success", SUCCESS, 10000);
+              }
+              else {
+                this.statusNextJob_DXCS(
+                  this.xrefId,
+                  this.xrefSeq,
+                  cpjStatus,
+                  nextJob
+                );
+                displaySuccessfulResults(response);
+              }
             }
           }
         },
@@ -382,24 +410,24 @@ export default class SignCPJJoint {
       );
   }
 
-  statusNextJob_DXCS(xref, sequence, currentRouting) {
+  statusNextJob_DXCS(xref, sequence, cpjStatus, nextJob) {
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    let cpjStatus = currentRouting;
+    // let cpjStatus = currentRouting;
 
-    if (this.action === "K") {
-      cpjStatus = "KICKED";
-    }
+    // // if (this.action === "K") {
+    // //   cpjStatus = "KICKED";
+    // // }
 
-    if (currentRouting === "COMPLETE") {
-      cpjStatus = "SOLD";
-    }
+    // if (currentRouting === "COMPLETE") {
+    //   cpjStatus = "SOLD";
+    // }
 
     const payload = {
       xref: xref,
       seq: sequence,
-      cpj_status: convertP2Routing2ERS(cpjStatus),
-      next_job: convertP2Routing2ERS(currentRouting)
+      cpj_status: cpjStatus,
+      next_job: nextJob
     };
 
     return axios

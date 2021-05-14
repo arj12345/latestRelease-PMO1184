@@ -40,7 +40,9 @@ const ReviewAndSubmitPrevsAndKicks = ({
   userInfo,
   handleSubmit,
   jointNumber,
-  hull
+  hull,
+  dxcNextJob,
+  dxcCPJStatus
 }) => {
   const classes = useStyles();
 
@@ -201,7 +203,9 @@ const ReviewAndSubmitPrevsAndKicks = ({
       deficiency,
       changeReason,
       jointNumber,
-      hull
+      hull,
+      dxcNextJob,
+      dxcCPJStatus
     );
 
     prevAndKickedRecords.executeSign();

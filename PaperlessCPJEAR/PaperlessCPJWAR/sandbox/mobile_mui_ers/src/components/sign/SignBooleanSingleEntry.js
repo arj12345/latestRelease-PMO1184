@@ -56,7 +56,7 @@ export default function SignBooleanSingleEntry({
         <TextField
           disabled={disableRadioTF}
           variant="outlined"
-          inputProps={{ maxLength: 50 }}
+          inputProps={{style: { textTransform: "uppercase" }, maxLength: 50 }}
           margin="dense"
           id={id}
           name={id}

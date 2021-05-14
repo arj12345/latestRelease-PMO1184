@@ -13,6 +13,7 @@ import {
   INITIAL_CPJ_ROUTING,
   FINAL_CPJ_ROUTING,
   P2,
+  P2_WELDINT_OR_FINAL,
   P2_FINAL_NDT,
   BUTT_WELD,
   CREDS_ERS,
@@ -56,6 +57,8 @@ class App extends React.Component {
       mechJoint: null,
       oqeData: null,
       extraDetails: null,
+      dxcNextJob: null,
+      dxcCPJStatus: null,
 
       userInfo: null,
       firstName: null,
@@ -186,7 +189,7 @@ class App extends React.Component {
         //Once response is returned from gatherAllData service, set the current CPJ routing.
         this.setCurrentCPJRouting(response.data.data);
 
-        if (this.state.currentRoutingCPJ === "WELD INT OR FINAL") {
+        if (this.state.currentRoutingCPJ === P2_WELDINT_OR_FINAL) {
           this.getCurrentWeldLayer();
         } else {
           // console.log(`Clear(null) Current Weld Layer for routing ${this.state.currentRoutingCPJ}`);
@@ -444,6 +447,8 @@ class App extends React.Component {
         //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
         (response.data.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
         this.setState({ extraDetails: response.data })
+        this.setState({dxcNextJob: response.data.nextJob })
+        this.setState({dxcCPJStatus: response.data.cpjStatus })
 
 
       })

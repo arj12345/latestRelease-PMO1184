@@ -1,6 +1,17 @@
 
 
-import { P2_FIT, P2_TACK, P2_WELDROOT, P2_WELDINT_OR_FINAL, P2_POSTTACK, P2_FINAL_NDT, P2_ROOT_NDT } from "../../../../Constants"
+import {
+  P2_FIT,
+  P2_TACK,
+  P2_WELDROOT,
+  P2_WELDINT_OR_FINAL,
+  P2_POSTTACK,
+  P2_FINAL_NDT,
+  P2_ROOT_NDT,
+  P2_FIT_SHIP_SHOP,
+  P2_FIT_SHIP_WELD_OQE,
+  P2_FIT_SHOP_WELD_OQE,
+} from "../../../../Constants"
 
 // Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
 // Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
@@ -220,10 +231,10 @@ export default class FinalP2ERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
     );
 
-    const shipOrShop = signature[0] ? signature[0].oqes.find(oqe => oqe.id.name.trim() === "SHIP_SHOP") : "";
+    const shipOrShop = signature[0] ? signature[0].oqes.find(oqe => oqe.id.name.trim() === P2_FIT_SHIP_SHOP) : "";
     const location = signature[0] ? signature[0].oqes.find(oqe => oqe.id.name.trim() === "LOCATION") : "";
 
-    if (shipOrShop.value === "SHIP JOINT") {
+    if (shipOrShop.value === P2_FIT_SHIP_WELD_OQE) {
       if (location.value === "GROTON") {
         locationCode = "H";
       }
@@ -234,7 +245,7 @@ export default class FinalP2ERSPackage {
         locationCode = "R"
       }
     }
-    else if (shipOrShop.value === "SHOP JOINT") {
+    else if (shipOrShop.value === P2_FIT_SHOP_WELD_OQE) {
       if (location.value === "GROTON") {
         locationCode = "S";
       }

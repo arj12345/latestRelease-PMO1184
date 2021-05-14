@@ -70,8 +70,10 @@ export const convertUTCDateToLocalDate = date => {
   const hours = date.getHours();
 
   localDate.setHours(hours + offset);
+  const intlDateTime = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: '2-digit', day: '2-digit', year: 'numeric', hour12: false, hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(localDate)
+  // console.log(intlDateTime)
 
-  return localDate.toLocaleString();
+  return intlDateTime;
 };
 
 export const getDistinctList = (entireList) => {
@@ -105,7 +107,6 @@ export const getWeldLayer = signature => {
 //Function to show nicely formatted Signature OQEs in a grid layout.  Proper formatting of a signature record is required.
 export const showOQEDetails = signature => {
   const oqesList = [];
-
   signature.oqes
     ? signature.oqes.map((oqe, index) =>
       oqesList.push(

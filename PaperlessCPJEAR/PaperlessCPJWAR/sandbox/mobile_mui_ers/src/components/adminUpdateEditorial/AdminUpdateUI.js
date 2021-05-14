@@ -49,7 +49,9 @@ const AdminUpdateUI = ({
   cpjComments,
   weldProcedures,
   jointNumber,
-  hull
+  hull,
+  dxcNextJob,
+  dxcCPJStatus
 }) => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
@@ -263,6 +265,8 @@ const AdminUpdateUI = ({
               handleSubmit={handleSubmit}
               jointNumber={jointNumber}
               hull={hull}
+              dxcNextJob={dxcNextJob}
+              dxcCPJStatus={dxcCPJStatus}
             />
             <Button
               onClick={handleClose}

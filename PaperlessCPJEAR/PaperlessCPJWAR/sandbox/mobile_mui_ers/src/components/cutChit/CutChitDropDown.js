@@ -57,7 +57,7 @@ export default function CutChit({
       <TextField
           disabled={disableTextField}
           variant="outlined"
-          inputProps={{ maxLength: maxCharacters }}
+          inputProps={{style: { textTransform: "uppercase" }, maxLength: maxCharacters }}
           margin="dense"
           id={id}
           name={id}

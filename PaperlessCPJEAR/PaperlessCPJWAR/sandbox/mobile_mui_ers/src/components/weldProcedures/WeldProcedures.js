@@ -88,6 +88,7 @@ const WeldProcedures = ({
             <WeldProceduresTable
               weldProcedures={weldProcedures}
               xref={xref}
+              handleSubmit={handleSubmit}
               setLoadingState={setLoadingState}
               activateSelect={activateSelect}
             />

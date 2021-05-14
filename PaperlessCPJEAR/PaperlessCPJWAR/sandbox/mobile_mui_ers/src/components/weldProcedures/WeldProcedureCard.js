@@ -123,6 +123,7 @@ const sendSelectDeselect = (
   position6,
   sql_org_valu,
   selectPreviousState,
+  handleSubmit
 ) => {
   const postURL =
     EBDT_BASE + "/rest/ersso/weldprocedure/set/" + xref + "/" + action;
@@ -156,7 +157,6 @@ const sendSelectDeselect = (
     .then(
       response => {
         console.log(response);
-        // alert(response.data.status + ":  " + response.data.responseMsg);
 
         if (response.data.status.toUpperCase() == "SUCCESS") {
           act == MANUAL_WP_SELECT ? setACT(MANUAL_WP_DESLECTED) : act;
@@ -165,21 +165,24 @@ const sendSelectDeselect = (
           act == AWPPS_WP_SELECT ? setACT(AWPPS_WP_DESELECTED) : act;
           act == AWPPS_WP_DESELECTED ? setACT(AWPPS_WP_SELECT) : act;
           setLoadingAction(false);
+          handleSubmit(xref)
           notify(response.data.responseMsg, SUCCESS);
-
         } else {
           //If post failed set it back to the previous state it was at.
           setCheck({ weldProcedureSelected: selectPreviousState });
           setLoadingAction(false);
+          handleSubmit(xref)
           notify(response.data.responseMsg, ERROR);
         }
       },
       error => {
         //If post failed set it back to the previous state it was at.
         setCheck({ weldProcedureSelected: selectPreviousState });
+        handleSubmit(xref)
         notify(error.toString(), ERROR);
         setLoadingAction(false);
       }
+
     );
 };
 
@@ -199,7 +202,8 @@ const WeldProceduresCard = props => {
     position5,
     position6,
     sql_org_valu,
-    activateSelect
+    activateSelect,
+    handleSubmit
   } = props;
 
   const classes = useStyles();
@@ -245,7 +249,8 @@ const WeldProceduresCard = props => {
       position5,
       position6,
       act,
-      selectPreviousState
+      selectPreviousState,
+      handleSubmit
     );
   };
 

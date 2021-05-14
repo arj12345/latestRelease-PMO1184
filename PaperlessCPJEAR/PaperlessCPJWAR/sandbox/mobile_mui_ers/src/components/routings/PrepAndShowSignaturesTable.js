@@ -4,6 +4,7 @@ import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import Check from "@material-ui/icons/Check";
 import SignRecordDetails from "./SignRecordDetails";
+import {convertUTCDateToLocalDate} from "../helpers/cpjUtils";
 
 const propTypes = {};
 const defaultProps = {};
@@ -220,19 +221,6 @@ const getSignStatus = signatureRecord => {
   }
 
   return status;
-};
-
-const convertUTCDateToLocalDate = date => {
-  const localDate = new Date(
-    date.getTime() + date.getTimezoneOffset() * 60 * 1000
-  );
-
-  const offset = date.getTimezoneOffset() / 60;
-  const hours = date.getHours();
-
-  localDate.setHours(hours + offset);
-
-  return localDate.toLocaleString();
 };
 
 const PrepAndShowSignaturesTable = ({ signatures, setTableCount }) => {

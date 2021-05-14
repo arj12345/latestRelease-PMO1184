@@ -67,7 +67,9 @@ const AdminSpeedDial = ({
   ebGatherAllData,
   isCPJSuperUser,
   cpjSignatures,
-  isJointButtWeld
+  isJointButtWeld,
+  dxcNextJob,
+  dxcCPJStatus
 }) => {
   const joint = new CPJJoint(
     xref,
@@ -238,6 +240,8 @@ const AdminSpeedDial = ({
               }
               jointNumber={jointNumber}
               hull={hull}
+              dxcNextJob={dxcNextJob}
+              dxcCPJStatus={dxcCPJStatus}
             />
           ),
           name: "Admin Update Rework",
@@ -268,6 +272,8 @@ const AdminSpeedDial = ({
               weldProcedures={weldProcedures}
               jointNumber={jointNumber}
               hull={hull}
+              dxcNextJob={dxcNextJob}
+              dxcCPJStatus={dxcCPJStatus}
             />
           ),
 

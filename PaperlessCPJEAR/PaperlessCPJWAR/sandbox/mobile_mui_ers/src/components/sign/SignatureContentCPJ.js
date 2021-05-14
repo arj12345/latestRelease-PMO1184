@@ -413,7 +413,7 @@ export default function SignatureContentCPJ({
           }
         }}
         key={"Comment"}
-        inputProps={{ maxLength: 255 }}
+        inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
         margin="dense"
         id={"Comment"}
         label={label}
@@ -439,7 +439,7 @@ export default function SignatureContentCPJ({
       <TextField
         error
         key={"Comment"}
-        inputProps={{ maxLength: 255 }}
+        inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
         margin="dense"
         id={"Comment"}
         label={"Kick Reason Other requires a comment."}
@@ -475,20 +475,17 @@ export default function SignatureContentCPJ({
     }
 
     if (oqeRecord.displayType === "TEXTFIELD") {
-      //Show these OQEs for a butt weld or if NOT a butt weld then hide the WB oqes.
-      // if((!isJointButtWeld && !hideOQEsList.includes(oqeRecord.oqe)) || isJointButtWeld) {
       displayOQE = (
         <TextField
           error={requiredTextFieldRed}
           key={index}
-          inputProps={{ maxLength: oqeRecord.maxLength }}
+          inputProps={{style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
           label={label}
           defaultValue={oqeRecord.value ? oqeRecord.value : ""}
           fullWidth
           variant="outlined"
-        // disabled={data.readOnly==='Y' ? true : false}
         />
         // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
       );
@@ -1547,7 +1544,7 @@ export default function SignatureContentCPJ({
           }}
           //className={classes.commentField}
           required={requiredProp}
-          inputProps={{ maxLength: 50 }}
+          inputProps={{style: { textTransform: "uppercase" }, maxLength: 50 }}
           margin="dense"
           id="comment"
           label="Comment"

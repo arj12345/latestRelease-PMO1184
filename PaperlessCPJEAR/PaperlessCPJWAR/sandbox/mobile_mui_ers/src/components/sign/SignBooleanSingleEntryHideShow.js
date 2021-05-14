@@ -64,7 +64,7 @@ export default function SignBooleanSingleEntryHideShow({
         {showTextField ? (
           <TextField
             variant="outlined"
-            inputProps={{ maxLength: 50 }}
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 50 }}
             margin="dense"
             id={id}
             name={id}

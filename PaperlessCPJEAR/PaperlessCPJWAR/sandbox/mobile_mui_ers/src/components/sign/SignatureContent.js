@@ -499,7 +499,7 @@ export default function SignatureContent({
             }
           }}
           key={index}
-          inputProps={{ maxLength: (data.type === "NUMBER" && data.precision>0 ? (parseInt(data.length) + 1) : data.length)}}
+          inputProps={{style: { textTransform: "uppercase" }, maxLength: (data.type === "NUMBER" && data.precision>0 ? (parseInt(data.length) + 1) : data.length)}}
           margin="dense"
           id={data.labelName}
           label={data.labelName}
@@ -575,7 +575,7 @@ export default function SignatureContent({
             }
           }}
           key={index}
-          inputProps={{ maxLength: (data.type === "NUMBER" && data.precision>0 ? (parseInt(data.length) + 1) : data.length)}}
+          inputProps={{style: { textTransform: "uppercase" }, maxLength: (data.type === "NUMBER" && data.precision>0 ? (parseInt(data.length) + 1) : data.length)}}
           margin="dense"
           id={data.labelName}
           label={data.labelName}
@@ -755,7 +755,7 @@ export default function SignatureContent({
         }}
         //className={classes.commentField}
         required={requiredProp}
-        inputProps={{ maxLength: 50 }}
+        inputProps={{style: { textTransform: "uppercase" }, maxLength: 50 }}
         margin="dense"
         id="comment"
         label="Comment"

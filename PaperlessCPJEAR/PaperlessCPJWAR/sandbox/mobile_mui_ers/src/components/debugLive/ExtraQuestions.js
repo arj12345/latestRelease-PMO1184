@@ -111,6 +111,8 @@ const ExtraQuestions = props => {
             <DialogContent>
               <DialogContentText>* Indicates required field.</DialogContentText>
 
+              <TextField id="All Caps Test" label="AlL CAPS tEsT" inputProps={{ style: { textTransform: "uppercase" } }} />
+
               <SignDropDownInput
                 requiredTextFieldRed={""}
                 id={"test"}

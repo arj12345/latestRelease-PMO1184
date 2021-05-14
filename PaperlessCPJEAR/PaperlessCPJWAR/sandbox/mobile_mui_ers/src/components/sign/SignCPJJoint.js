@@ -128,7 +128,7 @@ function getPlugOQEValue(cpjSignatures) {
   const plugSerialNumber = fitSignature[0] ? fitSignature[0].oqes.find(oqe => oqe.id.name.trim() === "PLUG_SERIAL_NUMBER") : "";
 
   console.log(`Fit Plug Serial Number to check against: ${plugSerialNumber.value}`)
-debugger
+ 
   return plugSerialNumber.value.trim()
 }
 
@@ -250,7 +250,7 @@ export default class SignCPJJoint {
 
     if (this.routingType === P2_PRETACK) {
       const plugSerialNumber = getPlugOQEValue(this.cpjSignatures)
-      debugger
+     
       if (plugSerialNumber !== undefined || plugRemoved !== undefined) {
         //make sure this is a sign rather than a kick
         if (this.action !== "K") {

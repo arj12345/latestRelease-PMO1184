@@ -455,7 +455,7 @@ export default function SignatureContentCPJ_AU({
           }
         }}
         key={"Comment"}
-        inputProps={{ maxLength: 255 }}
+        inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
         margin="dense"
         id={"Comment"}
         label={"Comment"}
@@ -521,7 +521,7 @@ export default function SignatureContentCPJ_AU({
         <TextField
           error={requiredTextFieldRed}
           key={index}
-          inputProps={{ maxLength: oqeRecord.maxLength }}
+          inputProps={{style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
           label={label}
@@ -1357,7 +1357,7 @@ export default function SignatureContentCPJ_AU({
           }}
           //className={classes.commentField}
           required={requiredProp}
-          inputProps={{ maxLength: 50 }}
+          inputProps={{style: { textTransform: "uppercase" }, maxLength: 50 }}
           margin="dense"
           id="comment"
           label="Comment"

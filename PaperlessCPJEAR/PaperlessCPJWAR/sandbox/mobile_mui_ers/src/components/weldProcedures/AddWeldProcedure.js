@@ -194,7 +194,7 @@ const AddWeldProcedure = props => {
                 id="techSheet"
                 label="Technique Sheet (max 13 chars)"
                 fullWidth
-                inputProps={{ maxLength: 13 }}
+                inputProps={{style: { textTransform: "uppercase" }, maxLength: 13 }}
               />
               <TextField
                 InputLabelProps={{
@@ -212,7 +212,7 @@ const AddWeldProcedure = props => {
                 }}
                 required
                 variant="outlined"
-                inputProps={{ maxLength: 2 }}
+                inputProps={{style: { textTransform: "uppercase" }, maxLength: 2 }}
                 margin="dense"
                 id="revision"
                 label="Revision  (max 2 chars)"
@@ -234,7 +234,7 @@ const AddWeldProcedure = props => {
                 }}
                 required
                 variant="outlined"
-                inputProps={{ maxLength: 5 }}
+                inputProps={{style: { textTransform: "uppercase" }, maxLength: 5 }}
                 margin="dense"
                 id="electrode"
                 label="Electrode (max 5 chars)"
@@ -256,7 +256,7 @@ const AddWeldProcedure = props => {
                 }}
                 required
                 variant="outlined"
-                inputProps={{ maxLength: 5 }}
+                inputProps={{style: { textTransform: "uppercase" }, maxLength: 5 }}
                 margin="dense"
                 id="procedure"
                 label="Procedure  (max 5 chars)"
@@ -278,7 +278,7 @@ const AddWeldProcedure = props => {
                 }}
                 required
                 variant="outlined"
-                inputProps={{ maxLength: 2 }}
+                inputProps={{style: { textTransform: "uppercase" }, maxLength: 2 }}
                 margin="dense"
                 id="pos1"
                 label="Position 1  (max 2 chars)"
@@ -299,7 +299,7 @@ const AddWeldProcedure = props => {
                   }
                 }}
                 variant="outlined"
-                inputProps={{ maxLength: 2 }}
+                inputProps={{style: { textTransform: "uppercase" }, maxLength: 2 }}
                 margin="dense"
                 id="pos2"
                 label="Position 2 (max 2 chars)"
@@ -320,7 +320,7 @@ const AddWeldProcedure = props => {
                   }
                 }}
                 variant="outlined"
-                inputProps={{ maxLength: 2 }}
+                inputProps={{style: { textTransform: "uppercase" }, maxLength: 2 }}
                 margin="dense"
                 id="pos3"
                 label="Position 3 (max 2 chars)"
@@ -341,7 +341,7 @@ const AddWeldProcedure = props => {
                   }
                 }}
                 variant="outlined"
-                inputProps={{ maxLength: 2 }}
+                inputProps={{style: { textTransform: "uppercase" }, maxLength: 2 }}
                 margin="dense"
                 id="pos4"
                 label="Position 4 (max 2 chars)"
@@ -362,7 +362,7 @@ const AddWeldProcedure = props => {
                   }
                 }}
                 variant="outlined"
-                inputProps={{ maxLength: 2 }}
+                inputProps={{style: { textTransform: "uppercase" }, maxLength: 2 }}
                 margin="dense"
                 id="pos5"
                 label="Position 5 (max 2 chars)"
@@ -383,7 +383,7 @@ const AddWeldProcedure = props => {
                   }
                 }}
                 variant="outlined"
-                inputProps={{ maxLength: 2 }}
+                inputProps={{style: { textTransform: "uppercase" }, maxLength: 2 }}
                 margin="dense"
                 id="pos6"
                 label="Position 6 (max 2 chars)"

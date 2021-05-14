@@ -73,7 +73,7 @@ export default function SignFillers({fillersArray, setFillersArray, previousFill
     return(
         <div>
         <TextField
-            inputProps={{ maxLength: 15 }}
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
             margin="dense"
             id={"FillerMic"}
             label={"Filler MIC"}
@@ -85,7 +85,7 @@ export default function SignFillers({fillersArray, setFillersArray, previousFill
             // disabled={data.readOnly==='Y' ? true : false}
         />
         <TextField
-            inputProps={{ maxLength: 15 }}
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
             margin="dense"
             id={"FillerMatType"}
             label={"Filler Material Type"}
@@ -97,7 +97,7 @@ export default function SignFillers({fillersArray, setFillersArray, previousFill
             // disabled={data.readOnly==='Y' ? true : false}
         />
         <TextField
-            inputProps={{ maxLength: 15 }}
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
             margin="dense"
             id={"FillerMatSize"}
             label={"Filler Material Size"}

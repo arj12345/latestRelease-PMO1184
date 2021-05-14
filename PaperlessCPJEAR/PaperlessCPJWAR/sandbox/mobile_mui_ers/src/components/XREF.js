@@ -75,7 +75,7 @@ const XREF = ({ handleChange }) => {
                   </IconButton>
                 </InputAdornment>
               }
-              labelWidth={45}
+              inputProps={{ style: { textTransform: "uppercase" }, maxLength: 5 }}
             />
           </FormControl>
         </Style>

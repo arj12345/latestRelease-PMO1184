@@ -107,7 +107,6 @@ export const getWeldLayer = signature => {
 //Function to show nicely formatted Signature OQEs in a grid layout.  Proper formatting of a signature record is required.
 export const showOQEDetails = signature => {
   const oqesList = [];
-
   signature.oqes
     ? signature.oqes.map((oqe, index) =>
       oqesList.push(

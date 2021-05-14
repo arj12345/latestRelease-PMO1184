@@ -120,7 +120,7 @@ const oqeFieldMap = (data, index) => {
   if(data.required === 'F'){
     return(<TextField className={classes.textFields}
       key={index}
-      inputProps={{ maxLength: data.length }}
+      inputProps={{style: { textTransform: "uppercase" }, maxLength: data.length }}
       margin='dense'
       id={data.labelName}
       label={data.labelName}
@@ -133,7 +133,7 @@ const oqeFieldMap = (data, index) => {
     return(<TextField className={classes.textFields}
       required
       key={index}
-      inputProps={{ maxLength: data.length }}
+      inputProps={{style: { textTransform: "uppercase" }, maxLength: data.length }}
       margin='dense'
       id={data.labelName}
       label={data.labelName}
@@ -331,7 +331,7 @@ const executeSign = () => {
             variant='outlined'
             />): <TextField className={classes.commentField}
             required
-            inputProps={{ maxLength: 50 }}
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 50 }}
             margin='dense'
             id='comment'
             label='Comment'

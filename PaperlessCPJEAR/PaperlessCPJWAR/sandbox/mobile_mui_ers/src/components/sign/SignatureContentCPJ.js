@@ -1110,18 +1110,21 @@ export default function SignatureContentCPJ({
     }
   };
 
-  const verifyWeldQualsForAllSelectableTechSheets = async (userInfo, weldProcs, joint) => {
+  const verifyWeldQualsForAllSelectableTechSheets = (userInfo, weldProcs, joint) => {
 
-    let isQualifiedArray = await weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
+    const isQualifiedArray =  weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 
-    await checkWeldQualArray(isQualifiedArray).then(
-      joint.executeSign()
+    Promise.all(isQualifiedArray).then(
+      isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
+        () => joint.executeSign()
+      )
     )
 
   }
 
   const checkWeldQualArray = (isQualifiedArray) => {
     let isQualified = false;
+
     for (let i = 0; i < isQualifiedArray.length; i++) {
       if (isQualifiedArray[i] === true) {
         isQualified = true;
@@ -1263,6 +1266,14 @@ export default function SignatureContentCPJ({
     welderTechSheet = weldProc.wp_tech_sht
     techSheetRev = weldProc.wp_revision
 
+    if(welderTechSheet){
+      welderTechSheet = welderTechSheet.trim()
+    }
+
+    if(techSheetRev){
+      techSheetRev = techSheetRev.trim()
+    }
+
     const bodyPayLoadWelder = {
       weldqualinputlist: [
         {
@@ -1283,10 +1294,11 @@ export default function SignatureContentCPJ({
       .post(url, bodyPayLoadWelder, CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
-          if (qualified === true) {
+
+          if (res.data.weldqualoutputlist[0].isqualified == true) {
             return Promise.resolve(true)
           }
-          else if (qualified === false) {
+          else if (res.data.weldqualoutputlist[0].isqualified == false) {
             return Promise.resolve(false)
           }
         }

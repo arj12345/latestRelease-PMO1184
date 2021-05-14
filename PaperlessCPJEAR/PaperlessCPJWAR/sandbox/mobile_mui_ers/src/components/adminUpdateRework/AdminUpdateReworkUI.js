@@ -272,7 +272,7 @@ useEffect(() => {
   };
 
   const handleChangeComment = event => {
-    setComment(event.target.value)
+    setComment(event.target.value.toUpperCase())
   }
 
   const getPreviousSequence = () =>{

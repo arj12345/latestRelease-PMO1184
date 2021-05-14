@@ -80,9 +80,9 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
        notify("For preving, must prev every signature consecutively up until the routing to open", WARNING);
     }
     else {
-      setProcess(document.getElementById("AUR_PROCESS_DD").value);
-      setDeficiency(document.getElementById("AUR_DEFICIENCY_DD").value);
-      setChangeReason(document.getElementById("AUR_CHANGEREASON_DD").value);
+      setProcess(document.getElementById("AUR_PROCESS_DD").value.toUpperCase());
+      setDeficiency(document.getElementById("AUR_DEFICIENCY_DD").value.toUpperCase());
+      setChangeReason(document.getElementById("AUR_CHANGEREASON_DD").value.toUpperCase());
 
       setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
     }

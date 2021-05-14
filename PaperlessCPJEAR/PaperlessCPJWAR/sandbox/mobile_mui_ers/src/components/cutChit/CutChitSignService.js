@@ -40,7 +40,7 @@ const getOQEFormattedList = oqes => {
 
   oqes.map((oqe, index) => {
     const name = oqe.id.name;
-    const value = oqe.value;
+    const value = oqe.value.toUpperCase();
 
     // console.log(`Signing ${name}=${value}`);
 

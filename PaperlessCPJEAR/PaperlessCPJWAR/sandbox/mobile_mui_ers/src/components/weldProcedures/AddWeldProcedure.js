@@ -86,16 +86,16 @@ const AddWeldProcedure = props => {
 
     const postURL = EBDT_BASE + "/rest/ersso/weldprocedure/add/" + xref;
 
-    const techSheet = document.getElementById("techSheet").value;
-    const revision = document.getElementById("revision").value;
-    const electrode = document.getElementById("electrode").value;
-    const procedure = document.getElementById("procedure").value;
-    const pos1 = document.getElementById("pos1").value;
-    const pos2 = document.getElementById("pos2").value;
-    const pos3 = document.getElementById("pos3").value;
-    const pos4 = document.getElementById("pos4").value;
-    const pos5 = document.getElementById("pos5").value;
-    const pos6 = document.getElementById("pos6").value;
+    const techSheet = document.getElementById("techSheet").value.toUpperCase();
+    const revision = document.getElementById("revision").value.toUpperCase();
+    const electrode = document.getElementById("electrode").value.toUpperCase();
+    const procedure = document.getElementById("procedure").value.toUpperCase();
+    const pos1 = document.getElementById("pos1").value.toUpperCase();
+    const pos2 = document.getElementById("pos2").value.toUpperCase();
+    const pos3 = document.getElementById("pos3").value.toUpperCase();
+    const pos4 = document.getElementById("pos4").value.toUpperCase();
+    const pos5 = document.getElementById("pos5").value.toUpperCase();
+    const pos6 = document.getElementById("pos6").value.toUpperCase();
 
     axios
       .post(

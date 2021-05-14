@@ -47,7 +47,7 @@ const AdminUpdateActions = ({
 
     const choice = event.currentTarget.value;
 
-    const commentPorK = document.getElementById(rowData.key).value;
+    const commentPorK = document.getElementById(rowData.key).value.toUpperCase();
 
     if (commentPorK.trim().length > 0) {
       setSelection(choice);
@@ -75,7 +75,7 @@ const AdminUpdateActions = ({
   };
 
   const handleChangeComment = event => {
-    const commentPorK = document.getElementById(rowData.key).value;
+    const commentPorK = document.getElementById(rowData.key).value.toUpperCase();
 
     console.log("Current Selection: " + selection)
 

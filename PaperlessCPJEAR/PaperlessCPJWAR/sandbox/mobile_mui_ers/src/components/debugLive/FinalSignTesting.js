@@ -41,8 +41,8 @@ const FinalSignTesting = props => {
   const [checked, setChecked] = React.useState(false);
   const [disableTF, setDisableTF] = React.useState(true);
   const [enterPlugSerial, setEnterPlugSerial] = React.useState(false);
-  const [radioSelectionValue, setRadioSelectionValue] = React.useState("No");
-  const [radioSelectionValue2, setRadioSelectionValue2] = React.useState("No");
+  const [radioSelectionValue, setRadioSelectionValue] = React.useState("NO");
+  const [radioSelectionValue2, setRadioSelectionValue2] = React.useState("NO");
   const [disableRadioTF, setDisableRadioTF] = React.useState(true);
 
   const [open, setOpen] = useState(false);
@@ -95,7 +95,7 @@ const FinalSignTesting = props => {
   const handleTFDisableRadioSelection = event => {
     setRadioSelectionValue2(event.target.value);
 
-    if (event.target.value === "Yes") {
+    if (event.target.value === "YES") {
       setDisableRadioTF(false);
     } else {
       setDisableRadioTF(true);

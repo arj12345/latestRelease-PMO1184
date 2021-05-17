@@ -1100,20 +1100,23 @@ export default function SignatureContentCPJ_AU({
     }
   };
 
-  const verifyWeldQualsForAllSelectableTechSheets = async (userInfo, weldProcs, joint) =>{
+  const verifyWeldQualsForAllSelectableTechSheets = (userInfo, weldProcs, joint) => {
 
-    let isQualifiedArray = await weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
+    const isQualifiedArray =  weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 
-    await checkWeldQualArray(isQualifiedArray).then(
-      joint.executeSign()
+    Promise.all(isQualifiedArray).then(
+      isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
+        () => joint.executeSign()
+      )
     )
 
   }
 
-  const checkWeldQualArray = (isQualifiedArray) =>{
+  const checkWeldQualArray = (isQualifiedArray) => {
     let isQualified = false;
-    for(let i = 0; i < isQualifiedArray.length; i++){
-      if(isQualifiedArray[i] === true){
+
+    for (let i = 0; i < isQualifiedArray.length; i++) {
+      if (isQualifiedArray[i] === true) {
         isQualified = true;
         return Promise.resolve()
       }
@@ -1243,7 +1246,7 @@ export default function SignatureContentCPJ_AU({
       });
   };
 
-  const checkTechSheetWelderQual = (userInfo, weldProc) =>{
+  const checkTechSheetWelderQual = (userInfo, weldProc) => {
     let welderBadge;
     let welderTechSheet;
     let techSheetRev;
@@ -1253,30 +1256,39 @@ export default function SignatureContentCPJ_AU({
     welderTechSheet = weldProc.wp_tech_sht
     techSheetRev = weldProc.wp_revision
 
-      const bodyPayLoadWelder = {
-        weldqualinputlist: [
-          {
-            welderbadge: welderBadge,
-            weldtechniquesheet: welderTechSheet,
-            weldrevision: techSheetRev,
-            ship: hull,
-            joint: jointNumber
-          }
-        ]
-      };
+    if(welderTechSheet){
+      welderTechSheet = welderTechSheet.trim()
+    }
+
+    if(techSheetRev){
+      techSheetRev = techSheetRev.trim()
+    }
+
+    const bodyPayLoadWelder = {
+      weldqualinputlist: [
+        {
+          welderbadge: welderBadge,
+          weldtechniquesheet: welderTechSheet,
+          weldrevision: techSheetRev,
+          ship: hull,
+          joint: jointNumber
+        }
+      ]
+    };
 
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
 
     return axios
-      .post(url, bodyPayLoadWelder,CREDS_ERS)
+      .post(url, bodyPayLoadWelder, CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
-          if (qualified === true) {
+
+          if (res.data.weldqualoutputlist[0].isqualified == true) {
             return Promise.resolve(true)
           }
-          else if (qualified === false) {
+          else if (res.data.weldqualoutputlist[0].isqualified == false) {
             return Promise.resolve(false)
           }
         }

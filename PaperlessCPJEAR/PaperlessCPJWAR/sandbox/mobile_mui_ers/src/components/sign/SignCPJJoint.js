@@ -82,6 +82,7 @@ function getWeldProcedureValue(weldProcedure, weldProcedureName) {
 function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, errorMessages) {
   let weldProcedureCheck1 = false
   let weldProcedureCheck2 = true
+  let selectedCheck = false
 
   for (let i = 0; i < weldProcedures.length; i++) {
     let selected = undefined
@@ -99,7 +100,20 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
     }
     //if selectedOnly check the values that indication selection
     //if not selected will be undefined and the check will procede
-    if (selected === undefined) {
+    debugger
+    if (selectedOnly === false) {
+      if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
+        weldProcedureCheck1 = true
+        if (weldProcedureValidation2 !== undefined) {
+          if (weldProcedureValidation2.trim() === weldProcedureValue2.trim()) {
+            weldProcedureCheck2 = true
+            break
+          }
+        }
+      }
+    }
+    else if (selected === "S") {
+      selectedCheck = true
       if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
         weldProcedureCheck1 = true
         if (weldProcedureValidation2 !== undefined) {
@@ -117,6 +131,9 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
   }
   if (!weldProcedureCheck2) {
     errorMessages.current.push(weldProcedureName2 + " is invalid")
+  }
+  if (selectedOnly && !selectedCheck) {
+    errorMessages.current.push("No weld procedures have been selected for this xref and sequence.")
   }
 
 }

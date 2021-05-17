@@ -233,15 +233,12 @@ export default class SignCPJJoint {
       }
     }
 
-    const selectedOnly = false
-
-
-
+    debugger
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, selectedOnly, this.errorMessages)
+      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, true, this.errorMessages)
     }
     if (fillerMaterialValue !== undefined && fillerMaterialValue !== "") {
-      validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
+      validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterialValue, "", 0, false, this.errorMessages)
     }
 
     if (enteredDrawingRev !== undefined && enteredDrawingRev !== "") {

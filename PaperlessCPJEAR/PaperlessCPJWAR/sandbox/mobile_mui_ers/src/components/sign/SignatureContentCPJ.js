@@ -675,7 +675,7 @@ export default function SignatureContentCPJ({
            value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases)  && !hideActualWallThicknessOQE(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || value.trim().length === 0) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")

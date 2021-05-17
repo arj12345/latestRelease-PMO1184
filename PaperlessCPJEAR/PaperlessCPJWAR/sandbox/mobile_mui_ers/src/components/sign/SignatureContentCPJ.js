@@ -515,6 +515,7 @@ export default function SignatureContentCPJ({
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setHideSpecialOQECases={setHideSpecialOQECases}
+          setCheckForKickReasonOther={setCheckForKickReasonOther}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {

@@ -39,7 +39,7 @@ export default function SignFillers({fillersArray, setFillersArray, previousFill
   const handleChangeFillers = event => {
     //console.log(fillersArray)
     const fillersArrayCopy = [ ...fillersArray ];
-    fillersArrayCopy[event.target.name][event.target.id] = event.target.value;
+    fillersArrayCopy[event.target.name][event.target.id] = event.target.value.toUpperCase();
     // console.log(event.target.name)
     // console.log(event.target.value)
     // console.log("TEST")

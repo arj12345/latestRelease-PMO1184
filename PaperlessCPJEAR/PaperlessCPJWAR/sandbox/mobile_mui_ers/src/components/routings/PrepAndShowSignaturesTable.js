@@ -198,7 +198,7 @@ const getSignStatus = signatureRecord => {
   const type = signatureRecord.signType; // S, Z, K, or P
   const pendingFlag = signatureRecord.pending; // P flag for pending else null
   const kickFlag = signatureRecord.kicked; // K for kicked Sign or Prev Record
-  const auSignType = signatureRecord.adminSignType ? `(${signatureRecord.adminSignType})` : ""; // Admin Update type.  e.g.  "Editorial"
+  const auSignType = signatureRecord.adminSignType ? `by ${signatureRecord.adminSignType}` : ""; // Admin Update type.  e.g.  "Editorial"
 
   // status = `${type} - ${pendingFlag} - ${kickFlag} - ${auSignType}`;
   status = ``;
@@ -217,7 +217,7 @@ const getSignStatus = signatureRecord => {
   } else if (type === "P" && kickFlag === "K") {
     status = `Kicked ${auSignType} Prev`;
   } else if (type === "P" && kickFlag === null) {
-    status = `Prev'd`;
+    status = <Check style={{ color: "green" }} />;
   }
 
   return status;

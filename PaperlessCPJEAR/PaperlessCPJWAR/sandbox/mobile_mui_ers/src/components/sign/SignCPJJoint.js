@@ -91,7 +91,7 @@ function getWeldProcedureValue(weldProcedure, weldProcedureName) {
   return weldProcedureValue.trim()
 }
 
-function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, errorMessages) {
+function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, arrayNumber, errorMessages) {
   let weldProcedureCheck1 = false
   let weldProcedureCheck2 = true
   let selectedCheck = false
@@ -139,10 +139,20 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
   }
 
   if (!weldProcedureCheck1) {
-    errorMessages.current.push(weldProcedureName1 + " is invalid")
+    if (arrayNumber === undefined) {
+      errorMessages.current.push(weldProcedureName1 + " is invalid")
+    }
+    else {
+      errorMessages.current.push(weldProcedureName1 + " " + arrayNumber + " is invalid")
+    }
   }
   if (!weldProcedureCheck2) {
-    errorMessages.current.push(weldProcedureName2 + " is invalid")
+    if (arrayNumber === undefined) {
+      errorMessages.current.push(weldProcedureName2 + " is invalid")
+    }
+    else {
+      errorMessages.current.push(weldProcedureName2 + " " + arrayNumber + " is invalid")
+    }
   }
   if (selectedOnly && !selectedCheck) {
     errorMessages.current.push("No weld procedures have been selected for this xref and sequence.")
@@ -267,10 +277,17 @@ export default class SignCPJJoint {
 
     debugger
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, true, this.errorMessages)
+      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, true, undefined, this.errorMessages)
     }
     if (fillerMaterialValue !== undefined && fillerMaterialValue !== "") {
-      validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterialValue, "", 0, false, this.errorMessages)
+      validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterialValue, "", 0, false, undefined, this.errorMessages)
+    }
+    if (this.cpjFillerData.length > 0) {
+      //check filler list
+      for (let i = 0; i < this.cpjFillerData.length; i++) {
+        const fillerMaterial = this.cpjFillerData[i].fillerMatType
+        validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterial, "", 0, false, i + 1, this.errorMessages)
+      }
     }
 
     if (enteredDrawingRev !== undefined && enteredDrawingRev !== "") {

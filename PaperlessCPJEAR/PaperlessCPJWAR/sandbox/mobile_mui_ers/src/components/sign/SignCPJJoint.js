@@ -112,7 +112,7 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
         }
       }
     }
-    else if (selected === "S") {
+    else if (selected === "S" || selected === "M") {
       selectedCheck = true
       if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
         weldProcedureCheck1 = true
@@ -248,6 +248,9 @@ export default class SignCPJJoint {
       if (data.id.name === "DRAWING_REV") {
         enteredDrawingRev = data.value.trim();
       }
+    }
+    for (let j = 0; j < this.cpjFillerData.length; j++) {
+
     }
 
     debugger

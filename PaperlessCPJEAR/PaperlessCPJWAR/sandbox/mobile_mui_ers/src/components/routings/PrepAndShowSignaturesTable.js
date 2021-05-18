@@ -213,7 +213,7 @@ const getSignStatus = signatureRecord => {
   } else if (type === "S" && kickFlag === "K") {
     status = `Kicked ${auSignType}`;
   } else if (type === "K" && kickFlag === "P") {
-    status = `Prev'd ${auSignType} Kick`;
+    status = `Prev'd ${auSignType}`;
   } else if (type === "P" && kickFlag === "K") {
     status = `Kicked ${auSignType}`;
   } else if (type === "P" && kickFlag === null) {

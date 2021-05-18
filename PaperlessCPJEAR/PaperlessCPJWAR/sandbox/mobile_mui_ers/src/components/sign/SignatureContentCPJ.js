@@ -555,6 +555,8 @@ export default function SignatureContentCPJ({
         <SignFillers
           fillersArray={fillersArray}
           setFillersArray={setFillersArray}
+          previousFillers={null}
+          isJointButtWeld={isJointButtWeld}
         />
       );
     }
@@ -673,13 +675,24 @@ export default function SignatureContentCPJ({
            value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases)  && !hideActualWallThicknessOQE(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || value.trim().length === 0) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
             setSuperuserStop(true)
           }
 
+        }
+
+        //Empty OQE Check for fillers if not butt weld
+        if(name === "FILLERS_COLLECTION" && !isJointButtWeld && fillersCollection.length > 0 &&
+          !(fillersCollection[0].FillerMic &&
+            fillersCollection[0].FillerMatType &&
+            fillersCollection[0].FillerMatSize)){
+              errorMessages.current.push("At least one set of Filler MIC, Filler Material Type, and Filler Material size must be filled out. They cannot be left blank.")
+        }
+        else if(name === "FILLERS_COLLECTION" && !isJointButtWeld && fillersCollection.length === 0){
+          errorMessages.current.push("At least one set of Filler MIC, Filler Material Type, and Filler Material size must be filled out. They cannot be left blank.")
         }
 
         //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
@@ -699,6 +712,7 @@ export default function SignatureContentCPJ({
 
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO PUT NULLS INTO THE DATABASE
         if (
+          name === "FILLERS_COLLECTION" &&
           fillersCollection.length > 0 &&
           (fillersCollection[0].FillerMic &&
             fillersCollection[0].FillerMatType &&

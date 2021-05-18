@@ -71,9 +71,10 @@ const ERSAlerts = () => {
   showMessageFunction = openSnackbar;
 
   const handleClose = (event, reason) => {
-    if (reason === "clickaway") {
-      return;
-    }
+
+    // if (reason === "clickaway") {
+    //   return;
+    // }
 
     setOpen(false);
   };

@@ -32,6 +32,18 @@ const getSignAction = signatureType => {
   }
 };
 
+const getCPJOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingRecords) => {
+  if (allAdminUpdatePendingRecords.length > 0) {
+
+    const overallDataRecord = await axios.get(`${EBDT_BASE}${MOBILE_ERS_BASE}/getOverallData/${xref}`, CREDS_LOCAL)
+
+    const auEditorialCurrentRouting = await overallDataRecord.data.data[0] ? overallDataRecord.data.data[0].currentRouting : nextRouting;
+    return auEditorialCurrentRouting
+  } else {
+    return nextRouting;
+  }
+}
+
 function getWeldProcedureValue(weldProcedure, weldProcedureName) {
   let weldProcedureValue = undefined
   if (weldProcedureName === "sql_org_valu") {
@@ -82,6 +94,7 @@ function getWeldProcedureValue(weldProcedure, weldProcedureName) {
 function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, errorMessages) {
   let weldProcedureCheck1 = false
   let weldProcedureCheck2 = true
+  let selectedCheck = false
 
   for (let i = 0; i < weldProcedures.length; i++) {
     let selected = undefined
@@ -99,7 +112,20 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
     }
     //if selectedOnly check the values that indication selection
     //if not selected will be undefined and the check will procede
-    if (selected === undefined) {
+    debugger
+    if (selectedOnly === false) {
+      if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
+        weldProcedureCheck1 = true
+        if (weldProcedureValidation2 !== undefined) {
+          if (weldProcedureValidation2.trim() === weldProcedureValue2.trim()) {
+            weldProcedureCheck2 = true
+            break
+          }
+        }
+      }
+    }
+    else if (selected === "S" || selected === "M") {
+      selectedCheck = true
       if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
         weldProcedureCheck1 = true
         if (weldProcedureValidation2 !== undefined) {
@@ -117,6 +143,9 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
   }
   if (!weldProcedureCheck2) {
     errorMessages.current.push(weldProcedureName2 + " is invalid")
+  }
+  if (selectedOnly && !selectedCheck) {
+    errorMessages.current.push("No weld procedures have been selected for this xref and sequence.")
   }
 
 }
@@ -232,16 +261,16 @@ export default class SignCPJJoint {
         enteredDrawingRev = data.value.trim();
       }
     }
+    for (let j = 0; j < this.cpjFillerData.length; j++) {
 
-    const selectedOnly = false
+    }
 
-
-
+    debugger
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, selectedOnly, this.errorMessages)
+      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, true, this.errorMessages)
     }
     if (fillerMaterialValue !== undefined && fillerMaterialValue !== "") {
-      validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterialValue, "", 0, selectedOnly, this.errorMessages)
+      validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterialValue, "", 0, false, this.errorMessages)
     }
 
     if (enteredDrawingRev !== undefined && enteredDrawingRev !== "") {
@@ -345,59 +374,61 @@ export default class SignCPJJoint {
         response => {
 
           if (response.data.success) {
-            const currentRouting = response.data.data;  //After succesful CPJ Sign this is the next routing from state transition table
-            if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
-              const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting);
 
-              finalERSSignOff.sign().then((response) => {
-                this.openCloseSignDrawer();
-                this.handleSubmit(this.xrefId);
-                notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
-              }).catch(error => {
-                console.log("Final P2 Signoff to ERS Failed.")
-                // notify("Final P2 Signoff to ERS Failed.", ERROR);
-                this.openCloseSignDrawer();
-                this.handleSubmit(this.xrefId);
-                notify(error.toString(), ERROR);
-              })
-            }
-            else {
+            let currentRouting = response.data.data;
 
-              let currentRouting = response.data.data;
+            //After succesful CPJ Sign this is the next routing from state transition table
+            getCPJOverallDataRecord(response.data.data, this.xrefId, this.allAdminUpdatePendingRecords).then(response => {
 
-              let cpjStatus
-              let nextJob
+              currentRouting = response;
 
-              // if (this.action === "K") {
-              //   cpjStatus = "KICKED";
-              // }
+              if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
+                const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting);
 
-              if (currentRouting === "COMPLETE") {
-                cpjStatus = "SOLD";
+                finalERSSignOff.sign().then((response) => {
+                  this.openCloseSignDrawer();
+                  this.handleSubmit(this.xrefId);
+                  notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
+                }).catch(error => {
+                  console.log("Final P2 Signoff to ERS Failed.")
+                  // notify("Final P2 Signoff to ERS Failed.", ERROR);
+                  this.openCloseSignDrawer();
+                  this.handleSubmit(this.xrefId);
+                  notify(error.toString(), ERROR);
+                })
               }
               else {
-                cpjStatus = convertP2Routing2ERS(currentRouting);
-              }
 
-              nextJob = convertP2Routing2ERS(currentRouting)
+                let cpjStatus
+                let nextJob
 
-              if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
-                //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
-                console.log("SKIPPED THE SERVICE CALL")
-                this.openCloseSignDrawer();
-                this.handleSubmit(this.xrefId);
-                notify("Success", SUCCESS, 10000);
+                if (currentRouting === "COMPLETE") {
+                  cpjStatus = "SOLD";
+                }
+                else {
+                  cpjStatus = convertP2Routing2ERS(currentRouting);
+                }
+
+                nextJob = convertP2Routing2ERS(currentRouting)
+
+                if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
+                  //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
+                  console.log("SKIPPED THE SERVICE CALL")
+                  this.openCloseSignDrawer();
+                  this.handleSubmit(this.xrefId);
+                  notify("Success", SUCCESS, 10000);
+                }
+                else {
+                  this.statusNextJob_DXCS(
+                    this.xrefId,
+                    this.xrefSeq,
+                    cpjStatus,
+                    nextJob
+                  );
+                  displaySuccessfulResults(response);
+                }
               }
-              else {
-                this.statusNextJob_DXCS(
-                  this.xrefId,
-                  this.xrefSeq,
-                  cpjStatus,
-                  nextJob
-                );
-                displaySuccessfulResults(response);
-              }
-            }
+            })
           }
         },
         error => {

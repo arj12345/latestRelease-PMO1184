@@ -195,7 +195,14 @@ function parseSignatures(cpjSignatures, sequence) {
             const dateTime = convertUTCDateToLocalDate(new Date(rawSignatures.dateTime))
             const id = rawSignatures.id
             const kicked = rawSignatures.kicked
-            const modifiedTime = convertUTCDateToLocalDate(new Date(rawSignatures.modifiedTime))
+            const rawModifiedTime = rawSignatures.modifiedTime
+            let modifiedTime = ""
+            if (rawModifiedTime !== null && rawModifiedTime !== undefined) {
+                if (rawModifiedTime.trim() !== "") {
+                    modifiedTime = convertUTCDateToLocalDate(new Date(rawModifiedTime))
+                }
+            }
+
             //const pending = rawSignatures.pending
             const signType = rawSignatures.signType
             //const subRoute = rawSignatures.subRoute
@@ -339,8 +346,8 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "LEAD TRADE: " + sequenceInfo.leadTrade,
                 "PART1#: " + sequenceInfo.part1,
                 "PART2#: " + sequenceInfo.part2,
-                "VT:",
-                "RT:"
+                "VT: " + sequenceInfo.vtNdt,
+                "RT: " + sequenceInfo.rt
             ],
             [
                 "ORDER: " + sequenceInfo.order,
@@ -360,7 +367,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "QUANTITY: " + sequenceInfo.quantity,
                 "UF MATERIAL TYPE 1: " + sequenceInfo.ufMatlType1,
                 "UF MATERIAL TYPE 2: " + sequenceInfo.ufMatlType2,
-                "MT: ",
+                "MT: " + sequenceInfo.mtNdt,
                 "JSI REMARKS 1: " + sequenceInfo.jsiRemarks1,
             ],
             [
@@ -373,7 +380,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
             [
                 "NQC/NON: " + sequenceInfo.nqcnon,
                 "JOINT MIC LEVEL:" + sequenceInfo.jointMicLevel,
-                "ER 1/LIA 1/DET DWG: " + er1,
+                "ER 1/LIA 1/DET DWG: " + sequenceInfo.er1,
                 "MT FINAL: " + sequenceInfo.mtfinal,
                 "JSI REMARKS 3: " + sequenceInfo.jsiRemarks3
             ],
@@ -381,7 +388,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "JOINT DESIGN: " + sequenceInfo.jointDesignation,
                 "SECONDARY ID: " + sequenceInfo.secondaryId,
                 "ER2/LIA2: " + sequenceInfo.er2,
-                "PT: ",
+                "PT: " + sequenceInfo.ptNdt,
                 "SPECIAL ATTRIBUTE 1: " + sequenceInfo.textAttr1,
             ],
             [
@@ -392,8 +399,8 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "SPECIAL ATTRIBUTE 2: " + sequenceInfo.textAttr2,
             ],
             [
-                "JOINT REV: ",
-                "SWSS SAT: " + sequenceInfo.swssStatus,
+                "JOINT REV: " + sequenceInfo.jointRev,
+                "SWSS STATUS: " + sequenceInfo.swssStatus,
                 "ER4/LIA4: " + sequenceInfo.er4,
                 "PT FINAL: " + sequenceInfo.ptfinal,
                 "SPECIAL ATTRIBUTE 3: " + sequenceInfo.textAttr3,
@@ -597,7 +604,7 @@ function addDateAndPageHeader(documentProperties, today, userInfo) {
     //const timeCreated = today.toLocaleTimeString();
     //const utcDate = today.getUTCDate()
 
-    const convertedDate = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: '2-digit', day: '2-digit', year: 'numeric', hour12: false, hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(today)
+    const convertedDate = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: '2-digit', day: '2-digit', year: 'numeric', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }).format(today)
 
     //after all the datat has been writen
     //add the page numbering at the top right

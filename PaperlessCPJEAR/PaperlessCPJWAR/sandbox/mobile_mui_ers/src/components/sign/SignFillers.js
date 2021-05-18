@@ -27,8 +27,9 @@ theme.overrides = {
   }
 };
 
-export default function SignFillers({fillersArray, setFillersArray, previousFillers}) {
+export default function SignFillers({fillersArray, setFillersArray, previousFillers, isJointButtWeld}) {
 
+  console.log(fillersArray)
   //This useEffect loading is only done on corrective signs.  Needed to load any original filler oqe data.  
   // On a regular sign previousFillers will be undefined and thus not try to load anything.  Initial fillersArray
   // List will still be set to default Counter 1 with empty data.
@@ -111,6 +112,54 @@ export default function SignFillers({fillersArray, setFillersArray, previousFill
     );
 }
 
+const firstFillerOqes = (index) =>{
+  //console.log(index)
+return(
+    <div>
+    <TextField
+        inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
+        error={true}
+        margin="dense"
+        id={"FillerMic"}
+        label={"Filler MIC *"}
+        name={index.toString()}
+        value={fillersArray[index]["FillerMic"]}
+        fullWidth
+        variant="outlined"
+        onChange={handleChangeFillers}
+        // disabled={data.readOnly==='Y' ? true : false}
+    />
+    <TextField
+        inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
+        error={true}
+        margin="dense"
+        id={"FillerMatType"}
+        label={"Filler Material Type *"}
+        name={index.toString()}
+        value={fillersArray[index]["FillerMatType"]}
+        fullWidth
+        variant="outlined"
+        onChange={handleChangeFillers}
+        // disabled={data.readOnly==='Y' ? true : false}
+    />
+    <TextField
+        inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
+        error={true}
+        margin="dense"
+        id={"FillerMatSize"}
+        label={"Filler Material Size *"}
+        name={index.toString()}
+        value={fillersArray[index]["FillerMatSize"]}
+        fullWidth
+        variant="outlined"
+        onChange={handleChangeFillers}
+        // disabled={data.readOnly==='Y' ? true : false}
+    />
+    </div>
+);
+}
+
+
   return (
     <>
       <MuiThemeProvider theme={theme}>
@@ -118,7 +167,9 @@ export default function SignFillers({fillersArray, setFillersArray, previousFill
         {fillersArray.map((filler, index) => (
             <div key={index}>
             <Button type="button" onClick={() => handleRemove(index)}>Remove Filler</Button>
-            {fillerOqes(index)}
+            {index === 0 && !isJointButtWeld ? (
+            firstFillerOqes(index)
+            ) : fillerOqes(index)}
             </div>
           ))}
       </MuiThemeProvider>{" "}

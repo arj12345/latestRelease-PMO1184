@@ -112,6 +112,10 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
                 labelData={infoPlusCPJ.swssStatus}
               />
               <CustomLabelDataRow
+                label="ERS Status"
+                labelData={infoPlusCPJ.openStatus}
+              />
+              <CustomLabelDataRow
                 label="CPJ Status"
                 labelData={infoPlusCPJ.cpjStatus}
               />

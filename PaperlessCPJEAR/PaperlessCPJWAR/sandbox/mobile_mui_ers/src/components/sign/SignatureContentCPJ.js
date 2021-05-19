@@ -689,10 +689,10 @@ export default function SignatureContentCPJ({
           !(fillersCollection[0].FillerMic &&
             fillersCollection[0].FillerMatType &&
             fillersCollection[0].FillerMatSize)){
-              errorMessages.current.push("At least one set of Filler MIC, Filler Material Type, and Filler Material size must be filled out. They cannot be left blank.")
+              errorMessages.current.push("The first set of Filler MIC, Filler Material Type, and Filler Material Size are required fields. They must be filled out.")
         }
         else if(name === "FILLERS_COLLECTION" && !isJointButtWeld && fillersCollection.length === 0){
-          errorMessages.current.push("At least one set of Filler MIC, Filler Material Type, and Filler Material size must be filled out. They cannot be left blank.")
+          errorMessages.current.push("At least one set of Filler MIC, Filler Material Type, and Filler Material Size must be filled out. They cannot be left blank. Add a filler layer to enter this oqe.")
         }
 
         //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
@@ -713,26 +713,47 @@ export default function SignatureContentCPJ({
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO PUT NULLS INTO THE DATABASE
         if (
           name === "FILLERS_COLLECTION" &&
-          fillersCollection.length > 0 &&
-          (fillersCollection[0].FillerMic &&
-            fillersCollection[0].FillerMatType &&
-            fillersCollection[0].FillerMatSize)
+          fillersCollection.length > 0
         ) {
           let filler;
+          let errorShown = false
           for (filler of fillersCollection) {
-            const fillerOqeRecord = {
-              id: {
-                counter: filler.Counter,
-                signatureId: 0
-              },
-              fillerMatSize: filler.FillerMatSize,
-              fillerMatType: filler.FillerMatType,
-              fillerMic: filler.FillerMic
-            };
 
-            cpjSignFillerData.push(fillerOqeRecord);
+            let fillerMatSize = filler.FillerMatSize
+            let fillerMatType = filler.FillerMatType
+            let fillerMic = filler.FillerMic
+
+            if(fillerMatSize && fillerMatType && fillerMic){
+              const fillerOqeRecord = {
+                id: {
+                  counter: filler.Counter,
+                  signatureId: 0
+                },
+                fillerMatSize: filler.FillerMatSize,
+                fillerMatType: filler.FillerMatType,
+                fillerMic: filler.FillerMic
+              };
+
+              cpjSignFillerData.push(fillerOqeRecord);
+            }
+            else{
+              if(errorShown === false){  
+                if(filler.Counter == 1 && isJointButtWeld){ //for cases where joint is not butt weld, size,type,and mic are required fields, we dont need to check on them again
+                  let missingCount = checkForMissingFillerValues(filler)
+
+                  if(missingCount>0 && missingCount != 3){//if it is the first layer and all 3 values are blank, it can pass as long as they arent required oqe (handled in earlier check)
+                    errorMessages.current.push("For the first filler layer, Filler MIC, Filler Material Type, and Filler Material Size must all be filled out or all be left blank.")
+                  }
+                }
+                else if(filler.Counter != 1){
+                  errorShown = true
+                  errorMessages.current.push("For every filler layer added, Filler MIC, Filler Material Type, and Filler Material Size must be filled out. They cannot be left blank. Fill out each field or remove the filler layer.")
+                }
+              }
+            }
+            
           }
-        } else {
+        } else{
           const oqeRecord = {
             id: {
               name: name,
@@ -1048,6 +1069,23 @@ export default function SignatureContentCPJ({
       joint.executeSign();
     }
   };
+
+  const checkForMissingFillerValues = (filler) =>{
+
+    let missingCount = 0
+
+    if(!filler.FillerMatSize){
+      missingCount++
+    }
+    if(!filler.FillerMatType){
+      missingCount++
+    }
+    if(!filler.FillerMic){
+      missingCount++
+    }
+
+    return missingCount
+  }
 
   const validateListOfMics = (micNumbers, micNumberMaterialMap) => {
     //const warnings = JSON.parse(JSON.stringify(warningMessages))

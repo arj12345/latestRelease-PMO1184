@@ -169,6 +169,12 @@ function getWeldLayer(oqes) {
     return layer
 }
 
+function nullCheck(field) {
+    if (field === null || field === undefined) {
+        field = ""
+    }
+}
+
 function parseSignatures(cpjSignatures, sequence) {
     //parse signatures
     const signatures = []
@@ -185,40 +191,56 @@ function parseSignatures(cpjSignatures, sequence) {
                 const layer = " - Layer " + getWeldLayer(oqes)
                 routingType += layer
             }
-            debugger
             const adminSignType = rawSignatures.adminSignType
             const sigBadge = rawSignatures.badge
             const changeNumber = rawSignatures.changeNumber
-            const comments = rawSignatures.comments
+            debugger
+            let comments = rawSignatures.comments
+            if (comments === null || comments === undefined) {
+                comments = ""
+            }
             //const correctiveSignerBadge = rawSignatures.correctiveSignerBadge
             //const correctiveSignerId = rawSignatures.correctiveSignerId
             const dateTime = convertUTCDateToLocalDate(new Date(rawSignatures.dateTime))
             const id = rawSignatures.id
-            const kicked = rawSignatures.kicked
-            const rawModifiedTime = rawSignatures.modifiedTime
-            let modifiedTime = ""
-            if (rawModifiedTime !== null && rawModifiedTime !== undefined) {
-                if (rawModifiedTime.trim() !== "") {
-                    modifiedTime = convertUTCDateToLocalDate(new Date(rawModifiedTime))
-                }
+            let kicked = rawSignatures.kicked
+            if (kicked === null || kicked === undefined) {
+                kicked = ""
             }
-
+            let rawModifiedTime = rawSignatures.modifiedTime
+            if (rawModifiedTime === null || rawModifiedTime === undefined) {
+                rawModifiedTime = ""
+            }
+            let modifiedTime = ""
+            if (rawModifiedTime.trim() !== "") {
+                modifiedTime = convertUTCDateToLocalDate(new Date(rawModifiedTime))
+            }
             //const pending = rawSignatures.pending
             const signType = rawSignatures.signType
             //const subRoute = rawSignatures.subRoute
             const username = rawSignatures.username
             //const xrefId = rawSignatures.xrefId
 
-            const newLine = [j, routingType, signType, kicked, comments, username, sigBadge, dateTime, modifiedTime]
+            const newLine = [
+                { content: j, styles: { fontStyle: 'bold' } },
+                { content: routingType, styles: { fontStyle: 'bold' } },
+                { content: signType, styles: { fontStyle: 'bold' } },
+                { content: kicked, styles: { fontStyle: 'bold' } },//
+                { content: comments, styles: { fontStyle: 'bold' } },//
+                { content: username, styles: { fontStyle: 'bold' } },
+                { content: sigBadge, styles: { fontStyle: 'bold' } },
+                { content: dateTime, styles: { fontStyle: 'bold' } },
+                { content: modifiedTime, styles: { fontStyle: 'bold' } }
+            ]
             signatures.push(newLine)
             j++
-
+            //130 characters across to work with
             const totalOQEs = []
             if (oqes.length > 0) {
                 const OQELabel = ["", { content: "OQES:", styles: { halign: 'right' } }]
                 totalOQEs.push(OQELabel)
                 if (oqes.length > 1) {
-                    for (let k = 1; k < Math.ceil(oqes.length / 2); k++) {
+                    for (let k = 1; k < Math.ceil(oqes.length / 3); k++) {
                         const oqeLine = ["", ""]
                         totalOQEs.push(oqeLine)
                     }
@@ -235,7 +257,7 @@ function parseSignatures(cpjSignatures, sequence) {
                         content: oqeName + ": " + value,
                         colSpan: 2
                     })
-                    if (j !== 0 && j % 2 === 0) {
+                    if ((j + 1) % 3 === 0) {
                         line++
                     }
                 }
@@ -331,7 +353,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
     if (sequenceInfo.er1 !== "" && sequenceInfo.er1 !== null && sequenceInfo.er1 !== undefined) {
         er1 = sequenceInfo.er1
     }
-    debugger
+
     //General Info
     documentProperties.doc.autoTable({
         startY: documentProperties.doc.lastAutoTable.finalY + 10,
@@ -615,7 +637,6 @@ function addDateAndPageHeader(documentProperties, today, userInfo) {
     for (let i = 0; i < totalPages; i++) {
         documentProperties.doc.setPage(i + 1);
         const docWidth = documentProperties.doc.internal.pageSize.getWidth();
-        debugger
         documentProperties.doc.setFontSize(10);
         documentProperties.doc.setFont("Helvetica");
         documentProperties.doc.text(

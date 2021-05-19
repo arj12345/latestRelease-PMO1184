@@ -1165,14 +1165,47 @@ export default function SignatureContentCPJ({
 
   const verifyWeldQualsForAllSelectableTechSheets = (userInfo, weldProcs, joint) => {
 
-    const isQualifiedArray =  weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
+    console.log("WELD PROCS")
+    console.log(weldProcs)
 
-    Promise.all(isQualifiedArray).then(
-      isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
-        () => joint.executeSign()
+    const weldProcsArray = weldProcs.filter(weldProc => checkForNoProc(weldProc))
+
+    console.log("WELD PROCS ARRAY")
+    console.log(weldProcsArray)
+
+    if(weldProcsArray.length>0){
+
+      const isQualifiedArray =  weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
+
+      Promise.all(isQualifiedArray).then(
+        isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
+          () => joint.executeSign()
+        )
       )
-    )
 
+    }
+    else{
+      errorMessages.current.push("There are no valid weld procedures, please manually add a weld procedure to continue.")
+      joint.executeSign()
+    }
+
+  }
+
+  const checkForNoProc = (weldProc) =>{
+    let welderTechSheet
+
+    if(weldProc.wp_tech_sht){
+      welderTechSheet = weldProc.wp_tech_sht.trim()
+
+      if(welderTechSheet != "NO PROC"){
+        return true
+      }
+      else{
+        return false
+      }
+    }
+
+    return false
   }
 
   const checkWeldQualArray = (isQualifiedArray) => {
@@ -1314,7 +1347,7 @@ export default function SignatureContentCPJ({
     let welderTechSheet;
     let techSheetRev;
 
-    welderBadge = userInfo.badge;
+    welderBadge = "153226" //userInfo.badge;
 
     welderTechSheet = weldProc.wp_tech_sht
     techSheetRev = weldProc.wp_revision

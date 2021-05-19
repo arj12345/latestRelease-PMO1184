@@ -1168,14 +1168,41 @@ export default function SignatureContentCPJ_AU({
 
   const verifyWeldQualsForAllSelectableTechSheets = (userInfo, weldProcs, joint) => {
 
-    const isQualifiedArray =  weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
+    const weldProcsArray = weldProcs.filter(weldProc => checkForNoProc(weldProc))
 
-    Promise.all(isQualifiedArray).then(
-      isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
-        () => joint.executeSign()
+    if(weldProcsArray.length>0){
+
+      const isQualifiedArray =  weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
+
+      Promise.all(isQualifiedArray).then(
+        isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
+          () => joint.executeSign()
+        )
       )
-    )
 
+    }
+    else{
+      errorMessages.current.push("There are no valid weld procedures, please manually add a weld procedure to continue.")
+      joint.executeSign()
+    }
+
+  }
+
+  const checkForNoProc = (weldProc) =>{
+    let welderTechSheet
+
+    if(weldProc.wp_tech_sht){
+      welderTechSheet = weldProc.wp_tech_sht.trim()
+
+      if(welderTechSheet != "NO PROC"){
+        return true
+      }
+      else{
+        return false
+      }
+    }
+
+    return false
   }
 
   const checkWeldQualArray = (isQualifiedArray) => {

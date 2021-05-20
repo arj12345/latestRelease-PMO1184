@@ -28,7 +28,7 @@ import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
 import { EBDT_BASE, MOBILE_ERS_BASE, P2_FIT_SHIP_WELD_OQE, P2_FIT_SHOP_WELD_OQE, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
-import { hideActualWallThicknessOQE, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
+import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -373,7 +373,7 @@ export default function SignatureContentCPJ({
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                !oqe.oqe.startsWith("KICKREASON") && (!hideActualWallThicknessOQE(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(oqe.oqe)) &&
+                !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(oqe.oqe)) &&
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
                     isJointButtWeld) ? (
                     <Grid key={index} item xs={12}>
@@ -675,7 +675,7 @@ export default function SignatureContentCPJ({
            value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases)  && !hideActualWallThicknessOQE(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases)  && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || value.trim().length === 0) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
@@ -689,10 +689,10 @@ export default function SignatureContentCPJ({
           !(fillersCollection[0].FillerMic &&
             fillersCollection[0].FillerMatType &&
             fillersCollection[0].FillerMatSize)){
-              errorMessages.current.push("At least one set of Filler MIC, Filler Material Type, and Filler Material size must be filled out. They cannot be left blank.")
+              errorMessages.current.push("The first set of Filler MIC, Filler Material Type, and Filler Material Size are required fields. They must be filled out.")
         }
         else if(name === "FILLERS_COLLECTION" && !isJointButtWeld && fillersCollection.length === 0){
-          errorMessages.current.push("At least one set of Filler MIC, Filler Material Type, and Filler Material size must be filled out. They cannot be left blank.")
+          errorMessages.current.push("At least one set of Filler MIC, Filler Material Type, and Filler Material Size must be filled out. They cannot be left blank. Add a filler layer to enter this oqe.")
         }
 
         //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
@@ -713,26 +713,47 @@ export default function SignatureContentCPJ({
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO PUT NULLS INTO THE DATABASE
         if (
           name === "FILLERS_COLLECTION" &&
-          fillersCollection.length > 0 &&
-          (fillersCollection[0].FillerMic &&
-            fillersCollection[0].FillerMatType &&
-            fillersCollection[0].FillerMatSize)
+          fillersCollection.length > 0
         ) {
           let filler;
+          let errorShown = false
           for (filler of fillersCollection) {
-            const fillerOqeRecord = {
-              id: {
-                counter: filler.Counter,
-                signatureId: 0
-              },
-              fillerMatSize: filler.FillerMatSize,
-              fillerMatType: filler.FillerMatType,
-              fillerMic: filler.FillerMic
-            };
 
-            cpjSignFillerData.push(fillerOqeRecord);
+            let fillerMatSize = filler.FillerMatSize
+            let fillerMatType = filler.FillerMatType
+            let fillerMic = filler.FillerMic
+
+            if(fillerMatSize && fillerMatType && fillerMic){
+              const fillerOqeRecord = {
+                id: {
+                  counter: filler.Counter,
+                  signatureId: 0
+                },
+                fillerMatSize: filler.FillerMatSize,
+                fillerMatType: filler.FillerMatType,
+                fillerMic: filler.FillerMic
+              };
+
+              cpjSignFillerData.push(fillerOqeRecord);
+            }
+            else{
+              if(errorShown === false){  
+                if(filler.Counter == 1 && isJointButtWeld){ //for cases where joint is not butt weld, size,type,and mic are required fields, we dont need to check on them again
+                  let missingCount = checkForMissingFillerValues(filler)
+
+                  if(missingCount>0 && missingCount != 3){//if it is the first layer and all 3 values are blank, it can pass as long as they arent required oqe (handled in earlier check)
+                    errorMessages.current.push("For the first filler layer, Filler MIC, Filler Material Type, and Filler Material Size must all be filled out or all be left blank.")
+                  }
+                }
+                else if(filler.Counter != 1){
+                  errorShown = true
+                  errorMessages.current.push("For every filler layer added, Filler MIC, Filler Material Type, and Filler Material Size must be filled out. They cannot be left blank. Fill out each field or remove the filler layer.")
+                }
+              }
+            }
+            
           }
-        } else {
+        } else{
           const oqeRecord = {
             id: {
               name: name,
@@ -1049,6 +1070,23 @@ export default function SignatureContentCPJ({
     }
   };
 
+  const checkForMissingFillerValues = (filler) =>{
+
+    let missingCount = 0
+
+    if(!filler.FillerMatSize){
+      missingCount++
+    }
+    if(!filler.FillerMatType){
+      missingCount++
+    }
+    if(!filler.FillerMic){
+      missingCount++
+    }
+
+    return missingCount
+  }
+
   const validateListOfMics = (micNumbers, micNumberMaterialMap) => {
     //const warnings = JSON.parse(JSON.stringify(warningMessages))
 
@@ -1127,14 +1165,47 @@ export default function SignatureContentCPJ({
 
   const verifyWeldQualsForAllSelectableTechSheets = (userInfo, weldProcs, joint) => {
 
-    const isQualifiedArray =  weldProcs.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
+    console.log("WELD PROCS")
+    console.log(weldProcs)
 
-    Promise.all(isQualifiedArray).then(
-      isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
-        () => joint.executeSign()
+    const weldProcsArray = weldProcs.filter(weldProc => checkForNoProc(weldProc))
+
+    console.log("WELD PROCS ARRAY")
+    console.log(weldProcsArray)
+
+    if(weldProcsArray.length>0){
+
+      const isQualifiedArray =  weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
+
+      Promise.all(isQualifiedArray).then(
+        isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
+          () => joint.executeSign()
+        )
       )
-    )
 
+    }
+    else{
+      errorMessages.current.push("There are no valid weld procedures, please manually add a weld procedure to continue.")
+      joint.executeSign()
+    }
+
+  }
+
+  const checkForNoProc = (weldProc) =>{
+    let welderTechSheet
+
+    if(weldProc.wp_tech_sht){
+      welderTechSheet = weldProc.wp_tech_sht.trim()
+
+      if(welderTechSheet != "NO PROC"){
+        return true
+      }
+      else{
+        return false
+      }
+    }
+
+    return false
   }
 
   const checkWeldQualArray = (isQualifiedArray) => {
@@ -1276,7 +1347,7 @@ export default function SignatureContentCPJ({
     let welderTechSheet;
     let techSheetRev;
 
-    welderBadge = userInfo.badge;
+    welderBadge = "153226" //userInfo.badge;
 
     welderTechSheet = weldProc.wp_tech_sht
     techSheetRev = weldProc.wp_revision

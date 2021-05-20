@@ -37,7 +37,7 @@ import {
   CREDS_ERS
 } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
-import { hideActualWallThicknessOQE, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
+import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -416,7 +416,7 @@ export default function SignatureContentCPJ_AU({
           <Grid container item xs={12} spacing={1}>
             {getCommentField()}
             {cpjRequiredOQEs.map((oqe, index) =>
-              !oqe.oqe.startsWith("KICKREASON") && (!hideActualWallThicknessOQE(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(oqe.oqe)) &&
+              !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(oqe.oqe)) &&
                 ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
                   isJointButtWeld) ? (
                   <Grid key={index} item xs={12}>
@@ -691,7 +691,7 @@ export default function SignatureContentCPJ_AU({
           value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideActualWallThicknessOQE(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || (value && value.trim().length === 0)) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")

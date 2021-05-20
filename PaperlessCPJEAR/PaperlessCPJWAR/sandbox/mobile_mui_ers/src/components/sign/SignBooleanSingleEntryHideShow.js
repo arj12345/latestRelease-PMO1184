@@ -10,11 +10,12 @@ export default function SignBooleanSingleEntryHideShow({
   id,
   title,
   handleBSEObjects,
+  handleBSE_AUE_PreviousValue,
   clearTextField,
-  previousOQEValue
+  previousOQEValue,
 }) {
 
-  previousOQEValue ? console.log("Name: " + previousOQEValue + " Length: " + previousOQEValue.length):null;
+  previousOQEValue ? console.log("Name: " + previousOQEValue + " Length: " + previousOQEValue.length) : null;
 
   //Initial show/hide state for this OQE.  Default should always be to hide.  However if this is part of 
   //  Admin Update then we could already have a previousOQE value in which case we would want to show this value.
@@ -25,6 +26,8 @@ export default function SignBooleanSingleEntryHideShow({
   const [radioSelectionValue, setRadioSelectionValue] = React.useState(radioSelectionInitialState);
   const [showTextField, setShowTextField] = React.useState(showTextFieldInitialState);
 
+  React.useEffect(() => { previousOQEValue && handleBSE_AUE_PreviousValue(id, previousOQEValue) }, []);
+
   const handleHideShowTextField = event => {
     setRadioSelectionValue(event.target.value);
 
@@ -33,7 +36,7 @@ export default function SignBooleanSingleEntryHideShow({
     if (event.target.value === "NO") {
       clearTextField(id);
     }
-    
+
   };
 
   return (
@@ -64,7 +67,7 @@ export default function SignBooleanSingleEntryHideShow({
         {showTextField ? (
           <TextField
             variant="outlined"
-            inputProps={{style: { textTransform: "uppercase" }, maxLength: 50 }}
+            inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
             margin="dense"
             id={id}
             name={id}

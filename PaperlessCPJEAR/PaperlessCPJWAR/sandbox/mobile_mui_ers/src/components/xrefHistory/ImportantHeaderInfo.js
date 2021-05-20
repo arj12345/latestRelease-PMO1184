@@ -13,8 +13,9 @@ export default function ImportantHeaderInfo({
   info
 }) {
   const today = new Date();
+  const options = { timeZoneName: 'short', hour12: false };
   const dateCreated = today.toDateString();
-  const timeCreated = today.toLocaleTimeString();
+  const timeCreated = today.toLocaleTimeString('en-US', options);
 
   return (
     <>

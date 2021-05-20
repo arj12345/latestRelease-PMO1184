@@ -76,7 +76,6 @@ const useStyles = makeStyles(theme => ({
   correctiveSignHeader: {
     flexGrow: 1,
     color: "red",
-    // fontStyle: "italic",
     size: "15px"
   },
   appBar: {

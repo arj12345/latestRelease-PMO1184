@@ -1,6 +1,7 @@
 import Paper from "@material-ui/core/Paper";
 import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
+import { Typography } from '@material-ui/core';
 import React from "react";
 import DetailedOQEInformation from "./DetailedOQEInformation";
 import MenuListSelection from "./MenuListSelection";
@@ -26,6 +27,15 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
+const checkForDefaults = (id) =>{
+  if(id === "5X_VT_PERF_MEMBER1" || id === "5X_VT_PERF_MEMBER2" || id === "NEW_MATERIAL_MEMBER1" || id === "NEW_MATERIAL_MEMBER2"){
+    return "NA"
+  }
+  else{
+    return ""
+  }
+}
+
 export default function SignDropDownInput({
   requiredTextFieldRed,
   id,
@@ -45,7 +55,7 @@ export default function SignDropDownInput({
 
   const maxCharacters = oqeMaxSize ? oqeMaxSize : 0;  //Default to 0, DB value for maxLength must be set!
 
-  const [fieldValue, setFieldValue] = React.useState(previousOQEValue ? previousOQEValue : ""); //Default value
+  const [fieldValue, setFieldValue] = React.useState(previousOQEValue ? previousOQEValue : checkForDefaults(id)); //Default value
 
   const updatedTitle = (oqeRequired === "Y") ? title + " *" : title;
 
@@ -53,6 +63,7 @@ export default function SignDropDownInput({
     //Check previousOQEValue for special case SHIP JOINT, if so show the FRAME OQE
     previousOQEValue === P2_FIT_SHIP_WELD_OQE && setHideSpecialOQECases([""])
   }, []);
+
 
   const handleChange = event => {
     const { value } = event.target;
@@ -77,7 +88,8 @@ export default function SignDropDownInput({
   };
 
   return (
-    <>
+    <div>
+      {updatedTitle.length < 30 ? (
       <Paper component="form" className={classes.root}>
         <TextField
           error={requiredTextFieldRed}
@@ -101,6 +113,38 @@ export default function SignDropDownInput({
         />
         <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />
       </Paper>
-    </>
+      ) : 
+      <div>
+      <Typography
+      error={requiredTextFieldRed}
+      >
+        {updatedTitle}
+        </Typography>
+      <Paper component="form" className={classes.root}>
+        <TextField
+          error={requiredTextFieldRed}
+          disabled={disableTextField}
+          variant="outlined"
+          inputProps={{style: { textTransform: "uppercase" }, maxLength: maxCharacters }}
+          margin="dense"
+          id={id}
+          name={id}
+          //label=""
+          fullWidth
+          onChange={handleChange}
+          value={fieldValue}
+          // defaultValue={previousOQEValue}
+          multiline
+          rows={textFieldRows}
+        />
+        <MenuListSelection
+          dropdownList={dropdownList}
+          setTextfieldValue={setTextfieldValue}
+        />
+        <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />
+      </Paper>
+      </div>
+      }
+    </div>
   );
 }

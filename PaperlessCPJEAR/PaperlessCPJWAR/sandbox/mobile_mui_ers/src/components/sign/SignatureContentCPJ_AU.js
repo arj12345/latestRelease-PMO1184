@@ -847,24 +847,24 @@ export default function SignatureContentCPJ_AU({
         //Fitter Validation
         signDetails = "Regular"
 
-        if (newMaterialMemb1 === "YES") {
-          errorMessages.current.push("New material member 1 must be set to NO if this is not a refit")
+        if (newMaterialMemb1 === "YES" || newMaterialMemb1 === "NO") {
+          errorMessages.current.push("New material member 1 must be set to NA if the joint was not previously tacked or welded")
         }
-        if (newMaterialMemb2 === "YES") {
-          errorMessages.current.push("New material member 2 must be set to NO if this is not a refit")
+        if (newMaterialMemb2 === "YES" || newMaterialMemb2 === "NO") {
+          errorMessages.current.push("New material member 2 must be set to NA if the joint was not previously tacked or welded")
         }
-        if (vtMember1 === "YES") {
-          errorMessages.current.push("5XVT of member 1 must be set to NO if this is not a refit")
+        if (vtMember1 === "YES" || vtMember1 === "NO") {
+          errorMessages.current.push("5XVT of member 1 must be set to NA if the joint was not previously tacked or welded")
         }
-        if (vtMember2 === "YES") {
-          errorMessages.current.push("5XVT of member 2 must be set to NO if this is not a refit")
+        if (vtMember2 === "YES" || vtMember2 === "NO") {
+          errorMessages.current.push("5XVT of member 2 must be set to NA if the joint was not previously tacked or welded")
         }
       }
       else if (isRefit === "YES") {
         if (newMaterialMemb1 === "NO") {
           signDetails = "Refit Not New Material"
           refitWeldQualValidationsNeeded = true;
-          if (vtMember1 === "NO") {
+          if (vtMember1 === "NO" || vtMember1 === "NA") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 1 must be performed before signing")
           }
@@ -872,7 +872,7 @@ export default function SignatureContentCPJ_AU({
         if (newMaterialMemb2 === "NO") {
           signDetails = "Refit Not New Material"
           refitWeldQualValidationsNeeded = true;
-          if (vtMember2 === "NO") {
+          if (vtMember2 === "NO" || vtMember2 === "NA") {
             //ERROR for having no 5xvt check with old material
             errorMessages.current.push("5XVT of member 2 must be performed before signing")
           }
@@ -880,9 +880,9 @@ export default function SignatureContentCPJ_AU({
         if (newMaterialMemb1 === "YES") {
           if (vtMember1 === "YES") {
             //ERROR for saying 5xvt check done with old material
-            errorMessages.current.push("5XVT of member 1 must be set to NO if it is new material")
+            errorMessages.current.push("5XVT of member 1 must be set to NA if it is new material")
           }
-          else if (vtMember1 === "NO") {
+          else if (vtMember1 === "NA") {
             //welderValidation
             signDetails = "Refit New Material"
           }
@@ -890,12 +890,18 @@ export default function SignatureContentCPJ_AU({
         if (newMaterialMemb2 === "YES") {
           if (vtMember2 === "YES") {
             //ERROR for saying 5xvt check done with old material
-            errorMessages.current.push("5XVT of member 2 must be set to NO if it is new material")
+            errorMessages.current.push("5XVT of member 2 must be set to NA if it is new material")
           }
-          else if (vtMember2 === "NO") {
+          else if (vtMember2 === "NA") {
             //welderValidation
             signDetails = "Refit New Material"
           }
+        }
+        if(newMaterialMemb1 === "NA"){
+          errorMessages.current.push("If the joint was previously tacked or welded you must answer if new material for member 1")
+        }
+        if(newMaterialMemb2 === "NA"){
+          errorMessages.current.push("If the joint was previously tacked or welded you must answer if new material for member 2")
         }
       }
     }

@@ -858,7 +858,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		System.out.println("CONDITION VALUE IS: " + conditionValue);
 		System.out.println("CONDITION NAME IS: " + conditionName);
 		
-		if(conditionValue.equals("Yes")) {
+		if(conditionValue.equals("YES")) {
 			return conditionName;
 		}
 		else {

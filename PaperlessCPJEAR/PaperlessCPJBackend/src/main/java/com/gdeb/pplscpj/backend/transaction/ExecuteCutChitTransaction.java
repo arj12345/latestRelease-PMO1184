@@ -667,7 +667,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 			}
 		}
 
-		if (conditionValue.equals("Yes")) {
+		if (conditionValue.equals("YES")) {
 			return conditionName;
 		} else {
 			return "NONE";

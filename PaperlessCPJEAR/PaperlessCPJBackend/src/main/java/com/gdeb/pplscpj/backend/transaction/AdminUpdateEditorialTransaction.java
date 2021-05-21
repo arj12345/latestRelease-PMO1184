@@ -403,7 +403,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			}
 		}
 		
-		if(conditionValue.equals("Yes")) {
+		if(conditionValue.equals("YES")) {
 			return conditionName;
 		}
 		else {

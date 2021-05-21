@@ -115,11 +115,17 @@ export default function SignDropDownInput({
       </Paper>
       ) : 
       <div>
+      {requiredTextFieldRed === true ? (
       <Typography
-      error={requiredTextFieldRed}
+      color="error"
       >
         {updatedTitle}
-        </Typography>
+      </Typography>
+      ) : 
+      <Typography>
+        {updatedTitle}
+      </Typography>
+      }
       <Paper component="form" className={classes.root}>
         <TextField
           error={requiredTextFieldRed}

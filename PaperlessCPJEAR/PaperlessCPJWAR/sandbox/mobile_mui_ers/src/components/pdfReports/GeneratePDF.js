@@ -431,7 +431,7 @@ function createInfoPage(documentProperties, headerInfo, sequenceInfo, currentSeq
                 "IC1: " + sequenceInfo.ic1,
                 "ERS STATUS: " + sequenceInfo.openStatus,
                 "FR1: " + sequenceInfo.fr1,
-                "5X: ",
+                "",//"5X: ",
                 "SPECIAL ATTRIBUTE 4: " + sequenceInfo.textAttr4,
             ],
             [

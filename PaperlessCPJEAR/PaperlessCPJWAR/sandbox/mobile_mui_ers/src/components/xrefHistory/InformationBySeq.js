@@ -84,13 +84,6 @@ export default function InformationBySeq({ info }) {
           </Grid>
           <Grid item xs={2}>
             <RoutingsOQERow
-              key={"System Type"}
-              label={"System Type"}
-              labelData={info.systemType}
-            />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow
               key={"Joint Design"}
               label={"Joint Design"}
               labelData={info.jointDesignation}
@@ -147,9 +140,6 @@ export default function InformationBySeq({ info }) {
             <RoutingsOQERow key={"IC1"} label={"IC1"} labelData={info.ic1} />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow label="ERS Status" labelData={info.openStatus} />
-          </Grid>
-          <Grid item xs={2}>
             <RoutingsOQERow
               key={"IC2"}
               label={"IC2"}
@@ -184,24 +174,9 @@ export default function InformationBySeq({ info }) {
           </Grid>
           <Grid item xs={2}>
             <RoutingsOQERow
-              key={"FILLET 1"}
-              label={"FILLET 1"}
-              labelData={info.fillet1}
-            />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow
-              key={"FILLET 2"}
-              label={"FILLET 2"}
-              labelData={info.fillet2}
-            // true
-            />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow
-              key={"GRIND FLUSH"}
-              label={"GRIND FLUSH"}
-              labelData={info.grindFlush}
+              key={"VT"}
+              label={"VT"}
+              labelData={info.vtNdt}
             />
           </Grid>
           <Grid item xs={2}>
@@ -221,6 +196,14 @@ export default function InformationBySeq({ info }) {
           </Grid>
           <Grid item xs={2}>
             <RoutingsOQERow
+              key={"MT"}
+              label={"MT"}
+              labelData={info.mtNdt}
+            // true
+            />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow
               key={"MT ROOT"}
               label={"MT ROOT"}
               labelData={info.mtroot}
@@ -232,14 +215,6 @@ export default function InformationBySeq({ info }) {
               key={"MTFINAL"}
               label={"MTFINAL"}
               labelData={info.mtfinal}
-            // true
-            />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow
-              key={"MT DELAY"}
-              label={"MT DELAY"}
-              labelData={info.mtdelay}
             // true
             />
           </Grid>
@@ -330,7 +305,19 @@ export default function InformationBySeq({ info }) {
             <RoutingsOQERow label="Joint Rev" labelData={info.jointRev} />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow label="SWSS STAT" labelData={info.swssStatus} />
+            <RoutingsOQERow label="SWSS Status" labelData={info.swssStatus} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="ERS Status" labelData={info.openStatus} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="CPJ Status" labelData={info.cpjStatus} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="Next Job" labelData={info.nextJob} />
+          </Grid>
+          <Grid item xs={2}>
+            <RoutingsOQERow label="SAT Date" labelData={info.satDate} />
           </Grid>
           <Grid item xs={2}>
             <RoutingsOQERow label="ER 1/LIA 1/DET DWG" labelData={info.er1 ? info.er1 : info.drawing} />
@@ -387,9 +374,6 @@ export default function InformationBySeq({ info }) {
             <RoutingsOQERow label="RT Deg" labelData={info.rtdeg} />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow label="SAT Date" labelData={info.satDate} />
-          </Grid>
-          <Grid item xs={2}>
             <RoutingsOQERow
               label="Thickness 1/ Pipe Size"
               labelData={info.thickness1}
@@ -400,6 +384,8 @@ export default function InformationBySeq({ info }) {
               label="Thickness 2/ Wall Dmt"
               labelData={info.thickness2}
             />
+          </Grid>
+          <Grid item xs={2}>
             <RoutingsOQERow
               label="Special Attribute 1"
               labelData={info.textAttr1}
@@ -424,10 +410,11 @@ export default function InformationBySeq({ info }) {
             />
           </Grid>
           <Grid item xs={2}>
-            <RoutingsOQERow label="CPJ Status" labelData={info.cpjStatus} />
-          </Grid>
-          <Grid item xs={2}>
-            <RoutingsOQERow label="Next Job" labelData={info.nextJob} />
+            <RoutingsOQERow
+              key={"System Type"}
+              label={"System Type"}
+              labelData={info.systemType}
+            />
           </Grid>
           <Grid item xs={12}>
             <RoutingsOQERow

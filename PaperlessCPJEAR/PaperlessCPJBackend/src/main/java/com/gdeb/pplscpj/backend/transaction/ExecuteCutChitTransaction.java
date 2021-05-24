@@ -259,7 +259,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 		
 		insertOrUpdateOverallSeqDataTable(xrefId, xrefSeq, nextSequenceI, userId, processType, jointNumber, hull, cutChitRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
 
-		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xrefId, xrefSeq, userId, userBadge, userDept, new Timestamp(new Date().getTime()));
+		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xrefId, nextSequenceI, userId, userBadge, userDept, new Timestamp(new Date().getTime()));
 		
 		em.getEntityManagerFactory().getCache().evictAll();
 
@@ -267,11 +267,19 @@ public class ExecuteCutChitTransaction extends Transaction {
 		setOutput(response);
 	}
 	
-	private void insertComment(String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String xref, String seq, String userId, String badge, String dept, Timestamp dateTime) {
+	private void insertComment(String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String xref, Integer nextSequenceI, String userId, String badge, String dept, Timestamp dateTime) {
 		Comment commentRecord = new Comment();
 		CommentPK pk = new CommentPK();
+		String paddedNextSequence = nextSequenceI.toString();
+
+		// If the next sequence number is less than it needs to be padded with a leading
+		// zero to match with ERS sequence number pattern
+		if (nextSequenceI < 10) {
+			DecimalFormat df = new DecimalFormat("00");
+			paddedNextSequence = df.format(nextSequenceI);
+		}
 		pk.setXrefId(xref);
-		pk.setXrefSeq(seq);
+		pk.setXrefSeq(paddedNextSequence);
 		pk.setCreatedTime(dateTime);
 		 
 		commentRecord.setId(pk);

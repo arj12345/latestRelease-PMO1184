@@ -525,8 +525,10 @@ export default function SignatureContentCPJ_AU({
     if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
         <TextField
-          error={requiredTextFieldRed}
           key={index}
+          multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
+          rows={label.length > 42 && 2}
+          error={requiredTextFieldRed}
           inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}

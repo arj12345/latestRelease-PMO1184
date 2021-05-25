@@ -67,15 +67,16 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   const handleClickOpen = () => {
     setPreviewOn(true);
 
-    if(currentRouting==="REFIT" && !checkForRefitPrev()){
-      notify("You cannot prev ahead until REFIT has been signed (or preved if available)", WARNING);
-    }
-    else if(prevRecords.length>0 && !isCurrentRoutingInPrevs()){
+    
+    if(prevRecords.length>0 && !isCurrentRoutingInPrevs()){
       notify("You cannot prev ahead until the current routing " + currentRouting + " has been signed (or preved if available)", WARNING);
     }
     else if (kickedRecords.length === 0 && prevRecords.length === 0 && !recordToOpen) {
       notify("No Records selected to be Prev'd or Kicked.", WARNING);
     }
+    else if (checkForGoodSignAfterPrevs()) {
+      notify("There is a good signature after the point in which you are trying to prev, in order to prev, kick everything below, and do another rework to prev", WARNING);
+   }
     else if (checkForMissingPrevs()) {
        notify("For preving, must prev every signature consecutively up until the routing to open", WARNING);
     }
@@ -150,7 +151,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
             }
 
             // CAN SKIP OVER PREVS FOR LAST SEQUENCE SIGNATURES
-            if(!(record.xrefSeq === previousSeq) && consecutivePrevs>0){
+            if(!(fullListOfRecords[record].xrefSeq === previousSeq) && consecutivePrevs>0){
                 skippedRecords++;
             }
         }
@@ -161,6 +162,34 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     // }
 
     // No missing prevs
+    return false;
+
+  }
+
+  const checkForGoodSignAfterPrevs = () =>{
+    let record; 
+    let prevRecord;
+
+    let foundPrev = false;
+    for (record in fullListOfRecords) {
+        if(foundPrev === false){
+          for(prevRecord in prevRecords){
+            if(fullListOfRecords[record].key === prevRecords[prevRecord].key){
+                foundPrev=true;
+                break;
+            }
+          }
+        }
+        if(foundPrev === true){
+          console.log("FOUND!!")
+          console.log(fullListOfRecords[record].signType)
+            if(!(fullListOfRecords[record].xrefSeq === previousSeq) && (fullListOfRecords[record].signType === "S" || fullListOfRecords[record].signType === "P")){ //if record is a good sign from this sequence
+              return true;
+            }
+        }
+    }
+
+    // No Good Signatures After Prevs
     return false;
 
   }

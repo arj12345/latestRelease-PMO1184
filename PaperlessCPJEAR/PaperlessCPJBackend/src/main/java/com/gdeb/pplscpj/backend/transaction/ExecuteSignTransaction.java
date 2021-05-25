@@ -405,7 +405,7 @@ public class ExecuteSignTransaction extends Transaction {
 								for(SignatureOqe oqe : resultListOqe){
 									if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("FINAL_LAYER")) {
 										String finalLayer = oqe.getValue();
-										if(finalLayer!=null && finalLayer.equals("Yes")){
+										if(finalLayer!=null && finalLayer.equals("YES")){
 											finalLayerAnswer = "Y";
 										}
 									}

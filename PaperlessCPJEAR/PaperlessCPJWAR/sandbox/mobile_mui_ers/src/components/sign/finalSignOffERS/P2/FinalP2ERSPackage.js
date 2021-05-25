@@ -282,7 +282,7 @@ export default class FinalP2ERSPackage {
       const tackSignatures = this.allCPJSignatures.filter(
         s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_TACK)
       );
-      fillerMaterial1 = tackSignatures[0].fillers[0] ? tackSignatures[0].fillers[0].fillerMic : "";
+      fillerMaterial1 = tackSignatures[0] && (tackSignatures[0].fillers[0] ? tackSignatures[0].fillers[0].fillerMic : "")
     }
 
     console.log("Filler Material 1: " + fillerMaterial1)

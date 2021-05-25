@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertP2Routing2ERS } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
@@ -112,7 +112,6 @@ function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedur
     }
     //if selectedOnly check the values that indication selection
     //if not selected will be undefined and the check will procede
-    debugger
     if (selectedOnly === false) {
       if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
         weldProcedureCheck1 = true
@@ -275,7 +274,6 @@ export default class SignCPJJoint {
 
     }
 
-    debugger
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
       validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, true, undefined, this.errorMessages)
     }
@@ -702,7 +700,7 @@ export default class SignCPJJoint {
             console.log(e);
           });
       } else {
-        this.errorMessages.current.push("No Weld Procedures to validate Insert Material Type and Insert Size. Check to see if one was selected (ACT = 'S' or 'M')")
+        this.errorMessages.current.push("No Weld Procedures to validate Consumable Insert Material Type and Insert Size. Check to see if one was selected (ACT = 'S' or 'M')")
         if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
           this.setOpenOverride(true)
         }
@@ -737,9 +735,9 @@ export default class SignCPJJoint {
       //Finally execute the regular sign service if all validation has passed.
       //this.executeSignValidated();
     } else {
-      this.errorMessages.current.push(`Insert Material Type ${listOfInvalidEntries} entered is invalid`);
+      this.errorMessages.current.push(`Consumable Insert Material Type ${listOfInvalidEntries} entered is invalid`);
       const distinctMaterialInsertTypes = getDistinctList(validConsumableInserts)
-      this.errorMessages.current.push(`Valid Insert Material Types: ${distinctMaterialInsertTypes.toString()}`);
+      this.errorMessages.current.push(`Valid Consumable Insert Material Types: ${distinctMaterialInsertTypes.toString()}`);
     }
   }
 
@@ -771,12 +769,12 @@ export default class SignCPJJoint {
       //this.executeSignValidated();
     } else {
       if (listOfInvalidEntries.toString() === "NaN") { //If user entered in Not a Number then tell them
-        this.errorMessages.current.push(`Insert Size must be in decimal format.  ( e.g. 0.1234)`);
+        this.errorMessages.current.push(`Consumable Insert Size must be in decimal format.  ( e.g. 0.1234)`);
       } else {
-        this.errorMessages.current.push(`Insert Size ${listOfInvalidEntries} entered is invalid`);
+        this.errorMessages.current.push(`Consumable Insert Size ${listOfInvalidEntries} entered is invalid`);
       }
       const distinctInsertSizes = getDistinctList(validInsertSizes)
-      this.errorMessages.current.push(`Valid Insert Sizes: ${distinctInsertSizes.toString()}`);
+      this.errorMessages.current.push(`Consumable Valid Insert Sizes: ${distinctInsertSizes.toString()}`);
     }
   }
 

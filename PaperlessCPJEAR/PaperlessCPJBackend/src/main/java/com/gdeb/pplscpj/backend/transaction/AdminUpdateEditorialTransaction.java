@@ -402,8 +402,26 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 				}
 			}
 		}
+		 //Special Scenario for WELD INT OR FINAL P2 Routing.  We Still need to get the Signature OQE records for the last good signature.
+		//  If one of the OQE records is FINAL_LAYER = YES then we go to FINAL NDT.  Else if there is no FINAL LAYER OQE record then the condition should 
+		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by the state transition table.
+		else if(routingType.equalsIgnoreCase("WELD INT OR FINAL")) {
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			oqeQuery.setParameter("arg1", id);
+			
+			conditionName = "FINAL_LAYER_NO"; //Default
+			
+			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			
+			for(SignatureOqe oqe : resultListOqe) {
+				if(oqe.getId().getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating that it can only be YES.
+					conditionName = "FINAL_LAYER_YES";
+				}
+			}
+		}
 		
-		if(conditionValue.equals("Yes")) {
+		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")) {
+			System.out.println("Special Scenario Conditions: " + conditionName);
 			return conditionName;
 		}
 		else {

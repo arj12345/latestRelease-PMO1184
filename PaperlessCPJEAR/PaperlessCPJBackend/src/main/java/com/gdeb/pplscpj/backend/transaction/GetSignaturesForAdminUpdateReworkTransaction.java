@@ -263,6 +263,11 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			// do this for the first in the list
 			RoutingSignature routing = routingList.get(i);
 			
+			if(routingList.size()==1) { //If there is only 1 in the list, just add it and continue (without this it was getting skipped over)
+				filteredList.add(routingList.get(0));
+				continue;
+			}
+			
 			if(i == 0) {
 				previousRouting = routingList.get(0);
 				continue;

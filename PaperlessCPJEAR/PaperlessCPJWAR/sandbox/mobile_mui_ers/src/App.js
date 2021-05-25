@@ -439,6 +439,11 @@ class App extends React.Component {
 
   getXREFExtraDetails(xref) {
 
+    this.setState({ extraDetails: null });
+    this.setState({ isJointButtWeld: false });
+    this.setState({ dxcNextJob: null });
+    this.setState({ dxcCPJStatus: null });
+
     const url = EBDT_BASE + "/rest/ersso/info/" + xref;
 
     axios

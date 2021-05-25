@@ -4,7 +4,7 @@ import TextField from "@material-ui/core/TextField";
 import { Typography } from '@material-ui/core';
 import React from "react";
 import DetailedOQEInformation from "./DetailedOQEInformation";
-import MenuListSelection from "./MenuListSelection";
+import SmartMenuListSelection from "./SmartMenuListSelection";
 import { P2_FIT_SHIP_WELD_OQE, P2_FIT_SHOP_WELD_OQE, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE } from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
@@ -27,11 +27,11 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const checkForDefaults = (id) =>{
-  if(id === "5X_VT_PERF_MEMBER1" || id === "5X_VT_PERF_MEMBER2" || id === "NEW_MATERIAL_MEMBER1" || id === "NEW_MATERIAL_MEMBER2"){
+const checkForDefaults = (id) => {
+  if (id === "5X_VT_PERF_MEMBER1" || id === "5X_VT_PERF_MEMBER2" || id === "NEW_MATERIAL_MEMBER1" || id === "NEW_MATERIAL_MEMBER2") {
     return "NA"
   }
-  else{
+  else {
     return ""
   }
 }
@@ -59,11 +59,18 @@ export default function SignDropDownInput({
 
   const updatedTitle = (oqeRequired === "Y") ? title + " *" : title;
 
+  //Below anchor open values used to pass to SmartMenuListSelection in order to open Dropdown list when user clicks anywhwere on TextField area.
+  const [anchorEl, setAnchorEl] = React.useState(null);
+  const open = Boolean(anchorEl);
+
   React.useEffect(() => {
     //Check previousOQEValue for special case SHIP JOINT, if so show the FRAME OQE
     previousOQEValue === P2_FIT_SHIP_WELD_OQE && setHideSpecialOQECases([""])
   }, []);
 
+  const openSmartMenuListItems = () => {
+    setAnchorEl(document.getElementById(id))
+  }
 
   const handleChange = event => {
     const { value } = event.target;
@@ -90,66 +97,75 @@ export default function SignDropDownInput({
   return (
     <div>
       {updatedTitle.length < 30 ? (
-      <Paper component="form" className={classes.root}>
-        <TextField
-          error={requiredTextFieldRed}
-          disabled={disableTextField}
-          variant="outlined"
-          inputProps={{style: { textTransform: "uppercase" }, maxLength: maxCharacters }}
-          margin="dense"
-          id={id}
-          name={id}
-          label={updatedTitle}
-          fullWidth
-          onChange={handleChange}
-          value={fieldValue}
-          // defaultValue={previousOQEValue}
-          multiline
-          rows={textFieldRows}
-        />
-        <MenuListSelection
-          dropdownList={dropdownList}
-          setTextfieldValue={setTextfieldValue}
-        />
-        <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />
-      </Paper>
-      ) : 
-      <div>
-      {requiredTextFieldRed === true ? (
-      <Typography
-      color="error"
-      >
-        {updatedTitle}
-      </Typography>
-      ) : 
-      <Typography>
-        {updatedTitle}
-      </Typography>
-      }
-      <Paper component="form" className={classes.root}>
-        <TextField
-          error={requiredTextFieldRed}
-          disabled={disableTextField}
-          variant="outlined"
-          inputProps={{style: { textTransform: "uppercase" }, maxLength: maxCharacters }}
-          margin="dense"
-          id={id}
-          name={id}
-          //label=""
-          fullWidth
-          onChange={handleChange}
-          value={fieldValue}
-          // defaultValue={previousOQEValue}
-          multiline
-          rows={textFieldRows}
-        />
-        <MenuListSelection
-          dropdownList={dropdownList}
-          setTextfieldValue={setTextfieldValue}
-        />
-        <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />
-      </Paper>
-      </div>
+        <Paper component="form" className={classes.root}>
+          <TextField
+            error={requiredTextFieldRed}
+            disabled={disableTextField}
+            variant="outlined"
+            inputProps={{ style: { textTransform: "uppercase" }, maxLength: maxCharacters }}
+            margin="dense"
+            id={id}
+            name={id}
+            label={updatedTitle}
+            fullWidth
+            onChange={handleChange}
+            onClick={openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield
+            value={fieldValue}
+            multiline
+            rows={textFieldRows}
+          />
+          <SmartMenuListSelection
+            id={id}
+            anchorEl={anchorEl}
+            setAnchorEl={setAnchorEl}
+            open={open}
+            dropdownList={dropdownList}
+            setTextfieldValue={setTextfieldValue}
+          />
+          <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />
+        </Paper>
+      ) :
+        <div>
+          {requiredTextFieldRed === true ? (
+            <Typography
+              color="error"
+            >
+              {updatedTitle}
+            </Typography>
+          ) :
+            <Typography>
+              {updatedTitle}
+            </Typography>
+          }
+          <Paper component="form" className={classes.root}>
+            <TextField
+              error={requiredTextFieldRed}
+              disabled={disableTextField}
+              variant="outlined"
+              inputProps={{ style: { textTransform: "uppercase" }, maxLength: maxCharacters }}
+              margin="dense"
+              id={id}
+              name={id}
+              //label=""
+              fullWidth
+              onChange={handleChange}
+              onClick={openSmartMenuListItems} //Used to open up dropdown menu when user clicks anywhere in textfield
+              value={fieldValue}
+              // defaultValue={previousOQEValue}
+              multiline
+              rows={textFieldRows}
+            />
+            <SmartMenuListSelection
+              id={id}
+              anchorEl={anchorEl}
+              setAnchorEl={setAnchorEl}
+              open={open}
+              dropdownList={dropdownList}
+              setTextfieldValue={setTextfieldValue}
+            />
+            <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />
+          </Paper>
+        </div>
       }
     </div>
   );

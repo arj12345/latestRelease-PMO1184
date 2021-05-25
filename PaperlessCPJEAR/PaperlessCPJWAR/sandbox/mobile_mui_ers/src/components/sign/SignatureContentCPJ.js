@@ -26,9 +26,24 @@ import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import CustomButton from "../customShared/CustomButton";
-import { EBDT_BASE, MOBILE_ERS_BASE, P2_FIT_SHIP_WELD_OQE, P2_FIT_SHOP_WELD_OQE, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
+import {
+  EBDT_BASE,
+  MOBILE_ERS_BASE,
+  P2_WELDINT_OR_FINAL,
+  P2_ROOT_NDT,
+  P2_TACK,
+  P2_GRADE_A,
+  KICK_TO_GRADE_A,
+  KICK_TO_WELD_ROOT,
+  DO_NOT_CLEAR,
+  P2_FIT_SHIP_WELD_OQE,
+  P2_FIT_SHOP_WELD_OQE,
+  P2_FIT_FRAME_COMP_LVL_CLOCK_OQE,
+  CREDS_LOCAL,
+  CREDS_ERS
+} from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
-import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
+import { hideOQEs, passSpecialCaseCheck, checkForUnderWeldedKickReasons } from "../helpers/cpjOQEValidator";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -121,12 +136,6 @@ const useStyles = makeStyles(theme => ({
     "&$cssFocused": { color: "#ff0000 !important" }
   },
 }));
-
-//Below Constants are used keep names consitent within this component to reduce errors on check.  Used primarily for P2 Special Regular Kick scenarios.
-const WELD_INT_FINAL = "WELD INT OR FINAL";
-const GRADE_A = "GRADE A";
-const KICK_TO_GRADE_A = "KICK_TO_GRADE_A";  //Special condition field for P2 TACK routing only where we state transition to GRADE A if valid. Must match condition in State Transition table.
-const DO_NOT_CLEAR = "DO_NOT_CLEAR";        //Special condition field for P2 WELD INT OR FINAL routing where a kick signature is created but we leave the kicked signatures alone. Must match with value on executeSign service code.
 
 export default function SignatureContentCPJ({
   userInfo,
@@ -477,8 +486,10 @@ export default function SignatureContentCPJ({
     if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
         <TextField
-          error={requiredTextFieldRed}
           key={index}
+          multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
+          rows={label.length > 42 && 2}
+          error={requiredTextFieldRed}
           inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
@@ -584,7 +595,7 @@ export default function SignatureContentCPJ({
 
     const validGradeASign = cpjSignatures.filter(
       s =>
-        s.routingType === GRADE_A &&
+        s.routingType === P2_GRADE_A &&
         (s.signType === "S" || s.signType === "P") &&
         s.kicked !== "K"
     );
@@ -609,15 +620,15 @@ export default function SignatureContentCPJ({
 
   const executeSign = () => {
     if (signatureType === "SAT" || signatureType === "Partial") {
-      if (currentRouting === WELD_INT_FINAL) {
+      if (currentRouting === P2_WELDINT_OR_FINAL) {
         executeWeldSign();
       } else {
         executeRegularSign();
       }
     } else if (signatureType === "Kick") {    //Special P2 Kick scenarios need to be handled differently.  
-      if (currentRouting === WELD_INT_FINAL) {
+      if (currentRouting === P2_WELDINT_OR_FINAL) {
         executeKickSign(DO_NOT_CLEAR);
-      } else if (currentRouting === "TACK" && gradeARequired()) {
+      } else if (currentRouting === P2_TACK && gradeARequired()) {
         executeKickSign(KICK_TO_GRADE_A);
       } else {
         executeKickSign();
@@ -672,10 +683,10 @@ export default function SignatureContentCPJ({
             ? document.getElementById(oqe.oqe).value
             : "";
 
-           value && (value = value.toUpperCase())  //If value is valid then uppercase it
+          value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases)  && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || value.trim().length === 0) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
@@ -685,13 +696,13 @@ export default function SignatureContentCPJ({
         }
 
         //Empty OQE Check for fillers if not butt weld
-        if(name === "FILLERS_COLLECTION" && !isJointButtWeld && fillersCollection.length > 0 &&
+        if (name === "FILLERS_COLLECTION" && !isJointButtWeld && fillersCollection.length > 0 &&
           !(fillersCollection[0].FillerMic &&
             fillersCollection[0].FillerMatType &&
-            fillersCollection[0].FillerMatSize)){
-              errorMessages.current.push("The first set of Filler MIC, Filler Material Type, and Filler Material Size are required fields. They must be filled out.")
+            fillersCollection[0].FillerMatSize)) {
+          errorMessages.current.push("The first set of Filler MIC, Filler Material Type, and Filler Material Size are required fields. They must be filled out.")
         }
-        else if(name === "FILLERS_COLLECTION" && !isJointButtWeld && fillersCollection.length === 0){
+        else if (name === "FILLERS_COLLECTION" && !isJointButtWeld && fillersCollection.length === 0) {
           errorMessages.current.push("At least one set of Filler MIC, Filler Material Type, and Filler Material Size must be filled out. They cannot be left blank. Add a filler layer to enter this oqe.")
         }
 
@@ -723,7 +734,7 @@ export default function SignatureContentCPJ({
             let fillerMatType = filler.FillerMatType
             let fillerMic = filler.FillerMic
 
-            if(fillerMatSize && fillerMatType && fillerMic){
+            if (fillerMatSize && fillerMatType && fillerMic) {
               const fillerOqeRecord = {
                 id: {
                   counter: filler.Counter,
@@ -736,24 +747,24 @@ export default function SignatureContentCPJ({
 
               cpjSignFillerData.push(fillerOqeRecord);
             }
-            else{
-              if(errorShown === false){  
-                if(filler.Counter == 1 && isJointButtWeld){ //for cases where joint is not butt weld, size,type,and mic are required fields, we dont need to check on them again
+            else {
+              if (errorShown === false) {
+                if (filler.Counter == 1 && isJointButtWeld) { //for cases where joint is not butt weld, size,type,and mic are required fields, we dont need to check on them again
                   let missingCount = checkForMissingFillerValues(filler)
 
-                  if(missingCount>0 && missingCount != 3){//if it is the first layer and all 3 values are blank, it can pass as long as they arent required oqe (handled in earlier check)
+                  if (missingCount > 0 && missingCount != 3) {//if it is the first layer and all 3 values are blank, it can pass as long as they arent required oqe (handled in earlier check)
                     errorMessages.current.push("For the first filler layer, Filler MIC, Filler Material Type, and Filler Material Size must all be filled out or all be left blank.")
                   }
                 }
-                else if(filler.Counter != 1){
+                else if (filler.Counter != 1) {
                   errorShown = true
                   errorMessages.current.push("For every filler layer added, Filler MIC, Filler Material Type, and Filler Material Size must be filled out. They cannot be left blank. Fill out each field or remove the filler layer.")
                 }
               }
             }
-            
+
           }
-        } else{
+        } else {
           const oqeRecord = {
             id: {
               name: name,
@@ -769,7 +780,7 @@ export default function SignatureContentCPJ({
     });
 
     // If we are on WELD INT OR FINAL, we need to add the weld layer to the oqes
-    if (currentRouting === WELD_INT_FINAL) {
+    if (currentRouting === P2_WELDINT_OR_FINAL) {
       const weldLayerOqeRecord = {
         id: {
           name: "WELD_LAYER",
@@ -882,10 +893,10 @@ export default function SignatureContentCPJ({
             signDetails = "Refit New Material"
           }
         }
-        if(newMaterialMemb1 === "NA"){
+        if (newMaterialMemb1 === "NA") {
           errorMessages.current.push("If the joint was previously tacked or welded you must answer if new material for member 1")
         }
-        if(newMaterialMemb2 === "NA"){
+        if (newMaterialMemb2 === "NA") {
           errorMessages.current.push("If the joint was previously tacked or welded you must answer if new material for member 2")
         }
       }
@@ -935,7 +946,7 @@ export default function SignatureContentCPJ({
     setJoint(joint);
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
-    if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === WELD_INT_FINAL) {
+    if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
 
       console.log(cpjSignFillerData)
 
@@ -944,12 +955,12 @@ export default function SignatureContentCPJ({
       //TEST CASE
       //MIC # GN160001-XX
       //material MDSGX or TESTSPECS
-      if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === WELD_INT_FINAL) {
+      if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === P2_WELDINT_OR_FINAL) {
         let oqe;
         let micNumber;
         let materialType;
 
-        if (currentRouting === WELD_INT_FINAL) {
+        if (currentRouting === P2_WELDINT_OR_FINAL) {
           for (oqe of cpjSignOQEData) {
             if (oqe.id.name === "FILLER_MIC") {
               if (oqe.value.trim().length > 0) {
@@ -985,7 +996,7 @@ export default function SignatureContentCPJ({
         if (micNumber && materialType) {
           micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
         }
-        else if (currentRouting === WELD_INT_FINAL) {
+        else if (currentRouting === P2_WELDINT_OR_FINAL) {
           verifyWeldQuals(userInfo, cpjSignOQEData, joint);
         } else if (currentRouting === "FIT") {
           console.log("Mic Number and/or material type left empty")
@@ -1076,17 +1087,17 @@ export default function SignatureContentCPJ({
     }
   };
 
-  const checkForMissingFillerValues = (filler) =>{
+  const checkForMissingFillerValues = (filler) => {
 
     let missingCount = 0
 
-    if(!filler.FillerMatSize){
+    if (!filler.FillerMatSize) {
       missingCount++
     }
-    if(!filler.FillerMatType){
+    if (!filler.FillerMatType) {
       missingCount++
     }
-    if(!filler.FillerMic){
+    if (!filler.FillerMic) {
       missingCount++
     }
 
@@ -1179,9 +1190,9 @@ export default function SignatureContentCPJ({
     console.log("WELD PROCS ARRAY")
     console.log(weldProcsArray)
 
-    if(weldProcsArray.length>0){
+    if (weldProcsArray.length > 0) {
 
-      const isQualifiedArray =  weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
+      const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 
       Promise.all(isQualifiedArray).then(
         isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
@@ -1190,23 +1201,23 @@ export default function SignatureContentCPJ({
       )
 
     }
-    else{
+    else {
       errorMessages.current.push("There are no valid weld procedures, please manually add a weld procedure to continue.")
       joint.executeSign()
     }
 
   }
 
-  const checkForNoProc = (weldProc) =>{
+  const checkForNoProc = (weldProc) => {
     let welderTechSheet
 
-    if(weldProc.wp_tech_sht){
+    if (weldProc.wp_tech_sht) {
       welderTechSheet = weldProc.wp_tech_sht.trim()
 
-      if(welderTechSheet != "NO PROC"){
+      if (welderTechSheet != "NO PROC") {
         return true
       }
-      else{
+      else {
         return false
       }
     }
@@ -1306,7 +1317,7 @@ export default function SignatureContentCPJ({
           ) {
             if (currentRouting === "FIT") {
               joint.executeSign();
-            } else if (currentRouting === WELD_INT_FINAL) {
+            } else if (currentRouting === P2_WELDINT_OR_FINAL) {
               verifyWeldQuals(userInfo, cpjSignOQEData, joint);
             }
           } else {
@@ -1320,7 +1331,7 @@ export default function SignatureContentCPJ({
             );
             if (currentRouting === "FIT") {
               joint.executeSign();
-            } else if (currentRouting === WELD_INT_FINAL) {
+            } else if (currentRouting === P2_WELDINT_OR_FINAL) {
               verifyWeldQuals(userInfo, cpjSignOQEData, joint);
             }
           }
@@ -1331,7 +1342,7 @@ export default function SignatureContentCPJ({
           );
           if (currentRouting === "FIT") {
             joint.executeSign();
-          } else if (currentRouting === WELD_INT_FINAL) {
+          } else if (currentRouting === P2_WELDINT_OR_FINAL) {
             verifyWeldQuals(userInfo, cpjSignOQEData, joint);
           }
         }
@@ -1358,11 +1369,11 @@ export default function SignatureContentCPJ({
     welderTechSheet = weldProc.wp_tech_sht
     techSheetRev = weldProc.wp_revision
 
-    if(welderTechSheet){
+    if (welderTechSheet) {
       welderTechSheet = welderTechSheet.trim()
     }
 
-    if(techSheetRev){
+    if (techSheetRev) {
       techSheetRev = techSheetRev.trim()
     }
 
@@ -1495,7 +1506,7 @@ export default function SignatureContentCPJ({
     let signDetails = "Regular"
 
     // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
-    if (currentRouting === WELD_INT_FINAL) {
+    if (currentRouting === P2_WELDINT_OR_FINAL) {
       const weldLayerOqeRecord = {
         id: {
           name: "WELD_LAYER",
@@ -1568,6 +1579,12 @@ export default function SignatureContentCPJ({
       }
     });
 
+    //If on ROOT NDT and one of selected kick reasons is under welded (20,21,22)  We need to force special condition state transition to WELD ROOT
+    //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what selected KICK Reasons are
+    if (currentRouting === P2_ROOT_NDT && checkForUnderWeldedKickReasons(cpjSignOQEData)) {  
+      specialCondition = KICK_TO_WELD_ROOT;
+    } 
+
     console.log(
       `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
     );
@@ -1613,7 +1630,7 @@ export default function SignatureContentCPJ({
   };
 
   const checkForWeldIntOrFinal = () => {
-    if (currentRouting === WELD_INT_FINAL) {
+    if (currentRouting === P2_WELDINT_OR_FINAL) {
       return (
         <Typography variant="body1" className={classes.signHeader}>
           {"CURRENT WELD LAYER: " + currentWeldLayer}

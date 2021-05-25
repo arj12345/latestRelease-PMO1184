@@ -38,6 +38,13 @@ export const P2_ROOT_UNSAT_CORRECTED = "ROOT UNSAT CORRECTED"  //Formerly REMOVE
 export const P2_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
 
+
+//Below Constants are used keep names consitent within this component to reduce errors on check.  Used primarily for P2 Special Regular Kick scenarios.
+export const KICK_TO_GRADE_A = "KICK_TO_GRADE_A";  //Special condition field for P2 TACK routing only where we state transition to GRADE A if valid. Must match condition in State Transition table.
+export const KICK_TO_WELD_ROOT = "KICK_TO_WELD_ROOT";  //Special condition field for P2 ROOT NDT routing only where if one of the selected kick reasons is 20, 21, or 22 then we transition to WELD ROOT.
+export const DO_NOT_CLEAR = "DO_NOT_CLEAR";        //Special condition field for P2 WELD INT OR FINAL routing where a kick signature is created but we leave the kicked signatures alone. Must match with value on executeSign service code.
+
+
 //P2 Special OQE checks 
 export const P2_FIT_SHIP_SHOP = "SHIP_SHOP";
 export const P2_FIT_SHIP_WELD_OQE = "SHIP JOINT";

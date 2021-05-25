@@ -32,6 +32,9 @@ const SignContentManager = ({
   dxcNextJob,
   dxcCPJStatus
 }) => {
+
+  console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
+
   const findPendingSigns = () => {
     // console.log("Current Routing: " + currentRoutingCPJ)
 

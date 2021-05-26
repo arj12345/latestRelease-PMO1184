@@ -96,7 +96,7 @@ const AdminUpdateActions = ({
     if (rowData.signType === "S" || rowData.signType === "P") {
       menuItems.push(<Button onClick={handleChange} variant="contained" color="primary" size="medium" label={KICK_VALUE} value={KICK_VALUE} style={{marginTop: "15px", minWidth: "100px"}}>KICK</Button>);
     } else if (rowData.signType === "K") {
-      menuItems.push(<Button onClick={handleChange} variant="contained" color="primary" size="medium" label={PREV_VALUE} value={PREV_VALUE} style={{marginTop: "15px", minWidth: "100px"}}>PREV</Button>);
+      menuItems.push(<Button onClick={handleChange} variant="contained" color="secondary" size="medium" label={PREV_VALUE} value={PREV_VALUE} style={{marginTop: "15px", minWidth: "100px"}}>PREV</Button>);
     }
 
     return menuItems;

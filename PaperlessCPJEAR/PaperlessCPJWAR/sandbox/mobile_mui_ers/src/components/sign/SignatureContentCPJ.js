@@ -179,6 +179,7 @@ export default function SignatureContentCPJ({
   const warningMessages = React.useRef([])
   const [openOverride, setOpenOverride] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
+  const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
 
   const [hideOQEsList, setHideOQEsList] = React.useState(
@@ -443,8 +444,8 @@ export default function SignatureContentCPJ({
     //06 - Other are hard coded predefined dropdown options for CPJ regular kicks.  Only show comments if this is true.
     if (!checkForKickReasonOther.includes("06") && !checkForKickReasonOther.includes("Other")) {
 
-      if(checkForKickReasonOther.includes("20") || checkForKickReasonOther.includes("21")){
-        if(currentRouting === P2_ROOT_NDT){
+      if (checkForKickReasonOther.includes("20") || checkForKickReasonOther.includes("21")) {
+        if (currentRouting === P2_ROOT_NDT) {
           notify(`Under Welded Kick Reason selected.  Next Routing will be WELD ROOT`)
         }
       }
@@ -627,6 +628,7 @@ export default function SignatureContentCPJ({
   };
 
   const executeSign = () => {
+    setDisableButton(true)
     if (signatureType === "SAT" || signatureType === "Partial") {
       if (currentRouting === P2_WELDINT_OR_FINAL) {
         executeWeldSign();
@@ -1589,9 +1591,9 @@ export default function SignatureContentCPJ({
 
     //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
     //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons. 
-    if (currentRouting === P2_ROOT_NDT && checkForUnderWeldedKickReasons(cpjSignOQEData)) {  
+    if (currentRouting === P2_ROOT_NDT && checkForUnderWeldedKickReasons(cpjSignOQEData)) {
       specialCondition = KICK_TO_WELD_ROOT;
-    } 
+    }
 
     console.log(
       `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
@@ -1690,7 +1692,7 @@ export default function SignatureContentCPJ({
     <div className={classes.root}>
       <AppBar className={classes.appBar}>
         <Toolbar>
-          <Button className={classes.signButton} onClick={executeSign}>
+          <Button className={classes.signButton} onClick={executeSign} disabled={disableButton}>
             <EditOutlinedIcon /> EXECUTE SIGN
           </Button>
           <Tooltip title="Hide">
@@ -1733,7 +1735,7 @@ export default function SignatureContentCPJ({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} />) : null}
     </div>
   );
 }

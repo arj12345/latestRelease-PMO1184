@@ -174,6 +174,7 @@ export default function SignatureContentCPJ_AU({
   const warningMessages = React.useRef([])
   const [openOverride, setOpenOverride] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
+  const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
 
   const [hideOQEsList, setHideOQEsList] = React.useState(
@@ -637,6 +638,7 @@ export default function SignatureContentCPJ_AU({
   };
 
   const executeSign = () => {
+    setDisableButton(true)
     if (signatureType === "SAT") {
       if (currentRouting === P2_WELDINT_OR_FINAL) {
         executeWeldSign();
@@ -1495,7 +1497,7 @@ export default function SignatureContentCPJ_AU({
     <div className={classes.root}>
       <AppBar className={classes.appBar}>
         <Toolbar>
-          <Button className={classes.signButton} onClick={executeSign}>
+          <Button className={classes.signButton} onClick={executeSign} disabled = {disableButton}>
             <EditOutlinedIcon /> EXECUTE SIGN
           </Button>
           <Tooltip title="Hide">
@@ -1543,7 +1545,7 @@ export default function SignatureContentCPJ_AU({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton}/>) : null}
     </div>
   );
 }

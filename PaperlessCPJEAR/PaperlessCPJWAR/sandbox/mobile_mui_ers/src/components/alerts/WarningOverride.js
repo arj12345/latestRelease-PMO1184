@@ -66,7 +66,7 @@ function removeMessages(warningMessages, errorMessages) {
 
 
 
-export default function WarningOverride({ errorMessages, warningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint }) {
+export default function WarningOverride({ errorMessages, warningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint, setDisableButton }) {
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
@@ -82,6 +82,7 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
         removeMessages(warningMessages, errorMessages)
         setSuperuserStop(false)
         setContinueWithErrors(false)
+        setDisableButton(false)
         setOpenOverride(false)
     }
 

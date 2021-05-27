@@ -1,12 +1,12 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
-import {convertP2Routing2ERS} from "../helpers/cpjUtils";
+import { convertP2Routing2ERS } from "../helpers/cpjUtils";
 
 const displaySuccessfulResults = response => {
-  console.log("Code: " + response.status);
-  console.log("Status: " + response.statusText);
-  console.log(response.data);
+  console.dir("Code: " + response.status);
+  console.dir("Status: " + response.statusText);
+  console.dir(response.data);
 };
 
 const displayErrors = error => {
@@ -61,8 +61,7 @@ const getFillersFormattedList = fillers => {
 };
 
 const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, jointNumber, hull) => {
-  console.log(userID + " Badge:" + userBadge);
-
+  // console.log(userID + " Badge:" + userBadge);
   // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
   return {
     processType: "P2",
@@ -128,15 +127,31 @@ const initPrevAndKickRecordsPayload = (
 };
 
 const getCPJStatusNextJob = (kickedRecords) => {
-  let cpjNJ = "";
+  let cpjStatusAndNextJob = "";
   if (kickedRecords.length > 0) {
     kickedRecords.slice(0, 1).map((kickRecord) => {
-      cpjNJ = kickRecord[0].record.routingTypeRaw;
+      cpjStatusAndNextJob = kickRecord[0].record.routingTypeRaw;
     });
   }
 
-  return cpjNJ;
+  return cpjStatusAndNextJob;
 }
+
+//If there are zero pending kick records then call getCurrentRouting Service to get correct current Routing
+const getCurrentRouting = async (xref, xrefSequence, cpjStatusNextJob, kickedRecords) => {
+
+  console.log("Step 2 AUE: Get Current Routing CPJ function call.")
+
+  let currentCPJRouting = cpjStatusNextJob;
+
+  if (kickedRecords.length === 0) {
+    const response = await axios.get(`${EBDT_BASE}${MOBILE_ERS_BASE}/getCurrentRouting/${xref}/${xrefSequence}`, CREDS_LOCAL);
+    currentCPJRouting = await response.data.data[0].routingType;
+  }
+
+  return currentCPJRouting;
+
+};
 
 export default class AdminUpdateSignAllJoints {
   constructor(
@@ -176,49 +191,66 @@ export default class AdminUpdateSignAllJoints {
     this.dxcNextJob = dxcNextJob;
     this.dxcCPJStatus = dxcCPJStatus;
   }
-  executeSign() {
-    console.log("***** BEGIN AU Editorial Execution  *******")
-    console.log(`CPJ Status and NextJob set to: ${this.cpjStatusNextJob}`)
-    console.log("Step 1 AUE: Set ERS CPJ Status and NextJob")
 
-    let cpjStatus = convertP2Routing2ERS(this.cpjStatusNextJob);
-    let nextJob = convertP2Routing2ERS(this.cpjStatusNextJob);
+  cleanup() {
+    this.handleClose();
+    this.handleSubmit(this.xref);
+    this.setLoadingAction(false);
+  }
 
-    if(this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob){
-      //NO CHANGES TO CPJ STATUS OR NEXTJOB, SKIP THE /routing service
-      console.log("SKIPPING SERVICE")
-      this.executeCPJEditorialService()
+  setERS_CPJStatusAndNextJob_DXCS(response) {
+
+    console.log(`Pending Kick Records Length: ${this.kickedRecords.length} - CPJ Status and NextJob: ${this.cpjStatusNextJob}`)
+
+    // const statusNextJob2ERS = this.kickedRecords.length > 0 ? this.cpjStatusNextJob :getCurrentRouting(this.xref, this.xrefSequence);
+    getCurrentRouting(this.xref, this.xrefSequence, this.cpjStatusNextJob, this.kickedRecords).then(statusNextJob2ERS => {
+
+      console.log("Step 3 AUE: Set ERS CPJ Status and NextJob")
+      console.log("Get Current Routing Function returned value: " + statusNextJob2ERS)
+      debugger
+
+      let cpjStatus = convertP2Routing2ERS(statusNextJob2ERS);
+      let nextJob = convertP2Routing2ERS(statusNextJob2ERS);
+
+      debugger
+
+      //Check to see if there are no changes to cpjStatus and NextJob, skip ERS service, cleanup and display notifications
+      if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
+        this.cleanup();
+        notify(response.data.message, SUCCESS);
+      }
+      else {
+        const cpjStatusNextJobPayload = {
+          xref: this.xref,
+          seq: this.xrefSequence,
+          cpj_status: cpjStatus,
+          next_job: nextJob
+        };
+
+        axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload, CREDS_ERS).then(response => {
+
+          if (response.data.status.status === "Failed") {
+            this.cleanup();
+            notify(response.data.status.description, ERROR)
+          } else {
+            this.cleanup();
+            displaySuccessfulResults(response);
+            notify(response.data.message, SUCCESS);
+          }
+        })
+      }
     }
-    else{
-      const cpjStatusNextJobPayload = {
-        xref: this.xref,
-        seq: this.xrefSequence,
-        cpj_status: cpjStatus,
-        next_job: nextJob
-      };
-
-      axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload,CREDS_ERS).then(response => {
-
-        //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
-        if (response.data.status.status === "Failed") {
-          this.handleClose();
-          this.handleSubmit(this.xref);
-          this.setLoadingAction(false);
-          notify(response.data.status.description, ERROR)
-        } else {
-          console.log(response)
-          this.executeCPJEditorialService()
-        }
-      })
-    }
+    ).catch((error) => {
+      console.log("AUE ERROR: Unable to get the current CPJ routing.")
+      this.cleanup();
+    })
 
   }
 
   //This CPJ Side service will only execute if the CPJ Status/NextJob DXC Service passed.
-  executeCPJEditorialService() {
-    // this.userID = userInfo.userid;
-    // this.userBadge = userInfo.badge;
+  executeSign() {
     // console.log(userInfo.givenname + " badgeee:" +userInfo.badge + " id:"+userInfo.userid)
+    console.log("***** BEGIN AUE Editorial Step 1: Run CPJ EB AUE Service.")
 
     const processCode = this.process.substring(0, 1).trim()
     const processDescription = this.process.substring(3, this.process.length).trim()
@@ -244,16 +276,12 @@ export default class AdminUpdateSignAllJoints {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;
 
     axios
-      .post(url, payload,CREDS_LOCAL)
+      .post(url, payload, CREDS_LOCAL)
       .then(
         response => {
           if (response.data.success) {
-            notify(response.data.message, SUCCESS);
-
-            this.handleClose();
-            this.handleSubmit(this.xref);
             displaySuccessfulResults(response);
-            this.setLoadingAction(false);
+            this.setERS_CPJStatusAndNextJob_DXCS(response);
           }
         },
         error => {
@@ -264,9 +292,7 @@ export default class AdminUpdateSignAllJoints {
           else {
             notify(error.toString(), ERROR);
           }
-          this.handleClose();
-          this.handleSubmit(this.xref);
-          this.setLoadingAction(false);
+          this.cleanup();
         }
       );
   }

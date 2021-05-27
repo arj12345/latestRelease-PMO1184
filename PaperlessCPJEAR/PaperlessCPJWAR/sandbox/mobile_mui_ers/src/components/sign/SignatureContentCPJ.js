@@ -40,7 +40,8 @@ import {
   P2_FIT_SHOP_WELD_OQE,
   P2_FIT_FRAME_COMP_LVL_CLOCK_OQE,
   CREDS_LOCAL,
-  CREDS_ERS
+  CREDS_ERS,
+  P2_FINAL_NDT
 } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 import { hideOQEs, passSpecialCaseCheck, checkForUnderWeldedKickReasons } from "../helpers/cpjOQEValidator";
@@ -441,6 +442,13 @@ export default function SignatureContentCPJ({
 
     //06 - Other are hard coded predefined dropdown options for CPJ regular kicks.  Only show comments if this is true.
     if (!checkForKickReasonOther.includes("06") && !checkForKickReasonOther.includes("Other")) {
+
+      if(checkForKickReasonOther.includes("20") || checkForKickReasonOther.includes("21")){
+        if(currentRouting === P2_ROOT_NDT){
+          notify(`Under Welded Kick Reason selected.  Next Routing will be WELD ROOT`)
+        }
+      }
+
       return null;
     }
 
@@ -1579,8 +1587,8 @@ export default function SignatureContentCPJ({
       }
     });
 
-    //If on ROOT NDT and one of selected kick reasons is under welded (20,21,22)  We need to force special condition state transition to WELD ROOT
-    //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what selected KICK Reasons are
+    //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
+    //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons. 
     if (currentRouting === P2_ROOT_NDT && checkForUnderWeldedKickReasons(cpjSignOQEData)) {  
       specialCondition = KICK_TO_WELD_ROOT;
     } 

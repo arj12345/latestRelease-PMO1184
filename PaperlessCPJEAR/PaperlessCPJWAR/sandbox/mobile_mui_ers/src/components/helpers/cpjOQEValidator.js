@@ -38,7 +38,7 @@ export const passSpecialCaseCheck = (oqe, hideSpecialOQECases) => {
   return checkPass;
 }
 
-//Function for kick and on ROOT NDT of P2.  If any of the Under Welded Kick Reasons is valid then return true
+//Function for special kick on ROOT NDT of P2.  If any of the Under Welded Kick Reasons is valid then return true
 export const checkForUnderWeldedKickReasons = (cpjSignOQEData) => {
 
   let underWeldedKickReason = false;
@@ -53,8 +53,8 @@ export const checkForUnderWeldedKickReasons = (cpjSignOQEData) => {
       
       console.log(`NAME: ${oqeRecord.id.name} VALUE: ${oqeRecord.value} CODE: ${kickReasonCode}`)
 
-      //At least one of the 3 user selected Kick Reasons was 20,21,22
-      if (kickReasonCode === "20" || kickReasonCode === "21" || kickReasonCode === "22") {
+      //At least one of the 2 user selected Kick Reasons was 20,21
+      if (kickReasonCode === "20" || kickReasonCode === "21") {
         underWeldedKickReason = true;
         console.log(`Under Welded Kick Reason was selected, go to WELD ROOT.  Reason code: ${kickReasonCode}`)
       }

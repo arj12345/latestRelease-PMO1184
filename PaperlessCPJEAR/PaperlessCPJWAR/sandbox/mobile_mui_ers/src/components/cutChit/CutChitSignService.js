@@ -423,7 +423,7 @@ export default class CutChitSignService {
       .then(response => {
 
         if (response.data.status.status === "Success") {
-          notify(response.data.status.description, SUCCESS, 10000);
+          notify(response.data.status.description, SUCCESS, 100000);
           this.handleClose();
           this.handleSubmit(this.xref);
           signSuccessResultsCPJFormatted("Final CPJ CC Step to set cpj status and nextJob", response);

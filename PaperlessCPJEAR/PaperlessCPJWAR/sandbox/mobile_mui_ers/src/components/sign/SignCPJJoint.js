@@ -431,7 +431,7 @@ export default class SignCPJJoint {
                   console.log("SKIPPED THE SERVICE CALL")
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
-                  notify("Success", SUCCESS, 10000);
+                  notify("Success", SUCCESS, 100000);
                 }
                 else {
                   this.statusNextJob_DXCS(
@@ -485,13 +485,13 @@ export default class SignCPJJoint {
           this.showResults(res);
           this.openCloseSignDrawer();
           this.handleSubmit(this.xrefId);
-          notify(res.data.status.description, SUCCESS, 10000);
+          notify(res.data.status.description, SUCCESS, 100000);
           //this.getKafkaCode()
         }
         else {
           this.openCloseSignDrawer();
           this.handleSubmit(this.xrefId);
-          notify(res.data.status.description, INFORMATION, 20000);
+          notify(res.data.status.description, INFORMATION, 200000);
         }
       })
       .catch(e => {

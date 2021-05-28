@@ -199,8 +199,13 @@ export default function SignatureContentCPJ({
     console.log("Name: " + event.target.name);
     console.log("Id: " + event.target.id);
     console.log("Value: " + event.target.value);
+
+    //If the event target value is the initial YES selection and id is empty then value needs to be set to empty string.
+    //Needed for required oqe check on this oqe datatype.
+    const valueToSet = (event.target.value === "YES" && event.target.id ==="") ? "  " : event.target.value;
+    
     const booleanSingleEntryCopy = { ...booleanSingleEntry };
-    booleanSingleEntryCopy[event.target.name] = event.target.value.toUpperCase();
+    booleanSingleEntryCopy[event.target.name] = valueToSet.toUpperCase();
     setBooleanSingleEntry(booleanSingleEntryCopy);
     // console.log(booleanSingleEntryCopy);
   };
@@ -559,13 +564,13 @@ export default function SignatureContentCPJ({
       else {
         label = oqeRecord.oqeDisplayname
       }
-
       displayOQE = (
         <SignBooleanSingleEntryHideShow
           radioButtons={["YES", "NO"]}
           id={oqeRecord.oqe}
           title={label}
           handleBSEObjects={handleBSEObjects}
+          oqeMaxSize={oqeRecord.maxLength}
           clearTextField={clearTextField}
         />
       );
@@ -697,7 +702,7 @@ export default function SignatureContentCPJ({
         }
 
         if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
-          if (value === "" || value.trim().length === 0) {
+          if (value === "" || (value && value.trim().length === 0)) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
             setSuperuserStop(true)

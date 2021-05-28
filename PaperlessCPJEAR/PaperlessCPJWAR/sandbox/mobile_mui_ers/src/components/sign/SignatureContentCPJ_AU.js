@@ -220,8 +220,13 @@ export default function SignatureContentCPJ_AU({
     console.log("Name: " + event.target.name);
     console.log("Id: " + event.target.id);
     console.log("Value: " + event.target.value);
+
+    //If the event target value is the initial YES selection and id is empty then value needs to be set to empty string.
+    //Needed for required oqe check on this oqe datatype.
+    const valueToSet = (event.target.value === "YES" && event.target.id ==="") ? "  " : event.target.value;
+
     const booleanSingleEntryCopy = { ...booleanSingleEntry };
-    booleanSingleEntryCopy[event.target.name] = event.target.value.toUpperCase();
+    booleanSingleEntryCopy[event.target.name] = valueToSet.toUpperCase();
     setBooleanSingleEntry(booleanSingleEntryCopy);
   };
 
@@ -597,6 +602,7 @@ export default function SignatureContentCPJ_AU({
           id={oqeRecord.oqe}
           title={label}
           handleBSEObjects={handleBSEObjects}
+          oqeMaxSize={oqeRecord.maxLength}
           handleBSE_AUE_PreviousValue={handleBSE_AUE_PreviousValue}
           clearTextField={clearTextField}
           previousOQEValue={previousOQEValue}

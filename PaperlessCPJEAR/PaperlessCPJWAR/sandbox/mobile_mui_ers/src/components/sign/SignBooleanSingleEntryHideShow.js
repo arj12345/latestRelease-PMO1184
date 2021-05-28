@@ -12,11 +12,13 @@ export default function SignBooleanSingleEntryHideShow({
   handleBSEObjects,
   handleBSE_AUE_PreviousValue,
   clearTextField,
+  oqeMaxSize,
   previousOQEValue,
 }) {
 
   previousOQEValue ? console.log("Name: " + previousOQEValue + " Length: " + previousOQEValue.length) : null;
 
+  const maxCharacters = oqeMaxSize ? oqeMaxSize : 25;  //Default to 25, DB value for maxLength should be set.
   //Initial show/hide state for this OQE.  Default should always be to hide.  However if this is part of 
   //  Admin Update then we could already have a previousOQE value in which case we would want to show this value.
   //  Previous OQE value can be empty string which we will check for.
@@ -35,6 +37,9 @@ export default function SignBooleanSingleEntryHideShow({
 
     if (event.target.value === "NO") {
       clearTextField(id);
+    }
+    else if (event.target.value === "YES") { //Needed default initial YES selection to handle required oqe setting for this datatype
+      handleBSEObjects(event)
     }
 
   };
@@ -67,7 +72,7 @@ export default function SignBooleanSingleEntryHideShow({
         {showTextField ? (
           <TextField
             variant="outlined"
-            inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
+            inputProps={{ style: { textTransform: "uppercase" }, maxLength: maxCharacters }}
             margin="dense"
             id={id}
             name={id}

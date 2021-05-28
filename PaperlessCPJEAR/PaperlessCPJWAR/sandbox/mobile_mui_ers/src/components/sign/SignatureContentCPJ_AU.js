@@ -1237,7 +1237,7 @@ export default function SignatureContentCPJ_AU({
     const weldProcsArray = weldProcs.filter(weldProc => checkForNoProc(weldProc))
 
     if (weldProcsArray.length > 0) {
-      const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcs, false)
+      const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcsArray, false)
       debugger
       welderQualWebService(bodyPayLoadWelder, joint)
       /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));

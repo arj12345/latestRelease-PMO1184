@@ -1250,7 +1250,7 @@ export default function SignatureContentCPJ({
     console.log(weldProcsArray)
 
     if (weldProcsArray.length > 0) {
-      const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcs, false)
+      const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcsArray, false)
       debugger
       welderQualWebService(bodyPayLoadWelder, joint)
 

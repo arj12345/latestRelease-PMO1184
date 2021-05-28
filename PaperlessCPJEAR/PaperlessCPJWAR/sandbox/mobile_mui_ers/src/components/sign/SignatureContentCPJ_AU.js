@@ -901,10 +901,10 @@ export default function SignatureContentCPJ_AU({
             signDetails = "Refit New Material"
           }
         }
-        if(newMaterialMemb1 === "NA"){
+        if (newMaterialMemb1 === "NA") {
           errorMessages.current.push("If the joint was previously tacked or welded you must answer if new material for member 1")
         }
-        if(newMaterialMemb2 === "NA"){
+        if (newMaterialMemb2 === "NA") {
           errorMessages.current.push("If the joint was previously tacked or welded you must answer if new material for member 2")
         }
       }
@@ -1183,19 +1183,70 @@ export default function SignatureContentCPJ_AU({
     }
   };
 
+  function weldQualPayloadEntry(weldqualinputlist, userInfo, weldProc) {
+    let welderBadge;
+    let welderTechSheet;
+    let techSheetRev;
+
+    welderBadge = userInfo.badge;
+
+    welderTechSheet = weldProc.wp_tech_sht
+    techSheetRev = weldProc.wp_revision
+
+    if (welderTechSheet) {
+      welderTechSheet = welderTechSheet.trim()
+    }
+
+    if (techSheetRev) {
+      techSheetRev = techSheetRev.trim()
+    }
+
+    weldqualinputlist.push(
+      {
+        welderbadge: welderBadge,
+        weldtechniquesheet: welderTechSheet,
+        weldrevision: techSheetRev,
+        ship: hull,
+        joint: jointNumber
+      })
+  }
+
+  function assembleWeldQualPayload(userInfo, weldProcs, selectedOnly) {
+    let weldqualinputlist = []
+
+    for (let i = 0; i < weldProcs.length; i++) {
+      if (selectedOnly) {
+        const selected = weldProcs[i].wp_selected
+        if (selected === "S" || selected === "M") {
+          weldQualPayloadEntry(weldqualinputlist, userInfo, weldProcs[i])
+        }
+      }
+      else {
+        weldQualPayloadEntry(weldqualinputlist, userInfo, weldProcs[i])
+      }
+    }
+    const bodyPayLoadWelder = {
+      weldqualinputlist: weldqualinputlist
+    };
+
+    return bodyPayLoadWelder
+  }
+
   const verifyWeldQualsForAllSelectableTechSheets = (userInfo, weldProcs, joint) => {
 
     const weldProcsArray = weldProcs.filter(weldProc => checkForNoProc(weldProc))
 
     if (weldProcsArray.length > 0) {
-
-      const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
+      const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcs, false)
+      debugger
+      welderQualWebService(bodyPayLoadWelder, joint)
+      /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 
       Promise.all(isQualifiedArray).then(
         isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
           () => joint.executeSign()
         )
-      )
+      )*/
 
     }
     else {
@@ -1356,7 +1407,9 @@ export default function SignatureContentCPJ_AU({
       });
   };
 
-  const checkTechSheetWelderQual = (userInfo, weldProc) => {
+
+
+  /*const checkTechSheetWelderQual = (userInfo, weldProc) => {
     let welderBadge;
     let welderTechSheet;
     let techSheetRev;
@@ -1411,7 +1464,7 @@ export default function SignatureContentCPJ_AU({
         console.log(e);
         return Promise.resolve(false)
       });
-  }
+  }*/
 
   const welderQualWebService = (payload, joint) => {
     const axios = require("axios");
@@ -1422,11 +1475,18 @@ export default function SignatureContentCPJ_AU({
       .post(url, payload, CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
-          const qualified = res.data.weldqualoutputlist[0].isqualified;
+          let anyQualified = false
+          debugger
+          for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
+            const qualified = res.data.weldqualoutputlist[i].isqualified;
+            if (qualified === true) {
+              joint.executeSign();
+              anyQualified = true
+              break
+            }
+          }
 
-          if (qualified === true) {
-            joint.executeSign();
-          } else if (qualified === false) {
+          if (anyQualified === false) {
             errorMessages.current.push(
               "The welder signing for this xref is not qualified for the recorded technique sheet"
             );
@@ -1438,7 +1498,7 @@ export default function SignatureContentCPJ_AU({
         }
       })
       .catch(e => {
-        notify(error.toString(), ERROR);
+        notify(e.toString(), ERROR);
         console.log(e);
       });
   };
@@ -1497,7 +1557,7 @@ export default function SignatureContentCPJ_AU({
     <div className={classes.root}>
       <AppBar className={classes.appBar}>
         <Toolbar>
-          <Button className={classes.signButton} onClick={executeSign} disabled = {disableButton}>
+          <Button className={classes.signButton} onClick={executeSign} disabled={disableButton}>
             <EditOutlinedIcon /> EXECUTE SIGN
           </Button>
           <Tooltip title="Hide">
@@ -1545,7 +1605,7 @@ export default function SignatureContentCPJ_AU({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton}/>) : null}
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} />) : null}
     </div>
   );
 }

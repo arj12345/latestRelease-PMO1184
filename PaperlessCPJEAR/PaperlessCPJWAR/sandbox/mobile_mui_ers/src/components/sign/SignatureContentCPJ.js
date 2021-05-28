@@ -179,6 +179,7 @@ export default function SignatureContentCPJ({
   const warningMessages = React.useRef([])
   const [openOverride, setOpenOverride] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
+  const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
 
   const [hideOQEsList, setHideOQEsList] = React.useState(
@@ -443,8 +444,8 @@ export default function SignatureContentCPJ({
     //06 - Other are hard coded predefined dropdown options for CPJ regular kicks.  Only show comments if this is true.
     if (!checkForKickReasonOther.includes("06") && !checkForKickReasonOther.includes("Other")) {
 
-      if(checkForKickReasonOther.includes("20") || checkForKickReasonOther.includes("21")){
-        if(currentRouting === P2_ROOT_NDT){
+      if (checkForKickReasonOther.includes("20") || checkForKickReasonOther.includes("21")) {
+        if (currentRouting === P2_ROOT_NDT) {
           notify(`Under Welded Kick Reason selected.  Next Routing will be WELD ROOT`)
         }
       }
@@ -627,6 +628,7 @@ export default function SignatureContentCPJ({
   };
 
   const executeSign = () => {
+    setDisableButton(true)
     if (signatureType === "SAT" || signatureType === "Partial") {
       if (currentRouting === P2_WELDINT_OR_FINAL) {
         executeWeldSign();
@@ -1188,6 +1190,55 @@ export default function SignatureContentCPJ({
     }
   };
 
+  function weldQualPayloadEntry(weldqualinputlist, userInfo, weldProc) {
+    let welderBadge;
+    let welderTechSheet;
+    let techSheetRev;
+
+    welderBadge = userInfo.badge;
+
+    welderTechSheet = weldProc.wp_tech_sht
+    techSheetRev = weldProc.wp_revision
+
+    if (welderTechSheet) {
+      welderTechSheet = welderTechSheet.trim()
+    }
+
+    if (techSheetRev) {
+      techSheetRev = techSheetRev.trim()
+    }
+
+    weldqualinputlist.push(
+      {
+        welderbadge: welderBadge,
+        weldtechniquesheet: welderTechSheet,
+        weldrevision: techSheetRev,
+        ship: hull,
+        joint: jointNumber
+      })
+  }
+
+  function assembleWeldQualPayload(userInfo, weldProcs, selectedOnly) {
+    let weldqualinputlist = []
+
+    for (let i = 0; i < weldProcs.length; i++) {
+      if (selectedOnly) {
+        const selected = weldProcs[i].wp_selected
+        if (selected === "S" || selected === "M") {
+          weldQualPayloadEntry(weldqualinputlist, userInfo, weldProcs[i])
+        }
+      }
+      else {
+        weldQualPayloadEntry(weldqualinputlist, userInfo, weldProcs[i])
+      }
+    }
+    const bodyPayLoadWelder = {
+      weldqualinputlist: weldqualinputlist
+    };
+
+    return bodyPayLoadWelder
+  }
+
   const verifyWeldQualsForAllSelectableTechSheets = (userInfo, weldProcs, joint) => {
 
     console.log("WELD PROCS")
@@ -1199,14 +1250,17 @@ export default function SignatureContentCPJ({
     console.log(weldProcsArray)
 
     if (weldProcsArray.length > 0) {
+      const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcsArray, false)
+      debugger
+      welderQualWebService(bodyPayLoadWelder, joint)
 
-      const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
+      /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 
       Promise.all(isQualifiedArray).then(
         isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
           () => joint.executeSign()
         )
-      )
+      )*/
 
     }
     else {
@@ -1367,7 +1421,7 @@ export default function SignatureContentCPJ({
       });
   };
 
-  const checkTechSheetWelderQual = (userInfo, weldProc) => {
+  /*const checkTechSheetWelderQual = (userInfo, weldProc) => {
     let welderBadge;
     let welderTechSheet;
     let techSheetRev;
@@ -1422,7 +1476,7 @@ export default function SignatureContentCPJ({
         console.log(e);
         return Promise.resolve(false)
       });
-  }
+  }*/
 
   const welderQualWebService = (payload, joint) => {
     const axios = require("axios");
@@ -1433,11 +1487,20 @@ export default function SignatureContentCPJ({
       .post(url, payload, CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
-          const qualified = res.data.weldqualoutputlist[0].isqualified;
+          console.log("weld qual service came back successfully")
+          let anyQualified = false
+          debugger
+          for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
+            const qualified = res.data.weldqualoutputlist[i].isqualified;
+            if (qualified === true) {
+              console.log("welder was qualified")
+              joint.executeSign();
+              anyQualified = true
+              break
+            }
+          }
 
-          if (qualified === true) {
-            joint.executeSign();
-          } else if (qualified === false) {
+          if (anyQualified === false) {
             errorMessages.current.push(
               "The welder signing for this xref is not qualified for the recorded technique sheet"
             );
@@ -1449,7 +1512,7 @@ export default function SignatureContentCPJ({
         }
       })
       .catch(e => {
-        notify(error.toString(), ERROR);
+        notify(e.toString(), ERROR);
         console.log(e);
       });
   };
@@ -1589,9 +1652,9 @@ export default function SignatureContentCPJ({
 
     //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
     //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons. 
-    if (currentRouting === P2_ROOT_NDT && checkForUnderWeldedKickReasons(cpjSignOQEData)) {  
+    if (currentRouting === P2_ROOT_NDT && checkForUnderWeldedKickReasons(cpjSignOQEData)) {
       specialCondition = KICK_TO_WELD_ROOT;
-    } 
+    }
 
     console.log(
       `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
@@ -1690,7 +1753,7 @@ export default function SignatureContentCPJ({
     <div className={classes.root}>
       <AppBar className={classes.appBar}>
         <Toolbar>
-          <Button className={classes.signButton} onClick={executeSign}>
+          <Button className={classes.signButton} onClick={executeSign} disabled={disableButton}>
             <EditOutlinedIcon /> EXECUTE SIGN
           </Button>
           <Tooltip title="Hide">
@@ -1733,7 +1796,7 @@ export default function SignatureContentCPJ({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} />) : null}
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} />) : null}
     </div>
   );
 }

@@ -13,6 +13,8 @@ import {
   P2_FIT_SHOP_WELD_OQE,
 } from "../../../../Constants"
 
+import {convertUTCDateToLocalDate} from "../../../helpers/cpjUtils";
+
 // Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
 // Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
 // Fitter Badge – find the last Post Tack get the last signer badge.
@@ -215,8 +217,7 @@ export default class FinalP2ERSPackage {
 
     console.log(signature[0] ? ("Sold Date: " + signature[0].signature.dateTime) : "Sold Date: ")
 
-
-    return signature[0] ? signature[0].signature.dateTime : "";
+    return signature[0] ? convertUTCDateToLocalDate(new Date(signature[0].signature.dateTime)) : "";
   }
 
   // Compl Loc – (C or K or S or H or R or N), - fyi we currently have FIT routing 2 OQEs ship or shop (ship joint or shop joint), location (Groton, Q.P., NNS, or Other).

@@ -3,7 +3,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import Typography from "@material-ui/core/Typography";
 import React from "react";
 import styled from "styled-components";
-import ActivateTesting from "../components/debugLive/ActivateTesting";
+// import ActivateTesting from "../components/debugLive/ActivateTesting";
 import JointAndHullSearch from "../components/JointAndHullSearch";
 import UserInfo from "../components/UserInfo";
 import XREF from "../components/XREF";
@@ -70,9 +70,9 @@ const Home = props => {
           setXREFState={props.setXREFState}
         />
       </Grid>
-      <Grid container justify="center" style={{ paddingTop: "600px" }}>
+      {/* <Grid container justify="center" style={{ paddingTop: "600px" }}>
         <ActivateTesting />
-      </Grid>
+      </Grid> */}
     </div>
   );
 };

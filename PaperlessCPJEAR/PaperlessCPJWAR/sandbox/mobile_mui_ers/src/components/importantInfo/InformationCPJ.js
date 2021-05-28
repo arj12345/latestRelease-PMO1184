@@ -220,10 +220,10 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
                 label="PT Final"
                 labelData={infoPlusCPJ.ptfinal}
               />
-              <CustomLabelDataRow
+              {/*<CustomLabelDataRow
                 label=""//"5X"
                 labelData={""}
-              />
+              />*/}
               <CustomLabelDataRow
                 label="5X Root"
                 labelData={infoPlusCPJ.fiveXroot}

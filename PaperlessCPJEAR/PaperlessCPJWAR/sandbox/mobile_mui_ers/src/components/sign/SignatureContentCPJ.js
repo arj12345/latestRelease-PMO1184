@@ -291,6 +291,7 @@ export default function SignatureContentCPJ({
             "The welder count you entered does not match up with previous entries for this layer.",
             ERROR
           );
+          setDisableButton(false)
         }
         // If response is Y then the welder counts do match up, but this IS NOT the final sign for this layer
         else if (res === "Y") {
@@ -322,6 +323,7 @@ export default function SignatureContentCPJ({
             "The weld layer you are signing for does not match up with current layer in the database.",
             ERROR
           );
+          setDisableButton(false)
         }
       })
       .catch(function (error) {
@@ -1136,6 +1138,7 @@ export default function SignatureContentCPJ({
             " in MQS",
             ERROR
           );
+          setDisableButton(false)
           console.log(e);
         });
 
@@ -1422,6 +1425,7 @@ export default function SignatureContentCPJ({
           " in MQS",
           ERROR
         );
+        setDisableButton(false)
         console.log(e);
       });
   };

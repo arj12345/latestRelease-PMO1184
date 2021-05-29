@@ -345,6 +345,8 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 				}
 			}
 			
+			System.out.println("AUE: Last Good Signature for XREF/n" + lastGoodSign.toString());
+			
 			//After loop, if the last good signature is a partial, then return that routing
 			if(lastGoodSign.getSignType().equals("Z")) {
 				nextRouting = lastGoodSign.getRoutingType();

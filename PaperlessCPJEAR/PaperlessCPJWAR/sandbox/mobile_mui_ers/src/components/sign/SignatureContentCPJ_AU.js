@@ -318,6 +318,7 @@ export default function SignatureContentCPJ_AU({
             "The welder count you entered does not match up with previous entries for this layer.",
             ERROR
           );
+          setDisableButton(false)
         }
         // If response is Y then the welder counts do match up, but this IS NOT the final sign for this layer
         else if (res === "Y") {
@@ -374,6 +375,7 @@ export default function SignatureContentCPJ_AU({
             "The weld layer you are signing for does not match up with current layer in the database.",
             ERROR
           );
+          setDisableButton(false)
         }
       })
       .catch(function (error) {

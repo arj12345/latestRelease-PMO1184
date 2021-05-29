@@ -16,6 +16,16 @@ import javax.persistence.Query;
 @Table(name="ROUTING_SIGNATURES", schema="PPLSCPJ")
 @NamedQuery(name="RoutingSignature.findAll", query="SELECT r FROM RoutingSignature r")
 public class RoutingSignature implements Serializable {
+	@Override
+	public String toString() {
+		return "RoutingSignature [id=" + id + ", adminSignType=" + adminSignType + ", badge=" + badge
+				+ ", changeNumber=" + changeNumber + ", comments=" + comments + ", correctiveSignerBadge="
+				+ correctiveSignerBadge + ", correctiveSignerId=" + correctiveSignerId + ", dateTime=" + dateTime
+				+ ", kicked=" + kicked + ", modifiedTime=" + modifiedTime + ", pending=" + pending + ", routingType="
+				+ routingType + ", signType=" + signType + ", username=" + username + ", xrefId=" + xrefId
+				+ ", xrefSeq=" + xrefSeq + ", subRoute=" + subRoute + "]";
+	}
+
 	private static final long serialVersionUID = 1L;
 
 	@Id

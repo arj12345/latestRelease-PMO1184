@@ -530,10 +530,19 @@ export default function SignatureContentCPJ_AU({
       label = oqeRecord.oqeDisplayname
     }
 
+    //Handle special case currently only seen on FINAL NDT Disposition Date where TEXTFIELD needs to be date formatted MM/DD/YYYY
+    let specialDisplayType;
+    let defaultTodaysDate;
+    if(oqeRecord.displayType2 === "DATE"){
+      specialDisplayType = "date"
+      defaultTodaysDate = new Date().toISOString().slice(0, 10);  //MUI TextField defaultValue needs to be in this specific format to work properly
+    }
+
     if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
         <TextField
           key={index}
+          type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
           multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
           rows={label.length > 42 && 2}
           error={requiredTextFieldRed}

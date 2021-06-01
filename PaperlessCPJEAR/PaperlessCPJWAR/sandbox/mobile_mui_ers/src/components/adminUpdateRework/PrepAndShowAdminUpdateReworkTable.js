@@ -157,16 +157,19 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
         new Date(signature.signature.dateTime)
       );
 
-      signatureRows.push({
-        key: index,
-        username: signature.signature.username,
-        routingTypeDisplay: routingName,
-        routingTypeRaw: signature.signature.routingType,
-        dateTime: formattedDate,
-        comments: signature.signature.comments,
-        badge: signature.signature.badge,
-        signType: signature.signature.signType,
-        details: oqesList,
+      //Final check to prevent a corrupted state seen in Weld Int or Final where too many kick signatures can be prevd
+      // if(!weldIntOrFinalCorrupted(signature, signaturesMap, routingName)){
+
+        signatureRows.push({
+          key: index,
+          username: signature.signature.username,
+          routingTypeDisplay: routingName,
+          routingTypeRaw: signature.signature.routingType,
+          dateTime: formattedDate,
+          comments: signature.signature.comments,
+          badge: signature.signature.badge,
+          signType: signature.signature.signType,
+          details: oqesList,
         oqes: signature.oqes,
         fillers: signature.fillers,
         signatureID: signature.signature.id,
@@ -178,10 +181,42 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
         subRoute: signature.signature.subRoute
       });
     }
+    // }
   });
 
   return signatureRows;
 };
+
+const weldIntOrFinalCorrupted = (signature, signaturesMap) =>{
+  let corruptedState = false;
+
+  const s = signature.signature;
+
+  //Only check on WELD INT OR FINAL and on Rework Kicks
+  if (s.routingType === "WELD INT OR FINAL"  && s.signType === "K") {
+    // console.log((signature))
+    
+    const welderCountOQE = signature.oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
+    const welderCountValue = welderCountOQE[0].value;
+
+    debugger
+    
+    const signatuerLayerNumber = s.subRoute;  //Layer Number
+    const signatureChangeNumber = s.changeNumber;  //Change Number
+    const allWeldIntOrFinalLayerSignatures = signaturesMap.filter(sig => (sig.signature.subRoute === signatuerLayerNumber && sig.signature.changeNumber === signatureChangeNumber));
+
+    //The welder count value and number of signatures available for Kicking for this layer should match else we have a corrupted layer scenario.
+    //Do not allow the user to Prev this signature
+    if(parseInt(welderCountValue) !== allWeldIntOrFinalLayerSignatures.length){
+      console.log(`Corrupted Kick/Prev State for Weld Int or Final AUR Preving on layer ${signatuerLayerNumber}.`)
+      console.log(`${allWeldIntOrFinalLayerSignatures.length} Kick Signatures availabe to Prev but Welder Count valid signatures is ${welderCountValue}`)
+      corruptedState = true;
+    }
+
+  }
+
+  return corruptedState;
+}
 
 const PrepAndShowAdminUpdateReworkTable = ({
   signatures,

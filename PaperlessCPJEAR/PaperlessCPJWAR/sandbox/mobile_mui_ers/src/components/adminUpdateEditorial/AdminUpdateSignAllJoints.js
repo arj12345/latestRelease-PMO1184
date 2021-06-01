@@ -4,9 +4,9 @@ import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Consta
 import { convertP2Routing2ERS } from "../helpers/cpjUtils";
 
 const displaySuccessfulResults = response => {
-  console.dir("Code: " + response.status);
-  console.dir("Status: " + response.statusText);
-  console.dir(response.data);
+  console.log("Code: " + response.status);
+  console.log("Status: " + response.statusText);
+  console.log(response.data);
 };
 
 const displayErrors = error => {

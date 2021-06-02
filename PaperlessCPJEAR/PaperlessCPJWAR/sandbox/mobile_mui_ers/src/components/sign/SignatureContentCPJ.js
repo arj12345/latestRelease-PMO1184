@@ -199,8 +199,13 @@ export default function SignatureContentCPJ({
     console.log("Name: " + event.target.name);
     console.log("Id: " + event.target.id);
     console.log("Value: " + event.target.value);
+
+    //If the event target value is the initial YES selection and id is empty then value needs to be set to empty string.
+    //Needed for required oqe check on this oqe datatype.
+    const valueToSet = (event.target.value === "YES" && event.target.id ==="") ? "  " : event.target.value;
+    
     const booleanSingleEntryCopy = { ...booleanSingleEntry };
-    booleanSingleEntryCopy[event.target.name] = event.target.value.toUpperCase();
+    booleanSingleEntryCopy[event.target.name] = valueToSet.toUpperCase();
     setBooleanSingleEntry(booleanSingleEntryCopy);
     // console.log(booleanSingleEntryCopy);
   };
@@ -286,6 +291,7 @@ export default function SignatureContentCPJ({
             "The welder count you entered does not match up with previous entries for this layer.",
             ERROR
           );
+          setDisableButton(false)
         }
         // If response is Y then the welder counts do match up, but this IS NOT the final sign for this layer
         else if (res === "Y") {
@@ -317,6 +323,7 @@ export default function SignatureContentCPJ({
             "The weld layer you are signing for does not match up with current layer in the database.",
             ERROR
           );
+          setDisableButton(false)
         }
       })
       .catch(function (error) {
@@ -437,30 +444,81 @@ export default function SignatureContentCPJ({
     );
   }
 
+
+  //Check if any of the kick reasons are other and the kick reason other comments field was blank
+  const emptyCommentOnOtherKickReason = (comment) => {
+    let pass = false;
+
+    const commentTrimmed = comment && comment.trim();  //Trim comment in case user typed in a bunch of spaces.
+    if (commentTrimmed === "") {
+      //Previously selected Kick Reasons before current selection is set.
+      let kr1 = document.getElementById("KICKREASON1").value;
+      let kr2 = document.getElementById("KICKREASON2").value;
+      let kr3 = document.getElementById("KICKREASON3").value;
+
+      if (kr1.includes("Other") || kr2.includes("Other") || kr3.includes("Other")) {
+        pass = true;
+      }
+    }
+
+    return pass;
+  }
+
+  //Check if any of the other already selected Kick Reasons included Other.  Return true only if none of them include "Other".
+  //This will allow getKickReasonOtherComment check to leave comments field alone when needed.
+  const otherKickReasonsNotOther = (oqe, reason) => {
+    let pass = true;
+
+    //Previously selected Kick Reasons before current selection is set.
+    let kr1 = document.getElementById("KICKREASON1").value;
+    let kr2 = document.getElementById("KICKREASON2").value;
+    let kr3 = document.getElementById("KICKREASON3").value;
+
+    //Check the current selection and set matching Kick Reason to make sure all kick reason checks are up to date.
+    oqe === "KICKREASON1" && (kr1 = reason)
+    oqe === "KICKREASON2" && (kr2 = reason)
+    oqe === "KICKREASON3" && (kr3 = reason)
+
+    if(kr1.includes("Other")||kr2.includes("Other")||kr3.includes("Other")){
+      pass = false;
+    }
+
+    return pass;
+  }
+
   const getKickReasonOtherComment = () => {
 
-    console.log("Kick Reason: " + checkForKickReasonOther)
+    // console.log("Kick Reason: " + checkForKickReasonOther)
+
+    const kickJSON = JSON.parse(checkForKickReasonOther)
+    const kickReason = kickJSON.reason;
+    const kickOQE = kickJSON.oqe;
 
     //06 - Other are hard coded predefined dropdown options for CPJ regular kicks.  Only show comments if this is true.
-    if (!checkForKickReasonOther.includes("06") && !checkForKickReasonOther.includes("Other")) {
+    if (!kickReason.includes("06") && !kickReason.includes("Other") && otherKickReasonsNotOther(kickOQE, kickReason)) {
 
-      if (checkForKickReasonOther.includes("20") || checkForKickReasonOther.includes("21")) {
+      if (kickReason.includes("20") || kickReason.includes("21")) {
         if (currentRouting === P2_ROOT_NDT) {
           notify(`Under Welded Kick Reason selected.  Next Routing will be WELD ROOT`)
         }
       }
-
+      
       return null;
     }
+    // else{
+    //   notify(`Other Kick Reason (Code 06) requires that you type in a reason in the comments.`)
+    // }
 
     return (
       <TextField
         error
-        key={"Comment"}
+        key={"KICK_OTHER_COMMENT"}
+        multiline
+        rows={2}
         inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
         margin="dense"
-        id={"Comment"}
-        label={"Kick Reason Other requires a comment."}
+        id={"KICK_OTHER_COMMENT"}
+        label={"Kick Reason (06-Other) requires a comment."}
         defaultValue={""}
         fullWidth
         variant="outlined"
@@ -492,10 +550,19 @@ export default function SignatureContentCPJ({
       label = oqeRecord.oqeDisplayname
     }
 
+    //Handle special case currently only seen on FINAL NDT Disposition Date where TEXTFIELD needs to be date formatted MM/DD/YYYY
+    let specialDisplayType;
+    let defaultTodaysDate;
+    if(oqeRecord.displayType2 === "DATE"){
+      specialDisplayType = "date"
+      defaultTodaysDate = new Date().toISOString().slice(0, 10);  //MUI TextField defaultValue needs to be in this specific format to work properly
+    }
+
     if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
         <TextField
           key={index}
+          type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
           multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
           rows={label.length > 42 && 2}
           error={requiredTextFieldRed}
@@ -503,14 +570,11 @@ export default function SignatureContentCPJ({
           margin="dense"
           id={oqeRecord.oqe}
           label={label}
-          defaultValue={oqeRecord.value ? oqeRecord.value.toUpperCase() : ""}
+          defaultValue={defaultTodaysDate ? defaultTodaysDate :(oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
           fullWidth
           variant="outlined"
         />
-        // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
       );
-
-      // }
     } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (
         <SignatureRadioButtons
@@ -559,13 +623,13 @@ export default function SignatureContentCPJ({
       else {
         label = oqeRecord.oqeDisplayname
       }
-
       displayOQE = (
         <SignBooleanSingleEntryHideShow
           radioButtons={["YES", "NO"]}
           id={oqeRecord.oqe}
           title={label}
           handleBSEObjects={handleBSEObjects}
+          oqeMaxSize={oqeRecord.maxLength}
           clearTextField={clearTextField}
         />
       );
@@ -697,7 +761,7 @@ export default function SignatureContentCPJ({
         }
 
         if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
-          if (value === "" || value.trim().length === 0) {
+          if (value === "" || (value && value.trim().length === 0)) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
             setSuperuserStop(true)
@@ -1131,6 +1195,7 @@ export default function SignatureContentCPJ({
             " in MQS",
             ERROR
           );
+          setDisableButton(false)
           console.log(e);
         });
 
@@ -1251,7 +1316,7 @@ export default function SignatureContentCPJ({
 
     if (weldProcsArray.length > 0) {
       const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcsArray, false)
-      debugger
+      // debugger
       welderQualWebService(bodyPayLoadWelder, joint)
 
       /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
@@ -1417,6 +1482,7 @@ export default function SignatureContentCPJ({
           " in MQS",
           ERROR
         );
+        setDisableButton(false)
         console.log(e);
       });
   };
@@ -1489,7 +1555,7 @@ export default function SignatureContentCPJ({
         if (res.data.status.status === "Success") {
           console.log("weld qual service came back successfully")
           let anyQualified = false
-          debugger
+          // debugger
           for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
             const qualified = res.data.weldqualoutputlist[i].isqualified;
             if (qualified === true) {
@@ -1660,7 +1726,10 @@ export default function SignatureContentCPJ({
       `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
     );
 
-    let comment = document.getElementById("Comment") ? document.getElementById("Comment").value : "";
+    let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
+
+    //Check if the user left the comments field blank generate error message if true
+    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")
 
     const joint = new SignCPJJoint(
       xref,

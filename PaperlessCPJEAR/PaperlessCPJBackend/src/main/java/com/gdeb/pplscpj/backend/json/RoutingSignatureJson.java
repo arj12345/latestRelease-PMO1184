@@ -9,6 +9,17 @@ import com.gdeb.pplscpj.db.model.RoutingSignature;
 
 public class RoutingSignatureJson {
 	
+	@Override
+	public String toString() {
+		return "RoutingSignatureJson [id=" + id + ", badge=" + badge + ", comments=" + comments + ", dateTime="
+				+ dateTime + ", routingType=" + routingType + ", xrefSeq=" + xrefSeq + ", signType=" + signType
+				+ ", username=" + username + ", xrefId=" + xrefId + ", changeNumber=" + changeNumber + ", modifiedTime="
+				+ modifiedTime + ", adminSignType=" + adminSignType + ", pending=" + pending + ", correctiveSignerId="
+				+ correctiveSignerId + ", correctiveSignerBadge=" + correctiveSignerBadge + ", kicked=" + kicked
+				+ ", subRoute=" + subRoute + "]";
+	}
+
+
 	private long id;
 	private String badge;
 	private String comments;

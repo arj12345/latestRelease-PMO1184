@@ -79,9 +79,11 @@ export default function SignDropDownInput({
   };
 
   const setTextfieldValue = selectedValueFromList => {
+    // console.log(selectedValueFromList)
+
     //Set the actual value for this OQE
     setFieldValue(selectedValueFromList)
-    // console.log(selectedValueFromList)
+    
     //Should be made more flexible if more special scenarios comes up in the future.  For now we will hard code for the one know case on
     // P2 FIT routing for SHI WELD or SHOP WELD dropdown selection
     if (selectedValueFromList === P2_FIT_SHIP_WELD_OQE) {
@@ -91,7 +93,7 @@ export default function SignDropDownInput({
     }
 
     //Set value in order for kick sign page to know to show/hide the Comments field for regular CPJ kicks.
-    setCheckForKickReasonOther ? setCheckForKickReasonOther(selectedValueFromList) : null;
+    setCheckForKickReasonOther ? setCheckForKickReasonOther(`{"oqe": "${id}","reason": "${selectedValueFromList}"}`) : null;
   };
 
   return (

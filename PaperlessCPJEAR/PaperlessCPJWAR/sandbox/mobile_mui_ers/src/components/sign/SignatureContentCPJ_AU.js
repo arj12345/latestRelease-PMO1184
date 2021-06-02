@@ -220,8 +220,13 @@ export default function SignatureContentCPJ_AU({
     console.log("Name: " + event.target.name);
     console.log("Id: " + event.target.id);
     console.log("Value: " + event.target.value);
+
+    //If the event target value is the initial YES selection and id is empty then value needs to be set to empty string.
+    //Needed for required oqe check on this oqe datatype.
+    const valueToSet = (event.target.value === "YES" && event.target.id ==="") ? "  " : event.target.value;
+
     const booleanSingleEntryCopy = { ...booleanSingleEntry };
-    booleanSingleEntryCopy[event.target.name] = event.target.value.toUpperCase();
+    booleanSingleEntryCopy[event.target.name] = valueToSet.toUpperCase();
     setBooleanSingleEntry(booleanSingleEntryCopy);
   };
 
@@ -313,6 +318,7 @@ export default function SignatureContentCPJ_AU({
             "The welder count you entered does not match up with previous entries for this layer.",
             ERROR
           );
+          setDisableButton(false)
         }
         // If response is Y then the welder counts do match up, but this IS NOT the final sign for this layer
         else if (res === "Y") {
@@ -369,6 +375,7 @@ export default function SignatureContentCPJ_AU({
             "The weld layer you are signing for does not match up with current layer in the database.",
             ERROR
           );
+          setDisableButton(false)
         }
       })
       .catch(function (error) {
@@ -523,10 +530,19 @@ export default function SignatureContentCPJ_AU({
       label = oqeRecord.oqeDisplayname
     }
 
+    //Handle special case currently only seen on FINAL NDT Disposition Date where TEXTFIELD needs to be date formatted MM/DD/YYYY
+    let specialDisplayType;
+    let defaultTodaysDate;
+    if(oqeRecord.displayType2 === "DATE"){
+      specialDisplayType = "date"
+      defaultTodaysDate = new Date().toISOString().slice(0, 10);  //MUI TextField defaultValue needs to be in this specific format to work properly
+    }
+
     if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
         <TextField
           key={index}
+          type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
           multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
           rows={label.length > 42 && 2}
           error={requiredTextFieldRed}
@@ -597,6 +613,7 @@ export default function SignatureContentCPJ_AU({
           id={oqeRecord.oqe}
           title={label}
           handleBSEObjects={handleBSEObjects}
+          oqeMaxSize={oqeRecord.maxLength}
           handleBSE_AUE_PreviousValue={handleBSE_AUE_PreviousValue}
           clearTextField={clearTextField}
           previousOQEValue={previousOQEValue}
@@ -1238,7 +1255,7 @@ export default function SignatureContentCPJ_AU({
 
     if (weldProcsArray.length > 0) {
       const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcsArray, false)
-      debugger
+      // debugger
       welderQualWebService(bodyPayLoadWelder, joint)
       /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 
@@ -1476,7 +1493,7 @@ export default function SignatureContentCPJ_AU({
       .then(res => {
         if (res.data.status.status === "Success") {
           let anyQualified = false
-          debugger
+          // debugger
           for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
             const qualified = res.data.weldqualoutputlist[i].isqualified;
             if (qualified === true) {

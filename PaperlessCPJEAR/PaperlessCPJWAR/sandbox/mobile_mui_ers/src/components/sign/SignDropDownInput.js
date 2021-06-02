@@ -47,6 +47,7 @@ export default function SignDropDownInput({
   disableTextField,
   previousOQEValue,
   setCheckForKickReasonOther,
+  setNDTProcedureOther,
   setHideSpecialOQECases
 }) {
   const classes = useStyles();
@@ -80,16 +81,22 @@ export default function SignDropDownInput({
 
   const setTextfieldValue = selectedValueFromList => {
     // console.log(selectedValueFromList)
-
+    debugger
     //Set the actual value for this OQE
     setFieldValue(selectedValueFromList)
-    
+
     //Should be made more flexible if more special scenarios comes up in the future.  For now we will hard code for the one know case on
     // P2 FIT routing for SHI WELD or SHOP WELD dropdown selection
     if (selectedValueFromList === P2_FIT_SHIP_WELD_OQE) {
       setHideSpecialOQECases([""])  //If the user selects SHIP JOINT then we show as required Frame, Comp, Deck Level, Clock Location
     } else if (selectedValueFromList === P2_FIT_SHOP_WELD_OQE) {
       setHideSpecialOQECases([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE])
+    }
+
+    if (id === "NDT_PROCEDURE") {
+      if (selectedValueFromList === "OTHER") {
+        setNDTProcedureOther(true)
+      }
     }
 
     //Set value in order for kick sign page to know to show/hide the Comments field for regular CPJ kicks.

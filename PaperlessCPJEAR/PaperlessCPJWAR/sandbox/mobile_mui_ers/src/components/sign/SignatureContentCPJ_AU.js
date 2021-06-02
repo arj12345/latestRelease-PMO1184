@@ -32,9 +32,18 @@ import {
   EBDT_BASE,
   MOBILE_ERS_BASE,
   P2_WELDINT_OR_FINAL,
+  P2_ROOT_NDT,
+  P2_TACK,
+  P2_GRADE_A,
+  KICK_TO_GRADE_A,
+  KICK_TO_WELD_ROOT,
+  DO_NOT_CLEAR,
+  P2_FIT_SHIP_WELD_OQE,
+  P2_FIT_SHOP_WELD_OQE,
   P2_FIT_FRAME_COMP_LVL_CLOCK_OQE,
   CREDS_LOCAL,
-  CREDS_ERS
+  CREDS_ERS,
+  P2_FINAL_NDT
 } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
@@ -703,7 +712,10 @@ export default function SignatureContentCPJ_AU({
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
 
-      if (!name.startsWith("KICKREASON")) {
+      if (
+        !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(name)) &&
+          ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
+      )  {
         let value = "";
         let fillersCollection = [];
 
@@ -1206,7 +1218,7 @@ export default function SignatureContentCPJ_AU({
       //console.log("GOT MAT DESIGN FROM RESPONSE " + materialDesign);
       const specification = response.data.materialnamedata.specification;
       //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
-      const remarks = res.data.materialnamedata.remarks;
+      const remarks = response.data.materialnamedata.remarks;
 
       if (
         materialType &&

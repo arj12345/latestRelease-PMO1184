@@ -746,9 +746,8 @@ export default function SignatureContentCPJ({
       const name = oqe.oqe;
 
       if (
-        !oqe.oqe.startsWith("KICKREASON") &&
-        ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
-          isJointButtWeld)
+        !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(name)) &&
+          ((!isJointButtWeld && !hideOQEsList.includes(name)) ||isJointButtWeld)
       ) {
         let value = "";
         let fillersCollection = [];
@@ -1260,7 +1259,7 @@ export default function SignatureContentCPJ({
       //console.log("GOT MAT DESIGN FROM RESPONSE " + materialDesign);
       const specification = response.data.materialnamedata.specification;
       //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
-      const remarks = res.data.materialnamedata.remarks;
+      const remarks = response.data.materialnamedata.remarks;
 
       if (
         materialType &&

@@ -51,7 +51,7 @@ export default function SmartMenuListSelection({id, anchorEl, setAnchorEl, open,
   return (
     <div>
       <IconButton
-        id="iconDropdownIcon"
+        id={id+"iconB"}
         aria-label="more"
         aria-controls="long-menu"
         aria-haspopup="true"

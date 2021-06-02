@@ -1493,7 +1493,7 @@ export default function SignatureContentCPJ_AU({
       .then(res => {
         if (res.data.status.status === "Success") {
           let anyQualified = false
-          debugger
+          // debugger
           for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
             const qualified = res.data.weldqualoutputlist[i].isqualified;
             if (qualified === true) {

@@ -456,7 +456,6 @@ export default function SignatureContentCPJ({
       let kr2 = document.getElementById("KICKREASON2").value;
       let kr3 = document.getElementById("KICKREASON3").value;
 
-      debugger
       if (kr1.includes("Other") || kr2.includes("Other") || kr3.includes("Other")) {
         pass = true;
       }
@@ -1317,7 +1316,7 @@ export default function SignatureContentCPJ({
 
     if (weldProcsArray.length > 0) {
       const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcsArray, false)
-      debugger
+      // debugger
       welderQualWebService(bodyPayLoadWelder, joint)
 
       /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
@@ -1556,7 +1555,7 @@ export default function SignatureContentCPJ({
         if (res.data.status.status === "Success") {
           console.log("weld qual service came back successfully")
           let anyQualified = false
-          debugger
+          // debugger
           for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
             const qualified = res.data.weldqualoutputlist[i].isqualified;
             if (qualified === true) {

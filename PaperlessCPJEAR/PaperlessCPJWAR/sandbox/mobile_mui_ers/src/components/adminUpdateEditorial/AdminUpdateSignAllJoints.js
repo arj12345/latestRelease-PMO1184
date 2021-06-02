@@ -207,12 +207,9 @@ export default class AdminUpdateSignAllJoints {
 
       console.log("Step 3 AUE: Set ERS CPJ Status and NextJob")
       console.log("Get Current Routing Function returned value: " + statusNextJob2ERS)
-      debugger
 
       let cpjStatus = convertP2Routing2ERS(statusNextJob2ERS);
       let nextJob = convertP2Routing2ERS(statusNextJob2ERS);
-
-      debugger
 
       //Check to see if there are no changes to cpjStatus and NextJob, skip ERS service, cleanup and display notifications
       if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {

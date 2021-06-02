@@ -51,11 +51,8 @@ export const P2_FIT_SHOP_WELD_OQE = "SHOP JOINT";
 export const P2_FIT_FRAME_COMP_LVL_CLOCK_OQE = "FRAME_COMP_LVL_CLOCK";
 
 
-// export const CREDS_LOCAL = null;
-// export const CREDS_ERS = null;
-export const CREDS_LOCAL = {auth: {username: "weblogic",password: "welcome1"}};
-export const CREDS_ERS = {auth: {username: "EQACPJSign",password: "LDAP?test1"}};
-
+export const CREDS_LOCAL = null;
+export const CREDS_ERS = null;
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 

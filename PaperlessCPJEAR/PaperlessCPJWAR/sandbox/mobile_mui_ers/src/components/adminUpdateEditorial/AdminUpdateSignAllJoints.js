@@ -50,7 +50,7 @@ const getFillersFormattedList = fillers => {
         signatureId: 0
       },
       fillerMatSize: filler.fillerMatSize,
-      fillerMatType: filler.fillerMatSize,
+      fillerMatType: filler.fillerMatType,
       fillerMic: filler.fillerMic
     };
 

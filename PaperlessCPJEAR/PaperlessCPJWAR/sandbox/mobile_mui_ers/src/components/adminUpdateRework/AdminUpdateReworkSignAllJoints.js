@@ -1,7 +1,7 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS} from "../../Constants";
-import {convertP2Routing2ERS} from "../helpers/cpjUtils";
+import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
+import { convertP2Routing2ERS } from "../helpers/cpjUtils";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -50,7 +50,7 @@ const getFillersFormattedList = fillers => {
         signatureId: 0
       },
       fillerMatSize: filler.fillerMatSize,
-      fillerMatType: filler.fillerMatSize,
+      fillerMatType: filler.fillerMatType,
       fillerMic: filler.fillerMic
     };
 
@@ -204,34 +204,34 @@ export default class AdminUpdateReworkSignAllJoints {
     console.log(this.recordToOpen)
 
     let cpjStatus
-    let nextJob 
+    let nextJob
 
     // need to trim off the layer part of the string here so we can convert it accordingly
-    if(this.openDisplayRecord.startsWith("WELD INT OR FINAL")){
+    if (this.openDisplayRecord.startsWith("WELD INT OR FINAL")) {
       cpjStatus = convertP2Routing2ERS("WELD INT OR FINAL");
       nextJob = convertP2Routing2ERS("WELD INT OR FINAL");
     }
-    else{
+    else {
       cpjStatus = convertP2Routing2ERS(this.openDisplayRecord);
       nextJob = convertP2Routing2ERS(this.openDisplayRecord);
     }
 
 
-    if(this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob){
+    if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
       //NO CHANGES TO CPJ STATUS OR NEXTJOB, SKIP THE /routing service
       console.log("SKIPPING SERVICE")
       this.executeCPJReworkService()
     }
-    else{
+    else {
       const cpjStatusNextJobPayload = {
         xref: this.xref,
         seq: this.xrefSequence,
         cpj_status: cpjStatus,
         next_job: nextJob
       };
-  
-      axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload,CREDS_ERS).then(response => {
-  
+
+      axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload, CREDS_ERS).then(response => {
+
         //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
         if (response.data.status.status === "Failed") {
           this.handleClose();
@@ -277,7 +277,7 @@ export default class AdminUpdateReworkSignAllJoints {
     const url = `${MOBILE_ERS_BASE}/adminUpdateRework`;
 
     axios
-      .post(url, payload,CREDS_LOCAL)
+      .post(url, payload, CREDS_LOCAL)
       .then(
         response => {
           if (response.data.success) {

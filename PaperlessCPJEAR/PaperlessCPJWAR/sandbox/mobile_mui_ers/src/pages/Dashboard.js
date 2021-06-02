@@ -3,7 +3,8 @@ import {
   CircularProgress,
   Container,
   Toolbar,
-  Grid
+  Grid,
+  Typography
 } from "@material-ui/core/";
 import Home from "@material-ui/icons/Home";
 import React, { useRef, useState, useEffect } from "react";
@@ -93,9 +94,12 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   if (propsData.errorOnXREFSearch) {
     return (
       <>
-        <Container>
-          <Link to="/Mobile_ERS">
+        <Container style={{ marginTop: "100px" }}>
+          <Link to="/Mobile_ERS/">
             <Home fontSize="large" />
+            <Typography variant="h6" color="secondary" gutterBottom>
+              Go back home (Click Here)
+            </Typography>
           </Link>
           <SimpleErrorPage responseCode={propsData.responseCode} />
         </Container>

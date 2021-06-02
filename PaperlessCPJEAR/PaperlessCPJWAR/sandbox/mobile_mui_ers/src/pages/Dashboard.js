@@ -52,40 +52,39 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
     handleSubmit(xref);
   }, []);
 
-  const notWorkActivitySignAuthorized = () => {
+  const workActivitySignAuthorized = () => {
+
+    let isQualified = false;
     //For P2 this validation is only needed for FINAL NDT routing
     if (propsData.currentRoutingCPJ === P2_FINAL_NDT) {
       if (propsData.workActivityQuals) {
         const waq = propsData.workActivityQuals;
         //First check if this user does not exist in the PQS DB.
-        const badge = waq.isqualifiedoutput
-          ? waq.isqualifiedoutput.inputbadge
-          : null;
+        const badge = waq.isqualifiedoutput ? waq.isqualifiedoutput.inputbadge : null;
 
-        if (badge === null) {
-          return true;
-        } else {
-          const isQualified = waq.isqualifiedoutput.isqualifiedlist[0]
-            ? waq.isqualifiedoutput.isqualifiedlist[0].isqualified
-            : null;
+        if (badge !== null) {
+          waq.isqualifiedoutput && waq.isqualifiedoutput.isqualifiedlist && waq.isqualifiedoutput.isqualifiedlist.map(isQual => {
 
-          if (!isQualified) {
-            return true;
-          }
+            console.log("PQS Qual ID: " + isQual.qualid)
+            console.log("PQS isQualified: " + isQual.isqualified)
+
+            //If either of the 2 checks VTP and SSP311 pass for this user then allow authorization.
+            if (isQual.isqualified) {
+              isQualified = true;
+            }
+          })
+
         }
       }
     }
 
-    return false;
+    return isQualified;
   };
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
-    if (notWorkActivitySignAuthorized() && !propsData.isCPJSuperUser) {
-      notify(
-        "You are not work activity authorized. Verify PQS DB account.",
-        ERROR
-      );
+    if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser) {
+      notify("You are not work activity authorized. Verify PQS DB account.",ERROR);
     } else {
       setOpenSignDrawer(!drawerState); //toggle
     }

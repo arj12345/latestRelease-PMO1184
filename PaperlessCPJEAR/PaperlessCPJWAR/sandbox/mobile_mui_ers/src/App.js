@@ -244,10 +244,6 @@ class App extends React.Component {
   getWorkActivityValidation = () => {
     const payloadPQS = {
       badge: this.state.userInfo.badge,
-      // badge: "136911", //In IMS/PQS TEST Database and qualified for below SSP311 and VTP
-      // badge: "065194",    //In IMS/PQS TEST Database but not qualified for below SSP311 and VTP
-      // badge: "125821",    //In IMS/PQS TEST Database but not qualified for below SSP311 and VTP
-      // badge: "153226", //Dev Test Badge ID not in IMS/PQS TEST Database
       leadtrade: "000",
       qualidlist: [
         {
@@ -255,7 +251,7 @@ class App extends React.Component {
           attribute: "D" //P = Process and D = Procedure
         },
         {
-          qualid: "SSP",
+          qualid: "SSP311",
           attribute: "P" //P = Process and D = Procedure
         }
       ]
@@ -267,6 +263,7 @@ class App extends React.Component {
       .post(url, payloadPQS)
       .then(response => {
         this.setState({ workActivityQuals: response.data });
+        console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
         console.log(response.data);
       })
       .catch(e => {

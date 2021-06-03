@@ -2,7 +2,7 @@ import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
-import {convertP2Routing2ERS} from "../helpers/cpjUtils";
+import { convertP2Routing2ERS } from "../helpers/cpjUtils";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -69,7 +69,7 @@ const getFillersFormattedList = fillers => {
         signatureId: 0
       },
       fillerMatSize: filler.fillerMatSize,
-      fillerMatType: filler.fillerMatSize,
+      fillerMatType: filler.fillerMatType,
       fillerMic: filler.fillerMic
     };
 
@@ -351,7 +351,7 @@ export default class CutChitSignService {
     const url = `${MOBILE_ERS_BASE}/cutChit`;
 
     axios
-      .post(url, payloadCPJ,CREDS_LOCAL)
+      .post(url, payloadCPJ, CREDS_LOCAL)
       .then(
         response => {
           if (response.data.success) {
@@ -399,7 +399,7 @@ export default class CutChitSignService {
   //Step 4
   statusNextJob_DXCS(xref, sequence, routingFromCC) {
     const url = EBDT_BASE + "/rest/cpj/routing";
-    
+
     //Since for CC we actually need to set the cpj status and nextJob on the next Sequence number we increment the INT form.
     const nextSequence = parseInt(sequence) + 1;
 
@@ -419,7 +419,7 @@ export default class CutChitSignService {
       next_job: convertP2Routing2ERS(refitOrNewRouting)
     };
     return axios
-      .post(url, payload,CREDS_ERS)
+      .post(url, payload, CREDS_ERS)
       .then(response => {
 
         if (response.data.status.status === "Success") {

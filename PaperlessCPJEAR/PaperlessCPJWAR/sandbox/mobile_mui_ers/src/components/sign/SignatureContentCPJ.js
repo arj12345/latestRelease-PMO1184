@@ -194,6 +194,7 @@ export default function SignatureContentCPJ({
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
+  const [ndtProcedureOther, setNDTProcedureOther] = React.useState(false)
 
   const handleBSEObjects = event => {
     console.log("Name: " + event.target.name);
@@ -202,8 +203,8 @@ export default function SignatureContentCPJ({
 
     //If the event target value is the initial YES selection and id is empty then value needs to be set to empty string.
     //Needed for required oqe check on this oqe datatype.
-    const valueToSet = (event.target.value === "YES" && event.target.id ==="") ? "  " : event.target.value;
-    
+    const valueToSet = (event.target.value === "YES" && event.target.id === "") ? "  " : event.target.value;
+
     const booleanSingleEntryCopy = { ...booleanSingleEntry };
     booleanSingleEntryCopy[event.target.name] = valueToSet.toUpperCase();
     setBooleanSingleEntry(booleanSingleEntryCopy);
@@ -415,33 +416,52 @@ export default function SignatureContentCPJ({
       label = "Comment"
     }
 
-    return (
-      <TextField
-        InputLabelProps={{
-          classes: {
-            root: classes.cssLabel,
-            focused: classes.cssFocused
-          }
-        }}
-        InputProps={{
-          classes: {
-            root: classes.cssOutlinedInput,
-            focused: classes.cssFocused,
-            notchedOutline: classes.notchedOutline
-          }
-        }}
-        key={"Comment"}
-        inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
-        margin="dense"
-        id={"Comment"}
-        label={label}
-        defaultValue={""}
-        fullWidth
-        variant="outlined"
-      // disabled={data.readOnly==='Y' ? true : false}
-      />
-      // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
-    );
+    if (!ndtProcedureOther) {
+      return (
+        <TextField
+          InputLabelProps={{
+            classes: {
+              root: classes.cssLabel,
+              focused: classes.cssFocused
+            }
+          }}
+          InputProps={{
+            classes: {
+              root: classes.cssOutlinedInput,
+              focused: classes.cssFocused,
+              notchedOutline: classes.notchedOutline
+            }
+          }}
+          key={"Comment"}
+          inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
+          margin="dense"
+          id={"Comment"}
+          label={label}
+          defaultValue={""}
+          fullWidth
+          variant="outlined"
+        // disabled={data.readOnly==='Y' ? true : false}
+        />
+        // <DetailedOQEInformation oqeDetails={oqeRecord.oqeDetails} oqeRequired={oqeRecord.oqeRequired} oqeMaxSize={oqeRecord.oqeMaxSize} />
+      );
+    }
+    else {
+      return (
+        <TextField
+          error
+          key={"Comment"}
+          multiline
+          rows={2}
+          inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
+          margin="dense"
+          id={"Comment"}
+          label={"NDT Procedure OTHER requires a comment."}
+          defaultValue={""}
+          fullWidth
+          variant="outlined"
+        />
+      )
+    }
   }
 
 
@@ -479,7 +499,7 @@ export default function SignatureContentCPJ({
     oqe === "KICKREASON2" && (kr2 = reason)
     oqe === "KICKREASON3" && (kr3 = reason)
 
-    if(kr1.includes("Other")||kr2.includes("Other")||kr3.includes("Other")){
+    if (kr1.includes("Other") || kr2.includes("Other") || kr3.includes("Other")) {
       pass = false;
     }
 
@@ -502,7 +522,7 @@ export default function SignatureContentCPJ({
           notify(`Under Welded Kick Reason selected.  Next Routing will be WELD ROOT`)
         }
       }
-      
+
       return null;
     }
     // else{
@@ -553,7 +573,7 @@ export default function SignatureContentCPJ({
     //Handle special case currently only seen on FINAL NDT Disposition Date where TEXTFIELD needs to be date formatted MM/DD/YYYY
     let specialDisplayType;
     let defaultTodaysDate;
-    if(oqeRecord.displayType2 === "DATE"){
+    if (oqeRecord.displayType2 === "DATE") {
       specialDisplayType = "date"
       defaultTodaysDate = new Date().toISOString().slice(0, 10);  //MUI TextField defaultValue needs to be in this specific format to work properly
     }
@@ -570,7 +590,7 @@ export default function SignatureContentCPJ({
           margin="dense"
           id={oqeRecord.oqe}
           label={label}
-          defaultValue={defaultTodaysDate ? defaultTodaysDate :(oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
+          defaultValue={defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
           fullWidth
           variant="outlined"
         />
@@ -600,6 +620,7 @@ export default function SignatureContentCPJ({
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
+          setNDTProcedureOther={setNDTProcedureOther}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -613,6 +634,7 @@ export default function SignatureContentCPJ({
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
+          setNDTProcedureOther={setNDTProcedureOther}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -724,9 +746,8 @@ export default function SignatureContentCPJ({
       const name = oqe.oqe;
 
       if (
-        !oqe.oqe.startsWith("KICKREASON") &&
-        ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
-          isJointButtWeld)
+        !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(name)) &&
+          ((!isJointButtWeld && !hideOQEsList.includes(name)) ||isJointButtWeld)
       ) {
         let value = "";
         let fillersCollection = [];
@@ -879,6 +900,14 @@ export default function SignatureContentCPJ({
 
         cpjSignOQEData.push(finalLayerOqeRecord);
         specialCondition = finalLayer;
+      }
+    }
+    debugger
+    if (currentRouting === P2_FINAL_NDT) {
+      if (ndtProcedureOther && comment.trim() === "") {
+        debugger
+        errorMessages.current.push("A comment is required for NDT Procedure OTHER")
+        setSuperuserStop(true)
       }
     }
 
@@ -1230,7 +1259,7 @@ export default function SignatureContentCPJ({
       //console.log("GOT MAT DESIGN FROM RESPONSE " + materialDesign);
       const specification = response.data.materialnamedata.specification;
       //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
-      const remarks = res.data.materialnamedata.remarks;
+      const remarks = response.data.materialnamedata.remarks;
 
       if (
         materialType &&

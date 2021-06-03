@@ -80,6 +80,9 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     else if (checkForMissingPrevs()) {
        notify("For preving, must prev every signature consecutively up until the routing to open", WARNING);
     }
+    else if (checkForTooManySignsForLayer()){
+      notify("You have prev'd too many signs for a weld layer, please make sure the number of prevs is not higher than the welder count for a given layer.")
+    }
     else {
       setProcess(document.getElementById("AUR_PROCESS_DD").value.toUpperCase());
       setDeficiency(document.getElementById("AUR_DEFICIENCY_DD").value.toUpperCase());
@@ -163,6 +166,26 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
 
     // No missing prevs
     return false;
+
+  }
+
+  const checkForTooManySignsForLayer = () =>{
+    let prevRecord
+
+    for(prevRecord in prevRecords){
+      if(prevRecords[prevRecord].routingTypeRaw === "WELD INT OR FINAL"){
+        const layerNumber = prevRecords[prevRecord].subRoute
+        const welderCountOQE = prevRecords[prevRecord].oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
+        const welderCountValue = welderCountOQE[0].value;
+        const allWeldIntOrFinalLayerSignatures = prevRecords.filter(sig => (sig.subRoute === layerNumber));
+
+        if(allWeldIntOrFinalLayerSignatures.length > parseInt(welderCountValue)){
+          return true
+        }
+      }
+    }
+
+    return false
 
   }
 

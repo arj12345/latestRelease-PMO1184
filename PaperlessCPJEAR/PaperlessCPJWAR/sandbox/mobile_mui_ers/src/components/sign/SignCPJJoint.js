@@ -306,7 +306,7 @@ export default class SignCPJJoint {
         }
       }
     }
-    else if (this.routingType === P2_FINAL_NDT) {
+    else if (this.routingType === P2_FINAL_NDT && this.action!=="K") {  //Check should not be done on KICK signs
 
       //get the Final ID Accessible OQE record
       const finalIDAccessible = this.cpjSignOQEData.filter(oqe => oqe.id.name === "FINAL_ID_ACCESSIBILE");

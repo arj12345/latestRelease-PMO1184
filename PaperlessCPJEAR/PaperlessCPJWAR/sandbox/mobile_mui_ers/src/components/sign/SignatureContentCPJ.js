@@ -710,7 +710,14 @@ export default function SignatureContentCPJ({
 
     //verify that current layer in UI is same layer being signed for (in case someone at another computer signs without the other knowing)
     //verify the welder count and check if it is final layer
-    verifyLayerAndWelderCountWebService(welderCount);
+    //IF WELDER COUNT IS NOT BLANK, CALL SERVICE
+    if(welderCount){
+      verifyLayerAndWelderCountWebService(welderCount);
+    }
+    //IF IT IS BLANK, SKIP OVER SERVICE (to avoid 404), OQE MISSING VALIDATION WILL HANDLE THIS
+    else{
+      executeRegularSign()
+    }
   };
 
   const executeSign = () => {

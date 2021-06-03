@@ -54,7 +54,6 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   }, []);
 
   const workActivitySignAuthorized = () => {
-
     let isQualified = false;
     //For P2 this validation is only needed for FINAL NDT routing
     if (propsData.currentRoutingCPJ === P2_FINAL_NDT) {
@@ -84,8 +83,8 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
-    if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser) {
-      notify("You are not work activity authorized. Verify PQS DB account.",ERROR);
+    if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRoutingCPJ === P2_FINAL_NDT) {
+      notify("You are not qualified IAW MDD-01464 to perform FVT",ERROR);
     } else {
       setOpenSignDrawer(!drawerState); //toggle
     }

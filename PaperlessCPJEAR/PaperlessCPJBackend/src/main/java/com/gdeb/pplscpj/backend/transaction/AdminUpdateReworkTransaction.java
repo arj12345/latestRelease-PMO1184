@@ -533,8 +533,12 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			query.setParameter("arg2", xrefSeq);
 	
 			List<RoutingSignature> resultList = query.getResultList();
+			
+			List<RoutingSignature> listWithoutRegularKicks = filterOutNonReworkKicksOnCurrentSequence(resultList);
+			
+			List<RoutingSignature> currentSequenceLastOfRoutingType = filterDownToLastOfRoutingType(listWithoutRegularKicks);
 	
-			for (RoutingSignature rs : resultList) {
+			for (RoutingSignature rs : currentSequenceLastOfRoutingType) {
 				long signatureId = rs.getId();
 		
 				// Create query to find all the matching signature OQE records using this
@@ -598,10 +602,10 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			
 			List<RoutingSignature> listWithoutRegularKicks = filterOutNonReworkKicksOnCurrentSequence(resultList);
 			
-			List<RoutingSignature> currentSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(listWithoutRegularKicks);
-			List<RoutingSignature> prevSequenceLastOfChangeNumber = filterDownToLastOfRoutingType(prevSeqResultList);
+			List<RoutingSignature> currentSequenceLastOfRoutingType = filterDownToLastOfRoutingType(listWithoutRegularKicks);
+			List<RoutingSignature> prevSequenceLastOfRoutingType = filterDownToLastOfRoutingType(prevSeqResultList);
 			
-			List<RoutingSignature> combinedList = combineMissingRoutings(currentSequenceLastOfChangeNumber, prevSequenceLastOfChangeNumber);
+			List<RoutingSignature> combinedList = combineMissingRoutings(currentSequenceLastOfRoutingType, prevSequenceLastOfRoutingType);
 			
 			List<RoutingSignatureWithRoutingNumber> comparableList = Lists.newArrayList();
 			

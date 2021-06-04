@@ -13,7 +13,7 @@ import {
   P2_FIT_SHOP_WELD_OQE,
 } from "../../../../Constants"
 
-import {convertUTCDateToLocalDate} from "../../../helpers/cpjUtils";
+import {convertToERSMainFrameFormat} from "../../../helpers/cpjUtils";
 
 // Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
 // Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
@@ -207,7 +207,7 @@ export default class FinalP2ERSPackage {
 
     console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate.value) : "")
 
-    return finalDispositionDate ? finalDispositionDate.value : "";
+    return finalDispositionDate ? convertToERSMainFrameFormat(finalDispositionDate.value, "NDT_DISPOSITION_DATE") : "";
   }
 
   getSoldDate() {
@@ -217,7 +217,7 @@ export default class FinalP2ERSPackage {
 
     console.log(signature[0] ? ("Sold Date: " + signature[0].signature.dateTime) : "Sold Date: ")
 
-    return signature[0] ? convertUTCDateToLocalDate(new Date(signature[0].signature.dateTime)) : "";
+    return signature[0] ? convertToERSMainFrameFormat(signature[0].signature.dateTime, "ERS_FINAL_SOLD_DATE") : "";
   }
 
   // Compl Loc – (C or K or S or H or R or N), - fyi we currently have FIT routing 2 OQEs ship or shop (ship joint or shop joint), location (Groton, Q.P., NNS, or Other).
@@ -318,7 +318,7 @@ export default class FinalP2ERSPackage {
 
   getGreaterThanSixWelders() {
     let greaterThanSix = "";
-    greaterThanSix = this.distinctWelderBadges.length > 6 ? "T" : "F";
+    greaterThanSix = this.distinctWelderBadges.length > 6 ? "Y" : "N";
 
     (this.signOrPartial === "Partial" && this.distinctWelderBadges.length <= 6) ? greaterThanSix = "" : null;
 

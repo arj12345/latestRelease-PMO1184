@@ -84,4 +84,4 @@ const getServer = () => {
 export const EBDT_BASE = getServer();           
 
 
-export const BUILD_VERSION = "6.94 (Q2B3302021)";
+export const BUILD_VERSION = "6.95 (Q2B3302021)";

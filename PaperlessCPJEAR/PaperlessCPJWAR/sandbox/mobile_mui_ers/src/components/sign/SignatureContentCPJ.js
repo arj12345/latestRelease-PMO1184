@@ -488,11 +488,11 @@ export default function SignatureContentCPJ({
   //This will allow getKickReasonOtherComment check to leave comments field alone when needed.
   const otherKickReasonsNotOther = (oqe, reason) => {
     let pass = true;
-
+    
     //Previously selected Kick Reasons before current selection is set.
-    let kr1 = document.getElementById("KICKREASON1").value;
-    let kr2 = document.getElementById("KICKREASON2").value;
-    let kr3 = document.getElementById("KICKREASON3").value;
+    let kr1 = document.getElementById("KICKREASON1") ? document.getElementById("KICKREASON1").value : "";
+    let kr2 = document.getElementById("KICKREASON2") ? document.getElementById("KICKREASON2").value : "";
+    let kr3 = document.getElementById("KICKREASON3") ? document.getElementById("KICKREASON3").value : "";
 
     //Check the current selection and set matching Kick Reason to make sure all kick reason checks are up to date.
     oqe === "KICKREASON1" && (kr1 = reason)
@@ -909,10 +909,9 @@ export default function SignatureContentCPJ({
         specialCondition = finalLayer;
       }
     }
-    debugger
     if (currentRouting === P2_FINAL_NDT) {
       if (ndtProcedureOther && comment.trim() === "") {
-        debugger
+        // debugger
         errorMessages.current.push("A comment is required for NDT Procedure OTHER")
         setSuperuserStop(true)
       }

@@ -81,7 +81,7 @@ export default function SignDropDownInput({
 
   const setTextfieldValue = selectedValueFromList => {
     // console.log(selectedValueFromList)
-    debugger
+    
     //Set the actual value for this OQE
     setFieldValue(selectedValueFromList)
 

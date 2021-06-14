@@ -9,6 +9,7 @@ import RoutingsTable from "./RoutingsTable";
 import PrepAndShowRoutingsTable from "./PrepAndShowRoutingsTable";
 import RoutingsTableFixedSize from "./RoutingsTableFixedSize";
 import RoutingCard from "./RoutingCard";
+import Tooltip from "@material-ui/core/Tooltip";
 
 const Routings = ({ routings }) => {
   const routingsLength = routings ? routings.length : 0;
@@ -31,14 +32,18 @@ const Routings = ({ routings }) => {
     <>
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
         <ExpansionPanelSummary
-          expandIcon={<ExpandMoreIcon/>}
+          expandIcon={
+            <Tooltip title="Hide/Show" placement="bottom">
+              <ExpandMoreIcon />
+            </Tooltip>
+          }
         >
           <CallSplitIcon style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
         {routings ? (
           <PrepAndShowRoutingsTable routings={routings} />
-        ):null}
+        ) : null}
       </ExpansionPanel>
     </>
   );

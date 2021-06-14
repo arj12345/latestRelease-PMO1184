@@ -7,6 +7,7 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import InfoOutlined from "@material-ui/icons/InfoOutlined";
 import React from "react";
 import CustomLabelDataRow from "../customShared/CustomLabelDataRow";
+import Tooltip from "@material-ui/core/Tooltip";
 
 const InformationCPJ = ({ infoPlusCPJ }) => {
 
@@ -14,7 +15,11 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
     return (
       <>
         <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-          <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+          <ExpansionPanelSummary expandIcon={
+            <Tooltip title="Hide/Show" placement="bottom">
+              <ExpandMoreIcon />
+            </Tooltip>
+          }>
             <InfoOutlined style={{ marginRight: "10px" }} />
             <Typography variant="h6">Information</Typography>
           </ExpansionPanelSummary>

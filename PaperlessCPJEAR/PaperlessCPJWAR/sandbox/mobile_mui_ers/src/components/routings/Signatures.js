@@ -5,6 +5,7 @@ import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowSignaturesTable from "./PrepAndShowSignaturesTable";
+import Tooltip from "@material-ui/core/Tooltip";
 
 const Signatures = ({
   processType,
@@ -27,7 +28,11 @@ const Signatures = ({
   return (
     <>
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+        <ExpansionPanelSummary expandIcon={
+          <Tooltip title="Hide/Show" placement="bottom">
+            <ExpandMoreIcon />
+          </Tooltip>
+        }>
           <CallSplitIcon style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>

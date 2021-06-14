@@ -21,15 +21,15 @@ const UserInfoStyle = styled.a`
 `;
 
 const useStyles = makeStyles((theme) => ({
-    fab: {
-      left: theme.spacing(1),
-      color: "white",
-      backgroundColor: "#3498db",
-      "&:hover": {
-        backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
-      }
-    },
-  }));
+  fab: {
+    left: theme.spacing(1),
+    color: "white",
+    backgroundColor: "#3498db",
+    "&:hover": {
+      backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
+    }
+  },
+}));
 
 const WeldProcedures = ({
   weldProcedures,
@@ -49,7 +49,11 @@ const WeldProcedures = ({
     <>
       <Divider />
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+        <ExpansionPanelSummary expandIcon={
+          <Tooltip title="Hide/Show" placement="bottom">
+            <ExpandMoreIcon />
+          </Tooltip>
+        }>
           <AccountTreeOutlinedIcon style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
@@ -68,23 +72,23 @@ const WeldProcedures = ({
                 {/* <Typography variant="h6">Done</Typography> */}
               </Grid>
             ) : (
-              <Grid container>
-                <Fab size="small" color="primary" aria-label="add" className={classes.fab}>
-                  <Tooltip title="Turn ON Edit Mode" placement="right" arrow>
-                    <Edit
-                      fontSize="small"
-                      onClick={() => setSelect(!activateSelect)}
-                    />
-                  </Tooltip>
-                </Fab>
-                <Typography
-                  variant="h6"
-                  style={{ marginLeft: "15px", marginTop: "5px" }}
-                >
-                  Edit
+                <Grid container>
+                  <Fab size="small" color="primary" aria-label="add" className={classes.fab}>
+                    <Tooltip title="Turn ON Edit Mode" placement="right" arrow>
+                      <Edit
+                        fontSize="small"
+                        onClick={() => setSelect(!activateSelect)}
+                      />
+                    </Tooltip>
+                  </Fab>
+                  <Typography
+                    variant="h6"
+                    style={{ marginLeft: "15px", marginTop: "5px" }}
+                  >
+                    Edit
                 </Typography>
-              </Grid>
-            )}
+                </Grid>
+              )}
             <WeldProceduresTable
               weldProcedures={weldProcedures}
               xref={xref}

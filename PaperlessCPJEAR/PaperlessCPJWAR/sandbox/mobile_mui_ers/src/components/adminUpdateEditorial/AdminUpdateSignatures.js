@@ -6,40 +6,43 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowAdminUpdateTable from "./PrepAndShowAdminUpdateTable";
 import axios from "axios";
-import {MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
+import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
+import Tooltip from "@material-ui/core/Tooltip";
 
-const AdminUpdateSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, clearUnnecessaryRecords}) => {
+
+const AdminUpdateSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, clearUnnecessaryRecords }) => {
 
   let signatureCount = 0;
   const [signatures, setSignatures] = React.useState(null);
 
- // Similar to componentDidMount and componentDidUpdate:
- React.useEffect(() => {setSignatures
-  getSignatures();
-}, []);
+  // Similar to componentDidMount and componentDidUpdate:
+  React.useEffect(() => {
+    setSignatures
+    getSignatures();
+  }, []);
 
-const getSignatures = () => {
-  const url = `getSignatures/${xref}/${xrefSequence}`;
-  // const url = `getSignatures/9BPQU/01`;
+  const getSignatures = () => {
+    const url = `getSignatures/${xref}/${xrefSequence}`;
+    // const url = `getSignatures/9BPQU/01`;
 
-  loadWebServiceCall(url);
-};
+    loadWebServiceCall(url);
+  };
 
-const loadWebServiceCall = webServiceURL => {
-  const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
+  const loadWebServiceCall = webServiceURL => {
+    const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
-  axios
-    .get(wsURL,CREDS_LOCAL)
-    .then(response => {
-      const res = response.data.data;
+    axios
+      .get(wsURL, CREDS_LOCAL)
+      .then(response => {
+        const res = response.data.data;
 
-      setSignatures(res);
+        setSignatures(res);
 
-    })
-    .catch(function(error) {
-      console.log(error);
-    });
-};
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+  };
 
 
   // if (signatures) {
@@ -50,16 +53,20 @@ const loadWebServiceCall = webServiceURL => {
   // const title = `${processType} Signatures (${signatureCount})`;
 
   const title = `${processType} Signatures`;
-  
+
   return (
     <>
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+        <ExpansionPanelSummary expandIcon={
+          <Tooltip title="Hide/Show" placement="bottom">
+            <ExpandMoreIcon />
+          </Tooltip>
+        }>
           {/* <CallSplitIcon style={{ marginRight: "10px" }} /> */}
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
         {signatures ? (
-        <PrepAndShowAdminUpdateTable signatures={signatures} updateRecordToKick={updateRecordToKick} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords}/>
+          <PrepAndShowAdminUpdateTable signatures={signatures} updateRecordToKick={updateRecordToKick} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords} />
         ) : null}
       </ExpansionPanel>
     </>

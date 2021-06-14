@@ -22,6 +22,7 @@ import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
 import InformationBySeq from "../xrefHistory/InformationBySeq";
 import CommentsSimple from "../comments/CommentsSimple";
 import HistoryPreviousSequencesLight from "../xrefHistory/HistoryPreviousSequencesLight";
+import Tooltip from "@material-ui/core/Tooltip";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -169,7 +170,11 @@ const AdminUpdateUI = ({
 
           <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
             <ExpansionPanelSummary
-              expandIcon={<ExpandMoreIcon />}
+              expandIcon={          
+                <Tooltip title="Hide/Show" placement="bottom">
+                  <ExpandMoreIcon />            
+                </Tooltip>
+              }
             ></ExpansionPanelSummary>
 
             <Container

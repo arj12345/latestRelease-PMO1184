@@ -16,6 +16,7 @@ import CommentCard from "./CommentCard";
 import CommentCPJ from "./CommentCPJ";
 import CommentDXC from "./CommentDXC";
 import { convertUTCDateToLocalDate } from "../helpers/cpjUtils";
+import Tooltip from "@material-ui/core/Tooltip";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -113,7 +114,7 @@ const Comments = ({
 
   // console.log("Joint Type Returned from Overall Data Table: " + jointType)
 
-  const buttonTitle = `Add ${jointType} Comment`;
+  const buttonTitle = `Submit`;
 
   let commentsTitle = "Comments";
 
@@ -215,7 +216,11 @@ const Comments = ({
     <>
       <Divider />
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+        <ExpansionPanelSummary expandIcon={
+          <Tooltip title="Hide/Show" placement="bottom">
+            <ExpandMoreIcon />
+          </Tooltip>
+        }>
           <CommentOutlined style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {commentsTitle}</Typography>
         </ExpansionPanelSummary>

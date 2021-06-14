@@ -15,6 +15,8 @@ import {
   MOBILE_ERS_TRAINING_GUIDE
 } from "../Constants";
 import BuildVersion from "./customShared/BuildVersion";
+import Tooltip from "@material-ui/core/Tooltip";
+
 
 const StyledMenu = withStyles({
   paper: {
@@ -74,16 +76,18 @@ export default function HelpERS() {
 
   return (
     <div>
-      <IconButton
-        aria-controls="customized-menu"
-        //aria-haspopup="true"
-        variant="contained"
-        //color="primary"
-        style={{ color: '#ffffff' }}
-        onClick={handleClick}
-      >
-        <Help />
-      </IconButton>
+      <Tooltip title="Help" placement="right">
+        <IconButton
+          aria-controls="customized-menu"
+          //aria-haspopup="true"
+          variant="contained"
+          //color="primary"
+          style={{ color: '#ffffff' }}
+          onClick={handleClick}
+        >
+          <Help />
+        </IconButton>
+      </Tooltip>
       <StyledMenu
         id="customized-menu"
         anchorEl={anchorEl}

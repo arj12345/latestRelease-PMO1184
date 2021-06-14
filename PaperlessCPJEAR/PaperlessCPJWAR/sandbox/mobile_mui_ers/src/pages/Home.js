@@ -20,7 +20,7 @@ const useStyles = makeStyles({
     height: "100vh"
   },
   logo: {
-    height: 138,
+    height: "5.5rem",
     width: 114
   }
 });
@@ -33,7 +33,7 @@ const Home = props => {
       <Grid container justify="center" style={{ paddingTop: "5%" }}>
         <img
           src={Feather}
-          style={{ marginLeft: "2.5%", width: "150px", height: "150px" }}
+          style={{ marginLeft: "2.5%", width: "150px", height: "5.5rem" }}
           alt="homePageLogo"
         />
       </Grid>

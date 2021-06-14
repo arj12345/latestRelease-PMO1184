@@ -10,6 +10,7 @@ import javax.persistence.Query;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.CommentJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.config.CPJProperties;
 import com.gdeb.pplscpj.db.model.Comment;
 
 public class GetCommentsForXrefTransaction extends Transaction{
@@ -19,6 +20,9 @@ public class GetCommentsForXrefTransaction extends Transaction{
 	public GetCommentsForXrefTransaction(EntityManager em, SessionContext sc, String xrefId) {
 		super(em, sc);
 		this.xrefId = xrefId;
+		
+		System.out.println("Paperless User: " + CPJProperties.getUser());
+		System.out.println("Paperless Password: " + CPJProperties.getPw());
 	}
 
 	@Override

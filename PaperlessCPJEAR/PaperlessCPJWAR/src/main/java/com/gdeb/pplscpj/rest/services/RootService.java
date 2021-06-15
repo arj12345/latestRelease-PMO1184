@@ -52,6 +52,8 @@ public class RootService {
     public static final String CHECK_FOR_SUPER_USER = "/checkForSuperUser";
     public static final String GET_OVERALL_SEQ_DATA = "/getOverallSeqData/{xref}";
     public static final String DELETE_FOR_JFP2 = "/deleteForJFP2/{xref}/{sequence}";
+    public static final String INITIALIZE = "/initialize";
+
     
 	@EJB
 	PPLSCPJLocal resource;
@@ -312,6 +314,12 @@ public class RootService {
 	@Produces("application/json")
 	public Response deleteForJFP2(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		return resource.deleteForJFP2(xref, sequence);
+	}
+	@GET
+	@Path(INITIALIZE)
+	@Produces("application/json")
+	public Response initialize(){
+		return resource.initialize();
 	}
 }
 

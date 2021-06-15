@@ -71,4 +71,6 @@ public interface PPLSCPJLocal {
 	Response getOverallSeqDataForXref(String xref);
 	
 	Response deleteForJFP2(String xref, String sequence);
+	
+	Response initialize();
 }

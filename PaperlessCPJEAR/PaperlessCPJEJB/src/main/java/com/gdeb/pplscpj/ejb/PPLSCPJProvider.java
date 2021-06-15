@@ -44,6 +44,7 @@ import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransactio
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
+import com.gdeb.pplscpj.backend.transaction.InitializeCPJ;
 import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
@@ -339,6 +340,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		return executeTransaction(transaction);
 	}
+	
+	@Override
+	public Response initialize() {
+		InitializeCPJ transaction = new InitializeCPJ(em,sc);
+		
+		return executeTransaction(transaction);
+	}
+	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());

@@ -25,6 +25,7 @@ import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 import checkp2JointExceptions from "./components/helpers/CheckP2JointExceptions"
 import {JFP2} from "./Constants";
+import {initializeCPJPropertiesFile} from "./components/helpers/cpjServices";
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -97,6 +98,9 @@ class App extends React.Component {
 
     //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
     this.getCPJSuperUser();
+
+    //Call the CPJ Service to get properties configuration file and data.
+    initializeCPJPropertiesFile();
   }
 
   getSignatures = () => {

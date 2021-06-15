@@ -8,7 +8,6 @@ import javax.persistence.Query;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
-import com.gdeb.pplscpj.config.CPJProperties;
 
 public class CheckForSuperUserTransaction extends Transaction{
 
@@ -16,14 +15,6 @@ public class CheckForSuperUserTransaction extends Transaction{
 	
 	public CheckForSuperUserTransaction(EntityManager em, SessionContext sc) {
 		super(em, sc);
-		
-//		CPJProperties cpjProps = new CPJProperties();
-		
-	    CPJProperties.loadPropertiesFile();
-		
-		System.out.println("Paperless User: " + CPJProperties.getUser());
-		System.out.println("Paperless Password: " + CPJProperties.getPw());
-
 	}
 
 	@Override

@@ -53,6 +53,7 @@ public class RootService {
     public static final String GET_OVERALL_SEQ_DATA = "/getOverallSeqData/{xref}";
     public static final String DELETE_FOR_JFP2 = "/deleteForJFP2/{xref}/{sequence}";
     public static final String INITIALIZE = "/initialize";
+    public static final String TEST_KAFKA_SERVICE = "/testKafkaService";
 
     
 	@EJB
@@ -320,6 +321,13 @@ public class RootService {
 	@Produces("application/json")
 	public Response initialize(){
 		return resource.initialize();
+	}
+	@GET
+	@Path(TEST_KAFKA_SERVICE)
+	@Produces("application/json")
+	public Response testKafkaService(){
+		
+		return resource.testKafkaService();
 	}
 }
 

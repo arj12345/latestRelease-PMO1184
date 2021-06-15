@@ -73,4 +73,6 @@ public interface PPLSCPJLocal {
 	Response deleteForJFP2(String xref, String sequence);
 	
 	Response initialize();
+	
+	Response testKafkaService();
 }

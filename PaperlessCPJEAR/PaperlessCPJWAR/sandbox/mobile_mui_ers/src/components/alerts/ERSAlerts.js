@@ -22,22 +22,22 @@ const useStyles = makeStyles(theme => ({
 }));
 
 const showCustomMessage = (message, severityState) => {
-  if (severityState === SUCCESS) {
+  /*if (severityState === SUCCESS) {
     return (
       <>
-        <Typography variant="h1">Success!</Typography>
+        {/*<Typography variant="h1">Success!</Typography>
         <Check
           style={{
-            fontSize: "300px",
+            //fontSize: "300px",
             textAlign: "center",
             color: "white",
             padding: "40px"
           }}
-        />
+        />}
         {message}
       </>
     );
-  } else {
+  } else */{
     return message
   }
 };
@@ -87,7 +87,7 @@ const ERSAlerts = () => {
         onClose={handleClose}
       >
         <Alert onClose={handleClose} severity={severityState}>
-          {showCustomMessage(message, severityState)}
+          {message}
         </Alert>
       </Snackbar>
     </div>

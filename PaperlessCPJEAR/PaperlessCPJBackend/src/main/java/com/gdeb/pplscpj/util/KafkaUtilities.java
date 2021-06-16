@@ -23,25 +23,7 @@ public class KafkaUtilities {
 		
 		String pw = CPJProperties.getPw();
 		
-		RestClient client = new RestClient(new BasicAuth(user, pw));;
-		
-//		String id;
-//		String badge;
-//		String xref;
-//		String sequence;
-//		String event_category;
-//		String event_code;
-//		String event_details;
-//		String foreman_code;
-//		String department;
-//		String supervisor_badge;
-//		String lead_trade;
-//		String ship;
-//		String work_order;
-//		String item_designator_type;
-//		String item_designator;
-//		String creator;
-//		String created;
+		RestClient client = new RestClient(new BasicAuth(user, pw));
 		
 		KafkaMessageRequestJson req = new KafkaMessageRequestJson();
 		req.setId("");
@@ -65,6 +47,8 @@ public class KafkaUtilities {
 		
 		byte[] body = null;
 		try {
+//			String testBody = Chason.getGson().toJson(req);
+//			System.out.println(testBody);
 			body = Chason.getGson().toJson(req).getBytes("UTF-8");
 		} catch (UnsupportedEncodingException e) {
 			// TODO Auto-generated catch block
@@ -77,7 +61,9 @@ public class KafkaUtilities {
 		
 		//String targetUrl = baseUrl + GET_MREF_BY_DOC_AND_MAT;
 		
-		HttpResponse response = client.newRequest("https://ebdtw-dev.ebnet.gdeb.com/OCIKafkaApp/kafka/cpj/messages").setMethodType(MethodType.POST).setBody(body).execute();
+		HttpResponse response = client.newRequest("https://ebdtw-dev.ebnet.gdeb.com/OCIKafkaApp/kafka/cpj/messages").setContentType("application/json; charset=utf-8").setMethodType(MethodType.POST).setBody(body).execute();
+		
+		System.out.println("Response code " + response.getResponseCode());
 		
 		return response;
 	}

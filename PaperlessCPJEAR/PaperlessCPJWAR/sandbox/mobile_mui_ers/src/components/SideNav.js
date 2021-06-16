@@ -107,8 +107,8 @@ const useStyles = makeStyles(theme => ({
     color: '#ffffff'
   },
   logo: {
-    height: 46,
-    width: 38,
+    height: "2.5rem",
+    width: "2rem",
   },
   centerContent: {
     alignItems: 'center'

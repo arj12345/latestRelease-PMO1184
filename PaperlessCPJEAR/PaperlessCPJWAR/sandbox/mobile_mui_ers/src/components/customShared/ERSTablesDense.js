@@ -97,8 +97,8 @@ const ERSTablesDense = ({
           columns={header}
           data={rows}
           options={{
-            cellStyle: { padding: '0.01em'},
-            headerStyle: { padding: '0.01em'},
+            cellStyle: { padding: '0.01em' },
+            headerStyle: { padding: '0.01em', textOverflow: "ellipsis", whiteSpace: "nowrap", overflow: "hidden" },
             paging: false,
             toolbar: toolBarFlag,
             showTitle: false,
@@ -115,14 +115,14 @@ const ERSTablesDense = ({
             rowData =>
               rowData.details
                 ? {
-                    tooltip: detailsToolTip,
-                    render: () => getRowDataDetails(rowData)
-                  }
+                  tooltip: detailsToolTip,
+                  render: () => getRowDataDetails(rowData)
+                }
                 : {
-                    icon: tableIcons.ShowNothing, //Hide the OQE Details Icon if there are zero OQE associated with this row.
-                    disabled: true, //Probably not needed anymore now that we are hiding the icon.
-                    render: () => null //Required for details Panel else things go Kaboom!!
-                  }
+                  icon: tableIcons.ShowNothing, //Hide the OQE Details Icon if there are zero OQE associated with this row.
+                  disabled: true, //Probably not needed anymore now that we are hiding the icon.
+                  render: () => null //Required for details Panel else things go Kaboom!!
+                }
           ]}
         />
       </MuiThemeProvider>

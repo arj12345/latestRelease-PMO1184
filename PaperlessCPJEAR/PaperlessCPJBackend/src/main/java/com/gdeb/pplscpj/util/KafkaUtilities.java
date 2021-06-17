@@ -16,7 +16,7 @@ import com.gdeb.rest.client.constants.MethodType;
 
 public class KafkaUtilities {
 	
-	public static HttpResponse createKafkaMessage(EntityManager em) {
+	public static HttpResponse createKafkaMessage(EntityManager em, KafkaMessageRequestJson req) {
 		CPJProperties.loadPropertiesFile();
 		
 		String user = CPJProperties.getUser();
@@ -25,23 +25,23 @@ public class KafkaUtilities {
 		
 		RestClient client = new RestClient(new BasicAuth(user, pw));
 		
-		KafkaMessageRequestJson req = new KafkaMessageRequestJson();
-		req.setId("");
-		req.setBadge("99999");
-		req.setXref("TestXREF");
-		req.setSequence("01");
-		req.setEvent_category("P2");
-		req.setEvent_code("1");
-		req.setForeman_code("TestFC");
-		req.setDepartment("604");
-		req.setSupervisor_badge("99990");
-		req.setLead_trade("TestLT");
-		req.setShip("Ship");
-		req.setWork_order("workOrder");
-		req.setItem_designator_type("testDesType");
-		req.setItem_designator("testDes");
-		req.setCreator("");
-		req.setCreated("");
+//		KafkaMessageRequestJson req = new KafkaMessageRequestJson();
+//		req.setId("");
+//		req.setBadge("99999");
+//		req.setXref("TestXREF");
+//		req.setSequence("01");
+//		req.setEvent_category("P2");
+//		req.setEvent_code("1");
+//		req.setForeman_code("TestFC");
+//		req.setDepartment("604");
+//		req.setSupervisor_badge("99990");
+//		req.setLead_trade("TestLT");
+//		req.setShip("Ship");
+//		req.setWork_order("workOrder");
+//		req.setItem_designator_type("testDesType");
+//		req.setItem_designator("testDes");
+//		req.setCreator("");
+//		req.setCreated("");
 		
 		//Chason.toString(response.generateJson());
 		
@@ -62,6 +62,8 @@ public class KafkaUtilities {
 		//String targetUrl = baseUrl + GET_MREF_BY_DOC_AND_MAT;
 		
 		HttpResponse response = client.newRequest("https://ebdtw-dev.ebnet.gdeb.com/OCIKafkaApp/kafka/cpj/messages").setContentType("application/json; charset=utf-8").setMethodType(MethodType.POST).setBody(body).execute();
+		
+		//HttpResponse response = client.newRequest("https://ipde-mmap.ipde.gdeb.com:7082/MMAP/GetJointHullRecords").setMethodType(MethodType.GET).execute(); 
 		
 		System.out.println("Response code " + response.getResponseCode());
 		

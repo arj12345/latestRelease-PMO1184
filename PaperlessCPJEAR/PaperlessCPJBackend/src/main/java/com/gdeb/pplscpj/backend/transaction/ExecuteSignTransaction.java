@@ -26,6 +26,7 @@ import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.util.KafkaUtilities;
 import com.gdeb.pplscpj.util.UserAuthException;
 import com.google.gson.JsonElement;
 
@@ -226,6 +227,16 @@ public class ExecuteSignTransaction extends Transaction {
 
 		// SimpleResponse response = createResponse(nextRouting);
 		// setOutput(response);
+		String kafkaUrl = KafkaUtilities.checkForKafkaURL(em, routingType, signType, signDetails, processType);
+		
+		if(kafkaUrl != null || kafkaUrl != "") {
+			System.out.println("Found kafka URL: " + kafkaUrl);
+			//invoke kafka code here
+			//KafkaUtilities.createKafkaMessage(em, kafkaMessageRequest);
+			//This will return a response, you can do response.getResponseCode() to check for a 200
+			//Not sure what victor wants to do when the response is not 200 (error)
+			
+		}
 
 		output = nextRouting;
 	}

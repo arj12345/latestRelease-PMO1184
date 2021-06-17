@@ -24,8 +24,9 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
             <Typography variant="h6">Information</Typography>
           </ExpansionPanelSummary>
 
-          <Grid container direction="row">
-            <Box p={1}>
+<Box p={1.5}>
+          <Grid container direction="row" >
+            <Box p={.25}>
               <CustomLabelDataRow
                 label="Lead Trade"
                 labelData={infoPlusCPJ.leadTrade}
@@ -79,7 +80,7 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
                 labelData={infoPlusCPJ.dsssoc}
               />
             </Box>
-            <Box p={1}>
+            <Box p={.25}>
               <CustomLabelDataRow
                 label="Part 1"
                 labelData={infoPlusCPJ.part1}
@@ -133,7 +134,7 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
                 labelData={infoPlusCPJ.satDate}
               />
             </Box>
-            <Box p={1}>
+            <Box p={.25}>
               <CustomLabelDataRow
                 label="Part 2"
                 labelData={infoPlusCPJ.part2}
@@ -188,7 +189,7 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
               />
 
             </Box>
-            <Box p={1}>
+            <Box p={.25}>
               <CustomLabelDataRow
                 label="VT"
                 labelData={infoPlusCPJ.vtNdt}
@@ -245,7 +246,7 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
               />
 
             </Box>
-            <Box p={1}>
+            <Box p={.25}>
               <CustomLabelDataRow
                 label="RT"
                 labelData={infoPlusCPJ.rt}
@@ -302,6 +303,7 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
             </Box>
 
           </Grid>
+          </Box>
         </ExpansionPanel>
       </>
     );

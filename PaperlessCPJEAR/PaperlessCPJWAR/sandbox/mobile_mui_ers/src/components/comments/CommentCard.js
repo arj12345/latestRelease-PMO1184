@@ -25,7 +25,7 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const CommentCard = ({sequence, name, badge, dept, date, comment, processCode, processDescription, deficiencyCode, deficiencyDescription }) => {
+const CommentCard = ({ sequence, name, badge, dept, date, comment, processCode, processDescription, deficiencyCode, deficiencyDescription }) => {
   const classes = useStyles();
 
   let badgeLabel = "";
@@ -49,7 +49,7 @@ const CommentCard = ({sequence, name, badge, dept, date, comment, processCode, p
 
   if (dept) {
     //If dept is not empty prefix with 'D'
-    department =  "Department: " + dept;
+    department = "Department: " + dept;
   }
 
   if (badge) {
@@ -58,7 +58,7 @@ const CommentCard = ({sequence, name, badge, dept, date, comment, processCode, p
   }
 
   if (processCode) {
-    processCodeLabel =  "Process Code: " + processCode;
+    processCodeLabel = "Process Code: " + processCode;
   }
 
   if (processDescription) {
@@ -66,7 +66,7 @@ const CommentCard = ({sequence, name, badge, dept, date, comment, processCode, p
   }
 
   if (deficiencyCode) {
-    deficiencyCodeLabel =  "Deficiency Code: " + deficiencyCode;
+    deficiencyCodeLabel = "Deficiency Code: " + deficiencyCode;
   }
 
   if (deficiencyDescription) {
@@ -77,7 +77,7 @@ const CommentCard = ({sequence, name, badge, dept, date, comment, processCode, p
     <>
       <Divider />
       <Box p={1}>
-        <Grid container className={classes.root} alignItems="flex-start">
+        <Grid container className={classes.root} alignItems="flex-start" style={{ marginBottom: "2.5rem" }}>
           <Grid item>
             <Avatar className={badgeColor}>
               <font size="2.5">
@@ -93,7 +93,7 @@ const CommentCard = ({sequence, name, badge, dept, date, comment, processCode, p
               spacing={2}
               direction="column"
             >
-              <Grid container direction="row" spacing={2} style={{ marginTop: "5px"}}>
+              <Grid container direction="row" spacing={2} style={{ marginTop: "10px" }}>
                 <Grid item>
                   <font className="nameSG">
                     <b>{name}</b>

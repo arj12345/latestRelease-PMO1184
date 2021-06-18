@@ -8,7 +8,6 @@ import com.gdeb.pplscpj.backend.json.KafkaMessageRequestJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.util.KafkaUtilities;
 import com.gdeb.rest.client.HttpResponse;
-import com.google.gson.JsonElement;
 
 public class TestKafkaServiceTransaction extends Transaction{
 
@@ -46,16 +45,16 @@ public class TestKafkaServiceTransaction extends Transaction{
 //			url = "No URL was found for the given action";
 //		}
 		
-		byte[] body = kafkaResponse.getBody();
+		int responseCode = kafkaResponse.getResponseCode();
 		
-		String json = Chason.getGson().toJson(body);
+		String message = "Kafka Service returned a " + Integer.toString(responseCode) + " response code";
 		
-		SimpleResponse response = createResponse(json);
+		SimpleResponse response = createResponse(message);
 		setOutput(response);
 	}
 
-	private SimpleResponse createResponse(String json) {
-		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(json));
+	private SimpleResponse createResponse(String results) {
+		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
 	}
 	
 	private void setOutput(SimpleResponse response){

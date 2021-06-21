@@ -75,4 +75,6 @@ public interface PPLSCPJLocal {
 	Response initialize();
 	
 	Response testKafkaService();
+	
+	Response postKafkaEvent(byte[] body);
 }

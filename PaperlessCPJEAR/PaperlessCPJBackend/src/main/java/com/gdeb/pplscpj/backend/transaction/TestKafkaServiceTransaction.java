@@ -23,19 +23,19 @@ public class TestKafkaServiceTransaction extends Transaction{
 		
 		KafkaMessageRequestJson req = new KafkaMessageRequestJson();
 		req.setId("");
-		req.setBadge("99999");
-		req.setXref("TestXREF");
+		req.setBadge("136911");
+		req.setXref("ABCDEF");
 		req.setSequence("01");
 		req.setEvent_category("P2");
-		req.setEvent_code("1");
-		req.setForeman_code("TestFC");
+		req.setEvent_code("P2_WELDQUAL_VALIDATION");
+		req.setForeman_code("123");
 		req.setDepartment("604");
-		req.setSupervisor_badge("99990");
-		req.setLead_trade("TestLT");
+		req.setSupervisor_badge("143353");
+		req.setLead_trade("901");
 		req.setShip("Ship");
-		req.setWork_order("workOrder");
-		req.setItem_designator_type("testDesType");
-		req.setItem_designator("testDes");
+		req.setWork_order("GQ001234");
+		req.setItem_designator_type("Z");
+		req.setItem_designator("Y");
 		req.setCreator("");
 		req.setCreated("");
 		

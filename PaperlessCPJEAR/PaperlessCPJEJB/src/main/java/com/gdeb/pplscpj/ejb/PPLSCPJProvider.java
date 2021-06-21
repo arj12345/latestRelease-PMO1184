@@ -51,6 +51,7 @@ import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransactionMethod2;
 import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
+import com.gdeb.pplscpj.backend.transaction.PostKafkaEventCode;
 import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
@@ -352,6 +353,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response testKafkaService() {
 		TestKafkaServiceTransaction transaction = new TestKafkaServiceTransaction(em,sc);
+		
+		return executeTransaction(transaction);
+	}
+	
+	
+	@Override
+	public Response postKafkaEvent(byte[] body) {
+		PostKafkaEventCode transaction = new PostKafkaEventCode(em,sc,body);
 		
 		return executeTransaction(transaction);
 	}

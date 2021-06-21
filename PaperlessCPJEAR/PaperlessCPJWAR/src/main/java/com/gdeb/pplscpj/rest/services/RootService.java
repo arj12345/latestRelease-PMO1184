@@ -54,6 +54,7 @@ public class RootService {
     public static final String DELETE_FOR_JFP2 = "/deleteForJFP2/{xref}/{sequence}";
     public static final String INITIALIZE = "/initialize";
     public static final String TEST_KAFKA_SERVICE = "/testKafkaService";
+    public static final String POST_KAFKA_EVENT = "/postKafkaEvent";
 
     
 	@EJB
@@ -328,6 +329,13 @@ public class RootService {
 	public Response testKafkaService(){
 		
 		return resource.testKafkaService();
+	}
+	
+	@POST
+	@Path(POST_KAFKA_EVENT)
+	@Produces("application/json")
+	public Response postKafkaEvent(byte[] body){
+		return resource.postKafkaEvent(body);
 	}
 }
 

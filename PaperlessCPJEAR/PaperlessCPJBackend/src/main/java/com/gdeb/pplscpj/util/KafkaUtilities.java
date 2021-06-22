@@ -92,4 +92,26 @@ public class KafkaUtilities {
 		
 		return kafkaURL;
 	}
+	
+	public static String getKafkaEventCode(EntityManager em, String action, String signType, String signDetails, String processType) {
+		
+		String eventCode = "";
+		
+		Query query = em.createQuery("select a.eventCode from KafkaCode a where a.id.action = :arg1 and a.id.signType = :arg2"
+				+ " and a.id.signDetails = :arg3 and a.id.processType = :arg4");
+
+		query.setParameter("arg1", action);
+		query.setParameter("arg2", signType);
+		query.setParameter("arg3", signDetails);
+		query.setParameter("arg4", processType);
+		
+		// Need to get a "List" when you get the query results, however this should always just be one record.
+		List<String> eventCodeList = query.getResultList();
+		
+		if(eventCodeList!=null && eventCodeList.size()>0) {
+			eventCode = eventCodeList.get(0);
+		}
+		
+		return eventCode;
+	}
 }

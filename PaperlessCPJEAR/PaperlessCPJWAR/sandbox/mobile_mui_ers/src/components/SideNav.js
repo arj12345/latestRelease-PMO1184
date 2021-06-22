@@ -27,7 +27,7 @@ import CustomButton from '../components/customShared/CustomButton';
 import CustomTwoPieceLabelOpenNav from '../components/customShared/CustomTwoPieceLabelOpenNav';
 import CustomTwoPieceLabelClosedNav from '../components/customShared/CustomTwoPieceLabelClosedNav';
 import CreateOutlinedIcon from '@material-ui/icons/CreateOutlined';
-import { CardMedia, SvgIcon } from '@material-ui/core';
+import { CardMedia, SvgIcon, Box } from '@material-ui/core';
 import Feather from '../images/Feather.svg';
 import Grid from "@material-ui/core/Grid";
 import scrollToComponent from 'react-scroll-to-component';
@@ -194,6 +194,7 @@ export default function SideNav(props) {
           return (
             <div>
               <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
 
               <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 
@@ -210,6 +211,7 @@ export default function SideNav(props) {
           return (
             <div>
               <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
 
               <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 
@@ -225,6 +227,7 @@ export default function SideNav(props) {
         return (
           <div>
             <CustomTwoPieceLabelOpenNav title="XREF / SEQ" info={xrefSeq} />
+            <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
 
             <CustomTwoPieceLabelOpenNav title="JOINT" info={jointNum} />
 
@@ -242,6 +245,7 @@ export default function SideNav(props) {
           return (
             <div>
               <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
 
               <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 
@@ -258,6 +262,7 @@ export default function SideNav(props) {
           return (
             <div>
               <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
 
               <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 
@@ -273,6 +278,7 @@ export default function SideNav(props) {
         return (
           <div>
             <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+            <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
 
             <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 
@@ -469,12 +475,12 @@ export default function SideNav(props) {
         </div>
 
 
-        <Divider />
+        <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
 
         <Grid container justify="center">
           {isOpenButtons()}
         </Grid>
-
+        <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
         {isOpenLabels()}
 
       </Drawer>

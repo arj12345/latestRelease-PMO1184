@@ -488,7 +488,7 @@ export default function SignatureContentCPJ({
   //This will allow getKickReasonOtherComment check to leave comments field alone when needed.
   const otherKickReasonsNotOther = (oqe, reason) => {
     let pass = true;
-    
+
     //Previously selected Kick Reasons before current selection is set.
     let kr1 = document.getElementById("KICKREASON1") ? document.getElementById("KICKREASON1").value : "";
     let kr2 = document.getElementById("KICKREASON2") ? document.getElementById("KICKREASON2").value : "";
@@ -707,15 +707,27 @@ export default function SignatureContentCPJ({
 
   const executeWeldSign = () => {
     const welderCount = getWelderCount();
+    debugger
+    //welderCount cant be zero
+    const number = Number(welderCount)
+    if (number === 0) {
+      errorMessages.current.push("Welder Count can not be 0.")
+      setSuperuserStop(true)
+    }
+    //welderCount can only be an interger
+    if (!Number.isInteger(number)) {
+      errorMessages.current.push("Welder Count must be an integer.")
+      setSuperuserStop(true)
+    }
 
     //verify that current layer in UI is same layer being signed for (in case someone at another computer signs without the other knowing)
     //verify the welder count and check if it is final layer
     //IF WELDER COUNT IS NOT BLANK, CALL SERVICE
-    if(welderCount){
+    if (welderCount) {
       verifyLayerAndWelderCountWebService(welderCount);
     }
     //IF IT IS BLANK, SKIP OVER SERVICE (to avoid 404), OQE MISSING VALIDATION WILL HANDLE THIS
-    else{
+    else {
       executeRegularSign()
     }
   };
@@ -754,7 +766,7 @@ export default function SignatureContentCPJ({
 
       if (
         !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(name)) &&
-          ((!isJointButtWeld && !hideOQEsList.includes(name)) ||isJointButtWeld)
+        ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
       ) {
         let value = "";
         let fillersCollection = [];

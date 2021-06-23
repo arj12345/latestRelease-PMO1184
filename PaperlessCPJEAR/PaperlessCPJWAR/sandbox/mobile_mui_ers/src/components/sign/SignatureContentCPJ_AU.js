@@ -682,6 +682,17 @@ export default function SignatureContentCPJ_AU({
   const executeWeldSign = () => {
     const welderCount = getWelderCount();
 
+//welderCount cant be zero
+if (welderCount === 0) {
+  errorMessages.current.push("Welder Count can not be 0.")
+  setSuperuserStop(true)
+}
+//welderCount can only be an interger
+if (!Number.isInteger(welderCount)) {
+  errorMessages.current.push("Welder Count must be an integer.")
+  setSuperuserStop(true)
+}
+
     //verify that current layer in UI is same layer being signed for (in case someone at another computer signs without the other knowing)
     //verify the welder count and check if it is final layer
     //IF WELDER COUNT IS NOT BLANK, CALL SERVICE

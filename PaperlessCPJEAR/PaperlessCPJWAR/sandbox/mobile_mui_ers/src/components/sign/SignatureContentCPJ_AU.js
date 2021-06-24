@@ -208,7 +208,7 @@ export default function SignatureContentCPJ_AU({
 
     //Filter out based on the current routing and if it is a Pending.
     const allPendingPrevs = cpjSignatures.filter(
-      signature => ((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P" ) && signature.signature.kicked !== "K") && signature.signature.changeNumber > pendingSignChangeNumber
+      signature => ((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K") && signature.signature.changeNumber > pendingSignChangeNumber
     );
 
     allPendingPrevs
@@ -682,25 +682,25 @@ export default function SignatureContentCPJ_AU({
   const executeWeldSign = () => {
     const welderCount = getWelderCount();
 
-//welderCount cant be zero
-if (welderCount === 0) {
-  errorMessages.current.push("Welder Count can not be 0.")
-  setSuperuserStop(true)
-}
-//welderCount can only be an interger
-if (!Number.isInteger(welderCount)) {
-  errorMessages.current.push("Welder Count must be an integer.")
-  setSuperuserStop(true)
-}
+    //welderCount cant be zero
+    if (welderCount === 0) {
+      errorMessages.current.push("Welder Count can not be 0.")
+      setSuperuserStop(true)
+    }
+    //welderCount can only be an interger
+    if (!Number.isInteger(welderCount)) {
+      errorMessages.current.push("Welder Count must be an integer.")
+      setSuperuserStop(true)
+    }
 
     //verify that current layer in UI is same layer being signed for (in case someone at another computer signs without the other knowing)
     //verify the welder count and check if it is final layer
     //IF WELDER COUNT IS NOT BLANK, CALL SERVICE
-    if(welderCount){
+    if (welderCount) {
       verifyLayerAndWelderCountWebService(welderCount);
     }
     //IF IT IS BLANK, SKIP OVER SERVICE (to avoid 404), OQE MISSING VALIDATION WILL HANDLE THIS
-    else{
+    else {
       executeRegularSign()
     }
   };
@@ -732,8 +732,8 @@ if (!Number.isInteger(welderCount)) {
 
       if (
         !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(name)) &&
-          ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
-      )  {
+        ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
+      ) {
         let value = "";
         let fillersCollection = [];
 
@@ -984,6 +984,20 @@ if (!Number.isInteger(welderCount)) {
         }
         if (newMaterialMemb2 === "NA") {
           errorMessages.current.push("If the joint was previously tacked or welded you must answer if new material for member 2")
+        }
+      }
+    }
+
+    if (currentRouting === P2_BUDDYCHECK) {
+      debugger
+      const currentBadge = userInfo.badge
+      for (let i = 0; i < cpjSignatures.length; i++) {
+        if (cpjSignatures[i].signature.routingType === P2_FIT) {
+          const firstBadge = cpjSignatures[i].signature.badge
+          if (currentBadge === firstBadge) {
+            errorMessages.current.push("Buddy Check cannot be signed by the same person who signed for the FIT routing")
+          }
+          break
         }
       }
     }

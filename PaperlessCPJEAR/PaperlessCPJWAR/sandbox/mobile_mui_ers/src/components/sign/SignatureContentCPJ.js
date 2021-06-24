@@ -41,7 +41,9 @@ import {
   P2_FIT_FRAME_COMP_LVL_CLOCK_OQE,
   CREDS_LOCAL,
   CREDS_ERS,
-  P2_FINAL_NDT
+  P2_FINAL_NDT,
+  P2_BUDDYCHECK,
+  P2_FIT
 } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 import { hideOQEs, passSpecialCaseCheck, checkForUnderWeldedKickReasons } from "../helpers/cpjOQEValidator";
@@ -1019,6 +1021,20 @@ export default function SignatureContentCPJ({
         }
         if (newMaterialMemb2 === "NA") {
           errorMessages.current.push("If the joint was previously tacked or welded you must answer if new material for member 2")
+        }
+      }
+    }
+
+    if (currentRouting === P2_BUDDYCHECK) {
+      debugger
+      const currentBadge = userInfo.badge
+      for (let i = 0; i < cpjSignatures.length; i++) {
+        if (cpjSignatures[i].signature.routingType === P2_FIT) {
+          const firstBadge = cpjSignatures[i].signature.badge
+          if (currentBadge === firstBadge) {
+            errorMessages.current.push("Buddy Check cannot be signed by the same person who signed for the FIT routing")
+          }
+          break
         }
       }
     }

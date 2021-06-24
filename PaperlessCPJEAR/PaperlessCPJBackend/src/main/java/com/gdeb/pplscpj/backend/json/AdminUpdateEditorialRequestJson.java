@@ -12,8 +12,10 @@ public class AdminUpdateEditorialRequestJson {
 	private String deficiencyCode;
 	private String deficiencyDescription;
 	private String userDept;
+	private String userId;
+	private String userBadge;
 	
-	public AdminUpdateEditorialRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept) {
+	public AdminUpdateEditorialRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge) {
 		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
 		this.comment = comment;
 		this.processCode = processCode;
@@ -21,6 +23,8 @@ public class AdminUpdateEditorialRequestJson {
 		this.deficiencyCode = deficiencyCode;
 		this.deficiencyDescription = deficiencyDescription;
 		this.userDept = userDept;
+		this.userId = userId;
+		this.userBadge = userBadge;
 	}
 
 	public List<SignWithOqesRequestJson> getSignaturesWithOqesAndFillers() {
@@ -77,6 +81,22 @@ public class AdminUpdateEditorialRequestJson {
 
 	public void setUserDept(String userDept) {
 		this.userDept = userDept;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public String getUserBadge() {
+		return userBadge;
+	}
+
+	public void setUserBadge(String userBadge) {
+		this.userBadge = userBadge;
 	}
 
 }

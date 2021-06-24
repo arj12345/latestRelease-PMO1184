@@ -81,7 +81,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
        notify("For preving, must prev every signature consecutively up until the routing to open", WARNING);
     }
     else if (checkForTooManySignsForLayer()){
-      notify("You have prev'd too many signs for a weld layer, please make sure the number of prevs is not higher than the welder count for a given layer.")
+      notify("You have prev'd too many signs for a weld layer, please make sure the number of prevs is not higher than the welder count for a given layer.", WARNING)
     }
     else {
       setProcess(document.getElementById("AUR_PROCESS_DD").value.toUpperCase());

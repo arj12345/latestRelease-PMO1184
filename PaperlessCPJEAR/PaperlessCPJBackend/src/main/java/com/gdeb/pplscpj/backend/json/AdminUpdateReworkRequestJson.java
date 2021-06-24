@@ -11,9 +11,11 @@ public class AdminUpdateReworkRequestJson {
 	private String deficiencyCode;
 	private String deficiencyDescription;
 	private String userDept;
+	private String userId;
+	private String userBadge;
 	private String previousSeq;
 	
-	public AdminUpdateReworkRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String previousSeq) {
+	public AdminUpdateReworkRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge, String previousSeq) {
 		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
 		this.comment = comment;
 		this.processCode = processCode;
@@ -21,6 +23,8 @@ public class AdminUpdateReworkRequestJson {
 		this.deficiencyCode = deficiencyCode;
 		this.deficiencyDescription = deficiencyDescription;
 		this.userDept = userDept;
+		this.userId = userId;
+		this.userBadge = userBadge;
 		this.previousSeq = previousSeq;
 	}
 
@@ -46,6 +50,22 @@ public class AdminUpdateReworkRequestJson {
 
 	public void setUserDept(String userDept) {
 		this.userDept = userDept;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public String getUserBadge() {
+		return userBadge;
+	}
+
+	public void setUserBadge(String userBadge) {
+		this.userBadge = userBadge;
 	}
 
 	public String getPreviousSeq() {

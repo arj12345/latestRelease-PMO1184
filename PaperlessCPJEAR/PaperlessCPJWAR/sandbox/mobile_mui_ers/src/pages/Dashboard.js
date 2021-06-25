@@ -29,7 +29,7 @@ import SimpleErrorPage from "./SimpleErrorPage";
 import { P2, P2_FINAL_NDT, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
 import notify, { ERROR } from "../components/alerts/notifier";
 
-export default function Dashboard({ xref, propsData, handleSubmit }) {
+export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQE }) {
   // console.log(propsData);
 
   const infoRef = useRef();
@@ -52,6 +52,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
   useEffect(() => {
     handleSubmit(xref);
   }, []);
+
 
   const workActivitySignAuthorized = () => {
     let isQualified = false;
@@ -86,6 +87,10 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
     if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRoutingCPJ === P2_FINAL_NDT) {
       notify("You are not qualified IAW MDD-01464 to perform FVT",ERROR);
     } else {
+      // We ONLY want to call the signature service if we are not on a P2 joint. If it is P2, this service has no value to us
+      if(propsData.cpjJoint==="Other" && !propsData.oqeData){
+        fetchMyInfoOQE(xref)
+      }
       setOpenSignDrawer(!drawerState); //toggle
     }
   };
@@ -231,6 +236,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
                   isCPJSuperUser={propsData.isCPJSuperUser}
                   dxcNextJob={propsData.dxcNextJob}
                   dxcCPJStatus={propsData.dxcCPJStatus}
+                  oqeLoading={propsData.oqeLoading}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}
@@ -238,7 +244,7 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
           ) : null}
         </Toolbar>
 
-        {!propsData.oqeLoading &&
+        {
           !propsData.xrefLoading &&
           propsData.extraDetails
           ? (
@@ -250,18 +256,18 @@ export default function Dashboard({ xref, propsData, handleSubmit }) {
             />
           ) : null}
 
-        {!propsData.oqeLoading &&
+        {
           !propsData.xrefLoading &&
           propsData.extraDetails &&
           propsData.cpjJoint === P2 ? (
             <PrintPDFReport allJSONData={propsData} />
           ) : null}
 
-        {!propsData.oqeLoading && !propsData.xrefLoading && propsData.extraDetails ? (
+        { !propsData.xrefLoading && propsData.extraDetails ? (
           <HistoryPreviousSequences allJSONData={propsData} />
         ) : null}
 
-        {!propsData.oqeLoading &&
+        {
           !propsData.xrefLoading &&
           propsData.extraDetails &&
           propsData.cpjJoint === P2 ? (

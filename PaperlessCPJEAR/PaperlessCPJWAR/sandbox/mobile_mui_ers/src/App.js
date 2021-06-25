@@ -333,12 +333,12 @@ class App extends React.Component {
     //Set IC1 Process Type to check on CPJ joints if available
     //json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
 
-    // We ONLY want to call the signature service if we are not on a P2 joint. If it is P2, this service has no value to us
+    // // We ONLY want to call the signature service if we are not on a P2 joint. If it is P2, this service has no value to us
     const jointType = checkp2JointExceptions(json)
-    //console.log(jointType)
-    if(jointType==="Other"){
-      this.fetchMyInfoOQE(json.xref)
-    }
+    // //console.log(jointType)
+    // if(jointType==="Other"){
+    //   this.fetchMyInfoOQE(json.xref)
+    // }
     //place p2 validation check here
     json.Info.ic1 ? this.setState({ cpjJoint: jointType }) : null;
 
@@ -472,15 +472,15 @@ class App extends React.Component {
       .get(url,CREDS_ERS)
       .then(response => {
         this.setOQEData(response.data);
-        this.setState({ responseCode: response.status });
-        this.setState({ errorOnXREFSearch: false });
+       // this.setState({ responseCode: response.status });
+        //this.setState({ errorOnXREFSearch: false });
         this.setState({ oqeLoading: false });
       })
       .catch(error => {
         console.log(error);
-        this.setState({ responseCode: error });
-        this.setState({ errorOnXREFSearch: true });
-        this.setState({ oqeLoading: false });
+       // this.setState({ responseCode: error });
+        //this.setState({ errorOnXREFSearch: true });
+        //this.setState({ oqeLoading: false });
       });
 
     //console.log(this.state.xrefLoading);
@@ -532,6 +532,7 @@ class App extends React.Component {
                   handleChange={this.handleChange}
                   handleSubmit={this.handleSubmit}
                   queryStrings={props}
+                  fetchMyInfoOQE={this.fetchMyInfoOQE.bind(this)}
                 />
               )}
             />

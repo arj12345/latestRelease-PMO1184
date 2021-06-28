@@ -478,6 +478,7 @@ class App extends React.Component {
       })
       .catch(error => {
         console.log(error);
+        notify(error.toString(), ERROR);
        // this.setState({ responseCode: error });
         //this.setState({ errorOnXREFSearch: true });
         //this.setState({ oqeLoading: false });

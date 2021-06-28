@@ -81,7 +81,7 @@ export default function SignDropDownInput({
 
   const setTextfieldValue = selectedValueFromList => {
     // console.log(selectedValueFromList)
-    
+
     //Set the actual value for this OQE
     setFieldValue(selectedValueFromList)
 
@@ -96,6 +96,9 @@ export default function SignDropDownInput({
     if (id === "NDT_PROCEDURE") {
       if (selectedValueFromList === "OTHER") {
         setNDTProcedureOther(true)
+      }
+      else {
+        setNDTProcedureOther(false)
       }
     }
 

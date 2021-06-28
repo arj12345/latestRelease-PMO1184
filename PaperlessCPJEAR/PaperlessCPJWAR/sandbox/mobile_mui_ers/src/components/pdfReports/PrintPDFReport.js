@@ -6,6 +6,7 @@ import React from "react";
 import notify, { ERROR } from "../../components/alerts/notifier";
 import CPJJoint from "../customShared/CPJJoint";
 import ConfirmOpenPDF from "./ConfirmOpenPDF";
+import { JFP2 } from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -112,6 +113,12 @@ export default function PrintPDFReport({ allJSONData }) {
   React.useEffect(() => {
     joint.getAllCPJRoutingsSummary(setAllCPJRoutingsSummary);
   }, []);
+
+  if (
+    (allJSONData.nextJob ? allJSONData.nextJob.trim() : allJSONData.nextJob) === JFP2
+  ) {
+    return null; // If current CPJ routing is initial or final completed then don't allow user to see Sign FAB.  If
+  }
 
   return (
     <div className={classes.spacing}>

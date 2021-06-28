@@ -85,10 +85,10 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
     if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRoutingCPJ === P2_FINAL_NDT) {
-      notify("You are not qualified IAW MDD-01464 to perform FVT",ERROR);
+      notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
     } else {
       // We ONLY want to call the signature service if we are not on a P2 joint. If it is P2, this service has no value to us
-      if(propsData.cpjJoint==="Other" && !propsData.oqeData){
+      if (propsData.cpjJoint === "Other" && !propsData.oqeData) {
         fetchMyInfoOQE(xref)
       }
       setOpenSignDrawer(!drawerState); //toggle
@@ -246,54 +246,56 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
         {
           !propsData.xrefLoading &&
-          propsData.extraDetails
-          ? (
-            <SignFAB
-              openCloseSignDrawer={openCloseSignDrawer}
-              currentRoutingCPJ={propsData.currentRoutingCPJ}
-              cpjStatus={propsData.extraDetails.cpjStatus}
-              nextJob={propsData.nextJob}
-            />
-          ) : null}
+            propsData.extraDetails
+            ? (
+              <SignFAB
+                openCloseSignDrawer={openCloseSignDrawer}
+                currentRoutingCPJ={propsData.currentRoutingCPJ}
+                cpjStatus={propsData.extraDetails.cpjStatus}
+                nextJob={propsData.nextJob}
+              />
+            ) : null}
 
         {
           !propsData.xrefLoading &&
-          propsData.extraDetails &&
-          propsData.cpjJoint === P2 ? (
-            <PrintPDFReport allJSONData={propsData} />
-          ) : null}
+            propsData.extraDetails &&
+            propsData.cpjJoint === P2 ? (
+              <PrintPDFReport allJSONData={propsData} />
+            ) : null}
 
-        { !propsData.xrefLoading && propsData.extraDetails ? (
+        {!propsData.xrefLoading 
+        && propsData.extraDetails 
+        && propsData.cpjJoint === P2 ? (
           <HistoryPreviousSequences allJSONData={propsData} />
         ) : null}
 
         {
           !propsData.xrefLoading &&
-          propsData.extraDetails &&
-          propsData.cpjJoint === P2 ? (
-            <AdminSpeedDial
-              allJSONData={propsData}
-              xref={propsData.xref}
-              xrefSequence={propsData.sequence}
-              processType={propsData.cpjJoint}
-              hull={propsData.hull}
-              jointNumber={propsData.jointNum}
-              nextJob={propsData.nextJob}
-              routings={propsData.routings}
-              userInfo={propsData.userInfo}
-              handleSubmit={handleSubmit}
-              currentRoutingCPJ={propsData.currentRoutingCPJ}
-              info={propsData.extraDetails}
-              comments={propsData.comments}
-              weldProcedures={propsData.weldProcedures}
-              ebGatherAllData={propsData.ebGatherAllData}
-              isCPJSuperUser={propsData.isCPJSuperUser}
-              cpjSignatures={propsData.cpjSignatures}
-              isJointButtWeld={propsData.isJointButtWeld}
-              dxcNextJob={propsData.dxcNextJob}
-              dxcCPJStatus={propsData.dxcCPJStatus}
-            />
-          ) : null}
+            propsData.extraDetails &&
+            propsData.cpjJoint === P2 ? (
+              <AdminSpeedDial
+                allJSONData={propsData}
+                xref={propsData.xref}
+                xrefSequence={propsData.sequence}
+                processType={propsData.cpjJoint}
+                hull={propsData.hull}
+                jointNumber={propsData.jointNum}
+                nextJob={propsData.nextJob}
+                routings={propsData.routings}
+                userInfo={propsData.userInfo}
+                handleSubmit={handleSubmit}
+                currentRoutingCPJ={propsData.currentRoutingCPJ}
+                info={propsData.extraDetails}
+                comments={propsData.comments}
+                weldProcedures={propsData.weldProcedures}
+                ebGatherAllData={propsData.ebGatherAllData}
+                isCPJSuperUser={propsData.isCPJSuperUser}
+                cpjSignatures={propsData.cpjSignatures}
+                isJointButtWeld={propsData.isJointButtWeld}
+                dxcNextJob={propsData.dxcNextJob}
+                dxcCPJStatus={propsData.dxcCPJStatus}
+              />
+            ) : null}
 
         <ERSAlerts />
       </div>

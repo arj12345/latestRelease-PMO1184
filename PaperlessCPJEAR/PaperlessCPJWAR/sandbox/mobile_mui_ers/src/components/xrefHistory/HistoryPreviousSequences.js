@@ -18,6 +18,7 @@ import CPJJoint from "../customShared/CPJJoint";
 import XREFSequenceCard from "./XREFSequenceCard";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Switch from "@material-ui/core/Switch";
+import { JFP2 } from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -139,91 +140,97 @@ export default function HistoryPreviousSequences({ allJSONData }) {
 
   };
 
+  if (
+    (allJSONData.nextJob ? allJSONData.nextJob.trim() : allJSONData.nextJob) === JFP2
+  ) {
+    return null; // If current CPJ routing is initial or final completed then don't allow user to see Sign FAB.  If
+  }
+
   return (
     <div className={classes.spacing}>
       {/* <Tooltip title={<h6 style={{ fontSize: '1rem' }}>View Previous Sequences</h6>} placement="left" arrow> */}
-        <Tooltip title="View Previous Sequences" placement="left" arrow>
-          <Fab
-            className={classes.fab}
-            onClick={() =>
-              handleClickOpen(
-                allJSONData.userInfo,
-                allJSONData.Info,
-                allJSONData.weldProcedures,
-                allJSONData.comments,
-                allJSONData.cpjSignatures,
-                allJSONData.ebGatherAllData
-              )
-            }
-          >
-            <HistoryIcon />
-          </Fab>
-        </Tooltip>
-
-        <Dialog
-          fullScreen
-          open={open}
-          onClose={handleClose}
-          aria-labelledby="form-dialog-title"
+      <Tooltip title="View Previous Sequences" placement="left" arrow>
+        <Fab
+          className={classes.fab}
+          onClick={() =>
+            handleClickOpen(
+              allJSONData.userInfo,
+              allJSONData.Info,
+              allJSONData.weldProcedures,
+              allJSONData.comments,
+              allJSONData.cpjSignatures,
+              allJSONData.ebGatherAllData
+            )
+          }
         >
-          <DialogActions>
-            <IconButton component="span" onClick={handleClose}>
-              <Close />
-            </IconButton>{" "}
-          </DialogActions>
-          <Paper className={classes.paper}>
-            <Container maxWidth="lg">
-              <Container>
-                <Grid
-                  container
-                  wrap="nowrap"
-                  spacing={2}
-                  style={{
-                    marginLeft: "15%",
-                    marginTop: "10px",
-                    color: "#273c75"
-                  }}
-                >
-                  <IconButton component="span" onClick={sequenceDown}>
-                    <Tooltip title="Previous Sequence" placement="left">
-                      <NavigateBeforeIcon />
-                    </Tooltip>
-                  </IconButton>
-                  <Typography variant="h6">
-                    {allJSONData.xref} Sequence {xrefSequenceDisplay} of{" "}
-                    {defaultSequence}
-                  </Typography>
-                  <IconButton component="span" onClick={sequenceUp}>
-                    <Tooltip title="Next Sequence" placement="right">
-                      <NavigateNextIcon />
-                    </Tooltip>
-                  </IconButton>
-                  <FormControlLabel
-                    control={
-                      <Switch
-                        checked={showOQEs.state}
-                        onChange={handleSelectAction("state")}
-                        color="primary"
-                        value="state"
-                      />
-                    }
-                    label="Show OQEs"
-                  />
-                </Grid>
-              </Container>
-            </Container>
+          <HistoryIcon />
+        </Fab>
+      </Tooltip>
 
-            <XREFSequenceCard
-              xrefSequenceDisplay={xrefSequenceDisplay}
-              allJSONData={allJSONData}
-              cpjSignaturesBySeq={cpjSignaturesBySeq}
-              cpjRoutingsSummaryBySeq={cpjRoutingsSummaryBySeq}
-              extraDetailsInformation={extraDetailsInformation}
-              weldProcedures={weldProcedures}
-              showOQEs={showOQEs}
-            />
-          </Paper>
-        </Dialog>
+      <Dialog
+        fullScreen
+        open={open}
+        onClose={handleClose}
+        aria-labelledby="form-dialog-title"
+      >
+        <DialogActions>
+          <IconButton component="span" onClick={handleClose}>
+            <Close />
+          </IconButton>{" "}
+        </DialogActions>
+        <Paper className={classes.paper}>
+          <Container maxWidth="lg">
+            <Container>
+              <Grid
+                container
+                wrap="nowrap"
+                spacing={2}
+                style={{
+                  marginLeft: "15%",
+                  marginTop: "10px",
+                  color: "#273c75"
+                }}
+              >
+                <IconButton component="span" onClick={sequenceDown}>
+                  <Tooltip title="Previous Sequence" placement="left">
+                    <NavigateBeforeIcon />
+                  </Tooltip>
+                </IconButton>
+                <Typography variant="h6">
+                  {allJSONData.xref} Sequence {xrefSequenceDisplay} of{" "}
+                  {defaultSequence}
+                </Typography>
+                <IconButton component="span" onClick={sequenceUp}>
+                  <Tooltip title="Next Sequence" placement="right">
+                    <NavigateNextIcon />
+                  </Tooltip>
+                </IconButton>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={showOQEs.state}
+                      onChange={handleSelectAction("state")}
+                      color="primary"
+                      value="state"
+                    />
+                  }
+                  label="Show OQEs"
+                />
+              </Grid>
+            </Container>
+          </Container>
+
+          <XREFSequenceCard
+            xrefSequenceDisplay={xrefSequenceDisplay}
+            allJSONData={allJSONData}
+            cpjSignaturesBySeq={cpjSignaturesBySeq}
+            cpjRoutingsSummaryBySeq={cpjRoutingsSummaryBySeq}
+            extraDetailsInformation={extraDetailsInformation}
+            weldProcedures={weldProcedures}
+            showOQEs={showOQEs}
+          />
+        </Paper>
+      </Dialog>
     </div>
-      );
-    }
+  );
+}

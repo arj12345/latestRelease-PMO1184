@@ -17,7 +17,7 @@ import com.gdeb.rest.client.constants.MethodType;
 
 public class KafkaUtilities {
 	
-	public static HttpResponse createKafkaMessage(EntityManager em, KafkaMessageRequestJson req) {
+	public static HttpResponse createKafkaMessage(EntityManager em, KafkaMessageRequestJson req, String url) {
 		CPJProperties.loadPropertiesFile();
 		
 		String user = CPJProperties.getUser();
@@ -61,8 +61,9 @@ public class KafkaUtilities {
 		//byte[] body = JaxbEncoder.toJaxbXMLEncoding(req);
 		
 		//String targetUrl = baseUrl + GET_MREF_BY_DOC_AND_MAT;
+		//"https://ebdtw-dev.ebnet.gdeb.com/OCIKafkaApp/kafka/cpj/messages"
 		
-		HttpResponse response = client.newRequest("https://ebdtw-dev.ebnet.gdeb.com/OCIKafkaApp/kafka/cpj/messages").setContentType("application/json; charset=utf-8").setMethodType(MethodType.POST).setBody(body).execute();
+		HttpResponse response = client.newRequest(url).setContentType("application/json; charset=utf-8").setMethodType(MethodType.POST).setBody(body).execute();
 		
 		//HttpResponse response = client.newRequest("https://ipde-mmap.ipde.gdeb.com:7082/MMAP/GetJointHullRecords").setMethodType(MethodType.GET).execute(); 
 		

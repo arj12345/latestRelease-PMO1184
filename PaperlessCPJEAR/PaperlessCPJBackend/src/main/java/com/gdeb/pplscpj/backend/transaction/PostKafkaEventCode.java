@@ -58,6 +58,8 @@ public class PostKafkaEventCode extends Transaction {
 					KafkaCode record = kafkaRecords.get(0);
 //					 System.out.println(record);
 
+					String url = record.getUrl();
+					
 					String evCode = record.getEventCode();
 					String eventDetails = record.getEventDetails();
 					String evenCategory = record.getId().getProcessType();
@@ -80,8 +82,8 @@ public class PostKafkaEventCode extends Transaction {
 					req.setItem_designator(json.getItem_designator());
 					req.setCreator("");
 					req.setCreated("");
-
-					HttpResponse response = KafkaUtilities.createKafkaMessage(em, req);
+					
+					HttpResponse response = KafkaUtilities.createKafkaMessage(em, req, url);
 
 					int responseCode = response.getResponseCode();
 

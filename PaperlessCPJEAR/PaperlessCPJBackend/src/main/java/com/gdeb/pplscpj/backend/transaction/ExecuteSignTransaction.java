@@ -261,7 +261,7 @@ public class ExecuteSignTransaction extends Transaction {
 					 foreman_code,  department,  supervisor_badge,  lead_trade,  ship,  work_order,  item_designator_type,
 					 item_designator,  creator,  created);
 			
-			HttpResponse response = KafkaUtilities.createKafkaMessage(em, kafkaMessageRequest);
+			HttpResponse response = KafkaUtilities.createKafkaMessage(em, kafkaMessageRequest, kafkaUrl);
 			int responseCode = response.getResponseCode();
 			if(responseCode != 200) {
 				System.out.println("ERROR POSTING KAFKA MESSAGE, Response code " + response.getResponseCode());

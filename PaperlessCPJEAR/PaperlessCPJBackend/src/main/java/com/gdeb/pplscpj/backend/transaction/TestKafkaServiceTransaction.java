@@ -19,7 +19,9 @@ public class TestKafkaServiceTransaction extends Transaction{
 
 	@Override
 	public void execute() {
-		//String url = KafkaUtilities.checkForKafkaURL(em, "FIT", "S", "Regular", "P2");
+		String message = "";
+		
+		String url = KafkaUtilities.checkForKafkaURL(em, "FIT", "S", "Regular", "P2");
 		
 		KafkaMessageRequestJson req = new KafkaMessageRequestJson();
 		req.setId("");
@@ -39,15 +41,20 @@ public class TestKafkaServiceTransaction extends Transaction{
 		req.setCreator("");
 		req.setCreated("");
 		
-		HttpResponse kafkaResponse = KafkaUtilities.createKafkaMessage(em, req);
 		
-//		if(url == null || url == "") {
-//			url = "No URL was found for the given action";
-//		}
 		
-		int responseCode = kafkaResponse.getResponseCode();
+		if(url == null || url == "") {
+			message = "No URL was found for the given action";
+		}
+		else {
+			HttpResponse kafkaResponse = KafkaUtilities.createKafkaMessage(em, req, url);
+			
+			int responseCode = kafkaResponse.getResponseCode();
+			
+			message = "Kafka Service returned a " + Integer.toString(responseCode) + " response code";
+		}
 		
-		String message = "Kafka Service returned a " + Integer.toString(responseCode) + " response code";
+		
 		
 		SimpleResponse response = createResponse(message);
 		setOutput(response);

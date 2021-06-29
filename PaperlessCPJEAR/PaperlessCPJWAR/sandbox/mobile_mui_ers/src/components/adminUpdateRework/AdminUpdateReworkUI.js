@@ -350,13 +350,13 @@ const AdminUpdateReworkUI = ({
               </Typography>
 
               <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
-                  <ExpansionPanelSummary expandIcon={
-                    <Tooltip title="Hide/Show" placement="bottom">
-                      <ExpandMoreIcon />
-                    </Tooltip>
-                  }>
-                    {/* <Typography variant="b1">Minimize Control Area</Typography> */}
-                  </ExpansionPanelSummary>
+                <ExpansionPanelSummary expandIcon={
+                  <Tooltip title="Hide/Show" placement="bottom">
+                    <ExpandMoreIcon />
+                  </Tooltip>
+                }>
+                  {/* <Typography variant="b1">Minimize Control Area</Typography> */}
+                </ExpansionPanelSummary>
 
                 <Container
                   maxWidth="md"
@@ -443,6 +443,7 @@ const AdminUpdateReworkUI = ({
                   hull={hull}
                   dxcNextJob={dxcNextJob}
                   dxcCPJStatus={dxcCPJStatus}
+                  processType={processType}
                 />
                 <Button
                   onClick={handleClose}

@@ -369,8 +369,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
           variant="body2"
           style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
         >
-          {changeReason.length === 0 && (process === "9 - OTHER" || deficiency === "O - OTHER")
-            ? "*Change Reason field cannot be empty"
+          {changeReason.length === 0 ? "*Change Reason field cannot be empty"
             : null}
         </Typography>
       </>
@@ -388,7 +387,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     if (
       process.length === 0 ||
       deficiency.length === 0 ||
-      (changeReason.length === 0 && (process === "9 - OTHER" || deficiency === "O - OTHER"))
+      (changeReason.length === 0)
     ) {
       return showMissingInputErrorMessage();
     } else {

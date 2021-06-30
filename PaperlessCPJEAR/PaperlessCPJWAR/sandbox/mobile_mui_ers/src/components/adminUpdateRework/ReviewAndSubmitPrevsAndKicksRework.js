@@ -424,7 +424,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     if (
       process.length === 0 ||
       deficiency.length === 0 ||
-      (changeReason.length === 0 && (process === "9 - OTHER" || deficiency === "O - OTHER"))
+      (changeReason.length === 0)
     ) {
       disableExecuteButton = true;
     } else {

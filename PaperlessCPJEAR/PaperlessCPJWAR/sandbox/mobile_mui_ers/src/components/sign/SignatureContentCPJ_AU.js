@@ -41,6 +41,7 @@ import {
   P2_FIT_SHIP_WELD_OQE,
   P2_FIT_SHOP_WELD_OQE,
   P2_FIT_FRAME_COMP_LVL_CLOCK_OQE,
+  P2_BUDDYCHECK,
   CREDS_LOCAL,
   CREDS_ERS,
   P2_FINAL_NDT
@@ -615,6 +616,7 @@ export default function SignatureContentCPJ_AU({
           previousOQEValue={previousOQEValue}
           setHideSpecialOQECases={setHideSpecialOQECases}
           setNDTProcedureOther={setNDTProcedureOther}
+          infoCPJDetails={infoCPJDetails}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -1251,7 +1253,7 @@ export default function SignatureContentCPJ_AU({
       const specification = response.data.materialnamedata.specification;
       //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
       const remarks = response.data.materialnamedata.remarks;
-
+      debugger
       if (
         materialType &&
         (materialType.trim() === specification ||

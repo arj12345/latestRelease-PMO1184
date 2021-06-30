@@ -623,6 +623,7 @@ export default function SignatureContentCPJ({
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           setNDTProcedureOther={setNDTProcedureOther}
+          infoCPJDetails={infoCPJDetails}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -1283,7 +1284,7 @@ export default function SignatureContentCPJ({
   };
 
   const checkForError = (response, micNumber, micNumberMaterialMap) => {
-
+    debugger
     //console.log(response.data.status.status);
     if (response.data.status.status === "Success") {
       // Get the material for the mic number
@@ -1294,12 +1295,12 @@ export default function SignatureContentCPJ({
       const specification = response.data.materialnamedata.specification;
       //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
       const remarks = response.data.materialnamedata.remarks;
-
+      debugger
       if (
         materialType &&
-        (materialType.trim() === specification ||
-          materialType.trim() === materialDesign ||
-          materialType.trim() === remarks)
+        (specification.includes(materialType.trim()) ||
+          materialDesign.includes(materialType.trim()) ||
+          remarks.includes(materialType.trim()))
       ) {
         return Promise.resolve();
       } else {

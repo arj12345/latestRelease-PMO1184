@@ -37,12 +37,17 @@ const checkForDefaults = (id) => {
 }
 
 function checkForFitLocation(leadTrade) {
-  if (leadTrade && leadTrade.trim() === "904") {
-    return true
+  let check = false
+  if (leadTrade) {
+    const firstChar = leadTrade.charAt(0)
+    for (let i = 1; i < 10; i++) {
+      if (i.toString() === firstChar) {
+        check = true
+        break
+      }
+    }
   }
-  else {
-    return false
-  }
+  return check
 }
 
 export default function SignDropDownInput({

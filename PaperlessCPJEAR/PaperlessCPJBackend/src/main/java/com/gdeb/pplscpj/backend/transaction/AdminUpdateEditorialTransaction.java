@@ -108,14 +108,14 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		String deficiencyCode = json.getDeficiencyCode();
 		String deficiencyDescription = json.getDeficiencyDescription();
 		String userDept = json.getUserDept();
+		String userId = json.getUserId();
+		String userBadge = json.getUserBadge();
 		
 		String xref = "";
 		String seq = "";
 		String processType = "";
 		String jointNumber = "";
 		String hull = "";
-		String correctiveSignerId = "";
-		String correctiveSignerBadge = "";
 		
 		if(signWithOqesAndFillersList !=null) {
 			if(signWithOqesAndFillersList.get(0) != null) {
@@ -125,8 +125,6 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 					processType = signWithOqesAndFillersList.get(0).getProcessType();
 					jointNumber = signWithOqesAndFillersList.get(0).getJointNumber();
 					hull = signWithOqesAndFillersList.get(0).getHull();
-					correctiveSignerId = signWithOqesAndFillersList.get(0).getRoutingSignatureRecord().getCorrectiveSignerId();
-					correctiveSignerBadge = signWithOqesAndFillersList.get(0).getRoutingSignatureRecord().getCorrectiveSignerBadge();
 				}
 			}
 		}
@@ -233,7 +231,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			System.out.println("Next ROUTING is: " + nextRouting);
 		}
 		
-		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xref, seq, correctiveSignerId, correctiveSignerBadge, userDept, new Timestamp(new Date().getTime()));
+		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xref, seq, userId, userBadge, userDept, new Timestamp(new Date().getTime()));
 		
 		em.flush();
 		em.getEntityManagerFactory().getCache().evictAll();

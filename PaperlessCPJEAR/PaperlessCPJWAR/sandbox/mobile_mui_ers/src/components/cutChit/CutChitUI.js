@@ -21,6 +21,7 @@ import InformationBySeq from "../xrefHistory/InformationBySeq";
 import CutChitCPJSignatures from "./CutChitCPJSignatures";
 import CutChitHelp from "./CutChitHelp";
 import ReviewAndSubmitCutChit from "./ReviewAndSubmitCutChit";
+import Tooltip from "@material-ui/core/Tooltip";
 
 
 const useStyles = makeStyles(theme => ({
@@ -209,9 +210,13 @@ const CutChitUI = ({
               </Typography>
 
               <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
-                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-                  {/* <Typography variant="b1">Minimize Control Area</Typography> */}
-                </ExpansionPanelSummary>
+                  <ExpansionPanelSummary expandIcon={
+                    <Tooltip title="Hide/Show" placement="bottom">
+                      <ExpandMoreIcon />
+                    </Tooltip>
+                  }>
+                    {/* <Typography variant="b1">Minimize Control Area</Typography> */}
+                  </ExpansionPanelSummary>
 
                 <Container
                   maxWidth="md"

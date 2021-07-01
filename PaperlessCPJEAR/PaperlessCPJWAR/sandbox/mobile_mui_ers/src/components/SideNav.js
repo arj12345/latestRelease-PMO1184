@@ -27,12 +27,14 @@ import CustomButton from '../components/customShared/CustomButton';
 import CustomTwoPieceLabelOpenNav from '../components/customShared/CustomTwoPieceLabelOpenNav';
 import CustomTwoPieceLabelClosedNav from '../components/customShared/CustomTwoPieceLabelClosedNav';
 import CreateOutlinedIcon from '@material-ui/icons/CreateOutlined';
-import { CardMedia, SvgIcon } from '@material-ui/core';
+import { CardMedia, SvgIcon, Box } from '@material-ui/core';
 import Feather from '../images/Feather.svg';
 import Grid from "@material-ui/core/Grid";
 import scrollToComponent from 'react-scroll-to-component';
 import { Link } from "react-router-dom";
 import HelpERS from "./HelpERS";
+import Tooltip from "@material-ui/core/Tooltip";
+
 
 const drawerWidth = 474;
 const drawerWidthClosed = 158;
@@ -105,8 +107,8 @@ const useStyles = makeStyles(theme => ({
     color: '#ffffff'
   },
   logo: {
-    height: 46,
-    width: 38,
+    height: "2.5rem",
+    width: "2rem",
   },
   centerContent: {
     alignItems: 'center'
@@ -116,7 +118,7 @@ const useStyles = makeStyles(theme => ({
   },
   titleStyle: {
     fontFamily: 'Roboto',
-    fontSize: '28px',
+    fontSize: '1.5rem',
     fontWeight: '400',
     color: '#ffffff',
     textAlign: 'center'
@@ -143,250 +145,270 @@ export default function SideNav(props) {
   const currentRouting = props.currentRouting;
   const currentWeldLayer = props.currentWeldLayer;
 
-  const isOpenArrow = () =>{
-    if(open){
-        return (
-                <div>
-                <Toolbar>
-                <IconButton className={classes.iconColors} onClick={handleDrawerClose}>
+  const isOpenArrow = () => {
+    if (open) {
+      return (
+        <div>
+          <Toolbar>
+            <Tooltip title="Collapse" placement="bottom">
+              <IconButton className={classes.iconColors} onClick={handleDrawerClose}>
                 <ChevronLeftIcon />
-                </IconButton>
-                <Link to="/Mobile_ERS">
-                <CardMedia className={classes.logo} image={Feather} component="svg"/>
-                </Link>
-                <Typography className={classes.titleStyle} align = "left">
-                MOBILE ERS
+              </IconButton>
+            </Tooltip>
+            <Link to="/Mobile_ERS">
+              <CardMedia className={classes.logo} image={Feather} component="svg" />
+            </Link>
+            <Typography className={classes.titleStyle} align="left">
+              MOBILE ERS
                 </Typography>
-                <div className={classes.helpAlign}>
-                <HelpERS/>
-                </div>
-                </Toolbar>
-                </div>);
+            <div className={classes.helpAlign}>
+              <HelpERS />
+            </div>
+          </Toolbar>
+        </div>);
     }
-    else{
-        return (
-                <div>
-                <Toolbar>
-                <IconButton className={classes.iconColors} onClick={handleDrawerOpen}>
+    else {
+      return (
+        <div>
+          <Toolbar>
+            <Tooltip title="Expand" placement="bottom">
+              <IconButton className={classes.iconColors} onClick={handleDrawerOpen}>
                 <ChevronRightIcon />
-                </IconButton>
-                <Link to="/Mobile_ERS">
-                <CardMedia className={classes.logo} image={Feather} component="svg"/>
-                </Link>
-                </Toolbar>
-                </div>
-                );
+              </IconButton>
+            </Tooltip>
+            <Link to="/Mobile_ERS">
+              <CardMedia className={classes.logo} image={Feather} component="svg" />
+            </Link>
+          </Toolbar>
+        </div>
+      );
     }
   };
 
-  
 
-  const isOpenLabels = () =>{
-    if(open){
-      if(processType === "P2"){
-        if(currentRouting === "WELD INT OR FINAL"){
-          return(
-              <div>
-              <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
-      
-              <CustomTwoPieceLabelClosedNav title = "JOINT" info = {jointNum}/>
-      
-              <CustomTwoPieceLabelClosedNav title = "HULL" info = {hull}/>
-      
-              <CustomTwoPieceLabelClosedNav title = "DRAWING / REV" info = {drawingRev}/>
-      
-              <CustomTwoPieceLabelClosedNav title = "CURRENT ROUTING" info = {currentRouting}/>
 
-              <CustomTwoPieceLabelClosedNav title = "CURRENT WELD LAYER" info = {currentWeldLayer}/>
-              </div>);
-        }
-        else{
-          return(
+  const isOpenLabels = () => {
+    if (open) {
+      if (processType === "P2") {
+        if (currentRouting === "WELD INT OR FINAL") {
+          return (
             <div>
-            <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
-    
-            <CustomTwoPieceLabelClosedNav title = "JOINT" info = {jointNum}/>
-    
-            <CustomTwoPieceLabelClosedNav title = "HULL" info = {hull}/>
-    
-            <CustomTwoPieceLabelClosedNav title = "DRAWING / REV" info = {drawingRev}/>
-    
-            <CustomTwoPieceLabelClosedNav title = "CURRENT ROUTING" info = {currentRouting}/>
+              <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+
+              <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
+
+              <CustomTwoPieceLabelClosedNav title="HULL" info={hull} />
+
+              <CustomTwoPieceLabelClosedNav title="DRAWING / REV" info={drawingRev} />
+
+              <CustomTwoPieceLabelClosedNav title="CURRENT ROUTING" info={currentRouting} />
+
+              <CustomTwoPieceLabelClosedNav title="CURRENT WELD LAYER" info={currentWeldLayer} />
+            </div>);
+        }
+        else {
+          return (
+            <div>
+              <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+
+              <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
+
+              <CustomTwoPieceLabelClosedNav title="HULL" info={hull} />
+
+              <CustomTwoPieceLabelClosedNav title="DRAWING / REV" info={drawingRev} />
+
+              <CustomTwoPieceLabelClosedNav title="CURRENT ROUTING" info={currentRouting} />
             </div>);
         }
       }
-      else{
-        return(
-        <div>
-        <CustomTwoPieceLabelOpenNav title = "XREF / SEQ" info = {xrefSeq}/>
+      else {
+        return (
+          <div>
+            <CustomTwoPieceLabelOpenNav title="XREF / SEQ" info={xrefSeq} />
+            <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
 
-        <CustomTwoPieceLabelOpenNav title = "JOINT" info = {jointNum}/>
+            <CustomTwoPieceLabelOpenNav title="JOINT" info={jointNum} />
 
-        <CustomTwoPieceLabelOpenNav title = "HULL" info = {hull}/>
+            <CustomTwoPieceLabelOpenNav title="HULL" info={hull} />
 
-        <CustomTwoPieceLabelOpenNav title = "DRAWING / REV" info = {drawingRev}/>
+            <CustomTwoPieceLabelOpenNav title="DRAWING / REV" info={drawingRev} />
 
-        <CustomTwoPieceLabelOpenNav title = "NEXT JOB" info = {nextJob}/>
-        </div>);
+            <CustomTwoPieceLabelOpenNav title="NEXT JOB" info={nextJob} />
+          </div>);
       }
     }
-    else{
-      if(processType === "P2"){
-        if(currentRouting === "WELD INT OR FINAL"){
-          return(
-              <div>
-              <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
-      
-              <CustomTwoPieceLabelClosedNav title = "JOINT" info = {jointNum}/>
-      
-              <CustomTwoPieceLabelClosedNav title = "HULL" info = {hull}/>
-      
-              <CustomTwoPieceLabelClosedNav title = "DRAWING / REV" info = {drawingRev}/>
-      
-              <CustomTwoPieceLabelClosedNav title = "CURRENT ROUTING" info = {currentRouting}/>
-
-              <CustomTwoPieceLabelClosedNav title = "CURRENT WELD LAYER" info = {currentWeldLayer}/>
-              </div>);
-        }
-        else{
-          return(
+    else {
+      if (processType === "P2") {
+        if (currentRouting === "WELD INT OR FINAL") {
+          return (
             <div>
-            <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
-    
-            <CustomTwoPieceLabelClosedNav title = "JOINT" info = {jointNum}/>
-    
-            <CustomTwoPieceLabelClosedNav title = "HULL" info = {hull}/>
-    
-            <CustomTwoPieceLabelClosedNav title = "DRAWING / REV" info = {drawingRev}/>
-    
-            <CustomTwoPieceLabelClosedNav title = "CURRENT ROUTING" info = {currentRouting}/>
+              <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+
+              <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
+
+              <CustomTwoPieceLabelClosedNav title="HULL" info={hull} />
+
+              <CustomTwoPieceLabelClosedNav title="DRAWING / REV" info={drawingRev} />
+
+              <CustomTwoPieceLabelClosedNav title="CURRENT ROUTING" info={currentRouting} />
+
+              <CustomTwoPieceLabelClosedNav title="CURRENT WELD LAYER" info={currentWeldLayer} />
+            </div>);
+        }
+        else {
+          return (
+            <div>
+              <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+
+              <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
+
+              <CustomTwoPieceLabelClosedNav title="HULL" info={hull} />
+
+              <CustomTwoPieceLabelClosedNav title="DRAWING / REV" info={drawingRev} />
+
+              <CustomTwoPieceLabelClosedNav title="CURRENT ROUTING" info={currentRouting} />
             </div>);
         }
       }
-      else{
-        return(
+      else {
+        return (
           <div>
-          <CustomTwoPieceLabelClosedNav title = "XREF / SEQ" info = {xrefSeq}/>
-  
-          <CustomTwoPieceLabelClosedNav title = "JOINT" info = {jointNum}/>
-  
-          <CustomTwoPieceLabelClosedNav title = "HULL" info = {hull}/>
-  
-          <CustomTwoPieceLabelClosedNav title = "DRAWING / REV" info = {drawingRev}/>
-  
-          <CustomTwoPieceLabelClosedNav title = "NEXT JOB" info = {nextJob}/>
+            <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+            <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+
+            <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
+
+            <CustomTwoPieceLabelClosedNav title="HULL" info={hull} />
+
+            <CustomTwoPieceLabelClosedNav title="DRAWING / REV" info={drawingRev} />
+
+            <CustomTwoPieceLabelClosedNav title="NEXT JOB" info={nextJob} />
           </div>);
       }
     }
   }
 
-  const listButtonsClosed = (index) =>{
-    if(index === 0){
+  const listButtonsClosed = (index) => {
+    if (index === 0) {
       return (
-      <IconButton className={classes.iconColors} onClick={() => scrollToComponent(infoRef.current, {align: 'top'})}>
-      <InfoOutlinedIcon />
-      </IconButton>
+        <Tooltip title="Info" placement="right">
+          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
+            <InfoOutlinedIcon />
+          </IconButton>
+        </Tooltip>
       );
     }
-    if(index === 1){
-        return (
-          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(routingsRef.current, {align: 'top'})}>
-          <CallSplitIcon />
-          </IconButton>
-        );
-    }
-    if(index === 2){
-        return (
-          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(commentsRef.current, {align: 'top'})}>
-          <CommentOutlinedIcon />
-          </IconButton>
-        );
-    }
-    if(index === 3){
+    if (index === 1) {
       return (
-        <IconButton className={classes.iconColors} onClick={() => scrollToComponent(weldProceduresRef.current, {align: 'top'})}>
-        <AccountTreeOutlinedIcon />
-        </IconButton>
+        <Tooltip title="Routing" placement="right">
+          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(routingsRef.current, { align: 'top' })}>
+            <CallSplitIcon />
+          </IconButton>
+        </Tooltip>
       );
-      }
-    if(index === 4){
+    }
+    if (index === 2) {
       return (
-        <IconButton className={classes.iconColors} onClick={() => scrollToComponent(mechJointRef.current, {align: 'top'})}>
-        <BuildOutlinedIcon />
-        </IconButton>
+        <Tooltip title="Comments" placement="right">
+          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(commentsRef.current, { align: 'top' })}>
+            <CommentOutlinedIcon />
+          </IconButton>
+        </Tooltip>
+      );
+    }
+    if (index === 3) {
+      return (
+        <Tooltip title="Weld Procs" placement="right">
+          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(weldProceduresRef.current, { align: 'top' })}>
+            <AccountTreeOutlinedIcon />
+          </IconButton>
+        </Tooltip>
+      );
+    }
+    if (index === 4) {
+      return (
+        <Tooltip title="Mech Joint" placement="right">
+          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(mechJointRef.current, { align: 'top' })}>
+            <BuildOutlinedIcon />
+          </IconButton>
+        </Tooltip>
       );
     }
   }
 
-  const listButtonsOpen = (text, index) =>{
-    if(index === 0){
+  const listButtonsOpen = (text, index) => {
+    if (index === 0) {
       return (
-      <ListItem button key={text} onClick={() => scrollToComponent(infoRef.current, {align: 'top'})}>
+        <ListItem button key={text} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
           <ListItemIcon className={classes.iconColors}>
             <InfoOutlinedIcon />
           </ListItemIcon>
           <ListItemText primary={text} />
-      </ListItem>
+        </ListItem>
       );
     }
-    if(index === 1){
+    if (index === 1) {
       return (
-        <ListItem button key={text} onClick={() => scrollToComponent(routingsRef.current, {align: 'top'})}>
-            <ListItemIcon className={classes.iconColors}>
-              <CallSplitIcon />
-            </ListItemIcon>
-            <ListItemText primary={text} />
+        <ListItem button key={text} onClick={() => scrollToComponent(routingsRef.current, { align: 'top' })}>
+          <ListItemIcon className={classes.iconColors}>
+            <CallSplitIcon />
+          </ListItemIcon>
+          <ListItemText primary={text} />
         </ListItem>
-        );
+      );
     }
-    if(index === 2){
+    if (index === 2) {
       return (
-        <ListItem button key={text} onClick={() => scrollToComponent(commentsRef.current, {align: 'top'})}>
-            <ListItemIcon className={classes.iconColors}>
-              <CommentOutlinedIcon />
-            </ListItemIcon>
-            <ListItemText primary={text} />
+        <ListItem button key={text} onClick={() => scrollToComponent(commentsRef.current, { align: 'top' })}>
+          <ListItemIcon className={classes.iconColors}>
+            <CommentOutlinedIcon />
+          </ListItemIcon>
+          <ListItemText primary={text} />
         </ListItem>
-        );
+      );
     }
-    if(index === 3){
+    if (index === 3) {
       return (
-        <ListItem button key={text} onClick={() => scrollToComponent(weldProceduresRef.current, {align: 'top'})}>
-            <ListItemIcon className={classes.iconColors}>
-              <AccountTreeOutlinedIcon />
-            </ListItemIcon>
-            <ListItemText primary={text} />
+        <ListItem button key={text} onClick={() => scrollToComponent(weldProceduresRef.current, { align: 'top' })}>
+          <ListItemIcon className={classes.iconColors}>
+            <AccountTreeOutlinedIcon />
+          </ListItemIcon>
+          <ListItemText primary={text} />
         </ListItem>
-        );
-      }
-    if(index === 4){
+      );
+    }
+    if (index === 4) {
       return (
-        <ListItem button key={text} onClick={() => scrollToComponent(mechJointRef.current, {align: 'top'})}>
-            <ListItemIcon className={classes.iconColors}>
-              <BuildOutlinedIcon />
-            </ListItemIcon>
-            <ListItemText primary={text} />
+        <ListItem button key={text} onClick={() => scrollToComponent(mechJointRef.current, { align: 'top' })}>
+          <ListItemIcon className={classes.iconColors}>
+            <BuildOutlinedIcon />
+          </ListItemIcon>
+          <ListItemText primary={text} />
         </ListItem>
-        );
+      );
     }
   }
 
-  const isOpenButtons = () =>{
-    if(open){
+  const isOpenButtons = () => {
+    if (open) {
       // Only make list with 4 buttons if no Mech-BCI
-      if(props.mechJoint){
-        return(
-        <List>
-          {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
-            <div>
-              {listButtonsOpen(text, index)}
-            </div>
-          ))}
-        </List>
+      if (props.mechJoint) {
+        return (
+          <List>
+            {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
+              <div>
+                {listButtonsOpen(text, index)}
+              </div>
+            ))}
+          </List>
         );
       }
-      else{
-        return(
+      else {
+        return (
           <List>
             {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
               <div>
@@ -394,12 +416,12 @@ export default function SideNav(props) {
               </div>
             ))}
           </List>
-          );
+        );
       }
     }
-    else{
-      if(props.mechJoint){
-        return(
+    else {
+      if (props.mechJoint) {
+        return (
           <List>
             {['Important Info', 'Routings', 'Comments', 'Weld Procs', 'MECH-BCI'].map((text, index) => (
               <ListItem button key={text} button={false}>
@@ -407,10 +429,10 @@ export default function SideNav(props) {
               </ListItem>
             ))}
           </List>
-          );
+        );
       }
-      else{
-        return(
+      else {
+        return (
           <List>
             {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
               <ListItem button key={text} button={false}>
@@ -418,7 +440,7 @@ export default function SideNav(props) {
               </ListItem>
             ))}
           </List>
-          );
+        );
       }
     }
 
@@ -449,16 +471,16 @@ export default function SideNav(props) {
         }}
       >
         <div className={classes.toolbar}>
-        {isOpenArrow()}
+          {isOpenArrow()}
         </div>
-        
-        
-        <Divider />
-        
-        <Grid container justify="center">
-        {isOpenButtons()}
-        </Grid>
 
+
+        <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
+
+        <Grid container justify="center">
+          {isOpenButtons()}
+        </Grid>
+        <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
         {isOpenLabels()}
 
       </Drawer>

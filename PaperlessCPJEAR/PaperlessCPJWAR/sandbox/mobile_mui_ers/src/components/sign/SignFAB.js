@@ -3,6 +3,8 @@ import { makeStyles } from "@material-ui/core/styles";
 import Fab from "@material-ui/core/Fab";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2_FINAL_NDT, JFP2 } from "../../Constants";
+import Tooltip from "@material-ui/core/Tooltip";
+
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -33,20 +35,23 @@ export default function SignFAB({
     currentRoutingCPJ === FINAL_CPJ_ROUTING ||
     cpjStatus.trim() === "SOLD" ||
     cpjStatus.trim() === INITIAL_CPJ_ROUTING ||
-    (nextJob ? nextJob.trim(): nextJob) === JFP2
+    (nextJob ? nextJob.trim() : nextJob) === JFP2
   ) {
     return null; // If current CPJ routing is initial or final completed then don't allow user to see Sign FAB.  If
   }
 
   return (
     <div className={classes.spacing}>
-      <Fab
-        className={classes.fab}
-        aria-label="Sign"
-        onClick={openCloseSignDrawer}
-      >
-        <EditOutlinedIcon className={classes.icon} />
-      </Fab>
+      <Tooltip title="Sign Record" placement="left">
+        <Fab
+          className={classes.fab}
+          aria-label="Sign"
+          onClick={openCloseSignDrawer}
+        >
+          <EditOutlinedIcon className={classes.icon} />
+        </Fab>
+      </Tooltip>
+
     </div>
   );
 }

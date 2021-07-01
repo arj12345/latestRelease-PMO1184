@@ -6,40 +6,42 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowAdminUpdateReworkTable from "./PrepAndShowAdminUpdateReworkTable";
 import axios from "axios";
-import {MOBILE_ERS_BASE, CREDS_LOCAL} from "../../Constants";
+import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
+import Tooltip from "@material-ui/core/Tooltip";
 
-const AdminUpdateReworkSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, updateRecordToOpen, clearUnnecessaryRecords, kickedRecords, recordToOpen, setFullListOfRecords, previousSeq, previousSeqSummary, highestWeldID, setHighestWeldID}) => {
+const AdminUpdateReworkSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, updateRecordToOpen, clearUnnecessaryRecords, kickedRecords, recordToOpen, setFullListOfRecords, previousSeq, previousSeqSummary, highestWeldID, setHighestWeldID }) => {
 
   let signatureCount = 0;
   const [signatures, setSignatures] = React.useState(null);
 
- // Similar to componentDidMount and componentDidUpdate:
- React.useEffect(() => {setSignatures
-  getSignatures();
-}, []);
+  // Similar to componentDidMount and componentDidUpdate:
+  React.useEffect(() => {
+    setSignatures
+    getSignatures();
+  }, []);
 
-const getSignatures = () => {
-  const url = `getSignaturesForRework/${xref}/${xrefSequence}`;
-  // const url = `getSignatures/9BPQU/01`;
+  const getSignatures = () => {
+    const url = `getSignaturesForRework/${xref}/${xrefSequence}`;
+    // const url = `getSignatures/9BPQU/01`;
 
-  loadWebServiceCall(url);
-};
-             
-const loadWebServiceCall = url => {
-  const wsURL = `${MOBILE_ERS_BASE}/${url}`;
+    loadWebServiceCall(url);
+  };
 
-  axios
-    .get(wsURL,CREDS_LOCAL)
-    .then(response => {
-      const res = response.data.data;
+  const loadWebServiceCall = url => {
+    const wsURL = `${MOBILE_ERS_BASE}/${url}`;
 
-      setSignatures(res);
+    axios
+      .get(wsURL, CREDS_LOCAL)
+      .then(response => {
+        const res = response.data.data;
 
-    })
-    .catch(function(error) {
-      console.log(error);
-    });
-};
+        setSignatures(res);
+
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+  };
 
 
   // if (signatures) {
@@ -50,16 +52,20 @@ const loadWebServiceCall = url => {
   // const title = `${processType} Signatures (${signatureCount})`;
 
   const title = `${processType} Signatures`;
-  
+
   return (
     <>
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+        <ExpansionPanelSummary expandIcon={
+          <Tooltip title="Hide/Show" placement="bottom">
+            <ExpandMoreIcon />
+          </Tooltip>
+        }>
           {/* <CallSplitIcon style={{ marginRight: "10px" }} /> */}
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
         {signatures ? (
-        <PrepAndShowAdminUpdateReworkTable signatures={signatures} updateRecordToKick={updateRecordToKick} updateRecordToPrev={updateRecordToPrev} updateRecordToOpen={updateRecordToOpen} clearUnnecessaryRecords={clearUnnecessaryRecords} kickedRecords={kickedRecords} recordToOpen={recordToOpen} setFullListOfRecords={setFullListOfRecords} previousSeq={previousSeq} previousSeqSummary={previousSeqSummary} highestWeldID={highestWeldID} setHighestWeldID={setHighestWeldID}/>
+          <PrepAndShowAdminUpdateReworkTable signatures={signatures} updateRecordToKick={updateRecordToKick} updateRecordToPrev={updateRecordToPrev} updateRecordToOpen={updateRecordToOpen} clearUnnecessaryRecords={clearUnnecessaryRecords} kickedRecords={kickedRecords} recordToOpen={recordToOpen} setFullListOfRecords={setFullListOfRecords} previousSeq={previousSeq} previousSeqSummary={previousSeqSummary} highestWeldID={highestWeldID} setHighestWeldID={setHighestWeldID} />
         ) : null}
       </ExpansionPanel>
     </>

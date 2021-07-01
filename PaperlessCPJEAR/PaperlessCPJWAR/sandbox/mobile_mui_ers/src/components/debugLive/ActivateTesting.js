@@ -16,6 +16,8 @@ import ERSAlerts from "../alerts/ERSAlerts";
 import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import ExtraQuestions from "./ExtraQuestions";
+import Base64DecodeTest from "./Base64DecodeTest";
+import PostKafkaEventTest from "./PostKafkaEventTest";
 import FinalSignTesting from "./FinalSignTesting";
 import NextJobCPJStatusTest from "./NextJobCPJStatusTest";
 import GetWeldProcsBySequence from "./GetWeldProcsBySequence";
@@ -366,6 +368,8 @@ const ActivateTesting = () => {
               <Typography color="secondary" variant="h6">
                 1. Miscellaneous Tests
             </Typography>
+              <PostKafkaEventTest />
+              <Base64DecodeTest />
               <FinalSignTesting />
               <ExtraQuestions />
               <GenerateXREFpdf_2 />

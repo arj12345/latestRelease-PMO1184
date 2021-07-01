@@ -44,12 +44,15 @@ import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransactio
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
+import com.gdeb.pplscpj.backend.transaction.InitializeCPJ;
 import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransactionMethod2;
 import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
+import com.gdeb.pplscpj.backend.transaction.PostKafkaEventCode;
+import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
 import com.gdeb.pplscpj.util.UserAuthException;
@@ -339,6 +342,29 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		return executeTransaction(transaction);
 	}
+	
+	@Override
+	public Response initialize() {
+		InitializeCPJ transaction = new InitializeCPJ(em,sc);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response testKafkaService() {
+		TestKafkaServiceTransaction transaction = new TestKafkaServiceTransaction(em,sc);
+		
+		return executeTransaction(transaction);
+	}
+	
+	
+	@Override
+	public Response postKafkaEvent(byte[] body) {
+		PostKafkaEventCode transaction = new PostKafkaEventCode(em,sc,body);
+		
+		return executeTransaction(transaction);
+	}
+	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());

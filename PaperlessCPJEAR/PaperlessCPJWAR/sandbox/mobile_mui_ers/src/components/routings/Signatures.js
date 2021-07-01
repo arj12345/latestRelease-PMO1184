@@ -5,6 +5,7 @@ import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowSignaturesTable from "./PrepAndShowSignaturesTable";
+import Tooltip from "@material-ui/core/Tooltip";
 
 const Signatures = ({
   processType,
@@ -22,14 +23,18 @@ const Signatures = ({
     // console.log(cpjSignatures);
     signatureCount = cpjSignatures ? cpjSignatures.length : 0;
   }
-  const title = `${processType} Signatures (${tableCount})  \u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0 Current Routing: ${currentRouting}`;
-
+  const title = `${processType} Signatures (${tableCount})  \u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0`;
+  const titleRouting = `Current Routing: ${currentRouting}`
   return (
     <>
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+        <ExpansionPanelSummary expandIcon={
+          <Tooltip title="Hide/Show" placement="bottom">
+            <ExpandMoreIcon />
+          </Tooltip>
+        }>
           <CallSplitIcon style={{ marginRight: "10px" }} />
-          <Typography variant="h6"> {title}</Typography>
+          <Typography variant="h6"> {title}</Typography><Typography variant="h6" style={{ fontSize: "1rem", color: "#7F8C8D", textAlign: "center", verticalAlign: 'center' }}>{titleRouting}</Typography>
         </ExpansionPanelSummary>
         {cpjSignatures ? (
           <PrepAndShowSignaturesTable signatures={cpjSignatures} setTableCount={setTableCount} />

@@ -6,40 +6,42 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowCutChitCPJSignaturesTable from "./PrepAndShowCutChitCPJSignaturesTable";
 import axios from "axios";
-import {MOBILE_ERS_BASE, CREDS_LOCAL} from "../../Constants";
+import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
+import Tooltip from "@material-ui/core/Tooltip";
 
-const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToPrev, clearUnnecessaryRecords, signatures, setSignatures}) => {
-CutChitCPJSignatures
+const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToPrev, clearUnnecessaryRecords, signatures, setSignatures }) => {
+  CutChitCPJSignatures
   let signatureCount = 0;
   // const [signatures, setSignatures] = React.useState(null);
 
- // Similar to componentDidMount and componentDidUpdate:
- React.useEffect(() => {setSignatures
-  getSignatures();
-}, []);
+  // Similar to componentDidMount and componentDidUpdate:
+  React.useEffect(() => {
+    setSignatures
+    getSignatures();
+  }, []);
 
-const getSignatures = () => {
-  const url = `getSignatures/${xref}/${xrefSequence}`;
-  // const url = `getSignatures/9BPQU/01`;
+  const getSignatures = () => {
+    const url = `getSignatures/${xref}/${xrefSequence}`;
+    // const url = `getSignatures/9BPQU/01`;
 
-  loadWebServiceCall(url);
-};
+    loadWebServiceCall(url);
+  };
 
-const loadWebServiceCall = url => {
-  const wsURL = `${MOBILE_ERS_BASE}/${url}`;
+  const loadWebServiceCall = url => {
+    const wsURL = `${MOBILE_ERS_BASE}/${url}`;
 
-  axios
-    .get(wsURL,CREDS_LOCAL)
-    .then(response => {
-      const res = response.data.data;
+    axios
+      .get(wsURL, CREDS_LOCAL)
+      .then(response => {
+        const res = response.data.data;
 
-      setSignatures(res);
+        setSignatures(res);
 
-    })
-    .catch(function(error) {
-      console.log(error);
-    });
-};
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+  };
 
 
   // if (signatures) {
@@ -50,16 +52,20 @@ const loadWebServiceCall = url => {
   // const title = `${processType} Signatures (${signatureCount})`;
 
   const title = `${processType} Signatures`;
-  
+
   return (
     <>
       <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+        <ExpansionPanelSummary expandIcon={
+          <Tooltip title="Hide/Show" placement="bottom">
+            <ExpandMoreIcon />
+          </Tooltip>
+        }>
           {/* <CallSplitIcon style={{ marginRight: "10px" }} /> */}
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
         {signatures ? (
-        <PrepAndShowCutChitCPJSignaturesTable signatures={signatures} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords}/>
+          <PrepAndShowCutChitCPJSignaturesTable signatures={signatures} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords} />
         ) : null}
       </ExpansionPanel>
     </>

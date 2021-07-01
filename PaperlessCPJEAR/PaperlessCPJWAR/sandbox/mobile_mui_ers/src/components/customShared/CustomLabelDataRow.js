@@ -20,7 +20,7 @@ const CustomLabelDataRow = ({ label, labelData, hideIfEmpty, customColor }) => {
   } else {
     return (
       <>
-        <Box p={1.2}>
+        <Box p={.25}>
           <Grid container>
             <Grid item>
               <CustomLabel label={label} color={labelBackgroundColor} />
@@ -49,7 +49,7 @@ const CustomLabelDataRow = ({ label, labelData, hideIfEmpty, customColor }) => {
                 }}
               >
                 {labelDataValue}
-                </div>
+              </div>
               {/* </Typography> */}
             </Grid>
           </Grid>

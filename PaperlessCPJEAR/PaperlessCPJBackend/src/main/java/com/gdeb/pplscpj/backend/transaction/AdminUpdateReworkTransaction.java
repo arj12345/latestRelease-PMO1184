@@ -119,6 +119,8 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		String deficiencyCode = json.getDeficiencyCode();
 		String deficiencyDescription = json.getDeficiencyDescription();
 		String userDept = json.getUserDept();
+		String userId = json.getUserId();
+		String userBadge = json.getUserBadge();
 		String previousSeq = json.getPreviousSeq();
 		
 		String xref = "";
@@ -126,8 +128,6 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		String processType = "";
 		String jointNumber = "";
 		String hull = "";
-		String correctiveSignerId = "";
-		String correctiveSignerBadge = "";
 		
 		if(signWithOqesAndFillersList !=null) {
 			if(signWithOqesAndFillersList.get(0) != null) {
@@ -148,8 +148,6 @@ public class AdminUpdateReworkTransaction extends Transaction{
 					processType = signWithOqesAndFillersList.get(0).getProcessType();
 					jointNumber = signWithOqesAndFillersList.get(0).getJointNumber();
 					hull = signWithOqesAndFillersList.get(0).getHull();
-					correctiveSignerId = signWithOqesAndFillersList.get(0).getRoutingSignatureRecord().getCorrectiveSignerId();
-					correctiveSignerBadge = signWithOqesAndFillersList.get(0).getRoutingSignatureRecord().getCorrectiveSignerBadge();
 				}
 			}
 		}
@@ -256,7 +254,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 
 				
 				if(signType != null && signType.equals("K")) {
-					updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), signatureSeq, signatureProcessType, routingType, routingSignatureJpa.getSignType());
+					updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), signatureSeq, signatureProcessType, routingType, routingSignatureJpa.getSignType(), signWithOqesAndFillersList);
 				}
 			}
 			else {
@@ -276,7 +274,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			if(!nextRouting.equals("")) {
 				insertOrUpdateOverallDataTable(openSignature.getXrefId(), openSignature.getXrefSeq(), openSignature.getUsername(), processType, openSignature.getRoutingType(), jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
 				insertOrUpdateOverallSeqDataTable(openSignature.getXrefId(), openSignature.getXrefSeq(), openSignature.getUsername(), processType, jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
-				updateRoutingsSummaryTable(openSignature.getXrefId(), openSignature.getXrefSeq(), processType, nextRouting, openSignature.getSignType());
+				updateRoutingsSummaryTable(openSignature.getXrefId(), openSignature.getXrefSeq(), processType, nextRouting, openSignature.getSignType(), signWithOqesAndFillersList);
 			}
 		}
 		
@@ -286,7 +284,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			System.out.println("Next ROUTING is: " + nextRouting);
 		}
 		
-		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xref, seq, correctiveSignerId, correctiveSignerBadge, userDept, new Timestamp(new Date().getTime()));
+		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xref, seq, userId, userBadge, userDept, new Timestamp(new Date().getTime()));
 		
 		em.flush();
 		em.getEntityManagerFactory().getCache().evictAll();
@@ -503,7 +501,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		if(!nextRouting.equals("")) {
 			insertOrUpdateOverallDataTable(lastGoodSign.getXrefId(), xrefSeq, lastGoodSign.getUsername(), processType, lastGoodSign.getRoutingType(), jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
 			insertOrUpdateOverallSeqDataTable(lastGoodSign.getXrefId(), xrefSeq, lastGoodSign.getUsername(), processType, jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
-			updateRoutingsSummaryTable(lastGoodSign.getXrefId(), xrefSeq, processType, nextRouting, lastGoodSign.getSignType());
+			updateRoutingsSummaryTable(lastGoodSign.getXrefId(), xrefSeq, processType, nextRouting, lastGoodSign.getSignType(), listOfSigs);
 		}
 		
 		return nextRouting;
@@ -949,14 +947,17 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		if(signType !=null && signType.equals("K")) {
 			currentRouting.setStatus("O");
 		}
-		else {
+		else if(signType !=null && signType.equals("P")) {
+			currentRouting.setStatus("P");
+		}
+		else if(signType !=null && signType.equals("S")) {
 			currentRouting.setStatus("S");
 		}
 		
 		em.merge(currentRouting);
 	}
 	
-	private void updateRoutingsSummaryTable(String xref, String sequence, String processType, String routingType, String signType) {
+	private void updateRoutingsSummaryTable(String xref, String sequence, String processType, String routingType, String signType, List<SignWithOqesRequestJson> signWithOqesAndFillersList) {
 		
 		// GET all of the routing summary records and set current routing to N
 		Query queryForAllRoutings = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3");
@@ -967,22 +968,61 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		
 		List<RoutingsSummary> allRoutingsList = queryForAllRoutings.getResultList();
 		
+		List<String> listOfRoutingsToDeactivate = Lists.newArrayList();
+		
+		List<String> listOfRoutingsToActivate = Lists.newArrayList();
+		
+		for(SignWithOqesRequestJson reworkListSignature : signWithOqesAndFillersList) {
+			String reworkRoutingType = "";
+			String reworkSignType = "";
+			
+			if(reworkListSignature.getRoutingSignatureRecord() != null) {
+				if(reworkListSignature.getRoutingSignatureRecord().getRoutingType() != null) {
+					reworkRoutingType = reworkListSignature.getRoutingSignatureRecord().getRoutingType();
+				}
+				if(reworkListSignature.getRoutingSignatureRecord().getSignType() != null) {
+					reworkSignType = reworkListSignature.getRoutingSignatureRecord().getSignType();
+				}
+			}
+			
+			if ((reworkRoutingType.equalsIgnoreCase("GRADE A") || reworkRoutingType.equalsIgnoreCase("BUDDY CHECK")
+							|| reworkRoutingType.equalsIgnoreCase("ROOT UNSAT CORRECTED")
+							|| reworkRoutingType.equalsIgnoreCase("UNSAT CORRECTED"))) {
+
+				if(reworkSignType.equals("K")) {
+					listOfRoutingsToDeactivate.add(reworkRoutingType);
+				}
+				if(reworkSignType.equals("P")) {
+					listOfRoutingsToActivate.add(reworkRoutingType);
+				}
+			}
+		}
+		
 		for (RoutingsSummary routing : allRoutingsList) {
 
+			String summaryRoutingType = "";
+			
+			if(routing.getId() != null) {
+				if(routing.getId().getRoutingType() != null) {
+					summaryRoutingType = routing.getId().getRoutingType();
+				}
+			}
+			
 			String routingTypeName = routing.getId().getRoutingType();
 			
 			System.out.println("Routing Summary Current Record: " + routingTypeName);
 
-			// If one of the Optional Defined Routing for P2 then set to not activated
-			if ((routing.getCurrentRouting() != null)
-					&& (routingTypeName.equalsIgnoreCase("GRADE A") || routingTypeName.equalsIgnoreCase("BUDDY CHECK")
-							|| routingTypeName.equalsIgnoreCase("ROOT UNSAT CORRECTED")
-							|| routingTypeName.equalsIgnoreCase("UNSAT CORRECTED"))) {
-				System.out.println("Deactivating and Set Current Routing 'N'" + routingTypeName);
-				routing.setCurrentRouting("N");
+			if(listOfRoutingsToDeactivate.contains(summaryRoutingType.trim())) {
+				System.out.println("Deactivating routing type " + summaryRoutingType + " in routings summary table");
 				routing.setActivated("N");
-				em.merge(routing);
-			} else if (routing.getCurrentRouting() != null && !routing.getCurrentRouting().equals("N")) {
+			}
+			else if(listOfRoutingsToActivate.contains(summaryRoutingType.trim())) {
+				System.out.println("Activating routing type " + summaryRoutingType + " in routings summary table");
+				routing.setActivated("Y");
+			}
+			
+			// If one of the Optional Defined Routing for P2 then set to not activated
+			if (routing.getCurrentRouting() != null && !routing.getCurrentRouting().equals("N")) {
 				routing.setCurrentRouting("N");
 				em.merge(routing);
 			}

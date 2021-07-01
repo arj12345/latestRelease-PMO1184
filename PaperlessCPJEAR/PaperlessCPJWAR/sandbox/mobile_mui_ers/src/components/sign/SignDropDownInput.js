@@ -36,6 +36,20 @@ const checkForDefaults = (id) => {
   }
 }
 
+function checkForFitLocation(leadTrade) {
+  let check = false
+  if (leadTrade) {
+    const firstChar = leadTrade.charAt(0)
+    for (let i = 1; i < 10; i++) {
+      if (i.toString() === firstChar) {
+        check = true
+        break
+      }
+    }
+  }
+  return check
+}
+
 export default function SignDropDownInput({
   requiredTextFieldRed,
   id,
@@ -48,7 +62,8 @@ export default function SignDropDownInput({
   previousOQEValue,
   setCheckForKickReasonOther,
   setNDTProcedureOther,
-  setHideSpecialOQECases
+  setHideSpecialOQECases,
+  infoCPJDetails
 }) {
   const classes = useStyles();
 
@@ -59,6 +74,8 @@ export default function SignDropDownInput({
   const [fieldValue, setFieldValue] = React.useState(previousOQEValue ? previousOQEValue : checkForDefaults(id)); //Default value
 
   const updatedTitle = (oqeRequired === "Y") ? title + " *" : title;
+
+  let modifiableDropDownList = JSON.parse(JSON.stringify(dropdownList))
 
   //Below anchor open values used to pass to SmartMenuListSelection in order to open Dropdown list when user clicks anywhwere on TextField area.
   const [anchorEl, setAnchorEl] = React.useState(null);
@@ -79,9 +96,18 @@ export default function SignDropDownInput({
     setFieldValue(value);
   };
 
+  if (id === "LOCATION") {
+    const ebLocation = checkForFitLocation(infoCPJDetails.leadTrade)
+    if (ebLocation) {
+      debugger
+      modifiableDropDownList = modifiableDropDownList.replace(",NNS", "")
+    }
+
+  }
+
   const setTextfieldValue = selectedValueFromList => {
     // console.log(selectedValueFromList)
-    debugger
+
     //Set the actual value for this OQE
     setFieldValue(selectedValueFromList)
 
@@ -97,7 +123,12 @@ export default function SignDropDownInput({
       if (selectedValueFromList === "OTHER") {
         setNDTProcedureOther(true)
       }
+      else {
+        setNDTProcedureOther(false)
+      }
     }
+
+
 
     //Set value in order for kick sign page to know to show/hide the Comments field for regular CPJ kicks.
     setCheckForKickReasonOther ? setCheckForKickReasonOther(`{"oqe": "${id}","reason": "${selectedValueFromList}"}`) : null;
@@ -128,7 +159,7 @@ export default function SignDropDownInput({
             anchorEl={anchorEl}
             setAnchorEl={setAnchorEl}
             open={open}
-            dropdownList={dropdownList}
+            dropdownList={modifiableDropDownList}
             setTextfieldValue={setTextfieldValue}
           />
           <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />
@@ -169,7 +200,7 @@ export default function SignDropDownInput({
               anchorEl={anchorEl}
               setAnchorEl={setAnchorEl}
               open={open}
-              dropdownList={dropdownList}
+              dropdownList={modifiableDropDownList}
               setTextfieldValue={setTextfieldValue}
             />
             <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />

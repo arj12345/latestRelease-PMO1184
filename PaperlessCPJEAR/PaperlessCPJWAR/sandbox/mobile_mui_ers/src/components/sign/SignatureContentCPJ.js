@@ -41,7 +41,9 @@ import {
   P2_FIT_FRAME_COMP_LVL_CLOCK_OQE,
   CREDS_LOCAL,
   CREDS_ERS,
-  P2_FINAL_NDT
+  P2_FINAL_NDT,
+  P2_BUDDYCHECK,
+  P2_FIT
 } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 import { hideOQEs, passSpecialCaseCheck, checkForUnderWeldedKickReasons } from "../helpers/cpjOQEValidator";
@@ -490,9 +492,9 @@ export default function SignatureContentCPJ({
     let pass = true;
 
     //Previously selected Kick Reasons before current selection is set.
-    let kr1 = document.getElementById("KICKREASON1").value;
-    let kr2 = document.getElementById("KICKREASON2").value;
-    let kr3 = document.getElementById("KICKREASON3").value;
+    let kr1 = document.getElementById("KICKREASON1") ? document.getElementById("KICKREASON1").value : "";
+    let kr2 = document.getElementById("KICKREASON2") ? document.getElementById("KICKREASON2").value : "";
+    let kr3 = document.getElementById("KICKREASON3") ? document.getElementById("KICKREASON3").value : "";
 
     //Check the current selection and set matching Kick Reason to make sure all kick reason checks are up to date.
     oqe === "KICKREASON1" && (kr1 = reason)
@@ -621,6 +623,7 @@ export default function SignatureContentCPJ({
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           setNDTProcedureOther={setNDTProcedureOther}
+          infoCPJDetails={infoCPJDetails}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -707,15 +710,27 @@ export default function SignatureContentCPJ({
 
   const executeWeldSign = () => {
     const welderCount = getWelderCount();
+    debugger
+    //welderCount cant be zero
+    const number = Number(welderCount)
+    if (number === 0) {
+      errorMessages.current.push("Welder Count can not be 0.")
+      setSuperuserStop(true)
+    }
+    //welderCount can only be an interger
+    if (!Number.isInteger(number)) {
+      errorMessages.current.push("Welder Count must be an integer.")
+      setSuperuserStop(true)
+    }
 
     //verify that current layer in UI is same layer being signed for (in case someone at another computer signs without the other knowing)
     //verify the welder count and check if it is final layer
     //IF WELDER COUNT IS NOT BLANK, CALL SERVICE
-    if(welderCount){
+    if (welderCount) {
       verifyLayerAndWelderCountWebService(welderCount);
     }
     //IF IT IS BLANK, SKIP OVER SERVICE (to avoid 404), OQE MISSING VALIDATION WILL HANDLE THIS
-    else{
+    else {
       executeRegularSign()
     }
   };
@@ -754,7 +769,7 @@ export default function SignatureContentCPJ({
 
       if (
         !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(name)) &&
-          ((!isJointButtWeld && !hideOQEsList.includes(name)) ||isJointButtWeld)
+        ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
       ) {
         let value = "";
         let fillersCollection = [];
@@ -909,10 +924,9 @@ export default function SignatureContentCPJ({
         specialCondition = finalLayer;
       }
     }
-    debugger
     if (currentRouting === P2_FINAL_NDT) {
       if (ndtProcedureOther && comment.trim() === "") {
-        debugger
+        // debugger
         errorMessages.current.push("A comment is required for NDT Procedure OTHER")
         setSuperuserStop(true)
       }
@@ -1008,6 +1022,20 @@ export default function SignatureContentCPJ({
         }
         if (newMaterialMemb2 === "NA") {
           errorMessages.current.push("If the joint was previously tacked or welded you must answer if new material for member 2")
+        }
+      }
+    }
+
+    if (currentRouting === P2_BUDDYCHECK) {
+      debugger
+      const currentBadge = userInfo.badge
+      for (let i = 0; i < cpjSignatures.length; i++) {
+        if (cpjSignatures[i].signature.routingType === P2_FIT) {
+          const firstBadge = cpjSignatures[i].signature.badge
+          if (currentBadge === firstBadge) {
+            errorMessages.current.push("Buddy Check cannot be signed by the same person who signed for the FIT routing")
+          }
+          break
         }
       }
     }
@@ -1256,7 +1284,7 @@ export default function SignatureContentCPJ({
   };
 
   const checkForError = (response, micNumber, micNumberMaterialMap) => {
-
+    debugger
     //console.log(response.data.status.status);
     if (response.data.status.status === "Success") {
       // Get the material for the mic number
@@ -1267,12 +1295,12 @@ export default function SignatureContentCPJ({
       const specification = response.data.materialnamedata.specification;
       //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
       const remarks = response.data.materialnamedata.remarks;
-
+      debugger
       if (
         materialType &&
-        (materialType.trim() === specification ||
-          materialType.trim() === materialDesign ||
-          materialType.trim() === remarks)
+        (specification.includes(materialType.trim()) ||
+          materialDesign.includes(materialType.trim()) ||
+          remarks.includes(materialType.trim()))
       ) {
         return Promise.resolve();
       } else {

@@ -11,6 +11,9 @@ import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
 import notify, { ERROR, WARNING } from "../alerts/notifier";
 import AdminUpdateReworkSignAllJoints from "./AdminUpdateReworkSignAllJoints";
+import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants"
+import axios from "axios";
+
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -49,7 +52,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   jointNumber,
   hull,
   dxcNextJob,
-  dxcCPJStatus
+  dxcCPJStatus,
+  processType
 }) => {
   const classes = useStyles();
 
@@ -61,14 +65,34 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   const [changeReason, setChangeReason] = useState("");
 
 
+  function getNextRoutingFromPrev(lastPrev) {
+    const wsURL = `${MOBILE_ERS_BASE}/getNextState/${processType}/${lastPrev}/S/NONE`;
+    axios
+      .get(wsURL, CREDS_LOCAL)
+      .then(response => {
+        setOpenDisplayRecord(response.data.data)
+        console.log("Open Display Record " + openDisplayRecord)
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+  };
+
+
   // console.log(process)
   // console.log(deficiency)
   console.log(currentRouting)
   const handleClickOpen = () => {
     setPreviewOn(true);
+    if (prevRecords.length > 0) {
+      //debugger
+      const lastPrev = prevRecords[prevRecords.length - 1].routingTypeRaw
+      getNextRoutingFromPrev(lastPrev)
+      debugger
+    }
 
-    
-    if(prevRecords.length>0 && !isCurrentRoutingInPrevs()){
+
+    if (prevRecords.length > 0 && !isCurrentRoutingInPrevs()) {
       notify("You cannot prev ahead until the current routing " + currentRouting + " has been signed (or preved if available)", WARNING);
     }
     else if (kickedRecords.length === 0 && prevRecords.length === 0 && !recordToOpen) {
@@ -76,12 +100,12 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     }
     else if (checkForGoodSignAfterPrevs()) {
       notify("There is a good signature after the point in which you are trying to prev, in order to prev, kick everything below, and do another rework to prev", WARNING);
-   }
-    else if (checkForMissingPrevs()) {
-       notify("For preving, must prev every signature consecutively up until the routing to open", WARNING);
     }
-    else if (checkForTooManySignsForLayer()){
-      notify("You have prev'd too many signs for a weld layer, please make sure the number of prevs is not higher than the welder count for a given layer.")
+    else if (checkForMissingPrevs()) {
+      notify("For preving, must prev every signature consecutively up until the routing to open", WARNING);
+    }
+    else if (checkForTooManySignsForLayer()) {
+      notify("You have prev'd too many signs for a weld layer, please make sure the number of prevs is not higher than the welder count for a given layer.", WARNING)
     }
     else {
       setProcess(document.getElementById("AUR_PROCESS_DD").value.toUpperCase());
@@ -92,28 +116,28 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     }
   };
 
-  const checkForRefitPrev = () =>{
+  const checkForRefitPrev = () => {
     let i
-    for(i in prevRecords){
-      if(prevRecords[i].routingTypeRaw==="REFIT"){
+    for (i in prevRecords) {
+      if (prevRecords[i].routingTypeRaw === "REFIT") {
         // there is a refit record
         return true
       }
     }
     // there is not a refit record
-    return false 
+    return false
   }
 
-  const isCurrentRoutingInPrevs = () =>{
+  const isCurrentRoutingInPrevs = () => {
     let i
-    for(i in prevRecords){
-      if(prevRecords[i].routingTypeRaw===currentRouting){
+    for (i in prevRecords) {
+      if (prevRecords[i].routingTypeRaw === currentRouting) {
         // there is a currentRouting record
         return true
       }
     }
     // there is not a currentRouting record
-    return false 
+    return false
   }
 
   const handleCloseReviewSubmitPage = () => {
@@ -122,8 +146,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     setOpen(false);
   };
 
-  const checkForMissingPrevs = () =>{
-    let record; 
+  const checkForMissingPrevs = () => {
+    let record;
     let prevRecord;
 
     let consecutivePrevs = 0;
@@ -132,32 +156,32 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     let foundFirstNonPrev = false
 
     for (record in fullListOfRecords) {
-        let foundPrev = false;
-        for(prevRecord in prevRecords){
-            if(fullListOfRecords[record].key === prevRecords[prevRecord].key){
-                // If a record was skipped and you now found another prev, return missing prev is true
-                if(skippedRecords>0){
-                    return true;
-                }
+      let foundPrev = false;
+      for (prevRecord in prevRecords) {
+        if (fullListOfRecords[record].key === prevRecords[prevRecord].key) {
+          // If a record was skipped and you now found another prev, return missing prev is true
+          if (skippedRecords > 0) {
+            return true;
+          }
 
-                consecutivePrevs++
-                foundPrev=true;
-                break;
-            }
-            
+          consecutivePrevs++
+          foundPrev = true;
+          break;
         }
-        if(foundPrev === false){
-            // Set the first found non prev to be the record to open
-            if(foundFirstNonPrev === false && consecutivePrevs>0){
-                setOpenDisplayRecord(fullListOfRecords[record].routingTypeDisplay)
-                foundFirstNonPrev = true;
-            }
 
-            // CAN SKIP OVER PREVS FOR LAST SEQUENCE SIGNATURES
-            if(!(fullListOfRecords[record].xrefSeq === previousSeq) && consecutivePrevs>0){
-                skippedRecords++;
-            }
+      }
+      if (foundPrev === false) {
+        // Set the first found non prev to be the record to open
+        /*if(foundFirstNonPrev === false && consecutivePrevs>0){
+            setOpenDisplayRecord(fullListOfRecords[record].routingTypeDisplay)
+            foundFirstNonPrev = true;
+        }*/
+
+        // CAN SKIP OVER PREVS FOR LAST SEQUENCE SIGNATURES
+        if (!(fullListOfRecords[record].xrefSeq === previousSeq) && consecutivePrevs > 0) {
+          skippedRecords++;
         }
+      }
     }
 
     // if(foundFirstNonPrev === false && fullListOfRecords){
@@ -169,17 +193,17 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
 
   }
 
-  const checkForTooManySignsForLayer = () =>{
+  const checkForTooManySignsForLayer = () => {
     let prevRecord
 
-    for(prevRecord in prevRecords){
-      if(prevRecords[prevRecord].routingTypeRaw === "WELD INT OR FINAL"){
+    for (prevRecord in prevRecords) {
+      if (prevRecords[prevRecord].routingTypeRaw === "WELD INT OR FINAL") {
         const layerNumber = prevRecords[prevRecord].subRoute
         const welderCountOQE = prevRecords[prevRecord].oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
         const welderCountValue = welderCountOQE[0].value;
         const allWeldIntOrFinalLayerSignatures = prevRecords.filter(sig => (sig.subRoute === layerNumber));
 
-        if(allWeldIntOrFinalLayerSignatures.length > parseInt(welderCountValue)){
+        if (allWeldIntOrFinalLayerSignatures.length > parseInt(welderCountValue)) {
           return true
         }
       }
@@ -189,27 +213,27 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
 
   }
 
-  const checkForGoodSignAfterPrevs = () =>{
-    let record; 
+  const checkForGoodSignAfterPrevs = () => {
+    let record;
     let prevRecord;
 
     let foundPrev = false;
     for (record in fullListOfRecords) {
-        if(foundPrev === false){
-          for(prevRecord in prevRecords){
-            if(fullListOfRecords[record].key === prevRecords[prevRecord].key){
-                foundPrev=true;
-                break;
-            }
+      if (foundPrev === false) {
+        for (prevRecord in prevRecords) {
+          if (fullListOfRecords[record].key === prevRecords[prevRecord].key) {
+            foundPrev = true;
+            break;
           }
         }
-        if(foundPrev === true){
-          console.log("FOUND!!")
-          console.log(fullListOfRecords[record].signType)
-            if(!(fullListOfRecords[record].xrefSeq === previousSeq) && (fullListOfRecords[record].signType === "S" || fullListOfRecords[record].signType === "P")){ //if record is a good sign from this sequence
-              return true;
-            }
+      }
+      if (foundPrev === true) {
+        console.log("FOUND!!")
+        console.log(fullListOfRecords[record].signType)
+        if (!(fullListOfRecords[record].xrefSeq === previousSeq) && (fullListOfRecords[record].signType === "S" || fullListOfRecords[record].signType === "P")) { //if record is a good sign from this sequence
+          return true;
         }
+      }
     }
 
     // No Good Signatures After Prevs
@@ -221,7 +245,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   //   let record = fullListOfRecords[fullListOfRecords.length - 1]
 
   //   let i
-    
+
   //   let nextRouting = false;
 
   //   for(i in routingsSummary){
@@ -275,7 +299,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
           variant="body2"
           style={{ paddingLeft: "20px" }}
         >
-          {/* {kickRecord[0].cm} - ({kickRecord[0].record.key}){" "}  - {kickRecord[0].cm}*/ }
+          {/* {kickRecord[0].cm} - ({kickRecord[0].record.key}){" "}  - {kickRecord[0].cm}*/}
           {kickRecord.routingTypeRaw} signed on{" "}
           {kickRecord.dateTime} by {kickRecord.username} (
           {kickRecord.badge})
@@ -307,7 +331,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       </DialogContentText>
     );
 
-        // - {prevRecord[0].cm}
+    // - {prevRecord[0].cm}
 
     prevRecords.map((prevRecord, index) => {
       previewPrevDetails.push(
@@ -345,8 +369,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
           variant="body2"
           style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
         >
-          {changeReason.length === 0 && (process==="9 - OTHER" || deficiency==="O - OTHER")
-            ? "*Change Reason field cannot be empty"
+          {changeReason.length === 0 ? "*Change Reason field cannot be empty"
             : null}
         </Typography>
       </>
@@ -364,7 +387,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     if (
       process.length === 0 ||
       deficiency.length === 0 ||
-      (changeReason.length === 0 && (process==="9 - OTHER" || deficiency==="O - OTHER"))
+      (changeReason.length === 0)
     ) {
       return showMissingInputErrorMessage();
     } else {
@@ -401,10 +424,10 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     if (
       process.length === 0 ||
       deficiency.length === 0 ||
-      (changeReason.length === 0 && (process==="9 - OTHER" || deficiency==="O - OTHER"))
+      (changeReason.length === 0)
     ) {
       disableExecuteButton = true;
-    }  else {
+    } else {
       disableExecuteButton = false;
     }
 
@@ -506,29 +529,29 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
           </DialogContent>
         </Dialog>
       ) : (
-        <Dialog
-          open={open}
-          onClose={handleCloseReviewSubmitPage}
-          aria-labelledby="form-dialog-title"
-        >
-          <DialogContent>
-            {previewOn ? showSummary() : null}
-            {previewOn ? showKickRecords() : null}
-            {previewOn ? showPrevDetails() : null}
-          </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={handleCloseReviewSubmitPage}
-              color="primary"
+          <Dialog
+            open={open}
+            onClose={handleCloseReviewSubmitPage}
+            aria-labelledby="form-dialog-title"
+          >
+            <DialogContent>
+              {previewOn ? showSummary() : null}
+              {previewOn ? showKickRecords() : null}
+              {previewOn ? showPrevDetails() : null}
+            </DialogContent>
+            <DialogActions>
+              <Button
+                onClick={handleCloseReviewSubmitPage}
+                color="primary"
               // classes={{ root: classes.buttonColor }}
-            >
-              Cancel
+              >
+                Cancel
             </Button>
 
-            {showExecuteButton()}
-          </DialogActions>
-        </Dialog>
-      )}
+              {showExecuteButton()}
+            </DialogActions>
+          </Dialog>
+        )}
     </>
   );
 };

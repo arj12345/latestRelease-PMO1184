@@ -19,6 +19,7 @@ const HomeOrDashboard = props => {
         xref={xref}
         propsData={props.propsData}
         handleSubmit={props.handleSubmit}
+        fetchMyInfoOQE={props.fetchMyInfoOQE}
         />
     ):(
         <Home

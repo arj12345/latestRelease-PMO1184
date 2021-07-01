@@ -11,7 +11,7 @@ import Feather from "../images/Feather.svg";
 
 const useStyles = makeStyles({
   root: {
-    width: 500
+    width: "30rem"
   },
   bgc: {
     padding: 0,
@@ -20,7 +20,7 @@ const useStyles = makeStyles({
     height: "100vh"
   },
   logo: {
-    height: 138,
+    height: "5.5rem",
     width: 114
   }
 });
@@ -33,7 +33,7 @@ const Home = props => {
       <Grid container justify="center" style={{ paddingTop: "5%" }}>
         <img
           src={Feather}
-          style={{ marginLeft: "2.5%", width: "150px", height: "150px" }}
+          style={{ marginLeft: "2.5%", width: "150px", height: "5.5rem" }}
           alt="homePageLogo"
         />
       </Grid>
@@ -50,7 +50,7 @@ const Home = props => {
         style={{ paddingTop: "20px", color: "#BDC3C7" }}
       >
         To begin, enter the XREF of the record you would like to review and sign
-        for and hit ENTER
+        for and hit the "enter" key
       </Typography>
 
       <Grid container justify="center" style={{ paddingTop: "15px" }}>

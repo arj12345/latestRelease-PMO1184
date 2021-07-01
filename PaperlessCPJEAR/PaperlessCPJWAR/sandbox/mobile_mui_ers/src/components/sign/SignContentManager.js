@@ -4,6 +4,14 @@ import SignatureContent from "./SignatureContent";
 import SignatureContentCPJ from "./SignatureContentCPJ";
 import SignatureContentCPJ_AU from "./SignatureContentCPJ_AU";
 import { P2 } from "../../Constants";
+import {
+  Box,
+  CircularProgress,
+  Container,
+  Toolbar,
+  Grid,
+  Typography
+} from "@material-ui/core/";
 
 //Wrapper manager component to divert to the correct sign off pages.  Currently we only need to support CPJ P2 joints
 //and non CPJ joints such as structural joints which should be handled only using DXC web services.
@@ -30,7 +38,8 @@ const SignContentManager = ({
   isJointButtWeld,
   isCPJSuperUser,
   dxcNextJob,
-  dxcCPJStatus
+  dxcCPJStatus,
+  oqeLoading
 }) => {
 
   console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
@@ -151,6 +160,8 @@ const SignContentManager = ({
           />
         )
     ) : (
+      !oqeLoading
+        ? (
         <SignatureContent
           oqeData={oqeData}
           xref={xref}
@@ -159,9 +170,21 @@ const SignContentManager = ({
           openCloseSignDrawer={openCloseSignDrawer}
           correctionFactor={checkForCorrectionFactor()}
         />
+        ) : (
+          <Container>
+            <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+              <CircularProgress style={{ color: "#3498db" }} />
+            </Box>
+            <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+              Loading....
+          </Box>
+          </Container>
+        )
       );
 
   return <>{content}</>;
 };
+
+
 
 export default SignContentManager;

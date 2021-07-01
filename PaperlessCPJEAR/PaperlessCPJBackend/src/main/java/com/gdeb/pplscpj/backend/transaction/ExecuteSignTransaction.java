@@ -14,11 +14,13 @@ import javax.ws.rs.BadRequestException;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.AdminUpdateRecordJson;
 import com.gdeb.pplscpj.backend.json.FillerOqeJson;
+import com.gdeb.pplscpj.backend.json.KafkaMessageRequestJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.FillerOqe;
+import com.gdeb.pplscpj.db.model.KafkaCode;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
@@ -26,7 +28,9 @@ import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.util.KafkaUtilities;
 import com.gdeb.pplscpj.util.UserAuthException;
+import com.gdeb.rest.client.HttpResponse;
 import com.google.gson.JsonElement;
 
 public class ExecuteSignTransaction extends Transaction {
@@ -226,6 +230,46 @@ public class ExecuteSignTransaction extends Transaction {
 
 		// SimpleResponse response = createResponse(nextRouting);
 		// setOutput(response);
+		KafkaCode kafkaObject = KafkaUtilities.getKafkaObject(em, routingType, signType, signDetails, processType);
+		String kafkaUrl = kafkaObject.getUrl();
+		
+		if(kafkaUrl != null || kafkaUrl != "") {
+			System.out.println("Found kafka URL: " + kafkaUrl);
+			//invoke kafka code here
+			
+			
+			
+			String id = ""; // pass blank
+			String badge = routingSignature.getBadge();
+			String xref = routingSignature.getXrefId();
+			String sequence = routingSignature.getXrefSeq();
+			String event_category = processType;
+			String event_code = kafkaObject.getEventCode();
+			String event_details = kafkaObject.getEventDetails();
+			String foreman_code= "" ;//dont have, pass in blank
+			String department= ""; // need to grab from somewhere else
+			String supervisor_badge= ""; // dont have, pass blank for now
+			String lead_trade= ""; // pass into sign service
+			String ship = hull;
+			String work_order= ""; //need more info
+			String item_designator_type= ""; // need to find out what this is Constrain to (‘JOINT_NUMBER’, ‘BAY_NUMBER’)  
+			String item_designator = jointNumber;
+			String creator= ""; //pass blank
+			String created= ""; //pass blank
+			
+			KafkaMessageRequestJson kafkaMessageRequest = new KafkaMessageRequestJson( id,  badge,  xref,  sequence,  event_category,  event_code,  event_details,
+					 foreman_code,  department,  supervisor_badge,  lead_trade,  ship,  work_order,  item_designator_type,
+					 item_designator,  creator,  created);
+			
+			HttpResponse response = KafkaUtilities.createKafkaMessage(em, kafkaMessageRequest, kafkaUrl);
+			int responseCode = response.getResponseCode();
+			if(responseCode != 200) {
+				System.out.println("ERROR POSTING KAFKA MESSAGE, Response code " + response.getResponseCode());
+			}
+			//This will return a response, you can do response.getResponseCode() to check for a 200
+			//Not sure what victor wants to do when the response is not 200 (error)
+			
+		}
 
 		output = nextRouting;
 	}

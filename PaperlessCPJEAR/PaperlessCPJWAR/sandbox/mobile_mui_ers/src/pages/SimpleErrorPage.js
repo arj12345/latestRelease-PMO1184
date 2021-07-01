@@ -7,8 +7,6 @@ const SimpleErrorPage = ({ responseCode }) => {
 
   const detailedErrorMessage = responseCode && responseCode.response && responseCode.response.data
 
-  debugger
-
   return (
     <>
       <Typography variant="h6" color="secondary" gutterBottom>

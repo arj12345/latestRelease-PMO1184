@@ -8,6 +8,7 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import CustomLabelDataRow from "../customShared/CustomLabelDataRow";
 import "./RoutingCard.css";
+import Tooltip from "@material-ui/core/Tooltip";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -68,7 +69,10 @@ const RoutingCard = ({ operation, status, dateCompleted, signatures }) => {
       <ExpansionPanel style={{ marginTop: "10px" }}>
         <ExpansionPanelSummary
           style={{ minHeight: "80px" }}
-          expandIcon={<ExpandMoreIcon />}
+          expandIcon={
+            <Tooltip title="Hide/Show" placement="bottom">
+              <ExpandMoreIcon />
+            </Tooltip>}
         >
           <Grid container item xs={12}>
             {status == "S" ? (
@@ -76,10 +80,10 @@ const RoutingCard = ({ operation, status, dateCompleted, signatures }) => {
                 <DoneOutline style={{ color: green[500] }} />
               </Grid>
             ) : (
-              <Grid item xs={1}>
-                <Close style={{ color: red[500] }} />
-              </Grid>
-            )}
+                <Grid item xs={1}>
+                  <Close style={{ color: red[500] }} />
+                </Grid>
+              )}
             <Grid item xs={3}>
               <font className="emphasize">
                 <b>{operation}</b>
@@ -118,7 +122,6 @@ const RoutingCard = ({ operation, status, dateCompleted, signatures }) => {
             ) : null}
           </Grid>
         </ExpansionPanelSummary>
-
         {/* {oqeSize > 0 ? (
             <Grid item xs={12}>
               <font className="additionalInfo">Number of OQE's: {oqeSize}</font>
@@ -145,6 +148,7 @@ const RoutingCard = ({ operation, status, dateCompleted, signatures }) => {
           />
         </Grid>
       </ExpansionPanel>
+
     </>
   );
 };

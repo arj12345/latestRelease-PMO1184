@@ -75,7 +75,7 @@ const getServer = () => {
     serverURL = 'https://ebdtw-stg.ebnet.gdeb.com'
   }
   else if(SERVERDOMAIN.includes("-dev")){  //DEV
-    serverURL = 'https://ebdtw-stg.ebnet.gdeb.com'
+    serverURL = 'https://ebdtw-dev.ebnet.gdeb.com'
   }
 
   return serverURL;
@@ -84,4 +84,4 @@ const getServer = () => {
 export const EBDT_BASE = getServer();           
 
 
-export const BUILD_VERSION = "6.95 (Q2B3302021)";
+export const BUILD_VERSION = "6.96 (Q3B3312021)";

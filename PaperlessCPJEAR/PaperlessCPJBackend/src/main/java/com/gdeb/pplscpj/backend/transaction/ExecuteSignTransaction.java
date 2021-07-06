@@ -231,9 +231,17 @@ public class ExecuteSignTransaction extends Transaction {
 		// SimpleResponse response = createResponse(nextRouting);
 		// setOutput(response);
 		KafkaCode kafkaObject = KafkaUtilities.getKafkaObject(em, routingType, signType, signDetails, processType);
-		String kafkaUrl = kafkaObject.getUrl();
 		
-		if(kafkaUrl != null || kafkaUrl != "") {
+		String kafkaUrl = "";
+		
+		if(kafkaObject != null) {
+			kafkaUrl = kafkaObject.getUrl();
+		}
+		else {
+			System.out.println("Unable to get kafkaObject for give action, routingType = " + routingType);
+		}
+		
+		if(kafkaUrl != null && kafkaUrl != "" && kafkaObject != null) {
 			System.out.println("Found kafka URL: " + kafkaUrl);
 			//invoke kafka code here
 			

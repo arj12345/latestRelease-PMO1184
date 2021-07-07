@@ -1256,9 +1256,9 @@ export default function SignatureContentCPJ_AU({
       debugger
       if (
         materialType &&
-        (materialType.trim() === specification ||
-          materialType.trim() === materialDesign ||
-          materialType.trim() === remarks)
+        (specification.includes(materialType.trim()) ||
+          materialDesign.includes(materialType.trim()) ||
+          remarks.includes(materialType.trim()))
       ) {
         return Promise.resolve();
       } else {

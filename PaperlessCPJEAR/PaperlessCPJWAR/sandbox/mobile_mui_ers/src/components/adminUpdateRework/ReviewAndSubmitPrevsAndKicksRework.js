@@ -84,8 +84,12 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   console.log(currentRouting)
   const handleClickOpen = () => {
     setPreviewOn(true);
+
+    let prevsContainWeldIntOrFinal = false;
+
     if (prevRecords.length > 0) {
       //debugger
+      prevsContainWeldIntOrFinal = checkForWeldIntOrFinal()
       const lastPrev = prevRecords[prevRecords.length - 1].routingTypeRaw
       getNextRoutingFromPrev(lastPrev)
       debugger
@@ -101,11 +105,11 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     else if (checkForGoodSignAfterPrevs()) {
       notify("There is a good signature after the point in which you are trying to prev, in order to prev, kick everything below, and do another rework to prev", WARNING);
     }
-    else if (checkForMissingPrevs()) {
+    else if (checkForMissingPrevs(prevsContainWeldIntOrFinal)) {
       notify("For preving, must prev every signature consecutively up until the routing to open", WARNING);
     }
-    else if (checkForTooManySignsForLayer()) {
-      notify("You have prev'd too many signs for a weld layer, please make sure the number of prevs is not higher than the welder count for a given layer.", WARNING)
+    else if (checkWeldIntOrFinalSigns()) {
+      //notify("You have prev'd too many signs for a weld layer, please make sure the number of prevs is not higher than the welder count for a given layer.", WARNING)
     }
     else {
       setProcess(document.getElementById("AUR_PROCESS_DD").value.toUpperCase());
@@ -115,6 +119,18 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
     }
   };
+
+  const checkForWeldIntOrFinal = () => {
+    let i
+    for (i in prevRecords) {
+      if (prevRecords[i].routingTypeRaw === "WELD INT OR FINAL") {
+        // there is a weld int or final record
+        return true
+      }
+    }
+    // there is not a weld int or final record
+    return false
+  }
 
   const checkForRefitPrev = () => {
     let i
@@ -146,14 +162,14 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     setOpen(false);
   };
 
-  const checkForMissingPrevs = () => {
+  const checkForMissingPrevs = (prevsContainWeldIntOrFinal) => {
     let record;
     let prevRecord;
 
     let consecutivePrevs = 0;
     let skippedRecords = 0;
 
-    let foundFirstNonPrev = false
+    //let foundFirstNonPrev = false
 
     for (record in fullListOfRecords) {
       let foundPrev = false;
@@ -177,9 +193,11 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
             foundFirstNonPrev = true;
         }*/
 
-        // CAN SKIP OVER PREVS FOR LAST SEQUENCE SIGNATURES
+        // CAN SKIP OVER PREVS FOR LAST SEQUENCE SIGNATURES and can ignore weld int or finals IF there are weld int or finals in the list of prevs(will be checked seperately later)
         if (!(fullListOfRecords[record].xrefSeq === previousSeq) && consecutivePrevs > 0) {
-          skippedRecords++;
+          if(!(prevsContainWeldIntOrFinal && fullListOfRecords[record].routingTypeRaw === "WELD INT OR FINAL")){
+            skippedRecords++;
+          }
         }
       }
     }
@@ -193,21 +211,86 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
 
   }
 
-  const checkForTooManySignsForLayer = () => {
+  const checkWeldIntOrFinalSigns = () => {
     let prevRecord
 
+    let record
+
+    let layers = new Map()
+    
+    for(record in fullListOfRecords){
+      if (fullListOfRecords[record].routingTypeRaw === "WELD INT OR FINAL"){
+        const layerNumber = fullListOfRecords[record].subRoute
+        const welderCountOQE = fullListOfRecords[record].oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
+        const welderCountValue = welderCountOQE[0].value;
+        const allWeldIntOrFinalLayerSignatures = fullListOfRecords.filter(sig => (sig.subRoute === layerNumber));
+        const allGoodSignatures = allWeldIntOrFinalLayerSignatures.filter(sig => (sig.signType === "S" || sig.signType === "P"));
+
+        //if we are trying to prev past already completed or signed layers
+        if(allGoodSignatures.length == parseInt(welderCountValue)){
+          layers.set(layerNumber, true);
+        }
+        else{
+          if(!layers.has(layerNumber)){
+            layers.set(layerNumber, false);
+          }
+        }
+        
+      }
+    }
+
+    let passedWeldIntOrFinal = false
+
     for (prevRecord in prevRecords) {
+
+      console.log(layers);
+
       if (prevRecords[prevRecord].routingTypeRaw === "WELD INT OR FINAL") {
+        passedWeldIntOrFinal = true
+
         const layerNumber = prevRecords[prevRecord].subRoute
         const welderCountOQE = prevRecords[prevRecord].oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
         const welderCountValue = welderCountOQE[0].value;
         const allWeldIntOrFinalLayerSignatures = prevRecords.filter(sig => (sig.subRoute === layerNumber));
 
         if (allWeldIntOrFinalLayerSignatures.length > parseInt(welderCountValue)) {
+          notify("You have prev'd too many signs for weld layer " + layerNumber + ", please make sure the number of prevs is not higher than the welder count for a given layer.", WARNING)
           return true
+          //NEED TO GO THROUGH FULL LIST or atleast grab each layer number so we know how may layers there are and to check on each
+        }else if(allWeldIntOrFinalLayerSignatures.length < parseInt(welderCountValue)){
+          console.log("layer numb")
+          console.log(layerNumber)
+          if(layerNumber != 1){
+            console.log("we are in")
+            console.log(layers.get(layerNumber - 1))
+            if(layers.get(layerNumber - 1) == false){
+              notify("You cannot prev ahead to layer " + layerNumber + " until layer " + (layerNumber - 1) + " is complete.", WARNING)
+              return true
+            }
+          }
+        }
+        else if(allWeldIntOrFinalLayerSignatures.length == parseInt(welderCountValue)){
+          if(layerNumber != 1){
+            if(layers.get(layerNumber - 1) == false){
+              notify("You cannot prev ahead to layer " + layerNumber + " until layer " + (layerNumber - 1) + " is complete.", WARNING)
+              return true
+            }
+          }
+
+          layers.set(layerNumber, true)
+          
         }
       }
+      // else if(prevRecords[prevRecord].routingTypeRaw === "WELD INT OR FINAL" && passedWeldIntOrFinal === true){
+      //   for(layerFinished in layers.values){
+      //     if(layerFinished == false){
+      //       notify("You cannot prev past weld int or final until all layers are complete.", WARNING)
+      //         return true
+      //     }
+      //   }
+      // }
     }
+
 
     return false
 

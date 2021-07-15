@@ -1453,9 +1453,9 @@ export default function SignatureContentCPJ_AU({
 
           if (
             materialType &&
-            (materialType.trim() === specification ||
-              materialType.trim() === materialDesign ||
-              materialType.trim() === remarks)
+            (specification.includes(materialType.trim()) ||
+              materialDesign.includes(materialType.trim()) ||
+              remarks.includes(materialType.trim()))
           ) {
             if (currentRouting === "FIT") {
               joint.executeSign();

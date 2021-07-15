@@ -1486,6 +1486,8 @@ export default function SignatureContentCPJ({
   ) => {
     const axios = require("axios");
 
+    debugger
+
     const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
 
     return axios
@@ -1499,12 +1501,12 @@ export default function SignatureContentCPJ({
           const specification = res.data.materialnamedata.specification;
           //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
           const remarks = res.data.materialnamedata.remarks;
-
+          debugger
           if (
             materialType &&
-            (materialType.trim() === specification ||
-              materialType.trim() === materialDesign ||
-              materialType.trim() === remarks)
+            (specification.includes(materialType.trim()) ||
+            materialDesign.includes(materialType.trim()) ||
+              remarks.includes(materialType.trim()))
           ) {
             if (currentRouting === "FIT") {
               joint.executeSign();

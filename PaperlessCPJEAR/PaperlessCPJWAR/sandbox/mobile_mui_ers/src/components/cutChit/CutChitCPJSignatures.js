@@ -9,7 +9,7 @@ import axios from "axios";
 import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 import Tooltip from "@material-ui/core/Tooltip";
 
-const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToPrev, clearUnnecessaryRecords, signatures, setSignatures }) => {
+const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToPrev, clearUnnecessaryRecords, signatures, setSignatures, setFullListOfRecords }) => {
   CutChitCPJSignatures
   let signatureCount = 0;
   // const [signatures, setSignatures] = React.useState(null);
@@ -65,7 +65,7 @@ const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToP
           <Typography variant="h6"> {title}</Typography>
         </ExpansionPanelSummary>
         {signatures ? (
-          <PrepAndShowCutChitCPJSignaturesTable signatures={signatures} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords} />
+          <PrepAndShowCutChitCPJSignaturesTable signatures={signatures} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords} setFullListOfRecords={setFullListOfRecords} />
         ) : null}
       </ExpansionPanel>
     </>

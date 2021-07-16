@@ -43,7 +43,8 @@ const ReviewAndSubmitCutChit = ({
   jointNumber,
   hull,
   isJointButtWeld,
-  nextJob
+  nextJob,
+  fullListOfRecords
 }) => {
   const classes = useStyles();
 
@@ -66,7 +67,7 @@ const ReviewAndSubmitCutChit = ({
     if (numberOfPrevRecords === 0) {
       //Nothing was PREVd and everything is left open. OK
       return false;
-    } else if (signatures.length === numberOfPrevRecords) {
+    } else if (fullListOfRecords.length === numberOfPrevRecords) {
       //Everything was PREVd. OK
       return false;
     } else {
@@ -76,9 +77,12 @@ const ReviewAndSubmitCutChit = ({
       let firstPrevFound = false;
       let lastAction = "";
 
-      for (const signature of signatures) {
+      for (const signature of fullListOfRecords) {
+        console.log(fullListOfRecords)
+        console.log(signature)
+        console.log(signature.routingTypeRaw)
         if (!firstOpenFound && !firstPrevFound) {
-          if (isRoutingOpen(signature.signature.routingType)) {
+          if (isRoutingOpen(signature.routingTypeRaw)) {
             firstOpenFound = true;
           } else {
             firstPrevFound = true;
@@ -88,7 +92,7 @@ const ReviewAndSubmitCutChit = ({
         if (firstOpenFound && firstPrevFound) {
           //If both have been found then we need to make sure that the next routing Type will always match the last.
 
-          if (isRoutingOpen(signature.signature.routingType)) {
+          if (isRoutingOpen(signature.routingTypeRaw)) {
             if (lastAction !== OPEN) {
               invalidConditionFound = true;
             }
@@ -98,7 +102,7 @@ const ReviewAndSubmitCutChit = ({
             }
           }
         } else if (firstOpenFound && !firstPrevFound) {
-          if (isRoutingOpen(signature.signature.routingType)) {
+          if (isRoutingOpen(signature.routingTypeRaw)) {
             firstOpenFound = true;
             lastAction = OPEN;
           } else {
@@ -106,7 +110,7 @@ const ReviewAndSubmitCutChit = ({
             lastAction = PREV;
           }
         } else if (firstPrevFound && !firstOpenFound) {
-          if (isRoutingOpen(signature.signature.routingType)) {
+          if (isRoutingOpen(signature.routingTypeRaw)) {
             firstOpenFound = true;
             lastAction = OPEN;
           } else {
@@ -148,9 +152,9 @@ const ReviewAndSubmitCutChit = ({
       // the current sequence.
       let openRoutingType = currentRouting;
 
-      for (const signature of signatures) {
-        if (isRoutingOpen(signature.signature.routingType)) {
-          openRoutingType = signature.signature.routingType;
+      for (const signature of fullListOfRecords) {
+        if (isRoutingOpen(signature.routingTypeRaw)) {
+          openRoutingType = signature.routingTypeRaw;
           break;
         }
       }

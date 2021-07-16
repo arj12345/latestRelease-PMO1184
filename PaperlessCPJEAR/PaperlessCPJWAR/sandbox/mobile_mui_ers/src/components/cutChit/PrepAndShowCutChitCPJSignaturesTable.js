@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import CutChitCPJTable from "./CutChitCPJTable";
 import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
@@ -168,9 +168,15 @@ const prepareRows = (signaturesMap) => {
 const PrepAndShowCutChitCPJSignaturesTable = ({
   signatures,
   updateRecordToPrev,
-  clearUnnecessaryRecords
+  clearUnnecessaryRecords,
+  setFullListOfRecords
 }) => {
   const rows = prepareRows(signatures);
+
+  // Use effect with its second parameter being [] acts the same as componentDidMount in class components
+  useEffect(() => {
+    setFullListOfRecords(rows);
+  }, []);
 
   return (
     <>

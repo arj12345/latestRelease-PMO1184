@@ -1453,15 +1453,20 @@ export default function SignatureContentCPJ_AU({
 
           if (
             materialType &&
+            currentRouting === P2_WELDINT_OR_FINAL &&
             (specification.includes(materialType.trim()) ||
               materialDesign.includes(materialType.trim()) ||
               remarks.includes(materialType.trim()))
           ) {
-            if (currentRouting === "FIT") {
-              joint.executeSign();
-            } else if (currentRouting === P2_WELDINT_OR_FINAL) {
-              verifyWeldQuals(userInfo, cpjSignOQEData, joint);
-            }
+            verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+          }
+          else if (
+            materialType &&
+            currentRouting === "FIT" &&
+            (materialType.trim() === specification ||
+              materialType.trim() === materialDesign ||
+              materialType.trim() === remarks)) {
+            joint.executeSign();
           } else {
             // ADD WARNING MESSAGE THAT MATERIAL DOES NOT MATCH
             warningMessages.current.push(

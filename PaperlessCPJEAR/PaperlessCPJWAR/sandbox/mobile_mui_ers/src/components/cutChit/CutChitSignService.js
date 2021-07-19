@@ -111,6 +111,7 @@ const oneAURecord = (
         ? record.correctiveSignerBadge
         : record.badge, //Corrective badge from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
       routingType: record.routingTypeRaw,
+      subRoute: record.subRoute,
       comments: prevKickComment,
       dateTime: null,
       id: null

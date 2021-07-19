@@ -60,6 +60,7 @@ const CutChitUI = ({
   const [open, setOpen] = useState(false);
   const [prevRecords, setPrevRecords] = React.useState([]);
   const [openRecords, setOpenRecords] = React.useState([]);
+  const [fullListOfRecords, setFullListOfRecords] = React.useState([]);
 
   const [section, setSection] = React.useState(() => []);
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
@@ -318,6 +319,7 @@ const CutChitUI = ({
                   hull={hull}
                   isJointButtWeld={isJointButtWeld}
                   nextJob={nextJob}
+                  fullListOfRecords={fullListOfRecords}
                 />
                 <Button
                   onClick={handleClose}
@@ -348,6 +350,7 @@ const CutChitUI = ({
                     clearUnnecessaryRecords={clearUnnecessaryRecords}
                     signatures={signatures}
                     setSignatures={setSignatures}
+                    setFullListOfRecords={setFullListOfRecords}
                   />
                 </Grid>
               </Grid>

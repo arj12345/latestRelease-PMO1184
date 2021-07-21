@@ -64,18 +64,37 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   const [deficiency, setDeficiency] = useState("");
   const [changeReason, setChangeReason] = useState("");
 
-
   function getNextRoutingFromPrev(lastPrev) {
-    const wsURL = `${MOBILE_ERS_BASE}/getNextState/${processType}/${lastPrev}/S/NONE`;
+    const payload = {
+      signature: {
+        xrefId: lastPrev.xrefId,
+        xrefSeq: lastPrev.xrefSeq,
+        signType: "S",
+        username: lastPrev.username,
+        badge: lastPrev.badge,
+        routingType: lastPrev.routingTypeRaw,
+        subRoute: lastPrev.subRoute,
+        comments: lastPrev.comments,
+        dateTime: null,
+        id: null
+      },
+      oqes: lastPrev.oqes,
+      fillers: lastPrev.fillers,
+      processType: processType
+    };
+
+    console.log("LAST PREV IS " + lastPrev)
+    const wsURL = `${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`;
+
     axios
-      .get(wsURL, CREDS_LOCAL)
-      .then(response => {
+    .post(wsURL, payload, CREDS_LOCAL)
+    .then(
+      response => {
         setOpenDisplayRecord(response.data.data)
-        console.log("Open Display Record " + openDisplayRecord)
       })
-      .catch(function (error) {
-        console.log(error);
-      });
+    .catch(error => {
+      console.log(error);
+    })
   };
 
 
@@ -88,9 +107,11 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     let prevsContainWeldIntOrFinal = false;
 
     if (prevRecords.length > 0) {
+      console.log("TEST")
+      console.log(prevRecords[prevRecords.length - 1])
       //debugger
       prevsContainWeldIntOrFinal = checkForWeldIntOrFinal()
-      const lastPrev = prevRecords[prevRecords.length - 1].routingTypeRaw
+      const lastPrev = prevRecords[prevRecords.length - 1]
       getNextRoutingFromPrev(lastPrev)
       debugger
     }

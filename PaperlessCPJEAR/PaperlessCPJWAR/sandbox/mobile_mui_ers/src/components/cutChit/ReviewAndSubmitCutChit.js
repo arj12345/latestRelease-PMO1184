@@ -10,6 +10,8 @@ import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
 import CutChitSignService from "./CutChitSignService";
+import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants"
+import axios from "axios";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -44,7 +46,8 @@ const ReviewAndSubmitCutChit = ({
   hull,
   isJointButtWeld,
   nextJob,
-  fullListOfRecords
+  fullListOfRecords,
+  processType
 }) => {
   const classes = useStyles();
 
@@ -78,9 +81,9 @@ const ReviewAndSubmitCutChit = ({
       let lastAction = "";
 
       for (const signature of fullListOfRecords) {
-        console.log(fullListOfRecords)
-        console.log(signature)
-        console.log(signature.routingTypeRaw)
+        //console.log(fullListOfRecords)
+        //console.log(signature)
+        //console.log(signature.routingTypeRaw)
         if (!firstOpenFound && !firstPrevFound) {
           if (isRoutingOpen(signature.routingTypeRaw)) {
             firstOpenFound = true;
@@ -153,6 +156,7 @@ const ReviewAndSubmitCutChit = ({
       let openRoutingType = currentRouting;
 
       for (const signature of fullListOfRecords) {
+        console.log(fullListOfRecords)
         if (isRoutingOpen(signature.routingTypeRaw)) {
           openRoutingType = signature.routingTypeRaw;
           break;
@@ -163,12 +167,62 @@ const ReviewAndSubmitCutChit = ({
     }
   };
 
+  
+  function getNextRoutingFromPrev(lastPrev) {
+    const payload = {
+      signature: {
+        xrefId: lastPrev.xrefId,
+        xrefSeq: lastPrev.xrefSeq,
+        signType: "S",
+        username: lastPrev.username,
+        badge: lastPrev.badge,
+        routingType: lastPrev.routingTypeRaw,
+        subRoute: lastPrev.subRoute,
+        comments: lastPrev.comments,
+        dateTime: null,
+        id: null
+      },
+      oqes: lastPrev.oqes,
+      fillers: lastPrev.fillers,
+      processType: processType
+    };
+
+    console.log("LAST PREV IS " + lastPrev)
+    const wsURL = `${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`;
+
+    axios
+    .post(wsURL, payload, CREDS_LOCAL)
+    .then(
+      response => {
+        setCutChitRouting(response.data.data)
+      })
+    .catch(error => {
+      console.log(error);
+    })
+  };
+
   const handleClickOpen = () => {
     setPreviewOn(true);
 
-    const openRouting = getFirstOpenRouting();
+    //let openRouting = "";
 
-    setCutChitRouting(openRouting);
+    if (numberOfPrevRecords === 0) {
+      setCutChitRouting("NOT ISSUED");
+    }
+    else if (numberOfPrevRecords > 0) {
+      console.log(prevRecords)
+      console.log(prevRecords[prevRecords.length - 1])
+      console.log(prevRecords[prevRecords.length - 1][0])
+      const lastPrev = prevRecords[prevRecords.length - 1][0].record
+      getNextRoutingFromPrev(lastPrev)
+      debugger
+    }
+
+    //const openRouting = getFirstOpenRouting();
+
+    console.log("THIS IS THE ROUTING TO OPEN TO " + cutChitRouting)
+
+    //setCutChitRouting(openRouting);
 
     //Below element ids MUST match up with dropdown selection IDs in order to get user values.
     setProcess(document.getElementById("CC_PROCESS_DD").value.toUpperCase());

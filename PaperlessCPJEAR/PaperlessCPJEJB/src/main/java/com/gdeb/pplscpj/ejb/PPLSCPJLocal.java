@@ -77,4 +77,6 @@ public interface PPLSCPJLocal {
 	Response testKafkaService();
 	
 	Response postKafkaEvent(byte[] body);
+	
+	Response getNextStateWithConditionCheck(byte[] body);
 }

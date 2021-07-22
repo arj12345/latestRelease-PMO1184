@@ -55,7 +55,7 @@ public class RootService {
     public static final String INITIALIZE = "/initialize";
     public static final String TEST_KAFKA_SERVICE = "/testKafkaService";
     public static final String POST_KAFKA_EVENT = "/postKafkaEvent";
-
+    public static final String GET_NEXT_WITH_CONDITION_CHECK = "/getNextStateWithConditionCheck";
     
 	@EJB
 	PPLSCPJLocal resource;
@@ -336,6 +336,13 @@ public class RootService {
 	@Produces("application/json")
 	public Response postKafkaEvent(byte[] body){
 		return resource.postKafkaEvent(body);
+	}
+	
+	@POST
+	@Path(GET_NEXT_WITH_CONDITION_CHECK)
+	@Produces("application/json")
+	public Response getNextStateWithConditionCheck(byte[] body){
+		return resource.getNextStateWithConditionCheck(body);
 	}
 }
 

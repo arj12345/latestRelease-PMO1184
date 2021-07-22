@@ -32,6 +32,7 @@ import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCurrentWeldLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetNextStateWithConditionCheckTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallSeqDataForXrefTransaction;
@@ -361,6 +362,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response postKafkaEvent(byte[] body) {
 		PostKafkaEventCode transaction = new PostKafkaEventCode(em,sc,body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getNextStateWithConditionCheck(byte[] body) {
+		GetNextStateWithConditionCheckTransaction transaction = new GetNextStateWithConditionCheckTransaction(em,sc,body);
 		
 		return executeTransaction(transaction);
 	}

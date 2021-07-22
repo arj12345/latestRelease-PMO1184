@@ -320,6 +320,7 @@ const CutChitUI = ({
                   isJointButtWeld={isJointButtWeld}
                   nextJob={nextJob}
                   fullListOfRecords={fullListOfRecords}
+                  processType={processType}
                 />
                 <Button
                   onClick={handleClose}

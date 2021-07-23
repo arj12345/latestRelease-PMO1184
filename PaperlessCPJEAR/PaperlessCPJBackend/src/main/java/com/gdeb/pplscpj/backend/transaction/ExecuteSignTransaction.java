@@ -269,11 +269,18 @@ public class ExecuteSignTransaction extends Transaction {
 					 foreman_code,  department,  supervisor_badge,  lead_trade,  ship,  work_order,  item_designator_type,
 					 item_designator,  creator,  created);
 			
-			HttpResponse response = KafkaUtilities.createKafkaMessage(em, kafkaMessageRequest, kafkaUrl);
-			int responseCode = response.getResponseCode();
-			if(responseCode != 200) {
-				System.out.println("ERROR POSTING KAFKA MESSAGE, Response code " + response.getResponseCode());
+			
+			try {
+				HttpResponse response = KafkaUtilities.createKafkaMessage(em, kafkaMessageRequest, kafkaUrl);
+				int responseCode = response.getResponseCode();
+				if(responseCode != 200) {
+					System.out.println("ERROR POSTING KAFKA MESSAGE, Response code " + response.getResponseCode());
+				}
 			}
+			catch(Exception e) {
+				System.out.println("Kafka method createKafkaMessage crashed");
+			}
+			
 			//This will return a response, you can do response.getResponseCode() to check for a 200
 			//Not sure what victor wants to do when the response is not 200 (error)
 			

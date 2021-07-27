@@ -353,7 +353,7 @@ export default function SignatureContentCPJ_AU({
     const wsURL = `${MOBILE_ERS_BASE}/getOQEForFinalLayer/${xref}/${xrefSequence}/${currentWeldLayer}`;
 
     axios
-      .get(wsURL, CREDS_ERS)
+      .get(wsURL, CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
@@ -689,8 +689,9 @@ export default function SignatureContentCPJ_AU({
       errorMessages.current.push("Welder Count can not be 0.")
       setSuperuserStop(true)
     }
+
     //welderCount can only be an interger
-    if (!Number.isInteger(welderCount)) {
+    if (!Number.isInteger(Number(welderCount))) {
       errorMessages.current.push("Welder Count must be an integer.")
       setSuperuserStop(true)
     }

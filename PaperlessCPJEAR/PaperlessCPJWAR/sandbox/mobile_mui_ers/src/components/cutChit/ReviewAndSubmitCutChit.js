@@ -168,26 +168,18 @@ const ReviewAndSubmitCutChit = ({
   };
 
   
-  function getNextRoutingFromPrev(lastPrev) {
-    const payload = {
-      signature: {
-        xrefId: lastPrev.xrefId,
-        xrefSeq: lastPrev.xrefSeq,
-        signType: "S",
-        username: lastPrev.username,
-        badge: lastPrev.badge,
-        routingType: lastPrev.routingTypeRaw,
-        subRoute: lastPrev.subRoute,
-        comments: lastPrev.comments,
-        dateTime: null,
-        id: null
-      },
-      oqes: lastPrev.oqes,
-      fillers: lastPrev.fillers,
-      processType: processType
-    };
+  function getNextRoutingFromPrev() {
+    const allRecords = []
 
-    console.log("LAST PREV IS " + lastPrev)
+    prevRecords.map((prevRecord, index) => {
+      allRecords.push(oneSignatureRecord(prevRecord[0].record));
+    });
+
+    const payload = {
+      listOfSignatures: allRecords
+    }
+
+    //console.log("LAST PREV IS " + lastPrev)
     const wsURL = `${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`;
 
     axios
@@ -201,6 +193,27 @@ const ReviewAndSubmitCutChit = ({
     })
   };
 
+  const oneSignatureRecord = (record) =>{
+    return {
+      signature: {
+        xrefId: record.xrefId,
+        xrefSeq: record.xrefSeq,
+        signType: "S",
+        username: record.username,
+        badge: record.badge,
+        routingType: record.routingTypeRaw,
+        subRoute: record.subRoute,
+        comments: record.comments,
+        dateTime: null,
+        id: null
+      },
+      oqes: record.oqes,
+      fillers: record.fillers,
+      processType: processType
+    };
+
+  }
+
   const handleClickOpen = () => {
     setPreviewOn(true);
 
@@ -213,8 +226,8 @@ const ReviewAndSubmitCutChit = ({
       console.log(prevRecords)
       console.log(prevRecords[prevRecords.length - 1])
       console.log(prevRecords[prevRecords.length - 1][0])
-      const lastPrev = prevRecords[prevRecords.length - 1][0].record
-      getNextRoutingFromPrev(lastPrev)
+      //const lastPrev = prevRecords[prevRecords.length - 1][0].record
+      getNextRoutingFromPrev()
       debugger
     }
 

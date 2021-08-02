@@ -14,8 +14,9 @@ public class AdminUpdateReworkRequestJson {
 	private String userId;
 	private String userBadge;
 	private String previousSeq;
+	private String processType;
 	
-	public AdminUpdateReworkRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge, String previousSeq) {
+	public AdminUpdateReworkRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge, String previousSeq, String processType) {
 		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
 		this.comment = comment;
 		this.processCode = processCode;
@@ -26,6 +27,7 @@ public class AdminUpdateReworkRequestJson {
 		this.userId = userId;
 		this.userBadge = userBadge;
 		this.previousSeq = previousSeq;
+		this.processType = processType;
 	}
 
 	public List<SignWithOqesRequestJson> getSignaturesWithOqesAndFillers() {
@@ -106,5 +108,13 @@ public class AdminUpdateReworkRequestJson {
 
 	public void setDeficiencyDescription(String deficiencyDescription) {
 		this.deficiencyDescription = deficiencyDescription;
+	}
+
+	public String getProcessType() {
+		return processType;
+	}
+
+	public void setProcessType(String processType) {
+		this.processType = processType;
 	}
 }

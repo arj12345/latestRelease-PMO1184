@@ -296,8 +296,8 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 	
 	@Override
-	public Response getSignaturesForRework(String xref, String sequence) {
-		GetSignaturesForAdminUpdateReworkTransaction transaction = new GetSignaturesForAdminUpdateReworkTransaction(em,sc, xref, sequence);
+	public Response getSignaturesForRework(String xref, String sequence, String processType) {
+		GetSignaturesForAdminUpdateReworkTransaction transaction = new GetSignaturesForAdminUpdateReworkTransaction(em,sc, xref, sequence, processType);
 		
 		return executeTransaction(transaction);
 	}

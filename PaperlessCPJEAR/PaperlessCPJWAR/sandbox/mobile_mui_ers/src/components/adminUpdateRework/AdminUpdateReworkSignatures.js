@@ -21,7 +21,7 @@ const AdminUpdateReworkSignatures = ({ xref, xrefSequence, processType, updateRe
   }, []);
 
   const getSignatures = () => {
-    const url = `getSignaturesForRework/${xref}/${xrefSequence}`;
+    const url = `getSignaturesForRework/${xref}/${xrefSequence}/${processType}`;
     // const url = `getSignatures/9BPQU/01`;
 
     loadWebServiceCall(url);

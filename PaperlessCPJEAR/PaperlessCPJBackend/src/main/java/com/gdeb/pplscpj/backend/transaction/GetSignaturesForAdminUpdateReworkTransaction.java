@@ -27,11 +27,13 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 	private String output;
 	private String xrefId;
 	private String xrefSeq;
+	private String processType;
 
-	public GetSignaturesForAdminUpdateReworkTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq) {
+	public GetSignaturesForAdminUpdateReworkTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq, String processType) {
 		super(em, sc);
 		this.xrefId = xrefId;
 		this.xrefSeq = xrefSeq;
+		this.processType = processType;
 	}
 
 	@Override
@@ -129,7 +131,6 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			
 			for(RoutingSignature sig : combinedList) {
 				String routingType = sig.getRoutingType();
-				String processType = "P2"; //hardcoded for now
 				BigDecimal routingNumber = null;
 				
 				Query routingNumberQuery = em.createQuery(

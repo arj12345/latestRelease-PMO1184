@@ -468,7 +468,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 //			query.setParameter("arg2", xrefSeq);
 //			
 //			List<RoutingSignature> resultList = query.getResultList();
-		    List<SignatureWithOqesAndFillersJson> signWithOqeList = getReworkSignatureList(xrefId, xrefSeq);
+		    List<SignatureWithOqesAndFillersJson> signWithOqeList = getReworkSignatureList(xrefId, xrefSeq, processType);
 		    
 			//Loop through until you find a good sign (partial(Z), sign(S), or prev(P), not kick)
 			for(SignatureWithOqesAndFillersJson sigWithOqe : signWithOqeList) {
@@ -518,7 +518,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		return false;
 	}
 	
-	private List<SignatureWithOqesAndFillersJson> getReworkSignatureList(String xrefId, String xrefSeq) {
+	private List<SignatureWithOqesAndFillersJson> getReworkSignatureList(String xrefId, String xrefSeq, String processType) {
 		Integer xrefSeqInt = Integer.parseInt(xrefSeq);
 		
 		if(xrefSeq != null && xrefSeqInt == 1) {
@@ -609,7 +609,6 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			
 			for(RoutingSignature sig : combinedList) {
 				String routingType = sig.getRoutingType();
-				String processType = "P2"; //hardcoded for now
 				BigDecimal routingNumber = null;
 				
 				Query routingNumberQuery = em.createQuery(

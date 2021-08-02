@@ -9,7 +9,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import SupervisorAccount from "@material-ui/icons/SupervisorAccount";
 import ToggleButton from "@material-ui/lab/ToggleButton";
 import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import AdminUpdateReworkSignatures from "./AdminUpdateReworkSignatures";
 import ReviewAndSubmitPrevsAndKicksRework from "./ReviewAndSubmitPrevsAndKicksRework";
@@ -76,8 +76,8 @@ const AdminUpdateReworkUI = ({
   const classes = useStyles();
   const [open, setOpen] = useState(false);
   const [fullListOfRecords, setFullListOfRecords] = React.useState([]);
-  const [kickedRecords, setKickRecords] = React.useState([]);
-  const [prevRecords, setPrevRecords] = React.useState([]);
+  const kickedRecords = React.useRef([]);
+  const prevRecords = React.useRef([]);
   const [openDisplayRecord, setOpenDisplayRecord] = React.useState("");
   const [recordToOpen, setRecordToOpen] = React.useState(null);
   const [comment, setComment] = React.useState("");
@@ -146,12 +146,12 @@ const AdminUpdateReworkUI = ({
 
   const getKickRecords = () => {
 
-    return kickedRecords;
+    return kickedRecords.current;
   };
 
   const getPrevRecords = () => {
 
-    return prevRecords;
+    return prevRecords.current;
   };
 
   // alert(userInfo.givenname + " badge:" +userInfo.badge + " id:"+userInfo.userid)
@@ -164,7 +164,7 @@ const AdminUpdateReworkUI = ({
 
     // setKickRecords(updatedKickList);
 
-    const existingPrevRecord = prevRecords.filter(
+    const existingPrevRecord = prevRecords.current.filter(
       prevRecord => prevRecord.key === rowData.key
     );
 
@@ -173,7 +173,7 @@ const AdminUpdateReworkUI = ({
 
     //If a existing Kick Record already exists skip this part.
     existingPrevRecord.length === 0
-      ? setPrevRecords([...prevRecords, rowData])
+      ? prevRecords.current.push(rowData)
       : null;
   };
 
@@ -182,7 +182,7 @@ const AdminUpdateReworkUI = ({
     //All records before it as well
     console.log(rowData)
 
-    console.log("Existing Kick Record?=" + kickedRecords);
+    console.log("Existing Kick Record?=" + kickedRecords.current);
 
     let signature;
 
@@ -191,10 +191,13 @@ const AdminUpdateReworkUI = ({
       console.log("!!!!!!!!!!!!!!!!!" + rows[signature].xrefSeq)
       if (rows[signature].key === rowData.key) {
         setOpenDisplayRecord(rows[signature].routingTypeDisplay)
-        kickedRecords.push(rows[signature])
+        kickedRecords.current.push(rows[signature])
+        //setKickRecords([...kickedRecords, rows[signature]])
+        
       }
       else if (rows[signature].key > rowData.key && rows[signature].signType !== "K" && rows[signature].xrefSeq !== getPreviousSequence()) {
-        kickedRecords.push(rows[signature])
+        kickedRecords.current.push(rows[signature])
+        //setKickRecords([...kickedRecords, rows[signature]])
       }
 
     }
@@ -212,7 +215,8 @@ const AdminUpdateReworkUI = ({
 
       }
       else if (rows[signature].key > rowData.key) {
-        kickedRecords.push(rows[signature])
+        kickedRecords.current.push(rows[signature])
+        //setKickRecords([...kickedRecords, rows[signature]])
       }
 
     }
@@ -221,21 +225,24 @@ const AdminUpdateReworkUI = ({
   const clearUnnecessaryRecords = (rowData, choice) => {
 
     if (choice === "KICK" || choice === "OPEN") {
-      while (prevRecords.length > 0) {
-        prevRecords.pop();
+      while (prevRecords.current.length > 0) {
+        //setPrevRecords([])
+        prevRecords.current.pop();
       }
     }
     else {
       //Remove or filter out this record if it is in the  prevs list
-      const updatedPrevList = prevRecords.filter(
+      const filteredList = prevRecords.current.filter(
         prevRecord => prevRecord.key !== rowData.key
       );
-
-      setPrevRecords(updatedPrevList);
+      
+      prevRecords.current = filteredList
+      //setPrevRecords(updatedPrevList);
     }
 
-    while (kickedRecords.length > 0) {
-      kickedRecords.pop();
+    while (kickedRecords.current.length > 0) {
+      //setKickRecords([])
+      kickedRecords.current.pop();
     }
 
     setRecordToOpen(null)
@@ -266,8 +273,15 @@ const AdminUpdateReworkUI = ({
 
   const handleClose = () => {
     //If User chooses to exit Admin Update Dialog page then we need to reset all kick and prev selections back to empty
-    setKickRecords([]);
-    setPrevRecords([]);
+
+    while (prevRecords.current.length > 0) {
+      //setPrevRecords([])
+      prevRecords.current.pop();
+    }
+    while (kickedRecords.current.length > 0) {
+      //setKickRecords([])
+      kickedRecords.current.pop();
+    }
 
     setOpen(false);
   };
@@ -426,8 +440,8 @@ const AdminUpdateReworkUI = ({
                 <ReviewAndSubmitPrevsAndKicksRework
                   xref={xref}
                   xrefSequence={xrefSequence}
-                  kickedRecords={kickedRecords}
-                  prevRecords={prevRecords}
+                  kickedRecords={kickedRecords.current}
+                  prevRecords={prevRecords.current}
                   handleClose={handleClose}
                   userInfo={userInfo}
                   handleSubmit={handleSubmit}
@@ -479,7 +493,7 @@ const AdminUpdateReworkUI = ({
                     updateRecordToPrev={updateRecordToPrev}
                     updateRecordToOpen={updateRecordToOpen}
                     clearUnnecessaryRecords={clearUnnecessaryRecords}
-                    kickedRecords={kickedRecords}
+                    kickedRecords={kickedRecords.current}
                     recordToOpen={recordToOpen}
                     setFullListOfRecords={setFullListOfRecords}
                     previousSeq={getPreviousSequence()}

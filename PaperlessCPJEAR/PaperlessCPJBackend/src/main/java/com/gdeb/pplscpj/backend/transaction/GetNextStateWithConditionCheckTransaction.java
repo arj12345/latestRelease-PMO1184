@@ -1,5 +1,7 @@
 package com.gdeb.pplscpj.backend.transaction;
 
+import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.List;
 
 import javax.ejb.SessionContext;
@@ -8,11 +10,16 @@ import javax.persistence.Query;
 import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
+import com.gdeb.pplscpj.backend.json.ListOfSignaturesWithOqesFillersProcessTypeJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SignatureWithOqesFillersAndProcessTypeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
+import com.gdeb.pplscpj.util.RoutingSignatureWithProcessTypeComparator;
+import com.gdeb.pplscpj.util.RoutingSignatureWithRoutingNumber;
+import com.google.common.collect.Lists;
 
 public class GetNextStateWithConditionCheckTransaction extends Transaction{
 	//SignatureWithOqesAndFillersJson
@@ -28,21 +35,25 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 	@Override
 	public void execute() {
 		
-		SignatureWithOqesFillersAndProcessTypeJson json = null;
+		ListOfSignaturesWithOqesFillersProcessTypeJson json = null;
 
 		try {
-			json = gson.fromJson(toJson(content), SignatureWithOqesFillersAndProcessTypeJson.class);
+			json = gson.fromJson(toJson(content), ListOfSignaturesWithOqesFillersProcessTypeJson.class);
 		} catch (Throwable e) {
 		}
 		if (json == null) {
 			throw new BadRequestException("Form provided was improperly formatted.");
 		}
 		
-		RoutingSignatureJson signature = json.getSignature();
-		String processType = json.getProcessType();
+		List<SignatureWithOqesFillersAndProcessTypeJson> signatures = json.getListOfSignatures();
+		
+		SignatureWithOqesFillersAndProcessTypeJson lastPrev = getLastPrevFromSortedList(signatures);
+		
+		RoutingSignatureJson signature = lastPrev.getSignature();
+		String processType = lastPrev.getProcessType();
 		String routingType = signature.getRoutingType();
 		String signType = signature.getSignType();	
-		List<SignatureOqeJson> oqes = json.getOqes();
+		List<SignatureOqeJson> oqes = lastPrev.getOqes();
 		
 		String condition = checkForConditions(signature, oqes);
 		String nextRouting = getNextRouting(routingType, processType, signType, condition);
@@ -51,6 +62,40 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		
 		setOutput(response);
 		
+	}
+	
+	private SignatureWithOqesFillersAndProcessTypeJson getLastPrevFromSortedList(List<SignatureWithOqesFillersAndProcessTypeJson> signatures) {
+		List<SignatureWithOqesFillersAndProcessTypeJson> comparableList = Lists.newArrayList();
+		
+		for(SignatureWithOqesFillersAndProcessTypeJson sigObject : signatures) {
+			RoutingSignatureJson signature = sigObject.getSignature();
+			String routingType = signature.getRoutingType();
+			String processType = sigObject.getProcessType();
+			BigDecimal routingNumber = null;
+			
+			Query routingNumberQuery = em.createQuery(
+					"Select a.sequence from RoutingsDB a where a.routing_type = :arg1 and a.process_type = :arg2");
+	
+			routingNumberQuery.setParameter("arg1", routingType);
+			routingNumberQuery.setParameter("arg2", processType);
+			List<BigDecimal> routingNumberResultList = routingNumberQuery.getResultList();
+			
+			for(BigDecimal routingNum : routingNumberResultList) {
+				routingNumber = routingNum;
+			}
+			
+			sigObject.setRoutingNumber(routingNumber);
+			//RoutingSignatureWithRoutingNumber signatureWithNumber = new RoutingSignatureWithRoutingNumber(sig, routingNumber);
+			
+			comparableList.add(sigObject);
+		}
+		
+		//Sort here
+		Collections.sort(comparableList, new RoutingSignatureWithProcessTypeComparator());
+		
+		SignatureWithOqesFillersAndProcessTypeJson lastPrev = comparableList.get(comparableList.size() - 1);
+		
+		return lastPrev;
 	}
 	
 	@Override

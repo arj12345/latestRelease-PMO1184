@@ -1,0 +1,32 @@
+package com.gdeb.pplscpj.util;
+
+import java.util.Comparator;
+
+import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
+import com.gdeb.pplscpj.backend.json.SignatureWithOqesFillersAndProcessTypeJson;
+
+public class RoutingSignatureWithProcessTypeComparator implements Comparator<SignatureWithOqesFillersAndProcessTypeJson>{
+	
+	@Override
+	public int compare(SignatureWithOqesFillersAndProcessTypeJson sig1, SignatureWithOqesFillersAndProcessTypeJson sig2) {
+		int c;
+		
+		RoutingSignatureJson signature1 = sig1.getSignature();
+		RoutingSignatureJson signature2 = sig2.getSignature();
+		
+	    c = sig1.getRoutingNumber().compareTo(sig2.getRoutingNumber());
+	    
+	    if(signature1.getRoutingType().equals("WELD INT OR FINAL") && signature2.getRoutingType().equals("WELD INT OR FINAL")) {
+	    if (c == 0)
+	       c = signature1.getSubRoute().compareTo(signature2.getSubRoute());
+	    }
+	    if (c == 0)
+	       c = signature1.getDateTime().compareTo(signature2.getDateTime());
+	    if (c == 0) {
+	       c = signature1.getChangeNumber().compareTo(signature2.getChangeNumber());
+	    }
+	    return c;
+	}
+
+}
+

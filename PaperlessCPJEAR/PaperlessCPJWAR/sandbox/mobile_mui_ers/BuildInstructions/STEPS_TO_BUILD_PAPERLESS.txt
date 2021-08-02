@@ -1,0 +1,76 @@
+branch- build4TO
+merge develop into build4TO
+
+go into VS Code
+
+open constants.js and changed build number
+
+right click dist, reveal in explorer
+
+delete everything but the favicon.ico
+
+command > npm run dist
+
+puts stuff into dist folder
+
+right click dist, reveal in explorer
+
+manually copy all files in that folder
+
+manually copy dist to eclipse
+PaperlessCPJWAR>src>main>java>webapp>(show in system explorer)
+delete old index bundles (leave META-INF, WEB-INF)
+paste in ones you had copied
+
+gradle, Mobile_ERS
+build(dropdown)>clean>build
+
+in PaperlessCPJEAR\build\libs  C:\GitRepos2021\eclipse\paperless-cpj\PaperlessCPJEAR\build\libs 
+Mobile_ERS.ear file
+
+Wynn has a local folder Mobile_ERS Official Builds
+has PROD,STAGE,and TEST folders under it
+copies Mobile_ERS.ear into each folder
+select all 3 folders, use WinZip (add to zip file)
+rename to Mobile_ERS_V6.97 (or whatever version is)
+
+https://ipde-scm.ebnet.gdeb.com:9013/SCM/EB%20SW%20Component%20Library/Forms/AllItems.aspx?RootFolder=%2fSCM%2fEB%20SW%20Component%20Library%2fIPDE%5fProgram%2fIPDE%5fReleases%2fBlock%20331%2fMiddleware%2fMobile%5fERS%20%2d%20CR31191&FolderCTID=0x0120003C67AC1FF234FD4898BE4ABDB6716174 
+
+Go to middleware folder, mobile ERS folder, delete old zip and paste in new one
+
+Next is unisys request:
+example ticket 
+https://sn.ebnet.gdeb.com/nav_to.do?uri=%2Fchange_request.do%3Fsys_id%3D3b5aeb4aac013010d06c1973e52d5bc7%26sysparm_stack%3Dchange_request_list.do%3Fsysparm_query%3Dactive%3Dtrue 
+
+on unisys page sidebar
+Change>create new>standard>IPDE Webtier Software Deployment
+
+low/medium for impact(dev,stage)
+high for impact(prod)
+copy in short description from last build(new version no.)
+
+update configuration item and business service to Mobile-ERS Mobile Signoff
+
+Copy everything else in template
+
+Frank Rubin
+Jeffery Fiducia
+Mohana Kumar
+(who to assign to for deployment)
+
+MAKE SURE TO UPDATE NOTES TAB (copy from old request)
+MAKE SURE TO UPDATE SCHEDULE TAB
+start date current time
+end date same day 4 hours later or so
+
+once submitted, top of page it will say CHG created, click it
+
+3 dots more options button on the top, click email
+take email note from previous template (under notes tab, any time there is a ticket update it gets added to notes)
+
+paste it below the click here to view change request.
+
+change TO to Unisys-Unix-Middleware_EB
+
+CC rashmi,victor,keith etc
+

@@ -9,7 +9,7 @@ const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
 
 //hostname for CPJ local testing
 const WYNN_BASE = 'http://ah886223eb:7001/'
-const CALLHANSBASE = 'http://ah886215eb:7001/'
+const CALLHANSBASE = 'http://ah935529eb:7001/'
 const JORDAN_BASE = 'http://ah944057eb:7001/'
 const SPARE_BOX = 'http://ah935370eb:7001/'
 const IMAGESITE_BASE = 'https://ipde-pdfcn-prd.ipde.gdeb.com'
@@ -140,7 +140,7 @@ module.exports = {
         }
       },
       '/Mobile_ERS/rest': {
-        target:WYNN_BASE,
+        target:CALLHANSBASE,
         // target:CALLHAN_BASE,
         // target:JORDAN_BASE,
         secure: false,

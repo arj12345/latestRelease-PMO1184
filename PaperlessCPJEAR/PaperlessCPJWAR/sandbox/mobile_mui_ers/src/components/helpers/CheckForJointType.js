@@ -47,19 +47,26 @@ function checkIC2ForOPTO(ic2) {
     return check
 }
 
-export default function checkP2JointExceptions(json) {
-    let ic1 = json.Info.ic1
-    if (ic1.trim() === "P2") {
-        if (checkIfJointNumberEndsWithE(json.jointNum.trim())
-            || checkLeadTrade(json.Info.leadTrade.trim())
-            || checkNDTForVT(json.Info)
-            || checkIC2ForOPTO(json.Info.ic2.trim())) {
-            ic1 = "Other"
+export default function checkForJointType(json) {
+    let jointType = "Unknown"
+    if (json.Info.ic1) {
+        jointType = json.Info.ic1.trim()
+        if (jointType === "P2") {
+            if (checkIfJointNumberEndsWithE(json.jointNum.trim())
+                || checkLeadTrade(json.Info.leadTrade.trim())
+                || checkNDTForVT(json.Info)
+                || checkIC2ForOPTO(json.Info.ic2.trim())) {
+                jointType = "Other"
+            }
+        }
+        else if (jointType === "NSI-854" ||
+            jointType === "NSI-834" ||
+            json.Info.ic2.trim() === "NSI-855") {
+            jointType = "Lead/Poly"
+        }
+        else {
+            jointType = "Other"
         }
     }
-    else {
-        ic1 = "Other"
-    }
-
-    return ic1
+    return jointType
 }

@@ -324,12 +324,10 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 		if(conditionValue.equalsIgnoreCase("YES")) {// || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")) {
 			conditionAndValue.put(conditionName, "YES");
 			return conditionAndValue;
-			//return conditionName;
 		}
-		else if(conditionName != ""){
+		else if(conditionValue.equalsIgnoreCase("NO")){
 			conditionAndValue.put(conditionName, "NO");
 			return conditionAndValue;
-			//return "NONE";
 		}
 		else {
 			conditionAndValue.put("NONE", "NONE");

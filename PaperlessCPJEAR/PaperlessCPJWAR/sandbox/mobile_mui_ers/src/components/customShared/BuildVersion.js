@@ -65,7 +65,7 @@ const BuildVersion = ({
         <Paper className={classes.paper}>
           <Grid container wrap="nowrap" spacing={2} direction="column">
             <RoutingsOQERow label={"Build"} labelData={BUILD_VERSION} />
-            <RoutingsOQERow label={"Copyright"} labelData={"Electirc Boat 2021"} />
+            <RoutingsOQERow label={"Copyright"} labelData={"Electric Boat 2021"} />
             <RoutingsOQERow label={"Product Owner"} labelData="Victor Niezrecki" />
             <RoutingsOQERow label={"Manager"} labelData={"Sarah Johnson"} />
             <RoutingsOQERow label={"Supervisor"} labelData={"Rashmi Shrestha"} />

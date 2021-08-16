@@ -100,7 +100,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
         routingType: record.routingTypeRaw,
         subRoute: record.subRoute,
         comments: record.comments,
-        dateTime: null,
+        dateTime: record.rawDate,
+        changeNumber: record.changeNumber,
         id: null
       },
       oqes: record.oqes,
@@ -227,8 +228,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
             foundFirstNonPrev = true;
         }*/
 
-        // CAN SKIP OVER PREVS FOR LAST SEQUENCE SIGNATURES and can ignore weld int or finals IF there are weld int or finals in the list of prevs(will be checked seperately later)
-        if (!(fullListOfRecords[record].xrefSeq === previousSeq) && consecutivePrevs > 0) {
+        // Can ignore weld int or finals IF there are weld int or finals in the list of prevs(will be checked seperately later)
+        if (consecutivePrevs > 0) {
           if(!(prevsContainWeldIntOrFinal && fullListOfRecords[record].routingTypeRaw === "WELD INT OR FINAL")){
             skippedRecords++;
           }

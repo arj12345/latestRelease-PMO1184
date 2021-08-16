@@ -157,7 +157,9 @@ const prepareRows = (signaturesMap) => {
         correctiveSignerBadge: signature.signature.correctiveSignerBadge,
         xrefId: signature.signature.xrefId,
         xrefSeq: signature.signature.xrefSeq,
-        subRoute: signature.signature.subRoute
+        subRoute: signature.signature.subRoute,
+        rawDate: signature.signature.dateTime,
+        changeNumber: signature.signature.changeNumber
       });
     }
   });

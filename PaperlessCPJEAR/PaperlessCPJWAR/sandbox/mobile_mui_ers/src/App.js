@@ -23,9 +23,9 @@ import {
 import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
-import checkp2JointExceptions from "./components/helpers/CheckP2JointExceptions"
-import {JFP2} from "./Constants";
-import {initializeCPJPropertiesFile} from "./components/helpers/cpjServices";
+import checkForJointType from "./components/helpers/CheckForJointType"
+import { JFP2 } from "./Constants";
+import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -107,7 +107,7 @@ class App extends React.Component {
     const url = `${MOBILE_ERS_BASE}/getSignatures/${this.state.xref}/${this.state.sequence}`;
 
     axios
-      .get(url,CREDS_LOCAL)
+      .get(url, CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
         this.setState({ cpjSignatures: res });
@@ -129,7 +129,7 @@ class App extends React.Component {
     const wsURL = MOBILE_ERS_BASE + "/getOverallSeqData/" + xref.toUpperCase();
 
     axios
-      .get(wsURL,CREDS_LOCAL)
+      .get(wsURL, CREDS_LOCAL)
       .then(response => {
         //overallCPJSequenceData
         this.setState({ overallCPJSequenceData: response.data.data })
@@ -149,7 +149,7 @@ class App extends React.Component {
     const wsURL = `${MOBILE_ERS_BASE}/checkForSuperUser`;
 
     axios
-      .get(wsURL,CREDS_LOCAL)
+      .get(wsURL, CREDS_LOCAL)
       .then(response => {
         this.setState({ isCPJSuperUser: response.data.data === "Y" ? true : false });
         console.log(`CPJ SuperUser? ${response.data.data}`)
@@ -181,7 +181,7 @@ class App extends React.Component {
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
     axios
-      .get(wsURL,CREDS_LOCAL)
+      .get(wsURL, CREDS_LOCAL)
       .then(response => {
         // console.log(`Response Data from CPJ ${wsURL} Service`);
         // console.log(JSON.stringify(response.data));
@@ -213,7 +213,7 @@ class App extends React.Component {
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
     axios
-      .get(wsURL,CREDS_LOCAL)
+      .get(wsURL, CREDS_LOCAL)
       .then(response => {
         this.setState({ currentWeldLayer: response.data.data });
         console.log(`Current Weld Layer ${this.state.currentWeldLayer}`);
@@ -297,10 +297,10 @@ class App extends React.Component {
       this.getWorkActivityValidation();
     }
 
-    if(this.state.nextJob.startsWith(JFP2)){
+    if (this.state.nextJob.startsWith(JFP2)) {
       this.setState({ currentRoutingCPJ: JFP2 });
     }
-    else{
+    else {
       this.setState({ currentRoutingCPJ: currentRouting });
     }
   };
@@ -334,7 +334,7 @@ class App extends React.Component {
     //json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
 
     // // We ONLY want to call the signature service if we are not on a P2 joint. If it is P2, this service has no value to us
-    const jointType = checkp2JointExceptions(json)
+    const jointType = checkForJointType(json)
     // //console.log(jointType)
     // if(jointType==="Other"){
     //   this.fetchMyInfoOQE(json.xref)
@@ -419,7 +419,7 @@ class App extends React.Component {
     const url = EBDT_BASE + "/rest/ersso/" + xref;
 
     axios
-      .get(url,CREDS_ERS)
+      .get(url, CREDS_ERS)
       .then(response => {
         this.setXREFData(response.data);
         this.setState({ responseCode: response.status });
@@ -448,13 +448,13 @@ class App extends React.Component {
     const url = EBDT_BASE + "/rest/ersso/info/" + xref;
 
     axios
-      .get(url,CREDS_ERS)
+      .get(url, CREDS_ERS)
       .then(response => {
         //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
         (response.data.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
         this.setState({ extraDetails: response.data })
-        this.setState({dxcNextJob: response.data.nextJob })
-        this.setState({dxcCPJStatus: response.data.cpjStatus })
+        this.setState({ dxcNextJob: response.data.nextJob })
+        this.setState({ dxcCPJStatus: response.data.cpjStatus })
 
 
       })
@@ -469,17 +469,17 @@ class App extends React.Component {
     const url = EBDT_BASE + "/rest/ersso/signature/" + xref;
 
     axios
-      .get(url,CREDS_ERS)
+      .get(url, CREDS_ERS)
       .then(response => {
         this.setOQEData(response.data);
-       // this.setState({ responseCode: response.status });
+        // this.setState({ responseCode: response.status });
         //this.setState({ errorOnXREFSearch: false });
         this.setState({ oqeLoading: false });
       })
       .catch(error => {
         console.log(error);
         notify(error.toString(), ERROR);
-       // this.setState({ responseCode: error });
+        // this.setState({ responseCode: error });
         //this.setState({ errorOnXREFSearch: true });
         //this.setState({ oqeLoading: false });
       });

@@ -120,9 +120,10 @@ const getOQEDetails = signature => {
 const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
   let signatureRows = [];
 
-  // console.log("MAP: " + signaturesMap));
+  //console.log("MAP: " + signaturesMap);
 
   signaturesMap.map((signature, index) => {
+
     const oqesList = signature ? getOQEDetails(signature) : null;
 
     let routingName = signature.signature.routingType; //Default, next check if it's in WELD INT OR FINAL routing and if so append with Layer count".
@@ -160,16 +161,16 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
       //Final check to prevent a corrupted state seen in Weld Int or Final where too many kick signatures can be prevd
       // if(!weldIntOrFinalCorrupted(signature, signaturesMap, routingName)){
 
-        signatureRows.push({
-          key: index,
-          username: signature.signature.username,
-          routingTypeDisplay: routingName,
-          routingTypeRaw: signature.signature.routingType,
-          dateTime: formattedDate,
-          comments: signature.signature.comments,
-          badge: signature.signature.badge,
-          signType: signature.signature.signType,
-          details: oqesList,
+      signatureRows.push({
+        key: index,
+        username: signature.signature.username,
+        routingTypeDisplay: routingName,
+        routingTypeRaw: signature.signature.routingType,
+        dateTime: formattedDate,
+        comments: signature.signature.comments,
+        badge: signature.signature.badge,
+        signType: signature.signature.signType,
+        details: oqesList,
         oqes: signature.oqes,
         fillers: signature.fillers,
         signatureID: signature.signature.id,
@@ -178,7 +179,9 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
         xrefId: signature.signature.xrefId,
         xrefSeq: signature.signature.xrefSeq,
         previousSigStatus: previousSignatureStatus,
-        subRoute: signature.signature.subRoute
+        subRoute: signature.signature.subRoute,
+        rawDate: signature.signature.dateTime,
+        changeNumber: signature.signature.changeNumber
       });
     }
     // }

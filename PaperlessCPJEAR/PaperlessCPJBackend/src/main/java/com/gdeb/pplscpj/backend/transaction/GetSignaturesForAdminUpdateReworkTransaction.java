@@ -3,11 +3,14 @@ package com.gdeb.pplscpj.backend.transaction;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.ejb.SessionContext;
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
+import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.FillerOqeJson;
@@ -17,6 +20,7 @@ import com.gdeb.pplscpj.backend.json.SignatureWithOqesAndFillersJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
+import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.RoutingSignatureComparator;
 import com.gdeb.pplscpj.util.RoutingSignatureWithRoutingNumber;
@@ -189,11 +193,146 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 				
 			}
 			
-			SimpleResponse response = createResponse(signsWithOQEsFillersList);
+			//Filter down to the applicable routings from the list. Checking for conditional OQE and seeing if optional routings apply, if not, remove them.
+			
+			List<SignatureWithOqesAndFillersJson> listWithNonApplicableRemoved = removeNonApplicableRoutings(signsWithOQEsFillersList);
+			
+			SimpleResponse response = createResponse(listWithNonApplicableRemoved);
 			setOutput(response);
 		}
 		
 		
+
+	}
+	
+	private List<SignatureWithOqesAndFillersJson> removeNonApplicableRoutings(List<SignatureWithOqesAndFillersJson> signsWithOQEsFillersList){
+		//List<String> routingsToRemove = new ArrayList<>();
+		List<SignatureWithOqesAndFillersJson> signaturesToRemove = new ArrayList<>();
+		
+		for(SignatureWithOqesAndFillersJson sig : signsWithOQEsFillersList) {
+			RoutingSignatureJson signature = sig.getSignature();
+			
+			HashMap<String, String> conditionAndValue = checkForConditionAndValue(signature, sig.getOqes());
+
+			for(String conditionName : conditionAndValue.keySet()) {
+				String conditionValue = conditionAndValue.get(conditionName);
+				//System.out.println("Condition name " + conditionName);
+				//System.out.println("Condition value " + conditionValue);
+				if(conditionValue.equals("NO")) {
+					String nextRouting = getNextRouting(signature.getRoutingType(), processType, "S", conditionName);
+					//routingsToRemove.add(nextRouting);
+					for(SignatureWithOqesAndFillersJson sign : signsWithOQEsFillersList) {
+						//System.out.println("comparing " + sign.getSignature().getRoutingType().trim() + " to " + nextRouting.trim());
+						if(sign.getSignature().getRoutingType().trim().equals(nextRouting.trim())) {
+							//System.out.println("FOUND A MATCH");
+							signaturesToRemove.add(sign);
+						}
+					}
+				}
+			}
+		}
+		
+		for(SignatureWithOqesAndFillersJson test : signaturesToRemove) {
+			System.out.println(test.getSignature().getRoutingType());
+		}
+		
+		signsWithOQEsFillersList.removeAll(signaturesToRemove);
+		
+		return signsWithOQEsFillersList;
+	}
+	
+	private String getNextRouting(String routingType, String processType, String signType, String condition) {
+
+		Query queryId = em.createQuery(
+				"select a.id.nextRoutingType from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2"
+						+ " and a.action = :arg3 and a.condition = :arg4");
+
+		queryId.setParameter("arg1", routingType);
+		queryId.setParameter("arg2", processType);
+		queryId.setParameter("arg3", signType);
+		queryId.setParameter("arg4", condition);
+
+		// Need to get a "List" when you get the query results, however this should
+		// always just be one record.
+		List<String> nextRoutingList = queryId.getResultList();
+
+		String nextRouting = "";
+
+		if (nextRoutingList != null && nextRoutingList.size() > 0) {
+			nextRouting = nextRoutingList.get(0);
+		} else {
+			throw new BadRequestException("Unable to find next routing/state in the state transition table");
+		}
+
+		return nextRouting;
+	}
+	
+	/**
+	 * @param signature
+	 * @param oqes
+	 * @return
+	 */
+	private HashMap<String, String> checkForConditionAndValue(RoutingSignatureJson signature, List<SignatureOqeJson> oqes) {
+		String oqeName = "";
+		String conditionValue = "";
+		String conditionName = "";
+		boolean routingTypeHasCondition = false;
+
+		HashMap<String, String> conditionAndValue = new HashMap<>();
+		
+		String routingType = signature.getRoutingType();
+		
+		Query conditionQuery = em.createQuery("Select a from RoutingTypeOqe a where a.id.routingType = :arg1");
+		conditionQuery.setParameter("arg1", routingType);
+		
+		List<RoutingTypeOqe> resultList = conditionQuery.getResultList();
+		
+		for(RoutingTypeOqe result : resultList) {
+			if(result.getCondition()!=null && !result.getCondition().equals("NONE")) {
+				routingTypeHasCondition = true;
+				oqeName = result.getId().getOqe();
+				conditionName = result.getCondition();
+			}
+		}
+		
+		if(routingTypeHasCondition) {
+			for(SignatureOqeJson oqe : oqes) {
+				if(oqe.getId().getName().equals(oqeName)) {
+					conditionValue = oqe.getValue();
+				}
+			}
+		}
+		
+		
+		 //Special Scenario for WELD INT OR FINAL P2 Routing.  We Still need to get the Signature OQE records for the last good signature.
+		//  If one of the OQE records is FINAL_LAYER = YES then we go to FINAL NDT.  Else if there is no FINAL LAYER OQE record then the condition should 
+		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by the state transition table.
+//		else if(routingType.equalsIgnoreCase("WELD INT OR FINAL")) {
+//			conditionName = "FINAL_LAYER_NO";
+//			for(SignatureOqeJson oqe : oqes) {
+//				if(oqe.getId().getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating that it can only be YES.
+//					conditionName = "FINAL_LAYER_YES";
+//				}
+//			}
+//		}
+		
+		
+		System.out.println("ROUTING TYPE IS: " + routingType);
+		System.out.println("CONDITION VALUE IS: " + conditionValue);
+		System.out.println("CONDITION NAME IS: " + conditionName);
+		
+		if(conditionValue.equalsIgnoreCase("YES")) {// || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")) {
+			conditionAndValue.put(conditionName, "YES");
+			return conditionAndValue;
+		}
+		else if(conditionValue.equalsIgnoreCase("NO")){
+			conditionAndValue.put(conditionName, "NO");
+			return conditionAndValue;
+		}
+		else {
+			conditionAndValue.put("NONE", "NONE");
+			return conditionAndValue;
+		}
 
 	}
 	

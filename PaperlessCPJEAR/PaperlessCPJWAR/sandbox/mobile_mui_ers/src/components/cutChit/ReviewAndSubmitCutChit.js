@@ -204,7 +204,8 @@ const ReviewAndSubmitCutChit = ({
         routingType: record.routingTypeRaw,
         subRoute: record.subRoute,
         comments: record.comments,
-        dateTime: null,
+        dateTime: record.rawDate,
+        changeNumber: record.changeNumber,
         id: null
       },
       oqes: record.oqes,

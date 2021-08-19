@@ -161,7 +161,10 @@ export default function SignatureContentCPJ({
   isJointButtWeld,
   isCPJSuperUser,
   dxcNextJob,
-  dxcCPJStatus
+  dxcCPJStatus,
+  foremanCode,
+  leadTrade,
+  workOrder
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -1076,7 +1079,10 @@ export default function SignatureContentCPJ({
       signDetails,
       cpjSignatures,
       dxcNextJob,
-      dxcCPJStatus
+      dxcCPJStatus,
+      foremanCode,
+      leadTrade,
+      workOrder
     );
 
 
@@ -1835,7 +1841,10 @@ const executeKickSign = condition => {
     signDetails,
     cpjSignatures,
     dxcNextJob,
-    dxcCPJStatus
+    dxcCPJStatus,
+    foremanCode,
+    leadTrade,
+    workOrder
   );
 
 

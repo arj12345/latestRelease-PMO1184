@@ -206,7 +206,10 @@ export default class SignCPJJoint {
     signDetails,
     cpjSignatures,
     dxcNextJob,
-    dxcCPJStatus
+    dxcCPJStatus,
+    foremanCode,
+    leadTrade,
+    workOrder
   ) {
     // console.log(cpjSignOQEData);
 
@@ -243,9 +246,14 @@ export default class SignCPJJoint {
     this.cpjSignatures = cpjSignatures
     this.dxcNextJob = dxcNextJob
     this.dxcCPJStatus = dxcCPJStatus
+    this.deptNumber = userInfo.departmentnumber
+    this.foremanCode = foremanCode
+    this.leadTrade = leadTrade
+    this.workOrder = workOrder
   }
 
   executeSign() {
+
     //if tech sheet required
     let techSheetValue = undefined
     let techSheetRevValue = undefined
@@ -399,7 +407,11 @@ export default class SignCPJJoint {
       routingOqeList: this.cpjSignOQEData,
       fillerOqeList: this.cpjFillerData,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
-      signDetails: this.signDetails
+      signDetails: this.signDetails,
+      foremanCode: this.foremanCode,
+      leadTrade: this.leadTrade,
+      workOrder: this.workOrder,
+      deptNumber: this.deptNumber
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;

@@ -39,7 +39,10 @@ const SignContentManager = ({
   isCPJSuperUser,
   dxcNextJob,
   dxcCPJStatus,
-  oqeLoading
+  oqeLoading,
+  foremanCode,
+  leadTrade,
+  workOrder
 }) => {
 
   console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
@@ -133,6 +136,9 @@ const SignContentManager = ({
           isJointButtWeld={isJointButtWeld}
           dxcNextJob={dxcNextJob}
           dxcCPJStatus={dxcCPJStatus}
+          foremanCode={foremanCode}
+          leadTrade={leadTrade}
+          workOrder={workOrder}
         />
       ) : (
           <SignatureContentCPJ
@@ -157,6 +163,9 @@ const SignContentManager = ({
             isCPJSuperUser={isCPJSuperUser}
             dxcNextJob={dxcNextJob}
             dxcCPJStatus={dxcCPJStatus}
+            foremanCode={foremanCode}
+            leadTrade={leadTrade}
+            workOrder={workOrder}
           />
         )
     ) : (

@@ -14,8 +14,12 @@ public class SignWithOqesRequestJson {
 	private List<FillerOqeJson> fillerOqeList;
 	private List<AdminUpdateRecordJson> adminUpdatePrevsList;
 	private String signDetails;
+	private String foremanCode;
+	private String leadTrade;
+	private String workOrder;
+	private String deptNumber;
 	
-	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String processType, long originalSignatureId, String condition, String jointNumber, String hull, List<FillerOqeJson> fillerOqeList, List<AdminUpdateRecordJson> adminUpdatePrevsList, String signDetails) {
+	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String processType, long originalSignatureId, String condition, String jointNumber, String hull, List<FillerOqeJson> fillerOqeList, List<AdminUpdateRecordJson> adminUpdatePrevsList, String signDetails, String foremanCode, String leadTrade, String workOrder, String deptNumber) {
 
 		this.processType = processType;
 		this.originalSignatureId = originalSignatureId;
@@ -27,6 +31,10 @@ public class SignWithOqesRequestJson {
 		this.setFillerOqeList(fillerOqeList);
 		this.setAdminUpdatePrevsList(adminUpdatePrevsList);
 		this.signDetails = signDetails;
+		this.foremanCode = foremanCode;
+		this.leadTrade = leadTrade;
+		this.workOrder = workOrder;
+		this.deptNumber = deptNumber;
 	}
 
 	public RoutingSignatureJson getRoutingSignatureRecord() {
@@ -107,6 +115,38 @@ public class SignWithOqesRequestJson {
 
 	public void setSignDetails(String signDetails) {
 		this.signDetails = signDetails;
+	}
+
+	public String getForemanCode() {
+		return foremanCode;
+	}
+
+	public void setForemanCode(String foremanCode) {
+		this.foremanCode = foremanCode;
+	}
+
+	public String getLeadTrade() {
+		return leadTrade;
+	}
+
+	public void setLeadTrade(String leadTrade) {
+		this.leadTrade = leadTrade;
+	}
+
+	public String getWorkOrder() {
+		return workOrder;
+	}
+
+	public void setWorkOrder(String workOrder) {
+		this.workOrder = workOrder;
+	}
+
+	public String getDeptNumber() {
+		return deptNumber;
+	}
+
+	public void setDeptNumber(String deptNumber) {
+		this.deptNumber = deptNumber;
 	}
 	
 }

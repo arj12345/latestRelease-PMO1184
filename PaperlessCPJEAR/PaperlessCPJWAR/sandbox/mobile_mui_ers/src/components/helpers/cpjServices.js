@@ -61,7 +61,7 @@ const getKafkaBody = (xref, xrefSequence, currentRouting, user, information) => 
         ship: information.hull, //From DXC CPJ info with details Service call on XREF   // 4 char max
         work_order: information.order, //From DXC CPJ info with details Service call on XREF  //16 char max
         item_designator_type: "JOINT_NUMBER", //From DXC CPJ info with details Service call on XREF   //16 char max, has to be JOINT_NUMBER or BAY_NUMBER
-        item_designator: "Y", //From DXC CPJ info with details Service call on XREF   //16 char max
+        item_designator: information.jointNum, //From DXC CPJ info with details Service call on XREF, This maps to Joint Number  //16 char max
     }
 
     return payload;

@@ -50,11 +50,21 @@ export const P2_FIT_SHIP_WELD_OQE = "SHIP JOINT";
 export const P2_FIT_SHOP_WELD_OQE = "SHOP JOINT";
 export const P2_FIT_FRAME_COMP_LVL_CLOCK_OQE = "FRAME_COMP_LVL_CLOCK";
 
+//P2 Kafka Event Codes from KAFKA_CODES DB table
+export const P2_REFIT_EVENT_CODE = "P2_REFIT_NOT_QUAL";
+export const P2_FIT_EVENT_CODE = "P2_FIT_NOT_QUAL";
+export const P2_PRETACK_EVENT_CODE = "P2_PRE_TACK_NOT_QUAL";
+export const P2_TACK_EVENT_CODE = "P2_TACK_NOT_QUAL";
+export const P2_POSTTACK_EVENT_CODE = "P2_POST_TACK_NOT_QUAL";
+export const P2_WELDROOT_EVENT_CODE = "P2_WELD_ROOT_NOT_QUAL";
+export const P2_ROOTNDT_EVENT_CODE = "P2_ROOT_NDT_NOT_QUAL";
+export const P2_ROOT_UNSAT_CORRECTED_EVENT_CODE = "P2_ROOT_UNSAT_CORRECTED_NOT_QUAL";
+
 
 // export const CREDS_LOCAL = null;
 // export const CREDS_ERS = null;
-export const CREDS_LOCAL = {auth: {username: "weblogic",password: "welcome1"}};
-export const CREDS_ERS = {auth: {username: "EQACPJSign",password: "LDAP?test1"}};
+export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
+export const CREDS_ERS = { auth: { username: "EQACPJSign", password: "LDAP?test1" } };
 
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
@@ -71,20 +81,20 @@ const getServer = () => {
 
   let serverURL = '';  //LOCAL Testing
 
-  if(SERVERDOMAIN.includes("-prd")){  //PROD
-    serverURL = 'https://ebdtw-prd.ebnet.gdeb.com' ;
+  if (SERVERDOMAIN.includes("-prd")) {  //PROD
+    serverURL = 'https://ebdtw-prd.ebnet.gdeb.com';
   }
-  else if(SERVERDOMAIN.includes("-stg")){   //STAGE
+  else if (SERVERDOMAIN.includes("-stg")) {   //STAGE
     serverURL = 'https://ebdtw-stg.ebnet.gdeb.com'
   }
-  else if(SERVERDOMAIN.includes("-dev")){  //DEV
+  else if (SERVERDOMAIN.includes("-dev")) {  //DEV
     serverURL = 'https://ebdtw-stg.ebnet.gdeb.com'
   }
 
   return serverURL;
 }
 
-export const EBDT_BASE = getServer();           
+export const EBDT_BASE = getServer();
 
 
-export const BUILD_VERSION = "6.92 (Q2B3302021)";
+export const BUILD_VERSION = "7.01 (Q2B3322021)";

@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Wednesday-August-18-2021   
+--  File created - Friday-August-20-2021   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table KAFKA_CODES
@@ -54,7 +54,7 @@ Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVEN
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('TACK','VAL','Validation','P2','P2_TACK_NOT_QUAL','P2 Tack Not Qualified','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('POST TACK','VAL','Validation','P2','P2_POST_TACK_NOT_QUAL','P2 Post Tack Dimensional Inspection Not Qualified','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('WELD ROOT','VAL','Validation','P2','P2_WELD_ROOT_NOT_QUAL','P2 Weld Root Not Qualified','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('ROOT UNSAT CORRECTED','VAL','Validation','P2','P2_ROOT_UNSAT_CORRECTED_NOT_QUAL','P2 Root Unsat Corrected Not Qualified','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('ROOT NDT','VAL','Validation','P2','P2_ROOT_NDT_NOT_QUAL','P2 Root NDT Not Qualified','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('GRADE A','Z','Regular','P2','P2_GRADE_A_PARTIAL','P2 Grade A Final Closure Inspection Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PRE-TACK INSP','Z','Regular','P2','P2_PRE_TACK_PARTIAL','P2 Pre-Tack Fit Up Inspection Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('TACK','Z','Regular','P2','P2_TACK_PARTIAL','P2 Tack Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
@@ -66,6 +66,7 @@ Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVEN
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('WELD INT OR FINAL','Z','Regular','P2','P2_WELD_INT_OR_FINAL_PARTIAL','P2 Weld Intermediate or Final Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('FINAL NDT','Z','Regular','P2','P2_FINAL_NDT_PARTIAL','P2 Final NDT Inspection Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('UNSAT CORRECTED','Z','Regular','P2','P2_UNSAT_CORRECTED_PARTIAL','P2 Unsat Corrected Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('ROOT UNSAT CORRECTED','VAL','Validation','P2','P2_ROOT_UNSAT_CORRECTED_NOT_QUAL','P2 Root Unsat Corrected Not Qualified','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 --------------------------------------------------------
 --  DDL for Index KAFKA_CODES_PK
 --------------------------------------------------------
@@ -79,12 +80,12 @@ Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVEN
 --  Constraints for Table KAFKA_CODES
 --------------------------------------------------------
 
+  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("ACTION" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("SIGN_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("SIGN_DETAILS" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);
   ALTER TABLE "PPLSCPJ"."KAFKA_CODES" ADD CONSTRAINT "KAFKA_CODES_PK" PRIMARY KEY ("ACTION", "SIGN_TYPE", "SIGN_DETAILS", "PROCESS_TYPE")
   USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM"  ENABLE;
-  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("SIGN_DETAILS" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("SIGN_TYPE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("ACTION" NOT NULL ENABLE);

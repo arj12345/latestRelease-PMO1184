@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Tuesday-December-01-2020   
+--  File created - Monday-August-23-2021   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table OVERALL_DATA
@@ -10,7 +10,7 @@
 	"CURRENT_XREF_SEQ" VARCHAR2(3 BYTE), 
 	"CURRENT_ROUTING" VARCHAR2(20 BYTE), 
 	"STATUS" VARCHAR2(2 BYTE), 
-	"PROCESS_TYPE" VARCHAR2(3 BYTE), 
+	"PROCESS_TYPE" VARCHAR2(20 BYTE), 
 	"JOINT_NO" VARCHAR2(20 BYTE), 
 	"HULL" VARCHAR2(20 BYTE), 
 	"MODIFIED_TIME" TIMESTAMP (6) DEFAULT CURRENT_TIMESTAMP, 
@@ -20,8 +20,6 @@
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM" ;
-REM INSERTING into PPLSCPJ.OVERALL_DATA
-SET DEFINE OFF;
 --------------------------------------------------------
 --  DDL for Index OVERALL_DATA_PK
 --------------------------------------------------------

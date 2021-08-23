@@ -74,6 +74,7 @@ const ReviewAndSubmitCutChit = ({
       //Everything was PREVd. OK
       return false;
     } else {
+      debugger
       let invalidConditionFound = false;
 
       let firstOpenFound = false;
@@ -81,6 +82,7 @@ const ReviewAndSubmitCutChit = ({
       let lastAction = "";
 
       for (const signature of fullListOfRecords) {
+        debugger
         //console.log(fullListOfRecords)
         //console.log(signature)
         //console.log(signature.routingTypeRaw)
@@ -105,13 +107,8 @@ const ReviewAndSubmitCutChit = ({
             }
           }
         } else if (firstOpenFound && !firstPrevFound) {
-          if (isRoutingOpen(signature.routingTypeRaw)) {
-            firstOpenFound = true;
-            lastAction = OPEN;
-          } else {
-            firstPrevFound = true;
-            lastAction = PREV;
-          }
+          invalidConditionFound = true;
+          break;
         } else if (firstPrevFound && !firstOpenFound) {
           if (isRoutingOpen(signature.routingTypeRaw)) {
             firstOpenFound = true;
@@ -167,7 +164,7 @@ const ReviewAndSubmitCutChit = ({
     }
   };
 
-  
+
   function getNextRoutingFromPrev() {
     const allRecords = []
 
@@ -183,17 +180,17 @@ const ReviewAndSubmitCutChit = ({
     const wsURL = `${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`;
 
     axios
-    .post(wsURL, payload, CREDS_LOCAL)
-    .then(
-      response => {
-        setCutChitRouting(response.data.data)
+      .post(wsURL, payload, CREDS_LOCAL)
+      .then(
+        response => {
+          setCutChitRouting(response.data.data)
+        })
+      .catch(error => {
+        console.log(error);
       })
-    .catch(error => {
-      console.log(error);
-    })
   };
 
-  const oneSignatureRecord = (record) =>{
+  const oneSignatureRecord = (record) => {
     return {
       signature: {
         xrefId: record.xrefId,
@@ -436,30 +433,30 @@ const ReviewAndSubmitCutChit = ({
           aria-labelledby="form-dialog-title"
         >
           <DialogTitle id="form-dialog-title">
-            ... Executing Cut Chit 
+            ... Executing Cut Chit
           </DialogTitle>
           <DialogContent>
             <CircularProgress color="primary" />
           </DialogContent>
         </Dialog>
       ) : (
-        <Dialog
-          open={open}
-          onClose={handleCloseReviewSubmitPage}
-          aria-labelledby="form-dialog-title"
-        >
-          <DialogContent>
-            {previewOn ? showSummary() : null}
-            {previewOn ? showPrevDetails() : null}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={handleCloseReviewSubmitPage} color="primary">
-              Cancel
+          <Dialog
+            open={open}
+            onClose={handleCloseReviewSubmitPage}
+            aria-labelledby="form-dialog-title"
+          >
+            <DialogContent>
+              {previewOn ? showSummary() : null}
+              {previewOn ? showPrevDetails() : null}
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={handleCloseReviewSubmitPage} color="primary">
+                Cancel
             </Button>
-            {showExecuteButton()}
-          </DialogActions>
-        </Dialog>
-      )}
+              {showExecuteButton()}
+            </DialogActions>
+          </Dialog>
+        )}
     </>
   );
 };

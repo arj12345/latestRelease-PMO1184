@@ -30,15 +30,14 @@ public class TestKafkaServiceTransaction extends Transaction{
 		req.setEvent_category("P2");
 		req.setEvent_code("P2_WELDQUAL_VALIDATION");
 		req.setEvent_details("TEST");
-		req.setForeman_code("123");
+		req.setForeman_code(" ");
 		req.setDepartment("604");
-		req.setSupervisor_badge("143353");
+		req.setSupervisor_badge(" ");
 		req.setLead_trade("901");
 		req.setShip("Ship");
 		req.setWork_order("GQ001234");
 		req.setItem_designator_type("JOINT_NUMBER");
 		req.setItem_designator("Y");
-		req.setCreator("TEST"); //eventually this will need to be null, currently a bug where it is required
 
 		
 		

@@ -292,7 +292,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
           notify("You have prev'd too many signs for weld layer " + layerNumber + ", please make sure the number of prevs is not higher than the welder count for a given layer.", WARNING)
           return true
           //NEED TO GO THROUGH FULL LIST or atleast grab each layer number so we know how may layers there are and to check on each
-        }else if(allWeldIntOrFinalLayerSignatures.length < parseInt(welderCountValue)){
+        }
+        else if(allWeldIntOrFinalLayerSignatures.length < parseInt(welderCountValue)){
           console.log("layer numb")
           console.log(layerNumber)
           if(layerNumber != 1){
@@ -316,16 +317,17 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
           
         }
       }
-      // else if(prevRecords[prevRecord].routingTypeRaw === "WELD INT OR FINAL" && passedWeldIntOrFinal === true){
-      //   for(layerFinished in layers.values){
-      //     if(layerFinished == false){
-      //       notify("You cannot prev past weld int or final until all layers are complete.", WARNING)
-      //         return true
-      //     }
-      //   }
-      // }
-    }
+      //prevRecords[prevRecord].routingTypeRaw === "WELD INT OR FINAL" && 
+      else if(passedWeldIntOrFinal === true){
 
+        for (const [key, value] of layers.entries()) {
+          if(value == false){
+            notify("You cannot prev past weld int or final until all layers are complete.", WARNING)
+              return true
+          }
+        }
+      }
+    }
 
     return false
 

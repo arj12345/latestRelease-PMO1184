@@ -258,15 +258,20 @@ public class ExecuteSignTransaction extends Transaction {
 			String event_category = processType;
 			String event_code = kafkaObject.getEventCode();
 			String event_details = kafkaObject.getEventDetails();
-			String foreman_code= foremanCode;
+			String foreman_code = " ";
+			
+			if(foremanCode != null && foremanCode != "") {
+				foreman_code = foremanCode;
+			}
+			
 			String department= deptNumber; 
-			String supervisor_badge= ""; // dont have, pass blank for now
+			String supervisor_badge= " "; // dont have, pass blank space for now
 			String lead_trade= leadTrade;
 			String ship = hull;
 			String work_order= workOrder; 
 			String item_designator_type= "JOINT_NUMBER"; // need to find out what this is Constrain to (‘JOINT_NUMBER’, ‘BAY_NUMBER’)  
 			String item_designator = jointNumber;
-			String creator= "TEST"; //need to pass in value for now, bug will be fixed and we can pass this in as null
+			String creator= null; // dont pass in at all, keep null
 			String created= null; // dont pass in at all, keep null
 			
 			KafkaMessageRequestJson kafkaMessageRequest = new KafkaMessageRequestJson( id,  badge,  xref,  sequence,  event_category,  event_code,  event_details,

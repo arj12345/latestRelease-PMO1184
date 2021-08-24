@@ -50,21 +50,23 @@ const PostKafkaEventTest = () => {
   const getKafkaBody = (xref, eventCode, user, cpjInfo) => {
 
     const payload = {
-      id: "", //No Need to Set
-      badge: "136911",  //Need to get from SSO or personInfo Service
-      xref: xref, 
-      event_category: "",  //No Need to Set
-      event_code: eventCode,
-      event_details: "", //No Need to Set
-      foreman_code: "Foreman Code",  //From DXC CPJ info with details Service call on XREF
-      supervisor_badge: "Need from DXC",  //From DXC CPJ info with details Service call on XREF
-      lead_trade: "999", //From DXC CPJ info with details Service call on XREF
-      ship: "123", //From DXC CPJ info with details Service call on XREF
-      work_order: "WO123456", //From DXC CPJ info with details Service call on XREF
-      item_designator_type: "A", //From DXC CPJ info with details Service call on XREF
-      item_designator: "B", //From DXC CPJ info with details Service call on XREF
-      creator: "",
-      created: "",
+      // id: null, //No Need to Set  Raw
+      badge: "136911",  //Need to get from SSO or personInfo Service //8 char max
+      xref: xref, // 16 char max
+      sequence: "01",  //8 char max
+      // event_category: null,  //No Need to Set  //16 char max
+      event_code: eventCode,     //128 char max
+      event_details: "TEST", //No Need to Set   //255 char max
+      foreman_code: "123",  //From DXC CPJ info with details Service call on XREF  //16 char max
+      department: "604",   //8 char max
+      supervisor_badge: "654321",  //From DXC CPJ info with details Service call on XREF  //8 char max
+      lead_trade: "999", //From DXC CPJ info with details Service call on XREF  // 8 char max
+      ship: "777", //From DXC CPJ info with details Service call on XREF   // 4 char max
+      work_order: "WO123456", //From DXC CPJ info with details Service call on XREF  //16 char max
+      item_designator_type: "JOINT_NUMBER", //From DXC CPJ info with details Service call on XREF   //16 char max, has to be JOINT_NUMBER or BAY_NUMBER
+      item_designator: "Y", //From DXC CPJ info with details Service call on XREF   //16 char max
+      // creator: "",   //20 char max
+      // created: null,  //TimeStamp
     }
 
     return payload;

@@ -42,6 +42,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
   const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
+  
 
   if (!xref && !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails) {
     // alert("XREF Reload: " + xrefReload)
@@ -237,6 +238,9 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   dxcNextJob={propsData.dxcNextJob}
                   dxcCPJStatus={propsData.dxcCPJStatus}
                   oqeLoading={propsData.oqeLoading}
+                  foremanCode = {propsData.extraDetails.foremanCode}
+                  leadTrade = {propsData.extraDetails.leadTrade}
+                  workOrder = {propsData.extraDetails.order}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}

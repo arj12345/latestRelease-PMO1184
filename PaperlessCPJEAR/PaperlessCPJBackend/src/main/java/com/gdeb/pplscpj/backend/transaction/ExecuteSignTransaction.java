@@ -79,6 +79,10 @@ public class ExecuteSignTransaction extends Transaction {
 		List<FillerOqeJson> fillerList = json.getFillerOqeList();
 		String signType = routingSignature.getSignType();
 		String signDetails = json.getSignDetails();
+		String foremanCode = json.getForemanCode();
+		String leadTrade = json.getLeadTrade();
+		String workOrder = json.getWorkOrder();
+		String deptNumber = json.getDeptNumber();
 
 		BigDecimal changeNumber;
 
@@ -247,23 +251,28 @@ public class ExecuteSignTransaction extends Transaction {
 			
 			
 			
-			String id = ""; // pass blank
+			String id = null; // dont pass in at all, keep null
 			String badge = routingSignature.getBadge();
 			String xref = routingSignature.getXrefId();
 			String sequence = routingSignature.getXrefSeq();
 			String event_category = processType;
 			String event_code = kafkaObject.getEventCode();
 			String event_details = kafkaObject.getEventDetails();
-			String foreman_code= "" ;//dont have, pass in blank
-			String department= ""; // need to grab from somewhere else
-			String supervisor_badge= ""; // dont have, pass blank for now
-			String lead_trade= ""; // pass into sign service
+			String foreman_code = " ";
+			
+			if(foremanCode != null && foremanCode != "") {
+				foreman_code = foremanCode;
+			}
+			
+			String department= deptNumber; 
+			String supervisor_badge= " "; // dont have, pass blank space for now
+			String lead_trade= leadTrade;
 			String ship = hull;
-			String work_order= ""; //need more info
-			String item_designator_type= ""; // need to find out what this is Constrain to (‘JOINT_NUMBER’, ‘BAY_NUMBER’)  
+			String work_order= workOrder; 
+			String item_designator_type= "JOINT_NUMBER"; // need to find out what this is Constrain to (‘JOINT_NUMBER’, ‘BAY_NUMBER’)  
 			String item_designator = jointNumber;
-			String creator= ""; //pass blank
-			String created= ""; //pass blank
+			String creator= null; // dont pass in at all, keep null
+			String created= null; // dont pass in at all, keep null
 			
 			KafkaMessageRequestJson kafkaMessageRequest = new KafkaMessageRequestJson( id,  badge,  xref,  sequence,  event_category,  event_code,  event_details,
 					 foreman_code,  department,  supervisor_badge,  lead_trade,  ship,  work_order,  item_designator_type,

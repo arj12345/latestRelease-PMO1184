@@ -24,30 +24,35 @@ public class TestKafkaServiceTransaction extends Transaction{
 		String url = KafkaUtilities.checkForKafkaURL(em, "FIT", "S", "Regular", "P2");
 		
 		KafkaMessageRequestJson req = new KafkaMessageRequestJson();
-		req.setId("");
 		req.setBadge("136911");
 		req.setXref("ABCDEF");
 		req.setSequence("01");
 		req.setEvent_category("P2");
 		req.setEvent_code("P2_WELDQUAL_VALIDATION");
-		req.setForeman_code("123");
+		req.setEvent_details("TEST");
+		req.setForeman_code(" ");
 		req.setDepartment("604");
-		req.setSupervisor_badge("143353");
+		req.setSupervisor_badge(" ");
 		req.setLead_trade("901");
 		req.setShip("Ship");
 		req.setWork_order("GQ001234");
-		req.setItem_designator_type("Z");
+		req.setItem_designator_type("JOINT_NUMBER");
 		req.setItem_designator("Y");
-		req.setCreator("");
-		req.setCreated("");
+
 		
 		
+		String testBody = Chason.getGson().toJson(req);
+		System.out.println(testBody);
 		
 		if(url == null || url == "") {
 			message = "No URL was found for the given action";
 		}
 		else {
 			HttpResponse kafkaResponse = KafkaUtilities.createKafkaMessage(em, req, url);
+
+			//String testBody2 = Chason.getGson().toJson(kafkaResponse.getBody());
+			//System.out.println("TESTING KAFKA!!!");
+			//System.out.println(testBody2);
 			
 			int responseCode = kafkaResponse.getResponseCode();
 			

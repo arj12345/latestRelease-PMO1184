@@ -48,6 +48,7 @@ import {
 } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
 import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
+import { postKafkaEvent } from "../helpers/cpjServices";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -164,7 +165,10 @@ export default function SignatureContentCPJ_AU({
   weldProcedures,
   isJointButtWeld,
   dxcNextJob,
-  dxcCPJStatus
+  dxcCPJStatus,
+  foremanCode,
+  leadTrade,
+  workOrder
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -1038,7 +1042,10 @@ export default function SignatureContentCPJ_AU({
       signDetails,
       cpjSignatures,
       dxcNextJob,
-      dxcCPJStatus
+      dxcCPJStatus,
+      foremanCode,
+      leadTrade,
+      workOrder
     );
 
     setJoint(joint);
@@ -1590,6 +1597,7 @@ export default function SignatureContentCPJ_AU({
             errorMessages.current.push(
               "The welder signing for this xref is not qualified for the recorded technique sheet"
             );
+            postKafkaEvent(xref, xrefSequence, currentRouting, userInfo, infoCPJDetails);
             joint.executeSign();
           }
         } else if (res.data.status.status === "Failed") {

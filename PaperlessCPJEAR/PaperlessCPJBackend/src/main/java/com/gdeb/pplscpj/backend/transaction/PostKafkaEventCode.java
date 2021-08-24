@@ -65,7 +65,6 @@ public class PostKafkaEventCode extends Transaction {
 					String evenCategory = record.getId().getProcessType();
 
 					KafkaMessageRequestJson req = new KafkaMessageRequestJson();
-					req.setId("");
 					req.setBadge(json.getBadge());
 					req.setXref(json.getXref());
 					req.setSequence(json.getSequence());
@@ -80,8 +79,6 @@ public class PostKafkaEventCode extends Transaction {
 					req.setWork_order(json.getWork_order());
 					req.setItem_designator_type(json.getItem_designator_type());
 					req.setItem_designator(json.getItem_designator());
-					req.setCreator("");
-					req.setCreated("");
 					
 					HttpResponse response = KafkaUtilities.createKafkaMessage(em, req, url);
 

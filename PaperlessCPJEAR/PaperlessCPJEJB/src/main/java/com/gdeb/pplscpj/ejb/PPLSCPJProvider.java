@@ -29,7 +29,7 @@ import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetCurrentWeldLayerTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetCurrentLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateWithConditionCheckTransaction;
@@ -261,8 +261,8 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 
 	@Override
-	public Response getCurrentWeldLayer(String xref, String sequence) {
-		GetCurrentWeldLayerTransaction transaction = new GetCurrentWeldLayerTransaction(em,sc, xref, sequence);
+	public Response getCurrentLayer(String xref, String sequence, String processType) {
+		GetCurrentLayerTransaction transaction = new GetCurrentLayerTransaction(em,sc, xref, sequence, processType);
 		
 		return executeTransaction(transaction);
 	}

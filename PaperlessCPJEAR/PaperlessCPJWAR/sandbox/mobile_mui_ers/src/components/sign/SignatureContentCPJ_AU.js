@@ -157,7 +157,7 @@ export default function SignatureContentCPJ_AU({
   openCloseSignDrawer,
   nextJob,
   oqeData,
-  currentWeldLayer,
+  currentLayer,
   infoCPJDetails,
   pendingSign,
   cpjSignatures,
@@ -321,7 +321,7 @@ export default function SignatureContentCPJ_AU({
   };
 
   const verifyWelderCountWebService = welderCount => {
-    const wsURL = `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentWeldLayer}`;
+    const wsURL = `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentLayer}`;
 
     axios
       .get(wsURL, CREDS_LOCAL)
@@ -354,7 +354,7 @@ export default function SignatureContentCPJ_AU({
   };
 
   const checkForFinalLayerOQE = () => {
-    const wsURL = `${MOBILE_ERS_BASE}/getOQEForFinalLayer/${xref}/${xrefSequence}/${currentWeldLayer}`;
+    const wsURL = `${MOBILE_ERS_BASE}/getOQEForFinalLayer/${xref}/${xrefSequence}/${currentLayer}`;
 
     axios
       .get(wsURL, CREDS_LOCAL)
@@ -377,14 +377,14 @@ export default function SignatureContentCPJ_AU({
   }
 
   const verifyLayerAndWelderCountWebService = welderCount => {
-    const wsURL = `${MOBILE_ERS_BASE}/getCurrentWeldLayer/${xref}/${xrefSequence}`;
+    const wsURL = `${MOBILE_ERS_BASE}/getCurrentLayer/${xref}/${xrefSequence}/${processType}`;
 
     axios
       .get(wsURL, CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
 
-        if (currentWeldLayer === res) {
+        if (currentLayer === res) {
           verifyWelderCountWebService(welderCount);
         } else {
           notify(
@@ -873,7 +873,7 @@ export default function SignatureContentCPJ_AU({
           signatureId: 0
         },
         counter: cpjSignOQEData.length + 1,
-        value: currentWeldLayer
+        value: currentLayer
       };
       cpjSignOQEData.push(weldLayerOqeRecord);
 
@@ -1021,7 +1021,7 @@ export default function SignatureContentCPJ_AU({
       hull,
       jointNumber,
       drawingRev,
-      currentWeldLayer,
+      currentLayer,
       comment,
       userInfo,
       isCPJSuperUser,
@@ -1612,11 +1612,18 @@ export default function SignatureContentCPJ_AU({
   };
 
 
-  const checkForWeldIntOrFinal = () => {
+  const checkForLayerRouting = () => {
     if (currentRouting === P2_WELDINT_OR_FINAL) {
       return (
         <Typography variant="body1" className={classes.signHeader}>
-          {"CURRENT WELD LAYER: " + currentWeldLayer}
+          {"CURRENT WELD LAYER: " + currentLayer}
+        </Typography>
+      );
+    }
+    else if(currentRouting === "PLY LAYER" || currentRouting === "PLY CHECK"){
+      return (
+        <Typography variant="body1" className={classes.signHeader}>
+          {"CURRENT LAYER: " + currentLayer}
         </Typography>
       );
     }
@@ -1684,7 +1691,7 @@ export default function SignatureContentCPJ_AU({
           {/* {pendingSign[0].signature.correctiveSignerId} */}
         </Typography>
 
-        {checkForWeldIntOrFinal()}
+        {checkForLayerRouting()}
 
         {getOQESignForm()}
         {/* <SignFillers fillersArray = {fillersArray} setFillersArray = {setFillersArray}/> */}

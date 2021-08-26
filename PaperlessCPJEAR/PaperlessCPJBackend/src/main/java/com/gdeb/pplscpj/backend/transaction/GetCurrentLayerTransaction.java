@@ -11,30 +11,55 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
 
-public class GetCurrentWeldLayerTransaction extends Transaction {
+public class GetCurrentLayerTransaction extends Transaction {
 
-	private final String AUE_PENDING_KICKS_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and a.signType = 'K' and a.pending = 'P' and a.kicked is NULL order by a.id desc";
+	private final String AUE_PENDING_KICKS_QUERY_P2 = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and a.signType = 'K' and a.pending = 'P' and a.kicked is NULL order by a.id desc";
 
-	private final String SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
-	private final String OQE_QUERY = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
+	private final String SIGNATURES_QUERY_P2 = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
+	private final String OQE_QUERY_P2 = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
+	
+	private final String SIGNATURES_QUERY_PLY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'PLY LAYER' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
+	private final String AUE_PENDING_KICKS_QUERY_PLY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'PLY LAYER' and a.signType = 'K' and a.pending = 'P' and a.kicked is NULL order by a.id desc";
+
+	
 	private String output;
 	private String xrefId;
 	private String xrefSeq;
+	private String processType;
 
-	public GetCurrentWeldLayerTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq) {
+	public GetCurrentLayerTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq, String processType) {
 		super(em, sc);
 		this.xrefId = xrefId;
 		this.xrefSeq = xrefSeq;
+		this.processType = processType;
 
 	}
 
 	@Override
 	public void execute() {
+		
+		String layer = "";
+				
+		if(processType.equals("P2")) {
+			layer = calculateWeldLayerP2();
+		}
+		else if(processType.equals("PLY")) {
+			layer = calculateWeldLayerPLY();
+		}
+
+		SimpleResponse response = createResponse(layer);
+
+		setOutput(response);
+
+	}
+	
+	private String calculateWeldLayerP2() {
+		
 		String layer = "1";
 
-		Query queryAUE_PendingKicks = em.createQuery(AUE_PENDING_KICKS_QUERY);
+		Query queryAUE_PendingKicks = em.createQuery(AUE_PENDING_KICKS_QUERY_P2);
 
-		Query query = em.createQuery(SIGNATURES_QUERY);
+		Query query = em.createQuery(SIGNATURES_QUERY_P2);
 
 		queryAUE_PendingKicks.setParameter("arg1", xrefId);
 		queryAUE_PendingKicks.setParameter("arg2", xrefSeq);
@@ -52,22 +77,50 @@ public class GetCurrentWeldLayerTransaction extends Transaction {
 		// calculated by getting the first or lowest layer number for these Pending
 		// Kicked Signs.
 		if (resultListPendingKicks.size() > 0) {
-			layer = computePendingKicksLayer(resultListPendingKicks);
+			layer = computePendingKicksLayerP2(resultListPendingKicks);
 		} else if (resultList.size() > 0) {
-			layer = computeLayer(resultList);
+			layer = computeLayerP2(resultList);
 		}
+		
+		return layer;
+	}
+	
+	private String calculateWeldLayerPLY() {
+		String layer = "1";
 
-		SimpleResponse response = createResponse(layer);
+		Query queryAUE_PendingKicks = em.createQuery(AUE_PENDING_KICKS_QUERY_PLY);
 
-		setOutput(response);
+		Query query = em.createQuery(SIGNATURES_QUERY_PLY);
 
+		queryAUE_PendingKicks.setParameter("arg1", xrefId);
+		queryAUE_PendingKicks.setParameter("arg2", xrefSeq);
+
+		query.setParameter("arg1", xrefId);
+		query.setParameter("arg2", xrefSeq);
+
+		List<RoutingSignature> resultListPendingKicks = queryAUE_PendingKicks.getResultList();
+
+		System.out.println("Pending Kicks Size " + resultListPendingKicks.size());
+
+		List<RoutingSignature> resultList = query.getResultList();
+
+		// If we have any AUE Pending Kicks then the current weld layer should be
+		// calculated by getting the first or lowest layer number for these Pending
+		// Kicked Signs.
+		if (resultListPendingKicks.size() > 0) {
+			//layer = computePendingKicksLayerPLY(resultListPendingKicks);
+		} else if (resultList.size() > 0) {
+			//layer = computeLayerPLY(resultList);
+		}
+		
+		return layer;
 	}
 
 	// Given a list of Pending Kick Sign records for the WELD INT OR FINAL routing
 	// we want to return the lowest layer number for all these records. This will
 	// match with the corrective sign layer number
 	// that will be needed.
-	private String computePendingKicksLayer(List<RoutingSignature> resultListPendingKicks) {
+	private String computePendingKicksLayerP2(List<RoutingSignature> resultListPendingKicks) {
 		String lowestLayer = "1000";
 
 		// for each signature record, we need to query the oqe table to get its
@@ -77,7 +130,7 @@ public class GetCurrentWeldLayerTransaction extends Transaction {
 			
 			System.out.println("Signature ID of Pending Kick " + signatureId);
 			
-			Query query = em.createQuery(OQE_QUERY);
+			Query query = em.createQuery(OQE_QUERY_P2);
 			query.setParameter("arg1", signatureId);
 			List<SignatureOqe> resultListOqe = query.getResultList();
 			String layer = "";
@@ -107,7 +160,7 @@ public class GetCurrentWeldLayerTransaction extends Transaction {
 		return lowestLayer;
 	}
 
-	private String computeLayer(List<RoutingSignature> resultList) {
+	private String computeLayerP2(List<RoutingSignature> resultList) {
 		String highestLayer = "0";
 		String targetWelderCount = "";
 		Integer signsForCurrentLayer = 0;
@@ -117,7 +170,7 @@ public class GetCurrentWeldLayerTransaction extends Transaction {
 		// corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
 		for (RoutingSignature result : resultList) {
 			long signatureId = result.getId();
-			Query query = em.createQuery(OQE_QUERY);
+			Query query = em.createQuery(OQE_QUERY_P2);
 			query.setParameter("arg1", signatureId);
 			List<SignatureOqe> resultListOqe = query.getResultList();
 			String weldCount = "";

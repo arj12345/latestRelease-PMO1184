@@ -23,16 +23,16 @@ const useStyles = makeStyles(theme => ({
 
 export default function SignFAB({
   openCloseSignDrawer,
-  currentRoutingCPJ,
+  currentRouting,
   cpjStatus,
   nextJob
 }) {
   const classes = useStyles();
-  // console.log("(SignFAB Component) current Routing=" + currentRoutingCPJ);
+  // console.log("(SignFAB Component) current Routing=" + currentRouting);
 
   if (
-    currentRoutingCPJ === INITIAL_CPJ_ROUTING ||
-    currentRoutingCPJ === FINAL_CPJ_ROUTING ||
+    currentRouting === INITIAL_CPJ_ROUTING ||
+    currentRouting === FINAL_CPJ_ROUTING ||
     cpjStatus.trim() === "SOLD" ||
     cpjStatus.trim() === INITIAL_CPJ_ROUTING ||
     (nextJob ? nextJob.trim() : nextJob) === JFP2

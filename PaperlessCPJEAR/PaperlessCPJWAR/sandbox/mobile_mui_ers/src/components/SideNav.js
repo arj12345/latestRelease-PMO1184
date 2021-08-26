@@ -143,7 +143,7 @@ export default function SideNav(props) {
   const mechJointRef = props.mechJointRef;
   const processType = props.processType;
   const currentRouting = props.currentRouting;
-  const currentWeldLayer = props.currentWeldLayer;
+  const currentLayer = props.currentLayer;
 
   const isOpenArrow = () => {
     if (open) {
@@ -204,7 +204,7 @@ export default function SideNav(props) {
 
               <CustomTwoPieceLabelClosedNav title="CURRENT ROUTING" info={currentRouting} />
 
-              <CustomTwoPieceLabelClosedNav title="CURRENT WELD LAYER" info={currentWeldLayer} />
+              <CustomTwoPieceLabelClosedNav title="CURRENT WELD LAYER" info={currentLayer} />
             </div>);
         }
         else {
@@ -255,7 +255,7 @@ export default function SideNav(props) {
 
               <CustomTwoPieceLabelClosedNav title="CURRENT ROUTING" info={currentRouting} />
 
-              <CustomTwoPieceLabelClosedNav title="CURRENT WELD LAYER" info={currentWeldLayer} />
+              <CustomTwoPieceLabelClosedNav title="CURRENT WELD LAYER" info={currentLayer} />
             </div>);
         }
         else {

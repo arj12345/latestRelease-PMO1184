@@ -32,9 +32,9 @@ const SignContentManager = ({
   infoCPJDetails,
   weldProcedures,
   oqeData,
-  currentWeldLayer,
+  currentLayer,
   cpjSignatures,
-  currentRoutingCPJ,
+  currentRouting,
   isJointButtWeld,
   isCPJSuperUser,
   dxcNextJob,
@@ -48,12 +48,12 @@ const SignContentManager = ({
   console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
 
   const findPendingSigns = () => {
-    // console.log("Current Routing: " + currentRoutingCPJ)
+    // console.log("Current Routing: " + currentRouting)
 
     //Filter out based on the current routing and if it is a Pending.
     const routingPendingSign = cpjSignatures.filter(
       signature =>
-        signature.signature.routingType === currentRoutingCPJ &&
+        signature.signature.routingType === currentRouting &&
         signature.signature.pending === "P"
     );
 
@@ -126,7 +126,7 @@ const SignContentManager = ({
           handleSubmit={handleSubmit}
           nextJob={nextJob}
           openCloseSignDrawer={openCloseSignDrawer}
-          currentWeldLayer={currentWeldLayer}
+          currentLayer={currentLayer}
           pendingSign={pendingSign}
           cpjSignatures={cpjSignatures}
           Info={Info}
@@ -155,7 +155,7 @@ const SignContentManager = ({
             handleSubmit={handleSubmit}
             nextJob={nextJob}
             openCloseSignDrawer={openCloseSignDrawer}
-            currentWeldLayer={currentWeldLayer}
+            currentLayer={currentLayer}
             Info={Info}
             infoCPJDetails={infoCPJDetails}
             weldProcedures={weldProcedures}

@@ -60,7 +60,7 @@ const AdminSpeedDial = ({
   routings, //This is NOT the CPJ current routings.  It is the routings from the DXC Service call on the XREF.
   userInfo,
   handleSubmit,
-  currentRoutingCPJ,
+  currentRouting,
   info,
   comments,
   weldProcedures,
@@ -191,7 +191,7 @@ const AdminSpeedDial = ({
             xref={xref}
             xrefSequence={xrefSequence}
             processType={processType}
-            currentRouting={currentRoutingCPJ}
+            currentRouting={currentRouting}
             nextJob={nextJob}
             routings={routings}
             userInfo={userInfo}
@@ -226,7 +226,7 @@ const AdminSpeedDial = ({
               xref={xref}
               xrefSequence={xrefSequence}
               processType={processType}
-              currentRouting={currentRoutingCPJ}
+              currentRouting={currentRouting}
               nextJob={nextJob}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
@@ -262,7 +262,7 @@ const AdminSpeedDial = ({
               xref={xref}
               xrefSequence={xrefSequence}
               processType={processType}
-              currentRouting={currentRoutingCPJ}
+              currentRouting={currentRouting}
               nextJob={nextJob}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
@@ -297,8 +297,8 @@ const AdminSpeedDial = ({
     if (nextJobDefined !== JFP2
       && cpjStatus !== "SOLD"
       && cpjStatus !== INITIAL_CPJ_ROUTING
-      && currentRoutingCPJ !== INITIAL_CPJ_ROUTING
-      && currentRoutingCPJ !== FINAL_CPJ_ROUTING) {
+      && currentRouting !== INITIAL_CPJ_ROUTING
+      && currentRouting !== FINAL_CPJ_ROUTING) {
       return (
         {
           icon: <DeviceHub />,

@@ -58,7 +58,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   const workActivitySignAuthorized = () => {
     let isQualified = false;
     //For P2 this validation is only needed for FINAL NDT routing
-    if (propsData.currentRoutingCPJ === P2_FINAL_NDT) {
+    if (propsData.currentRouting === P2_FINAL_NDT) {
       if (propsData.workActivityQuals) {
         const waq = propsData.workActivityQuals;
         //First check if this user does not exist in the PQS DB.
@@ -85,11 +85,11 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
-    if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRoutingCPJ === P2_FINAL_NDT) {
+    if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT) {
       notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
     } else {
       // We ONLY want to call the signature service if we are not on a P2 joint. If it is P2, this service has no value to us
-      if (propsData.cpjJoint === "Other" && !propsData.oqeData) {
+      if (propsData.processType === "Other" && !propsData.oqeData) {
         fetchMyInfoOQE(xref)
       }
       setOpenSignDrawer(!drawerState); //toggle
@@ -131,9 +131,9 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             weldProceduresRef={weldProceduresRef}
             mechJointRef={mechJointRef}
             mechJoint={propsData.mechJoint}
-            currentRouting={propsData.currentRoutingCPJ}
-            currentWeldLayer={propsData.currentWeldLayer}
-            processType={propsData.cpjJoint}
+            currentRouting={propsData.currentRouting}
+            currentLayer={propsData.currentLayer}
+            processType={propsData.processType}
           />
           {!propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails ? (
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
@@ -156,12 +156,12 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 </Grid>
                 <Grid item xs={9}>
                   <>
-                    {propsData.cpjJoint === P2 ? (
+                    {propsData.processType === P2 ? (
                       <Signatures
                         xref={propsData.xref}
                         xrefSequence={propsData.sequence}
-                        processType={propsData.cpjJoint}
-                        currentRouting={propsData.currentRoutingCPJ}
+                        processType={propsData.processType}
+                        currentRouting={propsData.currentRouting}
                         cpjSignatures={propsData.cpjSignatures}
                       />
                     ) : null}
@@ -169,7 +169,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 </Grid>
               </Grid>
               <div ref={infoRef}>
-                {propsData.cpjJoint === P2 ? (
+                {propsData.processType === P2 ? (
                   <InformationCPJ infoPlusCPJ={propsData.extraDetails} />
                 ) : (
                     <Information Info={propsData.Info} />
@@ -220,7 +220,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   ebGatherAllData={propsData.ebGatherAllData}
                   xref={propsData.xref}
                   xrefSequence={propsData.sequence}
-                  processType={propsData.cpjJoint}
+                  processType={propsData.processType}
                   hull={propsData.hull}
                   jointNumber={propsData.jointNum}
                   drawingRev={propsData.rev}
@@ -230,8 +230,8 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   infoCPJDetails={propsData.extraDetails}
                   weldProcedures={propsData.weldProcedures}
                   openCloseSignDrawer={openCloseSignDrawer}
-                  currentWeldLayer={propsData.currentWeldLayer}
-                  currentRoutingCPJ={propsData.currentRoutingCPJ}
+                  currentLayer={propsData.currentLayer}
+                  currentRouting={propsData.currentRouting}
                   cpjSignatures={propsData.cpjSignatures}
                   isJointButtWeld={propsData.isJointButtWeld}
                   isCPJSuperUser={propsData.isCPJSuperUser}
@@ -254,7 +254,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             ? (
               <SignFAB
                 openCloseSignDrawer={openCloseSignDrawer}
-                currentRoutingCPJ={propsData.currentRoutingCPJ}
+                currentRouting={propsData.currentRouting}
                 cpjStatus={propsData.extraDetails.cpjStatus}
                 nextJob={propsData.nextJob}
               />
@@ -263,32 +263,32 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
         {
           !propsData.xrefLoading &&
             propsData.extraDetails &&
-            propsData.cpjJoint === P2 ? (
+            propsData.processType === P2 ? (
               <PrintPDFReport allJSONData={propsData} />
             ) : null}
 
         {!propsData.xrefLoading 
         && propsData.extraDetails 
-        && propsData.cpjJoint === P2 ? (
+        && propsData.processType === P2 ? (
           <HistoryPreviousSequences allJSONData={propsData} />
         ) : null}
 
         {
           !propsData.xrefLoading &&
             propsData.extraDetails &&
-            propsData.cpjJoint === P2 ? (
+            propsData.processType === P2 ? (
               <AdminSpeedDial
                 allJSONData={propsData}
                 xref={propsData.xref}
                 xrefSequence={propsData.sequence}
-                processType={propsData.cpjJoint}
+                processType={propsData.processType}
                 hull={propsData.hull}
                 jointNumber={propsData.jointNum}
                 nextJob={propsData.nextJob}
                 routings={propsData.routings}
                 userInfo={propsData.userInfo}
                 handleSubmit={handleSubmit}
-                currentRoutingCPJ={propsData.currentRoutingCPJ}
+                currentRouting={propsData.currentRouting}
                 info={propsData.extraDetails}
                 comments={propsData.comments}
                 weldProcedures={propsData.weldProcedures}

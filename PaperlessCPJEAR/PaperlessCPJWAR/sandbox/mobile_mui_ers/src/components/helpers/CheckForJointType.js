@@ -62,10 +62,10 @@ export default function checkForJointType(json) {
         else if (json.Info.ic2.trim().startsWith("NSI-855") || json.Info.ic2.trim().startsWith("NSI855")) {
             //its a sheilding joint. which kind
             if (jointType.startsWith("NSI-854") || jointType.startsWith("NSI854")) {
-                jointType = "Poly"
+                jointType = "PLY"
             }
             else if (jointType.startsWith("NSI-834") || jointType.startsWith("NSI834")) {
-                jointType = "Lead"
+                jointType = "LEAD"
             }
         }
         else {

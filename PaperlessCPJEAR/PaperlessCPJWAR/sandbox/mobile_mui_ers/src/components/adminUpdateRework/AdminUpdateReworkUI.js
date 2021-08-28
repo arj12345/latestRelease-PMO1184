@@ -44,7 +44,7 @@ const useStyles = makeStyles(theme => ({
 xref={xref}
 xrefSequence={xrefSequence}
 processType={processType}
-currentRouting={currentRoutingCPJ}
+currentRouting={currentRouting}
 userInfo={userInfo}
 handleSubmit={handleSubmit}
 info={info}

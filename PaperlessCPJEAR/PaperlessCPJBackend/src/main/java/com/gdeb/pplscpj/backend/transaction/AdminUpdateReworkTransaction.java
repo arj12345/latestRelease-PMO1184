@@ -122,6 +122,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		String userId = json.getUserId();
 		String userBadge = json.getUserBadge();
 		String previousSeq = json.getPreviousSeq();
+		String openRecordForPrevs = json.getOpenRecordForPrevs();
 		
 		String xref = "";
 		String seq = "";
@@ -280,7 +281,12 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		
 		// In this case, this was an admin updates with only prevs, need to determine what the next routing is
 		if(!foundFirstKick && !foundOpen) {
-			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull, previousSeq, signWithOqesAndFillersList, processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
+			nextRouting = openRecordForPrevs;
+			insertOrUpdateOverallDataTable(xref, seq, userId, processType, "", jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
+			insertOrUpdateOverallSeqDataTable(xref, seq, userId, processType, jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
+			updateRoutingsSummaryTable(xref, seq, processType, nextRouting, "P", signWithOqesAndFillersList);
+		
+			//determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull, previousSeq, signWithOqesAndFillersList, processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
 			System.out.println("Next ROUTING is: " + nextRouting);
 		}
 		

@@ -72,11 +72,11 @@ class App extends React.Component {
       xrefLoaded: false,
       errorOnXREFSearch: false,
       responseCode: "Unknown",
-      cpjJoint: null,
+      processType: null,
       cpjSignatures: [],
       ebGatherAllData: null,
-      currentRoutingCPJ: null,
-      currentWeldLayer: null,
+      currentRouting: null,
+      currentLayer: null,
 
       isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A" and "PN-1B"
       isCPJSuperUser: false,
@@ -168,11 +168,11 @@ class App extends React.Component {
     this.loadWebServiceCall(url);
   };
 
-  getCurrentWeldLayer = () => {
+  getCurrentLayer = () => {
     const url =
-      "getCurrentWeldLayer/" + this.state.xref + "/" + this.state.sequence;
+      "getCurrentLayer/" + this.state.xref + "/" + this.state.sequence + "/" + this.state.processType;
 
-    this.loadWebServiceCallWeldLayer(url);
+    this.loadWebServiceCallLayer(url);
   };
 
   loadWebServiceCall = webServiceURL => {
@@ -193,11 +193,11 @@ class App extends React.Component {
         //Once response is returned from gatherAllData service, set the current CPJ routing.
         this.setCurrentCPJRouting(response.data.data);
 
-        if (this.state.currentRoutingCPJ === P2_WELDINT_OR_FINAL) {
-          this.getCurrentWeldLayer();
+        if (this.state.currentRouting === P2_WELDINT_OR_FINAL || this.state.currentRouting === "PLY LAYER" || this.state.currentRouting === "PLY") {
+          this.getCurrentLayer();
         } else {
-          // console.log(`Clear(null) Current Weld Layer for routing ${this.state.currentRoutingCPJ}`);
-          this.setState({ currentWeldLayer: null });
+          // console.log(`Clear(null) Current Weld Layer for routing ${this.state.currentRouting}`);
+          this.setState({ currentLayer: null });
         }
 
         this.setState({ pplsLoading: false });
@@ -209,14 +209,14 @@ class App extends React.Component {
       });
   };
 
-  loadWebServiceCallWeldLayer = webServiceURL => {
+  loadWebServiceCallLayer = webServiceURL => {
     const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
 
     axios
       .get(wsURL, CREDS_LOCAL)
       .then(response => {
-        this.setState({ currentWeldLayer: response.data.data });
-        console.log(`Current Weld Layer ${this.state.currentWeldLayer}`);
+        this.setState({ currentLayer: response.data.data });
+        console.log(`Current Layer ${this.state.currentLayer}`);
       })
       .catch(function (error) {
         console.log(error);
@@ -298,10 +298,10 @@ class App extends React.Component {
     }
 
     if (this.state.nextJob.startsWith(JFP2)) {
-      this.setState({ currentRoutingCPJ: JFP2 });
+      this.setState({ currentRouting: JFP2 });
     }
     else {
-      this.setState({ currentRoutingCPJ: currentRouting });
+      this.setState({ currentRouting: currentRouting });
     }
   };
 
@@ -331,7 +331,7 @@ class App extends React.Component {
     this.setState({ nextJob: json.nextJob });
 
     //Set IC1 Process Type to check on CPJ joints if available
-    //json.Info.ic1 ? this.setState({ cpjJoint: json.Info.ic1 }) : null;
+    //json.Info.ic1 ? this.setState({ processType: json.Info.ic1 }) : null;
 
     // // We ONLY want to call the signature service if we are not on a P2 joint. If it is P2, this service has no value to us
     const jointType = checkForJointType(json)
@@ -340,10 +340,10 @@ class App extends React.Component {
     //   this.fetchMyInfoOQE(json.xref)
     // }
     //place p2 validation check here
-    json.Info.ic1 ? this.setState({ cpjJoint: jointType }) : null;
+    json.Info.ic1 ? this.setState({ processType: jointType }) : null;
 
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
-    //this.setState({ cpjJoint: P2})
+    //this.setState({ processType: P2})
 
     json.Info ? this.setState({ Info: json.Info }) : null;
 
@@ -365,7 +365,7 @@ class App extends React.Component {
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
     //based XREF_ID and XREF_SEQ.
-    this.state.sequence && this.state.cpjJoint === P2
+    this.state.sequence && this.state.processType === P2
       ? this.gatherAllDataService()
       : this.setState({ pplsLoading: false });
   };
@@ -406,7 +406,7 @@ class App extends React.Component {
     this.setState({ jointNum: null });
     this.setState({ nextJob: null });
 
-    this.setState({ cpjJoint: null });
+    this.setState({ processType: null });
 
     this.setState({ ebGatherAllData: null });
 

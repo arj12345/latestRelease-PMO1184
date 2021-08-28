@@ -114,7 +114,8 @@ const initPrevAndKickRecordsPayload = (
   userDept,
   previousSeq,
   jointNumber,
-  hull
+  hull,
+  openRecordForPrevs
 ) => {
   const allRecords = [];
 
@@ -145,7 +146,8 @@ const initPrevAndKickRecordsPayload = (
     userDept: userDept,
     userId: userID,
     userBadge: userBadge,
-    previousSeq: previousSeq
+    previousSeq: previousSeq,
+    openRecordForPrevs: openRecordForPrevs
   };
 };
 
@@ -273,7 +275,8 @@ export default class AdminUpdateReworkSignAllJoints {
       this.userDept,
       this.previousSeq,
       this.jointNumber,
-      this.hull
+      this.hull,
+      this.openDisplayRecord
     );
 
     const url = `${MOBILE_ERS_BASE}/adminUpdateRework`;

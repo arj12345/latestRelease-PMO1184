@@ -285,10 +285,20 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
 
         const layerNumber = prevRecords[prevRecord].subRoute
         const welderCountOQE = prevRecords[prevRecord].oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
+        const finalLayerYesOQE = prevRecords[prevRecord].oqes.filter(oqe => (oqe.id.name === "FINAL_LAYER"))
+        let finalLayerValue = ""
+        if(finalLayerYesOQE[0]){
+          finalLayerValue = finalLayerYesOQE[0].value;
+        }
         const welderCountValue = welderCountOQE[0].value;
         const allWeldIntOrFinalLayerSignatures = prevRecords.filter(sig => (sig.subRoute === layerNumber));
 
-        if (allWeldIntOrFinalLayerSignatures.length > parseInt(welderCountValue)) {
+        //MAY NEED TO ALSO MAKE SURE WE ARE ON FINAL LAYER HERE TO AVOID ISSUES
+        if (allWeldIntOrFinalLayerSignatures.length < parseInt(welderCountValue) && finalLayerValue == "YES"){
+          notify("You cannot prev ahead to FINAL NDT until layer " + (layerNumber) + " is complete.", WARNING)
+          return true
+        }
+        else if (allWeldIntOrFinalLayerSignatures.length > parseInt(welderCountValue)) {
           notify("You have prev'd too many signs for weld layer " + layerNumber + ", please make sure the number of prevs is not higher than the welder count for a given layer.", WARNING)
           return true
           //NEED TO GO THROUGH FULL LIST or atleast grab each layer number so we know how may layers there are and to check on each
@@ -316,9 +326,12 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
           layers.set(layerNumber, true)
           
         }
+        
       }
-      //prevRecords[prevRecord].routingTypeRaw === "WELD INT OR FINAL" && 
-      else if(passedWeldIntOrFinal === true){
+    }
+
+    for (prevRecord in prevRecords) {
+      if(passedWeldIntOrFinal === true && prevRecords[prevRecord].routingTypeRaw === "FINAL NDT"){
 
         for (const [key, value] of layers.entries()) {
           if(value == false){

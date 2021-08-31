@@ -6,7 +6,7 @@ import SpeedDial from "@material-ui/lab/SpeedDial";
 import SpeedDialAction from "@material-ui/lab/SpeedDialAction";
 import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
-import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP2 } from "../../Constants";
+import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP2, POLY } from "../../Constants";
 import AdminUpdateUI from "../adminUpdateEditorial/AdminUpdateUI";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import CutChitUI from "../cutChit/CutChitUI";
@@ -109,14 +109,24 @@ const AdminSpeedDial = ({
       // alert("Admin Update Selected!");
     }
     else if (operation == INIT_JOINT_KEY) {
-      joint.initialize().then((response) => {
-        handleSubmit(xref);
-        notify("Initialize Joint (PrintCPJ Card) Completed - " + response.data.status.description, SUCCESS);
-      }).catch(error => {
-        notify(error.toString(), ERROR);
-        // notify("Initialize Joint (PrintCPJ Card) Failed", ERROR);
-        // handleSubmit(xref);
-      })
+      
+      if (processType === POLY) {
+        joint.initializePoly().then((response) => {
+          debugger
+          handleSubmit(xref);
+          notify("Initialize POLY Completed - " + response.data.message, SUCCESS);
+        }).catch(error => {
+          notify(error.toString(), ERROR);
+        })
+      } else {
+
+        joint.initialize().then((response) => {
+          handleSubmit(xref);
+          notify("Initialize Joint (PrintCPJ Card) Completed - " + response.data.status.description, SUCCESS);
+        }).catch(error => {
+          notify(error.toString(), ERROR);
+        })
+      }
     } else if (operation == UPDATE_WELD_PROC_KEY) {
       joint.updateWeldProcedures_DXCS("W");
     }
@@ -286,7 +296,7 @@ const AdminSpeedDial = ({
   }
 
   function getInitializeJoint() {
-    if (cpjStatus === INITIAL_CPJ_ROUTING) {
+    if (cpjStatus === INITIAL_CPJ_ROUTING || processType === POLY) {
       return (
         { icon: <DeviceHub />, name: "Initialize Joint", operation: INIT_JOINT_KEY }
       )

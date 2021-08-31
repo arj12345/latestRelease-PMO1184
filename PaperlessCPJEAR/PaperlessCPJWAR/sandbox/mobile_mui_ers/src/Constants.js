@@ -14,6 +14,10 @@ export const P3 = 'P3'   //P3 Brazed
 export const MECHANICAL = 'Mechanical'
 export const NAVS = 'NAVS'
 
+//Shielding Poly and Lead process types
+export const POLY = 'PLY';
+export const LEAD = 'LEAD';
+
 export const JFP2 = "JFP2"
 export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
 
@@ -88,7 +92,7 @@ const getServer = () => {
     serverURL = 'https://ebdtw-stg.ebnet.gdeb.com'
   }
   else if (SERVERDOMAIN.includes("-dev")) {  //DEV
-    serverURL = 'https://ebdtw-stg.ebnet.gdeb.com'
+    serverURL = 'https://ebdtw-dev.ebnet.gdeb.com'
   }
 
   return serverURL;

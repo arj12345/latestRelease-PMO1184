@@ -10,6 +10,7 @@ import {
 import {
   EBDT_BASE,
   MOBILE_ERS_BASE,
+  POLY,
   INITIAL_CPJ_ROUTING,
   FINAL_CPJ_ROUTING,
   P2,
@@ -276,6 +277,7 @@ class App extends React.Component {
   };
 
   setCurrentCPJRouting = gatherAllDataResponse => {
+
     const overallData = gatherAllDataResponse.overallData
       ? gatherAllDataResponse.overallData
       : null;
@@ -365,7 +367,7 @@ class App extends React.Component {
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
     //based XREF_ID and XREF_SEQ.
-    this.state.sequence && this.state.processType === P2
+    this.state.sequence && (this.state.processType === P2 || this.state.processType === POLY)
       ? this.gatherAllDataService()
       : this.setState({ pplsLoading: false });
   };

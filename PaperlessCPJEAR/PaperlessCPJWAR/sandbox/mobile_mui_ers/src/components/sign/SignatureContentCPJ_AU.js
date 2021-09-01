@@ -377,7 +377,7 @@ export default function SignatureContentCPJ_AU({
   }
 
   const verifyLayerAndWelderCountWebService = welderCount => {
-    const wsURL = `${MOBILE_ERS_BASE}/getCurrentLayer/${xref}/${xrefSequence}/${processType}`;
+    const wsURL = `${MOBILE_ERS_BASE}/getCurrentLayer/${xref}/${xrefSequence}/${processType}/${currentRouting}`;
 
     axios
       .get(wsURL, CREDS_LOCAL)

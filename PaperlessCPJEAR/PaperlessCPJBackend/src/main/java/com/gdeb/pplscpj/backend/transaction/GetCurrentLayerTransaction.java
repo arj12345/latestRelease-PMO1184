@@ -1,5 +1,6 @@
 package com.gdeb.pplscpj.backend.transaction;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.ejb.SessionContext;
@@ -18,16 +19,17 @@ public class GetCurrentLayerTransaction extends Transaction {
 	private final String SIGNATURES_QUERY_P2 = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String OQE_QUERY_P2 = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
 	
-	private final String SIGNATURES_QUERY_PLY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'PLY LAYER' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
-	private final String AUE_PENDING_KICKS_QUERY_PLY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'PLY LAYER' and a.signType = 'K' and a.pending = 'P' and a.kicked is NULL order by a.id desc";
+	private final String SIGNATURES_QUERY_PLY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and (a.routingType = 'PLY LAYER' or a.routingType = 'PLY CHECK') and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
+	private final String AUE_PENDING_KICKS_QUERY_PLY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and (a.routingType = 'PLY LAYER' or a.routingType = 'PLY CHECK') and a.signType = 'K' and a.pending = 'P' and a.kicked is NULL order by a.id desc";
 
 	
 	private String output;
 	private String xrefId;
 	private String xrefSeq;
 	private String processType;
+	private String currentRouting;
 
-	public GetCurrentLayerTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq, String processType) {
+	public GetCurrentLayerTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq, String processType, String currentRouting) {
 		super(em, sc);
 		this.xrefId = xrefId;
 		this.xrefSeq = xrefSeq;
@@ -108,12 +110,63 @@ public class GetCurrentLayerTransaction extends Transaction {
 		// calculated by getting the first or lowest layer number for these Pending
 		// Kicked Signs.
 		if (resultListPendingKicks.size() > 0) {
-			//layer = computePendingKicksLayerPLY(resultListPendingKicks);
+			layer = computePendingKicksLayerPLY(resultListPendingKicks);
 		} else if (resultList.size() > 0) {
-			//layer = computeLayerPLY(resultList);
+			layer = computeLayerPLY(resultList);
 		}
 		
 		return layer;
+	}
+	
+	private String computeLayerPLY(List<RoutingSignature> resultList) {
+		Integer highestLayer = 0;
+
+		for (RoutingSignature result : resultList) {
+
+			BigDecimal layer = result.getSubRoute();
+			Integer layerInt = null;
+			
+			if(layer != null) {
+				layerInt = layer.intValue();
+			}
+			
+			if (layerInt != null && layerInt > highestLayer) {
+				highestLayer = layerInt;
+			}
+		}
+
+		if (currentRouting.equals("PLY LAYER")) {
+			Integer nextLayer = highestLayer + 1;
+
+			return nextLayer.toString();
+		} else if(currentRouting.equals("PLY CHECK")){
+			return highestLayer.toString();
+		}
+		else {
+			return "";
+		}
+	}
+	
+	private String computePendingKicksLayerPLY(List<RoutingSignature> resultListPendingKicks) {
+		Integer lowestLayer = 1000;
+
+		for (RoutingSignature result : resultListPendingKicks) {
+			
+			BigDecimal layer = result.getSubRoute();
+			Integer layerInt = null;
+			
+			if(layer != null) {
+				layerInt = layer.intValue();
+			}
+
+
+			if (layer != null && layerInt < lowestLayer) {
+				lowestLayer = layerInt;
+			}
+
+		}
+
+		return lowestLayer.toString();
 	}
 
 	// Given a list of Pending Kick Sign records for the WELD INT OR FINAL routing

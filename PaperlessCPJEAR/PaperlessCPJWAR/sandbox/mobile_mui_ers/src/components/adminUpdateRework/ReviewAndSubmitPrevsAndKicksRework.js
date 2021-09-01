@@ -259,7 +259,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
         const welderCountOQE = fullListOfRecords[record].oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
         const welderCountValue = welderCountOQE[0].value;
         const allWeldIntOrFinalLayerSignatures = fullListOfRecords.filter(sig => (sig.subRoute === layerNumber));
-        const allGoodSignatures = allWeldIntOrFinalLayerSignatures.filter(sig => (sig.signType === "S" || sig.signType === "P"));
+        // Only want to pull good signatures from current sequence, in case of cut chit > rework > preving from last seq, we dont want to consider those good sigs
+        const allGoodSignatures = allWeldIntOrFinalLayerSignatures.filter(sig => ((sig.signType === "S" || sig.signType === "P") && sig.xrefSeq === xrefSequence));
 
         //if we are trying to prev past already completed or signed layers
         if(allGoodSignatures.length == parseInt(welderCountValue)){

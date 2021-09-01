@@ -171,7 +171,7 @@ class App extends React.Component {
 
   getCurrentLayer = () => {
     const url =
-      "getCurrentLayer/" + this.state.xref + "/" + this.state.sequence + "/" + this.state.processType;
+      "getCurrentLayer/" + this.state.xref + "/" + this.state.sequence + "/" + this.state.processType + "/" + this.state.currentRouting;
 
     this.loadWebServiceCallLayer(url);
   };
@@ -194,7 +194,7 @@ class App extends React.Component {
         //Once response is returned from gatherAllData service, set the current CPJ routing.
         this.setCurrentCPJRouting(response.data.data);
 
-        if (this.state.currentRouting === P2_WELDINT_OR_FINAL || this.state.currentRouting === "PLY LAYER" || this.state.currentRouting === "PLY") {
+        if (this.state.currentRouting === P2_WELDINT_OR_FINAL || this.state.currentRouting === "PLY LAYER" || this.state.currentRouting === "PLY CHECK") {
           this.getCurrentLayer();
         } else {
           // console.log(`Clear(null) Current Weld Layer for routing ${this.state.currentRouting}`);

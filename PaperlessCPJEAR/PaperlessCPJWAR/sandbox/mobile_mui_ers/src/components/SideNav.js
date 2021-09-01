@@ -274,6 +274,40 @@ export default function SideNav(props) {
             </div>);
         }
       }
+      else if((processType === "PLY") ){
+        if (currentRouting === "PLY LAYER" || currentRouting === "PLY CHECK") {
+          return (
+            <div>
+              <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+
+              <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
+
+              <CustomTwoPieceLabelClosedNav title="HULL" info={hull} />
+
+              <CustomTwoPieceLabelClosedNav title="DRAWING / REV" info={drawingRev} />
+
+              <CustomTwoPieceLabelClosedNav title="CURRENT ROUTING" info={currentRouting} />
+
+              <CustomTwoPieceLabelClosedNav title="CURRENT LAYER" info={currentLayer} />
+            </div>);
+        }
+        else {
+          return (
+            <div>
+              <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+
+              <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
+
+              <CustomTwoPieceLabelClosedNav title="HULL" info={hull} />
+
+              <CustomTwoPieceLabelClosedNav title="DRAWING / REV" info={drawingRev} />
+
+              <CustomTwoPieceLabelClosedNav title="CURRENT ROUTING" info={currentRouting} />
+            </div>);
+        }
+      }
       else {
         return (
           <div>

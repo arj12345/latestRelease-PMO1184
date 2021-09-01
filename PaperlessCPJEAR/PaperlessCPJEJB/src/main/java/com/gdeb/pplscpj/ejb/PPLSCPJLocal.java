@@ -48,7 +48,7 @@ public interface PPLSCPJLocal {
 	
 	Response getNextState(String processType, String routingType, String action, String condition);
 	
-	Response getCurrentLayer(String xref, String sequence, String processType);
+	Response getCurrentLayer(String xref, String sequence, String processType, String currentRouting);
 	
 	Response verifyWelderCount(String xref, String sequence, String welderCount, String currentLayer);
 	

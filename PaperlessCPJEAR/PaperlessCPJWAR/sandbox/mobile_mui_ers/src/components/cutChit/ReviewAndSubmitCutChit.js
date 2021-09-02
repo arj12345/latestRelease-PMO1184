@@ -10,7 +10,7 @@ import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
 import CutChitSignService from "./CutChitSignService";
-import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants"
+import { MOBILE_ERS_BASE, CREDS_LOCAL, P2_WELDINT_OR_FINAL } from "../../Constants"
 import axios from "axios";
 
 const useStyles = makeStyles(theme => ({
@@ -74,18 +74,38 @@ const ReviewAndSubmitCutChit = ({
       //Everything was PREVd. OK
       return false;
     } else {
-      debugger
       let invalidConditionFound = false;
 
       let firstOpenFound = false;
       let firstPrevFound = false;
+      let firstWeldIntOrFinalOpenFound = false;
       let lastAction = "";
 
       for (const signature of fullListOfRecords) {
-        debugger
         //console.log(fullListOfRecords)
         //console.log(signature)
         //console.log(signature.routingTypeRaw)
+
+        const routingDisplayName = signature.routingTypeDisplay;
+        // console.log(routingDisplayName)
+
+        //If we are on WELD INT or FINAL routing we need to make sure that if a open on this routing was found then the rest of WELD I/F are open as well.
+        if (routingDisplayName.startsWith(P2_WELDINT_OR_FINAL)) {
+          let nextWeldIFroutingPrev = false;
+          if (isRoutingOpen(routingDisplayName)) {
+            firstWeldIntOrFinalOpenFound = true;
+          } else {
+            nextWeldIFroutingPrev = true;
+          }
+
+          if (firstWeldIntOrFinalOpenFound) {
+            if (nextWeldIFroutingPrev) {
+              invalidConditionFound = true;
+              break;
+            }
+          }
+        }
+
         if (!firstOpenFound && !firstPrevFound) {
           if (isRoutingOpen(signature.routingTypeRaw)) {
             firstOpenFound = true;
@@ -110,7 +130,7 @@ const ReviewAndSubmitCutChit = ({
           invalidConditionFound = true;
           break;
         } else if (firstPrevFound && !firstOpenFound) {
-          if (isRoutingOpen(signature.routingTypeRaw)) {
+          if (isRoutingOpen(routingDisplayName)) {
             firstOpenFound = true;
             lastAction = OPEN;
           } else {
@@ -128,7 +148,7 @@ const ReviewAndSubmitCutChit = ({
     let routingIsPrevd = false;
 
     prevRecords.map((prevRecord, index) => {
-      const prevRoutingType = prevRecord[0].record.routingTypeRaw;
+      const prevRoutingType = prevRecord[0].record.routingTypeDisplay;
 
       if (prevRoutingType === routingType) {
         routingIsPrevd = true;
@@ -226,7 +246,6 @@ const ReviewAndSubmitCutChit = ({
       console.log(prevRecords[prevRecords.length - 1][0])
       //const lastPrev = prevRecords[prevRecords.length - 1][0].record
       getNextRoutingFromPrev()
-      debugger
     }
 
     //const openRouting = getFirstOpenRouting();

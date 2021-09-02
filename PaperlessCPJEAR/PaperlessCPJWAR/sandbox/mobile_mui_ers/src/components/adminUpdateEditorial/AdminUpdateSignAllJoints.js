@@ -1,7 +1,7 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
-import { convertP2Routing2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS } from "../helpers/cpjUtils";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -210,8 +210,8 @@ export default class AdminUpdateSignAllJoints {
       console.log("Step 3 AUE: Set ERS CPJ Status and NextJob")
       console.log("Get Current Routing Function returned value: " + statusNextJob2ERS)
 
-      let cpjStatus = convertP2Routing2ERS(statusNextJob2ERS);
-      let nextJob = convertP2Routing2ERS(statusNextJob2ERS);
+      let cpjStatus = convertRouting2ERS(statusNextJob2ERS);
+      let nextJob = convertRouting2ERS(statusNextJob2ERS);
 
       //Check to see if there are no changes to cpjStatus and NextJob, skip ERS service, cleanup and display notifications
       if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {

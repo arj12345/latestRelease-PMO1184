@@ -1,7 +1,7 @@
 import axios from "axios";
 import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
-import { getDistinctList, convertP2Routing2ERS } from "../helpers/cpjUtils";
+import { getDistinctList, convertRouting2ERS } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 
 const displaySuccessfulResults = response => {
@@ -454,10 +454,10 @@ export default class SignCPJJoint {
                   cpjStatus = "SOLD";
                 }
                 else {
-                  cpjStatus = convertP2Routing2ERS(currentRouting);
+                  cpjStatus = convertRouting2ERS(currentRouting);
                 }
 
-                nextJob = convertP2Routing2ERS(currentRouting)
+                nextJob = convertRouting2ERS(currentRouting)
 
                 if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
                   //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE

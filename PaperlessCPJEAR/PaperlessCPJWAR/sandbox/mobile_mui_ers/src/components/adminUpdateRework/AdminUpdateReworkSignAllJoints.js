@@ -1,7 +1,7 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
-import { convertP2Routing2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS } from "../helpers/cpjUtils";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -212,12 +212,12 @@ export default class AdminUpdateReworkSignAllJoints {
 
     // need to trim off the layer part of the string here so we can convert it accordingly
     if (this.openDisplayRecord.startsWith("WELD INT OR FINAL")) {
-      cpjStatus = convertP2Routing2ERS("WELD INT OR FINAL");
-      nextJob = convertP2Routing2ERS("WELD INT OR FINAL");
+      cpjStatus = convertRouting2ERS("WELD INT OR FINAL");
+      nextJob = convertRouting2ERS("WELD INT OR FINAL");
     }
     else {
-      cpjStatus = convertP2Routing2ERS(this.openDisplayRecord);
-      nextJob = convertP2Routing2ERS(this.openDisplayRecord);
+      cpjStatus = convertRouting2ERS(this.openDisplayRecord);
+      nextJob = convertRouting2ERS(this.openDisplayRecord);
     }
 
 

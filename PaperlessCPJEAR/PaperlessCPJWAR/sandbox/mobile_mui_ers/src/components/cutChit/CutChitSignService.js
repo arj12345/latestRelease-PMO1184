@@ -2,7 +2,7 @@ import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
-import { convertP2Routing2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS } from "../helpers/cpjUtils";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -416,8 +416,8 @@ export default class CutChitSignService {
     const payload = {
       xref: xref,
       seq: updatedSequence,
-      cpj_status: convertP2Routing2ERS(routingFromCC),
-      next_job: convertP2Routing2ERS(refitOrNewRouting)
+      cpj_status: convertRouting2ERS(routingFromCC),
+      next_job: convertRouting2ERS(refitOrNewRouting)
     };
     return axios
       .post(url, payload, CREDS_ERS)

@@ -12,7 +12,7 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import { EBDT_BASE } from "../../Constants";
 import axios from "axios";
-import {convertP2Routing2ERS} from "../helpers/cpjUtils";
+import {convertRouting2ERS} from "../helpers/cpjUtils";
 
 const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
 const USER_SEQ_ENTRY_KEY = "UXEK_SEQ";
@@ -25,8 +25,8 @@ const setNextJob = async (xref, sequence, cpjStatus, nextJob) => {
   const bodyPayLoad = {
     xref: xref,
     seq: sequence,
-    cpj_status: convertP2Routing2ERS(cpjStatus),
-    next_job: convertP2Routing2ERS(nextJob)
+    cpj_status: convertRouting2ERS(cpjStatus),
+    next_job: convertRouting2ERS(nextJob)
   };
 
   const response = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, bodyPayLoad)

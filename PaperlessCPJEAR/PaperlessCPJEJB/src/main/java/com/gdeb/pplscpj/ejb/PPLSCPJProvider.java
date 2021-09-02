@@ -261,8 +261,8 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 
 	@Override
-	public Response getCurrentLayer(String xref, String sequence, String processType) {
-		GetCurrentLayerTransaction transaction = new GetCurrentLayerTransaction(em,sc, xref, sequence, processType);
+	public Response getCurrentLayer(String xref, String sequence, String processType, String currentRouting) {
+		GetCurrentLayerTransaction transaction = new GetCurrentLayerTransaction(em,sc, xref, sequence, processType, currentRouting);
 		
 		return executeTransaction(transaction);
 	}

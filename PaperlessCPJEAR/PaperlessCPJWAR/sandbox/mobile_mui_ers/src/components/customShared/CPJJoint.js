@@ -181,6 +181,119 @@ export default class CPJJoint {
     return printCPJCardResponse;
   }
 
+  async initialize() {
+
+    console.log("***** BEGIN Initializing Joint  *******")
+    console.log(`Next Job ${this.info.nextJob}`)
+
+    //If the nextJob is JFP2, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
+    if (this.info.nextJob === JFP2) {
+
+      const forceCompatiblePayload = {
+        xref: this.xrefId,
+        seq: this.currentXrefSeq,
+        cpj_status: INITIAL_CPJ_ROUTING,
+        next_job: "FIT"
+      };
+
+      const forceJFP2toFITResponse = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload,CREDS_ERS)
+
+      //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
+      if (forceJFP2toFITResponse.data.status.status !== "Success") {
+        throw new Error(forceJFP2toFITResponse.data.description);
+      }
+    }
+
+    const initializeJointPayload = {
+      xrefId: this.xrefId,
+      currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
+      hull: this.hull,
+      jointNo: this.jointNumber,
+      lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
+      lastModifiedUser: this.userID,
+      processType: this.processType,
+      status: "O", //Initial Joint Record inserted should always be Open = "O"
+      currentXrefSeq: this.currentXrefSeq
+    };
+
+    const initJointCPJService = await axios
+      .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload,CREDS_LOCAL).catch(e => {throw new Error(e.response.data.message)});  //Important to catch the correct message from 500 error that will get thrown from service side code.
+      
+    console.log("Step 1: Initialize Joint CPJ Side")
+    console.log(initJointCPJService);
+
+    const cpjStatusAndNextJob = await initJointCPJService.data.data.currentRouting;
+
+    const printCPJCardPayload = {
+      xref: this.xrefId,
+      seq: this.currentXrefSeq,
+      action: "A"
+      //action: "A"   //A action will do All or everything. equivalent of a ERS PrintCPJ card action?
+      // action: "W"  //W action will ONLY update weld procedures
+      // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
+    };
+
+    const printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload)
+    console.log("Step 2: PrintCPJCard DXC Service Completed")
+    console.log(printCPJCardResponse);
+
+    //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
+    if (printCPJCardResponse.data.status.status !== "Success") {
+      throw new Error(printCPJCardResponse.data.status.description);
+    }
+
+    const statusNextJobPayload = {
+      xref: this.xrefId,
+      seq: this.currentXrefSeq,
+      cpj_status: convertP2Routing2ERS(cpjStatusAndNextJob),
+      next_job: convertP2Routing2ERS(cpjStatusAndNextJob)
+    };
+
+    const cpjStatusNextJob = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, statusNextJobPayload,CREDS_ERS)
+
+    console.log(`Step 3:  CPJ Status and Next Job set to ${cpjStatusAndNextJob}`)
+    console.log(cpjStatusNextJob);
+
+    //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
+    if (cpjStatusNextJob.data.status.status !== "Success") {
+      throw new Error(cpjStatusNextJob.data.status.description);
+    }
+
+    return printCPJCardResponse;
+  }
+
+  
+  async initializePoly() {
+    
+    console.log("***** BEGIN Initializing Joint  *******")
+    console.log(`Next Job ${this.info.nextJob}`)
+    
+    const initializeJointPayload = {
+      xrefId: this.xrefId,
+      currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
+      hull: this.hull,
+      jointNo: this.jointNumber,
+      lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
+      lastModifiedUser: this.userID,
+      processType: this.processType,
+      status: "O", //Initial Joint Record inserted should always be Open = "O"
+      currentXrefSeq: this.currentXrefSeq
+    };
+    
+    const initJointCPJService = await axios
+    .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload,CREDS_LOCAL).catch(e => {throw new Error(e.response.data.message)});  //Important to catch the correct message from 500 error that will get thrown from service side code.
+    debugger
+    
+    console.log("Step 1: Initialize Joint CPJ Side")
+    console.log(initJointCPJService);
+    debugger
+
+    // const cpjStatusAndNextJob = await initJointCPJService.data.data.currentRouting;
+
+
+    return initJointCPJService;
+  }
+
   updateWeldProcedures_DXCS(actionString) {
     // console.log(`XREF ${this.xrefId}  Sequence: ${this.currentXrefSeq}`);
 

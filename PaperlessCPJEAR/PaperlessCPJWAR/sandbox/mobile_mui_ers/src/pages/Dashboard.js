@@ -26,7 +26,7 @@ import PrintPDFReport from "../components/pdfReports/PrintPDFReport";
 import HistoryPreviousSequences from "../components/xrefHistory/HistoryPreviousSequences";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
-import { P2, P2_FINAL_NDT, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
+import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
 import notify, { ERROR } from "../components/alerts/notifier";
 
 export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQE }) {
@@ -156,7 +156,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 </Grid>
                 <Grid item xs={9}>
                   <>
-                    {propsData.processType === P2 ? (
+                    {(propsData.processType === P2 || propsData.processType === POLY) ? (
                       <Signatures
                         xref={propsData.xref}
                         xrefSequence={propsData.sequence}
@@ -169,7 +169,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 </Grid>
               </Grid>
               <div ref={infoRef}>
-                {propsData.processType === P2 ? (
+                {(propsData.processType === P2 || propsData.processType === POLY) ? (
                   <InformationCPJ infoPlusCPJ={propsData.extraDetails} />
                 ) : (
                     <Information Info={propsData.Info} />
@@ -263,20 +263,20 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
         {
           !propsData.xrefLoading &&
             propsData.extraDetails &&
-            propsData.processType === P2 ? (
+            (propsData.processType === P2 || propsData.processType === POLY) ? (
               <PrintPDFReport allJSONData={propsData} />
             ) : null}
 
         {!propsData.xrefLoading 
         && propsData.extraDetails 
-        && propsData.processType === P2 ? (
+        && (propsData.processType === P2 || propsData.processType === POLY) ? (
           <HistoryPreviousSequences allJSONData={propsData} />
         ) : null}
 
         {
           !propsData.xrefLoading &&
             propsData.extraDetails &&
-            propsData.processType === P2 ? (
+            (propsData.processType === P2 || propsData.processType === POLY) ? (
               <AdminSpeedDial
                 allJSONData={propsData}
                 xref={propsData.xref}

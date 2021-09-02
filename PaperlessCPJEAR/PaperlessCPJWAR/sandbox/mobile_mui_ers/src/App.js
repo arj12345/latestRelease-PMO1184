@@ -10,6 +10,7 @@ import {
 import {
   EBDT_BASE,
   MOBILE_ERS_BASE,
+  POLY,
   INITIAL_CPJ_ROUTING,
   FINAL_CPJ_ROUTING,
   P2,
@@ -125,24 +126,24 @@ class App extends React.Component {
     this.setState({ cpjSequences: sequences })
   }
 
-  getCPJSequences = (xref) => {
-    const wsURL = MOBILE_ERS_BASE + "/getOverallSeqData/" + xref.toUpperCase();
+  // getCPJSequences = (xref) => {
+  //   const wsURL = MOBILE_ERS_BASE + "/getOverallSeqData/" + xref.toUpperCase();
 
-    axios
-      .get(wsURL, CREDS_LOCAL)
-      .then(response => {
-        //overallCPJSequenceData
-        this.setState({ overallCPJSequenceData: response.data.data })
-        this.createCPJSequenceArray(response.data.data)
-        //this.setState({ cpjSequences: response.data.data });
-        console.log(`cpjSequences Details`)
-        console.log(response)
-      })
-      .catch(function (error) {
-        // notify(error.toString(), ERROR);
-        console.log(error);
-      });
-  }
+  //   axios
+  //     .get(wsURL, CREDS_LOCAL)
+  //     .then(response => {
+  //       //overallCPJSequenceData
+  //       this.setState({ overallCPJSequenceData: response.data.data })
+  //       this.createCPJSequenceArray(response.data.data)
+  //       //this.setState({ cpjSequences: response.data.data });
+  //       console.log(`cpjSequences Details`)
+  //       console.log(response)
+  //     })
+  //     .catch(function (error) {
+  //       // notify(error.toString(), ERROR);
+  //       console.log(error);
+  //     });
+  // }
 
   getCPJSuperUser = () => {
 
@@ -162,30 +163,26 @@ class App extends React.Component {
       });
   };
 
-  gatherAllDataService = () => {
-    const url = "gatherAllData/" + this.state.xref + "/" + this.state.sequence;
-
-    this.loadWebServiceCall(url);
-  };
-
   getCurrentLayer = () => {
     const url =
-      "getCurrentLayer/" + this.state.xref + "/" + this.state.sequence + "/" + this.state.processType;
+      "getCurrentLayer/" + this.state.xref + "/" + this.state.sequence + "/" + this.state.processType + "/" + this.state.currentRouting;
 
     this.loadWebServiceCallLayer(url);
   };
 
-  loadWebServiceCall = webServiceURL => {
+  gatherAllDataService = () => {
     this.setState({ pplsLoading: true });
 
-    const wsURL = `${MOBILE_ERS_BASE}/${webServiceURL}`;
+    const wsURL = `${MOBILE_ERS_BASE}/gatherAllData/${this.state.xref}/${this.state.sequence}`;
 
     axios
-      .get(wsURL, CREDS_LOCAL)
+      .get(wsURL,CREDS_LOCAL)
       .then(response => {
-        // console.log(`Response Data from CPJ ${wsURL} Service`);
-        // console.log(JSON.stringify(response.data));
         this.setState({ ebGatherAllData: response.data.data });
+
+        const commentsCPJ = response.data.data.comments;
+
+        (commentsCPJ) && this.filterComments(this.state.ebGatherAllData , this.state.comments);
 
         //Get CPJ Signatures and set it in state
         this.getSignatures();
@@ -193,7 +190,7 @@ class App extends React.Component {
         //Once response is returned from gatherAllData service, set the current CPJ routing.
         this.setCurrentCPJRouting(response.data.data);
 
-        if (this.state.currentRouting === P2_WELDINT_OR_FINAL || this.state.currentRouting === "PLY LAYER" || this.state.currentRouting === "PLY") {
+        if (this.state.currentRouting === P2_WELDINT_OR_FINAL || this.state.currentRouting === "PLY LAYER" || this.state.currentRouting === "PLY CHECK") {
           this.getCurrentLayer();
         } else {
           // console.log(`Clear(null) Current Weld Layer for routing ${this.state.currentRouting}`);
@@ -276,6 +273,7 @@ class App extends React.Component {
   };
 
   setCurrentCPJRouting = gatherAllDataResponse => {
+
     const overallData = gatherAllDataResponse.overallData
       ? gatherAllDataResponse.overallData
       : null;
@@ -305,20 +303,60 @@ class App extends React.Component {
     }
   };
 
-  filterComments = (jsonComments) => {
-    const filteredComments = []
-    if (this.state.cpjSequences !== null) {
-      if (jsonComments !== null && jsonComments !== undefined) {
-        for (let i = 0; i < jsonComments.length; i++) {
-          const commentSequence = jsonComments[i].sequence
-          if (!this.state.cpjSequences.includes(commentSequence)) {
-            filteredComments.push(jsonComments[i])
+  filterComments = (ebGatherAllData, ersComments) => {
+
+    const filteredCommentsERS = []
+    const cpjComments = ebGatherAllData.comments ? ebGatherAllData.comments : [];
+
+    console.log("Number of CPJ Comments is " + cpjComments.length)
+
+    ersComments.map(ersC => {
+      // console.log(ersC.sequence)
+      // console.log(ersC.comment)
+
+      let duplicateCommentFound = false;
+
+      //loop through the cpjComments and if there are duplicates then don't add them to filtered List
+      cpjComments.map(cpjC => {
+
+        //Regular duplicate check to filter out base on sequence and comment only
+        if (cpjC.xrefSeq === ersC.sequence && cpjC.comments === ersC.comment) {
+          duplicateCommentFound = true;
+          console.log(`Duplicate ERS Comment found, filter out`)
+          console.log(ersC)
+        }
+
+        //Special duplicate cases for Cut Chit Scenarios.  ERS combines process and deficiency into it's own comment.  Need to filter this out also
+        //1A DESIGN ACCESS
+        if (cpjC.commentType === "CC") {
+          if (cpjC.comments === ersC.comment) {
+            duplicateCommentFound = true;
+            console.log(`Duplicate ERS Comment found, filter out`)
+            console.log(ersC)
+          }
+
+          const specialERSCutChitComment = `${cpjC.processCode}${cpjC.deficiencyCode} ${cpjC.processDescription} ${cpjC.deficiencyDescription}`
+          if (ersC.comment === specialERSCutChitComment) {
+
+            duplicateCommentFound = true;
+            console.log(`Duplicate Special ERS Comment found, filter out`)
+            console.log(ersC)
+
           }
         }
+      })
+
+      if (!duplicateCommentFound) {
+        filteredCommentsERS.push(ersC)
       }
+
     }
-    this.setState({ comments: filteredComments })
+
+    )
+
+    this.setState({ comments: filteredCommentsERS })
   }
+
 
   setXREFData = json => {
     // console.log(json)
@@ -347,13 +385,11 @@ class App extends React.Component {
 
     json.Info ? this.setState({ Info: json.Info }) : null;
 
+    //Comments ERS
+    json.comments ? this.setState({ comments: json.comments }) : [];
+
     //Routings
     json.routings ? this.setState({ routings: json.routings }) : null;
-
-    //Comments
-    //json.comments ? this.setState({ comments: json.comments }) : [];
-    //console.log(this.state.cpjSequences)
-    this.filterComments(json.comments)
 
     //Weld Procures
     json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : [];
@@ -365,7 +401,7 @@ class App extends React.Component {
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
     //based XREF_ID and XREF_SEQ.
-    this.state.sequence && this.state.processType === P2
+    this.state.sequence && (this.state.processType === P2 || this.state.processType === POLY)
       ? this.gatherAllDataService()
       : this.setState({ pplsLoading: false });
   };
@@ -497,13 +533,11 @@ class App extends React.Component {
   }
 
   handleSubmit(xref) {
-    this.getCPJSequences(xref);
+    // this.getCPJSequences(xref);
 
     this.getXREFInformation(xref);
 
     this.getXREFExtraDetails(xref);
-
-    //this.fetchMyInfoOQE(xref);
   }
 
   render() {

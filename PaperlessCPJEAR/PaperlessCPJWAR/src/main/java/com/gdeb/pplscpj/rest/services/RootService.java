@@ -40,7 +40,7 @@ public class RootService {
     public static final String INITIALIZE_JOINT = "/initializeJoint";
     public static final String EXECUTE_SIGN = "/executeSign";
     public static final String GET_NEXT_STATE = "/getNextState/{processType}/{routingType}/{action}/{condition}";
-    public static final String GET_CURRENT_LAYER = "/getCurrentLayer/{xref}/{sequence}/{processType}";
+    public static final String GET_CURRENT_LAYER = "/getCurrentLayer/{xref}/{sequence}/{processType}/{currentRouting}";
     public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
     public static final String ADMIN_UPDATE_EDITORIAL = "/adminUpdateEditorial";
     public static final String EXECUTE_CUTCHIT = "/cutChit";
@@ -236,9 +236,9 @@ public class RootService {
 	@GET
 	@Path(GET_CURRENT_LAYER)
 	@Produces("application/json")
-	public Response getCurrentWeldLayer(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
+	public Response getCurrentWeldLayer(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType, @PathParam("currentRouting") String currentRouting){
 		
-		return resource.getCurrentLayer(xref, sequence, processType);
+		return resource.getCurrentLayer(xref, sequence, processType, currentRouting);
 	}
 	
 	@GET

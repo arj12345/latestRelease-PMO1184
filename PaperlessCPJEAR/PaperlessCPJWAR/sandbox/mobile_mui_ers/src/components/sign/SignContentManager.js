@@ -65,7 +65,7 @@ const SignContentManager = ({
 
   //List of all signatures for this xref/seq.  If we find a Pending "P" sign for this routing then we know this is a administrative update
   // Editoral, Rework or Cut Chit scenario.
-  const pendingSign = cpjSignatures && processType === P2 ? findPendingSigns() : null;
+  const pendingSign = cpjSignatures && processType === P2 ? findPendingSigns() : 0;
 
   if (processType === P2 && pendingSign.length > 0) {
     console.log(
@@ -111,7 +111,7 @@ const SignContentManager = ({
   }
 
   const content =
-    processType === "P2" ? (
+    (processType === "P2" || processType === "PLY") ? (
       pendingSign.length > 0 ? (
         <SignatureContentCPJ_AU
           oqeData={oqeData}

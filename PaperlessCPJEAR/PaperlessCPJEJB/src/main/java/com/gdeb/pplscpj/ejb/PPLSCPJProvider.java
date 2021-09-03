@@ -140,10 +140,10 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}	
 	
 	@Override
-	public Response gatherAllData(String xref, String sequence) {
+	public Response gatherAllData(String xref, String sequence, String processType) {
 		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling gatherAllData");
 		
-		GatherAllDataTransaction transaction = new GatherAllDataTransaction(em,sc, xref, sequence);
+		GatherAllDataTransaction transaction = new GatherAllDataTransaction(em,sc, xref, sequence, processType);
 		
 		return executeTransaction(transaction);
 	}	

@@ -40,7 +40,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 	private String output;
 	private static final String CUT_CHIT = "CutChit";
 
-	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A where a.process_type = :arg1";
+	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A where a.id.processType = :arg1";
 	private final String GET_OVERALL_DATA_QUERY = "SELECT A FROM OverallData A where a.xrefId = :arg1";
 
 	public ExecuteCutChitTransaction(EntityManager em, SessionContext sc, byte[] content) {

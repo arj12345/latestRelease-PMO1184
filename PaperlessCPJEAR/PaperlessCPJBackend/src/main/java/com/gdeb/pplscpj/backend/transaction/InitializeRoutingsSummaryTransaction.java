@@ -20,7 +20,7 @@ public class InitializeRoutingsSummaryTransaction extends Transaction {
 	private String processType;
 	private String output;
 
-	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A";
+	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A";
 
 	public InitializeRoutingsSummaryTransaction(EntityManager em, SessionContext sc, String xref, String sequence, String processType) {
 		super(em, sc);

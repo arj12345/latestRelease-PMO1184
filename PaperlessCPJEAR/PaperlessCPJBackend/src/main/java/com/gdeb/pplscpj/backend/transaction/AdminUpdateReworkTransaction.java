@@ -531,7 +531,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			List<SignatureWithOqesAndFillersJson> signsWithOQEsFillersList = Lists.newArrayList();
 			
 			Query query = em.createQuery(
-					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type and a.kicked = null order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and a.kicked = null order by b.routingOrder, a.subRoute, a.changeNumber, a.dateTime");
 	
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
@@ -590,13 +590,13 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			}
 			
 			Query query = em.createQuery(
-					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type and a.kicked = null order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and a.kicked = null order by b.routingOrder, a.subRoute, a.changeNumber, a.dateTime");
 	
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
 			
 			Query queryPrev = em.createQuery(
-					"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type and a.kicked = null and a.signType != 'K' order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and a.kicked = null and a.signType != 'K' order by b.routingOrder, a.subRoute, a.changeNumber, a.dateTime");
 	
 			queryPrev.setParameter("arg1", xrefId);
 			queryPrev.setParameter("arg2", pastSeq);
@@ -618,7 +618,7 @@ public class AdminUpdateReworkTransaction extends Transaction{
 				BigDecimal routingNumber = null;
 				
 				Query routingNumberQuery = em.createQuery(
-						"Select a.sequence from RoutingsDB a where a.routing_type = :arg1 and a.process_type = :arg2");
+						"Select a.sequence from Routing a where a.id.routingType = :arg1 and a.id.processType = :arg2");
 		
 				routingNumberQuery.setParameter("arg1", routingType);
 				routingNumberQuery.setParameter("arg2", processType);

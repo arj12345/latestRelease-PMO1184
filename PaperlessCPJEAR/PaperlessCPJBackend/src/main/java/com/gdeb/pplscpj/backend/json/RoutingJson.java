@@ -1,11 +1,9 @@
 package com.gdeb.pplscpj.backend.json;
 
-import com.gdeb.pplscpj.db.model.Routing;
-import com.gdeb.pplscpj.db.model.RoutingPK;
-import com.gdeb.pplscpj.db.model.RoutingsDB;
 import java.math.BigDecimal;
 
-import javax.persistence.Column;
+import com.gdeb.pplscpj.db.model.Routing;
+import com.gdeb.pplscpj.db.model.RoutingPK;
 
 public class RoutingJson {
 	

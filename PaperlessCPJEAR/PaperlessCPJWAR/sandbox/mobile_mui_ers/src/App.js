@@ -164,7 +164,7 @@ class App extends React.Component {
   };
 
   gatherAllDataService = () => {
-    const url = "gatherAllData/" + this.state.xref + "/" + this.state.sequence;
+    const url = "gatherAllData/" + this.state.xref + "/" + this.state.sequence + "/" + this.state.processType;
 
     this.loadWebServiceCall(url);
   };

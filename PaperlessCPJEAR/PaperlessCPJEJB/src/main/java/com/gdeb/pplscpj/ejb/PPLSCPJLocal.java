@@ -28,7 +28,7 @@ public interface PPLSCPJLocal {
 	
 	Response getOverallDataForXref(String xref);
 	
-	Response gatherAllData(String xref, String sequence);
+	Response gatherAllData(String xref, String sequence, String processType);
 	
 	Response getOqe(String processType, String routing);
 	

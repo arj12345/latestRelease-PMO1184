@@ -11,12 +11,11 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.RoutingJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Routing;
-import com.gdeb.pplscpj.db.model.RoutingsDB;
 
 
 public class GetRoutingsTransactions extends Transaction{
 	
-	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A";
+	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A";
 	private String output;
 		
 	public GetRoutingsTransactions(EntityManager em, SessionContext sc) {

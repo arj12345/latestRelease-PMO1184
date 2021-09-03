@@ -43,8 +43,8 @@ public class InsertRoutingTransaction extends Transaction {
 
 	}
 
-//    private void validateRecord(RoutingsDB record) {
-//    	RoutingsDB existingRecord = em.find(RoutingsDB.class, record.getRouting_type());
+//    private void validateRecord(Routing record) {
+//    	Routing existingRecord = em.find(Routing.class, record.getId().getRoutingType());
 //	if (existingRecord == null) {
 //	    throw new BadRequestException("The record you are trying to modify does not exist.");
 //	}

@@ -31,7 +31,7 @@ public class InitializeJointTransaction extends Transaction {
 	private String hull;
 	private String processType;
 
-	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A where a.process_type = :arg1";
+	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A where a.id.processType = :arg1";
 	private final String STATE_TRANSITION_QUERY = "SELECT A FROM StateTransition A";
 
 	// This query will check for a existing overall data record for the given XREF

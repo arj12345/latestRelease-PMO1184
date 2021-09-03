@@ -16,6 +16,7 @@ import com.gdeb.pplscpj.backend.json.RoutingsSummaryJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.OverallData;
+import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 
@@ -40,7 +41,7 @@ public class GatherAllDataTransaction extends Transaction{
 		Query overallDataQuery = em.createQuery("Select a from OverallData a where a.xrefId = :arg1");
 		Query routingsSummaryQuery = em.createQuery("Select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 order by a.displayOrder ASC");
 		Query signatureQuery = em.createQuery("Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 order by a.dateTime");
-		Query routingTableQuery = em.createQuery("Select a from Routings a where a.id.processType = :arg1 order by a.displayOrder ASC");
+		Query routingTableQuery = em.createQuery("Select a from Routing a where a.id.processType = :arg1 order by a.routingOrder ASC");
 		
 		commentQuery.setParameter("arg1", xrefId);
 		overallDataQuery.setParameter("arg1", xrefId);
@@ -48,13 +49,32 @@ public class GatherAllDataTransaction extends Transaction{
 		routingsSummaryQuery.setParameter("arg2", xrefSeq);
 		signatureQuery.setParameter("arg1", xrefId);
 		signatureQuery.setParameter("arg2", xrefSeq);
+		routingTableQuery.setParameter("arg1", processType);
 		
 		List<Comment> commentResultList = commentQuery.getResultList();
 		List<OverallData> overallDataResultList = overallDataQuery.getResultList();
-		List<RoutingsSummary> routingsSummaryesultList = routingsSummaryQuery.getResultList();
+		List<RoutingsSummary> routingsSummaryResultList = routingsSummaryQuery.getResultList();
 		List<RoutingSignature> signatureResultList = signatureQuery.getResultList();
+		List<Routing> routingResultList = routingTableQuery.getResultList();
 		
-		GatherAllDataJson converted = convert(commentResultList,overallDataResultList,routingsSummaryesultList,signatureResultList);
+		List<String> routingsToFilterOutOfSummary = new ArrayList<>(); //filterRoutingsFromSummary(routingResultList)
+		List<RoutingsSummary> routingsToRemove = new ArrayList<>();
+		
+		for(Routing routing : routingResultList) {
+			if(routing.getRoutingOrderSecondary() != null && routing.getRoutingOrderSecondary().intValue() != 1) {
+				routingsToFilterOutOfSummary.add(routing.getId().getRoutingType());
+			}
+		}
+
+		for(RoutingsSummary routingSummaryRecord : routingsSummaryResultList) {
+			if(routingsToFilterOutOfSummary.contains(routingSummaryRecord.getId().getRoutingType())) {
+				routingsToRemove.add(routingSummaryRecord);
+			}
+		}
+		
+		routingsSummaryResultList.removeAll(routingsToRemove);
+		
+		GatherAllDataJson converted = convert(commentResultList,overallDataResultList,routingsSummaryResultList,signatureResultList);
 		SimpleResponse response = createResponse(converted);
 		setOutput(response);
 		

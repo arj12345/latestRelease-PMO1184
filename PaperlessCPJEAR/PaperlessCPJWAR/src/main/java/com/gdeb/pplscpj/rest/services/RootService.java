@@ -30,7 +30,7 @@ public class RootService {
 	public static final String GET_CURRENT_ROUTING = "/getCurrentRouting/{xref}/{sequence}";
     public static final String GET_COMMENTS = "/getComments/{xref}";
     public static final String GET_OVERALL_DATA = "/getOverallData/{xref}";
-    public static final String GATHER_ALL_DATA = "/gatherAllData/{xref}/{sequence}";
+    public static final String GATHER_ALL_DATA = "/gatherAllData/{xref}/{sequence}/{processType}";
     public static final String GET_OQE = "/getOqe/{processType}/{routing}";
     public static final String INSERT_ROUTING = "/addRouting";
     public static final String INSERT_COMMENT = "/addComment/{xref}";
@@ -206,8 +206,8 @@ public class RootService {
 	@GET
 	@Path(GATHER_ALL_DATA)
 	@Produces("application/json")
-	public Response gatherAllData(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
-		return resource.gatherAllData(xref, sequence);
+	public Response gatherAllData(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
+		return resource.gatherAllData(xref, sequence, processType);
 	}
 	
 	@GET

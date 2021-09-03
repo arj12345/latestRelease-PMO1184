@@ -74,7 +74,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			BigDecimal routingNumber = null;
 			
 			Query routingNumberQuery = em.createQuery(
-					"Select a.sequence from RoutingsDB a where a.routing_type = :arg1 and a.process_type = :arg2");
+					"Select a.routingOrder from Routing a where a.id.routingType = :arg1 and a.id.processType = :arg2");
 	
 			routingNumberQuery.setParameter("arg1", routingType);
 			routingNumberQuery.setParameter("arg2", processType);

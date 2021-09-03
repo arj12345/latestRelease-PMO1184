@@ -24,11 +24,13 @@ public class GatherAllDataTransaction extends Transaction{
 	private String output;
     private String xrefId;
     private String xrefSeq;
+    private String processType;
 	
-	public GatherAllDataTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq) {
+	public GatherAllDataTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq, String processType) {
 		super(em, sc);
 		this.xrefId = xrefId;
 		this.xrefSeq = xrefSeq;
+		this.processType = processType;
 	}
 
 	@Override
@@ -38,6 +40,7 @@ public class GatherAllDataTransaction extends Transaction{
 		Query overallDataQuery = em.createQuery("Select a from OverallData a where a.xrefId = :arg1");
 		Query routingsSummaryQuery = em.createQuery("Select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 order by a.displayOrder ASC");
 		Query signatureQuery = em.createQuery("Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 order by a.dateTime");
+		Query routingTableQuery = em.createQuery("Select a from Routings a where a.id.processType = :arg1 order by a.displayOrder ASC");
 		
 		commentQuery.setParameter("arg1", xrefId);
 		overallDataQuery.setParameter("arg1", xrefId);

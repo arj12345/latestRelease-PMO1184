@@ -5,7 +5,7 @@ import javax.persistence.EntityManager;
 import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
-import com.gdeb.pplscpj.db.model.RoutingsDB;
+import com.gdeb.pplscpj.db.model.Routing;
 import com.google.gson.JsonElement;
 
 public class InsertRoutingTransaction extends Transaction {
@@ -28,7 +28,7 @@ public class InsertRoutingTransaction extends Transaction {
 			// Convert from byte[] to JSON object thru the used of GSON..
 			json = gson.fromJson(new String(body), JsonElement.class);
 			// Covert JSON object to JPA
-			RoutingsDB record = Chason.convert(em, RoutingsDB.class, json);
+			Routing record = Chason.convert(em, Routing.class, json);
 
 			em.persist(record);
 			em.flush();

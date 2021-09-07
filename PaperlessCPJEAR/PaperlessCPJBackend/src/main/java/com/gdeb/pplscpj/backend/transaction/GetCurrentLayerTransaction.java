@@ -34,7 +34,7 @@ public class GetCurrentLayerTransaction extends Transaction {
 		this.xrefId = xrefId;
 		this.xrefSeq = xrefSeq;
 		this.processType = processType;
-
+		this.currentRouting = currentRouting;
 	}
 
 	@Override

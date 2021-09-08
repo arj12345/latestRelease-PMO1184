@@ -14,7 +14,7 @@ import axios from "axios";
 import React from "react";
 import SignatureRadioButtons from "./SignatureRadioButtons";
 import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
-import SignCPJJoint from "./SignCPJJoint";
+import SignPolyLeadJoint from "./SignPolyLeadJoint";
 import SignDropDownInput from "./SignDropDownInput";
 import SignFillers from "./SignFillers";
 import Radio from "@material-ui/core/Radio";
@@ -688,7 +688,7 @@ export default function SignatureContentPolyLead({
       setSuperuserStop(true)
     }
 
-    const joint = new SignCPJJoint(
+    const joint = new SignPolyLeadJoint(
       xref,
       xrefSequence,
       signatureType,
@@ -809,7 +809,7 @@ const executeKickSign = condition => {
   //Check if the user left the comments field blank generate error message if true
   emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")
 
-  const joint = new SignCPJJoint(
+  const joint = new SignPolyLeadJoint(
     xref,
     xrefSequence,
     signatureType,

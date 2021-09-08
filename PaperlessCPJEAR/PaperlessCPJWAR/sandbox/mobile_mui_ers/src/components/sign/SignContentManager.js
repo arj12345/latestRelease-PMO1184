@@ -3,6 +3,7 @@ import ResignSignatureAlert from "./ResignSignatureAlert";
 import SignatureContent from "./SignatureContent";
 import SignatureContentCPJ from "./SignatureContentCPJ";
 import SignatureContentCPJ_AU from "./SignatureContentCPJ_AU";
+import SignatureContentPolyLead from "./SignatureContentPolyLead";
 import { P2 } from "../../Constants";
 import {
   Box,
@@ -111,7 +112,7 @@ const SignContentManager = ({
   }
 
   const content =
-    (processType === "P2" || processType === "PLY") ? (
+    (processType === "P2") ? (
       pendingSign.length > 0 ? (
         <SignatureContentCPJ_AU
           oqeData={oqeData}
@@ -168,6 +169,33 @@ const SignContentManager = ({
             workOrder={workOrder}
           />
         )
+    ) : (processType === "PLY") ? (
+      <SignatureContentPolyLead
+        oqeData={oqeData}
+        userInfo={userInfo}
+        ebGatherAllData={ebGatherAllData}
+        cpjSignatures={cpjSignatures}
+        xref={xref}
+        xrefSequence={xrefSequence}
+        processType={processType}
+        hull={hull}
+        jointNumber={jointNumber}
+        drawingRev={drawingRev}
+        handleSubmit={handleSubmit}
+        nextJob={nextJob}
+        openCloseSignDrawer={openCloseSignDrawer}
+        currentLayer={currentLayer}
+        Info={Info}
+        infoCPJDetails={infoCPJDetails}
+        weldProcedures={weldProcedures}
+        isJointButtWeld={isJointButtWeld}
+        isCPJSuperUser={isCPJSuperUser}
+        dxcNextJob={dxcNextJob}
+        dxcCPJStatus={dxcCPJStatus}
+        foremanCode={foremanCode}
+        leadTrade={leadTrade}
+        workOrder={workOrder}
+      />
     ) : (
       !oqeLoading
         ? (

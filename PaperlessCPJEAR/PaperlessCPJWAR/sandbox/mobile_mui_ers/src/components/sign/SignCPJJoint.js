@@ -278,9 +278,6 @@ export default class SignCPJJoint {
         enteredDrawingRev = data.value.trim();
       }
     }
-    for (let j = 0; j < this.cpjFillerData.length; j++) {
-
-    }
 
     if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
       validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, true, undefined, this.errorMessages)

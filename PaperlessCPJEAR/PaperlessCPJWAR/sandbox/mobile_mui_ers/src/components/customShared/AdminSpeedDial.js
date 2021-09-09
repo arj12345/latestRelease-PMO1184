@@ -12,6 +12,7 @@ import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CPJJoint from "./CPJJoint";
+import PolyXREF from "./PolyXREF";
 import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
 
 const INIT_JOINT_KEY = "IJK";
@@ -71,7 +72,19 @@ const AdminSpeedDial = ({
   dxcNextJob,
   dxcCPJStatus
 }) => {
+
   const joint = new CPJJoint(
+    xref,
+    xrefSequence,
+    processType,
+    hull,
+    jointNumber,
+    userInfo,
+    handleSubmit,
+    info
+  );
+
+  const polyRecord = new PolyXREF(
     xref,
     xrefSequence,
     processType,
@@ -111,7 +124,7 @@ const AdminSpeedDial = ({
     else if (operation == INIT_JOINT_KEY) {
       
       if (processType === POLY) {
-        joint.initializePoly().then((response) => {
+        polyRecord.initialize().then((response) => {
           debugger
           handleSubmit(xref);
           notify("Initialize POLY Completed - " + response.data.message, SUCCESS);

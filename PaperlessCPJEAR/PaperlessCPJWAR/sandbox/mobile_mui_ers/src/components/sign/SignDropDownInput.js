@@ -99,7 +99,7 @@ export default function SignDropDownInput({
   if (id === "LOCATION") {
     const ebLocation = checkForFitLocation(infoCPJDetails.leadTrade)
     if (ebLocation) {
-      debugger
+      
       modifiableDropDownList = modifiableDropDownList.replace(",NNS", "")
     }
 

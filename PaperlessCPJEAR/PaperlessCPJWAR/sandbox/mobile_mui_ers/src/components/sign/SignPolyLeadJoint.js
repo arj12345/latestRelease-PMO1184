@@ -3,6 +3,7 @@ import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, C
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertRouting2ERS } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
+import getURLAndPayload from "../helpers/GetURLAndPayload"
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -194,34 +195,34 @@ export default class SignPolyLeadJoint {
               // }
               //else {
 
-                let cpjStatus
-                let nextJob
+              let cpjStatus
+              let nextJob
 
-                if (currentRouting === "COMPLETE") {
-                  cpjStatus = "SOLD";
-                }
-                else {
-                  cpjStatus = convertRouting2ERS(currentRouting);
-                }
+              if (currentRouting === "COMPLETE") {
+                cpjStatus = "SOLD";
+              }
+              else {
+                cpjStatus = convertRouting2ERS(currentRouting);
+              }
 
-                nextJob = convertRouting2ERS(currentRouting)
+              nextJob = convertRouting2ERS(currentRouting)
 
-                if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
-                  //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
-                  console.log("SKIPPED THE SERVICE CALL")
-                  this.openCloseSignDrawer();
-                  this.handleSubmit(this.xrefId);
-                  notify("Success", SUCCESS, 100000);
-                }
-                else {
-                  this.statusNextJob_DXCS(
-                    this.xrefId,
-                    this.xrefSeq,
-                    cpjStatus,
-                    nextJob
-                  );
-                  displaySuccessfulResults(response);
-                }
+              if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
+                //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
+                console.log("SKIPPED THE SERVICE CALL")
+                this.openCloseSignDrawer();
+                this.handleSubmit(this.xrefId);
+                notify("Success", SUCCESS, 100000);
+              }
+              else {
+                this.statusNextJob_DXCS(
+                  this.xrefId,
+                  this.xrefSeq,
+                  cpjStatus,
+                  nextJob
+                );
+                displaySuccessfulResults(response);
+              }
               //}
             })
           }
@@ -239,7 +240,8 @@ export default class SignPolyLeadJoint {
   }
 
   statusNextJob_DXCS(xref, sequence, cpjStatus, nextJob) {
-    const url = EBDT_BASE + "/rest/cpj/routing";
+    const urlAndPayload = getURLAndPayload(this.processType, xref, sequence, cpjStatus, nextJob)
+    const url = urlAndPayload.url;
 
     // let cpjStatus = currentRouting;
 
@@ -251,12 +253,7 @@ export default class SignPolyLeadJoint {
     //   cpjStatus = "SOLD";
     // }
 
-    const payload = {
-      xref: xref,
-      seq: sequence,
-      cpj_status: cpjStatus,
-      next_job: nextJob
-    };
+    const payload = urlAndPayload.payload;
 
     return axios
       .post(url, payload, CREDS_ERS)

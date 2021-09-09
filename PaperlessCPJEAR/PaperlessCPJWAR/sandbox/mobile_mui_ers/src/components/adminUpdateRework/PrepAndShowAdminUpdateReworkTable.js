@@ -202,7 +202,7 @@ const weldIntOrFinalCorrupted = (signature, signaturesMap) =>{
     const welderCountOQE = signature.oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
     const welderCountValue = welderCountOQE[0].value;
 
-    // debugger
+    // 
     
     const signatuerLayerNumber = s.subRoute;  //Layer Number
     const signatureChangeNumber = s.changeNumber;  //Change Number

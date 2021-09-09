@@ -194,7 +194,7 @@ function parseSignatures(cpjSignatures, sequence) {
             const adminSignType = rawSignatures.adminSignType
             const sigBadge = rawSignatures.badge
             const changeNumber = rawSignatures.changeNumber
-            // debugger
+            // 
             let comments = rawSignatures.comments
             if (comments === null || comments === undefined) {
                 comments = ""

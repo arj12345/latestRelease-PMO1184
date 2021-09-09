@@ -1,7 +1,8 @@
 import axios from "axios";
 import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import {convertRouting2ERS} from "../helpers/cpjUtils";
+import { convertRouting2ERS } from "../helpers/cpjUtils";
+import getURLAndPayload from "../helpers/GetURLAndPayload"
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -45,7 +46,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getCurrentRouting/${this.xrefId}/${this.currentXrefSeq}`;
 
     return axios
-      .get(url,CREDS_LOCAL)
+      .get(url, CREDS_LOCAL)
       .then(response => {
         displaySuccessfulResults(response);
       })
@@ -60,7 +61,7 @@ export default class CPJJoint {
     // console.log(`Calling ${url}`);
 
     return axios
-      .get(url,CREDS_LOCAL)
+      .get(url, CREDS_LOCAL)
       .then(response => {
         displaySuccessfulResults(response);
 
@@ -91,7 +92,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getOverallData/${this.xrefId}`;
 
     return axios
-      .get(url,CREDS_LOCAL)
+      .get(url, CREDS_LOCAL)
       .then(response => {
         displaySuccessfulResults(response);
       })
@@ -115,7 +116,7 @@ export default class CPJJoint {
         next_job: "FIT"
       };
 
-      const forceJFP2toFITResponse = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload,CREDS_ERS)
+      const forceJFP2toFITResponse = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload, CREDS_ERS)
 
       //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
       if (forceJFP2toFITResponse.data.status.status !== "Success") {
@@ -136,8 +137,8 @@ export default class CPJJoint {
     };
 
     const initJointCPJService = await axios
-      .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload,CREDS_LOCAL).catch(e => {throw new Error(e.response.data.message)});  //Important to catch the correct message from 500 error that will get thrown from service side code.
-      
+      .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload, CREDS_LOCAL).catch(e => { throw new Error(e.response.data.message) });  //Important to catch the correct message from 500 error that will get thrown from service side code.
+
     console.log("Step 1: Initialize Joint CPJ Side")
     console.log(initJointCPJService);
 
@@ -161,14 +162,11 @@ export default class CPJJoint {
       throw new Error(printCPJCardResponse.data.status.description);
     }
 
-    const statusNextJobPayload = {
-      xref: this.xrefId,
-      seq: this.currentXrefSeq,
-      cpj_status: convertRouting2ERS(cpjStatusAndNextJob),
-      next_job: convertRouting2ERS(cpjStatusAndNextJob)
-    };
+    const urlAndPayload = getURLAndPayload(this.processType, this.xref, this.currentXrefSeq, convertRouting2ERS(cpjStatusAndNextJob), convertRouting2ERS(cpjStatusAndNextJob))
+    const url = urlAndPayload.url
+    const statusNextJobPayload = urlAndPayload.payload;
 
-    const cpjStatusNextJob = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, statusNextJobPayload,CREDS_ERS)
+    const cpjStatusNextJob = await axios.post(url, statusNextJobPayload, CREDS_ERS)
 
     console.log(`Step 3:  CPJ Status and Next Job set to ${cpjStatusAndNextJob}`)
     console.log(cpjStatusNextJob);
@@ -196,7 +194,7 @@ export default class CPJJoint {
     };
 
     return axios
-      .put(url, payload,CREDS_ERS)
+      .put(url, payload, CREDS_ERS)
       .then(res => {
         this.showResults(res);
         const responseStatus = res.data.status.status;
@@ -219,7 +217,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getSignatures/${this.xrefId}`;
 
     return axios
-      .get(url,CREDS_LOCAL)
+      .get(url, CREDS_LOCAL)
       .then(response => {
         displaySuccessfulResults(response);
         setAllCPJSignatures(response.data.data);
@@ -233,7 +231,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getRoutingsSummary/${this.xrefId}`;
 
     return axios
-      .get(url,CREDS_LOCAL)
+      .get(url, CREDS_LOCAL)
       .then(response => {
         displaySuccessfulResults(response);
         setAllCPJRoutingsSummary(response.data.data);
@@ -297,7 +295,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${updatedSequence}`;
 
     axios
-      .get(url,CREDS_ERS)
+      .get(url, CREDS_ERS)
       .then(response => {
         // console.log(`ERS Information for sequence ${updatedSequence}`);
         // console.log(response.data);
@@ -328,7 +326,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/rest/ersso/info/${xref}?seq=${updatedSequence}`;
 
     axios
-      .get(url,CREDS_ERS)
+      .get(url, CREDS_ERS)
       .then(response => {
         // console.log(`ERS Information for sequence ${updatedSequence}`);
         // console.log(response.data);
@@ -384,7 +382,7 @@ export default class CPJJoint {
     // const url = `${EBDT_BASE}/rest/ersso/info/${this.xrefId}?seq=999`;  //Use this to test a failure
 
     return axios
-      .get(url,CREDS_ERS)
+      .get(url, CREDS_ERS)
       .then(response => {
         // this.showResults(response);
 
@@ -425,7 +423,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/rest/ersso/weldprocedure/${this.xrefId}?seq=${updatedSequence}`;
 
     return axios
-      .get(url,CREDS_ERS)
+      .get(url, CREDS_ERS)
       .then(response => {
         const responseStatus = response.statusText; //If this DXC Service returns status "OK" then it means success.
 
@@ -464,7 +462,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/Mobile_ERS/rest/getSignatures/${this.xrefId}/${updatedSequence}`;
 
     return axios
-      .get(url,CREDS_LOCAL)
+      .get(url, CREDS_LOCAL)
       .then(response => {
         setCPJSignaturesBySeq
           ? setCPJSignaturesBySeq(response.data.data)
@@ -486,7 +484,7 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}/Mobile_ERS/rest/getRoutingsSummary/${this.xrefId}/${updatedSequence}`;
 
     return axios
-      .get(url,CREDS_LOCAL)
+      .get(url, CREDS_LOCAL)
       .then(response => {
         setRoutingSummaryRecords
           ? setRoutingSummaryRecords(response.data.data)

@@ -44,7 +44,7 @@ export default class PolyXREF {
     
     const initPolyService = await axios
     .post(`${MOBILE_ERS_BASE}/initializeJoint`, payload, CREDS_LOCAL).catch(e => {throw new Error(e.response.data.message)});  //Important to catch the correct message from 500 error that will get thrown from service side code.
-    debugger
+    
     
     console.log("Step 1: Initialize Poly Paperless endpoint completed")
     console.log(initPolyService);

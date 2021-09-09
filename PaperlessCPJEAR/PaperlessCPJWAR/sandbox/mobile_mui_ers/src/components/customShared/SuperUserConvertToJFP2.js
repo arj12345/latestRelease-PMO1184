@@ -6,11 +6,20 @@ import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
-import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
+import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE, CREDS_ERS, CREDS_LOCAL, P2, POLY } from "../../Constants";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
 
 function setNextJobAndCPJStatus(xref, sequence, processType) {
     const axios = require("axios");
+
+    //Equivalent of JFP2 NEXT_JOB field for a poly record should be NONWELD 
+    let nextJob
+    if(processType === P2){
+        nextJob = JFP2
+    }
+    else if( processType === POLY){
+        nextJob = "NONWELD"
+    }
 
     const urlAndPayload = getURLAndPayload(processType, xref, sequence, INITIAL_CPJ_ROUTING, JFP2)
     const url = urlAndPayload.url

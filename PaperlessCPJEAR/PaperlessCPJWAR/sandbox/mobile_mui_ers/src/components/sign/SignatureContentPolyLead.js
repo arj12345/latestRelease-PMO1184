@@ -29,12 +29,11 @@ import CustomButton from "../customShared/CustomButton";
 import {
   EBDT_BASE,
   MOBILE_ERS_BASE,
-  P2_FIT_FRAME_COMP_LVL_CLOCK_OQE,
   CREDS_LOCAL,
   CREDS_ERS,
 } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
-import { hideOQEs, passSpecialCaseCheck, checkForUnderWeldedKickReasons } from "../helpers/cpjOQEValidator";
+import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../helpers/cpjServices";
 
 const theme = createMuiTheme({});
@@ -146,8 +145,6 @@ export default function SignatureContentPolyLead({
   currentLayer,
   Info,
   infoCPJDetails,
-  weldProcedures,
-  isJointButtWeld,
   isCPJSuperUser,
   dxcNextJob,
   dxcCPJStatus,
@@ -171,16 +168,9 @@ export default function SignatureContentPolyLead({
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
 
-  const [hideOQEsList, setHideOQEsList] = React.useState(
-    isJointButtWeld
-      ? []
-      : ["INSERT_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
-  ); // Currently do not know what we will be hiding for Poly/Lead P2REMOVE?
+  const [hideOQEsList, setHideOQEsList] = React.useState([]);
 
-  //P2REMOVE?
-  //Added to handle special scenarios where oqe needs to hide or show based on user OQE selections.  e.g. P2 FIT routing where user selects SHIP or SHOP WELD.  Need to hide or show FRAME, CLOCK LOCATION TextField
-  //By Default we hide it initially until user selects SHIP JOINT
-  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE]);
+  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([]);
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
@@ -317,9 +307,8 @@ export default function SignatureContentPolyLead({
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(oqe.oqe)) &&
-                  ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
-                    isJointButtWeld) ? (
+                !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+                  (!hideOQEsList.includes(oqe.oqe)) ? (
                     <Grid key={index} item xs={12}>
                       {oqeFieldMap(oqe, index)}
                     </Grid>
@@ -591,7 +580,6 @@ export default function SignatureContentPolyLead({
 
   const executeRegularSign = () => {
     const cpjSignOQEData = [];
-    const cpjSignFillerData = [];
 
     let specialCondition = "NONE";
     let signDetails = "Regular"
@@ -601,13 +589,11 @@ export default function SignatureContentPolyLead({
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
 
-      //P2REMOVE?   the butt weld logic
       if (
-        !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(name)) &&
-        ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
+        !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+        (!hideOQEsList.includes(name))
       ) {
         let value = "";
-        let fillersCollection = [];
 
         //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
         if (oqe.displayType === "BOOLEAN") {
@@ -703,12 +689,9 @@ export default function SignatureContentPolyLead({
       userInfo,
       isCPJSuperUser,
       cpjSignOQEData,
-      cpjSignFillerData,
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,
-      isJointButtWeld,
-      weldProcedures,
       errorMessages,
       warningMessages,
       setSuperuserStop,
@@ -735,7 +718,6 @@ export default function SignatureContentPolyLead({
 
 const executeKickSign = condition => {
   const cpjSignOQEData = [];
-  const cpjSignFillerData = [];
   let specialCondition = condition ? condition : "NONE";
   let signDetails = "Regular"
 
@@ -744,7 +726,6 @@ const executeKickSign = condition => {
 
     if (name.startsWith("KICKREASON")) {
       let value = "";
-      let fillersCollection = [];
 
       //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
       if (oqe.displayType === "BOOLEAN") {
@@ -824,12 +805,9 @@ const executeKickSign = condition => {
     userInfo,
     isCPJSuperUser,
     cpjSignOQEData,
-    cpjSignFillerData,
     [], //Regular Sign, pass in empty array of admin update prevs/kicks
     handleSubmit,
     openCloseSignDrawer,
-    isJointButtWeld,
-    weldProcedures,
     errorMessages,
     warningMessages,
     setSuperuserStop,

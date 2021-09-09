@@ -32,7 +32,7 @@ const getSignAction = signatureType => {
   }
 };
 
-const getCPJOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingRecords) => {
+const getOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingRecords) => {
   if (allAdminUpdatePendingRecords.length > 0) {
 
     const overallDataRecord = await axios.get(`${EBDT_BASE}${MOBILE_ERS_BASE}/getOverallData/${xref}`, CREDS_LOCAL)
@@ -43,135 +43,6 @@ const getCPJOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingR
     return nextRouting;
   }
 }
-
-function getWeldProcedureValue(weldProcedure, weldProcedureName) {
-  let weldProcedureValue = undefined
-  if (weldProcedureName === "sql_org_valu") {
-    weldProcedureValue = weldProcedure.sql_org_valu
-  }
-  /*else if (weldProcedureName === "Consumable Insert Material Type") {
-    weldProcedureValue = weldProcedure.wp_consum
-  }*/
-  else if (weldProcedureName === "Filler Material Type") {
-    weldProcedureValue = weldProcedure.wp_consum
-  }
-  else if (weldProcedureName === "pos1") {
-    weldProcedureValue = weldProcedure.wp_pos1
-  }
-  else if (weldProcedureName === "pos2") {
-    weldProcedureValue = weldProcedure.wp_pos2
-  }
-  else if (weldProcedureName === "pos3") {
-    weldProcedureValue = weldProcedure.wp_pos3
-  }
-  else if (weldProcedureName === "pos4") {
-    weldProcedureValue = weldProcedure.wp_pos4
-  }
-  else if (weldProcedureName === "pos5") {
-    weldProcedureValue = weldProcedure.wp_pos5
-  }
-  else if (weldProcedureName === "pos6") {
-    weldProcedureValue = weldProcedure.wp_pos6
-  }
-  else if (weldProcedureName === "prev_sel") {
-    weldProcedureValue = weldProcedure.wp_prev_sel
-  }
-  else if (weldProcedureName === "proc") {
-    weldProcedureValue = weldProcedure.wp_proc
-  }
-  else if (weldProcedureName === "Technique Sheet Rev") {
-    weldProcedureValue = weldProcedure.wp_revision
-  }
-  else if (weldProcedureName === "selected") {
-    weldProcedureValue = weldProcedure.wp_selected
-  }
-  else if (weldProcedureName === "Technique Sheet") {
-    weldProcedureValue = weldProcedure.wp_tech_sht
-  }
-  return weldProcedureValue.trim()
-}
-
-function validateWeldProcedures(weldProcedures, weldProcedureName1, weldProcedureValue1, weldProcedureName2, weldProcedureValue2, selectedOnly, arrayNumber, errorMessages) {
-  let weldProcedureCheck1 = false
-  let weldProcedureCheck2 = true
-  let selectedCheck = false
-
-  for (let i = 0; i < weldProcedures.length; i++) {
-    let selected = undefined
-    let weldProcedureValidation1 = undefined
-    let weldProcedureValidation2 = undefined
-    if (selectedOnly) {
-      selected = getWeldProcedureValue(weldProcedures[i], "selected")
-    }
-    if (weldProcedureName1 !== "") {
-      weldProcedureValidation1 = getWeldProcedureValue(weldProcedures[i], weldProcedureName1)
-    }
-    if (weldProcedureName2 !== "") {
-      weldProcedureValidation2 = getWeldProcedureValue(weldProcedures[i], weldProcedureName2)
-      weldProcedureCheck2 = false
-    }
-    //if selectedOnly check the values that indication selection
-    //if not selected will be undefined and the check will procede
-    if (selectedOnly === false) {
-      if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
-        weldProcedureCheck1 = true
-        if (weldProcedureValidation2 !== undefined) {
-          if (weldProcedureValidation2.trim() === weldProcedureValue2.trim()) {
-            weldProcedureCheck2 = true
-            break
-          }
-        }
-      }
-    }
-    else if (selected === "S" || selected === "M") {
-      selectedCheck = true
-      if (weldProcedureValidation1.trim() === weldProcedureValue1.trim()) {
-        weldProcedureCheck1 = true
-        if (weldProcedureValidation2 !== undefined) {
-          if (weldProcedureValidation2.trim() === weldProcedureValue2.trim()) {
-            weldProcedureCheck2 = true
-            break
-          }
-        }
-      }
-    }
-  }
-
-  if (!weldProcedureCheck1) {
-    if (arrayNumber === undefined) {
-      errorMessages.current.push(weldProcedureName1 + " is invalid")
-    }
-    else {
-      errorMessages.current.push(weldProcedureName1 + " " + arrayNumber + " is invalid")
-    }
-  }
-  if (!weldProcedureCheck2) {
-    if (arrayNumber === undefined) {
-      errorMessages.current.push(weldProcedureName2 + " is invalid")
-    }
-    else {
-      errorMessages.current.push(weldProcedureName2 + " " + arrayNumber + " is invalid")
-    }
-  }
-  if (selectedOnly && !selectedCheck) {
-    errorMessages.current.push("No weld procedures have been selected for this xref and sequence.")
-  }
-
-}
-
-function getPlugOQEValue(cpjSignatures) {
-
-  const fitSignature = cpjSignatures.filter(
-    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
-  );
-
-  const plugSerialNumber = fitSignature[0] ? fitSignature[0].oqes.find(oqe => oqe.id.name.trim() === "PLUG_SERIAL_NUMBER") : "";
-
-  console.log(`Fit Plug Serial Number to check against: ${plugSerialNumber.value}`)
-
-  return plugSerialNumber.value.trim()
-}
-
 
 
 export default class SignPolyLeadJoint {
@@ -190,12 +61,9 @@ export default class SignPolyLeadJoint {
     userInfo,
     isCPJSuperUser,
     cpjSignOQEData,
-    cpjFillerData,
     allAdminUpdatePendingRecords,
     handleSubmit,
     openCloseSignDrawer,
-    isJointButtWeld,
-    weldProcedures,
     errorMessages,
     warningMessages,
     setSuperuserStop,
@@ -221,7 +89,7 @@ export default class SignPolyLeadJoint {
     this.processType = processType;
     this.condition = condition;
     this.hull = hull;
-    this.jointNumber = jointNumber;
+    this.jointNumber = jointNumber; //Will this be BAY NUMBER for POLY?
     this.drawingRev = drawingRev ? drawingRev.trim() : "";
     this.subRoute = subRoute;
     this.comment = comment;
@@ -229,12 +97,9 @@ export default class SignPolyLeadJoint {
     this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
     this.cpjSignOQEData = cpjSignOQEData ? cpjSignOQEData : [];
-    this.cpjFillerData = cpjFillerData;
     this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
     this.openCloseSignDrawer = openCloseSignDrawer;
-    this.isJointButtWeld = isJointButtWeld;
-    this.weldProcedures = weldProcedures ? weldProcedures : [];
     this.errorMessages = errorMessages ? errorMessages : [];
     this.warningMessages = warningMessages ? warningMessages : [];
     this.setSuperuserStop = setSuperuserStop
@@ -254,128 +119,13 @@ export default class SignPolyLeadJoint {
 
   executeSign() {
 
-    //if tech sheet required
-    let techSheetValue = undefined
-    let techSheetRevValue = undefined
-    let fillerMaterialValue = undefined
-    let plugRemoved = undefined
-    let enteredDrawingRev = undefined
-    for (let i = 0; i < this.cpjSignOQEData.length; i++) {
-      const data = this.cpjSignOQEData[i]
-      if (data.id.name === "TECH_SHEET") {
-        techSheetValue = data.value.trim();
-      }
-      if (data.id.name === "TECH_SHEET_REV") {
-        techSheetRevValue = data.value.trim();
-      }
-      if (data.id.name === "FILLER_MATERIAL_TYPE") {
-        fillerMaterialValue = data.value.trim();
-      }
-      if (data.id.name === "PLUG_REMOVED") {
-        plugRemoved = data.value.trim();
-      }
-      if (data.id.name === "DRAWING_REV") {
-        enteredDrawingRev = data.value.trim();
-      }
-    }
-
-    if (techSheetValue !== undefined || techSheetRevValue !== undefined) {
-      validateWeldProcedures(this.weldProcedures, "Technique Sheet", techSheetValue, "Technique Sheet Rev", techSheetRevValue, true, undefined, this.errorMessages)
-    }
-    if (fillerMaterialValue !== undefined && fillerMaterialValue !== "") {
-      validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterialValue, "", 0, false, undefined, this.errorMessages)
-    }
-    if (this.cpjFillerData.length > 0) {
-      //check filler list
-      for (let i = 0; i < this.cpjFillerData.length; i++) {
-        const fillerMaterial = this.cpjFillerData[i].fillerMatType
-        validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterial, "", 0, false, i + 1, this.errorMessages)
-      }
-    }
-
-    if (enteredDrawingRev !== undefined && enteredDrawingRev !== "") {
-      if (enteredDrawingRev.trim() !== this.drawingRev) {
-        this.errorMessages.current.push("The entered drawing rev does not match the drawing rev on file for this joint.");
-      }
-    }
-
-    if (this.routingType === P2_PRETACK) {
-      const plugSerialNumber = getPlugOQEValue(this.cpjSignatures)
-
-      if (plugSerialNumber !== undefined || plugRemoved !== undefined) {
-        //make sure this is a sign rather than a kick
-        if (this.action !== "K") {
-          if (plugSerialNumber !== plugRemoved) {
-            this.errorMessages.current.push("The Plug Serial Number Entered Does Not Match the Plug Serial Number Entered in the Fit Routing.")
-          }
-        }
-      }
-    }
-    else if (this.routingType === P2_FINAL_NDT && this.action!=="K") {  //Check should not be done on KICK signs
-
-      //get the Final ID Accessible OQE record
-      const finalIDAccessible = this.cpjSignOQEData.filter(oqe => oqe.id.name === "FINAL_ID_ACCESSIBILE");
-      
-      // console.log("FINAL ID ACCESSIBLE VALUE: " + finalIDAccessible[0].value)
-      // console.log("FINAL ID ACCESSIBLE VALUE Length: " + finalIDAccessible[0].value.length)
-      
-      if(finalIDAccessible[0].value.trim().length > 0){
-        const fidAccessI = parseInt(finalIDAccessible[0].value)
-        
-        //Convert value to a number and see if it is between 0 and 100 percent.  Error if not true
-        if(fidAccessI >= 0 && fidAccessI <= 100){
-          console.log("Percent Entered for Final Accessbile Value is Valid.")
-        }else{
-          this.errorMessages.current.push(`${finalIDAccessible[0].value} is not an acceptable Final ID Accessible value between 0-100%`);
-        }
-        
-      }
-    }
-    
-
-
-    //This check is only required when the Joint is a Butt Weld.  Will Execute the Consumbale Insert Type and Insert Size checks on OQEs that match
-    if (this.isJointButtWeld) {
-
-      //Now get a list of INSERT MATERIAL TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
-      const userEnteredInsertTypes = this.getInsertMaterialTypeOQEs(this.cpjSignOQEData);
-
-      //Now get a list of INSERT MATERIAL TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
-      const userEnteredInsertSizes = this.getInsertSizeOQEs(this.cpjSignOQEData);
-
-      // console.log("User Entered INSERT MAT TYPES: " + userEnteredInsertTypes);
-      // console.log("User Entered INSERT SIZES: " + userEnteredInsertSizes);
-
-      if (userEnteredInsertTypes.length > 0 || userEnteredInsertSizes.length > 0) {
-        //For Consumable Insert Check the Joint needs to be a butt weld or "WB".  For now we need to check on Joint Design equal to PN-1A
-        this.validateConsumableInsertAndExecute(
-          this.weldProcedures,
-          userEnteredInsertTypes,
-          userEnteredInsertSizes
-        );
-      } else {
-        //Valid P2 Butt Weld Joint but the routing does not have any INSERT MATERIAL TYPE OR SIZE OQES to validate against.
-        // Still need to sign this routing.
-        if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-          this.setOpenOverride(true)
-        }
-        else {
-          this.executeSignValidated();
-        }
-      }
+    if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
+      this.setOpenOverride(true)
     }
     else {
-      //Regular sign without extra validation for Consumable Insert Type and Size
-      console.log("ERRORS CURRENT " + this.errorMessages.current.length)
-      console.log("WARNINGS CURRENT " + this.warningMessages.current.length)
-
-      if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-        this.setOpenOverride(true)
-      }
-      else {
-        this.executeSignValidated();
-      }
+      this.executeSignValidated();
     }
+
   }
 
 
@@ -402,7 +152,7 @@ export default class SignPolyLeadJoint {
         id: null
       },
       routingOqeList: this.cpjSignOQEData,
-      fillerOqeList: this.cpjFillerData,
+      fillerOqeList: null,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
       signDetails: this.signDetails,
       foremanCode: this.foremanCode,
@@ -423,26 +173,26 @@ export default class SignPolyLeadJoint {
             let currentRouting = response.data.data;
 
             //After succesful CPJ Sign this is the next routing from state transition table
-            getCPJOverallDataRecord(response.data.data, this.xrefId, this.allAdminUpdatePendingRecords).then(response => {
+            getOverallDataRecord(response.data.data, this.xrefId, this.allAdminUpdatePendingRecords).then(response => {
 
               currentRouting = response;
 
-              if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
-                const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting);
+              // if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
+              //   const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", false, currentRouting);
 
-                finalERSSignOff.sign().then((response) => {
-                  this.openCloseSignDrawer();
-                  this.handleSubmit(this.xrefId);
-                  notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
-                }).catch(error => {
-                  console.log("Final P2 Signoff to ERS Failed.")
-                  // notify("Final P2 Signoff to ERS Failed.", ERROR);
-                  this.openCloseSignDrawer();
-                  this.handleSubmit(this.xrefId);
-                  notify(error.toString(), ERROR);
-                })
-              }
-              else {
+              //   finalERSSignOff.sign().then((response) => {
+              //     this.openCloseSignDrawer();
+              //     this.handleSubmit(this.xrefId);
+              //     notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
+              //   }).catch(error => {
+              //     console.log("Final P2 Signoff to ERS Failed.")
+              //     // notify("Final P2 Signoff to ERS Failed.", ERROR);
+              //     this.openCloseSignDrawer();
+              //     this.handleSubmit(this.xrefId);
+              //     notify(error.toString(), ERROR);
+              //   })
+              // }
+              //else {
 
                 let cpjStatus
                 let nextJob
@@ -472,7 +222,7 @@ export default class SignPolyLeadJoint {
                   );
                   displaySuccessfulResults(response);
                 }
-              }
+              //}
             })
           }
         },
@@ -528,232 +278,6 @@ export default class SignPolyLeadJoint {
         notify(e.toString(), ERROR);
         console.log(e);
       });
-  }
-
- 
-  //This function is meant to help with the Consumable Insert Validation Check on Insert Type validation.
-  //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all INSERT_MATERIAL_TYPE and values
-  //entered in by the user.  This list will then be validated before signing is allowed.
-  getInsertMaterialTypeOQEs(cpjSignOQEData) {
-    const listOfMaterialTypes = [];
-
-    if (cpjSignOQEData) {
-      console.log(cpjSignOQEData);
-
-      cpjSignOQEData.map(oqeRecord => {
-        if (oqeRecord.id.name === "INSERT_MATERIAL_TYPE") {
-          console.log(oqeRecord.value), listOfMaterialTypes.push(oqeRecord.value);
-        }
-      });
-    }
-    return listOfMaterialTypes;
-  }
-
-  //This function is meant to help with the Consumable Insert Validation Check on Insert Size validation.
-  //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all INSERT_SIZE and values
-  //entered in by the user.  This list will then be validated before signing is allowed.
-  getInsertSizeOQEs(cpjSignOQEData) {
-    const listOfInsertSizes = [];
-
-    if (cpjSignOQEData) {
-      console.log(cpjSignOQEData);
-
-      cpjSignOQEData.map(oqeRecord => {
-        if (oqeRecord.id.name === "INSERT_SIZE") {
-          console.log(oqeRecord.value), listOfInsertSizes.push(oqeRecord.value);
-        }
-      });
-    }
-    return listOfInsertSizes;
-  }
-
-  loadAllValidWeldProcRecords(weldProcedures, validConsumableInserts, validInsertSizes, noProcedureCondition) {
-    //Array of promises is an array, where each element is of type Promise. It is not itself a promise.
-    const arrayOfPromises = weldProcedures.map(weldProcedure =>
-
-      //We have at least one weld procedure at this point, now check if it is "NO PROC" and set flag if found
-      this.loadWeldProcedureRecord(
-        weldProcedure.wp_tech_sht.trim(),
-        weldProcedure.wp_revision.trim(),
-        validConsumableInserts,
-        validInsertSizes,
-        noProcedureCondition
-      )
-
-    );
-    //Promise.all takes an array of promises as input, and then returns a single Promise as output.
-    //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
-    return Promise.all(arrayOfPromises)
-      .then(() => {
-        return Promise.resolve();
-      })
-      .catch(e => {
-        console.log(e);
-        return Promise.reject();
-      });
-  }
-
-  loadWeldProcedureRecord(
-    weldtechsheet,
-    weldrev,
-    validConsumableInserts,
-    validInsertSizes,
-    noProcedureCondition
-  ) {
-
-    const body = {
-      weldtechsheet: weldtechsheet,
-      weldrev: weldrev
-    };
-    const url = EBDT_BASE + "/rest/cpj/validci";
-
-    // eb7hel3tabledata
-
-    return axios
-      .post(url, body, CREDS_ERS)
-      .then(response => {
-        // console.log("VALIDCI Data Response:"+ JSON.stringify(response))
-        console.log(response.data.eb7hel3tabledata);
-        if (weldtechsheet === "NO PROC") {
-          noProcedureCondition.push("NO PROC")
-        }
-
-        if (response.data.eb7hel3tabledata) {
-          response.data.eb7hel3tabledata.map((eb7hWeldRecord, index) => {
-
-            console.log("Insert Material Type:" + eb7hWeldRecord.inserttype)
-            console.log("Insert Size:" + eb7hWeldRecord.insertsize)
-            validConsumableInserts.push(eb7hWeldRecord.inserttype ? eb7hWeldRecord.inserttype.trim() : "")
-            validInsertSizes.push(eb7hWeldRecord.insertsize ? Number.parseFloat(eb7hWeldRecord.insertsize.trim()) : "")
-          }
-          );
-        }
-      })
-      .catch(e => {
-        console.log(e);
-      });
-  }
-
-  validateConsumableInsertAndExecute(weldProcedures, userEnteredFillerTypes, userEnteredInsertSizes) {
-    const validInsertMaterialTypes = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert types.
-    const validInsertSizes = []; //Given a tech sheet and rev we will call the DXC service and build a list of valid cons insert sizes.
-    const noProcedureCondition = [];  //Scenario where there is 1 Weld Procedure but it is defined int tech sheet name as "NO PROC".  Added specifically to get "No Proc" condition where validation for type and size should be skipped.
-
-    if (weldProcedures) {
-      let weldProceduresToUse = weldProcedures;  //Default to all available Weld Procs and use for FIT routing validation.
-
-      //For TACK routing we need to validate OQE entry against only the selected ones.  Either "S" or "M" for manual weld proc addition. 
-      if (this.routingType === P2_TACK) {
-        weldProceduresToUse = weldProcedures.filter(weldProcedure => (weldProcedure.wp_selected === "S" || weldProcedure.wp_selected === "M"))
-      }
-      console.log("Number of Original Weld Procedures: " + weldProcedures.length);
-      console.log("Number of Selected or Manual Weld Procedures to check: " + weldProceduresToUse.length);
-
-      if (weldProceduresToUse.length) {
-        this.loadAllValidWeldProcRecords(weldProceduresToUse, validInsertMaterialTypes, validInsertSizes, noProcedureCondition)
-          .then(() => {
-
-            if (!noProcedureCondition.length > 0) {  //Skip Validation if "NO PROC" record was found
-
-              this.checkUserInsertMaterialTypeForErrors(
-                validInsertMaterialTypes,
-                userEnteredFillerTypes
-              )
-
-              this.checkUserInsertSizeForErrors(
-                validInsertSizes,
-                userEnteredInsertSizes
-              )
-            }
-
-            if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-              this.setOpenOverride(true)
-            }
-            else {
-              this.executeSignValidated();
-            }
-          }
-          )
-          .catch(e => {
-            console.log(e);
-          });
-      } else {
-        this.errorMessages.current.push("No Weld Procedures to validate Consumable Insert Material Type and Insert Size. Check to see if one was selected (ACT = 'S' or 'M')")
-        if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-          this.setOpenOverride(true)
-        }
-      }
-    }
-  }
-
-  checkUserInsertMaterialTypeForErrors(
-    validConsumableInserts,
-    userEnteredFillerTypes
-  ) {
-    let allowExecuteFlag = true;
-
-    const listOfInvalidEntries = [];
-
-    if (userEnteredFillerTypes) {
-      // console.log(userEnteredFillerTypes);
-      // console.log(validConsumableInserts);
-
-      userEnteredFillerTypes.map(userFillerOQE => {
-        if (validConsumableInserts.includes(userFillerOQE)) {
-          console.log("Match found for " + userFillerOQE);
-        } else {
-          console.log("No Match found for " + userFillerOQE);
-          listOfInvalidEntries.push(userFillerOQE);
-          allowExecuteFlag = false; //If any of the user entries for FILLER does not validate against the list of insertTypes returned by the service then do not allow user to sign.
-        }
-      });
-    }
-
-    if (allowExecuteFlag) {
-      //Finally execute the regular sign service if all validation has passed.
-      //this.executeSignValidated();
-    } else {
-      this.errorMessages.current.push(`Consumable Insert Material Type ${listOfInvalidEntries} entered is invalid`);
-      const distinctMaterialInsertTypes = getDistinctList(validConsumableInserts)
-      this.errorMessages.current.push(`Valid Consumable Insert Material Types: ${distinctMaterialInsertTypes.toString()}`);
-    }
-  }
-
-  checkUserInsertSizeForErrors(
-    validInsertSizes,
-    userEnteredInsertSizes
-  ) {
-    let allowExecuteFlag = true;
-    const listOfInvalidEntries = [];
-
-    if (userEnteredInsertSizes) {
-      // console.log(userEnteredFillerTypes);
-      // console.log(validConsumableInserts);
-
-      userEnteredInsertSizes.map(userInsertSize => {
-        const insertSizeI = Number.parseFloat(userInsertSize);
-        if (validInsertSizes.includes(insertSizeI)) {
-          console.log("Match found for " + insertSizeI);
-        } else {
-          console.log("No Match found for " + insertSizeI);
-          listOfInvalidEntries.push(insertSizeI);
-          allowExecuteFlag = false; //If any of the user entries for FILLER does not validate against the list of insertTypes returned by the service then do not allow user to sign.
-        }
-      });
-    }
-
-    if (allowExecuteFlag) {
-      //Finally execute the regular sign service if all validation has passed.
-      //this.executeSignValidated();
-    } else {
-      if (listOfInvalidEntries.toString() === "NaN") { //If user entered in Not a Number then tell them
-        this.errorMessages.current.push(`Consumable Insert Size must be in decimal format.  ( e.g. 0.1234)`);
-      } else {
-        this.errorMessages.current.push(`Consumable Insert Size ${listOfInvalidEntries} entered is invalid`);
-      }
-      const distinctInsertSizes = getDistinctList(validInsertSizes)
-      this.errorMessages.current.push(`Consumable Valid Insert Sizes: ${distinctInsertSizes.toString()}`);
-    }
   }
 
   showResults(response) {

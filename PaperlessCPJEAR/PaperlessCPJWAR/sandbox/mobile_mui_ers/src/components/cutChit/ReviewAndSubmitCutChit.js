@@ -74,7 +74,7 @@ const ReviewAndSubmitCutChit = ({
       //Everything was PREVd. OK
       return false;
     } else {
-      debugger
+      
       let invalidConditionFound = false;
 
       let firstOpenFound = false;
@@ -82,7 +82,7 @@ const ReviewAndSubmitCutChit = ({
       let lastAction = "";
 
       for (const signature of fullListOfRecords) {
-        debugger
+        
         //console.log(fullListOfRecords)
         //console.log(signature)
         //console.log(signature.routingTypeRaw)
@@ -226,7 +226,7 @@ const ReviewAndSubmitCutChit = ({
       console.log(prevRecords[prevRecords.length - 1][0])
       //const lastPrev = prevRecords[prevRecords.length - 1][0].record
       getNextRoutingFromPrev()
-      debugger
+      
     }
 
     //const openRouting = getFirstOpenRouting();
@@ -414,7 +414,8 @@ const ReviewAndSubmitCutChit = ({
       jointNumber,
       hull,
       isJointButtWeld,
-      nextJob
+      nextJob,
+      processType
     );
 
     cutChit.execute();

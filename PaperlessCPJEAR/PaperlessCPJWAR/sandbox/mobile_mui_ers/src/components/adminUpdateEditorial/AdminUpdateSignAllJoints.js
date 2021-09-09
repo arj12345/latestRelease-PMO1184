@@ -2,6 +2,8 @@ import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import { convertRouting2ERS } from "../helpers/cpjUtils";
+import getURLAndPayload from "../helpers/GetURLAndPayload"
+
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -171,7 +173,8 @@ export default class AdminUpdateSignAllJoints {
     jointNumber,
     hull,
     dxcNextJob,
-    dxcCPJStatus
+    dxcCPJStatus,
+    processType
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -219,14 +222,11 @@ export default class AdminUpdateSignAllJoints {
         notify(response.data.message, SUCCESS);
       }
       else {
-        const cpjStatusNextJobPayload = {
-          xref: this.xref,
-          seq: this.xrefSequence,
-          cpj_status: cpjStatus,
-          next_job: nextJob
-        };
+        const urlAndPayload = getURLAndPayload(jointType, xref, xrefSequence, cpjStatus, nextJob)
+        const url = urlAndPayload.url
+        const cpjStatusNextJobPayload = urlAndPayload.payload
 
-        axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload, CREDS_ERS).then(response => {
+        axios.post(url, cpjStatusNextJobPayload, CREDS_ERS).then(response => {
 
           if (response.data.status.status === "Failed") {
             this.cleanup();

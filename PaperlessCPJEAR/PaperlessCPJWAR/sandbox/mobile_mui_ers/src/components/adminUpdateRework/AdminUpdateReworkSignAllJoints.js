@@ -2,6 +2,7 @@ import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import { convertRouting2ERS } from "../helpers/cpjUtils";
+import getURLAndPayload from "../helpers/GetURLAndPayload"
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -170,7 +171,8 @@ export default class AdminUpdateReworkSignAllJoints {
     jointNumber,
     hull,
     dxcNextJob,
-    dxcCPJStatus
+    dxcCPJStatus,
+    processType
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -227,14 +229,11 @@ export default class AdminUpdateReworkSignAllJoints {
       this.executeCPJReworkService()
     }
     else {
-      const cpjStatusNextJobPayload = {
-        xref: this.xref,
-        seq: this.xrefSequence,
-        cpj_status: cpjStatus,
-        next_job: nextJob
-      };
+      const urlAndPayload = getURLAndPayload(processType, xref, xrefSequence, cpjStatus, nextJob)
+      const url = urlAndPayload.url
+      const payload = urlAndPayload.payload
 
-      axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload, CREDS_ERS).then(response => {
+      axios.post(url, payload, CREDS_ERS).then(response => {
 
         //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
         if (response.data.status.status === "Failed") {

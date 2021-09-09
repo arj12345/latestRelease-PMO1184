@@ -54,6 +54,7 @@ const AdminUpdateUI = ({
   dxcNextJob,
   dxcCPJStatus
 }) => {
+
   const classes = useStyles();
   const [open, setOpen] = useState(false);
   const [kickedRecords, setKickRecords] = React.useState([]);
@@ -170,9 +171,9 @@ const AdminUpdateUI = ({
 
           <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
             <ExpansionPanelSummary
-              expandIcon={          
+              expandIcon={
                 <Tooltip title="Hide/Show" placement="bottom">
-                  <ExpandMoreIcon />            
+                  <ExpandMoreIcon />
                 </Tooltip>
               }
             ></ExpansionPanelSummary>
@@ -299,40 +300,40 @@ const AdminUpdateUI = ({
           {showSection("comments")
             ? [
               <CommentsSimple key={comments} ersComments={comments} cpjComments={cpjComments} />
-              ]
+            ]
             : null}
 
           {showSection("weldProcedures")
             ? [
-                <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
-                  {weldProcedures
-                    ? `Weld Procedures (${weldProcedures.length})`
-                    : `Weld Procedures`}
-                </DialogContentText>,
-                <Divider style={{ font: "18px", color: "#6D80B6" }} />,
-                weldProcedures ? (
-                  <Grid container direction="row">
-                    <Box p={1}>
-                      {weldProcedures.map((wp, index) => (
-                        <DialogContentText
-                          key={index}
-                          style={{ font: "11px", color: "#000000" }}
-                        >
-                          <li>
-                            ACT: <b>{wp.wp_selected}</b> Tech. Sheet:{" "}
-                            <b>{wp.wp_tech_sht}</b> Rev: <b>{wp.wp_revision}</b>{" "}
-                            Electrode: <b>{wp.wp_consum}</b> Procedure:{" "}
-                            <b>{wp.wp_proc}</b> P1: <b>{wp.wp_pos1}</b> P2:{" "}
-                            <b>{wp.wp_pos2}</b> P3: <b>{wp.wp_pos3}</b> P4:{" "}
-                            <b>{wp.wp_pos4}</b> P5: <b>{wp.wp_pos5}</b> P6:{" "}
-                            <b>{wp.wp_pos6}</b> P7: <b>{wp.wp_pos7}</b>
-                          </li>
-                        </DialogContentText>
-                      ))}
-                    </Box>
-                  </Grid>
-                ) : null
-              ]
+              <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
+                {weldProcedures
+                  ? `Weld Procedures (${weldProcedures.length})`
+                  : `Weld Procedures`}
+              </DialogContentText>,
+              <Divider style={{ font: "18px", color: "#6D80B6" }} />,
+              weldProcedures ? (
+                <Grid container direction="row">
+                  <Box p={1}>
+                    {weldProcedures.map((wp, index) => (
+                      <DialogContentText
+                        key={index}
+                        style={{ font: "11px", color: "#000000" }}
+                      >
+                        <li>
+                          ACT: <b>{wp.wp_selected}</b> Tech. Sheet:{" "}
+                          <b>{wp.wp_tech_sht}</b> Rev: <b>{wp.wp_revision}</b>{" "}
+                          Electrode: <b>{wp.wp_consum}</b> Procedure:{" "}
+                          <b>{wp.wp_proc}</b> P1: <b>{wp.wp_pos1}</b> P2:{" "}
+                          <b>{wp.wp_pos2}</b> P3: <b>{wp.wp_pos3}</b> P4:{" "}
+                          <b>{wp.wp_pos4}</b> P5: <b>{wp.wp_pos5}</b> P6:{" "}
+                          <b>{wp.wp_pos6}</b> P7: <b>{wp.wp_pos7}</b>
+                        </li>
+                      </DialogContentText>
+                    ))}
+                  </Box>
+                </Grid>
+              ) : null
+            ]
             : null}
         </DialogContent>
       </Dialog>

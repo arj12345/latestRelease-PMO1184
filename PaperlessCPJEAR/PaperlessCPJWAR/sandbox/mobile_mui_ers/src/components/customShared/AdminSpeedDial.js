@@ -122,10 +122,10 @@ const AdminSpeedDial = ({
       // alert("Admin Update Selected!");
     }
     else if (operation == INIT_JOINT_KEY) {
-      
+
       if (processType === POLY) {
         polyRecord.initialize().then((response) => {
-          debugger
+          
           handleSubmit(xref);
           notify("Initialize POLY Completed - " + response.data.message, SUCCESS);
         }).catch(error => {
@@ -196,6 +196,7 @@ const AdminSpeedDial = ({
             openDialog={openPopUp}
             closeDialog={closeDialog}
             handleSubmit={handleSubmit}
+            processType={processType}
           />
         ),
         name: "Convert To JFP2",

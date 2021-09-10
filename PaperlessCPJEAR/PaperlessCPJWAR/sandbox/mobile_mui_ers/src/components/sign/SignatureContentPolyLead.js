@@ -70,6 +70,11 @@ const useStyles = makeStyles(theme => ({
     color: "black",
     fontStyle: "italic"
   },
+  correctiveSignHeader: {
+    flexGrow: 1,
+    color: "red",
+    size: "15px"
+  },
   appBar: {
     position: "static",
     backgroundColor: "white"
@@ -150,14 +155,17 @@ export default function SignatureContentPolyLead({
   dxcCPJStatus,
   foremanCode,
   leadTrade,
-  workOrder
+  workOrder,
+  pendingSign
 }) {
+
   const classes = useStyles();
+  const correctiveSign = pendingSign.length > 0 ? true : false;
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
-  const signRadioChoices = ["SAT", "Partial", "Kick"];
+  const signRadioChoices = correctiveSign === true ? ["SAT"] : ["SAT", "Partial", "Kick"];
   const [signatureType, setSignatureType] = React.useState("SAT");
 
   const [superuserStop, setSuperuserStop] = React.useState(false)
@@ -175,6 +183,35 @@ export default function SignatureContentPolyLead({
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
   const [ndtProcedureOther, setNDTProcedureOther] = React.useState(false)
+
+  const getAllPendingPrevs = () => {
+    const allPendingPrevsJSONFormatted = [];
+
+    const pendingSignChangeNumber = pendingSign ? pendingSign[0].signature.changeNumber : null;
+
+    console.log("Pending Sign Change Number: " + pendingSignChangeNumber)
+
+
+    //Filter out based on the current routing and if it is a Pending.
+    const allPendingPrevs = cpjSignatures.filter(
+      signature => ((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K") && signature.signature.changeNumber > pendingSignChangeNumber
+    );
+
+    allPendingPrevs
+      ? allPendingPrevs.map(auRecord => {
+        allPendingPrevsJSONFormatted.push({
+          id: auRecord.signature.id,
+          signType: auRecord.signature.signType,
+          routingType: auRecord.signature.routingType,
+          condition: "NONE"
+        });
+      })
+      : null;
+
+    console.log("ALL PENDING PREVS " + allPendingPrevs);
+
+    return allPendingPrevsJSONFormatted;
+  };
 
   const handleBSEObjects = event => {
     console.log("Name: " + event.target.name);
@@ -207,6 +244,9 @@ export default function SignatureContentPolyLead({
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     getRequiredOQEs();
+    if(correctiveSign === true){
+      getAllPendingPrevs();
+    }
   }, []);
 
   const getRequiredOQEs = () => {
@@ -453,8 +493,34 @@ export default function SignatureContentPolyLead({
     );
   }
 
+  //Function to handle setting any previous oqe value for BOOLEAN_SINGLE_ENTRY.  Only needed for AUE and not regular signs.
+  const handleBSE_AUE_PreviousValue = (id, previousOQEValue) => {
+    const booleanSingleEntryCopy = { ...booleanSingleEntry };
+    booleanSingleEntryCopy[id] = previousOQEValue;
+    setBooleanSingleEntry(booleanSingleEntryCopy);
+  };
+
+  const getOQEPendingPreviousValues = find_OQE_ID => {
+    const previousOQEs = pendingSign ? pendingSign[0].oqes : null;
+
+    const matchingOQE = previousOQEs
+      ? previousOQEs.filter(oqe => oqe.id.name === find_OQE_ID)
+      : null;
+
+    const matchingOQEValue = matchingOQE[0] ? matchingOQE[0].value : null;
+
+    console.log("FIND OQE ID: " + find_OQE_ID + " Value=" + matchingOQEValue);
+
+    return matchingOQEValue;
+  };
+
   const oqeFieldMap = (oqeRecord, index) => {
     // console.log(oqeRecord);
+    let previousOQEValue
+    if(correctiveSign === true){
+      previousOQEValue = getOQEPendingPreviousValues(oqeRecord.oqe);
+    }
+    
 
     //Check the oqe displayType and display accordingly. 5 types currently defined in CPJ
     //  1.  TEXTFIELD (default)
@@ -497,7 +563,7 @@ export default function SignatureContentPolyLead({
           margin="dense"
           id={oqeRecord.oqe}
           label={label}
-          defaultValue={defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
+          defaultValue={correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
           fullWidth
           variant="outlined"
         />
@@ -512,6 +578,7 @@ export default function SignatureContentPolyLead({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
+          previousOQEValue={previousOQEValue}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -529,6 +596,7 @@ export default function SignatureContentPolyLead({
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           setNDTProcedureOther={setNDTProcedureOther}
           infoCPJDetails={infoCPJDetails}
+          previousOQEValue={previousOQEValue}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -543,6 +611,7 @@ export default function SignatureContentPolyLead({
           oqeMaxSize={oqeRecord.maxLength}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           setNDTProcedureOther={setNDTProcedureOther}
+          previousOQEValue={previousOQEValue}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -560,7 +629,9 @@ export default function SignatureContentPolyLead({
           title={label}
           handleBSEObjects={handleBSEObjects}
           oqeMaxSize={oqeRecord.maxLength}
+          handleBSE_AUE_PreviousValue={handleBSE_AUE_PreviousValue}
           clearTextField={clearTextField}
+          previousOQEValue={previousOQEValue}
         />
       );
     } 
@@ -674,6 +745,12 @@ export default function SignatureContentPolyLead({
       setSuperuserStop(true)
     }
 
+    let allAdminUpdatePendingRecords = []
+    
+    if(correctiveSign === true){
+      allAdminUpdatePendingRecords = getAllPendingPrevs();
+    }
+    
     const joint = new SignPolyLeadJoint(
       xref,
       xrefSequence,
@@ -689,7 +766,7 @@ export default function SignatureContentPolyLead({
       userInfo,
       isCPJSuperUser,
       cpjSignOQEData,
-      [], //Regular Sign, pass in empty array of admin update prevs/kicks
+      allAdminUpdatePendingRecords,
       handleSubmit,
       openCloseSignDrawer,
       errorMessages,
@@ -894,9 +971,17 @@ return (
     <Container>
       {getSignRadioOptions()}
 
-      <Typography variant="h6" className={classes.signHeader}>
-        {currentRouting}
-      </Typography>
+      {correctiveSign === true ? (
+        <Typography className={classes.correctiveSignHeader}>
+          {currentRouting} - Corrective Sign Editorial
+        </Typography>  
+      ):(
+        <Typography variant="h6" className={classes.signHeader}>
+          {currentRouting}
+        </Typography>
+      )
+    }
+      
 
       {checkForLayerRouting()}
 

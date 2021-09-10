@@ -193,6 +193,7 @@ const SignContentManager = ({
         foremanCode={foremanCode}
         leadTrade={leadTrade}
         workOrder={workOrder}
+        pendingSign={pendingSign}
       />
     ) : (
       !oqeLoading

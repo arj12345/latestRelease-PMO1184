@@ -1620,13 +1620,6 @@ export default function SignatureContentCPJ_AU({
         </Typography>
       );
     }
-    else if(currentRouting === "PLY LAYER" || currentRouting === "PLY CHECK"){
-      return (
-        <Typography variant="body1" className={classes.signHeader}>
-          {"CURRENT LAYER: " + currentLayer}
-        </Typography>
-      );
-    }
   };
 
   //Gets the proper Textfield based on sign or partial radio selection.

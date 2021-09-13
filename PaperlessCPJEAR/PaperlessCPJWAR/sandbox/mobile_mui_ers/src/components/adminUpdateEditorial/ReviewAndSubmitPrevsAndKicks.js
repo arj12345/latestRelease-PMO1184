@@ -42,7 +42,8 @@ const ReviewAndSubmitPrevsAndKicks = ({
   jointNumber,
   hull,
   dxcNextJob,
-  dxcCPJStatus
+  dxcCPJStatus,
+  processType
 }) => {
   const classes = useStyles();
 
@@ -205,7 +206,8 @@ const ReviewAndSubmitPrevsAndKicks = ({
       jointNumber,
       hull,
       dxcNextJob,
-      dxcCPJStatus
+      dxcCPJStatus,
+      processType
     );
 
     prevAndKickedRecords.executeSign();

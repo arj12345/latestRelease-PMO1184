@@ -88,13 +88,14 @@ const oneAURecord = (
   userBadge,
   signTypeAU,
   jointNumber,
-  hull
+  hull,
+  processType
 ) => {
   console.log(userID + " Badge:" + userBadge);
 
   // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
   return {
-    processType: "P2",
+    processType: processType,
     originalSignatureId: record.signatureID,
     condition: "",
     jointNumber: jointNumber,
@@ -136,7 +137,8 @@ const initPrevAndKickRecordsPayload = (
   deficiencyDescription,
   userDept,
   jointNumber,
-  hull
+  hull,
+  processType
 ) => {
 
   const allRecords = [];
@@ -169,7 +171,8 @@ const initPrevAndKickRecordsPayload = (
         userBadge,
         "P",
         jointNumber,
-        hull
+        hull,
+        processType
       )
     );
   });
@@ -346,7 +349,8 @@ export default class CutChitSignService {
       deficiencyDescription,
       this.userDept,
       this.jointNumber,
-      this.hull
+      this.hull,
+      this.processType
     );
 
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
@@ -416,7 +420,7 @@ export default class CutChitSignService {
     //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to REFIT else set it to routingFromCC.
     const refitOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? "REFIT" : routingFromCC;
 
-    const urlAndPayload = getURLAndPayload(processType, xref, updatedSequence, convertRouting2ERS(routingFromCC), convertRouting2ERS(refitOrNewRouting))
+    const urlAndPayload = getURLAndPayload(this.processType, xref, updatedSequence, convertRouting2ERS(routingFromCC), convertRouting2ERS(refitOrNewRouting))
     const url = urlAndPayload.url;
     const payload = urlAndPayload.payload
 

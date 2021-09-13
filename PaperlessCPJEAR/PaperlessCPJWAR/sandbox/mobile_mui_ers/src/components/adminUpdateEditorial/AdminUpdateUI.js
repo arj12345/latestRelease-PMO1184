@@ -273,6 +273,7 @@ const AdminUpdateUI = ({
               hull={hull}
               dxcNextJob={dxcNextJob}
               dxcCPJStatus={dxcCPJStatus}
+              processType={processType}
             />
             <Button
               onClick={handleClose}

@@ -62,11 +62,11 @@ const getFillersFormattedList = fillers => {
   return cpjSignFillerData;
 };
 
-const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, jointNumber, hull) => {
+const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, jointNumber, hull, processType) => {
   // console.log(userID + " Badge:" + userBadge);
   // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
   return {
-    processType: "P2",
+    processType: processType,
     originalSignatureId: record.signatureID,
     condition: "",
     jointNumber: jointNumber,
@@ -102,19 +102,20 @@ const initPrevAndKickRecordsPayload = (
   deficiencyDescription,
   userDept,
   jointNumber,
-  hull
+  hull,
+  processType
 ) => {
   const allRecords = [];
 
   kickedRecords.map((kickRecord, index) => {
-    allRecords.push(oneAURecord(kickRecord[0].record, kickRecord[0].cm, userID, userBadge, "K", jointNumber, hull));
+    allRecords.push(oneAURecord(kickRecord[0].record, kickRecord[0].cm, userID, userBadge, "K", jointNumber, hull,processType));
   });
 
   prevRecords.map((prevRecord, index) => {
     // console.log(
     //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
     // );
-    allRecords.push(oneAURecord(prevRecord[0].record, prevRecord[0].cm, userID, userBadge, "P", jointNumber, hull));
+    allRecords.push(oneAURecord(prevRecord[0].record, prevRecord[0].cm, userID, userBadge, "P", jointNumber, hull,processType));
   });
 
   return {
@@ -195,6 +196,7 @@ export default class AdminUpdateSignAllJoints {
     this.hull = hull;
     this.dxcNextJob = dxcNextJob;
     this.dxcCPJStatus = dxcCPJStatus;
+    this.processType = processType;
   }
 
   cleanup() {
@@ -269,7 +271,8 @@ export default class AdminUpdateSignAllJoints {
       deficiencyDescription,
       this.userDept,
       this.jointNumber,
-      this.hull
+      this.hull,
+      this.processType
     );
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;

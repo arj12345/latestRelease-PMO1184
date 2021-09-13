@@ -61,12 +61,12 @@ const getFillersFormattedList = fillers => {
   return cpjSignFillerData;
 };
 
-const oneAURecord = (record, userID, userBadge, signTypeAU, jointNumber, hull) => {
+const oneAURecord = (record, userID, userBadge, signTypeAU, jointNumber, hull, processType) => {
   console.log(userID + " Badge:" + userBadge);
 
   // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
   return {
-    processType: "P2",
+    processType: processType,
     originalSignatureId: record.signatureID,
     condition: "",
     jointNumber: jointNumber,
@@ -116,25 +116,26 @@ const initPrevAndKickRecordsPayload = (
   previousSeq,
   jointNumber,
   hull,
-  openRecordForPrevs
+  openRecordForPrevs,
+  processType
 ) => {
   const allRecords = [];
 
   console.log(kickedRecords)
 
   if (recordToOpen != null) {
-    allRecords.push(oneAURecord(recordToOpen, userID, userBadge, "O", jointNumber, hull));
+    allRecords.push(oneAURecord(recordToOpen, userID, userBadge, "O", jointNumber, hull, processType));
   }
 
   kickedRecords.map((kickRecord, index) => {
-    allRecords.push(oneAURecord(kickRecord, userID, userBadge, "K", jointNumber, hull));
+    allRecords.push(oneAURecord(kickRecord, userID, userBadge, "K", jointNumber, hull, processType));
   });
 
   prevRecords.map((prevRecord, index) => {
     // console.log(
     //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
     // );
-    allRecords.push(oneAURecord(prevRecord, userID, userBadge, "P", jointNumber, hull));
+    allRecords.push(oneAURecord(prevRecord, userID, userBadge, "P", jointNumber, hull, processType));
   });
 
   return {
@@ -196,6 +197,7 @@ export default class AdminUpdateReworkSignAllJoints {
     this.hull = hull;
     this.dxcNextJob = dxcNextJob;
     this.dxcCPJStatus = dxcCPJStatus;
+    this.processType = processType;
   }
   executeSign() {
 
@@ -229,7 +231,7 @@ export default class AdminUpdateReworkSignAllJoints {
       this.executeCPJReworkService()
     }
     else {
-      const urlAndPayload = getURLAndPayload(processType, xref, xrefSequence, cpjStatus, nextJob)
+      const urlAndPayload = getURLAndPayload(this.processType, xref, xrefSequence, cpjStatus, nextJob)
       const url = urlAndPayload.url
       const payload = urlAndPayload.payload
 
@@ -275,7 +277,8 @@ export default class AdminUpdateReworkSignAllJoints {
       this.previousSeq,
       this.jointNumber,
       this.hull,
-      this.openDisplayRecord
+      this.openDisplayRecord,
+      this.processType
     );
 
     const url = `${MOBILE_ERS_BASE}/adminUpdateRework`;

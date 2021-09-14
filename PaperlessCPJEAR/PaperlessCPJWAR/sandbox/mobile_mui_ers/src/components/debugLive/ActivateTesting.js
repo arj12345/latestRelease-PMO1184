@@ -376,7 +376,6 @@ const ActivateTesting = () => {
               <FinalSignTesting />
               <ExtraQuestions />
               <GenerateXREFpdf_2 />
-              <TestPDFGenerator />
               <TestNumberInput />
               <Typography color="secondary" variant="h6">
                 2. DXC Services Tests

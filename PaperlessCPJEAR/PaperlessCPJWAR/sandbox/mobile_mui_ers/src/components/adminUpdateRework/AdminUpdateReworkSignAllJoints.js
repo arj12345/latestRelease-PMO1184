@@ -231,7 +231,7 @@ export default class AdminUpdateReworkSignAllJoints {
       this.executeCPJReworkService()
     }
     else {
-      const urlAndPayload = getURLAndPayload(this.processType, xref, xrefSequence, cpjStatus, nextJob)
+      const urlAndPayload = getURLAndPayload(this.processType, this.xref, this.xrefSequence, cpjStatus, nextJob)
       const url = urlAndPayload.url
       const payload = urlAndPayload.payload
 

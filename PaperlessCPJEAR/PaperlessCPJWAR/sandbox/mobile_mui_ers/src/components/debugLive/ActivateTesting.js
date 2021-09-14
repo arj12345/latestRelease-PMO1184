@@ -28,6 +28,8 @@ import PrepAndShowTable from "./PrepAndShowTable";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
 import TestPDFGenerator from "./TestPDFGenerator"
+import testNumberInput from "./TestNumberInput"
+import TestNumberInput from "./TestNumberInput";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -375,6 +377,7 @@ const ActivateTesting = () => {
               <ExtraQuestions />
               <GenerateXREFpdf_2 />
               <TestPDFGenerator />
+              <TestNumberInput />
               <Typography color="secondary" variant="h6">
                 2. DXC Services Tests
             </Typography>

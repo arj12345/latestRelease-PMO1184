@@ -1,7 +1,7 @@
 import convertStringToNumber from "../helpers/ConvertStringToNumber"
 import TextField from "@material-ui/core/TextField";
 import Container from "@material-ui/core/Container";
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import CustomButton from "../customShared/CustomButton";
 
 
@@ -9,11 +9,14 @@ import CustomButton from "../customShared/CustomButton";
 
 export default function TestNumberInput() {
 
+    const errorMessages = useRef([])
+
+
     const handleClickOpen = () => {
-        let errors
         const input = document.getElementById("standard-basic").value;
-        const number = convertStringToNumber(input, errors)
+        const number = convertStringToNumber(input, errorMessages)
         console.log("Number Conversion Returned Value: " + number)
+        console.log(errorMessages.current)
     };
 
 

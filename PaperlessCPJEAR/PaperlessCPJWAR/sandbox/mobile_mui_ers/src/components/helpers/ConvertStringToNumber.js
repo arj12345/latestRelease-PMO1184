@@ -1,10 +1,11 @@
-export default function convertStringToNumber(inputString, errors) {
+export default function convertStringToNumber(inputString, errorMessages) {
     debugger
     if (inputString) {
         const trimedString = inputString.trim()
         if (trimedString.includes("/")) {
             if (trimedString.includes(".")) {
                 //create an error
+                errorMessages.current.push("Fraction number input can not include decimal.")
                 return undefined
             }
             let number = 0
@@ -24,7 +25,7 @@ export default function convertStringToNumber(inputString, errors) {
                 return result
             }
             else {
-                //create an error
+                errorMessages.current.push("Invalid number input.")
                 return undefined
             }
 
@@ -35,13 +36,13 @@ export default function convertStringToNumber(inputString, errors) {
                 return number
             }
             else {
-                //create an error
+                errorMessages.current.push("Invalid number input.")
                 return undefined
             }
         }
     }
     else {
-        //create an error
+        //errorMessages.current.push("")
         return undefined
     }
 

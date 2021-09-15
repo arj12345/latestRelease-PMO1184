@@ -79,4 +79,6 @@ public interface PPLSCPJLocal {
 	Response postKafkaEvent(byte[] body);
 	
 	Response getNextStateWithConditionCheck(byte[] body);
+	
+	Response getStopLightStatus(String xref, String sequence);
 }

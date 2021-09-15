@@ -75,6 +75,7 @@ class App extends React.Component {
       responseCode: "Unknown",
       processType: null,
       cpjSignatures: [],
+      stopLightStatus: [],
       ebGatherAllData: null,
       currentRouting: null,
       currentLayer: null,
@@ -112,6 +113,21 @@ class App extends React.Component {
       .then(response => {
         const res = response.data.data;
         this.setState({ cpjSignatures: res });
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+  };
+
+  getStopLightStatus = () => {
+    const url = `${MOBILE_ERS_BASE}/getStopLightStatus/${this.state.xref}/${this.state.sequence}`;
+
+    axios
+      .get(url, CREDS_LOCAL)
+      .then(response => {
+        const res = response.data.data;
+        this.setState({ stopLightStatus: res });
+        debugger
       })
       .catch(function (error) {
         console.log(error);
@@ -190,6 +206,9 @@ class App extends React.Component {
 
         //Get CPJ Signatures and set it in state
         this.getSignatures();
+
+        //Get POLY Stop light status if available.
+        this.getStopLightStatus();
 
         //Once response is returned from gatherAllData service, set the current CPJ routing.
         this.setCurrentCPJRouting(response.data.data);

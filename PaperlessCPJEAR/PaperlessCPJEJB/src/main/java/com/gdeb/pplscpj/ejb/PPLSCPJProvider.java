@@ -45,6 +45,7 @@ import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransactio
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetStopLightStatus;
 import com.gdeb.pplscpj.backend.transaction.InitializeCPJ;
 import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction;
@@ -75,6 +76,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@PersistenceContext(unitName = "PPLSCPJ_DB")
 	protected EntityManager em;
+	
+	@Override
+	public Response getStopLightStatus(String xref, String sequence) {
+		GetStopLightStatus transaction = new GetStopLightStatus(em,sc, xref, sequence);
+		
+		return executeTransaction(transaction);
+	}
 	
 	@Override
 	public Response getUsefulInfo(String joint, String hull) {

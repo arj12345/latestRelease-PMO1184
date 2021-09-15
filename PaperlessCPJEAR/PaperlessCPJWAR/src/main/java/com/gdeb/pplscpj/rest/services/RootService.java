@@ -56,6 +56,8 @@ public class RootService {
     public static final String TEST_KAFKA_SERVICE = "/testKafkaService";
     public static final String POST_KAFKA_EVENT = "/postKafkaEvent";
     public static final String GET_NEXT_WITH_CONDITION_CHECK = "/getNextStateWithConditionCheck";
+    public static final String GET_STOP_LIGHT_STATUS = "/getStopLightStatus/{xref}/{sequence}";
+
     
 	@EJB
 	PPLSCPJLocal resource;
@@ -275,6 +277,13 @@ public class RootService {
 	@Produces("application/json")
 	public Response getSignaturesForRework(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
 		return resource.getSignaturesForRework(xref, sequence, processType);
+	}
+	
+	@GET
+	@Path(GET_STOP_LIGHT_STATUS)
+	@Produces("application/json")
+	public Response getStopLightStatus(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.getStopLightStatus(xref, sequence);
 	}
 	
 	@GET

@@ -147,9 +147,9 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   <>
                     {propsData.ebGatherAllData ? (
                       <RoutingsSummary
-                        routingsSummary={
-                          propsData.ebGatherAllData.routingsSummary
-                        }
+                        routingsSummary={propsData.ebGatherAllData.routingsSummary}
+                        processType ={propsData.processType}
+                        stopLightStatus={propsData.stopLightStatus}
                       />
                     ) : null}
                   </>

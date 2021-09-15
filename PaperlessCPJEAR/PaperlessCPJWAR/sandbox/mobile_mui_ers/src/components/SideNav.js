@@ -274,7 +274,7 @@ export default function SideNav(props) {
             </div>);
         }
       }
-      else if((processType === "PLY") ){
+      else if((processType === "POLY") ){
         if (currentRouting === "PLY LAYER" || currentRouting === "PLY CHECK") {
           return (
             <div>

@@ -241,6 +241,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   foremanCode = {propsData.extraDetails.foremanCode}
                   leadTrade = {propsData.extraDetails.leadTrade}
                   workOrder = {propsData.extraDetails.order}
+                  stopLightStatus = {propsData.stopLightStatus}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}

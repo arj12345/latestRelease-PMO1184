@@ -156,6 +156,7 @@ export default function SignatureContentPolyLead({
   foremanCode,
   leadTrade,
   workOrder,
+  stopLightStatus,
   pendingSign
 }) {
 
@@ -783,7 +784,8 @@ export default function SignatureContentPolyLead({
       dxcCPJStatus,
       foremanCode,
       leadTrade,
-      workOrder
+      workOrder,
+      stopLightStatus
     );
 
 

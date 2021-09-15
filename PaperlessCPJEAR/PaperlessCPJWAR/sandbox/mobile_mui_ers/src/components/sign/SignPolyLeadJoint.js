@@ -33,6 +33,50 @@ const getSignAction = signatureType => {
   }
 };
 
+const getSpecialConditions = (cpjSignatures, signatureType, stopLightStatus, routingType, condition, subRoute) => {
+
+  let derivedCondition = condition;
+
+  console.log("CONDITION: " + condition)
+  console.log("LAYER: " + subRoute)
+
+  const polyLayerI = parseInt(subRoute);
+
+  if (signatureType === "Sign" || signatureType === "SAT") {
+    if (routingType === "PLY LAYER") {
+      if (stopLightStatus === "RED") {
+        derivedCondition = "RED";
+      }
+      else if (stopLightStatus === "YELLOW") {
+
+        const modulusThree = (polyLayerI - 1) % 3;
+
+        if (polyLayerI === 1 || (modulusThree === 0)) {
+          derivedCondition = "YELLOW";
+        }
+      }
+    }
+    //If on Supervisor Layer Check routing we will need to find the matching Layer installation sign to determine final layer yes or no oqe
+    else if (routingType === "PLY CHECK") {
+
+      //Given all the signatures filter out the Install Layer that matches this supervisor check layer.  
+
+      const matchingPolyLayerSignature = cpjSignatures.filter(
+        s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === "PLY LAYER" && s.signature.subRoute == polyLayerI)
+      );
+      let lastLayerOQE = matchingPolyLayerSignature[0] ? matchingPolyLayerSignature[0].oqes.find(oqe => oqe.id.name.trim() === "LAST_LAYER") : "";
+      console.log("Last Layer " + lastLayerOQE ? lastLayerOQE.value : "")
+
+      if (lastLayerOQE) {
+        (lastLayerOQE.value === "YES") & (derivedCondition = "FINAL_LAYER=YES");
+      }
+
+    }
+  }
+
+  return derivedCondition;
+}
+
 const getOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingRecords) => {
   if (allAdminUpdatePendingRecords.length > 0) {
 
@@ -78,7 +122,8 @@ export default class SignPolyLeadJoint {
     dxcCPJStatus,
     foremanCode,
     leadTrade,
-    workOrder
+    workOrder,
+    stopLightStatus
   ) {
     // console.log(cpjSignOQEData);
 
@@ -88,7 +133,7 @@ export default class SignPolyLeadJoint {
     this.action = getSignAction(signatureType);
     this.routingType = routingType;
     this.processType = processType;
-    this.condition = condition;
+    this.condition = getSpecialConditions(cpjSignatures, signatureType, stopLightStatus, routingType, condition, subRoute);
     this.hull = hull;
     this.jointNumber = jointNumber; //Will this be BAY NUMBER for POLY?
     this.drawingRev = drawingRev ? drawingRev.trim() : "";
@@ -116,6 +161,7 @@ export default class SignPolyLeadJoint {
     this.foremanCode = foremanCode
     this.leadTrade = leadTrade
     this.workOrder = workOrder
+    this.stopLightStatus = stopLightStatus
   }
 
   executeSign() {

@@ -43,7 +43,8 @@ const SignContentManager = ({
   oqeLoading,
   foremanCode,
   leadTrade,
-  workOrder
+  workOrder,
+  stopLightStatus
 }) => {
 
   console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
@@ -68,7 +69,7 @@ const SignContentManager = ({
   // Editoral, Rework or Cut Chit scenario.
   const pendingSign = cpjSignatures && (processType === P2 || processType === "PLY") ? findPendingSigns() : 0;
 
-  if ((processType === P2 || processType === "PLY") && pendingSign.length > 0) {
+  if ((processType === P2 || processType === "POLY") && pendingSign.length > 0) {
     console.log(
       "Corrective Signer=" + pendingSign[0].signature.correctiveSignerId
     );
@@ -169,7 +170,7 @@ const SignContentManager = ({
             workOrder={workOrder}
           />
         )
-    ) : (processType === "PLY") ? (
+    ) : (processType === "POLY") ? (
       <SignatureContentPolyLead
         oqeData={oqeData}
         userInfo={userInfo}
@@ -194,6 +195,7 @@ const SignContentManager = ({
         leadTrade={leadTrade}
         workOrder={workOrder}
         pendingSign={pendingSign}
+        stopLightStatus={stopLightStatus}
       />
     ) : (
       !oqeLoading

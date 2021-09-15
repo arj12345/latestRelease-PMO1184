@@ -611,6 +611,7 @@ export default function SignatureContentCPJ({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
+          processType={processType}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {

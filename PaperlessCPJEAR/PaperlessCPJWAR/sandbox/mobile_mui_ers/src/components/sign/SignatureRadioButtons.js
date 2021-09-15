@@ -21,7 +21,7 @@ export default function SignatureRadioButtons({
   const radioSelectionInitialState = (previousOQEValue && previousOQEValue.trim().length > 0) ? previousOQEValue : "NO";
 
   //Special case where the condition for transition to GRADE A and BUDDY CHECK should not be changed for a Pending Corrective Signature.
-  const disableSpecialConditions = (previousOQEValue && (id==="GRADE_A" || id==="BUDDY_CHECK_REQUIRED"))? "disabled" : null;
+  const disableSpecialConditions = (previousOQEValue && (id==="GRADE_A" || id==="BUDDY_CHECK_REQUIRED" || id==="LAST_LAYER"))? "disabled" : null;
 
   const [radioSelectionValue, setRadioSelectionValue] = React.useState(radioSelectionInitialState);
 

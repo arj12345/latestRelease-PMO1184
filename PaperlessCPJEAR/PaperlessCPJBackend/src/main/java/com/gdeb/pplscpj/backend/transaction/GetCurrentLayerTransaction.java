@@ -46,7 +46,7 @@ public class GetCurrentLayerTransaction extends Transaction {
 			layer = calculateWeldLayerP2();
 		}
 		else if(processType.equals("PLY")) {
-			layer = calculateWeldLayerPLY();
+			layer = calculateLayerPLY();
 		}
 
 		SimpleResponse response = createResponse(layer);
@@ -87,7 +87,7 @@ public class GetCurrentLayerTransaction extends Transaction {
 		return layer;
 	}
 	
-	private String calculateWeldLayerPLY() {
+	private String calculateLayerPLY() {
 		String layer = "1";
 
 		Query queryAUE_PendingKicks = em.createQuery(AUE_PENDING_KICKS_QUERY_PLY);

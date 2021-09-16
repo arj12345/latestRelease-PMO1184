@@ -68,7 +68,7 @@ const getSpecialConditions = (cpjSignatures, signatureType, stopLightStatus, rou
       console.log("Last Layer " + lastLayerOQE ? lastLayerOQE.value : "")
 
       if (lastLayerOQE) {
-        (lastLayerOQE.value === "YES") & (derivedCondition = "FINAL_LAYER=YES");
+        if(lastLayerOQE.value === "YES"){(derivedCondition = "FINAL_LAYER=YES")};
       }
 
     }

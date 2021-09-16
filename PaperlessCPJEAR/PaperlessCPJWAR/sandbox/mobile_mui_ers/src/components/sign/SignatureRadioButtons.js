@@ -13,6 +13,7 @@ export default function SignatureRadioButtons({
   oqeRequired,
   oqeMaxSize,
   previousOQEValue,
+  processType
 }) {
 
   //Initial show/hide state for this OQE.  Default should always be to hide.  However if this is part of 
@@ -21,7 +22,7 @@ export default function SignatureRadioButtons({
   const radioSelectionInitialState = (previousOQEValue && previousOQEValue.trim().length > 0) ? previousOQEValue : "NO";
 
   //Special case where the condition for transition to GRADE A and BUDDY CHECK should not be changed for a Pending Corrective Signature.
-  const disableSpecialConditions = (previousOQEValue && (id==="GRADE_A" || id==="BUDDY_CHECK_REQUIRED" || id==="LAST_LAYER"))? "disabled" : null;
+  const disableSpecialConditions = (previousOQEValue && checkForSpecialConditions()) ? "disabled" : null;
 
   const [radioSelectionValue, setRadioSelectionValue] = React.useState(radioSelectionInitialState);
 
@@ -34,6 +35,22 @@ export default function SignatureRadioButtons({
 
     setRadioSelectionValue(value);
   };
+
+  const checkForSpecialConditions = () =>{
+    if(processType === "P2"){
+      if(id==="GRADE_A" || id==="BUDDY_CHECK_REQUIRED"){
+        return true
+      }
+    }
+    else if(processType === "PLY"){
+      if(id==="LAST_LAYER"){
+        return true
+      }
+    }
+    else{
+      return false
+    }
+  }
 
   return (
     <>

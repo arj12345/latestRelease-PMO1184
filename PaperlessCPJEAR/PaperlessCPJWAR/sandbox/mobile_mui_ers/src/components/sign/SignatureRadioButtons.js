@@ -42,7 +42,7 @@ export default function SignatureRadioButtons({
         return true
       }
     }
-    else if(processType === "PLY"){
+    else if(processType === "POLY"){
       if(id==="LAST_LAYER"){
         return true
       }

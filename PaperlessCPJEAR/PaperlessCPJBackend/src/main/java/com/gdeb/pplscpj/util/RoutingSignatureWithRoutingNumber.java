@@ -26,8 +26,9 @@ public class RoutingSignatureWithRoutingNumber {
 	private BigDecimal subRoute;
 	
 	private BigDecimal routingNumber; // Needed to compare routing signatures with RoutingSignatureComparator
+	private BigDecimal secondaryRoutingNumber;
 	
-	public RoutingSignatureWithRoutingNumber(RoutingSignature jpa, BigDecimal routingNumber) {
+	public RoutingSignatureWithRoutingNumber(RoutingSignature jpa, BigDecimal routingNumber, BigDecimal secondaryRoutingNumber) {
 		this.id = jpa.getId();
 		this.badge = jpa.getBadge();
 		this.comments = jpa.getComments();
@@ -46,6 +47,7 @@ public class RoutingSignatureWithRoutingNumber {
 		this.kicked = jpa.getKicked();
 		this.subRoute = jpa.getSubRoute();
 		this.routingNumber = routingNumber;
+		this.secondaryRoutingNumber = secondaryRoutingNumber;
 	}
 
 
@@ -261,5 +263,15 @@ public class RoutingSignatureWithRoutingNumber {
 
 	public void setRoutingNumber(BigDecimal routingNumber) {
 		this.routingNumber = routingNumber;
+	}
+
+
+	public BigDecimal getSecondaryRoutingNumber() {
+		return secondaryRoutingNumber;
+	}
+
+
+	public void setSecondaryRoutingNumber(BigDecimal secondaryRoutingNumber) {
+		this.secondaryRoutingNumber = secondaryRoutingNumber;
 	}
 }

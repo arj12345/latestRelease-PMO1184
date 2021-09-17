@@ -21,20 +21,9 @@ export default function SignatureRadioButtons({
   //  Previous OQE value can be empty string which we will check for.
   const radioSelectionInitialState = (previousOQEValue && previousOQEValue.trim().length > 0) ? previousOQEValue : "NO";
 
-  //Special case where the condition for transition to GRADE A and BUDDY CHECK should not be changed for a Pending Corrective Signature.
-  const disableSpecialConditions = (previousOQEValue && checkForSpecialConditions()) ? "disabled" : null;
-
   const [radioSelectionValue, setRadioSelectionValue] = React.useState(radioSelectionInitialState);
 
   const updatedTitle = (required === "Y") ? title + " *" : title;
-
-  const handleChange = event => {
-
-    const { name, value } = event.target;
-    // alert(`Name ${name} Value: ${value}`);
-
-    setRadioSelectionValue(value);
-  };
 
   const checkForSpecialConditions = () =>{
     if(processType === "P2"){
@@ -51,6 +40,19 @@ export default function SignatureRadioButtons({
       return false
     }
   }
+
+  //Special case where the condition for transition to GRADE A and BUDDY CHECK should not be changed for a Pending Corrective Signature.
+  const disableSpecialConditions = (previousOQEValue && checkForSpecialConditions()) ? "disabled" : null;
+
+  const handleChange = event => {
+
+    const { name, value } = event.target;
+    // alert(`Name ${name} Value: ${value}`);
+
+    setRadioSelectionValue(value);
+  };
+
+  
 
   return (
     <>

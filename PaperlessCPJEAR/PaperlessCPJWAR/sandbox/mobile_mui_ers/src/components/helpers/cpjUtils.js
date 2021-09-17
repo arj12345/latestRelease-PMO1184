@@ -114,21 +114,28 @@ export const getDistinctList = (entireList) => {
   }
 }
 
-export const getWeldLayer = signature => {
-  let weldLayerName = "";
+export const getLayer = signature => {
+  let layerName = "";
 
-  const weldLayerCount = signature.oqes
-    ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
-    : null;
-
-  if (weldLayerCount !== null) {
-
-    weldLayerCount[0]
-      ? (weldLayerName = ` - Layer ${weldLayerCount[0].value}`)
+  if(signature.signature.routingType === P2_WELDINT_OR_FINAL){
+    const weldLayerCount = signature.oqes
+      ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
       : null;
+
+    if (weldLayerCount !== null) {
+
+      weldLayerCount[0]
+        ? (layerName = ` - Layer ${weldLayerCount[0].value}`)
+        : null;
+    }
+  }
+  else if(signature.signature.routingType === "PLY LAYER" || signature.signature.routingType === "PLY CHECK"){
+    const layerCount = signature.signature.subRoute
+
+    layerName = ` - Layer ${layerCount}`
   }
 
-  return weldLayerName;
+  return layerName;
 };
 
 

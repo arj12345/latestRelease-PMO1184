@@ -7,7 +7,7 @@ import notify, { ERROR } from "../alerts/notifier";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { domainToASCII } from "url";
-import {CREDS_LOCAL, CREDS_ERS} from "../../Constants";
+import { CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 
 const USER_XREF_ENTRY_KEY = "UXEK_2";
 
@@ -16,7 +16,7 @@ const getCPJComments = (xref, setCommentsJSON, openPDFWhenReady) => {
   const url = `/PPLSCPJ/rest/gatherAllData/${xref}/04`;
 
   axios
-    .get(url,CREDS_LOCAL)
+    .get(url, CREDS_LOCAL)
     .then(response => {
       console.log("COMMENTS FROM CPJ");
       console.log(response.data);
@@ -524,7 +524,7 @@ const GenerateXREFpdf_2 = () => {
     const url = "/rest/ersso/" + xref;
 
     axios
-      .get(url,CREDS_ERS)
+      .get(url, CREDS_ERS)
       .then(response => {
         // notify(JSON.stringify(response.data));
 
@@ -565,12 +565,12 @@ const GenerateXREFpdf_2 = () => {
           variant="outlined"
           margin="dense"
           id={USER_XREF_ENTRY_KEY}
-          label="XREF for PDF 9bp6t "
+          label="XREF for PDF"
           // fullWidth
           inputProps={{ maxLength: 200 }}
         // onKeyDown={handleClickOpen}
         />
-        <CustomButton text="Generate PDF 2" onClick={handleClickOpen} />
+        <CustomButton text="Generate PDF" onClick={handleClickOpen} />
       </Container>
     </>
   );

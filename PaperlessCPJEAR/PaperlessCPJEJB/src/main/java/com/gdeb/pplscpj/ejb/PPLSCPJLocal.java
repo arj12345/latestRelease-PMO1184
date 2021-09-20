@@ -81,4 +81,7 @@ public interface PPLSCPJLocal {
 	Response getNextStateWithConditionCheck(byte[] body);
 	
 	Response getStopLightStatus(String xref, String sequence);
+	
+	Response getThicknessSummary(String xref, String sequence);
+
 }

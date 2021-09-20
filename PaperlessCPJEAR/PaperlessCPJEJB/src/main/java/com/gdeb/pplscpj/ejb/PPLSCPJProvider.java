@@ -46,6 +46,7 @@ import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetStopLightStatus;
+import com.gdeb.pplscpj.backend.transaction.GetSummaryThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeCPJ;
 import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction;
@@ -381,6 +382,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 	
+	@Override
+	public Response getThicknessSummary(String xref, String sequence) {
+		// TODO Auto-generated method stub
+		GetSummaryThicknessTransaction transaction = new GetSummaryThicknessTransaction(em,sc,xref, sequence);
+
+		return executeTransaction(transaction);
+	}
+	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());
@@ -429,5 +438,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	private String getUnauth() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_UNAUTH).generateJson());
 	}
+
+	
 
 }

@@ -57,6 +57,7 @@ public class RootService {
     public static final String POST_KAFKA_EVENT = "/postKafkaEvent";
     public static final String GET_NEXT_WITH_CONDITION_CHECK = "/getNextStateWithConditionCheck";
     public static final String GET_STOP_LIGHT_STATUS = "/getStopLightStatus/{xref}/{sequence}";
+    public static final String GET_THICKNESS_SUMMARY="/getThicknessSummary/{xref}/{sequence}";
 
     
 	@EJB
@@ -352,6 +353,12 @@ public class RootService {
 	@Produces("application/json")
 	public Response getNextStateWithConditionCheck(byte[] body){
 		return resource.getNextStateWithConditionCheck(body);
+	}
+	@GET
+	@Path(GET_THICKNESS_SUMMARY)
+	@Produces("application/json")
+	public Response getThicknessSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.getThicknessSummary(xref, sequence);
 	}
 }
 

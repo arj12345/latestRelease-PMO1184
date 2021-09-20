@@ -43,7 +43,7 @@ public class GetPreviousSequenceStatusTransaction extends Transaction{
 		//System.out.println("PAST SEQ: " + pastSeq);
 		
 		Query query = em.createQuery(
-				"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType order by b.routingOrder, a.subRoute, a.changeNumber, a.dateTime");
+				"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
 
 		query.setParameter("arg1", xrefId);
 		query.setParameter("arg2", pastSeq);

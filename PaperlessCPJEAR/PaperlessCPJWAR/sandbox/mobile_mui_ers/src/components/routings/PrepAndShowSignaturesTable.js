@@ -3,8 +3,9 @@ import ERSTablesDense from "../customShared/ERSTablesDense";
 import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import Check from "@material-ui/icons/Check";
+import Spellcheck from "@material-ui/icons/Spellcheck";
 import SignRecordDetails from "./SignRecordDetails";
-import {convertUTCDateToLocalDate} from "../helpers/cpjUtils";
+import { convertUTCDateToLocalDate } from "../helpers/cpjUtils";
 
 const propTypes = {};
 const defaultProps = {};
@@ -21,6 +22,9 @@ const signaturesTableHeader = [
   {
     title: "Sign Type",
     field: "signType",
+    cellStyle: {
+      textAlign: "center"
+    }
   },
   {
     title: "Status",
@@ -66,7 +70,7 @@ const getPlyLayer = signature => {
   const layerCount = signature.signature.subRoute
 
   layerName = ` - Layer ${layerCount}`
-    
+
   return layerName;
 };
 
@@ -147,7 +151,7 @@ const prepareRows = signaturesMap => {
     if (routingName === "WELD INT OR FINAL") {
       routingName = routingName + getWeldLayer(signature);
     }
-    else if(routingName === "PLY LAYER" || routingName === "PLY CHECK"){
+    else if (routingName === "PLY LAYER" || routingName === "PLY CHECK") {
       routingName = routingName + getPlyLayer(signature);
     }
 
@@ -216,9 +220,15 @@ const getSignStatus = signatureRecord => {
   // status = `${type} - ${pendingFlag} - ${kickFlag} - ${auSignType}`;
   status = ``;
 
-  if (type === "S" && pendingFlag === null && kickFlag === null) {
+  debugger
+
+  if (type === "S" && pendingFlag === null && kickFlag === null && signatureRecord.routingType === "PLY CHECK") {
+    status = <Spellcheck style={{ color: "red" }} />;
+  }
+  else if (type === "S" && pendingFlag === null && kickFlag === null) {
     status = <Check style={{ color: "green" }} />;
-  } else if (type === "K" && pendingFlag === "P") {
+  }
+  else if (type === "K" && pendingFlag === "P") {
     // status = `Corrective Sign`
     status = `Pending ${auSignType}`;
   } else if (type === "K" && pendingFlag === null) {  //Regulare Kick that is not pending from AU

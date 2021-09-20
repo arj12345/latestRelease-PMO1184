@@ -32,7 +32,7 @@ public class GetSignaturesForXrefTransaction extends Transaction {
 	public void execute() {
 
 		Query query = em.createQuery(
-				"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.routingType = b.id.routingType order by b.routingOrder, b.routingOrderSecondary, a.subRoute, a.changeNumber, a.dateTime");
+				"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.routingType = b.id.routingType order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
 
 		query.setParameter("arg1", xrefId);
 

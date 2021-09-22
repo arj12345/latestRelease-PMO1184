@@ -47,7 +47,8 @@ const ReviewAndSubmitCutChit = ({
   isJointButtWeld,
   nextJob,
   fullListOfRecords,
-  processType
+  processType,
+  stopLightStatus
 }) => {
   const classes = useStyles();
 
@@ -173,7 +174,8 @@ const ReviewAndSubmitCutChit = ({
     });
 
     const payload = {
-      listOfSignatures: allRecords
+      listOfSignatures: allRecords,
+      stopLightStatus: stopLightStatus
     }
 
     //console.log("LAST PREV IS " + lastPrev)

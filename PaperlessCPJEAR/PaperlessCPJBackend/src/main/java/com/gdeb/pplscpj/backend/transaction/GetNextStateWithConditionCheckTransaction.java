@@ -12,11 +12,13 @@ import javax.ws.rs.BadRequestException;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.ListOfSignaturesWithOqesFillersProcessTypeJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
+import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SignatureWithOqesFillersAndProcessTypeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
+import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.RoutingSignatureWithProcessTypeComparator;
 import com.gdeb.pplscpj.util.RoutingSignatureWithRoutingNumber;
 import com.google.common.collect.Lists;
@@ -46,6 +48,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		}
 		
 		List<SignatureWithOqesFillersAndProcessTypeJson> signatures = json.getListOfSignatures();
+		String stopLightStatus = json.getStopLightStatus();
 		
 		SignatureWithOqesFillersAndProcessTypeJson lastPrev = getLastPrevFromSortedList(signatures);
 		
@@ -55,7 +58,23 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		String signType = signature.getSignType();	
 		List<SignatureOqeJson> oqes = lastPrev.getOqes();
 		
-		String condition = checkForConditions(signature, oqes);
+		// This is for a special case where the PLY PRE had been kicked, and is now preved through an admin update
+		// This service will not know what the stoplight status is since ply pre was kicked, so we
+		// have to grab it off of the prev'd PLY PRE routing
+		if(processType.equals("POLY") && stopLightStatus.equals("NA")) {
+			for(SignatureWithOqesFillersAndProcessTypeJson sig : signatures) {
+				if(sig.getSignature().getRoutingType().equals("PLY PRE")) {
+					List<SignatureOqeJson> plyPreOqes = sig.getOqes();
+					for(SignatureOqeJson oqe : plyPreOqes) {
+						if(oqe.getId().getName().equals("POLY_STOPLIGHT_STATUS")) {
+							stopLightStatus = oqe.getValue();
+						}
+					}
+				}
+			}
+		}
+		
+		String condition = checkForConditions(signature, oqes, stopLightStatus);
 		String nextRouting = getNextRouting(routingType, processType, signType, condition);
 		
 		SimpleResponse response = createResponse(nextRouting);
@@ -111,7 +130,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		output = Chason.toString(response.generateJson());
 	}
 	
-	private String checkForConditions(RoutingSignatureJson signature, List<SignatureOqeJson> oqes) {
+	private String checkForConditions(RoutingSignatureJson signature, List<SignatureOqeJson> oqes, String stopLightStatus) {
 		String oqeName = "";
 		String conditionValue = "";
 		String conditionName = "";
@@ -152,13 +171,74 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 				}
 			}
 		}
+		else if(routingType.equalsIgnoreCase("PLY LAYER")) {
+			BigDecimal layerNumber = signature.getSubRoute();
+			Integer currentLayer = layerNumber.intValue();
+			
+			if (stopLightStatus !=null && stopLightStatus.equals("RED")) {
+				conditionName = "RED";
+	      }
+	      else if (stopLightStatus !=null && stopLightStatus.equals("YELLOW")) {
+
+	        Integer modulusThree = (currentLayer - 1) % 3;
+
+	        if (currentLayer == 1 || (modulusThree == 0)) {
+	        	conditionName = "YELLOW";
+	        }
+	      }
+	      if(conditionName.equals("")){
+				for(SignatureOqeJson oqe : oqes) {
+					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+						String lastLayer = oqe.getValue();
+						if(lastLayer!=null && lastLayer.equals("YES")){
+							conditionName = "FINAL_LAYER=YES";
+						}
+						else if(lastLayer!=null && lastLayer.equals("NO")){
+							conditionName = "FINAL_LAYER=NO";
+						}
+					}
+				}
+	      }
+		}
+		else if(routingType.equalsIgnoreCase("PLY CHECK")) {
+			BigDecimal layerNumber = signature.getSubRoute();
+			String xrefId = signature.getXrefId();
+			String xrefSeq = signature.getXrefSeq();
+			
+			Query sigsForLayerQuery = em.createQuery(
+					"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.kicked = null and a.signType != 'K' and a.routingType = 'PLY LAYER'");
+
+			sigsForLayerQuery.setParameter("arg1", xrefId);
+			sigsForLayerQuery.setParameter("arg2", xrefSeq);
+			sigsForLayerQuery.setParameter("arg3", layerNumber);
+			
+			List<Long> resultListSigsForLayer = (List<Long>)sigsForLayerQuery.getResultList();
+			
+			for(Long sigId : resultListSigsForLayer){
+				Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+				oqeQuery.setParameter("arg1", sigId);
+				
+				List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+				
+				for(SignatureOqe oqe : resultListOqe){
+					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+						String lastLayer = oqe.getValue();
+						if(lastLayer!=null && lastLayer.equals("YES")){
+							conditionName = "FINAL_LAYER=YES";
+						}
+					}
+				}
+			
+			}
+		}
 		
+//		System.out.println("ROUTING TYPE IS: " + routingType);
+//		System.out.println("CONDITION VALUE IS: " + conditionValue);
+//		System.out.println("CONDITION NAME IS: " + conditionName);
 		
-		System.out.println("ROUTING TYPE IS: " + routingType);
-		System.out.println("CONDITION VALUE IS: " + conditionValue);
-		System.out.println("CONDITION NAME IS: " + conditionName);
-		
-		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")) {
+		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")
+				|| conditionName.equalsIgnoreCase("FINAL_LAYER=YES") || conditionName.equalsIgnoreCase("FINAL_LAYER=NO") || conditionName.equalsIgnoreCase("RED")
+				|| conditionName.equalsIgnoreCase("YELLOW")) {
 			System.out.println("Special Scenario Conditions: " + conditionName);
 			return conditionName;
 		}

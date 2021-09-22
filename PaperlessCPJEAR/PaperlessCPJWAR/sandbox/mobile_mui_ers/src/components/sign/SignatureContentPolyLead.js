@@ -724,6 +724,12 @@ export default function SignatureContentPolyLead({
             }
         }
 
+        // On corrective signs, the playthrough logic will not work unless we know what the stoplight status is
+        // If we are on a PLY PRE sign, the stoplight status service will return NA, so we need to set it here
+        if(correctiveSign === true && oqe.routingType === "PLY PRE" && oqe.oqe === "POLY_STOPLIGHT_STATUS"){
+          stopLightStatus = value;
+        }
+
         value ? value : (value = " "); //Value cannot be null when inserted into the table.
         console.log(`Signing ${name}=${value}`);
 

@@ -53,7 +53,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   hull,
   dxcNextJob,
   dxcCPJStatus,
-  processType
+  processType,
+  stopLightStatus
 }) => {
   const classes = useStyles();
 
@@ -72,7 +73,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     });
 
     const payload = {
-      listOfSignatures: allRecords
+      listOfSignatures: allRecords,
+      stopLightStatus: stopLightStatus
     }
 
     //console.log("LAST PREV IS " + lastPrev)

@@ -299,6 +299,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 isJointButtWeld={propsData.isJointButtWeld}
                 dxcNextJob={propsData.dxcNextJob}
                 dxcCPJStatus={propsData.dxcCPJStatus}
+                stopLightStatus={propsData.stopLightStatus}
               />
             ) : null}
 

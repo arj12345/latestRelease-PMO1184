@@ -205,7 +205,8 @@ export default class SignPolyLeadJoint {
       foremanCode: this.foremanCode,
       leadTrade: this.leadTrade,
       workOrder: this.workOrder,
-      deptNumber: this.deptNumber
+      deptNumber: this.deptNumber,
+      stopLightStatus: this.stopLightStatus
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;

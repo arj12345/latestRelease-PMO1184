@@ -70,7 +70,8 @@ const AdminSpeedDial = ({
   cpjSignatures,
   isJointButtWeld,
   dxcNextJob,
-  dxcCPJStatus
+  dxcCPJStatus,
+  stopLightStatus
 }) => {
 
   const joint = new CPJJoint(
@@ -231,6 +232,7 @@ const AdminSpeedDial = ({
             jointNumber={jointNumber}
             hull={hull}
             isJointButtWeld={isJointButtWeld}
+            stopLightStatus={stopLightStatus}
           />
         ),
         name: "Cut Chit",
@@ -266,6 +268,7 @@ const AdminSpeedDial = ({
               hull={hull}
               dxcNextJob={dxcNextJob}
               dxcCPJStatus={dxcCPJStatus}
+              stopLightStatus={stopLightStatus}
             />
           ),
           name: "Admin Update Rework",
@@ -298,6 +301,7 @@ const AdminSpeedDial = ({
               hull={hull}
               dxcNextJob={dxcNextJob}
               dxcCPJStatus={dxcCPJStatus}
+              stopLightStatus={stopLightStatus}
             />
           ),
 

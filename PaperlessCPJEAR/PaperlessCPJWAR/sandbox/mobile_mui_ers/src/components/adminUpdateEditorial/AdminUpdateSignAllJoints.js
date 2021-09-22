@@ -62,7 +62,7 @@ const getFillersFormattedList = fillers => {
   return cpjSignFillerData;
 };
 
-const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, jointNumber, hull, processType) => {
+const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, jointNumber, hull, processType, stopLightStatus) => {
   // console.log(userID + " Badge:" + userBadge);
   // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
   return {
@@ -85,6 +85,7 @@ const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, joi
       dateTime: null,
       id: null,
     },
+    stopLightStatus: stopLightStatus,
     routingOqeList: getOQEFormattedList(record.oqes),
     fillerOqeList: getFillersFormattedList(record.fillers),
   };
@@ -103,19 +104,20 @@ const initPrevAndKickRecordsPayload = (
   userDept,
   jointNumber,
   hull,
-  processType
+  processType,
+  stopLightStatus
 ) => {
   const allRecords = [];
 
   kickedRecords.map((kickRecord, index) => {
-    allRecords.push(oneAURecord(kickRecord[0].record, kickRecord[0].cm, userID, userBadge, "K", jointNumber, hull,processType));
+    allRecords.push(oneAURecord(kickRecord[0].record, kickRecord[0].cm, userID, userBadge, "K", jointNumber, hull,processType, stopLightStatus));
   });
 
   prevRecords.map((prevRecord, index) => {
     // console.log(
     //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
     // );
-    allRecords.push(oneAURecord(prevRecord[0].record, prevRecord[0].cm, userID, userBadge, "P", jointNumber, hull,processType));
+    allRecords.push(oneAURecord(prevRecord[0].record, prevRecord[0].cm, userID, userBadge, "P", jointNumber, hull,processType, stopLightStatus));
   });
 
   return {
@@ -175,7 +177,8 @@ export default class AdminUpdateSignAllJoints {
     hull,
     dxcNextJob,
     dxcCPJStatus,
-    processType
+    processType,
+    stopLightStatus
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -197,6 +200,7 @@ export default class AdminUpdateSignAllJoints {
     this.dxcNextJob = dxcNextJob;
     this.dxcCPJStatus = dxcCPJStatus;
     this.processType = processType;
+    this.stopLightStatus = stopLightStatus;
   }
 
   cleanup() {
@@ -272,7 +276,8 @@ export default class AdminUpdateSignAllJoints {
       this.userDept,
       this.jointNumber,
       this.hull,
-      this.processType
+      this.processType,
+      this.stopLightStatus
     );
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;

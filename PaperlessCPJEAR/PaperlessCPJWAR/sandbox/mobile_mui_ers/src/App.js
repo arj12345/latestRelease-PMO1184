@@ -76,6 +76,7 @@ class App extends React.Component {
       processType: null,
       cpjSignatures: [],
       stopLightStatus: [],
+      thicknessSummaryData: null,
       ebGatherAllData: null,
       currentRouting: null,
       currentLayer: null,
@@ -127,7 +128,20 @@ class App extends React.Component {
       .then(response => {
         const res = response.data.data;
         this.setState({ stopLightStatus: res });
-        debugger
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+  };
+
+  getThicknessSummaryData = () => {
+    const url = `${MOBILE_ERS_BASE}/getThicknessSummary/${this.state.xref}/${this.state.sequence}`;
+
+    axios
+      .get(url, CREDS_LOCAL)
+      .then(response => {
+        const res = response.data.data;
+        this.setState({ thicknessSummaryData: res });
       })
       .catch(function (error) {
         console.log(error);
@@ -208,7 +222,10 @@ class App extends React.Component {
         this.getSignatures();
 
         //Get POLY Stop light status if available.
-        this.getStopLightStatus();
+        if (this.state.processType && this.state.processType === POLY) {
+          this.getStopLightStatus();
+          this.getThicknessSummaryData()
+        }
 
         //Once response is returned from gatherAllData service, set the current CPJ routing.
         this.setCurrentCPJRouting(response.data.data);
@@ -340,6 +357,8 @@ class App extends React.Component {
     }
     this.setState({ comments: filteredComments })
   }
+
+
 
   setXREFData = json => {
     // console.log(json)

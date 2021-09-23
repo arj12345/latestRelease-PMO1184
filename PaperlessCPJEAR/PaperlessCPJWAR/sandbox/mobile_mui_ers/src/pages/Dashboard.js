@@ -28,6 +28,7 @@ import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
 import notify, { ERROR } from "../components/alerts/notifier";
+import ThicknessSummary from "../components/thicknessSummary/ThicknessSummary";
 
 export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQE }) {
   // console.log(propsData);
@@ -36,13 +37,14 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   const routingsRef = useRef();
   const commentsRef = useRef();
   const weldProceduresRef = useRef();
+  const thicknessSummaryRef = useRef();
   const mechJointRef = useRef();
 
   const history = useHistory();
 
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
   const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
-  
+
 
   if (!xref && !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails) {
     // alert("XREF Reload: " + xrefReload)
@@ -129,6 +131,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             infoRef={infoRef}
             routingsRef={routingsRef}
             weldProceduresRef={weldProceduresRef}
+            thicknessSummaryRef={thicknessSummaryRef}
             mechJointRef={mechJointRef}
             mechJoint={propsData.mechJoint}
             currentRouting={propsData.currentRouting}
@@ -148,7 +151,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                     {propsData.ebGatherAllData ? (
                       <RoutingsSummary
                         routingsSummary={propsData.ebGatherAllData.routingsSummary}
-                        processType ={propsData.processType}
+                        processType={propsData.processType}
                         stopLightStatus={propsData.stopLightStatus}
                       />
                     ) : null}
@@ -189,7 +192,15 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   commentsRef={commentsRef}
                 />
               </div>
-
+              {propsData.processType === POLY
+                ? (
+                  <div ref={thicknessSummaryRef}>
+                    <ThicknessSummary
+                      thicknessSummaryData={propsData.thicknessSummaryData}
+                    />
+                  </div>
+                ) : null
+              }
               <div ref={weldProceduresRef}>
                 <WeldProcedures
                   weldProcedures={propsData.weldProcedures}
@@ -238,10 +249,10 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   dxcNextJob={propsData.dxcNextJob}
                   dxcCPJStatus={propsData.dxcCPJStatus}
                   oqeLoading={propsData.oqeLoading}
-                  foremanCode = {propsData.extraDetails.foremanCode}
-                  leadTrade = {propsData.extraDetails.leadTrade}
-                  workOrder = {propsData.extraDetails.order}
-                  stopLightStatus = {propsData.stopLightStatus}
+                  foremanCode={propsData.extraDetails.foremanCode}
+                  leadTrade={propsData.extraDetails.leadTrade}
+                  workOrder={propsData.extraDetails.order}
+                  stopLightStatus={propsData.stopLightStatus}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}
@@ -268,11 +279,11 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
               <PrintPDFReport allJSONData={propsData} />
             ) : null}
 
-        {!propsData.xrefLoading 
-        && propsData.extraDetails 
-        && (propsData.processType === P2 || propsData.processType === POLY) ? (
-          <HistoryPreviousSequences allJSONData={propsData} />
-        ) : null}
+        {!propsData.xrefLoading
+          && propsData.extraDetails
+          && (propsData.processType === P2 || propsData.processType === POLY) ? (
+            <HistoryPreviousSequences allJSONData={propsData} />
+          ) : null}
 
         {
           !propsData.xrefLoading &&

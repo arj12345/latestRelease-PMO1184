@@ -1,5 +1,5 @@
 export default function convertStringToNumber(inputString, errorMessages) {
-    debugger
+
     if (inputString) {
         const trimedString = inputString.trim()
         if (trimedString.includes("/")) {

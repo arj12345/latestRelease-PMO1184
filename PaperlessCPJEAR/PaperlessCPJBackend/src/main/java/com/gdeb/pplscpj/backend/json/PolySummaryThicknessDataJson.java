@@ -52,7 +52,7 @@ public class PolySummaryThicknessDataJson {
 				PPCT3 += layer.T3Number;
 				
 			}
-			else if(layer.type.contentEquals("HDPE")) {
+			if(layer.type.contentEquals("HDPE")) {
 				HDPET1 += layer.T1Number;
 				HDPET2 += layer.T2Number;
 				HDPET3 += layer.T3Number;

@@ -201,13 +201,15 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   </div>
                 ) : null
               }
-              <div ref={weldProceduresRef}>
-                <WeldProcedures
-                  weldProcedures={propsData.weldProcedures}
-                  xref={propsData.xref}
-                  handleSubmit={handleSubmit}
-                />
-              </div>
+              {propsData.processType !== POLY ? (
+                <div ref={weldProceduresRef}>
+                  <WeldProcedures
+                    weldProcedures={propsData.weldProcedures}
+                    xref={propsData.xref}
+                    handleSubmit={handleSubmit}
+                  />
+                </div>) : null
+              }
               <div ref={mechJointRef}>
                 <MechBCI mechJoint={propsData.mechJoint} />
               </div>

@@ -8,10 +8,8 @@ import javax.persistence.EntityManager;
 import javax.persistence.Query;
 
 import com.gdeb.chason.Chason;
-import com.gdeb.pplscpj.backend.json.RoutingsJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.json.UsefulInfoJson;
-import com.gdeb.pplscpj.db.model.RoutingsDB;
 import com.gdeb.pplscpj.db.model.UsefulInfo;
 
 public class GetUsefulInfoTransaction extends Transaction {

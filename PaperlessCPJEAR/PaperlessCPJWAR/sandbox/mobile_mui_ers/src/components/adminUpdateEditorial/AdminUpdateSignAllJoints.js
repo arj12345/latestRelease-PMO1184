@@ -1,7 +1,9 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
-import { convertP2Routing2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS } from "../helpers/cpjUtils";
+import getURLAndPayload from "../helpers/GetURLAndPayload"
+
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -60,11 +62,11 @@ const getFillersFormattedList = fillers => {
   return cpjSignFillerData;
 };
 
-const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, jointNumber, hull) => {
+const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, jointNumber, hull, processType, stopLightStatus) => {
   // console.log(userID + " Badge:" + userBadge);
   // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
   return {
-    processType: "P2",
+    processType: processType,
     originalSignatureId: record.signatureID,
     condition: "",
     jointNumber: jointNumber,
@@ -83,6 +85,7 @@ const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, joi
       dateTime: null,
       id: null,
     },
+    stopLightStatus: stopLightStatus,
     routingOqeList: getOQEFormattedList(record.oqes),
     fillerOqeList: getFillersFormattedList(record.fillers),
   };
@@ -100,19 +103,21 @@ const initPrevAndKickRecordsPayload = (
   deficiencyDescription,
   userDept,
   jointNumber,
-  hull
+  hull,
+  processType,
+  stopLightStatus
 ) => {
   const allRecords = [];
 
   kickedRecords.map((kickRecord, index) => {
-    allRecords.push(oneAURecord(kickRecord[0].record, kickRecord[0].cm, userID, userBadge, "K", jointNumber, hull));
+    allRecords.push(oneAURecord(kickRecord[0].record, kickRecord[0].cm, userID, userBadge, "K", jointNumber, hull,processType, stopLightStatus));
   });
 
   prevRecords.map((prevRecord, index) => {
     // console.log(
     //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
     // );
-    allRecords.push(oneAURecord(prevRecord[0].record, prevRecord[0].cm, userID, userBadge, "P", jointNumber, hull));
+    allRecords.push(oneAURecord(prevRecord[0].record, prevRecord[0].cm, userID, userBadge, "P", jointNumber, hull,processType, stopLightStatus));
   });
 
   return {
@@ -171,7 +176,9 @@ export default class AdminUpdateSignAllJoints {
     jointNumber,
     hull,
     dxcNextJob,
-    dxcCPJStatus
+    dxcCPJStatus,
+    processType,
+    stopLightStatus
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -192,6 +199,8 @@ export default class AdminUpdateSignAllJoints {
     this.hull = hull;
     this.dxcNextJob = dxcNextJob;
     this.dxcCPJStatus = dxcCPJStatus;
+    this.processType = processType;
+    this.stopLightStatus = stopLightStatus;
   }
 
   cleanup() {
@@ -210,8 +219,8 @@ export default class AdminUpdateSignAllJoints {
       console.log("Step 3 AUE: Set ERS CPJ Status and NextJob")
       console.log("Get Current Routing Function returned value: " + statusNextJob2ERS)
 
-      let cpjStatus = convertP2Routing2ERS(statusNextJob2ERS);
-      let nextJob = convertP2Routing2ERS(statusNextJob2ERS);
+      let cpjStatus = convertRouting2ERS(statusNextJob2ERS);
+      let nextJob = convertRouting2ERS(statusNextJob2ERS);
 
       //Check to see if there are no changes to cpjStatus and NextJob, skip ERS service, cleanup and display notifications
       if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
@@ -219,14 +228,11 @@ export default class AdminUpdateSignAllJoints {
         notify(response.data.message, SUCCESS);
       }
       else {
-        const cpjStatusNextJobPayload = {
-          xref: this.xref,
-          seq: this.xrefSequence,
-          cpj_status: cpjStatus,
-          next_job: nextJob
-        };
+        const urlAndPayload = getURLAndPayload(jointType, xref, xrefSequence, cpjStatus, nextJob)
+        const url = urlAndPayload.url
+        const cpjStatusNextJobPayload = urlAndPayload.payload
 
-        axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload, CREDS_ERS).then(response => {
+        axios.post(url, cpjStatusNextJobPayload, CREDS_ERS).then(response => {
 
           if (response.data.status.status === "Failed") {
             this.cleanup();
@@ -269,7 +275,9 @@ export default class AdminUpdateSignAllJoints {
       deficiencyDescription,
       this.userDept,
       this.jointNumber,
-      this.hull
+      this.hull,
+      this.processType,
+      this.stopLightStatus
     );
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;

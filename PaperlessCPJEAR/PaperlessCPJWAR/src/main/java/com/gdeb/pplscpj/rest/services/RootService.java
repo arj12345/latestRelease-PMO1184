@@ -30,7 +30,7 @@ public class RootService {
 	public static final String GET_CURRENT_ROUTING = "/getCurrentRouting/{xref}/{sequence}";
     public static final String GET_COMMENTS = "/getComments/{xref}";
     public static final String GET_OVERALL_DATA = "/getOverallData/{xref}";
-    public static final String GATHER_ALL_DATA = "/gatherAllData/{xref}/{sequence}";
+    public static final String GATHER_ALL_DATA = "/gatherAllData/{xref}/{sequence}/{processType}";
     public static final String GET_OQE = "/getOqe/{processType}/{routing}";
     public static final String INSERT_ROUTING = "/addRouting";
     public static final String INSERT_COMMENT = "/addComment/{xref}";
@@ -56,6 +56,9 @@ public class RootService {
     public static final String TEST_KAFKA_SERVICE = "/testKafkaService";
     public static final String POST_KAFKA_EVENT = "/postKafkaEvent";
     public static final String GET_NEXT_WITH_CONDITION_CHECK = "/getNextStateWithConditionCheck";
+    public static final String GET_STOP_LIGHT_STATUS = "/getStopLightStatus/{xref}/{sequence}";
+    public static final String GET_THICKNESS_SUMMARY="/getThicknessSummary/{xref}/{sequence}";
+
     
 	@EJB
 	PPLSCPJLocal resource;
@@ -206,8 +209,8 @@ public class RootService {
 	@GET
 	@Path(GATHER_ALL_DATA)
 	@Produces("application/json")
-	public Response gatherAllData(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
-		return resource.gatherAllData(xref, sequence);
+	public Response gatherAllData(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
+		return resource.gatherAllData(xref, sequence, processType);
 	}
 	
 	@GET
@@ -278,6 +281,13 @@ public class RootService {
 	}
 	
 	@GET
+	@Path(GET_STOP_LIGHT_STATUS)
+	@Produces("application/json")
+	public Response getStopLightStatus(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.getStopLightStatus(xref, sequence);
+	}
+	
+	@GET
 	@Path(GET_PREVIOUS_SEQUENCE_STATUS)
 	@Produces("application/json")
 	public Response getPreviousSequenceStatus(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
@@ -343,6 +353,12 @@ public class RootService {
 	@Produces("application/json")
 	public Response getNextStateWithConditionCheck(byte[] body){
 		return resource.getNextStateWithConditionCheck(body);
+	}
+	@GET
+	@Path(GET_THICKNESS_SUMMARY)
+	@Produces("application/json")
+	public Response getThicknessSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.getThicknessSummary(xref, sequence);
 	}
 }
 

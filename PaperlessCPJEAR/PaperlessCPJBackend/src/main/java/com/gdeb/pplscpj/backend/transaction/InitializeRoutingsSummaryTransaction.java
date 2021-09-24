@@ -9,7 +9,7 @@ import javax.ejb.SessionContext;
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
 
-import com.gdeb.pplscpj.db.model.RoutingsDB;
+import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 
@@ -20,7 +20,7 @@ public class InitializeRoutingsSummaryTransaction extends Transaction {
 	private String processType;
 	private String output;
 
-	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A";
+	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A";
 
 	public InitializeRoutingsSummaryTransaction(EntityManager em, SessionContext sc, String xref, String sequence, String processType) {
 		super(em, sc);
@@ -36,28 +36,28 @@ public class InitializeRoutingsSummaryTransaction extends Transaction {
 		// Joint during initialization.
 		Query query = em.createQuery(ROUTINGS_QUERY);
 		
-		List<RoutingsDB> routingTypes = query.getResultList();
+		List<Routing> routingTypes = query.getResultList();
 
-		for (RoutingsDB routingType : routingTypes) {
+		for (Routing routingType : routingTypes) {
 
 			RoutingsSummaryPK recordPK = new RoutingsSummaryPK();
 
 			RoutingsSummary record = new RoutingsSummary();
 
-			BigDecimal displayOrder = routingType.getSequence();
+			BigDecimal displayOrder = routingType.getRoutingOrder();
 
 			//Set the PK data for this record
 			recordPK.setXrefId(this.xref);
 			recordPK.setXrefSeq(this.sequence);
 			recordPK.setProcessType(this.processType);
-			recordPK.setRoutingType(routingType.getRouting_type());
+			recordPK.setRoutingType(routingType.getId().getRoutingType());
 			record.setId(recordPK);
 			
 			//Set additional data for routing summary record
 			record.setStatus("O");
 			record.setCurrentRouting("N");
 			record.setDisplayOrder(displayOrder);
-			record.setDetails(routingType.getDisplay_name());
+			record.setDetails(routingType.getDisplayName());
 			record.setCreationDate(new Timestamp(new Date().getTime()));
 //			record.setHull("999");
 			record.setActivated("Y");

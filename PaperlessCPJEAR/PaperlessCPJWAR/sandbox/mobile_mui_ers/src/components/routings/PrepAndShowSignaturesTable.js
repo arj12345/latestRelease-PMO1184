@@ -3,8 +3,10 @@ import ERSTablesDense from "../customShared/ERSTablesDense";
 import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import Check from "@material-ui/icons/Check";
+import Spellcheck from "@material-ui/icons/Spellcheck";
+import Adjust from "@material-ui/icons/Adjust";
 import SignRecordDetails from "./SignRecordDetails";
-import {convertUTCDateToLocalDate} from "../helpers/cpjUtils";
+import { convertUTCDateToLocalDate } from "../helpers/cpjUtils";
 
 const propTypes = {};
 const defaultProps = {};
@@ -21,6 +23,9 @@ const signaturesTableHeader = [
   {
     title: "Sign Type",
     field: "signType",
+    cellStyle: {
+      textAlign: "center"
+    }
   },
   {
     title: "Status",
@@ -46,6 +51,16 @@ const signaturesTableHeader = [
   }
 ];
 
+const isWasherLayer = oqes => {
+  let washerLayer = "";
+
+  const waherLayerOQE = oqes ? oqes.filter(oqe => oqe.id.name === "WASHER_LAYER") : null;
+
+  waherLayerOQE[0] ? (washerLayer = waherLayerOQE[0].value) : null;
+
+  return washerLayer;
+};
+
 const getWeldLayer = signature => {
   let weldLayerName = "";
 
@@ -58,6 +73,16 @@ const getWeldLayer = signature => {
     : null;
 
   return weldLayerName;
+};
+
+const getPlyLayer = signature => {
+  let layerName = "";
+
+  const layerCount = signature.signature.subRoute
+
+  layerName = ` - Layer ${layerCount}`
+
+  return layerName;
 };
 
 const getOQEDetails = signature => {
@@ -137,6 +162,9 @@ const prepareRows = signaturesMap => {
     if (routingName === "WELD INT OR FINAL") {
       routingName = routingName + getWeldLayer(signature);
     }
+    else if (routingName === "PLY LAYER" || routingName === "PLY CHECK") {
+      routingName = routingName + getPlyLayer(signature);
+    }
 
     //Format the date coming from the server from GMT to easier to read local time.
     const formattedDate = signature.signature.dateTime
@@ -177,7 +205,7 @@ const prepareRows = signaturesMap => {
             adminSignType={signature.signature.adminSignType}
           />
         ),
-        signStatus: getSignStatus(signature.signature),
+        signStatus: getSignStatus(signature.signature, signature.oqes),
         comments: signature.signature.comments,
         signType: signature.signature.signType,
         pending: signature.signature.pending,
@@ -192,7 +220,7 @@ const prepareRows = signaturesMap => {
   return signatureRows;
 };
 
-const getSignStatus = signatureRecord => {
+const getSignStatus = (signatureRecord, oqes) => {
   let status = "";
 
   const type = signatureRecord.signType; // S, Z, K, or P
@@ -203,9 +231,20 @@ const getSignStatus = signatureRecord => {
   // status = `${type} - ${pendingFlag} - ${kickFlag} - ${auSignType}`;
   status = ``;
 
-  if (type === "S" && pendingFlag === null && kickFlag === null) {
+  debugger
+
+  if (type === "S" && pendingFlag === null && kickFlag === null && signatureRecord.routingType === "PLY CHECK") {
+    status = <Spellcheck style={{ color: "red" }} />;
+  }
+  else if (type === "S" && pendingFlag === null && kickFlag === null && signatureRecord.routingType === "PLY LAYER") {
+
+    (isWasherLayer(oqes) === "YES") ? (status = <div><Check style={{ color: "green" }} /><Adjust style={{ color: "silver" }} /></div>) : (status = <Check style={{ color: "green" }} />);
+
+  }
+  else if (type === "S" && pendingFlag === null && kickFlag === null) {
     status = <Check style={{ color: "green" }} />;
-  } else if (type === "K" && pendingFlag === "P") {
+  }
+  else if (type === "K" && pendingFlag === "P") {
     // status = `Corrective Sign`
     status = `Pending ${auSignType}`;
   } else if (type === "K" && pendingFlag === null) {  //Regulare Kick that is not pending from AU

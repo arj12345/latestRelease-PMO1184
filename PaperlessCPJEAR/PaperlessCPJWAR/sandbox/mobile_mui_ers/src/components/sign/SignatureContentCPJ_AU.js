@@ -604,6 +604,7 @@ export default function SignatureContentCPJ_AU({
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           previousOQEValue={previousOQEValue}
+          processType={processType}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -996,7 +997,7 @@ export default function SignatureContentCPJ_AU({
     }
 
     if (currentRouting === P2_BUDDYCHECK) {
-      debugger
+      
       const currentBadge = userInfo.badge
       for (let i = 0; i < cpjSignatures.length; i++) {
         if (cpjSignatures[i].signature.routingType === P2_FIT) {
@@ -1261,7 +1262,7 @@ export default function SignatureContentCPJ_AU({
       const specification = response.data.materialnamedata.specification;
       //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
       const remarks = response.data.materialnamedata.remarks;
-      debugger
+      
       if (
         materialType &&
         (specification.includes(materialType.trim()) ||
@@ -1340,7 +1341,7 @@ export default function SignatureContentCPJ_AU({
 
     if (weldProcsArray.length > 0) {
       const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcsArray, false)
-      // debugger
+      // 
       welderQualWebService(bodyPayLoadWelder, joint)
       /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
 
@@ -1583,7 +1584,7 @@ export default function SignatureContentCPJ_AU({
       .then(res => {
         if (res.data.status.status === "Success") {
           let anyQualified = false
-          // debugger
+          // 
           for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
             const qualified = res.data.weldqualoutputlist[i].isqualified;
             if (qualified === true) {
@@ -1617,13 +1618,6 @@ export default function SignatureContentCPJ_AU({
       return (
         <Typography variant="body1" className={classes.signHeader}>
           {"CURRENT WELD LAYER: " + currentLayer}
-        </Typography>
-      );
-    }
-    else if(currentRouting === "PLY LAYER" || currentRouting === "PLY CHECK"){
-      return (
-        <Typography variant="body1" className={classes.signHeader}>
-          {"CURRENT LAYER: " + currentLayer}
         </Typography>
       );
     }

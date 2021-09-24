@@ -1,19 +1,35 @@
 import { Typography } from "@material-ui/core";
-import { Grid } from "@material-ui/core/";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Tooltip from "@material-ui/core/Tooltip";
 import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+import TrafficIcon from '@material-ui/icons/Traffic';
 import React from "react";
-import RoutingsTable from "./RoutingsTable";
 import PrepAndShowRoutingsSummaryTable from "./PrepAndShowRoutingsSummaryTable";
-import RoutingsTableFixedSize from "./RoutingsTableFixedSize";
-import RoutingCard from "./RoutingCard";
-import Tooltip from "@material-ui/core/Tooltip";
+import {POLY} from "../../Constants";
 
-const RoutingsSummary = ({ routingsSummary }) => {
+const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus }) => {
 
-  const title = "CPJ Mobile Routing Status";
+  const title = `${processType} Mobile Routing Status`;
+
+  let stopLightIconColor = "gray";
+
+  switch (stopLightStatus) {
+    case "GREEN":
+      stopLightIconColor = `green`;
+      break;
+      case "YELLOW":
+      stopLightIconColor = `#FDDA16`;  //RoadSide Yellow
+      // stopLightIconColor = `#FEDD00`;  //Banana Yellow
+      // stopLightIconColor = `#EAAA00`;  //Mustard Yellow
+      break;
+    case "RED":
+      stopLightIconColor = `red`;
+      break;
+    default:
+      break;
+  }
 
   return (
     <>
@@ -27,6 +43,11 @@ const RoutingsSummary = ({ routingsSummary }) => {
         >
           <CallSplitIcon style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {title}</Typography>
+          {(processType === POLY) ? (
+            <Tooltip title="Stop Light Status" placement="bottom">
+            <TrafficIcon style={{ marginLeft: "7px", color: stopLightIconColor }} />
+          </Tooltip>
+          ):null}
         </ExpansionPanelSummary>
         {routingsSummary ? (
           <PrepAndShowRoutingsSummaryTable summaryData={routingsSummary} />

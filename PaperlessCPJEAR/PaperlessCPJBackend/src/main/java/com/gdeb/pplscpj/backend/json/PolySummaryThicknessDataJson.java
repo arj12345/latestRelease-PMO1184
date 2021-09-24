@@ -1,0 +1,161 @@
+package com.gdeb.pplscpj.backend.json;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.db.model.SignatureOqePK;
+
+public class PolySummaryThicknessDataJson {
+	public List<Layer> layers = new ArrayList<>();
+	
+	public Totals overallTotal;
+	public Totals HDPETotal;
+	public Totals PPCTotal;
+	public Totals beadsTotal;
+	
+	
+	public PolySummaryThicknessDataJson(List<List<SignatureOqe>> allSignatureOqes) {
+		// TODO Auto-generated constructor stub
+		for(List<SignatureOqe> signatureOqes : allSignatureOqes) {
+			Layer layer = new Layer(signatureOqes);
+			layers.add(layer);
+		}
+		calculateTotals();
+	}
+	
+	public void calculateTotals() {
+		float overallT1 = 0;
+		float overallT2 = 0;
+		float overallT3 = 0;
+		
+		float HDPET1 = 0;
+		float HDPET2 = 0;
+		float HDPET3 = 0;
+		
+		float PPCT1 = 0;
+		float PPCT2 = 0;
+		float PPCT3 = 0;
+		
+		float beadT1 = 0;
+		float beadT2 = 0;
+		float beadT3 = 0;
+
+		for(Layer layer: this.layers) {
+			overallT1 += layer.T1Number;
+			overallT2 += layer.T2Number;
+			overallT3 += layer.T3Number;
+
+			if(layer.kind.contentEquals("PPC")) {
+				PPCT1 += layer.T1Number;
+				PPCT2 += layer.T2Number;
+				PPCT3 += layer.T3Number;
+				
+			}
+			if(layer.type.contentEquals("HDPE")) {
+				HDPET1 += layer.T1Number;
+				HDPET2 += layer.T2Number;
+				HDPET3 += layer.T3Number;
+			}
+			else if(layer.type.contentEquals("BEAD")) {
+				beadT1 += layer.T1Number;
+				beadT2 += layer.T2Number;
+				beadT3 += layer.T3Number;
+			}
+		}
+		
+		this.overallTotal = new Totals(overallT1, overallT2, overallT3);
+		this.HDPETotal = new Totals(HDPET1, HDPET2, HDPET3);
+		this.PPCTotal = new Totals(PPCT1, PPCT2, PPCT3);
+		this.beadsTotal = new Totals(beadT1, beadT2, beadT3);
+	}
+	
+	
+	public static class Layer{
+		//public List<SignatureOqe> signatureOQEs;
+		
+		public String washer;
+		public String T1;
+		public float T1Number;
+		public String T2;
+		public float T2Number;
+		public String T3;
+		public float T3Number;
+		public String kind;
+		public String type;
+		
+		public Layer(List<SignatureOqe> signatureOqes) {
+			//this.signatureOQEs = signatureOqes;
+			for(SignatureOqe signatureOqe : signatureOqes) {
+				SignatureOqePK id = signatureOqe.getId();
+				String name = id.getName();
+				switch(name) {
+					case "LAYER_THICKNESS1" :
+						this.T1 = signatureOqe.getValue().trim();
+						this.T1Number = convertStringToNumber(this.T1);
+						break;
+					case "LAYER_THICKNESS2" :
+						this.T2 = signatureOqe.getValue().trim();
+						this.T2Number = convertStringToNumber(this.T2);
+						break;
+					case "LAYER_THICKNESS3" :
+						this.T3 = signatureOqe.getValue().trim();
+						this.T3Number = convertStringToNumber(this.T3);
+						break;
+					case "POLY_TYPE":
+						this.type = signatureOqe.getValue().trim();
+						break;
+					case "WASHER_LAYER":
+						this.washer = signatureOqe.getValue().trim();
+						break;
+					case "POLY_KIND":
+						this.kind = signatureOqe.getValue().trim();
+						break;
+				}
+			}
+		}
+		
+		public float convertStringToNumber(String string) {
+			float result = 0;
+		
+		        String trimedString = string.trim();
+		        if (trimedString.contains("/")) {
+		            int number = 0;
+		            String[] fraction;
+		            if (trimedString.contains(" ")) {
+		                String[] splitString = trimedString.split(" ");
+		                number = Integer.parseInt(splitString[0]);
+		                fraction = splitString[1].split("/");
+		            }
+		            else {
+		                fraction = trimedString.split("/");
+		            }
+		            int top = Integer.parseInt(fraction[0]);
+		            int bottom = Integer.parseInt(fraction[1]);
+		            	float fractionResult = ((float)top / (float)bottom);
+		                result = (float)number + fractionResult;
+		                return result;
+		        }
+		        else if(trimedString.contentEquals("")){
+		        	return result;
+		        }
+		        else {
+		            result = Float.parseFloat(trimedString);
+		                return result; 
+		        }
+		}
+	}
+	
+	class Totals{
+		public float T1Total;
+		public float T2Total;
+		public float T3Total;
+		
+		public Totals(float t1, float t2, float t3) {
+			this.T1Total = t1;
+			this.T2Total = t2;
+			this.T3Total = t3;
+		}
+	}
+
+}

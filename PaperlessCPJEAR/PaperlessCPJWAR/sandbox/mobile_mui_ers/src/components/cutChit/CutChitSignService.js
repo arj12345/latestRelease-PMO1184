@@ -2,7 +2,8 @@ import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
-import { convertP2Routing2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS } from "../helpers/cpjUtils";
+import getURLAndPayload from "../helpers/GetURLAndPayload"
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -87,13 +88,14 @@ const oneAURecord = (
   userBadge,
   signTypeAU,
   jointNumber,
-  hull
+  hull,
+  processType
 ) => {
   console.log(userID + " Badge:" + userBadge);
 
   // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
   return {
-    processType: "P2",
+    processType: processType,
     originalSignatureId: record.signatureID,
     condition: "",
     jointNumber: jointNumber,
@@ -135,7 +137,8 @@ const initPrevAndKickRecordsPayload = (
   deficiencyDescription,
   userDept,
   jointNumber,
-  hull
+  hull,
+  processType
 ) => {
 
   const allRecords = [];
@@ -168,7 +171,8 @@ const initPrevAndKickRecordsPayload = (
         userBadge,
         "P",
         jointNumber,
-        hull
+        hull,
+        processType
       )
     );
   });
@@ -278,7 +282,8 @@ export default class CutChitSignService {
     jointNumber,
     hull,
     isJointButtWeld,
-    nextJob
+    nextJob,
+    processType
   ) {
     this.xref = xref;
     this.seq = seq;
@@ -307,6 +312,7 @@ export default class CutChitSignService {
     this.hull = hull;
     this.isJointButtWeld = isJointButtWeld;
     this.nextJob = nextJob;
+    this.processType = processType
   }
 
   //Real Step 1 called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Service Step 1. 
@@ -343,7 +349,8 @@ export default class CutChitSignService {
       deficiencyDescription,
       this.userDept,
       this.jointNumber,
-      this.hull
+      this.hull,
+      this.processType
     );
 
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
@@ -382,7 +389,7 @@ export default class CutChitSignService {
 
   //Step 2
   partialOQESignoff_DXCS() {
-    const partialCCSignoff = new CPJFinalSignoff(this.xref, this.seq, "Partial", this.comment, this.isJointButtWeld, this.currentRouting);
+    const partialCCSignoff = new CPJFinalSignoff(this.xref, this.seq, "Partial", this.comment, this.isJointButtWeld, this.currentRouting, this.processType);
 
     partialCCSignoff.sign().then(() => {
 
@@ -399,7 +406,7 @@ export default class CutChitSignService {
 
   //Step 4
   statusNextJob_DXCS(xref, sequence, routingFromCC) {
-    const url = EBDT_BASE + "/rest/cpj/routing";
+
 
     //Since for CC we actually need to set the cpj status and nextJob on the next Sequence number we increment the INT form.
     const nextSequence = parseInt(sequence) + 1;
@@ -413,12 +420,10 @@ export default class CutChitSignService {
     //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to REFIT else set it to routingFromCC.
     const refitOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? "REFIT" : routingFromCC;
 
-    const payload = {
-      xref: xref,
-      seq: updatedSequence,
-      cpj_status: convertP2Routing2ERS(routingFromCC),
-      next_job: convertP2Routing2ERS(refitOrNewRouting)
-    };
+    const urlAndPayload = getURLAndPayload(this.processType, xref, updatedSequence, convertRouting2ERS(routingFromCC), convertRouting2ERS(refitOrNewRouting))
+    const url = urlAndPayload.url;
+    const payload = urlAndPayload.payload
+
     return axios
       .post(url, payload, CREDS_ERS)
       .then(response => {

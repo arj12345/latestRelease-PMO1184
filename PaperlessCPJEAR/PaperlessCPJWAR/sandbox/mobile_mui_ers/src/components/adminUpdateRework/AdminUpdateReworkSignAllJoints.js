@@ -1,7 +1,8 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
-import { convertP2Routing2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS } from "../helpers/cpjUtils";
+import getURLAndPayload from "../helpers/GetURLAndPayload"
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -60,12 +61,12 @@ const getFillersFormattedList = fillers => {
   return cpjSignFillerData;
 };
 
-const oneAURecord = (record, userID, userBadge, signTypeAU, jointNumber, hull) => {
+const oneAURecord = (record, userID, userBadge, signTypeAU, jointNumber, hull, processType) => {
   console.log(userID + " Badge:" + userBadge);
 
   // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
   return {
-    processType: "P2",
+    processType: processType,
     originalSignatureId: record.signatureID,
     condition: "",
     jointNumber: jointNumber,
@@ -115,25 +116,26 @@ const initPrevAndKickRecordsPayload = (
   previousSeq,
   jointNumber,
   hull,
-  openRecordForPrevs
+  openRecordForPrevs,
+  processType
 ) => {
   const allRecords = [];
 
   console.log(kickedRecords)
 
   if (recordToOpen != null) {
-    allRecords.push(oneAURecord(recordToOpen, userID, userBadge, "O", jointNumber, hull));
+    allRecords.push(oneAURecord(recordToOpen, userID, userBadge, "O", jointNumber, hull, processType));
   }
 
   kickedRecords.map((kickRecord, index) => {
-    allRecords.push(oneAURecord(kickRecord, userID, userBadge, "K", jointNumber, hull));
+    allRecords.push(oneAURecord(kickRecord, userID, userBadge, "K", jointNumber, hull, processType));
   });
 
   prevRecords.map((prevRecord, index) => {
     // console.log(
     //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
     // );
-    allRecords.push(oneAURecord(prevRecord, userID, userBadge, "P", jointNumber, hull));
+    allRecords.push(oneAURecord(prevRecord, userID, userBadge, "P", jointNumber, hull, processType));
   });
 
   return {
@@ -170,7 +172,8 @@ export default class AdminUpdateReworkSignAllJoints {
     jointNumber,
     hull,
     dxcNextJob,
-    dxcCPJStatus
+    dxcCPJStatus,
+    processType
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -194,6 +197,7 @@ export default class AdminUpdateReworkSignAllJoints {
     this.hull = hull;
     this.dxcNextJob = dxcNextJob;
     this.dxcCPJStatus = dxcCPJStatus;
+    this.processType = processType;
   }
   executeSign() {
 
@@ -212,12 +216,12 @@ export default class AdminUpdateReworkSignAllJoints {
 
     // need to trim off the layer part of the string here so we can convert it accordingly
     if (this.openDisplayRecord.startsWith("WELD INT OR FINAL")) {
-      cpjStatus = convertP2Routing2ERS("WELD INT OR FINAL");
-      nextJob = convertP2Routing2ERS("WELD INT OR FINAL");
+      cpjStatus = convertRouting2ERS("WELD INT OR FINAL");
+      nextJob = convertRouting2ERS("WELD INT OR FINAL");
     }
     else {
-      cpjStatus = convertP2Routing2ERS(this.openDisplayRecord);
-      nextJob = convertP2Routing2ERS(this.openDisplayRecord);
+      cpjStatus = convertRouting2ERS(this.openDisplayRecord);
+      nextJob = convertRouting2ERS(this.openDisplayRecord);
     }
 
 
@@ -227,14 +231,11 @@ export default class AdminUpdateReworkSignAllJoints {
       this.executeCPJReworkService()
     }
     else {
-      const cpjStatusNextJobPayload = {
-        xref: this.xref,
-        seq: this.xrefSequence,
-        cpj_status: cpjStatus,
-        next_job: nextJob
-      };
+      const urlAndPayload = getURLAndPayload(this.processType, this.xref, this.xrefSequence, cpjStatus, nextJob)
+      const url = urlAndPayload.url
+      const payload = urlAndPayload.payload
 
-      axios.post(`${EBDT_BASE}/rest/cpj/routing`, cpjStatusNextJobPayload, CREDS_ERS).then(response => {
+      axios.post(url, payload, CREDS_ERS).then(response => {
 
         //Check for failed response.  Notify User if this part fails and do not proceed further with CPJ Rework Service
         if (response.data.status.status === "Failed") {
@@ -276,7 +277,8 @@ export default class AdminUpdateReworkSignAllJoints {
       this.previousSeq,
       this.jointNumber,
       this.hull,
-      this.openDisplayRecord
+      this.openDisplayRecord,
+      this.processType
     );
 
     const url = `${MOBILE_ERS_BASE}/adminUpdateRework`;

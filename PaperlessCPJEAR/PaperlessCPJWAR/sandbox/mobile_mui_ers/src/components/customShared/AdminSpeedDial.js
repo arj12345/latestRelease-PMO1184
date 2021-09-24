@@ -12,6 +12,7 @@ import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CPJJoint from "./CPJJoint";
+import PolyXREF from "./PolyXREF";
 import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
 
 const INIT_JOINT_KEY = "IJK";
@@ -69,9 +70,22 @@ const AdminSpeedDial = ({
   cpjSignatures,
   isJointButtWeld,
   dxcNextJob,
-  dxcCPJStatus
+  dxcCPJStatus,
+  stopLightStatus
 }) => {
+
   const joint = new CPJJoint(
+    xref,
+    xrefSequence,
+    processType,
+    hull,
+    jointNumber,
+    userInfo,
+    handleSubmit,
+    info
+  );
+
+  const polyRecord = new PolyXREF(
     xref,
     xrefSequence,
     processType,
@@ -109,10 +123,10 @@ const AdminSpeedDial = ({
       // alert("Admin Update Selected!");
     }
     else if (operation == INIT_JOINT_KEY) {
-      
+
       if (processType === POLY) {
-        joint.initializePoly().then((response) => {
-          debugger
+        polyRecord.initialize().then((response) => {
+          
           handleSubmit(xref);
           notify("Initialize POLY Completed - " + response.data.message, SUCCESS);
         }).catch(error => {
@@ -183,6 +197,7 @@ const AdminSpeedDial = ({
             openDialog={openPopUp}
             closeDialog={closeDialog}
             handleSubmit={handleSubmit}
+            processType={processType}
           />
         ),
         name: "Convert To JFP2",
@@ -217,6 +232,7 @@ const AdminSpeedDial = ({
             jointNumber={jointNumber}
             hull={hull}
             isJointButtWeld={isJointButtWeld}
+            stopLightStatus={stopLightStatus}
           />
         ),
         name: "Cut Chit",
@@ -252,6 +268,7 @@ const AdminSpeedDial = ({
               hull={hull}
               dxcNextJob={dxcNextJob}
               dxcCPJStatus={dxcCPJStatus}
+              stopLightStatus={stopLightStatus}
             />
           ),
           name: "Admin Update Rework",
@@ -284,6 +301,7 @@ const AdminSpeedDial = ({
               hull={hull}
               dxcNextJob={dxcNextJob}
               dxcCPJStatus={dxcCPJStatus}
+              stopLightStatus={stopLightStatus}
             />
           ),
 

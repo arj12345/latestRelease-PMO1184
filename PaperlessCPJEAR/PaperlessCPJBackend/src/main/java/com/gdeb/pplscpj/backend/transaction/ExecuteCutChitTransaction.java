@@ -24,9 +24,9 @@ import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
+import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
-import com.gdeb.pplscpj.db.model.RoutingsDB;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
@@ -40,7 +40,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 	private String output;
 	private static final String CUT_CHIT = "CutChit";
 
-	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A where a.process_type = :arg1";
+	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A where a.id.processType = :arg1";
 	private final String GET_OVERALL_DATA_QUERY = "SELECT A FROM OverallData A where a.xrefId = :arg1";
 
 	public ExecuteCutChitTransaction(EntityManager em, SessionContext sc, byte[] content) {
@@ -490,13 +490,13 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 			query.setParameter("arg1", "P2"); // We only want to get the routings for this type of joint.
 												// e.g.
-			List<RoutingsDB> routingTypes = query.getResultList();
+			List<Routing> routingTypes = query.getResultList();
 
-			for (RoutingsDB routingType : routingTypes) {
+			for (Routing routingType : routingTypes) {
 
 				String currentRoutingFlag = "N"; // Defaulted to No
 
-				if (cutChitRouting.equals(routingType.getRouting_type())) {
+				if (cutChitRouting.equals(routingType.getId().getRoutingType())) {
 					currentRoutingFlag = "Y"; // Set this Routing to be current routing type if being initialize and
 												// coming from State Transition table.
 				}
@@ -504,9 +504,9 @@ public class ExecuteCutChitTransaction extends Transaction {
 				RoutingsSummaryPK recordPK = new RoutingsSummaryPK();
 				RoutingsSummary record = new RoutingsSummary();
 
-				BigDecimal displayOrder = routingType.getSequence();
+				BigDecimal displayOrder = routingType.getRoutingOrder();
 
-				String routing = routingType.getRouting_type();
+				String routing = routingType.getId().getRoutingType();
 
 				// Set the PK data for this record
 				recordPK.setXrefId(xrefId);
@@ -522,7 +522,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 					record.setStatus("P");  //If this routing was PREV'd by the user then we need to set status to P for new sequence.
 					record.setActivated("Y");
 
-				} else if(cutChitRouting.equals(routingType.getRouting_type())){
+				} else if(cutChitRouting.equals(routingType.getId().getRoutingType())){
 					record.setActivated("Y"); 
 					record.setStatus("O");
 				}
@@ -532,7 +532,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 				
 				record.setCurrentRouting(currentRoutingFlag);
 				record.setDisplayOrder(displayOrder);
-				record.setDetails(routingType.getDisplay_name());
+				record.setDetails(routingType.getDisplayName());
 				record.setCreationDate(new Timestamp(new Date().getTime()));
 				record.setHull("");
 

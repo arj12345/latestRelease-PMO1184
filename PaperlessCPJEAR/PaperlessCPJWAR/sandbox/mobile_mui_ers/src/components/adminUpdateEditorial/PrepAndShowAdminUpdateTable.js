@@ -45,6 +45,16 @@ const getWeldLayer = signature => {
   return weldLayerName;
 };
 
+const getPlyLayer = signature => {
+  let layerName = "";
+
+  const layerCount = signature.signature.subRoute
+
+  layerName = ` - Layer ${layerCount}`
+    
+  return layerName;
+};
+
 const getOQEDetails = signature => {
   const oqesList = [];
 
@@ -121,6 +131,9 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
 
     if (routingName === "WELD INT OR FINAL") {
       routingName = routingName + getWeldLayer(signature);
+    }
+    else if(routingName === "PLY LAYER" || routingName === "PLY CHECK"){
+      routingName = routingName + getPlyLayer(signature);
     }
 
     //For Admin Update we only want to show the Signed Records ("S") and Prev Records ("P") that are not kicked and also show all Pending Kick Records.

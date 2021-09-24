@@ -140,6 +140,7 @@ export default function SideNav(props) {
   const infoRef = props.infoRef;
   const routingsRef = props.routingsRef;
   const weldProceduresRef = props.weldProceduresRef;
+  const thicknessSummaryRef = props.thicknessSummaryRef;
   const mechJointRef = props.mechJointRef;
   const processType = props.processType;
   const currentRouting = props.currentRouting;
@@ -194,7 +195,7 @@ export default function SideNav(props) {
           return (
             <div>
               <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
-              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
 
               <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 
@@ -211,7 +212,7 @@ export default function SideNav(props) {
           return (
             <div>
               <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
-              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
 
               <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 
@@ -227,7 +228,7 @@ export default function SideNav(props) {
         return (
           <div>
             <CustomTwoPieceLabelOpenNav title="XREF / SEQ" info={xrefSeq} />
-            <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+            <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
 
             <CustomTwoPieceLabelOpenNav title="JOINT" info={jointNum} />
 
@@ -245,7 +246,7 @@ export default function SideNav(props) {
           return (
             <div>
               <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
-              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
 
               <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 
@@ -262,7 +263,7 @@ export default function SideNav(props) {
           return (
             <div>
               <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
-              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
 
               <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 
@@ -274,12 +275,12 @@ export default function SideNav(props) {
             </div>);
         }
       }
-      else if((processType === "PLY") ){
+      else if ((processType === "POLY")) {
         if (currentRouting === "PLY LAYER" || currentRouting === "PLY CHECK") {
           return (
             <div>
               <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
-              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
 
               <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 
@@ -296,7 +297,7 @@ export default function SideNav(props) {
           return (
             <div>
               <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
-              <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+              <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
 
               <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 
@@ -312,7 +313,7 @@ export default function SideNav(props) {
         return (
           <div>
             <CustomTwoPieceLabelClosedNav title="XREF / SEQ" info={xrefSeq} />
-            <Box borderTop={1} style={{ color: "#ffffff", opacity:"0.24" }} />
+            <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
 
             <CustomTwoPieceLabelClosedNav title="JOINT" info={jointNum} />
 

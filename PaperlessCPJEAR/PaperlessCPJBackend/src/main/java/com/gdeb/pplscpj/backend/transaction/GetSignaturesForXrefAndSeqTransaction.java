@@ -15,7 +15,6 @@ import com.gdeb.pplscpj.backend.json.SignatureWithOqesAndFillersJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
-import com.gdeb.pplscpj.db.model.RoutingsDB;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.google.common.collect.Lists;
 
@@ -35,7 +34,7 @@ public class GetSignaturesForXrefAndSeqTransaction extends Transaction {
 	public void execute() {
 
 		Query query = em.createQuery(
-				"Select a from RoutingSignature a, RoutingsDB b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.routing_type order by b.sequence, a.subRoute, a.changeNumber, a.dateTime");
+				"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
 
 		query.setParameter("arg1", xrefId);
 		query.setParameter("arg2", xrefSeq);

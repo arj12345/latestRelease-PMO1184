@@ -1,4 +1,4 @@
-
+import { POLY, LEAD, P2 } from "../../Constants"
 
 function checkIfJointNumberEndsWithE(jointNumber) {
     const finalChar = jointNumber.charAt(jointNumber.length - 1)
@@ -51,7 +51,7 @@ export default function checkForJointType(json) {
     let jointType = "Unknown"
     if (json.Info.ic1) {
         jointType = json.Info.ic1.trim()
-        if (jointType === "P2") {
+        if (jointType === P2) {
             if (checkIfJointNumberEndsWithE(json.jointNum.trim())
                 || checkLeadTrade(json.Info.leadTrade.trim())
                 || checkNDTForVT(json.Info)
@@ -62,10 +62,10 @@ export default function checkForJointType(json) {
         else if (json.Info.ic2.trim().startsWith("NSI-855") || json.Info.ic2.trim().startsWith("NSI855")) {
             //its a sheilding joint. which kind
             if (jointType.startsWith("NSI-854") || jointType.startsWith("NSI854")) {
-                jointType = "PLY"
+                jointType = POLY
             }
             else if (jointType.startsWith("NSI-834") || jointType.startsWith("NSI834")) {
-                jointType = "LEAD"
+                jointType = LEAD
             }
         }
         else {

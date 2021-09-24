@@ -18,8 +18,9 @@ public class SignWithOqesRequestJson {
 	private String leadTrade;
 	private String workOrder;
 	private String deptNumber;
+	private String stopLightStatus;
 	
-	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String processType, long originalSignatureId, String condition, String jointNumber, String hull, List<FillerOqeJson> fillerOqeList, List<AdminUpdateRecordJson> adminUpdatePrevsList, String signDetails, String foremanCode, String leadTrade, String workOrder, String deptNumber) {
+	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String processType, long originalSignatureId, String condition, String jointNumber, String hull, List<FillerOqeJson> fillerOqeList, List<AdminUpdateRecordJson> adminUpdatePrevsList, String signDetails, String foremanCode, String leadTrade, String workOrder, String deptNumber, String stopLightStatus) {
 
 		this.processType = processType;
 		this.originalSignatureId = originalSignatureId;
@@ -35,6 +36,8 @@ public class SignWithOqesRequestJson {
 		this.leadTrade = leadTrade;
 		this.workOrder = workOrder;
 		this.deptNumber = deptNumber;
+		this.stopLightStatus = stopLightStatus;
+		
 	}
 
 	public RoutingSignatureJson getRoutingSignatureRecord() {
@@ -147,6 +150,14 @@ public class SignWithOqesRequestJson {
 
 	public void setDeptNumber(String deptNumber) {
 		this.deptNumber = deptNumber;
+	}
+
+	public String getStopLightStatus() {
+		return stopLightStatus;
+	}
+
+	public void setStopLightStatus(String stopLightStatus) {
+		this.stopLightStatus = stopLightStatus;
 	}
 	
 }

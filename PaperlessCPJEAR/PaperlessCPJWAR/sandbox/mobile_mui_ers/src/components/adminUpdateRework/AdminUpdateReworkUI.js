@@ -71,7 +71,8 @@ const AdminUpdateReworkUI = ({
   jointNumber,
   hull,
   dxcNextJob,
-  dxcCPJStatus
+  dxcCPJStatus,
+  stopLightStatus
 }) => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
@@ -458,6 +459,7 @@ const AdminUpdateReworkUI = ({
                   dxcNextJob={dxcNextJob}
                   dxcCPJStatus={dxcCPJStatus}
                   processType={processType}
+                  stopLightStatus={stopLightStatus}
                 />
                 <Button
                   onClick={handleClose}

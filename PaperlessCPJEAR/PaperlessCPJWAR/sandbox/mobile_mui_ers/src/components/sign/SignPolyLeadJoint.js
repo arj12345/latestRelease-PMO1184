@@ -1,0 +1,333 @@
+import axios from "axios";
+import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT } from "../../Constants";
+import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
+import { getDistinctList, convertRouting2ERS } from "../helpers/cpjUtils";
+import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
+import getURLAndPayload from "../helpers/GetURLAndPayload"
+
+const displaySuccessfulResults = response => {
+  console.log("Code: " + response.status);
+  console.log("Status: " + response.statusText);
+  console.log(response.data);
+};
+
+const displayErrors = error => {
+  console.log("Code: " + error.response.status);
+  console.log("Status: " + error.response.statusText);
+  console.log(error.response.data);
+};
+
+const getSignAction = signatureType => {
+  // "Sign", "Partial", "Kick"
+
+  if (signatureType === "Sign") {
+    return "S";
+  } else if (signatureType === "SAT") {
+    return "S"
+  } else if (signatureType === "Partial") {
+    return "Z";
+  } else if (signatureType === "Kick") {
+    return "K";
+  } else {
+    return "?"; //Should never get here, unless signatureTypes are defined incorrectly.
+  }
+};
+
+const getSpecialConditions = (cpjSignatures, signatureType, stopLightStatus, routingType, condition, subRoute) => {
+
+  let derivedCondition = condition;
+
+  console.log("CONDITION: " + condition)
+  console.log("LAYER: " + subRoute)
+
+  const polyLayerI = parseInt(subRoute);
+
+  if (signatureType === "Sign" || signatureType === "SAT") {
+    if (routingType === "PLY LAYER") {
+      if (stopLightStatus === "RED") {
+        derivedCondition = "RED";
+      }
+      else if (stopLightStatus === "YELLOW") {
+
+        const modulusThree = (polyLayerI - 1) % 3;
+
+        if (polyLayerI === 1 || (modulusThree === 0)) {
+          derivedCondition = "YELLOW";
+        }
+      }
+    }
+    //If on Supervisor Layer Check routing we will need to find the matching Layer installation sign to determine final layer yes or no oqe
+    else if (routingType === "PLY CHECK") {
+
+      //Given all the signatures filter out the Install Layer that matches this supervisor check layer.  
+
+      const matchingPolyLayerSignature = cpjSignatures.filter(
+        s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === "PLY LAYER" && s.signature.subRoute == polyLayerI)
+      );
+      let lastLayerOQE = matchingPolyLayerSignature[0] ? matchingPolyLayerSignature[0].oqes.find(oqe => oqe.id.name.trim() === "LAST_LAYER") : "";
+      console.log("Last Layer " + lastLayerOQE ? lastLayerOQE.value : "")
+
+      if (lastLayerOQE) {
+        if(lastLayerOQE.value === "YES"){(derivedCondition = "FINAL_LAYER=YES")};
+      }
+
+    }
+  }
+
+  return derivedCondition;
+}
+
+const getOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingRecords) => {
+  if (allAdminUpdatePendingRecords.length > 0) {
+
+    const overallDataRecord = await axios.get(`${EBDT_BASE}${MOBILE_ERS_BASE}/getOverallData/${xref}`, CREDS_LOCAL)
+
+    const auEditorialCurrentRouting = await overallDataRecord.data.data[0] ? overallDataRecord.data.data[0].currentRouting : nextRouting;
+    return auEditorialCurrentRouting
+  } else {
+    return nextRouting;
+  }
+}
+
+
+export default class SignPolyLeadJoint {
+  constructor(
+    xrefId,
+    xrefSeq,
+    signatureType,
+    routingType,
+    processType,
+    condition,
+    hull,
+    jointNumber,
+    drawingRev,
+    subRoute,
+    comment,
+    userInfo,
+    isCPJSuperUser,
+    cpjSignOQEData,
+    allAdminUpdatePendingRecords,
+    handleSubmit,
+    openCloseSignDrawer,
+    errorMessages,
+    warningMessages,
+    setSuperuserStop,
+    openOverride,
+    setOpenOverride,
+    continueWithErrors,
+    setContinueWithErrors,
+    signDetails,
+    cpjSignatures,
+    dxcNextJob,
+    dxcCPJStatus,
+    foremanCode,
+    leadTrade,
+    workOrder,
+    stopLightStatus
+  ) {
+    // console.log(cpjSignOQEData);
+
+    // console.log(userInfo);
+    this.xrefId = xrefId;
+    this.xrefSeq = xrefSeq;
+    this.action = getSignAction(signatureType);
+    this.routingType = routingType;
+    this.processType = processType;
+    this.condition = getSpecialConditions(cpjSignatures, signatureType, stopLightStatus, routingType, condition, subRoute);
+    this.hull = hull;
+    this.jointNumber = jointNumber; //Will this be BAY NUMBER for POLY?
+    this.drawingRev = drawingRev ? drawingRev.trim() : "";
+    this.subRoute = subRoute;
+    this.comment = comment;
+    this.userID = userInfo.surname.toUpperCase();
+    this.isCPJSuperUser = isCPJSuperUser;
+    this.userBadge = userInfo.badge;
+    this.cpjSignOQEData = cpjSignOQEData ? cpjSignOQEData : [];
+    this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
+    this.handleSubmit = handleSubmit;
+    this.openCloseSignDrawer = openCloseSignDrawer;
+    this.errorMessages = errorMessages ? errorMessages : [];
+    this.warningMessages = warningMessages ? warningMessages : [];
+    this.setSuperuserStop = setSuperuserStop
+    this.openOverride = openOverride
+    this.setOpenOverride = setOpenOverride
+    this.continueWithErrors = continueWithErrors
+    this.setContinueWithErrors = setContinueWithErrors
+    this.signDetails = signDetails
+    this.cpjSignatures = cpjSignatures
+    this.dxcNextJob = dxcNextJob
+    this.dxcCPJStatus = dxcCPJStatus
+    this.deptNumber = userInfo.departmentnumber
+    this.foremanCode = foremanCode
+    this.leadTrade = leadTrade
+    this.workOrder = workOrder
+    this.stopLightStatus = stopLightStatus
+  }
+
+  executeSign() {
+
+    if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
+      this.setOpenOverride(true)
+    }
+    else {
+      this.executeSignValidated();
+    }
+
+  }
+
+
+
+  executeSignValidated() {
+    // alert(this.condition)  //Debug to see the condition that is being passed through
+
+    const payload = {
+      processType: this.processType,
+      action: this.action,
+      condition: this.condition,
+      jointNumber: this.jointNumber,
+      hull: this.hull,
+      routingSignatureRecord: {
+        xrefId: this.xrefId,
+        xrefSeq: this.xrefSeq,
+        signType: this.action,
+        username: this.userID,
+        badge: this.userBadge,
+        routingType: this.routingType,
+        subRoute: this.subRoute,
+        comments: this.comment,
+        dateTime: null,
+        id: null
+      },
+      routingOqeList: this.cpjSignOQEData,
+      fillerOqeList: null,
+      adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
+      signDetails: this.signDetails,
+      foremanCode: this.foremanCode,
+      leadTrade: this.leadTrade,
+      workOrder: this.workOrder,
+      deptNumber: this.deptNumber,
+      stopLightStatus: this.stopLightStatus
+    };
+
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
+
+    axios
+      .post(url, JSON.stringify(payload), CREDS_LOCAL)
+      .then(
+        response => {
+
+          if (response.data.success) {
+
+            let currentRouting = response.data.data;
+
+            //After succesful CPJ Sign this is the next routing from state transition table
+            getOverallDataRecord(response.data.data, this.xrefId, this.allAdminUpdatePendingRecords).then(response => {
+
+              currentRouting = response;
+
+              // if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
+              //   const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", false, currentRouting);
+
+              //   finalERSSignOff.sign().then((response) => {
+              //     this.openCloseSignDrawer();
+              //     this.handleSubmit(this.xrefId);
+              //     notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
+              //   }).catch(error => {
+              //     console.log("Final P2 Signoff to ERS Failed.")
+              //     // notify("Final P2 Signoff to ERS Failed.", ERROR);
+              //     this.openCloseSignDrawer();
+              //     this.handleSubmit(this.xrefId);
+              //     notify(error.toString(), ERROR);
+              //   })
+              // }
+              //else {
+
+              let cpjStatus
+              let nextJob
+
+              if (currentRouting === "COMPLETE") {
+                cpjStatus = "SOLD";
+              }
+              else {
+                cpjStatus = convertRouting2ERS(currentRouting);
+              }
+
+              nextJob = convertRouting2ERS(currentRouting)
+
+              if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
+                //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
+                console.log("SKIPPED THE SERVICE CALL")
+                this.openCloseSignDrawer();
+                this.handleSubmit(this.xrefId);
+                notify("Success", SUCCESS, 100000);
+              }
+              else {
+                this.statusNextJob_DXCS(
+                  this.xrefId,
+                  this.xrefSeq,
+                  cpjStatus,
+                  nextJob
+                );
+                displaySuccessfulResults(response);
+              }
+              //}
+            })
+          }
+        },
+        error => {
+          displayErrors(error);
+          if (error.response.data.message) {
+            notify(error.response.data.message, ERROR);
+          }
+          else {
+            notify(error.toString(), ERROR);
+          }
+        }
+      );
+  }
+
+  statusNextJob_DXCS(xref, sequence, cpjStatus, nextJob) {
+    const urlAndPayload = getURLAndPayload(this.processType, xref, sequence, cpjStatus, nextJob)
+    const url = urlAndPayload.url;
+
+    // let cpjStatus = currentRouting;
+
+    // // if (this.action === "K") {
+    // //   cpjStatus = "KICKED";
+    // // }
+
+    // if (currentRouting === "COMPLETE") {
+    //   cpjStatus = "SOLD";
+    // }
+
+    const payload = urlAndPayload.payload;
+
+    return axios
+      .post(url, payload, CREDS_ERS)
+      .then(res => {
+        if (res.data.status.status === "Success") {
+          this.showResults(res);
+          this.openCloseSignDrawer();
+          this.handleSubmit(this.xrefId);
+          notify(res.data.status.description, SUCCESS, 100000);
+          //this.getKafkaCode()
+        }
+        else {
+          this.openCloseSignDrawer();
+          this.handleSubmit(this.xrefId);
+          notify(res.data.status.description, INFORMATION, 200000);
+        }
+      })
+      .catch(e => {
+        notify(e.toString(), ERROR);
+        console.log(e);
+      });
+  }
+
+  showResults(response) {
+    console.log("Show results from service call");
+    console.log(response.data);
+  }
+
+
+}

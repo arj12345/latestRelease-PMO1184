@@ -111,11 +111,13 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		String userId = json.getUserId();
 		String userBadge = json.getUserBadge();
 		
+		
 		String xref = "";
 		String seq = "";
 		String processType = "";
 		String jointNumber = "";
 		String hull = "";
+		String stopLightStatus = "";
 		
 		if(signWithOqesAndFillersList !=null) {
 			if(signWithOqesAndFillersList.get(0) != null) {
@@ -125,10 +127,26 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 					processType = signWithOqesAndFillersList.get(0).getProcessType();
 					jointNumber = signWithOqesAndFillersList.get(0).getJointNumber();
 					hull = signWithOqesAndFillersList.get(0).getHull();
+					stopLightStatus = signWithOqesAndFillersList.get(0).getStopLightStatus();
 				}
 			}
 		}
 		
+		// This is for a special case where the PLY PRE had been kicked, and is now preved through an admin update
+		// This service will not know what the stoplight status is since ply pre was kicked, so we
+		// have to grab it off of the prev'd PLY PRE routing
+		if(processType.equals("POLY") && stopLightStatus.equals("NA")) {
+			for(SignWithOqesRequestJson sig : signWithOqesAndFillersList) {
+				if(sig.getRoutingSignatureRecord().getRoutingType().equals("PLY PRE")) {
+					List<SignatureOqeJson> oqes = sig.getRoutingOqeList();
+					for(SignatureOqeJson oqe : oqes) {
+						if(oqe.getId().getName().equals("POLY_STOPLIGHT_STATUS")) {
+							stopLightStatus = oqe.getValue();
+						}
+					}
+				}
+			}
+		}
 		
 		for(SignWithOqesRequestJson signWithOqesAndFillers : signWithOqesAndFillersList) {
 			
@@ -227,7 +245,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		// In this case, this was an admin updates with only prevs and no kicks, need to determine what the next routing is
 		if(!foundFirstKick) {
-			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull, processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
+			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull, processCode, processDescription, deficiencyCode, deficiencyDescription, comment, stopLightStatus);
 			System.out.println("Next ROUTING is: " + nextRouting);
 		}
 		
@@ -304,12 +322,12 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		return isSuperUser;
 	}
 	
-	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment) {
+	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment, String stopLightStatus) {
 		String nextRouting = "";
 		RoutingSignature lastGoodSign = null;
 		
 		Query kickQuery = em.createQuery(
-				"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.signType = 'K' and a.pending = 'P' order by a.changeNumber, a.routingType, a.dateTime");
+				"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.signType = 'K' and a.pending = 'P' order by a.changeNumber, a.dateTime");
 
 		kickQuery.setParameter("arg1", xrefId);
 		kickQuery.setParameter("arg2", xrefSeq);
@@ -328,13 +346,12 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			
 			//NEED TO MAKE SURE THAT IT DOES NOT GET SIGNATURES WITH SOMETHING IN THE "KICKED" COLUMN OR ANY "K" signs
 			Query query = em.createQuery(
-					"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.kicked = null and a.signType != 'K' order by a.changeNumber, a.routingType, a.dateTime");
+					"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.kicked = null and a.signType != 'K' order by a.changeNumber, a.dateTime");
 	
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
 			
 			List<RoutingSignature> resultList = query.getResultList();
-			
 			
 			//Loop through until you find a good sign (partial(Z), sign(S), or prev(P), not kick)
 			for(RoutingSignature sig : resultList) {
@@ -352,7 +369,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			//If it is a sign or prev then need to figure out what next routing is (not sure where to get the CONDITION here for transitioning)
 			//Query State transition OR oqe table to see what conditional oqes apply, then call getNextRouting
 			if(lastGoodSign.getSignType().equals("S") || lastGoodSign.getSignType().equals("P")) {
-				String condition = checkForConditions(lastGoodSign);
+				String condition = checkForConditions(lastGoodSign, stopLightStatus);
 				nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, "S", condition);
 			}
 		}
@@ -367,7 +384,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 	}
 	
 	
-	private String checkForConditions(RoutingSignature signature) {
+	private String checkForConditions(RoutingSignature signature, String stopLightStatus) {
 		String oqeName = "";
 		String conditionValue = "";
 		String conditionName = "";
@@ -419,8 +436,78 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 				}
 			}
 		}
+		else if(routingType.equalsIgnoreCase("PLY LAYER")) {
+			BigDecimal layerNumber = signature.getSubRoute();
+			Integer currentLayer = layerNumber.intValue();
+			
+			if (stopLightStatus !=null && stopLightStatus.equals("RED")) {
+				conditionName = "RED";
+	      }
+	      else if (stopLightStatus !=null && stopLightStatus.equals("YELLOW")) {
+
+	        Integer modulusThree = (currentLayer - 1) % 3;
+
+	        if (currentLayer == 1 || (modulusThree == 0)) {
+	        	conditionName = "YELLOW";
+	        }
+	      }
+	      if(conditionName.equals("")){
+	    	  	Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+	    	  
+	    	  	long idLong = signature.getId();
+	    	  	
+				oqeQuery.setParameter("arg1", idLong);
+				
+				List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+				
+				for(SignatureOqe oqe : resultListOqe) {
+					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+						String lastLayer = oqe.getValue();
+						if(lastLayer!=null && lastLayer.equals("YES")){
+							conditionName = "FINAL_LAYER=YES";
+						}
+						else if(lastLayer!=null && lastLayer.equals("NO")){
+							conditionName = "FINAL_LAYER=NO";
+						}
+					}
+				}
+	      }
+		}
+		else if(routingType.equalsIgnoreCase("PLY CHECK")) {
+			BigDecimal layerNumber = signature.getSubRoute();
+			String xrefId = signature.getXrefId();
+			String xrefSeq = signature.getXrefSeq();
+			
+			Query sigsForLayerQuery = em.createQuery(
+					"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.kicked = null and a.signType != 'K' and a.routingType = 'PLY LAYER'");
+
+			sigsForLayerQuery.setParameter("arg1", xrefId);
+			sigsForLayerQuery.setParameter("arg2", xrefSeq);
+			sigsForLayerQuery.setParameter("arg3", layerNumber);
+			
+			List<Long> resultListSigsForLayer = (List<Long>)sigsForLayerQuery.getResultList();
+			
+			for(Long sigId : resultListSigsForLayer){
+				Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+				oqeQuery.setParameter("arg1", sigId);
+				
+				List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+				
+				for(SignatureOqe oqe : resultListOqe){
+					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+						String lastLayer = oqe.getValue();
+						if(lastLayer!=null && lastLayer.equals("YES")){
+							conditionName = "FINAL_LAYER=YES";
+						}
+					}
+				}
+			
+			}
+		}
 		
-		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")) {
+		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")
+				|| conditionName.equalsIgnoreCase("FINAL_LAYER=YES") || conditionName.equalsIgnoreCase("FINAL_LAYER=NO") || conditionName.equalsIgnoreCase("RED")
+				|| conditionName.equalsIgnoreCase("YELLOW")) {
 			System.out.println("Special Scenario Conditions: " + conditionName);
 			return conditionName;
 		}
@@ -440,6 +527,11 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		queryId.setParameter("arg3", signType);
 		queryId.setParameter("arg4", condition);
 
+		System.out.println("ROUTING TYPE IS: " + routingType);
+		System.out.println("processType IS: " + processType);
+		System.out.println("signType IS: " + signType);
+		System.out.println("CONDITION NAME IS: " + condition);
+		
 		// Need to get a "List" when you get the query results, however this should
 		// always just be one record.
 		List<String> nextRoutingList = queryId.getResultList();
@@ -643,6 +735,15 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		queryForRouting.setParameter("arg2", sequence);
 		queryForRouting.setParameter("arg3", processType);
 		queryForRouting.setParameter("arg4", routingType);
+		
+		System.out.println("TESTING xref");
+		System.out.println(xref);
+		System.out.println("TESTING sequence");
+		System.out.println(sequence);
+		System.out.println("TESTING process type");
+		System.out.println(processType);
+		System.out.println("TESTING routing type");
+		System.out.println(routingType);
 		
 		List<RoutingsSummary> currentRoutingList = queryForRouting.getResultList();
 		

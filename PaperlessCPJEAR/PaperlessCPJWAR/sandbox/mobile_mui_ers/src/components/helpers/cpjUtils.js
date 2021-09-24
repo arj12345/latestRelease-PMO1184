@@ -28,7 +28,7 @@ import { P2_BUDDYCHECK, P2_PRETACK, P2_POSTTACK, P2_ROOT_UNSAT_CORRECTED, P2_UNS
 // Fuction will take in the existing routing from CPJ Routings DB table and convert it to the agreed more readable 9 char names to send over to ERS
 // Both CPJ Status and NextJob will then be set to this mapped value.  For any routings that are already 9 chars or less there is no conversion needed.
 // Note: some special items listed as follow will also not need conversion, they are also all 9 chars or less.  NOT ISSUED, JFP2, SOLD, COMPLM
-export const convertP2Routing2ERS = (cpjRoutingLongName) => {
+export const convertRouting2ERS = (cpjRoutingLongName) => {
 
   let nineCharacterRoutingName = cpjRoutingLongName;
 
@@ -114,21 +114,28 @@ export const getDistinctList = (entireList) => {
   }
 }
 
-export const getWeldLayer = signature => {
-  let weldLayerName = "";
+export const getLayer = signature => {
+  let layerName = "";
 
-  const weldLayerCount = signature.oqes
-    ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
-    : null;
-
-  if (weldLayerCount !== null) {
-
-    weldLayerCount[0]
-      ? (weldLayerName = ` - Layer ${weldLayerCount[0].value}`)
+  if(signature.signature.routingType === P2_WELDINT_OR_FINAL){
+    const weldLayerCount = signature.oqes
+      ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
       : null;
+
+    if (weldLayerCount !== null) {
+
+      weldLayerCount[0]
+        ? (layerName = ` - Layer ${weldLayerCount[0].value}`)
+        : null;
+    }
+  }
+  else if(signature.signature.routingType === "PLY LAYER" || signature.signature.routingType === "PLY CHECK"){
+    const layerCount = signature.signature.subRoute
+
+    layerName = ` - Layer ${layerCount}`
   }
 
-  return weldLayerName;
+  return layerName;
 };
 
 

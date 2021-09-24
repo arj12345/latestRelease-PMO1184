@@ -15,7 +15,7 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
-import com.gdeb.pplscpj.db.model.RoutingsDB;
+import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 import com.gdeb.pplscpj.db.model.StateTransition;
@@ -31,7 +31,7 @@ public class InitializeJointTransaction extends Transaction {
 	private String hull;
 	private String processType;
 
-	private final String ROUTINGS_QUERY = "SELECT A FROM RoutingsDB A where a.process_type = :arg1";
+	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A where a.id.processType = :arg1";
 	private final String STATE_TRANSITION_QUERY = "SELECT A FROM StateTransition A";
 
 	// This query will check for a existing overall data record for the given XREF
@@ -148,13 +148,13 @@ public class InitializeJointTransaction extends Transaction {
 
 			query.setParameter("arg1", this.processType); // We only want to get the routings for this type of joint.
 															// e.g.
-			List<RoutingsDB> routingTypes = query.getResultList();
+			List<Routing> routingTypes = query.getResultList();
 
-			for (RoutingsDB routingType : routingTypes) {
+			for (Routing routingType : routingTypes) {
 
 				String currentRoutingFlag = "N"; // Defaulted to No
 
-				if (initRoutingType.equals(routingType.getRouting_type())) {
+				if (initRoutingType.equals(routingType.getId().getRoutingType())) {
 					currentRoutingFlag = "Y"; // Set this Routing to be current routing type if being initialize and
 												// coming from State Transition table.
 				}
@@ -162,9 +162,9 @@ public class InitializeJointTransaction extends Transaction {
 				RoutingsSummaryPK recordPK = new RoutingsSummaryPK();
 				RoutingsSummary record = new RoutingsSummary();
 
-				BigDecimal displayOrder = routingType.getSequence();
+				BigDecimal displayOrder = routingType.getRoutingOrder();
 
-				String routing = routingType.getRouting_type();
+				String routing = routingType.getId().getRoutingType();
 
 				// Set the PK data for this record
 				recordPK.setXrefId(this.xref);
@@ -180,7 +180,7 @@ public class InitializeJointTransaction extends Transaction {
 				record.setStatus("O");
 				record.setCurrentRouting(currentRoutingFlag);
 				record.setDisplayOrder(displayOrder);
-				record.setDetails(routingType.getDisplay_name());
+				record.setDetails(routingType.getDisplayName());
 				record.setCreationDate(new Timestamp(new Date().getTime()));
 				record.setHull(hull);
 

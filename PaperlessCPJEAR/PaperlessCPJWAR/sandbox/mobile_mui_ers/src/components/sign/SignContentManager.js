@@ -3,6 +3,7 @@ import ResignSignatureAlert from "./ResignSignatureAlert";
 import SignatureContent from "./SignatureContent";
 import SignatureContentCPJ from "./SignatureContentCPJ";
 import SignatureContentCPJ_AU from "./SignatureContentCPJ_AU";
+import SignatureContentPolyLead from "./SignatureContentPolyLead";
 import { P2 } from "../../Constants";
 import {
   Box,
@@ -42,7 +43,8 @@ const SignContentManager = ({
   oqeLoading,
   foremanCode,
   leadTrade,
-  workOrder
+  workOrder,
+  stopLightStatus
 }) => {
 
   console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
@@ -65,9 +67,9 @@ const SignContentManager = ({
 
   //List of all signatures for this xref/seq.  If we find a Pending "P" sign for this routing then we know this is a administrative update
   // Editoral, Rework or Cut Chit scenario.
-  const pendingSign = cpjSignatures && processType === P2 ? findPendingSigns() : 0;
+  const pendingSign = cpjSignatures && (processType === P2 || processType === "POLY") ? findPendingSigns() : 0;
 
-  if (processType === P2 && pendingSign.length > 0) {
+  if ((processType === P2 || processType === "POLY") && pendingSign.length > 0) {
     console.log(
       "Corrective Signer=" + pendingSign[0].signature.correctiveSignerId
     );
@@ -111,7 +113,7 @@ const SignContentManager = ({
   }
 
   const content =
-    (processType === "P2" || processType === "PLY") ? (
+    (processType === "P2") ? (
       pendingSign.length > 0 ? (
         <SignatureContentCPJ_AU
           oqeData={oqeData}
@@ -168,6 +170,33 @@ const SignContentManager = ({
             workOrder={workOrder}
           />
         )
+    ) : (processType === "POLY") ? (
+      <SignatureContentPolyLead
+        oqeData={oqeData}
+        userInfo={userInfo}
+        ebGatherAllData={ebGatherAllData}
+        cpjSignatures={cpjSignatures}
+        xref={xref}
+        xrefSequence={xrefSequence}
+        processType={processType}
+        hull={hull}
+        jointNumber={jointNumber}
+        drawingRev={drawingRev}
+        handleSubmit={handleSubmit}
+        nextJob={nextJob}
+        openCloseSignDrawer={openCloseSignDrawer}
+        currentLayer={currentLayer}
+        Info={Info}
+        infoCPJDetails={infoCPJDetails}
+        isCPJSuperUser={isCPJSuperUser}
+        dxcNextJob={dxcNextJob}
+        dxcCPJStatus={dxcCPJStatus}
+        foremanCode={foremanCode}
+        leadTrade={leadTrade}
+        workOrder={workOrder}
+        pendingSign={pendingSign}
+        stopLightStatus={stopLightStatus}
+      />
     ) : (
       !oqeLoading
         ? (

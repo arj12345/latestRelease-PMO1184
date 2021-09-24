@@ -30,7 +30,7 @@ public class CheckOQEForFinalLayerTransaction extends Transaction{
 		String finalLayerAnswer = "N";
 		
 		Query query = em.createQuery(
-				"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3");
+				"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.routingType = 'WELD INT OR FINAL'");
 
 		BigDecimal subRoute = new BigDecimal(weldLayer);
 		

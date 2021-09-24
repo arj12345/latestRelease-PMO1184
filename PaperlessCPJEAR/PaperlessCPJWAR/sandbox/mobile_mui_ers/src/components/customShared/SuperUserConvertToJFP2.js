@@ -6,22 +6,27 @@ import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
-import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE, CREDS_ERS, CREDS_LOCAL} from "../../Constants";
+import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE, CREDS_ERS, CREDS_LOCAL, P2, POLY } from "../../Constants";
+import getURLAndPayload from "../helpers/GetURLAndPayload"
 
-function setNextJobAndCPJStatus(xref, sequence) {
+function setNextJobAndCPJStatus(xref, sequence, processType) {
     const axios = require("axios");
 
-    const url = EBDT_BASE + "/rest/cpj/routing";
+    //Equivalent of JFP2 NEXT_JOB field for a poly record should be NONWELD 
+    let nextJob
+    if(processType === P2){
+        nextJob = JFP2
+    }
+    else if( processType === POLY){
+        nextJob = "NONWELD"
+    }
 
-    const bodyPayLoad = {
-        xref: xref,
-        seq: sequence,
-        cpj_status: INITIAL_CPJ_ROUTING,
-        next_job: JFP2
-    };
+    const urlAndPayload = getURLAndPayload(processType, xref, sequence, INITIAL_CPJ_ROUTING, JFP2)
+    const url = urlAndPayload.url
+    const bodyPayLoad = urlAndPayload.payload
 
     return axios
-        .post(url, bodyPayLoad,CREDS_ERS)
+        .post(url, bodyPayLoad, CREDS_ERS)
         .then(res => {
             console.log("Set to JFP2 Results:")
             console.log(res)
@@ -47,7 +52,7 @@ function deleteCPJRecords(xref, sequence, handleSubmit) {
     //9DT98 stage
 
     return axios
-        .get(url,CREDS_LOCAL)
+        .get(url, CREDS_LOCAL)
         .then(res => {
             console.log("Success " + res)
             handleSubmit(xref)
@@ -59,14 +64,14 @@ function deleteCPJRecords(xref, sequence, handleSubmit) {
 
 
 //9ZT0Z
-export default function SuperUserConvertToJFP2({ xref, xrefSequence, openDialog, closeDialog, handleSubmit }) {
+export default function SuperUserConvertToJFP2({ xref, xrefSequence, openDialog, closeDialog, handleSubmit, processType }) {
     const handleClose = () => {
         closeDialog()
     }
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
-        setNextJobAndCPJStatus(xref, xrefSequence)
+        setNextJobAndCPJStatus(xref, xrefSequence, processType)
         deleteCPJRecords(xref, xrefSequence, handleSubmit)
         closeDialog()
 

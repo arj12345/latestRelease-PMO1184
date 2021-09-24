@@ -83,6 +83,7 @@ public class ExecuteSignTransaction extends Transaction {
 		String leadTrade = json.getLeadTrade();
 		String workOrder = json.getWorkOrder();
 		String deptNumber = json.getDeptNumber();
+		String stopLightStatus = json.getStopLightStatus();
 
 		BigDecimal changeNumber;
 
@@ -216,7 +217,7 @@ public class ExecuteSignTransaction extends Transaction {
 		// are no more nextRoutings
 		if (correctiveSign) {
 			playThroughToNextRouting(adminUpdateAllPrevsAndKicks, nextRouting, routingSignatureJpa, processType,
-					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq());
+					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), stopLightStatus);
 		}
 		
 		
@@ -391,7 +392,7 @@ public class ExecuteSignTransaction extends Transaction {
 	
 	private void playThroughToNextRouting(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks, String nextRouting,
 			RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull,
-			BigDecimal changeNumber, String xrefId, String xrefSeq) {
+			BigDecimal changeNumber, String xrefId, String xrefSeq, String stopLightStatus) {
 		// play through each prev or regular sign until it hits the first kick or there
 		// are no more valid signatures
 		boolean playThrough = true;
@@ -412,7 +413,8 @@ public class ExecuteSignTransaction extends Transaction {
 						playThrough = false; // end the play through and while loop
 						break;
 					} else if ((record.getSignType().equals("P") || record.getSignType().equals("S"))
-							&& !record.getRoutingType().equals("WELD INT OR FINAL")) {
+							&& !record.getRoutingType().equals("WELD INT OR FINAL")
+							&& !record.getRoutingType().equals("PLY LAYER") && !record.getRoutingType().equals("PLY CHECK")) {
 						
 						nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "NONE");
 						System.out.println(
@@ -456,7 +458,7 @@ public class ExecuteSignTransaction extends Transaction {
 						// if this is the final sign for this layer
 						if(verify.equals("F")) {
 							Query sigsForLayerQuery = em.createQuery(
-									"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3");
+									"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.kicked = null and a.signType != 'K' and a.routingType = 'WELD INT OR FINAL'");
 	
 							sigsForLayerQuery.setParameter("arg1", xrefId);
 							sigsForLayerQuery.setParameter("arg2", xrefSeq);
@@ -492,6 +494,103 @@ public class ExecuteSignTransaction extends Transaction {
 							System.out.println(
 									"A Valid Signature Record (Reg. Sign or AU Prev) was found.  Play through this routing and go to next routing = "
 											+ nextRouting);
+						}
+						
+						clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), record.getRoutingType(), changeNumber);
+
+						insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(),
+								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
+								record.getRoutingType(), jointNumber, hull, nextRouting,
+								routingSignatureJpa.getDateTime());
+						
+						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(), record.getSignType());
+
+						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+								processType, record.getRoutingType(), nextRouting, "S");
+					}
+					else if((record.getSignType().equals("P") || record.getSignType().equals("S"))
+							&& (record.getRoutingType().equals("PLY LAYER") || record.getRoutingType().equals("PLY CHECK"))) {
+						
+						String derivedCondition = "NONE";
+						
+						long idLong = Long.parseLong(record.getId());
+						
+						Query subRouteQuery = em.createQuery("Select a.subRoute from RoutingSignature a where a.id = :arg1");
+						
+						subRouteQuery.setParameter("arg1", idLong);
+						
+						List<BigDecimal> resultList = (List<BigDecimal>)subRouteQuery.getResultList();
+						
+						BigDecimal subRoute = resultList.get(0);
+						
+						Integer currentLayer = subRoute.intValue();
+						
+						//System.out.println("CURRENT LAYER IS " + currentLayer);
+						//System.out.println("STOPLIGHT STATUS IS " + stopLightStatus);
+						
+						if(record.getRoutingType().equals("PLY LAYER")) {
+						  if (stopLightStatus !=null && stopLightStatus.equals("RED")) {
+						        derivedCondition = "RED";
+					      }
+					      else if (stopLightStatus !=null && stopLightStatus.equals("YELLOW")) {
+
+					        Integer modulusThree = (currentLayer - 1) % 3;
+
+					        if (currentLayer == 1 || (modulusThree == 0)) {
+					          derivedCondition = "YELLOW";
+					        }
+					      }
+					      if(derivedCondition.equals("NONE")){//We did not derive this is a yellow or red light transition, need to check for final layer
+					    	  Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+								oqeQuery.setParameter("arg1", idLong);
+								
+								List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+								
+								for(SignatureOqe oqe : resultListOqe){
+									if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+										String lastLayer = oqe.getValue();
+										if(lastLayer!=null && lastLayer.equals("YES")){
+											derivedCondition = "FINAL_LAYER=YES";
+										}
+										else if(lastLayer!=null && lastLayer.equals("NO")){
+											derivedCondition = "FINAL_LAYER=NO";
+										}
+									}
+								}
+					      }
+						  
+						  //System.out.println("DERIVED CONDITION IS " + derivedCondition);
+						  
+						  nextRouting = getNextRouting(record.getRoutingType(), processType, "S", derivedCondition);
+						}
+						else if(record.getRoutingType().equals("PLY CHECK")) {
+							Query sigsForLayerQuery = em.createQuery(
+									"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.kicked = null and a.signType != 'K' and a.routingType = 'PLY LAYER'");
+
+							sigsForLayerQuery.setParameter("arg1", xrefId);
+							sigsForLayerQuery.setParameter("arg2", xrefSeq);
+							sigsForLayerQuery.setParameter("arg3", subRoute);
+							
+							List<Long> resultListSigsForLayer = (List<Long>)sigsForLayerQuery.getResultList();
+							
+							for(Long sigId : resultListSigsForLayer){
+								Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+								oqeQuery.setParameter("arg1", sigId);
+								
+								List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+								
+								for(SignatureOqe oqe : resultListOqe){
+									if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+										String lastLayer = oqe.getValue();
+										if(lastLayer!=null && lastLayer.equals("YES")){
+											derivedCondition = "FINAL_LAYER=YES";
+										}
+									}
+								}
+							
+							}
+							
+							nextRouting = getNextRouting(record.getRoutingType(), processType, "S", derivedCondition);
 						}
 						
 						clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), record.getRoutingType(), changeNumber);
@@ -725,6 +824,11 @@ public class ExecuteSignTransaction extends Transaction {
 
 		String nextRouting = "";
 
+		//System.out.println("ROUTING TYPE IS " + routingType);
+		//System.out.println("PROCESS TYPE IS " + processType);
+		//System.out.println("SIGN TYPE IS " + signType);
+		//System.out.println("CONDITION IS " + condition);
+		
 		if (nextRoutingList != null) {
 			nextRouting = nextRoutingList.get(0);
 		} else {

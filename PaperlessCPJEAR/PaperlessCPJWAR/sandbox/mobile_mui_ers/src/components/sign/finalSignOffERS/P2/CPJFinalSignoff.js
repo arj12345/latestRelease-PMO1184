@@ -1,6 +1,7 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_FINAL_NDT, CREDS_LOCAL} from "../../../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_FINAL_NDT, CREDS_LOCAL } from "../../../../Constants";
 import FinalP2ERSPackage from "./FinalP2ERSPackage";
+import getURLAndPayload from "../../../helpers/GetURLAndPayload"
 
 export default class CPJFinalSignoff {
   constructor(
@@ -9,21 +10,23 @@ export default class CPJFinalSignoff {
     signType,
     comment,
     isJointButtWeld,
-    currentRouting //Used along with Partial Cut Chit to determine if NDT Disposition oqe should be "R" or blank. On P2 Final Sign it should be COMPLETE and oqe will be set to "A"
-  ) {
+    currentRouting, //Used along with Partial Cut Chit to determine if NDT Disposition oqe should be "R" or blank. On P2 Final Sign it should be COMPLETE and oqe will be set to "A"
+    processType
+    ) {
     this.xref = xref;
     this.sequence = sequence;
     this.signType = signType;
     this.comment = comment;
     this.isJointButtWeld = isJointButtWeld;
     this.currentRouting = currentRouting;
+    this.processType = processType
   }
 
   getSignatures = () => {
     const url = `${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`;
 
     axios
-      .get(url,CREDS_LOCAL)
+      .get(url, CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
         this.setState({ cpjSignatures: res });
@@ -38,7 +41,7 @@ export default class CPJFinalSignoff {
     console.log("***** BEGIN FINAL ERS Signoff *******")
 
     const allCPJSignsResponse = await axios
-      .get(`${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`,CREDS_LOCAL)
+      .get(`${MOBILE_ERS_BASE}/getSignatures/${this.xref}/${this.sequence}`, CREDS_LOCAL)
 
     console.log("Step 1: get CPJ Signatures Response")
     console.log(allCPJSignsResponse);
@@ -125,14 +128,11 @@ export default class CPJFinalSignoff {
     // Partial signs being called from Cut Chit will not require this step to be executed.
     if (this.signType === "Sign") {
 
-      const finalNextJobPayload = {
-        xref: this.xref,
-        seq: this.sequence,
-        cpj_status: "SOLD",
-        next_job: "COMPLM"
-      };
+      const urlAndPayload = getURLAndPayload(this.processType, this.xref,this.sequence,"SOLD", "COMPLM")
+      const url = urlAndPayload.url
+      const finalNextJobPayload = urlAndPayload.payload
 
-      const ersSetNextJobOnFinalSign = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, finalNextJobPayload)
+      const ersSetNextJobOnFinalSign = await axios.post(url, finalNextJobPayload)
       console.log("Step 3: Set CPJ Status to SOLD and NextJob to COMPLM")
       console.log(ersSetNextJobOnFinalSign);
     }

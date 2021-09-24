@@ -34,7 +34,7 @@ public class GetCurrentLayerTransaction extends Transaction {
 		this.xrefId = xrefId;
 		this.xrefSeq = xrefSeq;
 		this.processType = processType;
-
+		this.currentRouting = currentRouting;
 	}
 
 	@Override
@@ -45,8 +45,8 @@ public class GetCurrentLayerTransaction extends Transaction {
 		if(processType.equals("P2")) {
 			layer = calculateWeldLayerP2();
 		}
-		else if(processType.equals("PLY")) {
-			layer = calculateWeldLayerPLY();
+		else if(processType.equals("POLY")) {
+			layer = calculateLayerPLY();
 		}
 
 		SimpleResponse response = createResponse(layer);
@@ -87,7 +87,7 @@ public class GetCurrentLayerTransaction extends Transaction {
 		return layer;
 	}
 	
-	private String calculateWeldLayerPLY() {
+	private String calculateLayerPLY() {
 		String layer = "1";
 
 		Query queryAUE_PendingKicks = em.createQuery(AUE_PENDING_KICKS_QUERY_PLY);

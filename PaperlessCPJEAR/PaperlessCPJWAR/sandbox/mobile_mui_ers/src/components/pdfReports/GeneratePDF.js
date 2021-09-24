@@ -191,10 +191,14 @@ function parseSignatures(cpjSignatures, sequence) {
                 const layer = " - Layer " + getWeldLayer(oqes)
                 routingType += layer
             }
+            else if(routingType === "PLY LAYER" || routingType === "PLY CHECK"){
+                const layer = " - Layer " + rawSignatures.subRoute
+                routingType += layer
+            }
             const adminSignType = rawSignatures.adminSignType
             const sigBadge = rawSignatures.badge
             const changeNumber = rawSignatures.changeNumber
-            // debugger
+            // 
             let comments = rawSignatures.comments
             if (comments === null || comments === undefined) {
                 comments = ""

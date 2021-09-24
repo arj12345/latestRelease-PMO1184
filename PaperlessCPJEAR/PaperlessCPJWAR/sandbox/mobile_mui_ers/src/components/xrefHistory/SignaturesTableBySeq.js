@@ -11,7 +11,7 @@ import TableRow from "@material-ui/core/TableRow";
 import Toolbar from "@material-ui/core/Toolbar";
 import Typography from "@material-ui/core/Typography";
 import React from "react";
-import { convertUTCDateToLocalDate, showOQEDetails, getWeldLayer } from "../helpers/cpjUtils";
+import { convertUTCDateToLocalDate, showOQEDetails, getLayer } from "../helpers/cpjUtils";
 
 const useStyles = makeStyles({
   table: {
@@ -35,7 +35,7 @@ export default function SignaturesTableBySeq({
         <TableRow key={index}>
           {/* <TableCell align="left">{index + 1}</TableCell> */}
           <TableCell align="left" style={{ color: "#130f40" }}>
-            {index + 1}. {row.signature.routingType + getWeldLayer(row) }
+            {index + 1}. {row.signature.routingType + getLayer(row) }
           </TableCell>
           <TableCell align="left">{row.signature.signType}</TableCell>
           <TableCell align="left">{row.signature.username}</TableCell>

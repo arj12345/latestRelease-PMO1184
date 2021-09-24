@@ -28,7 +28,7 @@ public interface PPLSCPJLocal {
 	
 	Response getOverallDataForXref(String xref);
 	
-	Response gatherAllData(String xref, String sequence);
+	Response gatherAllData(String xref, String sequence, String processType);
 	
 	Response getOqe(String processType, String routing);
 	
@@ -79,4 +79,9 @@ public interface PPLSCPJLocal {
 	Response postKafkaEvent(byte[] body);
 	
 	Response getNextStateWithConditionCheck(byte[] body);
+	
+	Response getStopLightStatus(String xref, String sequence);
+	
+	Response getThicknessSummary(String xref, String sequence);
+
 }

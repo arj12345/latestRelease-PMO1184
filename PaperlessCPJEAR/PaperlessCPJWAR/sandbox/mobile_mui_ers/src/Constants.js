@@ -15,7 +15,7 @@ export const MECHANICAL = 'Mechanical'
 export const NAVS = 'NAVS'
 
 //Shielding Poly and Lead process types
-export const POLY = 'PLY';
+export const POLY = 'POLY';
 export const LEAD = 'LEAD';
 
 export const JFP2 = "JFP2"

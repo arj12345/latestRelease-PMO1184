@@ -20,6 +20,7 @@ import Base64DecodeTest from "./Base64DecodeTest";
 import PostKafkaEventTest from "./PostKafkaEventTest";
 import FinalSignTesting from "./FinalSignTesting";
 import NextJobCPJStatusTest from "./NextJobCPJStatusTest";
+import PolyNextJobTest from "./PolyNextJobTest";
 import GetWeldProcsBySequence from "./GetWeldProcsBySequence";
 import GenerateXREFpdf_2 from "./GenerateXREFpdf_2";
 import PrepAndShowTable from "./PrepAndShowTable";
@@ -27,6 +28,8 @@ import PrepAndShowTable from "./PrepAndShowTable";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
 import TestPDFGenerator from "./TestPDFGenerator"
+import testNumberInput from "./TestNumberInput"
+import TestNumberInput from "./TestNumberInput";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -368,12 +371,13 @@ const ActivateTesting = () => {
               <Typography color="secondary" variant="h6">
                 1. Miscellaneous Tests
             </Typography>
+              <PolyNextJobTest />
               <PostKafkaEventTest />
               <Base64DecodeTest />
               <FinalSignTesting />
               <ExtraQuestions />
               <GenerateXREFpdf_2 />
-              <TestPDFGenerator />
+              <TestNumberInput />
               <Typography color="secondary" variant="h6">
                 2. DXC Services Tests
             </Typography>

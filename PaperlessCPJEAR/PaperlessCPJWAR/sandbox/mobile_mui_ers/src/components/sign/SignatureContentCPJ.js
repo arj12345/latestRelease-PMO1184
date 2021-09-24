@@ -611,6 +611,7 @@ export default function SignatureContentCPJ({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
+          processType={processType}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -714,7 +715,7 @@ export default function SignatureContentCPJ({
 
   const executeWeldSign = () => {
     const welderCount = getWelderCount();
-    debugger
+    
     //welderCount cant be zero
     const number = Number(welderCount)
     if (number === 0) {
@@ -930,7 +931,7 @@ export default function SignatureContentCPJ({
     }
     if (currentRouting === P2_FINAL_NDT) {
       if (ndtProcedureOther && comment.trim() === "") {
-        // debugger
+        // 
         errorMessages.current.push("A comment is required for NDT Procedure OTHER")
         setSuperuserStop(true)
       }
@@ -1031,7 +1032,7 @@ export default function SignatureContentCPJ({
     }
 
     if (currentRouting === P2_BUDDYCHECK) {
-      debugger
+      
       const currentBadge = userInfo.badge
       for (let i = 0; i < cpjSignatures.length; i++) {
         if (cpjSignatures[i].signature.routingType === P2_FIT) {
@@ -1291,7 +1292,7 @@ export default function SignatureContentCPJ({
   };
 
   const checkForError = (response, micNumber, micNumberMaterialMap) => {
-    debugger
+    
     //console.log(response.data.status.status);
     if (response.data.status.status === "Success") {
       // Get the material for the mic number
@@ -1302,7 +1303,7 @@ export default function SignatureContentCPJ({
       const specification = response.data.materialnamedata.specification;
       //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
       const remarks = response.data.materialnamedata.remarks;
-      debugger
+      
       if (
         materialType &&
         (specification.includes(materialType.trim()) ||
@@ -1387,7 +1388,7 @@ export default function SignatureContentCPJ({
 
     if (weldProcsArray.length > 0) {
       const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcsArray, false)
-      // debugger
+      // 
       welderQualWebService(bodyPayLoadWelder, joint)
 
       /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
@@ -1493,7 +1494,7 @@ export default function SignatureContentCPJ({
   ) => {
     const axios = require("axios");
 
-    debugger
+    
 
     const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
 
@@ -1508,7 +1509,7 @@ export default function SignatureContentCPJ({
           const specification = res.data.materialnamedata.specification;
           //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
           const remarks = res.data.materialnamedata.remarks;
-          debugger
+          
           if (
             materialType &&
             currentRouting === P2_WELDINT_OR_FINAL &&
@@ -1635,7 +1636,7 @@ const welderQualWebService = (payload, joint) => {
       if (res.data.status.status === "Success") {
         console.log("weld qual service came back successfully")
         let anyQualified = false
-        // debugger
+        // 
         for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
           const qualified = res.data.weldqualoutputlist[i].isqualified;
           if (qualified === true) {
@@ -1858,13 +1859,6 @@ const checkForLayerRouting = () => {
     return (
       <Typography variant="body1" className={classes.signHeader}>
         {"CURRENT WELD LAYER: " + currentLayer}
-      </Typography>
-    );
-  }
-  else if(currentRouting === "PLY LAYER" || currentRouting === "PLY CHECK"){
-    return (
-      <Typography variant="body1" className={classes.signHeader}>
-        {"CURRENT LAYER: " + currentLayer}
       </Typography>
     );
   }

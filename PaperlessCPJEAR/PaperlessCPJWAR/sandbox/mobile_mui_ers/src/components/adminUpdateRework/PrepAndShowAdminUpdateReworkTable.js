@@ -53,6 +53,16 @@ const getWeldLayer = signature => {
   return weldLayerName;
 };
 
+const getPlyLayer = signature => {
+  let layerName = "";
+
+  const layerCount = signature.signature.subRoute
+
+  layerName = ` - Layer ${layerCount}`
+    
+  return layerName;
+};
+
 const getOQEDetails = signature => {
   const oqesList = [];
 
@@ -131,6 +141,9 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
     if (routingName === "WELD INT OR FINAL") {
       routingName = routingName + getWeldLayer(signature);
     }
+    else if(routingName === "PLY LAYER" || routingName === "PLY CHECK"){
+      routingName = routingName + getPlyLayer(signature);
+    }
 
     let previousSignatureStatus = "N/A"
 
@@ -202,7 +215,7 @@ const weldIntOrFinalCorrupted = (signature, signaturesMap) =>{
     const welderCountOQE = signature.oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
     const welderCountValue = welderCountOQE[0].value;
 
-    // debugger
+    // 
     
     const signatuerLayerNumber = s.subRoute;  //Layer Number
     const signatureChangeNumber = s.changeNumber;  //Change Number

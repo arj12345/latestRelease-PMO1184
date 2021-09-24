@@ -4,6 +4,7 @@ import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import Check from "@material-ui/icons/Check";
 import Spellcheck from "@material-ui/icons/Spellcheck";
+import Adjust from "@material-ui/icons/Adjust";
 import SignRecordDetails from "./SignRecordDetails";
 import { convertUTCDateToLocalDate } from "../helpers/cpjUtils";
 
@@ -49,6 +50,16 @@ const signaturesTableHeader = [
     field: "signDetails"
   }
 ];
+
+const isWasherLayer = oqes => {
+  let washerLayer = "";
+
+  const waherLayerOQE = oqes ? oqes.filter(oqe => oqe.id.name === "WASHER_LAYER") : null;
+
+  waherLayerOQE[0] ? (washerLayer = waherLayerOQE[0].value) : null;
+
+  return washerLayer;
+};
 
 const getWeldLayer = signature => {
   let weldLayerName = "";
@@ -194,7 +205,7 @@ const prepareRows = signaturesMap => {
             adminSignType={signature.signature.adminSignType}
           />
         ),
-        signStatus: getSignStatus(signature.signature),
+        signStatus: getSignStatus(signature.signature, signature.oqes),
         comments: signature.signature.comments,
         signType: signature.signature.signType,
         pending: signature.signature.pending,
@@ -209,7 +220,7 @@ const prepareRows = signaturesMap => {
   return signatureRows;
 };
 
-const getSignStatus = signatureRecord => {
+const getSignStatus = (signatureRecord, oqes) => {
   let status = "";
 
   const type = signatureRecord.signType; // S, Z, K, or P
@@ -224,6 +235,11 @@ const getSignStatus = signatureRecord => {
 
   if (type === "S" && pendingFlag === null && kickFlag === null && signatureRecord.routingType === "PLY CHECK") {
     status = <Spellcheck style={{ color: "red" }} />;
+  }
+  else if (type === "S" && pendingFlag === null && kickFlag === null && signatureRecord.routingType === "PLY LAYER") {
+
+    (isWasherLayer(oqes) === "YES") ? (status = <div><Check style={{ color: "green" }} /><Adjust style={{ color: "silver" }} /></div>) : (status = <Check style={{ color: "green" }} />);
+
   }
   else if (type === "S" && pendingFlag === null && kickFlag === null) {
     status = <Check style={{ color: "green" }} />;

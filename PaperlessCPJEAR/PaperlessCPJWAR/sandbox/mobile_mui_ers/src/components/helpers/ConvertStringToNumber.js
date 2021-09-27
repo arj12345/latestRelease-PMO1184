@@ -15,6 +15,11 @@ export default function convertStringToNumber(inputString, errorMessages) {
                 number = parseInt(splitString[0], 10)
                 fraction = splitString[1].split("/")
             }
+            else if (trimedString.includes("-")) {
+                const splitString = trimedString.split("-")
+                number = parseInt(splitString[0], 10)
+                fraction = splitString[1].split("/")
+            }
             else {
                 fraction = trimedString.split("/")
             }

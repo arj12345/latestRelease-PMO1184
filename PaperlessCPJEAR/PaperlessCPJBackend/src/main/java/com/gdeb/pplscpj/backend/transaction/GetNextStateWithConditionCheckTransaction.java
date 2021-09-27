@@ -206,7 +206,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			String xrefSeq = signature.getXrefSeq();
 			
 			Query sigsForLayerQuery = em.createQuery(
-					"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.kicked = null and a.signType != 'K' and a.routingType = 'PLY LAYER'");
+					"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.kicked = null and a.routingType = 'PLY LAYER'");
 
 			sigsForLayerQuery.setParameter("arg1", xrefId);
 			sigsForLayerQuery.setParameter("arg2", xrefSeq);
@@ -232,9 +232,9 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			}
 		}
 		
-//		System.out.println("ROUTING TYPE IS: " + routingType);
-//		System.out.println("CONDITION VALUE IS: " + conditionValue);
-//		System.out.println("CONDITION NAME IS: " + conditionName);
+		System.out.println("ROUTING TYPE IS: " + routingType);
+		System.out.println("CONDITION VALUE IS: " + conditionValue);
+		System.out.println("CONDITION NAME IS: " + conditionName);
 		
 		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")
 				|| conditionName.equalsIgnoreCase("FINAL_LAYER=YES") || conditionName.equalsIgnoreCase("FINAL_LAYER=NO") || conditionName.equalsIgnoreCase("RED")

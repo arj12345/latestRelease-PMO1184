@@ -87,6 +87,9 @@ class App extends React.Component {
       cpjSequences: null,
       //DXC Services
       workActivityQuals: null,
+
+      //Poly 
+      bayDesignReqs: null,
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -225,6 +228,7 @@ class App extends React.Component {
         if (this.state.processType && this.state.processType === POLY) {
           this.getStopLightStatus();
           this.getThicknessSummaryData()
+          this.getPolyBayDesignRequirements(this.state.xref)
         }
 
         //Once response is returned from gatherAllData service, set the current CPJ routing.
@@ -497,6 +501,21 @@ class App extends React.Component {
         this.setState({ dxcCPJStatus: response.data.cpjStatus })
 
 
+      })
+      .catch(error => {
+        console.log(error);
+      });
+  }
+
+  getPolyBayDesignRequirements(xref) {
+
+    this.setState({ bayDesignReqs: null });
+    
+    axios
+    .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/requirements`, CREDS_ERS)
+    .then(response => {
+      this.setState({ bayDesignReqs: response.data })
+      debugger
       })
       .catch(error => {
         console.log(error);

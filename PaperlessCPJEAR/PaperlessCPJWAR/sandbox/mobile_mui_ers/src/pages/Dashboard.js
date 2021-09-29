@@ -46,7 +46,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
 
 
-  if (!xref && !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails) {
+  if (!xref && !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails  && propsData.bayDesignReqs) {
     // alert("XREF Reload: " + xrefReload)
     history.push("/Mobile_ERS");
   }
@@ -138,7 +138,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             currentLayer={propsData.currentLayer}
             processType={propsData.processType}
           />
-          {!propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails ? (
+          {!propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails && propsData.bayDesignReqs ? (
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
             <Container
               display="flex"
@@ -197,6 +197,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   <div ref={thicknessSummaryRef}>
                     <ThicknessSummary
                       thicknessSummaryData={propsData.thicknessSummaryData}
+                      bayDesignReqs={propsData.bayDesignReqs}
                     />
                   </div>
                 ) : null

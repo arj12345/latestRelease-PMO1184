@@ -31,6 +31,7 @@ const useStyles = makeStyles((theme) => ({
 
 const ThicknessSummary = ({
     thicknessSummaryData,
+    bayDesignReqs
 }) => {
     const classes = useStyles();
     const title = "Thickness Summary";

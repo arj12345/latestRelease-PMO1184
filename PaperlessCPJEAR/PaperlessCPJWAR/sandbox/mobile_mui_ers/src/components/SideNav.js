@@ -156,7 +156,7 @@ export default function SideNav(props) {
                 <ChevronLeftIcon />
               </IconButton>
             </Tooltip>
-            <Link to="/Mobile_ERS">
+            <Link to="/Mobile_ERS/">
               <CardMedia className={classes.logo} image={Feather} component="svg" />
             </Link>
             <Typography className={classes.titleStyle} align="left">
@@ -177,7 +177,7 @@ export default function SideNav(props) {
                 <ChevronRightIcon />
               </IconButton>
             </Tooltip>
-            <Link to="/Mobile_ERS">
+            <Link to="/Mobile_ERS/">
               <CardMedia className={classes.logo} image={Feather} component="svg" />
             </Link>
           </Toolbar>

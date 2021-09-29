@@ -584,7 +584,7 @@ class App extends React.Component {
         >
           <Switch>
             <Route
-              path="/Mobile_ERS"
+              path="/Mobile_ERS/"
               exact
               render={props => (
                 <HomeOrDashboard

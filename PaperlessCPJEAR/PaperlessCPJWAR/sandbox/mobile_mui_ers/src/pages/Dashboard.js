@@ -48,7 +48,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
   if (!xref && !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails  && propsData.bayDesignReqs) {
     // alert("XREF Reload: " + xrefReload)
-    history.push("/Mobile_ERS");
+    history.push("/Mobile_ERS/");
   }
 
   // Use effect with its second parameter being [] acts the same as componentDidMount in class components

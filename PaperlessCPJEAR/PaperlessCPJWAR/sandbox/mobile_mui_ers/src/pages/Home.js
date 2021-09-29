@@ -5,6 +5,7 @@ import React from "react";
 import styled from "styled-components";
 import ActivateTesting from "../components/debugLive/ActivateTesting";
 import JointAndHullSearch from "../components/JointAndHullSearch";
+import JointAndHullSearchExpanded from "../components/JointAndHullSearchExpanded";
 import UserInfo from "../components/UserInfo";
 import XREF from "../components/XREF";
 import Feather from "../images/Feather.svg";
@@ -66,6 +67,10 @@ const Home = props => {
 
       <Grid container justify="center" style={{ paddingTop: "25px" }}>
         <JointAndHullSearch
+          handleSubmit={props.handleSubmit}
+          setXREFState={props.setXREFState}
+        />
+        <JointAndHullSearchExpanded
           handleSubmit={props.handleSubmit}
           setXREFState={props.setXREFState}
         />

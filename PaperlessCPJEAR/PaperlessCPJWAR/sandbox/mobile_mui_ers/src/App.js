@@ -11,6 +11,7 @@ import {
   EBDT_BASE,
   MOBILE_ERS_BASE,
   POLY,
+  LEAD,
   INITIAL_CPJ_ROUTING,
   FINAL_CPJ_ROUTING,
   P2,
@@ -412,6 +413,9 @@ class App extends React.Component {
     this.state.sequence && (this.state.processType === P2 || this.state.processType === POLY)
       ? this.gatherAllDataService()
       : this.setState({ pplsLoading: false });
+
+    this.state.sequence && (this.state.processType === LEAD) ? this.setState({bayDesignReqs: []}): null;
+
   };
 
   setOQEData = json => {
@@ -515,7 +519,6 @@ class App extends React.Component {
     .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/requirements`, CREDS_ERS)
     .then(response => {
       this.setState({ bayDesignReqs: response.data })
-      debugger
       })
       .catch(error => {
         console.log(error);
@@ -556,6 +559,7 @@ class App extends React.Component {
   }
 
   handleSubmit(xref) {
+    
     this.getCPJSequences(xref);
 
     this.getXREFInformation(xref);

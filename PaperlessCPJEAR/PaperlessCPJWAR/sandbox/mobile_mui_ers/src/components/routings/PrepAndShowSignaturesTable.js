@@ -231,14 +231,12 @@ const getSignStatus = (signatureRecord, oqes) => {
   // status = `${type} - ${pendingFlag} - ${kickFlag} - ${auSignType}`;
   status = ``;
 
-  debugger
-
   if (type === "S" && pendingFlag === null && kickFlag === null && signatureRecord.routingType === "PLY CHECK") {
     status = <Spellcheck style={{ color: "red" }} />;
   }
   else if (type === "S" && pendingFlag === null && kickFlag === null && signatureRecord.routingType === "PLY LAYER") {
 
-    (isWasherLayer(oqes) === "YES") ? (status = <div><Check style={{ color: "green" }} /><Adjust style={{ color: "silver" }} /></div>) : (status = <Check style={{ color: "green" }} />);
+    (isWasherLayer(oqes) === "YES") ? (status = <div><Check style={{ color: "green" }} /><Adjust style={{ color: "black" }} /></div>) : (status = <Check style={{ color: "green" }} />);
 
   }
   else if (type === "S" && pendingFlag === null && kickFlag === null) {

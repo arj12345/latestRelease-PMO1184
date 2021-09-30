@@ -256,6 +256,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   leadTrade={propsData.extraDetails.leadTrade}
                   workOrder={propsData.extraDetails.order}
                   stopLightStatus={propsData.stopLightStatus}
+                  thicknessSummaryData={propsData.thicknessSummaryData}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}

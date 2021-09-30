@@ -1,4 +1,9 @@
-export default function convertStringToNumber(inputString, errorMessages) {
+export default function convertStringToNumber(inputString, oqeName, errorMessages) {
+    const regExp = /[a-zA-Z]/g;
+    if (regExp.test(inputString)) {
+        errorMessages.current.push(oqeName + " cannont contain letters.")
+        return undefined
+    }
 
     if (inputString) {
         const trimedString = inputString.trim()
@@ -30,18 +35,20 @@ export default function convertStringToNumber(inputString, errorMessages) {
                 return result
             }
             else {
-                errorMessages.current.push("Invalid number input.")
+                errorMessages.current.push("Invalid number input for " + oqeName + ".")
                 return undefined
             }
 
         }
         else {
+            const pattern = new RegExp(/[~`!#$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/)
+
             let number = parseFloat(inputString)
-            if (number !== undefined && !Number.isNaN(number)) {
+            if (number !== undefined && !Number.isNaN(number) && !pattern.test(inputString)) {
                 return number
             }
             else {
-                errorMessages.current.push("Invalid number input.")
+                errorMessages.current.push("Invalid number input for " + oqeName + ".")
                 return undefined
             }
         }

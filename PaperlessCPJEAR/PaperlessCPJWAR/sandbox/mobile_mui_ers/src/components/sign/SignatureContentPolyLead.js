@@ -158,7 +158,8 @@ export default function SignatureContentPolyLead({
   leadTrade,
   workOrder,
   stopLightStatus,
-  pendingSign
+  pendingSign,
+  thicknessSummaryData
 }) {
 
   const classes = useStyles();
@@ -289,6 +290,44 @@ export default function SignatureContentPolyLead({
         console.log(error);
       });
   };
+
+  const addTotalsAsOQEs = (totals, name, index, cpjSignOQEData) => {
+
+    const oqeRecord1 = {
+      id: {
+        name: `${name}T1`,
+        signatureId: 0
+      },
+      counter: index,
+      value: totals.T1Total
+    };
+    cpjSignOQEData.push(oqeRecord1);
+    index++
+
+    const oqeRecord2 = {
+      id: {
+        name: `${name}T2`,
+        signatureId: 0
+      },
+      counter: index,
+      value: totals.T2Total
+    };
+    cpjSignOQEData.push(oqeRecord2);
+    index++
+
+    const oqeRecord3 = {
+      id: {
+        name: `${name}T3`,
+        signatureId: 0
+      },
+      counter: index,
+      value: totals.T3Total
+    };
+    cpjSignOQEData.push(oqeRecord3);
+    index++
+
+    return index
+  }
 
   const getSignRadioOptions = () => {
     return (
@@ -658,6 +697,7 @@ export default function SignatureContentPolyLead({
     let specialCondition = "NONE";
     let signDetails = "Regular"
     let comment = document.getElementById("Comment").value.toUpperCase()
+    let thicknessIndex = 0
 
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
@@ -725,11 +765,10 @@ export default function SignatureContentPolyLead({
           }
         }
         if (oqe.routingType === "PLY PRE" && (oqe.oqe === "AVAILABLE_POLY_DEPTH1" || oqe.oqe === "AVAILABLE_POLY_DEPTH2" || oqe.oqe === "AVAILABLE_POLY_DEPTH3")) {
-          const convertedValue = convertStringToNumber(value, errorMessages)
+          const convertedValue = convertStringToNumber(value, oqe.oqe, errorMessages)
         }
-
         if (oqe.routingType === "PLY LAYER" && (oqe.oqe === "LAYER_THICKNESS1" || oqe.oqe === "LAYER_THICKNESS2" || oqe.oqe === "LAYER_THICKNESS3")) {
-          const convertedValue = convertStringToNumber(value, errorMessages)
+          const convertedValue = convertStringToNumber(value, oqe.oqe, errorMessages)
         }
 
         // On corrective signs, the playthrough logic will not work unless we know what the stoplight status is
@@ -737,7 +776,6 @@ export default function SignatureContentPolyLead({
         if (correctiveSign === true && oqe.routingType === "PLY PRE" && oqe.oqe === "POLY_STOPLIGHT_STATUS") {
           stopLightStatus = value;
         }
-
         value ? value : (value = " "); //Value cannot be null when inserted into the table.
         console.log(`Signing ${name}=${value}`);
 
@@ -752,9 +790,14 @@ export default function SignatureContentPolyLead({
         };
 
         cpjSignOQEData.push(oqeRecord);
-
+        thicknessIndex++
       }
     });
+    debugger
+    if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, cpjSignOQEData)
+    }
+    
 
     if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")

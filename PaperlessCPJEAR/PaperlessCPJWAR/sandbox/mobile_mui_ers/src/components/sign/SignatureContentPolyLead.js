@@ -796,8 +796,11 @@ export default function SignatureContentPolyLead({
     debugger
     if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
       thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, cpjSignOQEData)
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, cpjSignOQEData)
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.PPCTotal, "PPCTotal", thicknessIndex, cpjSignOQEData)
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, cpjSignOQEData)
     }
-    
+
 
     if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")

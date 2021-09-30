@@ -159,7 +159,8 @@ export default function SignatureContentPolyLead({
   workOrder,
   stopLightStatus,
   pendingSign,
-  thicknessSummaryData
+  thicknessSummaryData,
+  bayDesignReqs
 }) {
 
   const classes = useStyles();
@@ -845,7 +846,8 @@ export default function SignatureContentPolyLead({
       foremanCode,
       leadTrade,
       workOrder,
-      stopLightStatus
+      stopLightStatus,
+      bayDesignReqs
     );
 
 

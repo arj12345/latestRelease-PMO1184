@@ -45,7 +45,8 @@ const SignContentManager = ({
   leadTrade,
   workOrder,
   stopLightStatus,
-  thicknessSummaryData
+  thicknessSummaryData,
+  bayDesignReqs,
 }) => {
 
   console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
@@ -198,6 +199,7 @@ const SignContentManager = ({
         pendingSign={pendingSign}
         stopLightStatus={stopLightStatus}
         thicknessSummaryData={thicknessSummaryData}
+        bayDesignReqs={bayDesignReqs}
       />
     ) : (
           !oqeLoading

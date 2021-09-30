@@ -123,7 +123,8 @@ export default class SignPolyLeadJoint {
     foremanCode,
     leadTrade,
     workOrder,
-    stopLightStatus
+    stopLightStatus,
+    bayDesignReqs
   ) {
     // console.log(cpjSignOQEData);
 
@@ -162,6 +163,7 @@ export default class SignPolyLeadJoint {
     this.leadTrade = leadTrade
     this.workOrder = workOrder
     this.stopLightStatus = stopLightStatus
+    this.bayDesignReqs = bayDesignReqs
   }
 
   executeSign() {

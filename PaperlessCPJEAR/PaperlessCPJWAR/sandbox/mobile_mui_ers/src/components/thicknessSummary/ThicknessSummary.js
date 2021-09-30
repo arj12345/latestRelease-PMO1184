@@ -30,12 +30,11 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const ThicknessSummary = ({
-    thicknessSummaryData,
-    bayDesignReqs
+    thicknessSummaryData
 }) => {
     const classes = useStyles();
     const title = "Thickness Summary";
-    debugger
+    // debugger
 
     return (
         <>

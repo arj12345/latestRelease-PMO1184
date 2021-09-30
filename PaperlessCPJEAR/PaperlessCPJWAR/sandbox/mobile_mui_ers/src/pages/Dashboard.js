@@ -197,7 +197,6 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   <div ref={thicknessSummaryRef}>
                     <ThicknessSummary
                       thicknessSummaryData={propsData.thicknessSummaryData}
-                      bayDesignReqs={propsData.bayDesignReqs}
                     />
                   </div>
                 ) : null
@@ -257,6 +256,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   workOrder={propsData.extraDetails.order}
                   stopLightStatus={propsData.stopLightStatus}
                   thicknessSummaryData={propsData.thicknessSummaryData}
+                  bayDesignReqs={propsData.bayDesignReqs}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}

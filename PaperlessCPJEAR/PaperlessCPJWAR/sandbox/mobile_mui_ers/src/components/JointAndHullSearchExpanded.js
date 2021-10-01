@@ -11,10 +11,10 @@ import React, { useState } from "react";
 import ERSAlerts from "../components/alerts/ERSAlerts";
 import notify, { ERROR } from "../components/alerts/notifier";
 import CustomButton from "../components/customShared/CustomButton";
-import JointHullERSListExpanded from "./JointHullERSListExpanded";
 import { useHistory } from "react-router-dom";
 import { EBDT_BASE } from "../Constants";
 import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import Toolbar from '@material-ui/core/Toolbar';
 
 const theme = createMuiTheme({});
 
@@ -45,20 +45,19 @@ const useStyles = makeStyles(theme => ({
       margin: theme.spacing(1),
       width: 200
     }
-  }
+  },
+  flexEnd:{
+    justifyContent: 'flex-end',
+    padding: 0
+  },
 }));
 
 const JointAndHullSearchExpanded = ({ handleSubmit }) => {
   const classes = useStyles();
-  const [jointHullXREFs, setJointHullXREFs] = useState([]);
   const [open, setOpen] = useState(false);
   const [loadingAction, setLoadingAction] = useState(false);
   const history = useHistory();
-  const [notFound, setNotFound] = useState(false);
 
-  // React.useEffect(() => {
-  //   jointHullXREFs.length = 0
-  // })
 
   const handleClickOpen = () => {
     setOpen(true);
@@ -66,49 +65,8 @@ const JointAndHullSearchExpanded = ({ handleSubmit }) => {
 
   const handleClose = () => {
     setOpen(false);
-    jointHullXREFs.length = 0;
-    setNotFound(false);
   };
 
-  const loadJointHullSearchService = webServiceURL => {
-    //Clear out any loaded old records.
-    // setJointHullXREFs([]);  // Doesn't seem to work for clearing out the array, use below technique instead.
-    jointHullXREFs.length = 0;
-
-    const jointHullServiceDXC = EBDT_BASE + webServiceURL;
-
-    axios
-      .get(jointHullServiceDXC)
-      .then(response => {
-        console.log("TESTING RESPONSE TO SERVICE HERE")
-        console.log(response.data.result);
-
-        const data = response.data.result;
-
-        if (data) {
-
-          //console.log(xrefsList)
-          setJointHullXREFs([...jointHullXREFs, ...data]);
-        } 
-        else {
-          setNotFound(true)
-        }
-
-        //const alertMessage = response.data.status.description;
-
-        //notify(alertMessage);
-      })
-      .catch(function(error) {
-        notify(error.toString(), ERROR);
-        console.log(error);
-      });
-  };
-
-  const openXREFHandleSubmit = xref => {
-    handleSubmit(xref);
-    handleClose();
-    history.push("/Mobile_ERS/?record=" + xref);
-  };
 
   const handleCustomServiceCall = event => {
     //Event keyCode 13 is for Keyboard ENTER key
@@ -174,10 +132,9 @@ const JointAndHullSearchExpanded = ({ handleSubmit }) => {
     } else {
       let isInputValid = false;
       isInputValid = validateJointWildcard(joint)
-      //const url = `/rest/cpj/xref/${hull}/${joint}`;
+
       if(isInputValid){
-        const url = `/rest/ersso/search?hull=${hull}&joint=${joint}`;
-        loadJointHullSearchService(url);
+        history.push("/Mobile_ERS/?joint=" + joint + "&hull=" + hull);
       }
     }
   };
@@ -226,22 +183,20 @@ const JointAndHullSearchExpanded = ({ handleSubmit }) => {
               inputProps={{ maxLength: 3 }}
               onKeyDown={handleCustomServiceCall}
             />
-            <CustomButton text="Search" onClick={handleSearch} />
-
-            <JointHullERSListExpanded
-              jointHullXREFs={jointHullXREFs}
-              openXREFHandleSubmit={openXREFHandleSubmit}
-              notFound={notFound}
-            />
-          </DialogContent>
-          <DialogActions>
+            <Toolbar classes={{root: classes.flexEnd}}>
             <Button
               onClick={handleClose}
               classes={{ root: classes.buttonColor }}
             >
-              Exit
+              Cancel
             </Button>
-          </DialogActions>
+            
+            <CustomButton text="Search" onClick={handleSearch} />
+            </Toolbar>
+          </DialogContent>
+          {/* <DialogActions>
+            
+          </DialogActions> */}
         </Dialog>
       )}
 

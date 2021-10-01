@@ -16,7 +16,7 @@ import { Typography } from "@material-ui/core";
 const useStyles = makeStyles(theme => ({
   root: {
     //width: "100%",
-    height: 375,
+   // height: 375,
     marginTop: theme.spacing(1),
     overflowX: "auto"
   },
@@ -25,7 +25,7 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const JointHullERSListExpanded = ({ jointHullXREFs, openXREFHandleSubmit, notFound }) => {
+const JointHullERSListExpanded = ({ jointHullXREFs, openXREFHandleSubmit, errorMessage }) => {
   const classes = useStyles();
 
   const getClickableXrefLink = (index, xref) =>{
@@ -56,6 +56,8 @@ const JointHullERSListExpanded = ({ jointHullXREFs, openXREFHandleSubmit, notFou
                 <TableCell align="left">Cpj Status</TableCell>
                 <TableCell align="left">Secondary Id</TableCell>
                 <TableCell align="left">Secondary Id Ext</TableCell>
+                <TableCell align="left">Part 1</TableCell>
+                <TableCell align="left">Part 2</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -74,6 +76,8 @@ const JointHullERSListExpanded = ({ jointHullXREFs, openXREFHandleSubmit, notFou
                     <TableCell align="left">{row.cpjStatus}</TableCell>
                     <TableCell align="left">{row.secondaryId}</TableCell>
                     <TableCell align="left">{row.secondaryIdExt}</TableCell>
+                    <TableCell align="left">TEST</TableCell>
+                    <TableCell align="left">TEST</TableCell>
                   </TableRow>
                 );
               })}
@@ -84,15 +88,15 @@ const JointHullERSListExpanded = ({ jointHullXREFs, openXREFHandleSubmit, notFou
     );
   };
 
-  const showNotFound = () =>{
+  const showErrorMessage = () =>{
     return(
       <Typography>
-        Search returned zero xrefs.
+        {errorMessage}
       </Typography>
     );
   }
 
-  const showThis = jointHullXREFs.length > 0 ? showXREFTable() : notFound ? showNotFound() : null;
+  const showThis = jointHullXREFs.length > 0 ? showXREFTable() : errorMessage ? showErrorMessage() : null;
 
   return <>{showThis}</>;
 };

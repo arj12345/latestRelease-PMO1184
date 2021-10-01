@@ -12,8 +12,7 @@ import { Link, useHistory } from "react-router-dom";
 import ERSAlerts from "../components/alerts/ERSAlerts";
 import Comments from "../components/comments/Comments";
 import AdminSpeedDial from "../components/customShared/AdminSpeedDial";
-import Information from "../components/importantInfo/Information";
-import InformationCPJ from "../components/importantInfo/InformationCPJ";
+import InformationContentManager from "../components/importantInfo/InformationContentManager";
 import Signatures from "../components/routings/Signatures";
 import MechBCI from "../components/mechBCI/MechBCI";
 import Routings from "../components/routings/Routings";
@@ -46,7 +45,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
 
 
-  if (!xref && !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails  && propsData.bayDesignReqs) {
+  if (!xref && !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails && propsData.bayDesignReqs) {
     // alert("XREF Reload: " + xrefReload)
     history.push("/Mobile_ERS/");
   }
@@ -172,11 +171,13 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 </Grid>
               </Grid>
               <div ref={infoRef}>
-                {(propsData.processType === P2 || propsData.processType === POLY) ? (
-                  <InformationCPJ infoPlusCPJ={propsData.extraDetails} />
-                ) : (
-                    <Information Info={propsData.Info} />
-                  )}
+                <InformationContentManager
+                  processType={propsData.processType}
+                  Info={propsData.Info}
+                  cpjInfo={propsData.extraDetails}
+                  bayDesignReqs={propsData.bayDesignReqs}
+                  stopLightStatus={propsData.stopLightStatus}
+                />
               </div>
               <div ref={routingsRef}>
                 <Routings routings={propsData.routings} />

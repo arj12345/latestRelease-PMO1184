@@ -518,11 +518,16 @@ class App extends React.Component {
     axios
     .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/requirements`, CREDS_ERS)
     .then(response => {
-      this.setState({ bayDesignReqs: response.data })
-      })
-      .catch(error => {
-        console.log(error);
-      });
+      if(response.data.status.status === "Failed"){  //In case service returns 200 but no data due to any failures
+        this.setState({ bayDesignReqs: "ERROR: Poly Bay Design DXC Service Failed.  No Data returned." })
+      }
+      else{
+        this.setState({ bayDesignReqs: response.data })
+      }
+    })
+    .catch(error => {
+      console.log(error);
+    });
   }
 
   fetchMyInfoOQE(xref) {

@@ -34,7 +34,6 @@ const ThicknessSummary = ({
 }) => {
     const classes = useStyles();
     const title = "Thickness Summary";
-    // debugger
 
     return (
         <>

@@ -36,6 +36,7 @@ import WarningOverride from "../alerts/WarningOverride";
 import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../helpers/cpjServices";
 import convertStringToNumber from "../helpers/ConvertStringToNumber"
+import validateTotalThickness from "./polySignValidations/ValidateTotalThickness";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -771,6 +772,9 @@ export default function SignatureContentPolyLead({
         if (oqe.routingType === "PLY LAYER" && (oqe.oqe === "LAYER_THICKNESS1" || oqe.oqe === "LAYER_THICKNESS2" || oqe.oqe === "LAYER_THICKNESS3")) {
           const convertedValue = convertStringToNumber(value, oqe.oqe, errorMessages)
         }
+        if (oqe.routingType === "NQCI" || oqe.routingType === "NQCE") {
+          validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
+        }
 
         // On corrective signs, the playthrough logic will not work unless we know what the stoplight status is
         // If we are on a PLY PRE sign, the stoplight status service will return NA, so we need to set it here
@@ -794,7 +798,7 @@ export default function SignatureContentPolyLead({
         thicknessIndex++
       }
     });
-    debugger
+
     if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
       thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, cpjSignOQEData)
       thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, cpjSignOQEData)

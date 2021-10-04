@@ -21,6 +21,7 @@ const useStyles = makeStyles(theme => ({
     overflowX: "auto"
   },
   table: {
+    whiteSpace: "nowrap",
     minWidth: 700
   }
 }));
@@ -76,8 +77,8 @@ const JointHullERSListExpanded = ({ jointHullXREFs, openXREFHandleSubmit, errorM
                     <TableCell align="left">{row.cpjStatus}</TableCell>
                     <TableCell align="left">{row.secondaryId}</TableCell>
                     <TableCell align="left">{row.secondaryIdExt}</TableCell>
-                    <TableCell align="left">TEST</TableCell>
-                    <TableCell align="left">TEST</TableCell>
+                    <TableCell align="left">{row.part1}</TableCell>
+                    <TableCell align="left">{row.part2}</TableCell>
                   </TableRow>
                 );
               })}

@@ -46,8 +46,7 @@ theme.overrides = {
 const useStyles = makeStyles(theme => ({
   logo: {
     height: "3rem",
-    width: "2.5rem",
-    marginRight: 16,
+    width: "2.5rem"
   },
   toolbar: {
     height: 85,
@@ -64,7 +63,8 @@ const useStyles = makeStyles(theme => ({
     fontSize: '1.7rem',
     fontWeight: '400',
     color: '#ffffff',
-    textAlign: 'center'
+    textAlign: 'center',
+    marginLeft: 16,
   },
   removePadding:{
     padding: 0,
@@ -77,7 +77,6 @@ const useStyles = makeStyles(theme => ({
   },
   rightToolbar: {
     marginLeft: "auto",
-    marginRight: -12
   },
 }));
 
@@ -301,6 +300,7 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
     }
 
     return (
+      <div style={{ backgroundColor: "#ecf0f1", height: "100vh" }}>
         <div style={{ backgroundColor: "#ecf0f1" }}>
           <MuiThemeProvider theme={theme}>
           <Container
@@ -311,6 +311,20 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
               spacing={1}
             >
             {toolbar()}
+            
+            {!(jointHullXREFs.length>0) && !errorMessage ?
+              (
+                <Container>
+                  <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+                    <CircularProgress style={{ color: "#3498db" }} />
+                  </Box>
+                  <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                    Loading....
+                </Box>
+                </Container>
+              ) :
+                (
+
             <Grid style={{ padding: 16 }}>
               <JointHullERSListExpanded
                 jointHullXREFs={jointHullXREFs}
@@ -318,11 +332,18 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
                 errorMessage={errorMessage}
               />
             </Grid>
+
+                )
+            
+            }
+            
             </Container>
             <ERSAlerts />
           </MuiThemeProvider>
         </div>
+      </div>
     );
 };
 
 export default SearchResultsPage;
+

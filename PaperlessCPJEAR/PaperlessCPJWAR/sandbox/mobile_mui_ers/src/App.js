@@ -414,7 +414,7 @@ class App extends React.Component {
       ? this.gatherAllDataService()
       : this.setState({ pplsLoading: false });
 
-    this.state.sequence && (this.state.processType === LEAD) ? this.setState({bayDesignReqs: []}): null;
+    this.state.sequence && (this.state.processType !== POLY) ? this.setState({bayDesignReqs: []}): null;
 
   };
 

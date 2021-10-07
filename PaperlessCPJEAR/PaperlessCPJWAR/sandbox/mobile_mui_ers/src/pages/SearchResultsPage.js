@@ -103,13 +103,16 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
       }
     };
 
-    const validateJointWildcard = (joint, inPage) => {
+    const validateJointAndHullWildcard = (joint, hull, inPage) => {
       let charsBeforeAsterisk = 0;
       let noOfAsterisks = 0;
-  
+      let hullContainsAsterisk = false;
+
       const jointChars = joint.split("");
-  
+      const hullChars = hull.split("");
+
       let i
+      let j
   
       for (i of jointChars){
         console.log(i)
@@ -120,13 +123,29 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
           charsBeforeAsterisk++
         }
       }
+
+      for (j of hullChars){
+        if(j === "*"){
+          hullContainsAsterisk = true
+        }
+      }
   
       console.log("NUMBER OF *")
       console.log(noOfAsterisks)
       console.log("CHARS BEFORE *")
       console.log(charsBeforeAsterisk)
   
-      if(noOfAsterisks>1){
+      if(hullContainsAsterisk){
+        if(inPage){
+          notify("Wildcard (*) searches are not supported for the 'Hull Number' entry.", ERROR);
+        }
+        else{
+          setErrorMessage("Wildcard (*) searches are not supported for the 'Hull Number' entry.");
+        }
+        
+        return false
+      }
+      else if(noOfAsterisks>1){
         if(inPage){
           notify("Only one '*' can be used for a wildcard search.", ERROR);
         }
@@ -216,7 +235,7 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
     
         } else {
           let isInputValid = true;
-          isInputValid = validateJointWildcard(trimmedJoint, false)
+          isInputValid = validateJointAndHullWildcard(trimmedJoint, trimmedHull, false)
           //const url = `/rest/cpj/xref/${hull}/${joint}`;
           if(isInputValid){
             const url = `/rest/ersso/search?hull=${trimmedHull}&joint=${trimmedJoint}`;
@@ -245,7 +264,7 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
     
         } else {
           let isInputValid = true;
-          isInputValid = validateJointWildcard(trimmedJoint, true)
+          isInputValid = validateJointAndHullWildcard(trimmedJoint, trimmedHull, true)
           //const url = `/rest/cpj/xref/${hull}/${joint}`;
           if(isInputValid){
             const url = `/rest/ersso/search?hull=${trimmedHull}&joint=${trimmedJoint}`;

@@ -1,0 +1,97 @@
+import TextField from "@material-ui/core/TextField";
+import Container from "@material-ui/core/Container";
+import React, { useState } from "react";
+import CustomButton from "../customShared/CustomButton";
+import axios from "axios";
+import notify, { ERROR } from "../alerts/notifier";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import { domainToASCII } from "url";
+import { P2_WELDINT_OR_FINAL } from "../../Constants"
+import { convertUTCDateToLocalDate } from "../helpers/cpjUtils"
+import parseAllComments from "./common/ParseData/ParseComments"
+import parseRoutingsSummary from "./common/ParseData/ParseRoutingsSummary"
+import parseSignatures from "./common/ParseData/ParseSignatures"
+import parseWeldProcedures from "./common/ParseData/ParseWeldProcedures"
+import createCommentsPage from "./common/CreatePages/CreateCommentsPage"
+import createP2InfoPage from "./common/CreatePages/CreateP2InfoPage"
+import createRoutingsSummaryPage from "./common/CreatePages/CreateRoutingsSummaryPage"
+import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage"
+import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
+import addDateAndPageHeader from "./common/AddDateAndPageHeader"
+
+function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs) {
+    const today = new Date();
+    const rawCPJComments = cpjGatherAllData.comments
+
+    //document constants
+    let doc = new jsPDF('portrait');
+
+    const leftMargin = 5;
+    const lineHeight = 10;
+    const docWidth = doc.internal.pageSize.getWidth();
+    const docHeight = doc.internal.pageSize.getHeight();
+    const tab = "    ";
+    const documentProperties = {
+        doc: doc,
+        leftMargin: leftMargin,
+        lineHeight: lineHeight,
+        docWidth: docWidth,
+        docHeight: docHeight,
+        tab: tab
+    }
+    doc.deletePage(1)
+
+    const headerInfo = {
+        xref: xref,
+        hull: hull,
+        drawing: drawing,
+        rev: rev,
+        jointNum: jointNum
+    }
+
+    const allSequences = []
+
+    function sortFunction(a, b) {
+        if (a === b) {
+            return 0
+        }
+        else {
+            return (a > b ? -1 : 1)
+        }
+    }
+
+    for (let i = 0; i < allSeqERSInfo.length; i++) {
+        const currentSequence = allSeqERSInfo[i].xrefSequence
+        allSequences.push(currentSequence/*parseInt(currentSequence, 10)*/)
+    }
+
+    allSequences.sort(sortFunction)
+
+    for (let j = 0; j < allSequences.length; j++) {
+        const currentSequence = allSequences[j]
+        createP2InfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)
+        const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence)
+        createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures)
+        const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)
+        createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary)
+        const signatures = parseSignatures(allCPJSignatures, currentSequence)
+        createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
+    }
+    const comments = parseAllComments(ersComments, rawCPJComments)
+    createCommentsPage(documentProperties, headerInfo, 0, comments)
+    addDateAndPageHeader(documentProperties, today, userInfo)
+
+
+
+    console.log("DATA URL NEW WINDOW")
+    //document output
+    //doc.save("testPDF" + '_' + dateCreated + '.pdf')
+    doc.output("dataurlnewwindow", { filename: xref + "_report.pdf" });
+};
+
+
+
+
+
+export default GeneratePDF

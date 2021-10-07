@@ -1,0 +1,115 @@
+
+import { P2_WELDINT_OR_FINAL } from "../../../../Constants"
+import { convertUTCDateToLocalDate } from "../../../helpers/cpjUtils"
+
+function getWeldLayer(oqes) {
+    let layer = 0
+    for (let j = 0; j < oqes.length; j++) {
+        const oqeName = oqes[j].id.name
+        if (oqeName === "WELD_LAYER") {
+            layer = oqes[j].value
+            break
+        }
+    }
+    return layer
+}
+
+export default function parseSignatures(cpjSignatures, sequence) {
+    //parse signatures
+    const signatures = []
+    let j = 1;
+    for (let i = 0; i < cpjSignatures.length; i++) {
+        const rawSignatures = cpjSignatures[i].signature
+        const oqes = cpjSignatures[i].oqes
+
+        const xrefSeq = rawSignatures.xrefSeq
+        if (xrefSeq.trim() === sequence.trim()) {
+            let routingType = rawSignatures.routingType
+            if (routingType === P2_WELDINT_OR_FINAL) {
+                //get the weld layer and append it to the end of the routing type
+                const layer = " - Layer " + getWeldLayer(oqes)
+                routingType += layer
+            }
+            else if (routingType === "PLY LAYER" || routingType === "PLY CHECK") {
+                const layer = " - Layer " + rawSignatures.subRoute
+                routingType += layer
+            }
+            const adminSignType = rawSignatures.adminSignType
+            const sigBadge = rawSignatures.badge
+            const changeNumber = rawSignatures.changeNumber
+            // 
+            let comments = rawSignatures.comments
+            if (comments === null || comments === undefined) {
+                comments = ""
+            }
+            //const correctiveSignerBadge = rawSignatures.correctiveSignerBadge
+            //const correctiveSignerId = rawSignatures.correctiveSignerId
+            const dateTime = convertUTCDateToLocalDate(new Date(rawSignatures.dateTime))
+            const id = rawSignatures.id
+            let kicked = rawSignatures.kicked
+            if (kicked === null || kicked === undefined) {
+                kicked = ""
+            }
+            let rawModifiedTime = rawSignatures.modifiedTime
+            if (rawModifiedTime === null || rawModifiedTime === undefined) {
+                rawModifiedTime = ""
+            }
+            let modifiedTime = ""
+            if (rawModifiedTime.trim() !== "") {
+                modifiedTime = convertUTCDateToLocalDate(new Date(rawModifiedTime))
+            }
+            //const pending = rawSignatures.pending
+            const signType = rawSignatures.signType
+            //const subRoute = rawSignatures.subRoute
+            const username = rawSignatures.username
+            //const xrefId = rawSignatures.xrefId
+
+            const newLine = [
+                { content: j, styles: { fontStyle: 'bold' } },
+                { content: routingType, styles: { fontStyle: 'bold' } },
+                { content: signType, styles: { fontStyle: 'bold' } },
+                { content: kicked, styles: { fontStyle: 'bold' } },//
+                { content: comments, styles: { fontStyle: 'bold' } },//
+                { content: username, styles: { fontStyle: 'bold' } },
+                { content: sigBadge, styles: { fontStyle: 'bold' } },
+                { content: dateTime, styles: { fontStyle: 'bold' } },
+                { content: modifiedTime, styles: { fontStyle: 'bold' } }
+            ]
+            signatures.push(newLine)
+            j++
+            //130 characters across to work with
+            const totalOQEs = []
+            if (oqes.length > 0) {
+                const OQELabel = ["", { content: "OQES:", styles: { halign: 'right' } }]
+                totalOQEs.push(OQELabel)
+                if (oqes.length > 1) {
+                    for (let k = 1; k < Math.ceil(oqes.length / 3); k++) {
+                        const oqeLine = ["", ""]
+                        totalOQEs.push(oqeLine)
+                    }
+                }
+                let line = 0
+
+                for (let j = 0; j < oqes.length; j++) {
+                    const oqeName = oqes[j].id.name
+                    const oqeSignatureId = oqes[j].id.signatureId
+                    const value = oqes[j].value
+
+                    const newLine = totalOQEs[line]
+                    newLine.push({
+                        content: oqeName + ": " + value,
+                        colSpan: 2
+                    })
+                    if ((j + 1) % 3 === 0) {
+                        line++
+                    }
+                }
+                for (let k = 0; k < totalOQEs.length; k++) {
+                    const newLine = totalOQEs[k]
+                    signatures.push(newLine)
+                }
+            }
+        }
+    }
+    return signatures
+}

@@ -1,8 +1,8 @@
 export default function validateTotalThickness(overallThickness, bayData, errorMessages) {
     debugger
-    const minThicknessT1 = bayData.minNeutronShieldThickness1
-    const minThicknessT2 = bayData.minNeutronShieldThickness2
-    const minThicknessT3 = bayData.minNeutronShieldThickness3
+    const minThicknessT1 = bayData.polyInstallReq.minNeutronShieldThickness1
+    const minThicknessT2 = bayData.polyInstallReq.minNeutronShieldThickness2
+    const minThicknessT3 = bayData.polyInstallReq.minNeutronShieldThickness3
 
     const overallThicknessT1 = overallThickness.T1Total
     const overallThicknessT2 = overallThickness.T2Total

@@ -49,9 +49,9 @@ public class RootService {
     public static final String GET_PREVIOUS_SEQUENCE_STATUS = "/getPreviousSeqStatus/{xref}/{sequence}";
     public static final String ADMIN_UPDATE_REWORK = "/adminUpdateRework";
     public static final String GET_KAFKA_CODE_FOR_EVENT = "/getKafkaCodeForEvent";
-    public static final String CHECK_FOR_SUPER_USER = "/checkForSuperUser";
+    public static final String CHECK_FOR_SUPER_USER = "/checkForSuperUser/{processType}";
     public static final String GET_OVERALL_SEQ_DATA = "/getOverallSeqData/{xref}";
-    public static final String DELETE_FOR_JFP2 = "/deleteForJFP2/{xref}/{sequence}";
+    public static final String DELETE_FOR_JFP2 = "/deleteForJFP2/{xref}/{sequence}/{processType}";
     public static final String INITIALIZE = "/initialize";
     public static final String TEST_KAFKA_SERVICE = "/testKafkaService";
     public static final String POST_KAFKA_EVENT = "/postKafkaEvent";
@@ -311,8 +311,8 @@ public class RootService {
 	@GET
 	@Path(CHECK_FOR_SUPER_USER)
 	@Produces("application/json")
-	public Response checkForSuperUser(){
-		return resource.checkForSuperUser();
+	public Response checkForSuperUser(@PathParam("processType") String processType){
+		return resource.checkForSuperUser(processType);
 	}
 	
 	@GET
@@ -324,8 +324,8 @@ public class RootService {
 	@GET
 	@Path(DELETE_FOR_JFP2)
 	@Produces("application/json")
-	public Response deleteForJFP2(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
-		return resource.deleteForJFP2(xref, sequence);
+	public Response deleteForJFP2(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
+		return resource.deleteForJFP2(xref, sequence, processType);
 	}
 	@GET
 	@Path(INITIALIZE)

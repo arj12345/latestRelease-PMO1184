@@ -37,9 +37,9 @@ function setNextJobAndCPJStatus(xref, sequence, processType) {
         });
 };
 
-function deleteCPJRecords(xref, sequence, handleSubmit) {
+function deleteCPJRecords(xref, sequence, processType, handleSubmit) {
     const axios = require("axios");
-    const url = EBDT_BASE + MOBILE_ERS_BASE + "/deleteForJFP2/" + xref + "/" + sequence;
+    const url = EBDT_BASE + MOBILE_ERS_BASE + "/deleteForJFP2/" + xref + "/" + sequence + "/" + processType;
     //http://ah935529eb:7001/Mobile_ERS/rest/deleteForJFP2/9ZT0W/01 
 
     /*const bodyPayLoad = {
@@ -72,7 +72,7 @@ export default function SuperUserConvertToJFP2({ xref, xrefSequence, openDialog,
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
         setNextJobAndCPJStatus(xref, xrefSequence, processType)
-        deleteCPJRecords(xref, xrefSequence, handleSubmit)
+        deleteCPJRecords(xref, xrefSequence, processType, handleSubmit)
         closeDialog()
 
     }

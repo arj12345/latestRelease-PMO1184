@@ -97,7 +97,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 		String routingType = routingSignatureJpa.getRoutingType();
 
-		boolean isSuperUser = checkForSuperUser();
+		boolean isSuperUser = checkForSuperUser(processType);
 
 		if (isSuperUser == false) {
 			// query authorization table and get list of appropriate user roles
@@ -320,16 +320,18 @@ public class ExecuteSignTransaction extends Transaction {
 		output = nextRouting;
 	}
 
-	private boolean checkForSuperUser() {
+	private boolean checkForSuperUser(String processType) {
 		boolean isSuperUser = false;
 
 		// query authorization table and get list of appropriate user roles
 
 		Query authQuery = em.createQuery(
-				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
+				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
 
 		authQuery.setParameter("arg1", "SUPERUSER");
 		authQuery.setParameter("arg2", "SUPERUSER");
+		authQuery.setParameter("arg3", processType);
+		
 
 		List<String> resultList = authQuery.getResultList();
 

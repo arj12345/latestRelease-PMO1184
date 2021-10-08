@@ -50,50 +50,6 @@ public class AdminUpdateReworkTransaction extends Transaction{
 	@Override
 	public void execute() {
 		
-		boolean isSuperUser = checkForSuperUser();
-		
-		if(isSuperUser==false) {
-			//query authorization table and get list of appropriate user roles
-			
-			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1");
-			
-			authQuery.setParameter("arg1", "REWORK");
-			
-			List<String> resultList = authQuery.getResultList();
-			
-			String[] userRoles = new String[0];
-			String roles = "";
-			
-			if(resultList.size()>0) {
-				roles = resultList.get(0);
-				if(roles != null) {
-					userRoles = roles.split(",");
-				}
-			}
-			
-			boolean doesUserHavePermission = false;
-			for(String role : userRoles) {
-				if(sc.isCallerInRole(role.trim())) {
-					doesUserHavePermission = true;
-					break;
-				}
-			}
-			
-			//checking for userID
-			if(doesUserHavePermission == false) {
-				for(String role : userRoles) {
-					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
-						doesUserHavePermission = true;
-						break;
-					}
-				}
-			}
-			
-			if(doesUserHavePermission == false) {
-				throw new UserAuthException("User does not have permissions to perform an admin update rework");
-			}
-		}
-		
 		AdminUpdateReworkRequestJson json = null;
 		
 		boolean foundFirstKick = false;
@@ -150,6 +106,50 @@ public class AdminUpdateReworkTransaction extends Transaction{
 					jointNumber = signWithOqesAndFillersList.get(0).getJointNumber();
 					hull = signWithOqesAndFillersList.get(0).getHull();
 				}
+			}
+		}
+		
+		boolean isSuperUser = checkForSuperUser(processType);
+		
+		if(isSuperUser==false) {
+			//query authorization table and get list of appropriate user roles
+			
+			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1");
+			
+			authQuery.setParameter("arg1", "REWORK");
+			
+			List<String> resultList = authQuery.getResultList();
+			
+			String[] userRoles = new String[0];
+			String roles = "";
+			
+			if(resultList.size()>0) {
+				roles = resultList.get(0);
+				if(roles != null) {
+					userRoles = roles.split(",");
+				}
+			}
+			
+			boolean doesUserHavePermission = false;
+			for(String role : userRoles) {
+				if(sc.isCallerInRole(role.trim())) {
+					doesUserHavePermission = true;
+					break;
+				}
+			}
+			
+			//checking for userID
+			if(doesUserHavePermission == false) {
+				for(String role : userRoles) {
+					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
+						doesUserHavePermission = true;
+						break;
+					}
+				}
+			}
+			
+			if(doesUserHavePermission == false) {
+				throw new UserAuthException("User does not have permissions to perform an admin update rework");
 			}
 		}
 		
@@ -300,46 +300,50 @@ public class AdminUpdateReworkTransaction extends Transaction{
 
 	}
 	
-	private boolean checkForSuperUser() {
+	private boolean checkForSuperUser(String processType) {
 		boolean isSuperUser = false;
-		
-		//query authorization table and get list of appropriate user roles
-		
-		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
-		
+
+		// query authorization table and get list of appropriate user roles
+
+		Query authQuery = em.createQuery(
+				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
+
 		authQuery.setParameter("arg1", "SUPERUSER");
 		authQuery.setParameter("arg2", "SUPERUSER");
+		authQuery.setParameter("arg3", processType);
 		
+
 		List<String> resultList = authQuery.getResultList();
-		
+
 		String[] userRoles = new String[0];
 		String roles = "";
-		
-		if(resultList.size()>0) {
+
+		if (resultList.size() > 0) {
 			roles = resultList.get(0);
-			if(roles != null) {
+			if (roles != null) {
 				userRoles = roles.split(",");
 			}
 		}
-		
-		//checking for super user role
-		for(String role : userRoles) {
-			if(sc.isCallerInRole(role.trim())) {
+
+		// checking for super user role
+		for (String role : userRoles) {
+			if (sc.isCallerInRole(role.trim())) {
 				isSuperUser = true;
 				break;
 			}
 		}
-		
-		//checking for userID
-		if(isSuperUser == false) {
-			for(String role : userRoles) {
-				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
+
+		// checking for userID
+		if (isSuperUser == false) {
+			for (String role : userRoles) {
+				if (sc.getCallerPrincipal().getName() != null
+						&& sc.getCallerPrincipal().getName().equals(role.trim())) {
 					isSuperUser = true;
 					break;
 				}
 			}
 		}
-		
+
 		return isSuperUser;
 	}
 	

@@ -66,11 +66,11 @@ public interface PPLSCPJLocal {
 	
 	Response getKafkaCodeForEvent(byte[] body);
 	
-	Response checkForSuperUser();
+	Response checkForSuperUser(String processType);
 
 	Response getOverallSeqDataForXref(String xref);
 	
-	Response deleteForJFP2(String xref, String sequence);
+	Response deleteForJFP2(String xref, String sequence, String processType);
 	
 	Response initialize();
 	

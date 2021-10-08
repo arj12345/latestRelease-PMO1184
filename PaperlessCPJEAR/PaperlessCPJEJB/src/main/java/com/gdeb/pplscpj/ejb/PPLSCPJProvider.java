@@ -333,8 +333,8 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 
 	@Override
-	public Response checkForSuperUser() {
-		CheckForSuperUserTransaction transaction = new CheckForSuperUserTransaction(em,sc);
+	public Response checkForSuperUser(String processType) {
+		CheckForSuperUserTransaction transaction = new CheckForSuperUserTransaction(em,sc, processType);
 		
 		return executeTransaction(transaction);
 	}
@@ -347,8 +347,8 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 	
 	@Override
-	public Response deleteForJFP2(String xref, String sequence) {
-		DeleteForJFP2Transaction transaction = new DeleteForJFP2Transaction(em,sc, xref, sequence);
+	public Response deleteForJFP2(String xref, String sequence, String processType) {
+		DeleteForJFP2Transaction transaction = new DeleteForJFP2Transaction(em,sc, xref, sequence, processType);
 		
 		return executeTransaction(transaction);
 	}

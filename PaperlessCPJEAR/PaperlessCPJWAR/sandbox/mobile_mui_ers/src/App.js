@@ -11,6 +11,7 @@ import {
   EBDT_BASE,
   MOBILE_ERS_BASE,
   POLY,
+  LEAD,
   INITIAL_CPJ_ROUTING,
   FINAL_CPJ_ROUTING,
   P2,
@@ -87,6 +88,9 @@ class App extends React.Component {
       cpjSequences: null,
       //DXC Services
       workActivityQuals: null,
+
+      //Poly 
+      bayDesignReqs: null,
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -225,6 +229,7 @@ class App extends React.Component {
         if (this.state.processType && this.state.processType === POLY) {
           this.getStopLightStatus();
           this.getThicknessSummaryData()
+          this.getPolyBayDesignRequirements(this.state.xref)
         }
 
         //Once response is returned from gatherAllData service, set the current CPJ routing.
@@ -408,6 +413,9 @@ class App extends React.Component {
     this.state.sequence && (this.state.processType === P2 || this.state.processType === POLY)
       ? this.gatherAllDataService()
       : this.setState({ pplsLoading: false });
+
+    this.state.sequence && (this.state.processType !== POLY) ? this.setState({bayDesignReqs: []}): null;
+
   };
 
   setOQEData = json => {
@@ -503,6 +511,25 @@ class App extends React.Component {
       });
   }
 
+  getPolyBayDesignRequirements(xref) {
+
+    this.setState({ bayDesignReqs: null });
+    
+    axios
+    .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/requirements`, CREDS_ERS)
+    .then(response => {
+      if(response.data.status.status === "Failed"){  //In case service returns 200 but no data due to any failures
+        this.setState({ bayDesignReqs: "ERROR: Poly Bay Design DXC Service Failed.  No Data returned." })
+      }
+      else{
+        this.setState({ bayDesignReqs: response.data })
+      }
+    })
+    .catch(error => {
+      console.log(error);
+    });
+  }
+
   fetchMyInfoOQE(xref) {
     this.setState({ oqeLoading: true });
 
@@ -537,6 +564,7 @@ class App extends React.Component {
   }
 
   handleSubmit(xref) {
+    
     this.getCPJSequences(xref);
 
     this.getXREFInformation(xref);
@@ -565,7 +593,7 @@ class App extends React.Component {
         >
           <Switch>
             <Route
-              path="/Mobile_ERS"
+              path="/Mobile_ERS/"
               exact
               render={props => (
                 <HomeOrDashboard

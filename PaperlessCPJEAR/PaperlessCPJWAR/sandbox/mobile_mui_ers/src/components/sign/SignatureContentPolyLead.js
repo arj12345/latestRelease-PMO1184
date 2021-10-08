@@ -35,6 +35,8 @@ import {
 import WarningOverride from "../alerts/WarningOverride";
 import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../helpers/cpjServices";
+import convertStringToNumber from "../helpers/ConvertStringToNumber"
+import validateTotalThickness from "./polySignValidations/ValidateTotalThickness";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -157,7 +159,9 @@ export default function SignatureContentPolyLead({
   leadTrade,
   workOrder,
   stopLightStatus,
-  pendingSign
+  pendingSign,
+  thicknessSummaryData,
+  bayDesignReqs
 }) {
 
   const classes = useStyles();
@@ -245,7 +249,7 @@ export default function SignatureContentPolyLead({
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     getRequiredOQEs();
-    if(correctiveSign === true){
+    if (correctiveSign === true) {
       getAllPendingPrevs();
     }
   }, []);
@@ -288,6 +292,44 @@ export default function SignatureContentPolyLead({
         console.log(error);
       });
   };
+
+  const addTotalsAsOQEs = (totals, name, index, cpjSignOQEData) => {
+
+    const oqeRecord1 = {
+      id: {
+        name: `${name}T1`,
+        signatureId: 0
+      },
+      counter: index,
+      value: totals.T1Total
+    };
+    cpjSignOQEData.push(oqeRecord1);
+    index++
+
+    const oqeRecord2 = {
+      id: {
+        name: `${name}T2`,
+        signatureId: 0
+      },
+      counter: index,
+      value: totals.T2Total
+    };
+    cpjSignOQEData.push(oqeRecord2);
+    index++
+
+    const oqeRecord3 = {
+      id: {
+        name: `${name}T3`,
+        signatureId: 0
+      },
+      counter: index,
+      value: totals.T3Total
+    };
+    cpjSignOQEData.push(oqeRecord3);
+    index++
+
+    return index
+  }
 
   const getSignRadioOptions = () => {
     return (
@@ -518,10 +560,10 @@ export default function SignatureContentPolyLead({
   const oqeFieldMap = (oqeRecord, index) => {
     // console.log(oqeRecord);
     let previousOQEValue
-    if(correctiveSign === true){
+    if (correctiveSign === true) {
       previousOQEValue = getOQEPendingPreviousValues(oqeRecord.oqe);
     }
-    
+
 
     //Check the oqe displayType and display accordingly. 5 types currently defined in CPJ
     //  1.  TEXTFIELD (default)
@@ -636,7 +678,7 @@ export default function SignatureContentPolyLead({
           previousOQEValue={previousOQEValue}
         />
       );
-    } 
+    }
 
     return displayOQE;
   };
@@ -644,10 +686,10 @@ export default function SignatureContentPolyLead({
   const executeSign = () => {
     setDisableButton(true)
     if (signatureType === "SAT" || signatureType === "Partial") {
-        executeRegularSign();
+      executeRegularSign();
     }
     else if (signatureType === "Kick") {
-        executeKickSign();
+      executeKickSign();
     }
   };
 
@@ -657,6 +699,7 @@ export default function SignatureContentPolyLead({
     let specialCondition = "NONE";
     let signDetails = "Regular"
     let comment = document.getElementById("Comment").value.toUpperCase()
+    let thicknessIndex = 0
 
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
@@ -715,38 +758,54 @@ export default function SignatureContentPolyLead({
             specialCondition = oqe.condition;
           }
         }
-        else if (oqe.routingType === "PLY LAYER" && oqe.oqe === "LAST_LAYER"){
-            if (value === "YES") {
-                specialCondition = "FINAL_LAYER=YES";
-            }
-            else if(value === "NO"){
-                specialCondition = "FINAL_LAYER=NO";
-            }
+        else if (oqe.routingType === "PLY LAYER" && oqe.oqe === "LAST_LAYER") {
+          if (value === "YES") {
+            specialCondition = "FINAL_LAYER=YES";
+          }
+          else if (value === "NO") {
+            specialCondition = "FINAL_LAYER=NO";
+          }
         }
+        if (oqe.routingType === "PLY PRE" && (oqe.oqe === "AVAILABLE_POLY_DEPTH1" || oqe.oqe === "AVAILABLE_POLY_DEPTH2" || oqe.oqe === "AVAILABLE_POLY_DEPTH3")) {
+          const convertedValue = convertStringToNumber(value, oqe.oqe, errorMessages)
+        }
+        if (oqe.routingType === "PLY LAYER" && (oqe.oqe === "LAYER_THICKNESS1" || oqe.oqe === "LAYER_THICKNESS2" || oqe.oqe === "LAYER_THICKNESS3")) {
+          const convertedValue = convertStringToNumber(value, oqe.oqe, errorMessages)
+        }
+
 
         // On corrective signs, the playthrough logic will not work unless we know what the stoplight status is
         // If we are on a PLY PRE sign, the stoplight status service will return NA, so we need to set it here
-        if(correctiveSign === true && oqe.routingType === "PLY PRE" && oqe.oqe === "POLY_STOPLIGHT_STATUS"){
+        if (correctiveSign === true && oqe.routingType === "PLY PRE" && oqe.oqe === "POLY_STOPLIGHT_STATUS") {
           stopLightStatus = value;
         }
-
         value ? value : (value = " "); //Value cannot be null when inserted into the table.
         console.log(`Signing ${name}=${value}`);
 
 
         const oqeRecord = {
-        id: {
+          id: {
             name: name,
             signatureId: 0
-        },
-        counter: index,
-        value: value
+          },
+          counter: index,
+          value: value
         };
 
         cpjSignOQEData.push(oqeRecord);
-    
+        thicknessIndex++
       }
     });
+
+    if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
+      validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
+
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, cpjSignOQEData)
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, cpjSignOQEData)
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.PPCTotal, "PPCTotal", thicknessIndex, cpjSignOQEData)
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, cpjSignOQEData)
+    }
+
 
     if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")
@@ -754,11 +813,11 @@ export default function SignatureContentPolyLead({
     }
 
     let allAdminUpdatePendingRecords = []
-    
-    if(correctiveSign === true){
+
+    if (correctiveSign === true) {
       allAdminUpdatePendingRecords = getAllPendingPrevs();
     }
-    
+
     const joint = new SignPolyLeadJoint(
       xref,
       xrefSequence,
@@ -791,214 +850,215 @@ export default function SignatureContentPolyLead({
       foremanCode,
       leadTrade,
       workOrder,
-      stopLightStatus
+      stopLightStatus,
+      bayDesignReqs
     );
 
 
 
     setJoint(joint);
-    
+
     joint.executeSign();
-    
+
   };
 
-const executeKickSign = condition => {
-  const cpjSignOQEData = [];
-  let specialCondition = condition ? condition : "NONE";
-  let signDetails = "Regular"
+  const executeKickSign = condition => {
+    const cpjSignOQEData = [];
+    let specialCondition = condition ? condition : "NONE";
+    let signDetails = "Regular"
 
-  cpjRequiredOQEs.map((oqe, index) => {
-    const name = oqe.oqe;
+    cpjRequiredOQEs.map((oqe, index) => {
+      const name = oqe.oqe;
 
-    if (name.startsWith("KICKREASON")) {
-      let value = "";
+      if (name.startsWith("KICKREASON")) {
+        let value = "";
 
-      //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
-      if (oqe.displayType === "BOOLEAN") {
-        value = document.querySelector(`input[name="${name}"]:checked`).value
+        //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
+        if (oqe.displayType === "BOOLEAN") {
+          value = document.querySelector(`input[name="${name}"]:checked`).value
 
-        console.log("***** Signing RadioButton " + name + " Value =" + value);
+          console.log("***** Signing RadioButton " + name + " Value =" + value);
 
-        if (value) {
-          console.log("Radio Button (BOOLEAN) value was set to " + value);
+          if (value) {
+            console.log("Radio Button (BOOLEAN) value was set to " + value);
+          } else {
+            console.log("A valid yes/no was not set properly, default No");
+            value = "NO";
+          }
         } else {
-          console.log("A valid yes/no was not set properly, default No");
-          value = "NO";
+          value = document.getElementById(oqe.oqe)
+            ? document.getElementById(oqe.oqe).value
+            : "";
         }
-      } else {
-        value = document.getElementById(oqe.oqe)
-          ? document.getElementById(oqe.oqe).value
-          : "";
-      }
 
-      value ? value : (value = " "); //Value cannot be null when inserted into the table.
-      console.log(`Signing ${name}=${value}`);
+        value ? value : (value = " "); //Value cannot be null when inserted into the table.
+        console.log(`Signing ${name}=${value}`);
 
-      if (oqe.oqeRequired === "Y") {
-        if (value === "" || value.trim().length === 0) {
-          //the required oqe value is empty. Create an error
-          errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
-          setSuperuserStop(true)
+        if (oqe.oqeRequired === "Y") {
+          if (value === "" || value.trim().length === 0) {
+            //the required oqe value is empty. Create an error
+            errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
+            setSuperuserStop(true)
+          }
         }
-      }
 
-      //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
-      // For this case we check that the user selected YES in radio option, if so then set condition.
-      if (oqe.condition !== null && oqe.condition !== "NONE") {
-        console.log(
-          `Special Condition Found for this routing. Special Condition=${oqe.condition}`
-        );
-        console.log(value);
-        if (value === "YES") {
-          specialCondition = oqe.condition;
+        //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
+        // For this case we check that the user selected YES in radio option, if so then set condition.
+        if (oqe.condition !== null && oqe.condition !== "NONE") {
+          console.log(
+            `Special Condition Found for this routing. Special Condition=${oqe.condition}`
+          );
+          console.log(value);
+          if (value === "YES") {
+            specialCondition = oqe.condition;
+          }
         }
+
+        const oqeRecord = {
+          id: {
+            name: name,
+            signatureId: 0
+          },
+          counter: index,
+          value: value
+        };
+
+        cpjSignOQEData.push(oqeRecord);
       }
+    });
 
-      const oqeRecord = {
-        id: {
-          name: name,
-          signatureId: 0
-        },
-        counter: index,
-        value: value
-      };
-
-      cpjSignOQEData.push(oqeRecord);
-    }
-  });
-
-  console.log(
-    `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
-  );
-
-  let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
-
-  //Check if the user left the comments field blank generate error message if true
-  emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")
-
-  const joint = new SignPolyLeadJoint(
-    xref,
-    xrefSequence,
-    signatureType,
-    currentRouting,
-    processType,
-    specialCondition,
-    hull,
-    jointNumber,
-    drawingRev,
-    currentLayer,
-    comment,
-    userInfo,
-    isCPJSuperUser,
-    cpjSignOQEData,
-    [], //Regular Sign, pass in empty array of admin update prevs/kicks
-    handleSubmit,
-    openCloseSignDrawer,
-    errorMessages,
-    warningMessages,
-    setSuperuserStop,
-    openOverride,
-    setOpenOverride,
-    continueWithErrors,
-    setContinueWithErrors,
-    signDetails,
-    cpjSignatures,
-    dxcNextJob,
-    dxcCPJStatus,
-    foremanCode,
-    leadTrade,
-    workOrder
-  );
-
-  joint.executeSign();
-};
-
-const checkForLayerRouting = () => {
-  if(currentRouting === "PLY LAYER" || currentRouting === "PLY CHECK"){
-    return (
-      <Typography variant="body1" className={classes.signHeader}>
-        {"CURRENT LAYER: " + currentLayer}
-      </Typography>
+    console.log(
+      `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
     );
-  }
-};
 
-//Gets the proper Textfield based on sign or partial radio selection.
-//Comments are required for Partial Signs but not for Full Signs.
-const getProperComments = value => {
-  let requiredProp = null;
+    let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
 
-  value === "Partial" ? (requiredProp = true) : null;
+    //Check if the user left the comments field blank generate error message if true
+    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")
+
+    const joint = new SignPolyLeadJoint(
+      xref,
+      xrefSequence,
+      signatureType,
+      currentRouting,
+      processType,
+      specialCondition,
+      hull,
+      jointNumber,
+      drawingRev,
+      currentLayer,
+      comment,
+      userInfo,
+      isCPJSuperUser,
+      cpjSignOQEData,
+      [], //Regular Sign, pass in empty array of admin update prevs/kicks
+      handleSubmit,
+      openCloseSignDrawer,
+      errorMessages,
+      warningMessages,
+      setSuperuserStop,
+      openOverride,
+      setOpenOverride,
+      continueWithErrors,
+      setContinueWithErrors,
+      signDetails,
+      cpjSignatures,
+      dxcNextJob,
+      dxcCPJStatus,
+      foremanCode,
+      leadTrade,
+      workOrder
+    );
+
+    joint.executeSign();
+  };
+
+  const checkForLayerRouting = () => {
+    if (currentRouting === "PLY LAYER" || currentRouting === "PLY CHECK") {
+      return (
+        <Typography variant="body1" className={classes.signHeader}>
+          {"CURRENT LAYER: " + currentLayer}
+        </Typography>
+      );
+    }
+  };
+
+  //Gets the proper Textfield based on sign or partial radio selection.
+  //Comments are required for Partial Signs but not for Full Signs.
+  const getProperComments = value => {
+    let requiredProp = null;
+
+    value === "Partial" ? (requiredProp = true) : null;
+
+    return (
+      <div>
+        <TextField
+          multiline={true}
+          rows={2}
+          InputLabelProps={{
+            classes: {
+              root: classes.cssLabel,
+              focused: classes.cssFocused
+            }
+          }}
+          InputProps={{
+            classes: {
+              root: classes.cssOutlinedInput,
+              focused: classes.cssFocused,
+              notchedOutline: classes.notchedOutline
+            }
+          }}
+          //className={classes.commentField}
+          required={requiredProp}
+          inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
+          margin="dense"
+          id="comment"
+          label="Comment"
+          fullWidth
+          variant="outlined"
+        />
+        <Divider style={{ marginTop: "10px", marginBottom: "10px" }} />
+      </div>
+    );
+  };
 
   return (
-    <div>
-      <TextField
-        multiline={true}
-        rows={2}
-        InputLabelProps={{
-          classes: {
-            root: classes.cssLabel,
-            focused: classes.cssFocused
-          }
-        }}
-        InputProps={{
-          classes: {
-            root: classes.cssOutlinedInput,
-            focused: classes.cssFocused,
-            notchedOutline: classes.notchedOutline
-          }
-        }}
-        //className={classes.commentField}
-        required={requiredProp}
-        inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
-        margin="dense"
-        id="comment"
-        label="Comment"
-        fullWidth
-        variant="outlined"
-      />
-      <Divider style={{ marginTop: "10px", marginBottom: "10px" }} />
+    <div className={classes.root}>
+      <AppBar className={classes.appBar}>
+        <Toolbar>
+          <Button className={classes.signButton} onClick={executeSign} disabled={disableButton}>
+            <EditOutlinedIcon /> EXECUTE SIGN
+          </Button>
+          <Tooltip title="Hide">
+            <IconButton edge="end" onClick={openCloseSignDrawer}>
+              <ChevronRightIcon />
+            </IconButton>
+          </Tooltip>
+        </Toolbar>
+      </AppBar>
+
+      <Container>
+        {getSignRadioOptions()}
+
+        {correctiveSign === true ? (
+          <Typography className={classes.correctiveSignHeader}>
+            {currentRouting} - Corrective Sign Editorial
+        </Typography>
+        ) : (
+            <Typography variant="h6" className={classes.signHeader}>
+              {currentRouting}
+            </Typography>
+          )
+        }
+
+
+        {checkForLayerRouting()}
+
+        {getOQESignForm(infoCPJDetails)}
+
+      </Container>
+
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} />) : null}
     </div>
   );
-};
-
-return (
-  <div className={classes.root}>
-    <AppBar className={classes.appBar}>
-      <Toolbar>
-        <Button className={classes.signButton} onClick={executeSign} disabled={disableButton}>
-          <EditOutlinedIcon /> EXECUTE SIGN
-          </Button>
-        <Tooltip title="Hide">
-          <IconButton edge="end" onClick={openCloseSignDrawer}>
-            <ChevronRightIcon />
-          </IconButton>
-        </Tooltip>
-      </Toolbar>
-    </AppBar>
-
-    <Container>
-      {getSignRadioOptions()}
-
-      {correctiveSign === true ? (
-        <Typography className={classes.correctiveSignHeader}>
-          {currentRouting} - Corrective Sign Editorial
-        </Typography>  
-      ):(
-        <Typography variant="h6" className={classes.signHeader}>
-          {currentRouting}
-        </Typography>
-      )
-    }
-      
-
-      {checkForLayerRouting()}
-
-      {getOQESignForm(infoCPJDetails)}
-
-    </Container>
-
-    {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} />) : null}
-  </div>
-);
 }

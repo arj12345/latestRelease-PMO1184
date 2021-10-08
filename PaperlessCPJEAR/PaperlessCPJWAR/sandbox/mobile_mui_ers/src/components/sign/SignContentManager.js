@@ -44,7 +44,9 @@ const SignContentManager = ({
   foremanCode,
   leadTrade,
   workOrder,
-  stopLightStatus
+  stopLightStatus,
+  thicknessSummaryData,
+  bayDesignReqs,
 }) => {
 
   console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
@@ -196,29 +198,31 @@ const SignContentManager = ({
         workOrder={workOrder}
         pendingSign={pendingSign}
         stopLightStatus={stopLightStatus}
+        thicknessSummaryData={thicknessSummaryData}
+        bayDesignReqs={bayDesignReqs}
       />
     ) : (
-      !oqeLoading
-        ? (
-        <SignatureContent
-          oqeData={oqeData}
-          xref={xref}
-          handleSubmit={handleSubmit}
-          nextJob={nextJob}
-          openCloseSignDrawer={openCloseSignDrawer}
-          correctionFactor={checkForCorrectionFactor()}
-        />
-        ) : (
-          <Container>
-            <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-              <CircularProgress style={{ color: "#3498db" }} />
-            </Box>
-            <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-              Loading....
+          !oqeLoading
+            ? (
+              <SignatureContent
+                oqeData={oqeData}
+                xref={xref}
+                handleSubmit={handleSubmit}
+                nextJob={nextJob}
+                openCloseSignDrawer={openCloseSignDrawer}
+                correctionFactor={checkForCorrectionFactor()}
+              />
+            ) : (
+              <Container>
+                <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+                  <CircularProgress style={{ color: "#3498db" }} />
+                </Box>
+                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                  Loading....
           </Box>
-          </Container>
-        )
-      );
+              </Container>
+            )
+        );
 
   return <>{content}</>;
 };

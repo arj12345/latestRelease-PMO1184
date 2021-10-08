@@ -162,7 +162,7 @@ export default class CPJJoint {
       throw new Error(printCPJCardResponse.data.status.description);
     }
 
-    const urlAndPayload = getURLAndPayload(this.processType, this.xref, this.currentXrefSeq, convertRouting2ERS(cpjStatusAndNextJob), convertRouting2ERS(cpjStatusAndNextJob))
+    const urlAndPayload = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRouting2ERS(cpjStatusAndNextJob), convertRouting2ERS(cpjStatusAndNextJob))
     const url = urlAndPayload.url
     const statusNextJobPayload = urlAndPayload.payload;
 

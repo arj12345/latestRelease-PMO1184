@@ -37,8 +37,13 @@ public class ExecuteSignTransaction extends Transaction {
 
 	private byte[] content;
 	private String output;
-	
+
 	private static final String DO_NOT_CLEAR = "DO_NOT_CLEAR";
+	
+	//POLY 
+	private static final String PLY_LAYER = "PLY LAYER";
+	private static final String PLY_CHECK = "PLY CHECK";
+	private static final String GO_PLY_CHECK_CONDITION = "G02PLYCHECK";
 
 	public ExecuteSignTransaction(EntityManager em, SessionContext sc, byte[] content) {
 		super(em, sc);
@@ -91,63 +96,66 @@ public class ExecuteSignTransaction extends Transaction {
 		RoutingSignature routingSignatureJpa = Chason.convert(em, RoutingSignature.class, routingSignatureElement);
 
 		String routingType = routingSignatureJpa.getRoutingType();
-		
+
 		boolean isSuperUser = checkForSuperUser();
-		
-		if(isSuperUser == false) {
-			//query authorization table and get list of appropriate user roles
-			
-			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3");
-			
+
+		if (isSuperUser == false) {
+			// query authorization table and get list of appropriate user roles
+
+			Query authQuery = em.createQuery(
+					"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3");
+
 			authQuery.setParameter("arg1", routingType);
 			authQuery.setParameter("arg2", signType);
 			authQuery.setParameter("arg3", signDetails);
-			
+
 			List<String> resultList = authQuery.getResultList();
-			
+
 			String[] userRoles = new String[0];
 			String roles = "";
-			
-			if(resultList.size()>0) {
+
+			if (resultList.size() > 0) {
 				roles = resultList.get(0);
-				if(roles != null) {
+				if (roles != null) {
 					userRoles = roles.split(",");
 				}
 			}
-			
+
 			boolean doesUserHavePermission = false;
-			for(String role : userRoles) {
-				if(sc.isCallerInRole(role.trim())) {
+			for (String role : userRoles) {
+				if (sc.isCallerInRole(role.trim())) {
 					doesUserHavePermission = true;
 					System.out.println("User has permission to sign with role " + role);
 					break;
 				}
 			}
-			
-			//checking for userID
-			if(doesUserHavePermission == false) {
-				for(String role : userRoles) {
-					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
+
+			// checking for userID
+			if (doesUserHavePermission == false) {
+				for (String role : userRoles) {
+					if (sc.getCallerPrincipal().getName() != null
+							&& sc.getCallerPrincipal().getName().equals(role.trim())) {
 						doesUserHavePermission = true;
 						break;
 					}
 				}
 			}
-			
-			if(doesUserHavePermission == false) {
-				throw new UserAuthException("User does not have permissions to sign off for the routing type: " + routingType);
+
+			if (doesUserHavePermission == false) {
+				throw new UserAuthException(
+						"User does not have permissions to sign off for the routing type: " + routingType);
 			}
 		}
-		
+
 		routingSignatureJpa.setDateTime(new Timestamp(new Date().getTime()));
-		
+
 		/*
 		 * We know the routing signatures table sequence is
-		 * pplscpj.routing_signatures_id. Do a select on this SEQUENCE to get a unique nextVal and set
-		 * this to Signatures and the two OQE child tables.
+		 * pplscpj.routing_signatures_id. Do a select on this SEQUENCE to get a unique
+		 * nextVal and set this to Signatures and the two OQE child tables.
 		 */
 		long signatureId = routingSignatureJpa.getNextValue(em);
-		
+
 		System.out.println("Routing Signature Next Value: " + signatureId);
 
 		routingSignatureJpa.setId(signatureId);
@@ -167,9 +175,11 @@ public class ExecuteSignTransaction extends Transaction {
 		checkForRequiredOqes(requiredRoutingStrings, oqeList);
 
 		em.persist(routingSignatureJpa);
-		
-		//The children table foreign key constraints to signatures table might not recognized unless we explicitly call flush to insert the record into table.  
-		//  This does not mean that the transaction will commit so if anything fails within the transaction everything will still gracefully roll back.
+
+		// The children table foreign key constraints to signatures table might not
+		// recognized unless we explicitly call flush to insert the record into table.
+		// This does not mean that the transaction will commit so if anything fails
+		// within the transaction everything will still gracefully roll back.
 		em.flush();
 
 		for (SignatureOqeJson oqe : oqeList) {
@@ -189,13 +199,20 @@ public class ExecuteSignTransaction extends Transaction {
 				em.persist(fillerOqeJpa);
 			}
 		}
-		
-		//Special Case for WELD INT OR FINAL Kicks where we need to use "NONE" even though the condition is passed in as DO_NOT_CLEAR
+
+		// Special Case for WELD INT OR FINAL Kicks where we need to use "NONE" even
+		// though the condition is passed in as DO_NOT_CLEAR
 		String nextRouting = "";
-		
-		if(condition.equals(DO_NOT_CLEAR)) {
+
+		if (condition.equals(DO_NOT_CLEAR)) {
 			nextRouting = getNextRouting(routingType, processType, signType, "NONE");
-		}else {
+		} else {
+
+			//CGOLD-1671 If POLY and kick condition derive special conditions when needed for proper state transition
+			if (processType.equals("POLY") && signType.equals("K")) {
+				condition = getDerivedCondition(routingSignature, routingType, processType, signType, condition);
+			}
+
 			nextRouting = getNextRouting(routingType, processType, signType, condition);
 		}
 
@@ -207,8 +224,10 @@ public class ExecuteSignTransaction extends Transaction {
 		insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 				routingSignatureJpa.getUsername(), processType, routingType, jointNumber, hull, nextRouting,
 				routingSignatureJpa.getDateTime());
-		
-		insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(), signType);
+
+		insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+				routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting,
+				routingSignatureJpa.getDateTime(), signType);
 
 		updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
 				routingType, nextRouting, routingSignatureJpa.getSignType());
@@ -217,16 +236,21 @@ public class ExecuteSignTransaction extends Transaction {
 		// are no more nextRoutings
 		if (correctiveSign) {
 			playThroughToNextRouting(adminUpdateAllPrevsAndKicks, nextRouting, routingSignatureJpa, processType,
-					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), stopLightStatus);
+					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+					stopLightStatus);
 		}
-		
-		
-		//If this sign is a CPJ regular kick sign then a query is needed to get all the existing signatures or prevs for the routing that is being kicked
-		//This should match with the NextRouting on a kick.  e.g.  PRE-TACK INSP kick will go to nextRouting FIT.  valid FIT signs or prevs will then marked and updated 
-		//with Kick flag.  For P2 joints a special case is required during WELD INT OR FINAL kicked signatures where we leave everything alone using the DO_NOT_CLEAR condition flag.
-		if(signType.equals("K")  && !condition.equals(DO_NOT_CLEAR)) {
+
+		// If this sign is a CPJ regular kick sign then a query is needed to get all the
+		// existing signatures or prevs for the routing that is being kicked
+		// This should match with the NextRouting on a kick. e.g. PRE-TACK INSP kick
+		// will go to nextRouting FIT. valid FIT signs or prevs will then marked and
+		// updated
+		// with Kick flag. For P2 joints a special case is required during WELD INT OR
+		// FINAL kicked signatures where we leave everything alone using the
+		// DO_NOT_CLEAR condition flag.
+		if (signType.equals("K") && !condition.equals(DO_NOT_CLEAR)) {
 			setSignaturesToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
-		}else if(condition.equals(DO_NOT_CLEAR)) {
+		} else if (condition.equals(DO_NOT_CLEAR)) {
 			setLastLayerSignatureToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
 		}
 
@@ -236,22 +260,19 @@ public class ExecuteSignTransaction extends Transaction {
 		// SimpleResponse response = createResponse(nextRouting);
 		// setOutput(response);
 		KafkaCode kafkaObject = KafkaUtilities.getKafkaObject(em, routingType, signType, signDetails, processType);
-		
+
 		String kafkaUrl = "";
-		
-		if(kafkaObject != null) {
+
+		if (kafkaObject != null) {
 			kafkaUrl = kafkaObject.getUrl();
-		}
-		else {
+		} else {
 			System.out.println("Unable to get kafkaObject for give action, routingType = " + routingType);
 		}
-		
-		if(kafkaUrl != null && kafkaUrl != "" && kafkaObject != null) {
+
+		if (kafkaUrl != null && kafkaUrl != "" && kafkaObject != null) {
 			System.out.println("Found kafka URL: " + kafkaUrl);
-			//invoke kafka code here
-			
-			
-			
+			// invoke kafka code here
+
 			String id = null; // dont pass in at all, keep null
 			String badge = routingSignature.getBadge();
 			String xref = routingSignature.getXrefId();
@@ -260,40 +281,40 @@ public class ExecuteSignTransaction extends Transaction {
 			String event_code = kafkaObject.getEventCode();
 			String event_details = kafkaObject.getEventDetails();
 			String foreman_code = " ";
-			
-			if(foremanCode != null && foremanCode != "") {
+
+			if (foremanCode != null && foremanCode != "") {
 				foreman_code = foremanCode;
 			}
-			
-			String department= deptNumber; 
-			String supervisor_badge= " "; // dont have, pass blank space for now
-			String lead_trade= leadTrade;
+
+			String department = deptNumber;
+			String supervisor_badge = " "; // dont have, pass blank space for now
+			String lead_trade = leadTrade;
 			String ship = hull;
-			String work_order= workOrder; 
-			String item_designator_type= "JOINT_NUMBER"; // need to find out what this is Constrain to (‘JOINT_NUMBER’, ‘BAY_NUMBER’)  
+			String work_order = workOrder;
+			String item_designator_type = "JOINT_NUMBER"; // need to find out what this is Constrain to (‘JOINT_NUMBER’,
+															// ‘BAY_NUMBER’)
 			String item_designator = jointNumber;
-			String creator= null; // dont pass in at all, keep null
-			String created= null; // dont pass in at all, keep null
-			
-			KafkaMessageRequestJson kafkaMessageRequest = new KafkaMessageRequestJson( id,  badge,  xref,  sequence,  event_category,  event_code,  event_details,
-					 foreman_code,  department,  supervisor_badge,  lead_trade,  ship,  work_order,  item_designator_type,
-					 item_designator,  creator,  created);
-			
-			
+			String creator = null; // dont pass in at all, keep null
+			String created = null; // dont pass in at all, keep null
+
+			KafkaMessageRequestJson kafkaMessageRequest = new KafkaMessageRequestJson(id, badge, xref, sequence,
+					event_category, event_code, event_details, foreman_code, department, supervisor_badge, lead_trade,
+					ship, work_order, item_designator_type, item_designator, creator, created);
+
 			try {
 				HttpResponse response = KafkaUtilities.createKafkaMessage(em, kafkaMessageRequest, kafkaUrl);
 				int responseCode = response.getResponseCode();
-				if(responseCode != 200) {
+				if (responseCode != 200) {
 					System.out.println("ERROR POSTING KAFKA MESSAGE, Response code " + response.getResponseCode());
 				}
-			}
-			catch(Exception e) {
+			} catch (Exception e) {
 				System.out.println("Kafka method createKafkaMessage crashed");
 			}
-			
-			//This will return a response, you can do response.getResponseCode() to check for a 200
-			//Not sure what victor wants to do when the response is not 200 (error)
-			
+
+			// This will return a response, you can do response.getResponseCode() to check
+			// for a 200
+			// Not sure what victor wants to do when the response is not 200 (error)
+
 		}
 
 		output = nextRouting;
@@ -301,61 +322,65 @@ public class ExecuteSignTransaction extends Transaction {
 
 	private boolean checkForSuperUser() {
 		boolean isSuperUser = false;
-		
-		//query authorization table and get list of appropriate user roles
-		
-		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
-		
+
+		// query authorization table and get list of appropriate user roles
+
+		Query authQuery = em.createQuery(
+				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
+
 		authQuery.setParameter("arg1", "SUPERUSER");
 		authQuery.setParameter("arg2", "SUPERUSER");
-		
+
 		List<String> resultList = authQuery.getResultList();
-		
+
 		String[] userRoles = new String[0];
 		String roles = "";
-		
-		if(resultList.size()>0) {
+
+		if (resultList.size() > 0) {
 			roles = resultList.get(0);
-			if(roles != null) {
+			if (roles != null) {
 				userRoles = roles.split(",");
 			}
 		}
-		
-		//checking for super user role
-		for(String role : userRoles) {
-			if(sc.isCallerInRole(role.trim())) {
+
+		// checking for super user role
+		for (String role : userRoles) {
+			if (sc.isCallerInRole(role.trim())) {
 				isSuperUser = true;
 				break;
 			}
 		}
-		
-		//checking for userID
-		if(isSuperUser == false) {
-			for(String role : userRoles) {
-				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
+
+		// checking for userID
+		if (isSuperUser == false) {
+			for (String role : userRoles) {
+				if (sc.getCallerPrincipal().getName() != null
+						&& sc.getCallerPrincipal().getName().equals(role.trim())) {
 					isSuperUser = true;
 					break;
 				}
 			}
 		}
-		
+
 		return isSuperUser;
 	}
-	
-	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, String username, String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime, String signType) {
-		Query queryForXref = em.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
-		
+
+	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, String username, String processType,
+			String jointNumber, String hull, String nextRouting, Timestamp dateTime, String signType) {
+		Query queryForXref = em
+				.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
+
 		queryForXref.setParameter("arg1", xref);
 		queryForXref.setParameter("arg2", sequence);
-		
+
 		List<OverallXrefSeqData> overallDataList = queryForXref.getResultList();
-		
+
 		OverallXrefSeqData existingRecord = null;
-		
+
 		OverallXrefSeqData overallSeqDataJpa = new OverallXrefSeqData();
-		
+
 		OverallXrefSeqDataPK overallSeqDataPK = new OverallXrefSeqDataPK();
-		
+
 		overallSeqDataPK.setXrefId(xref);
 		overallSeqDataPK.setXrefSeq(sequence);
 		overallSeqDataJpa.setId(overallSeqDataPK);
@@ -372,16 +397,19 @@ public class ExecuteSignTransaction extends Transaction {
 		overallSeqDataJpa.setProcessDescription(null);
 		overallSeqDataJpa.setProcessType(processType);
 		overallSeqDataJpa.setStatus("O");
-		
+
 		// if the xref already exists in the table, we need to update the record
-		if(overallDataList.size()>0) {
+		if (overallDataList.size() > 0) {
 			existingRecord = overallDataList.get(0);
-			
-			if(existingRecord != null) {
-				overallSeqDataJpa.setCreatedTime(existingRecord.getCreatedTime()); //getting these values off the existing record so that when we merge the records they are not set to null
+
+			if (existingRecord != null) {
+				overallSeqDataJpa.setCreatedTime(existingRecord.getCreatedTime()); // getting these values off the
+																					// existing record so that when we
+																					// merge the records they are not
+																					// set to null
 				overallSeqDataJpa.setIssuedTime(existingRecord.getIssuedTime());
 			}
-			
+
 			em.merge(overallSeqDataJpa);
 		}
 		// if the xref does not yet exist, we need to insert it into the table
@@ -389,7 +417,7 @@ public class ExecuteSignTransaction extends Transaction {
 			em.persist(overallSeqDataJpa);
 		}
 	}
-	
+
 	private void playThroughToNextRouting(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks, String nextRouting,
 			RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull,
 			BigDecimal changeNumber, String xrefId, String xrefSeq, String stopLightStatus) {
@@ -414,8 +442,9 @@ public class ExecuteSignTransaction extends Transaction {
 						break;
 					} else if ((record.getSignType().equals("P") || record.getSignType().equals("S"))
 							&& !record.getRoutingType().equals("WELD INT OR FINAL")
-							&& !record.getRoutingType().equals("PLY LAYER") && !record.getRoutingType().equals("PLY CHECK")) {
-						
+							&& !record.getRoutingType().equals(PLY_LAYER)
+							&& !record.getRoutingType().equals(PLY_CHECK)) {
+
 						nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "NONE");
 						System.out.println(
 								"A Valid Signature Record (Reg. Sign or AU Prev) was found.  Play through this routing and go to next routing = "
@@ -427,180 +456,193 @@ public class ExecuteSignTransaction extends Transaction {
 								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
 								record.getRoutingType(), jointNumber, hull, nextRouting,
 								routingSignatureJpa.getDateTime());
-						
-						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(), record.getSignType());
+
+						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(),
+								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
+								jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(),
+								record.getSignType());
 
 						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 								processType, record.getRoutingType(), nextRouting, "S");
 
 //					return nextRouting;
-					}
-					else if((record.getSignType().equals("P") || record.getSignType().equals("S"))
+					} else if ((record.getSignType().equals("P") || record.getSignType().equals("S"))
 							&& record.getRoutingType().equals("WELD INT OR FINAL")) {
 						String finalLayerAnswer = "N";
-						
+
 						long idLong = Long.parseLong(record.getId());
-						
+
 						String weldCount = getWeldCount(idLong);
-						
-						Query subRouteQuery = em.createQuery("Select a.subRoute from RoutingSignature a where a.id = :arg1");
-						
+
+						Query subRouteQuery = em
+								.createQuery("Select a.subRoute from RoutingSignature a where a.id = :arg1");
+
 						subRouteQuery.setParameter("arg1", idLong);
-						
-						List<BigDecimal> resultList = (List<BigDecimal>)subRouteQuery.getResultList();
-						
+
+						List<BigDecimal> resultList = (List<BigDecimal>) subRouteQuery.getResultList();
+
 						BigDecimal subRoute = resultList.get(0);
-						
+
 						String currentWeldLayer = subRoute.toString();
-						
+
 						String verify = verifyWelderCount(xrefId, xrefSeq, currentWeldLayer, weldCount);
-						
+
 						// if this is the final sign for this layer
-						if(verify.equals("F")) {
+						if (verify.equals("F")) {
 							Query sigsForLayerQuery = em.createQuery(
 									"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.kicked = null and a.signType != 'K' and a.routingType = 'WELD INT OR FINAL'");
-	
+
 							sigsForLayerQuery.setParameter("arg1", xrefId);
 							sigsForLayerQuery.setParameter("arg2", xrefSeq);
 							sigsForLayerQuery.setParameter("arg3", subRoute);
-							
-							List<Long> resultListSigsForLayer = (List<Long>)sigsForLayerQuery.getResultList();
-							
-							for(Long sigId : resultListSigsForLayer){
-								Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+
+							List<Long> resultListSigsForLayer = (List<Long>) sigsForLayerQuery.getResultList();
+
+							for (Long sigId : resultListSigsForLayer) {
+								Query oqeQuery = em
+										.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
 								oqeQuery.setParameter("arg1", sigId);
-								
+
 								List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
-								
-								for(SignatureOqe oqe : resultListOqe){
-									if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("FINAL_LAYER")) {
+
+								for (SignatureOqe oqe : resultListOqe) {
+									if (oqe.getId().getName() != null
+											&& oqe.getId().getName().trim().equals("FINAL_LAYER")) {
 										String finalLayer = oqe.getValue();
-										if(finalLayer!=null && finalLayer.equals("YES")){
+										if (finalLayer != null && finalLayer.equals("YES")) {
 											finalLayerAnswer = "Y";
 										}
 									}
 								}
-							
+
 							}
 						}
-						if(finalLayerAnswer.equals("N")) {
+						if (finalLayerAnswer.equals("N")) {
 							nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "FINAL_LAYER_NO");
 							System.out.println(
 									"A Valid Signature Record (Reg. Sign or AU Prev) was found.  Play through this routing and go to next routing = "
 											+ nextRouting);
-						}
-						else if(finalLayerAnswer.equals("Y")) {
+						} else if (finalLayerAnswer.equals("Y")) {
 							nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "FINAL_LAYER_YES");
 							System.out.println(
 									"A Valid Signature Record (Reg. Sign or AU Prev) was found.  Play through this routing and go to next routing = "
 											+ nextRouting);
 						}
-						
+
 						clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), record.getRoutingType(), changeNumber);
 
 						insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(),
 								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
 								record.getRoutingType(), jointNumber, hull, nextRouting,
 								routingSignatureJpa.getDateTime());
-						
-						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(), record.getSignType());
+
+						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(),
+								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
+								jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(),
+								record.getSignType());
 
 						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 								processType, record.getRoutingType(), nextRouting, "S");
-					}
-					else if((record.getSignType().equals("P") || record.getSignType().equals("S"))
-							&& (record.getRoutingType().equals("PLY LAYER") || record.getRoutingType().equals("PLY CHECK"))) {
-						
+					} else if ((record.getSignType().equals("P") || record.getSignType().equals("S"))
+							&& (record.getRoutingType().equals(PLY_LAYER)
+									|| record.getRoutingType().equals(PLY_CHECK))) {
+
 						String derivedCondition = "NONE";
-						
+
 						long idLong = Long.parseLong(record.getId());
-						
-						Query subRouteQuery = em.createQuery("Select a.subRoute from RoutingSignature a where a.id = :arg1");
-						
+
+						Query subRouteQuery = em
+								.createQuery("Select a.subRoute from RoutingSignature a where a.id = :arg1");
+
 						subRouteQuery.setParameter("arg1", idLong);
-						
-						List<BigDecimal> resultList = (List<BigDecimal>)subRouteQuery.getResultList();
-						
+
+						List<BigDecimal> resultList = (List<BigDecimal>) subRouteQuery.getResultList();
+
 						BigDecimal subRoute = resultList.get(0);
-						
+
 						Integer currentLayer = subRoute.intValue();
-						
-						//System.out.println("CURRENT LAYER IS " + currentLayer);
-						//System.out.println("STOPLIGHT STATUS IS " + stopLightStatus);
-						
-						if(record.getRoutingType().equals("PLY LAYER")) {
-						  if (stopLightStatus !=null && stopLightStatus.equals("RED")) {
-						        derivedCondition = "RED";
-					      }
-					      else if (stopLightStatus !=null && stopLightStatus.equals("YELLOW")) {
 
-					        Integer modulusThree = (currentLayer - 1) % 3;
+						// System.out.println("CURRENT LAYER IS " + currentLayer);
+						// System.out.println("STOPLIGHT STATUS IS " + stopLightStatus);
 
-					        if (currentLayer == 1 || (modulusThree == 0)) {
-					          derivedCondition = "YELLOW";
-					        }
-					      }
-					      if(derivedCondition.equals("NONE")){//We did not derive this is a yellow or red light transition, need to check for final layer
-					    	  Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+						if (record.getRoutingType().equals(PLY_LAYER)) {
+							if (stopLightStatus != null && stopLightStatus.equals("RED")) {
+								derivedCondition = "RED";
+							} else if (stopLightStatus != null && stopLightStatus.equals("YELLOW")) {
+
+								Integer modulusThree = (currentLayer - 1) % 3;
+
+								if (currentLayer == 1 || (modulusThree == 0)) {
+									derivedCondition = "YELLOW";
+								}
+							}
+							if (derivedCondition.equals("NONE")) {// We did not derive this is a yellow or red light
+																	// transition, need to check for final layer
+								Query oqeQuery = em
+										.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
 								oqeQuery.setParameter("arg1", idLong);
-								
+
 								List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
-								
-								for(SignatureOqe oqe : resultListOqe){
-									if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+
+								for (SignatureOqe oqe : resultListOqe) {
+									if (oqe.getId().getName() != null
+											&& oqe.getId().getName().trim().equals("LAST_LAYER")) {
 										String lastLayer = oqe.getValue();
-										if(lastLayer!=null && lastLayer.equals("YES")){
+										if (lastLayer != null && lastLayer.equals("YES")) {
 											derivedCondition = "FINAL_LAYER=YES";
-										}
-										else if(lastLayer!=null && lastLayer.equals("NO")){
+										} else if (lastLayer != null && lastLayer.equals("NO")) {
 											derivedCondition = "FINAL_LAYER=NO";
 										}
 									}
 								}
-					      }
-						  
-						  //System.out.println("DERIVED CONDITION IS " + derivedCondition);
-						  
-						  nextRouting = getNextRouting(record.getRoutingType(), processType, "S", derivedCondition);
-						}
-						else if(record.getRoutingType().equals("PLY CHECK")) {
+							}
+
+							// System.out.println("DERIVED CONDITION IS " + derivedCondition);
+
+							nextRouting = getNextRouting(record.getRoutingType(), processType, "S", derivedCondition);
+						} else if (record.getRoutingType().equals(PLY_CHECK)) {
 							Query sigsForLayerQuery = em.createQuery(
 									"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.kicked = null and a.signType != 'K' and a.routingType = 'PLY LAYER'");
 
 							sigsForLayerQuery.setParameter("arg1", xrefId);
 							sigsForLayerQuery.setParameter("arg2", xrefSeq);
 							sigsForLayerQuery.setParameter("arg3", subRoute);
-							
-							List<Long> resultListSigsForLayer = (List<Long>)sigsForLayerQuery.getResultList();
-							
-							for(Long sigId : resultListSigsForLayer){
-								Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+
+							List<Long> resultListSigsForLayer = (List<Long>) sigsForLayerQuery.getResultList();
+
+							for (Long sigId : resultListSigsForLayer) {
+								Query oqeQuery = em
+										.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
 								oqeQuery.setParameter("arg1", sigId);
-								
+
 								List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
-								
-								for(SignatureOqe oqe : resultListOqe){
-									if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+
+								for (SignatureOqe oqe : resultListOqe) {
+									if (oqe.getId().getName() != null
+											&& oqe.getId().getName().trim().equals("LAST_LAYER")) {
 										String lastLayer = oqe.getValue();
-										if(lastLayer!=null && lastLayer.equals("YES")){
+										if (lastLayer != null && lastLayer.equals("YES")) {
 											derivedCondition = "FINAL_LAYER=YES";
 										}
 									}
 								}
-							
+
 							}
-							
+
 							nextRouting = getNextRouting(record.getRoutingType(), processType, "S", derivedCondition);
 						}
-						
+
 						clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), record.getRoutingType(), changeNumber);
 
 						insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(),
 								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
 								record.getRoutingType(), jointNumber, hull, nextRouting,
 								routingSignatureJpa.getDateTime());
-						
-						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(), record.getSignType());
+
+						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(),
+								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
+								jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(),
+								record.getSignType());
 
 						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 								processType, record.getRoutingType(), nextRouting, "S");
@@ -618,96 +660,99 @@ public class ExecuteSignTransaction extends Transaction {
 
 	private String getWeldCount(long id) {
 		String weldCount = "";
-		
-		Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and a.id.name = 'WELDER_COUNT'");
-		
+
+		Query oqeQuery = em.createQuery(
+				"SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and a.id.name = 'WELDER_COUNT'");
+
 		oqeQuery.setParameter("arg1", id);
-		
+
 		List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
-		
-		for(SignatureOqe oqe: resultListOqe) {
+
+		for (SignatureOqe oqe : resultListOqe) {
 			weldCount = oqe.getValue();
 		}
-		
+
 		return weldCount;
 	}
-	
+
 	private String verifyWelderCount(String xrefId, String xrefSeq, String currentLayer, String welderCount) {
-		Query query = em.createQuery("SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
-		
+		Query query = em.createQuery(
+				"SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+
 		query.setParameter("arg1", xrefId);
 		query.setParameter("arg2", xrefSeq);
-		
+
 		List<RoutingSignature> resultList = query.getResultList();
-		
-		for(RoutingSignature resultLog : resultList) {
+
+		for (RoutingSignature resultLog : resultList) {
 			System.out.println("ID FOR ROUTING SIGNATURES: ");
 			System.out.println("ID: " + resultLog.getId() + " WELD LAYER: " + resultLog.getSubRoute());
 		}
-		
+
 		Integer signsForCurrentLayer = 0;
 		boolean welderCountMatches = true;
 		boolean isFinalSignForLayer = false;
-		
-		System.out.println("verifyWelderCount results List size = " + resultList.size() );
-		if(resultList.size()>0) {
-			
-			// for each signature record, we need to query the oqe table to get its corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
-			for(RoutingSignature result : resultList) {
+
+		System.out.println("verifyWelderCount results List size = " + resultList.size());
+		if (resultList.size() > 0) {
+
+			// for each signature record, we need to query the oqe table to get its
+			// corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
+			for (RoutingSignature result : resultList) {
 				long signatureId = result.getId();
-				Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')");
+				Query oqeQuery = em.createQuery(
+						"SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')");
 				oqeQuery.setParameter("arg1", signatureId);
 				List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
 				String weldCount = "";
 				String layer = "";
-				
-				System.out.println("SIgnature ID= " + signatureId );
 
-				
-				for(SignatureOqe oqe : resultListOqe) {
-					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("WELDER_COUNT")) {
+				System.out.println("SIgnature ID= " + signatureId);
+
+				for (SignatureOqe oqe : resultListOqe) {
+					if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("WELDER_COUNT")) {
 						weldCount = oqe.getValue();
-					}
-					else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("WELD_LAYER")) {
+					} else if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("WELD_LAYER")) {
 						layer = oqe.getValue();
 					}
 				}
-				
+
 				// if the layer is equal to the currentLayer we are on, then we need to grab the
 				// welder count off of it
-				if(layer != null && layer.equals(currentLayer)) {
+				if (layer != null && layer.equals(currentLayer)) {
 					signsForCurrentLayer++;
-					// check to make sure the welderCount that was entered matches the welder counts entered for previous signs
-					if(!weldCount.equals(welderCount)) {
+					// check to make sure the welderCount that was entered matches the welder counts
+					// entered for previous signs
+					if (!weldCount.equals(welderCount)) {
 						welderCountMatches = false;
 						break;
 					}
 				}
-				
+
 			}
-			
-			// If signs for current layer equals the welder count.. then we know this is the final sign for this layer.
-			//NOTE: this logic is different than the logic that exists in the VerifyWelderCountTransaction, it needs to be 
+
+			// If signs for current layer equals the welder count.. then we know this is the
+			// final sign for this layer.
+			// NOTE: this logic is different than the logic that exists in the
+			// VerifyWelderCountTransaction, it needs to be
 			// treated differently for playthrough as opposed to a normal sign
-			if(signsForCurrentLayer == Integer.parseInt(welderCount)) {
+			if (signsForCurrentLayer == Integer.parseInt(welderCount)) {
 				isFinalSignForLayer = true;
 			}
 		}
-		
-		if(welderCountMatches==true && isFinalSignForLayer == true) {
+
+		if (welderCountMatches == true && isFinalSignForLayer == true) {
 			System.out.println("RETURNING F");
 			return "F";
-		}
-		else if(welderCountMatches==true){
+		} else if (welderCountMatches == true) {
 			System.out.println("RETURNING Y");
 			return "Y";
-		}
-		else {
+		} else {
 			System.out.println("RETURNING N");
 			return "N";
 		}
 	}
-	
+
 	private void clearRoutingPendingFlag(String xref, String routingType, BigDecimal changeNumber) {
 		Query queryId = em.createQuery(
 				"select a from RoutingSignature a where a.xrefId = :arg1 and a.routingType = :arg2 and a.changeNumber = :arg3");
@@ -738,7 +783,7 @@ public class ExecuteSignTransaction extends Transaction {
 	private void setOutput(SimpleResponse response) {
 		output = Chason.toString(response.generateJson());
 	}
-	
+
 	private Integer determineChangeNumberForSignature(String xref) {
 		Integer changeNumber = 1;
 
@@ -808,6 +853,61 @@ public class ExecuteSignTransaction extends Transaction {
 		}
 	}
 
+	
+	//CGOLD-1671  Method currently only used for POLY but can be updated as needed for different processTypes
+	private String getDerivedCondition(RoutingSignatureJson routingSignature, String routingType, String processType, String signType, String condition) {
+
+		String derivedCondition = condition;
+
+		int polyLayerI = -1;  //Default, not all signatures have a subroute value for layers.
+
+		if (routingType.equals(PLY_LAYER)) {
+			polyLayerI = routingSignature.getSubRoute().intValue();
+		}
+
+		System.out.println("Current Poly Layer #: " + polyLayerI);
+
+		Query q = em.createQuery(
+				"SELECT a FROM RoutingSignature a WHERE a.xrefId = :arg1 AND a.xrefSeq = :arg2 AND a.subRoute = :arg3 AND a.kicked = null AND a.signType != 'K' AND a.routingType = 'PLY CHECK'");
+
+		Query q1 = em.createQuery(
+				"SELECT a FROM RoutingSignature a WHERE a.xrefId = :arg1 AND a.xrefSeq = :arg2 AND (a.routingType = 'PLY LAYER' OR a.routingType = 'PLY CHECK') AND (a.signType = 'S' OR a.signType = 'P') AND (a.kicked = null) ORDER BY a.id DESC"); // ASC
+																																																														// order
+		if (routingType.equals(PLY_LAYER) && polyLayerI == 1) {	//Poly Layer 1 needs to go back to PLY PRE
+			derivedCondition = "LAYER=01";
+		} else if (routingType.equals(PLY_LAYER) && polyLayerI > 1) {  //Poly Layer > 1 needs to query and determine if we kick PLY LAYER or PLY CHECK
+
+			q.setParameter("arg1", routingSignature.getXrefId());
+			q.setParameter("arg2", routingSignature.getXrefSeq());
+			q.setParameter("arg3", polyLayerI - 1);  //Check on current layer minus one
+
+			List<RoutingSignature> plyCheckSignatures = q.getResultList();
+
+			System.out.println("Poly Check Signatures: " + plyCheckSignatures);
+
+			if (plyCheckSignatures.size() > 0) { //Valid ply check found set condition to state transition
+				derivedCondition = GO_PLY_CHECK_CONDITION;
+			}
+
+		} else if (routingType.equals("NQCI")) {  //NQCI is similar to PLY LAYER but does not know latest subroute.  Need to query on the last valid layer and determine if it is PLY LAYER or PLY CHECK
+
+			q1.setParameter("arg1", routingSignature.getXrefId());
+			q1.setParameter("arg2", routingSignature.getXrefSeq());
+
+			List<RoutingSignature> plyLayerAndCheckSignatures = q1.getResultList();
+
+			System.out.println("Poly Last Valid Signature: " + plyLayerAndCheckSignatures.get(0));
+			System.out.println("Poly Last Signature Routing Type: " + plyLayerAndCheckSignatures.get(0).getRoutingType());
+
+			if (plyLayerAndCheckSignatures.size() > 0 && plyLayerAndCheckSignatures.get(0).getRoutingType().equals(PLY_CHECK)) {  //Valid ply check found set condition to state transition
+				derivedCondition = GO_PLY_CHECK_CONDITION;
+			}
+
+		}
+
+		return derivedCondition;
+	}
+
 	private String getNextRouting(String routingType, String processType, String signType, String condition) {
 		Query queryId = em.createQuery(
 				"select a.id.nextRoutingType from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2"
@@ -824,11 +924,11 @@ public class ExecuteSignTransaction extends Transaction {
 
 		String nextRouting = "";
 
-		//System.out.println("ROUTING TYPE IS " + routingType);
-		//System.out.println("PROCESS TYPE IS " + processType);
-		//System.out.println("SIGN TYPE IS " + signType);
-		//System.out.println("CONDITION IS " + condition);
-		
+		// System.out.println("ROUTING TYPE IS " + routingType);
+		// System.out.println("PROCESS TYPE IS " + processType);
+		// System.out.println("SIGN TYPE IS " + signType);
+		// System.out.println("CONDITION IS " + condition);
+
 		if (nextRoutingList != null) {
 			nextRouting = nextRoutingList.get(0);
 		} else {
@@ -925,7 +1025,8 @@ public class ExecuteSignTransaction extends Transaction {
 		em.merge(currentRouting);
 
 		// If we are signing for FINAL NDT we do not need to update the next routing
-		// since there isn't one.  The exception is if we are kicking the FINAL NDT for P2.  In this case 
+		// since there isn't one. The exception is if we are kicking the FINAL NDT for
+		// P2. In this case
 		// we go to UNSAT CORRECTED routing
 		if (!routingType.equals("FINAL NDT") || (routingType.equals("FINAL NDT") && signType.equals("K"))) {
 			Query queryForNextRouting = em.createQuery(
@@ -955,48 +1056,75 @@ public class ExecuteSignTransaction extends Transaction {
 		}
 
 	}
-	
+
 	private void setSignaturesToKick(String xref, String sequence, String routingToBeKicked) {
 
 		Query q = em.createQuery(
-				"select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P')");
+				"select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and (a.kicked = null) order by  a.id desc");
 
 		q.setParameter("arg1", xref);
 		q.setParameter("arg2", sequence);
 		q.setParameter("arg3", routingToBeKicked);
 
 		List<RoutingSignature> signaturesToBeKicked = q.getResultList();
-		
-		for(RoutingSignature signature : signaturesToBeKicked) {
-			signature.setKicked("K");
-			signature.setModifiedTime(new Timestamp(new Date().getTime()));
-			em.merge(signature);
+
+		if (routingToBeKicked.equals(PLY_LAYER) || routingToBeKicked.equals(PLY_CHECK)) {  	//CGOLD-1671 
+			signaturesToBeKicked.get(0).setKicked("K");  //Valid Signatures already sorted in descending order.  Only kick the most recent signature
+		} else {
+
+			for (RoutingSignature signature : signaturesToBeKicked) {
+				signature.setKicked("K");
+				signature.setModifiedTime(new Timestamp(new Date().getTime()));
+				em.merge(signature);
+			}
 		}
 
 	}
-	
-	//Method for Regular Kick scenario on WELD INTO OR FINAL P2 Routing.
-	//Get the list of all WELD I/F signatures in proper order and set the last one to be kicked.  Update modified time of this kicked signature.
-	
+
+	// Method for Regular Kick scenario on WELD INTO OR FINAL P2 Routing.
+	// Get the list of all WELD I/F signatures in proper order and set the last one
+	// to be kicked. Update modified time of this kicked signature.
+
 	private void setLastLayerSignatureToKick(String xref, String sequence, String routingToBeKicked) {
 
 		Query q = em.createQuery(
-				"select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and (a.kicked = null) order by a.subRoute, a.changeNumber, a.dateTime asc");  //ASC order probably not needed and default behavior but just to be safe with JPA.
+				"select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and (a.kicked = null) order by a.subRoute, a.changeNumber, a.dateTime asc"); // ASC
+																																																													// order
+																																																													// probably
+																																																													// not
+																																																													// needed
+																																																													// and
+																																																													// default
+																																																													// behavior
+																																																													// but
+																																																													// just
+																																																													// to
+																																																													// be
+																																																													// safe
+																																																													// with
+																																																													// JPA.
 
 		q.setParameter("arg1", xref);
 		q.setParameter("arg2", sequence);
 		q.setParameter("arg3", routingToBeKicked);
 
 		List<RoutingSignature> signaturesToBeKicked = q.getResultList();
-		
-		//If we have at least one Weld Int or Final valid Signature we mark the first one from the list as being kicked and update the time.
-		//The list is already ordered correctly in descending order.
-		if(signaturesToBeKicked.size() > 0) {
-			
-			RoutingSignature lastWeldIntOrFinalSignature = signaturesToBeKicked.get(signaturesToBeKicked.size() - 1);  //Last signature in list
-			
-			System.out.println(lastWeldIntOrFinalSignature.getId() + " Change Number: " + lastWeldIntOrFinalSignature.getChangeNumber() + " Created Time: " + lastWeldIntOrFinalSignature.getDateTime() + " Layer: " + lastWeldIntOrFinalSignature.getSubRoute());
-			
+
+		// If we have at least one Weld Int or Final valid Signature we mark the first
+		// one from the list as being kicked and update the time.
+		// The list is already ordered correctly in descending order.
+		if (signaturesToBeKicked.size() > 0) {
+
+			RoutingSignature lastWeldIntOrFinalSignature = signaturesToBeKicked.get(signaturesToBeKicked.size() - 1); // Last
+																														// signature
+																														// in
+																														// list
+
+			System.out.println(lastWeldIntOrFinalSignature.getId() + " Change Number: "
+					+ lastWeldIntOrFinalSignature.getChangeNumber() + " Created Time: "
+					+ lastWeldIntOrFinalSignature.getDateTime() + " Layer: "
+					+ lastWeldIntOrFinalSignature.getSubRoute());
+
 			lastWeldIntOrFinalSignature.setKicked("K");
 			lastWeldIntOrFinalSignature.setModifiedTime(new Timestamp(new Date().getTime()));
 			em.merge(lastWeldIntOrFinalSignature);

@@ -5,10 +5,20 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import React from "react";
-import GeneratePDF from "./GeneratePDF";
+import GenerateP2PDF from "./GenerateP2PDF";
+import { P2, POLY } from '../../Constants';
 
-export default function ConfirmOpenPDF({ openPDFDialog, setOpenPDFDialog, allJSONData, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs }) {
-    
+export default function ConfirmOpenPDF(
+    {
+        openPDFDialog,
+        setOpenPDFDialog,
+        allJSONData,
+        allCPJSignatures,
+        allCPJRoutingsSummary,
+        allSeqERSInfo,
+        allSeqWeldProcs
+    }) {
+
     const handleClose = () => {
         setOpenPDFDialog(false)
     }
@@ -17,26 +27,40 @@ export default function ConfirmOpenPDF({ openPDFDialog, setOpenPDFDialog, allJSO
 
         handleClose()
 
-        GeneratePDF(
-            allJSONData.userInfo,
-            allJSONData.ersInfo,
-            allJSONData.ersWeldProcedures,
-            allJSONData.comments,
-            allJSONData.cpjSignatures,
-            allJSONData.ebGatherAllData,
-            allJSONData.drawing,
-            allJSONData.hull,
-            allJSONData.jointNum,
-            allJSONData.rev,
-            allJSONData.sequence,
-            allJSONData.xref,
-            allJSONData.nextJob,
-            allJSONData.extraDetails,
-            allCPJSignatures,
-            allCPJRoutingsSummary,
-            allSeqERSInfo,
-            allSeqWeldProcs
-        );
+        if (allJSONData) {
+            switch (allJSONData.processType) {
+                case P2:
+                    GenerateP2PDF(
+                        allJSONData.userInfo,
+                        allJSONData.ersInfo,
+                        allJSONData.ersWeldProcedures,
+                        allJSONData.comments,
+                        allJSONData.cpjSignatures,
+                        allJSONData.ebGatherAllData,
+                        allJSONData.drawing,
+                        allJSONData.hull,
+                        allJSONData.jointNum,
+                        allJSONData.rev,
+                        allJSONData.sequence,
+                        allJSONData.xref,
+                        allJSONData.nextJob,
+                        allJSONData.extraDetails,
+                        allCPJSignatures,
+                        allCPJRoutingsSummary,
+                        allSeqERSInfo,
+                        allSeqWeldProcs
+                    );
+
+                    break
+                case POLY:
+                    break
+                default:
+
+            }
+
+        }
+
+
 
     }
 

@@ -127,6 +127,11 @@ public class PolySummaryThicknessDataJson {
 		                number = Integer.parseInt(splitString[0]);
 		                fraction = splitString[1].split("/");
 		            }
+		            else if(trimedString.contains("-")) {
+		            	String[] splitString = trimedString.split("-");
+		                number = Integer.parseInt(splitString[0]);
+		                fraction = splitString[1].split("/");
+		            }
 		            else {
 		                fraction = trimedString.split("/");
 		            }

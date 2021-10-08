@@ -68,7 +68,7 @@ const ActivateTesting = () => {
 
   const handleClose = () => {
     setOpen(false);
-    history.push("/Mobile_ERS");
+    history.push("/Mobile_ERS/");
   };
 
   const loadWebServiceCall = webServiceURL => {

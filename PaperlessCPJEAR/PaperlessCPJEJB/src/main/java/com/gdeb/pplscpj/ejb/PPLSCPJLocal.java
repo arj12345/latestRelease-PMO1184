@@ -83,5 +83,7 @@ public interface PPLSCPJLocal {
 	Response getStopLightStatus(String xref, String sequence);
 	
 	Response getThicknessSummary(String xref, String sequence);
+	
+	Response getAllThicknessSummarys(String xref, String sequence);
 
 }

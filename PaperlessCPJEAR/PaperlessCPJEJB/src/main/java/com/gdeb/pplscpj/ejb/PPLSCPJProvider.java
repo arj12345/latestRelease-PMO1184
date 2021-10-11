@@ -390,6 +390,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 	
+	@Override
+	public Response getAllThicknessSummarys(String xref, String sequence) {
+		// TODO Auto-generated method stub
+		GetAllSummaryThicknessTransaction transaction = new GetAllSummaryThicknessTransaction(em,sc,xref, sequence);
+
+		return executeTransaction(transaction);
+	}
+	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());

@@ -58,6 +58,8 @@ public class RootService {
     public static final String GET_NEXT_WITH_CONDITION_CHECK = "/getNextStateWithConditionCheck";
     public static final String GET_STOP_LIGHT_STATUS = "/getStopLightStatus/{xref}/{sequence}";
     public static final String GET_THICKNESS_SUMMARY="/getThicknessSummary/{xref}/{sequence}";
+    public static final String GET_ALL_THICKNESS_SUMMARYS="/getAllThicknessSummarys/{xref}/{sequence}";
+
 
     
 	@EJB
@@ -359,6 +361,12 @@ public class RootService {
 	@Produces("application/json")
 	public Response getThicknessSummary(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		return resource.getThicknessSummary(xref, sequence);
+	}
+	@GET
+	@Path(GET_ALL_THICKNESS_SUMMARYS)
+	@Produces("application/json")
+	public Response getAllThicknessSummarys(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.getAllThicknessSummarys(xref, sequence);
 	}
 }
 

@@ -20,7 +20,7 @@ import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSig
 import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
 import addDateAndPageHeader from "./common/AddDateAndPageHeader"
 
-function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs) {
+function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
 
@@ -94,4 +94,4 @@ function GeneratePDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSigna
 
 
 
-export default GeneratePDF
+export default GenerateP2PDF

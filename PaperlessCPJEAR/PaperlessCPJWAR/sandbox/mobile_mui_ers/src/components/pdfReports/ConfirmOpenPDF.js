@@ -6,7 +6,9 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import React from "react";
 import GenerateP2PDF from "./GenerateP2PDF";
-import { P2, POLY } from '../../Constants';
+import { P2, POLY, MOBILE_ERS_BASE, CREDS_LOCAL } from '../../Constants';
+import axios from "axios";
+
 
 export default function ConfirmOpenPDF(
     {
@@ -18,6 +20,20 @@ export default function ConfirmOpenPDF(
         allSeqERSInfo,
         allSeqWeldProcs
     }) {
+
+    const getAllThicknessSummaryData = () => {
+        const url = `${MOBILE_ERS_BASE}/getAllThicknessSummary/${allJSONData.xref}/${allJSONData.sequence}`;
+
+        axios
+            .get(url, CREDS_LOCAL)
+            .then(response => {
+                const res = response.data.data;
+                return res;
+            })
+            .catch(function (error) {
+                console.log(error);
+            });
+    };
 
     const handleClose = () => {
         setOpenPDFDialog(false)
@@ -53,6 +69,31 @@ export default function ConfirmOpenPDF(
 
                     break
                 case POLY:
+                    debugger
+                    const allThicknessSummaryData = getAllThicknessSummaryData()
+
+                    GeneratePolyPDF(
+                        allJSONData.userInfo,
+                        allJSONData.ersInfo,
+                        allJSONData.ersWeldProcedures,
+                        allJSONData.comments,
+                        allJSONData.cpjSignatures,
+                        allJSONData.ebGatherAllData,
+                        allJSONData.drawing,
+                        allJSONData.hull,
+                        allJSONData.jointNum,
+                        allJSONData.rev,
+                        allJSONData.sequence,
+                        allJSONData.xref,
+                        allJSONData.nextJob,
+                        allJSONData.extraDetails,
+                        allCPJSignatures,
+                        allCPJRoutingsSummary,
+                        allSeqERSInfo,
+                        allJSONData.thicknessSummaryData,
+                        allJSONData.bayDesignReqs,
+                        allJSONData.stopLightStatus
+                    )
                     break
                 default:
 

@@ -15,10 +15,10 @@ const HomeOrDashboard = props => {
     xref = values.record
     joint = values.joint
     hull = values.hull // for joint and hull search page
-    console.log("TESTING PATH PARAMS")
-    console.log(values)
-    console.log(hull)
-    console.log(joint)
+    // console.log("TESTING PATH PARAMS")
+    // console.log(values)
+    // console.log(hull)
+    // console.log(joint)
   }
 
   return (

@@ -353,6 +353,7 @@ export default class CutChitSignService {
       this.hull,
       this.processType
     );
+
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
     console.log("CPJ Cut Chit Payload Stringify" + JSON.stringify(payloadCPJ));
 
@@ -367,7 +368,8 @@ export default class CutChitSignService {
 
             // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.  
             // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
-            if (!this.nextJob.startsWith("COMPL") || this.processType === POLY) {
+            // 10/14/21 updated for POLY - DO NOT Attempt this on a POLY XREF.  Partial Sign to ERS is not needed for POLY
+            if (!this.nextJob.startsWith("COMPL") && this.processType !== POLY) {
               this.partialOQESignoff_DXCS();
             } else {
               this.executeERSCutChit_DXCS();

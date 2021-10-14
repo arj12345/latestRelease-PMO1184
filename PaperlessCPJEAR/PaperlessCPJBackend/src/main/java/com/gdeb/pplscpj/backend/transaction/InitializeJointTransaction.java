@@ -32,7 +32,7 @@ public class InitializeJointTransaction extends Transaction {
 	private String processType;
 
 	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A where a.id.processType = :arg1";
-	private final String STATE_TRANSITION_QUERY = "SELECT A FROM StateTransition A";
+	private final String STATE_TRANSITION_QUERY = "SELECT A FROM StateTransition A WHERE a.id.currentRoutingType = 'INITIAL'";
 
 	// This query will check for a existing overall data record for the given XREF
 	// and at status NOT ISSUED. Covers the Cut Chit scenarios
@@ -136,7 +136,7 @@ public class InitializeJointTransaction extends Transaction {
 			}
 			else {
 				//Cut Chit Scenario.  The Initial routing type for P2 joints needs to be REFIT.  
-				initRoutingType = "REFIT";
+//				initRoutingType = "REFIT";
 				odRecord.setCurrentRouting(initRoutingType);
 				em.merge(odRecord);
 			}
@@ -371,17 +371,17 @@ public class InitializeJointTransaction extends Transaction {
 		}
 
 		try {
-			Query stQuery = em.createQuery(STATE_TRANSITION_QUERY);
+			Query stQuery = em.createQuery(STATE_TRANSITION_QUERY);  //Get only State Transition Records that are "INITIAL" routing
 
 			List<StateTransition> stateTransitions = stQuery.getResultList();
 
 			for (StateTransition st : stateTransitions) {
-//				System.out.println(st.toString());
+				System.out.println(st.toString());
 
-				if (st.getId().getProcessType().equals(this.processType)
-						&& st.getId().getCurrentRoutingType().trim().equals("INITIAL")
-						&& st.getCondition().contains(tableConditionPlusXREFSeq)) {
-
+				if (st.getId().getProcessType().equals(this.processType) && st.getCondition().contains(tableConditionPlusXREFSeq)) {
+					initialRoutingType = st.getId().getNextRoutingType();
+				}
+				else if(st.getId().getProcessType().equals(this.processType) && st.getCondition().contains("NONE")) {  //For process types that don't need special conditions and always go to same routing when initialized.  e.g. POLY
 					initialRoutingType = st.getId().getNextRoutingType();
 				}
 			}
@@ -389,6 +389,8 @@ public class InitializeJointTransaction extends Transaction {
 		} catch (Throwable e) {
 			throw new BadRequestException("Unable to query state transistion table.");
 		}
+		
+		System.out.println("Initial Routing will be: " + initialRoutingType);
 
 		return initialRoutingType;
 	}

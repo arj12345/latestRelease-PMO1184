@@ -71,6 +71,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 		String userDept = "";
 		String userId = "";
 		String userBadge = "";
+		String processType = "";
 
 		try {
 			json = gson.fromJson(toJson(content), CutChitRequestJson.class);
@@ -86,6 +87,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 			userDept = json.getUserDept();
 			userId = json.getUserId();
 			userBadge = json.getUserBadge();
+			processType = json.getProcessType();
 		} catch (Throwable e) {
 		}
 		if (json == null) {
@@ -104,14 +106,12 @@ public class ExecuteCutChitTransaction extends Transaction {
 		System.out
 				.println("CUT CHIT -> XREF " + xrefId + " Sequence " + xrefSeq + " CC Open Routing " + cutChitRouting);
 
-		String processType = "";
 		String jointNumber = "";
 		String hull = "";
 		
-		if(signWithOqesAndFillersList !=null) {
+		if(signWithOqesAndFillersList !=null && signWithOqesAndFillersList.size()>0) {
 			if(signWithOqesAndFillersList.get(0) != null) {
 				if(signWithOqesAndFillersList.get(0).getRoutingSignatureRecord() !=null) {
-					processType = signWithOqesAndFillersList.get(0).getProcessType();
 					jointNumber = signWithOqesAndFillersList.get(0).getJointNumber();
 					hull = signWithOqesAndFillersList.get(0).getHull();
 				}

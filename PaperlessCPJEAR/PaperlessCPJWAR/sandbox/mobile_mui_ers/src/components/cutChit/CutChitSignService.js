@@ -189,7 +189,8 @@ const initPrevAndKickRecordsPayload = (
     deficiencyDescription: deficiencyDescription,
     userDept: userDept,
     userId: userID,
-    userBadge: userBadge
+    userBadge: userBadge,
+    processType: processType
   };
 };
 

@@ -6,6 +6,7 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import React from "react";
 import GenerateP2PDF from "./GenerateP2PDF";
+import GeneratePolyPDF from "./GeneratePolyPDF"
 import { P2, POLY, MOBILE_ERS_BASE, CREDS_LOCAL } from '../../Constants';
 import axios from "axios";
 
@@ -18,22 +19,9 @@ export default function ConfirmOpenPDF(
         allCPJSignatures,
         allCPJRoutingsSummary,
         allSeqERSInfo,
-        allSeqWeldProcs
+        allSeqWeldProcs,
+        allThicknessSummaryData
     }) {
-
-    const getAllThicknessSummaryData = () => {
-        const url = `${MOBILE_ERS_BASE}/getAllThicknessSummary/${allJSONData.xref}/${allJSONData.sequence}`;
-
-        axios
-            .get(url, CREDS_LOCAL)
-            .then(response => {
-                const res = response.data.data;
-                return res;
-            })
-            .catch(function (error) {
-                console.log(error);
-            });
-    };
 
     const handleClose = () => {
         setOpenPDFDialog(false)
@@ -70,8 +58,6 @@ export default function ConfirmOpenPDF(
                     break
                 case POLY:
                     debugger
-                    const allThicknessSummaryData = getAllThicknessSummaryData()
-
                     GeneratePolyPDF(
                         allJSONData.userInfo,
                         allJSONData.ersInfo,
@@ -90,7 +76,7 @@ export default function ConfirmOpenPDF(
                         allCPJSignatures,
                         allCPJRoutingsSummary,
                         allSeqERSInfo,
-                        allJSONData.thicknessSummaryData,
+                        allThicknessSummaryData,
                         allJSONData.bayDesignReqs,
                         allJSONData.stopLightStatus
                     )

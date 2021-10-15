@@ -1,44 +1,60 @@
-
+function createTotalLine(totals, totalName) {
+    const newLine = [
+        {
+            content: totalName + " : ",
+            colSpan: 2,
+            halign: "right"
+        },
+        totals.T1Total,
+        totals.T2Total,
+        totals.T3Total,
+        "",
+        ""
+    ]
+    return newLine
+}
 
 export default function parseThicknessSummary(allThicknessSummary, sequence) {
     //parse weldProcs into table array
 
-    const weldProcs = [];
+    const thicknessSummary = [];
     for (let k = 0; k < allThicknessSummary.length; k++) {
-        if (parseInt(sequence.trim()) === k) {
-            //const weldProcedure = allSeqWeldProcs[k].weldProcedures.weldProcedure
-            if (weldProcedure) {
-                for (let i = 0; i < weldProcedure.length; i++) {
-                    const sel = weldProcedure[i].wp_selected;
-                    const techSheet = weldProcedure[i].wp_tech_sht;
-                    const rev = weldProcedure[i].wp_revision;
-                    const elect = weldProcedure[i].wp_consum;
-                    const proc = weldProcedure[i].wp_proc;
-                    const pos1 = weldProcedure[i].wp_pos1;
-                    const pos2 = weldProcedure[i].wp_pos2;
-                    const pos3 = weldProcedure[i].wp_pos3;
-                    const pos4 = weldProcedure[i].wp_pos4;
-                    const pos5 = weldProcedure[i].wp_pos5;
-                    const pos6 = weldProcedure[i].wp_pos6;
-
+        if (parseInt(sequence.trim()) - 1 === k) {
+            const layers = allThicknessSummary[k].layers
+            if (layers) {
+                for (let i = 0; i < layers.length; i++) {
+                    const t1 = layers[i].T1;
+                    const t2 = layers[i].T2;
+                    const t3 = layers[i].T3;
+                    const kind = layers[i].kind;
+                    const type = layers[i].type;
+                    const washer = layers[i].washer;
                     const newLine = [
-                        sel.trim(),
-                        techSheet.trim(),
-                        rev.trim(),
-                        elect.trim(),
-                        proc.trim(),
-                        pos1.trim(),
-                        pos2.trim(),
-                        pos3.trim(),
-                        pos4.trim(),
-                        pos5.trim(),
-                        pos6.trim()
+                        i + 1,
+                        washer,
+                        t1,
+                        t2,
+                        t3,
+                        kind,
+                        type
                     ];
-                    weldProcs.push(newLine);
+                    thicknessSummary.push(newLine);
                 }
             }
+            const overallTotal = allThicknessSummary[k].overallTotal
+            thicknessSummary.push(createTotalLine(overallTotal, "Overall Total"))
+            const HDPETotal = allThicknessSummary[k].HDPETotal
+            thicknessSummary.push(createTotalLine(HDPETotal, "HDPE Total"))
+            const PPCTotal = allThicknessSummary[k].PPCTotal
+            thicknessSummary.push(createTotalLine(PPCTotal, "PPC Total"))
+            const beadsTotal = allThicknessSummary[k].beadsTotal
+            thicknessSummary.push(createTotalLine(beadsTotal, "Beads Total"))
+
             break
         }
     }
-    return weldProcs
+
+
+
+    return thicknessSummary
 }

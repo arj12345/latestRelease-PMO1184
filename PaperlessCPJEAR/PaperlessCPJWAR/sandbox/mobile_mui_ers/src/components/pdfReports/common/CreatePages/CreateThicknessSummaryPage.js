@@ -1,4 +1,4 @@
-export default function createWeldProceduresPage(documentProperties, headerInfo, currentSequence, thicknessSummary) {
+export default function createThicknessSummaryPage(documentProperties, headerInfo, currentSequence, thicknessSummary) {
     documentProperties.doc.addPage("a4", "p");
     //Routing Summary for given XREF
     //this info always lives on its own seperate page
@@ -28,17 +28,17 @@ export default function createWeldProceduresPage(documentProperties, headerInfo,
         headStyles: { fontStyle: 'bold', halign: 'left', fontSize: 10, fillColor: "#ffffff", textColor: "000000" },
         bodyStyles: { fontSize: 6, textColor: "000000" },
 
-        head: [
-            
-                "LAYER",
-                "WASHER",
-                "T1",
-                "T2",
-                "T3",
-                "KIND",
-                "TYPE"
-            
-        ],
+        head: [[
+
+            "LAYER",
+            "WASHER",
+            "T1",
+            "T2",
+            "T3",
+            "KIND",
+            "TYPE"
+
+        ]],
         body: thicknessSummary
     });
 }

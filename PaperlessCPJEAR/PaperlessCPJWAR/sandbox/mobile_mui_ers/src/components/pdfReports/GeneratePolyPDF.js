@@ -20,6 +20,8 @@ import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSig
 import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
 import addDateAndPageHeader from "./common/AddDateAndPageHeader"
 import createPolyInfoPage from "./common/CreatePages/CreatePolyInfoPage"
+import parseThicknessSummary from "./common/ParseData/ParseTicknessSummary";
+import createThicknessSummaryPage from "./common/CreatePages/CreateThicknessSummaryPage";
 
 function GeneratePolyPDF(
     userInfo,
@@ -39,7 +41,7 @@ function GeneratePolyPDF(
     allCPJSignatures,
     allCPJRoutingsSummary,
     allSeqERSInfo,
-    thicknessSummaryData,
+    allThicknessSummaryData,
     bayDesignReqs,
     stopLightStatus
 ) {
@@ -93,10 +95,11 @@ function GeneratePolyPDF(
     for (let j = 0; j < allSequences.length; j++) {
         const currentSequence = allSequences[j]
         //createP2InfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)
-        createPolyInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, bayDesignReqs, stopLightStatus, currentSequence)
+        //createPolyInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, bayDesignReqs, stopLightStatus, currentSequence)
 
         //parse and create thickness summary
-
+        const thicknessSummary = parseThicknessSummary(allThicknessSummaryData, currentSequence)
+        createThicknessSummaryPage(documentProperties, headerInfo, currentSequence, thicknessSummary)
         //const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)
         //createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary)
 

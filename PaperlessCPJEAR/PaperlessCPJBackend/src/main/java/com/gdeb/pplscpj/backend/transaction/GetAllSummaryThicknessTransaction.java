@@ -35,6 +35,9 @@ public class GetAllSummaryThicknessTransaction extends Transaction {
 		for(int i = 1; i < sequenceNumber+1; i++)
 		{
 			String currentSequence = String.valueOf(i);
+			if(i<10) {
+				currentSequence = "0"+currentSequence;
+			}
 			
 			Query query = em.createQuery(
 					"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'PLY LAYER' and a.kicked = null and a.signType != 'K' order by a.subRoute, a.changeNumber, a.dateTime");

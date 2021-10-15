@@ -6,7 +6,8 @@ import React from "react";
 import notify, { ERROR } from "../../components/alerts/notifier";
 import CPJJoint from "../customShared/CPJJoint";
 import ConfirmOpenPDF from "./ConfirmOpenPDF";
-import { JFP2 } from "../../Constants";
+import { JFP2, P2, POLY, MOBILE_ERS_BASE, CREDS_LOCAL } from '../../Constants';
+import axios from "axios";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -23,10 +24,23 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
+const getAllThicknessSummaryData = (xref, sequence, setAllThicknessSummaryData) => {
+  const url = `${MOBILE_ERS_BASE}/getAllThicknessSummarys/${xref}/${sequence}`;
+  debugger
+  axios
+    .get(url, CREDS_LOCAL)
+    .then(response => {
+      setAllThicknessSummaryData(response.data.data);
+    })
+    .catch(function (error) {
+      console.log(error);
+    });
+};
+
 //Async function to get Information as well as Weld Procedures for all xref sequences.  Puts the data into JSON ready arrays which the 
 //  PDF Report then can use.  There is currently no individual service to get All data for all sequences.  Drop 2 or in the future this should be
 //  revisited.  Potential LDAP issues if we spam the server with too many service calls at the same time.  e.g.  6 Sequences would require 6 separate ERS service calls to piece the data together!
-const getDataForReport = async (xref, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs) => {
+const getDataForReport = async (xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData) => {
 
   setAllSeqERSInfo([]);
   setAllSeqWeldProcs([]);
@@ -37,11 +51,15 @@ const getDataForReport = async (xref, allSequences, allSeqERSInfo, setAllSeqERSI
 
   await joint.getAllWeldProcedures(allSequences, allSeqWeldProcs, setAllSeqWeldProcs)
 
+  await getAllThicknessSummaryData(xref, sequence, setAllThicknessSummaryData)
+
   return await "Success";
 };
 
 const handleClickOpen = (
   xref,
+  sequence,
+  processType,
   extraDetails,
   allCPJSignatures,
   allCPJRoutingsSummary,
@@ -50,11 +68,12 @@ const handleClickOpen = (
   setAllSeqERSInfo,
   allSeqWeldProcs,
   setAllSeqWeldProcs,
+  setAllThicknessSummaryData,
   setOpenPDFDialog
 ) => {
 
 
-  getDataForReport(xref, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs).then((response) => {
+  getDataForReport(xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData).then((response) => {
 
     if (response === "Success") {
 
@@ -102,6 +121,7 @@ export default function PrintPDFReport({ allJSONData }) {
   const [allSeqERSInfo, setAllSeqERSInfo] = React.useState([]);
   const [allSeqWeldProcs, setAllSeqWeldProcs] = React.useState([]);
   const [openPDFDialog, setOpenPDFDialog] = React.useState(false)
+  const [allThicknessSummaryData, setAllThicknessSummaryData] = React.useState()
 
   //On Component Mount load all the CPJ Signatures as well as all CPJ Routing Summary Records.
   const joint = new CPJJoint(allJSONData.xref);
@@ -128,6 +148,8 @@ export default function PrintPDFReport({ allJSONData }) {
           onClick={() =>
             handleClickOpen(
               allJSONData.xref,
+              allJSONData.sequence,
+              allJSONData.processType,
               allJSONData.extraDetails,
               allCPJSignatures,
               allCPJRoutingsSummary,
@@ -136,6 +158,7 @@ export default function PrintPDFReport({ allJSONData }) {
               setAllSeqERSInfo,
               allSeqWeldProcs,
               setAllSeqWeldProcs,
+              setAllThicknessSummaryData,
               setOpenPDFDialog
             )
           }
@@ -152,6 +175,7 @@ export default function PrintPDFReport({ allJSONData }) {
         allCPJRoutingsSummary={allCPJRoutingsSummary}
         allSeqERSInfo={allSeqERSInfo}
         allSeqWeldProcs={allSeqWeldProcs}
+        allThicknessSummaryData={allThicknessSummaryData}
       />) : null}
 
     </div>

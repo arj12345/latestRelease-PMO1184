@@ -23,7 +23,7 @@ import {
 export const initializeCPJPropertiesFile = () => {
     axios.get(`${MOBILE_ERS_BASE}/initialize`, CREDS_LOCAL)
         .then(response => {
-            console.log(JSON.stringify(response))
+            // console.log(JSON.stringify(response))
         })
         .catch(function (error) {
             console.log(error);

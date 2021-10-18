@@ -47,6 +47,7 @@ import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetStopLightStatus;
+import com.gdeb.pplscpj.backend.transaction.GetAllStopLightStatus;
 import com.gdeb.pplscpj.backend.transaction.GetSummaryThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeCPJ;
 import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
@@ -82,6 +83,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getStopLightStatus(String xref, String sequence) {
 		GetStopLightStatus transaction = new GetStopLightStatus(em,sc, xref, sequence);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getAllStopLightStatus(String xref) {
+		GetAllStopLightStatus transaction = new GetAllStopLightStatus(em,sc, xref);
 		
 		return executeTransaction(transaction);
 	}

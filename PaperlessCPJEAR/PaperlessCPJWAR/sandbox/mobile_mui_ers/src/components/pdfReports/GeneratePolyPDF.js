@@ -42,7 +42,7 @@ function GeneratePolyPDF(
     allCPJRoutingsSummary,
     allSeqERSInfo,
     allThicknessSummaryData,
-    bayDesignReqs,
+    allSeqBayData,
     stopLightStatus
 ) {
     const today = new Date();
@@ -95,19 +95,29 @@ function GeneratePolyPDF(
     for (let j = 0; j < allSequences.length; j++) {
         const currentSequence = allSequences[j]
         //createP2InfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)
-        //createPolyInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, bayDesignReqs, stopLightStatus, currentSequence)
+        let bayDesignReqs
+        if (allSeqBayData) {
+            for (let k = 0; k < allSeqBayData.length; k++) {
+                if (allSeqBayData[k].xrefSequence === currentSequence) {
+                    bayDesignReqs = allSeqBayData[k].bayData.polyInstallReq
+                    break
+                }
+            }
+        }
+        debugger
+        createPolyInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, bayDesignReqs, stopLightStatus, currentSequence)
 
         //parse and create thickness summary
         const thicknessSummary = parseThicknessSummary(allThicknessSummaryData, currentSequence)
         createThicknessSummaryPage(documentProperties, headerInfo, currentSequence, thicknessSummary)
-        //const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)
-        //createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary)
+        const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)
+        createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary)
 
-        //const signatures = parseSignatures(allCPJSignatures, currentSequence)
-        //createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
+        const signatures = parseSignatures(allCPJSignatures, currentSequence)
+        createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
     }
-    //const comments = parseAllComments(ersComments, rawCPJComments)
-    //createCommentsPage(documentProperties, headerInfo, 0, comments)
+    const comments = parseAllComments(ersComments, rawCPJComments)
+    createCommentsPage(documentProperties, headerInfo, 0, comments)
     addDateAndPageHeader(documentProperties, today, userInfo)
 
 

@@ -4,7 +4,6 @@ export default function createPolyInfoPage(documentProperties, headerInfo, seque
 
     //const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     //const pageNumber = pageInfo.pageNumber;
-    debugger
     (stoplightStatus === "NA") && (stoplightStatus = "--");
     //if (pageNumber !== 1) {
     documentProperties.doc.addPage("a4", "l");
@@ -103,7 +102,7 @@ export default function createPolyInfoPage(documentProperties, headerInfo, seque
             ],
             [
                 "NQC/NON: " + sequenceInfo.nqcnon,
-                "REMARKS: ",
+                "REMARKS: " + polyInstallReq.remarks,
                 "",
                 "NO. OF SPACER WASHER LAYERS T2: " + polyInstallReq.washerLayers2
 

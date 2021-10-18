@@ -3,7 +3,7 @@ function createTotalLine(totals, totalName) {
         {
             content: totalName + " : ",
             colSpan: 2,
-            halign: "right"
+            align: "right"
         },
         totals.T1Total,
         totals.T2Total,

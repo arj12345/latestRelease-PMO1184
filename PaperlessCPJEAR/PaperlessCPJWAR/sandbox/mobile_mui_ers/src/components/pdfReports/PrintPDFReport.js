@@ -6,7 +6,7 @@ import React from "react";
 import notify, { ERROR } from "../../components/alerts/notifier";
 import CPJJoint from "../customShared/CPJJoint";
 import ConfirmOpenPDF from "./ConfirmOpenPDF";
-import { JFP2, P2, POLY, MOBILE_ERS_BASE, CREDS_LOCAL } from '../../Constants';
+import { JFP2, P2, POLY, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS, EBDT_BASE } from '../../Constants';
 import axios from "axios";
 
 const useStyles = makeStyles(theme => ({
@@ -24,9 +24,60 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
+const getBayDataBySequence = (xref, sequence, allSeqBayData, setAllSeqBayData) => {
+  //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+  const updatedSequence =
+    sequence < 10
+      ? `0${sequence.toString()}`
+      : sequence.toString();
+
+  const url = `${EBDT_BASE}/rest/shielding/poly/${xref}/requirements?seq=${updatedSequence}`;
+
+  axios
+    .get(url, CREDS_ERS)
+    .then(response => {
+      // console.log(`ERS Information for sequence ${updatedSequence}`);
+      console.log(response.data);
+
+      const resJSONString = JSON.stringify(response.data);
+
+      const packagedBayData = JSON.parse(
+        `{"xrefSequence": "${updatedSequence}", "bayData": ${resJSONString}}`
+      );
+
+      setAllSeqBayData(allSeqBayData => [
+        ...allSeqBayData,
+        packagedBayData
+      ]);
+    })
+    .catch(error => {
+      console.log(error);
+    });
+}
+
+//get all bay data https://ebdtw-dev.ebnet.gdeb.com/rest/shielding/poly/9BQAC/requirements?seq=01
+const getAllBayData = (xref, allSequences, allSeqBayData, setAllSeqBayData) => {
+  const allSeqBayDataCalls = allSequences.map(sequence =>
+    getBayDataBySequence(
+      xref,
+      sequence,
+      allSeqBayData,
+      setAllSeqBayData
+    )
+  )
+
+  return Promise.all(allSeqBayDataCalls)
+    .then(() => {
+      return Promise.resolve("Success");
+    })
+    .catch(e => {
+      console.log(e);
+      return Promise.reject();
+    });
+}
+
 const getAllThicknessSummaryData = (xref, sequence, setAllThicknessSummaryData) => {
   const url = `${MOBILE_ERS_BASE}/getAllThicknessSummarys/${xref}/${sequence}`;
-  debugger
   axios
     .get(url, CREDS_LOCAL)
     .then(response => {
@@ -40,7 +91,7 @@ const getAllThicknessSummaryData = (xref, sequence, setAllThicknessSummaryData) 
 //Async function to get Information as well as Weld Procedures for all xref sequences.  Puts the data into JSON ready arrays which the 
 //  PDF Report then can use.  There is currently no individual service to get All data for all sequences.  Drop 2 or in the future this should be
 //  revisited.  Potential LDAP issues if we spam the server with too many service calls at the same time.  e.g.  6 Sequences would require 6 separate ERS service calls to piece the data together!
-const getDataForReport = async (xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData) => {
+const getDataForReport = async (xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData, allSeqBayData, setAllSeqBayData) => {
 
   setAllSeqERSInfo([]);
   setAllSeqWeldProcs([]);
@@ -49,9 +100,17 @@ const getDataForReport = async (xref, sequence, processType, allSequences, allSe
 
   await joint.getAllERSInformation(allSequences, allSeqERSInfo, setAllSeqERSInfo)
 
-  await joint.getAllWeldProcedures(allSequences, allSeqWeldProcs, setAllSeqWeldProcs)
+  switch (processType) {
+    case P2:
+      await joint.getAllWeldProcedures(allSequences, allSeqWeldProcs, setAllSeqWeldProcs)
 
-  await getAllThicknessSummaryData(xref, sequence, setAllThicknessSummaryData)
+      break
+    case POLY:
+      await getAllThicknessSummaryData(xref, sequence, setAllThicknessSummaryData)
+      await getAllBayData(xref, allSequences, allSeqBayData, setAllSeqBayData)
+      break
+  }
+
 
   return await "Success";
 };
@@ -69,11 +128,13 @@ const handleClickOpen = (
   allSeqWeldProcs,
   setAllSeqWeldProcs,
   setAllThicknessSummaryData,
-  setOpenPDFDialog
+  setOpenPDFDialog,
+  allSeqBayData,
+  setAllSeqBayData
 ) => {
 
 
-  getDataForReport(xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData).then((response) => {
+  getDataForReport(xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData, allSeqBayData, setAllSeqBayData).then((response) => {
 
     if (response === "Success") {
 
@@ -122,6 +183,8 @@ export default function PrintPDFReport({ allJSONData }) {
   const [allSeqWeldProcs, setAllSeqWeldProcs] = React.useState([]);
   const [openPDFDialog, setOpenPDFDialog] = React.useState(false)
   const [allThicknessSummaryData, setAllThicknessSummaryData] = React.useState()
+  const [allSeqBayData, setAllSeqBayData] = React.useState([]);
+
 
   //On Component Mount load all the CPJ Signatures as well as all CPJ Routing Summary Records.
   const joint = new CPJJoint(allJSONData.xref);
@@ -159,7 +222,9 @@ export default function PrintPDFReport({ allJSONData }) {
               allSeqWeldProcs,
               setAllSeqWeldProcs,
               setAllThicknessSummaryData,
-              setOpenPDFDialog
+              setOpenPDFDialog,
+              allSeqBayData,
+              setAllSeqBayData
             )
           }
         >
@@ -176,6 +241,7 @@ export default function PrintPDFReport({ allJSONData }) {
         allSeqERSInfo={allSeqERSInfo}
         allSeqWeldProcs={allSeqWeldProcs}
         allThicknessSummaryData={allThicknessSummaryData}
+        allSeqBayData={allSeqBayData}
       />) : null}
 
     </div>

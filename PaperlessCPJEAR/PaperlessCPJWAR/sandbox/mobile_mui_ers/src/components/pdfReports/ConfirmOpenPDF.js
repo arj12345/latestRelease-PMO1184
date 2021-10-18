@@ -7,8 +7,7 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import React from "react";
 import GenerateP2PDF from "./GenerateP2PDF";
 import GeneratePolyPDF from "./GeneratePolyPDF"
-import { P2, POLY, MOBILE_ERS_BASE, CREDS_LOCAL } from '../../Constants';
-import axios from "axios";
+import { P2, POLY } from '../../Constants';
 
 
 export default function ConfirmOpenPDF(
@@ -20,7 +19,8 @@ export default function ConfirmOpenPDF(
         allCPJRoutingsSummary,
         allSeqERSInfo,
         allSeqWeldProcs,
-        allThicknessSummaryData
+        allThicknessSummaryData,
+        allSeqBayData
     }) {
 
     const handleClose = () => {
@@ -57,7 +57,6 @@ export default function ConfirmOpenPDF(
 
                     break
                 case POLY:
-                    debugger
                     GeneratePolyPDF(
                         allJSONData.userInfo,
                         allJSONData.ersInfo,
@@ -77,7 +76,7 @@ export default function ConfirmOpenPDF(
                         allCPJRoutingsSummary,
                         allSeqERSInfo,
                         allThicknessSummaryData,
-                        allJSONData.bayDesignReqs,
+                        allSeqBayData,
                         allJSONData.stopLightStatus
                     )
                     break

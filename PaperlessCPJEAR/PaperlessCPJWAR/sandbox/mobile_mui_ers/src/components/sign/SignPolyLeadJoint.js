@@ -4,6 +4,8 @@ import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertRouting2ERS } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
+import { signProgressionCheck } from "./polySignValidations/basicErrorChecks";
+
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -68,7 +70,7 @@ const getSpecialConditions = (cpjSignatures, signatureType, stopLightStatus, rou
       console.log("Last Layer " + lastLayerOQE ? lastLayerOQE.value : "")
 
       if (lastLayerOQE) {
-        if(lastLayerOQE.value === "YES"){(derivedCondition = "FINAL_LAYER=YES")};
+        if (lastLayerOQE.value === "YES") { (derivedCondition = "FINAL_LAYER=YES") };
       }
 
     }
@@ -105,7 +107,7 @@ export default class SignPolyLeadJoint {
     comment,
     userInfo,
     isCPJSuperUser,
-    cpjSignOQEData,
+    signOQEData,
     allAdminUpdatePendingRecords,
     handleSubmit,
     openCloseSignDrawer,
@@ -126,7 +128,7 @@ export default class SignPolyLeadJoint {
     stopLightStatus,
     bayDesignReqs
   ) {
-    // console.log(cpjSignOQEData);
+    // console.log(signOQEData);
 
     // console.log(userInfo);
     this.xrefId = xrefId;
@@ -143,7 +145,7 @@ export default class SignPolyLeadJoint {
     this.userID = userInfo.surname.toUpperCase();
     this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
-    this.cpjSignOQEData = cpjSignOQEData ? cpjSignOQEData : [];
+    this.signOQEData = signOQEData ? signOQEData : [];
     this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
     this.openCloseSignDrawer = openCloseSignDrawer;
@@ -167,6 +169,11 @@ export default class SignPolyLeadJoint {
   }
 
   executeSign() {
+
+    if (this.action === "S") {
+      //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
+      signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.errorMessages);
+    }
 
     if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
       this.setOpenOverride(true)
@@ -200,7 +207,7 @@ export default class SignPolyLeadJoint {
         dateTime: null,
         id: null
       },
-      routingOqeList: this.cpjSignOQEData,
+      routingOqeList: this.signOQEData,
       fillerOqeList: null,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
       signDetails: this.signDetails,

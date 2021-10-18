@@ -20,7 +20,8 @@ export default function ConfirmOpenPDF(
         allSeqERSInfo,
         allSeqWeldProcs,
         allThicknessSummaryData,
-        allSeqBayData
+        allSeqBayData,
+        allStopLightStatus
     }) {
 
     const handleClose = () => {
@@ -77,7 +78,7 @@ export default function ConfirmOpenPDF(
                         allSeqERSInfo,
                         allThicknessSummaryData,
                         allSeqBayData,
-                        allJSONData.stopLightStatus
+                        allStopLightStatus
                     )
                     break
                 default:

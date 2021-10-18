@@ -4,7 +4,7 @@ export default function createPolyInfoPage(documentProperties, headerInfo, seque
 
     //const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     //const pageNumber = pageInfo.pageNumber;
-    (stoplightStatus === "NA") && (stoplightStatus = "--");
+    //(stoplightStatus === "NA") && (stoplightStatus = "--");
     //if (pageNumber !== 1) {
     documentProperties.doc.addPage("a4", "l");
     const docWidth = documentProperties.doc.internal.pageSize.getWidth();

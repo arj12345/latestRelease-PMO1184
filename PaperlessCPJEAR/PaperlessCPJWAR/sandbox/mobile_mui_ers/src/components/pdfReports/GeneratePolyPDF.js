@@ -43,7 +43,7 @@ function GeneratePolyPDF(
     allSeqERSInfo,
     allThicknessSummaryData,
     allSeqBayData,
-    stopLightStatus
+    allStopLightStatus
 ) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
@@ -96,10 +96,19 @@ function GeneratePolyPDF(
         const currentSequence = allSequences[j]
         //createP2InfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)
         let bayDesignReqs
+        let stopLightStatus
         if (allSeqBayData) {
             for (let k = 0; k < allSeqBayData.length; k++) {
                 if (allSeqBayData[k].xrefSequence === currentSequence) {
                     bayDesignReqs = allSeqBayData[k].bayData.polyInstallReq
+                    break
+                }
+            }
+        }
+        if (allStopLightStatus) {
+            for (let k = 0; k < allStopLightStatus.length; k++) {
+                if (allStopLightStatus[k].Sequence === currentSequence) {
+                    stopLightStatus = allStopLightStatus[k].GreenYellowRedStatus
                     break
                 }
             }

@@ -88,10 +88,23 @@ const getAllThicknessSummaryData = (xref, sequence, setAllThicknessSummaryData) 
     });
 };
 
+const getAllStopLightStatus = (xref, sequence, setAllStopLightStatus) => {
+  const url = `${MOBILE_ERS_BASE}/getAllStopLightStatuses/${xref}`;
+  axios
+    .get(url, CREDS_LOCAL)
+    .then(response => {
+      console.log(response.data.data)
+      setAllStopLightStatus(response.data.data);
+    })
+    .catch(function (error) {
+      console.log(error);
+    });
+};
+
 //Async function to get Information as well as Weld Procedures for all xref sequences.  Puts the data into JSON ready arrays which the 
 //  PDF Report then can use.  There is currently no individual service to get All data for all sequences.  Drop 2 or in the future this should be
 //  revisited.  Potential LDAP issues if we spam the server with too many service calls at the same time.  e.g.  6 Sequences would require 6 separate ERS service calls to piece the data together!
-const getDataForReport = async (xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData, allSeqBayData, setAllSeqBayData) => {
+const getDataForReport = async (xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData, allSeqBayData, setAllSeqBayData, setAllStopLightStatus) => {
 
   setAllSeqERSInfo([]);
   setAllSeqWeldProcs([]);
@@ -108,6 +121,7 @@ const getDataForReport = async (xref, sequence, processType, allSequences, allSe
     case POLY:
       await getAllThicknessSummaryData(xref, sequence, setAllThicknessSummaryData)
       await getAllBayData(xref, allSequences, allSeqBayData, setAllSeqBayData)
+      await getAllStopLightStatus(xref, sequence, setAllStopLightStatus)
       break
   }
 
@@ -130,11 +144,12 @@ const handleClickOpen = (
   setAllThicknessSummaryData,
   setOpenPDFDialog,
   allSeqBayData,
-  setAllSeqBayData
+  setAllSeqBayData,
+  setAllStopLightStatus
 ) => {
 
 
-  getDataForReport(xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData, allSeqBayData, setAllSeqBayData).then((response) => {
+  getDataForReport(xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData, allSeqBayData, setAllSeqBayData, setAllStopLightStatus).then((response) => {
 
     if (response === "Success") {
 
@@ -184,6 +199,7 @@ export default function PrintPDFReport({ allJSONData }) {
   const [openPDFDialog, setOpenPDFDialog] = React.useState(false)
   const [allThicknessSummaryData, setAllThicknessSummaryData] = React.useState()
   const [allSeqBayData, setAllSeqBayData] = React.useState([]);
+  const [allStopLightStatus, setAllStopLightStatus] = React.useState([]);
 
 
   //On Component Mount load all the CPJ Signatures as well as all CPJ Routing Summary Records.
@@ -224,7 +240,8 @@ export default function PrintPDFReport({ allJSONData }) {
               setAllThicknessSummaryData,
               setOpenPDFDialog,
               allSeqBayData,
-              setAllSeqBayData
+              setAllSeqBayData,
+              setAllStopLightStatus
             )
           }
         >
@@ -242,6 +259,7 @@ export default function PrintPDFReport({ allJSONData }) {
         allSeqWeldProcs={allSeqWeldProcs}
         allThicknessSummaryData={allThicknessSummaryData}
         allSeqBayData={allSeqBayData}
+        allStopLightStatus={allStopLightStatus}
       />) : null}
 
     </div>

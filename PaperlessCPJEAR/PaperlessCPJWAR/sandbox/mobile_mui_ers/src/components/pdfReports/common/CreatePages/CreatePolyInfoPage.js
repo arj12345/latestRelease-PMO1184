@@ -108,7 +108,7 @@ export default function createPolyInfoPage(documentProperties, headerInfo, seque
 
             ],
             [
-                "NUC T: ",
+                "NUC T: " + sequenceInfo.systemType,
                 "ADDITIONAL REQUIREMENTS: " + sequenceInfo.additionalReq,
                 "",
                 "DESIGN SPACE T3: " + polyInstallReq.designSpace3
@@ -129,13 +129,13 @@ export default function createPolyInfoPage(documentProperties, headerInfo, seque
 
             ],
             [
-                "WAD-1: ",
+                "WAD-1: " + sequenceInfo.wad1,
                 "ER 1/LIA 1/DET DWG: " + sequenceInfo.er1,
                 "",
                 "REMARKS: " + polyInstallReq.remarks
             ],
             [
-                "WAD-2: ",
+                "WAD-2: " + sequenceInfo.wad2,
                 "ER2/LIA2: " + sequenceInfo.er2,
                 "",
                 "INSTALLATION METHOD: " + polyInstallReq.installMethod

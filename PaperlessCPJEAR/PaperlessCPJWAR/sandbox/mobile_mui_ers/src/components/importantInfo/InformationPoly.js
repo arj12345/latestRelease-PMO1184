@@ -121,7 +121,7 @@ const InformationPoly = ({ infoPlusCPJ, bayDesignReq, stopLightStatus }) => {
                 />
                 <CustomLabelRowPoly
                   label="NUC T"
-                  labelData="???"
+                  labelData={infoPlusCPJ.systemType}
                 />
                 <CustomLabelRowPoly
                   label="FR-1"
@@ -133,11 +133,11 @@ const InformationPoly = ({ infoPlusCPJ, bayDesignReq, stopLightStatus }) => {
                 />
                 <CustomLabelRowPoly
                   label="WAD-1"
-                  labelData="???"
+                  labelData={infoPlusCPJ.wad1}
                 />
                 <CustomLabelRowPoly
                   label="WAD-2"
-                  labelData="???"
+                  labelData={infoPlusCPJ.wad2}
                 />
                 <CustomLabelRowPoly
                   label="LOC"

@@ -5,9 +5,9 @@ function createTotalLine(totals, totalName) {
             colSpan: 2,
             align: "right"
         },
-        totals.T1Total,
-        totals.T2Total,
-        totals.T3Total,
+        totals.T1Display,
+        totals.T2Display,
+        totals.T3Display,
         "",
         ""
     ]

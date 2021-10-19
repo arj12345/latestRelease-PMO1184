@@ -1,5 +1,6 @@
 package com.gdeb.pplscpj.backend.json;
 
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -152,14 +153,21 @@ public class PolySummaryThicknessDataJson {
 	}
 	
 	class Totals{
-		public float T1Total;
-		public float T2Total;
-		public float T3Total;
+		public String T1Display;
+		public String T2Display;
+		public String T3Display;
+		
+		public float T1Float;
+		public float T2Float;
+		public float T3Float;
 		
 		public Totals(float t1, float t2, float t3) {
-			this.T1Total = t1;
-			this.T2Total = t2;
-			this.T3Total = t3;
+			this.T1Display = new DecimalFormat("0.00000").format(t1);
+			this.T1Float=t1;
+			this.T2Display = new DecimalFormat("0.00000").format(t2);
+			this.T2Float=t2;
+			this.T3Display = new DecimalFormat("0.00000").format(t3);
+			this.T3Float=t3;
 		}
 	}
 

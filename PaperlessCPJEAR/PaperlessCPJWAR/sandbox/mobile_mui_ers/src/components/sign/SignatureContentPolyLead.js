@@ -301,7 +301,7 @@ export default function SignatureContentPolyLead({
         signatureId: 0
       },
       counter: index,
-      value: totals.T1Total
+      value: totals.T1Display
     };
     cpjSignOQEData.push(oqeRecord1);
     index++
@@ -312,7 +312,7 @@ export default function SignatureContentPolyLead({
         signatureId: 0
       },
       counter: index,
-      value: totals.T2Total
+      value: totals.T2Display
     };
     cpjSignOQEData.push(oqeRecord2);
     index++
@@ -323,7 +323,7 @@ export default function SignatureContentPolyLead({
         signatureId: 0
       },
       counter: index,
-      value: totals.T3Total
+      value: totals.T3Display
     };
     cpjSignOQEData.push(oqeRecord3);
     index++

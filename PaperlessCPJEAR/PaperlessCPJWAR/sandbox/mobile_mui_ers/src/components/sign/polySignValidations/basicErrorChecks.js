@@ -1,10 +1,10 @@
-import { POLY, POLY_PRE } from "../../../Constants";
-
+import { POLY, POLY_PRE, NQCI } from "../../../Constants";
+import nqciChecks from "./NQCIChecks"
 
 // POLY PRE -> ADJACENT_HOTWORK_COMPLETE if N can not go forward
 // POLY PRE -> BAY_LEAD_CLEANLINESS in N can not go forward
 // POLY PRE -> DEPTH_SAT_FOR_POLY  in N can not go forward
-export const signProgressionCheck = (processType, routingType, signOQEData, errorMessages) => {
+export const signProgressionCheck = (processType, routingType, signOQEData, signatures, errorMessages, warningMessages) => {
   let allowProgression = true;
 
   if (signOQEData && processType === POLY) {
@@ -23,6 +23,10 @@ export const signProgressionCheck = (processType, routingType, signOQEData, erro
           errorMessages.current.push(`Sign progress stopped when ${oqeRecord.id.name} is NO`)
         }
       });
+    }
+
+    if (routingType === NQCI) {
+      allowProgression = nqciChecks(signatures, signOQEData, errorMessages, warningMessages)
     }
 
   }

@@ -172,7 +172,7 @@ export default class SignPolyLeadJoint {
 
     if (this.action === "S") {
       //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
-      signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.errorMessages);
+      signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.cpjSignatures, this.errorMessages, this.warningMessages);
     }
 
     if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {

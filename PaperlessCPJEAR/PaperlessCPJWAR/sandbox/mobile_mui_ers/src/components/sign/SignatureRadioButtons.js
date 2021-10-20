@@ -13,9 +13,12 @@ export default function SignatureRadioButtons({
   oqeRequired,
   oqeMaxSize,
   previousOQEValue,
-  processType
+  processType,
+  parentOQEsValues,
+  setParentOQEsValues,
+  parentOQEs,
+  disableComponent
 }) {
-
   //Initial show/hide state for this OQE.  Default should always be to hide.  However if this is part of 
   //  Admin Update then we could already have a previousOQE value in which case we would want to show this value.
   //  Previous OQE value can be empty string which we will check for.
@@ -50,6 +53,18 @@ export default function SignatureRadioButtons({
     // alert(`Name ${name} Value: ${value}`);
 
     setRadioSelectionValue(value);
+
+    if(parentOQEs){
+      if(parentOQEs.current.size>0){
+        const keys = parentOQEs.current.keys()
+        let i
+        for(i of keys){
+          if(i === id){ //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
+            setParentOQEsValues(new Map(parentOQEsValues.set(id, value)))
+          }
+        }
+      }
+    }
   };
 
   
@@ -72,7 +87,7 @@ export default function SignatureRadioButtons({
           <FormControlLabel
             key={index}
             id={id}
-            disabled={disableSpecialConditions}
+            disabled={disableSpecialConditions || disableComponent}
             control={<Radio color="primary" />}
             value={radioButton}
             label={radioButton}

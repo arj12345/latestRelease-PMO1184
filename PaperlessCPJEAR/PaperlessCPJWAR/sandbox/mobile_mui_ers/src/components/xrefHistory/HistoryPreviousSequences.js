@@ -15,7 +15,7 @@ import NavigateNextIcon from "@material-ui/icons/NavigateNext";
 import React, { useState } from "react";
 import notify, { ERROR } from "../../components/alerts/notifier";
 import CPJJoint from "../customShared/CPJJoint";
-import XREFSequenceCard from "./XREFSequenceCard";
+import SequenceViewerManager from "./SequenceViewerManager";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Switch from "@material-ui/core/Switch";
 import { JFP2 } from "../../Constants";
@@ -55,6 +55,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
   const [showOQEs, setCheck] = useState({
     state: false
   });
+
 
   const handleClickOpen = (
     userInfo,
@@ -220,7 +221,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
             </Container>
           </Container>
 
-          <XREFSequenceCard
+          <SequenceViewerManager
             xrefSequenceDisplay={xrefSequenceDisplay}
             allJSONData={allJSONData}
             cpjSignaturesBySeq={cpjSignaturesBySeq}

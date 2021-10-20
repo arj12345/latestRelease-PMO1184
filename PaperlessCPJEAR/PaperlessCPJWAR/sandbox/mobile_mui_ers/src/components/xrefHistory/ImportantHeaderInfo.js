@@ -1,8 +1,10 @@
 import { Grid, Paper, Toolbar, Typography, Divider } from "@material-ui/core/";
 import React from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
+import {P2} from "../../Constants";
 
 export default function ImportantHeaderInfo({
+  processType,
   userInfo,
   xref,
   sequence,
@@ -59,9 +61,11 @@ export default function ImportantHeaderInfo({
           <Grid item xs={1.5}>
             <RoutingsOQERow key={"STATUS"} label={"STATUS"} labelData={info ? info.openStatus : ""} />
           </Grid>
-          <Grid item xs={1.5}>
-            <RoutingsOQERow key={"CPJ STATUS"} label={"CPJ STATUS"} labelData={info ? info.cpjStatus : ""} />
-          </Grid>
+          {processType === P2 ?
+            (<Grid item xs={1.5}>
+              <RoutingsOQERow key={"CPJ STATUS"} label={"CPJ STATUS"} labelData={info ? info.cpjStatus : ""} />
+            </Grid>)
+            : null}
           <Grid item xs={1.5}>
             <RoutingsOQERow key={"NEXTJOB"} label={"NEXTJOB"} labelData={info ? info.nextJob : ""} />
           </Grid>

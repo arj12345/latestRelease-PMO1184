@@ -5,9 +5,8 @@ import { makeStyles } from "@material-ui/core/styles";
 import React from "react";
 import CommentsTableBySeq from "./CommentsTableBySeq";
 import ImportantHeaderInfo from "./ImportantHeaderInfo";
-import InformationBySeq from "./InformationBySeq";
+import InformationPolyBySeq from "./InformationPolyBySeq";
 import SignaturesTableBySeq from "./SignaturesTableBySeq";
-import WeldProceduresBySeq from "./WeldProceduresBySeq";
 import RoutingsSummaryBySeq from "./RoutingsSummaryBySeq";
 
 const useStyles = makeStyles(theme => ({
@@ -25,13 +24,12 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-export default function XREFSequenceCard({
+export default function POLYSequenceCard({
   xrefSequenceDisplay,
   allJSONData,
-  cpjSignaturesBySeq,
+  signaturesBySeq,
   cpjRoutingsSummaryBySeq,
   extraDetailsInformation,
-  weldProcedures,
   showOQEs
 }) {
   const classes = useStyles();
@@ -47,17 +45,17 @@ export default function XREFSequenceCard({
   // console.log(xrefSequenceDisplay);
 
   // console.log("CPJ Signatures");
-  // console.log(cpjSignaturesBySeq);
+  // console.log(signaturesBySeq);
 
   const showSignatures = () => {
     const signaturesSection = [];
 
     let newCounter = 0;
 
-    if (cpjSignaturesBySeq) {
-      console.log(cpjSignaturesBySeq);
+    if (signaturesBySeq) {
+      console.log(signaturesBySeq);
 
-      cpjSignaturesBySeq.map((signature, index) => {
+      signaturesBySeq.map((signature, index) => {
         newCounter++,
           signaturesSection.push(
             index,
@@ -168,6 +166,7 @@ export default function XREFSequenceCard({
       <Paper className={classes.paper}>
         <Grid container wrap="nowrap" spacing={2} direction="column">
           <ImportantHeaderInfo
+            processType={allJSONData.processType}
             userInfo={allJSONData.userInfo}
             xref={allJSONData.xref}
             sequence={xrefSequenceDisplay}  //Needs to show the currently selected sequence in viewer
@@ -179,9 +178,9 @@ export default function XREFSequenceCard({
           />
 
           <SignaturesTableBySeq
-            tableTitle="CPJ Signatures"
+            tableTitle="POLY Signatures"
             tableHeader=""
-            records={cpjSignaturesBySeq}
+            records={signaturesBySeq}
             showOQEs={showOQEs}
           />
           <CommentsTableBySeq
@@ -189,18 +188,13 @@ export default function XREFSequenceCard({
             tableHeader=""
             records={getAllERSandCPJFilteredComments()}
           />
-          <WeldProceduresBySeq
-            tableTitle="Weld Procedures"
-            tableHeader=""
-            records={weldProcedures}
-          />
           <RoutingsSummaryBySeq
             tableTitle="Routings Summary"
             tableHeader=""
             records={cpjRoutingsSummaryBySeq.filter(routingSummary => routingSummary.activated === "Y")}  //Only grab the routing summary records that have been activated.
           />
 
-          <InformationBySeq info={extraDetailsInformation} />
+          <InformationPolyBySeq info={extraDetailsInformation} bayDesignReq={allJSONData.bayDesignReqs}/>
         </Grid>
       </Paper>
     </>

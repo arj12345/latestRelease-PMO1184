@@ -149,7 +149,7 @@ export default function createPolyInfoPage(documentProperties, headerInfo, seque
 
             ],
             [
-                "LEVEL: " + sequenceInfo.jointMicLevel,
+                "LEVEL: " + sequenceInfo.level,
                 "ER4/LIA4: " + sequenceInfo.er4,
                 "",
                 "POLY STOP LIGHT STATUS: " + stoplightStatus

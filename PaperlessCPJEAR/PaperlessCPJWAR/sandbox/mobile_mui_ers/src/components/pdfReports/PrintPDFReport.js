@@ -108,6 +108,9 @@ const getDataForReport = async (xref, sequence, processType, allSequences, allSe
 
   setAllSeqERSInfo([]);
   setAllSeqWeldProcs([]);
+  setAllThicknessSummaryData([])
+  setAllSeqBayData([])
+  setAllStopLightStatus([])
 
   const joint = new CPJJoint(xref);
 

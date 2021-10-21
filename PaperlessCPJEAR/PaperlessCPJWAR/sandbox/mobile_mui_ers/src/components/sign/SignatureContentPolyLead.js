@@ -207,8 +207,12 @@ export default function SignatureContentPolyLead({
       if(oqe.additionalRequirements){
         let json = JSON.parse(oqe.additionalRequirements)
         const oqeName = oqe.oqe
-        
+
+
         if(json.attributeGroups){ //If json contains attributeGroups, we know it is a parent OQE
+          if(json.defaultValue){
+            setParentOQEsValues(new Map(parentOQEsValues.set(oqeName, json.defaultValue)))
+          }
           parentOQEs.current.set(oqeName, json) // set JSON or attribute groups? to map with oqe name
         }
       }
@@ -653,8 +657,10 @@ const getOQESignForm = (infoCPJDetails) => {
 
     let displayOQE = null;
 
+    const disableBasedOnAdditionalReqsBoolean = disableBasedOnAdditionalReqs(oqeRecord)
+
     let label
-    if (oqeRecord.oqeRequired === "Y") {
+    if (oqeRecord.oqeRequired === "Y" && disableBasedOnAdditionalReqsBoolean === false) { // if the field is required and not disabled
       label = oqeRecord.oqeDisplayname + " *"
       requiredTextFieldRed = true;
     }
@@ -677,7 +683,7 @@ const getOQESignForm = (infoCPJDetails) => {
           type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
           multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
           rows={label.length > 42 && 2}
-          error={disableBasedOnAdditionalReqs(oqeRecord) ? false : requiredTextFieldRed}
+          error={disableBasedOnAdditionalReqsBoolean ? false : requiredTextFieldRed}
           inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
@@ -685,7 +691,7 @@ const getOQESignForm = (infoCPJDetails) => {
           defaultValue={correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
           fullWidth
           variant="outlined"
-          disabled={disableBasedOnAdditionalReqs(oqeRecord) ? true : false}
+          disabled={disableBasedOnAdditionalReqsBoolean}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {
@@ -696,14 +702,14 @@ const getOQESignForm = (infoCPJDetails) => {
           title={oqeRecord.oqeDisplayname}
           required={oqeRecord.oqeRequired}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           previousOQEValue={previousOQEValue}
           processType={processType}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEs={parentOQEs}
-          disableComponent={disableBasedOnAdditionalReqs(oqeRecord) ? true : false}
+          disableComponent={disableBasedOnAdditionalReqsBoolean}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -714,7 +720,7 @@ const getOQESignForm = (infoCPJDetails) => {
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setHideSpecialOQECases={setHideSpecialOQECases}
@@ -725,6 +731,7 @@ const getOQESignForm = (infoCPJDetails) => {
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEs={parentOQEs}
+          disableComponent={disableBasedOnAdditionalReqsBoolean}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -735,7 +742,7 @@ const getOQESignForm = (infoCPJDetails) => {
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           setNDTProcedureOther={setNDTProcedureOther}
@@ -822,7 +829,7 @@ const getOQESignForm = (infoCPJDetails) => {
           value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || (value && value.trim().length === 0)) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")

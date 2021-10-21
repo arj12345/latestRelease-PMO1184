@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Wednesday-October-20-2021   
+--  File created - Thursday-October-21-2021   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table ROUTING_TYPE_OQES
@@ -193,10 +193,23 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY LAYER',1,'LAYER_THICKNESS1','Y','For one thickness, Enter Depth: ("_ inches")','N',null,'Enter Thickness 1 (inches)','TEXTFIELD',null,'NONE',null,20);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY LAYER',2,'LAYER_THICKNESS2','N','For two thicknesses only, Enter Depth: (T1="_ inches",T2="_ inches")','N',null,'Enter Thickness 2 if applicable (inches)','TEXTFIELD',null,'NONE',null,20);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY LAYER',3,'LAYER_THICKNESS3','N','For three thicknesses only, Enter Depth: (T1="_ inches",T2="_ inches",T3="_inches")','N',null,'Enter Thickness 3 if applicable (inches)','TEXTFIELD',null,'NONE',null,20);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','NQCI',3,'BACKING_BAR_INSTALLED','N','If type is "SHEET", Verify backing bar is installed','N',null,'Verify backing bar is installed','BOOLEAN',null,'NONE',null,5);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','NQCI',3,'BACKING_BAR_INSTALLED','N','If type is "SHEET", Verify backing bar is installed','N','{
+  "attributeGroups": [
+    {
+      "values": ["NO"],
+      "action": "ENABLE",
+      "childOQES": ["LAST_LAYER_CHAMFERED"]
+    }
+  ]
+,
+"defaultValue":"NO"
+}','Verify backing bar is installed','BOOLEAN',null,'NONE',null,5);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','NQCI',4,'RIGID_BOARD_INSTALLED','N','If type is "BEAD", Verify rigid board installation','N',null,'Verify rigid board installation','BOOLEAN',null,'NONE',null,5);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','NQCI',5,'PANEL_SURVEILLANCE_PERFORMED','N','If type is "BEAD", Verify panel surveillance was performed','N',null,'Verify panel surveillance was performed','BOOLEAN',null,'NONE',null,5);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','NQCI',6,'LAST_LAYER_CHAMFERED','N','If "BACKING_BAR_INSTALLED" was N, Verify last layer was chamfered in way of unprotected corner welds (backing bar not required)','N',null,'Verify last layer was chamfered in way of unprotected corner welds','BOOLEAN',null,'NONE',null,5);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','NQCI',6,'LAST_LAYER_CHAMFERED','N','If "BACKING_BAR_INSTALLED" was N, Verify last layer was chamfered in way of unprotected corner welds (backing bar not required)','N','{
+  "parentOQE": "BACKING_BAR_INSTALLED",
+  "defaultValue": "N/A"
+}','Verify last layer was chamfered in way of unprotected corner welds','BOOLEAN',null,'NONE',null,5);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY LAYER',101,'KICKREASON1','Y','Kick Reason One','N',null,'Kick Reason 1','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY LAYER',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY LAYER',103,'KICKREASON3','N','Kick Reason Three','N',null,'Kick Reason 3','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,105);
@@ -226,13 +239,13 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 --  Constraints for Table ROUTING_TYPE_OQES
 --------------------------------------------------------
 
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("ROUTING_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_ORDER" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_VALIDATION_REQUIRED" NOT NULL ENABLE);
   ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" ADD CONSTRAINT "ROUTING_TYPE_OQES_PK" PRIMARY KEY ("ROUTING_TYPE", "PROCESS_TYPE", "OQE")
   USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM"  ENABLE;
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_VALIDATION_REQUIRED" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_ORDER" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("ROUTING_TYPE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);

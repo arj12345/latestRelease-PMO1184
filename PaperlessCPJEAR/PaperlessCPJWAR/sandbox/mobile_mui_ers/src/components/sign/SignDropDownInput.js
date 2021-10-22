@@ -66,7 +66,8 @@ export default function SignDropDownInput({
   infoCPJDetails,
   parentOQEsValues,
   setParentOQEsValues,
-  parentOQEs
+  parentOQEs,
+  disableComponent
 }) {
   const classes = useStyles();
 
@@ -166,7 +167,7 @@ export default function SignDropDownInput({
             label={updatedTitle}
             fullWidth
             onChange={handleChange}
-            onClick={openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield
+            onClick={disableComponent ? null : openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield
             value={fieldValue}
             multiline
             rows={textFieldRows}
@@ -178,6 +179,7 @@ export default function SignDropDownInput({
             open={open}
             dropdownList={modifiableDropDownList}
             setTextfieldValue={setTextfieldValue}
+            disableComponent={disableComponent}
           />
           <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />
         </Paper>
@@ -206,7 +208,7 @@ export default function SignDropDownInput({
               //label=""
               fullWidth
               onChange={handleChange}
-              onClick={openSmartMenuListItems} //Used to open up dropdown menu when user clicks anywhere in textfield
+              onClick={disableComponent ? null : openSmartMenuListItems} //Used to open up dropdown menu when user clicks anywhere in textfield
               value={fieldValue}
               // defaultValue={previousOQEValue}
               multiline
@@ -219,6 +221,7 @@ export default function SignDropDownInput({
               open={open}
               dropdownList={modifiableDropDownList}
               setTextfieldValue={setTextfieldValue}
+              disableComponent={disableComponent}
             />
             <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />
           </Paper>

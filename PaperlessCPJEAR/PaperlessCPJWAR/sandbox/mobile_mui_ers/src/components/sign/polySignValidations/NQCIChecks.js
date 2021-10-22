@@ -30,15 +30,15 @@ export default function nqciChecks(signatures, signOQEData, errors, warnings) {
         }
     }
 
+    let checkLastLayer = false
 
     signOQEData.map(oqeRecord => {
-        debugger
         if (oqeRecord.id.name === "BACKING_BAR_INSTALLED" && (HDPE || V) && oqeRecord.value === "NO") {
             allowProgression = false;
             errors.current.push("Backing Bar Installed required when Layer Type is HDPE or V")
         }
         else if (oqeRecord.id.name === "BACKING_BAR_INSTALLED" && Bead && oqeRecord.value === "NO") {
-            warnings.current.push("Verify last layer was chamfered in way of unprotected corner welds (backing bar not required)")
+            checkLastLayer = true
         }
         if (oqeRecord.id.name === "RIGID_BOARD_INSTALLED" && Bead && oqeRecord.value === "NO") {
             allowProgression = false;
@@ -49,6 +49,13 @@ export default function nqciChecks(signatures, signOQEData, errors, warnings) {
             errors.current.push("Panel Surveillance Performed required when Layer Type is Bead")
         }
 
+    })
+
+    signOQEData.map(oqeRecord => {
+        if (oqeRecord.id.name === "LAST_LAYER_CHAMFERED" && checkLastLayer && oqeRecord.value === "NO") {
+            allowProgression = false;
+            errors.current.push("Verify Last Layer Chamfered.")
+        }
     })
 
     return allowProgression

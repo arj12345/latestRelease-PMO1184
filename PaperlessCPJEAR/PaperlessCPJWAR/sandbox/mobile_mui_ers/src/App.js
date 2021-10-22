@@ -17,6 +17,7 @@ import {
   P2,
   P2_WELDINT_OR_FINAL,
   P2_FINAL_NDT,
+  NQCE,
   BUTT_WELD,
   CREDS_ERS,
   CREDS_LOCAL,
@@ -333,7 +334,7 @@ class App extends React.Component {
       ? overallDataFirstElement.status
       : "";
 
-    if (currentRouting === P2_FINAL_NDT && status === "S") {
+    if ((currentRouting === P2_FINAL_NDT || currentRouting === NQCE) && status === "S") {
       currentRouting = FINAL_CPJ_ROUTING;
     } else if (currentRouting === P2_FINAL_NDT && status === "O") {
       //If FINAL NDT for P2 joints then check on user's PQS work activity qualification using DXC service

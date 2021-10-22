@@ -28,8 +28,8 @@ export const FINAL_CPJ_ROUTING = "COMPLETE";
 //POLY Routings
 export const POLY_PRE = "PLY PRE";
 export const POLY_LAYER = "PLY LAYER"
-export const NQCE = "NQCE"
 export const NQCI = "NQCI"
+export const NQCE = "NQCE"  //Final POLY routing
 
 
 //P2 Joints currently contains one routing where SSP Work Activity PQS validation is needed.  FINAL NDT

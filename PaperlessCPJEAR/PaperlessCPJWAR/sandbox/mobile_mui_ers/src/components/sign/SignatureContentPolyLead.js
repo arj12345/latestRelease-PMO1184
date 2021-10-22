@@ -188,6 +188,39 @@ export default function SignatureContentPolyLead({
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
   const [ndtProcedureOther, setNDTProcedureOther] = React.useState(false)
+  const parentOQEs = React.useRef(new Map()); 
+  //const parentOQEsValues = React.useRef(new Map());
+  const [parentOQEsValues, setParentOQEsValues] = React.useState(new Map());
+
+  // Similar to componentDidMount and componentDidUpdate:
+  React.useEffect(() => {
+    getRequiredOQEs();
+    if (correctiveSign === true) {
+      getAllPendingPrevs();
+    }
+  }, []);
+
+  const getOQEsWithAdditionalReqs = (oqes) => {
+    
+    let map = new Map();
+    {oqes.map((oqe, index) => {
+      if(oqe.additionalRequirements){
+        let json = JSON.parse(oqe.additionalRequirements)
+        const oqeName = oqe.oqe
+
+
+        if(json.attributeGroups){ //If json contains attributeGroups, we know it is a parent OQE
+          if(json.defaultValue){
+            setParentOQEsValues(new Map(parentOQEsValues.set(oqeName, json.defaultValue)))
+          }
+          parentOQEs.current.set(oqeName, json) // set JSON or attribute groups? to map with oqe name
+        }
+      }
+    }
+    )}
+    //setParentOQEs(map);
+    return Promise.resolve()
+  }
 
   const getAllPendingPrevs = () => {
     const allPendingPrevsJSONFormatted = [];
@@ -246,14 +279,6 @@ export default function SignatureContentPolyLead({
     booleanSingleEntry[componentID] = null;
   };
 
-  // Similar to componentDidMount and componentDidUpdate:
-  React.useEffect(() => {
-    getRequiredOQEs();
-    if (correctiveSign === true) {
-      getAllPendingPrevs();
-    }
-  }, []);
-
   const getRequiredOQEs = () => {
     const url = `getOverallData/${xref}`;
 
@@ -286,7 +311,10 @@ export default function SignatureContentPolyLead({
       .get(wsURL, CREDS_LOCAL)
       .then(response => {
         console.log(response.data.data);
-        setCPJRequiredOQEs(response.data.data);
+
+        getOQEsWithAdditionalReqs(response.data.data).then(() => setCPJRequiredOQEs(response.data.data));
+        //setCPJRequiredOQEs(response.data.data);
+        
       })
       .catch(function (error) {
         console.log(error);
@@ -301,7 +329,7 @@ export default function SignatureContentPolyLead({
         signatureId: 0
       },
       counter: index,
-      value: totals.T1Total
+      value: totals.T1Display
     };
     cpjSignOQEData.push(oqeRecord1);
     index++
@@ -312,7 +340,7 @@ export default function SignatureContentPolyLead({
         signatureId: 0
       },
       counter: index,
-      value: totals.T2Total
+      value: totals.T2Display
     };
     cpjSignOQEData.push(oqeRecord2);
     index++
@@ -323,7 +351,7 @@ export default function SignatureContentPolyLead({
         signatureId: 0
       },
       counter: index,
-      value: totals.T3Total
+      value: totals.T3Display
     };
     cpjSignOQEData.push(oqeRecord3);
     index++
@@ -363,44 +391,44 @@ export default function SignatureContentPolyLead({
     // }
   };
 
-  const getOQESignForm = (infoCPJDetails) => {
+const getOQESignForm = (infoCPJDetails) => {
     //If Kick is selected by user show only the kick OQEs
-    if (signatureType === "Kick") {
-      return (
-        <>
-          <Grid item xs={12}>
-            <Grid container item xs={12} spacing={1}>
-              {checkForKickReasonOther ? getKickReasonOtherComment() : null}
-              {cpjRequiredOQEs.map((oqe, index) =>
-                oqe.oqe.startsWith("KICKREASON") ? (
+   if (signatureType === "Kick") {
+    return (
+      <>
+        <Grid item xs={12}>
+          <Grid container item xs={12} spacing={1}>
+            {checkForKickReasonOther ? getKickReasonOtherComment() : null}
+            {cpjRequiredOQEs.map((oqe, index) =>
+              oqe.oqe.startsWith("KICKREASON") ? (
+                <Grid key={index} item xs={12}>
+                  {oqeFieldMap(oqe, index)}
+                </Grid>
+              ) : null
+            )}
+          </Grid>
+        </Grid>
+      </>
+    );
+  } //Regular Sign, do not show any Kick OQEs
+  else
+    return (
+      <>
+        <Grid item xs={12}>
+          <Grid container item xs={12} spacing={1}>
+            {getCommentField(signatureType)}
+            {cpjRequiredOQEs.map((oqe, index) =>
+              !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+                (!hideOQEsList.includes(oqe.oqe)) ? (
                   <Grid key={index} item xs={12}>
                     {oqeFieldMap(oqe, index)}
                   </Grid>
                 ) : null
-              )}
-            </Grid>
+            )}
           </Grid>
-        </>
-      );
-    } //Regular Sign, do not show any Kick OQEs
-    else
-      return (
-        <>
-          <Grid item xs={12}>
-            <Grid container item xs={12} spacing={1}>
-              {getCommentField(signatureType)}
-              {cpjRequiredOQEs.map((oqe, index) =>
-                !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
-                  (!hideOQEsList.includes(oqe.oqe)) ? (
-                    <Grid key={index} item xs={12}>
-                      {oqeFieldMap(oqe, index)}
-                    </Grid>
-                  ) : null
-              )}
-            </Grid>
-          </Grid>
-        </>
-      );
+        </Grid>
+      </>
+    );
   };
 
   const getCommentField = (signatureType) => {
@@ -557,6 +585,58 @@ export default function SignatureContentPolyLead({
     return matchingOQEValue;
   };
 
+  const disableBasedOnAdditionalReqs = (oqe) => {
+    if(oqe.additionalRequirements){
+      let json = JSON.parse(oqe.additionalRequirements)
+      let parentOQEName = json.parentOQE
+
+      console.log("MAPPPP")
+      console.log(parentOQEs.current)
+
+      if(parentOQEName){
+        console.log("parentOQEName: " + parentOQEName)
+        const parentJson = parentOQEs.current.get(parentOQEName)
+
+        const attributeGroups = parentJson.attributeGroups
+
+      let i
+      let validValues
+        for(i of attributeGroups){
+          const childOQEs = i.childOQES
+          console.log("CHILD OQES")
+          console.log(i)
+          console.log(childOQEs)
+          let j
+          for(j of childOQEs){
+            if(j === oqe.oqe){
+              validValues = i.values
+            }
+          }
+        }
+
+      let k
+      for(k of validValues){
+        const value = parentOQEsValues.get(parentOQEName)
+
+        console.log("valid value / value")
+        console.log(k + " / " + value)
+
+        if(k === value){
+          console.log("found a valid value")
+          // enable field
+          return false
+        }
+      }
+      // disable the field, no valid values
+      return true
+      }
+    }
+    // keep field enabled, this oqe doesnt need to look at enable/disable logic since it has no additional requirements
+    return false
+  }
+
+  
+
   const oqeFieldMap = (oqeRecord, index) => {
     // console.log(oqeRecord);
     let previousOQEValue
@@ -577,8 +657,10 @@ export default function SignatureContentPolyLead({
 
     let displayOQE = null;
 
+    const disableBasedOnAdditionalReqsBoolean = disableBasedOnAdditionalReqs(oqeRecord)
+
     let label
-    if (oqeRecord.oqeRequired === "Y") {
+    if (oqeRecord.oqeRequired === "Y" && disableBasedOnAdditionalReqsBoolean === false) { // if the field is required and not disabled
       label = oqeRecord.oqeDisplayname + " *"
       requiredTextFieldRed = true;
     }
@@ -601,7 +683,7 @@ export default function SignatureContentPolyLead({
           type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
           multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
           rows={label.length > 42 && 2}
-          error={requiredTextFieldRed}
+          error={disableBasedOnAdditionalReqsBoolean ? false : requiredTextFieldRed}
           inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
@@ -609,6 +691,7 @@ export default function SignatureContentPolyLead({
           defaultValue={correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
           fullWidth
           variant="outlined"
+          disabled={disableBasedOnAdditionalReqsBoolean}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {
@@ -619,10 +702,14 @@ export default function SignatureContentPolyLead({
           title={oqeRecord.oqeDisplayname}
           required={oqeRecord.oqeRequired}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           previousOQEValue={previousOQEValue}
           processType={processType}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEs={parentOQEs}
+          disableComponent={disableBasedOnAdditionalReqsBoolean}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -633,7 +720,7 @@ export default function SignatureContentPolyLead({
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setHideSpecialOQECases={setHideSpecialOQECases}
@@ -641,6 +728,10 @@ export default function SignatureContentPolyLead({
           setNDTProcedureOther={setNDTProcedureOther}
           infoCPJDetails={infoCPJDetails}
           previousOQEValue={previousOQEValue}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEs={parentOQEs}
+          disableComponent={disableBasedOnAdditionalReqsBoolean}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -651,7 +742,7 @@ export default function SignatureContentPolyLead({
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           setNDTProcedureOther={setNDTProcedureOther}
@@ -738,7 +829,7 @@ export default function SignatureContentPolyLead({
           value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || (value && value.trim().length === 0)) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")

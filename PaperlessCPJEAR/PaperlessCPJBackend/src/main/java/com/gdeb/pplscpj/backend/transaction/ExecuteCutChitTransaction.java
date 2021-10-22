@@ -51,7 +51,74 @@ public class ExecuteCutChitTransaction extends Transaction {
 	@Override
 	public void execute() {
 		
-		boolean isSuperUser = checkForSuperUser();
+		
+		
+		System.out.println("Executing CPJ Cut Chit");
+
+		CutChitRequestJson json = null;
+
+		String nextRouting = "";
+		String cutChitRouting = "";
+
+		String xrefId = "";
+		String xrefSeq = "";
+		Integer nextSequenceI = -1;
+		String comment = "";
+		String processCode = "";
+		String processDescription = "";
+		String deficiencyCode = "";
+		String deficiencyDescription = "";
+		String userDept = "";
+		String userId = "";
+		String userBadge = "";
+		String processType = "";
+
+		try {
+			json = gson.fromJson(toJson(content), CutChitRequestJson.class);
+			xrefId = json.getXrefId();
+			xrefSeq = json.getXrefSeq();
+			cutChitRouting = json.getCutChitRouting();
+			nextSequenceI = Integer.parseInt(xrefSeq) + 1;
+			comment = json.getComment();
+			processCode = json.getProcessCode();
+			processDescription = json.getProcessDescription();
+			deficiencyCode = json.getDeficiencyCode();
+			deficiencyDescription = json.getDeficiencyDescription();
+			userDept = json.getUserDept();
+			userId = json.getUserId();
+			userBadge = json.getUserBadge();
+			processType = json.getProcessType();
+		} catch (Throwable e) {
+		}
+		if (json == null) {
+			throw new BadRequestException("Form provided was improperly formatted.");
+		}
+
+		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();
+		
+		// The below list will be used to store all the routings that were passed in as
+		// being PREV'd. This list will be used
+		// to validate and set the correct statuses in the Routings Summary
+		// initialization.
+		List<String> prevsListForRoutingsSummaryCheck = Lists.newArrayList();
+
+		System.out.println("CUT CHIT -> Number of PREVs " + signWithOqesAndFillersList.size());
+		System.out
+				.println("CUT CHIT -> XREF " + xrefId + " Sequence " + xrefSeq + " CC Open Routing " + cutChitRouting);
+
+		String jointNumber = "";
+		String hull = "";
+		
+		if(signWithOqesAndFillersList !=null && signWithOqesAndFillersList.size()>0) {
+			if(signWithOqesAndFillersList.get(0) != null) {
+				if(signWithOqesAndFillersList.get(0).getRoutingSignatureRecord() !=null) {
+					jointNumber = signWithOqesAndFillersList.get(0).getJointNumber();
+					hull = signWithOqesAndFillersList.get(0).getHull();
+				}
+			}
+		}
+		
+		boolean isSuperUser = checkForSuperUser(processType);
 		
 		if(isSuperUser == false) {
 			//query authorization table and get list of appropriate user roles
@@ -95,76 +162,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 			}
 		}
 		
-		System.out.println("Executing CPJ Cut Chit");
-
-		CutChitRequestJson json = null;
-
-		String nextRouting = "";
-		String cutChitRouting = "";
-
-		String xrefId = "";
-		String xrefSeq = "";
-		Integer nextSequenceI = -1;
-		String comment = "";
-		String processCode = "";
-		String processDescription = "";
-		String deficiencyCode = "";
-		String deficiencyDescription = "";
-		String userDept = "";
-		String userId = "";
-		String userBadge = "";
-
-		try {
-			json = gson.fromJson(toJson(content), CutChitRequestJson.class);
-			xrefId = json.getXrefId();
-			xrefSeq = json.getXrefSeq();
-			cutChitRouting = json.getCutChitRouting();
-			nextSequenceI = Integer.parseInt(xrefSeq) + 1;
-			comment = json.getComment();
-			processCode = json.getProcessCode();
-			processDescription = json.getProcessDescription();
-			deficiencyCode = json.getDeficiencyCode();
-			deficiencyDescription = json.getDeficiencyDescription();
-			userDept = json.getUserDept();
-			userId = json.getUserId();
-			userBadge = json.getUserBadge();
-		} catch (Throwable e) {
-		}
-		if (json == null) {
-			throw new BadRequestException("Form provided was improperly formatted.");
-		}
-
-		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();
-		
-		// The below list will be used to store all the routings that were passed in as
-		// being PREV'd. This list will be used
-		// to validate and set the correct statuses in the Routings Summary
-		// initialization.
-		List<String> prevsListForRoutingsSummaryCheck = Lists.newArrayList();
-
-		System.out.println("CUT CHIT -> Number of PREVs " + signWithOqesAndFillersList.size());
-		System.out
-				.println("CUT CHIT -> XREF " + xrefId + " Sequence " + xrefSeq + " CC Open Routing " + cutChitRouting);
-
-		String processType = "";
-		String jointNumber = "";
-		String hull = "";
-		
 		for (SignWithOqesRequestJson signWithOqesAndFillers : signWithOqesAndFillersList) {
-
-			String signatureProcessType = signWithOqesAndFillers.getProcessType();
-			String signatureJointNumber = signWithOqesAndFillers.getJointNumber();
-			String signatureHull = signWithOqesAndFillers.getHull();
-			
-			if(processType.equals("")) {
-				processType = signatureProcessType;
-			}
-			if(jointNumber.equals("")) {
-				jointNumber = signatureJointNumber;
-			}
-			if(hull.equals("")) {
-				hull = signatureHull;
-			}
 
 			String condition = signWithOqesAndFillers.getCondition();
 			long signatureId = signWithOqesAndFillers.getOriginalSignatureId();
@@ -384,46 +382,50 @@ public class ExecuteCutChitTransaction extends Transaction {
 		}
 	}
 
-	private boolean checkForSuperUser() {
+	private boolean checkForSuperUser(String processType) {
 		boolean isSuperUser = false;
-		
-		//query authorization table and get list of appropriate user roles
-		
-		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
-		
+
+		// query authorization table and get list of appropriate user roles
+
+		Query authQuery = em.createQuery(
+				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
+
 		authQuery.setParameter("arg1", "SUPERUSER");
 		authQuery.setParameter("arg2", "SUPERUSER");
+		authQuery.setParameter("arg3", processType);
 		
+
 		List<String> resultList = authQuery.getResultList();
-		
+
 		String[] userRoles = new String[0];
 		String roles = "";
-		
-		if(resultList.size()>0) {
+
+		if (resultList.size() > 0) {
 			roles = resultList.get(0);
-			if(roles != null) {
+			if (roles != null) {
 				userRoles = roles.split(",");
 			}
 		}
-		
-		//checking for super user role
-		for(String role : userRoles) {
-			if(sc.isCallerInRole(role.trim())) {
+
+		// checking for super user role
+		for (String role : userRoles) {
+			if (sc.isCallerInRole(role.trim())) {
 				isSuperUser = true;
 				break;
 			}
 		}
-		
-		//checking for userID
-		if(isSuperUser == false) {
-			for(String role : userRoles) {
-				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
+
+		// checking for userID
+		if (isSuperUser == false) {
+			for (String role : userRoles) {
+				if (sc.getCallerPrincipal().getName() != null
+						&& sc.getCallerPrincipal().getName().equals(role.trim())) {
 					isSuperUser = true;
 					break;
 				}
 			}
 		}
-		
+
 		return isSuperUser;
 	}
 	

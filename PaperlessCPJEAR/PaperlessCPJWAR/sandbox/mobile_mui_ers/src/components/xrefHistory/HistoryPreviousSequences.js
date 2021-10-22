@@ -14,11 +14,11 @@ import NavigateBeforeIcon from "@material-ui/icons/NavigateBefore";
 import NavigateNextIcon from "@material-ui/icons/NavigateNext";
 import React, { useState } from "react";
 import notify, { ERROR } from "../../components/alerts/notifier";
-import CPJJoint from "../customShared/CPJJoint";
-import XREFSequenceCard from "./XREFSequenceCard";
+import SequenceViewerManager from "./SequenceViewerManager";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Switch from "@material-ui/core/Switch";
-import { JFP2 } from "../../Constants";
+import { JFP2, P2, POLY } from "../../Constants";
+import XREFSeqViewerServices from "./XREFSeqViewerServices";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -37,7 +37,8 @@ const useStyles = makeStyles(theme => ({
 
 export default function HistoryPreviousSequences({ allJSONData }) {
   const classes = useStyles();
-  const joint = new CPJJoint(allJSONData.xref);
+  const xrefServices = new XREFSeqViewerServices(allJSONData.xref);
+  const processType = allJSONData.processType;
 
   const [open, setOpen] = useState(false);
   const [defaultSequence, setDefaultSequence] = useState(
@@ -47,14 +48,17 @@ export default function HistoryPreviousSequences({ allJSONData }) {
     allJSONData.sequence ? allJSONData.sequence : "Unknown Sequence"
   );
 
-  const [cpjSignaturesBySeq, setCPJSignaturesBySeq] = useState([]);
-  const [cpjRoutingsSummaryBySeq, setRoutingSummaryRecords] = useState([]);
+  const [signaturesBySeq, setSignaturesBySeq] = useState([]);
+  const [routingsSummaryBySeq, setRoutingSummaryRecords] = useState([]);
   const [extraDetailsInformation, setExtraDetailsInformation] = useState([]);
+  const [bayDesignDataBySeq, setBayDesignDataBySeq] = useState([]);
+  const [stopLightStatusBySeq, setStopLightStatus] = useState([]);
   const [weldProcedures, setWeldProcedures] = useState([]);  //Weld Procedures By Sequence
 
   const [showOQEs, setCheck] = useState({
     state: false
   });
+
 
   const handleClickOpen = (
     userInfo,
@@ -66,16 +70,12 @@ export default function HistoryPreviousSequences({ allJSONData }) {
   ) => {
     setOpen(true);
 
-    joint.getAllSignatures_SV(defaultSequence, setCPJSignaturesBySeq);
-    joint.getRoutingsSummaryBySeq_SV(defaultSequence, setRoutingSummaryRecords);
-    joint.getExtraDetailsInfo_SV_DXCS(
-      defaultSequence,
-      setExtraDetailsInformation
-    );
-    joint.getWeldProceduresBySeq_SV_DXCS(
-      defaultSequence,
-      setWeldProcedures
-    );
+    xrefServices.getAllSignatures_SV(defaultSequence, setSignaturesBySeq);
+    xrefServices.getRoutingsSummaryBySeq_SV(defaultSequence, setRoutingSummaryRecords);
+    xrefServices.getExtraDetailsInfo_SV_DXCS(defaultSequence, setExtraDetailsInformation);
+    processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(defaultSequence, setBayDesignDataBySeq);
+    processType === POLY && xrefServices.getStopLightStatusBySequence(defaultSequence, setStopLightStatus);
+    processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(defaultSequence, setWeldProcedures);
   };
 
   const handleClose = () => {
@@ -91,19 +91,12 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       notify("Lowest sequence number reached.", ERROR, 2000);
     } else {
       setXREFSequenceDisplay(newSequenceDisplay);
-      joint.getAllSignatures_SV(newSequenceDisplay, setCPJSignaturesBySeq);
-      joint.getRoutingsSummaryBySeq_SV(
-        newSequenceDisplay,
-        setRoutingSummaryRecords
-      );
-      joint.getExtraDetailsInfo_SV_DXCS(
-        newSequenceDisplay,
-        setExtraDetailsInformation
-      );
-      joint.getWeldProceduresBySeq_SV_DXCS(
-        newSequenceDisplay,
-        setWeldProcedures
-      );
+      xrefServices.getAllSignatures_SV(newSequenceDisplay, setSignaturesBySeq);
+      xrefServices.getRoutingsSummaryBySeq_SV(newSequenceDisplay, setRoutingSummaryRecords);
+      xrefServices.getExtraDetailsInfo_SV_DXCS(newSequenceDisplay, setExtraDetailsInformation);
+      processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(newSequenceDisplay, setBayDesignDataBySeq);
+      processType === POLY && xrefServices.getStopLightStatusBySequence(newSequenceDisplay, setStopLightStatus);
+      processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(newSequenceDisplay, setWeldProcedures);
     }
   };
 
@@ -116,19 +109,12 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       notify("Highest sequence number reached.", ERROR, 2000);
     } else {
       setXREFSequenceDisplay(newSequenceDisplay);
-      joint.getAllSignatures_SV(newSequenceDisplay, setCPJSignaturesBySeq);
-      joint.getRoutingsSummaryBySeq_SV(
-        newSequenceDisplay,
-        setRoutingSummaryRecords
-      );
-      joint.getExtraDetailsInfo_SV_DXCS(
-        newSequenceDisplay,
-        setExtraDetailsInformation
-      );
-      joint.getWeldProceduresBySeq_SV_DXCS(
-        newSequenceDisplay,
-        setWeldProcedures
-      );
+      xrefServices.getAllSignatures_SV(newSequenceDisplay, setSignaturesBySeq);
+      xrefServices.getRoutingsSummaryBySeq_SV(newSequenceDisplay, setRoutingSummaryRecords);
+      xrefServices.getExtraDetailsInfo_SV_DXCS(newSequenceDisplay, setExtraDetailsInformation);
+      processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(newSequenceDisplay, setBayDesignDataBySeq);
+      processType === POLY && xrefServices.getStopLightStatusBySequence(newSequenceDisplay, setStopLightStatus);
+      processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(newSequenceDisplay, setWeldProcedures);
     }
   };
 
@@ -220,12 +206,14 @@ export default function HistoryPreviousSequences({ allJSONData }) {
             </Container>
           </Container>
 
-          <XREFSequenceCard
+          <SequenceViewerManager
             xrefSequenceDisplay={xrefSequenceDisplay}
             allJSONData={allJSONData}
-            cpjSignaturesBySeq={cpjSignaturesBySeq}
-            cpjRoutingsSummaryBySeq={cpjRoutingsSummaryBySeq}
+            signaturesBySeq={signaturesBySeq}
+            routingsSummaryBySeq={routingsSummaryBySeq}
             extraDetailsInformation={extraDetailsInformation}
+            bayDesignDataBySeq={bayDesignDataBySeq}
+            stopLightStatusBySeq={stopLightStatusBySeq}
             weldProcedures={weldProcedures}
             showOQEs={showOQEs}
           />

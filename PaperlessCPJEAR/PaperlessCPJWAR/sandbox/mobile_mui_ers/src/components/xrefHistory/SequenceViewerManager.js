@@ -1,0 +1,48 @@
+import React from "react";
+import { P2, POLY } from "../../Constants";
+import CPJSequenceCard from "./CPJSequenceCard";
+import POLYSequenceCard from "./POLYSequenceCard";
+
+//  Manager to decide what Sequence Content Card to switch to depending on the process type.
+//  Currently we have CPJ for P2, POLY, and Structural as default card.  Future ones can be added 
+//  depending on how different the UI needs to be.  e.g.  LEAD, P1, P3, MECH, NAVS etc...
+const SequenceViewerManager = ({
+    xrefSequenceDisplay,
+    allJSONData,
+    signaturesBySeq,
+    routingsSummaryBySeq,
+    extraDetailsInformation,
+    bayDesignDataBySeq,
+    stopLightStatusBySeq,
+    weldProcedures,
+    showOQEs
+}) => {
+
+    const processType = allJSONData ? allJSONData.processType : null;
+
+    switch (processType) {
+        case P2: return <CPJSequenceCard
+            xrefSequenceDisplay={xrefSequenceDisplay}
+            allJSONData={allJSONData}
+            signaturesBySeq={signaturesBySeq}
+            routingsSummaryBySeq={routingsSummaryBySeq}
+            extraDetailsInformation={extraDetailsInformation}
+            weldProcedures={weldProcedures}
+            showOQEs={showOQEs}
+        />
+        case POLY: return <POLYSequenceCard
+            xrefSequenceDisplay={xrefSequenceDisplay}
+            allJSONData={allJSONData}
+            signaturesBySeq={signaturesBySeq}
+            routingsSummaryBySeq={routingsSummaryBySeq}
+            extraDetailsInformation={extraDetailsInformation}
+            bayDesignDataBySeq={bayDesignDataBySeq}
+            stopLightStatusBySeq={stopLightStatusBySeq}
+            showOQEs={showOQEs}
+        />
+        default:
+            return null  //Structural will be the default card
+    }
+};
+
+export default SequenceViewerManager;

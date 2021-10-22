@@ -12,9 +12,11 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 public class CheckForSuperUserTransaction extends Transaction{
 
 	private String output;
+	String processType;
 	
-	public CheckForSuperUserTransaction(EntityManager em, SessionContext sc) {
+	public CheckForSuperUserTransaction(EntityManager em, SessionContext sc, String processType) {
 		super(em, sc);
+		this.processType = processType;
 	}
 
 	@Override

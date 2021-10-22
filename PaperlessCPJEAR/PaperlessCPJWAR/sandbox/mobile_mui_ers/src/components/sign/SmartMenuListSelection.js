@@ -7,7 +7,7 @@ import React from "react";
 
 const ITEM_HEIGHT = 50;
 
-export default function SmartMenuListSelection({id, anchorEl, setAnchorEl, open, dropdownList, setTextfieldValue }) {
+export default function SmartMenuListSelection({id, anchorEl, setAnchorEl, open, dropdownList, setTextfieldValue, disableComponent }) {
 
   const getMenuItems = ddl => {
     const menuItems = [];
@@ -15,20 +15,37 @@ export default function SmartMenuListSelection({id, anchorEl, setAnchorEl, open,
 
     const ddlArray = ddl ? ddl.split(delimitter) : [];  //In case DB defined as a dropdown item but no list was defined.  
 
-    if (ddlArray.length > 0) {
-      ddlArray.map((item, index) => {
-        const itemTrimmed = item.trim(); //Remove any potential whitespace characters
-        menuItems.push(
-          <MenuItem
-            style={{ fontFamily: "Times New Roman", fontSize: "16px" }}
-            key={item}
-            value={itemTrimmed}
-            onClick={event => handleMenuItemClick(event, index)}
-          >
-            {itemTrimmed}
-          </MenuItem>
-        );
-      });
+    if(disableComponent){
+
+      //PLACE HOLDER, WE WILL PUSH THE DEFUALT VALUE TO THE MENU ITEMS HERE
+      // menuItems.push(
+      //   <MenuItem
+      //     disabled={true}
+      //     style={{ fontFamily: "Times New Roman", fontSize: "16px" }}
+      //     key={item}
+      //     value={itemTrimmed}
+      //     onClick={event => handleMenuItemClick(event, index)}
+      //   >
+          
+      //   </MenuItem>
+      // );
+    }
+    else{
+      if (ddlArray.length > 0) {
+        ddlArray.map((item, index) => {
+          const itemTrimmed = item.trim(); //Remove any potential whitespace characters
+            menuItems.push(
+              <MenuItem
+                style={{ fontFamily: "Times New Roman", fontSize: "16px" }}
+                key={item}
+                value={itemTrimmed}
+                onClick={event => handleMenuItemClick(event, index)}
+              >
+                {itemTrimmed}
+              </MenuItem>
+            );
+        });
+      }
     }
 
     return menuItems;
@@ -50,6 +67,9 @@ export default function SmartMenuListSelection({id, anchorEl, setAnchorEl, open,
 
   return (
     <div>
+      {disableComponent ? 
+        null
+      :
       <IconButton
         id={id+"iconB"}
         aria-label="more"
@@ -61,6 +81,7 @@ export default function SmartMenuListSelection({id, anchorEl, setAnchorEl, open,
           <ArrowDropDown fontSize="small" />
         </Tooltip>
       </IconButton>
+      }
       <Menu
         id="long-menu"
         anchorOrigin={{

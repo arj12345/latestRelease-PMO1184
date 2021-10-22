@@ -17,6 +17,7 @@ import {
   P2,
   P2_WELDINT_OR_FINAL,
   P2_FINAL_NDT,
+  NQCE,
   BUTT_WELD,
   CREDS_ERS,
   CREDS_LOCAL,
@@ -104,7 +105,7 @@ class App extends React.Component {
     this.getUserInformation();
 
     //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
-    this.getCPJSuperUser();
+    //this.getCPJSuperUser(); MOVED TO HANDLESUBMIT, NEED TO CALL AFTER WE KNOW WHAT PROCESS TYPE IS
 
     //Call the CPJ Service to get properties configuration file and data.
     initializeCPJPropertiesFile();
@@ -179,9 +180,9 @@ class App extends React.Component {
       });
   }
 
-  getCPJSuperUser = () => {
+  getCPJSuperUser = (processType) => {
 
-    const wsURL = `${MOBILE_ERS_BASE}/checkForSuperUser`;
+    const wsURL = `${MOBILE_ERS_BASE}/checkForSuperUser/${processType}`;
 
     axios
       .get(wsURL, CREDS_LOCAL)
@@ -333,7 +334,7 @@ class App extends React.Component {
       ? overallDataFirstElement.status
       : "";
 
-    if (currentRouting === P2_FINAL_NDT && status === "S") {
+    if ((currentRouting === P2_FINAL_NDT || currentRouting === NQCE) && status === "S") {
       currentRouting = FINAL_CPJ_ROUTING;
     } else if (currentRouting === P2_FINAL_NDT && status === "O") {
       //If FINAL NDT for P2 joints then check on user's PQS work activity qualification using DXC service
@@ -386,6 +387,9 @@ class App extends React.Component {
     // }
     //place p2 validation check here
     json.Info.ic1 ? this.setState({ processType: jointType }) : null;
+
+    //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
+    this.getCPJSuperUser(jointType);
 
     //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
     //this.setState({ processType: P2})

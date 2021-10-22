@@ -28,6 +28,7 @@ import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
+import com.gdeb.pplscpj.backend.transaction.GetAllSummaryThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCurrentLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
@@ -46,6 +47,7 @@ import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetStopLightStatus;
+import com.gdeb.pplscpj.backend.transaction.GetAllStopLightStatus;
 import com.gdeb.pplscpj.backend.transaction.GetSummaryThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeCPJ;
 import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
@@ -81,6 +83,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getStopLightStatus(String xref, String sequence) {
 		GetStopLightStatus transaction = new GetStopLightStatus(em,sc, xref, sequence);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getAllStopLightStatus(String xref) {
+		GetAllStopLightStatus transaction = new GetAllStopLightStatus(em,sc, xref);
 		
 		return executeTransaction(transaction);
 	}
@@ -333,8 +342,8 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 
 	@Override
-	public Response checkForSuperUser() {
-		CheckForSuperUserTransaction transaction = new CheckForSuperUserTransaction(em,sc);
+	public Response checkForSuperUser(String processType) {
+		CheckForSuperUserTransaction transaction = new CheckForSuperUserTransaction(em,sc, processType);
 		
 		return executeTransaction(transaction);
 	}
@@ -347,8 +356,8 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 	
 	@Override
-	public Response deleteForJFP2(String xref, String sequence) {
-		DeleteForJFP2Transaction transaction = new DeleteForJFP2Transaction(em,sc, xref, sequence);
+	public Response deleteForJFP2(String xref, String sequence, String processType) {
+		DeleteForJFP2Transaction transaction = new DeleteForJFP2Transaction(em,sc, xref, sequence, processType);
 		
 		return executeTransaction(transaction);
 	}
@@ -386,6 +395,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	public Response getThicknessSummary(String xref, String sequence) {
 		// TODO Auto-generated method stub
 		GetSummaryThicknessTransaction transaction = new GetSummaryThicknessTransaction(em,sc,xref, sequence);
+
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getAllThicknessSummarys(String xref, String sequence) {
+		// TODO Auto-generated method stub
+		GetAllSummaryThicknessTransaction transaction = new GetAllSummaryThicknessTransaction(em,sc,xref, sequence);
 
 		return executeTransaction(transaction);
 	}

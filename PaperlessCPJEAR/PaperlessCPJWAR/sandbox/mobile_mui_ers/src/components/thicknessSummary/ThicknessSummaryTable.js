@@ -69,27 +69,27 @@ const ThicknessSummaryTable = ({ thicknessSummaryData }) => {
                 </TableBody>
                 <TableRow>
                     <StyledTableCell align="right" colSpan={2}>Overall Total</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.overallTotal.T1Total}</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.overallTotal.T2Total}</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.overallTotal.T3Total}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.overallTotal.T1Display}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.overallTotal.T2Display}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.overallTotal.T3Display}</StyledTableCell>
                 </TableRow>
                 <TableRow>
                     <StyledTableCell align="right" colSpan={2}>HDPE Total</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.HDPETotal.T1Total}</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.HDPETotal.T2Total}</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.HDPETotal.T3Total}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.HDPETotal.T1Display}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.HDPETotal.T2Display}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.HDPETotal.T3Display}</StyledTableCell>
                 </TableRow>
                 <TableRow>
                     <StyledTableCell align="right" colSpan={2}>PPC Total</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.PPCTotal.T1Total}</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.PPCTotal.T2Total}</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.PPCTotal.T3Total}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.PPCTotal.T1Display}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.PPCTotal.T2Display}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.PPCTotal.T3Display}</StyledTableCell>
                 </TableRow>
                 <TableRow>
                     <StyledTableCell align="right" colSpan={2}>Beads Total</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.beadsTotal.T1Total}</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.beadsTotal.T2Total}</StyledTableCell>
-                    <StyledTableCell align="left">{thicknessSummaryData.beadsTotal.T3Total}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.beadsTotal.T1Display}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.beadsTotal.T2Display}</StyledTableCell>
+                    <StyledTableCell align="left">{thicknessSummaryData.beadsTotal.T3Display}</StyledTableCell>
                 </TableRow>
             </Table>
         </TableContainer>

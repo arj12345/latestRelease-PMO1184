@@ -6,7 +6,9 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import React from "react";
 import GenerateP2PDF from "./GenerateP2PDF";
+import GeneratePolyPDF from "./GeneratePolyPDF"
 import { P2, POLY } from '../../Constants';
+
 
 export default function ConfirmOpenPDF(
     {
@@ -16,7 +18,10 @@ export default function ConfirmOpenPDF(
         allCPJSignatures,
         allCPJRoutingsSummary,
         allSeqERSInfo,
-        allSeqWeldProcs
+        allSeqWeldProcs,
+        allThicknessSummaryData,
+        allSeqBayData,
+        allStopLightStatus
     }) {
 
     const handleClose = () => {
@@ -53,6 +58,28 @@ export default function ConfirmOpenPDF(
 
                     break
                 case POLY:
+                    GeneratePolyPDF(
+                        allJSONData.userInfo,
+                        allJSONData.ersInfo,
+                        allJSONData.ersWeldProcedures,
+                        allJSONData.comments,
+                        allJSONData.cpjSignatures,
+                        allJSONData.ebGatherAllData,
+                        allJSONData.drawing,
+                        allJSONData.hull,
+                        allJSONData.jointNum,
+                        allJSONData.rev,
+                        allJSONData.sequence,
+                        allJSONData.xref,
+                        allJSONData.nextJob,
+                        allJSONData.extraDetails,
+                        allCPJSignatures,
+                        allCPJRoutingsSummary,
+                        allSeqERSInfo,
+                        allThicknessSummaryData,
+                        allSeqBayData,
+                        allStopLightStatus
+                    )
                     break
                 default:
 

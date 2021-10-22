@@ -285,6 +285,10 @@ export default class CPJJoint {
       });
   }
 
+  getAllBayDesignData() {
+
+  }
+
   getWeldProcedureBySequence(xref, xrefSequence, allSeqWeldProcs, setAllSeqWeldProcs) {
     //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
     const updatedSequence =

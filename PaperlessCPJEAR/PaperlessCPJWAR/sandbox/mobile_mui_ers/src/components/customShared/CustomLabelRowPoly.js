@@ -7,7 +7,7 @@ import { withStyles } from "@material-ui/core/styles";
 const StyleFormLabel = withStyles({
   root: {
     color: "#25274D",
-    width: 275,
+    // width: 275,
     border: 1,
     fontSize: "16px",
     fontWeight: "500",
@@ -25,8 +25,11 @@ const StyleFormLabel = withStyles({
   }
 })(InputLabel);
 
-const CustomLabelRowPoly = ({ label, labelData, hideIfEmpty, customColor }) => {
+const CustomLabelRowPoly = ({ label, labelData, hideIfEmpty, customColor, longerLabel }) => {
   const BLANK = "--";
+
+  const labelWidth = (longerLabel ? 275 : 160)  //To help maximize fiting the labels, allow for larger labels lengths when required, default is smaller length.
+  // const labelWidth = (label.length > 23 ? 275 : 150)  //To help maximize fiting the labels + labelData nicely on screen adjust base on lenght of labels.
 
   const labelDataValue = labelData ? labelData : BLANK;
 
@@ -44,7 +47,7 @@ const CustomLabelRowPoly = ({ label, labelData, hideIfEmpty, customColor }) => {
         <Box p={.25}>
           <Grid container>
             <Grid item>
-              <StyleFormLabel style={{ background: labelBackgroundColor }}>{label}</StyleFormLabel>
+              <StyleFormLabel style={{ background: labelBackgroundColor, width : labelWidth }}>{label}</StyleFormLabel>
             </Grid>
             <Grid item>
               <div

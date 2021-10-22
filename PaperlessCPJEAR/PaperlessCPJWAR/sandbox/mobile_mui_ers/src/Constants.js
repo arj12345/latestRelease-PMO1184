@@ -25,6 +25,13 @@ export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Co
 export const INITIAL_CPJ_ROUTING = "NOT ISSUED";
 export const FINAL_CPJ_ROUTING = "COMPLETE";
 
+//POLY Routings
+export const POLY_PRE = "PLY PRE";
+export const POLY_LAYER = "PLY LAYER"
+export const NQCI = "NQCI"
+export const NQCE = "NQCE"  //Final POLY routing
+
+
 //P2 Joints currently contains one routing where SSP Work Activity PQS validation is needed.  FINAL NDT
 //13 P2 routings as defined in the CPJ Routings Table.  4 are optional, REFIT only occurs on sequence > 1
 export const P2_REFIT = "REFIT";

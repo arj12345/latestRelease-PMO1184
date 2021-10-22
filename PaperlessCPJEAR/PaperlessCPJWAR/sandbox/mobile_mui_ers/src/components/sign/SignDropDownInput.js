@@ -63,7 +63,11 @@ export default function SignDropDownInput({
   setCheckForKickReasonOther,
   setNDTProcedureOther,
   setHideSpecialOQECases,
-  infoCPJDetails
+  infoCPJDetails,
+  parentOQEsValues,
+  setParentOQEsValues,
+  parentOQEs,
+  disableComponent
 }) {
   const classes = useStyles();
 
@@ -94,6 +98,7 @@ export default function SignDropDownInput({
     const { value } = event.target;
     // console.log(` Selected Option is: ${value}`);
     setFieldValue(value);
+    
   };
 
   if (id === "LOCATION") {
@@ -110,6 +115,19 @@ export default function SignDropDownInput({
 
     //Set the actual value for this OQE
     setFieldValue(selectedValueFromList)
+
+    if(parentOQEs){
+      if(parentOQEs.current.size>0){
+        const keys = parentOQEs.current.keys()
+        let i
+        for(i of keys){
+          if(i === id){ //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
+            setParentOQEsValues(new Map(parentOQEsValues.set(id, selectedValueFromList)))
+          }
+        }
+      }
+    }
+
 
     //Should be made more flexible if more special scenarios comes up in the future.  For now we will hard code for the one know case on
     // P2 FIT routing for SHI WELD or SHOP WELD dropdown selection
@@ -149,7 +167,7 @@ export default function SignDropDownInput({
             label={updatedTitle}
             fullWidth
             onChange={handleChange}
-            onClick={openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield
+            onClick={disableComponent ? null : openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield
             value={fieldValue}
             multiline
             rows={textFieldRows}
@@ -161,6 +179,7 @@ export default function SignDropDownInput({
             open={open}
             dropdownList={modifiableDropDownList}
             setTextfieldValue={setTextfieldValue}
+            disableComponent={disableComponent}
           />
           <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />
         </Paper>
@@ -189,7 +208,7 @@ export default function SignDropDownInput({
               //label=""
               fullWidth
               onChange={handleChange}
-              onClick={openSmartMenuListItems} //Used to open up dropdown menu when user clicks anywhere in textfield
+              onClick={disableComponent ? null : openSmartMenuListItems} //Used to open up dropdown menu when user clicks anywhere in textfield
               value={fieldValue}
               // defaultValue={previousOQEValue}
               multiline
@@ -202,6 +221,7 @@ export default function SignDropDownInput({
               open={open}
               dropdownList={modifiableDropDownList}
               setTextfieldValue={setTextfieldValue}
+              disableComponent={disableComponent}
             />
             <DetailedOQEInformation oqeID={id} oqeDetails={oqeDetails} oqeRequired={oqeRequired} oqeMaxSize={oqeMaxSize} />
           </Paper>

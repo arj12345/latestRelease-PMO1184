@@ -25,11 +25,11 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-export default function XREFSequenceCard({
+export default function CPJSequenceCard({
   xrefSequenceDisplay,
   allJSONData,
-  cpjSignaturesBySeq,
-  cpjRoutingsSummaryBySeq,
+  signaturesBySeq,
+  routingsSummaryBySeq,
   extraDetailsInformation,
   weldProcedures,
   showOQEs
@@ -47,17 +47,17 @@ export default function XREFSequenceCard({
   // console.log(xrefSequenceDisplay);
 
   // console.log("CPJ Signatures");
-  // console.log(cpjSignaturesBySeq);
+  // console.log(signaturesBySeq);
 
   const showSignatures = () => {
     const signaturesSection = [];
 
     let newCounter = 0;
 
-    if (cpjSignaturesBySeq) {
-      console.log(cpjSignaturesBySeq);
+    if (signaturesBySeq) {
+      console.log(signaturesBySeq);
 
-      cpjSignaturesBySeq.map((signature, index) => {
+      signaturesBySeq.map((signature, index) => {
         newCounter++,
           signaturesSection.push(
             index,
@@ -168,6 +168,7 @@ export default function XREFSequenceCard({
       <Paper className={classes.paper}>
         <Grid container wrap="nowrap" spacing={2} direction="column">
           <ImportantHeaderInfo
+            processType={allJSONData.processType}
             userInfo={allJSONData.userInfo}
             xref={allJSONData.xref}
             sequence={xrefSequenceDisplay}  //Needs to show the currently selected sequence in viewer
@@ -181,7 +182,7 @@ export default function XREFSequenceCard({
           <SignaturesTableBySeq
             tableTitle="CPJ Signatures"
             tableHeader=""
-            records={cpjSignaturesBySeq}
+            records={signaturesBySeq}
             showOQEs={showOQEs}
           />
           <CommentsTableBySeq
@@ -197,7 +198,7 @@ export default function XREFSequenceCard({
           <RoutingsSummaryBySeq
             tableTitle="Routings Summary"
             tableHeader=""
-            records={cpjRoutingsSummaryBySeq.filter(routingSummary => routingSummary.activated === "Y")}  //Only grab the routing summary records that have been activated.
+            records={routingsSummaryBySeq.filter(routingSummary => routingSummary.activated === "Y")}  //Only grab the routing summary records that have been activated.
           />
 
           <InformationBySeq info={extraDetailsInformation} />

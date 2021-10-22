@@ -32,7 +32,7 @@ public class InitializeJointTransaction extends Transaction {
 	private String processType;
 
 	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A where a.id.processType = :arg1";
-	private final String STATE_TRANSITION_QUERY = "SELECT A FROM StateTransition A";
+	private final String STATE_TRANSITION_QUERY = "SELECT A FROM StateTransition A WHERE a.id.currentRoutingType = 'INITIAL'";
 
 	// This query will check for a existing overall data record for the given XREF
 	// and at status NOT ISSUED. Covers the Cut Chit scenarios
@@ -58,52 +58,7 @@ public class InitializeJointTransaction extends Transaction {
 //		private String status;
 //		private String currentXrefSeq;
 		
-		boolean isSuperUser = checkForSuperUser();
 		
-		if(isSuperUser == false) {
-			//query authorization table and get list of appropriate user roles
-			
-			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3");
-			
-			authQuery.setParameter("arg1", "ISSUE JOINT");
-			authQuery.setParameter("arg2", "ISSUE JOINT");
-			authQuery.setParameter("arg3", "Regular");
-			
-			List<String> resultList = authQuery.getResultList();
-			
-			String[] userRoles = new String[0];
-			String roles = "";
-			
-			if(resultList.size()>0) {
-				roles = resultList.get(0);
-				if(roles != null) {
-					userRoles = roles.split(",");
-				}
-			}
-			
-			boolean doesUserHavePermission = false;
-			for(String role : userRoles) {
-				if(sc.isCallerInRole(role.trim())) {
-					doesUserHavePermission = true;
-					System.out.println("User has permission to sign with role " + role);
-					break;
-				}
-			}
-			
-			//checking for userID
-			if(doesUserHavePermission == false) {
-				for(String role : userRoles) {
-					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
-						doesUserHavePermission = true;
-						break;
-					}
-				}
-			}
-			
-			if(doesUserHavePermission == false) {
-				throw new UserAuthException("User does not have permissions to initialize joint");
-			}
-		}
 		
 		JsonElement json = null;
 
@@ -118,6 +73,53 @@ public class InitializeJointTransaction extends Transaction {
 			this.sequence = odRecord.getCurrentXrefSeq();
 			this.processType = odRecord.getProcessType();
 			this.hull = odRecord.getHull();
+			
+			boolean isSuperUser = checkForSuperUser(processType);
+			
+			if(isSuperUser == false) {
+				//query authorization table and get list of appropriate user roles
+				
+				Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3");
+				
+				authQuery.setParameter("arg1", "ISSUE JOINT");
+				authQuery.setParameter("arg2", "ISSUE JOINT");
+				authQuery.setParameter("arg3", "Regular");
+				
+				List<String> resultList = authQuery.getResultList();
+				
+				String[] userRoles = new String[0];
+				String roles = "";
+				
+				if(resultList.size()>0) {
+					roles = resultList.get(0);
+					if(roles != null) {
+						userRoles = roles.split(",");
+					}
+				}
+				
+				boolean doesUserHavePermission = false;
+				for(String role : userRoles) {
+					if(sc.isCallerInRole(role.trim())) {
+						doesUserHavePermission = true;
+						System.out.println("User has permission to sign with role " + role);
+						break;
+					}
+				}
+				
+				//checking for userID
+				if(doesUserHavePermission == false) {
+					for(String role : userRoles) {
+						if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
+							doesUserHavePermission = true;
+							break;
+						}
+					}
+				}
+				
+				if(doesUserHavePermission == false) {
+					throw new UserAuthException("User does not have permissions to initialize joint");
+				}
+			}
 
 			String userName = odRecord.getLastModifiedUser();
 			String jointNumber = odRecord.getJointNo();
@@ -134,7 +136,7 @@ public class InitializeJointTransaction extends Transaction {
 			}
 			else {
 				//Cut Chit Scenario.  The Initial routing type for P2 joints needs to be REFIT.  
-				initRoutingType = "REFIT";
+//				initRoutingType = "REFIT";
 				odRecord.setCurrentRouting(initRoutingType);
 				em.merge(odRecord);
 			}
@@ -215,46 +217,50 @@ public class InitializeJointTransaction extends Transaction {
 
 	}
 	
-	private boolean checkForSuperUser() {
+	private boolean checkForSuperUser(String processType) {
 		boolean isSuperUser = false;
-		
-		//query authorization table and get list of appropriate user roles
-		
-		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
-		
+
+		// query authorization table and get list of appropriate user roles
+
+		Query authQuery = em.createQuery(
+				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
+
 		authQuery.setParameter("arg1", "SUPERUSER");
 		authQuery.setParameter("arg2", "SUPERUSER");
+		authQuery.setParameter("arg3", processType);
 		
+
 		List<String> resultList = authQuery.getResultList();
-		
+
 		String[] userRoles = new String[0];
 		String roles = "";
-		
-		if(resultList.size()>0) {
+
+		if (resultList.size() > 0) {
 			roles = resultList.get(0);
-			if(roles != null) {
+			if (roles != null) {
 				userRoles = roles.split(",");
 			}
 		}
-		
-		//checking for super user role
-		for(String role : userRoles) {
-			if(sc.isCallerInRole(role.trim())) {
+
+		// checking for super user role
+		for (String role : userRoles) {
+			if (sc.isCallerInRole(role.trim())) {
 				isSuperUser = true;
 				break;
 			}
 		}
-		
-		//checking for userID
-		if(isSuperUser == false) {
-			for(String role : userRoles) {
-				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
+
+		// checking for userID
+		if (isSuperUser == false) {
+			for (String role : userRoles) {
+				if (sc.getCallerPrincipal().getName() != null
+						&& sc.getCallerPrincipal().getName().equals(role.trim())) {
 					isSuperUser = true;
 					break;
 				}
 			}
 		}
-		
+
 		return isSuperUser;
 	}
 	
@@ -365,17 +371,17 @@ public class InitializeJointTransaction extends Transaction {
 		}
 
 		try {
-			Query stQuery = em.createQuery(STATE_TRANSITION_QUERY);
+			Query stQuery = em.createQuery(STATE_TRANSITION_QUERY);  //Get only State Transition Records that are "INITIAL" routing
 
 			List<StateTransition> stateTransitions = stQuery.getResultList();
 
 			for (StateTransition st : stateTransitions) {
-//				System.out.println(st.toString());
+				System.out.println(st.toString());
 
-				if (st.getId().getProcessType().equals(this.processType)
-						&& st.getId().getCurrentRoutingType().trim().equals("INITIAL")
-						&& st.getCondition().contains(tableConditionPlusXREFSeq)) {
-
+				if (st.getId().getProcessType().equals(this.processType) && st.getCondition().contains(tableConditionPlusXREFSeq)) {
+					initialRoutingType = st.getId().getNextRoutingType();
+				}
+				else if(st.getId().getProcessType().equals(this.processType) && st.getCondition().contains("NONE")) {  //For process types that don't need special conditions and always go to same routing when initialized.  e.g. POLY
 					initialRoutingType = st.getId().getNextRoutingType();
 				}
 			}
@@ -383,6 +389,8 @@ public class InitializeJointTransaction extends Transaction {
 		} catch (Throwable e) {
 			throw new BadRequestException("Unable to query state transistion table.");
 		}
+		
+		System.out.println("Initial Routing will be: " + initialRoutingType);
 
 		return initialRoutingType;
 	}

@@ -1,6 +1,6 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, CREDS_LOCAL, CREDS_ERS, POLY} from "../../Constants";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
 import { convertRouting2ERS } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
@@ -189,7 +189,8 @@ const initPrevAndKickRecordsPayload = (
     deficiencyDescription: deficiencyDescription,
     userDept: userDept,
     userId: userID,
-    userBadge: userBadge
+    userBadge: userBadge,
+    processType: processType
   };
 };
 
@@ -367,7 +368,8 @@ export default class CutChitSignService {
 
             // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.  
             // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
-            if (!this.nextJob.startsWith("COMPL")) {
+            // 10/14/21 updated for POLY - DO NOT Attempt this on a POLY XREF.  Partial Sign to ERS is not needed for POLY
+            if (!this.nextJob.startsWith("COMPL") && this.processType !== POLY) {
               this.partialOQESignoff_DXCS();
             } else {
               this.executeERSCutChit_DXCS();

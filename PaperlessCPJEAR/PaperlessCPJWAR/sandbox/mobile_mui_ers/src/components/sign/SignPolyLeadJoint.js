@@ -2,8 +2,10 @@ import axios from "axios";
 import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertRouting2ERS } from "../helpers/cpjUtils";
-import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
+import PolyFinalSignoff from "./finalSignOffERS/POLY/PolyFinalSignoff";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
+import { signProgressionCheck } from "./polySignValidations/basicErrorChecks";
+
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -68,7 +70,7 @@ const getSpecialConditions = (cpjSignatures, signatureType, stopLightStatus, rou
       console.log("Last Layer " + lastLayerOQE ? lastLayerOQE.value : "")
 
       if (lastLayerOQE) {
-        if(lastLayerOQE.value === "YES"){(derivedCondition = "FINAL_LAYER=YES")};
+        if (lastLayerOQE.value === "YES") { (derivedCondition = "FINAL_LAYER=YES") };
       }
 
     }
@@ -105,7 +107,7 @@ export default class SignPolyLeadJoint {
     comment,
     userInfo,
     isCPJSuperUser,
-    cpjSignOQEData,
+    signOQEData,
     allAdminUpdatePendingRecords,
     handleSubmit,
     openCloseSignDrawer,
@@ -126,7 +128,7 @@ export default class SignPolyLeadJoint {
     stopLightStatus,
     bayDesignReqs
   ) {
-    // console.log(cpjSignOQEData);
+    // console.log(signOQEData);
 
     // console.log(userInfo);
     this.xrefId = xrefId;
@@ -143,7 +145,7 @@ export default class SignPolyLeadJoint {
     this.userID = userInfo.surname.toUpperCase();
     this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
-    this.cpjSignOQEData = cpjSignOQEData ? cpjSignOQEData : [];
+    this.signOQEData = signOQEData ? signOQEData : [];
     this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
     this.openCloseSignDrawer = openCloseSignDrawer;
@@ -167,6 +169,11 @@ export default class SignPolyLeadJoint {
   }
 
   executeSign() {
+
+    if (this.action === "S") {
+      //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
+      signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.cpjSignatures, this.errorMessages, this.warningMessages);
+    }
 
     if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
       this.setOpenOverride(true)
@@ -200,7 +207,7 @@ export default class SignPolyLeadJoint {
         dateTime: null,
         id: null
       },
-      routingOqeList: this.cpjSignOQEData,
+      routingOqeList: this.signOQEData,
       fillerOqeList: null,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
       signDetails: this.signDetails,
@@ -221,58 +228,57 @@ export default class SignPolyLeadJoint {
           if (response.data.success) {
 
             let currentRouting = response.data.data;
-
             //After succesful CPJ Sign this is the next routing from state transition table
             getOverallDataRecord(response.data.data, this.xrefId, this.allAdminUpdatePendingRecords).then(response => {
 
               currentRouting = response;
 
-              // if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
-              //   const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", false, currentRouting);
+              if (currentRouting === "COMPLETE") { //POLY NQCE successful sign will go to COMPLETE, branch off to handle differently since it is final
+                const finalSignOff = new PolyFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile POLY Final Signoff", false, currentRouting);
 
-              //   finalERSSignOff.sign().then((response) => {
-              //     this.openCloseSignDrawer();
-              //     this.handleSubmit(this.xrefId);
-              //     notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
-              //   }).catch(error => {
-              //     console.log("Final P2 Signoff to ERS Failed.")
-              //     // notify("Final P2 Signoff to ERS Failed.", ERROR);
-              //     this.openCloseSignDrawer();
-              //     this.handleSubmit(this.xrefId);
-              //     notify(error.toString(), ERROR);
-              //   })
-              // }
-              //else {
-
-              let cpjStatus
-              let nextJob
-
-              if (currentRouting === "COMPLETE") {
-                cpjStatus = "SOLD";
+                finalSignOff.sign().then((response) => {
+                  this.openCloseSignDrawer();
+                  this.handleSubmit(this.xrefId);
+                  notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
+                }).catch(error => {
+                  console.log("Final POLY Signoff to ERS Failed.")
+                  // notify("Final P2 Signoff to ERS Failed.", ERROR);
+                  this.openCloseSignDrawer();
+                  this.handleSubmit(this.xrefId);
+                  notify(error.toString(), ERROR);
+                })
               }
               else {
-                cpjStatus = convertRouting2ERS(currentRouting);
-              }
 
-              nextJob = convertRouting2ERS(currentRouting)
+                let cpjStatus
+                let nextJob
 
-              if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
-                //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
-                console.log("SKIPPED THE SERVICE CALL")
-                this.openCloseSignDrawer();
-                this.handleSubmit(this.xrefId);
-                notify("Success", SUCCESS, 100000);
+                if (currentRouting === "COMPLETE") {
+                  cpjStatus = "SOLD";
+                }
+                else {
+                  cpjStatus = convertRouting2ERS(currentRouting);
+                }
+
+                nextJob = convertRouting2ERS(currentRouting)
+
+                if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
+                  //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
+                  console.log("SKIPPED THE SERVICE CALL")
+                  this.openCloseSignDrawer();
+                  this.handleSubmit(this.xrefId);
+                  notify("Success", SUCCESS, 100000);
+                }
+                else {
+                  this.statusNextJob_DXCS(
+                    this.xrefId,
+                    this.xrefSeq,
+                    cpjStatus,
+                    nextJob
+                  );
+                  displaySuccessfulResults(response);
+                }
               }
-              else {
-                this.statusNextJob_DXCS(
-                  this.xrefId,
-                  this.xrefSeq,
-                  cpjStatus,
-                  nextJob
-                );
-                displaySuccessfulResults(response);
-              }
-              //}
             })
           }
         },

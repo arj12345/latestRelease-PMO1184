@@ -57,6 +57,7 @@ const CutChitUI = ({
   isJointButtWeld,
   stopLightStatus
 }) => {
+
   const classes = useStyles();
   const [open, setOpen] = useState(false);
   const [prevRecords, setPrevRecords] = React.useState([]);
@@ -169,6 +170,51 @@ const CutChitUI = ({
     setOpen(false);
   };
 
+
+  if (validated && !loading && !routings) {  //If this XREF has no ERS routings for any reason we cannot cut chit properly.  Let the user know.  
+    return (<>
+      <Dialog
+        fullScreen
+        fullWidth={true}
+        maxWidth="xl"
+        open={open}
+        onClose={handleClose}
+        aria-labelledby="form-dialog-title"
+      >
+        <DialogTitle
+          style={{ font: "18px", color: "#6D80B6" }}
+          id="form-dialog-title"
+        >
+          <Typography variant="h5" align="center">
+            Welcome {userInfo.givenname} to CUT CHIT
+            </Typography>
+          <Typography variant="h6" align="center">
+            {xref} Sequence {xrefSequence}
+          </Typography>
+          <Typography variant="h6" align="center">
+            Current Routing: {currentRouting ? currentRouting : nextJob}
+          </Typography>
+          <Typography variant="h4" align="center" style={{ color: "red" }} >
+            This XREF currently has no ERS routings.  Cut Chit Cannot be performed.
+              </Typography>
+
+          <DialogActions>
+            <Button
+              onClick={handleClose}
+              classes={{ root: classes.buttonColor }}
+            >
+              Exit
+              </Button>
+          </DialogActions>
+
+          <Divider style={{ font: "18px", color: "#6D80B6" }} />
+        </DialogTitle>
+        <Divider style={{ font: "18px", color: "#6D80B6" }} />
+
+      </Dialog>
+    </>)
+  }
+
   return (
     <>
       <ClosedCaption onClick={handleClickOpen} />
@@ -212,13 +258,13 @@ const CutChitUI = ({
               </Typography>
 
               <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
-                  <ExpansionPanelSummary expandIcon={
-                    <Tooltip title="Hide/Show" placement="bottom">
-                      <ExpandMoreIcon />
-                    </Tooltip>
-                  }>
-                    {/* <Typography variant="b1">Minimize Control Area</Typography> */}
-                  </ExpansionPanelSummary>
+                <ExpansionPanelSummary expandIcon={
+                  <Tooltip title="Hide/Show" placement="bottom">
+                    <ExpandMoreIcon />
+                  </Tooltip>
+                }>
+                  {/* <Typography variant="b1">Minimize Control Area</Typography> */}
+                </ExpansionPanelSummary>
 
                 <Container
                   maxWidth="md"

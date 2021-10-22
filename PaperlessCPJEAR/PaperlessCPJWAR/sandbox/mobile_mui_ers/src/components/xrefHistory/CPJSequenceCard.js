@@ -29,7 +29,7 @@ export default function CPJSequenceCard({
   xrefSequenceDisplay,
   allJSONData,
   signaturesBySeq,
-  cpjRoutingsSummaryBySeq,
+  routingsSummaryBySeq,
   extraDetailsInformation,
   weldProcedures,
   showOQEs
@@ -198,7 +198,7 @@ export default function CPJSequenceCard({
           <RoutingsSummaryBySeq
             tableTitle="Routings Summary"
             tableHeader=""
-            records={cpjRoutingsSummaryBySeq.filter(routingSummary => routingSummary.activated === "Y")}  //Only grab the routing summary records that have been activated.
+            records={routingsSummaryBySeq.filter(routingSummary => routingSummary.activated === "Y")}  //Only grab the routing summary records that have been activated.
           />
 
           <InformationBySeq info={extraDetailsInformation} />

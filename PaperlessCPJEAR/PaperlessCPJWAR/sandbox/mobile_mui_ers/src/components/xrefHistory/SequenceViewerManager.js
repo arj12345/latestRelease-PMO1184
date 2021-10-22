@@ -10,8 +10,10 @@ const SequenceViewerManager = ({
     xrefSequenceDisplay,
     allJSONData,
     signaturesBySeq,
-    cpjRoutingsSummaryBySeq,
+    routingsSummaryBySeq,
     extraDetailsInformation,
+    bayDesignDataBySeq,
+    stopLightStatusBySeq,
     weldProcedures,
     showOQEs
 }) => {
@@ -23,7 +25,7 @@ const SequenceViewerManager = ({
             xrefSequenceDisplay={xrefSequenceDisplay}
             allJSONData={allJSONData}
             signaturesBySeq={signaturesBySeq}
-            cpjRoutingsSummaryBySeq={cpjRoutingsSummaryBySeq}
+            routingsSummaryBySeq={routingsSummaryBySeq}
             extraDetailsInformation={extraDetailsInformation}
             weldProcedures={weldProcedures}
             showOQEs={showOQEs}
@@ -32,8 +34,10 @@ const SequenceViewerManager = ({
             xrefSequenceDisplay={xrefSequenceDisplay}
             allJSONData={allJSONData}
             signaturesBySeq={signaturesBySeq}
-            cpjRoutingsSummaryBySeq={cpjRoutingsSummaryBySeq}
+            routingsSummaryBySeq={routingsSummaryBySeq}
             extraDetailsInformation={extraDetailsInformation}
+            bayDesignDataBySeq={bayDesignDataBySeq}
+            stopLightStatusBySeq={stopLightStatusBySeq}
             showOQEs={showOQEs}
         />
         default:

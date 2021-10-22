@@ -14,67 +14,80 @@ const PolySection = ({ bayDesignReq, stopLightStatus }) => {
   (stopLightStatus === "NA") && (stopLightStatus = "--"); //If poly stop light status has not been set yet service returns "NA".  Convert to "--" to match agreed pattern for displaying NA
 
   //If no poly bay design req data found from DXC service and tagged as failed then display red error in information section.
-  if (!bayDesignReq.polyInstallReq && bayDesignReq.includes("ERROR:")) {  
-    return <Typography style={{color: "red"}}>{bayDesignReq}</Typography>
+  if (!bayDesignReq.polyInstallReq && bayDesignReq.includes("ERROR:")) {
+    return <Typography style={{ color: "red" }}>{bayDesignReq}</Typography>
   } else {
     return <>
       <Box p={.25}>
         <CustomLabelRowPoly
           label="DESIGN SPACE T1"
           labelData={bayDesignReq.polyInstallReq.designSpace1}
+          longerLabel={true}
         />
         <CustomLabelRowPoly
           label="MINIMUM NEUTRON SHLD THK T1"
           labelData={bayDesignReq.polyInstallReq.minNeutronShieldThickness1}
+          longerLabel={true}
         />
         <CustomLabelRowPoly
           label="NO. OF SPACER WASHER LAYERS T1"
           labelData={bayDesignReq.polyInstallReq.washerLayers1}
+          longerLabel={true}
         />
         <CustomLabelRowPoly
           label="DESIGN SPACE T2"
           labelData={bayDesignReq.polyInstallReq.designSpace2}
-        />
+          longerLabel={true}
+          />
         <CustomLabelRowPoly
           label="MINIMUM NEUTRON SHLD THK T2"
           labelData={bayDesignReq.polyInstallReq.minNeutronShieldThickness2}
-        />
+          longerLabel={true}
+          />
         <CustomLabelRowPoly
           label="NO. OF SPACER WASHER LAYERS T2"
           labelData={bayDesignReq.polyInstallReq.washerLayers2}
-        />
+          longerLabel={true}
+          />
         <CustomLabelRowPoly
           label="DESIGN SPACE T3"
           labelData={bayDesignReq.polyInstallReq.designSpace3}
-        />
+          longerLabel={true}
+          />
         <CustomLabelRowPoly
           label="MINIMUM NEUTRON SHLD THK T3"
           labelData={bayDesignReq.polyInstallReq.minNeutronShieldThickness3}
-        />
+          longerLabel={true}
+          />
         <CustomLabelRowPoly
           label="NO. OF SPACER WASHER LAYERS T3"
           labelData={bayDesignReq.polyInstallReq.washerLayers3}
-        />
+          longerLabel={true}
+          />
         <CustomLabelRowPoly
           label="REMARKS"
           labelData={bayDesignReq.polyInstallReq.remarks}
-        />
+          longerLabel={true}
+          />
         <CustomLabelRowPoly
           label="INSTALLATION METHOD"
           labelData={bayDesignReq.polyInstallReq.installMethod}
-        />
+          longerLabel={true}
+          />
         <CustomLabelRowPoly
           label="PPC"
           labelData={bayDesignReq.polyInstallReq.ppcCode}
-        />
+          longerLabel={true}
+          />
         <CustomLabelRowPoly
           label="POLY STOP LIGHT STATUS"
           labelData={stopLightStatus}
-        />
+          longerLabel={true}
+          />
       </Box>
     </>
   }
-
+  
 }
 
 const InformationPoly = ({ infoPlusCPJ, bayDesignReq, stopLightStatus }) => {
@@ -174,10 +187,6 @@ const InformationPoly = ({ infoPlusCPJ, bayDesignReq, stopLightStatus }) => {
                   labelData="???"
                 />
                 <CustomLabelRowPoly
-                  label="ADDITIONAL REQUIREMENTS"
-                  labelData={infoPlusCPJ.additionalReq}
-                />
-                <CustomLabelRowPoly
                   label="IC1"
                   labelData={infoPlusCPJ.ic1}
                 />
@@ -222,8 +231,11 @@ const InformationPoly = ({ infoPlusCPJ, bayDesignReq, stopLightStatus }) => {
               </Box>
 
               <PolySection bayDesignReq={bayDesignReq} stopLightStatus={stopLightStatus} />
-
             </Grid>
+            <CustomLabelRowPoly
+              label="ADDITIONAL REQUIREMENTS"
+              labelData={infoPlusCPJ.additionalReq}
+            />
           </Box>
         </ExpansionPanel>
       </>

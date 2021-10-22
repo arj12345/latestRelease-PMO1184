@@ -28,8 +28,10 @@ export default function POLYSequenceCard({
   xrefSequenceDisplay,
   allJSONData,
   signaturesBySeq,
-  cpjRoutingsSummaryBySeq,
+  routingsSummaryBySeq,
   extraDetailsInformation,
+  bayDesignDataBySeq,
+  stopLightStatusBySeq,
   showOQEs
 }) {
   const classes = useStyles();
@@ -191,10 +193,10 @@ export default function POLYSequenceCard({
           <RoutingsSummaryBySeq
             tableTitle="Routings Summary"
             tableHeader=""
-            records={cpjRoutingsSummaryBySeq.filter(routingSummary => routingSummary.activated === "Y")}  //Only grab the routing summary records that have been activated.
+            records={routingsSummaryBySeq.filter(routingSummary => routingSummary.activated === "Y")}  //Only grab the routing summary records that have been activated.
           />
 
-          <InformationPolyBySeq info={extraDetailsInformation} bayDesignReq={allJSONData.bayDesignReqs}/>
+          <InformationPolyBySeq info={extraDetailsInformation} bayDesignReq={bayDesignDataBySeq} stopLightStatusBySeq={stopLightStatusBySeq}/>
         </Grid>
       </Paper>
     </>

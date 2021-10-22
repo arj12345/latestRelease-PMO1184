@@ -5,7 +5,7 @@ import React from "react";
 const StyleFormLabel = withStyles({
   root: {
     color: "#25274D", 
-    width: 175,
+    width: 215,
     border: 1,
     height: 15,
     fontSize: "12px",

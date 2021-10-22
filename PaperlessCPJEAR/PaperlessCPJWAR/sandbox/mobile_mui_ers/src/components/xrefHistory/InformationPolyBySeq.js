@@ -7,58 +7,58 @@ const PolySection = ({ bayDesignReq, stopLightStatus }) => {
   (stopLightStatus === "NA") && (stopLightStatus = "--"); //If poly stop light status has not been set yet service returns "NA".  Convert to "--" to match agreed pattern for displaying NA
 
   //If no poly bay design req data found from DXC service and tagged as failed then display red error in information section.
-  if (!bayDesignReq.polyInstallReq && bayDesignReq.includes("ERROR:")) {
+  if (!bayDesignReq && bayDesignReq.includes("ERROR:")) {
     return <Typography style={{ color: "red" }}>{bayDesignReq}</Typography>
   } else {
     return <>
       <Box p={.25}>
         <RoutingsOQERow
           label="DESIGN SPACE T1"
-          labelData={bayDesignReq.polyInstallReq.designSpace1}
+          labelData={bayDesignReq.designSpace1}
         />
         <RoutingsOQERow
           label="MINIMUM NEUTRON SHLD THK T1"
-          labelData={bayDesignReq.polyInstallReq.minNeutronShieldThickness1}
+          labelData={bayDesignReq.minNeutronShieldThickness1}
         />
         <RoutingsOQERow
           label="NO. OF SPACER WASHER LAYERS T1"
-          labelData={bayDesignReq.polyInstallReq.washerLayers1}
+          labelData={bayDesignReq.washerLayers1}
         />
         <RoutingsOQERow
           label="DESIGN SPACE T2"
-          labelData={bayDesignReq.polyInstallReq.designSpace2}
+          labelData={bayDesignReq.designSpace2}
         />
         <RoutingsOQERow
           label="MINIMUM NEUTRON SHLD THK T2"
-          labelData={bayDesignReq.polyInstallReq.minNeutronShieldThickness2}
+          labelData={bayDesignReq.minNeutronShieldThickness2}
         />
         <RoutingsOQERow
           label="NO. OF SPACER WASHER LAYERS T2"
-          labelData={bayDesignReq.polyInstallReq.washerLayers2}
+          labelData={bayDesignReq.washerLayers2}
         />
         <RoutingsOQERow
           label="DESIGN SPACE T3"
-          labelData={bayDesignReq.polyInstallReq.designSpace3}
+          labelData={bayDesignReq.designSpace3}
         />
         <RoutingsOQERow
           label="MINIMUM NEUTRON SHLD THK T3"
-          labelData={bayDesignReq.polyInstallReq.minNeutronShieldThickness3}
+          labelData={bayDesignReq.minNeutronShieldThickness3}
         />
         <RoutingsOQERow
           label="NO. OF SPACER WASHER LAYERS T3"
-          labelData={bayDesignReq.polyInstallReq.washerLayers3}
+          labelData={bayDesignReq.washerLayers3}
         />
         <RoutingsOQERow
           label="REMARKS"
-          labelData={bayDesignReq.polyInstallReq.remarks}
+          labelData={bayDesignReq.remarks}
         />
         <RoutingsOQERow
           label="INSTALLATION METHOD"
-          labelData={bayDesignReq.polyInstallReq.installMethod}
+          labelData={bayDesignReq.installMethod}
         />
         <RoutingsOQERow
           label="PPC"
-          labelData={bayDesignReq.polyInstallReq.ppcCode}
+          labelData={bayDesignReq.ppcCode}
         />
         <RoutingsOQERow
           label="POLY STOP LIGHT STATUS"
@@ -71,7 +71,7 @@ const PolySection = ({ bayDesignReq, stopLightStatus }) => {
 
 }
 
-export default function InformationPolyBySeq({ info, bayDesignReq }) {
+export default function InformationPolyBySeq({ info, bayDesignReq, stopLightStatusBySeq }) {
   // console.log(info.responseCode);
   // console.log(info.message);
 
@@ -197,7 +197,7 @@ export default function InformationPolyBySeq({ info, bayDesignReq }) {
             <RoutingsOQERow label="ERS Status" labelData={info.openStatus} />
           </Box>
 
-          <PolySection bayDesignReq={bayDesignReq} stopLightStatus="RED" />
+          <PolySection bayDesignReq={bayDesignReq} stopLightStatus={stopLightStatusBySeq} />
         </Grid>
           <RoutingsOQERow
             key={"ADDITIONAL REQUIREMENTS"}

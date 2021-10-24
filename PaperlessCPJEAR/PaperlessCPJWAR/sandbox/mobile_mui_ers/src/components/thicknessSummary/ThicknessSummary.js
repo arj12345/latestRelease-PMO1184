@@ -47,7 +47,7 @@ const ThicknessSummary = ({
                     <AccountTreeOutlinedIcon style={{ marginRight: "10px" }} />
                     <Typography variant="h6"> {title}</Typography>
                 </ExpansionPanelSummary>
-                {thicknessSummaryData && thicknessSummaryData.layers.length > 0 ? (
+                {thicknessSummaryData && thicknessSummaryData.layers && thicknessSummaryData.layers.length > 0 ? (
                     <Grid container direction="column">
                         <ThicknessSummaryTable
                             thicknessSummaryData={thicknessSummaryData}

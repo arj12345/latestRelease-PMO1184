@@ -53,6 +53,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
   const [extraDetailsInformation, setExtraDetailsInformation] = useState([]);
   const [bayDesignDataBySeq, setBayDesignDataBySeq] = useState([]);
   const [stopLightStatusBySeq, setStopLightStatus] = useState([]);
+  const [thicknessSummaryDataBySeq, setThicknessSummaryDataBySeq] = useState([]);
   const [weldProcedures, setWeldProcedures] = useState([]);  //Weld Procedures By Sequence
 
   const [showOQEs, setCheck] = useState({
@@ -75,6 +76,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
     xrefServices.getExtraDetailsInfo_SV_DXCS(defaultSequence, setExtraDetailsInformation);
     processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(defaultSequence, setBayDesignDataBySeq);
     processType === POLY && xrefServices.getStopLightStatusBySequence(defaultSequence, setStopLightStatus);
+    processType === POLY && xrefServices.getThicknessSummaryBySequence(defaultSequence, setThicknessSummaryDataBySeq);
     processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(defaultSequence, setWeldProcedures);
   };
 
@@ -96,6 +98,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       xrefServices.getExtraDetailsInfo_SV_DXCS(newSequenceDisplay, setExtraDetailsInformation);
       processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(newSequenceDisplay, setBayDesignDataBySeq);
       processType === POLY && xrefServices.getStopLightStatusBySequence(newSequenceDisplay, setStopLightStatus);
+      processType === POLY && xrefServices.getThicknessSummaryBySequence(newSequenceDisplay, setThicknessSummaryDataBySeq);
       processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(newSequenceDisplay, setWeldProcedures);
     }
   };
@@ -114,6 +117,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       xrefServices.getExtraDetailsInfo_SV_DXCS(newSequenceDisplay, setExtraDetailsInformation);
       processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(newSequenceDisplay, setBayDesignDataBySeq);
       processType === POLY && xrefServices.getStopLightStatusBySequence(newSequenceDisplay, setStopLightStatus);
+      processType === POLY && xrefServices.getThicknessSummaryBySequence(newSequenceDisplay, setThicknessSummaryDataBySeq);
       processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(newSequenceDisplay, setWeldProcedures);
     }
   };
@@ -213,6 +217,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
             routingsSummaryBySeq={routingsSummaryBySeq}
             extraDetailsInformation={extraDetailsInformation}
             bayDesignDataBySeq={bayDesignDataBySeq}
+            thicknessSummaryDataBySeq={thicknessSummaryDataBySeq}
             stopLightStatusBySeq={stopLightStatusBySeq}
             weldProcedures={weldProcedures}
             showOQEs={showOQEs}

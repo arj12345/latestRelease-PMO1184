@@ -34,6 +34,7 @@ import scrollToComponent from 'react-scroll-to-component';
 import { Link } from "react-router-dom";
 import HelpERS from "./HelpERS";
 import Tooltip from "@material-ui/core/Tooltip";
+import { P2, POLY } from "../Constants"
 
 
 const drawerWidth = 474;
@@ -145,6 +146,11 @@ export default function SideNav(props) {
   const processType = props.processType;
   const currentRouting = props.currentRouting;
   const currentLayer = props.currentLayer;
+  const info = props.info
+  const workOrder = info ? info.order : ""
+
+
+
 
   const isOpenArrow = () => {
     if (open) {
@@ -190,7 +196,7 @@ export default function SideNav(props) {
 
   const isOpenLabels = () => {
     if (open) {
-      if (processType === "P2") {
+      if (processType === P2) {
         if (currentRouting === "WELD INT OR FINAL") {
           return (
             <div>
@@ -241,7 +247,7 @@ export default function SideNav(props) {
       }
     }
     else {
-      if (processType === "P2") {
+      if (processType === P2) {
         if (currentRouting === "WELD INT OR FINAL") {
           return (
             <div>
@@ -275,7 +281,7 @@ export default function SideNav(props) {
             </div>);
         }
       }
-      else if ((processType === "POLY")) {
+      else if ((processType === POLY)) {
         if (currentRouting === "PLY LAYER" || currentRouting === "PLY CHECK") {
           return (
             <div>
@@ -291,6 +297,9 @@ export default function SideNav(props) {
               <CustomTwoPieceLabelClosedNav title="CURRENT ROUTING" info={currentRouting} />
 
               <CustomTwoPieceLabelClosedNav title="CURRENT LAYER" info={currentLayer} />
+
+              <CustomTwoPieceLabelClosedNav title="WORK ORDER" info={workOrder} />
+
             </div>);
         }
         else {
@@ -306,6 +315,9 @@ export default function SideNav(props) {
               <CustomTwoPieceLabelClosedNav title="DRAWING / REV" info={drawingRev} />
 
               <CustomTwoPieceLabelClosedNav title="CURRENT ROUTING" info={currentRouting} />
+
+              <CustomTwoPieceLabelClosedNav title="WORK ORDER" info={workOrder} />
+
             </div>);
         }
       }
@@ -328,104 +340,209 @@ export default function SideNav(props) {
   }
 
   const listButtonsClosed = (index) => {
-    if (index === 0) {
-      return (
-        <Tooltip title="Info" placement="right">
-          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
-            <InfoOutlinedIcon />
-          </IconButton>
-        </Tooltip>
-      );
+    if (processType === P2) {
+      if (index === 0) {
+        return (
+          <Tooltip title="Info" placement="right">
+            <IconButton className={classes.iconColors} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
+              <InfoOutlinedIcon />
+            </IconButton>
+          </Tooltip>
+        );
+      }
+      if (index === 1) {
+        return (
+          <Tooltip title="Routing" placement="right">
+            <IconButton className={classes.iconColors} onClick={() => scrollToComponent(routingsRef.current, { align: 'top' })}>
+              <CallSplitIcon />
+            </IconButton>
+          </Tooltip>
+        );
+      }
+      if (index === 2) {
+        return (
+          <Tooltip title="Comments" placement="right">
+            <IconButton className={classes.iconColors} onClick={() => scrollToComponent(commentsRef.current, { align: 'top' })}>
+              <CommentOutlinedIcon />
+            </IconButton>
+          </Tooltip>
+        );
+      }
+      if (index === 3) {
+        return (
+          <Tooltip title="Weld Procs" placement="right">
+            <IconButton className={classes.iconColors} onClick={() => scrollToComponent(weldProceduresRef.current, { align: 'top' })}>
+              <AccountTreeOutlinedIcon />
+            </IconButton>
+          </Tooltip>
+        );
+      }
+      if (index === 4) {
+        return (
+          <Tooltip title="Mech Joint" placement="right">
+            <IconButton className={classes.iconColors} onClick={() => scrollToComponent(mechJointRef.current, { align: 'top' })}>
+              <BuildOutlinedIcon />
+            </IconButton>
+          </Tooltip>
+        );
+      }
     }
-    if (index === 1) {
-      return (
-        <Tooltip title="Routing" placement="right">
-          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(routingsRef.current, { align: 'top' })}>
-            <CallSplitIcon />
-          </IconButton>
-        </Tooltip>
-      );
+    else if (processType === POLY) {
+      if (index === 0) {
+        return (
+          <Tooltip title="Info" placement="right">
+            <IconButton className={classes.iconColors} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
+              <InfoOutlinedIcon />
+            </IconButton>
+          </Tooltip>
+        );
+      }
+      if (index === 1) {
+        return (
+          <Tooltip title="Routing" placement="right">
+            <IconButton className={classes.iconColors} onClick={() => scrollToComponent(routingsRef.current, { align: 'top' })}>
+              <CallSplitIcon />
+            </IconButton>
+          </Tooltip>
+        );
+      }
+      if (index === 2) {
+        return (
+          <Tooltip title="Comments" placement="right">
+            <IconButton className={classes.iconColors} onClick={() => scrollToComponent(commentsRef.current, { align: 'top' })}>
+              <CommentOutlinedIcon />
+            </IconButton>
+          </Tooltip>
+        );
+      }
+      if (index === 3) {
+        return (
+          <Tooltip title="Thickness Summary" placement="right">
+            <IconButton className={classes.iconColors} onClick={() => scrollToComponent(thicknessSummaryRef.current, { align: 'top' })}>
+              <AccountTreeOutlinedIcon />
+            </IconButton>
+          </Tooltip>
+        );
+      }
+      if (index === 4) {
+        return (
+          <Tooltip title="Mech Joint" placement="right">
+            <IconButton className={classes.iconColors} onClick={() => scrollToComponent(mechJointRef.current, { align: 'top' })}>
+              <BuildOutlinedIcon />
+            </IconButton>
+          </Tooltip>
+        );
+      }
     }
-    if (index === 2) {
-      return (
-        <Tooltip title="Comments" placement="right">
-          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(commentsRef.current, { align: 'top' })}>
-            <CommentOutlinedIcon />
-          </IconButton>
-        </Tooltip>
-      );
-    }
-    if (index === 3) {
-      return (
-        <Tooltip title="Weld Procs" placement="right">
-          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(weldProceduresRef.current, { align: 'top' })}>
-            <AccountTreeOutlinedIcon />
-          </IconButton>
-        </Tooltip>
-      );
-    }
-    if (index === 4) {
-      return (
-        <Tooltip title="Mech Joint" placement="right">
-          <IconButton className={classes.iconColors} onClick={() => scrollToComponent(mechJointRef.current, { align: 'top' })}>
-            <BuildOutlinedIcon />
-          </IconButton>
-        </Tooltip>
-      );
-    }
+
   }
 
   const listButtonsOpen = (text, index) => {
-    if (index === 0) {
-      return (
-        <ListItem button key={text} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
-          <ListItemIcon className={classes.iconColors}>
-            <InfoOutlinedIcon />
-          </ListItemIcon>
-          <ListItemText primary={text} />
-        </ListItem>
-      );
+    if (processType === P2) {
+      if (index === 0) {
+        return (
+          <ListItem button key={text} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
+            <ListItemIcon className={classes.iconColors}>
+              <InfoOutlinedIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+          </ListItem>
+        );
+      }
+      if (index === 1) {
+        return (
+          <ListItem button key={text} onClick={() => scrollToComponent(routingsRef.current, { align: 'top' })}>
+            <ListItemIcon className={classes.iconColors}>
+              <CallSplitIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+          </ListItem>
+        );
+      }
+      if (index === 2) {
+        return (
+          <ListItem button key={text} onClick={() => scrollToComponent(commentsRef.current, { align: 'top' })}>
+            <ListItemIcon className={classes.iconColors}>
+              <CommentOutlinedIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+          </ListItem>
+        );
+      }
+      if (index === 3) {
+        return (
+          <ListItem button key={text} onClick={() => scrollToComponent(weldProceduresRef.current, { align: 'top' })}>
+            <ListItemIcon className={classes.iconColors}>
+              <AccountTreeOutlinedIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+          </ListItem>
+        );
+      }
+      if (index === 4) {
+        return (
+          <ListItem button key={text} onClick={() => scrollToComponent(mechJointRef.current, { align: 'top' })}>
+            <ListItemIcon className={classes.iconColors}>
+              <BuildOutlinedIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+          </ListItem>
+        );
+      }
     }
-    if (index === 1) {
-      return (
-        <ListItem button key={text} onClick={() => scrollToComponent(routingsRef.current, { align: 'top' })}>
-          <ListItemIcon className={classes.iconColors}>
-            <CallSplitIcon />
-          </ListItemIcon>
-          <ListItemText primary={text} />
-        </ListItem>
-      );
+    else if (processType === POLY) {
+      if (index === 0) {
+        return (
+          <ListItem button key={text} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
+            <ListItemIcon className={classes.iconColors}>
+              <InfoOutlinedIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+          </ListItem>
+        );
+      }
+      if (index === 1) {
+        return (
+          <ListItem button key={text} onClick={() => scrollToComponent(routingsRef.current, { align: 'top' })}>
+            <ListItemIcon className={classes.iconColors}>
+              <CallSplitIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+          </ListItem>
+        );
+      }
+      if (index === 2) {
+        return (
+          <ListItem button key={text} onClick={() => scrollToComponent(commentsRef.current, { align: 'top' })}>
+            <ListItemIcon className={classes.iconColors}>
+              <CommentOutlinedIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+          </ListItem>
+        );
+      }
+      if (index === 3) {
+        return (
+          <ListItem button key={text} onClick={() => scrollToComponent(thicknessSummaryRef.current, { align: 'top' })}>
+            <ListItemIcon className={classes.iconColors}>
+              <AccountTreeOutlinedIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+          </ListItem>
+        );
+      }
+      if (index === 4) {
+        return (
+          <ListItem button key={text} onClick={() => scrollToComponent(mechJointRef.current, { align: 'top' })}>
+            <ListItemIcon className={classes.iconColors}>
+              <BuildOutlinedIcon />
+            </ListItemIcon>
+            <ListItemText primary={text} />
+          </ListItem>
+        );
+      }
     }
-    if (index === 2) {
-      return (
-        <ListItem button key={text} onClick={() => scrollToComponent(commentsRef.current, { align: 'top' })}>
-          <ListItemIcon className={classes.iconColors}>
-            <CommentOutlinedIcon />
-          </ListItemIcon>
-          <ListItemText primary={text} />
-        </ListItem>
-      );
-    }
-    if (index === 3) {
-      return (
-        <ListItem button key={text} onClick={() => scrollToComponent(weldProceduresRef.current, { align: 'top' })}>
-          <ListItemIcon className={classes.iconColors}>
-            <AccountTreeOutlinedIcon />
-          </ListItemIcon>
-          <ListItemText primary={text} />
-        </ListItem>
-      );
-    }
-    if (index === 4) {
-      return (
-        <ListItem button key={text} onClick={() => scrollToComponent(mechJointRef.current, { align: 'top' })}>
-          <ListItemIcon className={classes.iconColors}>
-            <BuildOutlinedIcon />
-          </ListItemIcon>
-          <ListItemText primary={text} />
-        </ListItem>
-      );
-    }
+
   }
 
   const isOpenButtons = () => {
@@ -443,15 +560,29 @@ export default function SideNav(props) {
         );
       }
       else {
-        return (
-          <List>
-            {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
-              <div>
-                {listButtonsOpen(text, index)}
-              </div>
-            ))}
-          </List>
-        );
+        if (processType === P2) {
+          return (
+            <List>
+              {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
+                <div>
+                  {listButtonsOpen(text, index)}
+                </div>
+              ))}
+            </List>
+          );
+        }
+        else if (processType === POLY) {
+          return (
+            <List>
+              {['Important Info', 'Routings', 'Comments', 'Thickness Summary'].map((text, index) => (
+                <div>
+                  {listButtonsOpen(text, index)}
+                </div>
+              ))}
+            </List>
+          );
+        }
+
       }
     }
     else {
@@ -467,15 +598,29 @@ export default function SideNav(props) {
         );
       }
       else {
-        return (
-          <List>
-            {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
-              <ListItem button key={text} button={false}>
-                {listButtonsClosed(index)}
-              </ListItem>
-            ))}
-          </List>
-        );
+        if (processType === P2) {
+          return (
+            <List>
+              {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
+                <ListItem button key={text} button={false}>
+                  {listButtonsClosed(index)}
+                </ListItem>
+              ))}
+            </List>
+          );
+        }
+        else if (processType === POLY) {
+          return (
+            <List>
+              {['Important Info', 'Routings', 'Comments', 'Thickness Summary'].map((text, index) => (
+                <ListItem button key={text} button={false}>
+                  {listButtonsClosed(index)}
+                </ListItem>
+              ))}
+            </List>
+          );
+        }
+
       }
     }
 

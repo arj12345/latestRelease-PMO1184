@@ -247,6 +247,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   openCloseSignDrawer={openCloseSignDrawer}
                   currentLayer={propsData.currentLayer}
                   currentRouting={propsData.currentRouting}
+                  ersRoutings={propsData.routings}
                   cpjSignatures={propsData.cpjSignatures}
                   isJointButtWeld={propsData.isJointButtWeld}
                   isCPJSuperUser={propsData.isCPJSuperUser}

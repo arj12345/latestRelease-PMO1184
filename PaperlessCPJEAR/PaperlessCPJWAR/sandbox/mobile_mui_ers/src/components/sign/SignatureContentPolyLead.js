@@ -138,6 +138,7 @@ const useStyles = makeStyles(theme => ({
 export default function SignatureContentPolyLead({
   userInfo,
   ebGatherAllData,
+  ersRoutings,
   cpjSignatures,
   xref,
   xrefSequence,
@@ -942,7 +943,8 @@ const getOQESignForm = (infoCPJDetails) => {
       leadTrade,
       workOrder,
       stopLightStatus,
-      bayDesignReqs
+      bayDesignReqs,
+      ersRoutings
     );
 
 

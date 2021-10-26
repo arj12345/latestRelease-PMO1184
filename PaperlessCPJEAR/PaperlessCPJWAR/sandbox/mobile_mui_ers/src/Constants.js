@@ -1,29 +1,57 @@
 
-export const GDEB_ERROR_MESSAGE =
-  "GDEB Security has prevented this document from opening.  Try Internet Explorer if using Google Chrome."
+//*************** SERVER AND CM BUSECTION *****************************/
 
-export const SHIPYARD_SP_22_01_URL =
-  "https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_081816.pdf?form_id=10003426885338&access_id=11290426920850&application_id=10101202541506"
+export const BUILD_VERSION = "7.08 (Q4B3342021)";
 
+// export const CREDS_LOCAL = null;
+// export const CREDS_ERS = null;
+export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
+export const CREDS_ERS = { auth: { username: "EQACPJSign", password: "LDAP?test1" } };
+
+export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
+
+export const SERVERDOMAIN = window.location.hostname.split('.')[0]
+// const isDev = SERVERDOMAIN === 'localhost' || SERVERDOMAIN.indexOf('-dev') == (SERVERDOMAIN.length - 4)
+// const isStage = SERVERDOMAIN.indexOf('-stg') == (SERVERDOMAIN.length - 4);
+
+// export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
+// export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'        //STAGE
+// export const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'        //PROD
+const getServer = () => {
+
+  let serverURL = '';  //LOCAL Testing
+
+  if (SERVERDOMAIN.includes("-prd")) {  //PROD
+    serverURL = 'https://ebdtw-prd.ebnet.gdeb.com';
+  }
+  else if (SERVERDOMAIN.includes("-stg")) {   //STAGE
+    serverURL = 'https://ebdtw-stg.ebnet.gdeb.com'
+  }
+  else if (SERVERDOMAIN.includes("-dev")) {  //DEV
+    serverURL = 'https://ebdtw-dev.ebnet.gdeb.com'
+  }
+
+  return serverURL;
+}
+
+export const EBDT_BASE = getServer();
+
+//*************** SHARED STRUCTURAL, CPJ, POLY SECTION *****************************/
+
+export const GDEB_ERROR_MESSAGE ="GDEB Security has prevented this document from opening.  Try Internet Explorer if using Google Chrome."
+export const SHIPYARD_SP_22_01_URL ="https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_081816.pdf?form_id=10003426885338&access_id=11290426920850&application_id=10101202541506"
 export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electronic_Desktop_Help\\Mobile ERS Web App Training Guide.pdf"
 
-//CPJ Type Joints
-export const P1 = 'P1'   //P1 Non Nuclear
-export const P2 = 'P2'   //P2 Nuclear/Non Nuclear
-export const P3 = 'P3'   //P3 Brazed
-export const MECHANICAL = 'Mechanical'
-export const NAVS = 'NAVS'
+//Important States in defining Transition Routing
+export const INITIAL_CPJ_ROUTING = "NOT ISSUED";
+export const FINAL_CPJ_ROUTING = "COMPLETE";
+
+
+                //*************** POLY SHIELDING SECTION *****************************/
 
 //Shielding Poly and Lead process types
 export const POLY = 'POLY';
 export const LEAD = 'LEAD';
-
-export const JFP2 = "JFP2"
-export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
-
-//CPJ Important States in defining Transition Routing
-export const INITIAL_CPJ_ROUTING = "NOT ISSUED";
-export const FINAL_CPJ_ROUTING = "COMPLETE";
 
 //POLY Routings
 export const POLY_PRE = "PLY PRE";
@@ -31,6 +59,19 @@ export const POLY_LAYER = "PLY LAYER"
 export const NQCI = "NQCI"
 export const NQCE = "NQCE"  //Final POLY routing
 
+//There should be only one POLY ERS routing when initialized through Mobile.  Important for Final Signoff of NQCE and mark ERS xref to SOLD.
+export const POLY_FINAL_ERS_ROUTING = "NON WELD"
+
+                  //*************** CPJ SECTION *****************************/
+//CPJ Type Joints
+export const P1 = 'P1'   //P1 Non Nuclear
+export const P2 = 'P2'   //P2 Nuclear/Non Nuclear
+export const P3 = 'P3'   //P3 Brazed
+export const MECHANICAL = 'Mechanical'
+export const NAVS = 'NAVS'
+
+export const JFP2 = "JFP2"
+export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
 
 //P2 Joints currently contains one routing where SSP Work Activity PQS validation is needed.  FINAL NDT
 //13 P2 routings as defined in the CPJ Routings Table.  4 are optional, REFIT only occurs on sequence > 1
@@ -71,41 +112,3 @@ export const P2_WELDROOT_EVENT_CODE = "P2_WELD_ROOT_NOT_QUAL";
 export const P2_ROOTNDT_EVENT_CODE = "P2_ROOT_NDT_NOT_QUAL";
 export const P2_ROOT_UNSAT_CORRECTED_EVENT_CODE = "P2_ROOT_UNSAT_CORRECTED_NOT_QUAL";
 
-
-// export const CREDS_LOCAL = null;
-// export const CREDS_ERS = null;
-export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
-export const CREDS_ERS = { auth: { username: "EQACPJSign", password: "LDAP?test1" } };
-
-
-export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
-
-
-export const SERVERDOMAIN = window.location.hostname.split('.')[0]
-// const isDev = SERVERDOMAIN === 'localhost' || SERVERDOMAIN.indexOf('-dev') == (SERVERDOMAIN.length - 4)
-// const isStage = SERVERDOMAIN.indexOf('-stg') == (SERVERDOMAIN.length - 4);
-
-// export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
-// export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'        //STAGE
-// export const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'        //PROD
-const getServer = () => {
-
-  let serverURL = '';  //LOCAL Testing
-
-  if (SERVERDOMAIN.includes("-prd")) {  //PROD
-    serverURL = 'https://ebdtw-prd.ebnet.gdeb.com';
-  }
-  else if (SERVERDOMAIN.includes("-stg")) {   //STAGE
-    serverURL = 'https://ebdtw-stg.ebnet.gdeb.com'
-  }
-  else if (SERVERDOMAIN.includes("-dev")) {  //DEV
-    serverURL = 'https://ebdtw-dev.ebnet.gdeb.com'
-  }
-
-  return serverURL;
-}
-
-export const EBDT_BASE = getServer();
-
-
-export const BUILD_VERSION = "7.01 (Q2B3322021)";

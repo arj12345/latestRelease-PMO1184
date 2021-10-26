@@ -34,6 +34,7 @@ const SignContentManager = ({
   weldProcedures,
   oqeData,
   currentLayer,
+  ersRoutings,
   cpjSignatures,
   currentRouting,
   isJointButtWeld,
@@ -177,6 +178,7 @@ const SignContentManager = ({
         oqeData={oqeData}
         userInfo={userInfo}
         ebGatherAllData={ebGatherAllData}
+        ersRoutings={ersRoutings}
         cpjSignatures={cpjSignatures}
         xref={xref}
         xrefSequence={xrefSequence}

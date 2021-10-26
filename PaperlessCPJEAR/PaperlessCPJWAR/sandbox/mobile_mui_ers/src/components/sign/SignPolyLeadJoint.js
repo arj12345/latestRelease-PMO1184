@@ -1,10 +1,10 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT } from "../../Constants";
+import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE, POLY_FINAL_ERS_ROUTING} from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
-import { getDistinctList, convertRouting2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS } from "../helpers/cpjUtils";
+import getURLAndPayload from "../helpers/GetURLAndPayload";
 import PolyFinalSignoff from "./finalSignOffERS/POLY/PolyFinalSignoff";
-import getURLAndPayload from "../helpers/GetURLAndPayload"
-import { signProgressionCheck } from "./polySignValidations/basicErrorChecks";
+import { allowFinalPOLYSignoff, signProgressionCheck } from "./polySignValidations/basicErrorChecks";
 
 
 const displaySuccessfulResults = response => {
@@ -126,7 +126,8 @@ export default class SignPolyLeadJoint {
     leadTrade,
     workOrder,
     stopLightStatus,
-    bayDesignReqs
+    bayDesignReqs,
+    ersRoutings
   ) {
     // console.log(signOQEData);
 
@@ -166,6 +167,7 @@ export default class SignPolyLeadJoint {
     this.workOrder = workOrder
     this.stopLightStatus = stopLightStatus
     this.bayDesignReqs = bayDesignReqs
+    this.ersRoutings = ersRoutings
   }
 
   executeSign() {
@@ -174,12 +176,19 @@ export default class SignPolyLeadJoint {
       //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
       signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.cpjSignatures, this.errorMessages, this.warningMessages);
     }
-
+    
     if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
       this.setOpenOverride(true)
     }
     else {
-      this.executeSignValidated();
+      if(allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings)){
+        this.executeSignValidated();
+      }
+      else{
+        //Full Stop of Final Signoff for POLY and close the sign drawer since there is no point in progressing until the correct ERS routing is in place. No need to refresh.
+        notify(`To complete POLY signoff on ${this.routingType} exactly one ERS routing (${POLY_FINAL_ERS_ROUTING}) must exist in Desktop.`, ERROR);
+        this.openCloseSignDrawer();
+      }
     }
 
   }
@@ -219,24 +228,22 @@ export default class SignPolyLeadJoint {
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
-
+    
     axios
-      .post(url, JSON.stringify(payload), CREDS_LOCAL)
-      .then(
-        response => {
-
-          if (response.data.success) {
-
-            let currentRouting = response.data.data;
-            //After succesful CPJ Sign this is the next routing from state transition table
-            getOverallDataRecord(response.data.data, this.xrefId, this.allAdminUpdatePendingRecords).then(response => {
-
-              currentRouting = response;
-
-              if (currentRouting === "COMPLETE") { //POLY NQCE successful sign will go to COMPLETE, branch off to handle differently since it is final
-                const finalSignOff = new PolyFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile POLY Final Signoff", false, currentRouting);
-
-                finalSignOff.sign().then((response) => {
+    .post(url, JSON.stringify(payload), CREDS_LOCAL)
+    .then(
+      response => {
+        
+        if (response.data.success) {
+          let currentRouting = response.data.data;
+          //After succesful CPJ Sign this is the next routing from state transition table
+          getOverallDataRecord(response.data.data, this.xrefId, this.allAdminUpdatePendingRecords).then(response => {
+            currentRouting = response;
+            
+            if (currentRouting === "COMPLETE") { //POLY NQCE successful sign will go to COMPLETE, branch off to handle differently since it is final
+              const finalSignOff = new PolyFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile POLY Final Signoff", false, currentRouting);
+              
+              finalSignOff.sign().then((response) => {
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
                   notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);

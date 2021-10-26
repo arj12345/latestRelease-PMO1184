@@ -42,7 +42,6 @@ export default function POLYSequenceCard({
     ? allJSONData.ebGatherAllData.comments
     : [];
 
-    debugger
   // console.log("CPJ Comments");
   // console.log(allCPJComments);
 

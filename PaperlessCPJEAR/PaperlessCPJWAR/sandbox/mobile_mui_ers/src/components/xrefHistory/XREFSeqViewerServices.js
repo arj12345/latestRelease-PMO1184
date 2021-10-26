@@ -385,7 +385,6 @@ export default class XREFSeqViewerServices {
     return axios
       .get(url, CREDS_LOCAL)
       .then(response => {
-        // debugger
         setThicknessSummaryDataBySeq
           ? setThicknessSummaryDataBySeq(response.data.data)
           : null;

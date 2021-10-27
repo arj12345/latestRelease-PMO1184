@@ -33,18 +33,18 @@ export default function nqciChecks(signatures, signOQEData, errors, warnings) {
     let checkLastLayer = false
 
     signOQEData.map(oqeRecord => {
-        if (oqeRecord.id.name === "BACKING_BAR_INSTALLED" && (HDPE || V) && oqeRecord.value === "NO") {
+        if (oqeRecord.id.name === "BACKING_BAR_INSTALLED" && (HDPE || V) && oqeRecord.value !== "YES") {
             allowProgression = false;
             errors.current.push("Backing Bar Installed required when Layer Type is HDPE or V")
         }
-        else if (oqeRecord.id.name === "BACKING_BAR_INSTALLED" && Bead && oqeRecord.value === "NO") {
+        else if (oqeRecord.id.name === "BACKING_BAR_INSTALLED" && Bead && oqeRecord.value !== "YES") {
             checkLastLayer = true
         }
-        if (oqeRecord.id.name === "RIGID_BOARD_INSTALLED" && Bead && oqeRecord.value === "NO") {
+        if (oqeRecord.id.name === "RIGID_BOARD_INSTALLED" && Bead && oqeRecord.value !== "YES") {
             allowProgression = false;
             errors.current.push("Rigid Board Installed required when Layer Type is Bead")
         }
-        if (oqeRecord.id.name === "PANEL_SURVEILLANCE_PERFORMED" && Bead && oqeRecord.value === "NO") {
+        if (oqeRecord.id.name === "PANEL_SURVEILLANCE_PERFORMED" && Bead && oqeRecord.value !== "YES") {
             allowProgression = false;
             errors.current.push("Panel Surveillance Performed required when Layer Type is Bead")
         }

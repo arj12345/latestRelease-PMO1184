@@ -1,4 +1,4 @@
-import { POLY, POLY_PRE, NQCI, NQCE, POLY_FINAL_ERS_ROUTING} from "../../../Constants";
+import { POLY, POLY_PRE, NQCI, NQCE, POLY_FINAL_ERS_ROUTING } from "../../../Constants";
 import nqciChecks from "./NQCIChecks"
 
 // POLY PRE -> ADJACENT_HOTWORK_COMPLETE if N can not go forward
@@ -35,11 +35,12 @@ export const signProgressionCheck = (processType, routingType, signOQEData, sign
 };
 
 export const allowFinalPOLYSignoff = (processType, routingType, signType, ersRoutings) => {
-  let allowFinalSignoff = false;
+  let allowFinalSignoff = true;
 
-  if (signType === "S"&&processType === POLY && routingType===NQCE&&ersRoutings.length===1&&ersRoutings[0].operation===POLY_FINAL_ERS_ROUTING) {
-    allowFinalSignoff=true;
+  if (signType === "S" && processType === POLY && routingType === NQCE //Only check on NQCE for POLY
+    && (ersRoutings.length === 1 && ersRoutings[0].operation !== POLY_FINAL_ERS_ROUTING || ersRoutings.length > 1)) {  //Either one routing and not NON WELD or more than one ERS routing found
+    allowFinalSignoff = false;
   }
-  
+
   return allowFinalSignoff;
 };

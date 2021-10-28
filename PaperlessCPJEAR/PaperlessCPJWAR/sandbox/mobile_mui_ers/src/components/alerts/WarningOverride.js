@@ -11,6 +11,7 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { WARNING } from "./notifier"
+import { POLY, P2 } from "../../Constants"
 
 
 
@@ -66,14 +67,19 @@ function removeMessages(warningMessages, errorMessages) {
 
 
 
-export default function WarningOverride({ errorMessages, warningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint, setDisableButton }) {
+export default function WarningOverride({ errorMessages, warningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint, setDisableButton, processType, setOpenConfirmSign }) {
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
         setContinueWithErrors(true)
         removeMessages(warningMessages, errorMessages)
         setSuperuserStop(false)
-        joint.executeSignValidated()
+        if (processType === P2) {
+            joint.executeSignValidated()
+        }
+        else {
+            setOpenConfirmSign(true)
+        }
         setOpenOverride(false)
     }
 

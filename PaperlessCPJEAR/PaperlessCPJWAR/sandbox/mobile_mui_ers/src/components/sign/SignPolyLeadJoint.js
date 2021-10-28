@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE, POLY_FINAL_ERS_ROUTING} from "../../Constants";
+import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE, POLY_FINAL_ERS_ROUTING } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
@@ -116,6 +116,8 @@ export default class SignPolyLeadJoint {
     setSuperuserStop,
     openOverride,
     setOpenOverride,
+    openConfirmSign,
+    setOpenConfirmSign,
     continueWithErrors,
     setContinueWithErrors,
     signDetails,
@@ -155,6 +157,8 @@ export default class SignPolyLeadJoint {
     this.setSuperuserStop = setSuperuserStop
     this.openOverride = openOverride
     this.setOpenOverride = setOpenOverride
+    this.openConfirmSign = openConfirmSign
+    this.setOpenConfirmSign = setOpenConfirmSign
     this.continueWithErrors = continueWithErrors
     this.setContinueWithErrors = setContinueWithErrors
     this.signDetails = signDetails
@@ -177,14 +181,15 @@ export default class SignPolyLeadJoint {
       signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.cpjSignatures, this.errorMessages, this.warningMessages);
 
       //Final POLY Signoff check.  Make sure that exactly one ERS routing exists and it is the correct Operation name
-      allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings,  this.errorMessages, this.setSuperuserStop)
+      allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings, this.errorMessages, this.setSuperuserStop)
     }
-    
+
     if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
       this.setOpenOverride(true)
     }
     else {
-        this.executeSignValidated();
+      //this.executeSignValidated();
+      this.setOpenConfirmSign(true)
     }
 
   }
@@ -224,22 +229,22 @@ export default class SignPolyLeadJoint {
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
-    
+
     axios
-    .post(url, JSON.stringify(payload), CREDS_LOCAL)
-    .then(
-      response => {
-        
-        if (response.data.success) {
-          let currentRouting = response.data.data;
-          //After succesful CPJ Sign this is the next routing from state transition table
-          getOverallDataRecord(response.data.data, this.xrefId, this.allAdminUpdatePendingRecords).then(response => {
-            currentRouting = response;
-            
-            if (currentRouting === "COMPLETE") { //POLY NQCE successful sign will go to COMPLETE, branch off to handle differently since it is final
-              const finalSignOff = new PolyFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile POLY Final Signoff", false, currentRouting);
-              
-              finalSignOff.sign().then((response) => {
+      .post(url, JSON.stringify(payload), CREDS_LOCAL)
+      .then(
+        response => {
+
+          if (response.data.success) {
+            let currentRouting = response.data.data;
+            //After succesful CPJ Sign this is the next routing from state transition table
+            getOverallDataRecord(response.data.data, this.xrefId, this.allAdminUpdatePendingRecords).then(response => {
+              currentRouting = response;
+
+              if (currentRouting === "COMPLETE") { //POLY NQCE successful sign will go to COMPLETE, branch off to handle differently since it is final
+                const finalSignOff = new PolyFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile POLY Final Signoff", false, currentRouting);
+
+                finalSignOff.sign().then((response) => {
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
                   notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);

@@ -37,6 +37,7 @@ import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../helpers/cpjServices";
 import convertStringToNumber from "../helpers/ConvertStringToNumber"
 import validateTotalThickness from "./polySignValidations/ValidateTotalThickness";
+import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -178,6 +179,7 @@ export default function SignatureContentPolyLead({
   const errorMessages = React.useRef([])
   const warningMessages = React.useRef([])
   const [openOverride, setOpenOverride] = React.useState(false)
+  const [openConfirmSign, setOpenConfirmSign] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
@@ -189,7 +191,7 @@ export default function SignatureContentPolyLead({
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
   const [ndtProcedureOther, setNDTProcedureOther] = React.useState(false)
-  const parentOQEs = React.useRef(new Map()); 
+  const parentOQEs = React.useRef(new Map());
   //const parentOQEsValues = React.useRef(new Map());
   const [parentOQEsValues, setParentOQEsValues] = React.useState(new Map());
 
@@ -202,23 +204,25 @@ export default function SignatureContentPolyLead({
   }, []);
 
   const getOQEsWithAdditionalReqs = (oqes) => {
-    
+
     let map = new Map();
-    {oqes.map((oqe, index) => {
-      if(oqe.additionalRequirements){
-        let json = JSON.parse(oqe.additionalRequirements)
-        const oqeName = oqe.oqe
+    {
+      oqes.map((oqe, index) => {
+        if (oqe.additionalRequirements) {
+          let json = JSON.parse(oqe.additionalRequirements)
+          const oqeName = oqe.oqe
 
 
-        if(json.attributeGroups){ //If json contains attributeGroups, we know it is a parent OQE
-          if(json.defaultValue){
-            setParentOQEsValues(new Map(parentOQEsValues.set(oqeName, json.defaultValue)))
+          if (json.attributeGroups) { //If json contains attributeGroups, we know it is a parent OQE
+            if (json.defaultValue) {
+              setParentOQEsValues(new Map(parentOQEsValues.set(oqeName, json.defaultValue)))
+            }
+            parentOQEs.current.set(oqeName, json) // set JSON or attribute groups? to map with oqe name
           }
-          parentOQEs.current.set(oqeName, json) // set JSON or attribute groups? to map with oqe name
         }
       }
+      )
     }
-    )}
     //setParentOQEs(map);
     return Promise.resolve()
   }
@@ -315,7 +319,7 @@ export default function SignatureContentPolyLead({
 
         getOQEsWithAdditionalReqs(response.data.data).then(() => setCPJRequiredOQEs(response.data.data));
         //setCPJRequiredOQEs(response.data.data);
-        
+
       })
       .catch(function (error) {
         console.log(error);
@@ -392,44 +396,44 @@ export default function SignatureContentPolyLead({
     // }
   };
 
-const getOQESignForm = (infoCPJDetails) => {
+  const getOQESignForm = (infoCPJDetails) => {
     //If Kick is selected by user show only the kick OQEs
-   if (signatureType === "Kick") {
-    return (
-      <>
-        <Grid item xs={12}>
-          <Grid container item xs={12} spacing={1}>
-            {checkForKickReasonOther ? getKickReasonOtherComment() : null}
-            {cpjRequiredOQEs.map((oqe, index) =>
-              oqe.oqe.startsWith("KICKREASON") ? (
-                <Grid key={index} item xs={12}>
-                  {oqeFieldMap(oqe, index)}
-                </Grid>
-              ) : null
-            )}
-          </Grid>
-        </Grid>
-      </>
-    );
-  } //Regular Sign, do not show any Kick OQEs
-  else
-    return (
-      <>
-        <Grid item xs={12}>
-          <Grid container item xs={12} spacing={1}>
-            {getCommentField(signatureType)}
-            {cpjRequiredOQEs.map((oqe, index) =>
-              !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
-                (!hideOQEsList.includes(oqe.oqe)) ? (
+    if (signatureType === "Kick") {
+      return (
+        <>
+          <Grid item xs={12}>
+            <Grid container item xs={12} spacing={1}>
+              {checkForKickReasonOther ? getKickReasonOtherComment() : null}
+              {cpjRequiredOQEs.map((oqe, index) =>
+                oqe.oqe.startsWith("KICKREASON") ? (
                   <Grid key={index} item xs={12}>
                     {oqeFieldMap(oqe, index)}
                   </Grid>
                 ) : null
-            )}
+              )}
+            </Grid>
           </Grid>
-        </Grid>
-      </>
-    );
+        </>
+      );
+    } //Regular Sign, do not show any Kick OQEs
+    else
+      return (
+        <>
+          <Grid item xs={12}>
+            <Grid container item xs={12} spacing={1}>
+              {getCommentField(signatureType)}
+              {cpjRequiredOQEs.map((oqe, index) =>
+                !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+                  (!hideOQEsList.includes(oqe.oqe)) ? (
+                    <Grid key={index} item xs={12}>
+                      {oqeFieldMap(oqe, index)}
+                    </Grid>
+                  ) : null
+              )}
+            </Grid>
+          </Grid>
+        </>
+      );
   };
 
   const getCommentField = (signatureType) => {
@@ -587,56 +591,56 @@ const getOQESignForm = (infoCPJDetails) => {
   };
 
   const disableBasedOnAdditionalReqs = (oqe) => {
-    if(oqe.additionalRequirements){
+    if (oqe.additionalRequirements) {
       let json = JSON.parse(oqe.additionalRequirements)
       let parentOQEName = json.parentOQE
 
       console.log("MAPPPP")
       console.log(parentOQEs.current)
 
-      if(parentOQEName){
+      if (parentOQEName) {
         console.log("parentOQEName: " + parentOQEName)
         const parentJson = parentOQEs.current.get(parentOQEName)
 
         const attributeGroups = parentJson.attributeGroups
 
-      let i
-      let validValues
-        for(i of attributeGroups){
+        let i
+        let validValues
+        for (i of attributeGroups) {
           const childOQEs = i.childOQES
           console.log("CHILD OQES")
           console.log(i)
           console.log(childOQEs)
           let j
-          for(j of childOQEs){
-            if(j === oqe.oqe){
+          for (j of childOQEs) {
+            if (j === oqe.oqe) {
               validValues = i.values
             }
           }
         }
 
-      let k
-      for(k of validValues){
-        const value = parentOQEsValues.get(parentOQEName)
+        let k
+        for (k of validValues) {
+          const value = parentOQEsValues.get(parentOQEName)
 
-        console.log("valid value / value")
-        console.log(k + " / " + value)
+          console.log("valid value / value")
+          console.log(k + " / " + value)
 
-        if(k === value){
-          console.log("found a valid value")
-          // enable field
-          return false
+          if (k === value) {
+            console.log("found a valid value")
+            // enable field
+            return false
+          }
         }
-      }
-      // disable the field, no valid values
-      return true
+        // disable the field, no valid values
+        return true
       }
     }
     // keep field enabled, this oqe doesnt need to look at enable/disable logic since it has no additional requirements
     return false
   }
 
-  
+
 
   const oqeFieldMap = (oqeRecord, index) => {
     // console.log(oqeRecord);
@@ -933,6 +937,8 @@ const getOQESignForm = (infoCPJDetails) => {
       setSuperuserStop,
       openOverride,
       setOpenOverride,
+      openConfirmSign,
+      setOpenConfirmSign,
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
@@ -1052,6 +1058,8 @@ const getOQESignForm = (infoCPJDetails) => {
       setSuperuserStop,
       openOverride,
       setOpenOverride,
+      openConfirmSign,
+      setOpenConfirmSign,
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
@@ -1151,7 +1159,9 @@ const getOQESignForm = (infoCPJDetails) => {
 
       </Container>
 
-      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} />) : null}
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
+      {openConfirmSign ? (<ConfirmSignPopUp processType={processType} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} joint={joint} setDisableButton={setDisableButton} />) : null}
+
     </div>
   );
 }

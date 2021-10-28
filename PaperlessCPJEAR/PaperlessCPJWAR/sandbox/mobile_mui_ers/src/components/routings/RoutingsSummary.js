@@ -11,7 +11,8 @@ import {POLY} from "../../Constants";
 
 const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus }) => {
 
-  const title = `${processType} Mobile Routing Status`;
+  // const title = `${processType} Mobile Routing Status`;
+  const title = `Mobile Routing Status`;
 
   let stopLightIconColor = "gray";
 

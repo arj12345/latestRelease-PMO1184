@@ -38,6 +38,7 @@ import { postKafkaEvent } from "../helpers/cpjServices";
 import convertStringToNumber from "../helpers/ConvertStringToNumber"
 import validateTotalThickness from "./polySignValidations/ValidateTotalThickness";
 import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
+import { jsPDF } from 'jspdf';
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -191,9 +192,13 @@ export default function SignatureContentPolyLead({
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
   const [ndtProcedureOther, setNDTProcedureOther] = React.useState(false)
-  const parentOQEs = React.useRef(new Map());
+  const parentOQEsWithJSON = React.useRef(new Map());
   //const parentOQEsValues = React.useRef(new Map());
   const [parentOQEsValues, setParentOQEsValues] = React.useState(new Map());
+  const [defaultValues, setDefaultValues] = React.useState(new Map());
+  const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
+  const disabledFields = React.useRef([]);
+  //const defaultValues = React.useRef(new Map());
 
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
@@ -203,21 +208,57 @@ export default function SignatureContentPolyLead({
     }
   }, []);
 
+  React.useEffect(() => {
+    let i
+    if (cpjRequiredOQEs) {
+      for (i of cpjRequiredOQEs) {
+        if (disabledFields.current.includes(i.oqe)) {
+          console.log("WE HAVE A DISABLED FIELD" + i.oqe)
+          checkForDefault(i, true)
+        }
+        else {
+          checkForDefault(i, false)
+        }
+      }
+    }
+  }, [parentOQEsValues]);
+
+
   const getOQEsWithAdditionalReqs = (oqes) => {
 
-    let map = new Map();
     {
       oqes.map((oqe, index) => {
         if (oqe.additionalRequirements) {
           let json = JSON.parse(oqe.additionalRequirements)
           const oqeName = oqe.oqe
 
-
           if (json.attributeGroups) { //If json contains attributeGroups, we know it is a parent OQE
+            // We need to capture this parent oqe value right from the start, since some components like radio buttons
+            // are defaulted to "NO" we also need to see if any child oqe defaulting depends on that component
             if (json.defaultValue) {
               setParentOQEsValues(new Map(parentOQEsValues.set(oqeName, json.defaultValue)))
+              setDefaultValues(new Map(defaultValues.set(oqeName, json.defaultValue)))
+              let i
+              for (i of json.attributeGroups) {
+                if (i.action === "DEFAULT") {
+                  let j
+                  for (j of i.values) {
+                    if (json.defaultValue === j) {
+                      let k
+                      for (k of i.childOQES) {
+                        setDefaultValues(new Map(defaultValues.set(k, i.childDefault)))
+                      }
+                    }
+                  }
+                }
+              }
             }
-            parentOQEs.current.set(oqeName, json) // set JSON or attribute groups? to map with oqe name
+            parentOQEsWithJSON.current.set(oqeName, json) // set JSON or attribute groups? to map with oqe name
+          }
+          else {
+            if (json.defaultValue) { // if this is just a child default value, then set it
+              setDefaultValues(new Map(defaultValues.set(oqeName, json.defaultValue)))
+            }
           }
         }
       }
@@ -590,56 +631,157 @@ export default function SignatureContentPolyLead({
     return matchingOQEValue;
   };
 
+  const removeFieldFromArray = (array, value) => {
+    const index = array.indexOf(value);
+    if (index > -1) {
+      array.splice(index, 1);
+    }
+
+  }
+
   const disableBasedOnAdditionalReqs = (oqe) => {
     if (oqe.additionalRequirements) {
-      let json = JSON.parse(oqe.additionalRequirements)
-      let parentOQEName = json.parentOQE
+      const json = JSON.parse(oqe.additionalRequirements)
+      const parentOQEName = json.parentOQE
+      // const defaultValue = json.defaultValue
 
-      console.log("MAPPPP")
-      console.log(parentOQEs.current)
+      //console.log("MAPPPP")
+      //console.log(parentOQEsWithJSON.current)
 
       if (parentOQEName) {
-        console.log("parentOQEName: " + parentOQEName)
-        const parentJson = parentOQEs.current.get(parentOQEName)
+        //console.log("parentOQEName: " + parentOQEName)
+        const parentJson = parentOQEsWithJSON.current.get(parentOQEName)
 
-        const attributeGroups = parentJson.attributeGroups
+        const attributeGroups = parentJson.attributeGroups ? parentJson.attributeGroups : null
 
-        let i
-        let validValues
-        for (i of attributeGroups) {
-          const childOQEs = i.childOQES
-          console.log("CHILD OQES")
-          console.log(i)
-          console.log(childOQEs)
-          let j
-          for (j of childOQEs) {
-            if (j === oqe.oqe) {
-              validValues = i.values
+        if (attributeGroups) {
+          let enableFound = false
+          let i
+          let validValues
+          for (i of attributeGroups) {
+            const action = i.action
+
+            if (action === "ENABLE") {
+              enableFound = true
+              const childOQEs = i.childOQES
+              //console.log("CHILD OQES")
+              //console.log(i)
+              //console.log(childOQEs)
+              let j
+              for (j of childOQEs) {
+                if (j === oqe.oqe) {
+                  validValues = i.values
+                }
+              }
             }
           }
-        }
 
-        let k
-        for (k of validValues) {
-          const value = parentOQEsValues.get(parentOQEName)
+          if (enableFound === true) {
+            let k
+            for (k of validValues) {
+              const value = parentOQEsValues.get(parentOQEName)
 
-          console.log("valid value / value")
-          console.log(k + " / " + value)
+              //console.log("valid value / value")
+              //console.log(k + " / " + value)
 
-          if (k === value) {
-            console.log("found a valid value")
-            // enable field
+              if (k === value) {
+                //console.log("found a valid value")
+                // enable field
+                removeFieldFromArray(disabledFields.current, oqe.oqe)
+                return false
+              }
+            }
+            // disable the field, no valid values
+            // also return the field to default
+            disabledFields.current.push(oqe.oqe)
+            return true
+          }
+          else {//in this case the parent has attribute groups, but none of them are the enable/disable type
+            removeFieldFromArray(disabledFields.current, oqe.oqe)
             return false
           }
         }
-        // disable the field, no valid values
-        return true
       }
     }
     // keep field enabled, this oqe doesnt need to look at enable/disable logic since it has no additional requirements
+    removeFieldFromArray(disabledFields.current, oqe.oqe)
     return false
   }
 
+  const checkForDefault = (oqe, isDisabled) => {
+    if (isDisabled) {
+      if (oqe.additionalRequirements) {
+        const json = JSON.parse(oqe.additionalRequirements)
+        const defaultValue = json.defaultValue
+        setDefaultValues(new Map(defaultValues.set(oqe.oqe, defaultValue)))
+      }
+    }
+    else {
+      if (oqe.additionalRequirements) {
+        const json = JSON.parse(oqe.additionalRequirements)
+        const parentOQEName = json.parentOQE
+
+        if (parentOQEName) {
+          console.log("parentOQEName: " + parentOQEName)
+          console.log(parentOQEsDefaults)
+          if (parentOQEsDefaults.has(parentOQEName)) {
+            const parentJson = parentOQEsWithJSON.current.get(parentOQEName)
+
+            const attributeGroups = parentJson.attributeGroups ? parentJson.attributeGroups : null
+
+            if (attributeGroups) {
+
+              let i
+              for (i of attributeGroups) {
+                let validValues
+                const action = i.action
+                const childDefault = i.childDefault
+
+                if (action === "DEFAULT") {
+                  const childOQEs = i.childOQES
+                  console.log("CHILD OQES")
+                  console.log(i)
+                  console.log(childOQEs)
+                  let j
+                  for (j of childOQEs) {
+                    if (j === oqe.oqe) {
+                      validValues = i.values
+                    }
+                  }
+                }
+                if (validValues) {
+                  let k
+                  for (k of validValues) {
+                    const value = parentOQEsValues.get(parentOQEName)
+
+                    console.log("valid value / value")
+                    console.log(k + " / " + value)
+
+                    if (k === value) {
+                      console.log("found a valid value")
+                      console.log("child default is " + childDefault)
+                      console.log("BEFOREEE PARENTOQES")
+                      console.log(parentOQEsDefaults)
+                      // enable field
+                      setDefaultValues(new Map(defaultValues.set(oqe.oqe, childDefault)))
+                      //defaultValues.current.set(oqe.oqe, childDefault)
+                      const map = new Map(parentOQEsDefaults)
+                      map.delete(parentOQEName)
+                      console.log(map)
+                      setParentOQEsDefaults(new Map(map))
+                      //parentOQEsDefaults.delete(parentOQEName)
+                      console.log("AFTERRR PARENTOQES")
+                      console.log(parentOQEsDefaults)
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 
 
   const oqeFieldMap = (oqeRecord, index) => {
@@ -663,6 +805,14 @@ export default function SignatureContentPolyLead({
     let displayOQE = null;
 
     const disableBasedOnAdditionalReqsBoolean = disableBasedOnAdditionalReqs(oqeRecord)
+    //const defaultValue = checkForDefault(oqeRecord, disableBasedOnAdditionalReqsBoolean) //if disabled, default to value in child, if not disabled, check if it has defaults based on parent oqes
+
+    // if(defaultValue && !defaultValues.has(oqeRecord.oqe)){
+    //   setDefaultValues(new Map(defaultValues.set(oqeRecord.oqe, defaultValue)))
+    // }
+
+    console.log("OQE IS " + oqeRecord.oqe)
+    //console.log("DEFAULT IS " + defaultValue)
 
     let label
     if (oqeRecord.oqeRequired === "Y" && disableBasedOnAdditionalReqsBoolean === false) { // if the field is required and not disabled
@@ -713,8 +863,12 @@ export default function SignatureContentPolyLead({
           processType={processType}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
-          parentOQEs={parentOQEs}
+          parentOQEsWithJSON={parentOQEsWithJSON}
           disableComponent={disableBasedOnAdditionalReqsBoolean}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -735,8 +889,12 @@ export default function SignatureContentPolyLead({
           previousOQEValue={previousOQEValue}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
-          parentOQEs={parentOQEs}
+          parentOQEsWithJSON={parentOQEsWithJSON}
           disableComponent={disableBasedOnAdditionalReqsBoolean}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -749,9 +907,18 @@ export default function SignatureContentPolyLead({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
+          disableTextField={false}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           setNDTProcedureOther={setNDTProcedureOther}
           previousOQEValue={previousOQEValue}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -775,6 +942,7 @@ export default function SignatureContentPolyLead({
         />
       );
     }
+
 
     return displayOQE;
   };

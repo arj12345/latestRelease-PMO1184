@@ -66,8 +66,12 @@ export default function SignDropDownInput({
   infoCPJDetails,
   parentOQEsValues,
   setParentOQEsValues,
-  parentOQEs,
-  disableComponent
+  parentOQEsWithJSON,
+  disableComponent,
+  defaultValues,
+  setDefaultValues,
+  parentOQEsDefaults,
+  setParentOQEsDefaults
 }) {
   const classes = useStyles();
 
@@ -85,10 +89,30 @@ export default function SignDropDownInput({
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
 
+  // if(defaultValue){
+  //   setFieldValue(defaultValue)
+  // }
+
+  console.log(id)
+  console.log(fieldValue)
+  //console.log(defaultValue)
+
   React.useEffect(() => {
     //Check previousOQEValue for special case SHIP JOINT, if so show the FRAME OQE
     previousOQEValue === P2_FIT_SHIP_WELD_OQE && setHideSpecialOQECases([""])
+
   }, []);
+
+  React.useEffect(() => {
+    if(defaultValues.has(id)){
+      setFieldValue(defaultValues.get(id))
+
+      const map = new Map(defaultValues)
+      map.delete(id)
+      setDefaultValues(new Map(map))
+
+    }
+  }, [defaultValues.size]);
 
   const openSmartMenuListItems = () => {
     setAnchorEl(document.getElementById(id))
@@ -116,13 +140,15 @@ export default function SignDropDownInput({
     //Set the actual value for this OQE
     setFieldValue(selectedValueFromList)
 
-    if(parentOQEs){
-      if(parentOQEs.current.size>0){
-        const keys = parentOQEs.current.keys()
+    if(parentOQEsWithJSON){
+      if(parentOQEsWithJSON.current.size>0){
+        const keys = parentOQEsWithJSON.current.keys()
         let i
         for(i of keys){
           if(i === id){ //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
+            console.log("SETTING TEXTFIELD VALUE")
             setParentOQEsValues(new Map(parentOQEsValues.set(id, selectedValueFromList)))
+            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, selectedValueFromList)))
           }
         }
       }

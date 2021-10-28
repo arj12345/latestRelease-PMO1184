@@ -34,13 +34,15 @@ export const signProgressionCheck = (processType, routingType, signOQEData, sign
   return allowProgression;
 };
 
-export const allowFinalPOLYSignoff = (processType, routingType, signType, ersRoutings) => {
+export const allowFinalPOLYSignoff = (processType, routingType, signType, ersRoutings, errorMessages, setSuperuserStop) => {
   let allowFinalSignoff = true;
 
   if (signType === "S" && processType === POLY && routingType === NQCE //Only check on NQCE for POLY
-    && (ersRoutings.length === 1 && ersRoutings[0].operation !== POLY_FINAL_ERS_ROUTING || ersRoutings.length > 1)) {  //Either one routing and not NON WELD or more than one ERS routing found
+  && (ersRoutings.length === 1 && ersRoutings[0].operation !== POLY_FINAL_ERS_ROUTING || ersRoutings.length > 1)) {  //Either one routing and not NON WELD or more than one ERS routing found
     allowFinalSignoff = false;
+    errorMessages.current.push(`To complete POLY signoff on ${routingType} exactly one ERS routing (${POLY_FINAL_ERS_ROUTING}) must exist in Desktop.`);
+    setSuperuserStop(true);
   }
-
+  
   return allowFinalSignoff;
 };

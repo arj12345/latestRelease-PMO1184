@@ -175,20 +175,16 @@ export default class SignPolyLeadJoint {
     if (this.action === "S") {
       //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
       signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.cpjSignatures, this.errorMessages, this.warningMessages);
+
+      //Final POLY Signoff check.  Make sure that exactly one ERS routing exists and it is the correct Operation name
+      allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings,  this.errorMessages, this.setSuperuserStop)
     }
     
     if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
       this.setOpenOverride(true)
     }
     else {
-      if(allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings)){
         this.executeSignValidated();
-      }
-      else{
-        //Full Stop of Final Signoff for POLY and close the sign drawer since there is no point in progressing until the correct ERS routing is in place. No need to refresh.
-        notify(`To complete POLY signoff on ${this.routingType} exactly one ERS routing (${POLY_FINAL_ERS_ROUTING}) must exist in Desktop.`, ERROR);
-        this.openCloseSignDrawer();
-      }
     }
 
   }

@@ -250,7 +250,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 		// routings summary records should not be created until the user Initializes the
 		// JOINT gain in the UI.
 		if (!cutChitRouting.equals("NOT ISSUED")) {
-			initRoutingSummary(xrefId, xrefSeq, nextSequenceI, cutChitRouting, prevsListForRoutingsSummaryCheck);
+			initRoutingSummary(xrefId, xrefSeq, processType, nextSequenceI, cutChitRouting, prevsListForRoutingsSummaryCheck);
 		}
 
 		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O");
@@ -465,7 +465,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 	}
 
-	public void initRoutingSummary(String xrefId, String xrefSeq, Integer nextSequenceI, String cutChitRouting,
+	public void initRoutingSummary(String xrefId, String xrefSeq, String processType, Integer nextSequenceI, String cutChitRouting,
 			List<String> prevsListForRoutingsSummaryCheck) {
 		
 		System.out.println("\n\n\t *** Cut Chit Init Routings Summary Records Start.");
@@ -490,7 +490,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 			// Joint during initialization.
 			Query query = em.createQuery(ROUTINGS_QUERY);
 
-			query.setParameter("arg1", "P2"); // We only want to get the routings for this type of joint.
+			query.setParameter("arg1", processType); // We only want to get the routings for this type of joint.
 												// e.g.
 			List<Routing> routingTypes = query.getResultList();
 
@@ -513,7 +513,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 				// Set the PK data for this record
 				recordPK.setXrefId(xrefId);
 				recordPK.setXrefSeq(paddedNextSequence);
-				recordPK.setProcessType("P2");
+				recordPK.setProcessType(processType);
 				recordPK.setRoutingType(routing); // Very important part that sets all the
 													// available
 													// routing types for this type of joint

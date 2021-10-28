@@ -14,7 +14,9 @@ import { WARNING } from "./notifier"
 import { P2, POLY } from "../../Constants"
 
 function getPolyConfirmationMessage() {
-    return <Typography variant="body1">Message</Typography>
+    return <Typography variant="body1">
+        <p>The person designated to sign for an action verifies, based on personal observations or certified records, and certifies by his signature that the action has been performed in accordance with the specified requirements.</p>
+    </Typography>
 }
 
 function getProcessConfirmationMessage(processType) {

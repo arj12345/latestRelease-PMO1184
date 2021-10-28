@@ -188,8 +188,12 @@ export default class SignPolyLeadJoint {
       this.setOpenOverride(true)
     }
     else {
-      //this.executeSignValidated();
-      this.setOpenConfirmSign(true)
+      if (this.action === "S") {
+        this.setOpenConfirmSign(true)
+      }
+      else {
+        this.executeSignValidated();
+      }
     }
 
   }

@@ -146,7 +146,6 @@ export default function SignDropDownInput({
         let i
         for(i of keys){
           if(i === id){ //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
-            console.log("SETTING TEXTFIELD VALUE")
             setParentOQEsValues(new Map(parentOQEsValues.set(id, selectedValueFromList)))
             setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, selectedValueFromList)))
           }

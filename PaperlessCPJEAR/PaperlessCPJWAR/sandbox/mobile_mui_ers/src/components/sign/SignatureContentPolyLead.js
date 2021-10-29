@@ -16,7 +16,7 @@ import SignatureRadioButtons from "./SignatureRadioButtons";
 import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
 import SignPolyLeadJoint from "./SignPolyLeadJoint";
 import SignDropDownInput from "./SignDropDownInput";
-import SignFillers from "./SignFillers";
+import SignTextField from "./SignTextField";
 import Radio from "@material-ui/core/Radio";
 import RadioGroup from "@material-ui/core/RadioGroup";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
@@ -213,7 +213,7 @@ export default function SignatureContentPolyLead({
     if (cpjRequiredOQEs) {
       for (i of cpjRequiredOQEs) {
         if (disabledFields.current.includes(i.oqe)) {
-          console.log("WE HAVE A DISABLED FIELD" + i.oqe)
+          //console.log("WE HAVE A DISABLED FIELD" + i.oqe)
           checkForDefault(i, true)
         }
         else {
@@ -722,8 +722,8 @@ export default function SignatureContentPolyLead({
         const parentOQEName = json.parentOQE
 
         if (parentOQEName) {
-          console.log("parentOQEName: " + parentOQEName)
-          console.log(parentOQEsDefaults)
+          //console.log("parentOQEName: " + parentOQEName)
+          //console.log(parentOQEsDefaults)
           if (parentOQEsDefaults.has(parentOQEName)) {
             const parentJson = parentOQEsWithJSON.current.get(parentOQEName)
 
@@ -739,9 +739,9 @@ export default function SignatureContentPolyLead({
 
                 if (action === "DEFAULT") {
                   const childOQEs = i.childOQES
-                  console.log("CHILD OQES")
-                  console.log(i)
-                  console.log(childOQEs)
+                  //console.log("CHILD OQES")
+                  //console.log(i)
+                  //console.log(childOQEs)
                   let j
                   for (j of childOQEs) {
                     if (j === oqe.oqe) {
@@ -754,24 +754,24 @@ export default function SignatureContentPolyLead({
                   for (k of validValues) {
                     const value = parentOQEsValues.get(parentOQEName)
 
-                    console.log("valid value / value")
-                    console.log(k + " / " + value)
+                    //console.log("valid value / value")
+                    //console.log(k + " / " + value)
 
                     if (k === value) {
-                      console.log("found a valid value")
-                      console.log("child default is " + childDefault)
-                      console.log("BEFOREEE PARENTOQES")
-                      console.log(parentOQEsDefaults)
+                      //console.log("found a valid value")
+                      //console.log("child default is " + childDefault)
+                      //console.log("BEFOREEE PARENTOQES")
+                      //console.log(parentOQEsDefaults)
                       // enable field
                       setDefaultValues(new Map(defaultValues.set(oqe.oqe, childDefault)))
                       //defaultValues.current.set(oqe.oqe, childDefault)
                       const map = new Map(parentOQEsDefaults)
                       map.delete(parentOQEName)
-                      console.log(map)
+                      //console.log(map)
                       setParentOQEsDefaults(new Map(map))
                       //parentOQEsDefaults.delete(parentOQEName)
-                      console.log("AFTERRR PARENTOQES")
-                      console.log(parentOQEsDefaults)
+                      //console.log("AFTERRR PARENTOQES")
+                      //console.log(parentOQEsDefaults)
                     }
                   }
                 }
@@ -805,14 +805,6 @@ export default function SignatureContentPolyLead({
     let displayOQE = null;
 
     const disableBasedOnAdditionalReqsBoolean = disableBasedOnAdditionalReqs(oqeRecord)
-    //const defaultValue = checkForDefault(oqeRecord, disableBasedOnAdditionalReqsBoolean) //if disabled, default to value in child, if not disabled, check if it has defaults based on parent oqes
-
-    // if(defaultValue && !defaultValues.has(oqeRecord.oqe)){
-    //   setDefaultValues(new Map(defaultValues.set(oqeRecord.oqe, defaultValue)))
-    // }
-
-    console.log("OQE IS " + oqeRecord.oqe)
-    //console.log("DEFAULT IS " + defaultValue)
 
     let label
     if (oqeRecord.oqeRequired === "Y" && disableBasedOnAdditionalReqsBoolean === false) { // if the field is required and not disabled
@@ -833,20 +825,23 @@ export default function SignatureContentPolyLead({
 
     if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
-        <TextField
-          key={index}
-          type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
-          multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
-          rows={label.length > 42 && 2}
-          error={disableBasedOnAdditionalReqsBoolean ? false : requiredTextFieldRed}
-          inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
-          margin="dense"
+        <SignTextField
           id={oqeRecord.oqe}
           label={label}
-          defaultValue={correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
-          fullWidth
-          variant="outlined"
-          disabled={disableBasedOnAdditionalReqsBoolean}
+          oqeMaxSize={oqeRecord.maxLength}
+          correctiveSign={correctiveSign}
+          oqeRecordValue={oqeRecord.value}
+          specialDisplayType={specialDisplayType}
+          defaultTodaysDate={defaultTodaysDate}
+          requiredTextFieldRed={requiredTextFieldRed}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {

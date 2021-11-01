@@ -19,22 +19,8 @@ const displayErrors = error => {
 export default class XREFSeqViewerServices {
   constructor(
     xrefId
-    // currentXrefSeq,
-    // processType,
-    // hull,
-    // jointNumber,
-    // userInfo,
-    // handleSubmit,
-    // info
   ) {
     this.xrefId = xrefId;
-    // this.currentXrefSeq = currentXrefSeq;
-    // this.processType = processType;
-    // this.hull = hull;
-    // this.jointNumber = jointNumber;
-    // this.userID = userInfo ? userInfo.surname.toUpperCase() : null;
-    // this.handleSubmit = handleSubmit;
-    // this.info = info;
   }
 
   showResults(response) {
@@ -381,6 +367,26 @@ export default class XREFSeqViewerServices {
       .then(response => {
         setStopLightStatus
           ? setStopLightStatus(response.data.data)
+          : null;
+        displaySuccessfulResults(response);
+      })
+      .catch(error => {
+        console.log(error);
+      });
+  }
+
+
+  getThicknessSummaryBySequence(sequenceI, setThicknessSummaryDataBySeq) {
+    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+    const updatedSequence =
+      sequenceI < 10 ? `0${sequenceI.toString()}` : sequenceI.toString();
+
+    const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getThicknessSummary/${this.xrefId}/${updatedSequence}`;
+    return axios
+      .get(url, CREDS_LOCAL)
+      .then(response => {
+        setThicknessSummaryDataBySeq
+          ? setThicknessSummaryDataBySeq(response.data.data)
           : null;
         displaySuccessfulResults(response);
       })

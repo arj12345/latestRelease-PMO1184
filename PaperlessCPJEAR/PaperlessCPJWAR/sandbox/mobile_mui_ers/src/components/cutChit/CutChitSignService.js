@@ -1,9 +1,9 @@
 import axios from "axios";
+import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, INITIAL_CPJ_ROUTING, MOBILE_ERS_BASE, P2, POLY, POLY_PRE, P2_REFIT } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, CREDS_LOCAL, CREDS_ERS, POLY} from "../../Constants";
-import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
 import { convertRouting2ERS } from "../helpers/cpjUtils";
-import getURLAndPayload from "../helpers/GetURLAndPayload"
+import getURLAndPayload from "../helpers/GetURLAndPayload";
+import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -409,7 +409,6 @@ export default class CutChitSignService {
   //Step 4
   statusNextJob_DXCS(xref, sequence, routingFromCC) {
 
-
     //Since for CC we actually need to set the cpj status and nextJob on the next Sequence number we increment the INT form.
     const nextSequence = parseInt(sequence) + 1;
 
@@ -419,10 +418,24 @@ export default class CutChitSignService {
         ? `0${nextSequence.toString()}`
         : nextSequence.toString();
 
-    //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to REFIT else set it to routingFromCC.
-    const refitOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? "REFIT" : routingFromCC;
+    let notIssuedRouting = ""; 
 
-    const urlAndPayload = getURLAndPayload(this.processType, xref, updatedSequence, convertRouting2ERS(routingFromCC), convertRouting2ERS(refitOrNewRouting))
+    switch (this.processType) {
+      case P2:
+      debugger
+      notIssuedRouting = P2_REFIT;
+      break;
+      case POLY:
+      debugger
+      notIssuedRouting = POLY_PRE;
+        break;
+    }
+    
+
+    //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to REFIT else set it to routingFromCC.
+    const notIssuedOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? notIssuedRouting : routingFromCC;
+
+    const urlAndPayload = getURLAndPayload(this.processType, xref, updatedSequence, convertRouting2ERS(routingFromCC), convertRouting2ERS(notIssuedOrNewRouting))
     const url = urlAndPayload.url;
     const payload = urlAndPayload.payload
 
@@ -434,7 +447,7 @@ export default class CutChitSignService {
           notify(response.data.status.description, SUCCESS, 100000);
           this.handleClose();
           this.handleSubmit(this.xref);
-          signSuccessResultsCPJFormatted("Final CPJ CC Step to set cpj status and nextJob", response);
+          signSuccessResultsCPJFormatted("Final CC Step to set cpj status and nextJob", response);
           this.setLoadingAction(false);
 
           //this.getKafkaCode()

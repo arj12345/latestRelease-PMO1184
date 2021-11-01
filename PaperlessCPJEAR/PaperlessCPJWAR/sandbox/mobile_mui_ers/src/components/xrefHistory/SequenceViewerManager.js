@@ -13,6 +13,7 @@ const SequenceViewerManager = ({
     routingsSummaryBySeq,
     extraDetailsInformation,
     bayDesignDataBySeq,
+    thicknessSummaryDataBySeq,
     stopLightStatusBySeq,
     weldProcedures,
     showOQEs
@@ -37,6 +38,7 @@ const SequenceViewerManager = ({
             routingsSummaryBySeq={routingsSummaryBySeq}
             extraDetailsInformation={extraDetailsInformation}
             bayDesignDataBySeq={bayDesignDataBySeq}
+            thicknessSummaryDataBySeq={thicknessSummaryDataBySeq}
             stopLightStatusBySeq={stopLightStatusBySeq}
             showOQEs={showOQEs}
         />

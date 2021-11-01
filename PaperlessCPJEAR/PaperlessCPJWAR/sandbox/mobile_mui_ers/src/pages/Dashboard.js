@@ -136,6 +136,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             currentRouting={propsData.currentRouting}
             currentLayer={propsData.currentLayer}
             processType={propsData.processType}
+            info={propsData.Info}
           />
           {!propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails && propsData.bayDesignReqs ? (
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
@@ -246,6 +247,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   openCloseSignDrawer={openCloseSignDrawer}
                   currentLayer={propsData.currentLayer}
                   currentRouting={propsData.currentRouting}
+                  ersRoutings={propsData.routings}
                   cpjSignatures={propsData.cpjSignatures}
                   isJointButtWeld={propsData.isJointButtWeld}
                   isCPJSuperUser={propsData.isCPJSuperUser}

@@ -16,8 +16,12 @@ export default function SignatureRadioButtons({
   processType,
   parentOQEsValues,
   setParentOQEsValues,
-  parentOQEs,
-  disableComponent
+  parentOQEsWithJSON,
+  disableComponent,
+  defaultValues,
+  setDefaultValues,
+  parentOQEsDefaults,
+  setParentOQEsDefaults
 }) {
   //Initial show/hide state for this OQE.  Default should always be to hide.  However if this is part of 
   //  Admin Update then we could already have a previousOQE value in which case we would want to show this value.
@@ -25,6 +29,17 @@ export default function SignatureRadioButtons({
   const radioSelectionInitialState = (previousOQEValue && previousOQEValue.trim().length > 0) ? previousOQEValue : "NO";
 
   const [radioSelectionValue, setRadioSelectionValue] = React.useState(radioSelectionInitialState);
+
+  React.useEffect(() => {
+    if(defaultValues.has(id)){
+      setRadioSelectionValue(defaultValues.get(id))
+
+      const map = new Map(defaultValues)
+      map.delete(id)
+      setDefaultValues(new Map(map))
+
+    }
+  }, [defaultValues.size]);
 
   const updatedTitle = (required === "Y") ? title + " *" : title;
 
@@ -54,13 +69,14 @@ export default function SignatureRadioButtons({
 
     setRadioSelectionValue(value);
 
-    if(parentOQEs){
-      if(parentOQEs.current.size>0){
-        const keys = parentOQEs.current.keys()
+    if(parentOQEsWithJSON){
+      if(parentOQEsWithJSON.current.size>0){
+        const keys = parentOQEsWithJSON.current.keys()
         let i
         for(i of keys){
           if(i === id){ //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
             setParentOQEsValues(new Map(parentOQEsValues.set(id, value)))
+            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)))
           }
         }
       }

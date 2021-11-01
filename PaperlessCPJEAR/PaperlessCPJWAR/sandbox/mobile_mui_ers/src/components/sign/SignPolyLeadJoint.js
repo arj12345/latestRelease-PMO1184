@@ -1,10 +1,10 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT } from "../../Constants";
+import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE, POLY_FINAL_ERS_ROUTING } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
-import { getDistinctList, convertRouting2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS } from "../helpers/cpjUtils";
+import getURLAndPayload from "../helpers/GetURLAndPayload";
 import PolyFinalSignoff from "./finalSignOffERS/POLY/PolyFinalSignoff";
-import getURLAndPayload from "../helpers/GetURLAndPayload"
-import { signProgressionCheck } from "./polySignValidations/basicErrorChecks";
+import { allowFinalPOLYSignoff, signProgressionCheck } from "./polySignValidations/basicErrorChecks";
 
 
 const displaySuccessfulResults = response => {
@@ -116,6 +116,8 @@ export default class SignPolyLeadJoint {
     setSuperuserStop,
     openOverride,
     setOpenOverride,
+    openConfirmSign,
+    setOpenConfirmSign,
     continueWithErrors,
     setContinueWithErrors,
     signDetails,
@@ -126,7 +128,8 @@ export default class SignPolyLeadJoint {
     leadTrade,
     workOrder,
     stopLightStatus,
-    bayDesignReqs
+    bayDesignReqs,
+    ersRoutings
   ) {
     // console.log(signOQEData);
 
@@ -154,6 +157,8 @@ export default class SignPolyLeadJoint {
     this.setSuperuserStop = setSuperuserStop
     this.openOverride = openOverride
     this.setOpenOverride = setOpenOverride
+    this.openConfirmSign = openConfirmSign
+    this.setOpenConfirmSign = setOpenConfirmSign
     this.continueWithErrors = continueWithErrors
     this.setContinueWithErrors = setContinueWithErrors
     this.signDetails = signDetails
@@ -166,6 +171,7 @@ export default class SignPolyLeadJoint {
     this.workOrder = workOrder
     this.stopLightStatus = stopLightStatus
     this.bayDesignReqs = bayDesignReqs
+    this.ersRoutings = ersRoutings
   }
 
   executeSign() {
@@ -173,13 +179,21 @@ export default class SignPolyLeadJoint {
     if (this.action === "S") {
       //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
       signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.cpjSignatures, this.errorMessages, this.warningMessages);
+
+      //Final POLY Signoff check.  Make sure that exactly one ERS routing exists and it is the correct Operation name
+      allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings, this.errorMessages, this.setSuperuserStop)
     }
 
     if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
       this.setOpenOverride(true)
     }
     else {
-      this.executeSignValidated();
+      if (this.action === "S") {
+        this.setOpenConfirmSign(true)
+      }
+      else {
+        this.executeSignValidated();
+      }
     }
 
   }
@@ -226,11 +240,9 @@ export default class SignPolyLeadJoint {
         response => {
 
           if (response.data.success) {
-
             let currentRouting = response.data.data;
             //After succesful CPJ Sign this is the next routing from state transition table
             getOverallDataRecord(response.data.data, this.xrefId, this.allAdminUpdatePendingRecords).then(response => {
-
               currentRouting = response;
 
               if (currentRouting === "COMPLETE") { //POLY NQCE successful sign will go to COMPLETE, branch off to handle differently since it is final

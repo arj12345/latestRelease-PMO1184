@@ -16,7 +16,7 @@ import SignatureRadioButtons from "./SignatureRadioButtons";
 import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
 import SignPolyLeadJoint from "./SignPolyLeadJoint";
 import SignDropDownInput from "./SignDropDownInput";
-import SignFillers from "./SignFillers";
+import SignTextField from "./SignTextField";
 import Radio from "@material-ui/core/Radio";
 import RadioGroup from "@material-ui/core/RadioGroup";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
@@ -37,6 +37,8 @@ import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../helpers/cpjServices";
 import convertStringToNumber from "../helpers/ConvertStringToNumber"
 import validateTotalThickness from "./polySignValidations/ValidateTotalThickness";
+import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
+import { jsPDF } from 'jspdf';
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -138,6 +140,7 @@ const useStyles = makeStyles(theme => ({
 export default function SignatureContentPolyLead({
   userInfo,
   ebGatherAllData,
+  ersRoutings,
   cpjSignatures,
   xref,
   xrefSequence,
@@ -177,6 +180,7 @@ export default function SignatureContentPolyLead({
   const errorMessages = React.useRef([])
   const warningMessages = React.useRef([])
   const [openOverride, setOpenOverride] = React.useState(false)
+  const [openConfirmSign, setOpenConfirmSign] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
@@ -188,9 +192,13 @@ export default function SignatureContentPolyLead({
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
   const [ndtProcedureOther, setNDTProcedureOther] = React.useState(false)
-  const parentOQEs = React.useRef(new Map()); 
+  const parentOQEsWithJSON = React.useRef(new Map());
   //const parentOQEsValues = React.useRef(new Map());
   const [parentOQEsValues, setParentOQEsValues] = React.useState(new Map());
+  const [defaultValues, setDefaultValues] = React.useState(new Map());
+  const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
+  const disabledFields = React.useRef([]);
+  //const defaultValues = React.useRef(new Map());
 
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
@@ -200,24 +208,62 @@ export default function SignatureContentPolyLead({
     }
   }, []);
 
-  const getOQEsWithAdditionalReqs = (oqes) => {
-    
-    let map = new Map();
-    {oqes.map((oqe, index) => {
-      if(oqe.additionalRequirements){
-        let json = JSON.parse(oqe.additionalRequirements)
-        const oqeName = oqe.oqe
-
-
-        if(json.attributeGroups){ //If json contains attributeGroups, we know it is a parent OQE
-          if(json.defaultValue){
-            setParentOQEsValues(new Map(parentOQEsValues.set(oqeName, json.defaultValue)))
-          }
-          parentOQEs.current.set(oqeName, json) // set JSON or attribute groups? to map with oqe name
+  React.useEffect(() => {
+    let i
+    if (cpjRequiredOQEs) {
+      for (i of cpjRequiredOQEs) {
+        if (disabledFields.current.includes(i.oqe)) {
+          //console.log("WE HAVE A DISABLED FIELD" + i.oqe)
+          checkForDefault(i, true)
+        }
+        else {
+          checkForDefault(i, false)
         }
       }
     }
-    )}
+  }, [parentOQEsValues]);
+
+
+  const getOQEsWithAdditionalReqs = (oqes) => {
+
+    {
+      oqes.map((oqe, index) => {
+        if (oqe.additionalRequirements) {
+          let json = JSON.parse(oqe.additionalRequirements)
+          const oqeName = oqe.oqe
+
+          if (json.attributeGroups) { //If json contains attributeGroups, we know it is a parent OQE
+            // We need to capture this parent oqe value right from the start, since some components like radio buttons
+            // are defaulted to "NO" we also need to see if any child oqe defaulting depends on that component
+            if (json.defaultValue) {
+              setParentOQEsValues(new Map(parentOQEsValues.set(oqeName, json.defaultValue)))
+              setDefaultValues(new Map(defaultValues.set(oqeName, json.defaultValue)))
+              let i
+              for (i of json.attributeGroups) {
+                if (i.action === "DEFAULT") {
+                  let j
+                  for (j of i.values) {
+                    if (json.defaultValue === j) {
+                      let k
+                      for (k of i.childOQES) {
+                        setDefaultValues(new Map(defaultValues.set(k, i.childDefault)))
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            parentOQEsWithJSON.current.set(oqeName, json) // set JSON or attribute groups? to map with oqe name
+          }
+          else {
+            if (json.defaultValue) { // if this is just a child default value, then set it
+              setDefaultValues(new Map(defaultValues.set(oqeName, json.defaultValue)))
+            }
+          }
+        }
+      }
+      )
+    }
     //setParentOQEs(map);
     return Promise.resolve()
   }
@@ -314,7 +360,7 @@ export default function SignatureContentPolyLead({
 
         getOQEsWithAdditionalReqs(response.data.data).then(() => setCPJRequiredOQEs(response.data.data));
         //setCPJRequiredOQEs(response.data.data);
-        
+
       })
       .catch(function (error) {
         console.log(error);
@@ -391,44 +437,44 @@ export default function SignatureContentPolyLead({
     // }
   };
 
-const getOQESignForm = (infoCPJDetails) => {
+  const getOQESignForm = (infoCPJDetails) => {
     //If Kick is selected by user show only the kick OQEs
-   if (signatureType === "Kick") {
-    return (
-      <>
-        <Grid item xs={12}>
-          <Grid container item xs={12} spacing={1}>
-            {checkForKickReasonOther ? getKickReasonOtherComment() : null}
-            {cpjRequiredOQEs.map((oqe, index) =>
-              oqe.oqe.startsWith("KICKREASON") ? (
-                <Grid key={index} item xs={12}>
-                  {oqeFieldMap(oqe, index)}
-                </Grid>
-              ) : null
-            )}
-          </Grid>
-        </Grid>
-      </>
-    );
-  } //Regular Sign, do not show any Kick OQEs
-  else
-    return (
-      <>
-        <Grid item xs={12}>
-          <Grid container item xs={12} spacing={1}>
-            {getCommentField(signatureType)}
-            {cpjRequiredOQEs.map((oqe, index) =>
-              !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
-                (!hideOQEsList.includes(oqe.oqe)) ? (
+    if (signatureType === "Kick") {
+      return (
+        <>
+          <Grid item xs={12}>
+            <Grid container item xs={12} spacing={1}>
+              {checkForKickReasonOther ? getKickReasonOtherComment() : null}
+              {cpjRequiredOQEs.map((oqe, index) =>
+                oqe.oqe.startsWith("KICKREASON") ? (
                   <Grid key={index} item xs={12}>
                     {oqeFieldMap(oqe, index)}
                   </Grid>
                 ) : null
-            )}
+              )}
+            </Grid>
           </Grid>
-        </Grid>
-      </>
-    );
+        </>
+      );
+    } //Regular Sign, do not show any Kick OQEs
+    else
+      return (
+        <>
+          <Grid item xs={12}>
+            <Grid container item xs={12} spacing={1}>
+              {getCommentField(signatureType)}
+              {cpjRequiredOQEs.map((oqe, index) =>
+                !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+                  (!hideOQEsList.includes(oqe.oqe)) ? (
+                    <Grid key={index} item xs={12}>
+                      {oqeFieldMap(oqe, index)}
+                    </Grid>
+                  ) : null
+              )}
+            </Grid>
+          </Grid>
+        </>
+      );
   };
 
   const getCommentField = (signatureType) => {
@@ -585,57 +631,158 @@ const getOQESignForm = (infoCPJDetails) => {
     return matchingOQEValue;
   };
 
+  const removeFieldFromArray = (array, value) => {
+    const index = array.indexOf(value);
+    if (index > -1) {
+      array.splice(index, 1);
+    }
+
+  }
+
   const disableBasedOnAdditionalReqs = (oqe) => {
-    if(oqe.additionalRequirements){
-      let json = JSON.parse(oqe.additionalRequirements)
-      let parentOQEName = json.parentOQE
+    if (oqe.additionalRequirements) {
+      const json = JSON.parse(oqe.additionalRequirements)
+      const parentOQEName = json.parentOQE
+      // const defaultValue = json.defaultValue
 
-      console.log("MAPPPP")
-      console.log(parentOQEs.current)
+      //console.log("MAPPPP")
+      //console.log(parentOQEsWithJSON.current)
 
-      if(parentOQEName){
-        console.log("parentOQEName: " + parentOQEName)
-        const parentJson = parentOQEs.current.get(parentOQEName)
+      if (parentOQEName) {
+        //console.log("parentOQEName: " + parentOQEName)
+        const parentJson = parentOQEsWithJSON.current.get(parentOQEName)
 
-        const attributeGroups = parentJson.attributeGroups
+        const attributeGroups = parentJson.attributeGroups ? parentJson.attributeGroups : null
 
-      let i
-      let validValues
-        for(i of attributeGroups){
-          const childOQEs = i.childOQES
-          console.log("CHILD OQES")
-          console.log(i)
-          console.log(childOQEs)
-          let j
-          for(j of childOQEs){
-            if(j === oqe.oqe){
-              validValues = i.values
+        if (attributeGroups) {
+          let enableFound = false
+          let i
+          let validValues
+          for (i of attributeGroups) {
+            const action = i.action
+
+            if (action === "ENABLE") {
+              enableFound = true
+              const childOQEs = i.childOQES
+              //console.log("CHILD OQES")
+              //console.log(i)
+              //console.log(childOQEs)
+              let j
+              for (j of childOQEs) {
+                if (j === oqe.oqe) {
+                  validValues = i.values
+                }
+              }
             }
           }
+
+          if (enableFound === true) {
+            let k
+            for (k of validValues) {
+              const value = parentOQEsValues.get(parentOQEName)
+
+              //console.log("valid value / value")
+              //console.log(k + " / " + value)
+
+              if (k === value) {
+                //console.log("found a valid value")
+                // enable field
+                removeFieldFromArray(disabledFields.current, oqe.oqe)
+                return false
+              }
+            }
+            // disable the field, no valid values
+            // also return the field to default
+            disabledFields.current.push(oqe.oqe)
+            return true
+          }
+          else {//in this case the parent has attribute groups, but none of them are the enable/disable type
+            removeFieldFromArray(disabledFields.current, oqe.oqe)
+            return false
+          }
         }
-
-      let k
-      for(k of validValues){
-        const value = parentOQEsValues.get(parentOQEName)
-
-        console.log("valid value / value")
-        console.log(k + " / " + value)
-
-        if(k === value){
-          console.log("found a valid value")
-          // enable field
-          return false
-        }
-      }
-      // disable the field, no valid values
-      return true
       }
     }
     // keep field enabled, this oqe doesnt need to look at enable/disable logic since it has no additional requirements
+    removeFieldFromArray(disabledFields.current, oqe.oqe)
     return false
   }
 
-  
+  const checkForDefault = (oqe, isDisabled) => {
+    if (isDisabled) {
+      if (oqe.additionalRequirements) {
+        const json = JSON.parse(oqe.additionalRequirements)
+        const defaultValue = json.defaultValue
+        setDefaultValues(new Map(defaultValues.set(oqe.oqe, defaultValue)))
+      }
+    }
+    else {
+      if (oqe.additionalRequirements) {
+        const json = JSON.parse(oqe.additionalRequirements)
+        const parentOQEName = json.parentOQE
+
+        if (parentOQEName) {
+          //console.log("parentOQEName: " + parentOQEName)
+          //console.log(parentOQEsDefaults)
+          if (parentOQEsDefaults.has(parentOQEName)) {
+            const parentJson = parentOQEsWithJSON.current.get(parentOQEName)
+
+            const attributeGroups = parentJson.attributeGroups ? parentJson.attributeGroups : null
+
+            if (attributeGroups) {
+
+              let i
+              for (i of attributeGroups) {
+                let validValues
+                const action = i.action
+                const childDefault = i.childDefault
+
+                if (action === "DEFAULT") {
+                  const childOQEs = i.childOQES
+                  //console.log("CHILD OQES")
+                  //console.log(i)
+                  //console.log(childOQEs)
+                  let j
+                  for (j of childOQEs) {
+                    if (j === oqe.oqe) {
+                      validValues = i.values
+                    }
+                  }
+                }
+                if (validValues) {
+                  let k
+                  for (k of validValues) {
+                    const value = parentOQEsValues.get(parentOQEName)
+
+                    //console.log("valid value / value")
+                    //console.log(k + " / " + value)
+
+                    if (k === value) {
+                      //console.log("found a valid value")
+                      //console.log("child default is " + childDefault)
+                      //console.log("BEFOREEE PARENTOQES")
+                      //console.log(parentOQEsDefaults)
+                      // enable field
+                      setDefaultValues(new Map(defaultValues.set(oqe.oqe, childDefault)))
+                      //defaultValues.current.set(oqe.oqe, childDefault)
+                      const map = new Map(parentOQEsDefaults)
+                      map.delete(parentOQEName)
+                      //console.log(map)
+                      setParentOQEsDefaults(new Map(map))
+                      //parentOQEsDefaults.delete(parentOQEName)
+                      //console.log("AFTERRR PARENTOQES")
+                      //console.log(parentOQEsDefaults)
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
 
   const oqeFieldMap = (oqeRecord, index) => {
     // console.log(oqeRecord);
@@ -678,20 +825,23 @@ const getOQESignForm = (infoCPJDetails) => {
 
     if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
-        <TextField
-          key={index}
-          type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
-          multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
-          rows={label.length > 42 && 2}
-          error={disableBasedOnAdditionalReqsBoolean ? false : requiredTextFieldRed}
-          inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
-          margin="dense"
+        <SignTextField
           id={oqeRecord.oqe}
           label={label}
-          defaultValue={correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
-          fullWidth
-          variant="outlined"
-          disabled={disableBasedOnAdditionalReqsBoolean}
+          oqeMaxSize={oqeRecord.maxLength}
+          correctiveSign={correctiveSign}
+          oqeRecordValue={oqeRecord.value}
+          specialDisplayType={specialDisplayType}
+          defaultTodaysDate={defaultTodaysDate}
+          requiredTextFieldRed={requiredTextFieldRed}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {
@@ -708,8 +858,12 @@ const getOQESignForm = (infoCPJDetails) => {
           processType={processType}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
-          parentOQEs={parentOQEs}
+          parentOQEsWithJSON={parentOQEsWithJSON}
           disableComponent={disableBasedOnAdditionalReqsBoolean}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -730,8 +884,12 @@ const getOQESignForm = (infoCPJDetails) => {
           previousOQEValue={previousOQEValue}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
-          parentOQEs={parentOQEs}
+          parentOQEsWithJSON={parentOQEsWithJSON}
           disableComponent={disableBasedOnAdditionalReqsBoolean}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -744,9 +902,18 @@ const getOQESignForm = (infoCPJDetails) => {
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
+          disableTextField={false}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           setNDTProcedureOther={setNDTProcedureOther}
           previousOQEValue={previousOQEValue}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -770,6 +937,7 @@ const getOQESignForm = (infoCPJDetails) => {
         />
       );
     }
+
 
     return displayOQE;
   };
@@ -932,6 +1100,8 @@ const getOQESignForm = (infoCPJDetails) => {
       setSuperuserStop,
       openOverride,
       setOpenOverride,
+      openConfirmSign,
+      setOpenConfirmSign,
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
@@ -942,7 +1112,8 @@ const getOQESignForm = (infoCPJDetails) => {
       leadTrade,
       workOrder,
       stopLightStatus,
-      bayDesignReqs
+      bayDesignReqs,
+      ersRoutings
     );
 
 
@@ -1050,6 +1221,8 @@ const getOQESignForm = (infoCPJDetails) => {
       setSuperuserStop,
       openOverride,
       setOpenOverride,
+      openConfirmSign,
+      setOpenConfirmSign,
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
@@ -1149,7 +1322,9 @@ const getOQESignForm = (infoCPJDetails) => {
 
       </Container>
 
-      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} />) : null}
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
+      {openConfirmSign ? (<ConfirmSignPopUp processType={processType} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} joint={joint} setDisableButton={setDisableButton} />) : null}
+
     </div>
   );
 }

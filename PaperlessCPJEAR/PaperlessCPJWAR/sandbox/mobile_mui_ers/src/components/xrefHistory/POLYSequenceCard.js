@@ -8,6 +8,7 @@ import ImportantHeaderInfo from "./ImportantHeaderInfo";
 import InformationPolyBySeq from "./InformationPolyBySeq";
 import SignaturesTableBySeq from "./SignaturesTableBySeq";
 import RoutingsSummaryBySeq from "./RoutingsSummaryBySeq";
+import ThicknessSummary from "../thicknessSummary/ThicknessSummary";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -31,6 +32,7 @@ export default function POLYSequenceCard({
   routingsSummaryBySeq,
   extraDetailsInformation,
   bayDesignDataBySeq,
+  thicknessSummaryDataBySeq,
   stopLightStatusBySeq,
   showOQEs
 }) {
@@ -195,8 +197,13 @@ export default function POLYSequenceCard({
             tableHeader=""
             records={routingsSummaryBySeq.filter(routingSummary => routingSummary.activated === "Y")}  //Only grab the routing summary records that have been activated.
           />
+          
+          <Paper style={{ marginBottom: "3%", marginLeft: "3%", marginRight: "3%" }}>
+          <ThicknessSummary thicknessSummaryData={thicknessSummaryDataBySeq}/>
+          </Paper>
 
           <InformationPolyBySeq info={extraDetailsInformation} bayDesignReq={bayDesignDataBySeq} stopLightStatusBySeq={stopLightStatusBySeq}/>
+
         </Grid>
       </Paper>
     </>

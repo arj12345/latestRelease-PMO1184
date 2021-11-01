@@ -1,12 +1,10 @@
 
 //*************** SERVER AND CM BUSECTION *****************************/
 
-export const BUILD_VERSION = "7.08 (Q4B3342021)";
+export const BUILD_VERSION = "7.11 (Q4B3342021)";
 
-// export const CREDS_LOCAL = null;
-// export const CREDS_ERS = null;
-export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
-export const CREDS_ERS = { auth: { username: "EQACPJSign", password: "LDAP?test1" } };
+export const CREDS_LOCAL = null;
+export const CREDS_ERS = null;
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 

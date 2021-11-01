@@ -52,7 +52,7 @@ export default function createPolyInfoPage(documentProperties, headerInfo, seque
     if (sequenceInfo.er1 !== "" && sequenceInfo.er1 !== null && sequenceInfo.er1 !== undefined) {
         er1 = sequenceInfo.er1
     }
-    const stopLightVerification = stoplightStatus ? (stoplightStatus) : "--"
+    const stopLightVerification = stoplightStatus ? (stoplightStatus) : ""
 
     //General Info
     documentProperties.doc.autoTable({

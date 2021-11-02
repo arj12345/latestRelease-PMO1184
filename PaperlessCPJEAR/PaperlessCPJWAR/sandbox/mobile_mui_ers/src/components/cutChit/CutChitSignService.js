@@ -422,11 +422,9 @@ export default class CutChitSignService {
 
     switch (this.processType) {
       case P2:
-      debugger
       notIssuedRouting = P2_REFIT;
       break;
       case POLY:
-      debugger
       notIssuedRouting = POLY_PRE;
         break;
     }

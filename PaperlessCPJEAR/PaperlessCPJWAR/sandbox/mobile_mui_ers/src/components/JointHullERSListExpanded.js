@@ -39,6 +39,8 @@ const JointHullERSListExpanded = ({ jointHullXREFs, openXREFHandleSubmit, errorM
       const secondaryId = sortedXREFs[i].secondaryId
       if (secondaryId && secondaryId !== "" && secondaryId.length >= 20) {
         const statusLevel = secondaryId[19]
+        const statusLevelString = secondaryId[18]
+        sortedXREFs[i].statusLevelString = statusLevelString
         const parsedStatusLevel = parseInt(statusLevel, 10)
         if (isNaN(parsedStatusLevel)) {
           sortedXREFs[i].statusLevel = 0
@@ -54,7 +56,12 @@ const JointHullERSListExpanded = ({ jointHullXREFs, openXREFHandleSubmit, errorM
 
     function sortFunction(a, b) {
       if (a.statusLevel === b.statusLevel) {
-        return (a.jointNum < b.jointNum ? -1 : 1)
+        if (a.statusLevelString === b.statusLevelString) {
+          return (a.jointNum < b.jointNum ? -1 : 1)
+        }
+        else {
+          return (a.statusLevelString < b.statusLevelString ? -1 : 1)
+        }
       }
       else {
         return (a.statusLevel < b.statusLevel ? -1 : 1)

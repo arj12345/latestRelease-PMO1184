@@ -145,8 +145,11 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     else if (checkForMissingPrevs(prevsContainWeldIntOrFinal)) {
       notify("For preving, must prev every signature consecutively up until the routing to open", WARNING);
     }
-    else if (checkWeldIntOrFinalSigns()) {
+    else if (processType === "P2" && checkWeldIntOrFinalSigns()) {
       //notify("You have prev'd too many signs for a weld layer, please make sure the number of prevs is not higher than the welder count for a given layer.", WARNING)
+    }
+    else if(processType === "POLY" && checkPolyStoplightStatus()){
+
     }
     else {
       setProcess(document.getElementById("AUR_PROCESS_DD").value.toUpperCase());
@@ -246,6 +249,110 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     // No missing prevs
     return false;
 
+  }
+
+  const greenStopLightValidation = () => {
+    let record
+    let prevRecord
+
+    for (record of fullListOfRecords) {
+      for (prevRecord of prevRecords) {
+        if (record.key === prevRecord.key && record.routingTypeRaw === "PLY CHECK") {
+          notify("You cannot prev PLY CHECK routings when the current stop light status is GREEN", WARNING)
+          return true //returning true to say there is an error
+        }
+      }
+    }
+    return false
+  }
+
+  const yellowStopLightValidation = () => {
+    let record
+    let prevRecord
+    let consecutivePlyLayers = 0
+
+    for (record of fullListOfRecords) {
+      for (prevRecord of prevRecords) {
+        if (record.key === prevRecord.key && (record.routingTypeRaw === "PLY LAYER" || record.routingTypeRaw === "PLY CHECK")) {
+          if(record.routingTypeRaw === "PLY LAYER"){
+            consecutivePlyLayers++
+            if(record.subRoute == 2){ 
+              if(consecutivePlyLayers > 1){
+              notify("The current stop light status is YELLOW, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
+              return true
+              }
+            }
+            else if(record.subRoute != 1){
+              if(consecutivePlyLayers > 3){
+                notify("The current stop light status is YELLOW, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
+                return true
+              }
+            }
+          }
+          if(record.routingTypeRaw === "PLY CHECK"){
+            if(record.subRoute == 1){ // if we are on the first layer, we only need one ply layer before the ply check
+              if(consecutivePlyLayers != 1){
+                notify("The current stop light status is YELLOW, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
+                return true
+              }
+              consecutivePlyLayers = 0
+            }
+            else{
+              if(consecutivePlyLayers != 3){
+                notify("The current stop light status is YELLOW, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
+                return true
+              }
+              consecutivePlyLayers = 0
+            }
+          }
+        }
+      }
+    }
+    return false
+  }
+
+  const redStopLightValidation = () => {
+    let record
+    let prevRecord
+    let consecutivePlyLayers = 0
+
+    for (record of fullListOfRecords) {
+      for (prevRecord of prevRecords) {
+        if (record.key === prevRecord.key && (record.routingTypeRaw === "PLY LAYER" || record.routingTypeRaw === "PLY CHECK")) {
+          if(record.routingTypeRaw === "PLY LAYER"){
+            consecutivePlyLayers++
+            if(consecutivePlyLayers>1){
+              notify("The current stop light status is RED, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
+              return true
+            }
+          }
+          if(record.routingTypeRaw === "PLY CHECK"){
+            if(consecutivePlyLayers != 1){
+              notify("The current stop light status is RED, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
+              return true
+            }
+            consecutivePlyLayers = 0
+          }
+        }
+      }
+    }
+    return false
+  }
+
+  const checkPolyStoplightStatus = () => {
+    let error = false;
+
+    if(stopLightStatus === "GREEN"){
+      error = greenStopLightValidation()
+    }
+    else if(stopLightStatus === "YELLOW"){
+      error = yellowStopLightValidation()
+    }
+    else if(stopLightStatus === "RED"){
+      error = redStopLightValidation()
+    }
+
+    return error
   }
 
   const checkWeldIntOrFinalSigns = () => {

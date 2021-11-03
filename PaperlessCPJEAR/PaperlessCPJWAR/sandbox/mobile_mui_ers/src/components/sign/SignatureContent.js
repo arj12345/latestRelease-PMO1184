@@ -715,8 +715,8 @@ export default function SignatureContent({
           console.log(response);
           if (response.data.status.toUpperCase() == "SUCCESS") {
             notify(response.data.responseMsg, SUCCESS);
-            handleSubmit(xref);
             openCloseSignDrawer();
+            handleSubmit(xref);
           } else {
             notify(response.data.responseMsg, ERROR);
           }

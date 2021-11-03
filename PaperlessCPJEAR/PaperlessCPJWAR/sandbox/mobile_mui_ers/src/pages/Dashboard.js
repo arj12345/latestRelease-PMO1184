@@ -254,9 +254,9 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   dxcNextJob={propsData.dxcNextJob}
                   dxcCPJStatus={propsData.dxcCPJStatus}
                   oqeLoading={propsData.oqeLoading}
-                  foremanCode={propsData.extraDetails.foremanCode}
-                  leadTrade={propsData.extraDetails.leadTrade}
-                  workOrder={propsData.extraDetails.order}
+                  foremanCode={propsData.extraDetails ? propsData.extraDetails.foremanCode : ""}
+                  leadTrade={propsData.extraDetails ? propsData.extraDetails.leadTrade : ""}
+                  workOrder={propsData.extraDetails ? propsData.extraDetails.order : ""}
                   stopLightStatus={propsData.stopLightStatus}
                   thicknessSummaryData={propsData.thicknessSummaryData}
                   bayDesignReqs={propsData.bayDesignReqs}

@@ -23,6 +23,13 @@ export default function SignatureRadioButtons({
   parentOQEsDefaults,
   setParentOQEsDefaults
 }) {
+  
+  if(!defaultValues){
+    defaultValues = new Map()
+  }
+  
+  //defaultValues ? defaultValues : new Map()
+
   //Initial show/hide state for this OQE.  Default should always be to hide.  However if this is part of 
   //  Admin Update then we could already have a previousOQE value in which case we would want to show this value.
   //  Previous OQE value can be empty string which we will check for.

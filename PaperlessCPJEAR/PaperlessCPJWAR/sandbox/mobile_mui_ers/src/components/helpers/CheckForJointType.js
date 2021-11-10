@@ -48,7 +48,7 @@ function checkIC2ForOPTO(ic2) {
 }
 
 export default function checkForJointType(json) {
-    let jointType = "Unknown"
+    let jointType = "Other"
     if (json.Info.ic1) {
         jointType = json.Info.ic1.trim()
         if (jointType === P2) {

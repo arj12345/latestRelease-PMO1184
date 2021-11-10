@@ -1,10 +1,7 @@
 const showBayData = (info) => {
 
-  debugger
   console.log(info)
 
-
-  debugger
 }
 
 export default class Bay {
@@ -33,7 +30,6 @@ export default class Bay {
   }
 
   getBay2(){
-    debugger
     return this.info ? this.info.secondaryId.substring(10, 18).trim() : "";
   }
 

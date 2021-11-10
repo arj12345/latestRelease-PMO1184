@@ -153,8 +153,6 @@ const AdminSpeedDial = ({
     setOpen(!open); // to close the speed dial, remove this line if not needed.
   }
 
-  debugger
-
   function getCPJStatus() {
     let cpjStatus = ""
     if (info.cpjStatus !== undefined) {

@@ -77,7 +77,7 @@ class App extends React.Component {
       responseCode: "Unknown",
       processType: null,
       cpjSignatures: [],
-      stopLightStatus: [],
+      stopLightStatus: "",
       thicknessSummaryData: null,
       ebGatherAllData: null,
       currentRouting: null,
@@ -386,7 +386,7 @@ class App extends React.Component {
     //   this.fetchMyInfoOQE(json.xref)
     // }
     //place p2 validation check here
-    json.Info.ic1 ? this.setState({ processType: jointType }) : null;
+    json.Info ? this.setState({ processType: jointType }) : null;
 
     //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
     this.getCPJSuperUser(jointType);

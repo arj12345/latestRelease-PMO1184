@@ -10,7 +10,7 @@ import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
 import CutChitSignService from "./CutChitSignService";
-import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants"
+import { MOBILE_ERS_BASE, CREDS_LOCAL, POLY } from "../../Constants"
 import axios from "axios";
 
 const useStyles = makeStyles(theme => ({
@@ -59,7 +59,7 @@ const ReviewAndSubmitCutChit = ({
   const [deficiency, setDeficiency] = useState("");
   const [changeReason, setChangeReason] = useState("");
 
-  const [cutChitRouting, setCutChitRouting] = useState("REFIT");
+  const [cutChitRouting, setCutChitRouting] = useState("");
 
   const numberOfPrevRecords = prevRecords.length;
 
@@ -88,17 +88,17 @@ const ReviewAndSubmitCutChit = ({
         //console.log(signature)
         //console.log(signature.routingTypeRaw)
         if (!firstOpenFound && !firstPrevFound) {
-          if (isRoutingOpen(signature.routingTypeRaw)) {
+          if (isRoutingOpen(processType, signature)) {
             firstOpenFound = true;
           } else {
             firstPrevFound = true;
           }
         }
-
+        
         if (firstOpenFound && firstPrevFound) {
           //If both have been found then we need to make sure that the next routing Type will always match the last.
-
-          if (isRoutingOpen(signature.routingTypeRaw)) {
+          
+          if (isRoutingOpen(processType, signature)) {
             if (lastAction !== OPEN) {
               invalidConditionFound = true;
             }
@@ -111,7 +111,7 @@ const ReviewAndSubmitCutChit = ({
           invalidConditionFound = true;
           break;
         } else if (firstPrevFound && !firstOpenFound) {
-          if (isRoutingOpen(signature.routingTypeRaw)) {
+          if (isRoutingOpen(processType, signature)) {
             firstOpenFound = true;
             lastAction = OPEN;
           } else {
@@ -125,17 +125,18 @@ const ReviewAndSubmitCutChit = ({
     }
   };
 
-  const isRoutingOpen = routingType => {
+  const isRoutingOpen = (processType, signature) => {
     let routingIsPrevd = false;
 
     prevRecords.map((prevRecord, index) => {
-      const prevRoutingType = prevRecord[0].record.routingTypeRaw;
-
-      if (prevRoutingType === routingType) {
+      const currentSignatureRouting = (processType === POLY) ? signature.routingTypeDisplay : signature.routingTypeRaw;
+      const prevRoutingType = (processType === POLY) ? prevRecord[0].record.routingTypeDisplay : prevRecord[0].record.routingTypeRaw;
+      
+      if (prevRoutingType === currentSignatureRouting) {
         routingIsPrevd = true;
       }
     });
-
+    
     if (routingIsPrevd) {
       return false;
     } else {
@@ -155,7 +156,7 @@ const ReviewAndSubmitCutChit = ({
 
       for (const signature of fullListOfRecords) {
         console.log(fullListOfRecords)
-        if (isRoutingOpen(signature.routingTypeRaw)) {
+        if (isRoutingOpen(processType, signature)) {
           openRoutingType = signature.routingTypeRaw;
           break;
         }

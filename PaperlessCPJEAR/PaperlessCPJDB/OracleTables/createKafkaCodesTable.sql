@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Friday-August-20-2021   
+--  File created - Friday-November-12-2021   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table KAFKA_CODES
@@ -67,6 +67,21 @@ Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVEN
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('FINAL NDT','Z','Regular','P2','P2_FINAL_NDT_PARTIAL','P2 Final NDT Inspection Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('UNSAT CORRECTED','Z','Regular','P2','P2_UNSAT_CORRECTED_PARTIAL','P2 Unsat Corrected Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('ROOT UNSAT CORRECTED','VAL','Validation','P2','P2_ROOT_UNSAT_CORRECTED_NOT_QUAL','P2 Root Unsat Corrected Not Qualified','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PLY PRE','S','Regular','POLY','POLY_PLY_PRE_SIGN','POLY Ply Pre Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PLY LAYER','S','Regular','POLY','POLY_PLY_LAYER_SIGN','POLY Ply Layer Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PLY CHECK','S','Regular','POLY','POLY_PLY_CHECK_SIGN','POLY Ply Check Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('NQCI','S','Regular','POLY','POLY_NQCI_SIGN','POLY NQCI Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('NQCE','S','Regular','POLY','POLY_NQCE_SIGN','POLY NQCE Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PLY CHECK','K','Regular','POLY','POLY_PLY_CHECK_KICK','POLY Ply Check Kicked','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PLY CHECK','Z','Regular','POLY','POLY_PLY_CHECK_PARTIAL','POLY Ply Check Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PLY LAYER','K','Regular','POLY','POLY_PLY_LAYER_KICK','POLY Ply Layer Kicked','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PLY LAYER','Z','Regular','POLY','POLY_PLY_LAYER_PARTIAL','POLY Ply Layer Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PLY PRE','K','Regular','POLY','POLY_PLY_PRE_KICK','POLY Ply Pre Kicked','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PLY PRE','Z','Regular','POLY','POLY_PLY_PRE_PARTIAL','POLY Ply Pre Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('NQCI','K','Regular','POLY','POLY_NQCI_KICK','POLY NQCI Kicked','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('NQCI','Z','Regular','POLY','POLY_NQCI_PARTIAL','POLY NQCI Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('NQCE','K','Regular','POLY','POLY_NQCE_KICK','POLY NQCE Kicked','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('NQCE','Z','Regular','POLY','POLY_NQCE_PARTIAL','POLY NQCE Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 --------------------------------------------------------
 --  DDL for Index KAFKA_CODES_PK
 --------------------------------------------------------
@@ -80,12 +95,12 @@ Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVEN
 --  Constraints for Table KAFKA_CODES
 --------------------------------------------------------
 
-  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("ACTION" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("SIGN_TYPE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("SIGN_DETAILS" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);
   ALTER TABLE "PPLSCPJ"."KAFKA_CODES" ADD CONSTRAINT "KAFKA_CODES_PK" PRIMARY KEY ("ACTION", "SIGN_TYPE", "SIGN_DETAILS", "PROCESS_TYPE")
   USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM"  ENABLE;
+  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("SIGN_DETAILS" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("SIGN_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."KAFKA_CODES" MODIFY ("ACTION" NOT NULL ENABLE);

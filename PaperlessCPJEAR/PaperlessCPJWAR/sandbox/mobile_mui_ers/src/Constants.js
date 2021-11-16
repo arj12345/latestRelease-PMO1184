@@ -52,6 +52,12 @@ export const FINAL_CPJ_ROUTING = "COMPLETE";
 //Shielding Poly and Lead process types
 export const POLY = 'POLY';
 export const LEAD = 'LEAD';
+export const LEADF1 = 'LEADF1'
+export const LEADP1 = 'LEADP1'
+export const LEADL3 = 'LEADL3';
+export const LEADC4 = 'LEADC4';
+export const LEADF4 = 'LEADF4';
+export const LEADL6 = 'LEADL6';
 
 //POLY Routings
 export const POLY_PRE = "PLY PRE";

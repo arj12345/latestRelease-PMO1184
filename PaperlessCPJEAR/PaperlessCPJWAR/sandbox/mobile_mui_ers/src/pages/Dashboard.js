@@ -159,7 +159,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 </Grid>
                 <Grid item xs={9}>
                   <>
-                    {(propsData.processType === P2 || propsData.processType === POLY) ? (
+                    {(propsData.processType === P2 || propsData.processType === POLY || propsData.processType === "LEADL3") ? (
                       <Signatures
                         xref={propsData.xref}
                         xrefSequence={propsData.sequence}
@@ -282,20 +282,20 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
         {
           !propsData.xrefLoading &&
             propsData.extraDetails &&
-            (propsData.processType === P2 || propsData.processType === POLY) ? (
+            (propsData.processType === P2 || propsData.processType === POLY || propsData.processType === "LEADL3") ? (
               <PrintPDFReport allJSONData={propsData} />
             ) : null}
 
         {!propsData.xrefLoading
           && propsData.extraDetails
-          && (propsData.processType === P2 || propsData.processType === POLY) ? (
+          && (propsData.processType === P2 || propsData.processType === POLY || propsData.processType === "LEADL3") ? (
             <HistoryPreviousSequences allJSONData={propsData} />
           ) : null}
 
         {
           !propsData.xrefLoading &&
             propsData.extraDetails &&
-            (propsData.processType === P2 || propsData.processType === POLY) ? (
+            (propsData.processType === P2 || propsData.processType === POLY || propsData.processType === "LEADL3") ? (
               <AdminSpeedDial
                 allJSONData={propsData}
                 xref={propsData.xref}

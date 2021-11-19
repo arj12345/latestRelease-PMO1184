@@ -25,14 +25,14 @@ export default class PolyXREF {
     this.info = info;
     this.bay = new Bay(info);
 
-    console.log(this.bay.getJointNum());
-    console.log(this.bay.getSecondaryID());
-    console.log(this.bay.getSecondaryIDExtension());
-    console.log(this.bay.getBay1());
-    console.log(this.bay.getBay2());
-    console.log("CODE: " + this.bay.getCode());
-    console.log("LEVEL: " + this.bay.getLevel());
-    console.log("CODE & LEVEL: " + this.bay.getCodeWithLevel());
+    // console.log(this.bay.getJointNum());
+    // console.log(this.bay.getSecondaryID());
+    // console.log(this.bay.getSecondaryIDExtension());
+    // console.log(this.bay.getBay1());
+    // console.log(this.bay.getBay2());
+    // console.log("CODE: " + this.bay.getCode());
+    // console.log("LEVEL: " + this.bay.getLevel());
+    // console.log("CODE & LEVEL: " + this.bay.getCodeWithLevel());
     // debugger
 
   }

@@ -125,7 +125,7 @@ const AdminSpeedDial = ({
     }
     else if (operation == INIT_JOINT_KEY) {
 
-      if (processType === POLY) {
+      if (processType === POLY || processType === "LEADL3") {
         polyRecord.initialize().then((response) => {
 
           handleSubmit(xref);

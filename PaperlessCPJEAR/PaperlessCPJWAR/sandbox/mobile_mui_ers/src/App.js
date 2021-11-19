@@ -319,7 +319,6 @@ class App extends React.Component {
   };
 
   setCurrentCPJRouting = gatherAllDataResponse => {
-
     const overallData = gatherAllDataResponse.overallData
       ? gatherAllDataResponse.overallData
       : null;
@@ -340,7 +339,6 @@ class App extends React.Component {
       //If FINAL NDT for P2 joints then check on user's PQS work activity qualification using DXC service
       this.getWorkActivityValidation();
     }
-
     if (this.state.nextJob.startsWith(JFP2)) {
       this.setState({ currentRouting: JFP2 });
     }
@@ -414,7 +412,7 @@ class App extends React.Component {
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
     //based XREF_ID and XREF_SEQ.
-    this.state.sequence && (this.state.processType === P2 || this.state.processType === POLY)
+    this.state.sequence && (this.state.processType === P2 || this.state.processType === POLY || this.state.processType === "LEADL3")
       ? this.gatherAllDataService()
       : this.setState({ pplsLoading: false });
 

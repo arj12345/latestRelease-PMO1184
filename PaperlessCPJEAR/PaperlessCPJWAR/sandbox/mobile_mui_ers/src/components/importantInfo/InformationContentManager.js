@@ -1,8 +1,9 @@
 import React from "react";
-import { P2, POLY } from "../../Constants";
+import { P2, POLY, LEADL3 } from "../../Constants";
 import Information from "./Information";
 import InformationCPJ from "./InformationCPJ";
 import InformationPoly from "./InformationPoly";
+import InformationLead from "./InformationLead";
 
 //  Manager to decide what Information Content Card to switch to depending on the process type.
 //  Currently we have CPJ for P2, POLY, and Structural as default card.  Future ones can be added 
@@ -18,6 +19,7 @@ const InformationContentManager = ({
     switch (processType) {
         case P2: return <InformationCPJ infoPlusCPJ={cpjInfo} />
         case POLY: return <InformationPoly infoPlusCPJ={cpjInfo} bayDesignReq={bayDesignReqs} stopLightStatus={stopLightStatus}/>
+        case LEADL3: return <InformationLead infoPlusCPJ={cpjInfo}/>
         default:
             return <Information Info={Info} />  //Structural will be the default card
     }

@@ -11,7 +11,7 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { WARNING } from "./notifier"
-import { P2, POLY } from "../../Constants"
+import { P2, POLY, LEAD, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6} from "../../Constants"
 
 function getPolyConfirmationMessage(username) {
     return <Typography variant="body1">
@@ -32,6 +32,29 @@ function getProcessConfirmationMessage(processType, username) {
         case POLY:
             message = getPolyConfirmationMessage(username)
             break
+
+        case LEAD:
+            message = "LEAD confirm message placeholder."
+            break
+        case LEADF1:
+            message = "LEADF1 confirm message placeholder."
+            break
+        case LEADP1:
+            message = "LEADP1 confirm message placeholder."
+            break
+        case LEADL3:
+            message = "LEADL3 confirm message placeholder."
+            break
+        case LEADC4:
+            message = "LEADC4 confirm message placeholder."
+            break
+        case LEADF4:
+            message = "LEADF4 confirm message placeholder."
+            break
+        case LEADL6:
+            message = "LEADL6 confirm message placeholder."
+            break
+
     }
     return message
 }

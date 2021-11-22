@@ -26,6 +26,7 @@ import HistoryPreviousSequences from "../components/xrefHistory/HistoryPreviousS
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
+import { paperlessProcessType, poly, cpjP2 } from "../components/helpers/processTypeCheck";
 import notify, { ERROR } from "../components/alerts/notifier";
 import ThicknessSummary from "../components/thicknessSummary/ThicknessSummary";
 
@@ -159,7 +160,8 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 </Grid>
                 <Grid item xs={9}>
                   <>
-                    {(propsData.processType === P2 || propsData.processType === POLY || propsData.processType === "LEADL3") ? (
+
+                    {paperlessProcessType(propsData.processType) &&
                       <Signatures
                         xref={propsData.xref}
                         xrefSequence={propsData.sequence}
@@ -167,7 +169,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                         currentRouting={propsData.currentRouting}
                         cpjSignatures={propsData.cpjSignatures}
                       />
-                    ) : null}
+                    }
                   </>
                 </Grid>
               </Grid>
@@ -194,23 +196,25 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   commentsRef={commentsRef}
                 />
               </div>
-              {propsData.processType === POLY
-                ? (
+              {poly(propsData.processType) &&
+                (
                   <div ref={thicknessSummaryRef}>
                     <ThicknessSummary
                       thicknessSummaryData={propsData.thicknessSummaryData}
                     />
                   </div>
-                ) : null
+                )
               }
-              {propsData.processType !== POLY ? (
-                <div ref={weldProceduresRef}>
-                  <WeldProcedures
-                    weldProcedures={propsData.weldProcedures}
-                    xref={propsData.xref}
-                    handleSubmit={handleSubmit}
-                  />
-                </div>) : null
+              {cpjP2(propsData.processType) &&
+                (
+                  <div ref={weldProceduresRef}>
+                    <WeldProcedures
+                      weldProcedures={propsData.weldProcedures}
+                      xref={propsData.xref}
+                      handleSubmit={handleSubmit}
+                    />
+                  </div>
+                )
               }
               <div ref={mechJointRef}>
                 <MechBCI mechJoint={propsData.mechJoint} />
@@ -279,47 +283,38 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
               />
             ) : null}
 
-        {
-          !propsData.xrefLoading &&
-            propsData.extraDetails &&
-            (propsData.processType === P2 || propsData.processType === POLY || propsData.processType === "LEADL3") ? (
-              <PrintPDFReport allJSONData={propsData} />
-            ) : null}
+        {!propsData.xrefLoading && propsData.extraDetails && (paperlessProcessType(propsData.processType)) && <PrintPDFReport allJSONData={propsData} />}
 
-        {!propsData.xrefLoading
-          && propsData.extraDetails
-          && (propsData.processType === P2 || propsData.processType === POLY || propsData.processType === "LEADL3") ? (
-            <HistoryPreviousSequences allJSONData={propsData} />
-          ) : null}
+        {!propsData.xrefLoading && propsData.extraDetails && (paperlessProcessType(propsData.processType)) && <HistoryPreviousSequences allJSONData={propsData} />}
 
         {
           !propsData.xrefLoading &&
-            propsData.extraDetails &&
-            (propsData.processType === P2 || propsData.processType === POLY || propsData.processType === "LEADL3") ? (
-              <AdminSpeedDial
-                allJSONData={propsData}
-                xref={propsData.xref}
-                xrefSequence={propsData.sequence}
-                processType={propsData.processType}
-                hull={propsData.hull}
-                jointNumber={propsData.jointNum}
-                nextJob={propsData.nextJob}
-                routings={propsData.routings}
-                userInfo={propsData.userInfo}
-                handleSubmit={handleSubmit}
-                currentRouting={propsData.currentRouting}
-                info={propsData.extraDetails}
-                comments={propsData.comments}
-                weldProcedures={propsData.weldProcedures}
-                ebGatherAllData={propsData.ebGatherAllData}
-                isCPJSuperUser={propsData.isCPJSuperUser}
-                cpjSignatures={propsData.cpjSignatures}
-                isJointButtWeld={propsData.isJointButtWeld}
-                dxcNextJob={propsData.dxcNextJob}
-                dxcCPJStatus={propsData.dxcCPJStatus}
-                stopLightStatus={propsData.stopLightStatus}
-              />
-            ) : null}
+          propsData.extraDetails &&
+          (paperlessProcessType(propsData.processType)) &&
+          <AdminSpeedDial
+            allJSONData={propsData}
+            xref={propsData.xref}
+            xrefSequence={propsData.sequence}
+            processType={propsData.processType}
+            hull={propsData.hull}
+            jointNumber={propsData.jointNum}
+            nextJob={propsData.nextJob}
+            routings={propsData.routings}
+            userInfo={propsData.userInfo}
+            handleSubmit={handleSubmit}
+            currentRouting={propsData.currentRouting}
+            info={propsData.extraDetails}
+            comments={propsData.comments}
+            weldProcedures={propsData.weldProcedures}
+            ebGatherAllData={propsData.ebGatherAllData}
+            isCPJSuperUser={propsData.isCPJSuperUser}
+            cpjSignatures={propsData.cpjSignatures}
+            isJointButtWeld={propsData.isJointButtWeld}
+            dxcNextJob={propsData.dxcNextJob}
+            dxcCPJStatus={propsData.dxcCPJStatus}
+            stopLightStatus={propsData.stopLightStatus}
+          />
+        }
 
         <ERSAlerts />
       </div>

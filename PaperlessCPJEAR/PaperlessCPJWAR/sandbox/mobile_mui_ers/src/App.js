@@ -27,6 +27,7 @@ import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 import checkForJointType from "./components/helpers/CheckForJointType"
+import {paperlessProcessType, poly} from "./components/helpers/processTypeCheck"
 import { JFP2 } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
 
@@ -227,7 +228,7 @@ class App extends React.Component {
         this.getSignatures();
 
         //Get POLY Stop light status if available.
-        if (this.state.processType && this.state.processType === POLY) {
+        if (this.state.processType && poly(this.state.processType)) {
           this.getStopLightStatus();
           this.getThicknessSummaryData()
           this.getPolyBayDesignRequirements(this.state.xref)
@@ -412,7 +413,7 @@ class App extends React.Component {
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
     //based XREF_ID and XREF_SEQ.
-    this.state.sequence && (this.state.processType === P2 || this.state.processType === POLY || this.state.processType === "LEADL3")
+    this.state.sequence && (paperlessProcessType(this.state.processType))
       ? this.gatherAllDataService()
       : this.setState({ pplsLoading: false });
 

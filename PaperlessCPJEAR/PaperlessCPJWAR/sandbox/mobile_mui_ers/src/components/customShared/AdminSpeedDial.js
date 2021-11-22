@@ -11,6 +11,7 @@ import AdminUpdateUI from "../adminUpdateEditorial/AdminUpdateUI";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
 import CPJJoint from "./CPJJoint";
 import PolyXREF from "./PolyXREF";
 import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
@@ -125,15 +126,12 @@ const AdminSpeedDial = ({
     }
     else if (operation == INIT_JOINT_KEY) {
 
-      if (processType === POLY || processType === "LEADL3") {
+      if (polyOrLead(processType)) {
         polyRecord.initialize().then((response) => {
-
           handleSubmit(xref);
-          notify("Initialize POLY Completed - " + response.data.message, SUCCESS);
-        }).catch(error => {
-          notify(error.toString(), ERROR);
-        })
-      } else {
+          notify(`Initialize ${processType} Completed - ` + response.data.message, SUCCESS);
+        }).catch(error => { notify(error.toString(), ERROR); })
+      } else if (allCPJ(processType)) {
 
         joint.initialize().then((response) => {
           handleSubmit(xref);

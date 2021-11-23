@@ -251,8 +251,8 @@ const AdminSpeedDial = ({
       }
     }
     else if (processType === POLY) {
-      if (nextJobDefined !== POLY_INITIAL_ERS_ROUTING
-        && currentRouting !== INITIAL_CPJ_ROUTING) {
+      if (nextJobDefined === POLY_INITIAL_ERS_ROUTING ||
+        currentRouting !== INITIAL_CPJ_ROUTING) {
         return ({
           icon: (
             < CutChitUI

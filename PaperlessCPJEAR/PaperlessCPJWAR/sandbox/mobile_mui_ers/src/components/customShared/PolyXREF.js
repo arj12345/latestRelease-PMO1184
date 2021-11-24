@@ -33,7 +33,6 @@ export default class PolyXREF {
     // console.log("CODE: " + this.bay.getCode());
     // console.log("LEVEL: " + this.bay.getLevel());
     // console.log("CODE & LEVEL: " + this.bay.getCodeWithLevel());
-    // debugger
 
   }
 
@@ -63,22 +62,18 @@ export default class PolyXREF {
     console.log("Step 1: Initialize Poly Paperless endpoint completed")
     console.log(initPolyService);
 
-    // debugger
 
     if (mobileRouting) {
       const urlAndPayload = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRouting2ERS(mobileRouting), convertRouting2ERS(mobileRouting))
       const url = urlAndPayload.url
       const statusNextJobPayload = urlAndPayload.payload;
-      // debugger
 
       const setNextJob = await axios.post(url, statusNextJobPayload, CREDS_ERS)
 
-      // debugger
       console.log(`Step 2:  Next Job set to ${setNextJob}`)
       console.log(setNextJob);
     }
 
-    // debugger
     return initPolyService;
   }
 

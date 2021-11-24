@@ -2,7 +2,10 @@ import { Container, Grid } from "@material-ui/core/";
 import AppBar from "@material-ui/core/AppBar";
 import Button from "@material-ui/core/Button";
 import Divider from "@material-ui/core/Divider";
+import FormControlLabel from "@material-ui/core/FormControlLabel";
 import IconButton from "@material-ui/core/IconButton";
+import Radio from "@material-ui/core/Radio";
+import RadioGroup from "@material-ui/core/RadioGroup";
 import { createMuiTheme, fade, makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import Toolbar from "@material-ui/core/Toolbar";
@@ -12,33 +15,17 @@ import ChevronRightIcon from "@material-ui/icons/ChevronRight";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
+import { CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
+import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
+import WarningOverride from "../alerts/WarningOverride";
+import convertStringToNumber from "../helpers/ConvertStringToNumber";
+import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
+import validateTotalThickness from "./polySignValidations/ValidateTotalThickness";
 import SignatureRadioButtons from "./SignatureRadioButtons";
 import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
-import SignPolyLeadJoint from "./SignPolyLeadJoint";
 import SignDropDownInput from "./SignDropDownInput";
+import SignPolyLeadJoint from "./SignPolyLeadJoint";
 import SignTextField from "./SignTextField";
-import Radio from "@material-ui/core/Radio";
-import RadioGroup from "@material-ui/core/RadioGroup";
-import FormControlLabel from "@material-ui/core/FormControlLabel";
-import notify, { ERROR } from "../alerts/notifier";
-import Dialog from "@material-ui/core/Dialog";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import CustomButton from "../customShared/CustomButton";
-import {
-  EBDT_BASE,
-  MOBILE_ERS_BASE,
-  CREDS_LOCAL,
-  CREDS_ERS,
-} from "../../Constants";
-import WarningOverride from "../alerts/WarningOverride";
-import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
-import { postKafkaEvent } from "../helpers/cpjServices";
-import convertStringToNumber from "../helpers/ConvertStringToNumber"
-import validateTotalThickness from "./polySignValidations/ValidateTotalThickness";
-import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
-import { jsPDF } from 'jspdf';
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -193,12 +180,12 @@ export default function SignatureContentPolyLead({
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
   const [ndtProcedureOther, setNDTProcedureOther] = React.useState(false)
   const parentOQEsWithJSON = React.useRef(new Map());
-  //const parentOQEsValues = React.useRef(new Map());
   const [parentOQEsValues, setParentOQEsValues] = React.useState(new Map());
   const [defaultValues, setDefaultValues] = React.useState(new Map());
   const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
   const disabledFields = React.useRef([]);
-  //const defaultValues = React.useRef(new Map());
+
+  const [numberOfCollections, setNumberOfCollections] = React.useState(2) //Represents the number of times we want to show a collection for this routing,
 
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
@@ -266,6 +253,32 @@ export default function SignatureContentPolyLead({
     }
     //setParentOQEs(map);
     return Promise.resolve()
+  }
+
+  const getCollectionMembers = (additionalRequirements) => {
+
+    let collectionMembers = [];
+
+    if (additionalRequirements) {
+      let json = JSON.parse(additionalRequirements)
+      if (json.collectionMembers) {
+        collectionMembers = json.collectionMembers;
+      }
+
+    }
+
+    return collectionMembers;
+  }
+
+  const getChildsParent = (additionalRequirements) => {
+
+    let collectionParent = [];
+
+    if (additionalRequirements) {
+      let json = JSON.parse(additionalRequirements)
+      json.collectionParent && (collectionParent = json.collectionParent)
+    }
+    return collectionParent;
   }
 
   const getAllPendingPrevs = () => {
@@ -367,7 +380,7 @@ export default function SignatureContentPolyLead({
       });
   };
 
-  const addTotalsAsOQEs = (totals, name, index, cpjSignOQEData) => {
+  const addTotalsAsOQEs = (totals, name, index, signOQEData) => {
 
     const oqeRecord1 = {
       id: {
@@ -377,7 +390,7 @@ export default function SignatureContentPolyLead({
       counter: index,
       value: totals.T1Display
     };
-    cpjSignOQEData.push(oqeRecord1);
+    signOQEData.push(oqeRecord1);
     index++
 
     const oqeRecord2 = {
@@ -388,7 +401,7 @@ export default function SignatureContentPolyLead({
       counter: index,
       value: totals.T2Display
     };
-    cpjSignOQEData.push(oqeRecord2);
+    signOQEData.push(oqeRecord2);
     index++
 
     const oqeRecord3 = {
@@ -399,7 +412,7 @@ export default function SignatureContentPolyLead({
       counter: index,
       value: totals.T3Display
     };
-    cpjSignOQEData.push(oqeRecord3);
+    signOQEData.push(oqeRecord3);
     index++
 
     return index
@@ -448,7 +461,7 @@ export default function SignatureContentPolyLead({
               {cpjRequiredOQEs.map((oqe, index) =>
                 oqe.oqe.startsWith("KICKREASON") ? (
                   <Grid key={index} item xs={12}>
-                    {oqeFieldMap(oqe, index)}
+                    {oqeFieldMap(oqe, index, false)}
                   </Grid>
                 ) : null
               )}
@@ -464,18 +477,70 @@ export default function SignatureContentPolyLead({
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
-                  (!hideOQEsList.includes(oqe.oqe)) ? (
-                    <Grid key={index} item xs={12}>
-                      {oqeFieldMap(oqe, index)}
-                    </Grid>
-                  ) : null
+                !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideOQEsList.includes(oqe.oqe)) &&
+                (
+                  <Grid key={index} item xs={12}>
+                    {oqeFieldMap(oqe, index, false)}
+                  </Grid>
+                )
               )}
+
+              {getAndShowCollectionMembers(numberOfCollections)}
             </Grid>
           </Grid>
         </>
       );
   };
+
+  const getAndShowCollectionMembers = (numberOfCollections) => {
+
+    const collectionDisplay = []
+
+    cpjRequiredOQEs.map((oqe, index) => {
+
+      if (oqe.displayType === "COLLECTION") {
+        const oqeCollectionMembers = getCollectionMembers(oqe.additionalRequirements);
+
+        //If the DB additionalRequirements field have any members map through each child member of the collection and display it correctly.
+        console.log(oqe.oqe + " collection  contains " + oqeCollectionMembers.length + " members.")
+
+        for (let collectionCount = 1; collectionCount <= numberOfCollections; collectionCount++) {
+
+          collectionDisplay.push(
+
+            <Typography variant="h6" >
+              {collectionCount + ".  " + oqe.oqeDisplayname}
+            </Typography>
+          )
+
+          //For Each member get the oqe DB record definition and display accordingly.
+          oqeCollectionMembers.map((member, index) => {
+            // console.log("Child OQE within Parent: " + member);
+            const oqeTableRecord = cpjRequiredOQEs.filter(o => (o.oqe === member));
+
+            if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
+              collectionDisplay.push(
+                <Grid key={index} item xs={12}>
+                  {oqeFieldMap(oqeTableRecord[0], index, true, collectionCount)}
+                </Grid>
+              )
+            }
+          })
+        }
+
+      }
+    })
+
+    return (
+      <>
+        <Grid item xs={12}>
+          <Grid container item xs={12} spacing={1}>
+            {collectionDisplay}
+          </Grid>
+        </Grid>
+      </>
+    )
+  }
 
   const getCommentField = (signatureType) => {
     let label
@@ -784,21 +849,22 @@ export default function SignatureContentPolyLead({
   }
 
 
-  const oqeFieldMap = (oqeRecord, index) => {
+  //For LEAD childMember and collectionCount are added for parent/child collection relationships defined in JSON Additional Requirements field
+  const oqeFieldMap = (oqeRecord, index, childMember, collectionCount) => {
     // console.log(oqeRecord);
     let previousOQEValue
     if (correctiveSign === true) {
       previousOQEValue = getOQEPendingPreviousValues(oqeRecord.oqe);
     }
 
-
-    //Check the oqe displayType and display accordingly. 5 types currently defined in CPJ
+    //Check the oqe displayType and display accordingly. 5 types currently defined in Paperless ROUTING_TYPE_OQEs table
     //  1.  TEXTFIELD (default)
     //  2.  BOOLEAN   - display radio button question with yes/no options.
     //  3.  DROPDOWN              - display question with list of dropdown choices that come from this record.  Entry must come from dropdown list.
     //  4.  DROPDOWN_ENTRY        - display question with list of dropdown choices that come from this record.  Entry can come from dropdown list or user entry.
     //  5.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
     //  6.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
+    //  7.  COLLECTION - Added Nov 2021 as part of Shielding LEAD requirements.  If a COLLECTION type is seen then child member list will be gathered and displayed based on same patter in table for OQE definitions.
 
     let requiredTextFieldRed = false
 
@@ -823,10 +889,17 @@ export default function SignatureContentPolyLead({
       defaultTodaysDate = new Date().toISOString().slice(0, 10);  //MUI TextField defaultValue needs to be in this specific format to work properly
     }
 
-    if (oqeRecord.displayType === "TEXTFIELD") {
+    const childsHasParent = getChildsParent(oqeRecord.additionalRequirements);
+
+    const uniqueOQEName = childMember ? (oqeRecord.oqe + "_" + collectionCount) : oqeRecord.oqe; //If this is a childMember OQE then the UI component needs to be tagged with count/layer to make it unique.
+
+    if (childsHasParent.length > 0 && !childMember) {
+      console.log("Child OQE recognized, do not treat as regular OQE record: " + JSON.stringify(oqeRecord.oqe))
+    }
+    else if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
         <SignTextField
-          id={oqeRecord.oqe}
+          id={uniqueOQEName}
           label={label}
           oqeMaxSize={oqeRecord.maxLength}
           correctiveSign={correctiveSign}
@@ -848,7 +921,7 @@ export default function SignatureContentPolyLead({
       displayOQE = (
         <SignatureRadioButtons
           radioButtons={["YES", "NO"]}
-          id={oqeRecord.oqe}
+          id={uniqueOQEName}
           title={oqeRecord.oqeDisplayname}
           required={oqeRecord.oqeRequired}
           oqeDetails={oqeRecord.oqeDetails}
@@ -870,7 +943,7 @@ export default function SignatureContentPolyLead({
       displayOQE = (
         <SignDropDownInput
           requiredTextFieldRed={requiredTextFieldRed}
-          id={oqeRecord.oqe}
+          id={uniqueOQEName}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
@@ -896,7 +969,7 @@ export default function SignatureContentPolyLead({
       displayOQE = (
         <SignDropDownInput
           requiredTextFieldRed={requiredTextFieldRed}
-          id={oqeRecord.oqe}
+          id={uniqueOQEName}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
@@ -927,7 +1000,7 @@ export default function SignatureContentPolyLead({
       displayOQE = (
         <SignBooleanSingleEntryHideShow
           radioButtons={["YES", "NO"]}
-          id={oqeRecord.oqe}
+          id={uniqueOQEName}
           title={label}
           handleBSEObjects={handleBSEObjects}
           oqeMaxSize={oqeRecord.maxLength}
@@ -953,116 +1026,200 @@ export default function SignatureContentPolyLead({
   };
 
   const executeRegularSign = () => {
-    const cpjSignOQEData = [];
+    const signOQEData = [];
+    const oqeCollections = [];
 
     let specialCondition = "NONE";
     let signDetails = "Regular"
     let comment = document.getElementById("Comment").value.toUpperCase()
     let thicknessIndex = 0
 
-    //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
-      const name = oqe.oqe;
 
-      if (
-        !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
-        (!hideOQEsList.includes(name))
-      ) {
-        let value = "";
+      //If the record is a collection child then create it for new collection Signature_OQES table
+      const childsParent = getChildsParent(oqe.additionalRequirements);
 
-        //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
-        if (oqe.displayType === "BOOLEAN") {
+      const isChildMemberOQE = childsParent.length > 0 ? true : false;
 
-          value = document.querySelector(`input[name="${name}"]:checked`).value
+      let name = oqe.oqe; //Default oqe name/id.  This needs to be unique for the DB entries. Normally this is good but with the introduction of LEAD Child Member OQEs we need to append a layer/collection count # to make it unique.
 
-          console.log("***** Signing RadioButton " + name + " Value =" + value);
+      if (isChildMemberOQE) {
+        for (let collectionCount = 1; collectionCount <= numberOfCollections; collectionCount++) {
 
-          if (value) {
-            console.log("Radio Button (BOOLEAN) value was set to " + value);
-          } else {
-            console.log("A valid yes/no was not set properly, default No");
-            value = "NO";
+          name = oqe.oqe + "_" + collectionCount;
+
+          if (!name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideOQEsList.includes(name))) {
+            let value = "";
+
+            //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
+            if (oqe.displayType === "BOOLEAN") {
+
+              value = document.querySelector(`input[name="${name}"]:checked`).value
+
+              console.log("***** Signing RadioButton " + name + " Value =" + value);
+
+              if (value) {
+                console.log("Radio Button (BOOLEAN) value was set to " + value);
+              } else {
+                console.log("A valid yes/no was not set properly, default No");
+                value = "NO";
+              }
+            } else if (
+              booleanSingleEntry[name] &&
+              oqe.displayType === "BOOLEAN_SINGLE_ENTRY"
+            ) {
+              // alert(booleanSingleEntry[name]);
+              value = booleanSingleEntry[name];
+            } else {
+              value = document.getElementById(name)
+                ? document.getElementById(name).value
+                : "";
+
+              value && (value = value.toUpperCase())  //If value is valid then uppercase it
+            }
+
+            // if (!isChildMemberOQE && oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+            //   if (value === "" || (value && value.trim().length === 0)) {
+            //     //the required oqe value is empty. Create an error
+            //     errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
+            //     setSuperuserStop(true)
+            //   }
+
+            // }
+
+            //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
+            // For this case we check that the user selected YES in radio option, if so then set condition.
+            if (oqe.condition !== null && oqe.condition !== "NONE") {
+              console.log(
+                `Special Condition Found for this routing. Special Condition=${oqe.condition}`
+              );
+              console.log(value);
+              if (value === "YES") {
+                specialCondition = oqe.condition;
+              }
+            }
+
+            //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
+            const oqeCollectionRecord = {
+              id: {
+                signatureId: 0,
+                counter1: collectionCount,
+                counter2: index,
+                xrefSeq: xrefSequence,
+                xrefId: xref,
+              },
+              collectionName: childsParent,
+              displayName: oqe.oqeDisplayname,
+              name: name,
+              value: value
+            };
+            
+            oqeCollections.push(oqeCollectionRecord)
+            
           }
-        } else if (
-          booleanSingleEntry[name] &&
-          oqe.displayType === "BOOLEAN_SINGLE_ENTRY"
-        ) {
-          // alert(booleanSingleEntry[name]);
-          value = booleanSingleEntry[name];
-        } else {
-          value = document.getElementById(oqe.oqe)
-            ? document.getElementById(oqe.oqe).value
-            : "";
-
-          value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
+      } else {
+        
+        if (!name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideOQEsList.includes(name))) {
+          let value = "";
+          
+          //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
+          if (oqe.displayType === "BOOLEAN") {
+            
+            value = document.querySelector(`input[name="${name}"]:checked`).value
+            
+            console.log("***** Signing RadioButton " + name + " Value =" + value);
 
-        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
-          if (value === "" || (value && value.trim().length === 0)) {
-            //the required oqe value is empty. Create an error
-            errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
-            setSuperuserStop(true)
+            if (value) {
+              console.log("Radio Button (BOOLEAN) value was set to " + value);
+            } else {
+              console.log("A valid yes/no was not set properly, default No");
+              value = "NO";
+            }
+          } else if (
+            booleanSingleEntry[name] &&
+            oqe.displayType === "BOOLEAN_SINGLE_ENTRY"
+            ) {
+              // alert(booleanSingleEntry[name]);
+              value = booleanSingleEntry[name];
+            } else {
+              value = document.getElementById(oqe.oqe)
+              ? document.getElementById(oqe.oqe).value
+              : "";
+              
+            value && (value = value.toUpperCase())  //If value is valid then uppercase it
           }
-
-        }
-
-        //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
-        // For this case we check that the user selected YES in radio option, if so then set condition.
-        if (oqe.condition !== null && oqe.condition !== "NONE") {
-          console.log(
-            `Special Condition Found for this routing. Special Condition=${oqe.condition}`
-          );
-          console.log(value);
-          if (value === "YES") {
-            specialCondition = oqe.condition;
+          
+          if (!isChildMemberOQE && oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+            if (value === "" || (value && value.trim().length === 0)) {
+              //the required oqe value is empty. Create an error
+              errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
+              setSuperuserStop(true)
+            }
+            
           }
-        }
-        else if (oqe.routingType === "PLY LAYER" && oqe.oqe === "LAST_LAYER") {
-          if (value === "YES") {
-            specialCondition = "FINAL_LAYER=YES";
+          
+          //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
+          // For this case we check that the user selected YES in radio option, if so then set condition.
+          if (oqe.condition !== null && oqe.condition !== "NONE") {
+            console.log(
+              `Special Condition Found for this routing. Special Condition=${oqe.condition}`
+              );
+            console.log(value);
+            if (value === "YES") {
+              specialCondition = oqe.condition;
+            }
           }
-          else if (value === "NO") {
-            specialCondition = "FINAL_LAYER=NO";
+          else if (oqe.routingType === "PLY LAYER" && oqe.oqe === "LAST_LAYER") {
+            if (value === "YES") {
+              specialCondition = "FINAL_LAYER=YES";
+            }
+            else if (value === "NO") {
+              specialCondition = "FINAL_LAYER=NO";
+            }
           }
+          if (oqe.routingType === "PLY PRE" && (oqe.oqe === "AVAILABLE_POLY_DEPTH1" || oqe.oqe === "AVAILABLE_POLY_DEPTH2" || oqe.oqe === "AVAILABLE_POLY_DEPTH3")) {
+            const convertedValue = convertStringToNumber(value, oqe.oqe, errorMessages)
+          }
+          if (oqe.routingType === "PLY LAYER" && (oqe.oqe === "LAYER_THICKNESS1" || oqe.oqe === "LAYER_THICKNESS2" || oqe.oqe === "LAYER_THICKNESS3")) {
+            const convertedValue = convertStringToNumber(value, oqe.oqe, errorMessages)
+          }
+          
+          
+          // On corrective signs, the playthrough logic will not work unless we know what the stoplight status is
+          // If we are on a PLY PRE sign, the stoplight status service will return NA, so we need to set it here
+          if (correctiveSign === true && oqe.routingType === "PLY PRE" && oqe.oqe === "POLY_STOPLIGHT_STATUS") {
+            stopLightStatus = value;
+          }
+          value ? value : (value = " "); //Value cannot be null when inserted into the table.
+          console.log(`Signing ${name}=${value}`);
+          
+
+            //**** Each unique OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
+            const oqeRecord = {
+              id: {
+                name: name,
+                signatureId: 0
+              },
+              counter: index,
+              value: value
+            };
+
+            signOQEData.push(oqeRecord);
+
+          thicknessIndex++
         }
-        if (oqe.routingType === "PLY PRE" && (oqe.oqe === "AVAILABLE_POLY_DEPTH1" || oqe.oqe === "AVAILABLE_POLY_DEPTH2" || oqe.oqe === "AVAILABLE_POLY_DEPTH3")) {
-          const convertedValue = convertStringToNumber(value, oqe.oqe, errorMessages)
-        }
-        if (oqe.routingType === "PLY LAYER" && (oqe.oqe === "LAYER_THICKNESS1" || oqe.oqe === "LAYER_THICKNESS2" || oqe.oqe === "LAYER_THICKNESS3")) {
-          const convertedValue = convertStringToNumber(value, oqe.oqe, errorMessages)
-        }
-
-
-        // On corrective signs, the playthrough logic will not work unless we know what the stoplight status is
-        // If we are on a PLY PRE sign, the stoplight status service will return NA, so we need to set it here
-        if (correctiveSign === true && oqe.routingType === "PLY PRE" && oqe.oqe === "POLY_STOPLIGHT_STATUS") {
-          stopLightStatus = value;
-        }
-        value ? value : (value = " "); //Value cannot be null when inserted into the table.
-        console.log(`Signing ${name}=${value}`);
-
-
-        const oqeRecord = {
-          id: {
-            name: name,
-            signatureId: 0
-          },
-          counter: index,
-          value: value
-        };
-
-        cpjSignOQEData.push(oqeRecord);
-        thicknessIndex++
       }
+
     });
 
     if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
       validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
 
-      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, cpjSignOQEData)
-      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, cpjSignOQEData)
-      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.PPCTotal, "PPCTotal", thicknessIndex, cpjSignOQEData)
-      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, cpjSignOQEData)
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, signOQEData)
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, signOQEData)
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.PPCTotal, "PPCTotal", thicknessIndex, signOQEData)
+      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, signOQEData)
     }
 
 
@@ -1091,7 +1248,8 @@ export default function SignatureContentPolyLead({
       comment,
       userInfo,
       isCPJSuperUser,
-      cpjSignOQEData,
+      signOQEData,
+      oqeCollections,
       allAdminUpdatePendingRecords,
       handleSubmit,
       openCloseSignDrawer,
@@ -1125,7 +1283,7 @@ export default function SignatureContentPolyLead({
   };
 
   const executeKickSign = condition => {
-    const cpjSignOQEData = [];
+    const signOQEData = [];
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
 
@@ -1185,12 +1343,12 @@ export default function SignatureContentPolyLead({
           value: value
         };
 
-        cpjSignOQEData.push(oqeRecord);
+        signOQEData.push(oqeRecord);
       }
     });
 
     console.log(
-      `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
+      `About to Kick Sign: ${signOQEData.length}  ${signOQEData}`
     );
 
     let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
@@ -1212,7 +1370,8 @@ export default function SignatureContentPolyLead({
       comment,
       userInfo,
       isCPJSuperUser,
-      cpjSignOQEData,
+      signOQEData,
+      [],
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,

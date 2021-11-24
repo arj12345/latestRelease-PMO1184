@@ -3,6 +3,7 @@ import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE, POLY_FINAL_ERS_ROUT
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
+import {allLEADTypes, poly} from "../helpers/processTypeCheck";
 import PolyFinalSignoff from "./finalSignOffERS/POLY/PolyFinalSignoff";
 import { allowFinalPOLYSignoff, signProgressionCheck } from "./polySignValidations/basicErrorChecks";
 
@@ -108,6 +109,7 @@ export default class SignPolyLeadJoint {
     userInfo,
     isCPJSuperUser,
     signOQEData,
+    oqeCollections,
     allAdminUpdatePendingRecords,
     handleSubmit,
     openCloseSignDrawer,
@@ -149,6 +151,7 @@ export default class SignPolyLeadJoint {
     this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
     this.signOQEData = signOQEData ? signOQEData : [];
+    this.oqeCollections = oqeCollections ? oqeCollections : [];
     this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
     this.openCloseSignDrawer = openCloseSignDrawer;
@@ -177,9 +180,10 @@ export default class SignPolyLeadJoint {
   executeSign() {
 
     if (this.action === "S") {
+
       //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
       signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.cpjSignatures, this.errorMessages, this.warningMessages);
-
+      
       //Final POLY Signoff check.  Make sure that exactly one ERS routing exists and it is the correct Operation name
       allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings, this.errorMessages, this.setSuperuserStop)
     }
@@ -198,11 +202,7 @@ export default class SignPolyLeadJoint {
 
   }
 
-
-
   executeSignValidated() {
-    // alert(this.condition)  //Debug to see the condition that is being passed through
-
     const payload = {
       processType: this.processType,
       action: this.action,
@@ -222,6 +222,7 @@ export default class SignPolyLeadJoint {
         id: null
       },
       routingOqeList: this.signOQEData,
+      oqeCollections: this.oqeCollections,
       fillerOqeList: null,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
       signDetails: this.signDetails,
@@ -231,9 +232,8 @@ export default class SignPolyLeadJoint {
       deptNumber: this.deptNumber,
       stopLightStatus: this.stopLightStatus
     };
-
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
-
+    
     axios
       .post(url, JSON.stringify(payload), CREDS_LOCAL)
       .then(
@@ -281,7 +281,12 @@ export default class SignPolyLeadJoint {
                   this.handleSubmit(this.xrefId);
                   notify("Success", SUCCESS, 100000);
                 }
-                else {
+                else if (allLEADTypes(this.processType)) {
+                  this.openCloseSignDrawer();
+                  this.handleSubmit(this.xrefId);
+                  notify(`${this.processType}/${currentRouting} signed successfully.  Skip set NexJob DXC call for now.`, SUCCESS, 100000);
+                }
+                else if (poly(this.processType)) {
                   this.statusNextJob_DXCS(
                     this.xrefId,
                     this.xrefSeq,

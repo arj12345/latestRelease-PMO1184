@@ -1,6 +1,7 @@
 import axios from "axios";
 import { CREDS_ERS, CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
 import { convertRouting2ERS } from "../helpers/cpjUtils";
+import {poly } from "../helpers/processTypeCheck";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
 import Bay from "./Bay";
 
@@ -62,8 +63,8 @@ export default class PolyXREF {
     console.log("Step 1: Initialize Poly Paperless endpoint completed")
     console.log(initPolyService);
 
-
-    if (mobileRouting) {
+    //This currently only works on POLY xrefs and not LEAD so skip step for LEAD for now.
+    if (mobileRouting  && poly(this.processType)) {
       const urlAndPayload = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRouting2ERS(mobileRouting), convertRouting2ERS(mobileRouting))
       const url = urlAndPayload.url
       const statusNextJobPayload = urlAndPayload.payload;

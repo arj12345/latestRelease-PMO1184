@@ -26,6 +26,7 @@ import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
 import SignDropDownInput from "./SignDropDownInput";
 import SignPolyLeadJoint from "./SignPolyLeadJoint";
 import SignTextField from "./SignTextField";
+import validateNumber from "./polySignValidations/ValidateNumber"
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -1114,21 +1115,21 @@ export default function SignatureContentPolyLead({
               name: name,
               value: value
             };
-            
+
             oqeCollections.push(oqeCollectionRecord)
-            
+
           }
         }
       } else {
-        
+
         if (!name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideOQEsList.includes(name))) {
           let value = "";
-          
+
           //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
           if (oqe.displayType === "BOOLEAN") {
-            
+
             value = document.querySelector(`input[name="${name}"]:checked`).value
-            
+
             console.log("***** Signing RadioButton " + name + " Value =" + value);
 
             if (value) {
@@ -1140,32 +1141,32 @@ export default function SignatureContentPolyLead({
           } else if (
             booleanSingleEntry[name] &&
             oqe.displayType === "BOOLEAN_SINGLE_ENTRY"
-            ) {
-              // alert(booleanSingleEntry[name]);
-              value = booleanSingleEntry[name];
-            } else {
-              value = document.getElementById(oqe.oqe)
+          ) {
+            // alert(booleanSingleEntry[name]);
+            value = booleanSingleEntry[name];
+          } else {
+            value = document.getElementById(oqe.oqe)
               ? document.getElementById(oqe.oqe).value
               : "";
-              
+
             value && (value = value.toUpperCase())  //If value is valid then uppercase it
           }
-          
+
           if (!isChildMemberOQE && oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
             if (value === "" || (value && value.trim().length === 0)) {
               //the required oqe value is empty. Create an error
               errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
               setSuperuserStop(true)
             }
-            
+
           }
-          
+
           //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
           // For this case we check that the user selected YES in radio option, if so then set condition.
           if (oqe.condition !== null && oqe.condition !== "NONE") {
             console.log(
               `Special Condition Found for this routing. Special Condition=${oqe.condition}`
-              );
+            );
             console.log(value);
             if (value === "YES") {
               specialCondition = oqe.condition;
@@ -1179,14 +1180,17 @@ export default function SignatureContentPolyLead({
               specialCondition = "FINAL_LAYER=NO";
             }
           }
-          if (oqe.routingType === "PLY PRE" && (oqe.oqe === "AVAILABLE_POLY_DEPTH1" || oqe.oqe === "AVAILABLE_POLY_DEPTH2" || oqe.oqe === "AVAILABLE_POLY_DEPTH3")) {
-            const convertedValue = convertStringToNumber(value, oqe.oqe, errorMessages)
+          /*if (oqe.routingType === "PLY PRE" && (oqe.oqe === "AVAILABLE_POLY_DEPTH1" || oqe.oqe === "AVAILABLE_POLY_DEPTH2" || oqe.oqe === "AVAILABLE_POLY_DEPTH3")) {
+            const convertedValue = convertStringToNumber(value)
           }
           if (oqe.routingType === "PLY LAYER" && (oqe.oqe === "LAYER_THICKNESS1" || oqe.oqe === "LAYER_THICKNESS2" || oqe.oqe === "LAYER_THICKNESS3")) {
-            const convertedValue = convertStringToNumber(value, oqe.oqe, errorMessages)
+            const convertedValue = convertStringToNumber(value)
+          }*/
+          if (oqe.displayType === "NUMBER") {
+            debugger
+            validateNumber(oqe.oqeDisplayname, value, oqe.displayType2, errorMessages)
           }
-          
-          
+
           // On corrective signs, the playthrough logic will not work unless we know what the stoplight status is
           // If we are on a PLY PRE sign, the stoplight status service will return NA, so we need to set it here
           if (correctiveSign === true && oqe.routingType === "PLY PRE" && oqe.oqe === "POLY_STOPLIGHT_STATUS") {
@@ -1194,19 +1198,19 @@ export default function SignatureContentPolyLead({
           }
           value ? value : (value = " "); //Value cannot be null when inserted into the table.
           console.log(`Signing ${name}=${value}`);
-          
 
-            //**** Each unique OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
-            const oqeRecord = {
-              id: {
-                name: name,
-                signatureId: 0
-              },
-              counter: index,
-              value: value
-            };
 
-            signOQEData.push(oqeRecord);
+          //**** Each unique OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
+          const oqeRecord = {
+            id: {
+              name: name,
+              signatureId: 0
+            },
+            counter: index,
+            value: value
+          };
+
+          signOQEData.push(oqeRecord);
 
           thicknessIndex++
         }

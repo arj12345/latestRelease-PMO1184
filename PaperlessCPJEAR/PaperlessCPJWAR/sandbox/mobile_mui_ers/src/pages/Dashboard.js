@@ -29,6 +29,7 @@ import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING } from "../Constants"
 import { paperlessProcessType, poly, cpjP2 } from "../components/helpers/processTypeCheck";
 import notify, { ERROR } from "../components/alerts/notifier";
 import ThicknessSummary from "../components/thicknessSummary/ThicknessSummary";
+import RelatedXREFs from "../components/sign/finalSignOffERS/POLY/RelatedXREFs";
 
 export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQE }) {
   // console.log(propsData);
@@ -87,13 +88,28 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
+
+    let listOfUnSats = [];  //Default is empty,  This will only get populated if processType is POLY and related XREFS are lower level and "U" or unsat.  
+
+    // If this is a POLY xref then check to see if any related xrefs are still not SOLD.  Prevent sign if listOfUnSats is not empty.
+    if (poly(propsData.processType)) {
+      const rx = new RelatedXREFs(propsData)
+      listOfUnSats = rx.getRelatedXREFsUNSAT();
+    }
+
     if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT) {
       notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
-    } else {
+    } 
+    else if (listOfUnSats.length > 0) {  //Only on POLY XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
+      notify(`The following list of UNSAT related BAY XREFs needs to be signed first. ${listOfUnSats}`, ERROR);
+    }
+    else {
       // We ONLY want to call the signature service if we are not on a P2 joint. If it is P2, this service has no value to us
       if (propsData.processType === "Other" && !propsData.oqeData) {
         fetchMyInfoOQE(xref)
       }
+
+
       setOpenSignDrawer(!drawerState); //toggle
     }
   };
@@ -264,6 +280,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   stopLightStatus={propsData.stopLightStatus}
                   thicknessSummaryData={propsData.thicknessSummaryData}
                   bayDesignReqs={propsData.bayDesignReqs}
+                  relatedXREFS={propsData.relatedXREFS}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}

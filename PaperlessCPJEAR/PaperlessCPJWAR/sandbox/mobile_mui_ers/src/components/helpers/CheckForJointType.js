@@ -95,7 +95,7 @@ export default function checkForJointType(json) {
                 jointType = POLY
             }
             else if (jointType.startsWith("NSI-834") || jointType.startsWith("NSI834")) {
-                debugger
+                // debugger
                 const secID = json.Info.secondaryId
                 let statusLevel = ""
                 if (secID) {

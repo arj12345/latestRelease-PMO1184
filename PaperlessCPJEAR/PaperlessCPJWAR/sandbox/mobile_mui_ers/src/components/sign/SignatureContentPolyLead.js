@@ -151,7 +151,8 @@ export default function SignatureContentPolyLead({
   stopLightStatus,
   pendingSign,
   thicknessSummaryData,
-  bayDesignReqs
+  bayDesignReqs,
+  relatedXREFS
 }) {
 
   const classes = useStyles();

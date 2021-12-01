@@ -61,7 +61,7 @@ function getProcessConfirmationMessage(processType, username) {
 
 export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton }) {
 
-    debugger
+    // debugger
     const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
 
     const handleYes = () => {

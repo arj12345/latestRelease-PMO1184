@@ -93,6 +93,7 @@ class App extends React.Component {
 
       //Poly 
       bayDesignReqs: null,
+      relatedXREFS: [],
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -232,6 +233,7 @@ class App extends React.Component {
           this.getStopLightStatus();
           this.getThicknessSummaryData()
           this.getPolyBayDesignRequirements(this.state.xref)
+          this.getRelatedXREFS(this.state.xref)
         }
 
         //Once response is returned from gatherAllData service, set the current CPJ routing.
@@ -526,6 +528,25 @@ class App extends React.Component {
       }
       else{
         this.setState({ bayDesignReqs: response.data })
+      }
+    })
+    .catch(error => {
+      console.log(error);
+    });
+  }
+
+  getRelatedXREFS(xref) {
+
+    this.setState({ relatedXREFS: null });
+    
+    axios
+    .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/related`, CREDS_ERS)
+    .then(response => {
+      if(response.data.status.status === "Failed"){  //In case service returns 200 but no data due to any failures
+        this.setState({ relatedXREFS: "ERROR: Related XREFs DXC Service Failed.  No Data returned." })
+      }
+      else{
+        this.setState({ relatedXREFS: response.data.relatedXref })
       }
     })
     .catch(error => {

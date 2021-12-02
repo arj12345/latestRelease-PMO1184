@@ -26,6 +26,7 @@ import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
 import SignDropDownInput from "./SignDropDownInput";
 import SignPolyLeadJoint from "./SignPolyLeadJoint";
 import SignTextField from "./SignTextField";
+import SignNumberField from "./SignNumberField";
 import validateNumber from "./polySignValidations/ValidateNumber"
 
 const theme = createMuiTheme({});
@@ -919,6 +920,27 @@ export default function SignatureContentPolyLead({
           setParentOQEsDefaults={setParentOQEsDefaults}
         />
       );
+    } else if (oqeRecord.displayType === "NUMBER") {
+      displayOQE = (
+        <SignNumberField
+          id={uniqueOQEName}
+          label={label}
+          oqeMaxSize={oqeRecord.maxLength}
+          correctiveSign={correctiveSign}
+          oqeRecordValue={oqeRecord.value}
+          specialDisplayType={specialDisplayType}
+          defaultTodaysDate={defaultTodaysDate}
+          requiredTextFieldRed={requiredTextFieldRed}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+        />
+      );
     } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (
         <SignatureRadioButtons
@@ -1187,8 +1209,7 @@ export default function SignatureContentPolyLead({
             const convertedValue = convertStringToNumber(value)
           }*/
           if (oqe.displayType === "NUMBER") {
-            debugger
-            validateNumber(oqe.oqeDisplayname, value, oqe.displayType2, errorMessages)
+            validateNumber(name, value, oqe.displayType2, errorMessages)
           }
 
           // On corrective signs, the playthrough logic will not work unless we know what the stoplight status is

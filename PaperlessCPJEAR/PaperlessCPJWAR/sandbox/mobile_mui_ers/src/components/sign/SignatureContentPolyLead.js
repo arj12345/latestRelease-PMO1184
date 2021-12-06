@@ -190,6 +190,7 @@ export default function SignatureContentPolyLead({
 
   const [numberOfCollections, setNumberOfCollections] = React.useState(2) //Represents the number of times we want to show a collection for this routing,
 
+  const hiddenOQEIndex = React.useRef(100);
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     getRequiredOQEs();
@@ -1209,7 +1210,7 @@ export default function SignatureContentPolyLead({
             const convertedValue = convertStringToNumber(value)
           }*/
           if (oqe.displayType === "NUMBER") {
-            validateNumber(name, value, oqe.displayType2, errorMessages)
+            validateNumber(name, value, oqe.displayType2, errorMessages, signOQEData, hiddenOQEIndex)
           }
 
           // On corrective signs, the playthrough logic will not work unless we know what the stoplight status is

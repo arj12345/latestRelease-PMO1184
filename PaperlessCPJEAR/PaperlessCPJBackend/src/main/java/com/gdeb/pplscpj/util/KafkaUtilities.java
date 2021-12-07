@@ -26,6 +26,10 @@ public class KafkaUtilities {
 		
 		RestClient client = new RestClient(new BasicAuth(user, pw));
 		
+		System.out.println("KAFKA CREDENTIALS");
+		System.out.println("USER " + user);
+		System.out.println("PW " + pw);
+		
 //		KafkaMessageRequestJson req = new KafkaMessageRequestJson();
 //		req.setId("");
 //		req.setBadge("99999");
@@ -48,8 +52,8 @@ public class KafkaUtilities {
 		
 		byte[] body = null;
 		try {
-//			String testBody = Chason.getGson().toJson(req);
-//			System.out.println(testBody);
+			//String testBody = Chason.getGson().toJson(req);
+			//System.out.println(testBody);
 			body = Chason.getGson().toJson(req).getBytes("UTF-8");
 		} catch (UnsupportedEncodingException e) {
 			// TODO Auto-generated catch block
@@ -63,7 +67,7 @@ public class KafkaUtilities {
 		//String targetUrl = baseUrl + GET_MREF_BY_DOC_AND_MAT;
 		//"https://ebdtw-dev.ebnet.gdeb.com/OCIKafkaApp/kafka/cpj/messages"
 		
-		HttpResponse response = client.newRequest(url).setContentType("application/json; charset=utf-8").setMethodType(MethodType.POST).setBody(body).execute();
+		HttpResponse response = client.newRequest(url).setContentType("application/json; charset=utf-8").setMethodType(MethodType.POST).setAcceptHeader("application/json").setBody(body).execute();
 		
 		//HttpResponse response = client.newRequest("https://ipde-mmap.ipde.gdeb.com:7082/MMAP/GetJointHullRecords").setMethodType(MethodType.GET).execute(); 
 		

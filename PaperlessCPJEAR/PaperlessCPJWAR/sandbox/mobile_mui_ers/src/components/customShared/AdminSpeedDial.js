@@ -13,7 +13,7 @@ import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
 import CPJJoint from "./CPJJoint";
-import PolyXREF from "./PolyXREF";
+import PolyLeadXREF from "./PolyLeadXREF";
 import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
 
 const INIT_JOINT_KEY = "IJK";
@@ -86,7 +86,7 @@ const AdminSpeedDial = ({
     info
   );
 
-  const polyRecord = new PolyXREF(
+  const polyOrLeadXREF = new PolyLeadXREF(
     xref,
     xrefSequence,
     processType,
@@ -127,9 +127,14 @@ const AdminSpeedDial = ({
     else if (operation == INIT_JOINT_KEY) {
 
       if (polyOrLead(processType)) {
-        polyRecord.initialize().then((response) => {
+        polyOrLeadXREF.initialize().then((response) => {
           handleSubmit(xref);
-          notify(`Initialize ${processType} Completed - ` + response.data.message, SUCCESS);
+          if(response.includes("ERROR:")){
+            notify(`Initialize ${processType} Completed with errors - ` + response, ERROR);
+          }
+          else{
+            notify(`Initialize ${processType} Completed - ` + response, SUCCESS);
+          }
         }).catch(error => { notify(error.toString(), ERROR); })
       } else if (allCPJ(processType)) {
 

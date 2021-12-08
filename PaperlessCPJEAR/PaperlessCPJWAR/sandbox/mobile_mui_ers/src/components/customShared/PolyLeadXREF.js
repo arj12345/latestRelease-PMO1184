@@ -92,21 +92,13 @@ export default class PolyLeadXREF {
         responseMessage = "ERROR: " + convertService.data.status.description;
       }
     }
-    else if (allLEADTypes(this.processType)) { //LEAD type initialization will be similar to POLY but without the convert 3 - 1 service call. This could be added later if a service becomes available.
+    else if (allLEADTypes(this.processType)) { //LEAD type initialization will be similar to POLY but without the convert 3 - 1 service call.  Also nextJob service does not work on LEAD types. These could be added later if a service becomes available.
 
       const initPolyService = await runPaperlessInitialize(this.xrefId, this.hull, this.jointNumber, this.userID, this.processType, this.currentXrefSeq);
       const mobileRouting = await initPolyService.data.data.currentRouting;
 
-      console.log(`Step 2: Initialize LEAD Paperless endpoint. Initial Mobile Routing set to:${mobileRouting}`)
+      console.log(`Step 1: Initialize LEAD Paperless endpoint. Initial Mobile Routing set to:${mobileRouting}`)
       console.log(initPolyService);
-
-      const urlAndPayload = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRouting2ERS(mobileRouting), convertRouting2ERS(mobileRouting))
-      const setNextJobService = await setNextJob(urlAndPayload.url, urlAndPayload.payload);
-
-      const nextJobStatus = await setNextJobService.data.status.status;
-
-      console.log(`Step 3: Set NextJob Service - ${nextJobStatus}`)
-      console.log(setNextJobService)
 
     }
 

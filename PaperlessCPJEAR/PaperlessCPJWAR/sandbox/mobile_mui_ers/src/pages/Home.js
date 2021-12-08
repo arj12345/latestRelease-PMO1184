@@ -75,9 +75,9 @@ const Home = props => {
           setXREFState={props.setXREFState}
         />
       </Grid>
-      {/* <Grid container justify="center" style={{ paddingTop: "600px" }}>
+      <Grid container justify="center" style={{ paddingTop: "600px" }}>
         <ActivateTesting />
-      </Grid> */}
+      </Grid>
     </div>
   );
 };

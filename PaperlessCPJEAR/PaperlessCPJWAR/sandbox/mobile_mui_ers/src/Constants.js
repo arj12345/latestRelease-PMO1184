@@ -1,7 +1,7 @@
 
 //*************** SERVER AND CM BUSECTION *****************************/
 
-export const BUILD_VERSION = "7.11 (Q4B3342021)";
+export const BUILD_VERSION = "POLY.0.1 (Q1B3352022)";
 
 export const CREDS_LOCAL = null;
 export const CREDS_ERS = null;

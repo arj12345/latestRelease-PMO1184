@@ -17,6 +17,7 @@ import com.gdeb.pplscpj.backend.json.FillerOqeJson;
 import com.gdeb.pplscpj.backend.json.KafkaMessageRequestJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
+import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.FillerOqe;
@@ -27,6 +28,7 @@ import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.KafkaUtilities;
 import com.gdeb.pplscpj.util.UserAuthException;
@@ -81,6 +83,7 @@ public class ExecuteSignTransaction extends Transaction {
 		String condition = json.getCondition();
 		RoutingSignatureJson routingSignature = json.getRoutingSignatureRecord();
 		List<SignatureOqeJson> oqeList = json.getRoutingOqeList();
+		List<SignatureOQESJson> oqeCollections = json.getOqeCollections();
 		List<FillerOqeJson> fillerList = json.getFillerOqeList();
 		String signType = routingSignature.getSignType();
 		String signDetails = json.getSignDetails();
@@ -188,6 +191,14 @@ public class ExecuteSignTransaction extends Transaction {
 
 			signatureOqeJpa.getId().setSignatureId(signatureId);
 			em.persist(signatureOqeJpa);
+		}
+		
+		for (SignatureOQESJson co: oqeCollections) {
+			JsonElement element = Chason.convert(co);
+			SignatureOQES soj = Chason.convert(em, SignatureOQES.class, element);
+			
+			soj.getId().setSignatureId(signatureId);
+			em.persist(soj);
 		}
 
 		if (fillerList != null && fillerList.size() > 0) {

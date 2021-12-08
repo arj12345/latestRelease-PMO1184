@@ -6,13 +6,14 @@ import SpeedDial from "@material-ui/lab/SpeedDial";
 import SpeedDialAction from "@material-ui/lab/SpeedDialAction";
 import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
-import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP2, POLY } from "../../Constants";
+import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP2, POLY, P2, POLY_INITIAL_ERS_ROUTING } from "../../Constants";
 import AdminUpdateUI from "../adminUpdateEditorial/AdminUpdateUI";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
 import CPJJoint from "./CPJJoint";
-import PolyXREF from "./PolyXREF";
+import PolyLeadXREF from "./PolyLeadXREF";
 import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
 
 const INIT_JOINT_KEY = "IJK";
@@ -85,7 +86,7 @@ const AdminSpeedDial = ({
     info
   );
 
-  const polyRecord = new PolyXREF(
+  const polyOrLeadXREF = new PolyLeadXREF(
     xref,
     xrefSequence,
     processType,
@@ -104,6 +105,7 @@ const AdminSpeedDial = ({
   let actions = [];
   const cpjStatus = getCPJStatus()
   const nextJobDefined = getNextJob()
+  const ersStatus = getERSStatus()
 
   const handleVisibility = () => {
     setHidden(prevHidden => !prevHidden);
@@ -124,15 +126,17 @@ const AdminSpeedDial = ({
     }
     else if (operation == INIT_JOINT_KEY) {
 
-      if (processType === POLY) {
-        polyRecord.initialize().then((response) => {
-          
+      if (polyOrLead(processType)) {
+        polyOrLeadXREF.initialize().then((response) => {
           handleSubmit(xref);
-          notify("Initialize POLY Completed - " + response.data.message, SUCCESS);
-        }).catch(error => {
-          notify(error.toString(), ERROR);
-        })
-      } else {
+          if(response.includes("ERROR:")){
+            notify(`Initialize ${processType} Completed with errors - ` + response, ERROR);
+          }
+          else{
+            notify(`Initialize ${processType} Completed - ` + response, SUCCESS);
+          }
+        }).catch(error => { notify(error.toString(), ERROR); })
+      } else if (allCPJ(processType)) {
 
         joint.initialize().then((response) => {
           handleSubmit(xref);
@@ -160,6 +164,14 @@ const AdminSpeedDial = ({
     return cpjStatus.trim()
   }
 
+  function getERSStatus() {
+    let ersStatus = ""
+    if (info.openStatus !== undefined) {
+      ersStatus = info.openStatus
+    }
+    return ersStatus.trim()
+  }
+
   function getNextJob() {
     let nextJobDefined = ""
     if (nextJob !== undefined) {
@@ -185,7 +197,9 @@ const AdminSpeedDial = ({
   }
 
   function getSuperUserConvertToJFP2() {
-    if (isCPJSuperUser &&
+    if (
+      processType === P2 &&
+      isCPJSuperUser &&
       nextJobDefined !== JFP2 &&
       lengthCheck(comments) === 0 &&
       lengthCheck(cpjSignatures) === 0) {
@@ -207,43 +221,81 @@ const AdminSpeedDial = ({
   }
 
   function getCutChit() {
-    if (nextJobDefined === JFP2 ||
-      cpjStatus !== INITIAL_CPJ_ROUTING) {
-      return ({
-        icon: (
-          < CutChitUI
-            allJSONData={allJSONData}
-            xref={xref}
-            xrefSequence={xrefSequence}
-            processType={processType}
-            currentRouting={currentRouting}
-            nextJob={nextJob}
-            routings={routings}
-            userInfo={userInfo}
-            handleSubmit={handleSubmit}
-            info={info}
-            comments={comments}
-            cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
-            weldProcedures={weldProcedures}
-            joint={joint}
-            routingsSummary={
-              ebGatherAllData ? ebGatherAllData.routingsSummary : null
-            }
-            jointNumber={jointNumber}
-            hull={hull}
-            isJointButtWeld={isJointButtWeld}
-            stopLightStatus={stopLightStatus}
-          />
-        ),
-        name: "Cut Chit",
-        operation: "CC"
-      })
+    if (processType === P2 || processType === "Other" || processType === "Unknown") {
+      if (nextJobDefined === JFP2 ||
+        cpjStatus !== INITIAL_CPJ_ROUTING) {
+        return ({
+          icon: (
+            < CutChitUI
+              allJSONData={allJSONData}
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRouting}
+              nextJob={nextJob}
+              routings={routings}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
+              weldProcedures={weldProcedures}
+              joint={joint}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
+              jointNumber={jointNumber}
+              hull={hull}
+              isJointButtWeld={isJointButtWeld}
+              stopLightStatus={stopLightStatus}
+            />
+          ),
+          name: "Cut Chit",
+          operation: "CC"
+        })
+      }
     }
+    else if (processType === POLY) {
+      if (nextJobDefined === POLY_INITIAL_ERS_ROUTING ||
+        currentRouting !== INITIAL_CPJ_ROUTING) {
+        return ({
+          icon: (
+            < CutChitUI
+              allJSONData={allJSONData}
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRouting}
+              nextJob={nextJob}
+              routings={routings}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
+              weldProcedures={weldProcedures}
+              joint={joint}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
+              jointNumber={jointNumber}
+              hull={hull}
+              isJointButtWeld={isJointButtWeld}
+              stopLightStatus={stopLightStatus}
+            />
+          ),
+          name: "Cut Chit",
+          operation: "CC"
+        })
+      }
+    }
+
   }
 
   function getAdminUpdateRework() {
     if (nextJobDefined !== JFP2
-      && cpjStatus !== "SOLD") {
+      && cpjStatus !== "SOLD"
+      && ersStatus !== "SOLD") {
       return (
         {
           icon: (
@@ -280,7 +332,8 @@ const AdminSpeedDial = ({
   }
   function getAdminUpdateEditorial() {
     if (nextJobDefined !== JFP2
-      && cpjStatus !== "SOLD") {
+      && cpjStatus !== "SOLD"
+      && ersStatus !== "SOLD") {
       return (
         {
           icon: (
@@ -322,20 +375,21 @@ const AdminSpeedDial = ({
   }
 
   function getUpdateWeldProcedures() {
-    if (nextJobDefined !== JFP2
-      && cpjStatus !== "SOLD"
-      && cpjStatus !== INITIAL_CPJ_ROUTING
-      && currentRouting !== INITIAL_CPJ_ROUTING
-      && currentRouting !== FINAL_CPJ_ROUTING) {
-      return (
-        {
-          icon: <DeviceHub />,
-          name: "Update Weld Procedures",
-          operation: UPDATE_WELD_PROC_KEY
-        }
-      )
+    if (processType === P2) {
+      if (nextJobDefined !== JFP2
+        && cpjStatus !== "SOLD"
+        && cpjStatus !== INITIAL_CPJ_ROUTING
+        && currentRouting !== INITIAL_CPJ_ROUTING
+        && currentRouting !== FINAL_CPJ_ROUTING) {
+        return (
+          {
+            icon: <DeviceHub />,
+            name: "Update Weld Procedures",
+            operation: UPDATE_WELD_PROC_KEY
+          }
+        )
+      }
     }
-
   }
 
 

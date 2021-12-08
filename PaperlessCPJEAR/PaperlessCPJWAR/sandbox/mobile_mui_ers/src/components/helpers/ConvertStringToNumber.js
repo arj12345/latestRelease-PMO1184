@@ -1,7 +1,7 @@
-export default function convertStringToNumber(inputString, oqeName, errorMessages) {
+export default function convertStringToNumber(inputString) {
     const regExp = /[a-zA-Z]/g;
     if (regExp.test(inputString)) {
-        errorMessages.current.push(oqeName + " cannont contain letters.")
+        console.log("Number can not contain letters.")
         return undefined
     }
 
@@ -10,7 +10,7 @@ export default function convertStringToNumber(inputString, oqeName, errorMessage
         if (trimedString.includes("/")) {
             if (trimedString.includes(".")) {
                 //create an error
-                errorMessages.current.push("Fraction number input can not include decimal.")
+                console.log("Fraction number input can not include decimal.")
                 return undefined
             }
             let number = 0
@@ -35,7 +35,7 @@ export default function convertStringToNumber(inputString, oqeName, errorMessage
                 return result
             }
             else {
-                errorMessages.current.push("Invalid number input for " + oqeName + ".")
+                console.log("Invalid number input.")
                 return undefined
             }
 
@@ -48,13 +48,12 @@ export default function convertStringToNumber(inputString, oqeName, errorMessage
                 return number
             }
             else {
-                errorMessages.current.push("Invalid number input for " + oqeName + ".")
+                console.log("Invalid number input.")
                 return undefined
             }
         }
     }
     else {
-        //errorMessages.current.push("")
         return undefined
     }
 

@@ -11,6 +11,7 @@ public class SignWithOqesRequestJson {
 	private String hull;
 	private RoutingSignatureJson routingSignatureRecord;
 	private List<SignatureOqeJson> routingOqeList;
+	private List<SignatureOQESJson> oqeCollections;
 	private List<FillerOqeJson> fillerOqeList;
 	private List<AdminUpdateRecordJson> adminUpdatePrevsList;
 	private String signDetails;
@@ -20,7 +21,24 @@ public class SignWithOqesRequestJson {
 	private String deptNumber;
 	private String stopLightStatus;
 	
-	public SignWithOqesRequestJson(RoutingSignatureJson routingSignatureRecord, List<SignatureOqeJson> routingOqeList, String processType, long originalSignatureId, String condition, String jointNumber, String hull, List<FillerOqeJson> fillerOqeList, List<AdminUpdateRecordJson> adminUpdatePrevsList, String signDetails, String foremanCode, String leadTrade, String workOrder, String deptNumber, String stopLightStatus) {
+	public SignWithOqesRequestJson(
+			RoutingSignatureJson routingSignatureRecord, 
+			List<SignatureOqeJson> routingOqeList, 
+			List<SignatureOQESJson> oqeCollections, 
+			String processType, 
+			long originalSignatureId, 
+			String condition, 
+			String jointNumber, 
+			String hull, 
+			List<FillerOqeJson> fillerOqeList, 
+			List<AdminUpdateRecordJson> adminUpdatePrevsList, 
+			String signDetails, 
+			String foremanCode, 
+			String leadTrade, 
+			String workOrder, 
+			String deptNumber, 
+			String stopLightStatus
+			) {
 
 		this.processType = processType;
 		this.originalSignatureId = originalSignatureId;
@@ -29,6 +47,7 @@ public class SignWithOqesRequestJson {
 		this.hull = hull;
 		this.setRoutingSignatureRecord(routingSignatureRecord);
 		this.setRoutingOqeList(routingOqeList);
+		this.setOqeCollections(oqeCollections);
 		this.setFillerOqeList(fillerOqeList);
 		this.setAdminUpdatePrevsList(adminUpdatePrevsList);
 		this.signDetails = signDetails;
@@ -38,6 +57,20 @@ public class SignWithOqesRequestJson {
 		this.deptNumber = deptNumber;
 		this.stopLightStatus = stopLightStatus;
 		
+	}
+
+	/**
+	 * @return the oqeCollections
+	 */
+	public List<SignatureOQESJson> getOqeCollections() {
+		return oqeCollections;
+	}
+
+	/**
+	 * @param oqeCollections the oqeCollections to set
+	 */
+	public void setOqeCollections(List<SignatureOQESJson> oqeCollections) {
+		this.oqeCollections = oqeCollections;
 	}
 
 	public RoutingSignatureJson getRoutingSignatureRecord() {

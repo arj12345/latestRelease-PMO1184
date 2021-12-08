@@ -10,7 +10,9 @@ const RoutingsOQERow = ({ label, labelData, hideIfEmpty }) => {
 
   const labelDataValue = labelData ? labelData : BLANK;
 
-  if (labelDataValue === BLANK && hideIfEmpty) {
+  const hideOQETag = label.slice(-2)
+
+  if ((labelDataValue === BLANK && hideIfEmpty) || hideOQETag === "_H") {
     //If data is empty AND hideIfEmpty prop is defined then don't show anything.
     return (
       //Might be a better way of doing this but this works for now.  If data value is empty and label is required to be hidden then we return back a empty React Fragment.

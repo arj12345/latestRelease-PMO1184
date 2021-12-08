@@ -76,11 +76,11 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
         setSuperuserStop(false)
         if (processType === P2) {
             joint.executeSignValidated()
+            setOpenOverride(false)
         }
         else {
             setOpenConfirmSign(true)
         }
-        setOpenOverride(false)
     }
 
     const handleNo = () => {

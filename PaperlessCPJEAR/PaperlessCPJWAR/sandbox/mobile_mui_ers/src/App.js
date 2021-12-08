@@ -27,6 +27,7 @@ import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 import checkForJointType from "./components/helpers/CheckForJointType"
+import {paperlessProcessType, poly} from "./components/helpers/processTypeCheck"
 import { JFP2 } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
 
@@ -77,7 +78,7 @@ class App extends React.Component {
       responseCode: "Unknown",
       processType: null,
       cpjSignatures: [],
-      stopLightStatus: [],
+      stopLightStatus: "",
       thicknessSummaryData: null,
       ebGatherAllData: null,
       currentRouting: null,
@@ -92,6 +93,7 @@ class App extends React.Component {
 
       //Poly 
       bayDesignReqs: null,
+      relatedXREFS: [],
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -227,10 +229,11 @@ class App extends React.Component {
         this.getSignatures();
 
         //Get POLY Stop light status if available.
-        if (this.state.processType && this.state.processType === POLY) {
+        if (this.state.processType && poly(this.state.processType)) {
           this.getStopLightStatus();
           this.getThicknessSummaryData()
           this.getPolyBayDesignRequirements(this.state.xref)
+          this.getRelatedXREFS(this.state.xref)
         }
 
         //Once response is returned from gatherAllData service, set the current CPJ routing.
@@ -319,7 +322,6 @@ class App extends React.Component {
   };
 
   setCurrentCPJRouting = gatherAllDataResponse => {
-
     const overallData = gatherAllDataResponse.overallData
       ? gatherAllDataResponse.overallData
       : null;
@@ -340,7 +342,6 @@ class App extends React.Component {
       //If FINAL NDT for P2 joints then check on user's PQS work activity qualification using DXC service
       this.getWorkActivityValidation();
     }
-
     if (this.state.nextJob.startsWith(JFP2)) {
       this.setState({ currentRouting: JFP2 });
     }
@@ -386,7 +387,7 @@ class App extends React.Component {
     //   this.fetchMyInfoOQE(json.xref)
     // }
     //place p2 validation check here
-    json.Info.ic1 ? this.setState({ processType: jointType }) : null;
+    json.Info ? this.setState({ processType: jointType }) : null;
 
     //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
     this.getCPJSuperUser(jointType);
@@ -414,7 +415,7 @@ class App extends React.Component {
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
     //based XREF_ID and XREF_SEQ.
-    this.state.sequence && (this.state.processType === P2 || this.state.processType === POLY)
+    this.state.sequence && (paperlessProcessType(this.state.processType))
       ? this.gatherAllDataService()
       : this.setState({ pplsLoading: false });
 
@@ -527,6 +528,25 @@ class App extends React.Component {
       }
       else{
         this.setState({ bayDesignReqs: response.data })
+      }
+    })
+    .catch(error => {
+      console.log(error);
+    });
+  }
+
+  getRelatedXREFS(xref) {
+
+    this.setState({ relatedXREFS: null });
+    
+    axios
+    .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/related`, CREDS_ERS)
+    .then(response => {
+      if(response.data.status.status === "Failed"){  //In case service returns 200 but no data due to any failures
+        this.setState({ relatedXREFS: "ERROR: Related XREFs DXC Service Failed.  No Data returned." })
+      }
+      else{
+        this.setState({ relatedXREFS: response.data.relatedXref })
       }
     })
     .catch(error => {

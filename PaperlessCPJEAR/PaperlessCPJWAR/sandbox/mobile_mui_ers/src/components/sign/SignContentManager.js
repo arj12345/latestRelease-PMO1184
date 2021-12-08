@@ -48,6 +48,7 @@ const SignContentManager = ({
   stopLightStatus,
   thicknessSummaryData,
   bayDesignReqs,
+  relatedXREFS
 }) => {
 
   console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
@@ -173,7 +174,7 @@ const SignContentManager = ({
             workOrder={workOrder}
           />
         )
-    ) : (processType === "POLY") ? (
+    ) : (processType === "POLY"  || processType === "LEADL3" ) ? (
       <SignatureContentPolyLead
         oqeData={oqeData}
         userInfo={userInfo}
@@ -202,6 +203,7 @@ const SignContentManager = ({
         stopLightStatus={stopLightStatus}
         thicknessSummaryData={thicknessSummaryData}
         bayDesignReqs={bayDesignReqs}
+        relatedXREFS={relatedXREFS}
       />
     ) : (
           !oqeLoading

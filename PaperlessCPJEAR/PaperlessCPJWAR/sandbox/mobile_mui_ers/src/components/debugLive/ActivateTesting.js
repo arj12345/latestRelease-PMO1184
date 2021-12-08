@@ -20,6 +20,7 @@ import Base64DecodeTest from "./Base64DecodeTest";
 import PostKafkaEventTest from "./PostKafkaEventTest";
 import FinalSignTesting from "./FinalSignTesting";
 import NextJobCPJStatusTest from "./NextJobCPJStatusTest";
+import PolyConvertERS3to1 from "./PolyConvertERS3to1";
 import PolyNextJobTest from "./PolyNextJobTest";
 import GetWeldProcsBySequence from "./GetWeldProcsBySequence";
 import GenerateXREFpdf_2 from "./GenerateXREFpdf_2";
@@ -371,6 +372,7 @@ const ActivateTesting = () => {
               <Typography color="secondary" variant="h6">
                 1. Miscellaneous Tests
             </Typography>
+              <PolyConvertERS3to1 />
               <PolyNextJobTest />
               <PostKafkaEventTest />
               <Base64DecodeTest />

@@ -73,6 +73,13 @@ export default function SignDropDownInput({
   parentOQEsDefaults,
   setParentOQEsDefaults
 }) {
+
+  if(!defaultValues){
+    defaultValues = new Map()
+  }
+
+  //defaultValues ? defaultValues : new Map()
+
   const classes = useStyles();
 
   const textFieldRows = (id.startsWith("KICKREASON") ? 4 : 1);  //Set Textfields for Kicks to be 4 rows.  Default to 1 row for all others.oqeMaxSize

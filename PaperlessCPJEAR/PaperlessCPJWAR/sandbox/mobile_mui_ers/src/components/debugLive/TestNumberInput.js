@@ -14,7 +14,7 @@ export default function TestNumberInput() {
 
     const handleClickOpen = () => {
         const input = document.getElementById("standard-basic").value;
-        const number = convertStringToNumber(input, errorMessages)
+        const number = convertStringToNumber(input)
         console.log("Number Conversion Returned Value: " + number)
         console.log(errorMessages.current)
     };

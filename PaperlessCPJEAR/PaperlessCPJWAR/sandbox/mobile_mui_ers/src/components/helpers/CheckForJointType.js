@@ -47,8 +47,38 @@ function checkIC2ForOPTO(ic2) {
     return check
 }
 
+function checkForLeadType(statusLevel) {
+    switch (statusLevel) {
+        case "F1":
+            return "LEADF1"
+            break
+        case "P1":
+            return "LEADP1"
+            break
+        case "L3":
+            return "LEADL3"
+            break
+        case "C4":
+            return "LEADC4"
+            break
+        case "F4":
+            return "LEADF4"
+            break
+        case "B4":
+            return "LEADB4"
+            break
+        case "L6":
+            return "LEADL6"
+            break
+
+        default:
+            return "Unknown"
+
+    }
+}
+
 export default function checkForJointType(json) {
-    let jointType = "Unknown"
+    let jointType = "Other"
     if (json.Info.ic1) {
         jointType = json.Info.ic1.trim()
         if (jointType === P2) {
@@ -65,7 +95,13 @@ export default function checkForJointType(json) {
                 jointType = POLY
             }
             else if (jointType.startsWith("NSI-834") || jointType.startsWith("NSI834")) {
-                jointType = LEAD
+                // debugger
+                const secID = json.Info.secondaryId
+                let statusLevel = ""
+                if (secID) {
+                    statusLevel = secID.trim().slice(-2)
+                }
+                jointType = checkForLeadType(statusLevel)
             }
         }
         else {

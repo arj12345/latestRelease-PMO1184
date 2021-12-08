@@ -113,7 +113,6 @@ function GeneratePolyPDF(
                 }
             }
         }
-        debugger
         createPolyInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, bayDesignReqs, stopLightStatus, currentSequence)
 
         //parse and create thickness summary

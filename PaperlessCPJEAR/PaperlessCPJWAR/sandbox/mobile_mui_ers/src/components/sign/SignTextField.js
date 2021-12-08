@@ -20,6 +20,12 @@ export default function SignTextField ({
     setParentOQEsDefaults
 }){
 
+  if(!defaultValues){
+    defaultValues = new Map()
+  }
+
+  //defaultValues ? defaultValues : new Map()
+
   const textFieldInitialState = correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : (oqeRecordValue ? oqeRecordValue.toUpperCase() : "")
 
   const [textFieldValue, setTextFieldValue] = React.useState(textFieldInitialState);

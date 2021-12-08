@@ -36,8 +36,8 @@ export const EBDT_BASE = getServer();
 
 //*************** SHARED STRUCTURAL, CPJ, POLY SECTION *****************************/
 
-export const GDEB_ERROR_MESSAGE ="GDEB Security has prevented this document from opening.  Try Internet Explorer if using Google Chrome."
-export const SHIPYARD_SP_22_01_URL ="https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_081816.pdf?form_id=10003426885338&access_id=11290426920850&application_id=10101202541506"
+export const GDEB_ERROR_MESSAGE = "GDEB Security has prevented this document from opening.  Try Internet Explorer if using Google Chrome."
+export const SHIPYARD_SP_22_01_URL = "https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_081816.pdf?form_id=10003426885338&access_id=11290426920850&application_id=10101202541506"
 export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electronic_Desktop_Help\\Mobile ERS Web App Training Guide.pdf"
 
 //Important States in defining Transition Routing
@@ -45,11 +45,17 @@ export const INITIAL_CPJ_ROUTING = "NOT ISSUED";
 export const FINAL_CPJ_ROUTING = "COMPLETE";
 
 
-                //*************** POLY SHIELDING SECTION *****************************/
+//*************** POLY SHIELDING SECTION *****************************/
 
 //Shielding Poly and Lead process types
 export const POLY = 'POLY';
 export const LEAD = 'LEAD';
+export const LEADF1 = 'LEADF1'
+export const LEADP1 = 'LEADP1'
+export const LEADL3 = 'LEADL3';
+export const LEADC4 = 'LEADC4';
+export const LEADF4 = 'LEADF4';
+export const LEADL6 = 'LEADL6';
 
 //POLY Routings
 export const POLY_PRE = "PLY PRE";
@@ -58,9 +64,10 @@ export const NQCI = "NQCI"
 export const NQCE = "NQCE"  //Final POLY routing
 
 //There should be only one POLY ERS routing when initialized through Mobile.  Important for Final Signoff of NQCE and mark ERS xref to SOLD.
+export const POLY_INITIAL_ERS_ROUTING = "NONWELD"
 export const POLY_FINAL_ERS_ROUTING = "NON WELD"
 
-                  //*************** CPJ SECTION *****************************/
+//*************** CPJ SECTION *****************************/
 //CPJ Type Joints
 export const P1 = 'P1'   //P1 Non Nuclear
 export const P2 = 'P2'   //P2 Nuclear/Non Nuclear

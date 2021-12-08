@@ -1,0 +1,74 @@
+package com.gdeb.pplscpj.db.model;
+
+import java.io.Serializable;
+import javax.persistence.*;
+
+
+/**
+ * The persistent class for the SIGNATURE_OQES database table.
+ * 
+ */
+@Entity
+@Table(name="SIGNATURE_OQES", schema="PPLSCPJ")
+@NamedQuery(name="SignatureOQES.findAll", query="SELECT s FROM SignatureOQES s")
+public class SignatureOQES implements Serializable {
+	private static final long serialVersionUID = 1L;
+
+	@EmbeddedId
+	private SignatureOQESPK id;
+
+	@Column(name="COLLECTION_NAME")
+	private String collectionName;
+
+	@Column(name="DISPLAY_NAME")
+	private String displayName;
+
+	private String name;
+
+	@Column(name="\"VALUE\"")
+	private String value;
+
+	public SignatureOQES() {
+	}
+
+	public SignatureOQESPK getId() {
+		return this.id;
+	}
+
+	public void setId(SignatureOQESPK id) {
+		this.id = id;
+	}
+
+	public String getCollectionName() {
+		return this.collectionName;
+	}
+
+	public void setCollectionName(String collectionName) {
+		this.collectionName = collectionName;
+	}
+
+	public String getDisplayName() {
+		return this.displayName;
+	}
+
+	public void setDisplayName(String displayName) {
+		this.displayName = displayName;
+	}
+
+	public String getName() {
+		return this.name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public String getValue() {
+		return this.value;
+	}
+
+	public void setValue(String value) {
+		this.value = value;
+	}
+
+}

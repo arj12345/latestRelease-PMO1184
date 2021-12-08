@@ -15,6 +15,7 @@ import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
 import CPJJoint from "./CPJJoint";
 import PolyLeadXREF from "./PolyLeadXREF";
 import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
+import ConvertPolyToDesktop from "./ConvertPolyToDesktop"
 
 const INIT_JOINT_KEY = "IJK";
 const UPDATE_WELD_PROC_KEY = "UWPK";
@@ -129,10 +130,10 @@ const AdminSpeedDial = ({
       if (polyOrLead(processType)) {
         polyOrLeadXREF.initialize().then((response) => {
           handleSubmit(xref);
-          if(response.includes("ERROR:")){
+          if (response.includes("ERROR:")) {
             notify(`Initialize ${processType} Completed with errors - ` + response, ERROR);
           }
-          else{
+          else {
             notify(`Initialize ${processType} Completed - ` + response, SUCCESS);
           }
         }).catch(error => { notify(error.toString(), ERROR); })
@@ -148,7 +149,7 @@ const AdminSpeedDial = ({
     } else if (operation == UPDATE_WELD_PROC_KEY) {
       joint.updateWeldProcedures_DXCS("W");
     }
-    else if (operation == "JFP2") {
+    else if (operation == "JFP2" || operation == "Desktop") {
       if (openPopUp === false) {
         openDialog()
       }
@@ -216,6 +217,27 @@ const AdminSpeedDial = ({
         ),
         name: "Convert To JFP2",
         operation: "JFP2"
+      })
+    }
+    else if (
+      processType === POLY &&
+      isCPJSuperUser &&
+      nextJobDefined !== "NONWELD" &&
+      lengthCheck(comments) === 0 &&
+      lengthCheck(cpjSignatures) === 0
+    ) {
+      return ({
+        icon: (
+          <ConvertPolyToDesktop
+            xref={xref}
+            xrefSequence={xrefSequence}
+            openDialog={openPopUp}
+            closeDialog={closeDialog}
+            handleSubmit={handleSubmit}
+            processType={processType}
+          />),
+        name: "Convert To Desktop",
+        operation: "Desktop"
       })
     }
   }

@@ -76,6 +76,15 @@ export default function validateNumber(name, value, displayType2, errorMessages,
                 }
                 createHiddenOQE(name, value, signOQEData, hiddenOQEIndex)
                 break
+            case null:
+                if (value.includes("/")) {
+                    checkFraction(name, value, errorMessages)
+                }
+                else {
+                    checkDecimal(name, value, errorMessages)
+                }
+                createHiddenOQE(name, value, signOQEData, hiddenOQEIndex)
+                break
             case "FRACTION":
                 checkFraction(name, value, errorMessages)
                 createHiddenOQE(name, value, signOQEData, hiddenOQEIndex)

@@ -1,6 +1,7 @@
 
 import { P2_WELDINT_OR_FINAL } from "../../../../Constants"
 import { convertUTCDateToLocalDate } from "../../../helpers/cpjUtils"
+import { number } from "prop-types";
 
 function getWeldLayer(oqes) {
     let layer = 0
@@ -82,26 +83,35 @@ export default function parseSignatures(cpjSignatures, sequence) {
             if (oqes.length > 0) {
                 const OQELabel = ["", { content: "OQES:", styles: { halign: 'right' } }]
                 totalOQEs.push(OQELabel)
-                if (oqes.length > 1) {
-                    for (let k = 1; k < Math.ceil(oqes.length / 3); k++) {
+                let numberOfDisplayOQEs = oqes.length
+                debugger
+                for (let q = 0; q < oqes.length; q++) {
+                    if (oqes[q].id.name.slice(-2) === "_H") {
+                        numberOfDisplayOQEs = numberOfDisplayOQEs-1
+                    }
+                }
+                if (numberOfDisplayOQEs > 1) {
+                    for (let k = 1; k < Math.ceil(numberOfDisplayOQEs / 3); k++) {
                         const oqeLine = ["", ""]
                         totalOQEs.push(oqeLine)
                     }
                 }
                 let line = 0
 
-                for (let j = 0; j < oqes.length; j++) {
+                for (let j = 0; j < numberOfDisplayOQEs; j++) {
                     const oqeName = oqes[j].id.name
-                    const oqeSignatureId = oqes[j].id.signatureId
-                    const value = oqes[j].value
+                    if (oqeName.slice(-2) !== "_H") {
+                        const oqeSignatureId = oqes[j].id.signatureId
+                        const value = oqes[j].value
 
-                    const newLine = totalOQEs[line]
-                    newLine.push({
-                        content: oqeName + ": " + value,
-                        colSpan: 2
-                    })
-                    if ((j + 1) % 3 === 0) {
-                        line++
+                        const newLine = totalOQEs[line]
+                        newLine.push({
+                            content: oqeName + ": " + value,
+                            colSpan: 2
+                        })
+                        if ((j + 1) % 3 === 0) {
+                            line++
+                        }
                     }
                 }
                 for (let k = 0; k < totalOQEs.length; k++) {

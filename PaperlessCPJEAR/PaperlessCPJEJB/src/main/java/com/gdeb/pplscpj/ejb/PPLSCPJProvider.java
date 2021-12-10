@@ -59,6 +59,7 @@ import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
 import com.gdeb.pplscpj.backend.transaction.PostKafkaEventCode;
 import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
+import com.gdeb.pplscpj.backend.transaction.ValidateMultipleSignersTransaction;
 import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
 import com.gdeb.pplscpj.util.UserAuthException;
 
@@ -393,7 +394,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getThicknessSummary(String xref, String sequence) {
-		// TODO Auto-generated method stub
+
 		GetSummaryThicknessTransaction transaction = new GetSummaryThicknessTransaction(em,sc,xref, sequence);
 
 		return executeTransaction(transaction);
@@ -401,11 +402,20 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getAllThicknessSummarys(String xref, String sequence) {
-		// TODO Auto-generated method stub
+
 		GetAllSummaryThicknessTransaction transaction = new GetAllSummaryThicknessTransaction(em,sc,xref, sequence);
 
 		return executeTransaction(transaction);
 	}
+	
+	@Override
+	public Response validateMultipleSigners(String xref, String sequence, String processType, String routingType, String badge) {
+		
+		ValidateMultipleSignersTransaction transaction = new ValidateMultipleSignersTransaction(em,sc, xref, sequence, processType, routingType, badge);
+
+		return executeTransaction(transaction);
+	}
+	
 	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {

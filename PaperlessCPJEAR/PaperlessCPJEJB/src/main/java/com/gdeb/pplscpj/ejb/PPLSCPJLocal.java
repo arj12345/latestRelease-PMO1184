@@ -87,5 +87,7 @@ public interface PPLSCPJLocal {
 	Response getThicknessSummary(String xref, String sequence);
 	
 	Response getAllThicknessSummarys(String xref, String sequence);
+	
+	Response validateMultipleSigners(String xref, String sequence, String processType, String routingType, String badge);
 
 }

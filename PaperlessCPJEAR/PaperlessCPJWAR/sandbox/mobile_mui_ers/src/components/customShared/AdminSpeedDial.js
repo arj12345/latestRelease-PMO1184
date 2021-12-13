@@ -16,6 +16,7 @@ import CPJJoint from "./CPJJoint";
 import PolyLeadXREF from "./PolyLeadXREF";
 import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
 import ConvertPolyToDesktop from "./ConvertPolyToDesktop"
+import ConvertPPLSToDesktop from "./ConvertPPLSToDesktop"
 
 const INIT_JOINT_KEY = "IJK";
 const UPDATE_WELD_PROC_KEY = "UWPK";
@@ -197,16 +198,16 @@ const AdminSpeedDial = ({
     return length
   }
 
-  function getSuperUserConvertToJFP2() {
+  function getConvertToDesktop() {
     if (
-      processType === P2 &&
       isCPJSuperUser &&
       nextJobDefined !== JFP2 &&
+      nextJobDefined !== "NONWELD" &&
       lengthCheck(comments) === 0 &&
       lengthCheck(cpjSignatures) === 0) {
       return ({
         icon: (
-          <SuperUserConvertToJFP2
+          <ConvertPPLSToDesktop
             xref={xref}
             xrefSequence={xrefSequence}
             openDialog={openPopUp}
@@ -215,31 +216,11 @@ const AdminSpeedDial = ({
             processType={processType}
           />
         ),
-        name: "Convert To JFP2",
-        operation: "JFP2"
-      })
-    }
-    else if (
-      processType === POLY &&
-      isCPJSuperUser &&
-      nextJobDefined !== "NONWELD" &&
-      lengthCheck(comments) === 0 &&
-      lengthCheck(cpjSignatures) === 0
-    ) {
-      return ({
-        icon: (
-          <ConvertPolyToDesktop
-            xref={xref}
-            xrefSequence={xrefSequence}
-            openDialog={openPopUp}
-            closeDialog={closeDialog}
-            handleSubmit={handleSubmit}
-            processType={processType}
-          />),
         name: "Convert To Desktop",
         operation: "Desktop"
       })
     }
+
   }
 
   function getCutChit() {
@@ -424,7 +405,7 @@ const AdminSpeedDial = ({
       getCutChit(),
       getInitializeJoint(),
       getUpdateWeldProcedures(),
-      getSuperUserConvertToJFP2()
+      getConvertToDesktop()
     ]
     const newActions = []
     for (let i = 0; i < totalActions.length; i++) {

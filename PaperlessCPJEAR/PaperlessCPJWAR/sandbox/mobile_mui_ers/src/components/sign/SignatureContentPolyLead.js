@@ -1210,7 +1210,7 @@ export default function SignatureContentPolyLead({
             const convertedValue = convertStringToNumber(value)
           }*/
           if (oqe.displayType === "NUMBER") {
-            validateNumber(name, value, oqe.displayType2, errorMessages, signOQEData, hiddenOQEIndex)
+            validateNumber(name, value, oqe.displayType2, oqe.additionalRequirements, errorMessages, signOQEData, hiddenOQEIndex)
           }
 
           // On corrective signs, the playthrough logic will not work unless we know what the stoplight status is

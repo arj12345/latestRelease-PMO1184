@@ -45,6 +45,15 @@ function checkInt(name, value, errorMessages) {
     }
 }
 
+function checkIfZero(name, value, errorMessages) {
+    const pattern = new RegExp(/[~`!#$%\^&*+=\-\[\]\\';,./{}|\\":<>\?]/)
+
+    let number = parseFloat(value)
+    if (number !== undefined && !Number.isNaN(number) && !pattern.test(value) && number === 0) {
+        errorMessages.current.push(name + " cannot be zero.")
+    }
+}
+
 function createHiddenOQE(name, value, signOQEData, hiddenOQEIndex) {
     const oqeRecord = {
         id: {
@@ -58,7 +67,18 @@ function createHiddenOQE(name, value, signOQEData, hiddenOQEIndex) {
     hiddenOQEIndex.current = hiddenOQEIndex.current + 1
 }
 
-export default function validateNumber(name, value, displayType2, errorMessages, signOQEData, hiddenOQEIndex) {
+export default function validateNumber(name, value, displayType2, additionalRequirements, errorMessages, signOQEData, hiddenOQEIndex) {
+    const parsedAdditionalReqs = JSON.parse(additionalRequirements)
+    let allowZero = true
+    if (parsedAdditionalReqs) {
+        if (parsedAdditionalReqs.allowZero !== undefined && parsedAdditionalReqs.allowZero !== null) {
+            allowZero = parsedAdditionalReqs.allowZero
+        }
+    }
+    if (!allowZero) {
+        checkIfZero(name, value, errorMessages)
+    }
+
     const regExp = /[a-zA-Z]/g;
     if (regExp.test(value)) {
         errorMessages.current.push(name + " cannont contain letters.")

@@ -32,7 +32,7 @@ function checkDecimal(name, value, errorMessages) {
     const pattern = new RegExp(/[~`!#$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/)
 
     let number = parseFloat(value)
-    if (number === undefined || Number.isNaN(number) || pattern.test(number)) {
+    if (number === undefined || Number.isNaN(number) || pattern.test(value)) {
         errorMessages.current.push("Invalid number input for " + name + ".")
     }
 }
@@ -40,13 +40,12 @@ function checkInt(name, value, errorMessages) {
     const pattern = new RegExp(/[~`!#$%\^&*+=\-\[\]\\';,./{}|\\":<>\?]/)
 
     let number = parseFloat(value)
-    if (number === undefined || Number.isNaN(number) || pattern.test(number) || !Number.isInteger(number)) {
+    if (number === undefined || Number.isNaN(number) || pattern.test(value) || !Number.isInteger(number)) {
         errorMessages.current.push("Invalid number input for " + name + ".")
     }
 }
 
 function createHiddenOQE(name, value, signOQEData, hiddenOQEIndex) {
-    debugger
     const oqeRecord = {
         id: {
             name: name + "_H",
@@ -60,7 +59,6 @@ function createHiddenOQE(name, value, signOQEData, hiddenOQEIndex) {
 }
 
 export default function validateNumber(name, value, displayType2, errorMessages, signOQEData, hiddenOQEIndex) {
-    debugger
     const regExp = /[a-zA-Z]/g;
     if (regExp.test(value)) {
         errorMessages.current.push(name + " cannont contain letters.")

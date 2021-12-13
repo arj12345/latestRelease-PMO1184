@@ -86,7 +86,6 @@ function convertServiceForPoly(xref, processType) {
 
 //9ZT0Z
 export default function ConvertPolyToDesktop({ xref, xrefSequence, openDialog, closeDialog, handleSubmit, processType }) {
-    debugger
     const handleClose = () => {
         closeDialog()
     }

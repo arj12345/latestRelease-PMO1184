@@ -84,10 +84,9 @@ export default function parseSignatures(cpjSignatures, sequence) {
                 const OQELabel = ["", { content: "OQES:", styles: { halign: 'right' } }]
                 totalOQEs.push(OQELabel)
                 let numberOfDisplayOQEs = oqes.length
-                debugger
                 for (let q = 0; q < oqes.length; q++) {
                     if (oqes[q].id.name.slice(-2) === "_H") {
-                        numberOfDisplayOQEs = numberOfDisplayOQEs-1
+                        numberOfDisplayOQEs = numberOfDisplayOQEs - 1
                     }
                 }
                 if (numberOfDisplayOQEs > 1) {

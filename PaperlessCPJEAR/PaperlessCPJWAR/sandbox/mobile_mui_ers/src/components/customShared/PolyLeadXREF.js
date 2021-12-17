@@ -63,16 +63,23 @@ export default class PolyLeadXREF {
 
     console.log(`***** BEGIN Initializing ${this.processType} ${this.xrefId}  *******`)
     let responseMessage = "Successfully Initialized";
+    
+    let skipERSConversion = this.currentXrefSeq > 1 ? true : false;  //The ERS convert to one routing is not allowed on sequences greater than one.
+
+    let convertServiceStatus;
 
     if (poly(this.processType)) {
 
-      const convertService = await convertERSRouting(this.xrefId, false);
-      const convertServiceStatus = await convertService.data.status.status;
+      if(!skipERSConversion){
 
-      console.log(`Step 1: ERS 3 to 1 Conversion - ${convertServiceStatus}`)
-      console.log(convertService)
+        const convertService = await convertERSRouting(this.xrefId, false);
+        convertServiceStatus = await convertService.data.status.status;
+        
+        console.log(`Step 1: ERS 3 to 1 Conversion - ${convertServiceStatus}`)
+        console.log(convertService)
+      }
 
-      if (convertServiceStatus === "Success") { //If the ERS convert to one routing service passed then run the rest
+      if (convertServiceStatus === "Success"  || skipERSConversion) { //If the ERS convert to one routing service call passed or was skipped then run the rest
 
         const initPolyService = await runPaperlessInitialize(this.xrefId, this.hull, this.jointNumber, this.userID, this.processType, this.currentXrefSeq);
         const mobileRouting = await initPolyService.data.data.currentRouting;

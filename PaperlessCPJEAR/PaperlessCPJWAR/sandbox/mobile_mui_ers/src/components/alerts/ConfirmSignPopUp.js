@@ -11,7 +11,7 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { WARNING } from "./notifier"
-import { P2, POLY, LEAD, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6} from "../../Constants"
+import { P2, POLY, LEAD, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6 } from "../../Constants"
 
 function getPolyConfirmationMessage(username) {
     return <Typography variant="body1">
@@ -61,7 +61,6 @@ function getProcessConfirmationMessage(processType, username) {
 
 export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton }) {
 
-    // debugger
     const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
 
     const handleYes = () => {

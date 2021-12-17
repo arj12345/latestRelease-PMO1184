@@ -32,7 +32,7 @@ function checkDecimal(name, value, errorMessages) {
     const pattern = new RegExp(/[~`!#$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/)
 
     let number = parseFloat(value)
-    if (number === undefined || Number.isNaN(number) || pattern.test(number)) {
+    if (number === undefined || Number.isNaN(number) || pattern.test(value)) {
         errorMessages.current.push("Invalid number input for " + name + ".")
     }
 }
@@ -40,13 +40,21 @@ function checkInt(name, value, errorMessages) {
     const pattern = new RegExp(/[~`!#$%\^&*+=\-\[\]\\';,./{}|\\":<>\?]/)
 
     let number = parseFloat(value)
-    if (number === undefined || Number.isNaN(number) || pattern.test(number) || !Number.isInteger(number)) {
+    if (number === undefined || Number.isNaN(number) || pattern.test(value) || !Number.isInteger(number)) {
         errorMessages.current.push("Invalid number input for " + name + ".")
     }
 }
 
+function checkIfZero(name, value, errorMessages) {
+    const pattern = new RegExp(/[~`!#$%\^&*+=\-\[\]\\';,./{}|\\":<>\?]/)
+
+    let number = parseFloat(value)
+    if (number !== undefined && !Number.isNaN(number) && !pattern.test(value) && number === 0) {
+        errorMessages.current.push(name + " cannot be zero.")
+    }
+}
+
 function createHiddenOQE(name, value, signOQEData, hiddenOQEIndex) {
-    debugger
     const oqeRecord = {
         id: {
             name: name + "_H",
@@ -59,8 +67,18 @@ function createHiddenOQE(name, value, signOQEData, hiddenOQEIndex) {
     hiddenOQEIndex.current = hiddenOQEIndex.current + 1
 }
 
-export default function validateNumber(name, value, displayType2, errorMessages, signOQEData, hiddenOQEIndex) {
-    debugger
+export default function validateNumber(name, value, displayType2, additionalRequirements, errorMessages, signOQEData, hiddenOQEIndex) {
+    const parsedAdditionalReqs = JSON.parse(additionalRequirements)
+    let allowZero = true
+    if (parsedAdditionalReqs) {
+        if (parsedAdditionalReqs.allowZero !== undefined && parsedAdditionalReqs.allowZero !== null) {
+            allowZero = parsedAdditionalReqs.allowZero
+        }
+    }
+    if (!allowZero) {
+        checkIfZero(name, value, errorMessages)
+    }
+
     const regExp = /[a-zA-Z]/g;
     if (regExp.test(value)) {
         errorMessages.current.push(name + " cannont contain letters.")

@@ -28,6 +28,7 @@ import SignPolyLeadJoint from "./SignPolyLeadJoint";
 import SignTextField from "./SignTextField";
 import SignNumberField from "./SignNumberField";
 import validateNumber from "./polySignValidations/ValidateNumber"
+import RelatedJointsDetailsDialog from "./RelatedJointsDetailsDialog"
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -190,6 +191,8 @@ export default function SignatureContentPolyLead({
 
   const [numberOfCollections, setNumberOfCollections] = React.useState(2) //Represents the number of times we want to show a collection for this routing,
 
+  const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
+
   const hiddenOQEIndex = React.useRef(100);
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
@@ -273,6 +276,41 @@ export default function SignatureContentPolyLead({
 
     return collectionMembers;
   }
+  
+  const getCollectionType = (additionalRequirements) => {
+
+    let collectionType = [];
+
+    if (additionalRequirements) {
+      let json = JSON.parse(additionalRequirements)
+      if (json.collectionType) {
+        collectionType = json.collectionType;
+      }
+
+    }
+
+    return collectionType;
+  }
+
+  const getRelatedJoints = (relatedXREFS) => {
+
+    let joints = [];
+
+    if (relatedXREFS) {
+      relatedXREFS.map(xref => {
+
+        // console.log(JSON.stringify(xref))
+
+        if (xref.level === "4") {
+          joints.push(xref.joint)
+        }
+      })
+    }
+
+    return joints;
+  }
+
+
 
   const getChildsParent = (additionalRequirements) => {
 
@@ -504,36 +542,74 @@ export default function SignatureContentPolyLead({
 
       if (oqe.displayType === "COLLECTION") {
         const oqeCollectionMembers = getCollectionMembers(oqe.additionalRequirements);
-
+        const oqeCollectionType = getCollectionType(oqe.additionalRequirements);
+        
         //If the DB additionalRequirements field have any members map through each child member of the collection and display it correctly.
         console.log(oqe.oqe + " collection  contains " + oqeCollectionMembers.length + " members.")
+        console.log("Collection Type: " + oqeCollectionType)  //Currently we have 2 for LEAD.  LAYERS and JOINTS.  LAYERS will be t he default.
 
-        for (let collectionCount = 1; collectionCount <= numberOfCollections; collectionCount++) {
+        if (oqeCollectionType === "JOINTS") {
 
-          collectionDisplay.push(
+          const relatedJoints = getRelatedJoints(relatedXREFS);
 
-            <Typography variant="h6" >
-              {collectionCount + ".  " + oqe.oqeDisplayname}
-            </Typography>
-          )
+          collectionsGenerated.current = relatedJoints.length;
+
+          relatedJoints.map((joint, jointIndex) => {
+            jointIndex++ //Start at one
+            
+            collectionDisplay.push(
+               <RelatedJointsDetailsDialog joint={joint} jointIndex={jointIndex} oqeDisplayname={oqe.oqeDisplayname} relatedXREFS={relatedXREFS}/>
+            )
+
+            //For Each member get the oqe DB record definition and display accordingly.
+            oqeCollectionMembers.map((member, index) => {
+              // console.log("Child OQE within Parent: " + member);
+              const oqeTableRecord = cpjRequiredOQEs.filter(o => (o.oqe === member));
+
+              if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
+                collectionDisplay.push(
+                  <Grid key={index} item xs={12}>
+                    {oqeFieldMap(oqeTableRecord[0], index, true, jointIndex)}
+                  </Grid>
+                )
+              }
+            })
+          })
+
+        } else {  //LAYERS
+
+          collectionsGenerated.current = numberOfCollections;
+
+
+          for (let collectionCount = 1; collectionCount <= numberOfCollections; collectionCount++) {
+
+            collectionDisplay.push(
+
+              <Typography variant="h6" >
+                {"LAYER " + collectionCount + ".  " + oqe.oqeDisplayname}
+              </Typography>
+            )
+
 
           //For Each member get the oqe DB record definition and display accordingly.
           oqeCollectionMembers.map((member, index) => {
             // console.log("Child OQE within Parent: " + member);
             const oqeTableRecord = cpjRequiredOQEs.filter(o => (o.oqe === member));
 
-            if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
-              collectionDisplay.push(
-                <Grid key={index} item xs={12}>
-                  {oqeFieldMap(oqeTableRecord[0], index, true, collectionCount)}
-                </Grid>
-              )
-            }
-          })
+              if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
+                collectionDisplay.push(
+                  <Grid key={index} item xs={12}>
+                    {oqeFieldMap(oqeTableRecord[0], index, true, collectionCount)}
+                  </Grid>
+                )
+              }
+            })
+          }
         }
 
       }
     })
+
 
     return (
       <>
@@ -1069,7 +1145,7 @@ export default function SignatureContentPolyLead({
       let name = oqe.oqe; //Default oqe name/id.  This needs to be unique for the DB entries. Normally this is good but with the introduction of LEAD Child Member OQEs we need to append a layer/collection count # to make it unique.
 
       if (isChildMemberOQE) {
-        for (let collectionCount = 1; collectionCount <= numberOfCollections; collectionCount++) {
+        for (let collectionCount = 1; collectionCount <= collectionsGenerated.current; collectionCount++) {
 
           name = oqe.oqe + "_" + collectionCount;
 
@@ -1210,7 +1286,7 @@ export default function SignatureContentPolyLead({
             const convertedValue = convertStringToNumber(value)
           }*/
           if (oqe.displayType === "NUMBER") {
-            validateNumber(name, value, oqe.displayType2, errorMessages, signOQEData, hiddenOQEIndex)
+            validateNumber(name, value, oqe.displayType2, oqe.additionalRequirements, errorMessages, signOQEData, hiddenOQEIndex)
           }
 
           // On corrective signs, the playthrough logic will not work unless we know what the stoplight status is

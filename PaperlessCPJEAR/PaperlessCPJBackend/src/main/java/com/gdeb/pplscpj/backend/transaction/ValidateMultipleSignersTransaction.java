@@ -1,0 +1,205 @@
+package com.gdeb.pplscpj.backend.transaction;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.ejb.SessionContext;
+import javax.persistence.EntityManager;
+import javax.persistence.Query;
+
+import com.gdeb.chason.Chason;
+import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.backend.json.ValidateMultipleSignersResponse;
+import com.gdeb.pplscpj.db.model.RoutingSignature;
+import com.gdeb.pplscpj.db.model.SignatureOqe;
+
+public class ValidateMultipleSignersTransaction extends Transaction{
+
+	// NEED TO SEE IF SAME BADGE CAN SIGN TWICE OR NOT
+	// DO WE NEED TO ADD PROCESS TYPE TO SIG TABLE??? ROASSIGN HAS SAME NAME FOR MULTIPLE PROCESS TYPES IN LEAD
+	private final String ROASSIGN_SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'ROASSIGN' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
+	private final String EXISTING_SIGNS_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
+	private final String OQE_QUERY = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1";// and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
+	private String output;
+	private String xrefId;
+	private String xrefSeq;
+	private String processType;
+	private String routingType;
+	private String badge;
+	
+	private ValidateMultipleSignersResponse jsonResponse;
+	//private String remainingSignCount;
+
+	public ValidateMultipleSignersTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq, String processType, String routingType, String badge) {
+		super(em, sc);
+		this.xrefId = xrefId;
+		this.xrefSeq = xrefSeq;
+		this.processType = processType;
+		this.routingType = routingType;
+		this.badge = badge;
+	}
+
+	@Override
+	public void execute() {
+		boolean isSuperUser = checkForSuperUser(processType);
+		
+		//String responseToClient = "";
+		
+		Query query = em.createQuery(ROASSIGN_SIGNATURES_QUERY);
+		
+		query.setParameter("arg1", xrefId);
+		query.setParameter("arg2", xrefSeq);
+		
+		List<RoutingSignature> resultList = query.getResultList();
+		
+		verifyBadgesAndSignCount(resultList, isSuperUser);
+		
+		SimpleResponse response = createResponse(jsonResponse);
+		
+		setOutput(response);
+		
+	}
+	
+	private void verifyBadgesAndSignCount(List<RoutingSignature> roAssignSigs, boolean isSuperUser) {
+		
+		List<String> badges = new ArrayList<>();
+		
+		String badge1 = "";
+		String badge2 = "";
+		String badge3 = "";
+		
+		// for each signature record, we need to query the oqe table to get its corresponding BADGE_NUMBER1, BADGE_NUMBER2, and BADGE_NUMBER3 oqes
+		for(RoutingSignature result : roAssignSigs) {
+			long signatureId = result.getId();
+			Query query = em.createQuery(OQE_QUERY);
+			query.setParameter("arg1", signatureId);
+			List<SignatureOqe> resultListOqe = query.getResultList();
+			
+			for(SignatureOqe oqe : resultListOqe) {
+				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
+					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
+						badge1 = oqe.getValue();
+						badges.add(oqe.getValue());
+					}
+				}
+				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
+					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
+						badge2 = oqe.getValue();
+						badges.add(oqe.getValue());
+					}
+				}
+				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
+					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
+						badge3 = oqe.getValue();
+						badges.add(oqe.getValue());
+					}
+				}
+			}
+		}
+		
+		// get the existing signs for our current routing type to see how many more we need
+		Query query = em.createQuery(EXISTING_SIGNS_QUERY);
+		
+		query.setParameter("arg1", xrefId);
+		query.setParameter("arg2", xrefSeq);
+		query.setParameter("arg3", routingType);
+		
+		List<RoutingSignature> resultList = query.getResultList();
+		boolean foundMatch = false;
+		
+		for(RoutingSignature sig : resultList) {
+			for(String oqeBadge : badges) {
+				if(oqeBadge.equals(badge)) {
+					foundMatch = true;
+					break; // found a valid badge
+				}
+			}
+		}
+		
+		int roAssignBadgesSize = badges.size();
+		int existingSignsSize = resultList.size();
+		
+		if(!foundMatch && !isSuperUser) {
+			jsonResponse.setCondition("NO_BADGE_MATCHED");
+		}
+		if(!foundMatch && isSuperUser) {
+			jsonResponse.setCondition("NO_BADGE_MATCHED_SUPERUSER");
+			String remainingSignsString  = calculateRemainingSigns(roAssignBadgesSize, existingSignsSize);
+			jsonResponse.setRemainingSignCount(remainingSignsString);
+		}
+		if(foundMatch){
+			jsonResponse.setCondition("MATCH_FOUND");
+			String remainingSignsString  = calculateRemainingSigns(roAssignBadgesSize, existingSignsSize);
+			jsonResponse.setRemainingSignCount(remainingSignsString);
+		}
+	}
+	
+	private String calculateRemainingSigns(int roAssignBadgesSize, int existingSignsSize) {
+		int remainingSigns = (roAssignBadgesSize - existingSignsSize);
+		
+		String remainingSignsString = Integer.toString(remainingSigns);
+		
+		return remainingSignsString;
+	}
+	
+	private boolean checkForSuperUser(String processType) {
+		boolean isSuperUser = false;
+
+		// query authorization table and get list of appropriate user roles
+
+		Query authQuery = em.createQuery(
+				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
+
+		authQuery.setParameter("arg1", "SUPERUSER");
+		authQuery.setParameter("arg2", "SUPERUSER");
+		authQuery.setParameter("arg3", processType);
+		
+
+		List<String> resultList = authQuery.getResultList();
+
+		String[] userRoles = new String[0];
+		String roles = "";
+
+		if (resultList.size() > 0) {
+			roles = resultList.get(0);
+			if (roles != null) {
+				userRoles = roles.split(",");
+			}
+		}
+
+		// checking for super user role
+		for (String role : userRoles) {
+			if (sc.isCallerInRole(role.trim())) {
+				isSuperUser = true;
+				break;
+			}
+		}
+
+		// checking for userID
+		if (isSuperUser == false) {
+			for (String role : userRoles) {
+				if (sc.getCallerPrincipal().getName() != null
+						&& sc.getCallerPrincipal().getName().equals(role.trim())) {
+					isSuperUser = true;
+					break;
+				}
+			}
+		}
+
+		return isSuperUser;
+	}
+	
+	private SimpleResponse createResponse(ValidateMultipleSignersResponse results) {
+		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
+	}
+
+	private void setOutput(SimpleResponse response){
+		output = Chason.toString(response.generateJson());
+	}
+
+	@Override
+	public String getOutput() {
+		return output;
+	}
+	
+}

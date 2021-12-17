@@ -79,6 +79,7 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
             setOpenOverride(false)
         }
         else {
+            setOpenOverride(false)
             setOpenConfirmSign(true)
         }
     }

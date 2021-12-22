@@ -95,6 +95,8 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 			}
 		}
 		
+		int roAssignBadgesSize = badges.size();
+		
 		List<String> badgesToRemove = new ArrayList<>();
 		//List<String> filteredDownBadges = new ArrayList<>();
 		
@@ -124,7 +126,6 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 		
 		jsonResponse.setBadges(badges);
 		
-		int roAssignBadgesSize = badges.size();
 		int existingSignsSize = resultList.size();
 		
 		if(!foundMatch && !isSuperUser) {

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { EBDT_BASE } from "../Constants";
+import { EBDT_BASE, MOBILE_MMAP_BASE, CREDS_LOCAL } from "../Constants";
 import PrepAndShowJointsTable from "./PrepAndShowJointsTable";
 import axios from "axios";
+import { parseString } from "xml2js";
 
 const CPJJointHullsTablePage = () => {
   const [count, setCount] = useState(0);
@@ -9,23 +10,35 @@ const CPJJointHullsTablePage = () => {
   const [allJoints, setJointsMap] = useState([]);
 
   useEffect(() => {
-    console.log("componentDidMount");
     // getUserInformation();
     getJointInformation();
   }, []);
-
+  
   const getJointInformation = () => {
-    // const userInformation = EBDT_BASE + "/rest_ejb/was.1/user/personInfo";
-    // const getRoutingPath = '/PPLSCPJ/rest/getAllOrderStatus'
-    const getRoutingPath = "/PPLSCPJ/rest/getAllJointHulls";
+    
+    console.log("Getting AutoCPJ Joint Hull Information...");
 
     axios
-      .get(getRoutingPath)
-      .then(response => {
-        console.log(response.data);
-        setJointsMap(response.data.data);
+      .get(`${EBDT_BASE}${MOBILE_MMAP_BASE}/GetJointHullRecords`, CREDS_LOCAL)
+      .then(function (response) {
+
+        // parsing xml data
+        parseString(response.data, function (err, r) {
+
+          // parsing to json
+          let data = JSON.stringify(r)
+
+          const hullRecords = r.JointHullRecordCollection.JointHullRecords ? r.JointHullRecordCollection.JointHullRecords : []
+
+          // display the json data
+          console.log("Joint Hull Records: ", data);
+
+          setJointsMap(hullRecords);
+
+
+        });
       })
-      .catch(function(error) {
+      .catch(function (error) {
         console.log(error);
       });
   };
@@ -42,7 +55,7 @@ const CPJJointHullsTablePage = () => {
         //   this.setState({ lastName: response.data.surname });
         //   this.setState({ jobTitle: response.data.title });
       })
-      .catch(function(error) {
+      .catch(function (error) {
         console.log(error);
       });
   };

@@ -7,6 +7,7 @@ import Typography from "@material-ui/core/Typography";
 import Home from "@material-ui/icons/Home";
 import React from "react";
 import HelpERS from "./HelpERS";
+import {BUILD_VERSION} from "../Constants";
 
 const useStyles = makeStyles(theme => ({
   rootDivider: {
@@ -103,7 +104,7 @@ export default function MMAPNavigationBar() {
     <AppBar position="static">
       <Toolbar>
         <Typography className={classes.title} variant="h6" noWrap align="left">
-          General Dynamics Electric Boat  - MMAP Next Generation
+          General Dynamics Electric Boat  - MMAP Next Generation {BUILD_VERSION}
           <IconButton
             // edge="start"
             className={classes.menuButton}

@@ -39,6 +39,7 @@
     "react-scripts": "3.2.0",
     "react-scroll-to-component": "^1.0.2",
     "styled-components": "^5.0.0",
-    "typeface-roboto": "0.0.75"
+    "typeface-roboto": "0.0.75",
+    "xml2js": "^0.4.23"
   }
 }

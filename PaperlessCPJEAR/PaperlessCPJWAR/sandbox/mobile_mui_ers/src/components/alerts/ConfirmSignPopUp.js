@@ -59,12 +59,18 @@ function getProcessConfirmationMessage(processType, username) {
     return message
 }
 
-export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton }) {
+export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton, multipleBadgeCondition }) {
 
     const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
 
     const handleYes = () => {
-        joint.executeSignValidated()
+        if(multipleBadgeCondition){
+            joint.executeSignValidated(multipleBadgeCondition)
+        }
+        else{
+            joint.executeSignValidated()
+        }
+
         setOpenConfirmSign(false)
     }
 

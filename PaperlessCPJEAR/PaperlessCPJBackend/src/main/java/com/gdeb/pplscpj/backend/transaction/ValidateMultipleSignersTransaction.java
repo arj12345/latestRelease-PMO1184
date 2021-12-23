@@ -15,8 +15,6 @@ import com.gdeb.pplscpj.db.model.SignatureOqe;
 
 public class ValidateMultipleSignersTransaction extends Transaction{
 
-	// NEED TO SEE IF SAME BADGE CAN SIGN TWICE OR NOT
-	// DO WE NEED TO ADD PROCESS TYPE TO SIG TABLE??? ROASSIGN HAS SAME NAME FOR MULTIPLE PROCESS TYPES IN LEAD
 	private final String ROASSIGN_SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'ROASSIGN' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String EXISTING_SIGNS_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String OQE_QUERY = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1";// and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
@@ -27,7 +25,7 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 	private String routingType;
 	private String badge;
 	
-	private ValidateMultipleSignersResponse jsonResponse;
+	private ValidateMultipleSignersResponse jsonResponse = new ValidateMultipleSignersResponse();
 	//private String remainingSignCount;
 
 	public ValidateMultipleSignersTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq, String processType, String routingType, String badge) {
@@ -64,9 +62,9 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 		
 		List<String> badges = new ArrayList<>();
 		
-		String badge1 = "";
-		String badge2 = "";
-		String badge3 = "";
+		//String badge1 = "";
+		//String badge2 = "";
+		//String badge3 = "";
 		
 		// for each signature record, we need to query the oqe table to get its corresponding BADGE_NUMBER1, BADGE_NUMBER2, and BADGE_NUMBER3 oqes
 		for(RoutingSignature result : roAssignSigs) {
@@ -78,24 +76,29 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 			for(SignatureOqe oqe : resultListOqe) {
 				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
 					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
-						badge1 = oqe.getValue();
+						//badge1 = oqe.getValue();
 						badges.add(oqe.getValue());
 					}
 				}
 				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
 					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
-						badge2 = oqe.getValue();
+						//badge2 = oqe.getValue();
 						badges.add(oqe.getValue());
 					}
 				}
 				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
 					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
-						badge3 = oqe.getValue();
+						//badge3 = oqe.getValue();
 						badges.add(oqe.getValue());
 					}
 				}
 			}
 		}
+		
+		int roAssignBadgesSize = badges.size();
+		
+		List<String> badgesToRemove = new ArrayList<>();
+		//List<String> filteredDownBadges = new ArrayList<>();
 		
 		// get the existing signs for our current routing type to see how many more we need
 		Query query = em.createQuery(EXISTING_SIGNS_QUERY);
@@ -108,15 +111,21 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 		boolean foundMatch = false;
 		
 		for(RoutingSignature sig : resultList) {
-			for(String oqeBadge : badges) {
-				if(oqeBadge.equals(badge)) {
-					foundMatch = true;
-					break; // found a valid badge
-				}
+			String badge = sig.getBadge();
+			badgesToRemove.add(badge);
+		}
+		
+		badges.removeAll(badgesToRemove);
+		
+		for(String oqeBadge : badges) {
+			if(oqeBadge.equals(badge)) {
+				foundMatch = true;
+				break; // found a valid badge
 			}
 		}
 		
-		int roAssignBadgesSize = badges.size();
+		jsonResponse.setBadges(badges);
+		
 		int existingSignsSize = resultList.size();
 		
 		if(!foundMatch && !isSuperUser) {

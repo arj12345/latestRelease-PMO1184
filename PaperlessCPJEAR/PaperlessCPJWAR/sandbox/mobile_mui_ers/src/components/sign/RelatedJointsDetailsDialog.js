@@ -94,10 +94,11 @@ const RelatedJointsDetailsDialog = ({
 
       <Dialog
         fullWidth
-        maxWidth="md"
+        maxWidth="lg"
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"
+        // style={{width: "777px"}}
       >
 
         <Typography variant="h6" style={{ fontStyle: "bold", color: "black", textAlign: "center", padding: "1rem" }}>

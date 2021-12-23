@@ -92,6 +92,65 @@ const getOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingReco
   }
 }
 
+const validateMultipleSigns = (xref, xrefSequence, processType, currentRouting, userBadge, setOpenSuperUserBadgeConfirm, setListOfBadges
+  , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, executeSignValidated, setMultipleBadgeCondition, action) =>{
+  const wsURL = `${MOBILE_ERS_BASE}/validateMultipleSigners/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;
+  //validateMultipleSigners/{xref}/{sequence}/{processType}/{routingType}/{badge}
+  
+  axios
+    .get(wsURL, CREDS_LOCAL)
+    .then(response => {
+      console.log(response);
+      if(response.data.data){
+        let multipleSignerCondition = response.data.data.condition
+        let multipleSignerRemainingSigns = response.data.data.remainingSignCount
+        let badges = response.data.data.badges
+        let signCondition = ""
+        console.log("BADGES " + badges)
+
+        if(multipleSignerCondition === "NO_BADGE_MATCHED"){
+          errorMessages.current.push("The badge of the user signing does not match up with any of the badges entered in the ROASSIGN step.")
+        }
+        else if(multipleSignerCondition === "NO_BADGE_MATCHED_SUPERUSER"){
+          setOpenSuperUserBadgeConfirm(true)
+          if(badges){
+            setListOfBadges(badges)
+          }
+        }
+
+        // return Promise.resolve(multipleSignerCondition)
+        if(multipleSignerRemainingSigns == "1"){
+          setMultipleBadgeCondition("FINAL_SIGN")
+          signCondition = "FINAL_SIGN"
+        }
+        else if(multipleSignerRemainingSigns != "1"){
+          setMultipleBadgeCondition("INTERIM_SIGN")
+          signCondition = "INTERIM_SIGN"        
+        }
+
+        if(multipleSignerCondition === "NO_BADGE_MATCHED" || multipleSignerCondition === "MATCH_FOUND"){
+          if (warningMessages.current.length > 0 || errorMessages.current.length > 0) {
+            setOpenOverride(true)
+          }
+          else {
+            if (action === "S") {
+              setOpenConfirmSign(true)
+            }
+            else {
+              executeSignValidated(signCondition);
+            }
+          }
+        }
+
+
+      }
+    })
+    .catch(function (error) {
+      console.log(error);
+    });
+
+}
+
 
 export default class SignPolyLeadJoint {
   constructor(
@@ -131,7 +190,12 @@ export default class SignPolyLeadJoint {
     workOrder,
     stopLightStatus,
     bayDesignReqs,
-    ersRoutings
+    ersRoutings,
+    openSuperUserBadgeConfirm,
+    setOpenSuperUserBadgeConfirm,
+    setListOfBadges,
+    multipleBadgeCondition,
+    setMultipleBadgeCondition
   ) {
     // console.log(signOQEData);
 
@@ -175,6 +239,11 @@ export default class SignPolyLeadJoint {
     this.stopLightStatus = stopLightStatus
     this.bayDesignReqs = bayDesignReqs
     this.ersRoutings = ersRoutings
+    this.openSuperUserBadgeConfirm = openSuperUserBadgeConfirm
+    this.setOpenSuperUserBadgeConfirm = setOpenSuperUserBadgeConfirm
+    this.setListOfBadges = setListOfBadges
+    this.multipleBadgeCondition = multipleBadgeCondition,
+    this.setMultipleBadgeCondition = setMultipleBadgeCondition
   }
 
   executeSign() {
@@ -188,25 +257,50 @@ export default class SignPolyLeadJoint {
       allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings, this.errorMessages, this.setSuperuserStop)
     }
 
-    if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-      this.setOpenOverride(true)
+    if(this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI"){
+      validateMultipleSigns(this.xrefId, this.xrefSeq, this.processType, this.routingType, this.userBadge, this.setOpenSuperUserBadgeConfirm, this.setListOfBadges,
+        this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.executeSignValidated, this.setMultipleBadgeCondition, this.action)
     }
-    else {
-      if (this.action === "S") {
-        this.setOpenConfirmSign(true)
+    else{
+      if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
+        this.setOpenOverride(true)
       }
       else {
-        this.executeSignValidated();
+        if (this.action === "S") {
+          this.setOpenConfirmSign(true)
+        }
+        else {
+          this.executeSignValidated();
+        }
       }
     }
 
+    
+
+    
   }
 
-  executeSignValidated() {
+  executeSignValidated(signCondition) {
+    if(signCondition){
+      console.log("CONDITION " + signCondition)//this.multipleBadgeCondition)
+    }
+    else{
+      console.log("CONDITION " + this.multipleBadgeCondition)
+    }
+
+    let updatedCondition = this.condition
+
+    if(signCondition){
+      updatedCondition = signCondition
+    }
+    else if(this.multipleBadgeCondition){
+      updatedCondition = this.multipleBadgeCondition
+    }
+
     const payload = {
       processType: this.processType,
       action: this.action,
-      condition: this.condition,
+      condition: updatedCondition,
       jointNumber: this.jointNumber,
       hull: this.hull,
       routingSignatureRecord: {

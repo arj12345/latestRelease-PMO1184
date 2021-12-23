@@ -174,7 +174,8 @@ const SignContentManager = ({
             workOrder={workOrder}
           />
         )
-    ) : (processType === "POLY"  || processType === "LEADL3" ) ? (
+    ) : (processType === "POLY"  || processType === "LEADF1" || processType === "LEADP1" || processType === "LEADL3" 
+          || processType === "LEADF4" || processType === "LEADC4" || processType === "LEADL6") ? (
       <SignatureContentPolyLead
         oqeData={oqeData}
         userInfo={userInfo}

@@ -29,6 +29,7 @@ import SignTextField from "./SignTextField";
 import SignNumberField from "./SignNumberField";
 import validateNumber from "./polySignValidations/ValidateNumber"
 import RelatedJointsDetailsDialog from "./RelatedJointsDetailsDialog"
+import ConfirmBadgePopUp from '../alerts/ConfirmBadgePopup'
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -175,6 +176,9 @@ export default function SignatureContentPolyLead({
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
+  const [openSuperUserBadgeConfirm, setOpenSuperUserBadgeConfirm] = React.useState(false)
+  const [listOfBadges, setListOfBadges] = React.useState([])
+  const [multipleBadgeCondition, setMultipleBadgeCondition] = React.useState("")
 
   const [hideOQEsList, setHideOQEsList] = React.useState([]);
 
@@ -1374,7 +1378,12 @@ export default function SignatureContentPolyLead({
       workOrder,
       stopLightStatus,
       bayDesignReqs,
-      ersRoutings
+      ersRoutings,
+      openSuperUserBadgeConfirm,
+      setOpenSuperUserBadgeConfirm,
+      setListOfBadges,
+      multipleBadgeCondition,
+      setMultipleBadgeCondition
     );
 
 
@@ -1584,8 +1593,9 @@ export default function SignatureContentPolyLead({
 
       </Container>
 
+      {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint}/>) : null}
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
-      {openConfirmSign ? (<ConfirmSignPopUp processType={processType} userInfo={userInfo} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} joint={joint} setDisableButton={setDisableButton} />) : null}
+      {openConfirmSign ? (<ConfirmSignPopUp processType={processType} userInfo={userInfo} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} joint={joint} setDisableButton={setDisableButton} multipleBadgeCondition={multipleBadgeCondition} />) : null}
 
     </div>
   );

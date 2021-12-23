@@ -60,7 +60,8 @@ public class RootService {
     public static final String GET_ALL_STOP_LIGHT_STATUS = "/getAllStopLightStatuses/{xref}";
     public static final String GET_THICKNESS_SUMMARY="/getThicknessSummary/{xref}/{sequence}";
     public static final String GET_ALL_THICKNESS_SUMMARYS="/getAllThicknessSummarys/{xref}/{sequence}";
-    public static final String VALIDATE_MULTIPLE_SIGNERS="/validateMultipleSigners/{processType}/{routingType}/{badge}";
+    public static final String VALIDATE_MULTIPLE_SIGNERS="/validateMultipleSigners/{xref}/{sequence}/{processType}/{routingType}/{badge}";
+    public static final String GET_NUMBER_OF_LEAD_LAYERS="/getNumberOfLeadLayers/{xref}";
 
 
     
@@ -382,6 +383,12 @@ public class RootService {
 	@Produces("application/json")
 	public Response validateMultipleSigners(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType, @PathParam("routingType") String routingType, @PathParam("badge") String badge){
 		return resource.validateMultipleSigners(xref, sequence, processType, routingType, badge);
+	}
+	@GET
+	@Path(GET_NUMBER_OF_LEAD_LAYERS)
+	@Produces("application/json")
+	public Response getNumberOfLeadLayers(@PathParam("xref") String xref){
+		return resource.getNumberOfLeadLayers(xref);
 	}
 	
 }

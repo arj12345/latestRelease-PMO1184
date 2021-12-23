@@ -7,7 +7,7 @@ const defaultProps = {};
 
 const jointHullsTableHeader = [
   {
-    title: "Hull Number",
+    title: "Hull",
     field: "hullNumber"
   },
   {
@@ -18,8 +18,16 @@ const jointHullsTableHeader = [
   {
     title: "CSA",
     field: "csa"
-  }
+  },
+  { title: "Days To Run", field: "daysToRun" },
+
 ];
+
+// csa: ['B']
+// daysToRun: ['MON']
+// hullCode: ['XM']
+// hullNumber: ['794']
+// shipYard: ['A']
 
 const prepareRows = jointHulls => {
   let jointRows = [];
@@ -27,13 +35,15 @@ const prepareRows = jointHulls => {
   // console.log("Joint Hull Rows");
   // console.log(joinHulls);
 
-  jointHulls.map((joint, index) => {
+  jointHulls&&jointHulls.map((joint, index) => {
+    // debugger
     jointRows.push({
       key: index,
-      hullNumber: joint.hullNum,
+      hullNumber: joint.hullNumber,
       hullCode: joint.hullCode,
       shipYard: joint.shipyard,
-      csa: joint.csa
+      csa: joint.csa,
+      daysToRun: joint.daysToRun
     });
   });
   return jointRows;

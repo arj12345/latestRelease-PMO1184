@@ -28,7 +28,7 @@ public class KafkaUtilities {
 		
 		System.out.println("KAFKA CREDENTIALS");
 		System.out.println("USER " + user);
-		System.out.println("PW " + pw);
+//		System.out.println("PW " + pw);
 		
 //		KafkaMessageRequestJson req = new KafkaMessageRequestJson();
 //		req.setId("");

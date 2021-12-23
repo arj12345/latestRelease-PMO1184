@@ -88,17 +88,34 @@ const getPlyLayer = signature => {
 const getOQEDetails = signature => {
   const oqesList = [];
 
+  
   signature.oqes
-    ? signature.oqes.map((oqe, index) =>
-      oqesList.push(
-        <Grid key={index} item xs={3}>
+  ? signature.oqes.map((oqe, index) =>
+  oqesList.push(
+    <Grid key={index} item xs={3}>
           <RoutingsOQERow
             key={index}
             label={oqe.id.name}
             labelData={oqe.value}
+            />
+        </Grid>
+      )
+      )
+      : null;
+      
+      signature.oqesCollection
+      ? signature.oqesCollection.map((oqe, index) => {
+      debugger
+      oqesList.push(
+        <Grid key={index} item xs={3}>
+          <RoutingsOQERow
+            key={index}
+            label={oqe.displayName}
+            labelData={oqe.value}
           />
         </Grid>
       )
+      }
     )
     : null;
 

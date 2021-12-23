@@ -6,13 +6,16 @@ public class SignatureWithOqesAndFillersJson {
 
 	private RoutingSignatureJson signature;
 	private List<SignatureOqeJson> oqes;
+	private List<SignatureOQESJson> oqesCollection;
+
 	private List<FillerOqeJson> fillers;
 	
-	public SignatureWithOqesAndFillersJson(RoutingSignatureJson signature, List<SignatureOqeJson> oqes, List<FillerOqeJson> fillers) {
+	public SignatureWithOqesAndFillersJson(RoutingSignatureJson signature, List<SignatureOqeJson> oqes, List<FillerOqeJson> fillers, List<SignatureOQESJson> oqesCollection) {
 
 		this.setSignature(signature);
 		this.setOqes(oqes);
 		this.setFillers(fillers);
+		this.setOqesCollection(oqesCollection);
 	}
 
 	/**
@@ -41,6 +44,20 @@ public class SignatureWithOqesAndFillersJson {
 	 */
 	public void setOqes(List<SignatureOqeJson> oqes) {
 		this.oqes = oqes;
+	}
+
+	/**
+	 * @return the oqesCollection
+	 */
+	public List<SignatureOQESJson> getOqesCollection() {
+		return oqesCollection;
+	}
+
+	/**
+	 * @param oqesCollection the oqesCollection to set
+	 */
+	public void setOqesCollection(List<SignatureOQESJson> oqesCollection) {
+		this.oqesCollection = oqesCollection;
 	}
 
 	/**

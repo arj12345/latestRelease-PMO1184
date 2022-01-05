@@ -418,9 +418,9 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 	
 	@Override
-	public Response getNumberOfLeadLayers(String xref) {
+	public Response getNumberOfLeadLayers(String xref, String sequence) {
 		
-		GetNumberOfLeadLayersTransaction transaction = new GetNumberOfLeadLayersTransaction(em,sc, xref);
+		GetNumberOfLeadLayersTransaction transaction = new GetNumberOfLeadLayersTransaction(em,sc, xref, sequence);
 
 		return executeTransaction(transaction);
 	}

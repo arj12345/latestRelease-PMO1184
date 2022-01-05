@@ -19,31 +19,31 @@ public class GetNumberOfLeadLayersTransaction extends Transaction {
 
 	private String output;
 	private String xref;
+	private String sequence;
 
-	public GetNumberOfLeadLayersTransaction(EntityManager em, SessionContext sc, String xref) {
+	public GetNumberOfLeadLayersTransaction(EntityManager em, SessionContext sc, String xref, String sequence) {
 		super(em, sc);
 		this.xref = xref;
+		this.sequence = sequence;
 	}
 
 	@Override
 	public void execute() {
 		//get the related xrefs for the given xref
 		
-		//filter through the given xrefs to get the layers from F1 SHEET FAB RTI
-		String layerxref = "";
-		String layerSequence = "";
-		//https://ebdtw-dev.ebnet.gdeb.com/rest/shielding/poly/9BQBY/related  
-
 		Query query = em.createQuery(
-				"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'PLY LAYER' and a.kicked = null and a.signType != 'K' order by a.subRoute, a.changeNumber, a.dateTime");
+				"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'SHEET FAB RTI' and a.kicked = null and a.signType != 'K' order by a.subRoute, a.changeNumber, a.dateTime");
 				
 
-		query.setParameter("arg1", layerxref);
-		query.setParameter("arg2", layerSequence);
+		query.setParameter("arg1", xref);
+		query.setParameter("arg2", sequence);
 
 		List<RoutingSignature> resultList = query.getResultList();
-		List<List<SignatureOqe>> allSignatureOQes = new ArrayList<>();
+		//List<List<SignatureOqe>> allSignatureOQes = new ArrayList<>();
 		
+		
+		//from the SHEET FAB RTI routing get the NUMBER_OF_LAYERS OQE and return its value.
+		int numberOfLayers = 0;
 		for (RoutingSignature rs : resultList) {
 			long signatureId = rs.getId();
 
@@ -54,13 +54,18 @@ public class GetNumberOfLeadLayersTransaction extends Transaction {
 			signatureOQEQuery.setParameter("arg1", signatureId);
 
 			List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
-			allSignatureOQes.add(signatureOQEs);
+			for(SignatureOqe signatureOqe : signatureOQEs) {
+				if(signatureOqe.getId().getName().contentEquals("NUMBER_OF_LAYERS")) {
+					String numberOfLayersString = signatureOqe.getValue();
+					if(numberOfLayersString != null) {
+						numberOfLayers = Integer.parseInt(numberOfLayersString);
+					}
+				}
+			}
+			//allSignatureOQes.add(signatureOQEs);
 		}
 		
-		PolySummaryThicknessDataJson polySummaryThicknessDataJson = new PolySummaryThicknessDataJson(allSignatureOQes);
-		
-		//List<RoutingsSummaryJson> converted = convert(resultList);
-		SimpleResponse response = createResponse(polySummaryThicknessDataJson);
+		SimpleResponse response = createResponse(numberOfLayers);
 		setOutput(response);
 
 	}
@@ -74,7 +79,7 @@ public class GetNumberOfLeadLayersTransaction extends Transaction {
 		return output;
 	}*/
 
-	private SimpleResponse createResponse(PolySummaryThicknessDataJson results) {
+	private SimpleResponse createResponse(int results) {
 		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
 	}
 

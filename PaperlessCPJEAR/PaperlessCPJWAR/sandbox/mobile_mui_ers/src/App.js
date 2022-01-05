@@ -27,7 +27,7 @@ import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 import checkForJointType from "./components/helpers/CheckForJointType"
-import {paperlessProcessType, poly} from "./components/helpers/processTypeCheck"
+import { paperlessProcessType, poly } from "./components/helpers/processTypeCheck"
 import { JFP2 } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
 
@@ -419,7 +419,7 @@ class App extends React.Component {
       ? this.gatherAllDataService()
       : this.setState({ pplsLoading: false });
 
-    this.state.sequence && (this.state.processType !== POLY) ? this.setState({bayDesignReqs: []}): null;
+    this.state.sequence && (this.state.processType !== POLY) ? this.setState({ bayDesignReqs: [] }) : null;
 
   };
 
@@ -519,39 +519,39 @@ class App extends React.Component {
   getPolyBayDesignRequirements(xref) {
 
     this.setState({ bayDesignReqs: null });
-    
+
     axios
-    .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/requirements`, CREDS_ERS)
-    .then(response => {
-      if(response.data.status.status === "Failed"){  //In case service returns 200 but no data due to any failures
-        this.setState({ bayDesignReqs: "ERROR: Poly Bay Design DXC Service Failed.  No Data returned." })
-      }
-      else{
-        this.setState({ bayDesignReqs: response.data })
-      }
-    })
-    .catch(error => {
-      console.log(error);
-    });
+      .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/requirements`, CREDS_ERS)
+      .then(response => {
+        if (response.data.status.status === "Failed") {  //In case service returns 200 but no data due to any failures
+          this.setState({ bayDesignReqs: "ERROR: Poly Bay Design DXC Service Failed.  No Data returned." })
+        }
+        else {
+          this.setState({ bayDesignReqs: response.data })
+        }
+      })
+      .catch(error => {
+        console.log(error);
+      });
   }
 
   getRelatedXREFS(xref) {
 
     this.setState({ relatedXREFS: null });
-    
+
     axios
-    .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/related`, CREDS_ERS)
-    .then(response => {
-      if(response.data.status.status === "Failed"){  //In case service returns 200 but no data due to any failures
-        this.setState({ relatedXREFS: "ERROR: Related XREFs DXC Service Failed.  No Data returned." })
-      }
-      else{
-        this.setState({ relatedXREFS: response.data.relatedXref })
-      }
-    })
-    .catch(error => {
-      console.log(error);
-    });
+      .get(`${EBDT_BASE}/rest/shielding/${xref}/related`, CREDS_ERS)
+      .then(response => {
+        if (response.data.status.status === "Failed") {  //In case service returns 200 but no data due to any failures
+          this.setState({ relatedXREFS: "ERROR: Related XREFs DXC Service Failed.  No Data returned." })
+        }
+        else {
+          this.setState({ relatedXREFS: response.data.relatedXref })
+        }
+      })
+      .catch(error => {
+        console.log(error);
+      });
   }
 
   fetchMyInfoOQE(xref) {
@@ -588,7 +588,7 @@ class App extends React.Component {
   }
 
   handleSubmit(xref) {
-    
+
     this.getCPJSequences(xref);
 
     this.getXREFInformation(xref);

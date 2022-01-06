@@ -27,7 +27,7 @@ import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 import checkForJointType from "./components/helpers/CheckForJointType"
-import { paperlessProcessType, poly } from "./components/helpers/processTypeCheck"
+import { paperlessProcessType, poly, allLEADTypes } from "./components/helpers/processTypeCheck"
 import { JFP2 } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
 
@@ -233,6 +233,8 @@ class App extends React.Component {
           this.getStopLightStatus();
           this.getThicknessSummaryData()
           this.getPolyBayDesignRequirements(this.state.xref)
+        }
+        if (this.state.processType && (allLEADTypes(this.state.processType) || poly(this.state.processType))) {
           this.getRelatedXREFS(this.state.xref)
         }
 
@@ -536,7 +538,6 @@ class App extends React.Component {
   }
 
   getRelatedXREFS(xref) {
-
     this.setState({ relatedXREFS: null });
 
     axios

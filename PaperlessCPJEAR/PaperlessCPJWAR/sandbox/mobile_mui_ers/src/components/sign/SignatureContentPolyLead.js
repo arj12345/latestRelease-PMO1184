@@ -30,6 +30,8 @@ import SignNumberField from "./SignNumberField";
 import validateNumber from "./polySignValidations/ValidateNumber"
 import RelatedJointsDetailsDialog from "./RelatedJointsDetailsDialog"
 import ConfirmBadgePopUp from '../alerts/ConfirmBadgePopup'
+import getNumberOfLeadLayers from "./GetNumberOfLeadLayers"
+import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatusLevel"
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -280,7 +282,7 @@ export default function SignatureContentPolyLead({
 
     return collectionMembers;
   }
-  
+
   const getCollectionType = (additionalRequirements) => {
 
     let collectionType = [];
@@ -547,7 +549,7 @@ export default function SignatureContentPolyLead({
       if (oqe.displayType === "COLLECTION") {
         const oqeCollectionMembers = getCollectionMembers(oqe.additionalRequirements);
         const oqeCollectionType = getCollectionType(oqe.additionalRequirements);
-        
+
         //If the DB additionalRequirements field have any members map through each child member of the collection and display it correctly.
         console.log(oqe.oqe + " collection  contains " + oqeCollectionMembers.length + " members.")
         console.log("Collection Type: " + oqeCollectionType)  //Currently we have 2 for LEAD.  LAYERS and JOINTS.  LAYERS will be t he default.
@@ -560,9 +562,9 @@ export default function SignatureContentPolyLead({
 
           relatedJoints.map((joint, jointIndex) => {
             jointIndex++ //Start at one
-            
+
             collectionDisplay.push(
-               <RelatedJointsDetailsDialog joint={joint} jointIndex={jointIndex} oqeDisplayname={oqe.oqeDisplayname} relatedXREFS={relatedXREFS}/>
+              <RelatedJointsDetailsDialog joint={joint} jointIndex={jointIndex} oqeDisplayname={oqe.oqeDisplayname} relatedXREFS={relatedXREFS} />
             )
 
             //For Each member get the oqe DB record definition and display accordingly.
@@ -595,10 +597,10 @@ export default function SignatureContentPolyLead({
             )
 
 
-          //For Each member get the oqe DB record definition and display accordingly.
-          oqeCollectionMembers.map((member, index) => {
-            // console.log("Child OQE within Parent: " + member);
-            const oqeTableRecord = cpjRequiredOQEs.filter(o => (o.oqe === member));
+            //For Each member get the oqe DB record definition and display accordingly.
+            oqeCollectionMembers.map((member, index) => {
+              // console.log("Child OQE within Parent: " + member);
+              const oqeTableRecord = cpjRequiredOQEs.filter(o => (o.oqe === member));
 
               if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
                 collectionDisplay.push(
@@ -1139,6 +1141,9 @@ export default function SignatureContentPolyLead({
     let comment = document.getElementById("Comment").value.toUpperCase()
     let thicknessIndex = 0
 
+
+    const numberOfLayers = getNumberOfLeadLayers(relatedXREFS)
+    debugger
     cpjRequiredOQEs.map((oqe, index) => {
 
       //If the record is a collection child then create it for new collection Signature_OQES table
@@ -1593,7 +1598,7 @@ export default function SignatureContentPolyLead({
 
       </Container>
 
-      {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint}/>) : null}
+      {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} />) : null}
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
       {openConfirmSign ? (<ConfirmSignPopUp processType={processType} userInfo={userInfo} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} joint={joint} setDisableButton={setDisableButton} multipleBadgeCondition={multipleBadgeCondition} />) : null}
 

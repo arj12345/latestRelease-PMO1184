@@ -259,8 +259,41 @@ const AdminSpeedDial = ({
       }
     }
     else if (processType === POLY) {
-      if (nextJobDefined === POLY_INITIAL_ERS_ROUTING ||
-        currentRouting !== INITIAL_CPJ_ROUTING) {
+      if (currentRouting !== INITIAL_CPJ_ROUTING) {
+        return ({
+          icon: (
+            < CutChitUI
+              allJSONData={allJSONData}
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              currentRouting={currentRouting}
+              nextJob={nextJob}
+              routings={routings}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+              info={info}
+              comments={comments}
+              cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
+              weldProcedures={weldProcedures}
+              joint={joint}
+              routingsSummary={
+                ebGatherAllData ? ebGatherAllData.routingsSummary : null
+              }
+              jointNumber={jointNumber}
+              hull={hull}
+              isJointButtWeld={isJointButtWeld}
+              stopLightStatus={stopLightStatus}
+            />
+          ),
+          name: "Cut Chit",
+          operation: "CC"
+        })
+      }
+    }
+    else if(processType === "LEADF1" || processType === "LEADP1" || processType === "LEADL3" 
+    || processType === "LEADF4" || processType === "LEADC4" || processType === "LEADL6"){
+      if (currentRouting !== INITIAL_CPJ_ROUTING) {
         return ({
           icon: (
             < CutChitUI

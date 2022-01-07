@@ -1,9 +1,11 @@
 import { POLY, LEAD, P2, EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants"
 import axios from "axios";
 import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatusLevel"
+import showMessage from "../alerts/ERSAlerts"
+import notify from "../alerts/notifier"
 
 
-export default async function getNumberOfLeadLayers(relatedXrefs) {
+export default async function getNumberOfLeadLayers(relatedXrefs, errorMessages) {
     debugger
     let numberOfLayers = 0
 
@@ -15,7 +17,11 @@ export default async function getNumberOfLeadLayers(relatedXrefs) {
         }
     } else {
         if (relatedF1.length > 1) {
-
+            //cant determine which related level 1 layer to use. produce an error
+            if (errorMessages) {
+                errorMessages.current.push("There are multiple related F1 status level XREFs. Can not determine which to use.")
+            }
+            notify("There are multiple related F1 status level XREFs. Can not determine which to use.", ERROR, 500)
         }
         else {
             const xref = relatedF1[0].xref
@@ -25,6 +31,12 @@ export default async function getNumberOfLeadLayers(relatedXrefs) {
             numberOfLayers = await response.data.data;
             console.log("Number of Lead Layers: " + numberOfLayers)
         }
+    }
+    if (numberOfLayers === 0) {
+        if (errorMessages) {
+            errorMessages.current.push("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.")
+        }
+        notify("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.", ERROR, 500)
     }
 
     return numberOfLayers;

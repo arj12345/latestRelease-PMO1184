@@ -4,6 +4,7 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
+import {cpjP2} from "../helpers/processTypeCheck";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -369,7 +370,7 @@ export default class CutChitSignService {
             // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.  
             // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
             // 10/14/21 updated for POLY - DO NOT Attempt this on a POLY XREF.  Partial Sign to ERS is not needed for POLY
-            if (!this.nextJob.startsWith("COMPL") && this.processType !== POLY) {
+            if (!this.nextJob.startsWith("COMPL") && cpjP2(this.processType)) {
               this.partialOQESignoff_DXCS();
             } else {
               this.executeERSCutChit_DXCS();

@@ -1,7 +1,8 @@
 import React from "react";
-import { P2, POLY } from "../../Constants";
+import { P2, POLY, LEADL3 } from "../../Constants";
 import CPJSequenceCard from "./CPJSequenceCard";
 import POLYSequenceCard from "./POLYSequenceCard";
+import { allLEADTypes } from "../helpers/processTypeCheck";
 
 //  Manager to decide what Sequence Content Card to switch to depending on the process type.
 //  Currently we have CPJ for P2, POLY, and Structural as default card.  Future ones can be added 
@@ -20,6 +21,18 @@ const SequenceViewerManager = ({
 }) => {
 
     const processType = allJSONData ? allJSONData.processType : null;
+
+    if (allLEADTypes(processType)) {
+        return <CPJSequenceCard
+            xrefSequenceDisplay={xrefSequenceDisplay}
+            allJSONData={allJSONData}
+            signaturesBySeq={signaturesBySeq}
+            routingsSummaryBySeq={routingsSummaryBySeq}
+            extraDetailsInformation={extraDetailsInformation}
+            weldProcedures={weldProcedures}
+            showOQEs={showOQEs}
+        />
+    }
 
     switch (processType) {
         case P2: return <CPJSequenceCard

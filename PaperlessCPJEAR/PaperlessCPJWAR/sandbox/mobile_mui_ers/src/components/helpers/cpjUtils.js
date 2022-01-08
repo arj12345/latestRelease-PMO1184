@@ -53,6 +53,7 @@ export const convertRouting2ERS = (cpjRoutingLongName) => {
       nineCharacterRoutingName = `WELD I/F`;
       break;
     default:
+      nineCharacterRoutingName = `9_CHARMAX`;
       // console.log("Default, no matches so return value passed in.")
       break;
   }
@@ -83,9 +84,9 @@ export const convertToERSMainFrameFormat = (dateString, oqeType) => {
     console.log(dateString);
     //Convert YYYY-MM-DD format to MM/DD/YYYY
 
-    const dd = dateString.substring(8,10)
-    const mm = dateString.substring(5,7)
-    const yy = dateString.substring(2,4)
+    const dd = dateString.substring(8, 10)
+    const mm = dateString.substring(5, 7)
+    const yy = dateString.substring(2, 4)
 
     mainFrameTypeDate = mm + '/' + dd + '/' + yy;
 
@@ -117,7 +118,7 @@ export const getDistinctList = (entireList) => {
 export const getLayer = signature => {
   let layerName = "";
 
-  if(signature.signature.routingType === P2_WELDINT_OR_FINAL){
+  if (signature.signature.routingType === P2_WELDINT_OR_FINAL) {
     const weldLayerCount = signature.oqes
       ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
       : null;
@@ -129,7 +130,7 @@ export const getLayer = signature => {
         : null;
     }
   }
-  else if(signature.signature.routingType === "PLY LAYER" || signature.signature.routingType === "PLY CHECK"){
+  else if (signature.signature.routingType === "PLY LAYER" || signature.signature.routingType === "PLY CHECK") {
     const layerCount = signature.signature.subRoute
 
     layerName = ` - Layer ${layerCount}`

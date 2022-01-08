@@ -59,6 +59,14 @@ export const LEADC4 = 'LEADC4';
 export const LEADF4 = 'LEADF4';
 export const LEADL6 = 'LEADL6';
 
+//Initial LEAD Routings
+export const F1_INITIAL = "SHEET FAB RTI";
+export const P1_INITIAL = "PIP SCRIBE LINE INSP";
+export const L3_INITIAL = "SHT LAND RTI";
+export const C4_INITIAL = "CAULK JS NQI FA";
+export const F4_INITIAL = "CAULK JS VT INSP";
+export const L6_INITIAL = "FINAL DMG RTI";
+
 //POLY Routings
 export const POLY_PRE = "PLY PRE";
 export const POLY_LAYER = "PLY LAYER"
@@ -66,7 +74,7 @@ export const NQCI = "NQCI"
 export const NQCE = "NQCE"  //Final POLY routing
 
 //There should be only one POLY ERS routing when initialized through Mobile.  Important for Final Signoff of NQCE and mark ERS xref to SOLD.
-export const POLY_INITIAL_ERS_ROUTING = "NONWELD"
+export const POLY_INITIAL_ERS_ROUTING = "MOBILE POLY"
 export const POLY_FINAL_ERS_ROUTING = "NON WELD"
 
 //*************** CPJ SECTION *****************************/

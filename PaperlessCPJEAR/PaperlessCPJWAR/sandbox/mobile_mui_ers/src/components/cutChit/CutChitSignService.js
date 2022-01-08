@@ -1,10 +1,10 @@
 import axios from "axios";
-import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, INITIAL_CPJ_ROUTING, MOBILE_ERS_BASE, P2, POLY, POLY_PRE, P2_REFIT } from "../../Constants";
+import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, INITIAL_CPJ_ROUTING, MOBILE_ERS_BASE, P2, POLY, POLY_PRE, P2_REFIT, LEADL3, L3_INITIAL } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
-import {cpjP2} from "../helpers/processTypeCheck";
+import {cpjP2, polyOrLead} from "../helpers/processTypeCheck";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -428,8 +428,25 @@ export default class CutChitSignService {
       case POLY:
       notIssuedRouting = POLY_PRE;
         break;
+      case LEADF1:
+      notIssuedRouting = F1_INITIAL;
+        break;
+      case LEADP1:
+      notIssuedRouting = P1_INITIAL;
+        break;
+      case LEADL3:
+      notIssuedRouting = L3_INITIAL;
+        break;
+      case LEADC4:
+      notIssuedRouting = C4_INITIAL;
+        break;
+      case LEADF4:
+      notIssuedRouting = F4_INITIAL;
+        break;
+      case LEADL6:
+      notIssuedRouting = L6_INITIAL;
+        break;
     }
-    
 
     //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to REFIT else set it to routingFromCC.
     const notIssuedOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? notIssuedRouting : routingFromCC;
@@ -439,25 +456,25 @@ export default class CutChitSignService {
     const payload = urlAndPayload.payload
 
     return axios
-      .post(url, payload, CREDS_ERS)
-      .then(response => {
-
-        if (response.data.status.status === "Success") {
-          notify(response.data.status.description, SUCCESS, 100000);
-          this.handleClose();
-          this.handleSubmit(this.xref);
-          signSuccessResultsCPJFormatted("Final CC Step to set cpj status and nextJob", response);
-          this.setLoadingAction(false);
-
-          //this.getKafkaCode()
-        } else {
-          console.log(response);
-          notify(response.data.status.description, ERROR, 20000);
-          this.handleClose();
-          this.handleSubmit(this.xref);
-          this.setLoadingAction(false);
-        }
-      })
+    .post(url, payload, CREDS_ERS)
+    .then(response => {
+      
+      if (response.data.status.status === "Success" ) {
+        notify(response.data.status.description, SUCCESS, 100000);
+        this.handleClose();
+        this.handleSubmit(this.xref);
+        signSuccessResultsCPJFormatted("Final CC Step to set cpj status and nextJob", response);
+        this.setLoadingAction(false);
+        
+        //this.getKafkaCode()
+      } else {
+        console.log(response);
+        notify(response.data.status.description, ERROR, 20000);
+        this.handleClose();
+        this.handleSubmit(this.xref);
+        this.setLoadingAction(false);
+      }
+    })
   }
 
   // Step 3.  
@@ -482,7 +499,16 @@ export default class CutChitSignService {
         console.log(response);
         if (response.data.status.status === "Success") {
           //Main ERS Cut Chit execution went through successfully now update the cpj status and nextJob in ERS
-          this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
+          if(!polyOrLead(this.processType)){
+            this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
+          }
+          else{
+            console.log(response);
+            notify(response.data.status.description, SUCCESS, 100000);
+            this.handleClose();
+            this.handleSubmit(this.xref);
+            this.setLoadingAction(false);
+          }
 
           signSuccessResultsCPJFormatted("Step 3.  Execute Cut Chit Service ERS Side ", response);
 

@@ -2,6 +2,7 @@ import React from "react";
 import { P2, POLY, LEADL3 } from "../../Constants";
 import CPJSequenceCard from "./CPJSequenceCard";
 import POLYSequenceCard from "./POLYSequenceCard";
+import LEADSequenceCard from "./LEADSequenceCard";
 import { allLEADTypes } from "../helpers/processTypeCheck";
 
 //  Manager to decide what Sequence Content Card to switch to depending on the process type.
@@ -23,13 +24,15 @@ const SequenceViewerManager = ({
     const processType = allJSONData ? allJSONData.processType : null;
 
     if (allLEADTypes(processType)) {
-        return <CPJSequenceCard
+        return <LEADSequenceCard
             xrefSequenceDisplay={xrefSequenceDisplay}
             allJSONData={allJSONData}
             signaturesBySeq={signaturesBySeq}
             routingsSummaryBySeq={routingsSummaryBySeq}
             extraDetailsInformation={extraDetailsInformation}
-            weldProcedures={weldProcedures}
+            bayDesignDataBySeq={bayDesignDataBySeq}
+            thicknessSummaryDataBySeq={thicknessSummaryDataBySeq}
+            stopLightStatusBySeq={stopLightStatusBySeq}
             showOQEs={showOQEs}
         />
     }

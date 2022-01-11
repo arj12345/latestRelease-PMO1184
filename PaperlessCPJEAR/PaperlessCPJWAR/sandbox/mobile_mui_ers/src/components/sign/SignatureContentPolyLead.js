@@ -195,7 +195,7 @@ export default function SignatureContentPolyLead({
   const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
   const disabledFields = React.useRef([]);
 
-  const [numberOfCollections, setNumberOfCollections] = React.useState(getNumberOfLeadLayers(relatedXREFS, errorMessages)) //Represents the number of times we want to show a collection for this routing,
+  const [numberOfCollections, setNumberOfCollections] = React.useState(getNumberOfLeadLayers(relatedXREFS, xref,xrefSequence,processType,errorMessages)) //Represents the number of times we want to show a collection for this routing,
 
   const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
 

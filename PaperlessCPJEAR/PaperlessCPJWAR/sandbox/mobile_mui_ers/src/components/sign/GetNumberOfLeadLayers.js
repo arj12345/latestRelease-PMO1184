@@ -15,10 +15,10 @@ export default async function getNumberOfLeadLayers(relatedXrefs, currentXREF, c
         return 1
     }
     else if (processType === LEADF1) {
-        relatedF1.push({
+        relatedF1 = [({
             xref: currentXREF,
             seq: currentSeq
-        })
+        })]
     }
     else {
         relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXrefs)

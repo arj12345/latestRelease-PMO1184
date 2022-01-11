@@ -76,6 +76,22 @@ const getOQEDetails = signature => {
       )
     : null;
 
+    signature.oqesCollection
+      ? signature.oqesCollection.map((oqe, index) => {
+      debugger
+      oqesList.push(
+        <Grid key={index} item xs={3}>
+          <RoutingsOQERow
+            key={index}
+            label={oqe.displayName}
+            labelData={oqe.value}
+          />
+        </Grid>
+      )
+      }
+    )
+    : null;
+
   let keyIndexCounter = 1000;
 
   signature.fillers
@@ -164,6 +180,7 @@ const prepareRows = (signaturesMap) => {
         signType: signature.signature.signType,
         details: oqesList,
         oqes: signature.oqes,
+        oqesCollection: signature.oqesCollection,
         fillers: signature.fillers,
         signatureID: signature.signature.id,
         correctiveSignerId: signature.signature.correctiveSignerId,

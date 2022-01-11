@@ -4,7 +4,7 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
-import {cpjP2, polyOrLead} from "../helpers/processTypeCheck";
+import {cpjP2, polyOrLead, allLEADTypes} from "../helpers/processTypeCheck";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -81,6 +81,31 @@ const getFillersFormattedList = fillers => {
   return cpjSignFillerData;
 };
 
+const getCollectionOQEsFormattedList = collectionOQEs => {
+  const collectionOQEsData = [];
+
+  collectionOQEs.map((oqes, index) => {
+
+    const oqeCollectionRecord = {
+      id: {
+        signatureId: oqes.id.signatureId,
+        counter1: oqes.id.counter1,
+        counter2: oqes.id.counter2,
+        xrefSeq: oqes.id.xrefSeq,
+        xrefId: oqes.id.xrefId,
+      },
+      collectionName: oqes.collectionName,
+      displayName: oqes.displayName,
+      name: oqes.name,
+      value: oqes.value
+    };
+
+    collectionOQEsData.push(oqeCollectionRecord)
+  })
+
+return collectionOQEsData
+}
+
 const oneAURecord = (
   index,
   record,
@@ -120,7 +145,8 @@ const oneAURecord = (
       id: null
     },
     routingOqeList: getOQEFormattedList(record.oqes),
-    fillerOqeList: getFillersFormattedList(record.fillers)
+    fillerOqeList: getFillersFormattedList(record.fillers),
+    oqeCollections: getCollectionOQEsFormattedList(record.oqesCollection)
   };
 };
 
@@ -499,7 +525,7 @@ export default class CutChitSignService {
         console.log(response);
         if (response.data.status.status === "Success") {
           //Main ERS Cut Chit execution went through successfully now update the cpj status and nextJob in ERS
-          if(!polyOrLead(this.processType)){
+          if(!allLEADTypes(this.processType)){
             this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
           }
           else{

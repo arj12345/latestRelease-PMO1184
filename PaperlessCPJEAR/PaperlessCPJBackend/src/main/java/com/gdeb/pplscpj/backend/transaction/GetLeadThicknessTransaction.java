@@ -33,20 +33,39 @@ public class GetLeadThicknessTransaction extends Transaction {
     public void execute() {
         int sequenceNumber = Integer.parseInt(sequence);
         List<PolySummaryThicknessDataJson> allPolySummaryThicknessData = new ArrayList<>();
-
-        for(int i = 1; i < sequenceNumber+1; i++)
-        {
-            String currentSequence = String.valueOf(i);
-            if(i<10) {
-                currentSequence = "0"+currentSequence;
+        String currentSequence = "01";
+        
+            if(sequenceNumber<10) {
+                currentSequence = "0"+sequenceNumber;
             }
 
             Query query = em.createQuery(
-                    "Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'PLY LAYER' and a.kicked = null and a.signType != 'K' order by a.subRoute, a.changeNumber, a.dateTime");
+                    "Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and a.kicked = null and a.signType != 'K' order by a.subRoute, a.changeNumber, a.dateTime");
 
-
+            
             query.setParameter("arg1", xref);
             query.setParameter("arg2", currentSequence);
+            
+            switch(processType) {
+            case "LEADF1" :
+            	query.setParameter("arg3", "SHEET FAB VT INSP");
+            	break;
+            case "LEADP1" :
+            	query.setParameter("arg3", "PIP VT INSP");
+            	break;
+            case "LEADL3" :
+            	query.setParameter("arg3", "SHT LAND VT INSP");
+            	break;
+            case "LEADC4":
+            	query.setParameter("arg3", "CAULK J/S RTI");
+            	break;
+            case "LEADF4":
+            	query.setParameter("arg3", "CAULK J/S VT INSP");
+            	break;
+            
+            }
+
+            
 
             List<RoutingSignature> resultList = query.getResultList();
             List<List<SignatureOqe>> allSignatureOQes = new ArrayList<>();
@@ -64,13 +83,13 @@ public class GetLeadThicknessTransaction extends Transaction {
                 allSignatureOQes.add(signatureOQEs);
             }
 
-            PolySummaryThicknessDataJson polySummaryThicknessDataJson = new PolySummaryThicknessDataJson(allSignatureOQes);
-            allPolySummaryThicknessData.add(polySummaryThicknessDataJson);
-        }
+            //PolySummaryThicknessDataJson polySummaryThicknessDataJson = new PolySummaryThicknessDataJson(allSignatureOQes);
+            //allPolySummaryThicknessData.add(polySummaryThicknessDataJson);
+        float leadTotalThickness = 0.0f;
 
 
         //List<RoutingsSummaryJson> converted = convert(resultList);
-        SimpleResponse response = createResponse(allPolySummaryThicknessData);
+        SimpleResponse response = createResponse(leadTotalThickness);
         setOutput(response);
 
     }
@@ -84,7 +103,7 @@ public class GetLeadThicknessTransaction extends Transaction {
 		return output;
 	}*/
 
-    private SimpleResponse createResponse(List<PolySummaryThicknessDataJson> results) {
+    private SimpleResponse createResponse(float results) {
         return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
     }
 

@@ -1,15 +1,29 @@
-import { POLY, LEAD, P2, EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants"
+import { POLY, LEAD, P2, EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, LEADP1, LEADF1 } from "../../Constants"
 import axios from "axios";
 import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatusLevel"
 import showMessage from "../alerts/ERSAlerts"
+import {ERROR} from "../alerts/notifier"
 import notify from "../alerts/notifier"
 
 
-export default async function getNumberOfLeadLayers(relatedXrefs, errorMessages) {
+export default async function getNumberOfLeadLayers(relatedXrefs, currentXREF, currentSeq, processType, errorMessages) {
     debugger
     let numberOfLayers = 0
+    let relatedF1
 
-    const relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXrefs)
+    if (processType === LEADP1) {
+        return 1
+    }
+    else if (processType === LEADF1) {
+        relatedF1.push({
+            xref: currentXREF,
+            seq: currentSeq
+        })
+    }
+    else {
+        relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXrefs)
+    }
+
     if (relatedF1.length === 0) {
         const relatedP1 = getRelatedXREFAndSeqAtStatusLevel("P1", relatedXrefs)
         if (relatedP1.length > 0) {

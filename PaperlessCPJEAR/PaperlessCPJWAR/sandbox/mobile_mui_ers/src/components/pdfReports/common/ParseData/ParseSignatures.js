@@ -22,6 +22,7 @@ export default function parseSignatures(cpjSignatures, sequence) {
     for (let i = 0; i < cpjSignatures.length; i++) {
         const rawSignatures = cpjSignatures[i].signature
         const oqes = cpjSignatures[i].oqes
+        const oqesCollection = cpjSignatures[i].oqesCollection
 
         const xrefSeq = rawSignatures.xrefSeq
         if (xrefSeq.trim() === sequence.trim()) {
@@ -115,6 +116,47 @@ export default function parseSignatures(cpjSignatures, sequence) {
                 }
                 for (let k = 0; k < totalOQEs.length; k++) {
                     const newLine = totalOQEs[k]
+                    signatures.push(newLine)
+                }
+            }
+
+            //130 characters across to work with
+            const totalCollectionOQEs = []
+            if (oqesCollection && oqesCollection.length > 0) {
+               const OQELabel = ["", { content: "COLLECTION OQES:", styles: { halign: 'right' } }]
+               totalCollectionOQEs.push(OQELabel)
+                let numberOfDisplayOQEs = oqesCollection.length
+                for (let q = 0; q < oqesCollection.length; q++) {
+                    if (oqesCollection[q].name.slice(-2) === "_H") {
+                        numberOfDisplayOQEs = numberOfDisplayOQEs - 1
+                    }
+                }
+                if (numberOfDisplayOQEs > 1) {
+                    for (let k = 1; k < Math.ceil(numberOfDisplayOQEs / 3); k++) {
+                        const oqeLine = ["", ""]
+                        totalCollectionOQEs.push(oqeLine)
+                    }
+                }
+                let line = 0
+
+                for (let j = 0; j < numberOfDisplayOQEs; j++) {
+                    const oqeName = oqesCollection[j].name
+                    if (oqeName.slice(-2) !== "_H") {
+                        const oqeSignatureId = oqesCollection[j].id.signatureId
+                        const value = oqesCollection[j].value
+
+                        const newLine = totalCollectionOQEs[line]
+                        newLine.push({
+                            content: oqeName + ": " + value,
+                            colSpan: 2
+                        })
+                        if ((j + 1) % 3 === 0) {
+                            line++
+                        }
+                    }
+                }
+                for (let k = 0; k < totalCollectionOQEs.length; k++) {
+                    const newLine = totalCollectionOQEs[k]
                     signatures.push(newLine)
                 }
             }

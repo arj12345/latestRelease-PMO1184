@@ -13,6 +13,7 @@ import com.gdeb.pplscpj.backend.json.RoutingsSummaryJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
 
 public class GetLeadThicknessTransaction extends Transaction {
@@ -65,7 +66,7 @@ public class GetLeadThicknessTransaction extends Transaction {
             
             }
 
-            
+            float leadTotalThickness = 0.0f;
 
             List<RoutingSignature> resultList = query.getResultList();
             List<List<SignatureOqe>> allSignatureOQes = new ArrayList<>();
@@ -73,19 +74,30 @@ public class GetLeadThicknessTransaction extends Transaction {
             for (RoutingSignature rs : resultList) {
                 long signatureId = rs.getId();
 
-                // Create query to find all the matching signature OQE records using this
-                // foreign key id
                 Query signatureOQEQuery = em
                         .createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
                 signatureOQEQuery.setParameter("arg1", signatureId);
-
                 List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
-                allSignatureOQes.add(signatureOQEs);
+                for(SignatureOqe signatureOQE : signatureOQEs) {
+    				if(signatureOQE.getId().getName().contains("THICKNESS")) {
+    					leadTotalThickness = Float.parseFloat(signatureOQE.getValue());
+    				}
+    			}
+                
+                Query signatureOQESQuery = em
+    					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
+    			signatureOQESQuery.setParameter("arg1", signatureId);
+    			List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList(); 
+    			for(SignatureOQES signatureOQE : signatureOQES) {
+    				if(signatureOQE.getName().contains("THICKNESS")) {
+    					leadTotalThickness+=Float.parseFloat(signatureOQE.getValue());
+    				}
+    			}
+    			
             }
 
             //PolySummaryThicknessDataJson polySummaryThicknessDataJson = new PolySummaryThicknessDataJson(allSignatureOQes);
             //allPolySummaryThicknessData.add(polySummaryThicknessDataJson);
-        float leadTotalThickness = 0.0f;
 
 
         //List<RoutingsSummaryJson> converted = convert(resultList);

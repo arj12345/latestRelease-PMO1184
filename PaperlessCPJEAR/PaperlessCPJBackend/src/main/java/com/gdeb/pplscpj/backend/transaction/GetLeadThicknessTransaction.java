@@ -84,7 +84,7 @@ public class GetLeadThicknessTransaction extends Transaction {
     				}
     			}
                 
-                Query signatureOQESQuery = em
+                /*Query signatureOQESQuery = em
     					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
     			signatureOQESQuery.setParameter("arg1", signatureId);
     			List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList(); 
@@ -92,7 +92,7 @@ public class GetLeadThicknessTransaction extends Transaction {
     				if(signatureOQE.getName().contains("THICKNESS")) {
     					leadTotalThickness+=Float.parseFloat(signatureOQE.getValue());
     				}
-    			}
+    			}*/
     			
             }
 

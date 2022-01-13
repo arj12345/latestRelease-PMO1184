@@ -80,6 +80,7 @@ class App extends React.Component {
       cpjSignatures: [],
       stopLightStatus: "",
       thicknessSummaryData: null,
+      leadThickness: null,
       ebGatherAllData: null,
       currentRouting: null,
       currentLayer: null,
@@ -149,6 +150,21 @@ class App extends React.Component {
       .then(response => {
         const res = response.data.data;
         this.setState({ thicknessSummaryData: res });
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+  };
+
+  getLeadThickness = () => {
+    const url = `${MOBILE_ERS_BASE}/getLeadThickness/${this.state.xref}/${this.state.sequence}/${this.state.processType}`;
+
+    axios
+      .get(url, CREDS_LOCAL)
+      .then(response => {
+        const res = response.data.data;
+        console.log("Lead Thickness: " + res)
+        this.setState({ leadThickness: res });
       })
       .catch(function (error) {
         console.log(error);
@@ -236,6 +252,9 @@ class App extends React.Component {
         }
         if (this.state.processType && (allLEADTypes(this.state.processType) || poly(this.state.processType))) {
           this.getRelatedXREFS(this.state.xref)
+        }
+        if (this.state.processType && allLEADTypes(this.state.processType)) {
+          this.getLeadThickness()
         }
 
         //Once response is returned from gatherAllData service, set the current CPJ routing.

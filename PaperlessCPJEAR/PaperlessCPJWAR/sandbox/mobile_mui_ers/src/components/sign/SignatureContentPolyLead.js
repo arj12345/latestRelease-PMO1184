@@ -195,7 +195,7 @@ export default function SignatureContentPolyLead({
   const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
   const disabledFields = React.useRef([]);
 
-  const [numberOfCollections, setNumberOfCollections] = React.useState(getNumberOfLeadLayers(relatedXREFS, xref,xrefSequence,processType,errorMessages)) //Represents the number of times we want to show a collection for this routing,
+  const [numberOfCollections, setNumberOfCollections] = React.useState(5) //Represents the number of times we want to show a collection for this routing,
 
   const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
 
@@ -428,7 +428,7 @@ export default function SignatureContentPolyLead({
       });
   };
 
-  const addTotalsAsOQEs = (totals, name, index, signOQEData) => {
+  const addPolyTotalsAsOQEs = (totals, name, index, signOQEData) => {
 
     const oqeRecord1 = {
       id: {
@@ -1143,7 +1143,6 @@ export default function SignatureContentPolyLead({
 
 
     const numberOfLayers = getNumberOfLeadLayers(relatedXREFS)
-    debugger
     cpjRequiredOQEs.map((oqe, index) => {
 
       //If the record is a collection child then create it for new collection Signature_OQES table
@@ -1328,10 +1327,42 @@ export default function SignatureContentPolyLead({
     if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
       validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
 
-      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, signOQEData)
-      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, signOQEData)
-      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.PPCTotal, "PPCTotal", thicknessIndex, signOQEData)
-      thicknessIndex = addTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, signOQEData)
+      thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, signOQEData)
+      thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, signOQEData)
+      thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.PPCTotal, "PPCTotal", thicknessIndex, signOQEData)
+      thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, signOQEData)
+    }
+
+    if (cpjRequiredOQEs[0].routingType === "SHEET FAB VT INSP" || cpjRequiredOQEs[0].routingType === "PIP VT INSP" || cpjRequiredOQEs[0].routingType === "SHT LAND VT INSP" || cpjRequiredOQEs[0].routingType === "CAULK J/S RTI" || cpjRequiredOQEs[0].routingType === "CAULK J/S VT INSP") {
+      debugger
+      let totalThickness = 0
+      let createTotal = false
+      for (let i = 0; i < signOQEData.length; i++) {
+        if (signOQEData[i].id.name.includes("THICKNESS")) {
+          totalThickness = convertStringToNumber(signOQEData[i].value)
+        }
+      }
+      for (let j = 0; j < oqeCollections.length; j++) {
+        if (oqeCollections[j].name.includes("THICKNESS")) {
+          totalThickness += convertStringToNumber(oqeCollections[j].value)
+          createTotal = true
+        }
+      }
+      if (createTotal) {
+        const oqeRecord = {
+          id: {
+            name: "TOTAL_THICKNESS",
+            signatureId: 0
+          },
+          counter: thicknessIndex,
+          value: totalThickness
+        };
+        signOQEData.push(oqeRecord);
+        thicknessIndex++
+      }
+
+      debugger
+      //validate total against bay design data
     }
 
 

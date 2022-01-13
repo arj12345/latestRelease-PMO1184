@@ -2,12 +2,11 @@ import { POLY, LEAD, P2, EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, LEADP1, LEADF1
 import axios from "axios";
 import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatusLevel"
 import showMessage from "../alerts/ERSAlerts"
-import {ERROR} from "../alerts/notifier"
+import { ERROR } from "../alerts/notifier"
 import notify from "../alerts/notifier"
 
 
 export default async function getNumberOfLeadLayers(relatedXrefs, currentXREF, currentSeq, processType, errorMessages) {
-    debugger
     let numberOfLayers = 0
     let relatedF1
 

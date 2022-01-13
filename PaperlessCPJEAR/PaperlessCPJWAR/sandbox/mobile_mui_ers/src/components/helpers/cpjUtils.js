@@ -157,21 +157,20 @@ export const showOQEDetails = signature => {
     )
     : null;
 
-    signature.oqesCollection
+  signature.oqesCollection
     ? signature.oqesCollection.map((oqe, index) => {
-    debugger
-    oqesList.push(
-      <Grid key={index} item xs={3}>
-        <RoutingsOQERow
-          key={index}
-          label={oqe.displayName}
-          labelData={oqe.value}
-        />
-      </Grid>
-    )
+      oqesList.push(
+        <Grid key={index} item xs={3}>
+          <RoutingsOQERow
+            key={index}
+            label={oqe.displayName}
+            labelData={oqe.value}
+          />
+        </Grid>
+      )
     }
-  )
-  : null;
+    )
+    : null;
 
   let keyIndexCounter = 1000;
 

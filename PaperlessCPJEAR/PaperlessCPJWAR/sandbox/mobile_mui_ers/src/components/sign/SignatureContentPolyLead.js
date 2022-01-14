@@ -1141,8 +1141,6 @@ export default function SignatureContentPolyLead({
     let comment = document.getElementById("Comment").value.toUpperCase()
     let thicknessIndex = 0
 
-
-    const numberOfLayers = getNumberOfLeadLayers(relatedXREFS)
     cpjRequiredOQEs.map((oqe, index) => {
 
       //If the record is a collection child then create it for new collection Signature_OQES table
@@ -1334,7 +1332,7 @@ export default function SignatureContentPolyLead({
     }
 
     if (cpjRequiredOQEs[0].routingType === "SHEET FAB VT INSP" || cpjRequiredOQEs[0].routingType === "PIP VT INSP" || cpjRequiredOQEs[0].routingType === "SHT LAND VT INSP" || cpjRequiredOQEs[0].routingType === "CAULK J/S RTI" || cpjRequiredOQEs[0].routingType === "CAULK J/S VT INSP") {
-      debugger
+
       let totalThickness = 0
       let createTotal = false
       for (let i = 0; i < signOQEData.length; i++) {
@@ -1361,7 +1359,6 @@ export default function SignatureContentPolyLead({
         thicknessIndex++
       }
 
-      debugger
       //validate total against bay design data
     }
 

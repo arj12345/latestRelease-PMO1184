@@ -5,10 +5,19 @@ import showMessage from "../alerts/ERSAlerts"
 import { ERROR } from "../alerts/notifier"
 import notify from "../alerts/notifier"
 
-function handleF1(signOQEData) {
-    for (let i = 0; i < signOQEData.length; i++) {
-        if (signOQEData[i].id.name.includes("NUMBER_OF_LAYERS")) {
-            return signOQEData[i].value
+function handleF1(cpjSignatures) {
+
+    debugger
+
+    for (let i = 0; i < cpjSignatures.length; i++) {
+        if (cpjSignatures[i].signature.signType === "S" && cpjSignatures[i].signature.kicked === null && cpjSignatures[i].signature.routingType === "SHEET FAB RTI") {
+            const oqes = cpjSignatures[i].oqes
+            for (let j = 0; j < oqes.length; j++) {
+                if (oqes[j].id.name.includes("NUMBER_OF_LAYERS")) {
+                    return oqes[j].value
+                }
+            }
+
         }
     }
 }
@@ -48,13 +57,13 @@ async function handleL3(relatedXrefs, errorMessages) {
     return numberOfLayers;
 }
 
-export default function getNumberOfLeadLayers(relatedXrefs, signOQEData, processType, errorMessages) {
+export default function getNumberOfLeadLayers(relatedXrefs, cpjSignatures, processType, errorMessages) {
     switch (processType) {
         case LEADP1:
             return 1
             break
         case LEADF1:
-            return handleF1(signOQEData)
+            return handleF1(cpjSignatures)
             break
         case LEADL3:
             return handleL3(relatedXrefs, errorMessages)

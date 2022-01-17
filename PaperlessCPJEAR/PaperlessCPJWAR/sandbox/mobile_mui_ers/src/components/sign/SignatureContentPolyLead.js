@@ -1341,19 +1341,20 @@ export default function SignatureContentPolyLead({
     if (cpjRequiredOQEs[0].routingType === "SHEET FAB VT INSP" || cpjRequiredOQEs[0].routingType === "PIP VT INSP" || cpjRequiredOQEs[0].routingType === "SHT LAND VT INSP" || cpjRequiredOQEs[0].routingType === "CAULK J/S RTI" || cpjRequiredOQEs[0].routingType === "CAULK J/S VT INSP") {
 
       let totalThickness = 0
-      let createTotal = false
+      let totalFound = false
       for (let i = 0; i < signOQEData.length; i++) {
         if (signOQEData[i].id.name.includes("THICKNESS")) {
           totalThickness = convertStringToNumber(signOQEData[i].value)
+          totalFound = true
+          break
         }
       }
-      for (let j = 0; j < oqeCollections.length; j++) {
-        if (oqeCollections[j].name.includes("THICKNESS")) {
-          totalThickness += convertStringToNumber(oqeCollections[j].value)
-          createTotal = true
+      if (!totalFound) {
+        for (let j = 0; j < oqeCollections.length; j++) {
+          if (oqeCollections[j].name.includes("THICKNESS")) {
+            totalThickness += convertStringToNumber(oqeCollections[j].value)
+          }
         }
-      }
-      if (createTotal) {
         const oqeRecord = {
           id: {
             name: "TOTAL_THICKNESS",
@@ -1365,7 +1366,6 @@ export default function SignatureContentPolyLead({
         signOQEData.push(oqeRecord);
         thicknessIndex++
       }
-
       //validate total against bay design data
     }
 

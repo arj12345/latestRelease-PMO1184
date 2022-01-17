@@ -5,36 +5,28 @@ import showMessage from "../alerts/ERSAlerts"
 import { ERROR } from "../alerts/notifier"
 import notify from "../alerts/notifier"
 
-
-export default async function getNumberOfLeadLayers(relatedXrefs, currentXREF, currentSeq, processType, errorMessages) {
-    let numberOfLayers = 0
-    let relatedF1
-
-    if (processType === LEADP1) {
-        return 1
+function handleF1(signOQEData) {
+    for (let i = 0; i < signOQEData.length; i++) {
+        if (signOQEData[i].id.name.includes("NUMBER_OF_LAYERS")) {
+            return signOQEData[i].value
+        }
     }
-    else if (processType === LEADF1) {
-        relatedF1 = [({
-            xref: currentXREF,
-            seq: currentSeq
-        })]
+}
+
+async function handleL3(relatedXrefs, errorMessages) {
+    let numberOfLayers = 0
+    const relatedP1 = getRelatedXREFAndSeqAtStatusLevel("P1", relatedXrefs)
+    if (relatedP1.length > 0) {
+        numberOfLayers = 1
     }
     else {
-        relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXrefs)
-    }
-
-    if (relatedF1.length === 0) {
-        const relatedP1 = getRelatedXREFAndSeqAtStatusLevel("P1", relatedXrefs)
-        if (relatedP1.length > 0) {
-            numberOfLayers = 1
-        }
-    } else {
+        const relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXrefs)
         if (relatedF1.length > 1) {
             //cant determine which related level 1 layer to use. produce an error
             if (errorMessages) {
                 errorMessages.current.push("There are multiple related F1 status level XREFs. Can not determine which to use.")
             }
-            notify("There are multiple related F1 status level XREFs. Can not determine which to use.", ERROR, 500)
+            notify("There are multiple related F1 status level XREFs. Can not determine which to use.", ERROR, 5000)
         }
         else {
             const xref = relatedF1[0].xref
@@ -45,12 +37,32 @@ export default async function getNumberOfLeadLayers(relatedXrefs, currentXREF, c
             console.log("Number of Lead Layers: " + numberOfLayers)
         }
     }
+
     if (numberOfLayers === 0) {
         if (errorMessages) {
             errorMessages.current.push("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.")
         }
-        notify("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.", ERROR, 500)
+        notify("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.", ERROR, 5000)
     }
 
     return numberOfLayers;
+}
+
+
+export default function getNumberOfLeadLayers(relatedXrefs, signOQEData, processType, errorMessages) {
+    switch (processType) {
+        case LEADP1:
+            return 1
+            break
+        case LEADF1:
+            return handleF1(signOQEData)
+            break
+        case LEADL3:
+            return handleL3(relatedXrefs, errorMessages)
+            break
+        default:
+    }
+
+
+
 }

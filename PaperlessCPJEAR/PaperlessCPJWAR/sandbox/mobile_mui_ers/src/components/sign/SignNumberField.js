@@ -6,6 +6,7 @@ export default function SignNumberField({
     label,
     oqeMaxSize,
     correctiveSign,
+    previousOQEValue,
     oqeRecordValue,
     specialDisplayType,
     defaultTodaysDate,

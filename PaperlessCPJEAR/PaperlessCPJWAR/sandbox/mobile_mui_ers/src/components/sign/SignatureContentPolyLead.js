@@ -200,6 +200,10 @@ export default function SignatureContentPolyLead({
   const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
 
   const hiddenOQEIndex = React.useRef(100);
+
+  console.log("Length of pending signs " + pendingSign.length)
+  console.log("is Corrective sign? " + correctiveSign);
+
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     getRequiredOQEs();
@@ -989,6 +993,7 @@ export default function SignatureContentPolyLead({
           label={label}
           oqeMaxSize={oqeRecord.maxLength}
           correctiveSign={correctiveSign}
+          previousOQEValue={previousOQEValue}
           oqeRecordValue={oqeRecord.value}
           specialDisplayType={specialDisplayType}
           defaultTodaysDate={defaultTodaysDate}
@@ -1010,6 +1015,7 @@ export default function SignatureContentPolyLead({
           label={label}
           oqeMaxSize={oqeRecord.maxLength}
           correctiveSign={correctiveSign}
+          previousOQEValue={previousOQEValue}
           oqeRecordValue={oqeRecord.value}
           specialDisplayType={specialDisplayType}
           defaultTodaysDate={defaultTodaysDate}

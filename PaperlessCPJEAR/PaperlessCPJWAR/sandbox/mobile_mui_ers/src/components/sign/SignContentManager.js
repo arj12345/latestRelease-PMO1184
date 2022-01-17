@@ -5,6 +5,7 @@ import SignatureContentCPJ from "./SignatureContentCPJ";
 import SignatureContentCPJ_AU from "./SignatureContentCPJ_AU";
 import SignatureContentPolyLead from "./SignatureContentPolyLead";
 import { P2 } from "../../Constants";
+import { allLEADTypes } from '../helpers/processTypeCheck';
 import {
   Box,
   CircularProgress,
@@ -71,9 +72,9 @@ const SignContentManager = ({
 
   //List of all signatures for this xref/seq.  If we find a Pending "P" sign for this routing then we know this is a administrative update
   // Editoral, Rework or Cut Chit scenario.
-  const pendingSign = cpjSignatures && (processType === P2 || processType === "POLY") ? findPendingSigns() : 0;
+  const pendingSign = cpjSignatures && (processType === P2 || processType === "POLY" || allLEADTypes(processType)) ? findPendingSigns() : 0;
 
-  if ((processType === P2 || processType === "POLY") && pendingSign.length > 0) {
+  if ((processType === P2 || processType === "POLY" || allLEADTypes(processType)) && pendingSign.length > 0) {
     console.log(
       "Corrective Signer=" + pendingSign[0].signature.correctiveSignerId
     );
@@ -174,8 +175,7 @@ const SignContentManager = ({
             workOrder={workOrder}
           />
         )
-    ) : (processType === "POLY"  || processType === "LEADF1" || processType === "LEADP1" || processType === "LEADL3" 
-          || processType === "LEADF4" || processType === "LEADC4" || processType === "LEADL6") ? (
+    ) : (processType === "POLY"  || allLEADTypes(processType)) ? (
       <SignatureContentPolyLead
         oqeData={oqeData}
         userInfo={userInfo}

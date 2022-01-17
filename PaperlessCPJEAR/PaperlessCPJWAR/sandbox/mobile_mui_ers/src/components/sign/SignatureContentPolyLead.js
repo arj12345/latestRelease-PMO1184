@@ -1136,6 +1136,8 @@ export default function SignatureContentPolyLead({
     const signOQEData = [];
     const oqeCollections = [];
 
+    getNumberOfLeadLayers(relatedXREFS, signOQEData, processType)
+
     let specialCondition = "NONE";
     let signDetails = "Regular"
     let comment = document.getElementById("Comment").value.toUpperCase()

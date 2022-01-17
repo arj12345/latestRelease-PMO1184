@@ -48,7 +48,6 @@ async function handleL3(relatedXrefs, errorMessages) {
     return numberOfLayers;
 }
 
-
 export default function getNumberOfLeadLayers(relatedXrefs, signOQEData, processType, errorMessages) {
     switch (processType) {
         case LEADP1:

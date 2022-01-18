@@ -62,11 +62,11 @@ export const convertRouting2ERS = (cpjRoutingLongName) => {
 }
 
 export const convertRoutingNameToDesktop = (routingName, processType) => {
-  let nineCharacterRoutingName = cpjRoutingLongName;
+  let nineCharacterRoutingName = routingName;
 
   switch (processType) {
     case P2:
-      switch (cpjRoutingLongName) {
+      switch (routingName) {
         case P2_BUDDYCHECK:
           // console.log("BUDDY CHECK found")
           nineCharacterRoutingName = `BUDDY CHK`;
@@ -179,6 +179,8 @@ export const convertRoutingNameToDesktop = (routingName, processType) => {
           break
       }
       break
+    default:
+
   }
   return nineCharacterRoutingName;
 }

@@ -24,29 +24,31 @@ function handleF1(cpjSignatures) {
 
 async function handleL3(relatedXrefs, errorMessages) {
     let numberOfLayers = 0
-    const relatedP1 = getRelatedXREFAndSeqAtStatusLevel("P1", relatedXrefs)
-    if (relatedP1.length > 0) {
-        numberOfLayers = 1
-    }
-    else {
-        const relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXrefs)
-        if (relatedF1.length > 1) {
-            //cant determine which related level 1 layer to use. produce an error
-            if (errorMessages) {
-                errorMessages.current.push("There are multiple related F1 status level XREFs. Can not determine which to use.")
-            }
-            notify("There are multiple related F1 status level XREFs. Can not determine which to use.", ERROR, 5000)
+    if(relatedXrefs && relatedXrefs.length >0){
+        const relatedP1 = getRelatedXREFAndSeqAtStatusLevel("P1", relatedXrefs)
+        if (relatedP1.length > 0) {
+            numberOfLayers = 1
         }
         else {
-            const xref = relatedF1[0].xref
-            const sequence = relatedF1[0].seq
-
-            const response = await axios.get(`${MOBILE_ERS_BASE}/getNumberOfLeadLayers/${xref}/${sequence}`, CREDS_LOCAL);
-            numberOfLayers = await response.data.data;
-            console.log("Number of Lead Layers: " + numberOfLayers)
+            const relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXrefs)
+            if (relatedF1.length > 1) {
+                //cant determine which related level 1 layer to use. produce an error
+                if (errorMessages) {
+                    errorMessages.current.push("There are multiple related F1 status level XREFs. Can not determine which to use.")
+                }
+                notify("There are multiple related F1 status level XREFs. Can not determine which to use.", ERROR, 5000)
+            }
+            else {
+                const xref = relatedF1[0].xref
+                const sequence = relatedF1[0].seq
+    
+                const response = await axios.get(`${MOBILE_ERS_BASE}/getNumberOfLeadLayers/${xref}/${sequence}`, CREDS_LOCAL);
+                numberOfLayers = await response.data.data;
+                console.log("Number of Lead Layers: " + numberOfLayers)
+            }
         }
     }
-
+    
     if (numberOfLayers === 0) {
         if (errorMessages) {
             errorMessages.current.push("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.")

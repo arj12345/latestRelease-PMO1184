@@ -1,7 +1,7 @@
 import axios from "axios";
 import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
-import { getDistinctList, convertRouting2ERS } from "../helpers/cpjUtils";
+import { getDistinctList, convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 
 const displaySuccessfulResults = response => {
@@ -311,27 +311,27 @@ export default class SignCPJJoint {
         }
       }
     }
-    else if (this.routingType === P2_FINAL_NDT && this.action!=="K") {  //Check should not be done on KICK signs
+    else if (this.routingType === P2_FINAL_NDT && this.action !== "K") {  //Check should not be done on KICK signs
 
       //get the Final ID Accessible OQE record
       const finalIDAccessible = this.cpjSignOQEData.filter(oqe => oqe.id.name === "FINAL_ID_ACCESSIBILE");
-      
+
       // console.log("FINAL ID ACCESSIBLE VALUE: " + finalIDAccessible[0].value)
       // console.log("FINAL ID ACCESSIBLE VALUE Length: " + finalIDAccessible[0].value.length)
-      
-      if(finalIDAccessible[0].value.trim().length > 0){
+
+      if (finalIDAccessible[0].value.trim().length > 0) {
         const fidAccessI = parseInt(finalIDAccessible[0].value)
-        
+
         //Convert value to a number and see if it is between 0 and 100 percent.  Error if not true
-        if(fidAccessI >= 0 && fidAccessI <= 100){
+        if (fidAccessI >= 0 && fidAccessI <= 100) {
           console.log("Percent Entered for Final Accessbile Value is Valid.")
-        }else{
+        } else {
           this.errorMessages.current.push(`${finalIDAccessible[0].value} is not an acceptable Final ID Accessible value between 0-100%`);
         }
-        
+
       }
     }
-    
+
 
 
     //This check is only required when the Joint is a Butt Weld.  Will Execute the Consumbale Insert Type and Insert Size checks on OQEs that match
@@ -454,7 +454,7 @@ export default class SignCPJJoint {
                   cpjStatus = convertRouting2ERS(currentRouting);
                 }
 
-                nextJob = convertRouting2ERS(currentRouting)
+                nextJob = convertRoutingNameToDesktop(currentRouting, this.processType)
 
                 if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
                   //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE

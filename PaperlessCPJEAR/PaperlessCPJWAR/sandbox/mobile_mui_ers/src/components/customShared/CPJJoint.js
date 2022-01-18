@@ -1,7 +1,7 @@
 import axios from "axios";
 import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { convertRouting2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
 
 const displaySuccessfulResults = response => {
@@ -162,7 +162,7 @@ export default class CPJJoint {
       throw new Error(printCPJCardResponse.data.status.description);
     }
 
-    const urlAndPayload = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRouting2ERS(cpjStatusAndNextJob), convertRouting2ERS(cpjStatusAndNextJob))
+    const urlAndPayload = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRoutingNameToDesktop(cpjStatusAndNextJob, this.processType), convertRoutingNameToDesktop(cpjStatusAndNextJob, this.processType))
     const url = urlAndPayload.url
     const statusNextJobPayload = urlAndPayload.payload;
 

@@ -74,7 +74,7 @@ public class InitializeJointTransaction extends Transaction {
 			this.processType = odRecord.getProcessType();
 			this.hull = odRecord.getHull();
 			
-			boolean isSuperUser = checkForSuperUser(processType);
+			boolean isSuperUser = checkForSuperUser(this.processType);
 			
 			if(isSuperUser == false) {
 				//query authorization table and get list of appropriate user roles

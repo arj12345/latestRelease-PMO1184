@@ -1374,7 +1374,7 @@ export default function SignatureContentPolyLead({
       //validate total against bay design data
     }
 
-    getNumberOfLeadLayers(relatedXREFS, cpjSignatures, processType)
+    // getNumberOfLeadLayers(relatedXREFS, cpjSignatures, processType)
 
     if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")

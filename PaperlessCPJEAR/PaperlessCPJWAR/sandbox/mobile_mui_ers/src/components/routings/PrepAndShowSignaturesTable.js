@@ -1,6 +1,6 @@
 import React from "react";
 import ERSTablesDense from "../customShared/ERSTablesDense";
-import { Grid } from "@material-ui/core/";
+import { Grid, Typography } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
 import Check from "@material-ui/icons/Check";
 import Spellcheck from "@material-ui/icons/Spellcheck";
@@ -88,7 +88,6 @@ const getPlyLayer = signature => {
 const getOQEDetails = signature => {
   const oqesList = [];
 
-
   signature.oqes
     ? signature.oqes.map((oqe, index) =>
       oqesList.push(
@@ -103,20 +102,47 @@ const getOQEDetails = signature => {
     )
     : null;
 
-  signature.oqesCollection
-    ? signature.oqesCollection.map((oqe, index) => {
-      oqesList.push(
-        <Grid key={index} item xs={3}>
+  // Collections list should be sorted already.  Get the final count from the last record. 
+  // Logic will need updating if support for more than one collection per routing is needed. 
+  // Updates to this section also needed if we end up merging in original oqe table into this new group OQES table
+  const lastCollectionRecord = signature.oqesCollection && signature.oqesCollection[signature.oqesCollection.length - 1];
+
+  const numberOfCollections = lastCollectionRecord && lastCollectionRecord.id.counter1;
+  const nameOfCollection = lastCollectionRecord && lastCollectionRecord.collectionName;
+  const collectionTitle = nameOfCollection&&nameOfCollection.includes("_JOINT") ? "Joint" : "Layer";  //Currently only Joint and Layer collections, expand logic when needed.  Default to "Layer"
+
+  numberOfCollections&&console.log("Number Of Collections: " + numberOfCollections);
+
+  for (let i = 1; i <= numberOfCollections; i++) {
+    let collectionGroup = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.id.counter1 === i);
+
+    const collectionsList = [];
+
+    collectionGroup
+      ? collectionGroup.map((oqe, index) => {
+
+        collectionsList.push(
           <RoutingsOQERow
-            key={index}
+            key={oqe.id.counter1}
             label={oqe.displayName}
             labelData={oqe.value}
           />
-        </Grid>
+        )
+
+      }
       )
-    }
-    )
-    : null;
+      : null;
+
+    oqesList.push(
+      <Grid key={keyIndexCounter} item xs={3}>
+        <b>{collectionTitle} {i}</b>
+        {collectionsList}
+      </Grid>
+    );
+
+  }
+
+
 
   let keyIndexCounter = 1000;
 

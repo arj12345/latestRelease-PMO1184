@@ -34,7 +34,13 @@ const runPaperlessInitialize = (xref, hull, jointNumber, userID, processType, cu
     currentXrefSeq: currentXrefSeq
   };
 
-  return axios.post(`${MOBILE_ERS_BASE}/initializeJoint`, payload, CREDS_LOCAL).catch(e => { throw new Error(e.response.data.message) });  //Important to catch the correct message from 500 error that will get thrown from service side code.
+  return axios.post(`${MOBILE_ERS_BASE}/initializeJoint`, payload, CREDS_LOCAL).catch(e => { 
+    if(!e.response.data.success){ //500 error e.g. User Permission error thrown on mobile service side.
+      console.log("Cleanup the 500 error.  "+e.response.data.message);
+      convertERSRouting(xref, true);  //Clean and go back to 3 ERS routings since we are chaining DXC and Mobile services. 
+    }
+    throw new Error(e.response.data.message) 
+  });  //Important to catch the correct message from 500 error that will get thrown from service side code.
 }
 
 export default class PolyLeadXREF {

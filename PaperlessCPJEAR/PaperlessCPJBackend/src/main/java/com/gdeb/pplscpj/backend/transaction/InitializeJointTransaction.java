@@ -79,11 +79,12 @@ public class InitializeJointTransaction extends Transaction {
 			if(isSuperUser == false) {
 				//query authorization table and get list of appropriate user roles
 				
-				Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3");
+				Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3 and a.id.processType = :arg4");
 				
 				authQuery.setParameter("arg1", "ISSUE JOINT");
 				authQuery.setParameter("arg2", "ISSUE JOINT");
 				authQuery.setParameter("arg3", "Regular");
+				authQuery.setParameter("arg4", this.processType);
 				
 				List<String> resultList = authQuery.getResultList();
 				

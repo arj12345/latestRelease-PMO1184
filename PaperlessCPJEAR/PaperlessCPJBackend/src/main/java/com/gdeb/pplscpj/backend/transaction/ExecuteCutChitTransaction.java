@@ -125,9 +125,10 @@ public class ExecuteCutChitTransaction extends Transaction {
 		if(isSuperUser == false) {
 			//query authorization table and get list of appropriate user roles
 			
-			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1");
+			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.processType = :arg2");
 			
 			authQuery.setParameter("arg1", "CUT CHIT");
+			authQuery.setParameter("arg2", processType);
 			
 			List<String> resultList = authQuery.getResultList();
 			

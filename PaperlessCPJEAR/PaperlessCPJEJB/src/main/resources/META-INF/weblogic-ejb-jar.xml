@@ -61,4 +61,50 @@
               <wls:role-name>CPJWelder</wls:role-name>
               <wls:principal-name>CPJWelder</wls:principal-name>
        </wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>NQCE_Review</wls:role-name>
+		<wls:principal-name>NQCE_Review</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>POLY_SuperAdmin</wls:role-name>
+		<wls:principal-name>POLY_SuperAdmin</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>POLY_Supervisor</wls:role-name>
+		<wls:principal-name>POLY_Supervisor</wls:principal-name>
+	</wls:security-role-assignment>		
+	<wls:security-role-assignment>
+		<wls:role-name>POLY_Install</wls:role-name>
+		<wls:principal-name>POLY_Install</wls:principal-name>
+	</wls:security-role-assignment>	
+	<wls:security-role-assignment>
+		<wls:role-name>POLY_InspNQCI</wls:role-name>
+		<wls:principal-name>POLY_InspNQCI</wls:principal-name>
+	</wls:security-role-assignment>	   
+	<wls:security-role-assignment>
+		<wls:role-name>LEAD_Shielding</wls:role-name>
+		<wls:principal-name>LEAD_Shielding</wls:principal-name>
+	</wls:security-role-assignment>	   
+	<wls:security-role-assignment>
+		<wls:role-name>LEAD_SuperAdmin</wls:role-name>
+		<wls:principal-name>LEAD_SuperAdmin</wls:principal-name>
+	</wls:security-role-assignment>	   
+	<wls:security-role-assignment>
+		<wls:role-name>LEAD_Supervisor</wls:role-name>
+		<wls:principal-name>LEAD_Supervisor</wls:principal-name>
+	</wls:security-role-assignment>	   	
+	<wls:security-role-assignment>
+		<wls:role-name>LEAD_ROAssign</wls:role-name>
+		<wls:principal-name>LEAD_ROAssign</wls:principal-name>
+	</wls:security-role-assignment>	   	
+	<wls:security-role-assignment>
+		<wls:role-name>LEAD_LeadTrade</wls:role-name>
+		<wls:principal-name>LEAD_LeadTrade</wls:principal-name>
+	</wls:security-role-assignment>	   	
+	<wls:security-role-assignment>
+		<wls:role-name>LEAD_InspNQCI</wls:role-name>
+		<wls:principal-name>LEAD_InspNQCI</wls:principal-name>
+	</wls:security-role-assignment>	       
+       
+       
 </wls:weblogic-ejb-jar>

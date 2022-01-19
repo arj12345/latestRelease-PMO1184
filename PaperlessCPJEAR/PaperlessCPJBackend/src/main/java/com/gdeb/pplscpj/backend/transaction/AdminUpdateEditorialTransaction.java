@@ -15,6 +15,7 @@ import com.gdeb.pplscpj.backend.json.AdminUpdateEditorialRequestJson;
 import com.gdeb.pplscpj.backend.json.FillerOqeJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
+import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Comment;
@@ -26,6 +27,7 @@ import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.UserAuthException;
 import com.google.gson.JsonElement;
@@ -161,6 +163,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			RoutingSignatureJson routingSignature = signWithOqesAndFillers.getRoutingSignatureRecord();
 			List<SignatureOqeJson> oqeList = signWithOqesAndFillers.getRoutingOqeList();
 			List<FillerOqeJson> fillerList = signWithOqesAndFillers.getFillerOqeList();
+			List<SignatureOQESJson> oqeCollections = signWithOqesAndFillers.getOqeCollections();
 			String signType = routingSignature.getSignType();
 			String routingType = routingSignature.getRoutingType();
 			String userName = routingSignature.getUsername();
@@ -226,6 +229,16 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 
 					fillerOqeJpa.getId().setSignatureId(newSignatureId);
 					em.persist(fillerOqeJpa);
+				}
+			}
+			
+			if(oqeCollections != null && oqeCollections.size()>0) {
+				for(SignatureOQESJson oqes : oqeCollections) {
+					JsonElement oqesElement = Chason.convert(oqes);
+					SignatureOQES oqesJpa = Chason.convert(em, SignatureOQES.class, oqesElement);
+
+					oqesJpa.getId().setSignatureId(newSignatureId);
+					em.persist(oqesJpa);
 				}
 			}
 			

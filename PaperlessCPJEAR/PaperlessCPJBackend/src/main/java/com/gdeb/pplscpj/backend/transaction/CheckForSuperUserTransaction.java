@@ -26,10 +26,12 @@ public class CheckForSuperUserTransaction extends Transaction{
 		
 		//query authorization table and get list of appropriate user roles
 		
-		Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2");
-		
+		Query authQuery = em.createQuery(
+				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
+
 		authQuery.setParameter("arg1", "SUPERUSER");
 		authQuery.setParameter("arg2", "SUPERUSER");
+		authQuery.setParameter("arg3", processType);
 		
 		List<String> resultList = authQuery.getResultList();
 		

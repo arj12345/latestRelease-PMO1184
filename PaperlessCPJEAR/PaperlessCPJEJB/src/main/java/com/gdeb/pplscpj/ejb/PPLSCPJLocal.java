@@ -90,6 +90,7 @@ public interface PPLSCPJLocal {
 	
 	Response validateMultipleSigners(String xref, String sequence, String processType, String routingType, String badge);
 	
-	Response getNumberOfLeadLayers(String xref);
+	Response getNumberOfLeadLayers(String xref, String sequence);
 
+	Response getLeadThickness(String xref, String sequence, String processType);
 }

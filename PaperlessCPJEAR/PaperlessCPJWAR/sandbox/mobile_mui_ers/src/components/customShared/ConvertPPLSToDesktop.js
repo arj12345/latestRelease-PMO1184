@@ -85,10 +85,10 @@ export default function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, c
 
     const handleYes = () => {
         setNextJob(xref, xrefSequence, processType)
-        deletePPLSRecords(xref, xrefSequence, processType, handleSubmit)
         if (processType === POLY) {
             convertServiceForPoly(xref)
         }
+        deletePPLSRecords(xref, xrefSequence, processType, handleSubmit)
         closeDialog()
     }
 

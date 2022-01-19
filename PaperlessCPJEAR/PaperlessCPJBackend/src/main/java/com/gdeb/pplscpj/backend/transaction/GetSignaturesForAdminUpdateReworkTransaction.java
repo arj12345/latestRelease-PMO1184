@@ -157,6 +157,8 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 				BigDecimal routingNumber = null;
 				BigDecimal secondaryRoutingNumber = null;
 				
+				System.out.println("Querying routing table for " + routingType + " and " + processType);
+				
 				Query routingNumberQuery = em.createQuery(
 						"Select a from Routing a where a.id.routingType = :arg1 and a.id.processType = :arg2");
 		
@@ -164,10 +166,19 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 				routingNumberQuery.setParameter("arg2", processType);
 				List<Routing> routingResultList = routingNumberQuery.getResultList();
 				
+				System.out.println("Returned " + routingResultList.size() + " results");
+				
+				
+				
 				for(Routing routing : routingResultList) {
 					routingNumber = routing.getRoutingOrder();
 					secondaryRoutingNumber = routing.getRoutingOrderSecondary();
+					
+					System.out.println("ROUTING IS " + routing);
+					System.out.println("ROUTING NUMBER IS " + routingNumber);
 				}
+				
+			
 				
 				RoutingSignatureWithRoutingNumber signatureWithNumber = new RoutingSignatureWithRoutingNumber(sig, routingNumber, secondaryRoutingNumber);
 				

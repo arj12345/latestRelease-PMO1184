@@ -3,8 +3,6 @@ package com.gdeb.pplscpj.backend.transaction;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -18,8 +16,8 @@ import com.gdeb.pplscpj.backend.json.AdminUpdateReworkRequestJson;
 import com.gdeb.pplscpj.backend.json.FillerOqeJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
+import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
-import com.gdeb.pplscpj.backend.json.SignatureWithOqesAndFillersJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
@@ -30,8 +28,8 @@ import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
-import com.gdeb.pplscpj.util.RoutingSignatureComparator;
 import com.gdeb.pplscpj.util.RoutingSignatureWithRoutingNumber;
 import com.gdeb.pplscpj.util.UserAuthException;
 import com.google.common.collect.Lists;
@@ -167,11 +165,13 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			RoutingSignatureJson routingSignature = signWithOqesAndFillers.getRoutingSignatureRecord();
 			List<SignatureOqeJson> oqeList = signWithOqesAndFillers.getRoutingOqeList();
 			List<FillerOqeJson> fillerList = signWithOqesAndFillers.getFillerOqeList();
+			List<SignatureOQESJson> oqeCollections = signWithOqesAndFillers.getOqeCollections();
 			String signType = routingSignature.getSignType();
 			String routingType = routingSignature.getRoutingType();
 			String userName = routingSignature.getUsername();
 			String badge = routingSignature.getBadge();
 			BigDecimal subRoute = routingSignature.getSubRoute();
+		
 			
 			String signatureSeq = routingSignature.getXrefSeq();
 			
@@ -246,6 +246,17 @@ public class AdminUpdateReworkTransaction extends Transaction{
 
 					fillerOqeJpa.getId().setSignatureId(newSignatureId);
 					em.persist(fillerOqeJpa);
+				}
+			}
+			
+			if(oqeCollections != null && oqeCollections.size()>0) {
+				System.out.println("Oqe collections size is " + oqeCollections.size());
+				for(SignatureOQESJson oqes : oqeCollections) {
+					JsonElement oqesElement = Chason.convert(oqes);
+					SignatureOQES oqesJpa = Chason.convert(em, SignatureOQES.class, oqesElement);
+
+					oqesJpa.getId().setSignatureId(newSignatureId);
+					em.persist(oqesJpa);
 				}
 			}
 			

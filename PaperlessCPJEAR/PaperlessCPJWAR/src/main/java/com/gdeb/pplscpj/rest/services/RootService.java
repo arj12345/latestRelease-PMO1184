@@ -61,10 +61,11 @@ public class RootService {
     public static final String GET_THICKNESS_SUMMARY="/getThicknessSummary/{xref}/{sequence}";
     public static final String GET_ALL_THICKNESS_SUMMARYS="/getAllThicknessSummarys/{xref}/{sequence}";
     public static final String VALIDATE_MULTIPLE_SIGNERS="/validateMultipleSigners/{xref}/{sequence}/{processType}/{routingType}/{badge}";
-    public static final String GET_NUMBER_OF_LEAD_LAYERS="/getNumberOfLeadLayers/{xref}";
+    public static final String GET_NUMBER_OF_LEAD_LAYERS="/getNumberOfLeadLayers/{xref}/{sequence}";
+	public static final String GET_LEAD_THICKNESS="/getLeadThickness/{xref}/{sequence}/{processType}";
 
 
-    
+
 	@EJB
 	PPLSCPJLocal resource;
 	
@@ -387,9 +388,14 @@ public class RootService {
 	@GET
 	@Path(GET_NUMBER_OF_LEAD_LAYERS)
 	@Produces("application/json")
-	public Response getNumberOfLeadLayers(@PathParam("xref") String xref){
-		return resource.getNumberOfLeadLayers(xref);
+	public Response getNumberOfLeadLayers(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		return resource.getNumberOfLeadLayers(xref, sequence);
 	}
-	
+	@GET
+	@Path(GET_LEAD_THICKNESS)
+	@Produces("application/json")
+	public Response getLeadThickness(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
+		return resource.getLeadThickness(xref, sequence, processType);
+	}
 }
 

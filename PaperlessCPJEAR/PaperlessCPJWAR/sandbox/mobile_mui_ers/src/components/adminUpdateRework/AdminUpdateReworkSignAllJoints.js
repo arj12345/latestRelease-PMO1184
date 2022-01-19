@@ -1,8 +1,9 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
-import { convertRouting2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
+import { cpjP2, polyOrLead, allLEADTypes } from "../helpers/processTypeCheck";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -61,6 +62,31 @@ const getFillersFormattedList = fillers => {
   return cpjSignFillerData;
 };
 
+const getCollectionOQEsFormattedList = collectionOQEs => {
+  const collectionOQEsData = [];
+
+  collectionOQEs.map((oqes, index) => {
+
+    const oqeCollectionRecord = {
+      id: {
+        signatureId: oqes.id.signatureId,
+        counter1: oqes.id.counter1,
+        counter2: oqes.id.counter2,
+        xrefSeq: oqes.id.xrefSeq,
+        xrefId: oqes.id.xrefId,
+      },
+      collectionName: oqes.collectionName,
+      displayName: oqes.displayName,
+      name: oqes.name,
+      value: oqes.value
+    };
+
+    collectionOQEsData.push(oqeCollectionRecord)
+  })
+
+  return collectionOQEsData
+}
+
 const oneAURecord = (record, userID, userBadge, signTypeAU, jointNumber, hull, processType) => {
   console.log(userID + " Badge:" + userBadge);
 
@@ -87,6 +113,7 @@ const oneAURecord = (record, userID, userBadge, signTypeAU, jointNumber, hull, p
     },
     routingOqeList: getOQEFormattedList(record.oqes),
     fillerOqeList: getFillersFormattedList(record.fillers),
+    oqeCollections: getCollectionOQEsFormattedList(record.oqesCollection)
   };
 };
 
@@ -217,16 +244,17 @@ export default class AdminUpdateReworkSignAllJoints {
     // need to trim off the layer part of the string here so we can convert it accordingly
     if (this.openDisplayRecord.startsWith("WELD INT OR FINAL")) {
       cpjStatus = convertRouting2ERS("WELD INT OR FINAL");
-      nextJob = convertRouting2ERS("WELD INT OR FINAL");
+      nextJob = convertRoutingNameToDesktop("WELD INT OR FINAL", this.processType);
     }
     else {
       cpjStatus = convertRouting2ERS(this.openDisplayRecord);
-      nextJob = convertRouting2ERS(this.openDisplayRecord);
+      nextJob = convertRoutingNameToDesktop(this.openDisplayRecord, this.processType);
     }
 
 
-    if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
+    if ((this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) || allLEADTypes(this.processType)) {
       //NO CHANGES TO CPJ STATUS OR NEXTJOB, SKIP THE /routing service
+      //FOR NOW ALSO SKIP LEAD PROCESS TYPES
       console.log("SKIPPING SERVICE")
       this.executeCPJReworkService()
     }

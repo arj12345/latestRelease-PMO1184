@@ -1,7 +1,7 @@
 import Grid from "@material-ui/core/Grid";
 import React from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import { P2_BUDDYCHECK, P2_PRETACK, P2_POSTTACK, P2_ROOT_UNSAT_CORRECTED, P2_UNSAT_CORRECTED, P2_WELDINT_OR_FINAL } from "../../Constants";
+import { P2_BUDDYCHECK, P2_PRETACK, P2_POSTTACK, P2_ROOT_UNSAT_CORRECTED, P2_UNSAT_CORRECTED, P2_WELDINT_OR_FINAL, LEADP1, SHEET_FAB_RTI_F1, SHEET_FAB_VT_INSP_F1, QA_NQC_REVIEW_F1, LEADF1, PIP_SCRIBE_LINE_INSP_P1, ROASSIGN_P1, PIP_TRADE_RTI_P1, PIP_VT_INSP_P1, PIP_UT_IV_INSP_P1, LEADL3, SHT_LAND_RTI_L3, SHT_LAND_VT_INSP_L3, QA_NQC_REVIEW_L3, LEADC4, CAULK_JS_NQI_FA_C4, ROASSIGN_C4, CAULK_JS_RTI_C4, CAULK_JS_VT_INSP_C4, QA_NQC_REVIEW_C4, LEADF4, CAULK_JS_VT_INSP_F4, QA_NQC_REVIEW_F4, LEADL6, FINAL_DMG_RTI_L6, FINAL_DMG_VT_INSP_L6, QA_NQC_REVIEW_L6, P2 } from "../../Constants";
 
 // Here is a revised list of the CPJ Status and Next Job values to be used by Paperless CPJ app.  
 //The 9 characters on the right column is what is written to ERS in the CPJ Status and Next Job.  Paperless CPJ will always use the full string on the left column.  
@@ -53,10 +53,135 @@ export const convertRouting2ERS = (cpjRoutingLongName) => {
       nineCharacterRoutingName = `WELD I/F`;
       break;
     default:
+      nineCharacterRoutingName = `9_CHARMAX`;
       // console.log("Default, no matches so return value passed in.")
       break;
   }
 
+  return nineCharacterRoutingName;
+}
+
+export const convertRoutingNameToDesktop = (routingName, processType) => {
+  let nineCharacterRoutingName = routingName;
+
+  switch (processType) {
+    case P2:
+      switch (routingName) {
+        case P2_BUDDYCHECK:
+          // console.log("BUDDY CHECK found")
+          nineCharacterRoutingName = `BUDDY CHK`;
+          break;
+        case P2_PRETACK:
+          nineCharacterRoutingName = `PRE TK I`;
+          break;
+        case P2_POSTTACK:
+          nineCharacterRoutingName = `POST TK I`;
+          break;
+        case P2_ROOT_UNSAT_CORRECTED:
+          nineCharacterRoutingName = `ROOT FIX`;
+          break;
+        case P2_UNSAT_CORRECTED:
+          nineCharacterRoutingName = `FINAL FIX`;
+          break;
+        case P2_WELDINT_OR_FINAL:
+          nineCharacterRoutingName = `WELD I/F`;
+          break;
+        default:
+          nineCharacterRoutingName = `9_CHARMAX`;
+          // console.log("Default, no matches so return value passed in.")
+          break;
+      }
+      break
+    case LEADF1:
+      switch (routingName) {
+        case SHEET_FAB_RTI_F1:
+          nineCharacterRoutingName = `FABTRADE`
+          break
+        case SHEET_FAB_VT_INSP_F1:
+          nineCharacterRoutingName = `FABINSP`
+          break
+        case QA_NQC_REVIEW_F1:
+          nineCharacterRoutingName = `REVJT`
+          break
+      }
+      break
+    case LEADP1:
+      switch (routingName) {
+        case PIP_SCRIBE_LINE_INSP_P1:
+          nineCharacterRoutingName = `PIPINSPSL`
+          break
+        case ROASSIGN_P1:
+          nineCharacterRoutingName = `OPERASGN`
+          break
+        case PIP_TRADE_RTI_P1:
+          nineCharacterRoutingName = `PIPTRADE`
+          break
+        case PIP_VT_INSP_P1:
+          nineCharacterRoutingName = `PIPINSP1`
+          break
+        case PIP_UT_IV_INSP_P1:
+          nineCharacterRoutingName = `PIPINSP2`
+          break
+      }
+      break
+    case LEADL3:
+      switch (routingName) {
+        case SHT_LAND_RTI_L3:
+          nineCharacterRoutingName = `INSTLTRD`
+          break
+        case SHT_LAND_VT_INSP_L3:
+          nineCharacterRoutingName = `INSTLINSP`
+          break
+        case QA_NQC_REVIEW_L3:
+          nineCharacterRoutingName = `REVJT`
+          break
+      }
+      break
+    case LEADC4:
+      switch (routingName) {
+        case CAULK_JS_NQI_FA_C4:
+          nineCharacterRoutingName = `CAULKINSP`
+          break
+        case ROASSIGN_C4:
+          nineCharacterRoutingName = `OPERASGN`
+          break
+        case CAULK_JS_RTI_C4:
+          nineCharacterRoutingName = `CAULKRDY`
+          break
+        case CAULK_JS_VT_INSP_C4:
+          nineCharacterRoutingName = `CAULKINSP`
+          break
+        case QA_NQC_REVIEW_C4:
+          nineCharacterRoutingName = `REVJT`
+          break
+      }
+      break
+    case LEADF4:
+      switch (routingName) {
+        case CAULK_JS_VT_INSP_F4:
+          nineCharacterRoutingName = `CAULKINSP`
+          break
+        case QA_NQC_REVIEW_F4:
+          nineCharacterRoutingName = `REVJT`
+          break
+      }
+      break
+    case LEADL6:
+      switch (routingName) {
+        case FINAL_DMG_RTI_L6:
+          nineCharacterRoutingName = `DMGTRADE`
+          break
+        case FINAL_DMG_VT_INSP_L6:
+          nineCharacterRoutingName = `DMGINSP`
+          break
+        case QA_NQC_REVIEW_L6:
+          nineCharacterRoutingName = `REVJT`
+          break
+      }
+      break
+    default:
+
+  }
   return nineCharacterRoutingName;
 }
 
@@ -83,9 +208,9 @@ export const convertToERSMainFrameFormat = (dateString, oqeType) => {
     console.log(dateString);
     //Convert YYYY-MM-DD format to MM/DD/YYYY
 
-    const dd = dateString.substring(8,10)
-    const mm = dateString.substring(5,7)
-    const yy = dateString.substring(2,4)
+    const dd = dateString.substring(8, 10)
+    const mm = dateString.substring(5, 7)
+    const yy = dateString.substring(2, 4)
 
     mainFrameTypeDate = mm + '/' + dd + '/' + yy;
 
@@ -117,7 +242,7 @@ export const getDistinctList = (entireList) => {
 export const getLayer = signature => {
   let layerName = "";
 
-  if(signature.signature.routingType === P2_WELDINT_OR_FINAL){
+  if (signature.signature.routingType === P2_WELDINT_OR_FINAL) {
     const weldLayerCount = signature.oqes
       ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
       : null;
@@ -129,7 +254,7 @@ export const getLayer = signature => {
         : null;
     }
   }
-  else if(signature.signature.routingType === "PLY LAYER" || signature.signature.routingType === "PLY CHECK"){
+  else if (signature.signature.routingType === "PLY LAYER" || signature.signature.routingType === "PLY CHECK") {
     const layerCount = signature.signature.subRoute
 
     layerName = ` - Layer ${layerCount}`
@@ -153,6 +278,21 @@ export const showOQEDetails = signature => {
           />
         </Grid>
       )
+    )
+    : null;
+
+  signature.oqesCollection
+    ? signature.oqesCollection.map((oqe, index) => {
+      oqesList.push(
+        <Grid key={index} item xs={3}>
+          <RoutingsOQERow
+            key={index}
+            label={oqe.displayName}
+            labelData={oqe.value}
+          />
+        </Grid>
+      )
+    }
     )
     : null;
 

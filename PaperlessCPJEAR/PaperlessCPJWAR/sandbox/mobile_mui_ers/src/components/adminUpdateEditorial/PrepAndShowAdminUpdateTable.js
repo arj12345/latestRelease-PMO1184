@@ -2,7 +2,7 @@ import React from "react";
 import AdminUpdateTable from "./AdminUpdateTable";
 import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import {convertUTCDateToLocalDate} from "../helpers/cpjUtils";
+import { convertUTCDateToLocalDate } from "../helpers/cpjUtils";
 
 const propTypes = {};
 const defaultProps = {};
@@ -51,7 +51,7 @@ const getPlyLayer = signature => {
   const layerCount = signature.signature.subRoute
 
   layerName = ` - Layer ${layerCount}`
-    
+
   return layerName;
 };
 
@@ -60,44 +60,59 @@ const getOQEDetails = signature => {
 
   signature.oqes
     ? signature.oqes.map((oqe, index) =>
-        oqesList.push(
-          <Grid key={index} item xs={3}>
-            <RoutingsOQERow
-              key={index}
-              label={oqe.id.name}
-              labelData={oqe.value}
-            />
-          </Grid>
-        )
+      oqesList.push(
+        <Grid key={index} item xs={3}>
+          <RoutingsOQERow
+            key={index}
+            label={oqe.id.name}
+            labelData={oqe.value}
+          />
+        </Grid>
       )
+    )
+    : null;
+
+  signature.oqesCollection
+    ? signature.oqesCollection.map((oqe, index) => {
+      oqesList.push(
+        <Grid key={index} item xs={3}>
+          <RoutingsOQERow
+            key={index}
+            label={oqe.displayName}
+            labelData={oqe.value}
+          />
+        </Grid>
+      )
+    }
+    )
     : null;
 
   let keyIndexCounter = 1000;
 
   signature.fillers
     ? signature.fillers.map((oqe, index) => {
-        const fillerCounter = index + 1;
-        keyIndexCounter = keyIndexCounter + 10; //Used to generate a unique key for react mapping and avoid react unique key warning message.
-        oqesList.push(
-          <Grid key={keyIndexCounter} item xs={3}>
-            <RoutingsOQERow
-              key={keyIndexCounter + 1}
-              label={`Filler ${fillerCounter} MIC`}
-              labelData={oqe.fillerMic}
-            />
-            <RoutingsOQERow
-              key={keyIndexCounter + 2}
-              label={`Filler ${fillerCounter} Material Type`}
-              labelData={oqe.fillerMatType}
-            />
-            <RoutingsOQERow
-              key={keyIndexCounter + 3}
-              label={`Filler ${fillerCounter} Material Size`}
-              labelData={oqe.fillerMatSize}
-            />
-          </Grid>
-        );
-      })
+      const fillerCounter = index + 1;
+      keyIndexCounter = keyIndexCounter + 10; //Used to generate a unique key for react mapping and avoid react unique key warning message.
+      oqesList.push(
+        <Grid key={keyIndexCounter} item xs={3}>
+          <RoutingsOQERow
+            key={keyIndexCounter + 1}
+            label={`Filler ${fillerCounter} MIC`}
+            labelData={oqe.fillerMic}
+          />
+          <RoutingsOQERow
+            key={keyIndexCounter + 2}
+            label={`Filler ${fillerCounter} Material Type`}
+            labelData={oqe.fillerMatType}
+          />
+          <RoutingsOQERow
+            key={keyIndexCounter + 3}
+            label={`Filler ${fillerCounter} Material Size`}
+            labelData={oqe.fillerMatSize}
+          />
+        </Grid>
+      );
+    })
     : null;
 
   // console.log(
@@ -132,7 +147,7 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
     if (routingName === "WELD INT OR FINAL") {
       routingName = routingName + getWeldLayer(signature);
     }
-    else if(routingName === "PLY LAYER" || routingName === "PLY CHECK"){
+    else if (routingName === "PLY LAYER" || routingName === "PLY CHECK") {
       routingName = routingName + getPlyLayer(signature);
     }
 
@@ -161,6 +176,7 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
         signType: signature.signature.signType,
         details: oqesList,
         oqes: signature.oqes,
+        oqesCollection: signature.oqesCollection,
         fillers: signature.fillers,
         signatureID: signature.signature.id,
         correctiveSignerId: signature.signature.correctiveSignerId,

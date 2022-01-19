@@ -12,21 +12,22 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 import { EBDT_BASE } from "../../Constants";
 import axios from "axios";
-import {convertRouting2ERS} from "../helpers/cpjUtils";
+import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 
 const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
 const USER_SEQ_ENTRY_KEY = "UXEK_SEQ";
 const CPJ_STATUS = "CPJ_STATUS";
 const NEXT_JOB = "NEXT_JOB";
+const PROCESS_TYPE = "PROCESS_TYPE"
 // const TESTER_ID = "TESTER_ID";
 
-const setNextJob = async (xref, sequence, cpjStatus, nextJob) => {
+const setNextJob = async (xref, sequence, cpjStatus, nextJob, processType) => {
 
   const bodyPayLoad = {
     xref: xref,
     seq: sequence,
     cpj_status: convertRouting2ERS(cpjStatus),
-    next_job: convertRouting2ERS(nextJob)
+    next_job: convertRoutingNameToDesktop(nextJob, processType)
   };
 
   const response = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, bodyPayLoad)
@@ -71,8 +72,10 @@ const NextJobCPJStatusTest = props => {
     const sequenceInput = document.getElementById(USER_SEQ_ENTRY_KEY).value;
     const cpjStatusInput = document.getElementById(CPJ_STATUS).value;
     const nextJobInput = document.getElementById(NEXT_JOB).value;
+    const processTypeInput = document.getElementById(PROCESS_TYPE).value;
 
-    setNextJob(xrefInput, sequenceInput, cpjStatusInput, nextJobInput).then((res) => {
+
+    setNextJob(xrefInput, sequenceInput, cpjStatusInput, nextJobInput, processTypeInput).then((res) => {
       notify(res.data.status.description);
     }).catch((error) => {
       notify(error.toString(), ERROR);
@@ -141,6 +144,16 @@ const NextJobCPJStatusTest = props => {
                   margin="dense"
                   id={NEXT_JOB}
                   label="Next Job"
+                  inputProps={{ maxLength: 200 }}
+                />
+              </Grid>
+              <Grid item>
+                <TextField
+                  autoFocus
+                  variant="outlined"
+                  margin="dense"
+                  id={PROCESS_TYPE}
+                  label="Process Type"
                   inputProps={{ maxLength: 200 }}
                 />
               </Grid>

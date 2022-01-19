@@ -19,49 +19,7 @@ import javax.ws.rs.core.Response;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
-import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
-import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
-import com.gdeb.pplscpj.backend.transaction.CheckForSuperUserTransaction;
-import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
-import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
-import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
-import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
-import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
-import com.gdeb.pplscpj.backend.transaction.GetAllSummaryThicknessTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetCurrentLayerTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetNextStateWithConditionCheckTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetNumberOfLeadLayersTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetOverallSeqDataForXrefTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetPendingSignsTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetPreviousSequenceStatusTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
-import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
-import com.gdeb.pplscpj.backend.transaction.GetSignaturesForAdminUpdateReworkTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetStopLightStatus;
-import com.gdeb.pplscpj.backend.transaction.GetAllStopLightStatus;
-import com.gdeb.pplscpj.backend.transaction.GetSummaryThicknessTransaction;
-import com.gdeb.pplscpj.backend.transaction.InitializeCPJ;
-import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
-import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction;
-import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
-import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransaction;
-import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransactionMethod2;
-import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
-import com.gdeb.pplscpj.backend.transaction.PostKafkaEventCode;
-import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
-import com.gdeb.pplscpj.backend.transaction.Transaction;
-import com.gdeb.pplscpj.backend.transaction.ValidateMultipleSignersTransaction;
-import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
+import com.gdeb.pplscpj.backend.transaction.*;
 import com.gdeb.pplscpj.util.UserAuthException;
 
 
@@ -418,9 +376,17 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 	
 	@Override
-	public Response getNumberOfLeadLayers(String xref) {
+	public Response getNumberOfLeadLayers(String xref, String sequence) {
 		
-		GetNumberOfLeadLayersTransaction transaction = new GetNumberOfLeadLayersTransaction(em,sc, xref);
+		GetNumberOfLeadLayersTransaction transaction = new GetNumberOfLeadLayersTransaction(em,sc, xref, sequence);
+
+		return executeTransaction(transaction);
+	}
+
+	@Override
+	public Response getLeadThickness(String xref, String sequence, String processType) {
+
+		GetLeadThicknessTransaction transaction = new GetLeadThicknessTransaction(em,sc,xref, sequence, processType);
 
 		return executeTransaction(transaction);
 	}

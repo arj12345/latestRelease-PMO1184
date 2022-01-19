@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import AdminUpdateReworkTable from "./AdminUpdateReworkTable";
 import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import {convertUTCDateToLocalDate} from "../helpers/cpjUtils";
+import { convertUTCDateToLocalDate } from "../helpers/cpjUtils";
 
 const propTypes = {};
 const defaultProps = {};
@@ -59,7 +59,7 @@ const getPlyLayer = signature => {
   const layerCount = signature.signature.subRoute
 
   layerName = ` - Layer ${layerCount}`
-    
+
   return layerName;
 };
 
@@ -68,44 +68,59 @@ const getOQEDetails = signature => {
 
   signature.oqes
     ? signature.oqes.map((oqe, index) =>
-        oqesList.push(
-          <Grid key={index} item xs={3}>
-            <RoutingsOQERow
-              key={index}
-              label={oqe.id.name}
-              labelData={oqe.value}
-            />
-          </Grid>
-        )
+      oqesList.push(
+        <Grid key={index} item xs={3}>
+          <RoutingsOQERow
+            key={index}
+            label={oqe.id.name}
+            labelData={oqe.value}
+          />
+        </Grid>
       )
+    )
+    : null;
+
+  signature.oqesCollection
+    ? signature.oqesCollection.map((oqe, index) => {
+      oqesList.push(
+        <Grid key={index} item xs={3}>
+          <RoutingsOQERow
+            key={index}
+            label={oqe.displayName}
+            labelData={oqe.value}
+          />
+        </Grid>
+      )
+    }
+    )
     : null;
 
   let keyIndexCounter = 1000;
 
   signature.fillers
     ? signature.fillers.map((oqe, index) => {
-        const fillerCounter = index + 1;
-        keyIndexCounter = keyIndexCounter + 10; //Used to generate a unique key for react mapping and avoid react unique key warning message.
-        oqesList.push(
-          <Grid key={keyIndexCounter} item xs={3}>
-            <RoutingsOQERow
-              key={keyIndexCounter + 1}
-              label={`Filler ${fillerCounter} MIC`}
-              labelData={oqe.fillerMic}
-            />
-            <RoutingsOQERow
-              key={keyIndexCounter + 2}
-              label={`Filler ${fillerCounter} Material Type`}
-              labelData={oqe.fillerMatType}
-            />
-            <RoutingsOQERow
-              key={keyIndexCounter + 3}
-              label={`Filler ${fillerCounter} Material Size`}
-              labelData={oqe.fillerMatSize}
-            />
-          </Grid>
-        );
-      })
+      const fillerCounter = index + 1;
+      keyIndexCounter = keyIndexCounter + 10; //Used to generate a unique key for react mapping and avoid react unique key warning message.
+      oqesList.push(
+        <Grid key={keyIndexCounter} item xs={3}>
+          <RoutingsOQERow
+            key={keyIndexCounter + 1}
+            label={`Filler ${fillerCounter} MIC`}
+            labelData={oqe.fillerMic}
+          />
+          <RoutingsOQERow
+            key={keyIndexCounter + 2}
+            label={`Filler ${fillerCounter} Material Type`}
+            labelData={oqe.fillerMatType}
+          />
+          <RoutingsOQERow
+            key={keyIndexCounter + 3}
+            label={`Filler ${fillerCounter} Material Size`}
+            labelData={oqe.fillerMatSize}
+          />
+        </Grid>
+      );
+    })
     : null;
 
   // console.log(
@@ -141,19 +156,19 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
     if (routingName === "WELD INT OR FINAL") {
       routingName = routingName + getWeldLayer(signature);
     }
-    else if(routingName === "PLY LAYER" || routingName === "PLY CHECK"){
+    else if (routingName === "PLY LAYER" || routingName === "PLY CHECK") {
       routingName = routingName + getPlyLayer(signature);
     }
 
     let previousSignatureStatus = "N/A"
 
     let i
-  
-    // make sure it is a current sequence signature
-    if(signature.signature.xrefSeq != previousSeq) {
 
-      for(i in previousSeqSummary){
-        if(previousSeqSummary[i].routingType === signature.signature.routingType){
+    // make sure it is a current sequence signature
+    if (signature.signature.xrefSeq != previousSeq) {
+
+      for (i in previousSeqSummary) {
+        if (previousSeqSummary[i].routingType === signature.signature.routingType) {
           previousSignatureStatus = previousSeqSummary[i].status
         }
       }
@@ -185,6 +200,7 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
         signType: signature.signature.signType,
         details: oqesList,
         oqes: signature.oqes,
+        oqesCollection: signature.oqesCollection,
         fillers: signature.fillers,
         signatureID: signature.signature.id,
         correctiveSignerId: signature.signature.correctiveSignerId,
@@ -203,27 +219,27 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
   return signatureRows;
 };
 
-const weldIntOrFinalCorrupted = (signature, signaturesMap) =>{
+const weldIntOrFinalCorrupted = (signature, signaturesMap) => {
   let corruptedState = false;
 
   const s = signature.signature;
 
   //Only check on WELD INT OR FINAL and on Rework Kicks
-  if (s.routingType === "WELD INT OR FINAL"  && s.signType === "K") {
+  if (s.routingType === "WELD INT OR FINAL" && s.signType === "K") {
     // console.log((signature))
-    
+
     const welderCountOQE = signature.oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
     const welderCountValue = welderCountOQE[0].value;
 
     // 
-    
+
     const signatuerLayerNumber = s.subRoute;  //Layer Number
     const signatureChangeNumber = s.changeNumber;  //Change Number
     const allWeldIntOrFinalLayerSignatures = signaturesMap.filter(sig => (sig.signature.subRoute === signatuerLayerNumber && sig.signature.changeNumber === signatureChangeNumber));
 
     //The welder count value and number of signatures available for Kicking for this layer should match else we have a corrupted layer scenario.
     //Do not allow the user to Prev this signature
-    if(parseInt(welderCountValue) !== allWeldIntOrFinalLayerSignatures.length){
+    if (parseInt(welderCountValue) !== allWeldIntOrFinalLayerSignatures.length) {
       console.log(`Corrupted Kick/Prev State for Weld Int or Final AUR Preving on layer ${signatuerLayerNumber}.`)
       console.log(`${allWeldIntOrFinalLayerSignatures.length} Kick Signatures availabe to Prev but Welder Count valid signatures is ${welderCountValue}`)
       corruptedState = true;
@@ -255,15 +271,15 @@ const PrepAndShowAdminUpdateReworkTable = ({
     setFullListOfRecords(rows);
     findHighestWeldID(rows);
   }, []);
- 
-  const findHighestWeldID = (rows) =>{
+
+  const findHighestWeldID = (rows) => {
     let highestID = 0
 
     let i
-    
-    for(i in rows){
-      if(rows[i].routingTypeRaw === "WELD INT OR FINAL"){
-        if(rows[i].signatureID > highestID){
+
+    for (i in rows) {
+      if (rows[i].routingTypeRaw === "WELD INT OR FINAL") {
+        if (rows[i].signatureID > highestID) {
           highestID = rows[i].signatureID
         }
       }

@@ -7,7 +7,8 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import React from "react";
 import GenerateP2PDF from "./GenerateP2PDF";
 import GeneratePolyPDF from "./GeneratePolyPDF"
-import { P2, POLY } from '../../Constants';
+import GenerateLeadPDF from "./GenerateLeadPDF"
+import { P2, POLY, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6} from '../../Constants';
 
 
 export default function ConfirmOpenPDF(
@@ -80,6 +81,27 @@ export default function ConfirmOpenPDF(
                         allSeqBayData,
                         allStopLightStatus
                     )
+                    break
+                    case (LEADF1 || LEADP1 || LEADL3 || LEADC4 || LEADF4 || LEADL6):
+                        GenerateLeadPDF(
+                            allJSONData.userInfo,
+                            allJSONData.ersInfo,
+                            allJSONData.ersWeldProcedures,
+                            allJSONData.comments,
+                            allJSONData.cpjSignatures,
+                            allJSONData.ebGatherAllData,
+                            allJSONData.drawing,
+                            allJSONData.hull,
+                            allJSONData.jointNum,
+                            allJSONData.rev,
+                            allJSONData.sequence,
+                            allJSONData.xref,
+                            allJSONData.nextJob,
+                            allJSONData.extraDetails,
+                            allCPJSignatures,
+                            allCPJRoutingsSummary,
+                            allSeqERSInfo
+                        );
                     break
                 default:
 

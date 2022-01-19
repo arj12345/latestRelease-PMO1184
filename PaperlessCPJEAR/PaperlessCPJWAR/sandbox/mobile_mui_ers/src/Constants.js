@@ -57,6 +57,41 @@ export const LEADC4 = 'LEADC4';
 export const LEADF4 = 'LEADF4';
 export const LEADL6 = 'LEADL6';
 
+//Initial LEAD Routings
+export const F1_INITIAL = "SHEET FAB RTI";
+export const P1_INITIAL = "PIP SCRIBE LINE INSP";
+export const L3_INITIAL = "SHT LAND RTI";
+export const C4_INITIAL = "CAULK JS NQI FA";
+export const F4_INITIAL = "CAULK JS VT INSP";
+export const L6_INITIAL = "FINAL DMG RTI";
+
+//All LEAD Routings
+export const SHEET_FAB_RTI_F1 = "SHEET FAB RTI"
+export const SHEET_FAB_VT_INSP_F1 = "SHEET FAB VT INSP"
+export const QA_NQC_REVIEW_F1 = "QA NQC REVIEW"
+
+export const PIP_SCRIBE_LINE_INSP_P1 = "PIP SCRIBE LINE INSP"
+export const ROASSIGN_P1 = "ROASSIGN"
+export const PIP_TRADE_RTI_P1 = "PIP TRADE RTI"
+export const PIP_VT_INSP_P1 = "PIP VT INSP"
+export const PIP_UT_IV_INSP_P1 = "PIP UT IV INSP"
+
+export const SHT_LAND_RTI_L3 = "SHT LAND RTI"
+export const SHT_LAND_VT_INSP_L3 = "SHT LAND VT INSP"
+export const QA_NQC_REVIEW_L3 = "QA NQC REVIEW"
+
+export const CAULK_JS_NQI_FA_C4 = "CAULK JS NQI FA"
+export const ROASSIGN_C4 = "ROASSIGN"
+export const CAULK_JS_RTI_C4 = "CAULK JS RTI"
+export const CAULK_JS_VT_INSP_C4 = "CAULK JS VT INSP"
+export const QA_NQC_REVIEW_C4 = "QA NQC REVIEW"
+
+export const CAULK_JS_VT_INSP_F4 = "CAULK JS VT INSP"
+export const QA_NQC_REVIEW_F4 = "QA NQC REVIEW"
+
+export const FINAL_DMG_RTI_L6 = "FINAL DMG RTI"
+export const FINAL_DMG_VT_INSP_L6 = "FINAL_DMG_VT_INSP"
+export const QA_NQC_REVIEW_L6 = "QA NQC REVIEW"
 //POLY Routings
 export const POLY_PRE = "PLY PRE";
 export const POLY_LAYER = "PLY LAYER"
@@ -64,7 +99,7 @@ export const NQCI = "NQCI"
 export const NQCE = "NQCE"  //Final POLY routing
 
 //There should be only one POLY ERS routing when initialized through Mobile.  Important for Final Signoff of NQCE and mark ERS xref to SOLD.
-export const POLY_INITIAL_ERS_ROUTING = "NONWELD"
+export const POLY_INITIAL_ERS_ROUTING = "MOBILE POLY"
 export const POLY_FINAL_ERS_ROUTING = "NON WELD"
 
 //*************** CPJ SECTION *****************************/

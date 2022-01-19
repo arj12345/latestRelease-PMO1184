@@ -1,9 +1,9 @@
 import axios from "axios";
 import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE, POLY_FINAL_ERS_ROUTING } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
-import { convertRouting2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
-import {allLEADTypes, poly} from "../helpers/processTypeCheck";
+import { allLEADTypes, poly } from "../helpers/processTypeCheck";
 import PolyFinalSignoff from "./finalSignOffERS/POLY/PolyFinalSignoff";
 import { allowFinalPOLYSignoff, signProgressionCheck } from "./polySignValidations/basicErrorChecks";
 
@@ -93,42 +93,42 @@ const getOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingReco
 }
 
 const validateMultipleSigns = (xref, xrefSequence, processType, currentRouting, userBadge, setOpenSuperUserBadgeConfirm, setListOfBadges
-  , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, executeSignValidated, setMultipleBadgeCondition, action) =>{
+  , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, executeSignValidated, setMultipleBadgeCondition, action) => {
   const wsURL = `${MOBILE_ERS_BASE}/validateMultipleSigners/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;
   //validateMultipleSigners/{xref}/{sequence}/{processType}/{routingType}/{badge}
-  
+
   axios
     .get(wsURL, CREDS_LOCAL)
     .then(response => {
       console.log(response);
-      if(response.data.data){
+      if (response.data.data) {
         let multipleSignerCondition = response.data.data.condition
         let multipleSignerRemainingSigns = response.data.data.remainingSignCount
         let badges = response.data.data.badges
         let signCondition = ""
         console.log("BADGES " + badges)
 
-        if(multipleSignerCondition === "NO_BADGE_MATCHED"){
+        if (multipleSignerCondition === "NO_BADGE_MATCHED") {
           errorMessages.current.push("The badge of the user signing does not match up with any of the badges entered in the ROASSIGN step.")
         }
-        else if(multipleSignerCondition === "NO_BADGE_MATCHED_SUPERUSER"){
+        else if (multipleSignerCondition === "NO_BADGE_MATCHED_SUPERUSER") {
           setOpenSuperUserBadgeConfirm(true)
-          if(badges){
+          if (badges) {
             setListOfBadges(badges)
           }
         }
 
         // return Promise.resolve(multipleSignerCondition)
-        if(multipleSignerRemainingSigns == "1"){
+        if (multipleSignerRemainingSigns == "1") {
           setMultipleBadgeCondition("FINAL_SIGN")
           signCondition = "FINAL_SIGN"
         }
-        else if(multipleSignerRemainingSigns != "1"){
+        else if (multipleSignerRemainingSigns != "1") {
           setMultipleBadgeCondition("INTERIM_SIGN")
-          signCondition = "INTERIM_SIGN"        
+          signCondition = "INTERIM_SIGN"
         }
 
-        if(multipleSignerCondition === "NO_BADGE_MATCHED" || multipleSignerCondition === "MATCH_FOUND"){
+        if (multipleSignerCondition === "NO_BADGE_MATCHED" || multipleSignerCondition === "MATCH_FOUND") {
           if (warningMessages.current.length > 0 || errorMessages.current.length > 0) {
             setOpenOverride(true)
           }
@@ -243,7 +243,7 @@ export default class SignPolyLeadJoint {
     this.setOpenSuperUserBadgeConfirm = setOpenSuperUserBadgeConfirm
     this.setListOfBadges = setListOfBadges
     this.multipleBadgeCondition = multipleBadgeCondition,
-    this.setMultipleBadgeCondition = setMultipleBadgeCondition
+      this.setMultipleBadgeCondition = setMultipleBadgeCondition
   }
 
   executeSign() {
@@ -252,16 +252,16 @@ export default class SignPolyLeadJoint {
 
       //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
       signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.cpjSignatures, this.errorMessages, this.warningMessages);
-      
+
       //Final POLY Signoff check.  Make sure that exactly one ERS routing exists and it is the correct Operation name
       allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings, this.errorMessages, this.setSuperuserStop)
     }
 
-    if(this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI"){
+    if (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI") {
       validateMultipleSigns(this.xrefId, this.xrefSeq, this.processType, this.routingType, this.userBadge, this.setOpenSuperUserBadgeConfirm, this.setListOfBadges,
         this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.executeSignValidated, this.setMultipleBadgeCondition, this.action)
     }
-    else{
+    else {
       if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
         this.setOpenOverride(true)
       }
@@ -275,25 +275,25 @@ export default class SignPolyLeadJoint {
       }
     }
 
-    
 
-    
+
+
   }
 
   executeSignValidated(signCondition) {
-    if(signCondition){
+    if (signCondition) {
       console.log("CONDITION " + signCondition)//this.multipleBadgeCondition)
     }
-    else{
+    else {
       console.log("CONDITION " + this.multipleBadgeCondition)
     }
 
     let updatedCondition = this.condition
 
-    if(signCondition){
+    if (signCondition) {
       updatedCondition = signCondition
     }
-    else if(this.multipleBadgeCondition){
+    else if (this.multipleBadgeCondition) {
       updatedCondition = this.multipleBadgeCondition
     }
 
@@ -327,7 +327,7 @@ export default class SignPolyLeadJoint {
       stopLightStatus: this.stopLightStatus
     };
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
-    
+
     axios
       .post(url, JSON.stringify(payload), CREDS_LOCAL)
       .then(
@@ -366,7 +366,7 @@ export default class SignPolyLeadJoint {
                   cpjStatus = convertRouting2ERS(currentRouting);
                 }
 
-                nextJob = convertRouting2ERS(currentRouting)
+                nextJob = convertRoutingNameToDesktop(currentRouting, this.processType)
 
                 if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
                   //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE

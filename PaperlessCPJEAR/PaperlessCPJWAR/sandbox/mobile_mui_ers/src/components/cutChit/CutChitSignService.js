@@ -1,9 +1,10 @@
 import axios from "axios";
-import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, INITIAL_CPJ_ROUTING, MOBILE_ERS_BASE, P2, POLY, POLY_PRE, P2_REFIT } from "../../Constants";
+import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, INITIAL_CPJ_ROUTING, MOBILE_ERS_BASE, P2, POLY, POLY_PRE, P2_REFIT, LEADL3, L3_INITIAL } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { convertRouting2ERS } from "../helpers/cpjUtils";
+import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
+import { cpjP2, polyOrLead, allLEADTypes } from "../helpers/processTypeCheck";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -80,6 +81,31 @@ const getFillersFormattedList = fillers => {
   return cpjSignFillerData;
 };
 
+const getCollectionOQEsFormattedList = collectionOQEs => {
+  const collectionOQEsData = [];
+
+  collectionOQEs.map((oqes, index) => {
+
+    const oqeCollectionRecord = {
+      id: {
+        signatureId: oqes.id.signatureId,
+        counter1: oqes.id.counter1,
+        counter2: oqes.id.counter2,
+        xrefSeq: oqes.id.xrefSeq,
+        xrefId: oqes.id.xrefId,
+      },
+      collectionName: oqes.collectionName,
+      displayName: oqes.displayName,
+      name: oqes.name,
+      value: oqes.value
+    };
+
+    collectionOQEsData.push(oqeCollectionRecord)
+  })
+
+  return collectionOQEsData
+}
+
 const oneAURecord = (
   index,
   record,
@@ -119,7 +145,8 @@ const oneAURecord = (
       id: null
     },
     routingOqeList: getOQEFormattedList(record.oqes),
-    fillerOqeList: getFillersFormattedList(record.fillers)
+    fillerOqeList: getFillersFormattedList(record.fillers),
+    oqeCollections: getCollectionOQEsFormattedList(record.oqesCollection)
   };
 };
 
@@ -369,7 +396,7 @@ export default class CutChitSignService {
             // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.  
             // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
             // 10/14/21 updated for POLY - DO NOT Attempt this on a POLY XREF.  Partial Sign to ERS is not needed for POLY
-            if (!this.nextJob.startsWith("COMPL") && this.processType !== POLY) {
+            if (!this.nextJob.startsWith("COMPL") && cpjP2(this.processType)) {
               this.partialOQESignoff_DXCS();
             } else {
               this.executeERSCutChit_DXCS();
@@ -418,22 +445,39 @@ export default class CutChitSignService {
         ? `0${nextSequence.toString()}`
         : nextSequence.toString();
 
-    let notIssuedRouting = ""; 
+    let notIssuedRouting = "";
 
     switch (this.processType) {
       case P2:
-      notIssuedRouting = P2_REFIT;
-      break;
+        notIssuedRouting = P2_REFIT;
+        break;
       case POLY:
-      notIssuedRouting = POLY_PRE;
+        notIssuedRouting = POLY_PRE;
+        break;
+      case LEADF1:
+        notIssuedRouting = F1_INITIAL;
+        break;
+      case LEADP1:
+        notIssuedRouting = P1_INITIAL;
+        break;
+      case LEADL3:
+        notIssuedRouting = L3_INITIAL;
+        break;
+      case LEADC4:
+        notIssuedRouting = C4_INITIAL;
+        break;
+      case LEADF4:
+        notIssuedRouting = F4_INITIAL;
+        break;
+      case LEADL6:
+        notIssuedRouting = L6_INITIAL;
         break;
     }
-    
 
     //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to REFIT else set it to routingFromCC.
     const notIssuedOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? notIssuedRouting : routingFromCC;
 
-    const urlAndPayload = getURLAndPayload(this.processType, xref, updatedSequence, convertRouting2ERS(routingFromCC), convertRouting2ERS(notIssuedOrNewRouting))
+    const urlAndPayload = getURLAndPayload(this.processType, xref, updatedSequence, convertRoutingNameToDesktop(routingFromCC, this.processType), convertRoutingNameToDesktop(notIssuedOrNewRouting, this.processType))
     const url = urlAndPayload.url;
     const payload = urlAndPayload.payload
 
@@ -481,7 +525,16 @@ export default class CutChitSignService {
         console.log(response);
         if (response.data.status.status === "Success") {
           //Main ERS Cut Chit execution went through successfully now update the cpj status and nextJob in ERS
-          this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
+          if (!allLEADTypes(this.processType)) {
+            this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
+          }
+          else {
+            console.log(response);
+            notify(response.data.status.description, SUCCESS, 100000);
+            this.handleClose();
+            this.handleSubmit(this.xref);
+            this.setLoadingAction(false);
+          }
 
           signSuccessResultsCPJFormatted("Step 3.  Execute Cut Chit Service ERS Side ", response);
 

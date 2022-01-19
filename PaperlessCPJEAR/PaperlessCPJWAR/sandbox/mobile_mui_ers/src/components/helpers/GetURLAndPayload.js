@@ -1,4 +1,5 @@
 import { POLY, LEAD, P2, EBDT_BASE } from "../../Constants"
+import {polyOrLead} from "../helpers/processTypeCheck";
 
 
 export default function getURLAndPayload(jointType, xref, sequence, cpjStatus, nextJob) {
@@ -17,7 +18,7 @@ export default function getURLAndPayload(jointType, xref, sequence, cpjStatus, n
             next_job: nextJob
         };
     }
-    else if (jointType === POLY || jointType === LEAD) {
+    else if (polyOrLead(jointType)) {
         url = EBDT_BASE + "/rest/shielding/poly/routing";
         //url = "https://ebdt-dev.ebnet.gdeb.com/rest/shielding/poly/routing"
 

@@ -5,6 +5,7 @@ export default function SignTextField ({
     id,
     label,
     oqeMaxSize,
+    previousOQEValue,
     correctiveSign,
     oqeRecordValue,
     specialDisplayType,

@@ -26,7 +26,7 @@ import HistoryPreviousSequences from "../components/xrefHistory/HistoryPreviousS
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
-import { paperlessProcessType, poly, cpjP2 } from "../components/helpers/processTypeCheck";
+import { paperlessProcessType, poly, cpjP2, allLEADTypes } from "../components/helpers/processTypeCheck";
 import notify, { ERROR } from "../components/alerts/notifier";
 import ThicknessSummary from "../components/thicknessSummary/ThicknessSummary";
 import RelatedXREFs from "../components/sign/finalSignOffERS/POLY/RelatedXREFs";
@@ -90,17 +90,19 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   const openCloseSignDrawer = () => {
 
     let listOfUnSats = [];  //Default is empty,  This will only get populated if processType is POLY and related XREFS are lower level and "U" or unsat.  
-
     // If this is a POLY xref then check to see if any related xrefs are still not SOLD.  Prevent sign if listOfUnSats is not empty.
-    if (poly(propsData.processType)) {
+    if (poly(propsData.processType) || allLEADTypes(propsData.processType)) {
       const rx = new RelatedXREFs(propsData)
       listOfUnSats = rx.getRelatedXREFsUNSAT();
     }
 
     if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT) {
       notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
-    } 
-    else if (listOfUnSats.length > 0) {  //Only on POLY XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
+    }
+    else if (propsData.relatedXREFS === "ERROR: Related XREFs DXC Service Failed.  No Data returned.") {
+      notify(`The DXC service for getting the related XREFs has failed. Sign not available at this time.`, ERROR)
+    }
+    else if (listOfUnSats.length > 0) {  //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
       notify(`The following list of UNSAT related BAY XREFs needs to be signed first. ${listOfUnSats}`, ERROR);
     }
     else {

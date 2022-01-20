@@ -21,7 +21,7 @@ const useStyles = makeStyles(theme => ({
     padding: theme.spacing(0, 3)
   },
   paper: {
-    maxWidth: 400,
+    maxWidth: 2500,
     margin: `${theme.spacing(1)}px auto`,
     padding: theme.spacing(2)
   }
@@ -52,6 +52,8 @@ const BuildVersion = ({
 
       <Dialog
         // fullScreen
+        // fullWidth
+        maxWidth="lg"
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"
@@ -61,15 +63,14 @@ const BuildVersion = ({
             <Close />
           </IconButton>{" "}
         </DialogActions>
-        <DialogTitle>Mobile ERS - Paperless CPJ</DialogTitle>
+        <DialogTitle>Paperless Mobile ERS</DialogTitle>
         <Paper className={classes.paper}>
           <Grid container wrap="nowrap" spacing={2} direction="column">
             <RoutingsOQERow label={"Build"} labelData={BUILD_VERSION} />
-            <RoutingsOQERow label={"Copyright"} labelData={"Electric Boat 2021"} />
-            <RoutingsOQERow label={"Product Owner"} labelData="Victor Niezrecki" />
-            <RoutingsOQERow label={"Manager"} labelData={"Sarah Johnson"} />
-            <RoutingsOQERow label={"Supervisor"} labelData={"Rashmi Shrestha"} />
-            <RoutingsOQERow label={"Developers"} labelData={"Nguyen La,  Callhan Luzzi,  Jordan Hakes"} />
+            <RoutingsOQERow label={"Copyright"} labelData={"Electric Boat 2021-2022"} />
+            <RoutingsOQERow label={"Product Management"} labelData="Victor Niezrecki, Rashmi Shrestha, Sarah Johnson" />
+            <RoutingsOQERow label={"Engineering"} labelData={"Nguyen La, Callhan Luzzi, Jordan Hakes, Joseph Saccoccia, Brandon Markiewicz, Walter Mercier Sr."} />
+            <RoutingsOQERow label={"Quality Control Eng."} labelData={"Keith Gagne, Laurie Schleck, Bob Ruffo"} />
           </Grid>
         </Paper>
       </Dialog>

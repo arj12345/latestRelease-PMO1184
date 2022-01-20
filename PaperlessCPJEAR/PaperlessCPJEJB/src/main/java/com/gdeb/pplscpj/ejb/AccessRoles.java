@@ -40,6 +40,18 @@ public class AccessRoles {
 	public final static String CPJSUPER_P2 = "CPJSuper_P2";
 	public final static String CPJVT = "CPJVT";
 	public final static String CPJWELDER = "CPJWelder";
+	public final static String NQCE_REVIEW = "NQCE_Review";
+	public final static String POLY_SUPERADMIN = "POLY_SuperAdmin";
+	public final static String POLY_SUPERVISOR = "POLY_Supervisor";
+	public final static String POLY_INSTALL = "POLY_Install";
+	public final static String POLY_INSPNQCI = "POLY_InspNQCI";
+	public final static String LEAD_SHIELDING = "LEAD_Shielding";
+	public final static String LEAD_SUPERADMIN = "LEAD_SuperAdmin";
+	public final static String LEAD_SUPERVISOR = "LEAD_Supervisor";
+	public final static String LEAD_ROASSIGN = "LEAD_ROAssign";
+	public final static String LEAD_LEADTRADE = "LEAD_LeadTrade";
+	public final static String LEAD_INSPNQCI = "LEAD_InspNQCI";
+	
 
 	private static List<String> _allRoles = new ArrayList<String>();
 	

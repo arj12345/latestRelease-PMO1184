@@ -17,6 +17,7 @@ import PolyLeadXREF from "./PolyLeadXREF";
 import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
 import ConvertPolyToDesktop from "./ConvertPolyToDesktop"
 import ConvertPPLSToDesktop from "./ConvertPPLSToDesktop"
+import convertStringToNumber from "../helpers/ConvertStringToNumber"
 
 const INIT_JOINT_KEY = "IJK";
 const UPDATE_WELD_PROC_KEY = "UWPK";
@@ -204,7 +205,8 @@ const AdminSpeedDial = ({
       nextJobDefined !== JFP2 &&
       nextJobDefined !== "NONWELD" &&
       lengthCheck(comments) === 0 &&
-      lengthCheck(cpjSignatures) === 0) {
+      lengthCheck(cpjSignatures) === 0 &&
+      !(processType === POLY && convertStringToNumber(xrefSequence) > 1)) {
       return ({
         icon: (
           <ConvertPPLSToDesktop
@@ -291,8 +293,8 @@ const AdminSpeedDial = ({
         })
       }
     }
-    else if(processType === "LEADF1" || processType === "LEADP1" || processType === "LEADL3" 
-    || processType === "LEADF4" || processType === "LEADC4" || processType === "LEADL6"){
+    else if (processType === "LEADF1" || processType === "LEADP1" || processType === "LEADL3"
+      || processType === "LEADF4" || processType === "LEADC4" || processType === "LEADL6") {
       if (currentRouting !== INITIAL_CPJ_ROUTING) {
         return ({
           icon: (

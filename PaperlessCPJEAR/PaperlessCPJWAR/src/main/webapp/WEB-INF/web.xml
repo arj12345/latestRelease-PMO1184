@@ -53,7 +53,39 @@
 	<security-role>
 		<role-name>CPJWelder</role-name>
 	</security-role>
-
+	<security-role>
+		<role-name>NQCE_Review</role-name>
+	</security-role>
+	<security-role>
+		<role-name>POLY_SuperAdmin</role-name>
+	</security-role>
+	<security-role>
+		<role-name>POLY_Supervisor</role-name>
+	</security-role>
+	<security-role>
+		<role-name>POLY_Install</role-name>
+	</security-role>
+	<security-role>
+		<role-name>POLY_InspNQCI</role-name>
+	</security-role>
+	<security-role>
+		<role-name>LEAD_Shielding</role-name>
+	</security-role>
+	<security-role>
+		<role-name>LEAD_SuperAdmin</role-name>
+	</security-role>
+	<security-role>
+		<role-name>LEAD_Supervisor</role-name>
+	</security-role>
+	<security-role>
+		<role-name>LEAD_ROAssign</role-name>
+	</security-role>
+	<security-role>
+		<role-name>LEAD_LeadTrade</role-name>
+	</security-role>
+	<security-role>
+		<role-name>LEAD_InspNQCI</role-name>
+	</security-role>
 	
 	<filter>
 		<filter-name>UrlRewriteFilter</filter-name>
@@ -105,8 +137,19 @@
 			<role-name>CPJSuper_P2</role-name>
 			<role-name>CPJVT</role-name>
 			<role-name>CPJWelder</role-name>
-		</auth-constraint> 
-		
+			<role-name>NQCE_Review</role-name>
+			<role-name>POLY_SuperAdmin</role-name>
+			<role-name>POLY_Supervisor</role-name>
+			<role-name>POLY_Install</role-name>
+			<role-name>POLY_InspNQCI</role-name>
+			<role-name>LEAD_Shielding</role-name>
+			<role-name>LEAD_SuperAdmin</role-name>
+			<role-name>LEAD_Supervisor</role-name>
+			<role-name>LEAD_ROAssign</role-name>
+			<role-name>LEAD_LeadTrade</role-name>
+			<role-name>LEAD_InspNQCI</role-name>
+		</auth-constraint> 		
+
 		<user-data-constraint>
 			<!-- In production environment it is advised to set the guarantee as CONFIDENTIAL -->
 			<transport-guarantee>NONE</transport-guarantee>

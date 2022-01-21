@@ -32,11 +32,11 @@ function setNextJob(xref, sequence, processType) {
     return axios
         .post(url, bodyPayLoad, CREDS_ERS)
         .then(res => {
-            console.log("Set to Desktop Results:")
+            console.log("Set  Next Job to Desktop Results:")
             console.log(res)
         })
         .catch(e => {
-            console.log("Error when setting to Desktop")
+            console.log("Error when setting Next Job to Desktop")
             console.log(e);
         });
 };
@@ -48,7 +48,8 @@ function deletePPLSRecords(xref, sequence, processType) {
     return axios
         .get(url, CREDS_LOCAL)
         .then(res => {
-            console.log("Delete Records Success " + res)
+            console.log("Delete Records Success")
+            console.log(res)
         })
         .catch(e => {
             console.log('Error Deleting Records: ' + e)
@@ -68,7 +69,8 @@ function convertServiceForPoly(xref) {
     return axios
         .post(url, payload, CREDS_ERS)
         .then(res => {
-            console.log("Poly Conversion Success " + res)
+            console.log("Poly Conversion Success")
+            console.log(res)
         })
         .catch(e => {
             console.log('Error Converting: ' + e)

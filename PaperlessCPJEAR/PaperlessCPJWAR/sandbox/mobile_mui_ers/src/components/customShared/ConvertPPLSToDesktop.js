@@ -48,7 +48,7 @@ function deletePPLSRecords(xref, sequence, processType) {
     return axios
         .get(url, CREDS_LOCAL)
         .then(res => {
-            console.log("Success " + res)
+            console.log("Delete Records Success " + res)
         })
         .catch(e => {
             console.log('Error Deleting Records: ' + e)
@@ -68,7 +68,7 @@ function convertServiceForPoly(xref) {
     return axios
         .post(url, payload, CREDS_ERS)
         .then(res => {
-            console.log("Success " + res)
+            console.log("Poly Conversion Success " + res)
         })
         .catch(e => {
             console.log('Error Converting: ' + e)
@@ -82,7 +82,6 @@ function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, han
     }
 
     async function handleYes() {
-        debugger
         switch (processType) {
             case POLY:
                 const polyConvertService = await convertServiceForPoly(xref)

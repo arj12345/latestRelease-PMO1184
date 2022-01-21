@@ -1,7 +1,7 @@
 
 //*************** SERVER AND CM BUSECTION *****************************/
 
-export const BUILD_VERSION = ".06 (Q4B3342021)";
+export const BUILD_VERSION = ".07 (Q1B3352022)";
 
 // export const CREDS_LOCAL = null;
 // export const CREDS_ERS = null;
@@ -102,7 +102,7 @@ export const NQCE = "NQCE"  //Final POLY routing
 
 //There should be only one POLY ERS routing when initialized through Mobile.  Important for Final Signoff of NQCE and mark ERS xref to SOLD.
 export const POLY_INITIAL_ERS_ROUTING = "MOBILE POLY"
-export const POLY_FINAL_ERS_ROUTING = "NON WELD"
+export const POLY_FINAL_ERS_ROUTING = "MOBILE POLY"
 
 //*************** CPJ SECTION *****************************/
 //CPJ Type Joints

@@ -1714,7 +1714,7 @@ export default function SignatureContentCPJ_AU({
         </Dialog>
       ) : null}
 
-      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} />) : null}
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} />) : null}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE, CREDS_ERS, CREDS_LOCAL, P2, POLY } from "../../Constants";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
 
-function setNextJob(xref, sequence, processType, handleSubmit) {
+function setNextJob(xref, sequence, processType) {
     const axios = require("axios");
 
     let nextJob = ""
@@ -34,7 +34,6 @@ function setNextJob(xref, sequence, processType, handleSubmit) {
         .then(res => {
             console.log("Set to Desktop Results:")
             console.log(res)
-            handleSubmit(xref)
         })
         .catch(e => {
             console.log("Error when setting to Desktop")
@@ -42,7 +41,7 @@ function setNextJob(xref, sequence, processType, handleSubmit) {
         });
 };
 
-function deletePPLSRecords(xref, sequence, processType, handleSubmit) {
+function deletePPLSRecords(xref, sequence, processType) {
     const axios = require("axios");
     const url = EBDT_BASE + MOBILE_ERS_BASE + "/deleteForJFP2/" + xref + "/" + sequence + "/" + processType;
 
@@ -50,14 +49,13 @@ function deletePPLSRecords(xref, sequence, processType, handleSubmit) {
         .get(url, CREDS_LOCAL)
         .then(res => {
             console.log("Success " + res)
-            handleSubmit(xref)
         })
         .catch(e => {
             console.log('Error Deleting Records: ' + e)
         });
 }
 
-function convertServiceForPoly(xref, handleSubmit) {
+function convertServiceForPoly(xref) {
     const axios = require("axios");
     const url = EBDT_BASE + "/rest/shielding/poly/convert";
 
@@ -71,7 +69,6 @@ function convertServiceForPoly(xref, handleSubmit) {
         .post(url, payload, CREDS_ERS)
         .then(res => {
             console.log("Success " + res)
-            handleSubmit(xref)
         })
         .catch(e => {
             console.log('Error Converting: ' + e)
@@ -84,17 +81,18 @@ function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, han
         closeDialog()
     }
 
-    function handleYes() {
+    async function handleYes() {
         debugger
-        setNextJob(xref, xrefSequence, processType, handleSubmit)
-        deletePPLSRecords(xref, xrefSequence, processType, handleSubmit)
         switch (processType) {
             case POLY:
-                convertServiceForPoly(xref, handleSubmit)
+                const polyConvertService = await convertServiceForPoly(xref)
                 break
             default:
                 break
         }
+        const nextJobService = await setNextJob(xref, xrefSequence, processType)
+        const pplsDeleteService = await deletePPLSRecords(xref, xrefSequence, processType)
+        await handleSubmit(xref)
         closeDialog()
     }
 

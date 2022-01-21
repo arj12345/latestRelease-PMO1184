@@ -9,7 +9,7 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE, CREDS_ERS, CREDS_LOCAL, P2, POLY } from "../../Constants";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
 
-function setNextJob(xref, sequence, processType) {
+function setNextJob(xref, sequence, processType, handleSubmit) {
     const axios = require("axios");
 
     let nextJob = ""
@@ -34,6 +34,7 @@ function setNextJob(xref, sequence, processType) {
         .then(res => {
             console.log("Set to Desktop Results:")
             console.log(res)
+            handleSubmit(xref)
         })
         .catch(e => {
             console.log("Error when setting to Desktop")
@@ -56,7 +57,7 @@ function deletePPLSRecords(xref, sequence, processType, handleSubmit) {
         });
 }
 
-function convertServiceForPoly(xref) {
+function convertServiceForPoly(xref, handleSubmit) {
     const axios = require("axios");
     const url = EBDT_BASE + "/rest/shielding/poly/convert";
 
@@ -77,18 +78,23 @@ function convertServiceForPoly(xref) {
         });
 }
 
-export default function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, handleSubmit, processType }) {
+function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, handleSubmit, processType }) {
 
     const handleClose = () => {
         closeDialog()
     }
 
-    const handleYes = () => {
-        setNextJob(xref, xrefSequence, processType)
-        if (processType === POLY) {
-            convertServiceForPoly(xref)
-        }
+    function handleYes() {
+        debugger
+        setNextJob(xref, xrefSequence, processType, handleSubmit)
         deletePPLSRecords(xref, xrefSequence, processType, handleSubmit)
+        switch (processType) {
+            case POLY:
+                convertServiceForPoly(xref, handleSubmit)
+                break
+            default:
+                break
+        }
         closeDialog()
     }
 
@@ -152,3 +158,5 @@ export default function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, c
         </div>
     );
 }
+
+export default ConvertPPLSToDesktop

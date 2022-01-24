@@ -209,7 +209,8 @@ export default class SignCPJJoint {
     dxcCPJStatus,
     foremanCode,
     leadTrade,
-    workOrder
+    workOrder,
+    oqeCollections
   ) {
     // console.log(cpjSignOQEData);
 
@@ -229,6 +230,7 @@ export default class SignCPJJoint {
     this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
     this.cpjSignOQEData = cpjSignOQEData ? cpjSignOQEData : [];
+    this.oqeCollections = oqeCollections ? oqeCollections : [];
     this.cpjFillerData = cpjFillerData;
     this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
@@ -402,6 +404,7 @@ export default class SignCPJJoint {
         id: null
       },
       routingOqeList: this.cpjSignOQEData,
+      oqeCollections: this.oqeCollections,
       fillerOqeList: this.cpjFillerData,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
       signDetails: this.signDetails,

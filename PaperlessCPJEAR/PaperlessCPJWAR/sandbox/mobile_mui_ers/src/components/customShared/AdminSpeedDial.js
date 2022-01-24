@@ -294,7 +294,7 @@ const AdminSpeedDial = ({
       }
     }
     else if (processType === "LEADF1" || processType === "LEADP1" || processType === "LEADL3"
-      || processType === "LEADF4" || processType === "LEADC4" || processType === "LEADL6") {
+      || processType === "LEADF4" || processType === "LEADC4" || processType === "LEADB4" || processType === "LEADL6") {
       if (currentRouting !== INITIAL_CPJ_ROUTING) {
         return ({
           icon: (

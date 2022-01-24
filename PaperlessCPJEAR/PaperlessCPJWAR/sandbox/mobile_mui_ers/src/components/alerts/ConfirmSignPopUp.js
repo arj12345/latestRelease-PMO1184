@@ -11,7 +11,7 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { WARNING } from "./notifier"
-import { P2, POLY, LEAD, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6 } from "../../Constants"
+import { P2, POLY, LEAD, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4 } from "../../Constants"
 
 function getPolyConfirmationMessage(username) {
     return <Typography variant="body1">
@@ -51,6 +51,9 @@ function getProcessConfirmationMessage(processType, username) {
         case LEADF4:
             message = "LEADF4 confirm message placeholder."
             break
+        case LEADB4:
+            message = "LEADB4 confirm message placeholder."
+            break
         case LEADL6:
             message = "LEADL6 confirm message placeholder."
             break
@@ -64,10 +67,10 @@ export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSig
     const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
 
     const handleYes = () => {
-        if(multipleBadgeCondition){
+        if (multipleBadgeCondition) {
             joint.executeSignValidated(multipleBadgeCondition)
         }
-        else{
+        else {
             joint.executeSignValidated()
         }
 

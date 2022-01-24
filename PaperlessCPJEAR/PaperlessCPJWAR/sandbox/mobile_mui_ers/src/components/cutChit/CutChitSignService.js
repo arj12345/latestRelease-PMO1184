@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, INITIAL_CPJ_ROUTING, MOBILE_ERS_BASE, P2, POLY, POLY_PRE, P2_REFIT, LEADL3, L3_INITIAL } from "../../Constants";
+import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, INITIAL_CPJ_ROUTING, MOBILE_ERS_BASE, P2, POLY, POLY_PRE, P2_REFIT, LEADL3, L3_INITIAL, B4_INITIAL } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
@@ -469,6 +469,9 @@ export default class CutChitSignService {
       case LEADF4:
         notIssuedRouting = F4_INITIAL;
         break;
+      case LEADB4:
+        notIssuedRouting = B4_INITIAL;
+        break
       case LEADL6:
         notIssuedRouting = L6_INITIAL;
         break;

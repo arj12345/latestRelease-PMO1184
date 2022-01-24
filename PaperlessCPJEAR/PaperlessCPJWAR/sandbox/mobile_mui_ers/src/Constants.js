@@ -57,6 +57,7 @@ export const LEADP1 = 'LEADP1'
 export const LEADL3 = 'LEADL3';
 export const LEADC4 = 'LEADC4';
 export const LEADF4 = 'LEADF4';
+export const LEADB4 = 'LEADB4'
 export const LEADL6 = 'LEADL6';
 
 //Initial LEAD Routings
@@ -65,6 +66,7 @@ export const P1_INITIAL = "PIP SCRIBE LINE INSP";
 export const L3_INITIAL = "SHT LAND RTI";
 export const C4_INITIAL = "CAULK JS NQI FA";
 export const F4_INITIAL = "CAULK JS VT INSP";
+export const B4_INITIAL = "ROASSIGN"
 export const L6_INITIAL = "FINAL DMG RTI";
 
 //All LEAD Routings
@@ -90,6 +92,12 @@ export const QA_NQC_REVIEW_C4 = "QA NQC REVIEW"
 
 export const CAULK_JS_VT_INSP_F4 = "CAULK JS VT INSP"
 export const QA_NQC_REVIEW_F4 = "QA NQC REVIEW"
+
+export const ROASSIGN_B4 = 'ROASSIGN'
+export const BURN_JS_TFA_B4 = 'BURN JS TFA'
+export const BURN_JS_RTI_B4 = 'BURN JS RTI'
+export const BURN_JS_VT_UT_INSP_B4 = 'BURN JS VT UT INSP'
+export const QA_NQC_REVIEW_B4 = 'QA NQC REVIEW'
 
 export const FINAL_DMG_RTI_L6 = "FINAL DMG RTI"
 export const FINAL_DMG_VT_INSP_L6 = "FINAL_DMG_VT_INSP"

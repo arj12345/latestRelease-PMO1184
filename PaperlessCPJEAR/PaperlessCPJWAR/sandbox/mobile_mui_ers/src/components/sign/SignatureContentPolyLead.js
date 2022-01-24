@@ -563,8 +563,8 @@ export default function SignatureContentPolyLead({
           // JSON.parse(
           //   `{"responseCode": "FAIL", "message": "ERS Information Service Call Failed"}`
           // )
-          
-          jointCollections.current = {"name": oqe.oqe, "oqeMembers": oqeCollectionMembers, "members": relatedJoints, "type" : oqeCollectionType};
+
+          jointCollections.current = { "name": oqe.oqe, "oqeMembers": oqeCollectionMembers, "members": relatedJoints, "type": oqeCollectionType };
 
           collectionsGenerated.current = relatedJoints.length;
 
@@ -1148,7 +1148,7 @@ export default function SignatureContentPolyLead({
     const oqeMembers = JSON.stringify(collectionData.oqeMembers);
     const collectionName = collectionData.name;
 
-    collectionData.members&&collectionData.members.map((joint, jointIndex) => {
+    collectionData.members && collectionData.members.map((joint, jointIndex) => {
       const countCollection = jointIndex + 1;
 
       console.log(jointCollections);
@@ -1204,7 +1204,7 @@ export default function SignatureContentPolyLead({
         const collectionData = jointCollections.current;
 
         // for (let collectionCount = 1; collectionCount <= collectionsGenerated.current; collectionCount++) {
-          collectionData.members&&collectionData.members.map((joint, jointIndex) => {
+        collectionData.members && collectionData.members.map((joint, jointIndex) => {
           const countCollection = jointIndex + 1;
           name = oqe.oqe + "_" + countCollection;
 
@@ -1336,7 +1336,7 @@ export default function SignatureContentPolyLead({
             const convertedValue = convertStringToNumber(value)
           }*/
           if (oqe.displayType === "NUMBER") {
-            if (value === undefined || value === null) {
+            if (value === undefined || value === null || value.trim() === "") {
               if (oqe.oqeRequired === "Y") {
                 validateNumber(name, value, oqe.displayType2, oqe.additionalRequirements, errorMessages, signOQEData, hiddenOQEIndex)
               }
@@ -1372,7 +1372,7 @@ export default function SignatureContentPolyLead({
       }
 
     });
-    
+
     //Create the collection joint/layer signature oqes records if neeeded
     createCollectionParentRecords(oqeCollections);
 

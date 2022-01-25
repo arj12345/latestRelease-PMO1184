@@ -5,6 +5,7 @@ import RoutingsOQERow from "../../routings/RoutingsOQERow";
 export const showOQEDetails = (signature) => {
   const oqesList = [];
 
+  //Original non-collection OQE records. Records from SIGNATURE_OQE table
   signature.oqes
     ? signature.oqes.map((oqe, index) =>
       oqesList.push(
@@ -19,25 +20,19 @@ export const showOQEDetails = (signature) => {
     )
     : null;
 
-  // Collections list should be sorted already.  Get the final count from the last record. 
-  // Logic will need updating if support for more than one collection per routing is needed. 
-  // Updates to this section also needed if we end up merging in original oqe table into this new group OQES table
-  const lastCollectionRecord = signature.oqesCollection && signature.oqesCollection[signature.oqesCollection.length - 1];
 
-  const numberOfCollections = lastCollectionRecord && lastCollectionRecord.id.counter1;
-  const nameOfCollection = lastCollectionRecord && lastCollectionRecord.collectionName;
-  const collectionTitle = nameOfCollection&&nameOfCollection.includes("_JOINT") ? "Joint" : "Layer";  //Currently only Joint and Layer collections, expand logic when needed.  Default to "Layer"
+  //New Collection records added for POLY/LEAD support. Records from SIGNATURE_OQES table
+  const collectionGroupParent = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.id.counter2 === 0);
 
-  numberOfCollections&&console.log("Number Of Collections: " + numberOfCollections);
-
-  for (let i = 1; i <= numberOfCollections; i++) {
-    let collectionGroup = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.id.counter1 === i);
-
+  collectionGroupParent && collectionGroupParent.map((collection, index) => {
+    // console.log(collection)
     const collectionsList = [];
+    const collectionChildIDs = collection.id.counter1 && collection.id.counter1  //Counter1 value represents the group of children OQE ids for each collection
+    const collectionGroupChildren = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.id.counter1 === collectionChildIDs);
 
-    collectionGroup
-      ? collectionGroup.map((oqe, index) => {
+    collectionGroupChildren && collectionGroupChildren.map((oqe, index) => {
 
+      if (oqe.id.counter2 !== 0) {  //Counter2 zero record represents the parent collection record.  filter out since we already show this.
         collectionsList.push(
           <RoutingsOQERow
             key={oqe.id.counter1}
@@ -45,22 +40,22 @@ export const showOQEDetails = (signature) => {
             labelData={oqe.value}
           />
         )
-
       }
-      )
-      : null;
 
+    }
+    )
+
+    //Display the title of the collection along with all child oqe members below parent
     oqesList.push(
-      <Grid key={keyIndexCounter} item xs={3}>
-        <b>{collectionTitle} {i}</b>
+      <Grid key={collection.displayName} item xs={3}>
+        <b>{collection.displayName}</b>
         {collectionsList}
       </Grid>
     );
-
-  }
-
+  })
 
 
+  //Filler records.  Records from FILLER_OQE table
   let keyIndexCounter = 1000;
 
   signature.fillers

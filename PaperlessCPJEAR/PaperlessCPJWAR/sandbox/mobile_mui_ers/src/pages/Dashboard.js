@@ -99,11 +99,14 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
     if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT) {
       notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
     }
-    else if (propsData.relatedXREFS === "ERROR: Related XREFs DXC Service Failed.  No Data returned.") {
-      notify(`The DXC service for getting the related XREFs has failed. Sign not available at this time.`, ERROR)
+    else if (poly(propsData.processType) && propsData.bayDesignReqs.includes("ERROR:")) {
+      notify(propsData.bayDesignReqs, ERROR)
     }
-    else if (listOfUnSats.length > 0) {  //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
-      notify(`The following list of UNSAT related BAY XREFs needs to be signed first. ${listOfUnSats}`, ERROR);
+    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && propsData.relatedXREFS.includes("ERROR:")) {
+      notify(propsData.relatedXREFS, ERROR)
+    }
+    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && listOfUnSats.length > 0) {  //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
+      notify(`Prior shielding lines are not complete for bay: ${listOfUnSats}`, ERROR);
     }
     else {
       // We ONLY want to call the signature service if we are not on a P2 joint. If it is P2, this service has no value to us

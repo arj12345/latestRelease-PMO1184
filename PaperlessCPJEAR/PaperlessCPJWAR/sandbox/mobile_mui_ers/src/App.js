@@ -545,7 +545,7 @@ class App extends React.Component {
       .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/requirements`, CREDS_ERS)
       .then(response => {
         if (response.data.status.status === "Failed") {  //In case service returns 200 but no data due to any failures
-          this.setState({ bayDesignReqs: "ERROR: Poly Bay Design DXC Service Failed.  No Data returned." })
+          this.setState({ bayDesignReqs: "ERROR: Bay design data does not exist or access failed." })
         }
         else {
           this.setState({ bayDesignReqs: response.data })
@@ -563,7 +563,7 @@ class App extends React.Component {
       .get(`${EBDT_BASE}/rest/shielding/${xref}/related`, CREDS_ERS)
       .then(response => {
         if (response.data.status.status === "Failed") {  //In case service returns 200 but no data due to any failures
-          this.setState({ relatedXREFS: "ERROR: Related XREFs DXC Service Failed.  No Data returned." })
+          this.setState({ relatedXREFS: "ERROR: Related XREFs data does not exist or access failed." })
         }
         else {
           this.setState({ relatedXREFS: response.data.relatedXref })

@@ -284,83 +284,83 @@ export const getLayer = signature => {
 
 
 //Function to show nicely formatted Signature OQEs in a grid layout.  Proper formatting of a signature record is required.
-export const showOQEDetails = signature => {
-  const oqesList = [];
-  signature.oqes
-    ? signature.oqes.map((oqe, index) =>
-      oqesList.push(
-        <Grid key={index} item xs={3}>
-          <RoutingsOQERow
-            key={index}
-            label={oqe.id.name}
-            labelData={oqe.value}
-          />
-        </Grid>
-      )
-    )
-    : null;
+// export const showOQEDetails = signature => {
+//   const oqesList = [];
+//   signature.oqes
+//     ? signature.oqes.map((oqe, index) =>
+//       oqesList.push(
+//         <Grid key={index} item xs={3}>
+//           <RoutingsOQERow
+//             key={index}
+//             label={oqe.id.name}
+//             labelData={oqe.value}
+//           />
+//         </Grid>
+//       )
+//     )
+//     : null;
 
-  signature.oqesCollection
-    ? signature.oqesCollection.map((oqe, index) => {
-      oqesList.push(
-        <Grid key={index} item xs={3}>
-          <RoutingsOQERow
-            key={index}
-            label={oqe.displayName}
-            labelData={oqe.value}
-          />
-        </Grid>
-      )
-    }
-    )
-    : null;
+//   signature.oqesCollection
+//     ? signature.oqesCollection.map((oqe, index) => {
+//       oqesList.push(
+//         <Grid key={index} item xs={3}>
+//           <RoutingsOQERow
+//             key={index}
+//             label={oqe.displayName}
+//             labelData={oqe.value}
+//           />
+//         </Grid>
+//       )
+//     }
+//     )
+//     : null;
 
-  let keyIndexCounter = 1000;
+//   let keyIndexCounter = 1000;
 
-  signature.fillers
-    ? signature.fillers.map((oqe, index) => {
-      const fillerCounter = index + 1;
-      keyIndexCounter = keyIndexCounter + 10; //Used to generate a unique key for react mapping and avoid react unique key warning message.
-      oqesList.push(
-        <Grid key={keyIndexCounter} item xs={3}>
-          <RoutingsOQERow
-            key={keyIndexCounter + 1}
-            label={`Filler ${fillerCounter} MIC`}
-            labelData={oqe.fillerMic}
-          />
-          <RoutingsOQERow
-            key={keyIndexCounter + 2}
-            label={`Filler ${fillerCounter} Material Type`}
-            labelData={oqe.fillerMatType}
-          />
-          <RoutingsOQERow
-            key={keyIndexCounter + 3}
-            label={`Filler ${fillerCounter} Material Size`}
-            labelData={oqe.fillerMatSize}
-          />
-        </Grid>
-      );
-    })
-    : null;
+//   signature.fillers
+//     ? signature.fillers.map((oqe, index) => {
+//       const fillerCounter = index + 1;
+//       keyIndexCounter = keyIndexCounter + 10; //Used to generate a unique key for react mapping and avoid react unique key warning message.
+//       oqesList.push(
+//         <Grid key={keyIndexCounter} item xs={3}>
+//           <RoutingsOQERow
+//             key={keyIndexCounter + 1}
+//             label={`Filler ${fillerCounter} MIC`}
+//             labelData={oqe.fillerMic}
+//           />
+//           <RoutingsOQERow
+//             key={keyIndexCounter + 2}
+//             label={`Filler ${fillerCounter} Material Type`}
+//             labelData={oqe.fillerMatType}
+//           />
+//           <RoutingsOQERow
+//             key={keyIndexCounter + 3}
+//             label={`Filler ${fillerCounter} Material Size`}
+//             labelData={oqe.fillerMatSize}
+//           />
+//         </Grid>
+//       );
+//     })
+//     : null;
 
-  // console.log(
-  //   `Routing Type=${signature.signature.routingType} OQE List Size=${oqesList.length}`
-  // );
+//   // console.log(
+//   //   `Routing Type=${signature.signature.routingType} OQE List Size=${oqesList.length}`
+//   // );
 
-  if (oqesList.length === 0) {
-    return null;
-  }
+//   if (oqesList.length === 0) {
+//     return null;
+//   }
 
-  return (
-    <>
-      <Grid item xs={12}>
-        <Grid container item xs={12} spacing={1}>
-          {oqesList}
-        </Grid>
-      </Grid>
-    </>
-  );
+//   return (
+//     <>
+//       <Grid item xs={12}>
+//         <Grid container item xs={12} spacing={1}>
+//           {oqesList}
+//         </Grid>
+//       </Grid>
+//     </>
+//   );
 
 
 
-};
+// };

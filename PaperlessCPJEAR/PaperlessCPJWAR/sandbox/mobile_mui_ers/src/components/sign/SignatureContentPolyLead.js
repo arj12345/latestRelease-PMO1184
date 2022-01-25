@@ -195,10 +195,10 @@ export default function SignatureContentPolyLead({
   const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
   const disabledFields = React.useRef([]);
 
-  const [numberOfCollections, setNumberOfCollections] = React.useState(5) //Represents the number of times we want to show a collection for this routing,
+  const [numberOfLayers, setNumberOfLayers] = React.useState(2) //Number of LEAD Layers coming from service that gets layer counts from user entered OQE.
 
 
-  const jointCollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
+  const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
   const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
 
   const hiddenOQEIndex = React.useRef(100);
@@ -316,6 +316,17 @@ export default function SignatureContentPolyLead({
     }
 
     return joints;
+  }
+
+  const getLayerMembers = (numberOfLayers) => {
+
+    let layerMembers = [];
+
+    for(let layer = 1; layer <=numberOfLayers; layer++){
+      layerMembers.push(`Layer ${layer}`)
+    }
+
+    return layerMembers;
   }
 
 
@@ -535,7 +546,7 @@ export default function SignatureContentPolyLead({
                 )
               )}
 
-              {getAndShowCollectionMembers(numberOfCollections)}
+              {getAndShowCollectionMembers(numberOfLayers)}
             </Grid>
           </Grid>
         </>
@@ -556,15 +567,11 @@ export default function SignatureContentPolyLead({
         console.log(oqe.oqe + " collection  contains " + oqeCollectionMembers.length + " members.")
         console.log("Collection Type: " + oqeCollectionType)  //Currently we have 2 for LEAD.  LAYERS and JOINTS.  LAYERS will be t he default.
 
-        if (oqeCollectionType === "JOINTS") {
+        if (oqeCollectionType === "JOINTS") {  //Joint collections for LEAD depend on related xref service to provide the array of Joints
 
           const relatedJoints = getRelatedJoints(relatedXREFS);
 
-          // JSON.parse(
-          //   `{"responseCode": "FAIL", "message": "ERS Information Service Call Failed"}`
-          // )
-          
-          jointCollections.current = {"name": oqe.oqe, "oqeMembers": oqeCollectionMembers, "members": relatedJoints, "type" : oqeCollectionType};
+          groupOQECollections.current = { "name": oqe.oqe, "oqeMembers": oqeCollectionMembers, "members": relatedJoints, "type": oqeCollectionType };
 
           collectionsGenerated.current = relatedJoints.length;
 
@@ -590,20 +597,22 @@ export default function SignatureContentPolyLead({
             })
           })
 
-        } else {  //LAYERS
+        } else {  //Default to LAYERS
 
-          collectionsGenerated.current = numberOfCollections;
+          const layerMembers = getLayerMembers(numberOfLayers);
 
+          groupOQECollections.current = { "name": oqe.oqe, "oqeMembers": oqeCollectionMembers, "members": layerMembers, "type": "LAYERS" };
 
-          for (let collectionCount = 1; collectionCount <= numberOfCollections; collectionCount++) {
+          collectionsGenerated.current = layerMembers.length;
 
+          layerMembers.map((layer, layerIndex) => {
+            layerIndex++ //Start at one
             collectionDisplay.push(
 
               <Typography variant="h6" >
-                {"LAYER " + collectionCount + ".  " + oqe.oqeDisplayname}
+                {layer + ".  " + oqe.oqeDisplayname}
               </Typography>
             )
-
 
             //For Each member get the oqe DB record definition and display accordingly.
             oqeCollectionMembers.map((member, index) => {
@@ -613,14 +622,13 @@ export default function SignatureContentPolyLead({
               if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
                 collectionDisplay.push(
                   <Grid key={index} item xs={12}>
-                    {oqeFieldMap(oqeTableRecord[0], index, true, collectionCount)}
+                    {oqeFieldMap(oqeTableRecord[0], index, true, layerIndex)}
                   </Grid>
                 )
               }
             })
-          }
+          })
         }
-
       }
     })
 
@@ -1144,14 +1152,14 @@ export default function SignatureContentPolyLead({
 
   const createCollectionParentRecords = (oqeCollections) => {
 
-    const collectionData = jointCollections.current;
+    const collectionData = groupOQECollections.current;
     const oqeMembers = JSON.stringify(collectionData.oqeMembers);
     const collectionName = collectionData.name;
 
-    collectionData.members&&collectionData.members.map((joint, jointIndex) => {
+    collectionData.members && collectionData.members.map((joint, jointIndex) => {
       const countCollection = jointIndex + 1;
 
-      console.log(jointCollections);
+      console.log(groupOQECollections);
 
       //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
       const oqeCollectionRecord = {
@@ -1195,16 +1203,16 @@ export default function SignatureContentPolyLead({
       let name = oqe.oqe; //Default oqe name/id.  This needs to be unique for the DB entries. Normally this is good but with the introduction of LEAD Child Member OQEs we need to append a layer/collection count # to make it unique.
 
 
-      console.log(jointCollections.current);
+      console.log(groupOQECollections.current);
 
       if (isChildMemberOQE) {
 
         // console.log(JSON.parse(jointCollection.current));
 
-        const collectionData = jointCollections.current;
+        const collectionData = groupOQECollections.current;
 
         // for (let collectionCount = 1; collectionCount <= collectionsGenerated.current; collectionCount++) {
-          collectionData.members&&collectionData.members.map((joint, jointIndex) => {
+        collectionData.members && collectionData.members.map((joint, jointIndex) => {
           const countCollection = jointIndex + 1;
           name = oqe.oqe + "_" + countCollection;
 
@@ -1336,7 +1344,7 @@ export default function SignatureContentPolyLead({
             const convertedValue = convertStringToNumber(value)
           }*/
           if (oqe.displayType === "NUMBER") {
-            if (value === undefined || value === null) {
+            if (value === undefined || value === null || value.trim() === "") {
               if (oqe.oqeRequired === "Y") {
                 validateNumber(name, value, oqe.displayType2, oqe.additionalRequirements, errorMessages, signOQEData, hiddenOQEIndex)
               }
@@ -1372,7 +1380,7 @@ export default function SignatureContentPolyLead({
       }
 
     });
-    
+
     //Create the collection joint/layer signature oqes records if neeeded
     createCollectionParentRecords(oqeCollections);
 

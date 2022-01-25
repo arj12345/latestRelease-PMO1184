@@ -28,7 +28,7 @@ export default class RelatedXREFs {
 
         console.log(JSON.stringify(xref))
 
-        if (xref.level < this.currentXREFLevel && xref.status === "Untest") {
+        if (xref.level < this.currentXREFLevel && xref.status === "U") {
           unsatXREFs.push(xref.xref)
         }
       })

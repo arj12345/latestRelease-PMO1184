@@ -99,10 +99,10 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
     if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT) {
       notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
     }
-    else if (propsData.relatedXREFS === "ERROR: Related XREFs DXC Service Failed.  No Data returned.") {
+    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && propsData.relatedXREFS === "ERROR: Related XREFs DXC Service Failed.  No Data returned.") {
       notify(`The DXC service for getting the related XREFs has failed. Sign not available at this time.`, ERROR)
     }
-    else if (listOfUnSats.length > 0) {  //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
+    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && listOfUnSats.length > 0) {  //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
       notify(`The following list of UNSAT related BAY XREFs needs to be signed first. ${listOfUnSats}`, ERROR);
     }
     else {

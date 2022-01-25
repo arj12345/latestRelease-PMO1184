@@ -11,7 +11,8 @@ import TableRow from "@material-ui/core/TableRow";
 import Toolbar from "@material-ui/core/Toolbar";
 import Typography from "@material-ui/core/Typography";
 import React from "react";
-import { convertUTCDateToLocalDate, showOQEDetails, getLayer } from "../helpers/cpjUtils";
+import { convertUTCDateToLocalDate, getLayer } from "../helpers/cpjUtils";
+import { showOQEDetails } from "../helpers/UI/signatureUI";
 
 const useStyles = makeStyles({
   table: {

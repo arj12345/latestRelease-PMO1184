@@ -17,12 +17,14 @@ function getWeldLayer(oqes) {
 
 export default function parseSignatures(cpjSignatures, sequence) {
     //parse signatures
+    debugger
     const signatures = []
     let j = 1;
     for (let i = 0; i < cpjSignatures.length; i++) {
         const rawSignatures = cpjSignatures[i].signature
         const oqes = cpjSignatures[i].oqes
         const oqesCollection = cpjSignatures[i].oqesCollection
+        const oqesFillers = cpjSignatures[i].fillers
 
         const xrefSeq = rawSignatures.xrefSeq
         if (xrefSeq.trim() === sequence.trim()) {
@@ -120,11 +122,30 @@ export default function parseSignatures(cpjSignatures, sequence) {
                 }
             }
 
+            //filler oqes
+            if (oqesFillers && oqesFillers.length > 0) {
+                for (let j = 0; j < oqesFillers.length; j++) {
+                    const fillerMatSize = oqesFillers[j].fillerMatSize
+                    const fillerMatType = oqesFillers[j].fillerMatType
+                    const fillerMic = oqesFillers[j].fillerMic
+                    const fillerOQELine = [
+                        "",
+                        "",
+                        { content: "FILLER " + (j + 1) + " :", styles: { halign: 'right' } },
+                        { content: "Material Size: " + fillerMatSize },
+                        { content: "Material Type: " + fillerMatType },
+                        { content: "MIC: " + fillerMic },
+                    ]
+                    signatures.push(fillerOQELine)
+                }
+            }
+
+
             //130 characters across to work with
             const totalCollectionOQEs = []
             if (oqesCollection && oqesCollection.length > 0) {
-               const OQELabel = ["", { content: "COLLECTION OQES:", styles: { halign: 'right' } }]
-               totalCollectionOQEs.push(OQELabel)
+                const OQELabel = ["", { content: "COLLECTION OQES:", styles: { halign: 'right' } }]
+                totalCollectionOQEs.push(OQELabel)
                 let numberOfDisplayOQEs = oqesCollection.length
                 for (let q = 0; q < oqesCollection.length; q++) {
                     if (oqesCollection[q].name.slice(-2) === "_H") {

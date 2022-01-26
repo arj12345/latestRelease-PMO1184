@@ -32,6 +32,7 @@ import RelatedJointsDetailsDialog from "./RelatedJointsDetailsDialog"
 import ConfirmBadgePopUp from '../alerts/ConfirmBadgePopup'
 import getNumberOfLeadLayers from "./GetNumberOfLeadLayers"
 import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatusLevel"
+import validatePolyDepth from "./polySignValidations/ValidatePolyDepth";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -322,7 +323,7 @@ export default function SignatureContentPolyLead({
 
     let layerMembers = [];
 
-    for(let layer = 1; layer <=numberOfLayers; layer++){
+    for (let layer = 1; layer <= numberOfLayers; layer++) {
       layerMembers.push(`Layer ${layer}`)
     }
 
@@ -1383,6 +1384,16 @@ export default function SignatureContentPolyLead({
 
     //Create the collection joint/layer signature oqes records if neeeded
     createCollectionParentRecords(oqeCollections);
+    if (cpjRequiredOQEs[0].routingType === "PLY PRE") {
+      for (let i = 0; i < signOQEData.length; i++) {
+        if (signOQEData[i].id.name.includes("AVAILABLE_POLY_DEPTH")) {
+          const number = signOQEData[i].id.name.slice(-1)
+          if(number !== "H"){
+            validatePolyDepth(signOQEData[i].value, number, bayDesignReqs, errorMessages)
+          }
+        }
+      }
+    }
 
 
     if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {

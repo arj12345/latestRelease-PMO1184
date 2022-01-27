@@ -21,7 +21,12 @@ import {
   BUTT_WELD,
   CREDS_ERS,
   CREDS_LOCAL,
-  SERVERDOMAIN
+  SERVERDOMAIN,
+  LEADF1,
+  LEADP1,
+  LEADL3,
+  LEADC4,
+  LEADF4
 } from "./Constants";
 import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
@@ -253,7 +258,7 @@ class App extends React.Component {
         if (this.state.processType && (allLEADTypes(this.state.processType) || poly(this.state.processType))) {
           this.getRelatedXREFS(this.state.xref)
         }
-        if (this.state.processType && allLEADTypes(this.state.processType)) {
+        if (this.state.processType && (this.state.processType === LEADF1 || this.state.processType === LEADP1 || this.state.processType === LEADL3 || this.state.processType === LEADC4 || this.state.processType === LEADF4)) {
           this.getLeadThickness()
         }
 

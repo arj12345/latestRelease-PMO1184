@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Friday-January-21-2022   
+--  File created - Friday-January-28-2022   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table KAFKA_CODES
@@ -103,9 +103,9 @@ Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVEN
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP VT INSP','S','Regular','LEADP1','LEADP1_PIP_VT_INSP_SIGN','LEADP1 PIP VT INSP Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP VT INSP','K','Regular','LEADP1','LEADP1_PIP_VT_INSP_KICK','LEADP1 PIP VT INSP Kicked','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP VT INSP','Z','Regular','LEADP1','LEADP1_PIP_VT_INSP_PARTIAL','LEADP1 PIP VT INSP Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP UT IV INSP','S','Regular','LEADP1','LEADP1_PIP_UT_IV_INSP_SIGN','LEADP1 PIP UT IV INSP Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP UT IV INSP','K','Regular','LEADP1','LEADP1_PIP_UT_IV_INSP_KICK','LEADP1 PIP UT IV INSP Kicked','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP UT IV INSP','Z','Regular','LEADP1','LEADP1_PIP_UT_IV_INSP_PARTIAL','LEADP1 PIP UT IV INSP Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP UT INSP','S','Regular','LEADP1','LEADP1_PIP_UT_INSP_SIGN','LEADP1 PIP UT INSP Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP UT INSP','K','Regular','LEADP1','LEADP1_PIP_UT_INSP_KICK','LEADP1 PIP UT INSP Kicked','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP UT INSP','Z','Regular','LEADP1','LEADP1_PIP_UT_INSP_PARTIAL','LEADP1 PIP UT INSP Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('SHT LAND RTI','S','Regular','LEADL3','LEADL3_SHT_LAND_RTI_SIGN','LEADL3 SHT Land RTI Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('SHT LAND RTI','K','Regular','LEADL3','LEADL3_SHT_LAND_RTI_KICK','LEADL3 SHT Land RTI Kicked','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('SHT LAND RTI','Z','Regular','LEADL3','LEADL3_SHT_LAND_RTI_PARTIAL','LEADL3 SHT Land RTI Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
@@ -160,6 +160,9 @@ Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVEN
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('QA NQC REVIEW','S','Regular','LEADB4','LEADB4_QA NQC REVIEW_SIGN','LEADB4 QA NQC Review Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('QA NQC REVIEW','K','Regular','LEADB4','LEADB4_QA NQC REVIEW_PARTIAL','LEADB4 QA NQC Review Kicked','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('QA NQC REVIEW','Z','Regular','LEADB4','LEADB4_QA NQC REVIEW_KICK','LEADB4 QA NQC Review Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP IV INSP','S','Regular','LEADP1','LEADP1_PIP_IV_INSP_SIGN','LEADP1 PIP IV INSP Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP IV INSP','Z','Regular','LEADP1','LEADP1_PIP_IV_INSP_PARTIAL','LEADP1 PIP IV INSP Partial Signed','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
+Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PIP IV INSP','K','Regular','LEADP1','LEADP1_PIP_IV_INSP_KICK','LEADP1 PIP IV INSP Kicked','https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 --------------------------------------------------------
 --  DDL for Index KAFKA_CODES_PK
 --------------------------------------------------------

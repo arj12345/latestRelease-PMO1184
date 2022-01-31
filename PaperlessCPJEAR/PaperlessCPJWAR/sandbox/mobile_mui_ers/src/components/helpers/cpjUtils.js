@@ -53,7 +53,6 @@ export const convertRouting2ERS = (cpjRoutingLongName) => {
       nineCharacterRoutingName = `WELD I/F`;
       break;
     default:
-      nineCharacterRoutingName = `9_CHARMAX`;
       // console.log("Default, no matches so return value passed in.")
       break;
   }
@@ -87,7 +86,6 @@ export const convertRoutingNameToDesktop = (routingName, processType) => {
           nineCharacterRoutingName = `WELD I/F`;
           break;
         default:
-          nineCharacterRoutingName = `9_CHARMAX`;
           // console.log("Default, no matches so return value passed in.")
           break;
       }

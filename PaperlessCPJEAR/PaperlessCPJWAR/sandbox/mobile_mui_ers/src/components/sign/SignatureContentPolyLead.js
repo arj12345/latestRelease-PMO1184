@@ -1330,7 +1330,7 @@ export default function SignatureContentPolyLead({
               specialCondition = oqe.condition;
             }
           }
-          else if (oqe.routingType === "PLY LAYER" && oqe.oqe === "LAST_LAYER") {
+          else if (oqe.routingType === "PLY LAYER" && oqe.oqe === "LAST_LAYER" && !(signatureType === "Partial")) {
             if (value === "YES") {
               specialCondition = "FINAL_LAYER=YES";
             }

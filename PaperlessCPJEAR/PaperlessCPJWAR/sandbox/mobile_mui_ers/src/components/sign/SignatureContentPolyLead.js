@@ -34,6 +34,7 @@ import getNumberOfLeadLayers from "./GetNumberOfLeadLayers"
 import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatusLevel"
 import validatePolyDepth from "./polySignValidations/ValidatePolyDepth";
 import validateLayerMaxThickness from "./polySignValidations/ValidateLayerMaxThickness";
+import validateNumberOfWasherLayers from "./polySignValidations/ValidateNumberOfWasherLayers";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -1396,24 +1397,39 @@ export default function SignatureContentPolyLead({
         }
       }
     } else if (cpjRequiredOQEs[0].routingType === "PLY LAYER") {
-      debugger
       let thickness1 = 0
       let thickness2 = 0
       let thickness3 = 0
+      let washerLayer = false
+      let finalLayer = false
       for (let i = 0; i < signOQEData.length; i++) {
         switch (signOQEData[i].id.name) {
           case "LAYER_THICKNESS1":
-          thickness1 = convertStringToNumber(signOQEData[i].value)
-          break
+            thickness1 = convertStringToNumber(signOQEData[i].value)
+            break
           case "LAYER_THICKNESS2":
-          thickness2 = convertStringToNumber(signOQEData[i].value)
-          break
+            thickness2 = convertStringToNumber(signOQEData[i].value)
+            break
           case "LAYER_THICKNESS3":
-          thickness3 = convertStringToNumber(signOQEData[i].value)
-          break
+            thickness3 = convertStringToNumber(signOQEData[i].value)
+            break
+          case "WASHER_LAYER":
+            if (signOQEData[i].value === "YES") {
+              washerLayer = true
+            }
+            break
+          case "LAST_LAYER":
+            if (signOQEData[i].value === "YES") {
+              finalLayer = true
+            }
+            break
         }
       }
-      validateLayerMaxThickness(thicknessSummaryData.overallTotal,thickness1,thickness2,thickness3, bayDesignReqs, errorMessages)
+      validateLayerMaxThickness(thicknessSummaryData.overallTotal, thickness1, thickness2, thickness3, bayDesignReqs, errorMessages)
+      if (finalLayer) {
+        debugger
+        validateNumberOfWasherLayers(thicknessSummaryData.layers, washerLayer, bayDesignReqs, errorMessages)
+      }
     } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
       validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
 

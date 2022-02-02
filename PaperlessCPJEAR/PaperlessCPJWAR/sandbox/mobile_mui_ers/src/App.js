@@ -303,7 +303,7 @@ class App extends React.Component {
 
     if (this.state.userInfoResponse == undefined) {
       axios
-        .get(userInformation)
+        .get(userInformation, CREDS_ERS)
         .then(response => {
           console.log(response);
           this.setState({ firstName: response.data.givenname });

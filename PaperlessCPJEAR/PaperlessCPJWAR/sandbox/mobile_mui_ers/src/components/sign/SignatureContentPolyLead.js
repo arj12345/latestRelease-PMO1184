@@ -137,7 +137,7 @@ export default function SignatureContentPolyLead({
   userInfo,
   ebGatherAllData,
   ersRoutings,
-  cpjSignatures,
+  signatures,
   xref,
   xrefSequence,
   processType,
@@ -198,19 +198,31 @@ export default function SignatureContentPolyLead({
   const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
   const disabledFields = React.useRef([]);
 
-  const [numberOfLayers, setNumberOfLayers] = React.useState(2) //Number of LEAD Layers coming from service that gets layer counts from user entered OQE.
+  const [numberOfLayers, setNumberOfLayers] = React.useState() //Number of LEAD Layers coming from service that gets layer counts from user entered OQE.
 
 
   const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
   const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
 
   const hiddenOQEIndex = React.useRef(100);
+  
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     getRequiredOQEs();
     if (correctiveSign === true) {
       getAllPendingPrevs();
     }
+  }, []);
+
+  // React.useEffect(() => {
+  //   const layersCount = getNumberOfLeadLayers(relatedXREFS, signatures, processType, errorMessages)
+  //   if (layersCount >= 0) {
+  //     setNumberOfLayers(layersCount);
+  //   }
+  // }, [numberOfLayers]);
+
+  React.useEffect(() => {
+    signatureType !== "Kick" ? setNumberOfLayers(getNumberOfLeadLayers(relatedXREFS, signatures, processType, errorMessages)) : setNumberOfLayers(0);
   }, []);
 
   React.useEffect(() => {
@@ -354,7 +366,7 @@ export default function SignatureContentPolyLead({
 
 
     //Filter out based on the current routing and if it is a Pending.
-    const allPendingPrevs = cpjSignatures.filter(
+    const allPendingPrevs = signatures.filter(
       signature => ((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K") && signature.signature.changeNumber > pendingSignChangeNumber
     );
 
@@ -1427,7 +1439,7 @@ export default function SignatureContentPolyLead({
       }
       validateLayerMaxThickness(thicknessSummaryData.overallTotal, thickness1, thickness2, thickness3, bayDesignReqs, errorMessages)
       if (finalLayer) {
-        debugger
+        // debugger
         validateNumberOfWasherLayers(thicknessSummaryData.layers, washerLayer, bayDesignReqs, errorMessages)
       }
     } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
@@ -1509,7 +1521,7 @@ export default function SignatureContentPolyLead({
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
-      cpjSignatures,
+      signatures,
       dxcNextJob,
       dxcCPJStatus,
       foremanCode,
@@ -1636,7 +1648,7 @@ export default function SignatureContentPolyLead({
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
-      cpjSignatures,
+      signatures,
       dxcNextJob,
       dxcCPJStatus,
       foremanCode,

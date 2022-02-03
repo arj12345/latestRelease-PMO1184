@@ -63,6 +63,7 @@ public class RootService {
     public static final String VALIDATE_MULTIPLE_SIGNERS="/validateMultipleSigners/{xref}/{sequence}/{processType}/{routingType}/{badge}";
     public static final String GET_NUMBER_OF_LEAD_LAYERS="/getNumberOfLeadLayers/{xref}/{sequence}";
 	public static final String GET_LEAD_THICKNESS="/getLeadThickness/{xref}/{sequence}/{processType}";
+	public static final String GET_POLY_FIRST_LAYER_TYPE="/getPolyFirstLayerType/{xref}/{sequence}";
 
 
 
@@ -396,6 +397,13 @@ public class RootService {
 	@Produces("application/json")
 	public Response getLeadThickness(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
 		return resource.getLeadThickness(xref, sequence, processType);
+	}
+	@GET
+	@Path(GET_POLY_FIRST_LAYER_TYPE)
+	@Produces("application/json")
+	public Response getPolyFirstLayerType(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
+		
+		return resource.getPolyFirstLayerType(xref, sequence);
 	}
 }
 

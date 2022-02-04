@@ -22,7 +22,7 @@ public abstract class Transaction {
 	protected Gson gson = Chason.getGson();
 	protected String callingUser;
 
-	private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
+//	private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
 	
 	public Transaction(EntityManager em, SessionContext sc){
 		this.em = em;

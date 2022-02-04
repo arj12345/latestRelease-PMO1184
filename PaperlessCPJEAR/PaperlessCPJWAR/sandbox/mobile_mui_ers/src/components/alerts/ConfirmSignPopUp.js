@@ -12,6 +12,8 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { WARNING } from "./notifier"
 import { P2, POLY, LEAD, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6 } from "../../Constants"
+import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
+
 
 //for P1, NAV, MECH, POLY, and LEAD
 function getCertificationSignatureStatement(username) {
@@ -35,26 +37,29 @@ function getConfirmUserMessage(username) {
 function getProcessConfirmationMessage(processType, username) {
     let message = ""
 
-    if(polyOrLead(processType)){
+    if (polyOrLead(processType)) {
         message = getCertificationSignatureStatement(username)
     }
-    else{
+    else {
         message = getConfirmUserMessage(username)
     }
-    
+
     return message
 }
 
-export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton, multipleBadgeCondition }) {
-
+export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton, multipleBadgeCondition, createSignoffPayload, oqeListPL }) {
+    debugger
     const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
 
     const handleYes = () => {
-        if(multipleBadgeCondition){
+        if (multipleBadgeCondition) {
             joint.executeSignValidated(multipleBadgeCondition)
         }
-        else{
+        else if (processType !== "Structural") {
             joint.executeSignValidated()
+        }
+        else {
+            createSignoffPayload(oqeListPL)
         }
 
         setOpenConfirmSign(false)

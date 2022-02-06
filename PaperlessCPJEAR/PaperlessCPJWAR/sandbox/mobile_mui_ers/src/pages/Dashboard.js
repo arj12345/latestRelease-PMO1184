@@ -95,7 +95,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
       const rx = new RelatedXREFs(propsData)
       listOfUnSats = rx.getRelatedXREFsUNSAT();
     }
-    debugger
+    
     if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT) {
       notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
     }

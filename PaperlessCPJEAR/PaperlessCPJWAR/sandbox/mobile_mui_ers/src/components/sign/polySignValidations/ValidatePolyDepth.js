@@ -1,7 +1,7 @@
 import convertStringToNumber from "../../helpers/ConvertStringToNumber"
 
 export default function validatePolyDepth(depth, number, bayData, errorMessages) {
-    debugger
+    // debugger
     if (bayData && bayData !== undefined && bayData !== null && bayData.polyInstallReq && bayData.polyInstallReq.minNeutronShieldThickness1) {
         const depthnumber = convertStringToNumber(depth)
         if (depthnumber && depthnumber !== 0) {

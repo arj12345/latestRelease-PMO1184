@@ -4,6 +4,9 @@ export default function convertStringToNumber(inputString) {
         console.log("Number can not contain letters.")
         return undefined
     }
+    if (inputString.trim() === "") {
+        return 0
+    }
 
     if (inputString) {
         const trimedString = inputString.trim()

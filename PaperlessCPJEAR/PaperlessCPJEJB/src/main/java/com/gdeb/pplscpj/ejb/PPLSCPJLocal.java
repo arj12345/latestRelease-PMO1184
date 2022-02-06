@@ -93,4 +93,6 @@ public interface PPLSCPJLocal {
 	Response getNumberOfLeadLayers(String xref, String sequence);
 
 	Response getLeadThickness(String xref, String sequence, String processType);
+	
+	Response getPolyFirstLayerType(String xref, String sequence);
 }

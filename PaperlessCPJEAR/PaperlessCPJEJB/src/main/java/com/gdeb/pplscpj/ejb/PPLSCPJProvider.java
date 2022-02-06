@@ -19,7 +19,51 @@ import javax.ws.rs.core.Response;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
-import com.gdeb.pplscpj.backend.transaction.*;
+import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
+import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
+import com.gdeb.pplscpj.backend.transaction.CheckForSuperUserTransaction;
+import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
+import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
+import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
+import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
+import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
+import com.gdeb.pplscpj.backend.transaction.GetAllStopLightStatus;
+import com.gdeb.pplscpj.backend.transaction.GetAllSummaryThicknessTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetCurrentLayerTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetLeadThicknessTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetNextStateWithConditionCheckTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetNumberOfLeadLayersTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetOverallSeqDataForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetPendingSignsTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetPolyFirstLayerTypeTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetPreviousSequenceStatusTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
+import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
+import com.gdeb.pplscpj.backend.transaction.GetSignaturesForAdminUpdateReworkTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetStopLightStatus;
+import com.gdeb.pplscpj.backend.transaction.GetSummaryThicknessTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
+import com.gdeb.pplscpj.backend.transaction.InitializeCPJ;
+import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
+import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction;
+import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
+import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransaction;
+import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransactionMethod2;
+import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
+import com.gdeb.pplscpj.backend.transaction.PostKafkaEventCode;
+import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
+import com.gdeb.pplscpj.backend.transaction.Transaction;
+import com.gdeb.pplscpj.backend.transaction.ValidateMultipleSignersTransaction;
+import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
 import com.gdeb.pplscpj.util.UserAuthException;
 
 
@@ -34,7 +78,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	private static final String GENERIC_FAILURE = "Unable to process your request.";
 	private static final String GENERIC_UNAUTH = "You are not authorized to use this function.";
 
-	private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
+//	private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
 	
 	@Resource(authenticationType=AuthenticationType.CONTAINER)
 	private SessionContext sc;
@@ -76,7 +120,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getSignatures(String xref) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
 		
 		GetSignaturesForXrefTransaction transaction = new GetSignaturesForXrefTransaction(em,sc, xref);
 		
@@ -85,7 +129,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getSignatures(String xref, String sequence) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
 		
 		GetSignaturesForXrefAndSeqTransaction transaction = new GetSignaturesForXrefAndSeqTransaction(em,sc, xref, sequence);
 		
@@ -94,7 +138,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getPendingSignatures(String xref, String sequence) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getPendingSigns");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getPendingSigns");
 		
 		GetPendingSignsTransaction transaction = new GetPendingSignsTransaction(em,sc, xref, sequence);
 		
@@ -103,7 +147,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getCommentsForXref(String xref) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getCommentsForXref");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getCommentsForXref");
 		
 		GetCommentsForXrefTransaction transaction = new GetCommentsForXrefTransaction(em,sc, xref);
 		
@@ -112,7 +156,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getOverallDataForXref(String xref) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getOverallDataForXref");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getOverallDataForXref");
 		
 		GetOverallDataForXrefTransaction transaction = new GetOverallDataForXrefTransaction(em,sc, xref);
 		
@@ -121,7 +165,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response gatherAllData(String xref, String sequence, String processType) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling gatherAllData");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling gatherAllData");
 		
 		GatherAllDataTransaction transaction = new GatherAllDataTransaction(em,sc, xref, sequence, processType);
 		
@@ -130,7 +174,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getOqe(String processType, String routing) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getOqe");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getOqe");
 		
 		GetOqeTransaction transaction = new GetOqeTransaction(em,sc, processType, routing);
 		
@@ -140,7 +184,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getRoutings() {
 
-			logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutings");
+			System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutings");
 			
 			GetRoutingsTransactions  transaction = new GetRoutingsTransactions(em,sc);
 			
@@ -150,7 +194,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getRoutingsSummary(String xref) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
 		
 		GetAllRoutingsSummaryTransactions transaction = new GetAllRoutingsSummaryTransactions(em,sc, xref, RoutingSummaryQueryTypes.ALL_ROUTINGS_SUMMARY_QUERY);
 		
@@ -159,7 +203,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getRoutingsSummary(String xref, String sequence) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
 		
 		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.ROUTINGS_SUMMARY_QUERY);
 		
@@ -168,7 +212,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getCurrentRouting(String xref, String sequence) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
 		
 		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.CURRENT_ROUTING_QUERY);
 		
@@ -208,7 +252,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response executeSign(byte[] body) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling executeSign");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling executeSign");
 		
 		ExecuteSignTransaction transaction = new ExecuteSignTransaction(em,sc, body);
 		
@@ -393,6 +437,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 	
+	@Override
+	public Response getPolyFirstLayerType(String xref, String sequence) {
+		
+		GetPolyFirstLayerTypeTransaction transaction = new GetPolyFirstLayerTypeTransaction(em,sc,xref, sequence);
+
+		return executeTransaction(transaction);
+	}
+
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());
@@ -421,7 +473,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 			PrintWriter pw = new PrintWriter(sw);
 			e.printStackTrace(pw);
 			String sStackTrace = sw.toString(); // stack trace as a string
-			logger.error(sStackTrace);
+			System.out.println(sStackTrace);
 			return Response.status(500).entity(getGenericFailure()).build();
 		}
 	}
@@ -441,7 +493,5 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	private String getUnauth() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_UNAUTH).generateJson());
 	}
-
-	
 
 }

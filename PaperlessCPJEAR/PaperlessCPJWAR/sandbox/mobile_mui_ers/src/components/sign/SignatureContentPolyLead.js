@@ -33,6 +33,8 @@ import ConfirmBadgePopUp from '../alerts/ConfirmBadgePopup'
 import getNumberOfLeadLayers from "./GetNumberOfLeadLayers"
 import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatusLevel"
 import validatePolyDepth from "./polySignValidations/ValidatePolyDepth";
+import validateLayerMaxThickness from "./polySignValidations/ValidateLayerMaxThickness";
+import validateNumberOfWasherLayers from "./polySignValidations/ValidateNumberOfWasherLayers";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -183,6 +185,7 @@ export default function SignatureContentPolyLead({
   const [listOfBadges, setListOfBadges] = React.useState([])
   const [multipleBadgeCondition, setMultipleBadgeCondition] = React.useState("")
 
+  //const hideOQEsList = React.useRef([]);
   const [hideOQEsList, setHideOQEsList] = React.useState([]);
 
   const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([]);
@@ -203,6 +206,8 @@ export default function SignatureContentPolyLead({
   const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
 
   const hiddenOQEIndex = React.useRef(100);
+
+  console.log(hideOQEsList)
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     getRequiredOQEs();
@@ -226,6 +231,32 @@ export default function SignatureContentPolyLead({
     }
   }, [parentOQEsValues]);
 
+  const determineOqesToHideFromType = () => {
+    const wsURL = `${MOBILE_ERS_BASE}/getPolyFirstLayerType/${xref}/${xrefSequence}`;
+
+    axios
+      .get(wsURL, CREDS_LOCAL)
+      .then(response => {
+        const res = response.data.data;
+
+        console.log("RES FROM LAYER SERVICEE")
+        console.log(res)
+
+        if(res === "HDPE" || res === "V"){
+          // hideOQEsList.current.push("RIGID_BOARD_INSTALLED")
+          // hideOQEsList.current.push("PANEL_SURVEILLANCE_PERFORMED")
+          setHideOQEsList(["RIGID_BOARD_INSTALLED","PANEL_SURVEILLANCE_PERFORMED"])
+        }
+        else if(res === "BEAD"){
+          // hideOQEsList.current.push("BACKING_BAR_INSTALLED")
+          // hideOQEsList.current.push("LAST_LAYER_CHAMFERED")
+          setHideOQEsList(["BACKING_BAR_INSTALLED","LAST_LAYER_CHAMFERED"])
+        }
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+  }
 
   const getOQEsWithAdditionalReqs = (oqes) => {
 
@@ -419,6 +450,11 @@ export default function SignatureContentPolyLead({
         getOQEs(res[0].processType, res[0].currentRouting);
 
         setCurrentRouting(res[0].currentRouting);
+
+        console.log("Current routing " + res[0].currentRouting)
+        if(res[0].currentRouting === "NQCI"){
+          determineOqesToHideFromType()
+        }
       })
       .catch(function (error) {
         console.log(error);
@@ -1330,7 +1366,7 @@ export default function SignatureContentPolyLead({
               specialCondition = oqe.condition;
             }
           }
-          else if (oqe.routingType === "PLY LAYER" && oqe.oqe === "LAST_LAYER") {
+          else if (oqe.routingType === "PLY LAYER" && oqe.oqe === "LAST_LAYER" && !(signatureType === "Partial")) {
             if (value === "YES") {
               specialCondition = "FINAL_LAYER=YES";
             }
@@ -1384,28 +1420,58 @@ export default function SignatureContentPolyLead({
 
     //Create the collection joint/layer signature oqes records if neeeded
     createCollectionParentRecords(oqeCollections);
+
     if (cpjRequiredOQEs[0].routingType === "PLY PRE") {
       for (let i = 0; i < signOQEData.length; i++) {
         if (signOQEData[i].id.name.includes("AVAILABLE_POLY_DEPTH")) {
           const number = signOQEData[i].id.name.slice(-1)
-          if(number !== "H"){
+          if (number !== "H") {
             validatePolyDepth(signOQEData[i].value, number, bayDesignReqs, errorMessages)
           }
         }
       }
-    }
-
-
-    if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
+    } else if (cpjRequiredOQEs[0].routingType === "PLY LAYER") {
+      let thickness1 = 0
+      let thickness2 = 0
+      let thickness3 = 0
+      let washerLayer = false
+      let finalLayer = false
+      for (let i = 0; i < signOQEData.length; i++) {
+        switch (signOQEData[i].id.name) {
+          case "LAYER_THICKNESS1":
+            thickness1 = convertStringToNumber(signOQEData[i].value)
+            break
+          case "LAYER_THICKNESS2":
+            thickness2 = convertStringToNumber(signOQEData[i].value)
+            break
+          case "LAYER_THICKNESS3":
+            thickness3 = convertStringToNumber(signOQEData[i].value)
+            break
+          case "WASHER_LAYER":
+            if (signOQEData[i].value === "YES") {
+              washerLayer = true
+            }
+            break
+          case "LAST_LAYER":
+            if (signOQEData[i].value === "YES") {
+              finalLayer = true
+            }
+            break
+        }
+      }
+      validateLayerMaxThickness(thicknessSummaryData.overallTotal, thickness1, thickness2, thickness3, bayDesignReqs, errorMessages)
+      if (finalLayer) {
+        // debugger
+        validateNumberOfWasherLayers(thicknessSummaryData.layers, washerLayer, bayDesignReqs, errorMessages)
+      }
+    } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
       validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
 
       thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, signOQEData)
       thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, signOQEData)
       thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.PPCTotal, "PPCTotal", thicknessIndex, signOQEData)
       thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, signOQEData)
-    }
-
-    if (cpjRequiredOQEs[0].routingType === "SHEET FAB VT INSP" || cpjRequiredOQEs[0].routingType === "PIP VT INSP" || cpjRequiredOQEs[0].routingType === "SHT LAND VT INSP" || cpjRequiredOQEs[0].routingType === "CAULK J/S RTI" || cpjRequiredOQEs[0].routingType === "CAULK J/S VT INSP") {
+    } else if (cpjRequiredOQEs[0].routingType === "SHEET FAB VT INSP" || cpjRequiredOQEs[0].routingType === "PIP VT INSP" || cpjRequiredOQEs[0].routingType === "SHT LAND VT INSP" || cpjRequiredOQEs[0].routingType === "CAULK J/S RTI" || cpjRequiredOQEs[0].routingType === "CAULK J/S VT INSP") {
 
       let totalThickness = 0
       let totalFound = false

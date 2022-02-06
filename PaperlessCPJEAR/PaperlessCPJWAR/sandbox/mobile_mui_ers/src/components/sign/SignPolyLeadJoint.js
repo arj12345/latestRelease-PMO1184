@@ -1,11 +1,11 @@
 import axios from "axios";
-import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE, POLY_FINAL_ERS_ROUTING } from "../../Constants";
+import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE, POLY_FINAL_ERS_ROUTING, POLY_LAYER } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
 import { allLEADTypes, poly } from "../helpers/processTypeCheck";
 import PolyFinalSignoff from "./finalSignOffERS/POLY/PolyFinalSignoff";
-import { allowFinalPOLYSignoff, signProgressionCheck } from "./polySignValidations/basicErrorChecks";
+import { allowFinalPOLYSignoff, signProgressionCheck, plyLayerKindTypeCheck } from "./polySignValidations/basicErrorChecks";
 
 
 const displaySuccessfulResults = response => {
@@ -46,7 +46,7 @@ const getSpecialConditions = (cpjSignatures, signatureType, stopLightStatus, rou
   const polyLayerI = parseInt(subRoute);
 
   if (signatureType === "Sign" || signatureType === "SAT") {
-    if (routingType === "PLY LAYER") {
+    if (routingType === POLY_LAYER) {
       if (stopLightStatus === "RED") {
         derivedCondition = "RED";
       }
@@ -65,7 +65,7 @@ const getSpecialConditions = (cpjSignatures, signatureType, stopLightStatus, rou
       //Given all the signatures filter out the Install Layer that matches this supervisor check layer.  
 
       const matchingPolyLayerSignature = cpjSignatures.filter(
-        s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === "PLY LAYER" && s.signature.subRoute == polyLayerI)
+        s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === POLY_LAYER && s.signature.subRoute == polyLayerI)
       );
       let lastLayerOQE = matchingPolyLayerSignature[0] ? matchingPolyLayerSignature[0].oqes.find(oqe => oqe.id.name.trim() === "LAST_LAYER") : "";
       console.log("Last Layer " + lastLayerOQE ? lastLayerOQE.value : "")
@@ -255,6 +255,12 @@ export default class SignPolyLeadJoint {
 
       //Final POLY Signoff check.  Make sure that exactly one ERS routing exists and it is the correct Operation name
       allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings, this.errorMessages, this.setSuperuserStop)
+    }
+
+    if (this.action === "S" || this.action === "Z") {  //Only execute these checks on Signs and Partials
+      if (this.routingType === POLY_LAYER) {
+        plyLayerKindTypeCheck(this.signOQEData, this.errorMessages)
+      }
     }
 
     if (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI") {

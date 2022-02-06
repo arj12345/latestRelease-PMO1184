@@ -1461,7 +1461,7 @@ export default function SignatureContentPolyLead({
       }
       validateLayerMaxThickness(thicknessSummaryData.overallTotal, thickness1, thickness2, thickness3, bayDesignReqs, errorMessages)
       if (finalLayer) {
-        debugger
+        // debugger
         validateNumberOfWasherLayers(thicknessSummaryData.layers, washerLayer, bayDesignReqs, errorMessages)
       }
     } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {

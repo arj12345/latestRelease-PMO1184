@@ -2,7 +2,7 @@ import convertStringToNumber from "../../helpers/ConvertStringToNumber"
 
 export default function validateNumberOfWasherLayers(layers, washerLayer, bayData, errorMessages) {
     if (bayData && bayData !== undefined && bayData !== null && bayData.polyInstallReq && bayData.polyInstallReq.washerLayers1) {
-        debugger
+        // debugger
         let numberOfWasherLayers = 0
         for (let i = 0; i < layers.length; i++) {
             if (layers[i].washer === "YES") {

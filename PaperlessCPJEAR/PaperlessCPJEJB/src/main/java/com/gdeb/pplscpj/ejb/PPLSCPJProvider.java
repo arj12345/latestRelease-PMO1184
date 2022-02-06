@@ -78,7 +78,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	private static final String GENERIC_FAILURE = "Unable to process your request.";
 	private static final String GENERIC_UNAUTH = "You are not authorized to use this function.";
 
-	private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
+//	private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
 	
 	@Resource(authenticationType=AuthenticationType.CONTAINER)
 	private SessionContext sc;
@@ -120,7 +120,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getSignatures(String xref) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
 		
 		GetSignaturesForXrefTransaction transaction = new GetSignaturesForXrefTransaction(em,sc, xref);
 		
@@ -129,7 +129,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getSignatures(String xref, String sequence) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
 		
 		GetSignaturesForXrefAndSeqTransaction transaction = new GetSignaturesForXrefAndSeqTransaction(em,sc, xref, sequence);
 		
@@ -138,7 +138,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getPendingSignatures(String xref, String sequence) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getPendingSigns");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getPendingSigns");
 		
 		GetPendingSignsTransaction transaction = new GetPendingSignsTransaction(em,sc, xref, sequence);
 		
@@ -147,7 +147,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getCommentsForXref(String xref) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getCommentsForXref");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getCommentsForXref");
 		
 		GetCommentsForXrefTransaction transaction = new GetCommentsForXrefTransaction(em,sc, xref);
 		
@@ -156,7 +156,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getOverallDataForXref(String xref) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getOverallDataForXref");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getOverallDataForXref");
 		
 		GetOverallDataForXrefTransaction transaction = new GetOverallDataForXrefTransaction(em,sc, xref);
 		
@@ -165,7 +165,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response gatherAllData(String xref, String sequence, String processType) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling gatherAllData");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling gatherAllData");
 		
 		GatherAllDataTransaction transaction = new GatherAllDataTransaction(em,sc, xref, sequence, processType);
 		
@@ -174,7 +174,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getOqe(String processType, String routing) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getOqe");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getOqe");
 		
 		GetOqeTransaction transaction = new GetOqeTransaction(em,sc, processType, routing);
 		
@@ -184,7 +184,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getRoutings() {
 
-			logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutings");
+			System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutings");
 			
 			GetRoutingsTransactions  transaction = new GetRoutingsTransactions(em,sc);
 			
@@ -194,7 +194,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getRoutingsSummary(String xref) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
 		
 		GetAllRoutingsSummaryTransactions transaction = new GetAllRoutingsSummaryTransactions(em,sc, xref, RoutingSummaryQueryTypes.ALL_ROUTINGS_SUMMARY_QUERY);
 		
@@ -203,7 +203,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getRoutingsSummary(String xref, String sequence) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
 		
 		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.ROUTINGS_SUMMARY_QUERY);
 		
@@ -212,7 +212,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getCurrentRouting(String xref, String sequence) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
 		
 		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.CURRENT_ROUTING_QUERY);
 		
@@ -252,7 +252,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response executeSign(byte[] body) {
-		logger.info("User [" + sc.getCallerPrincipal().getName() + "] calling executeSign");
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling executeSign");
 		
 		ExecuteSignTransaction transaction = new ExecuteSignTransaction(em,sc, body);
 		
@@ -473,7 +473,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 			PrintWriter pw = new PrintWriter(sw);
 			e.printStackTrace(pw);
 			String sStackTrace = sw.toString(); // stack trace as a string
-			logger.error(sStackTrace);
+			System.out.println(sStackTrace);
 			return Response.status(500).entity(getGenericFailure()).build();
 		}
 	}

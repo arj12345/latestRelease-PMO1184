@@ -137,7 +137,7 @@ export default function SignatureContentPolyLead({
   userInfo,
   ebGatherAllData,
   ersRoutings,
-  cpjSignatures,
+  signatures,
   xref,
   xrefSequence,
   processType,
@@ -199,7 +199,7 @@ export default function SignatureContentPolyLead({
   const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
   const disabledFields = React.useRef([]);
 
-  const [numberOfLayers, setNumberOfLayers] = React.useState(2) //Number of LEAD Layers coming from service that gets layer counts from user entered OQE.
+  const [numberOfLayers, setNumberOfLayers] = React.useState(0) //Number of LEAD Layers coming from service that gets layer counts from user entered OQE.
 
 
   const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
@@ -214,6 +214,10 @@ export default function SignatureContentPolyLead({
     if (correctiveSign === true) {
       getAllPendingPrevs();
     }
+  }, []);
+
+  React.useEffect(() => {
+    signatureType !== "Kick" ? setNumberOfLayers(getNumberOfLeadLayers(relatedXREFS, signatures, processType, errorMessages)) : setNumberOfLayers(0);
   }, []);
 
   React.useEffect(() => {
@@ -383,7 +387,7 @@ export default function SignatureContentPolyLead({
 
 
     //Filter out based on the current routing and if it is a Pending.
-    const allPendingPrevs = cpjSignatures.filter(
+    const allPendingPrevs = signatures.filter(
       signature => ((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K") && signature.signature.changeNumber > pendingSignChangeNumber
     );
 
@@ -1193,8 +1197,8 @@ export default function SignatureContentPolyLead({
     const oqeMembers = JSON.stringify(collectionData.oqeMembers);
     const collectionName = collectionData.name;
 
-    collectionData.members && collectionData.members.map((joint, jointIndex) => {
-      const countCollection = jointIndex + 1;
+    collectionData.members && collectionData.members.map((member, memberIndex) => {
+      const collectionCount = memberIndex + 1;
 
       console.log(groupOQECollections);
 
@@ -1202,17 +1206,18 @@ export default function SignatureContentPolyLead({
       const oqeCollectionRecord = {
         id: {
           signatureId: 0,
-          counter1: countCollection,
+          counter1: collectionCount,
           counter2: 0,
           xrefSeq: xrefSequence,
           xrefId: xref,
         },
-        // collectionName: joint+"-"+collectionName,
+        // collectionName: member+"-"+collectionName,
         collectionName: collectionName,
-        displayName: joint,
-        name: joint,
-        value: oqeMembers
+        displayName: member,
+        name: "ID " + collectionCount,
+        value: member
       };
+
 
       oqeCollections.push(oqeCollectionRecord)
 
@@ -1249,8 +1254,8 @@ export default function SignatureContentPolyLead({
         const collectionData = groupOQECollections.current;
 
         // for (let collectionCount = 1; collectionCount <= collectionsGenerated.current; collectionCount++) {
-        collectionData.members && collectionData.members.map((joint, jointIndex) => {
-          const countCollection = jointIndex + 1;
+        collectionData.members && collectionData.members.map((member, memberIndex) => {
+          const countCollection = memberIndex + 1;
           name = oqe.oqe + "_" + countCollection;
 
 
@@ -1304,7 +1309,7 @@ export default function SignatureContentPolyLead({
                 xrefSeq: xrefSequence,
                 xrefId: xref,
               },
-              collectionName: childsParent + "=)" + joint,
+              collectionName: childsParent + "=)" + member,
               displayName: oqe.oqeDisplayname,
               name: name,
               value: value
@@ -1543,7 +1548,7 @@ export default function SignatureContentPolyLead({
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
-      cpjSignatures,
+      signatures,
       dxcNextJob,
       dxcCPJStatus,
       foremanCode,
@@ -1670,7 +1675,7 @@ export default function SignatureContentPolyLead({
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
-      cpjSignatures,
+      signatures,
       dxcNextJob,
       dxcCPJStatus,
       foremanCode,

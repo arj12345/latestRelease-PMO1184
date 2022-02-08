@@ -100,8 +100,8 @@ export default function SignDropDownInput({
   //   setFieldValue(defaultValue)
   // }
 
-  console.log(id)
-  console.log(fieldValue)
+  // console.log(id)
+  // console.log(fieldValue)
   //console.log(defaultValue)
 
   React.useEffect(() => {

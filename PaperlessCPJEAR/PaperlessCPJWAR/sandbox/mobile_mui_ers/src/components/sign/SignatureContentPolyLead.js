@@ -137,7 +137,7 @@ export default function SignatureContentPolyLead({
   userInfo,
   ebGatherAllData,
   ersRoutings,
-  signatures,
+  cpjSignatures,
   xref,
   xrefSequence,
   processType,
@@ -185,6 +185,7 @@ export default function SignatureContentPolyLead({
   const [listOfBadges, setListOfBadges] = React.useState([])
   const [multipleBadgeCondition, setMultipleBadgeCondition] = React.useState("")
 
+  //const hideOQEsList = React.useRef([]);
   const [hideOQEsList, setHideOQEsList] = React.useState([]);
 
   const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([]);
@@ -198,31 +199,21 @@ export default function SignatureContentPolyLead({
   const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
   const disabledFields = React.useRef([]);
 
-  const [numberOfLayers, setNumberOfLayers] = React.useState() //Number of LEAD Layers coming from service that gets layer counts from user entered OQE.
+  const [numberOfLayers, setNumberOfLayers] = React.useState(2) //Number of LEAD Layers coming from service that gets layer counts from user entered OQE.
 
 
   const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
   const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
 
   const hiddenOQEIndex = React.useRef(100);
-  
+
+  console.log(hideOQEsList)
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     getRequiredOQEs();
     if (correctiveSign === true) {
       getAllPendingPrevs();
     }
-  }, []);
-
-  // React.useEffect(() => {
-  //   const layersCount = getNumberOfLeadLayers(relatedXREFS, signatures, processType, errorMessages)
-  //   if (layersCount >= 0) {
-  //     setNumberOfLayers(layersCount);
-  //   }
-  // }, [numberOfLayers]);
-
-  React.useEffect(() => {
-    signatureType !== "Kick" ? setNumberOfLayers(getNumberOfLeadLayers(relatedXREFS, signatures, processType, errorMessages)) : setNumberOfLayers(0);
   }, []);
 
   React.useEffect(() => {
@@ -240,6 +231,32 @@ export default function SignatureContentPolyLead({
     }
   }, [parentOQEsValues]);
 
+  const determineOqesToHideFromType = () => {
+    const wsURL = `${MOBILE_ERS_BASE}/getPolyFirstLayerType/${xref}/${xrefSequence}`;
+
+    axios
+      .get(wsURL, CREDS_LOCAL)
+      .then(response => {
+        const res = response.data.data;
+
+        console.log("RES FROM LAYER SERVICEE")
+        console.log(res)
+
+        if(res === "HDPE" || res === "V"){
+          // hideOQEsList.current.push("RIGID_BOARD_INSTALLED")
+          // hideOQEsList.current.push("PANEL_SURVEILLANCE_PERFORMED")
+          setHideOQEsList(["RIGID_BOARD_INSTALLED","PANEL_SURVEILLANCE_PERFORMED"])
+        }
+        else if(res === "BEAD"){
+          // hideOQEsList.current.push("BACKING_BAR_INSTALLED")
+          // hideOQEsList.current.push("LAST_LAYER_CHAMFERED")
+          setHideOQEsList(["BACKING_BAR_INSTALLED","LAST_LAYER_CHAMFERED"])
+        }
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+  }
 
   const getOQEsWithAdditionalReqs = (oqes) => {
 
@@ -366,7 +383,7 @@ export default function SignatureContentPolyLead({
 
 
     //Filter out based on the current routing and if it is a Pending.
-    const allPendingPrevs = signatures.filter(
+    const allPendingPrevs = cpjSignatures.filter(
       signature => ((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K") && signature.signature.changeNumber > pendingSignChangeNumber
     );
 
@@ -433,6 +450,11 @@ export default function SignatureContentPolyLead({
         getOQEs(res[0].processType, res[0].currentRouting);
 
         setCurrentRouting(res[0].currentRouting);
+
+        console.log("Current routing " + res[0].currentRouting)
+        if(res[0].currentRouting === "NQCI"){
+          determineOqesToHideFromType()
+        }
       })
       .catch(function (error) {
         console.log(error);
@@ -1521,7 +1543,7 @@ export default function SignatureContentPolyLead({
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
-      signatures,
+      cpjSignatures,
       dxcNextJob,
       dxcCPJStatus,
       foremanCode,
@@ -1648,7 +1670,7 @@ export default function SignatureContentPolyLead({
       continueWithErrors,
       setContinueWithErrors,
       signDetails,
-      signatures,
+      cpjSignatures,
       dxcNextJob,
       dxcCPJStatus,
       foremanCode,

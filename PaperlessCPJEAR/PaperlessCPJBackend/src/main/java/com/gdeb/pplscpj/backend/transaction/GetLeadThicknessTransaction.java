@@ -41,7 +41,7 @@ public class GetLeadThicknessTransaction extends Transaction {
             }
 
             Query query = em.createQuery(
-                    "Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and a.kicked = null and a.signType != 'K' order by a.subRoute, a.changeNumber, a.dateTime");
+                    "Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and a.kicked = null and a.signType != 'K' and a.signType != 'Z' order by a.subRoute, a.changeNumber, a.dateTime");
 
             
             query.setParameter("arg1", xref);

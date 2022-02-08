@@ -42,11 +42,22 @@ export default function SignNumberField({
         }
     }, [defaultValues.size]);
 
+    const updateNumber = value => {
+        if (value.toString().includes(".")) {
+            const newValue = value.toString().split(".").map((el, i) => i ? el.split("").slice(0, 4).join("") : el).join(".")
+            setTextFieldValue(newValue)
+        }
+        else {
+            setTextFieldValue(value)
+        }
+    }
+
     const handleChange = event => {
 
         const { name, value } = event.target;
 
-        setTextFieldValue(value);
+        //setTextFieldValue(value);
+        updateNumber(value)
 
         if (parentOQEsWithJSON) {
             if (parentOQEsWithJSON.current.size > 0) {

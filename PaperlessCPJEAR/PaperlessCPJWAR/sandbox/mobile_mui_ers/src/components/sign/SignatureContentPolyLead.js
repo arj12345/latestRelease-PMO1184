@@ -192,7 +192,7 @@ export default function SignatureContentPolyLead({
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
-  const [ndtProcedureOther, setNDTProcedureOther] = React.useState(false)
+  const [otherRequiresComment, setOtherRequiresComment] = React.useState(false)
   const parentOQEsWithJSON = React.useRef(new Map());
   const [parentOQEsValues, setParentOQEsValues] = React.useState(new Map());
   const [defaultValues, setDefaultValues] = React.useState(new Map());
@@ -246,15 +246,15 @@ export default function SignatureContentPolyLead({
         console.log("RES FROM LAYER SERVICEE")
         console.log(res)
 
-        if(res === "HDPE" || res === "V"){
+        if (res === "HDPE" || res === "V") {
           // hideOQEsList.current.push("RIGID_BOARD_INSTALLED")
           // hideOQEsList.current.push("PANEL_SURVEILLANCE_PERFORMED")
-          setHideOQEsList(["RIGID_BOARD_INSTALLED","PANEL_SURVEILLANCE_PERFORMED"])
+          setHideOQEsList(["RIGID_BOARD_INSTALLED", "PANEL_SURVEILLANCE_PERFORMED"])
         }
-        else if(res === "BEAD"){
+        else if (res === "BEAD") {
           // hideOQEsList.current.push("BACKING_BAR_INSTALLED")
           // hideOQEsList.current.push("LAST_LAYER_CHAMFERED")
-          setHideOQEsList(["BACKING_BAR_INSTALLED","LAST_LAYER_CHAMFERED"])
+          setHideOQEsList(["BACKING_BAR_INSTALLED", "LAST_LAYER_CHAMFERED"])
         }
       })
       .catch(function (error) {
@@ -456,7 +456,7 @@ export default function SignatureContentPolyLead({
         setCurrentRouting(res[0].currentRouting);
 
         console.log("Current routing " + res[0].currentRouting)
-        if(res[0].currentRouting === "NQCI"){
+        if (res[0].currentRouting === "NQCI") {
           determineOqesToHideFromType()
         }
       })
@@ -695,7 +695,7 @@ export default function SignatureContentPolyLead({
       label = "Comment"
     }
 
-    if (!ndtProcedureOther) {
+    if (!otherRequiresComment) {
       return (
         <TextField
           InputLabelProps={{
@@ -734,7 +734,7 @@ export default function SignatureContentPolyLead({
           inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
           margin="dense"
           id={"Comment"}
-          label={"NDT Procedure OTHER requires a comment."}
+          label={"Dropdown Input OTHER requires comment."}
           defaultValue={""}
           fullWidth
           variant="outlined"
@@ -1118,7 +1118,7 @@ export default function SignatureContentPolyLead({
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          setNDTProcedureOther={setNDTProcedureOther}
+          otherRequiresComment={setOtherRequiresComment}
           infoCPJDetails={infoCPJDetails}
           previousOQEValue={previousOQEValue}
           parentOQEsValues={parentOQEsValues}
@@ -1129,6 +1129,7 @@ export default function SignatureContentPolyLead({
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
           setParentOQEsDefaults={setParentOQEsDefaults}
+          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -1143,7 +1144,7 @@ export default function SignatureContentPolyLead({
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={false}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          setNDTProcedureOther={setNDTProcedureOther}
+          otherRequiresComment={setOtherRequiresComment}
           previousOQEValue={previousOQEValue}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
@@ -1153,6 +1154,7 @@ export default function SignatureContentPolyLead({
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
           setParentOQEsDefaults={setParentOQEsDefaults}
+          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -1425,6 +1427,12 @@ export default function SignatureContentPolyLead({
 
     //Create the collection joint/layer signature oqes records if neeeded
     createCollectionParentRecords(oqeCollections);
+    if (otherRequiresComment && comment.trim() === "") {
+      // 
+      errorMessages.current.push("A comment is required for OTHER dropdown selection.")
+      setSuperuserStop(true)
+    }
+
 
     if (cpjRequiredOQEs[0].routingType === "PLY PRE") {
       for (let i = 0; i < signOQEData.length; i++) {
@@ -1518,6 +1526,7 @@ export default function SignatureContentPolyLead({
     if (correctiveSign === true) {
       allAdminUpdatePendingRecords = getAllPendingPrevs();
     }
+
 
     const joint = new SignPolyLeadJoint(
       xref,

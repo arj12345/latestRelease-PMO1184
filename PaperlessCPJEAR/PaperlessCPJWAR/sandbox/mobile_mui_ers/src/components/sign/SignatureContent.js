@@ -726,11 +726,13 @@ export default function SignatureContent({
             openCloseSignDrawer();
             handleSubmit(xref);
           } else {
+            setDisableButton(false)
             notify(response.data.responseMsg, ERROR);
           }
         },
         error => {
           console.log(error);
+          setDisableButton(false)
           notify(error.toString(), ERROR);
         }
       );

@@ -50,7 +50,7 @@ const getSpecialConditions = (cpjSignatures, signatureType, stopLightStatus, rou
       if (stopLightStatus === "RED") {
         derivedCondition = "RED";
       }
-      else if (stopLightStatus === "YELLOW") {
+      else if (stopLightStatus === "YELLOW" || stopLightStatus === "GREEN" ) {
 
         const modulusThree = (polyLayerI - 1) % 3;
 

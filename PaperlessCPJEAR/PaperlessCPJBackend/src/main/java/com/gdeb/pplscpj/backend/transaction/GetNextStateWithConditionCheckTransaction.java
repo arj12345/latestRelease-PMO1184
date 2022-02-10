@@ -178,7 +178,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			if (stopLightStatus !=null && stopLightStatus.equals("RED")) {
 				conditionName = "RED";
 	      }
-	      else if (stopLightStatus !=null && stopLightStatus.equals("YELLOW")) {
+	      else if (stopLightStatus !=null && (stopLightStatus.equals("YELLOW") || stopLightStatus.equals("GREEN"))) {
 
 	        Integer modulusThree = (currentLayer - 1) % 3;
 
@@ -238,7 +238,8 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		
 		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")
 				|| conditionName.equalsIgnoreCase("FINAL_LAYER=YES") || conditionName.equalsIgnoreCase("FINAL_LAYER=NO") || conditionName.equalsIgnoreCase("RED")
-				|| conditionName.equalsIgnoreCase("YELLOW")) {
+				|| conditionName.equalsIgnoreCase("YELLOW")
+				|| conditionName.equalsIgnoreCase("GREEN")) {
 			System.out.println("Special Scenario Conditions: " + conditionName);
 			return conditionName;
 		}

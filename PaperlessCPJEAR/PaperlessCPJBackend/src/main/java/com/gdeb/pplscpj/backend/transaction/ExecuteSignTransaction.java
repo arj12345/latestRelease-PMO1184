@@ -582,7 +582,7 @@ public class ExecuteSignTransaction extends Transaction {
 						if (record.getRoutingType().equals(PLY_LAYER)) {
 							if (stopLightStatus != null && stopLightStatus.equals("RED")) {
 								derivedCondition = "RED";
-							} else if (stopLightStatus != null && stopLightStatus.equals("YELLOW")) {
+							} else if (stopLightStatus != null && (stopLightStatus.equals("YELLOW") || stopLightStatus.equals("GREEN"))) {
 
 								Integer modulusThree = (currentLayer - 1) % 3;
 

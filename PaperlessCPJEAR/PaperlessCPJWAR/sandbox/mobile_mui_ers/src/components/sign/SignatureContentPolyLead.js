@@ -231,7 +231,7 @@ export default function SignatureContentPolyLead({
     }
   }, [parentOQEsValues]);
 
-  const determineOqesToHideFromType = () => {
+  const determineOqesToHideFromType = (routingType) => {
     const wsURL = `${MOBILE_ERS_BASE}/getPolyFirstLayerType/${xref}/${xrefSequence}`;
 
     axios
@@ -242,15 +242,21 @@ export default function SignatureContentPolyLead({
         console.log("RES FROM LAYER SERVICEE")
         console.log(res)
 
-        if(res === "HDPE" || res === "V"){
-          // hideOQEsList.current.push("RIGID_BOARD_INSTALLED")
-          // hideOQEsList.current.push("PANEL_SURVEILLANCE_PERFORMED")
-          setHideOQEsList(["RIGID_BOARD_INSTALLED","PANEL_SURVEILLANCE_PERFORMED"])
+        if(routingType === "NQCI"){
+          if(res === "HDPE" || res === "V"){
+            setHideOQEsList(["RIGID_BOARD_INSTALLED","PANEL_SURVEILLANCE_PERFORMED"])
+          }
+          else if(res === "BEAD"){
+            setHideOQEsList(["BACKING_BAR_INSTALLED","LAST_LAYER_CHAMFERED"])
+          }
         }
-        else if(res === "BEAD"){
-          // hideOQEsList.current.push("BACKING_BAR_INSTALLED")
-          // hideOQEsList.current.push("LAST_LAYER_CHAMFERED")
-          setHideOQEsList(["BACKING_BAR_INSTALLED","LAST_LAYER_CHAMFERED"])
+        else if(routingType === "NQCE"){
+          if(res === "HDPE" || res === "V"){
+            setHideOQEsList(["VERIFIED_BEAD_TOTAL_THK"])
+          }
+          else if(res === "BEAD"){
+            setHideOQEsList(["VERIFIED_HDPE_TOTAL_THK","VERIFIED_PPC_TOTAL_THK"])
+          }
         }
       })
       .catch(function (error) {
@@ -452,8 +458,8 @@ export default function SignatureContentPolyLead({
         setCurrentRouting(res[0].currentRouting);
 
         console.log("Current routing " + res[0].currentRouting)
-        if(res[0].currentRouting === "NQCI"){
-          determineOqesToHideFromType()
+        if(res[0].currentRouting === "NQCI" || res[0].currentRouting === "NQCE"){
+          determineOqesToHideFromType(res[0].currentRouting)
         }
       })
       .catch(function (error) {
@@ -1353,6 +1359,18 @@ export default function SignatureContentPolyLead({
               setSuperuserStop(true)
             }
 
+          }
+
+          if(oqe.additionalRequirements){
+            const json = JSON.parse(oqe.additionalRequirements)
+            const allowNo = json.allowNo
+            const allowOverride = json.superUserOverride
+            if(allowNo === false && value === "NO"){
+              errorMessages.current.push(oqe.oqeDisplayname + " cannot be NO.")
+              if(allowOverride === false){
+                setSuperuserStop(true)
+              }
+            }
           }
 
           //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.

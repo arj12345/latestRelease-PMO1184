@@ -1,7 +1,9 @@
 
 //*************** SERVER AND CM BUSECTION *****************************/
 
-export const BUILD_VERSION = "Q1B3362022v7.53";
+export const BUILD_VERSION = "Q1B3362022v7.8.0";
+
+export const ENABLE_DEBUG_LIVE_MODE = true;  // Should always be false and turned off prior to build for prod.
 
 // export const CREDS_LOCAL = null;
 // export const CREDS_ERS = null;

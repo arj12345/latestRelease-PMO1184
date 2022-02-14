@@ -877,6 +877,14 @@ export default function SignatureContent({
               }}/>}
               label="Partial"
             />
+            <FormControlLabel
+              value="Kick"
+              control={<Radio color="primary" classes={{
+                root: classes.cssOutlinedInputRadio,
+                checked: classes.cssCheckedRadio,
+              }} />}
+              label="Kick"
+            />
           </RadioGroup>
         )}
         {nextJobTrimmed === "COMPL" ? (

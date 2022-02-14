@@ -242,20 +242,20 @@ export default function SignatureContentPolyLead({
         console.log("RES FROM LAYER SERVICEE")
         console.log(res)
 
-        if(routingType === "NQCI"){
-          if(res === "HDPE" || res === "V"){
-            setHideOQEsList(["RIGID_BOARD_INSTALLED","PANEL_SURVEILLANCE_PERFORMED"])
+        if (routingType === "NQCI") {
+          if (res === "HDPE" || res === "V") {
+            setHideOQEsList(["RIGID_BOARD_INSTALLED", "PANEL_SURVEILLANCE_PERFORMED"])
           }
-          else if(res === "BEAD"){
-            setHideOQEsList(["BACKING_BAR_INSTALLED","LAST_LAYER_CHAMFERED"])
+          else if (res === "BEAD") {
+            setHideOQEsList(["BACKING_BAR_INSTALLED", "LAST_LAYER_CHAMFERED"])
           }
         }
-        else if(routingType === "NQCE"){
-          if(res === "HDPE" || res === "V"){
+        else if (routingType === "NQCE") {
+          if (res === "HDPE" || res === "V") {
             setHideOQEsList(["VERIFIED_BEAD_TOTAL_THK"])
           }
-          else if(res === "BEAD"){
-            setHideOQEsList(["VERIFIED_HDPE_TOTAL_THK","VERIFIED_PPC_TOTAL_THK"])
+          else if (res === "BEAD") {
+            setHideOQEsList(["VERIFIED_HDPE_TOTAL_THK", "VERIFIED_PPC_TOTAL_THK"])
           }
         }
       })
@@ -458,7 +458,7 @@ export default function SignatureContentPolyLead({
         setCurrentRouting(res[0].currentRouting);
 
         console.log("Current routing " + res[0].currentRouting)
-        if(res[0].currentRouting === "NQCI" || res[0].currentRouting === "NQCE"){
+        if (res[0].currentRouting === "NQCI" || res[0].currentRouting === "NQCE") {
           determineOqesToHideFromType(res[0].currentRouting)
         }
       })
@@ -1361,13 +1361,13 @@ export default function SignatureContentPolyLead({
 
           }
 
-          if(oqe.additionalRequirements){
+          if (oqe.additionalRequirements) {
             const json = JSON.parse(oqe.additionalRequirements)
             const allowNo = json.allowNo
             const allowOverride = json.superUserOverride
-            if(allowNo === false && value === "NO"){
+            if (allowNo === false && value === "NO") {
               errorMessages.current.push(oqe.oqeDisplayname + " cannot be NO.")
-              if(allowOverride === false){
+              if (allowOverride === false) {
                 setSuperuserStop(true)
               }
             }
@@ -1481,6 +1481,7 @@ export default function SignatureContentPolyLead({
       if (finalLayer) {
         // debugger
         validateNumberOfWasherLayers(thicknessSummaryData.layers, washerLayer, bayDesignReqs, errorMessages)
+        validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
       }
     } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
       validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)

@@ -343,7 +343,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     let error = false;
 
     if(stopLightStatus === "GREEN"){
-      error = greenStopLightValidation()
+      error = yellowStopLightValidation()      //When is green not actually green?  when it is yellow. UAT-1384 Change Poly Stoplight Status Logic - Green should now follow yellow status
+      // error = greenStopLightValidation()
     }
     else if(stopLightStatus === "YELLOW"){
       error = yellowStopLightValidation()

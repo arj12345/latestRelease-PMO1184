@@ -11,7 +11,7 @@ import Typography from "@material-ui/core/Typography";
 import axios from "axios";
 import React, { useState } from "react";
 import { useHistory } from "react-router-dom";
-import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
+import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, ENABLE_DEBUG_LIVE_MODE} from "../../Constants";
 import ERSAlerts from "../alerts/ERSAlerts";
 import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
@@ -51,6 +51,11 @@ const useStyles = makeStyles(theme => ({
 }));
 
 const ActivateTesting = () => {
+
+if(!ENABLE_DEBUG_LIVE_MODE){
+  return null;
+}
+
   const classes = useStyles();
   const [allRecords, setTableMap] = useState([]);
   const [customWebService, setCustomWebService] = useState("");

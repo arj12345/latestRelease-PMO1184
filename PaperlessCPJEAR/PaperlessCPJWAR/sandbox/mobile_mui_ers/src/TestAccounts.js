@@ -4,8 +4,8 @@
 //Internal GDEB available public information 
 //http://elbsrvgro741.us-ct-eb01.gdeb.com/ad_html/ebwebprojs/docs/Desktop_roles_testing.htm
 
-export const SINGLE = "LDAP?test1" 
-export const DOUBLE = "LDAP?test1LDAP?test1"
+export const SINGLE = null 
+export const DOUBLE = null
 
 export const PLANNER ={auth: { username: "planner", password: SINGLE} };
 export const EQACPJ ={auth: { username: "eqacpj", password: SINGLE} };

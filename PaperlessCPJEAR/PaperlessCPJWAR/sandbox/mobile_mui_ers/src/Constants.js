@@ -21,11 +21,8 @@ export const BUILD_VERSION = "Q1B3362022v7.8.0";
 
 export const ENABLE_DEBUG_LIVE_MODE = true;  // Should always be false and turned off prior to build for prod.
 
-// export const CREDS_LOCAL = null;
-// export const CREDS_ERS = null;
-
-export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
-export const CREDS_ERS = POLY_SuperAdmin
+export const CREDS_LOCAL = null;
+export const CREDS_ERS = null;
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 

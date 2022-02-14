@@ -1,4 +1,20 @@
 
+import {
+  PLANNER,
+  EQACPJ,
+  NQCE_Review,
+  POLY_SuperAdmin,
+  POLY_Supervisor,
+  POLY_Install,
+  POLY_InspNQCI,
+  LEAD_SuperAdmin,
+  LEAD_Supervisor,
+  LEAD_ROAssign,
+  LEAD_LeadTrade,
+  LEAD_InspNQCI,
+} from "./TestAccounts";
+
+
 //*************** SERVER AND CM BUSECTION *****************************/
 
 export const BUILD_VERSION = "Q1B3362022v7.8.0";
@@ -7,8 +23,9 @@ export const ENABLE_DEBUG_LIVE_MODE = true;  // Should always be false and turne
 
 // export const CREDS_LOCAL = null;
 // export const CREDS_ERS = null;
+
 export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
-export const CREDS_ERS = { auth: { username: "EQACPJSign", password: "LDAP?test1" } };
+export const CREDS_ERS = POLY_SuperAdmin
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 

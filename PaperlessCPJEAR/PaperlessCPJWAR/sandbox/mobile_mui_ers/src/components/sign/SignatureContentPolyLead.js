@@ -1081,6 +1081,8 @@ export default function SignatureContentPolyLead({
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
           setParentOQEsDefaults={setParentOQEsDefaults}
+          displayType2={oqeRecord.displayType2}
+          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {

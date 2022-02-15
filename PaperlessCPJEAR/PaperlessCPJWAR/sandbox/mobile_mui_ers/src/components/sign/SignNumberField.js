@@ -18,7 +18,9 @@ export default function SignNumberField({
     defaultValues,
     setDefaultValues,
     parentOQEsDefaults,
-    setParentOQEsDefaults
+    setParentOQEsDefaults,
+    displayType2,
+    additionalRequirements
 }) {
 
     if (!defaultValues) {
@@ -30,6 +32,8 @@ export default function SignNumberField({
     const textFieldInitialState = correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : (oqeRecordValue ? oqeRecordValue.toUpperCase() : "")
 
     const [textFieldValue, setTextFieldValue] = React.useState(textFieldInitialState);
+    const numberFieldValue = React.useRef(textFieldInitialState)
+    const [pattern, setPattern] = React.useState("")
 
     React.useEffect(() => {
         if (defaultValues.has(id)) {
@@ -52,12 +56,76 @@ export default function SignNumberField({
         }
     }
 
+    const handleInteger = value => {
+        //check for non number char
+
+        //check length
+
+    }
+    const handleDecimal = value => {
+        //check for non number execpt for decimal point
+
+        //check for only one decimal point
+
+        //check for length before decimal
+
+        //check for length after decimal
+
+    }
+    const handleFraction = value => {
+        //check for non number execpt dash, slash, and space
+
+        //check that only one dash, slash or space follows a number 
+
+        //check that length before dash or space
+
+        //check that bottom of fraction is not zero
+
+    }
+    const handleNotANumber = value => {
+
+    }
+    const getPattern = () => {
+        debugger
+        let pattern = "[]"
+        switch (displayType2) {
+            case "INTEGER":
+                pattern = '[0-9]*'
+                break
+            case "FRACTION":
+
+                break
+            case "DECIMAL":
+                pattern = new RegExp(/^(0|[1-9]\d*)(\.\d+)?$/)
+                break
+            case null:
+                pattern = new RegExp(/^(0|[1-9]\d*)(\.\d+)?$/)
+                break
+        }
+        return pattern
+    }
+
     const handleChange = event => {
 
         const { name, value } = event.target;
 
         //setTextFieldValue(value);
         updateNumber(value)
+
+        switch (displayType2) {
+            case "INTEGER":
+                break
+            case "FRACTION":
+                break
+            case "DECIMAL":
+                break
+            case null:
+                //check for dash, slash, or space
+
+                //else treat like a decimal
+
+                break
+        }
 
         if (parentOQEsWithJSON) {
             if (parentOQEsWithJSON.current.size > 0) {
@@ -79,7 +147,7 @@ export default function SignNumberField({
         <>
             <TextField
                 //key={index}
-                type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
+                type="text"
                 multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
                 rows={label.length > 42 && 2}
                 error={disableComponent ? false : requiredTextFieldRed}

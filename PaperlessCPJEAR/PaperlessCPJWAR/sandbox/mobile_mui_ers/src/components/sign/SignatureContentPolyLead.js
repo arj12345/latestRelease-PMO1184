@@ -35,6 +35,7 @@ import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatus
 import validatePolyDepth from "./polySignValidations/ValidatePolyDepth";
 import validateLayerMaxThickness from "./polySignValidations/ValidateLayerMaxThickness";
 import validateNumberOfWasherLayers from "./polySignValidations/ValidateNumberOfWasherLayers";
+import ProgressIndicator from "../helpers/UI/ProgressIndicator";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -200,6 +201,7 @@ export default function SignatureContentPolyLead({
   const disabledFields = React.useRef([]);
 
   const [numberOfLayers, setNumberOfLayers] = React.useState(0) //Number of LEAD Layers coming from service that gets layer counts from user entered OQE.
+  const [loadingLeadLayers, setLoadingLeadLayers] = React.useState()
 
 
   const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
@@ -217,7 +219,21 @@ export default function SignatureContentPolyLead({
   }, []);
 
   React.useEffect(() => {
-    signatureType !== "Kick" ? setNumberOfLayers(getNumberOfLeadLayers(relatedXREFS, signatures, processType, errorMessages)) : setNumberOfLayers(0);
+    if (signatureType !== "Kick") {
+      const fetchNumberOfLeadLayers = async () => {
+        setLoadingLeadLayers(true);
+        const leadLayerNumber = await getNumberOfLeadLayers(relatedXREFS, signatures, processType, errorMessages);
+        debugger
+        setNumberOfLayers(leadLayerNumber);
+        setLoadingLeadLayers(false);
+
+        if(leadLayerNumber === 0){ // Zero returned from function indicates that there was a problem getting data. Close sign drawer and prevent further sign.
+          openCloseSignDrawer();
+        }
+      }
+
+      fetchNumberOfLeadLayers().catch(console.error);;
+    }
   }, []);
 
   React.useEffect(() => {
@@ -362,6 +378,8 @@ export default function SignatureContentPolyLead({
       layerMembers.push(`Layer ${layer}`)
     }
 
+    console.log("Layer Members: " + layerMembers)
+    
     return layerMembers;
   }
 
@@ -1778,8 +1796,8 @@ export default function SignatureContentPolyLead({
 
         {checkForLayerRouting()}
 
-        {getOQESignForm(infoCPJDetails)}
-
+      {loadingLeadLayers ? <ProgressIndicator message={"Loading Number of Lead Layers"} />: getOQESignForm(infoCPJDetails)}
+  
       </Container>
 
       {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} />) : null}

@@ -33,7 +33,7 @@ async function handleL3(relatedXrefs, errorMessages) {
                 if (errorMessages) {
                     errorMessages.current.push("There are multiple related F1 status level XREFs. Can not determine which to use.")
                 }
-                notify("There are multiple related F1 status level XREFs. Can not determine which to use.", ERROR, 5000)
+                notify("There are multiple related F1 status level XREFs. Can not determine which to use.", ERROR)
             }
             else {
                 const xref = relatedF1[0].xref
@@ -50,7 +50,7 @@ async function handleL3(relatedXrefs, errorMessages) {
         if (errorMessages) {
             errorMessages.current.push("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.")
         }
-        notify("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.", ERROR, 5000)
+        notify("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.", ERROR)
     }
 
     return numberOfLayers;

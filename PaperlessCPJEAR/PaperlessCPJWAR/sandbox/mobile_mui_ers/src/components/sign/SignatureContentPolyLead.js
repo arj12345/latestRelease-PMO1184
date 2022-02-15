@@ -1481,10 +1481,10 @@ export default function SignatureContentPolyLead({
       if (finalLayer) {
         // debugger
         validateNumberOfWasherLayers(thicknessSummaryData.layers, washerLayer, bayDesignReqs, errorMessages)
-        validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
+        validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages,thickness1,thickness2,thickness3)
       }
     } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
-      validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
+      validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages,0,0,0)
 
       thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, signOQEData)
       thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, signOQEData)

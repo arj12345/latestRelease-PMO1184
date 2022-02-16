@@ -33,7 +33,8 @@ export default function SignNumberField({
 
     const [textFieldValue, setTextFieldValue] = React.useState(textFieldInitialState);
     const numberFieldValue = React.useRef(textFieldInitialState)
-    const [pattern, setPattern] = React.useState("")
+    const [pattern, setPattern] = React.useState()
+    const [additoinalRequirementsJSON, setAdditionalRequirementsJSON] = React.useState()
 
     React.useEffect(() => {
         if (defaultValues.has(id)) {
@@ -45,6 +46,18 @@ export default function SignNumberField({
 
         }
     }, [defaultValues.size]);
+
+    React.useEffect(() => {
+        if (additionalRequirements && !additoinalRequirementsJSON) {
+            setAdditionalRequirementsJSON(JSON.parse(additionalRequirements))
+        }
+    }, [additionalRequirements]);
+
+    React.useEffect(() => {
+        if (!pattern && additoinalRequirementsJSON && displayType2) {
+            setPattern(getPattern)
+        }
+    }, [additoinalRequirementsJSON, displayType2]);
 
     const updateNumber = value => {
         if (value.toString().includes(".")) {
@@ -58,7 +71,12 @@ export default function SignNumberField({
 
     const handleInteger = value => {
         //check for non number char
-
+        debugger
+        const numberCheck = handleNotANumber(value)
+        if (numberCheck) {
+            //if(value.length <= )
+            setTextFieldValue(value.trim())
+        }
         //check length
 
     }
@@ -82,15 +100,28 @@ export default function SignNumberField({
         //check that bottom of fraction is not zero
 
     }
-    const handleNotANumber = value => {
 
-    }
     const getPattern = () => {
         debugger
-        let pattern = "[]"
+        let pattern
         switch (displayType2) {
             case "INTEGER":
-                pattern = '[0-9]*'
+                if (!additoinalRequirementsJSON.allowZero) {
+                    if (!additoinalRequirementsJSON.allowNegative) {
+                        pattern = new RegExp(/^-?(\s*|[1-9][0-9]*)?$/)
+                    }
+                    else {
+                        pattern = new RegExp(/^-?(\s*|[1-9][0-9]*)?$/)
+                    }
+                }
+                else {
+                    if (!additoinalRequirementsJSON.allowNegative) {
+                        pattern = new RegExp(/^(\s*|[0-9][0-9]*)$/)
+                    }
+                    else {
+                        pattern = new RegExp(/^-?(\s*|[0-9][0-9]*)?$/)
+                    }
+                }
                 break
             case "FRACTION":
 
@@ -99,7 +130,7 @@ export default function SignNumberField({
                 pattern = new RegExp(/^(0|[1-9]\d*)(\.\d+)?$/)
                 break
             case null:
-                pattern = new RegExp(/^(0|[1-9]\d*)(\.\d+)?$/)
+                pattern = new RegExp(/^(\s*|[0-9]\d*)(\.\d+)?$/)
                 break
         }
         return pattern
@@ -109,22 +140,8 @@ export default function SignNumberField({
 
         const { name, value } = event.target;
 
-        //setTextFieldValue(value);
-        updateNumber(value)
-
-        switch (displayType2) {
-            case "INTEGER":
-                break
-            case "FRACTION":
-                break
-            case "DECIMAL":
-                break
-            case null:
-                //check for dash, slash, or space
-
-                //else treat like a decimal
-
-                break
+        if (pattern.test(value)) {
+            setTextFieldValue(value.trim())
         }
 
         if (parentOQEsWithJSON) {

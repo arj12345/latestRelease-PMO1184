@@ -31,10 +31,10 @@ export const initializeCPJPropertiesFile = () => {
 }
 
 
-export const postKafkaEvent = (xref, xrefSequence, currentRouting, user, information) => {
+export const postKafkaEvent = (xref, xrefSequence, currentRouting, user, information, foremanCode) => {
 
     return axios
-        .post(`${MOBILE_ERS_BASE}/postKafkaEvent`, getKafkaBody(xref, xrefSequence, currentRouting, user, information), CREDS_LOCAL)
+        .post(`${MOBILE_ERS_BASE}/postKafkaEvent`, getKafkaBody(xref, xrefSequence, currentRouting, user, information, foremanCode), CREDS_LOCAL)
         .then(response => {
             console.log("Kafka Welder Qualification Post Response:")
             console.log(response);
@@ -47,14 +47,14 @@ export const postKafkaEvent = (xref, xrefSequence, currentRouting, user, informa
 };
 
 
-const getKafkaBody = (xref, xrefSequence, currentRouting, user, information) => {
+const getKafkaBody = (xref, xrefSequence, currentRouting, user, information, foremanCode) => {
 
     const payload = {
         badge: user.badge,  //Need to get from SSO or personInfo Service //8 char max
         xref: xref, // 16 char max
         sequence: xrefSequence,  //8 char max
         event_code: convertRouting2EventCode(currentRouting),     //128 char max
-        foreman_code: " ",  //From DXC CPJ info with details Service call on XREF  //16 char max, needs at least one whitespace space else 500 response
+        foreman_code: foremanCode,  //From DXC CPJ info with details Service call on XREF  //16 char max, needs at least one whitespace space else 500 response
         department: user.departmentnumber,   //8 char max
         supervisor_badge: " ",  //From DXC CPJ info with details Service call on XREF  //8 char max, needs at least one whitespace space else 500 response
         lead_trade: information.leadTrade, //From DXC CPJ info with details Service call on XREF  // 8 char max

@@ -1598,7 +1598,7 @@ export default function SignatureContentCPJ_AU({
             errorMessages.current.push(
               "The welder signing for this xref is not qualified for the recorded technique sheet"
             );
-            postKafkaEvent(xref, xrefSequence, currentRouting, userInfo, infoCPJDetails);
+            postKafkaEvent(xref, xrefSequence, currentRouting, userInfo, infoCPJDetails,foremanCode);
             joint.executeSign();
           }
         } else if (res.data.status.status === "Failed") {

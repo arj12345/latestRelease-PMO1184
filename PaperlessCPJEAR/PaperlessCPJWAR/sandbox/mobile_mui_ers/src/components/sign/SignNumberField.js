@@ -101,14 +101,60 @@ export default function SignNumberField({
 
     }
 
+    const getMaxBeforeDecimal = () => {
+        if (additoinalRequirementsJSON && additoinalRequirementsJSON.maxCharsBeforeDecimal) {
+            return additoinalRequirementsJSON.maxCharsBeforeDecimal
+        }
+        else {
+            return 100
+        }
+    }
+
+    const getMaxAfterDecimal = () => {
+        if (additoinalRequirementsJSON && additoinalRequirementsJSON.maxCharsAfterDecimal) {
+            return additoinalRequirementsJSON.maxCharsAfterDecimal
+        }
+        else {
+            return 100
+        }
+    }
+
+    const checkLength = (value) => {
+        const maxBeforeDecimal = getMaxBeforeDecimal()
+        const maxAfterDecimal = getMaxAfterDecimal()
+        let check = false
+        debugger
+        if (value.includes(".")) {
+            const splitValue = value.split(".")
+            if (splitValue[1].length <= maxAfterDecimal) {
+                check = true
+            }
+        }
+        else if (value[0] && value[0] === "-" && additoinalRequirementsJSON.allowNegative) {
+            if (value.length <= maxBeforeDecimal + 1) {
+                check = true
+            }
+        }
+        else if (value.trimStart().includes(" ") || value.includes("-")) {
+            check = true
+        }
+        else {
+            if (value.length <= maxBeforeDecimal) {
+                check = true
+            }
+        }
+        return check
+    }
+
     const getPattern = () => {
         debugger
         let pattern
+
         switch (displayType2) {
             case "INTEGER":
                 if (!additoinalRequirementsJSON.allowZero) {
                     if (!additoinalRequirementsJSON.allowNegative) {
-                        pattern = new RegExp(/^-?(\s*|[1-9][0-9]*)?$/)
+                        pattern = new RegExp(/^(\s*|[1-9][0-9]*)?$/)
                     }
                     else {
                         pattern = new RegExp(/^-?(\s*|[1-9][0-9]*)?$/)
@@ -124,13 +170,18 @@ export default function SignNumberField({
                 }
                 break
             case "FRACTION":
-
+                pattern = new RegExp(/^(\s*|\d*)(?:[-\s]+\d*)(?:[/]+\d*)?$/)
                 break
             case "DECIMAL":
-                pattern = new RegExp(/^(0|[1-9]\d*)(\.\d+)?$/)
+                if (!additoinalRequirementsJSON.allowNegative) {
+                    pattern = new RegExp(/^(\s*|\d*)(?:[.]+\d*)?$/)
+                }
+                else {
+                    pattern = new RegExp(/^-?(\s*|\d*)(?:[.]+\d*)?$/)
+                }
                 break
             case null:
-                pattern = new RegExp(/^(\s*|[0-9]\d*)(\.\d+)?$/)
+                pattern = new RegExp(/^(\s*|\d*)(?:[.-\s]+\d*)?$/)
                 break
         }
         return pattern
@@ -140,8 +191,8 @@ export default function SignNumberField({
 
         const { name, value } = event.target;
 
-        if (pattern.test(value)) {
-            setTextFieldValue(value.trim())
+        if (pattern.test(value) && checkLength(value)) {
+            setTextFieldValue(value.trimStart())
         }
 
         if (parentOQEsWithJSON) {

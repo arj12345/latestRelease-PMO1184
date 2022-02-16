@@ -16,6 +16,7 @@ import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
 import { CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
+import LeadExclusionWarning from "../alerts/LeadExclusionWarning";
 import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
 import WarningOverride from "../alerts/WarningOverride";
 import convertStringToNumber from "../helpers/ConvertStringToNumber";
@@ -162,7 +163,8 @@ export default function SignatureContentPolyLead({
   pendingSign,
   thicknessSummaryData,
   bayDesignReqs,
-  relatedXREFS
+  relatedXREFS,
+  leadExclusionOfInspection
 }) {
 
   const classes = useStyles();
@@ -183,6 +185,7 @@ export default function SignatureContentPolyLead({
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
   const [openSuperUserBadgeConfirm, setOpenSuperUserBadgeConfirm] = React.useState(false)
+  const [openLeadWarningDialog, setOpenLeadWarningDialog] = React.useState(false)
   const [listOfBadges, setListOfBadges] = React.useState([])
   const [multipleBadgeCondition, setMultipleBadgeCondition] = React.useState("")
 
@@ -223,11 +226,10 @@ export default function SignatureContentPolyLead({
       const fetchNumberOfLeadLayers = async () => {
         setLoadingLeadLayers(true);
         const leadLayerNumber = await getNumberOfLeadLayers(relatedXREFS, signatures, processType, errorMessages);
-        debugger
         setNumberOfLayers(leadLayerNumber);
         setLoadingLeadLayers(false);
 
-        if(leadLayerNumber === 0){ // Zero returned from function indicates that there was a problem getting data. Close sign drawer and prevent further sign.
+        if (leadLayerNumber === 0) { // Zero returned from function indicates that there was a problem getting data. Close sign drawer and prevent further sign.
           openCloseSignDrawer();
         }
       }
@@ -379,7 +381,7 @@ export default function SignatureContentPolyLead({
     }
 
     console.log("Layer Members: " + layerMembers)
-    
+
     return layerMembers;
   }
 
@@ -1590,7 +1592,8 @@ export default function SignatureContentPolyLead({
       setOpenSuperUserBadgeConfirm,
       setListOfBadges,
       multipleBadgeCondition,
-      setMultipleBadgeCondition
+      setMultipleBadgeCondition,
+      setOpenLeadWarningDialog
     );
 
 
@@ -1796,13 +1799,25 @@ export default function SignatureContentPolyLead({
 
         {checkForLayerRouting()}
 
-      {loadingLeadLayers ? <ProgressIndicator message={"Loading Number of Lead Layers"} />: getOQESignForm(infoCPJDetails)}
-  
+        {loadingLeadLayers ? <ProgressIndicator message={"Loading Number of Lead Layers"} /> : getOQESignForm(infoCPJDetails)}
+
       </Container>
 
+
+      {/* The below ordering of popups matter.  Only change around if required */}
       {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} />) : null}
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
       {openConfirmSign ? (<ConfirmSignPopUp processType={processType} userInfo={userInfo} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} joint={joint} setDisableButton={setDisableButton} multipleBadgeCondition={multipleBadgeCondition} />) : null}
+      {leadExclusionOfInspection && openLeadWarningDialog ?
+        (
+          <LeadExclusionWarning
+            userInfo={userInfo}
+            processType={processType}
+            currentRouting={currentRouting}
+            openLeadWarningDialog={openLeadWarningDialog}
+            setOpenLeadWarningDialog={setOpenLeadWarningDialog}
+            leadExclusionOfInspection={leadExclusionOfInspection} />
+        ) : null}
 
     </div>
   );

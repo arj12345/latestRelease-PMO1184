@@ -37,10 +37,10 @@ function getProcessConfirmationMessage(processType, username) {
             message = "LEAD confirm message placeholder."
             break
         case LEADF1:
-            message = "LEADF1 confirm message placeholder."
+            message = getPolyConfirmationMessage(username)
             break
         case LEADP1:
-            message = "LEADP1 confirm message placeholder."
+            message = getPolyConfirmationMessage(username)
             break
         case LEADL3:
             message = "LEADL3 confirm message placeholder."

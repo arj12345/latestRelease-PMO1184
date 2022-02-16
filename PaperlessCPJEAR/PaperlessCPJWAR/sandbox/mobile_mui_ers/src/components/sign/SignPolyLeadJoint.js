@@ -195,7 +195,8 @@ export default class SignPolyLeadJoint {
     setOpenSuperUserBadgeConfirm,
     setListOfBadges,
     multipleBadgeCondition,
-    setMultipleBadgeCondition
+    setMultipleBadgeCondition,
+    setOpenLeadWarningDialog
   ) {
     // console.log(signOQEData);
 
@@ -243,7 +244,8 @@ export default class SignPolyLeadJoint {
     this.setOpenSuperUserBadgeConfirm = setOpenSuperUserBadgeConfirm
     this.setListOfBadges = setListOfBadges
     this.multipleBadgeCondition = multipleBadgeCondition,
-      this.setMultipleBadgeCondition = setMultipleBadgeCondition
+    this.setMultipleBadgeCondition = setMultipleBadgeCondition
+    this.setOpenLeadWarningDialog = setOpenLeadWarningDialog
   }
 
   executeSign() {
@@ -263,7 +265,7 @@ export default class SignPolyLeadJoint {
       }
     }
 
-    if (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI") {
+    if (this.action !== "K" && (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI")) {
       validateMultipleSigns(this.xrefId, this.xrefSeq, this.processType, this.routingType, this.userBadge, this.setOpenSuperUserBadgeConfirm, this.setListOfBadges,
         this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.executeSignValidated, this.setMultipleBadgeCondition, this.action)
     }
@@ -273,6 +275,7 @@ export default class SignPolyLeadJoint {
       }
       else {
         if (this.action === "S") {
+          this.setOpenLeadWarningDialog(true);
           this.setOpenConfirmSign(true)
         }
         else {

@@ -1537,6 +1537,12 @@ export default function SignatureContentPolyLead({
       //validate total against bay design data
     }
 
+    // if(processType === "P1" && currentRouting === "PIP VT INSP"){
+    //   PLACEHOLDER WAITING ON DESIGN DATA SERVICE
+    //   check design data for Exclusion of Inspection
+    //   if(exclusion)
+    //   specialCondition="PANEL_EXCLUSION_YES"
+    // }
 
     if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")
@@ -1668,6 +1674,13 @@ export default function SignatureContentPolyLead({
         signOQEData.push(oqeRecord);
       }
     });
+
+    // if(processType === "P1" && currentRouting === "PIP VT INSP"){
+    //   PLACEHOLDER WAITING ON DESIGN DATA SERVICE
+    //   check design data for Exclusion of Inspection
+    //   if(exclusion)
+    //   specialCondition="PANEL_EXCLUSION_YES"
+    // }
 
     console.log(
       `About to Kick Sign: ${signOQEData.length}  ${signOQEData}`

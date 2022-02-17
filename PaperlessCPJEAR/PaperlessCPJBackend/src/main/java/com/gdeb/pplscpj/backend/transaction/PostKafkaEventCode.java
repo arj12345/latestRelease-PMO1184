@@ -60,25 +60,96 @@ public class PostKafkaEventCode extends Transaction {
 
 					String url = record.getUrl();
 					
-					String evCode = record.getEventCode();
+					//String evCode = record.getEventCode();
 					String eventDetails = record.getEventDetails();
-					String evenCategory = record.getId().getProcessType();
+					String eventCategory = record.getId().getProcessType();
 
 					KafkaMessageRequestJson req = new KafkaMessageRequestJson();
-					req.setBadge(json.getBadge());
-					req.setXref(json.getXref());
-					req.setSequence(json.getSequence());
-					req.setEvent_category(evenCategory);
-					req.setEvent_details(eventDetails);
-					req.setEvent_code(json.getEvent_code());
-					req.setForeman_code(json.getForeman_code());
-					req.setDepartment(json.getDepartment());
-					req.setSupervisor_badge(json.getSupervisor_badge());
-					req.setLead_trade(json.getLead_trade());
-					req.setShip(json.getShip());
-					req.setWork_order(json.getWork_order());
-					req.setItem_designator_type(json.getItem_designator_type());
-					req.setItem_designator(json.getItem_designator());
+					
+					if (json.getBadge() == null || json.getBadge().isEmpty()) {
+						req.setBadge(" ");
+					}
+					else {
+						req.setBadge(json.getBadge());
+					}
+					if (json.getXref() == null || json.getXref().isEmpty()) {
+						req.setXref(" ");
+					}
+					else {
+						req.setXref(json.getXref());
+					}
+					if (json.getSequence() == null || json.getSequence().isEmpty()) {
+						req.setSequence(" ");
+					}
+					else {
+						req.setSequence(json.getSequence());
+					}
+					if (eventCategory == null || eventCategory.isEmpty()) {
+						req.setEvent_category(" ");
+					}
+					else {
+						req.setEvent_category(eventCategory);
+					}
+					if (json.getEvent_code() == null || json.getEvent_code().isEmpty()) {
+						req.setEvent_code(" ");
+					}
+					else {
+						req.setEvent_code(json.getEvent_code());
+					}
+					if (eventDetails == null || eventDetails.isEmpty()) {
+						req.setEvent_details(" ");
+					}
+					else {
+						req.setEvent_details(eventDetails);
+					}
+					if (json.getForeman_code() == null || json.getForeman_code().isEmpty()) {
+						req.setForeman_code(" ");
+					}
+					else {
+						req.setForeman_code(json.getForeman_code());
+					}
+					if (json.getDepartment() == null || json.getDepartment().isEmpty()) {
+						req.setDepartment(" ");
+					}
+					else {
+						req.setDepartment(json.getDepartment());
+					}
+					if (json.getSupervisor_badge() == null || json.getSupervisor_badge().isEmpty()) {
+						req.setSupervisor_badge(" ");
+					}
+					else {
+						req.setSupervisor_badge(json.getSupervisor_badge());
+					}
+					if (json.getLead_trade() == null || json.getLead_trade().isEmpty()) {
+						req.setLead_trade(" ");
+					}
+					else {
+						req.setLead_trade(json.getLead_trade());
+					}
+					if (json.getShip() == null || json.getShip().isEmpty()) {
+						req.setShip(" ");
+					}
+					else {
+						req.setShip(json.getShip());
+					}
+					if (json.getWork_order() == null || json.getWork_order().isEmpty()) {
+						req.setWork_order(" ");
+					}
+					else {
+						req.setWork_order(json.getWork_order());
+					}
+					if (json.getItem_designator_type() == null || json.getItem_designator_type().isEmpty()) {
+						req.setItem_designator_type(" ");
+					}
+					else {
+						req.setItem_designator_type(json.getItem_designator_type());
+					}
+					if (json.getItem_designator() == null || json.getItem_designator().isEmpty()) {
+						req.setItem_designator(" ");
+					}
+					else {
+						req.setItem_designator(json.getItem_designator());
+					}
 					
 					HttpResponse response = KafkaUtilities.createKafkaMessage(em, req, url);
 

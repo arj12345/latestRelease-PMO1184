@@ -257,6 +257,7 @@ class App extends React.Component {
         }
         if (this.state.processType && (allLEADTypes(this.state.processType) || poly(this.state.processType))) {
           this.getRelatedXREFS(this.state.xref)
+          this.getLeadBayDesignRequirements(this.state.xref)
         }
         if (this.state.processType && (this.state.processType === LEADF1 || this.state.processType === LEADP1 || this.state.processType === LEADL3 || this.state.processType === LEADC4 || this.state.processType === LEADF4)) {
           this.getLeadThickness()
@@ -548,6 +549,25 @@ class App extends React.Component {
 
     axios
       .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/requirements`, CREDS_ERS)
+      .then(response => {
+        if (response.data.status.status === "Failed") {  //In case service returns 200 but no data due to any failures
+          this.setState({ bayDesignReqs: "ERROR: Bay design data does not exist or access failed." })
+        }
+        else {
+          this.setState({ bayDesignReqs: response.data })
+        }
+      })
+      .catch(error => {
+        console.log(error);
+      });
+  }
+
+  getLeadBayDesignRequirements(xref) {
+
+    this.setState({ bayDesignReqs: null });
+
+    axios
+      .get(`${EBDT_BASE}/rest/shielding/lead/${xref}/requirements`, CREDS_ERS)
       .then(response => {
         if (response.data.status.status === "Failed") {  //In case service returns 200 but no data due to any failures
           this.setState({ bayDesignReqs: "ERROR: Bay design data does not exist or access failed." })

@@ -1537,12 +1537,14 @@ export default function SignatureContentPolyLead({
       //validate total against bay design data
     }
 
-    // if(processType === "P1" && currentRouting === "PIP VT INSP"){
-    //   PLACEHOLDER WAITING ON DESIGN DATA SERVICE
-    //   check design data for Exclusion of Inspection
-    //   if(exclusion)
-    //   specialCondition="PANEL_EXCLUSION_YES"
-    // }
+    //If there is an exclusion value then we want to transition to PIP IV using this
+    //special condition, if there is no exclusion value then transition to PIP UT
+    if(processType === "LEADP1" && currentRouting === "PIP VT INSP"){
+      const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+      if(exclusionValue){
+        specialCondition="PANEL_EXCLUSION_YES"
+      }
+    }
 
     if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")
@@ -1675,12 +1677,14 @@ export default function SignatureContentPolyLead({
       }
     });
 
-    // if(processType === "P1" && currentRouting === "PIP VT INSP"){
-    //   PLACEHOLDER WAITING ON DESIGN DATA SERVICE
-    //   check design data for Exclusion of Inspection
-    //   if(exclusion)
-    //   specialCondition="PANEL_EXCLUSION_YES"
-    // }
+    //If there is an exclusion value then we want to kick back to PIP VT using this
+    //special condition, if there is no exclusion value then we kick back to PIP IV
+    if(processType === "LEADP1" && currentRouting === "PIP UT INSP"){
+      const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+      if(exclusionValue){
+        specialCondition="PANEL_EXCLUSION_YES"
+      }
+    }
 
     console.log(
       `About to Kick Sign: ${signOQEData.length}  ${signOQEData}`

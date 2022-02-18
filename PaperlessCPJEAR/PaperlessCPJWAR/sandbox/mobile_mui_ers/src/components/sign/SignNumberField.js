@@ -54,7 +54,8 @@ export default function SignNumberField({
     }, [additionalRequirements]);
 
     React.useEffect(() => {
-        if (!pattern && additoinalRequirementsJSON && displayType2) {
+        debugger
+        if (!pattern && additoinalRequirementsJSON && (displayType2 || displayType2 === null)) {
             setPattern(getPattern)
         }
     }, [additoinalRequirementsJSON, displayType2]);
@@ -71,7 +72,6 @@ export default function SignNumberField({
 
     const handleInteger = value => {
         //check for non number char
-        debugger
         const numberCheck = handleNotANumber(value)
         if (numberCheck) {
             //if(value.length <= )
@@ -123,20 +123,19 @@ export default function SignNumberField({
         const maxBeforeDecimal = getMaxBeforeDecimal()
         const maxAfterDecimal = getMaxAfterDecimal()
         let check = false
-        debugger
         if (value.includes(".")) {
             const splitValue = value.split(".")
             if (splitValue[1].length <= maxAfterDecimal) {
                 check = true
             }
         }
+        else if (displayType2 === "FRACTION" || displayType2 === null) {
+            check = true
+        }
         else if (value[0] && value[0] === "-" && additoinalRequirementsJSON.allowNegative) {
             if (value.length <= maxBeforeDecimal + 1) {
                 check = true
             }
-        }
-        else if (value.trimStart().includes(" ") || value.includes("-")) {
-            check = true
         }
         else {
             if (value.length <= maxBeforeDecimal) {
@@ -147,9 +146,8 @@ export default function SignNumberField({
     }
 
     const getPattern = () => {
-        debugger
         let pattern
-
+        debugger
         switch (displayType2) {
             case "INTEGER":
                 if (!additoinalRequirementsJSON.allowZero) {
@@ -162,15 +160,20 @@ export default function SignNumberField({
                 }
                 else {
                     if (!additoinalRequirementsJSON.allowNegative) {
-                        pattern = new RegExp(/^(\s*|[0-9][0-9]*)$/)
+                        pattern = new RegExp(/^(\s*|[1-9][0-9]*)?$/)
                     }
                     else {
-                        pattern = new RegExp(/^-?(\s*|[0-9][0-9]*)?$/)
+                        pattern = new RegExp(/^-?(\s*|[1-9][0-9]*)?$/)
                     }
                 }
                 break
             case "FRACTION":
-                pattern = new RegExp(/^(\s*|\d*)(?:[-\s]+\d*)(?:[/]+\d*)?$/)
+                //pattern = new RegExp(/^(\s*|\d*)(?:[-\s]+\d*)(?:[/]+\d*)?$/)
+                //pattern = new RegExp(/^(\d+\/\d +|\d + (\s\d +\/\d+)?)$/)
+                //pattern = new RegExp(/^-?(\s*|(([1-9][0-9]*))|((\d*[\s-]?)|(([1-9][0-9]*)[\/]?([1-9][0-9]*)?)|(\d*[\s-]\d*[\/]\d*)))?$/)
+                pattern = new RegExp(/^-?(\s*|(([1-9][0-9]*))|((([1-9][0-9]*)[\s-]?)|(([1-9][0-9]*)[\s-]([1-9][0-9]*)[\/]?)|(([1-9][0-9]*)[\s-]([1-9][0-9]*)[\/]([1-9][0-9]*))|(([1-9][0-9]*)[\/]?([1-9][0-9]*)?)))?$/)
+
+
                 break
             case "DECIMAL":
                 if (!additoinalRequirementsJSON.allowNegative) {
@@ -180,8 +183,8 @@ export default function SignNumberField({
                     pattern = new RegExp(/^-?(\s*|\d*)(?:[.]+\d*)?$/)
                 }
                 break
-            case null:
-                pattern = new RegExp(/^(\s*|\d*)(?:[.-\s]+\d*)?$/)
+            default:
+                pattern = new RegExp(/^-?(\s*|(([1-9][0-9]*))|(\d*[\.]?\d*)|((([1-9][0-9]*)[\s-]?)|(([1-9][0-9]*)[\s-]([1-9][0-9]*)[\/]?)|(([1-9][0-9]*)[\s-]([1-9][0-9]*)[\/]([1-9][0-9]*))|(([1-9][0-9]*)[\/]?([1-9][0-9]*)?)))?$/)
                 break
         }
         return pattern

@@ -26,7 +26,7 @@ export default function LeadExclusionWarning({ userInfo, processType, currentRou
 
     const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
 
-    const buttonTitle = `I, ${username} Understand`;
+    const buttonTitle = `I ${username}, Understand`;
 
     const handleClose = () => {
         setOpenLeadWarningDialog(false)
@@ -43,25 +43,25 @@ export default function LeadExclusionWarning({ userInfo, processType, currentRou
                     <Box style={{ justifyContent: "center" }}>
                         <DialogTitle id="alert-dialog-title">
                             <WarningIcon style={{ color: themeColor, fontSize: "4rem", paddingLeft: "45%" }} />
-                            <Divider style={{ background: themeColor, height: 2, marginTop: "1rem", marginBottom: "1rem"}} />
+                            <Divider style={{ background: themeColor, height: 2, marginTop: ".5rem", marginBottom: ".5rem"}} />
                             <Typography>
                                 <b>WARNING:</b>
                             </Typography>
-                            <Divider style={{ background: themeColor, height: 2, marginTop: "1rem", marginBottom: "1rem"}} />
+                            <Divider style={{ background: themeColor, height: 2, marginTop: ".5rem", marginBottom: ".5rem"}} />
                             <Typography>
                                 <b>Process: {processType} </b>
                             </Typography>
-                            <Divider style={{ background: themeColor, height: 2, marginTop: "1rem", marginBottom: "1rem"}} />
+                            <Divider style={{ background: themeColor, height: 2, marginTop: ".5rem", marginBottom: ".5rem"}} />
                             <Typography>
                                 <b>Routing: {currentRouting}  </b>
                             </Typography>
-                            <Divider style={{ background: themeColor, height: 2, marginTop: "1rem", marginBottom: "3rem"}} />
+                            <Divider style={{ background: themeColor, height: 2, marginTop: ".5rem", marginBottom: "3rem"}} />
                             {leadWarningMessage(leadExclusionOfInspection)}
                         </DialogTitle>
                     </Box>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleClose} autoFocus style={{ background: "green" }}>{buttonTitle}</Button>
+                    <Button onClick={handleClose} autoFocus style={{ background: "#27ae60" }}>{buttonTitle}</Button>
                 </DialogActions>
             </Dialog>
         </div>

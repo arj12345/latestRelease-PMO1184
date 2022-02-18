@@ -385,9 +385,16 @@ export default class SignPolyLeadJoint {
                   notify("Success", SUCCESS, 100000);
                 }
                 else if (allLEADTypes(this.processType)) {
-                  this.openCloseSignDrawer();
-                  this.handleSubmit(this.xrefId);
-                  notify(`${this.processType}/${currentRouting} signed successfully.  Skip set NexJob DXC call for now.`, SUCCESS, 100000);
+                  // this.openCloseSignDrawer();
+                  // this.handleSubmit(this.xrefId);
+                  // notify(`${this.processType}/${currentRouting} signed successfully.  Skip set NexJob DXC call for now.`, SUCCESS, 100000);
+
+                  this.statusNextJob_DXCS(
+                    this.xrefId,
+                    this.xrefSeq,
+                    cpjStatus,
+                    nextJob
+                  );
                 }
                 else if (poly(this.processType)) {
                   this.statusNextJob_DXCS(

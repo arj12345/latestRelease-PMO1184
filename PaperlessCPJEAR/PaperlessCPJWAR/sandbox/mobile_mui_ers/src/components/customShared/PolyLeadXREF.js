@@ -113,6 +113,14 @@ export default class PolyLeadXREF {
       console.log(`Step 1: Initialize LEAD Paperless endpoint. Initial Mobile Routing set to:${mobileRouting}`)
       console.log(initPolyService);
 
+      const dataPack = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRoutingNameToDesktop(mobileRouting, this.processType), convertRoutingNameToDesktop(mobileRouting, this.processType))
+      const setNextJobService = await setNextJob(dataPack.url, dataPack.payload);
+
+      const nextJobStatus = await setNextJobService.data.status.status;
+
+      console.log(`Step 3: Set NextJob Service - ${nextJobStatus}`)
+      console.log(setNextJobService)
+
     }
 
 

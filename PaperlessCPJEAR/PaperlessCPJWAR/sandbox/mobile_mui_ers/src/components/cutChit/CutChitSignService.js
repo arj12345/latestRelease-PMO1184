@@ -1,5 +1,29 @@
 import axios from "axios";
-import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, INITIAL_CPJ_ROUTING, MOBILE_ERS_BASE, P2, POLY, POLY_PRE, P2_REFIT, LEADL3, L3_INITIAL, B4_INITIAL } from "../../Constants";
+import {
+  CREDS_ERS,
+  CREDS_LOCAL,
+  EBDT_BASE,
+  INITIAL_CPJ_ROUTING,
+  MOBILE_ERS_BASE,
+  P2,
+  POLY,
+  POLY_PRE,
+  P2_REFIT,
+  LEADF1,
+  LEADP1,
+  LEADL3,
+  LEADC4,
+  LEADB4,
+  LEADL6,
+  F1_INITIAL,
+  P1_INITIAL,
+  L3_INITIAL,
+  B4_INITIAL,
+  C4_INITIAL,
+  F4_INITIAL,
+  L6_INITIAL
+
+} from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
@@ -31,9 +55,12 @@ const showResultsERSFormatted = (messageTitle, response) => {
 };
 
 const displayErrors = error => {
-  console.log("Code: " + error.response.status);
-  console.log("Status: " + error.response.statusText);
-  console.log(error.response.data);
+  const code = error && error.response && error.response.status ? error.response.status : "?"
+  const status = error && error.response && error.response.statusText ? error.response.statusText : "?"
+  const data = error && error.response && error.response.data ? error.response.data : "?"
+  console.log("Code: " + code);
+  console.log("Status: " + status);
+  console.log(data);
 };
 
 const getOQEFormattedList = oqes => {
@@ -444,7 +471,6 @@ export default class CutChitSignService {
       nextSequence < 10
         ? `0${nextSequence.toString()}`
         : nextSequence.toString();
-
     let notIssuedRouting = "";
 
     switch (this.processType) {
@@ -528,18 +554,18 @@ export default class CutChitSignService {
         console.log(response);
         if (response.data.status.status === "Success") {
           //Main ERS Cut Chit execution went through successfully now update the cpj status and nextJob in ERS
-          if (!allLEADTypes(this.processType)) {
-            this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
-          }
-          else {
-            console.log(response);
-            notify(response.data.status.description, SUCCESS, 100000);
-            this.handleClose();
-            this.handleSubmit(this.xref);
-            this.setLoadingAction(false);
-          }
+          // if (!allLEADTypes(this.processType)) {
+          this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
+          // }
+          // else {
+          //   console.log(response);
+          //   notify(response.data.status.description, SUCCESS, 100000);
+          //   this.handleClose();
+          //   this.handleSubmit(this.xref);
+          //   this.setLoadingAction(false);
+          // }
 
-          signSuccessResultsCPJFormatted("Step 3.  Execute Cut Chit Service ERS Side ", response);
+          // signSuccessResultsCPJFormatted("Step 3.  Execute Cut Chit Service ERS Side ", response);
 
         } else {
           notify("Error trying to Cut Chit DXC", SUCCESS);

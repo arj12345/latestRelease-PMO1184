@@ -26,7 +26,7 @@ import HistoryPreviousSequences from "../components/xrefHistory/HistoryPreviousS
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
-import { paperlessProcessType, poly, cpjP2, allLEADTypes } from "../components/helpers/processTypeCheck";
+import { paperlessProcessType, poly, cpjP2, allLEADTypes, polyOrLead } from "../components/helpers/processTypeCheck";
 import notify, { ERROR } from "../components/alerts/notifier";
 import ThicknessSummary from "../components/thicknessSummary/ThicknessSummary";
 import RelatedXREFs from "../components/sign/finalSignOffERS/POLY/RelatedXREFs";
@@ -226,7 +226,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   </div>
                 )
               }
-              {cpjP2(propsData.processType) &&
+              {!polyOrLead(propsData.processType) &&
                 (
                   <div ref={weldProceduresRef}>
                     <WeldProcedures

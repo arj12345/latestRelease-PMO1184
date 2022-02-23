@@ -503,7 +503,7 @@ export default class CutChitSignService {
         break;
     }
 
-    //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to REFIT else set it to routingFromCC.
+    //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to appropiate initial process type else set it to routingFromCC.
     const notIssuedOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? notIssuedRouting : routingFromCC;
 
     const urlAndPayload = getURLAndPayload(this.processType, xref, updatedSequence, convertRoutingNameToDesktop(routingFromCC, this.processType), convertRoutingNameToDesktop(notIssuedOrNewRouting, this.processType))
@@ -553,24 +553,14 @@ export default class CutChitSignService {
       response => {
         console.log(response);
         if (response.data.status.status === "Success") {
-          //Main ERS Cut Chit execution went through successfully now update the cpj status and nextJob in ERS
-          // if (!allLEADTypes(this.processType)) {
+          //Main ERS Cut Chit execution went through successfully now update  nextJob in ERS
           this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
-          // }
-          // else {
-          //   console.log(response);
-          //   notify(response.data.status.description, SUCCESS, 100000);
-          //   this.handleClose();
-          //   this.handleSubmit(this.xref);
-          //   this.setLoadingAction(false);
-          // }
 
-          // signSuccessResultsCPJFormatted("Step 3.  Execute Cut Chit Service ERS Side ", response);
+          signSuccessResultsCPJFormatted("Step 3.  Execute Cut Chit Service ERS Side ", response);
 
         } else {
           notify("Error trying to Cut Chit DXC", SUCCESS);
           this.handleClose();
-          // this.handleSubmit(this.xref);
           this.setLoadingAction(false);
         }
       })

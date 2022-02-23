@@ -15,7 +15,7 @@ import ChevronRightIcon from "@material-ui/icons/ChevronRight";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
-import { CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
+import { CREDS_LOCAL, MOBILE_ERS_BASE, POLY } from "../../Constants";
 import LeadExclusionWarning from "../alerts/LeadExclusionWarning";
 import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
 import WarningOverride from "../alerts/WarningOverride";
@@ -1455,59 +1455,60 @@ export default function SignatureContentPolyLead({
       setSuperuserStop(true)
     }
 
-
-    if (cpjRequiredOQEs[0].routingType === "PLY PRE") {
-      for (let i = 0; i < signOQEData.length; i++) {
-        if (signOQEData[i].id.name.includes("AVAILABLE_POLY_DEPTH")) {
-          const number = signOQEData[i].id.name.slice(-1)
-          if (number !== "H") {
-            validatePolyDepth(signOQEData[i].value, number, bayDesignReqs, errorMessages)
+    if (processType === POLY) {
+      if (cpjRequiredOQEs[0].routingType === "PLY PRE") {
+        for (let i = 0; i < signOQEData.length; i++) {
+          if (signOQEData[i].id.name.includes("AVAILABLE_POLY_DEPTH")) {
+            const number = signOQEData[i].id.name.slice(-1)
+            if (number !== "H") {
+              validatePolyDepth(signOQEData[i].value, number, bayDesignReqs, errorMessages)
+            }
           }
         }
-      }
-    } else if (cpjRequiredOQEs[0].routingType === "PLY LAYER") {
-      let thickness1 = 0
-      let thickness2 = 0
-      let thickness3 = 0
-      let washerLayer = false
-      let finalLayer = false
-      for (let i = 0; i < signOQEData.length; i++) {
-        switch (signOQEData[i].id.name) {
-          case "LAYER_THICKNESS1":
-            thickness1 = convertStringToNumber(signOQEData[i].value)
-            break
-          case "LAYER_THICKNESS2":
-            thickness2 = convertStringToNumber(signOQEData[i].value)
-            break
-          case "LAYER_THICKNESS3":
-            thickness3 = convertStringToNumber(signOQEData[i].value)
-            break
-          case "WASHER_LAYER":
-            if (signOQEData[i].value === "YES") {
-              washerLayer = true
-            }
-            break
-          case "LAST_LAYER":
-            if (signOQEData[i].value === "YES") {
-              finalLayer = true
-            }
-            break
+      } else if (cpjRequiredOQEs[0].routingType === "PLY LAYER") {
+        let thickness1 = 0
+        let thickness2 = 0
+        let thickness3 = 0
+        let washerLayer = false
+        let finalLayer = false
+        for (let i = 0; i < signOQEData.length; i++) {
+          switch (signOQEData[i].id.name) {
+            case "LAYER_THICKNESS1":
+              thickness1 = convertStringToNumber(signOQEData[i].value)
+              break
+            case "LAYER_THICKNESS2":
+              thickness2 = convertStringToNumber(signOQEData[i].value)
+              break
+            case "LAYER_THICKNESS3":
+              thickness3 = convertStringToNumber(signOQEData[i].value)
+              break
+            case "WASHER_LAYER":
+              if (signOQEData[i].value === "YES") {
+                washerLayer = true
+              }
+              break
+            case "LAST_LAYER":
+              if (signOQEData[i].value === "YES") {
+                finalLayer = true
+              }
+              break
+          }
         }
-      }
-      validateLayerMaxThickness(thicknessSummaryData.overallTotal, thickness1, thickness2, thickness3, bayDesignReqs, errorMessages)
-      if (finalLayer) {
-        // debugger
-        validateNumberOfWasherLayers(thicknessSummaryData.layers, washerLayer, bayDesignReqs, errorMessages)
-      }
-    } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
-      validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
+        validateLayerMaxThickness(thicknessSummaryData.overallTotal, thickness1, thickness2, thickness3, bayDesignReqs, errorMessages)
+        if (finalLayer) {
+          // debugger
+          validateNumberOfWasherLayers(thicknessSummaryData.layers, washerLayer, bayDesignReqs, errorMessages)
+        }
+      } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
+        validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
 
-      thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, signOQEData)
-      thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, signOQEData)
-      thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.PPCTotal, "PPCTotal", thicknessIndex, signOQEData)
-      thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, signOQEData)
-    } else if (cpjRequiredOQEs[0].routingType === "SHEET FAB VT INSP" || cpjRequiredOQEs[0].routingType === "PIP VT INSP" || cpjRequiredOQEs[0].routingType === "SHT LAND VT INSP" || cpjRequiredOQEs[0].routingType === "CAULK J/S RTI" || cpjRequiredOQEs[0].routingType === "CAULK J/S VT INSP") {
-
+        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, signOQEData)
+        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, signOQEData)
+        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.PPCTotal, "PPCTotal", thicknessIndex, signOQEData)
+        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, signOQEData)
+      }
+    }
+    if (cpjRequiredOQEs[0].routingType === "SHEET FAB VT INSP" || cpjRequiredOQEs[0].routingType === "PIP VT INSP" || cpjRequiredOQEs[0].routingType === "SHT LAND VT INSP" || cpjRequiredOQEs[0].routingType === "CAULK J/S RTI" || cpjRequiredOQEs[0].routingType === "CAULK J/S VT INSP") {
       let totalThickness = 0
       let totalFound = false
       for (let i = 0; i < signOQEData.length; i++) {
@@ -1534,15 +1535,37 @@ export default function SignatureContentPolyLead({
         signOQEData.push(oqeRecord);
         thicknessIndex++
       }
-      //validate total against bay design data
+      debugger
+
+      let leadThickness = 0
+      const relatedP1 = getRelatedXREFAndSeqAtStatusLevel("P1", relatedXREFS)
+      const relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXREFS)
+      if (relatedP1.length > 0) {
+        leadThickness = bayDesignReqs.leadInstallReq.castLeadThickness
+      }
+      else if (relatedF1.length > 0) {
+        leadThickness = bayDesignReqs.leadInstallReq.teAlloyLeadThickness
+      }
+
+      let tolerance = 0.0625
+      if (numberOfLayers && numberOfLayers > 1) {
+        tolerance = 0.125
+      }
+      if (totalThickness < leadThickness) {
+        //error lead is less than the required thickness
+        errorMessages.current.push("Total entered lead thickness is less than the required lead thickness for this bay. Total entered thickness is " + totalThickness + " and the required thickness is " + leadThickness)
+      }
+      else if (totalThickness > leadThickness + tolerance) {
+        errorMessages.current.push("Total entered lead thickness is greater than the required lead thickness and tolerance for this bay. Total entered thickness is " + totalThickness + " and the max thickness is " + (leadThickness + tolerance))
+      }
     }
 
     //If there is an exclusion value then we want to transition to PIP IV using this
     //special condition, if there is no exclusion value then transition to PIP UT
-    if(processType === "LEADP1" && currentRouting === "PIP VT INSP"){
+    if (processType === "LEADP1" && currentRouting === "PIP VT INSP") {
       const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
-      if(exclusionValue){
-        specialCondition="PANEL_EXCLUSION_YES"
+      if (exclusionValue) {
+        specialCondition = "PANEL_EXCLUSION_YES"
       }
     }
 
@@ -1679,10 +1702,10 @@ export default function SignatureContentPolyLead({
 
     //If there is an exclusion value then we want to kick back to PIP VT using this
     //special condition, if there is no exclusion value then we kick back to PIP IV
-    if(processType === "LEADP1" && currentRouting === "PIP UT INSP"){
+    if (processType === "LEADP1" && currentRouting === "PIP UT INSP") {
       const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
-      if(exclusionValue){
-        specialCondition="PANEL_EXCLUSION_YES"
+      if (exclusionValue) {
+        specialCondition = "PANEL_EXCLUSION_YES"
       }
     }
 

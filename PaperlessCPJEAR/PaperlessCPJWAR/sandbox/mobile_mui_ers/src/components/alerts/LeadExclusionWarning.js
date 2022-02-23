@@ -7,17 +7,19 @@ import WarningIcon from "@material-ui/icons/Warning";
 import React from "react";
 import {LEADP1, ROASSIGN_P1} from "../../Constants";
 
-const leadWarningMessage = (leadExclusionOfInspection) => {
+const leadWarningMessage = (leadExclustionPanelSideData) => {
     return <Typography variant="body1">
-        100 percent In Process Visual Inspection (IPVI) is required on side {leadExclusionOfInspection} of this bay. Contact NQCI and ensure NQCI is present when lead is poured into this bay.
+        100 percent In Process Visual Inspection (IPVI) is required on side {leadExclustionPanelSideData} of this bay. Contact NQCI and ensure NQCI is present when lead is poured into this bay.
     </Typography>
 }
 
 //CGOLDM-1873
-export default function LeadExclusionWarning({ userInfo, processType, currentRouting, openLeadWarningDialog, setOpenLeadWarningDialog, leadExclusionOfInspection }) {
+export default function LeadExclusionWarning({ userInfo, processType, currentRouting, openLeadWarningDialog, setOpenLeadWarningDialog, bayDesignReqs}) {
 
+    const leadExclustionPanelSideData = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+    // debugger
     //Only activate this dialog warning on ROASSIGN of a Lead P1
-    if(!(processType === LEADP1 && currentRouting === ROASSIGN_P1)){
+    if(!(processType === LEADP1 && currentRouting === ROASSIGN_P1 && leadExclustionPanelSideData)){
         return null;
     }
 
@@ -56,7 +58,7 @@ export default function LeadExclusionWarning({ userInfo, processType, currentRou
                                 <b>Routing: {currentRouting}  </b>
                             </Typography>
                             <Divider style={{ background: themeColor, height: 2, marginTop: ".5rem", marginBottom: "3rem"}} />
-                            {leadWarningMessage(leadExclusionOfInspection)}
+                            {leadWarningMessage(leadExclustionPanelSideData)}
                         </DialogTitle>
                     </Box>
                 </DialogContent>

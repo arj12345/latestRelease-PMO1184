@@ -163,8 +163,7 @@ export default function SignatureContentPolyLead({
   pendingSign,
   thicknessSummaryData,
   bayDesignReqs,
-  relatedXREFS,
-  leadExclusionOfInspection
+  relatedXREFS
 }) {
 
   const classes = useStyles();
@@ -1848,7 +1847,7 @@ export default function SignatureContentPolyLead({
       {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} />) : null}
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
       {openConfirmSign ? (<ConfirmSignPopUp processType={processType} userInfo={userInfo} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} joint={joint} setDisableButton={setDisableButton} multipleBadgeCondition={multipleBadgeCondition} />) : null}
-      {leadExclusionOfInspection && openLeadWarningDialog ?
+      {bayDesignReqs&& openLeadWarningDialog ?
         (
           <LeadExclusionWarning
             userInfo={userInfo}
@@ -1856,7 +1855,8 @@ export default function SignatureContentPolyLead({
             currentRouting={currentRouting}
             openLeadWarningDialog={openLeadWarningDialog}
             setOpenLeadWarningDialog={setOpenLeadWarningDialog}
-            leadExclusionOfInspection={leadExclusionOfInspection} />
+            bayDesignReqs={bayDesignReqs}
+            />
         ) : null}
 
     </div>

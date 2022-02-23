@@ -205,7 +205,6 @@ const SignContentManager = ({
         thicknessSummaryData={thicknessSummaryData}
         bayDesignReqs={bayDesignReqs}
         relatedXREFS={relatedXREFS}
-        leadExclusionOfInspection={"1, 2, 3, 4*"}
       />
     ) : (
           !oqeLoading

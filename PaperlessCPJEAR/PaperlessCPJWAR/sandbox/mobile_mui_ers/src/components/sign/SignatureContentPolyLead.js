@@ -15,7 +15,7 @@ import ChevronRightIcon from "@material-ui/icons/ChevronRight";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
-import { CREDS_LOCAL, MOBILE_ERS_BASE, POLY } from "../../Constants";
+import { CREDS_LOCAL, MOBILE_ERS_BASE, POLY, P1, LEADF1, LEADP1 } from "../../Constants";
 import LeadExclusionWarning from "../alerts/LeadExclusionWarning";
 import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
 import WarningOverride from "../alerts/WarningOverride";
@@ -1540,10 +1540,10 @@ export default function SignatureContentPolyLead({
       let leadThickness = 0
       const relatedP1 = getRelatedXREFAndSeqAtStatusLevel("P1", relatedXREFS)
       const relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXREFS)
-      if (relatedP1.length > 0) {
+      if (relatedP1.length > 0 || processType === LEADP1) {
         leadThickness = bayDesignReqs.leadInstallReq.castLeadThickness
       }
-      else if (relatedF1.length > 0) {
+      else if (relatedF1.length > 0 || processType === LEADF1) {
         leadThickness = bayDesignReqs.leadInstallReq.teAlloyLeadThickness
       }
 

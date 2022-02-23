@@ -1042,8 +1042,10 @@ public class ExecuteSignTransaction extends Transaction {
 		// since there isn't one. The exception is if we are kicking the FINAL NDT for
 		// P2. In this case
 		// we go to UNSAT CORRECTED routing
-		if ((!routingType.equals("FINAL NDT") && !routingType.equals("NQCE") && !routingType.equals("QA NQC REVIEW") && !routingType.equals("PIP UT INSP") ) || ((routingType.equals("FINAL NDT") && signType.equals("K")) 
-				|| (routingType.equals("PIP UT INSP") && signType.equals("K")))) {
+		// For POLY if we are kicking NQCE we still want to step into this code
+		// Same goes for LEAD with QA NQC REVIEW (final routing for B4, C4, F1, F4, L3, and L6) and PIP UT INSP (final routing for P1 lead)
+		if ((!routingType.equals("FINAL NDT") && !routingType.equals("NQCE") && !routingType.equals("QA NQC REVIEW") && !routingType.equals("PIP UT INSP") )
+				|| ((routingType.equals("FINAL NDT") || routingType.equals("NQCE") || routingType.equals("QA NQC REVIEW") || routingType.equals("PIP UT INSP")) && signType.equals("K")) ) {
 			Query queryForNextRouting = em.createQuery(
 					"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
 

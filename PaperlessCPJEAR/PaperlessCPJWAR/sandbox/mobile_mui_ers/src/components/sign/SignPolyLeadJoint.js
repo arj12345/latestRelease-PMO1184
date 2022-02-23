@@ -92,7 +92,7 @@ const getOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingReco
   }
 }
 
-const validateMultipleSigns = (xref, xrefSequence, processType, currentRouting, userBadge, setOpenSuperUserBadgeConfirm, setListOfBadges
+const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, currentRouting, userBadge, setOpenSuperUserBadgeConfirm, setListOfBadges
   , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, executeSignValidated, setMultipleBadgeCondition, action) => {
   const wsURL = `${MOBILE_ERS_BASE}/validateMultipleSigners/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;
   //validateMultipleSigners/{xref}/{sequence}/{processType}/{routingType}/{badge}
@@ -100,49 +100,64 @@ const validateMultipleSigns = (xref, xrefSequence, processType, currentRouting, 
   axios
     .get(wsURL, CREDS_LOCAL)
     .then(response => {
+
+      if(action === "K"){
+        console.log(response);
+        if (response.data.data) {
+          //let signCondition = ""
+          let numberOfValidSigns = response.data.data.currentValidSignCount
+          // When kicking, we need to check to see if there are already valid PIP TRADE RTI signs, or CAULK JS RTI signs.
+          // If there are valid signs, then we kick and stay within the current routing, if there are no remaining valid signs,
+          // that means we are on the first sign after ROASSIGN, and we should kick back to the ROASSIGN routing.
+          if(numberOfValidSigns === "0"){
+            polyLeadSign.executeSignValidated("KICK_TO_ROASSIGN");
+          }
+          else{
+            polyLeadSign.executeSignValidated();
+          }
+        }
+      }
+      else{
       console.log(response);
-      if (response.data.data) {
-        let multipleSignerCondition = response.data.data.condition
-        let multipleSignerRemainingSigns = response.data.data.remainingSignCount
-        let badges = response.data.data.badges
-        let signCondition = ""
-        console.log("BADGES " + badges)
+        if (response.data.data) {
+          let multipleSignerCondition = response.data.data.condition
+          let multipleSignerRemainingSigns = response.data.data.remainingSignCount
+          let badges = response.data.data.badges
+          console.log("BADGES " + badges)
 
-        if (multipleSignerCondition === "NO_BADGE_MATCHED") {
-          errorMessages.current.push("The badge of the user signing does not match up with any of the badges entered in the ROASSIGN step.")
-        }
-        else if (multipleSignerCondition === "NO_BADGE_MATCHED_SUPERUSER") {
-          setOpenSuperUserBadgeConfirm(true)
-          if (badges) {
-            setListOfBadges(badges)
+          if (multipleSignerCondition === "NO_BADGE_MATCHED") {
+            errorMessages.current.push("The badge of the user signing does not match up with any of the badges entered in the ROASSIGN step.")
           }
-        }
-
-        // return Promise.resolve(multipleSignerCondition)
-        if (multipleSignerRemainingSigns == "1") {
-          setMultipleBadgeCondition("FINAL_SIGN")
-          signCondition = "FINAL_SIGN"
-        }
-        else if (multipleSignerRemainingSigns != "1") {
-          setMultipleBadgeCondition("INTERIM_SIGN")
-          signCondition = "INTERIM_SIGN"
-        }
-
-        if (multipleSignerCondition === "NO_BADGE_MATCHED" || multipleSignerCondition === "MATCH_FOUND") {
-          if (warningMessages.current.length > 0 || errorMessages.current.length > 0) {
-            setOpenOverride(true)
+          else if (multipleSignerCondition === "NO_BADGE_MATCHED_SUPERUSER") {
+            setOpenSuperUserBadgeConfirm(true)
+            if (badges) {
+              setListOfBadges(badges)
+            }
           }
-          else {
-            if (action === "S") {
-              setOpenConfirmSign(true)
+
+          // return Promise.resolve(multipleSignerCondition)
+          if (multipleSignerRemainingSigns == "1") {
+            setMultipleBadgeCondition("FINAL_SIGN")
+          }
+          else if (multipleSignerRemainingSigns != "1") {
+            setMultipleBadgeCondition("INTERIM_SIGN")
+          }
+
+          if (multipleSignerCondition === "NO_BADGE_MATCHED" || multipleSignerCondition === "MATCH_FOUND") {
+            if (warningMessages.current.length > 0 || errorMessages.current.length > 0) {
+              setOpenOverride(true)
             }
             else {
-              executeSignValidated(signCondition);
+              if (action === "S") {
+                setOpenConfirmSign(true)
+              }
+              else {
+                polyLeadSign.executeSignValidated();
+              }
             }
           }
-        }
 
-
+          }
       }
     })
     .catch(function (error) {
@@ -265,8 +280,8 @@ export default class SignPolyLeadJoint {
       }
     }
 
-    if (this.action !== "K" && (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI")) {
-      validateMultipleSigns(this.xrefId, this.xrefSeq, this.processType, this.routingType, this.userBadge, this.setOpenSuperUserBadgeConfirm, this.setListOfBadges,
+    if (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI") {
+      validateMultipleSigns(this, this.xrefId, this.xrefSeq, this.processType, this.routingType, this.userBadge, this.setOpenSuperUserBadgeConfirm, this.setListOfBadges,
         this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.executeSignValidated, this.setMultipleBadgeCondition, this.action)
     }
     else {

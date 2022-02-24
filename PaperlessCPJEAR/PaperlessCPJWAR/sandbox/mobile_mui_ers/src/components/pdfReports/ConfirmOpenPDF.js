@@ -32,7 +32,7 @@ export default function ConfirmOpenPDF(
     const handleYes = () => {
 
         handleClose()
-
+        debugger
         if (allJSONData) {
             switch (allJSONData.processType) {
                 case P2:
@@ -82,7 +82,13 @@ export default function ConfirmOpenPDF(
                         allStopLightStatus
                     )
                     break
-                case (LEADF1 || LEADP1 || LEADL3 || LEADC4 || LEADF4 || LEADB4 || LEADL6):
+                case (LEADF1):
+                case (LEADP1):
+                case (LEADL3):
+                case (LEADC4):
+                case (LEADF4):
+                case (LEADB4):
+                case (LEADL6):
                     GenerateLeadPDF(
                         allJSONData.userInfo,
                         allJSONData.ersInfo,

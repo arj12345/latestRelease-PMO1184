@@ -170,15 +170,15 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             >
               <Grid container spacing={1}>
 
-                <RoutingsSummary
-                  allData={propsData.ebGatherAllData}
-                  routingsSummary={propsData.ebGatherAllData.routingsSummary}
-                  processType={propsData.processType}
-                  stopLightStatus={propsData.stopLightStatus}
-                />
+                <Grid item xs={3}>
+                  <RoutingsSummary
+                    routingsSummary={propsData.ebGatherAllData && propsData.ebGatherAllData.routingsSummary}
+                    processType={propsData.processType}
+                    stopLightStatus={propsData.stopLightStatus}
+                  />
+                </Grid>
                 <Grid item xs={9}>
                   <>
-
                     {paperlessProcessType(propsData.processType) &&
                       <Signatures
                         xref={propsData.xref}

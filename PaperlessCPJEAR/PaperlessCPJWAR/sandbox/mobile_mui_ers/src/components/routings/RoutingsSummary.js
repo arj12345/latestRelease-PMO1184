@@ -10,9 +10,9 @@ import React from "react";
 import PrepAndShowRoutingsSummaryTable from "./PrepAndShowRoutingsSummaryTable";
 import { POLY, DEACTIVATE_ROUTINGS_SUMMARY } from "../../Constants";
 
-const RoutingsSummary = ({ allData, routingsSummary, processType, stopLightStatus }) => {
+const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus }) => {
 
-  if (DEACTIVATE_ROUTINGS_SUMMARY || !allData) {
+  if (DEACTIVATE_ROUTINGS_SUMMARY || !routingsSummary) {
     return null;
   }
 
@@ -39,7 +39,7 @@ const RoutingsSummary = ({ allData, routingsSummary, processType, stopLightStatu
 
   return (
     <>
-      <Grid item xs={3}>
+      {/* <Grid item xs={3}> */}
         <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
           <ExpansionPanelSummary
             expandIcon={
@@ -60,7 +60,7 @@ const RoutingsSummary = ({ allData, routingsSummary, processType, stopLightStatu
             <PrepAndShowRoutingsSummaryTable summaryData={routingsSummary} />
           ) : null}
         </ExpansionPanel>
-      </Grid>
+      {/* </Grid> */}
     </>
   );
 };

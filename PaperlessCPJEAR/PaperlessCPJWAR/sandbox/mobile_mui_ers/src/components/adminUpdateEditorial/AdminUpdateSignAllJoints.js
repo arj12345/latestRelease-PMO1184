@@ -250,7 +250,7 @@ export default class AdminUpdateSignAllJoints {
       let nextJob = convertRoutingNameToDesktop(statusNextJob2ERS, this.processType);
 
       //Check to see if there are no changes to cpjStatus and NextJob, skip ERS service, cleanup and display notifications
-      if ((this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) || allLEADTypes(this.processType)) {
+      if ((this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob)) {
         this.cleanup();
         notify(response.data.message, SUCCESS);
       }

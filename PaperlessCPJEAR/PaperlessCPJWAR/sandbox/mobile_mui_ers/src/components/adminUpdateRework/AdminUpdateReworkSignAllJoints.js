@@ -251,8 +251,7 @@ export default class AdminUpdateReworkSignAllJoints {
       nextJob = convertRoutingNameToDesktop(this.openDisplayRecord, this.processType);
     }
 
-
-    if ((this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) || allLEADTypes(this.processType)) {
+    if ((this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob)) {
       //NO CHANGES TO CPJ STATUS OR NEXTJOB, SKIP THE /routing service
       //FOR NOW ALSO SKIP LEAD PROCESS TYPES
       console.log("SKIPPING SERVICE")

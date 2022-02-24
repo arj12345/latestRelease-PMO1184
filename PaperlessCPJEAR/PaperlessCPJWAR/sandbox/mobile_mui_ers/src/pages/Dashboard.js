@@ -17,6 +17,7 @@ import Signatures from "../components/routings/Signatures";
 import MechBCI from "../components/mechBCI/MechBCI";
 import Routings from "../components/routings/Routings";
 import RoutingsSummary from "../components/routings/RoutingsSummary";
+import RoutingsTimeLine from "../components/routings/RoutingsTimeLine";
 import SideNav from "../components/SideNav";
 import SignatureDrawer from "../components/sign/SignatureDrawer";
 import SignContentManager from "../components/sign/SignContentManager";
@@ -95,7 +96,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
       const rx = new RelatedXREFs(propsData)
       listOfUnSats = rx.getRelatedXREFsUNSAT();
     }
-    
+
     if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT) {
       notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
     }
@@ -168,17 +169,13 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
               style={{ marginRight: "40px" }}
             >
               <Grid container spacing={1}>
-                <Grid item xs={3}>
-                  <>
-                    {propsData.ebGatherAllData ? (
-                      <RoutingsSummary
-                        routingsSummary={propsData.ebGatherAllData.routingsSummary}
-                        processType={propsData.processType}
-                        stopLightStatus={propsData.stopLightStatus}
-                      />
-                    ) : null}
-                  </>
-                </Grid>
+
+                <RoutingsSummary
+                  allData={propsData.ebGatherAllData}
+                  routingsSummary={propsData.ebGatherAllData.routingsSummary}
+                  processType={propsData.processType}
+                  stopLightStatus={propsData.stopLightStatus}
+                />
                 <Grid item xs={9}>
                   <>
 
@@ -194,6 +191,13 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   </>
                 </Grid>
               </Grid>
+              <RoutingsTimeLine
+                routingsSummary={propsData.ebGatherAllData.routingsSummary}
+                processType={propsData.processType}
+                currentRouting={propsData.currentRouting}
+                stopLightStatus={propsData.stopLightStatus}
+
+              />
               <div ref={infoRef}>
                 <InformationContentManager
                   processType={propsData.processType}

@@ -8,6 +8,9 @@ export const BUILD_VERSION = "Q1B3362022v7.53";
 export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
 export const CREDS_ERS = { auth: { username: "EQACPJSign", password: "LDAP?test1" } };
 
+export const DEACTIVATE_ROUTINGS_SUMMARY = false;
+export const DEACTIVATE_ROUTINGS_TIMELINE = false;
+
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 
 export const SERVERDOMAIN = window.location.hostname.split('.')[0]

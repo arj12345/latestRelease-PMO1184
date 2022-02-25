@@ -1540,10 +1540,20 @@ export default function SignatureContentPolyLead({
       const relatedP1 = getRelatedXREFAndSeqAtStatusLevel("P1", relatedXREFS)
       const relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXREFS)
       if (relatedP1.length > 0 || processType === LEADP1) {
-        leadThickness = bayDesignReqs.leadInstallReq.castLeadThickness
+        if (bayDesignReqs.leadInstallReq.castLeadThickness) {
+          leadThickness = convertStringToNumber(bayDesignReqs.leadInstallReq.castLeadThickness)
+        }
+        else {
+          errorMessages.current.push("Cast Lead Thickness not found in bay data for xref.")
+        }
       }
       else if (relatedF1.length > 0 || processType === LEADF1) {
-        leadThickness = bayDesignReqs.leadInstallReq.teAlloyLeadThickness
+        if (bayDesignReqs.leadInstallReq.teAlloyLeadThickness) {
+          leadThickness = convertStringToNumber(bayDesignReqs.leadInstallReq.teAlloyLeadThickness)
+        }
+        else {
+          errorMessages.current.push("TE Alloy Lead Thickness not found in bay data for xref.")
+        }
       }
 
       let tolerance = 0.0625
@@ -1847,7 +1857,7 @@ export default function SignatureContentPolyLead({
       {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} />) : null}
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
       {openConfirmSign ? (<ConfirmSignPopUp processType={processType} userInfo={userInfo} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} joint={joint} setDisableButton={setDisableButton} multipleBadgeCondition={multipleBadgeCondition} />) : null}
-      {bayDesignReqs&& openLeadWarningDialog ?
+      {bayDesignReqs && openLeadWarningDialog ?
         (
           <LeadExclusionWarning
             userInfo={userInfo}
@@ -1856,7 +1866,7 @@ export default function SignatureContentPolyLead({
             openLeadWarningDialog={openLeadWarningDialog}
             setOpenLeadWarningDialog={setOpenLeadWarningDialog}
             bayDesignReqs={bayDesignReqs}
-            />
+          />
         ) : null}
 
     </div>

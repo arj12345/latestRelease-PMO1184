@@ -1340,6 +1340,18 @@ export default function SignatureContentPolyLead({
 
             oqeCollections.push(oqeCollectionRecord)
 
+            if (oqe.additionalRequirements) {
+              const json = JSON.parse(oqe.additionalRequirements)
+              const allowNo = json.allowNo
+              const allowOverride = json.superUserOverride
+              if (allowNo === false && value === "NO") {
+                errorMessages.current.push(oqe.oqeDisplayname + " cannot be NO.")
+                if (allowOverride === false) {
+                  setSuperuserStop(true)
+                }
+              }
+            }
+
           }
         })
       } else {
@@ -1381,6 +1393,18 @@ export default function SignatureContentPolyLead({
               setSuperuserStop(true)
             }
 
+          }
+
+          if (oqe.additionalRequirements) {
+            const json = JSON.parse(oqe.additionalRequirements)
+            const allowNo = json.allowNo
+            const allowOverride = json.superUserOverride
+            if (allowNo === false && value === "NO") {
+              errorMessages.current.push(oqe.oqeDisplayname + " cannot be NO.")
+              if (allowOverride === false) {
+                setSuperuserStop(true)
+              }
+            }
           }
 
           //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.

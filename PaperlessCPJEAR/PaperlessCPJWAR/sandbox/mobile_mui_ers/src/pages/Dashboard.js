@@ -172,7 +172,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
                 <Grid item xs={3}>
                   <RoutingsSummary
-                    routingsSummary={propsData.ebGatherAllData && propsData.ebGatherAllData.routingsSummary}
+                    routingsSummary={propsData&&propsData.ebGatherAllData&&propsData.ebGatherAllData.routingsSummary}
                     processType={propsData.processType}
                     stopLightStatus={propsData.stopLightStatus}
                   />
@@ -192,7 +192,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 </Grid>
               </Grid>
               <RoutingsTimeLine
-                routingsSummary={propsData.ebGatherAllData.routingsSummary}
+                routingsSummary={propsData&&propsData.ebGatherAllData&&propsData.ebGatherAllData.routingsSummary}
                 processType={propsData.processType}
                 currentRouting={propsData.currentRouting}
                 stopLightStatus={propsData.stopLightStatus}

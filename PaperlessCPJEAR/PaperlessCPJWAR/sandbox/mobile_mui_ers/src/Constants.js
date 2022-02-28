@@ -2,6 +2,7 @@
 import {
   PLANNER,
   EQACPJ,
+  EQACPJSIGN,
   NQCE_Review,
   POLY_SuperAdmin,
   POLY_Supervisor,
@@ -25,7 +26,7 @@ export const ENABLE_DEBUG_LIVE_MODE = true;  // Should always be false and turne
 // export const CREDS_ERS = null;
 
 export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
-export const CREDS_ERS = POLY_SuperAdmin
+export const CREDS_ERS = EQACPJSIGN
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 

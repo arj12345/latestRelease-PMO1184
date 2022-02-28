@@ -205,8 +205,7 @@ const AdminSpeedDial = ({
       nextJobDefined !== JFP2 &&
       nextJobDefined !== "NONWELD" &&
       lengthCheck(comments) === 0 &&
-      lengthCheck(cpjSignatures) === 0 &&
-      !(processType === POLY && convertStringToNumber(xrefSequence) > 1)) {
+      lengthCheck(cpjSignatures) === 0) {
       return ({
         icon: (
           <ConvertPPLSToDesktop

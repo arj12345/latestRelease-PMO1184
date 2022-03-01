@@ -3,7 +3,7 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
-import { cpjP2, polyOrLead, allLEADTypes } from "../helpers/processTypeCheck";
+import { cpjP2, polyOrLead, allLEADTypes, poly } from "../helpers/processTypeCheck";
 
 
 const displaySuccessfulResults = response => {
@@ -250,8 +250,11 @@ export default class AdminUpdateSignAllJoints {
       let nextJob = convertRoutingNameToDesktop(statusNextJob2ERS, this.processType);
 
       //Check to see if there are no changes to cpjStatus and NextJob, skip ERS service, cleanup and display notifications
-      if ((this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) || allLEADTypes(this.processType)) {
-        this.cleanup();
+      //if ((this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) || allLEADTypes(this.processType)) {
+      
+    if ((poly(this.processType) && this.dxcNextJob == nextJob) || allLEADTypes(this.processType) || (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob)) {  
+      console.log("SKIPPING SERVICE")  
+      this.cleanup();
         notify(response.data.message, SUCCESS);
       }
       else {

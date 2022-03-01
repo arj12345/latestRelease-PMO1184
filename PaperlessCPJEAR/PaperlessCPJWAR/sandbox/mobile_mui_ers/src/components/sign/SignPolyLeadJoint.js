@@ -374,7 +374,7 @@ export default class SignPolyLeadJoint {
 
                 nextJob = convertRoutingNameToDesktop(currentRouting, this.processType)
 
-                if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
+                if (this.dxcNextJob == nextJob) {
                   //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
                   console.log("SKIPPED THE SERVICE CALL")
                   this.openCloseSignDrawer();

@@ -34,7 +34,12 @@ export default function SignNumberField({
     const [textFieldValue, setTextFieldValue] = React.useState(textFieldInitialState);
     const numberFieldValue = React.useRef(textFieldInitialState)
     const [pattern, setPattern] = React.useState()
-    const [additoinalRequirementsJSON, setAdditionalRequirementsJSON] = React.useState()
+    const [additonalRequirementsJSON, setAdditionalRequirementsJSON] = React.useState()
+    const [maxBeforeDecimal, setMaxBeforeDecimal] = React.useState(100)
+    const [maxAfterDecimal, setMaxAfterDecimal] = React.useState(100)
+    const [allowZero, setAllowZero] = React.useState(true)
+    const [allowNegative, setAllowNegative] = React.useState(true)
+
 
     React.useEffect(() => {
         if (defaultValues.has(id)) {
@@ -48,80 +53,59 @@ export default function SignNumberField({
     }, [defaultValues.size]);
 
     React.useEffect(() => {
-        if (additionalRequirements && !additoinalRequirementsJSON) {
-            setAdditionalRequirementsJSON(JSON.parse(additionalRequirements))
+        if (additionalRequirements && !additonalRequirementsJSON) {
+            const parsedJSON = JSON.parse(additionalRequirements)
+            setMaxBeforeDecimal(getMaxBeforeDecimal(parsedJSON))
+            setMaxAfterDecimal(getMaxAfterDecimal(parsedJSON))
+            setAllowNegative(getAllowNegative(parsedJSON))
+            setAllowZero(getAllowZero(parsedJSON))
+            setAdditionalRequirementsJSON(parsedJSON)
         }
     }, [additionalRequirements]);
 
     React.useEffect(() => {
         debugger
-        if (!pattern && additoinalRequirementsJSON && (displayType2 || displayType2 === null)) {
-            setPattern(getPattern)
-        }
-    }, [additoinalRequirementsJSON, displayType2]);
+        setPattern(getPattern)
 
-    const updateNumber = value => {
-        if (value.toString().includes(".")) {
-            const newValue = value.toString().split(".").map((el, i) => i ? el.split("").slice(0, 4).join("") : el).join(".")
-            setTextFieldValue(newValue)
-        }
-        else {
-            setTextFieldValue(value)
-        }
-    }
+    }, [additonalRequirementsJSON, displayType2]);
 
-    const handleInteger = value => {
-        //check for non number char
-        const numberCheck = handleNotANumber(value)
-        if (numberCheck) {
-            //if(value.length <= )
-            setTextFieldValue(value.trim())
-        }
-        //check length
-
-    }
-    const handleDecimal = value => {
-        //check for non number execpt for decimal point
-
-        //check for only one decimal point
-
-        //check for length before decimal
-
-        //check for length after decimal
-
-    }
-    const handleFraction = value => {
-        //check for non number execpt dash, slash, and space
-
-        //check that only one dash, slash or space follows a number 
-
-        //check that length before dash or space
-
-        //check that bottom of fraction is not zero
-
-    }
-
-    const getMaxBeforeDecimal = () => {
-        if (additoinalRequirementsJSON && additoinalRequirementsJSON.maxCharsBeforeDecimal) {
-            return additoinalRequirementsJSON.maxCharsBeforeDecimal
+    const getMaxBeforeDecimal = (parsedJSON) => {
+        if (parsedJSON && parsedJSON.maxCharsBeforeDecimal) {
+            return parsedJSON.maxCharsBeforeDecimal
         }
         else {
             return 100
         }
     }
 
-    const getMaxAfterDecimal = () => {
-        if (additoinalRequirementsJSON && additoinalRequirementsJSON.maxCharsAfterDecimal) {
-            return additoinalRequirementsJSON.maxCharsAfterDecimal
+    const getMaxAfterDecimal = (parsedJSON) => {
+        if (parsedJSON && parsedJSON.maxCharsAfterDecimal) {
+            return parsedJSON.maxCharsAfterDecimal
         }
         else {
             return 100
+        }
+    }
+
+    const getAllowNegative = (parsedJSON) => {
+        if (parsedJSON && parsedJSON.allowZero) {
+            return parsedJSON.allowZero
+        }
+        else {
+            return true
+        }
+    }
+
+    const getAllowZero = (parsedJSON) => {
+        if (parsedJSON && parsedJSON.allowZero) {
+            return parsedJSON.allowZero
+        }
+        else {
+            return true
         }
     }
 
     const checkLength = (value) => {
-        const maxBeforeDecimal = getMaxBeforeDecimal()
-        const maxAfterDecimal = getMaxAfterDecimal()
         let check = false
         if (value.includes(".")) {
             const splitValue = value.split(".")
@@ -132,7 +116,7 @@ export default function SignNumberField({
         else if (displayType2 === "FRACTION" || displayType2 === null) {
             check = true
         }
-        else if (value[0] && value[0] === "-" && additoinalRequirementsJSON.allowNegative) {
+        else if (value[0] && value[0] === "-" && allowNegative) {
             if (value.length <= maxBeforeDecimal + 1) {
                 check = true
             }
@@ -150,8 +134,8 @@ export default function SignNumberField({
         debugger
         switch (displayType2) {
             case "INTEGER":
-                if (!additoinalRequirementsJSON.allowZero) {
-                    if (!additoinalRequirementsJSON.allowNegative) {
+                if (!allowZero) {
+                    if (!allowNegative) {
                         pattern = new RegExp(/^(\s*|[1-9][0-9]*)?$/)
                     }
                     else {
@@ -159,7 +143,7 @@ export default function SignNumberField({
                     }
                 }
                 else {
-                    if (!additoinalRequirementsJSON.allowNegative) {
+                    if (!allowNegative) {
                         pattern = new RegExp(/^(\s*|[1-9][0-9]*)?$/)
                     }
                     else {
@@ -168,15 +152,11 @@ export default function SignNumberField({
                 }
                 break
             case "FRACTION":
-                //pattern = new RegExp(/^(\s*|\d*)(?:[-\s]+\d*)(?:[/]+\d*)?$/)
-                //pattern = new RegExp(/^(\d+\/\d +|\d + (\s\d +\/\d+)?)$/)
-                //pattern = new RegExp(/^-?(\s*|(([1-9][0-9]*))|((\d*[\s-]?)|(([1-9][0-9]*)[\/]?([1-9][0-9]*)?)|(\d*[\s-]\d*[\/]\d*)))?$/)
                 pattern = new RegExp(/^-?(\s*|(([1-9][0-9]*))|((([1-9][0-9]*)[\s-]?)|(([1-9][0-9]*)[\s-]([1-9][0-9]*)[\/]?)|(([1-9][0-9]*)[\s-]([1-9][0-9]*)[\/]([1-9][0-9]*))|(([1-9][0-9]*)[\/]?([1-9][0-9]*)?)))?$/)
-
 
                 break
             case "DECIMAL":
-                if (!additoinalRequirementsJSON.allowNegative) {
+                if (!allowNegative) {
                     pattern = new RegExp(/^(\s*|\d*)(?:[.]+\d*)?$/)
                 }
                 else {

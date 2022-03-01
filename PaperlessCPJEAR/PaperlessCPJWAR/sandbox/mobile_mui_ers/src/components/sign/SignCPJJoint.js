@@ -431,7 +431,7 @@ export default class SignCPJJoint {
               currentRouting = response;
 
               if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
-                const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting);
+                const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting, this.processType);
 
                 finalERSSignOff.sign().then((response) => {
                   this.openCloseSignDrawer();

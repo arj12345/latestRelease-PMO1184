@@ -210,7 +210,8 @@ export default class SignCPJJoint {
     foremanCode,
     leadTrade,
     workOrder,
-    oqeCollections
+    oqeCollections,
+    setOpenSignProgressIndicator
   ) {
     // console.log(cpjSignOQEData);
 
@@ -252,6 +253,7 @@ export default class SignCPJJoint {
     this.foremanCode = foremanCode
     this.leadTrade = leadTrade
     this.workOrder = workOrder
+    this.setOpenSignProgressIndicator = setOpenSignProgressIndicator
   }
 
   executeSign() {
@@ -383,6 +385,8 @@ export default class SignCPJJoint {
 
 
   executeSignValidated() {
+    
+    this.setOpenSignProgressIndicator(true)
     // alert(this.condition)  //Debug to see the condition that is being passed through
 
     const payload = {
@@ -519,12 +523,14 @@ export default class SignCPJJoint {
           this.openCloseSignDrawer();
           this.handleSubmit(this.xrefId);
           notify(res.data.status.description, SUCCESS, 100000);
+          this.setOpenSignProgressIndicator(false)
           //this.getKafkaCode()
         }
         else {
           this.openCloseSignDrawer();
           this.handleSubmit(this.xrefId);
           notify(res.data.status.description, INFORMATION, 200000);
+          this.setOpenSignProgressIndicator(false)
         }
       })
       .catch(e => {

@@ -17,6 +17,7 @@ import axios from "axios";
 import React from "react";
 import { CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
 import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
+import SignProgressIndicator from "../alerts/SignProgressIndicator";
 import WarningOverride from "../alerts/WarningOverride";
 import convertStringToNumber from "../helpers/ConvertStringToNumber";
 import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
@@ -179,6 +180,7 @@ export default function SignatureContentPolyLead({
   const warningMessages = React.useRef([])
   const [openOverride, setOpenOverride] = React.useState(false)
   const [openConfirmSign, setOpenConfirmSign] = React.useState(false)
+  const [openSignProgressIndicator, setOpenSignProgressIndicator] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
@@ -1596,6 +1598,7 @@ export default function SignatureContentPolyLead({
       foremanCode,
       leadTrade,
       workOrder,
+      setOpenSignProgressIndicator,
       stopLightStatus,
       bayDesignReqs,
       ersRoutings,
@@ -1722,7 +1725,8 @@ export default function SignatureContentPolyLead({
       dxcCPJStatus,
       foremanCode,
       leadTrade,
-      workOrder
+      workOrder,
+      setOpenSignProgressIndicator
     );
 
     joint.executeSign();
@@ -1815,7 +1819,21 @@ export default function SignatureContentPolyLead({
 
       {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} />) : null}
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
-      {openConfirmSign ? (<ConfirmSignPopUp processType={processType} userInfo={userInfo} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} joint={joint} setDisableButton={setDisableButton} multipleBadgeCondition={multipleBadgeCondition} />) : null}
+      {openConfirmSign ? (<ConfirmSignPopUp
+        processType={processType}
+        userInfo={userInfo}
+        openConfirmSign={openConfirmSign}
+        setOpenConfirmSign={setOpenConfirmSign}
+        joint={joint}
+        setDisableButton={setDisableButton}
+        multipleBadgeCondition={multipleBadgeCondition} />) : null}
+
+      {openSignProgressIndicator ? (<SignProgressIndicator
+        processType={processType}
+        userInfo={userInfo}
+        openSignProgressIndicator={openSignProgressIndicator}
+        setOpenConfirmSign={setOpenConfirmSign}
+        />) : null}
 
     </div>
   );

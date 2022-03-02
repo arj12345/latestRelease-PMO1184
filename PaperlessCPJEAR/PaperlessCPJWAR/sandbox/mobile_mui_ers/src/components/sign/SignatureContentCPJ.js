@@ -46,6 +46,7 @@ import {
   P2_FIT
 } from "../../Constants";
 import WarningOverride from "../alerts/WarningOverride";
+import SignProgressIndicator from "../alerts/SignProgressIndicator";
 import { hideOQEs, passSpecialCaseCheck, checkForUnderWeldedKickReasons } from "../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../helpers/cpjServices";
 
@@ -184,6 +185,7 @@ export default function SignatureContentCPJ({
   const errorMessages = React.useRef([])
   const warningMessages = React.useRef([])
   const [openOverride, setOpenOverride] = React.useState(false)
+  const [openSignProgressIndicator, setOpenSignProgressIndicator] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
@@ -1084,7 +1086,9 @@ export default function SignatureContentCPJ({
       dxcCPJStatus,
       foremanCode,
       leadTrade,
-      workOrder
+      workOrder,
+      [], //oqeCollections
+      setOpenSignProgressIndicator
     );
 
 
@@ -1847,7 +1851,9 @@ const executeKickSign = condition => {
     dxcCPJStatus,
     foremanCode,
     leadTrade,
-    workOrder
+    workOrder,
+    [], //oqeCollections
+    setOpenSignProgressIndicator
   );
 
 
@@ -1951,6 +1957,13 @@ return (
     ) : null}
 
     {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} />) : null}
+  
+    {openSignProgressIndicator ? (<SignProgressIndicator
+        processType={processType}
+        userInfo={userInfo}
+        openSignProgressIndicator={openSignProgressIndicator}
+        setOpenSignProgressIndicator={setOpenSignProgressIndicator} 
+         />) : null}
   </div>
 );
 }

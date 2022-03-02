@@ -35,6 +35,7 @@ import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatus
 import validatePolyDepth from "./polySignValidations/ValidatePolyDepth";
 import validateLayerMaxThickness from "./polySignValidations/ValidateLayerMaxThickness";
 import validateNumberOfWasherLayers from "./polySignValidations/ValidateNumberOfWasherLayers";
+import ShowDisplayOQE from "./ShowDisplayOQE";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -1177,6 +1178,33 @@ export default function SignatureContentPolyLead({
           previousOQEValue={previousOQEValue}
         />
       );
+    } else if (oqeRecord.displayType === "DISPLAY") {
+      //grab the data value that needs to be displayed based on the oqe name
+      let diplayOQEValue = "Value could not be found."
+      if (uniqueOQEName.includes("NUMBER_OF_LAYERS")) {
+        if (numberOfLayers) {
+          diplayOQEValue = numberOfLayers
+        }
+      }
+
+      displayOQE = (
+        <ShowDisplayOQE
+          id={uniqueOQEName}
+          label={label}
+          value={diplayOQEValue}
+          specialDisplayType={specialDisplayType}
+          defaultTodaysDate={defaultTodaysDate}
+          requiredTextFieldRed={requiredTextFieldRed}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+        />
+      );
     }
 
 
@@ -1481,10 +1509,10 @@ export default function SignatureContentPolyLead({
       if (finalLayer) {
         // debugger
         validateNumberOfWasherLayers(thicknessSummaryData.layers, washerLayer, bayDesignReqs, errorMessages)
-        validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages,thickness1,thickness2,thickness3)
+        validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages, thickness1, thickness2, thickness3)
       }
     } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
-      validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages,0,0,0)
+      validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages, 0, 0, 0)
 
       thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, signOQEData)
       thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, signOQEData)

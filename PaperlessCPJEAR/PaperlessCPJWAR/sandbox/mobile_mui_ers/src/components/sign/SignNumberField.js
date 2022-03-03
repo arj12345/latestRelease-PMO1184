@@ -64,12 +64,13 @@ export default function SignNumberField({
     }, [additionalRequirements]);
 
     React.useEffect(() => {
-        debugger
+        //debugger
         setPattern(getPattern)
 
     }, [additonalRequirementsJSON, displayType2]);
 
     const getMaxBeforeDecimal = (parsedJSON) => {
+        //debugger
         if (parsedJSON && parsedJSON.maxCharsBeforeDecimal) {
             return parsedJSON.maxCharsBeforeDecimal
         }
@@ -107,13 +108,14 @@ export default function SignNumberField({
 
     const checkLength = (value) => {
         let check = false
+        debugger
         if (value.includes(".")) {
             const splitValue = value.split(".")
             if (splitValue[1].length <= maxAfterDecimal) {
                 check = true
             }
         }
-        else if (displayType2 === "FRACTION" || displayType2 === null) {
+        else if (value.includes(" ") || (value[0] !== "-" && value.includes("-")) || (value[0] === "-" && value.substring(value.indexOf("-") + 1).includes("-"))) {
             check = true
         }
         else if (value[0] && value[0] === "-" && allowNegative) {
@@ -131,7 +133,7 @@ export default function SignNumberField({
 
     const getPattern = () => {
         let pattern
-        debugger
+        //debugger
         switch (displayType2) {
             case "INTEGER":
                 if (!allowZero) {

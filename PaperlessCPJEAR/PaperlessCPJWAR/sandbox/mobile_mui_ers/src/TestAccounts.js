@@ -9,6 +9,7 @@ export const DOUBLE = null
 
 export const PLANNER ={auth: { username: "planner", password: SINGLE} };
 export const EQACPJ ={auth: { username: "eqacpj", password: SINGLE} };
+export const EQACPJSIGN ={auth: { username: "eqacpjsign", password: SINGLE} };
 
 // Shielding record signing in Mobile ERS
 export const NQCE_Review ={auth: { username: "enqcerev", password: DOUBLE} };

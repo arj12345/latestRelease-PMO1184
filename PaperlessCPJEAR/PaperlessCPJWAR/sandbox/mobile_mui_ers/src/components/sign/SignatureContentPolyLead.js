@@ -17,6 +17,7 @@ import axios from "axios";
 import React from "react";
 import { CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
 import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
+import SignProgressIndicator from "../alerts/SignProgressIndicator";
 import WarningOverride from "../alerts/WarningOverride";
 import convertStringToNumber from "../helpers/ConvertStringToNumber";
 import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
@@ -35,6 +36,7 @@ import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatus
 import validatePolyDepth from "./polySignValidations/ValidatePolyDepth";
 import validateLayerMaxThickness from "./polySignValidations/ValidateLayerMaxThickness";
 import validateNumberOfWasherLayers from "./polySignValidations/ValidateNumberOfWasherLayers";
+import ShowDisplayOQE from "./ShowDisplayOQE";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -178,6 +180,7 @@ export default function SignatureContentPolyLead({
   const warningMessages = React.useRef([])
   const [openOverride, setOpenOverride] = React.useState(false)
   const [openConfirmSign, setOpenConfirmSign] = React.useState(false)
+  const [openSignProgressIndicator, setOpenSignProgressIndicator] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
@@ -1177,6 +1180,33 @@ export default function SignatureContentPolyLead({
           previousOQEValue={previousOQEValue}
         />
       );
+    } else if (oqeRecord.displayType === "DISPLAY") {
+      //grab the data value that needs to be displayed based on the oqe name
+      let diplayOQEValue = "Value could not be found."
+      if (uniqueOQEName.includes("NUMBER_OF_LAYERS")) {
+        if (numberOfLayers) {
+          diplayOQEValue = numberOfLayers
+        }
+      }
+
+      displayOQE = (
+        <ShowDisplayOQE
+          id={uniqueOQEName}
+          label={label}
+          value={diplayOQEValue}
+          specialDisplayType={specialDisplayType}
+          defaultTodaysDate={defaultTodaysDate}
+          requiredTextFieldRed={requiredTextFieldRed}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+        />
+      );
     }
 
 
@@ -1481,10 +1511,10 @@ export default function SignatureContentPolyLead({
       if (finalLayer) {
         // debugger
         validateNumberOfWasherLayers(thicknessSummaryData.layers, washerLayer, bayDesignReqs, errorMessages)
-        validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages,thickness1,thickness2,thickness3)
+        validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages, thickness1, thickness2, thickness3)
       }
     } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
-      validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages,0,0,0)
+      validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages, 0, 0, 0)
 
       thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, signOQEData)
       thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, signOQEData)
@@ -1568,6 +1598,7 @@ export default function SignatureContentPolyLead({
       foremanCode,
       leadTrade,
       workOrder,
+      setOpenSignProgressIndicator,
       stopLightStatus,
       bayDesignReqs,
       ersRoutings,
@@ -1694,7 +1725,8 @@ export default function SignatureContentPolyLead({
       dxcCPJStatus,
       foremanCode,
       leadTrade,
-      workOrder
+      workOrder,
+      setOpenSignProgressIndicator
     );
 
     joint.executeSign();
@@ -1787,7 +1819,21 @@ export default function SignatureContentPolyLead({
 
       {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} />) : null}
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
-      {openConfirmSign ? (<ConfirmSignPopUp processType={processType} userInfo={userInfo} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} joint={joint} setDisableButton={setDisableButton} multipleBadgeCondition={multipleBadgeCondition} />) : null}
+      {openConfirmSign ? (<ConfirmSignPopUp
+        processType={processType}
+        userInfo={userInfo}
+        openConfirmSign={openConfirmSign}
+        setOpenConfirmSign={setOpenConfirmSign}
+        joint={joint}
+        setDisableButton={setDisableButton}
+        multipleBadgeCondition={multipleBadgeCondition} />) : null}
+
+      {openSignProgressIndicator ? (<SignProgressIndicator
+        processType={processType}
+        userInfo={userInfo}
+        openSignProgressIndicator={openSignProgressIndicator}
+        setOpenConfirmSign={setOpenConfirmSign}
+        />) : null}
 
     </div>
   );

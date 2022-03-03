@@ -188,6 +188,7 @@ export default class SignPolyLeadJoint {
     foremanCode,
     leadTrade,
     workOrder,
+    setOpenSignProgressIndicator,
     stopLightStatus,
     bayDesignReqs,
     ersRoutings,
@@ -243,7 +244,8 @@ export default class SignPolyLeadJoint {
     this.setOpenSuperUserBadgeConfirm = setOpenSuperUserBadgeConfirm
     this.setListOfBadges = setListOfBadges
     this.multipleBadgeCondition = multipleBadgeCondition,
-      this.setMultipleBadgeCondition = setMultipleBadgeCondition
+    this.setMultipleBadgeCondition = setMultipleBadgeCondition
+    this.setOpenSignProgressIndicator = setOpenSignProgressIndicator
   }
 
   executeSign() {
@@ -287,6 +289,9 @@ export default class SignPolyLeadJoint {
   }
 
   executeSignValidated(signCondition) {
+
+    this.setOpenSignProgressIndicator(true)
+    
     if (signCondition) {
       console.log("CONDITION " + signCondition)//this.multipleBadgeCondition)
     }
@@ -374,7 +379,7 @@ export default class SignPolyLeadJoint {
 
                 nextJob = convertRoutingNameToDesktop(currentRouting, this.processType)
 
-                if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
+                if (this.dxcNextJob == nextJob) {
                   //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
                   console.log("SKIPPED THE SERVICE CALL")
                   this.openCloseSignDrawer();
@@ -434,12 +439,14 @@ export default class SignPolyLeadJoint {
           this.showResults(res);
           this.openCloseSignDrawer();
           this.handleSubmit(this.xrefId);
+          this.setOpenSignProgressIndicator(false)
           notify(res.data.status.description, SUCCESS, 100000);
           //this.getKafkaCode()
         }
         else {
           this.openCloseSignDrawer();
           this.handleSubmit(this.xrefId);
+          this.setOpenSignProgressIndicator(false)
           notify(res.data.status.description, INFORMATION, 200000);
         }
       })

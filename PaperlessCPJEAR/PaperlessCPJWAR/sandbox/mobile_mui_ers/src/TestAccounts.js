@@ -1,0 +1,24 @@
+
+
+
+//Internal GDEB available public information 
+//http://elbsrvgro741.us-ct-eb01.gdeb.com/ad_html/ebwebprojs/docs/Desktop_roles_testing.htm
+
+export const SINGLE = "LDAP?test1" 
+export const DOUBLE = "LDAP?test1LDAP?test1"
+
+export const PLANNER ={auth: { username: "planner", password: SINGLE} };
+export const EQACPJ ={auth: { username: "eqacpj", password: SINGLE} };
+export const EQACPJSIGN ={auth: { username: "eqacpjsign", password: SINGLE} };
+
+// Shielding record signing in Mobile ERS
+export const NQCE_Review ={auth: { username: "enqcerev", password: DOUBLE} };
+export const POLY_SuperAdmin ={auth: { username: "eplysadm", password: DOUBLE} };
+export const POLY_Supervisor ={auth: { username: "eplysadm", password: DOUBLE} };
+export const POLY_Install ={auth: { username: "eplyinst", password: DOUBLE} };
+export const POLY_InspNQCI ={auth: { username: "eplynqci", password: DOUBLE} };
+export const LEAD_SuperAdmin ={auth: { username: "eledsadm", password: DOUBLE} };
+export const LEAD_Supervisor ={auth: { username: "eledsupv", password: DOUBLE} };
+export const LEAD_ROAssign ={auth: { username: "eledropr", password: DOUBLE} };
+export const LEAD_LeadTrade ={auth: { username: "eledltrd", password: DOUBLE} };
+export const LEAD_InspNQCI ={auth: { username: "elednqci", password: DOUBLE} };

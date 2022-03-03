@@ -3,7 +3,7 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
-import { cpjP2, polyOrLead, allLEADTypes } from "../helpers/processTypeCheck";
+import { cpjP2, polyOrLead, allLEADTypes, poly } from "../helpers/processTypeCheck";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -246,12 +246,18 @@ export default class AdminUpdateReworkSignAllJoints {
       cpjStatus = convertRouting2ERS("WELD INT OR FINAL");
       nextJob = convertRoutingNameToDesktop("WELD INT OR FINAL", this.processType);
     }
+    else if (this.openDisplayRecord.startsWith("PLY LAYER")) {
+      nextJob = "PLY LAYER"
+    }
+    else if (this.openDisplayRecord.startsWith("PLY CHECK")) {
+      nextJob = "PLY CHECK"
+    }
     else {
       cpjStatus = convertRouting2ERS(this.openDisplayRecord);
       nextJob = convertRoutingNameToDesktop(this.openDisplayRecord, this.processType);
     }
 
-    if ((this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob)) {
+    if ((poly(this.processType) && this.dxcNextJob == nextJob) || allLEADTypes(this.processType) || (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob)) {
       //NO CHANGES TO CPJ STATUS OR NEXTJOB, SKIP THE /routing service
       //FOR NOW ALSO SKIP LEAD PROCESS TYPES
       console.log("SKIPPING SERVICE")

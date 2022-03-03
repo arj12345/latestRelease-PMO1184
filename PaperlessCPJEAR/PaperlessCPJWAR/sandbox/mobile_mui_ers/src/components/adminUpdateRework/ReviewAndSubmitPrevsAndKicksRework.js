@@ -129,7 +129,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       prevsContainWeldIntOrFinal = checkForWeldIntOrFinal()
       //const lastPrev = prevRecords[prevRecords.length - 1]
       getNextRoutingFromPrev()
-      
+
     }
 
 
@@ -148,7 +148,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     else if (processType === "P2" && checkWeldIntOrFinalSigns()) {
       //notify("You have prev'd too many signs for a weld layer, please make sure the number of prevs is not higher than the welder count for a given layer.", WARNING)
     }
-    else if(processType === "POLY" && checkPolyStoplightStatus()){
+    else if (prevRecords.length > 0 && processType === "POLY" && checkPolyStoplightStatus()) {
 
     }
     else {
@@ -251,62 +251,71 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
 
   }
 
-  const greenStopLightValidation = () => {
-    let record
-    let prevRecord
-
-    for (record of fullListOfRecords) {
-      for (prevRecord of prevRecords) {
-        if (record.key === prevRecord.key && record.routingTypeRaw === "PLY CHECK") {
-          notify("You cannot prev PLY CHECK routings when the current stop light status is GREEN", WARNING)
-          return true //returning true to say there is an error
-        }
-      }
-    }
-    return false
-  }
-
-  const yellowStopLightValidation = () => {
+  const yellowAndGreenStopLightValidation = (status) => {
     let record
     let prevRecord
     let consecutivePlyLayers = 0
 
-    for (record of fullListOfRecords) {
-      for (prevRecord of prevRecords) {
-        if (record.key === prevRecord.key && (record.routingTypeRaw === "PLY LAYER" || record.routingTypeRaw === "PLY CHECK")) {
-          if(record.routingTypeRaw === "PLY LAYER"){
+    console.log("FULL LIST OF RECORDS")
+    console.log(fullListOfRecords)
+
+    console.log("PREV RECORDS")
+    console.log(prevRecords)
+
+    //fullListOfRecords.filter
+
+    const listWithoutKicks = fullListOfRecords.filter(
+      record => record.signType !== "K"
+    );
+
+    for (prevRecord of prevRecords) {
+      listWithoutKicks.push(prevRecord)
+    }
+
+    console.log("LIST NO KICKS")
+    console.log(listWithoutKicks)
+
+    for (record of listWithoutKicks) {
+      //for (prevRecord of prevRecords) {
+        if (record.routingTypeRaw === "PLY LAYER" || record.routingTypeRaw === "PLY CHECK") {
+          if (record.routingTypeRaw === "PLY LAYER") {
             consecutivePlyLayers++
-            if(record.subRoute == 2){ 
-              if(consecutivePlyLayers > 1){
-              notify("The current stop light status is YELLOW, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
-              return true
+            if (record.subRoute == 2) {
+              if (consecutivePlyLayers > 1) {
+                console.log("FAILED at 1st check")
+                notify("The current stop light status is " + status + ", you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
+                return true
               }
             }
-            else if(record.subRoute != 1){
-              if(consecutivePlyLayers > 3){
-                notify("The current stop light status is YELLOW, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
+            else if (record.subRoute != 1) {
+              if (consecutivePlyLayers > 3) {
+                console.log("FAILED at 2nd check")
+                notify("The current stop light status is " + status + ", you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
                 return true
               }
             }
           }
-          if(record.routingTypeRaw === "PLY CHECK"){
-            if(record.subRoute == 1){ // if we are on the first layer, we only need one ply layer before the ply check
-              if(consecutivePlyLayers != 1){
-                notify("The current stop light status is YELLOW, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
+          if (record.routingTypeRaw === "PLY CHECK") {
+            console.log("Consecutive ply layers before hitting check was " + consecutivePlyLayers + " for layer " + record.subRoute)
+            if (record.subRoute == 1) { // if we are on the first layer, we only need one ply layer before the ply check
+              if (consecutivePlyLayers != 1) {
+                console.log("FAILED at 3rd check")
+                notify("The current stop light status is " + status + ", you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
                 return true
               }
               consecutivePlyLayers = 0
             }
-            else{
-              if(consecutivePlyLayers != 3){
-                notify("The current stop light status is YELLOW, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
+            else {
+              if (consecutivePlyLayers != 3) {
+                console.log("FAILED at 4th check")
+                notify("The current stop light status is " + status + ", you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
                 return true
               }
               consecutivePlyLayers = 0
             }
           }
         }
-      }
+      //}
     }
     return false
   }
@@ -316,39 +325,64 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     let prevRecord
     let consecutivePlyLayers = 0
 
-    for (record of fullListOfRecords) {
-      for (prevRecord of prevRecords) {
-        if (record.key === prevRecord.key && (record.routingTypeRaw === "PLY LAYER" || record.routingTypeRaw === "PLY CHECK")) {
-          if(record.routingTypeRaw === "PLY LAYER"){
+    const listWithoutKicks = fullListOfRecords.filter(
+      record => record.signType !== "K"
+    );
+
+    for (prevRecord of prevRecords) {
+      listWithoutKicks.push(prevRecord)
+    }
+
+    console.log("LIST NO KICKS")
+    console.log(listWithoutKicks)
+
+    for (record of listWithoutKicks) {
+      //for (prevRecord of prevRecords) {
+        if (record.routingTypeRaw === "PLY LAYER" || record.routingTypeRaw === "PLY CHECK") {
+          if (record.routingTypeRaw === "PLY LAYER") {
             consecutivePlyLayers++
-            if(consecutivePlyLayers>1){
+            if (consecutivePlyLayers > 1) {
               notify("The current stop light status is RED, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
               return true
             }
           }
-          if(record.routingTypeRaw === "PLY CHECK"){
-            if(consecutivePlyLayers != 1){
+          if (record.routingTypeRaw === "PLY CHECK") {
+            if (consecutivePlyLayers != 1) {
               notify("The current stop light status is RED, you must prev PLY LAYER and PLY CHECK routings in the proper order", WARNING)
               return true
             }
             consecutivePlyLayers = 0
           }
         }
-      }
+      //}
     }
     return false
   }
 
   const checkPolyStoplightStatus = () => {
     let error = false;
+    let prevRecord
 
-    if(stopLightStatus === "GREEN"){
-      error = greenStopLightValidation()
+    let status = stopLightStatus
+    //If PLY PRE is one of the routings being prev'd we need to grab the stoplight status off of it
+    for (prevRecord of prevRecords) {
+      console.log("PREV RECORD")
+      console.log(prevRecord)
+      if (prevRecord.routingTypeRaw === "PLY PRE") {
+        let oqe
+        const oqes = prevRecord.oqes
+        for(oqe of oqes){
+           if(oqe.id.name === "POLY_STOPLIGHT_STATUS"){
+             status = oqe.value
+           }
+        }
+      }
     }
-    else if(stopLightStatus === "YELLOW"){
-      error = yellowStopLightValidation()
+
+    if (status === "GREEN" || status === "YELLOW") {
+      error = yellowAndGreenStopLightValidation(status)
     }
-    else if(stopLightStatus === "RED"){
+    else if (status === "RED") {
       error = redStopLightValidation()
     }
 

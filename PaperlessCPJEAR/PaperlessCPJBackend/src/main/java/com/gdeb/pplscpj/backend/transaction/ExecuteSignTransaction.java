@@ -292,12 +292,7 @@ public class ExecuteSignTransaction extends Transaction {
 			String event_category = processType;
 			String event_code = kafkaObject.getEventCode();
 			String event_details = kafkaObject.getEventDetails();
-			String foreman_code = " ";
-
-			if (foremanCode != null && foremanCode != "") {
-				foreman_code = foremanCode;
-			}
-
+			String foreman_code = foremanCode;
 			String department = deptNumber;
 			String supervisor_badge = " "; // dont have, pass blank space for now
 			String lead_trade = leadTrade;
@@ -308,6 +303,49 @@ public class ExecuteSignTransaction extends Transaction {
 			String item_designator = jointNumber;
 			String creator = null; // dont pass in at all, keep null
 			String created = null; // dont pass in at all, keep null
+			
+			if (badge == null || badge.isEmpty()) {
+				badge = " ";
+			}
+			if (xref == null || xref.isEmpty()) {
+				xref = " ";
+			}
+			if (sequence == null || sequence.isEmpty()) {
+				sequence = " ";
+			}
+			if (event_category == null || event_category.isEmpty()) {
+				event_category = " ";
+			}
+			if (event_code == null || event_code.isEmpty()) {
+				event_code = " ";
+			}
+			if (event_details == null || event_details.isEmpty()) {
+				event_details = " ";
+			}
+			if (foreman_code == null || foreman_code.isEmpty()) {
+				foreman_code = " ";
+			}
+			if (department == null || department.isEmpty()) {
+				department = " ";
+			}
+			if (supervisor_badge == null || supervisor_badge.isEmpty()) {
+				supervisor_badge = " ";
+			}
+			if (lead_trade == null || lead_trade.isEmpty()) {
+				lead_trade = " ";
+			}
+			if (ship == null || ship.isEmpty()) {
+				ship = " ";
+			}
+			if (work_order == null || work_order.isEmpty()) {
+				work_order = " ";
+			}
+			if (item_designator_type == null || item_designator_type.isEmpty()) {
+				item_designator_type = " ";
+			}
+			if (item_designator == null || item_designator.isEmpty()) {
+				item_designator = " ";
+			}
 
 			KafkaMessageRequestJson kafkaMessageRequest = new KafkaMessageRequestJson(id, badge, xref, sequence,
 					event_category, event_code, event_details, foreman_code, department, supervisor_badge, lead_trade,
@@ -582,7 +620,7 @@ public class ExecuteSignTransaction extends Transaction {
 						if (record.getRoutingType().equals(PLY_LAYER)) {
 							if (stopLightStatus != null && stopLightStatus.equals("RED")) {
 								derivedCondition = "RED";
-							} else if (stopLightStatus != null && stopLightStatus.equals("YELLOW")) {
+							} else if (stopLightStatus != null && (stopLightStatus.equals("YELLOW") || stopLightStatus.equals("GREEN"))) {
 
 								Integer modulusThree = (currentLayer - 1) % 3;
 

@@ -200,12 +200,14 @@ const AdminSpeedDial = ({
   }
 
   function getConvertToDesktop() {
+    debugger
     if (
       isCPJSuperUser &&
       nextJobDefined !== JFP2 &&
       nextJobDefined !== "NONWELD" &&
       lengthCheck(comments) === 0 &&
-      lengthCheck(cpjSignatures) === 0) {
+      lengthCheck(cpjSignatures) === 0 &&
+      (processType === POLY && xrefSequence === "01")) {
       return ({
         icon: (
           <ConvertPPLSToDesktop

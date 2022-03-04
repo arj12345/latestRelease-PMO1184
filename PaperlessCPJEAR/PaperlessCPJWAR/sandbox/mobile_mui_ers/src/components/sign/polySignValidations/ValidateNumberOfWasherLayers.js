@@ -2,7 +2,6 @@ import convertStringToNumber from "../../helpers/ConvertStringToNumber"
 
 export default function validateNumberOfWasherLayers(layers, washerLayer, bayData, errorMessages) {
     if (bayData && bayData !== undefined && bayData !== null && bayData.polyInstallReq && bayData.polyInstallReq.washerLayers1) {
-        // debugger
         let numberOfWasherLayers = 0
         for (let i = 0; i < layers.length; i++) {
             if (layers[i].washer === "YES") {
@@ -13,9 +12,9 @@ export default function validateNumberOfWasherLayers(layers, washerLayer, bayDat
             numberOfWasherLayers++
         }
 
-        const washerLayers1 = convertStringToNumber(bayData.polyInstallReq.washerLayers1)
-        const washerLayers2 = convertStringToNumber(bayData.polyInstallReq.washerLayers2)
-        const washerLayers3 = convertStringToNumber(bayData.polyInstallReq.washerLayers3)
+        const washerLayers1 = convertStringToNumber(bayData.polyInstallReq.washerLayers1) === undefined ? 0 : convertStringToNumber(bayData.polyInstallReq.washerLayers1)
+        const washerLayers2 = convertStringToNumber(bayData.polyInstallReq.washerLayers2) === undefined ? 0 : convertStringToNumber(bayData.polyInstallReq.washerLayers2)
+        const washerLayers3 = convertStringToNumber(bayData.polyInstallReq.washerLayers3) === undefined ? 0 : convertStringToNumber(bayData.polyInstallReq.washerLayers3)
 
         const maxWasherLayers = Math.max(washerLayers1, washerLayers2, washerLayers3)
 

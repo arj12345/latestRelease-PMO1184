@@ -17,7 +17,7 @@ import {
 
 //*************** SERVER AND CM BUSECTION *****************************/
 
-export const BUILD_VERSION = "Q1B3362022v8.0.2";
+export const BUILD_VERSION = "Q1B3362022v8.0.3";
 
 export const ENABLE_DEBUG_LIVE_MODE = false;  // Should always be false and turned off prior to build for prod.
 

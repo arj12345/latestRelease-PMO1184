@@ -356,12 +356,14 @@ export default class SignPolyLeadJoint {
                 finalSignOff.sign().then((response) => {
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
+                  this.setOpenSignProgressIndicator(false)
                   notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
                 }).catch(error => {
                   console.log("Final POLY Signoff to ERS Failed.")
                   // notify("Final P2 Signoff to ERS Failed.", ERROR);
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
+                  this.setOpenSignProgressIndicator(false)
                   notify(error.toString(), ERROR);
                 })
               }
@@ -384,11 +386,13 @@ export default class SignPolyLeadJoint {
                   console.log("SKIPPED THE SERVICE CALL")
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
+                  this.setOpenSignProgressIndicator(false)
                   notify("Success", SUCCESS, 100000);
                 }
                 else if (allLEADTypes(this.processType)) {
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
+                  this.setOpenSignProgressIndicator(false)
                   notify(`${this.processType}/${currentRouting} signed successfully.  Skip set NexJob DXC call for now.`, SUCCESS, 100000);
                 }
                 else if (poly(this.processType)) {
@@ -407,9 +411,13 @@ export default class SignPolyLeadJoint {
         error => {
           displayErrors(error);
           if (error.response.data.message) {
+            this.openCloseSignDrawer();
+            this.setOpenSignProgressIndicator(false)
             notify(error.response.data.message, ERROR);
           }
           else {
+            this.openCloseSignDrawer();
+            this.setOpenSignProgressIndicator(false)
             notify(error.toString(), ERROR);
           }
         }
@@ -451,6 +459,7 @@ export default class SignPolyLeadJoint {
         }
       })
       .catch(e => {
+        this.setOpenSignProgressIndicator(false)
         notify(e.toString(), ERROR);
         console.log(e);
       });

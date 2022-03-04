@@ -49,6 +49,8 @@ import {
 import WarningOverride from "../alerts/WarningOverride";
 import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../helpers/cpjServices";
+import SignProgressIndicator from "../alerts/SignProgressIndicator";
+
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -191,6 +193,9 @@ export default function SignatureContentCPJ_AU({
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
   const [ndtProcedureOther, setNDTProcedureOther] = React.useState(false)
+
+  const [openSignProgressIndicator, setOpenSignProgressIndicator] = React.useState(false)
+
 
 
   const [hideOQEsList, setHideOQEsList] = React.useState(
@@ -1046,7 +1051,9 @@ export default function SignatureContentCPJ_AU({
       dxcCPJStatus,
       foremanCode,
       leadTrade,
-      workOrder
+      workOrder,
+      [], //oqeCollections
+      setOpenSignProgressIndicator
     );
 
     setJoint(joint);
@@ -1715,6 +1722,13 @@ export default function SignatureContentCPJ_AU({
       ) : null}
 
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} />) : null}
+      {openSignProgressIndicator ? (<SignProgressIndicator
+        processType={processType}
+        userInfo={userInfo}
+        openSignProgressIndicator={openSignProgressIndicator}
+        setOpenSignProgressIndicator={setOpenSignProgressIndicator} 
+         />) : null}
+    
     </div>
   );
 }

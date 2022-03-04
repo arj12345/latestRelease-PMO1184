@@ -1,11 +1,16 @@
-export default function convertStringToNumber(inputString) {
+export default function convertStringToNumber(input) {
     const regExp = /[a-zA-Z]/g;
-    if (regExp.test(inputString)) {
-        console.log("Number can not contain letters.")
-        return undefined
+    const inputString = String(input)
+
+    if (!input) {
+        return 0
     }
     if (inputString.trim() === "") {
         return 0
+    }
+    if (regExp.test(inputString)) {
+        console.log("Number can not contain letters.")
+        return undefined
     }
 
     if (inputString) {

@@ -69,7 +69,8 @@ const BuildVersion = ({
             <RoutingsOQERow label={"Build"} labelData={BUILD_VERSION} />
             <RoutingsOQERow label={"Copyright"} labelData={"Electric Boat 2021-2022"} />
             <RoutingsOQERow label={"Product Management"} labelData="Victor Niezrecki, Rashmi Shrestha, Sarah Johnson" />
-            <RoutingsOQERow label={"Engineering"} labelData={"Nguyen La, Callhan Luzzi, Jordan Hakes, Joseph Saccoccia, Brandon Markiewicz, Walter Mercier Sr."} />
+            <RoutingsOQERow label={"Software Engineering"} labelData={"Nguyen La, Callhan Luzzi, Jordan Hakes, Walter Mercier Sr."} />
+            <RoutingsOQERow label={"Systems Engineering"} labelData={"Joseph Saccoccia, Brandon Markiewicz"} />
             <RoutingsOQERow label={"Quality Control Eng."} labelData={"Keith Gagne, Laurie Schleck, Bob Ruffo"} />
           </Grid>
         </Paper>

@@ -16,6 +16,7 @@ import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SignatureWithOqesFillersAndProcessTypeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
@@ -91,19 +92,23 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			String routingType = signature.getRoutingType();
 			String processType = sigObject.getProcessType();
 			BigDecimal routingNumber = null;
+			BigDecimal secondaryRoutingNumber = null;
 			
 			Query routingNumberQuery = em.createQuery(
-					"Select a.routingOrder from Routing a where a.id.routingType = :arg1 and a.id.processType = :arg2");
+					"Select a from Routing a where a.id.routingType = :arg1 and a.id.processType = :arg2");
 	
 			routingNumberQuery.setParameter("arg1", routingType);
 			routingNumberQuery.setParameter("arg2", processType);
-			List<BigDecimal> routingNumberResultList = routingNumberQuery.getResultList();
+			List<Routing> routingResultList = routingNumberQuery.getResultList();
 			
-			for(BigDecimal routingNum : routingNumberResultList) {
-				routingNumber = routingNum;
+			for(Routing routing : routingResultList) {
+				routingNumber = routing.getRoutingOrder();
+				secondaryRoutingNumber = routing.getRoutingOrderSecondary();
+				
 			}
 			
 			sigObject.setRoutingNumber(routingNumber);
+			sigObject.setSecondaryRoutingNumber(secondaryRoutingNumber);
 			//RoutingSignatureWithRoutingNumber signatureWithNumber = new RoutingSignatureWithRoutingNumber(sig, routingNumber);
 			
 			comparableList.add(sigObject);
@@ -259,6 +264,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		queryId.setParameter("arg2", processType);
 		queryId.setParameter("arg3", signType);
 		queryId.setParameter("arg4", condition);
+		
 
 		// Need to get a "List" when you get the query results, however this should
 		// always just be one record.

@@ -390,10 +390,9 @@ export default function SignatureContentPolyLead({
 
     console.log("Pending Sign Change Number: " + pendingSignChangeNumber)
 
-
     //Filter out based on the current routing and if it is a Pending.
     const allPendingPrevs = cpjSignatures.filter(
-      signature => ((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K") && signature.signature.changeNumber > pendingSignChangeNumber
+      signature => (((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K")) && signature.signature.changeNumber > pendingSignChangeNumber
     );
 
     allPendingPrevs

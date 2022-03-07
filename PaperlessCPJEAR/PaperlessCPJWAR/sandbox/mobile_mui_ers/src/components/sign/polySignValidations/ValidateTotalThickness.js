@@ -1,7 +1,6 @@
 import convertStringToNumber from "../../helpers/ConvertStringToNumber"
 
 export default function validateTotalThickness(overallThickness, bayData, errorMessages, t1, t2, t3) {
-    debugger
     if (bayData && bayData !== undefined && bayData !== null && bayData.polyInstallReq && bayData.polyInstallReq.minNeutronShieldThickness1) {
         const minThicknessT1 = convertStringToNumber(convertStringToNumber(bayData.polyInstallReq.minNeutronShieldThickness1).toFixed(4))
         const minThicknessT2 = convertStringToNumber(convertStringToNumber(bayData.polyInstallReq.minNeutronShieldThickness2).toFixed(4))

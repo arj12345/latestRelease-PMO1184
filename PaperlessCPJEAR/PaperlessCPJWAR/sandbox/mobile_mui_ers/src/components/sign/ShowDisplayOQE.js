@@ -14,7 +14,7 @@ export default function ShowDisplayOQE({
     parentOQEsDefaults,
     setParentOQEsDefaults
 }) {
-    debugger
+    // debugger
     React.useEffect(() => {
         const { name, value } = event.target;
 

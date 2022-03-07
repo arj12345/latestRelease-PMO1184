@@ -200,7 +200,6 @@ const AdminSpeedDial = ({
   }
 
   function getConvertToDesktop() {
-    debugger
     if (
       isCPJSuperUser &&
       nextJobDefined !== JFP2 &&

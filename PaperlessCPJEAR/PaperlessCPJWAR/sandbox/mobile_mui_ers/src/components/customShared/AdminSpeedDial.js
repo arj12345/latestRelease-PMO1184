@@ -206,22 +206,40 @@ const AdminSpeedDial = ({
       nextJobDefined !== JFP2 &&
       nextJobDefined !== "NONWELD" &&
       lengthCheck(comments) === 0 &&
-      lengthCheck(cpjSignatures) === 0 &&
-      (processType === POLY && xrefSequence === "01")) {
-      return ({
-        icon: (
-          <ConvertPPLSToDesktop
-            xref={xref}
-            xrefSequence={xrefSequence}
-            openDialog={openPopUp}
-            closeDialog={closeDialog}
-            handleSubmit={handleSubmit}
-            processType={processType}
-          />
-        ),
-        name: "Convert To Desktop",
-        operation: "Desktop"
-      })
+      lengthCheck(cpjSignatures) === 0
+    ) {
+      if (processType === POLY && xrefSequence === "01") {
+        return ({
+          icon: (
+            <ConvertPPLSToDesktop
+              xref={xref}
+              xrefSequence={xrefSequence}
+              openDialog={openPopUp}
+              closeDialog={closeDialog}
+              handleSubmit={handleSubmit}
+              processType={processType}
+            />
+          ),
+          name: "Convert To Desktop",
+          operation: "Desktop"
+        })
+      }
+      else if(processType!==POLY){
+        return ({
+          icon: (
+            <ConvertPPLSToDesktop
+              xref={xref}
+              xrefSequence={xrefSequence}
+              openDialog={openPopUp}
+              closeDialog={closeDialog}
+              handleSubmit={handleSubmit}
+              processType={processType}
+            />
+          ),
+          name: "Convert To Desktop",
+          operation: "Desktop"
+        })
+      }
     }
 
   }

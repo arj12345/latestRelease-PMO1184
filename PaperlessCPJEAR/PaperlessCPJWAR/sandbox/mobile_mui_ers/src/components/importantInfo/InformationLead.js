@@ -102,6 +102,26 @@ const LeadSection = ({ bayDesignReq }) => {
           labelData={bayDesignReq.leadInstallReq.remarks}
           longerLabel={true}
         />
+        <CustomLabelRowPoly
+          label="CHANGE DOC"
+          labelData={bayDesignReq.leadInstallReq.changeDoc}
+          longerLabel={true}
+        />
+        <CustomLabelRowPoly
+          label="LAST MOD USER"
+          labelData={bayDesignReq.leadInstallReq.lastModUser}
+          longerLabel={true}
+        />
+        <CustomLabelRowPoly
+          label="LAST MOD DATE"
+          labelData={bayDesignReq.leadInstallReq.lastModDate}
+          longerLabel={true}
+        />
+        <CustomLabelRowPoly
+          label="COMMENT"
+          labelData={bayDesignReq.leadInstallReq.comment}
+          longerLabel={true}
+        />
       </Box>
     </>
   }
@@ -248,7 +268,7 @@ const InformationLead = ({ infoPlusCPJ, bayDesignReq }) => {
                 />
               </Box>
 
-              <LeadSection bayDesignReq={bayDesignReq}/>
+              <LeadSection bayDesignReq={bayDesignReq} />
 
             </Grid>
             <CustomLabelRowPoly

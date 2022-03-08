@@ -1,14 +1,14 @@
 import convertStringToNumber from "../../helpers/ConvertStringToNumber"
 
-export default function validateTotalThickness(overallThickness, bayData, errorMessages,t1,t2,t3) {
+export default function validateTotalThickness(overallThickness, bayData, errorMessages, t1, t2, t3) {
     if (bayData && bayData !== undefined && bayData !== null && bayData.polyInstallReq && bayData.polyInstallReq.minNeutronShieldThickness1) {
-        const minThicknessT1 = bayData.polyInstallReq.minNeutronShieldThickness1&&convertStringToNumber(bayData.polyInstallReq.minNeutronShieldThickness1).toFixed(4)
-        const minThicknessT2 = bayData.polyInstallReq.minNeutronShieldThickness2&&convertStringToNumber(bayData.polyInstallReq.minNeutronShieldThickness2).toFixed(4)
-        const minThicknessT3 = bayData.polyInstallReq.minNeutronShieldThickness2&&convertStringToNumber(bayData.polyInstallReq.minNeutronShieldThickness3).toFixed(4)
+        const minThicknessT1 = convertStringToNumber(convertStringToNumber(bayData.polyInstallReq.minNeutronShieldThickness1).toFixed(4))
+        const minThicknessT2 = convertStringToNumber(convertStringToNumber(bayData.polyInstallReq.minNeutronShieldThickness2).toFixed(4))
+        const minThicknessT3 = convertStringToNumber(convertStringToNumber(bayData.polyInstallReq.minNeutronShieldThickness3).toFixed(4))
 
-        const overallThicknessT1 = (overallThickness.T1Float+t1).toFixed(4)
-        const overallThicknessT2 = (overallThickness.T2Float+t2).toFixed(4)
-        const overallThicknessT3 = (overallThickness.T3Float+t3).toFixed(4)
+        const overallThicknessT1 = convertStringToNumber((overallThickness.T1Float + t1).toFixed(4))
+        const overallThicknessT2 = convertStringToNumber((overallThickness.T2Float + t2).toFixed(4))
+        const overallThicknessT3 = convertStringToNumber((overallThickness.T3Float + t3).toFixed(4))
 
         if (overallThicknessT1 < minThicknessT1) {
             errorMessages.current.push("The Minimum Neutron Shield Thickness has not been met for T1")

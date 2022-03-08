@@ -440,10 +440,12 @@ export default class SignCPJJoint {
                 finalERSSignOff.sign().then((response) => {
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
+                  this.setOpenSignProgressIndicator(false)
                   notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
                 }).catch(error => {
                   console.log("Final P2 Signoff to ERS Failed.")
                   // notify("Final P2 Signoff to ERS Failed.", ERROR);
+                  this.setOpenSignProgressIndicator(false)
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
                   notify(error.toString(), ERROR);
@@ -468,6 +470,7 @@ export default class SignCPJJoint {
                   console.log("SKIPPED THE SERVICE CALL")
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
+                  this.setOpenSignProgressIndicator(false)
                   notify("Success", SUCCESS, 100000);
                 }
                 else {
@@ -486,9 +489,11 @@ export default class SignCPJJoint {
         error => {
           displayErrors(error);
           if (error.response.data.message) {
+            this.setOpenSignProgressIndicator(false)
             notify(error.response.data.message, ERROR);
           }
           else {
+            this.setOpenSignProgressIndicator(false)
             notify(error.toString(), ERROR);
           }
         }
@@ -534,6 +539,7 @@ export default class SignCPJJoint {
         }
       })
       .catch(e => {
+        this.setOpenSignProgressIndicator(false)
         notify(e.toString(), ERROR);
         console.log(e);
       });

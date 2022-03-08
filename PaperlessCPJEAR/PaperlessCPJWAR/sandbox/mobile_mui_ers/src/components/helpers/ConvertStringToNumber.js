@@ -1,18 +1,21 @@
-export default function convertStringToNumber(inputString) {
+export default function convertStringToNumber(input) {
     const regExp = /[a-zA-Z]/g;
-    debugger
+    const inputString = String(input)
 
+    if (!input) {
+        return 0
+    }
+    if (inputString.trim() === "") {
+        return 0
+    }
     if (regExp.test(inputString)) {
         console.log("Number can not contain letters.")
         return undefined
     }
-    else if (inputString.toString().trim() === "") {
-        return 0
-    }
 
     if (inputString) {
-        if (inputString.toString().includes("/")) {
-            const trimedString = inputString.trim()
+        const trimedString = inputString.trim()
+        if (trimedString.includes("/")) {
             if (trimedString.includes(".")) {
                 //create an error
                 console.log("Fraction number input can not include decimal.")

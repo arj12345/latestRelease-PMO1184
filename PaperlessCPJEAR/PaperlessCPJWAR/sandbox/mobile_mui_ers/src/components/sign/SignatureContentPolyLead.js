@@ -38,6 +38,7 @@ import validatePolyDepth from "./polySignValidations/ValidatePolyDepth";
 import validateLayerMaxThickness from "./polySignValidations/ValidateLayerMaxThickness";
 import validateNumberOfWasherLayers from "./polySignValidations/ValidateNumberOfWasherLayers";
 import ProgressIndicator from "../helpers/UI/ProgressIndicator";
+import ShowDisplayOQE from "./ShowDisplayOQE";
 
 const theme = createMuiTheme({});
 theme.overrides = {
@@ -265,15 +266,21 @@ export default function SignatureContentPolyLead({
         console.log("RES FROM LAYER SERVICEE")
         console.log(res)
 
-        if (res === "HDPE" || res === "V") {
-          // hideOQEsList.current.push("RIGID_BOARD_INSTALLED")
-          // hideOQEsList.current.push("PANEL_SURVEILLANCE_PERFORMED")
-          setHideOQEsList(["RIGID_BOARD_INSTALLED", "PANEL_SURVEILLANCE_PERFORMED"])
+        if (routingType === "NQCI") {
+          if (res === "HDPE" || res === "V") {
+            setHideOQEsList(["RIGID_BOARD_INSTALLED", "PANEL_SURVEILLANCE_PERFORMED"])
+          }
+          else if (res === "BEAD") {
+            setHideOQEsList(["BACKING_BAR_INSTALLED", "LAST_LAYER_CHAMFERED"])
+          }
         }
-        else if (res === "BEAD") {
-          // hideOQEsList.current.push("BACKING_BAR_INSTALLED")
-          // hideOQEsList.current.push("LAST_LAYER_CHAMFERED")
-          setHideOQEsList(["BACKING_BAR_INSTALLED", "LAST_LAYER_CHAMFERED"])
+        else if (routingType === "NQCE") {
+          if (res === "HDPE" || res === "V") {
+            setHideOQEsList(["VERIFIED_BEAD_TOTAL_THK"])
+          }
+          else if (res === "BEAD") {
+            setHideOQEsList(["VERIFIED_HDPE_TOTAL_THK", "VERIFIED_PPC_TOTAL_THK"])
+          }
         }
       })
       .catch(function (error) {
@@ -406,10 +413,9 @@ export default function SignatureContentPolyLead({
 
     console.log("Pending Sign Change Number: " + pendingSignChangeNumber)
 
-
     //Filter out based on the current routing and if it is a Pending.
     const allPendingPrevs = signatures.filter(
-      signature => ((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K") && signature.signature.changeNumber > pendingSignChangeNumber
+      signature => (((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K")) && signature.signature.changeNumber > pendingSignChangeNumber
     );
 
     allPendingPrevs
@@ -477,8 +483,8 @@ export default function SignatureContentPolyLead({
         setCurrentRouting(res[0].currentRouting);
 
         console.log("Current routing " + res[0].currentRouting)
-        if (res[0].currentRouting === "NQCI") {
-          determineOqesToHideFromType()
+        if (res[0].currentRouting === "NQCI" || res[0].currentRouting === "NQCE") {
+          determineOqesToHideFromType(res[0].currentRouting)
         }
       })
       .catch(function (error) {

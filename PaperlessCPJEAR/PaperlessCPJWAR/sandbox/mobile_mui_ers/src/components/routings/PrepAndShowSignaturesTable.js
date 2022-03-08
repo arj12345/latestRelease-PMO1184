@@ -171,7 +171,7 @@ const getSignStatus = (signatureRecord, oqes) => {
   if (type === "S" && pendingFlag === null && kickFlag === null && signatureRecord.routingType === "PLY CHECK") {
     status = <Spellcheck style={{ color: "red" }} />;
   }
-  else if (type === "S" && pendingFlag === null && kickFlag === null && signatureRecord.routingType === "PLY LAYER") {
+  else if ((type === "S" || type === "P") && pendingFlag === null && kickFlag === null && signatureRecord.routingType === "PLY LAYER") {
 
     (isWasherLayer(oqes) === "YES") ? (status = <div><Check style={{ color: "green" }} /><Adjust style={{ color: "black" }} /></div>) : (status = <Check style={{ color: "green" }} />);
 

@@ -10,14 +10,16 @@ public class SignatureWithOqesFillersAndProcessTypeJson {
 	private List<FillerOqeJson> fillers;
 	private String processType;
 	private BigDecimal routingNumber;
+	private BigDecimal secondaryRoutingNumber;
 	
-	public SignatureWithOqesFillersAndProcessTypeJson(RoutingSignatureJson signature, List<SignatureOqeJson> oqes, List<FillerOqeJson> fillers, String processType, BigDecimal routingNumber) {
+	public SignatureWithOqesFillersAndProcessTypeJson(RoutingSignatureJson signature, List<SignatureOqeJson> oqes, List<FillerOqeJson> fillers, String processType, BigDecimal routingNumber, BigDecimal secondaryRoutingNumber) {
 
 		this.setSignature(signature);
 		this.setOqes(oqes);
 		this.setFillers(fillers);
 		this.setProcessType(processType);
 		this.setRoutingNumber(routingNumber);
+		this.setSecondaryRoutingNumber(secondaryRoutingNumber);
 	}
 
 	/**
@@ -76,6 +78,14 @@ public class SignatureWithOqesFillersAndProcessTypeJson {
 
 	public void setRoutingNumber(BigDecimal routingNumber) {
 		this.routingNumber = routingNumber;
+	}
+
+	public BigDecimal getSecondaryRoutingNumber() {
+		return secondaryRoutingNumber;
+	}
+
+	public void setSecondaryRoutingNumber(BigDecimal secondaryRoutingNumber) {
+		this.secondaryRoutingNumber = secondaryRoutingNumber;
 	}
 
 

@@ -262,6 +262,7 @@ export default class SignPolyLeadJoint {
     this.multipleBadgeCondition = multipleBadgeCondition,
     this.setMultipleBadgeCondition = setMultipleBadgeCondition
     this.setOpenLeadWarningDialog = setOpenLeadWarningDialog
+    this.setOpenSignProgressIndicator = setOpenSignProgressIndicator
   }
 
   executeSign() {

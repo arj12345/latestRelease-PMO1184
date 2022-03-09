@@ -78,10 +78,12 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		String condition = checkForConditions(signature, oqes, stopLightStatus);
 		String nextRouting = getNextRouting(routingType, processType, signType, condition);
 		
-		SimpleResponse response = createResponse(nextRouting);
-		
-		setOutput(response);
-		
+		if(nextRouting.contains("ERROR:")) {
+			setOutput(new SimpleResponse(false, nextRouting));
+		}
+		else {
+			setOutput(createResponse(nextRouting));
+		}
 	}
 	
 	private SignatureWithOqesFillersAndProcessTypeJson getLastPrevFromSortedList(List<SignatureWithOqesFillersAndProcessTypeJson> signatures) {
@@ -275,7 +277,8 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		if (nextRoutingList != null && nextRoutingList.size() > 0) {
 			nextRouting = nextRoutingList.get(0);
 		} else {
-			throw new BadRequestException("Unable to find next routing/state in the state transition table");
+			nextRouting = "ERROR: Unable to find next routing/state in the state transition table";
+//			throw new BadRequestException("Unable to find next routing/state in the state transition table");
 		}
 
 		return nextRouting;

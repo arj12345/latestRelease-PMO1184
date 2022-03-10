@@ -20,6 +20,7 @@ import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.lead.LeadType;
 import com.gdeb.pplscpj.util.RoutingSignatureWithProcessTypeComparator;
 import com.gdeb.pplscpj.util.RoutingSignatureWithRoutingNumber;
 import com.google.common.collect.Lists;
@@ -75,7 +76,17 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			}
 		}
 		
-		String condition = checkForConditions(signature, oqes, stopLightStatus);
+		String condition = "NONE";  //default special condition
+		
+		//For Lead Process Types figure out in Lead class if any special conditions for state transition is needed outside of NONE.
+		if(processType.contains("LEAD")) {
+			LeadType lead = new LeadType(em, signatures, signature, oqes);
+			condition = lead.getSpecialConditon();
+		}
+		else {
+		    condition = checkForConditions(signature, oqes, stopLightStatus);
+		}
+		
 		String nextRouting = getNextRouting(routingType, processType, signType, condition);
 		
 		if(nextRouting.contains("ERROR:")) {

@@ -211,7 +211,8 @@ export default class SignCPJJoint {
     leadTrade,
     workOrder,
     oqeCollections,
-    setOpenSignProgressIndicator
+    setOpenSignProgressIndicator,
+    correctiveSign
   ) {
     // console.log(cpjSignOQEData);
 
@@ -254,6 +255,7 @@ export default class SignCPJJoint {
     this.leadTrade = leadTrade
     this.workOrder = workOrder
     this.setOpenSignProgressIndicator = setOpenSignProgressIndicator
+    this.correctiveSign = correctiveSign
   }
 
   executeSign() {
@@ -415,7 +417,8 @@ export default class SignCPJJoint {
       foremanCode: this.foremanCode,
       leadTrade: this.leadTrade,
       workOrder: this.workOrder,
-      deptNumber: this.deptNumber
+      deptNumber: this.deptNumber,
+      correctiveSign: this.correctiveSign
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;

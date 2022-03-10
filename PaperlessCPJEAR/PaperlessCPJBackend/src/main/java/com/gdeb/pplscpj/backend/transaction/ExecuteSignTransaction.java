@@ -68,12 +68,13 @@ public class ExecuteSignTransaction extends Transaction {
 		}
 
 		List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks = json.getAdminUpdatePrevsList();
+		boolean isCorrectiveSign = json.getCorrectiveSign();
 
 		adminUpdateAllPrevsAndKicks.forEach(record -> {
 			System.out.println("Corrective Sign Record: " + record);
 		});
 
-		if (adminUpdateAllPrevsAndKicks != null && adminUpdateAllPrevsAndKicks.size() > 0) {
+		if (isCorrectiveSign == true) {
 			correctiveSign = true;
 		}
 

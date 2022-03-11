@@ -104,7 +104,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
         comments: record.comments,
         dateTime: record.rawDate,
         changeNumber: record.changeNumber,
-        id: null
+        id: record.signatureID
       },
       oqes: record.oqes,
       fillers: record.fillers,

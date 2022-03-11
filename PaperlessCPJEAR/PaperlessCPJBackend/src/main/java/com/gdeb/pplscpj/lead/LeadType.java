@@ -16,8 +16,14 @@ public class LeadType {
 
 	private final String ROASSIGN_SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'ROASSIGN' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String OQE_QUERY = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1";
-	
-	private final String PIP_TRADE_RTI = "PIP TRADE RTI";  // Special LeadP1 routing that needs to determine INTERIM_SIGN or FINAL_SIGN special condition for transition
+
+	private final String PIP_TRADE_RTI = "PIP TRADE RTI"; // Special LeadP1 routing that needs to determine INTERIM_SIGN
+															// or FINAL_SIGN special condition for transition
+
+	private final String CAULK_JS_RTI = "CAULK JS RTI"; // Special LeadC4 routing that needs to determine INTERIM_SIGN
+														// or FINAL_SIGN special condition for transition
+
+	private final String ROASSIGN = "ROASSIGN";
 
 	private RoutingSignatureJson lastPrevSignature;
 	private List<SignatureOqeJson> oqes;
@@ -45,8 +51,7 @@ public class LeadType {
 			String isSignatureKicked = signature.getKicked();
 			String signatureType = signature.getSignType();
 
-			if (routingType.contains(PIP_TRADE_RTI) 
-					&& isSignatureKicked != "K"
+			if ((routingType.contains(PIP_TRADE_RTI) || routingType.contains(CAULK_JS_RTI)) && isSignatureKicked != "K"
 					&& (signatureType.equals("S") || signatureType.equals("P"))) {
 				badges.add(signersBadge);
 			}
@@ -56,34 +61,81 @@ public class LeadType {
 		return badges;
 	}
 
-	private List<String> verifyBadgesAndSignCount(List<RoutingSignature> roAssignSigs) {
+	private List<String> getROASSIGNBadges(String xref, String xrefSeq) {
 
 		List<String> badges = new ArrayList<>();
 
+		Query roAssignQuery = em.createQuery(ROASSIGN_SIGNATURES_QUERY);
+
+		roAssignQuery.setParameter("arg1", xref);
+		roAssignQuery.setParameter("arg2", xrefSeq);
+
+		List<RoutingSignature> roAssignSigs = roAssignQuery.getResultList();
+
+		int roAssignSigSize = roAssignSigs.size(); // Represents DB query to find the number of ROASSIGNS that is a
+													// valid signature
+
+		System.out.println("Found " + roAssignSigSize + " ROASSIGN Signature,  Should be one valid at most.");
+
 		// for each signature record, we need to query the oqe table to get its
 		// corresponding BADGE_NUMBER1, BADGE_NUMBER2, and BADGE_NUMBER3 oqes
-		for (RoutingSignature result : roAssignSigs) {
-			long signatureId = result.getId();
-			Query query = em.createQuery(OQE_QUERY);
-			query.setParameter("arg1", signatureId);
-			List<SignatureOqe> resultListOqe = query.getResultList();
+		if (roAssignSigSize > 0) {
+			for (RoutingSignature result : roAssignSigs) {
+				long signatureID = result.getId();
+				badges = getBadgeOQEsFromSignatureID(signatureID);
+			}
+		} else { // If no DB ROAssign signature found then look for possible Kick sign that is
+					// being Prev'd by user through AUR or CC. Use this as valid ROASSIGN
+			for (SignatureWithOqesFillersAndProcessTypeJson sigObject : this.signatures) {
+				RoutingSignatureJson signature = sigObject.getSignature();
+				String processType = sigObject.getProcessType();
+				String routingType = signature.getRoutingType();
+				String signersBadge = signature.getBadge();
+				String isSignatureKicked = signature.getKicked();
+				String signatureType = signature.getSignType();
+				long signatureID = signature.getId(); // This is the unique ID to map to child OQEs table
 
-			for (SignatureOqe oqe : resultListOqe) {
-				if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
-					if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
-						badges.add(oqe.getValue());
-						System.out.println("BADGE #1 found! Value: " + oqe.getValue());
-					}
-				} else if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
-					if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
-						badges.add(oqe.getValue());
-						System.out.println("BADGE #2 found! Value: " + oqe.getValue());
-					}
-				} else if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
-					if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
-						badges.add(oqe.getValue());
-						System.out.println("BADGE #3 found! Value: " + oqe.getValue());
-					}
+//				System.out.println("Routing Type " + routingType);
+//				System.out.println("Signature ID of ROASSIGN: " + signature.getId());
+
+				if (routingType.contains(ROASSIGN)) { // Founda ROASSIGN Prevd record
+					badges = getBadgeOQEsFromSignatureID(signatureID);
+				}
+
+			}
+
+		}
+
+		return badges;
+
+	}
+
+	// Given a unique SignatureID from parent Signature table foreign key map to
+	// child oqes and look for badge 1, 2, 3 (Currently on ROASSIGN routing)
+	// Return back a list badges or empty array.
+	private List<String> getBadgeOQEsFromSignatureID(long signatureID) {
+
+		List<String> badges = new ArrayList<>();
+
+		Query query = em.createQuery(OQE_QUERY);
+		query.setParameter("arg1", signatureID);
+		List<SignatureOqe> resultListOqe = query.getResultList();
+
+		for (SignatureOqe oqe : resultListOqe) {
+			if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
+				if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+					badges.add(oqe.getValue());
+					System.out.println("BADGE #1 found! Value: " + oqe.getValue());
+				}
+			} else if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
+				if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+					badges.add(oqe.getValue());
+					System.out.println("BADGE #2 found! Value: " + oqe.getValue());
+				}
+			} else if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
+				if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+					badges.add(oqe.getValue());
+					System.out.println("BADGE #3 found! Value: " + oqe.getValue());
 				}
 			}
 		}
@@ -92,6 +144,11 @@ public class LeadType {
 
 	}
 
+	// Currently for all LEAD Type in the ROUTING_TYPE_OQES table there are all
+	// defined with condition NONE.
+	// There are some derived special conditions based on multiple Signer badges on
+	// LEADP1 and LEADC4
+	// These would be FINAL_SIGN, INTERIM_SIGN, and also a KICK_TO_ROASSIGN
 	public String getSpecialConditon() {
 		String conditionName = "NONE";
 
@@ -99,26 +156,19 @@ public class LeadType {
 		String xref = lastPrevSignature.getXrefId();
 		String xrefSeq = lastPrevSignature.getXrefSeq();
 
-		if (routingType.contains(PIP_TRADE_RTI)) {
+		if (routingType.contains(PIP_TRADE_RTI) || routingType.contains(CAULK_JS_RTI)) {
 
-			Query query = em.createQuery(ROASSIGN_SIGNATURES_QUERY);
-
-			query.setParameter("arg1", xref);
-			query.setParameter("arg2", xrefSeq);
-
-			List<RoutingSignature> resultList = query.getResultList();
-
-			System.out.println("FOUND " + resultList.size() + " SIGNATURES");
-
-			List<String> roAssignBadges = verifyBadgesAndSignCount(resultList);
+			List<String> roAssignBadges = getROASSIGNBadges(xref, xrefSeq);
 			List<String> userPrevdBadge = getValidPrevBadges();
-			
+
 			System.out.println("ROASSIGN Badges from OQE entry");
 			System.out.println(roAssignBadges);
 			System.out.println("Valid Prevd Sign Badges on PIP_TRADE_RTI");
 			System.out.println(userPrevdBadge);
 
-			// Might be oversimplified just to check size but need to be careful on exact badge number checks.  SuperUser Signs could have valid PIP_TRADE_RTI signs with different badge numbers.
+			// Might be oversimplified just to check size but need to be careful on exact
+			// badge number checks. SuperUser Signs could have valid PIP_TRADE_RTI signs
+			// with different badge numbers.
 			if (userPrevdBadge.size() >= roAssignBadges.size()) {
 				conditionName = "FINAL_SIGN";
 			} else {

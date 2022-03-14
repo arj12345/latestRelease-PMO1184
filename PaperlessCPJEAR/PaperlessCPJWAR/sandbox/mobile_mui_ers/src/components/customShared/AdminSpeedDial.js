@@ -75,8 +75,10 @@ const AdminSpeedDial = ({
   isJointButtWeld,
   dxcNextJob,
   dxcCPJStatus,
-  stopLightStatus
+  stopLightStatus,
+  bayDesignReqs
 }) => {
+
 
   const joint = new CPJJoint(
     xref,
@@ -97,7 +99,8 @@ const AdminSpeedDial = ({
     jointNumber,
     userInfo,
     handleSubmit,
-    info
+    info,
+    bayDesignReqs
   );
 
   const classes = useStyles();

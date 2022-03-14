@@ -27,7 +27,6 @@ export default function RoutingsTimeLine({ routingsSummary, processType, current
   
   const c = useStyles();
 
-  // debugger
   const activeRoutings = routingsSummary ? routingsSummary.filter(routing => (routing.activated === "Y")) : [];
   
   const getOpenRoutingIndex = () => {

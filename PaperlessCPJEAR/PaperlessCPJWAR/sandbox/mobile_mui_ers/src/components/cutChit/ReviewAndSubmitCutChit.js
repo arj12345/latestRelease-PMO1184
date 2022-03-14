@@ -226,12 +226,8 @@ const ReviewAndSubmitCutChit = ({
       const resData = await response.data
       // openRouting = await response.data.data
 
-      debugger
        //Set the nextRouting data if correct
       resData.success ? setCutChitRouting(resData.data) : (failureMessage = resData.message)
-      
-      debugger
-      
       
     }
     

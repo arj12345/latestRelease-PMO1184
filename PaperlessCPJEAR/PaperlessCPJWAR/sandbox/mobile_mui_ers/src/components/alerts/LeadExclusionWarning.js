@@ -17,7 +17,7 @@ const leadWarningMessage = (leadExclustionPanelSideData) => {
 export default function LeadExclusionWarning({ userInfo, processType, currentRouting, openLeadWarningDialog, setOpenLeadWarningDialog, bayDesignReqs}) {
 
     const leadExclustionPanelSideData = bayDesignReqs.leadInstallReq&&bayDesignReqs.leadInstallReq.exclusionInspPanelSide
-    // debugger
+    
     //Only activate this dialog warning on ROASSIGN of a Lead P1
     if(!(processType === LEADP1 && currentRouting === ROASSIGN_P1 && leadExclustionPanelSideData)){
         return null;

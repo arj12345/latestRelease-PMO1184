@@ -27,6 +27,7 @@ import HistoryPreviousSequences from "../components/xrefHistory/HistoryPreviousS
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
 import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
+import { INIT_ALLOWED_BAY_STATUS } from "../constants/PolyConstants";
 import { paperlessProcessType, poly, cpjP2, allLEADTypes, polyOrLead } from "../components/helpers/processTypeCheck";
 import notify, { ERROR } from "../components/alerts/notifier";
 import ThicknessSummary from "../components/thicknessSummary/ThicknessSummary";
@@ -99,6 +100,9 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
     if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT) {
       notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
+    }
+    else if (poly(propsData.processType) && propsData.bayDesignReqs && propsData.bayDesignReqs.polyInstallReq && !propsData.bayDesignReqs.polyInstallReq.bayStatus.includes(INIT_ALLOWED_BAY_STATUS)) {
+      notify(`Bay Status needs to be at ${INIT_ALLOWED_BAY_STATUS} to proceed`, ERROR)
     }
     else if (poly(propsData.processType) && propsData.bayDesignReqs && !propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.includes("ERROR:")) {
       notify(propsData.bayDesignReqs, ERROR)
@@ -316,6 +320,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
         {
           !propsData.xrefLoading &&
           propsData.extraDetails &&
+          propsData.bayDesignReqs &&
           (paperlessProcessType(propsData.processType)) &&
           <AdminSpeedDial
             allJSONData={propsData}
@@ -339,6 +344,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             dxcNextJob={propsData.dxcNextJob}
             dxcCPJStatus={propsData.dxcCPJStatus}
             stopLightStatus={propsData.stopLightStatus}
+            bayDesignReqs={propsData.bayDesignReqs}
           />
         }
 

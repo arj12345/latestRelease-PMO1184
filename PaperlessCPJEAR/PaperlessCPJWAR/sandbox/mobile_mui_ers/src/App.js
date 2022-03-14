@@ -249,17 +249,15 @@ class App extends React.Component {
         //Get CPJ Signatures and set it in state
         this.getSignatures();
 
-        //Get POLY Stop light status if available.
-        if (this.state.processType && poly(this.state.processType)) {
+        if (this.state.processType && poly(this.state.processType)) {  //Poly only service calls
           this.getStopLightStatus();
+          this.getRelatedXREFS(this.state.xref)
           this.getThicknessSummaryData()
           this.getPolyBayDesignRequirements(this.state.xref)
         }
-        if (this.state.processType && (allLEADTypes(this.state.processType) || poly(this.state.processType))) {
+        if (this.state.processType && (allLEADTypes(this.state.processType))) {  //Lead only service calls
           this.getRelatedXREFS(this.state.xref)
           this.getLeadBayDesignRequirements(this.state.xref)
-        }
-        if (this.state.processType && (this.state.processType === LEADF1 || this.state.processType === LEADP1 || this.state.processType === LEADL3 || this.state.processType === LEADC4 || this.state.processType === LEADF4)) {
           this.getLeadThickness()
         }
 

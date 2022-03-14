@@ -255,6 +255,18 @@ export default function SignatureContentPolyLead({
     }
   }, [parentOQEsValues]);
 
+  const determineOqesToHideFromDesignData = () => {
+    const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+    console.log("Exclusion VALUE is: " + exclusionValue)
+    console.log(!exclusionValue)
+      if (!exclusionValue) {
+        setHideOQEsList(["IPV_INSP_SAT", "NDT_USED_EX_INSP"])
+      }
+      else if (exclusionValue) {
+        setHideOQEsList(["NDT_USED"])
+      }
+  }
+
   const determineOqesToHideFromType = (routingType) => {
     const wsURL = `${MOBILE_ERS_BASE}/getPolyFirstLayerType/${xref}/${xrefSequence}`;
 
@@ -485,6 +497,9 @@ export default function SignatureContentPolyLead({
         console.log("Current routing " + res[0].currentRouting)
         if (res[0].currentRouting === "NQCI" || res[0].currentRouting === "NQCE") {
           determineOqesToHideFromType(res[0].currentRouting)
+        }
+        if (processType === "LEADF4" && res[0].currentRouting === "CAULK JS VT INSP"){
+          determineOqesToHideFromDesignData()
         }
       })
       .catch(function (error) {

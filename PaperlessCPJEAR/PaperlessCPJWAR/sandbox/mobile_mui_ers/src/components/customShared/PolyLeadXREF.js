@@ -8,14 +8,16 @@ import Bay from "./Bay";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 
 
-const convertERSRouting = (xrefID, revertFlag) => {
+const convertERSRouting = (xrefID, revertFlag, processType) => {
+
+  const processTypeURL = processType.includes("LEAD") ? "lead" : "poly";
 
   const payload = {
     xref: xrefID,
     revert: revertFlag
   };
 
-  return axios.post(`${EBDT_BASE}/rest/shielding/poly/convert`, payload, CREDS_ERS).catch(e => { throw new Error(e.response.data.message) });  //Important to catch the correct message from 500 error that will get thrown from service side code.
+  return axios.post(`${EBDT_BASE}/rest/shielding/${processTypeURL}/convert`, payload, CREDS_ERS).catch(e => { throw new Error(e.response.data.message) });  //Important to catch the correct message from 500 error that will get thrown from service side code.
 }
 
 const setNextJob = (url, payload) => {
@@ -90,59 +92,42 @@ export default class PolyLeadXREF {
     }
     else {
       let convertServiceStatus;
+      let convertResponseDescription = "TBD"
 
-      if (poly(this.processType)) {
+      if (poly(this.processType) || allLEADTypes(this.processType)) {  //Run on Poly or Lead types
 
         if (!skipERSConversion) {
 
-          const convertService = await convertERSRouting(this.xrefId, false);
+          const convertService = await convertERSRouting(this.xrefId, false, this.processType);
           convertServiceStatus = await convertService.data.status.status;
-
+          convertResponseDescription = await convertService.data.status.description;
+          
           console.log(`Step 1: ERS 3 to 1 Conversion - ${convertServiceStatus}`)
           console.log(convertService)
         }
-
+        
         if (convertServiceStatus === "Success" || skipERSConversion) { //If the ERS convert to one routing service call passed or was skipped then run the rest
-
+          
           const initPolyService = await runPaperlessInitialize(this.xrefId, this.hull, this.jointNumber, this.userID, this.processType, this.currentXrefSeq);
           const mobileRouting = await initPolyService.data.data.currentRouting;
-
+          
           console.log(`Step 2: Initialize Poly Paperless endpoint.  Initial Mobile Routing set to: ${mobileRouting}`)
           console.log(initPolyService);
-
+          
           const dataPack = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRoutingNameToDesktop(mobileRouting, this.processType), convertRoutingNameToDesktop(mobileRouting, this.processType))
           const setNextJobService = await setNextJob(dataPack.url, dataPack.payload);
-
+          
           const nextJobStatus = await setNextJobService.data.status.status;
 
           console.log(`Step 3: Set NextJob Service - ${nextJobStatus}`)
           console.log(setNextJobService)
-
+          
         } else { //If ERS conversion service failed return error message with ERROR: tag
-          responseMessage = "ERROR: " + convertService.data.status.description;
+          responseMessage = "ERROR: " + convertResponseDescription;
         }
       }
-      else if (allLEADTypes(this.processType)) { //LEAD type initialization will be similar to POLY but without the convert 3 - 1 service call.  Also nextJob service does not work on LEAD types. These could be added later if a service becomes available.
-
-        const initPolyService = await runPaperlessInitialize(this.xrefId, this.hull, this.jointNumber, this.userID, this.processType, this.currentXrefSeq);
-        const mobileRouting = await initPolyService.data.data.currentRouting;
-
-        console.log(`Step 1: Initialize LEAD Paperless endpoint. Initial Mobile Routing set to:${mobileRouting}`)
-        console.log(initPolyService);
-
-        const dataPack = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRoutingNameToDesktop(mobileRouting, this.processType), convertRoutingNameToDesktop(mobileRouting, this.processType))
-        const setNextJobService = await setNextJob(dataPack.url, dataPack.payload);
-
-        const nextJobStatus = await setNextJobService.data.status.status;
-
-        console.log(`Step 3: Set NextJob Service - ${nextJobStatus}`)
-        console.log(setNextJobService)
-
-      }
     }
-
-
-
+    
     return responseMessage;
   }
 

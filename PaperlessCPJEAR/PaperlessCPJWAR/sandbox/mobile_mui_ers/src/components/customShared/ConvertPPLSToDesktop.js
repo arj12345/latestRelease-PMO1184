@@ -8,6 +8,8 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE, CREDS_ERS, CREDS_LOCAL, P2, POLY } from "../../Constants";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
+import { allLEADTypes, poly } from "../helpers/processTypeCheck";
+
 
 function setNextJob(xref, sequence, processType) {
     const axios = require("axios");
@@ -77,6 +79,27 @@ function convertServiceForPoly(xref) {
         });
 }
 
+function convertServiceForLead(xref) {
+    const axios = require("axios");
+    const url = EBDT_BASE + "/rest/shielding/lead/convert";
+    debugger
+    const payload = {
+        xref: xref,
+        revert: true
+    };
+
+
+    return axios
+        .post(url, payload, CREDS_ERS)
+        .then(res => {
+            console.log("Lead Conversion Success")
+            console.log(res)
+        })
+        .catch(e => {
+            console.log('Error Converting: ' + e)
+        });
+}
+
 function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, handleSubmit, processType }) {
 
     const handleClose = () => {
@@ -84,13 +107,14 @@ function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, han
     }
 
     async function handleYes() {
-        switch (processType) {
-            case POLY:
-                const polyConvertService = await convertServiceForPoly(xref)
-                break
-            default:
-                break
+
+        if (allLEADTypes(processType)) {
+            const leadConvertService = await convertServiceForLead(xref)
         }
+        else if (poly(processType)) {
+            const polyConvertService = await convertServiceForPoly(xref)
+        }
+        
         const nextJobService = await setNextJob(xref, xrefSequence, processType)
         const pplsDeleteService = await deletePPLSRecords(xref, xrefSequence, processType)
         await handleSubmit(xref)

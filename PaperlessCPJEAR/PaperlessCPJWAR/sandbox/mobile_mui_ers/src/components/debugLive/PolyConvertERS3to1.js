@@ -23,7 +23,7 @@ const convertXREFRoutings = async (xref, revertFlag) => {
     revert: revertFlag
   };
 
-  const response = await axios.post(`${EBDT_BASE}/rest/shielding/poly/convert`, payload)
+  const response = await axios.post(`${EBDT_BASE}/rest/shielding/lead/convert`, payload)
 
   return response;
 

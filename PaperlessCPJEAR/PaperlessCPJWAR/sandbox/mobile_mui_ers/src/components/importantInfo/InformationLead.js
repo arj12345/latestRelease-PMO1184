@@ -9,7 +9,75 @@ import React from "react";
 import CustomLabelRowPoly from "../customShared/CustomLabelRowPoly";
 import Tooltip from "@material-ui/core/Tooltip";
 
-const LeadSection = ({ bayDesignReq }) => {
+const Quantity = ({ bayDesignReq }) => {
+  if (!bayDesignReq.leadInstallReq && bayDesignReq.includes("ERROR:")) {
+    return <></>
+  } else {
+    return <>
+      <CustomLabelRowPoly
+        label="QUANTITY"
+        labelData={bayDesignReq.leadInstallReq.quantity}
+        longerLabel={false}
+      />
+    </>
+  }
+}
+
+const LeadHalfColumn = ({ bayDesignReq }) => {
+  if (!bayDesignReq.leadInstallReq && bayDesignReq.includes("ERROR:")) {
+    return <></>
+  } else {
+    return <>
+      <CustomLabelRowPoly
+        label="PANEL NO."
+        labelData={bayDesignReq.leadInstallReq.panelNum}
+        longerLabel={true}
+      />
+      <CustomLabelRowPoly
+        label="CAST LEAD THICKNESS"
+        labelData={bayDesignReq.leadInstallReq.castLeadThickness}
+        longerLabel={true}
+      />
+      <CustomLabelRowPoly
+        label="TELLURIUM ALLOY LEAD THICKNESS"
+        labelData={bayDesignReq.leadInstallReq.teAlloyLeadThickness}
+        longerLabel={true}
+      />
+      <CustomLabelRowPoly
+        label="EXCLUSION OF INSPECTION PANEL SIDE"
+        labelData={bayDesignReq.leadInstallReq.exclusionInspPanelSide}
+        longerLabel={true}
+      />
+      <CustomLabelRowPoly
+        label="CHANGE DOC"
+        labelData={bayDesignReq.leadInstallReq.changeDoc}
+        longerLabel={true}
+      />
+      <CustomLabelRowPoly
+        label="LAST MOD USER"
+        labelData={bayDesignReq.leadInstallReq.lastModUser}
+        longerLabel={true}
+      />
+      <CustomLabelRowPoly
+        label="LAST MOD DATE"
+        labelData={bayDesignReq.leadInstallReq.lastModDate}
+        longerLabel={true}
+      />
+      <CustomLabelRowPoly
+        label="COMMENT"
+        labelData={bayDesignReq.leadInstallReq.comment}
+        longerLabel={true}
+      />
+      <CustomLabelRowPoly
+        label=""
+        labelData={""}
+        longerLabel={true}
+      />
+    </>
+  }
+}
+
+const LeadColumn2 = ({ bayDesignReq }) => {
 
   //If no poly bay design req data found from DXC service and tagged as failed then display red error in information section.
   if (!bayDesignReq.leadInstallReq && bayDesignReq.includes("ERROR:")) {
@@ -17,26 +85,6 @@ const LeadSection = ({ bayDesignReq }) => {
   } else {
     return <>
       <Box p={.25}>
-        <CustomLabelRowPoly
-          label="QUANTITY"
-          labelData={bayDesignReq.leadInstallReq.quantity}
-          longerLabel={true}
-        />
-        <CustomLabelRowPoly
-          label="CAST LEAD THICKNESS"
-          labelData={bayDesignReq.leadInstallReq.castLeadThickness}
-          longerLabel={true}
-        />
-        <CustomLabelRowPoly
-          label="TELLURIUM ALLOY LEAD THICKNESS"
-          labelData={bayDesignReq.leadInstallReq.teAlloyLeadThickness}
-          longerLabel={true}
-        />
-        <CustomLabelRowPoly
-          label="EXCLUSION OF INSPECTION PANEL SIDE"
-          labelData={bayDesignReq.leadInstallReq.exclusionInspPanelSide}
-          longerLabel={true}
-        />
         <CustomLabelRowPoly
           label="SIDE 1 DETAIL NO."
           labelData={bayDesignReq.leadInstallReq.side1DetailNum}
@@ -102,26 +150,6 @@ const LeadSection = ({ bayDesignReq }) => {
           labelData={bayDesignReq.leadInstallReq.remarks}
           longerLabel={true}
         />
-        <CustomLabelRowPoly
-          label="CHANGE DOC"
-          labelData={bayDesignReq.leadInstallReq.changeDoc}
-          longerLabel={true}
-        />
-        <CustomLabelRowPoly
-          label="LAST MOD USER"
-          labelData={bayDesignReq.leadInstallReq.lastModUser}
-          longerLabel={true}
-        />
-        <CustomLabelRowPoly
-          label="LAST MOD DATE"
-          labelData={bayDesignReq.leadInstallReq.lastModDate}
-          longerLabel={true}
-        />
-        <CustomLabelRowPoly
-          label="COMMENT"
-          labelData={bayDesignReq.leadInstallReq.comment}
-          longerLabel={true}
-        />
       </Box>
     </>
   }
@@ -129,7 +157,6 @@ const LeadSection = ({ bayDesignReq }) => {
 }
 
 const InformationLead = ({ infoPlusCPJ, bayDesignReq }) => {
-
   if (infoPlusCPJ) {
     return (
       <>
@@ -155,36 +182,25 @@ const InformationLead = ({ infoPlusCPJ, bayDesignReq }) => {
                   labelData={infoPlusCPJ.order}
                 />
                 <CustomLabelRowPoly
-                  label="PARENT PART"
-                  labelData={infoPlusCPJ.parentPart}
-                />
-                <CustomLabelRowPoly
                   label="SYSTEM TYPE"
                   labelData={infoPlusCPJ.systemType}
-                />
-                <CustomLabelRowPoly
-                  label="ER 1/LIA 1/DET DWG"
-                  labelData={infoPlusCPJ.er1 ? infoPlusCPJ.er1 : infoPlusCPJ.drawing}
                 />
                 <CustomLabelRowPoly
                   label="NQC/NON"
                   labelData={infoPlusCPJ.nqcnon}
                 />
-                <CustomLabelRowPoly
-                  label="NUC T"
-                  labelData={infoPlusCPJ.systemType}
-                />
+                <Quantity bayDesignReq={bayDesignReq} />
                 <CustomLabelRowPoly
                   label="FR-1"
                   labelData={infoPlusCPJ.fr1}
                 />
                 <CustomLabelRowPoly
-                  label="FR-2"
-                  labelData={infoPlusCPJ.fr2}
-                />
-                <CustomLabelRowPoly
                   label="WAD-1"
                   labelData={infoPlusCPJ.wad1}
+                />
+                <CustomLabelRowPoly
+                  label="FR-2"
+                  labelData={infoPlusCPJ.fr2}
                 />
                 <CustomLabelRowPoly
                   label="WAD-2"
@@ -198,8 +214,24 @@ const InformationLead = ({ infoPlusCPJ, bayDesignReq }) => {
                   label="LEVEL"
                   labelData={infoPlusCPJ.level}
                 />
+                <CustomLabelRowPoly
+                  label="SHEET"
+                  labelData={infoPlusCPJ.sheet}
+                />
+                <CustomLabelRowPoly
+                  label="ZONE"
+                  labelData={infoPlusCPJ.zone}
+                />
+                <CustomLabelRowPoly
+                  label="ADDITIONAL REQUIREMENTS"
+                  labelData={infoPlusCPJ.additionalReq}
+                />
               </Box>
               <Box p={.25}>
+                <CustomLabelRowPoly
+                  label="PARENT PART"
+                  labelData={infoPlusCPJ.parentPart}
+                />
                 <CustomLabelRowPoly
                   label="PART 1"
                   labelData={infoPlusCPJ.part1}
@@ -219,10 +251,6 @@ const InformationLead = ({ infoPlusCPJ, bayDesignReq }) => {
                 <CustomLabelRowPoly
                   label="SEC ID EXT"
                   labelData={infoPlusCPJ.secondaryIdExt}
-                />
-                <CustomLabelRowPoly
-                  label="REMARKS"
-                  labelData="???"
                 />
                 <CustomLabelRowPoly
                   label="IC1"
@@ -248,33 +276,38 @@ const InformationLead = ({ infoPlusCPJ, bayDesignReq }) => {
                   label="ER/LIA 4"
                   labelData={infoPlusCPJ.er4}
                 />
+                <CustomLabelRowPoly
+                  label="NDT - VT"
+                  labelData={infoPlusCPJ.vtNdt}
+                />
               </Box>
               <Box p={.25}>
+                <LeadHalfColumn bayDesignReq={bayDesignReq} />
                 <CustomLabelRowPoly
                   label="NEXT JOB"
                   labelData={infoPlusCPJ.nextJob}
+                  longerLabel={true}
                 />
                 <CustomLabelRowPoly
                   label="SWSS STATUS"
                   labelData={infoPlusCPJ.swssStatus}
+                  longerLabel={true}
                 />
                 <CustomLabelRowPoly
                   label="ERS STATUS"
                   labelData={infoPlusCPJ.openStatus}
+                  longerLabel={true}
                 />
                 <CustomLabelRowPoly
                   label="SAT DATE"
                   labelData={infoPlusCPJ.satDate}
+                  longerLabel={true}
                 />
               </Box>
 
-              <LeadSection bayDesignReq={bayDesignReq} />
+              <LeadColumn2 bayDesignReq={bayDesignReq} />
 
             </Grid>
-            <CustomLabelRowPoly
-              label="ADDITIONAL REQUIREMENTS"
-              labelData={infoPlusCPJ.additionalReq}
-            />
           </Box>
         </ExpansionPanel>
       </>

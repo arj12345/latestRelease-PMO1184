@@ -1123,7 +1123,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 		List<RoutingSignature> signaturesToBeKicked = q.getResultList();
 
-		if (routingToBeKicked.equals(PLY_LAYER) || routingToBeKicked.equals(PLY_CHECK)) {  	//CGOLD-1671 
+		if (routingToBeKicked.equals(PLY_LAYER) || routingToBeKicked.equals(PLY_CHECK) || routingToBeKicked.equals("PIP TRADE RTI")) {  	//CGOLD-1671 
 			signaturesToBeKicked.get(0).setKicked("K");  //Valid Signatures already sorted in descending order.  Only kick the most recent signature
 		} else {
 

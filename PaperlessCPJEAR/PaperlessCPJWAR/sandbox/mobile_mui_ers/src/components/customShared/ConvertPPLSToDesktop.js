@@ -9,7 +9,8 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE, CREDS_ERS, CREDS_LOCAL, P2, POLY } from "../../Constants";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
 import { allLEADTypes, poly } from "../helpers/processTypeCheck";
-
+import axios from "axios";
+import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 
 function setNextJob(xref, sequence, processType) {
     const axios = require("axios");
@@ -59,45 +60,22 @@ function deletePPLSRecords(xref, sequence, processType) {
 }
 
 function convertServiceForPoly(xref) {
-    const axios = require("axios");
-    const url = EBDT_BASE + "/rest/shielding/poly/convert";
-
     const payload = {
         xref: xref,
         revert: true
     };
 
-
-    return axios
-        .post(url, payload, CREDS_ERS)
-        .then(res => {
-            console.log("Poly Conversion Success")
-            console.log(res)
-        })
-        .catch(e => {
-            console.log('Error Converting: ' + e)
-        });
+    return axios.post(`${EBDT_BASE}/rest/shielding/poly/convert`, payload, CREDS_ERS)
 }
 
 function convertServiceForLead(xref) {
-    const axios = require("axios");
-    const url = EBDT_BASE + "/rest/shielding/lead/convert";
-    debugger
+
     const payload = {
         xref: xref,
         revert: true
     };
 
-
-    return axios
-        .post(url, payload, CREDS_ERS)
-        .then(res => {
-            console.log("Lead Conversion Success")
-            console.log(res)
-        })
-        .catch(e => {
-            console.log('Error Converting: ' + e)
-        });
+    return axios.post(`${EBDT_BASE}/rest/shielding/lead/convert`, payload, CREDS_ERS)
 }
 
 function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, handleSubmit, processType }) {
@@ -108,16 +86,31 @@ function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, han
 
     async function handleYes() {
 
+        let convertServiceStatus;
+        let convertServiceMessage;
+
         if (allLEADTypes(processType)) {
             const leadConvertService = await convertServiceForLead(xref)
+        
+            convertServiceStatus = await leadConvertService.data.status.status;
+            convertServiceMessage = await leadConvertService.data.status.description;
         }
         else if (poly(processType)) {
             const polyConvertService = await convertServiceForPoly(xref)
+
+            convertServiceStatus = await polyConvertService.data.status.status;
+            convertServiceMessage = await polyConvertService.data.status.description;
         }
-        
-        const nextJobService = await setNextJob(xref, xrefSequence, processType)
-        const pplsDeleteService = await deletePPLSRecords(xref, xrefSequence, processType)
-        await handleSubmit(xref)
+
+        if(convertServiceStatus === "Failed"){
+            notify(convertServiceMessage, ERROR);
+        }
+        else{
+            const nextJobService = await setNextJob(xref, xrefSequence, processType)
+            const pplsDeleteService = await deletePPLSRecords(xref, xrefSequence, processType)
+            await handleSubmit(xref)
+            notify(convertServiceMessage, SUCCESS);
+        }
         closeDialog()
     }
 

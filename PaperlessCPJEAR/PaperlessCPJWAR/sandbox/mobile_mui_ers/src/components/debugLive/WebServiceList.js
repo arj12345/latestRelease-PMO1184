@@ -41,7 +41,23 @@ const webServicesList = [
   "getInfo/BOB-128/801",
   "getInfo/PROD/123",
   "getInfo",
+  "getSignaturesForRework/9BQK5/01/LEADP1",
+  "getPendingSignatures/9BQK5/01",
+  "getStopLightStatus/9ZUVM/09",
+  "getAllStopLightStatuses/9ZUVM",
+  "getPolyFirstLayerType/9ZUVM/09",
 ];
+
+// public static final String GET_NEXT_WITH_CONDITION_CHECK = "/getNextStateWithConditionCheck";
+// public static final String GET_STOP_LIGHT_STATUS = "/getStopLightStatus/{xref}/{sequence}";9ZUWM/09
+// public static final String GET_ALL_STOP_LIGHT_STATUS = "/getAllStopLightStatuses/{xref}";
+// public static final String GET_THICKNESS_SUMMARY="/getThicknessSummary/{xref}/{sequence}";
+// public static final String GET_ALL_THICKNESS_SUMMARYS="/getAllThicknessSummarys/{xref}/{sequence}";
+// public static final String VALIDATE_MULTIPLE_SIGNERS="/validateMultipleSigners/{xref}/{sequence}/{processType}/{routingType}/{badge}";
+// public static final String GET_NUMBER_OF_LEAD_LAYERS="/getNumberOfLeadLayers/{xref}/{sequence}";
+// public static final String GET_LEAD_THICKNESS="/getLeadThickness/{xref}/{sequence}/{processType}";
+// public static final String GET_POLY_FIRST_LAYER_TYPE="/getPolyFirstLayerType/{xref}/{sequence}";
+
 
 export default function WebServiceList({ setTableTitle, loadWebServiceCall }) {
   const classes = useStyles();

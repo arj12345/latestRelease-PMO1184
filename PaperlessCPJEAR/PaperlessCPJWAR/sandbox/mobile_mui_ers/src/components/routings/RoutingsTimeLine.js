@@ -19,19 +19,19 @@ export default function RoutingsTimeLine({ routingsSummary, processType, current
 
   const useStyles = makeStyles(() => ({
     root: {
-      "& .MuiStepIcon-active": { color: "#00b894" },  
+      "& .MuiStepIcon-active": { color: "#00b894" },
       "& .MuiStepIcon-completed": { color: "green" },
       // "& .Mui-disabled .MuiStepIcon-root": { color: "cyan" }
     }
   }));
-  
+
   const c = useStyles();
 
   const activeRoutings = routingsSummary ? routingsSummary.filter(routing => (routing.activated === "Y")) : [];
-  
+
   const getOpenRoutingIndex = () => {
 
-    if(currentRouting === "COMPLETE"){
+    if (currentRouting === "COMPLETE") {
       return activeRoutings.length;
     }
 
@@ -53,27 +53,26 @@ export default function RoutingsTimeLine({ routingsSummary, processType, current
   return (
     <Box sx={{ width: '100%' }}>
       {/* <Stepper activeStep={getOpenRoutingIndex()} alternativeLabel> */}
-      <Stepper  className={c.root} activeStep={getOpenRoutingIndex()} >
+      <Stepper className={c.root} activeStep={getOpenRoutingIndex()} >
         {activeRoutings.map((routing, index) => {
 
-          if(routing.activated === "N"){
+          if (routing.activated === "N") {
             return null;
           }
 
           const labelProps = {};
           if (isOpenRouting(index)) {
             labelProps.optional = (
-              <Typography variant="caption" style={{color: "#00b894"}}>
+              <Typography key={index} variant="caption" style={{ color: "#00b894" }}>
                 OPEN
               </Typography>
             );
 
             // labelProps.error = true;
           }
-
           return (
-            <Step key={routing}>
-              <StepLabel {...labelProps}>{routing.details}</StepLabel>
+            <Step key={routing.routingType}>
+              <StepLabel key={routing.routingType} {...labelProps}>{routing.details}</StepLabel>
             </Step>
           );
         })}

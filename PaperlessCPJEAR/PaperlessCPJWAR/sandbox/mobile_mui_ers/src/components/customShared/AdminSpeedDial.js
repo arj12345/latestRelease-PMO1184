@@ -1,23 +1,19 @@
 import { makeStyles } from "@material-ui/core/styles";
-import ClosedCaption from "@material-ui/icons/ClosedCaption";
 import DeviceHub from "@material-ui/icons/DeviceHub";
 import EditIcon from "@material-ui/icons/Edit";
 import SpeedDial from "@material-ui/lab/SpeedDial";
 import SpeedDialAction from "@material-ui/lab/SpeedDialAction";
 import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
-import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP2, POLY, P2, POLY_INITIAL_ERS_ROUTING } from "../../Constants";
+import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP2, P2, POLY } from "../../Constants";
 import AdminUpdateUI from "../adminUpdateEditorial/AdminUpdateUI";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
-import CutChitUI from "../cutChit/CutChitUI";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import CutChitUI from "../cutChit/CutChitUI";
 import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
+import ConvertPPLSToDesktop from "./ConvertPPLSToDesktop";
 import CPJJoint from "./CPJJoint";
 import PolyLeadXREF from "./PolyLeadXREF";
-import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
-import ConvertPolyToDesktop from "./ConvertPolyToDesktop"
-import ConvertPPLSToDesktop from "./ConvertPPLSToDesktop"
-import convertStringToNumber from "../helpers/ConvertStringToNumber"
 
 const INIT_JOINT_KEY = "IJK";
 const UPDATE_WELD_PROC_KEY = "UWPK";

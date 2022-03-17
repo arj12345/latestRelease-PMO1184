@@ -8,7 +8,7 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { EBDT_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_REFIT, MOBILE_ERS_BASE, CREDS_ERS, CREDS_LOCAL, P2, POLY } from "../../Constants";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
-import { allLEADTypes, poly } from "../helpers/processTypeCheck";
+import { allLEADTypes, poly, cpjP2} from "../helpers/processTypeCheck";
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 
@@ -100,6 +100,10 @@ function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, han
 
             convertServiceStatus = await polyConvertService.data.status.status;
             convertServiceMessage = await polyConvertService.data.status.description;
+        }
+        else if(cpjP2(processType)){
+            //P2 does not require a DXC convert service call.  only nextJob dxc call is needed to 
+            convertServiceMessage = "Conversion successful"
         }
 
         if(convertServiceStatus === "Failed"){

@@ -18,7 +18,7 @@ const Signatures = ({
 
   const [tableCount, setTableCount] = React.useState(signatureCount); //Open the Dialog when it is called.
   const [signaturesShown, setSignaturesShown] = React.useState(cpjSignatures); //Open the Dialog when it is called.
-  const [checked, setChecked] = React.useState();
+  const [checked, setChecked] = React.useState(false);
 
   React.useEffect(() => {
     setSignaturesShown(cpjSignatures);

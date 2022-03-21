@@ -97,11 +97,10 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
       const rx = new RelatedXREFs(propsData)
       listOfUnSats = rx.getRelatedXREFsUNSAT();
     }
-
     if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT) {
       notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
     }
-    else if (poly(propsData.processType) && propsData.bayDesignReqs && propsData.bayDesignReqs.polyInstallReq && !propsData.bayDesignReqs.polyInstallReq.bayStatus.includes(INIT_ALLOWED_BAY_STATUS)) {
+    else if (poly(propsData.processType) && propsData.bayDesignReqs && propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.polyInstallReq.bayStatus !== INIT_ALLOWED_BAY_STATUS) {
       notify(`Bay Status needs to be at ${INIT_ALLOWED_BAY_STATUS} to proceed`, ERROR)
     }
     else if (poly(propsData.processType) && propsData.bayDesignReqs && !propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.includes("ERROR:")) {

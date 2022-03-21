@@ -80,6 +80,11 @@ const PolySection = ({ bayDesignReq, stopLightStatus }) => {
           longerLabel={true}
           />
         <CustomLabelRowPoly
+          label="Bay Status"
+          labelData={bayDesignReq.polyInstallReq.bayStatus}
+          longerLabel={true}
+          />
+        <CustomLabelRowPoly
           label="POLY STOP LIGHT STATUS"
           labelData={stopLightStatus}
           longerLabel={true}

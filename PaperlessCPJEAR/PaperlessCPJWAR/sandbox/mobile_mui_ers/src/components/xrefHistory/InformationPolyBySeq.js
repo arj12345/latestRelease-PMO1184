@@ -61,6 +61,10 @@ const PolySection = ({ bayDesignReq, stopLightStatus }) => {
           labelData={bayDesignReq.ppcCode}
         />
         <RoutingsOQERow
+          label="Bay Status"
+          labelData={bayDesignReq.bayStatus}
+        />
+        <RoutingsOQERow
           label="POLY STOP LIGHT STATUS"
           labelData={stopLightStatus}
         />

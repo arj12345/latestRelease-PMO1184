@@ -80,14 +80,9 @@ export default class PolyLeadXREF {
 
     console.log(this.bayDesignReqs)
 
-    //TODO:  Should be bayStatus = AP allow through.  For testing we need to allow through on blanks and use comment field for now
-    // const bayStatus = this.bayDesignReqs&&this.bayDesignReqs.bayStatus;
-    // const bayStatus = this.bayDesignReqs && this.bayDesignReqs.polyInstallReq && this.bayDesignReqs.polyInstallReq.comment;
     const bayStatus = this.bayDesignReqs && this.bayDesignReqs.polyInstallReq && this.bayDesignReqs.polyInstallReq.bayStatus;
 
-    // if(bayStatus === "AP"){  
-    // if(bayStatus !== "FR"){  
-    if (poly(this.processType) && bayStatus !== INIT_ALLOWED_BAY_STATUS) {  //TODO: Swap once we have good test data, Error message to user if not correct bay status
+    if (poly(this.processType) && bayStatus !== INIT_ALLOWED_BAY_STATUS) {  
       responseMessage = "ERROR: Bay Status not at AP.  Current Status: " + bayStatus;
     }
     else {

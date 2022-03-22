@@ -106,7 +106,8 @@ export default function ConfirmOpenPDF(
                         allJSONData.extraDetails,
                         allCPJSignatures,
                         allCPJRoutingsSummary,
-                        allSeqERSInfo
+                        allSeqERSInfo,
+                        allSeqBayData
                     );
                     break
                 default:

@@ -19,6 +19,9 @@ import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 
 public class GatherAllDataTransaction extends Transaction{
 
@@ -107,11 +110,21 @@ public class GatherAllDataTransaction extends Transaction{
 	}
 
 	private SimpleResponse createResponse(GatherAllDataJson results) {
-		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
+		Gson gsonB = new GsonBuilder()
+	               .setDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+	               .create();
+		
+		String json = gsonB.toJson(results, GatherAllDataJson.class);
+
+		JsonElement jsonE = gsonB.fromJson(json, JsonElement.class);
+		return new SimpleResponse(true, GENERIC_SUCCESS, jsonE);
 	}
 
 	private void setOutput(SimpleResponse response){
-		output = Chason.toString(response.generateJson());
+//		System.out.println("RESPONSE TEST ");
+//		System.out.println(response.generateJson());
+
+		output = Chason.toString(response.generateJson());;
 	}
 
 	@Override

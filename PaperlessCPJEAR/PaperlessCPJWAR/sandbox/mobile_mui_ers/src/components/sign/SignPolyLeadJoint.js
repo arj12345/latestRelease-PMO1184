@@ -212,7 +212,8 @@ export default class SignPolyLeadJoint {
     setListOfBadges,
     multipleBadgeCondition,
     setMultipleBadgeCondition,
-    setOpenLeadWarningDialog
+    setOpenLeadWarningDialog,
+    ebGatherAllData
   ) {
     // console.log(signOQEData);
 
@@ -263,6 +264,7 @@ export default class SignPolyLeadJoint {
     this.setMultipleBadgeCondition = setMultipleBadgeCondition
     this.setOpenLeadWarningDialog = setOpenLeadWarningDialog
     this.setOpenSignProgressIndicator = setOpenSignProgressIndicator
+    this.ebGatherAllData = ebGatherAllData
   }
 
   executeSign() {
@@ -326,6 +328,8 @@ export default class SignPolyLeadJoint {
       updatedCondition = this.multipleBadgeCondition
     }
 
+    const lastModified = this.ebGatherAllData.overallData[0].lastModified;
+
     const payload = {
       processType: this.processType,
       action: this.action,
@@ -353,8 +357,10 @@ export default class SignPolyLeadJoint {
       leadTrade: this.leadTrade,
       workOrder: this.workOrder,
       deptNumber: this.deptNumber,
-      stopLightStatus: this.stopLightStatus
+      stopLightStatus: this.stopLightStatus,
+      lastModified: lastModified
     };
+
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
 
     axios

@@ -1757,7 +1757,8 @@ export default function SignatureContentPolyLead({
       setListOfBadges,
       multipleBadgeCondition,
       setMultipleBadgeCondition,
-      setOpenLeadWarningDialog
+      setOpenLeadWarningDialog,
+      ebGatherAllData
     );
 
 
@@ -1886,7 +1887,17 @@ export default function SignatureContentPolyLead({
       foremanCode,
       leadTrade,
       workOrder,
-      setOpenSignProgressIndicator
+      setOpenSignProgressIndicator,
+      stopLightStatus,
+      bayDesignReqs,
+      ersRoutings,
+      openSuperUserBadgeConfirm,
+      setOpenSuperUserBadgeConfirm,
+      setListOfBadges,
+      multipleBadgeCondition,
+      setMultipleBadgeCondition,
+      setOpenLeadWarningDialog,
+      ebGatherAllData
     );
 
     joint.executeSign();

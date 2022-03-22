@@ -20,6 +20,8 @@ public class SignWithOqesRequestJson {
 	private String workOrder;
 	private String deptNumber;
 	private String stopLightStatus;
+	//Need to pass in lastModified as String instead of Timestamp so that Gson does not handle the conversion
+	private String lastModified; 
 	
 	public SignWithOqesRequestJson(
 			RoutingSignatureJson routingSignatureRecord, 
@@ -37,7 +39,8 @@ public class SignWithOqesRequestJson {
 			String leadTrade, 
 			String workOrder, 
 			String deptNumber, 
-			String stopLightStatus
+			String stopLightStatus,
+			String lastModified
 			) {
 
 		this.processType = processType;
@@ -56,6 +59,7 @@ public class SignWithOqesRequestJson {
 		this.workOrder = workOrder;
 		this.deptNumber = deptNumber;
 		this.stopLightStatus = stopLightStatus;
+		this.lastModified = lastModified;
 		
 	}
 
@@ -191,6 +195,14 @@ public class SignWithOqesRequestJson {
 
 	public void setStopLightStatus(String stopLightStatus) {
 		this.stopLightStatus = stopLightStatus;
+	}
+
+	public String getLastModified() {
+		return lastModified;
+	}
+
+	public void setLastModified(String lastModified) {
+		this.lastModified = lastModified;
 	}
 	
 }

@@ -31,6 +31,7 @@ import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.KafkaUtilities;
+import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
 import com.gdeb.rest.client.HttpResponse;
 import com.google.gson.JsonElement;
@@ -62,6 +63,7 @@ public class ExecuteSignTransaction extends Transaction {
 		try {
 			json = gson.fromJson(toJson(content), SignWithOqesRequestJson.class);
 		} catch (Throwable e) {
+			e.printStackTrace();
 		}
 		if (json == null) {
 			throw new BadRequestException("Form provided was improperly formatted.");
@@ -92,6 +94,7 @@ public class ExecuteSignTransaction extends Transaction {
 		String workOrder = json.getWorkOrder();
 		String deptNumber = json.getDeptNumber();
 		String stopLightStatus = json.getStopLightStatus();
+		String lastModified = json.getLastModified();
 
 		BigDecimal changeNumber;
 
@@ -100,6 +103,13 @@ public class ExecuteSignTransaction extends Transaction {
 
 		String routingType = routingSignatureJpa.getRoutingType();
 
+		boolean isXrefUpToDate = PaperlessUtils.isXrefUpToDate(em, routingSignatureJpa.getXrefId(), lastModified);
+		
+		if(!isXrefUpToDate) {
+			throw new UserAuthException(
+					"This xref is not in sync with the database, please refresh your page");
+		}
+		
 		boolean isSuperUser = checkForSuperUser(processType);
 
 		if (isSuperUser == false) {

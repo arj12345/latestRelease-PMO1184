@@ -108,7 +108,7 @@ export default function SignNumberField({
 
     const checkLength = (value) => {
         let check = false
-        debugger
+        // debugger
         if (value.includes(".")) {
             const splitValue = value.split(".")
             if (splitValue[1].length <= maxAfterDecimal) {

@@ -1,4 +1,4 @@
-import { Container, Grid } from "@material-ui/core/";
+import { Container, Grid, Box } from "@material-ui/core/";
 import AppBar from "@material-ui/core/AppBar";
 import Button from "@material-ui/core/Button";
 import Divider from "@material-ui/core/Divider";
@@ -259,12 +259,12 @@ export default function SignatureContentPolyLead({
     const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
     console.log("Exclusion VALUE is: " + exclusionValue)
     console.log(!exclusionValue)
-      if (!exclusionValue) {
-        setHideOQEsList(["IPV_INSP_SAT", "NDT_USED_EX_INSP"])
-      }
-      else if (exclusionValue) {
-        setHideOQEsList(["NDT_USED"])
-      }
+    if (!exclusionValue) {
+      setHideOQEsList(["IPV_INSP_SAT", "NDT_USED_EX_INSP"])
+    }
+    else if (exclusionValue) {
+      setHideOQEsList(["NDT_USED"])
+    }
   }
 
   const determineOqesToHideFromType = (routingType) => {
@@ -374,6 +374,21 @@ export default function SignatureContentPolyLead({
     return collectionType;
   }
 
+  const getSpecialRules = (additionalRequirements) => {
+
+    let specialRules = [];
+
+    if (additionalRequirements) {
+      let json = JSON.parse(additionalRequirements)
+      if (json.specialRules) {
+        specialRules = json.specialRules;
+      }
+
+    }
+
+    return specialRules;
+  }
+
   const getRelatedJoints = (relatedXREFS) => {
 
     let joints = [];
@@ -383,8 +398,8 @@ export default function SignatureContentPolyLead({
 
         // console.log(JSON.stringify(xref))
 
-        if (xref.level === "4") {
-          joints.push(xref.joint)
+        if (xref.level === "4" || xref.level === "3") {
+          joints.push(xref)
         }
       })
     }
@@ -406,6 +421,32 @@ export default function SignatureContentPolyLead({
   }
 
 
+  // R/B (Y/N) – (only applicable for C4 from secondary id) only for retainer bar  R/B
+  // <.03 Gap (Y/N)  (only applicable for C4 from secondary id)  = GAP
+  // Fit Gap (Y/N) (only applicable for F4 from secondary id) = FIT_GAP
+  const getHideSpecialLeadCase = (member, oqe) => {
+
+    let hide = false;
+
+    const secondaryID = member && member.secId;  //This is the actual sec ID of the current Joint 
+
+    // console.log(secondaryID)
+    // console.log(oqe.additionalRequirements)
+    // console.log(oqe.oqe)
+
+    const specialRules = getSpecialRules(oqe.additionalRequirements);
+
+    const action = specialRules.length > 0 && specialRules[0].action
+    const secondaryIDNot = specialRules.length > 0 && specialRules[0].secondaryIDNot
+
+    if (secondaryID && !secondaryID.includes(secondaryIDNot)&&action==="DISABLE") {
+      
+      console.log(`Disable and Hide ${oqe.oqe}`)
+        hide = true;
+    }
+
+    return hide;
+  }
 
   const getChildsParent = (additionalRequirements) => {
 
@@ -498,7 +539,7 @@ export default function SignatureContentPolyLead({
         if (res[0].currentRouting === "NQCI" || res[0].currentRouting === "NQCE") {
           determineOqesToHideFromType(res[0].currentRouting)
         }
-        if (processType === "LEADF4" && res[0].currentRouting === "CAULK JS VT INSP"){
+        if (processType === "LEADF4" && res[0].currentRouting === "CAULK JS VT INSP") {
           determineOqesToHideFromDesignData()
         }
       })
@@ -628,14 +669,14 @@ export default function SignatureContentPolyLead({
                   </Grid>
                 )
               )}
-
-              {getAndShowCollectionMembers(numberOfLayers)}
+              {getAndShowCollectionMembers(numberOfLayers)}  
             </Grid>
           </Grid>
         </>
       );
   };
 
+  //Get and Show all Collection members in Sign Drawer
   const getAndShowCollectionMembers = (numberOfCollections) => {
 
     const collectionDisplay = []
@@ -657,12 +698,10 @@ export default function SignatureContentPolyLead({
           groupOQECollections.current = { "name": oqe.oqe, "oqeMembers": oqeCollectionMembers, "members": relatedJoints, "type": oqeCollectionType };
 
           collectionsGenerated.current = relatedJoints.length;
-
           relatedJoints.map((joint, jointIndex) => {
             jointIndex++ //Start at one
-
             collectionDisplay.push(
-              <RelatedJointsDetailsDialog joint={joint} jointIndex={jointIndex} oqeDisplayname={oqe.oqeDisplayname} relatedXREFS={relatedXREFS} />
+              <RelatedJointsDetailsDialog key={jointIndex + joint.joint} joint={joint.joint} jointIndex={jointIndex} oqeDisplayname={oqe.oqeDisplayname} relatedXREFS={relatedXREFS} />
             )
 
             //For Each member get the oqe DB record definition and display accordingly.
@@ -670,12 +709,18 @@ export default function SignatureContentPolyLead({
               // console.log("Child OQE within Parent: " + member);
               const oqeTableRecord = cpjRequiredOQEs.filter(o => (o.oqe === member));
 
+              const hideSpecialLeadCase = getHideSpecialLeadCase(joint, oqeTableRecord[0]);
+
               if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
-                collectionDisplay.push(
-                  <Grid key={index} item xs={12}>
-                    {oqeFieldMap(oqeTableRecord[0], index, true, jointIndex)}
-                  </Grid>
-                )
+                if (!hideSpecialLeadCase) {
+                  collectionDisplay.push(
+                    // <Box border={1} >
+                    <Grid key={jointIndex + index + member} item xs={12}>
+                      {oqeFieldMap(oqeTableRecord[0], index, true, jointIndex)}
+                    </Grid>
+                    // </Box>
+                  )
+                }
               }
             })
           })
@@ -1269,12 +1314,13 @@ export default function SignatureContentPolyLead({
     const collectionData = groupOQECollections.current;
     const oqeMembers = JSON.stringify(collectionData.oqeMembers);
     const collectionName = collectionData.name;
-
+    
     collectionData.members && collectionData.members.map((member, memberIndex) => {
       const collectionCount = memberIndex + 1;
 
+      const memberName = member.joint ? member.joint : member;
+      
       console.log(groupOQECollections);
-
       //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
       const oqeCollectionRecord = {
         id: {
@@ -1286,9 +1332,9 @@ export default function SignatureContentPolyLead({
         },
         // collectionName: member+"-"+collectionName,
         collectionName: collectionName,
-        displayName: member,
+        displayName: memberName,
         name: "ID " + collectionCount,
-        value: member
+        value: memberName
       };
 
 
@@ -1325,14 +1371,18 @@ export default function SignatureContentPolyLead({
         // console.log(JSON.parse(jointCollection.current));
 
         const collectionData = groupOQECollections.current;
-
         // for (let collectionCount = 1; collectionCount <= collectionsGenerated.current; collectionCount++) {
-        collectionData.members && collectionData.members.map((member, memberIndex) => {
+          collectionData.members && collectionData.members.map((member, memberIndex) => {
+
+          const memberName = member.joint ? member.joint : member;
+
           const countCollection = memberIndex + 1;
           name = oqe.oqe + "_" + countCollection;
 
+          const hideSpecialLeadCase = getHideSpecialLeadCase(member, oqe);
 
-          if (!name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideOQEsList.includes(name))) {
+
+          if (!hideSpecialLeadCase && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideOQEsList.includes(name))) {
             let value = "";
 
             //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
@@ -1382,7 +1432,7 @@ export default function SignatureContentPolyLead({
                 xrefSeq: xrefSequence,
                 xrefId: xref,
               },
-              collectionName: childsParent + "=)" + member,
+              collectionName: childsParent + "=)" + memberName,
               displayName: oqe.oqeDisplayname,
               name: name,
               value: value
@@ -1608,7 +1658,6 @@ export default function SignatureContentPolyLead({
         signOQEData.push(oqeRecord);
         thicknessIndex++
       }
-      debugger
 
       let leadThickness = 0
       const relatedP1 = getRelatedXREFAndSeqAtStatusLevel("P1", relatedXREFS)
@@ -1622,7 +1671,7 @@ export default function SignatureContentPolyLead({
         }
       }
       else if (relatedF1.length > 0 || processType === LEADF1) {
-        if (bayDesignReqs.leadInstallReq.teAlloyLeadThickness) {
+        if (bayDesignReqs.leadInstallReq&&bayDesignReqs.leadInstallReq.teAlloyLeadThickness) {
           leadThickness = convertStringToNumber(bayDesignReqs.leadInstallReq.teAlloyLeadThickness)
         }
         else {
@@ -1946,7 +1995,7 @@ export default function SignatureContentPolyLead({
         userInfo={userInfo}
         openSignProgressIndicator={openSignProgressIndicator}
         setOpenConfirmSign={setOpenConfirmSign}
-        />) : null}
+      />) : null}
       {bayDesignReqs && openLeadWarningDialog ?
         (
           <LeadExclusionWarning

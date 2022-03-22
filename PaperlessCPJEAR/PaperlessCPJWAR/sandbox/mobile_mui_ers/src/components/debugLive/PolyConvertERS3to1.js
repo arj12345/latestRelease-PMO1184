@@ -85,10 +85,8 @@ const PolyConvertERS3to1 = props => {
     };
 
     const response = await axios.post(`${EBDT_BASE}/rest/shielding/${polyOrLeadRadioSelection}/convert`, payload)
-    debugger
 
     return response;
-
   };
 
   return (

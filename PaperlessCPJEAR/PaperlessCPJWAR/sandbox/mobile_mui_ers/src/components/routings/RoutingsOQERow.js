@@ -22,7 +22,7 @@ const RoutingsOQERow = ({ label, labelData, hideIfEmpty }) => {
     return (
       <>
         <Box p={1.2}>
-          <Grid container direction="row" spacing={2}>
+          <Grid key={label+labelDataValue} container direction="row" spacing={2}>
             <RoutingsLabel label={label} />
             <Box p={1}>
               <Typography style={{ fontSize: "12px", wordBreak: "break-all" }}>

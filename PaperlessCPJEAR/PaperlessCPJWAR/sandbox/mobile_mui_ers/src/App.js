@@ -548,7 +548,7 @@ class App extends React.Component {
     axios
       .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/requirements`, CREDS_ERS)
       .then(response => {
-        if (response.data.status.status === "Failed") {  //In case service returns 200 but no data due to any failures
+        if ((!response.data.polyInstallReq && response.request.status !== 200) || response.data.polyInstallReq === null ) {  
           this.setState({ bayDesignReqs: "ERROR: Bay design data does not exist or access failed." })
         }
         else {
@@ -567,7 +567,7 @@ class App extends React.Component {
     axios
       .get(`${EBDT_BASE}/rest/shielding/lead/${xref}/requirements`, CREDS_ERS)
       .then(response => {
-        if (response.data.status.status === "Failed") {  //In case service returns 200 but no data due to any failures
+        if ((!response.data.leadInstallReq && response.request.status !== 200) || response.data.leadInstallReq === null ) {  
           this.setState({ bayDesignReqs: "ERROR: Bay design data does not exist or access failed." })
         }
         else {

@@ -12,8 +12,11 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { WARNING } from "./notifier"
 import { P2, POLY, LEAD, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6 } from "../../Constants"
+import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
 
-function getPolyConfirmationMessage(username) {
+
+//for P1, NAV, MECH, POLY, and LEAD
+function getCertificationSignatureStatement(username) {
     return <Typography variant="body1">
         <p>Signatures on this ERS Record are required to be accomplished in accordance with the following statement:</p>
         <p style={{ color: "red", fontStyle: "italic" }}>The person designated to sign for an action verifies, based on personal observations or certified records, and certifies by his signature that the action has been performed in accordance with the specified requirements.</p>
@@ -23,52 +26,40 @@ function getPolyConfirmationMessage(username) {
     </Typography>
 }
 
+//for everything else
+function getConfirmUserMessage(username) {
+    return <Typography variant="body1">
+        <p>Are you {username}?</p>
+        <p>Do you want to sign?</p>
+    </Typography>
+}
+
 function getProcessConfirmationMessage(processType, username) {
     let message = ""
-    switch (processType) {
-        case P2:
-            break;
 
-        case POLY:
-            message = getPolyConfirmationMessage(username)
-            break
-
-        case LEAD:
-            message = "LEAD confirm message placeholder."
-            break
-        case LEADF1:
-            message = "LEADF1 confirm message placeholder."
-            break
-        case LEADP1:
-            message = "LEADP1 confirm message placeholder."
-            break
-        case LEADL3:
-            message = "LEADL3 confirm message placeholder."
-            break
-        case LEADC4:
-            message = "LEADC4 confirm message placeholder."
-            break
-        case LEADF4:
-            message = "LEADF4 confirm message placeholder."
-            break
-        case LEADL6:
-            message = "LEADL6 confirm message placeholder."
-            break
-
+    if (polyOrLead(processType)) {
+        message = getCertificationSignatureStatement(username)
     }
+    else {
+        message = getConfirmUserMessage(username)
+    }
+
     return message
 }
 
-export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton, multipleBadgeCondition }) {
-
+export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton, multipleBadgeCondition, createSignoffPayload, oqeListPL }) {
+    debugger
     const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
 
     const handleYes = () => {
-        if(multipleBadgeCondition){
+        if (multipleBadgeCondition) {
             joint.executeSignValidated(multipleBadgeCondition)
         }
-        else{
+        else if (processType !== "Structural") {
             joint.executeSignValidated()
+        }
+        else {
+            createSignoffPayload(oqeListPL)
         }
 
         setOpenConfirmSign(false)

@@ -20,6 +20,7 @@ public class SignWithOqesRequestJson {
 	private String workOrder;
 	private String deptNumber;
 	private String stopLightStatus;
+	private boolean correctiveSign;
 	
 	public SignWithOqesRequestJson(
 			RoutingSignatureJson routingSignatureRecord, 
@@ -37,7 +38,8 @@ public class SignWithOqesRequestJson {
 			String leadTrade, 
 			String workOrder, 
 			String deptNumber, 
-			String stopLightStatus
+			String stopLightStatus,
+			boolean correctiveSign
 			) {
 
 		this.processType = processType;
@@ -56,6 +58,7 @@ public class SignWithOqesRequestJson {
 		this.workOrder = workOrder;
 		this.deptNumber = deptNumber;
 		this.stopLightStatus = stopLightStatus;
+		this.correctiveSign = correctiveSign;
 		
 	}
 
@@ -191,6 +194,14 @@ public class SignWithOqesRequestJson {
 
 	public void setStopLightStatus(String stopLightStatus) {
 		this.stopLightStatus = stopLightStatus;
+	}
+
+	public boolean getCorrectiveSign() {
+		return correctiveSign;
+	}
+
+	public void setCorrectiveSign(boolean correctiveSign) {
+		this.correctiveSign = correctiveSign;
 	}
 	
 }

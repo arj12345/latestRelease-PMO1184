@@ -196,7 +196,8 @@ export default class SignPolyLeadJoint {
     setOpenSuperUserBadgeConfirm,
     setListOfBadges,
     multipleBadgeCondition,
-    setMultipleBadgeCondition
+    setMultipleBadgeCondition,
+    correctiveSign
   ) {
     // console.log(signOQEData);
 
@@ -243,9 +244,10 @@ export default class SignPolyLeadJoint {
     this.openSuperUserBadgeConfirm = openSuperUserBadgeConfirm
     this.setOpenSuperUserBadgeConfirm = setOpenSuperUserBadgeConfirm
     this.setListOfBadges = setListOfBadges
-    this.multipleBadgeCondition = multipleBadgeCondition,
+    this.multipleBadgeCondition = multipleBadgeCondition
     this.setMultipleBadgeCondition = setMultipleBadgeCondition
     this.setOpenSignProgressIndicator = setOpenSignProgressIndicator
+    this.correctiveSign = correctiveSign
   }
 
   executeSign() {
@@ -335,7 +337,8 @@ export default class SignPolyLeadJoint {
       leadTrade: this.leadTrade,
       workOrder: this.workOrder,
       deptNumber: this.deptNumber,
-      stopLightStatus: this.stopLightStatus
+      stopLightStatus: this.stopLightStatus,
+      correctiveSign: this.correctiveSign
     };
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
 

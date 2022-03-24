@@ -29,8 +29,9 @@ public class CheckOQEForFinalLayerTransaction extends Transaction{
 	public void execute() {
 		String finalLayerAnswer = "N";
 		
+		// We need to get the oqe from the pending kick sign from the current layer we are on. This signature will have the final layer oqe if it is the final layer
 		Query query = em.createQuery(
-				"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.routingType = 'WELD INT OR FINAL'");
+				"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.routingType = 'WELD INT OR FINAL' and a.signType = 'K' and a.pending = 'P'");
 
 		BigDecimal subRoute = new BigDecimal(weldLayer);
 		

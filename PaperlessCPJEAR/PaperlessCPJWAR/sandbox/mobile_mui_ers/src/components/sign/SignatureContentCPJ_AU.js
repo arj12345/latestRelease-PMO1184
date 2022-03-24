@@ -215,11 +215,23 @@ export default function SignatureContentCPJ_AU({
 
     console.log("Pending Sign Change Number: " + pendingSignChangeNumber)
 
+    // console.log("ALL PENDING PREVS BEFORE FILTER")
+    // let test
+    // for(test of cpjSignatures){
+    //   console.log(test.signature.routingType + " " + test.signature.signType + " " + test.signature.changeNumber)
+    // }
 
     //Filter out based on the current routing and if it is a Pending.
     const allPendingPrevs = cpjSignatures.filter(
-      signature => ((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K") && signature.signature.changeNumber > pendingSignChangeNumber
+      signature => (((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K")) && signature.signature.changeNumber > pendingSignChangeNumber
     );
+
+    // console.log("ALL PENDING PREVS AFTER FILTER")
+
+    // let test2
+    // for(test2 of allPendingPrevs){
+    //   console.log(test2.signature.routingType + " " + test2.signature.signType + " " + test2.signature.changeNumber)
+    // }
 
     allPendingPrevs
       ? allPendingPrevs.map(auRecord => {
@@ -361,10 +373,14 @@ export default function SignatureContentCPJ_AU({
   const checkForFinalLayerOQE = () => {
     const wsURL = `${MOBILE_ERS_BASE}/getOQEForFinalLayer/${xref}/${xrefSequence}/${currentLayer}`;
 
+    console.log("CURRENT LAYER BEING PASSED INTO SERVICE IS " + currentLayer)
+
     axios
       .get(wsURL, CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
+
+        console.log("RESPONSE FROM SERVICE IS " + res)
 
         // If response is Y then the previous answer for final layer was "NO" which is the default value of the final layer boolean, so we can just call execute sign
         if (res === "N") {
@@ -1053,7 +1069,8 @@ export default function SignatureContentCPJ_AU({
       leadTrade,
       workOrder,
       [], //oqeCollections
-      setOpenSignProgressIndicator
+      setOpenSignProgressIndicator,
+      true //passing in true for corrective sign
     );
 
     setJoint(joint);

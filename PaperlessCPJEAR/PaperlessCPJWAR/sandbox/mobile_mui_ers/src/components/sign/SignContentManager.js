@@ -216,6 +216,7 @@ const SignContentManager = ({
                 nextJob={nextJob}
                 openCloseSignDrawer={openCloseSignDrawer}
                 correctionFactor={checkForCorrectionFactor()}
+                userInfo={userInfo}
               />
             ) : (
               <Container>

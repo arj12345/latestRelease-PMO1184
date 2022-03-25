@@ -328,7 +328,10 @@ export default class SignPolyLeadJoint {
       updatedCondition = this.multipleBadgeCondition
     }
 
-    const lastModified = this.ebGatherAllData.overallData[0].lastModified;
+    let lastModified = ""
+    if(this.ebGatherAllData){
+      lastModifed = this.ebGatherAllData.overallData[0].lastModified;
+    }
 
     const payload = {
       processType: this.processType,

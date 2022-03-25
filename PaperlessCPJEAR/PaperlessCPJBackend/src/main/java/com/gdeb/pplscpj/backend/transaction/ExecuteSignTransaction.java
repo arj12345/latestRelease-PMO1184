@@ -31,6 +31,7 @@ import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.KafkaUtilities;
+import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
 import com.gdeb.rest.client.HttpResponse;
@@ -106,7 +107,7 @@ public class ExecuteSignTransaction extends Transaction {
 		boolean isXrefUpToDate = PaperlessUtils.isXrefUpToDate(em, routingSignatureJpa.getXrefId(), lastModified);
 		
 		if(!isXrefUpToDate) {
-			throw new UserAuthException(
+			throw new OutOfSyncException(
 					"This xref is not in sync with the database, please refresh your page");
 		}
 		

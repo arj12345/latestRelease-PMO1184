@@ -211,7 +211,8 @@ export default class SignCPJJoint {
     leadTrade,
     workOrder,
     oqeCollections,
-    setOpenSignProgressIndicator
+    setOpenSignProgressIndicator,
+    ebGatherAllData
   ) {
     // console.log(cpjSignOQEData);
 
@@ -254,6 +255,7 @@ export default class SignCPJJoint {
     this.leadTrade = leadTrade
     this.workOrder = workOrder
     this.setOpenSignProgressIndicator = setOpenSignProgressIndicator
+    this.ebGatherAllData = ebGatherAllData
   }
 
   executeSign() {
@@ -389,6 +391,11 @@ export default class SignCPJJoint {
     this.setOpenSignProgressIndicator(true)
     // alert(this.condition)  //Debug to see the condition that is being passed through
 
+    let lastModified = ""
+    if(this.ebGatherAllData){
+      lastModifed = this.ebGatherAllData.overallData[0].lastModified;
+    }
+
     const payload = {
       processType: this.processType,
       action: this.action,
@@ -415,7 +422,8 @@ export default class SignCPJJoint {
       foremanCode: this.foremanCode,
       leadTrade: this.leadTrade,
       workOrder: this.workOrder,
-      deptNumber: this.deptNumber
+      deptNumber: this.deptNumber,
+      lastModified: lastModified
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;

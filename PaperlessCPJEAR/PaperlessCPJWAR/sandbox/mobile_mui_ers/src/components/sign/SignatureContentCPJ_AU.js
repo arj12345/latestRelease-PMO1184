@@ -1053,7 +1053,8 @@ export default function SignatureContentCPJ_AU({
       leadTrade,
       workOrder,
       [], //oqeCollections
-      setOpenSignProgressIndicator
+      setOpenSignProgressIndicator,
+      ebGatherAllData
     );
 
     setJoint(joint);

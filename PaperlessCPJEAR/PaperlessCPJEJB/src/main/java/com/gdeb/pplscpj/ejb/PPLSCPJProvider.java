@@ -64,6 +64,7 @@ import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 import com.gdeb.pplscpj.backend.transaction.ValidateMultipleSignersTransaction;
 import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
+import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.UserAuthException;
 
 
@@ -467,7 +468,11 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		catch(UserAuthException e){
 			transaction.setRollback();
 			return Response.status(500).entity(getUserUnauth(e)).build();
-		} catch (Throwable e){
+		}
+		catch(OutOfSyncException e){
+			transaction.setRollback();
+			return Response.status(500).entity(getOutOfSync(e)).build();
+		}catch (Throwable e){
 			transaction.setRollback();
 			StringWriter sw = new StringWriter();
 			PrintWriter pw = new PrintWriter(sw);
@@ -478,6 +483,11 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		}
 	}
 
+	//Error thrown when an xref is not in sync with the database
+	private String getOutOfSync(OutOfSyncException e) {
+		return Chason.toString(new SimpleResponse(false, e.getMessage()).generateJson());
+	}
+	//Error thrown when a user does not have the required roles to perform an action based on our AUTHORIZATION table
 	private String getUserUnauth(UserAuthException e) {
 		return Chason.toString(new SimpleResponse(false, e.getMessage()).generateJson());
 	}

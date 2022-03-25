@@ -393,7 +393,7 @@ export default class SignCPJJoint {
 
     let lastModified = ""
     if(this.ebGatherAllData){
-      lastModifed = this.ebGatherAllData.overallData[0].lastModified;
+      lastModified = this.ebGatherAllData.overallData[0].lastModified;
     }
 
     const payload = {

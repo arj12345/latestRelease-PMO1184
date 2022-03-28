@@ -26,7 +26,7 @@ import PrintPDFReport from "../components/pdfReports/PrintPDFReport";
 import HistoryPreviousSequences from "../components/xrefHistory/HistoryPreviousSequences";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
-import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
+import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING, TURN_ON_SIGN_DRAWER_STOPS } from "../Constants";
 import { INIT_ALLOWED_BAY_STATUS } from "../constants/PolyConstants";
 import { paperlessProcessType, poly, cpjP2, allLEADTypes, polyOrLead } from "../components/helpers/processTypeCheck";
 import notify, { ERROR } from "../components/alerts/notifier";
@@ -97,19 +97,20 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
       const rx = new RelatedXREFs(propsData)
       listOfUnSats = rx.getRelatedXREFsUNSAT();
     }
-    if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT) {
+
+    if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT && TURN_ON_SIGN_DRAWER_STOPS) {
       notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
     }
-    else if (poly(propsData.processType) && propsData.bayDesignReqs && propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.polyInstallReq.bayStatus !== INIT_ALLOWED_BAY_STATUS) {
+    else if (poly(propsData.processType) && propsData.bayDesignReqs && propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.polyInstallReq.bayStatus !== INIT_ALLOWED_BAY_STATUS && TURN_ON_SIGN_DRAWER_STOPS) {
       notify(`Bay Status needs to be at ${INIT_ALLOWED_BAY_STATUS} to proceed`, ERROR)
     }
-    else if (poly(propsData.processType) && propsData.bayDesignReqs && !propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.includes("ERROR:")) {
+    else if (poly(propsData.processType) && propsData.bayDesignReqs && !propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.includes("ERROR:")  && TURN_ON_SIGN_DRAWER_STOPS) {
       notify(propsData.bayDesignReqs, ERROR)
     }
-    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && propsData.relatedXREFS.includes("ERROR:")) {
+    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && propsData.relatedXREFS.includes("ERROR:")  && TURN_ON_SIGN_DRAWER_STOPS) {
       notify(propsData.relatedXREFS, ERROR)
     }
-    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && listOfUnSats.length > 0) {  //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
+    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && listOfUnSats.length > 0  && TURN_ON_SIGN_DRAWER_STOPS) {  //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
       notify(`Prior shielding lines are not complete for bay: ${listOfUnSats}`, ERROR);
     }
     else {

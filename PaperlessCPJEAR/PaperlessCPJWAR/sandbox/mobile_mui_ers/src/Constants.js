@@ -18,9 +18,11 @@ import {
 
 //*************** SERVER AND CM BUSECTION *****************************/
 
-export const BUILD_VERSION = "Q1B3362022v7.8.0";
+export const BUILD_VERSION = "Q1B3372022v8.0.5";
 
 export const ENABLE_DEBUG_LIVE_MODE = true;  // Should always be false and turned off prior to build for prod.
+
+export const TURN_ON_SIGN_DRAWER_STOPS = true;  // Should always be true and only set to false to help in dev/stage testing
 
 // export const CREDS_LOCAL = null;
 // export const CREDS_ERS = null;

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
+import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE, TURN_ON_SIGN_DRAWER_STOPS} from "../../Constants";
 import { INIT_ALLOWED_BAY_STATUS } from "../../constants/PolyConstants";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
@@ -82,7 +82,7 @@ export default class PolyLeadXREF {
 
     const bayStatus = this.bayDesignReqs && this.bayDesignReqs.polyInstallReq && this.bayDesignReqs.polyInstallReq.bayStatus;
 
-    if (poly(this.processType) && bayStatus !== INIT_ALLOWED_BAY_STATUS) {  
+    if (poly(this.processType) && bayStatus !== INIT_ALLOWED_BAY_STATUS && TURN_ON_SIGN_DRAWER_STOPS) {  
       responseMessage = "ERROR: Bay Status not at AP.  Current Status: " + bayStatus;
     }
     else {

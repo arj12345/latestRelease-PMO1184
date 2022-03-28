@@ -32,6 +32,8 @@ import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.util.OutOfSyncException;
+import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonElement;
@@ -74,6 +76,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 		String userId = "";
 		String userBadge = "";
 		String processType = "";
+		String lastModified = "";
 
 		try {
 			json = gson.fromJson(toJson(content), CutChitRequestJson.class);
@@ -90,10 +93,18 @@ public class ExecuteCutChitTransaction extends Transaction {
 			userId = json.getUserId();
 			userBadge = json.getUserBadge();
 			processType = json.getProcessType();
+			lastModified = json.getLastModified();
 		} catch (Throwable e) {
 		}
 		if (json == null) {
 			throw new BadRequestException("Form provided was improperly formatted.");
+		}
+		
+		boolean isXrefUpToDate = PaperlessUtils.isXrefUpToDate(em, xrefId, lastModified);
+		
+		if(!isXrefUpToDate) {
+			throw new OutOfSyncException(
+					"This xref is not in sync with the database, please refresh your page");
 		}
 
 		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();

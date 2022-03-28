@@ -29,6 +29,8 @@ import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.util.OutOfSyncException;
+import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
 import com.google.gson.JsonElement;
 
@@ -69,6 +71,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		String userDept = json.getUserDept();
 		String userId = json.getUserId();
 		String userBadge = json.getUserBadge();
+		String lastModified = json.getLastModified();
 		
 		
 		String xref = "";
@@ -89,6 +92,13 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 					stopLightStatus = signWithOqesAndFillersList.get(0).getStopLightStatus();
 				}
 			}
+		}
+		
+		boolean isXrefUpToDate = PaperlessUtils.isXrefUpToDate(em, xref, lastModified);
+		
+		if(!isXrefUpToDate) {
+			throw new OutOfSyncException(
+					"This xref is not in sync with the database, please refresh your page");
 		}
 		
 		boolean isSuperUser = checkForSuperUser(processType);

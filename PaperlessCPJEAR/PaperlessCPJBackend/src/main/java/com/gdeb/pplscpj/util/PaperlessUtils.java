@@ -29,38 +29,43 @@ public class PaperlessUtils {
 		for(OverallData result : resultList) {
 			overallDataRecord = result;
 		}
-		
-		Timestamp overallDataTimestamp = overallDataRecord.getLastModified();
-		
-		String overallDataTimestampString = overallDataTimestamp.toString();
-		
-		System.out.println("TIMESTAMP IS " + overallDataTimestamp.toString());
-		
-		System.out.println("TIMESTAMP IS " + lastModified);
-		
-		overallDataTimestampString = overallDataTimestampString.replaceAll("\\s","T");
 
-		overallDataTimestampString = overallDataTimestampString + "Z"; // Adding in these changes to make the format match what is passed in for "lastModified" yyyy-MM-dd'T'HH:mm:ss.SSS'Z'
-		
-		System.out.println("TIMESTAMP IS " + overallDataTimestampString);
-		
-		TemporalAccessor ta = DateTimeFormatter.ISO_INSTANT.parse(lastModified);
-	    Instant time1 = Instant.from(ta);
-	    System.out.println(time1.toString());
-	    
-	    TemporalAccessor ta2 = DateTimeFormatter.ISO_INSTANT.parse(overallDataTimestampString);
-	    Instant time2 = Instant.from(ta2);
-	    System.out.println(time2.toString());
-		
+		if(lastModified == null || lastModified.isEmpty() && overallDataRecord != null) {//this covers the case where the xref is being initialized for the FIRST time
+			return false;																//the user on the first computer initalized it and the user on the second computer went to as well
+		}																				//since it was not in the overall data table when the user on the second computer loaded the webpage, there will be no last modified timestamp
+		else {																			//to pass in, if we are passing in null, and an overallData record exists, we are out of sync.
+			Timestamp overallDataTimestamp = overallDataRecord.getLastModified();
+			
+			String overallDataTimestampString = overallDataTimestamp.toString();
+			
+			System.out.println("TIMESTAMP IS " + overallDataTimestamp.toString());
+			
+			System.out.println("TIMESTAMP IS " + lastModified);
+			
+			overallDataTimestampString = overallDataTimestampString.replaceAll("\\s","T");
 	
-	    // compare with what is passed in
-		if(time1.isBefore(time2) || time1.isAfter(time2)) {
-			// if different, return false       
-			return false;
-		}
-		else {
-			// if the same return true
-			return true;
+			overallDataTimestampString = overallDataTimestampString + "Z"; // Adding in these changes to make the format match what is passed in for "lastModified" yyyy-MM-dd'T'HH:mm:ss.SSS'Z'
+			
+			System.out.println("TIMESTAMP IS " + overallDataTimestampString);
+			
+			TemporalAccessor ta = DateTimeFormatter.ISO_INSTANT.parse(lastModified);
+		    Instant time1 = Instant.from(ta);
+		    System.out.println(time1.toString());
+		    
+		    TemporalAccessor ta2 = DateTimeFormatter.ISO_INSTANT.parse(overallDataTimestampString);
+		    Instant time2 = Instant.from(ta2);
+		    System.out.println(time2.toString());
+			
+		
+		    // compare with what is passed in
+			if(time1.isBefore(time2) || time1.isAfter(time2)) {
+				// if different, return false       
+				return false;
+			}
+			else {
+				// if the same return true
+				return true;
+			}
 		}
 	}
 	

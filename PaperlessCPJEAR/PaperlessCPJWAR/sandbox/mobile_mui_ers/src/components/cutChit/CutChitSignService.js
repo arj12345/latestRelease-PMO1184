@@ -192,7 +192,8 @@ const initPrevAndKickRecordsPayload = (
   userDept,
   jointNumber,
   hull,
-  processType
+  processType,
+  lastModified
 ) => {
 
   const allRecords = [];
@@ -244,7 +245,8 @@ const initPrevAndKickRecordsPayload = (
     userDept: userDept,
     userId: userID,
     userBadge: userBadge,
-    processType: processType
+    processType: processType,
+    lastModified: lastModified
   };
 };
 
@@ -338,7 +340,8 @@ export default class CutChitSignService {
     hull,
     isJointButtWeld,
     nextJob,
-    processType
+    processType,
+    overallData
   ) {
     this.xref = xref;
     this.seq = seq;
@@ -368,6 +371,7 @@ export default class CutChitSignService {
     this.isJointButtWeld = isJointButtWeld;
     this.nextJob = nextJob;
     this.processType = processType
+    this.overallData = overallData
   }
 
   //Real Step 1 called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Service Step 1. 
@@ -390,6 +394,8 @@ export default class CutChitSignService {
     const deficiencyCode = this.deficiency.substring(0, 1).trim()
     const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
 
+    const lastModified = this.overallData[0].lastModified;
+
     const payloadCPJ = initPrevAndKickRecordsPayload(
       this.xref,
       this.seq,
@@ -405,7 +411,8 @@ export default class CutChitSignService {
       this.userDept,
       this.jointNumber,
       this.hull,
-      this.processType
+      this.processType,
+      lastModified
     );
 
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
@@ -437,8 +444,8 @@ export default class CutChitSignService {
         } else {
           notify("Cut Chit CPJ Service Failed | " + error.toString(), ERROR);
         }
-        this.handleClose();
-        this.handleSubmit(this.xref);
+        //this.handleClose();
+        //this.handleSubmit(this.xref);
         this.setLoadingAction(false);
       })
   }

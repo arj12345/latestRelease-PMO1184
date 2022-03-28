@@ -53,7 +53,8 @@ const AdminUpdateUI = ({
   hull,
   dxcNextJob,
   dxcCPJStatus,
-  stopLightStatus
+  stopLightStatus,
+  overallData
 }) => {
 
   const classes = useStyles();
@@ -276,6 +277,7 @@ const AdminUpdateUI = ({
               dxcCPJStatus={dxcCPJStatus}
               processType={processType}
               stopLightStatus={stopLightStatus}
+              overallData={overallData}
             />
             <Button
               onClick={handleClose}

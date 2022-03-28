@@ -132,7 +132,8 @@ const initPrevAndKickRecordsPayload = (
   jointNumber,
   hull,
   processType,
-  stopLightStatus
+  stopLightStatus,
+  lastModified
 ) => {
   const allRecords = [];
 
@@ -156,7 +157,8 @@ const initPrevAndKickRecordsPayload = (
     deficiencyDescription: deficiencyDescription,
     userDept: userDept,
     userId: userID,
-    userBadge: userBadge
+    userBadge: userBadge,
+    lastModified: lastModified
   };
 };
 
@@ -205,7 +207,8 @@ export default class AdminUpdateSignAllJoints {
     dxcNextJob,
     dxcCPJStatus,
     processType,
-    stopLightStatus
+    stopLightStatus,
+    overallData
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -228,6 +231,7 @@ export default class AdminUpdateSignAllJoints {
     this.dxcCPJStatus = dxcCPJStatus;
     this.processType = processType;
     this.stopLightStatus = stopLightStatus;
+    this.overallData = overallData;
   }
 
   cleanup() {
@@ -293,6 +297,8 @@ export default class AdminUpdateSignAllJoints {
     const deficiencyCode = this.deficiency.substring(0, 1).trim()
     const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
 
+    const lastModified = this.overallData[0].lastModified;
+
     const payload = initPrevAndKickRecordsPayload(
       this.kickedRecords,
       this.prevRecords,
@@ -307,7 +313,8 @@ export default class AdminUpdateSignAllJoints {
       this.jointNumber,
       this.hull,
       this.processType,
-      this.stopLightStatus
+      this.stopLightStatus,
+      lastModified
     );
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;
@@ -329,7 +336,8 @@ export default class AdminUpdateSignAllJoints {
           else {
             notify(error.toString(), ERROR);
           }
-          this.cleanup();
+          //this.cleanup();
+          this.setLoadingAction(false);
         }
       );
   }

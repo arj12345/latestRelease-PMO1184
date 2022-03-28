@@ -44,7 +44,8 @@ const ReviewAndSubmitPrevsAndKicks = ({
   dxcNextJob,
   dxcCPJStatus,
   processType,
-  stopLightStatus
+  stopLightStatus,
+  overallData
 }) => {
   const classes = useStyles();
 
@@ -209,7 +210,8 @@ const ReviewAndSubmitPrevsAndKicks = ({
       dxcNextJob,
       dxcCPJStatus,
       processType,
-      stopLightStatus
+      stopLightStatus,
+      overallData
     );
 
     prevAndKickedRecords.executeSign();

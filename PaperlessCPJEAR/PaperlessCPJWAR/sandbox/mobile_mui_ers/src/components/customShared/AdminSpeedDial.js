@@ -84,7 +84,8 @@ const AdminSpeedDial = ({
     jointNumber,
     userInfo,
     handleSubmit,
-    info
+    info,
+    ebGatherAllData
   );
 
   const polyOrLeadXREF = new PolyLeadXREF(
@@ -96,7 +97,8 @@ const AdminSpeedDial = ({
     userInfo,
     handleSubmit,
     info,
-    bayDesignReqs
+    bayDesignReqs,
+    ebGatherAllData
   );
 
   const classes = useStyles();
@@ -270,6 +272,9 @@ const AdminSpeedDial = ({
               hull={hull}
               isJointButtWeld={isJointButtWeld}
               stopLightStatus={stopLightStatus}
+              overallData={
+                ebGatherAllData ? ebGatherAllData.overallData : null
+              }
             />
           ),
           name: "Cut Chit",
@@ -303,6 +308,9 @@ const AdminSpeedDial = ({
               hull={hull}
               isJointButtWeld={isJointButtWeld}
               stopLightStatus={stopLightStatus}
+              overallData={
+                ebGatherAllData ? ebGatherAllData.overallData : null
+              }
             />
           ),
           name: "Cut Chit",
@@ -337,6 +345,9 @@ const AdminSpeedDial = ({
               hull={hull}
               isJointButtWeld={isJointButtWeld}
               stopLightStatus={stopLightStatus}
+              overallData={
+                ebGatherAllData ? ebGatherAllData.overallData : null
+              }
             />
           ),
           name: "Cut Chit",
@@ -376,6 +387,9 @@ const AdminSpeedDial = ({
               dxcNextJob={dxcNextJob}
               dxcCPJStatus={dxcCPJStatus}
               stopLightStatus={stopLightStatus}
+              overallData={
+                ebGatherAllData ? ebGatherAllData.overallData : null
+              }
             />
           ),
           name: "Admin Update Rework",
@@ -410,6 +424,9 @@ const AdminSpeedDial = ({
               dxcNextJob={dxcNextJob}
               dxcCPJStatus={dxcCPJStatus}
               stopLightStatus={stopLightStatus}
+              overallData={
+                ebGatherAllData ? ebGatherAllData.overallData : null
+              }
             />
           ),
 

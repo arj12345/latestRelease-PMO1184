@@ -50,7 +50,8 @@ const ReviewAndSubmitCutChit = ({
   nextJob,
   fullListOfRecords,
   processType,
-  stopLightStatus
+  stopLightStatus,
+  overallData
 }) => {
   const classes = useStyles();
 
@@ -421,7 +422,8 @@ const ReviewAndSubmitCutChit = ({
       hull,
       isJointButtWeld,
       nextJob,
-      processType
+      processType,
+      overallData
     );
 
     cutChit.execute();

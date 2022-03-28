@@ -272,13 +272,23 @@ export default class XREFSeqViewerServices {
   }
 
   //DXC call to get Bay Design Data By Sequence used specific for XREF Sequence Viewer Section 
-  getBayDesignDataBySeq_SV_DXCS(sequenceI, setBayDesignData) {
+  getBayDesignDataBySeq_SV_DXCS(sequenceI, setBayDesignData, leadOrPoly) {
+
+    let leadOrPolyForURL = "TBD"
+
+    if(leadOrPoly === "POLY"){
+      leadOrPolyForURL = "poly"
+    }
+    else if(leadOrPoly === "LEAD"){
+      leadOrPolyForURL = "lead"
+    }
+
     //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
     const updatedSequence =
       sequenceI < 10 ? `0${sequenceI.toString()}` : sequenceI.toString();
 
     // const url = `${EBDT_BASE}/rest/ersso/weldprocedure/${this.xrefId}?seq=${updatedSequence}`;
-    const url = `${EBDT_BASE}/rest/shielding/poly/${this.xrefId}/requirements?seq=${updatedSequence}`;
+    const url = `${EBDT_BASE}/rest/shielding/${leadOrPolyForURL}/${this.xrefId}/requirements?seq=${updatedSequence}`;
 
     return axios
       .get(url, CREDS_ERS)
@@ -286,7 +296,13 @@ export default class XREFSeqViewerServices {
         const responseStatus = response.statusText; //If this DXC Service returns status "OK" then it means success.
 
         if (responseStatus === "OK") {
-          setBayDesignData(response.data.polyInstallReq ? response.data.polyInstallReq : []);
+          if(leadOrPoly === "POLY"){
+            setBayDesignData(response.data.polyInstallReq ? response.data.polyInstallReq : []);
+          }
+          else if(leadOrPoly === "LEAD"){
+            setBayDesignData(response.data.leadInstallReq ? response.data.leadInstallReq : []);
+          }
+
         } else {
           notify(
             `ERS Bay Design Service Call Failed - ${response.statusText}`,

@@ -18,6 +18,7 @@ import SequenceViewerManager from "./SequenceViewerManager";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Switch from "@material-ui/core/Switch";
 import { JFP2, P2, POLY } from "../../Constants";
+import {allLEADTypes} from "../../components/helpers/processTypeCheck";
 import XREFSeqViewerServices from "./XREFSeqViewerServices";
 
 const useStyles = makeStyles(theme => ({
@@ -74,7 +75,8 @@ export default function HistoryPreviousSequences({ allJSONData }) {
     xrefServices.getAllSignatures_SV(defaultSequence, setSignaturesBySeq);
     xrefServices.getRoutingsSummaryBySeq_SV(defaultSequence, setRoutingSummaryRecords);
     xrefServices.getExtraDetailsInfo_SV_DXCS(defaultSequence, setExtraDetailsInformation);
-    processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(defaultSequence, setBayDesignDataBySeq);
+    processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(defaultSequence, setBayDesignDataBySeq, POLY);
+    allLEADTypes(processType) && xrefServices.getBayDesignDataBySeq_SV_DXCS(defaultSequence, setBayDesignDataBySeq, "LEAD");
     processType === POLY && xrefServices.getStopLightStatusBySequence(defaultSequence, setStopLightStatus);
     processType === POLY && xrefServices.getThicknessSummaryBySequence(defaultSequence, setThicknessSummaryDataBySeq);
     processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(defaultSequence, setWeldProcedures);
@@ -96,7 +98,8 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       xrefServices.getAllSignatures_SV(newSequenceDisplay, setSignaturesBySeq);
       xrefServices.getRoutingsSummaryBySeq_SV(newSequenceDisplay, setRoutingSummaryRecords);
       xrefServices.getExtraDetailsInfo_SV_DXCS(newSequenceDisplay, setExtraDetailsInformation);
-      processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(newSequenceDisplay, setBayDesignDataBySeq);
+      processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(newSequenceDisplay, setBayDesignDataBySeq, POLY);
+      allLEADTypes(processType) && xrefServices.getBayDesignDataBySeq_SV_DXCS(defaultSequence, setBayDesignDataBySeq, "LEAD");
       processType === POLY && xrefServices.getStopLightStatusBySequence(newSequenceDisplay, setStopLightStatus);
       processType === POLY && xrefServices.getThicknessSummaryBySequence(newSequenceDisplay, setThicknessSummaryDataBySeq);
       processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(newSequenceDisplay, setWeldProcedures);
@@ -115,7 +118,8 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       xrefServices.getAllSignatures_SV(newSequenceDisplay, setSignaturesBySeq);
       xrefServices.getRoutingsSummaryBySeq_SV(newSequenceDisplay, setRoutingSummaryRecords);
       xrefServices.getExtraDetailsInfo_SV_DXCS(newSequenceDisplay, setExtraDetailsInformation);
-      processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(newSequenceDisplay, setBayDesignDataBySeq);
+      processType === POLY && xrefServices.getBayDesignDataBySeq_SV_DXCS(newSequenceDisplay, setBayDesignDataBySeq, POLY);
+      allLEADTypes(processType) && xrefServices.getBayDesignDataBySeq_SV_DXCS(defaultSequence, setBayDesignDataBySeq, "LEAD");
       processType === POLY && xrefServices.getStopLightStatusBySequence(newSequenceDisplay, setStopLightStatus);
       processType === POLY && xrefServices.getThicknessSummaryBySequence(newSequenceDisplay, setThicknessSummaryDataBySeq);
       processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(newSequenceDisplay, setWeldProcedures);

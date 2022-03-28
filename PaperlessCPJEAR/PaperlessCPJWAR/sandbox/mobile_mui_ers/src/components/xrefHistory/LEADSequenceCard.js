@@ -5,7 +5,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import React from "react";
 import CommentsTableBySeq from "./CommentsTableBySeq";
 import ImportantHeaderInfo from "./ImportantHeaderInfo";
-import InformationPolyBySeq from "./InformationPolyBySeq";
+import InformationLeadBySeq from "./InformationLeadBySeq";
 import SignaturesTableBySeq from "./SignaturesTableBySeq";
 import RoutingsSummaryBySeq from "./RoutingsSummaryBySeq";
 import ThicknessSummary from "../thicknessSummary/ThicknessSummary";
@@ -202,7 +202,7 @@ export default function LEADSequenceCard({
           <ThicknessSummary thicknessSummaryData={thicknessSummaryDataBySeq}/>
           </Paper>
 
-          <InformationPolyBySeq info={extraDetailsInformation} bayDesignReq={bayDesignDataBySeq} stopLightStatusBySeq={stopLightStatusBySeq}/>
+          <InformationLeadBySeq info={extraDetailsInformation} bayDesignReq={bayDesignDataBySeq}/>
 
         </Grid>
       </Paper>

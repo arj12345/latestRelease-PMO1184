@@ -24,24 +24,34 @@ const setNextJob = (url, payload) => {
   return axios.post(url, payload, CREDS_ERS).catch(e => { throw new Error(e.response.data.message) });  //Important to catch the correct message from 500 error that will get thrown from service side code.
 }
 
-const runPaperlessInitialize = (xref, hull, jointNumber, userID, processType, currentXrefSeq) => {
+const runPaperlessInitialize = (xref, hull, jointNumber, userID, processType, currentXrefSeq, ebGatherAllData) => {
+
+  let lastModifiedString = ""
+  if(ebGatherAllData.overallData){
+    if(ebGatherAllData.overallData[0]){
+      lastModifiedString = ebGatherAllData.overallData[0].lastModified;
+    }
+  }
 
   const payload = {
-    xrefId: xref,
-    currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
-    hull: hull,
-    jointNo: jointNumber,
-    lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
-    lastModifiedUser: userID,
-    processType: processType,
-    status: "O", //Initial Joint Record inserted should always be Open = "O"
-    currentXrefSeq: currentXrefSeq
+    overallData:{
+      xrefId: xref,
+      currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
+      hull: hull,
+      jointNo: jointNumber,
+      lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
+      lastModifiedUser: userID,
+      processType: processType,
+      status: "O", //Initial Joint Record inserted should always be Open = "O"
+      currentXrefSeq: currentXrefSeq
+    },
+    lastModifiedString: lastModifiedString //this is passed in strictly for the check to see if xref is in sync with database
   };
 
   return axios.post(`${MOBILE_ERS_BASE}/initializeJoint`, payload, CREDS_LOCAL).catch(e => {
     if (!e.response.data.success) { //500 error e.g. User Permission error thrown on mobile service side.
       console.log("Cleanup the 500 error.  " + e.response.data.message);
-      convertERSRouting(xref, true);  //Clean and go back to 3 ERS routings since we are chaining DXC and Mobile services. 
+      convertERSRouting(xref, true, processType);  //Clean and go back to 3 ERS routings since we are chaining DXC and Mobile services. 
     }
     throw new Error(e.response.data.message)
   });  //Important to catch the correct message from 500 error that will get thrown from service side code.
@@ -57,7 +67,8 @@ export default class PolyLeadXREF {
     userInfo,
     handleSubmit,
     info,
-    bayDesignReqs
+    bayDesignReqs,
+    ebGatherAllData
   ) {
     this.xrefId = xrefId;
     this.currentXrefSeq = currentXrefSeq;
@@ -69,6 +80,7 @@ export default class PolyLeadXREF {
     this.info = info;
     this.bayDesignReqs = bayDesignReqs
     this.bay = new Bay(info);
+    this.ebGatherAllData = ebGatherAllData;
   }
 
 
@@ -103,7 +115,7 @@ export default class PolyLeadXREF {
         
         if (convertServiceStatus === "Success" || skipERSConversion) { //If the ERS convert to one routing service call passed or was skipped then run the rest
           
-          const initPolyService = await runPaperlessInitialize(this.xrefId, this.hull, this.jointNumber, this.userID, this.processType, this.currentXrefSeq);
+          const initPolyService = await runPaperlessInitialize(this.xrefId, this.hull, this.jointNumber, this.userID, this.processType, this.currentXrefSeq, this.ebGatherAllData);
           const mobileRouting = await initPolyService.data.data.currentRouting;
           
           console.log(`Step 2: Initialize Poly Paperless endpoint.  Initial Mobile Routing set to: ${mobileRouting}`)

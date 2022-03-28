@@ -64,6 +64,7 @@ public class RootService {
     public static final String GET_NUMBER_OF_LEAD_LAYERS="/getNumberOfLeadLayers/{xref}/{sequence}";
 	public static final String GET_LEAD_THICKNESS="/getLeadThickness/{xref}/{sequence}/{processType}";
 	public static final String GET_POLY_FIRST_LAYER_TYPE="/getPolyFirstLayerType/{xref}/{sequence}";
+	public static final String IS_XREF_UP_TO_DATE="/isXrefUpToDate";
 
 
 
@@ -404,6 +405,13 @@ public class RootService {
 	public Response getPolyFirstLayerType(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		
 		return resource.getPolyFirstLayerType(xref, sequence);
+	}
+	@POST
+	@Path(IS_XREF_UP_TO_DATE)
+	@Produces("application/json")
+	public Response isXrefUpToDate(byte[] body){
+		
+		return resource.isXrefUpToDate(body);
 	}
 }
 

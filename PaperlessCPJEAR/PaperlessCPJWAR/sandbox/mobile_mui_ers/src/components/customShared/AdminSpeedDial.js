@@ -218,6 +218,7 @@ const AdminSpeedDial = ({
               closeDialog={closeDialog}
               handleSubmit={handleSubmit}
               processType={processType}
+              ebGatherAllData={ebGatherAllData}
             />
           ),
           name: "Convert To Desktop",
@@ -234,6 +235,7 @@ const AdminSpeedDial = ({
               closeDialog={closeDialog}
               handleSubmit={handleSubmit}
               processType={processType}
+              ebGatherAllData={ebGatherAllData}
             />
           ),
           name: "Convert To Desktop",

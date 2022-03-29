@@ -78,14 +78,31 @@ function convertServiceForLead(xref) {
     return axios.post(`${EBDT_BASE}/rest/shielding/lead/convert`, payload, CREDS_ERS)
 }
 
-function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, handleSubmit, processType }) {
+function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, handleSubmit, processType, ebGatherAllData }) {
 
     const handleClose = () => {
         closeDialog()
     }
 
-    async function handleYes() {
+    function handleYes() {
 
+        let lastModified = ""
+        if(ebGatherAllData.overallData){
+          if(ebGatherAllData.overallData[0]){
+            lastModified = ebGatherAllData.overallData[0].lastModified;
+          }
+        }
+
+        checkForXrefUpToDate(xref, xrefSequence, processType, lastModified)
+        
+        closeDialog()
+    }
+
+    const handleNo = () => {
+        closeDialog()
+    }
+
+    async function handleConvertServices(xref, xrefSequence, processType){
         let convertServiceStatus;
         let convertServiceMessage;
 
@@ -115,11 +132,43 @@ function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, han
             await handleSubmit(xref)
             notify(convertServiceMessage, SUCCESS);
         }
-        closeDialog()
     }
 
-    const handleNo = () => {
-        closeDialog()
+    const checkForXrefUpToDate = (xref, xrefSequence, processType, lastModified) =>{
+    
+        const axios = require("axios");
+        const url = EBDT_BASE + MOBILE_ERS_BASE + "/isXrefUpToDate";
+    
+        const payload = {
+            xref: xref,
+            lastModified: lastModified
+        }
+    
+        axios.post(url, payload, CREDS_LOCAL)
+            .then(res => {
+                console.log("RES FROM XREF UP TO DATE CHECK")
+                console.log(res)
+                console.log(res.data)
+                console.log(res.data.data)
+    
+                let isXrefUpToDate = res.data.data
+    
+                if(isXrefUpToDate === "Y"){
+                    handleConvertServices(xref, xrefSequence, processType)
+                }
+                else if(isXrefUpToDate === "N"){
+                    notify("This xref is not in sync with the database, please refresh your page", ERROR);
+                }
+            },
+            error => {
+                if (error.response.data.message) {
+                    notify(error.response.data.message, ERROR);
+                  }
+                  else {
+                    notify(error.toString(), ERROR);
+                  }
+            }
+            );    
     }
 
     const getMessage = (processType) => {

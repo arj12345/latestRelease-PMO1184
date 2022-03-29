@@ -30,10 +30,17 @@ public class PaperlessUtils {
 			overallDataRecord = result;
 		}
 
-		if(lastModified == null || lastModified.isEmpty() && overallDataRecord != null) {//this covers the case where the xref is being initialized for the FIRST time
-			return false;																//the user on the first computer initalized it and the user on the second computer went to as well
-		}																				//since it was not in the overall data table when the user on the second computer loaded the webpage, there will be no last modified timestamp
-		else {																			//to pass in, if we are passing in null, and an overallData record exists, we are out of sync.
+		
+		if(lastModified == null || lastModified.isEmpty() && overallDataRecord == null) {//if the overall data doesnt exist yet than the last modified will be null and there will be no results from the table
+			return true;																
+		}		
+		else if(lastModified == null || lastModified.isEmpty() && overallDataRecord != null) {//this covers the case where the xref is being initialized for the FIRST time
+			return false;																//the user on the first computer initalized it and the user on the second computer went to as well since it was not in the overall data table when the user on the second computer loaded the webpage,
+		}																				// there will be no last modified timestamp to pass in, if we are passing in null, and an overallData record exists, we are out of sync.
+		else if(lastModified != null && !lastModified.isEmpty() && overallDataRecord == null) {//this covers the case where we revert to desktop on computer 1, and on computer 2 when the user tries to also convert to desktop
+			return false;																		//the lastModified will be passed in from the frontend but there will be no overall data record in the table
+		}						
+		else {																			
 			Timestamp overallDataTimestamp = overallDataRecord.getLastModified();
 			
 			String overallDataTimestampString = overallDataTimestamp.toString();

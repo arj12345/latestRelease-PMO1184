@@ -314,6 +314,7 @@ export default function SignatureContentPolyLead({
     {
       oqes.map((oqe, index) => {
         if (oqe.additionalRequirements) {
+          console.log(collectionsGenerated.current)
           let json = JSON.parse(oqe.additionalRequirements)
           const oqeName = oqe.oqe
 
@@ -883,10 +884,12 @@ export default function SignatureContentPolyLead({
             }
             // disable the field, no valid values
             // also return the field to default
+
             disabledFields.current.push(oqe.oqe)
             return true
           }
           else {//in this case the parent has attribute groups, but none of them are the enable/disable type
+
             removeFieldFromArray(disabledFields.current, oqe.oqe)
             return false
           }
@@ -910,7 +913,6 @@ export default function SignatureContentPolyLead({
       if (oqe.additionalRequirements) {
         const json = JSON.parse(oqe.additionalRequirements)
         const parentOQEName = json.parentOQE
-
         if (parentOQEName) {
           //console.log("parentOQEName: " + parentOQEName)
           //console.log(parentOQEsDefaults)
@@ -1017,7 +1019,7 @@ export default function SignatureContentPolyLead({
     const childsHasParent = getChildsParent(oqeRecord.additionalRequirements);
 
     const uniqueOQEName = childMember ? (oqeRecord.oqe + "_" + collectionCount) : oqeRecord.oqe; //If this is a childMember OQE then the UI component needs to be tagged with count/layer to make it unique.
-
+   
     if (childsHasParent.length > 0 && !childMember) {
       // console.log("Child OQE recognized, do not treat as regular OQE record: " + JSON.stringify(oqeRecord.oqe))
     }
@@ -1041,6 +1043,8 @@ export default function SignatureContentPolyLead({
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
           setParentOQEsDefaults={setParentOQEsDefaults}
+          collectionCount={collectionCount}
+          originalID={oqeRecord.oqe}
         />
       );
     } else if (oqeRecord.displayType === "NUMBER") {
@@ -1267,7 +1271,7 @@ export default function SignatureContentPolyLead({
 
         const collectionData = groupOQECollections.current;
         // for (let collectionCount = 1; collectionCount <= collectionsGenerated.current; collectionCount++) {
-          collectionData.members && collectionData.members.map((member, memberIndex) => {
+        collectionData.members && collectionData.members.map((member, memberIndex) => {
 
           const memberName = member.joint ? member.joint : member;
 
@@ -1305,6 +1309,14 @@ export default function SignatureContentPolyLead({
                 : "";
 
               value && (value = value.toUpperCase())  //If value is valid then uppercase it
+            }
+
+            if (oqe.oqeRequired === "Y") {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+              if (value === "" || (value && value.trim().length === 0)) {
+                //the required oqe value is empty. Create an error
+                errorMessages.current.push(name + " is a required field. It cannot be left blank.")
+                setSuperuserStop(true)
+              }
             }
 
             //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
@@ -1380,7 +1392,7 @@ export default function SignatureContentPolyLead({
 
             value && (value = value.toUpperCase())  //If value is valid then uppercase it
           }
-
+          
           if (!isChildMemberOQE && oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
             if (value === "" || (value && value.trim().length === 0)) {
               //the required oqe value is empty. Create an error
@@ -1514,7 +1526,6 @@ export default function SignatureContentPolyLead({
         }
         validateLayerMaxThickness(thicknessSummaryData.overallTotal, thickness1, thickness2, thickness3, bayDesignReqs, errorMessages)
         if (finalLayer) {
-          // debugger
           validateNumberOfWasherLayers(thicknessSummaryData.layers, washerLayer, bayDesignReqs, errorMessages)
         }
       } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {

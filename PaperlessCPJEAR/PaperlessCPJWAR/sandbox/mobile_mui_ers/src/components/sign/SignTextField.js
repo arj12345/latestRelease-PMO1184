@@ -18,13 +18,14 @@ export default function SignTextField ({
     defaultValues,
     setDefaultValues,
     parentOQEsDefaults,
-    setParentOQEsDefaults
+    setParentOQEsDefaults,
+    collectionCount,
+    originalID
 }){
 
   if(!defaultValues){
     defaultValues = new Map()
   }
-
   //defaultValues ? defaultValues : new Map()
 
   const textFieldInitialState = correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : (oqeRecordValue ? oqeRecordValue.toUpperCase() : "")
@@ -39,6 +40,26 @@ export default function SignTextField ({
       map.delete(id)
       setDefaultValues(new Map(map))
 
+    }
+  }, [defaultValues.size]);
+
+  React.useEffect(() => {
+    console.log(collectionCount)
+
+    let genericID = id;
+
+    if(collectionCount > 0){
+      // const idSplit = id.split("_");
+      // genericID = idSplit&&idSplit[0].trim();
+      
+      if(defaultValues.has(originalID)){
+        setTextFieldValue(defaultValues.get(originalID))
+        
+        const map = new Map(defaultValues)
+        map.delete(originalID)
+        setDefaultValues(new Map(map))
+        
+      }
     }
   }, [defaultValues.size]);
 

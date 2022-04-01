@@ -1351,7 +1351,7 @@ export default function SignatureContentPolyLead({
               const json = JSON.parse(oqe.additionalRequirements)
               const allowNo = json.allowNo
               const allowOverride = json.superUserOverride
-              if (allowNo === false && value === "NO") {
+              if (allowNo === false && value === "NO" && signatureType !== "Partial") {
                 errorMessages.current.push(oqe.oqeDisplayname + " cannot be NO.")
                 if (allowOverride === false) {
                   setSuperuserStop(true)
@@ -1406,7 +1406,7 @@ export default function SignatureContentPolyLead({
             const json = JSON.parse(oqe.additionalRequirements)
             const allowNo = json.allowNo
             const allowOverride = json.superUserOverride
-            if (allowNo === false && value === "NO") {
+            if (allowNo === false && value === "NO" && signatureType !== "Partial") {
               errorMessages.current.push(oqe.oqeDisplayname + " cannot be NO.")
               if (allowOverride === false) {
                 setSuperuserStop(true)

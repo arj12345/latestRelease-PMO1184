@@ -830,7 +830,82 @@ export default function SignatureContentPolyLead({
 
   }
 
-  const disableBasedOnAdditionalReqs = (oqe) => {
+  const collectionDisableBasedOnAddReqs = (oqe,  childMember, collectionCount) => {
+    if (oqe.additionalRequirements) {
+      const json = JSON.parse(oqe.additionalRequirements)
+      const parentOQEName = json.parentOQE
+      if (parentOQEName) {
+        const parentJson = parentOQEsWithJSON.current.get(parentOQEName)
+        
+        const attributeGroups = parentJson.attributeGroups ? parentJson.attributeGroups : null
+        
+        if (attributeGroups) {
+
+          let enableFound = false
+          let i
+          let validValues
+          for (i of attributeGroups) {
+            const action = i.action
+
+            if (action === "ENABLE") {
+              enableFound = true
+              const childOQEs = i.childOQES
+              //console.log("CHILD OQES")
+              //console.log(i)
+              //console.log(childOQEs)
+              let j
+              for (j of childOQEs) {
+                if (j === oqe.oqe) {
+                  validValues = i.values
+                }
+              }
+            }
+          }
+
+          if (enableFound === true) {
+            let k
+            for (k of validValues) {
+
+              const parentOQENameWithCollectionCount = `${parentOQEName}_${collectionCount}`
+
+              const value = parentOQEsValues.get(parentOQENameWithCollectionCount)
+              
+              console.log("parentOQEName: " + parentOQENameWithCollectionCount)
+              console.log(parentOQEsWithJSON.current)
+              console.log("OQE: " + oqe.oqe)
+              console.log("ChildMember: " + childMember)
+              console.log("CollectionCount: " + collectionCount)
+              //console.log("valid value / value")
+              //console.log(k + " / " + value)
+
+              if (k === value) {
+                //console.log("found a valid value")
+                // enable field
+
+                removeFieldFromArray(disabledFields.current, oqe.oqe)
+                return false
+              }
+            }
+            // disable the field, no valid values
+            // also return the field to default
+
+            disabledFields.current.push(oqe.oqe)
+            return true
+          }
+          else {//in this case the parent has attribute groups, but none of them are the enable/disable type
+
+            removeFieldFromArray(disabledFields.current, oqe.oqe)
+            return false
+          }
+        }
+      }
+    }
+    // keep field enabled, this oqe doesnt need to look at enable/disable logic since it has no additional requirements
+    removeFieldFromArray(disabledFields.current, oqe.oqe)
+    return false
+  }
+
+  const disableBasedOnAdditionalReqs = (oqe,  childMember, collectionCount) => {
     if (oqe.additionalRequirements) {
       const json = JSON.parse(oqe.additionalRequirements)
       const parentOQEName = json.parentOQE
@@ -838,7 +913,6 @@ export default function SignatureContentPolyLead({
 
       //console.log("MAPPPP")
       //console.log(parentOQEsWithJSON.current)
-
       if (parentOQEName) {
         //console.log("parentOQEName: " + parentOQEName)
         const parentJson = parentOQEsWithJSON.current.get(parentOQEName)
@@ -846,6 +920,7 @@ export default function SignatureContentPolyLead({
         const attributeGroups = parentJson.attributeGroups ? parentJson.attributeGroups : null
 
         if (attributeGroups) {
+
           let enableFound = false
           let i
           let validValues
@@ -878,6 +953,7 @@ export default function SignatureContentPolyLead({
               if (k === value) {
                 //console.log("found a valid value")
                 // enable field
+
                 removeFieldFromArray(disabledFields.current, oqe.oqe)
                 return false
               }
@@ -997,7 +1073,7 @@ export default function SignatureContentPolyLead({
 
     let displayOQE = null;
 
-    const disableBasedOnAdditionalReqsBoolean = disableBasedOnAdditionalReqs(oqeRecord)
+    const disableBasedOnAdditionalReqsBoolean = childMember ? collectionDisableBasedOnAddReqs(oqeRecord, childMember, collectionCount) : disableBasedOnAdditionalReqs(oqeRecord, childMember, collectionCount)
 
     let label
     if (oqeRecord.oqeRequired === "Y" && disableBasedOnAdditionalReqsBoolean === false) { // if the field is required and not disabled
@@ -1091,6 +1167,8 @@ export default function SignatureContentPolyLead({
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
           setParentOQEsDefaults={setParentOQEsDefaults}
+          collectionCount={collectionCount}
+          originalID={oqeRecord.oqe}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {

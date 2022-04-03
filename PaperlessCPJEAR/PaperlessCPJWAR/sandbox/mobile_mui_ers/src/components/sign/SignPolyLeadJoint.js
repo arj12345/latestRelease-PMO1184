@@ -6,6 +6,10 @@ import getURLAndPayload from "../helpers/GetURLAndPayload";
 import { allLEADTypes, poly } from "../helpers/processTypeCheck";
 import PolyFinalSignoff from "./finalSignOffERS/POLY/PolyFinalSignoff";
 import { allowFinalPOLYSignoff, signProgressionCheck, plyLayerKindTypeCheck } from "./polySignValidations/basicErrorChecks";
+import {
+  validatePercentUnbound
+} from "./leadSignValidations/CollectionsLeadUtil";
+
 
 
 const displaySuccessfulResults = response => {
@@ -281,6 +285,10 @@ export default class SignPolyLeadJoint {
     if (this.action === "S" || this.action === "Z") {  //Only execute these checks on Signs and Partials
       if (this.routingType === POLY_LAYER) {
         plyLayerKindTypeCheck(this.signOQEData, this.errorMessages)
+      }
+
+      if (allLEADTypes(this.processType) && this.oqeCollections) {
+        validatePercentUnbound(this.oqeCollections, this.errorMessages)
       }
     }
 

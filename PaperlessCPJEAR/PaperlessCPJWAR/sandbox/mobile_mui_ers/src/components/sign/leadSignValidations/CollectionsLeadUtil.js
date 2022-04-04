@@ -1,5 +1,6 @@
 
 //Check percent value on this OQE to make sure it is <= 10%
+//CGOLDM-1872
 export const validatePercentUnbound = (oqeCollections, errorMessages) => {
 
     let pass = true;
@@ -7,16 +8,15 @@ export const validatePercentUnbound = (oqeCollections, errorMessages) => {
     if (oqeCollections) {
         // console.log(oqeCollections)
         const precentUnbounds = oqeCollections.filter(oqe => (oqe.name.startsWith("PERCENT_UNBD")))
+        
+        precentUnbounds && precentUnbounds.map(percentUNBD => {
 
-        precentUnbounds && precentUnbounds.map(pu => {
-
-            console.log(pu)
-            if (parseInt(pu.value) > 10) {
-                errorMessages.current.push(`${pu.value}% ${pu.name} (Percent Unbound) cannot be greater than 10%`)
+            console.log(percentUNBD)
+            if (parseInt(percentUNBD.value) > 10) {
+                errorMessages.current.push(`${percentUNBD.value}% ${percentUNBD.name} (Percent Unbound) cannot be greater than 10%`)
+                pass = false;
             }
         })
-        debugger
-
     }
 
     return pass;

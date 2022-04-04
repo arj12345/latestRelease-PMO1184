@@ -5,6 +5,7 @@ import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjU
 import getURLAndPayload from "../helpers/GetURLAndPayload";
 import { allLEADTypes, poly } from "../helpers/processTypeCheck";
 import PolyFinalSignoff from "./finalSignOffERS/POLY/PolyFinalSignoff";
+import LeadFinalSignoff from "./finalSignOffERS/LEAD/LeadFinalSignoff";
 import { allowFinalPOLYSignoff, signProgressionCheck, plyLayerKindTypeCheck } from "./polySignValidations/basicErrorChecks";
 import {
   validatePercentUnbound
@@ -386,9 +387,17 @@ export default class SignPolyLeadJoint {
               currentRouting = response;
 
               if (currentRouting === "COMPLETE") { //POLY NQCE successful sign will go to COMPLETE, branch off to handle differently since it is final
-                const finalSignOff = new PolyFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile POLY Final Signoff", false, currentRouting);
+                debugger
+                let finalSignOff;
 
-                finalSignOff.sign().then((response) => {
+                if(allLEADTypes(this.processType)){
+                  finalSignOff = new LeadFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile LEAD Final Signoff", false, currentRouting);
+                }
+                else if(poly(this.processType)){
+                  finalSignOff = new PolyFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile POLY Final Signoff", false, currentRouting);
+                }
+                
+                 finalSignOff&&finalSignOff.sign().then((response) => {
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
                   this.setOpenSignProgressIndicator(false)

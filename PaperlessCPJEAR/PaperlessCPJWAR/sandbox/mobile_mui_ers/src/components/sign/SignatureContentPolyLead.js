@@ -221,6 +221,10 @@ export default function SignatureContentPolyLead({
   const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
   const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
 
+  //  CGOLDM-1872  - added to support keeping track of user oqe events on collection items.  e.g VIS_UNBD_1 vs VIS_UNBD_2.  Since the oqe ids in the tables are not generic (VIS_UNBD) we need 
+  //  to keep track of what parent collection record was last changed in order to update the correct child collection records.  
+  const lastEventTriggered = React.useRef({"collectionCount" : null, "eventObject" : null}); 
+
   const hiddenOQEIndex = React.useRef(100);
 
   console.log(hideOQEsList)
@@ -1145,6 +1149,9 @@ export default function SignatureContentPolyLead({
           setParentOQEsDefaults={setParentOQEsDefaults}
           displayType2={oqeRecord.displayType2}
           additionalRequirements={oqeRecord.additionalRequirements}
+          collectionCount={collectionCount}
+          originalID={oqeRecord.oqe}
+          lastEventTriggered={lastEventTriggered}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {
@@ -1169,6 +1176,7 @@ export default function SignatureContentPolyLead({
           setParentOQEsDefaults={setParentOQEsDefaults}
           collectionCount={collectionCount}
           originalID={oqeRecord.oqe}
+          lastEventTriggered={lastEventTriggered}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {

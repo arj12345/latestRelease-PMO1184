@@ -20,7 +20,10 @@ export default function SignNumberField({
     parentOQEsDefaults,
     setParentOQEsDefaults,
     displayType2,
-    additionalRequirements
+    additionalRequirements,
+    collectionCount,
+    originalID,
+    lastEventTriggered,
 }) {
 
     if (!defaultValues) {
@@ -52,6 +55,26 @@ export default function SignNumberField({
         }
     }, [defaultValues.size]);
 
+    //Collection side effects for setting default values.
+    React.useEffect(() => {
+        if (collectionCount > 0) {
+
+            if (defaultValues.has(originalID)) {
+
+                //If initial sign drawer load eventType is null then load the defaults from DB tables. Else we check on what collection user is trying to update and we only default OQE collections children.
+                if (!lastEventTriggered.current.eventObject || collectionCount === lastEventTriggered.current.collectionCount) {
+
+                    setTextFieldValue(defaultValues.get(originalID))
+
+                    const map = new Map(defaultValues)
+                    map.delete(originalID)
+                    setDefaultValues(new Map(map))
+
+                }
+            }
+        }
+    }, [defaultValues.size]);
+
     React.useEffect(() => {
         if (additionalRequirements && !additonalRequirementsJSON) {
             const parsedJSON = JSON.parse(additionalRequirements)
@@ -64,13 +87,11 @@ export default function SignNumberField({
     }, [additionalRequirements]);
 
     React.useEffect(() => {
-        //debugger
         setPattern(getPattern)
 
     }, [additonalRequirementsJSON, displayType2]);
 
     const getMaxBeforeDecimal = (parsedJSON) => {
-        //debugger
         if (parsedJSON && parsedJSON.maxCharsBeforeDecimal) {
             return parsedJSON.maxCharsBeforeDecimal
         }
@@ -108,7 +129,6 @@ export default function SignNumberField({
 
     const checkLength = (value) => {
         let check = false
-        // debugger
         if (value.includes(".")) {
             const splitValue = value.split(".")
             if (splitValue[1].length <= maxAfterDecimal) {
@@ -133,7 +153,6 @@ export default function SignNumberField({
 
     const getPattern = () => {
         let pattern
-        //debugger
         switch (displayType2) {
             case "INTEGER":
                 if (!allowZero) {

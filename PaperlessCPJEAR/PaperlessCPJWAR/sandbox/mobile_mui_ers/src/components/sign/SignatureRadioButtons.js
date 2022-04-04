@@ -23,7 +23,8 @@ export default function SignatureRadioButtons({
   parentOQEsDefaults,
   setParentOQEsDefaults,
   collectionCount,
-  originalID
+  originalID,
+  lastEventTriggered
 }) {
   
   if(!defaultValues){
@@ -75,6 +76,8 @@ export default function SignatureRadioButtons({
 
     const { name, value } = event.target;
     // alert(`Name ${name} Value: ${value}`);
+
+    lastEventTriggered.current = name && {"collectionCount" : collectionCount, "eventObject" : event.target};
 
     setRadioSelectionValue(value);
 

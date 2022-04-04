@@ -6,7 +6,7 @@ import React from "react";
 import notify, { ERROR } from "../../components/alerts/notifier";
 import CPJJoint from "../customShared/CPJJoint";
 import ConfirmOpenPDF from "./ConfirmOpenPDF";
-import { JFP2, P2, POLY, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS, EBDT_BASE } from '../../Constants';
+import { JFP2, P2, POLY, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS, EBDT_BASE, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4 } from '../../Constants';
 import axios from "axios";
 
 const useStyles = makeStyles(theme => ({
@@ -24,14 +24,21 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const getBayDataBySequence = (xref, sequence, allSeqBayData, setAllSeqBayData) => {
+const getBayDataBySequence = (xref, sequence, processType, allSeqBayData, setAllSeqBayData) => {
   //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
   const updatedSequence =
     sequence < 10
       ? `0${sequence.toString()}`
       : sequence.toString();
+  let url
 
-  const url = `${EBDT_BASE}/rest/shielding/poly/${xref}/requirements?seq=${updatedSequence}`;
+  if (processType === POLY) {
+    url = `${EBDT_BASE}/rest/shielding/poly/${xref}/requirements?seq=${updatedSequence}`;
+  }
+  else if (processType.includes("LEAD")) {
+    url = `${EBDT_BASE}/rest/shielding/lead/${xref}/requirements?seq=${updatedSequence}`;
+  }
+
 
   axios
     .get(url, CREDS_ERS)
@@ -56,11 +63,12 @@ const getBayDataBySequence = (xref, sequence, allSeqBayData, setAllSeqBayData) =
 }
 
 //get all bay data https://ebdtw-dev.ebnet.gdeb.com/rest/shielding/poly/9BQAC/requirements?seq=01
-const getAllBayData = (xref, allSequences, allSeqBayData, setAllSeqBayData) => {
+const getAllBayData = (xref, processType, allSequences, allSeqBayData, setAllSeqBayData) => {
   const allSeqBayDataCalls = allSequences.map(sequence =>
     getBayDataBySequence(
       xref,
       sequence,
+      processType,
       allSeqBayData,
       setAllSeqBayData
     )
@@ -123,8 +131,17 @@ const getDataForReport = async (xref, sequence, processType, allSequences, allSe
       break
     case POLY:
       await getAllThicknessSummaryData(xref, sequence, setAllThicknessSummaryData)
-      await getAllBayData(xref, allSequences, allSeqBayData, setAllSeqBayData)
+      await getAllBayData(xref, processType, allSequences, allSeqBayData, setAllSeqBayData)
       await getAllStopLightStatus(xref, sequence, setAllStopLightStatus)
+      break
+    case (LEADF1):
+    case (LEADP1):
+    case (LEADL3):
+    case (LEADC4):
+    case (LEADF4):
+    case (LEADB4):
+    case (LEADL6):
+      await getAllBayData(xref, processType, allSequences, allSeqBayData, setAllSeqBayData)
       break
   }
 

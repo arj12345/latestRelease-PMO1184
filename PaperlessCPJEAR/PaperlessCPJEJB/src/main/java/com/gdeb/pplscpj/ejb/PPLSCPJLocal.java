@@ -66,6 +66,8 @@ public interface PPLSCPJLocal {
 	
 	Response getKafkaCodeForEvent(byte[] body);
 	
+	Response getAllKafkaCodes();
+	
 	Response checkForSuperUser(String processType);
 
 	Response getOverallSeqDataForXref(String xref);

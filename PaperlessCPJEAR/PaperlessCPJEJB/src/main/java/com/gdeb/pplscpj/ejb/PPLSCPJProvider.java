@@ -27,6 +27,7 @@ import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetAllKafkaCodsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetAllStopLightStatus;
 import com.gdeb.pplscpj.backend.transaction.GetAllSummaryThicknessTransaction;
@@ -345,6 +346,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getKafkaCodeForEvent(byte[] body) {
 		GetKafkaCodeForEventTransaction transaction = new GetKafkaCodeForEventTransaction(em,sc, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getAllKafkaCodes() {
+		GetAllKafkaCodsTransaction transaction = new GetAllKafkaCodsTransaction(em, sc);
 		
 		return executeTransaction(transaction);
 	}

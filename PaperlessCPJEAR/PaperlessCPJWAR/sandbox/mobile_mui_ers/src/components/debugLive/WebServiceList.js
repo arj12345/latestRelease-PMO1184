@@ -17,6 +17,7 @@ const useStyles = makeStyles(theme => ({
 
 const webServicesList = [
   "",
+  "getAllKafkaCodes",
   "getRoutings",
   "gatherAllData/9BPQU/01",
   "gatherAllData/ABCDE/99",

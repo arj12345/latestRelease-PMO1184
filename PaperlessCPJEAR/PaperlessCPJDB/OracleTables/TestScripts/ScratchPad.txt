@@ -7,3 +7,7 @@ SELECT systimestamp FROM DUAL;
 SELECT * FROM v$version;
   
 SELECT * FROM v$version WHERE banner LIKE 'Oracle%';
+
+update pplscpj.kafka_codes set url = null;
+
+update pplscpj.kafka_codes set url = https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce;

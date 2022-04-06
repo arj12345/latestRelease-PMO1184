@@ -1089,7 +1089,8 @@ export default function SignatureContentCPJ({
       workOrder,
       [], //oqeCollections
       setOpenSignProgressIndicator,
-      ebGatherAllData
+      ebGatherAllData,
+      infoCPJDetails,
     );
 
 
@@ -1855,7 +1856,8 @@ const executeKickSign = condition => {
     workOrder,
     [], //oqeCollections
     setOpenSignProgressIndicator,
-    ebGatherAllData
+    ebGatherAllData,
+    infoCPJDetails,
   );
 
 

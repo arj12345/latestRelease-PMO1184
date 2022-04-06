@@ -1,6 +1,7 @@
 import axios from "axios";
-import { CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
+import { CREDS_LOCAL, MOBILE_ERS_BASE, TURN_ON_KAFKA_NOTIFY_DETAILS} from "../../Constants";
 import notify, { ERROR } from "../alerts/notifier";
+import stopWatch from "../debugLive/stopWatch";
 
 export default class Kafka {
   constructor(
@@ -26,6 +27,8 @@ export default class Kafka {
   }
 
   async postSignEvent() {
+
+    const startTime = Date.now();
 
     let eventCode;
 
@@ -53,11 +56,14 @@ export default class Kafka {
       const postEventStatus = await postEventResponse.status;
 
       if(postEventStatus === 200){
-        notify(postEventResponse.data.data)
+        const elapsedTime = stopWatch(startTime);
+        console.log(`Success, ${postEventResponse.data.data}. Time Elapsed: ${elapsedTime}`)
+        TURN_ON_KAFKA_NOTIFY_DETAILS && notify(`${postEventResponse.data.data}. Time Elapsed: ${elapsedTime}`)
       }
       else{
-        notify(postEventResponse.data.data, ERROR)
-
+        const elapsedTime = stopWatch(startTime);
+        console.log(`Failed, ${postEventResponse.data.data}. Time Elapsed: ${elapsedTime}`)
+        TURN_ON_KAFKA_NOTIFY_DETAILS && notify(`${postEventResponse.data.data}. Time Elapsed: ${elapsedTime}`, ERROR)
       }
     }
     else {

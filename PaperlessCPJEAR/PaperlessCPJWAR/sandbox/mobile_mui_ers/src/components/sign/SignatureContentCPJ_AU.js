@@ -1054,7 +1054,8 @@ export default function SignatureContentCPJ_AU({
       workOrder,
       [], //oqeCollections
       setOpenSignProgressIndicator,
-      ebGatherAllData
+      ebGatherAllData,
+      infoCPJDetails,
     );
 
     setJoint(joint);

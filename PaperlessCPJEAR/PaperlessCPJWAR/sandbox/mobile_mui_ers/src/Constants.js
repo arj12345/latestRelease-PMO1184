@@ -24,6 +24,8 @@ export const ENABLE_DEBUG_LIVE_MODE = true;  // Should always be false and turne
 
 export const TURN_ON_SIGN_DRAWER_STOPS = true;  // Should always be true and only set to false to help in dev/stage testing
 
+export const TURN_ON_KAFKA_NOTIFY_DETAILS = false;  // Should always be false in PROD to run kafka posts silently in background jobs.
+
 // export const CREDS_LOCAL = null;
 // export const CREDS_ERS = null;
 

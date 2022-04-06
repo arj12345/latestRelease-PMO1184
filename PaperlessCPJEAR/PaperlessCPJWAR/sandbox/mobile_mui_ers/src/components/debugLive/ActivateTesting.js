@@ -343,6 +343,54 @@ if(!ENABLE_DEBUG_LIVE_MODE){
       });
   };
 
+  const testPQSValidationService = () =>{
+
+    const payloadPQS = {
+      badge: "153226",
+      leadtrade: "000",
+      qualidlist: [
+        {
+          qualid: "N834",
+          attribute: "D", //P = Process and D = Procedure
+          position: "F"
+        }
+      ]
+    };
+
+    const url = EBDT_BASE + "/rest/cpj/validwa";
+
+    return axios
+      .post(url, payloadPQS)
+      .then(response => {
+        console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
+        console.log(response.data);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  }
+
+  const testPQSUpdateService = () =>{
+    const payloadPQS = {
+      leadTrade: "000",
+      badge: "153226",
+      qualId: "L014",
+      type: "D"
+    };
+
+    const url = EBDT_BASE + "/rest/shielding/lead/qual/date";
+
+    return axios
+      .post(url, payloadPQS)
+      .then(response => {
+        console.log("***** PQS Update Service call check ******")
+        console.log(response.data);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  }
+
   const showResults = response => {
     console.log("Show results from service call");
     console.log(response.data);
@@ -428,6 +476,14 @@ if(!ENABLE_DEBUG_LIVE_MODE){
                 <CustomButton
                   text="Test Get Kafka Code From Tables"
                   onClick={() => testGetKafkaEventCodeService()}
+                />
+                <CustomButton
+                  text="Test PQS Validation Service"
+                  onClick={() => testPQSValidationService()}
+                />
+                <CustomButton
+                  text="Test PQS Update Service"
+                  onClick={() => testPQSUpdateService()}
                 />
               </ButtonGroup>
               <Typography color="error" variant="h6">

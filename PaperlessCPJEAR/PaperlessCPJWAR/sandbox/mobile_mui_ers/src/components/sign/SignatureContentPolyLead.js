@@ -1750,7 +1750,8 @@ export default function SignatureContentPolyLead({
       multipleBadgeCondition,
       setMultipleBadgeCondition,
       setOpenLeadWarningDialog,
-      ebGatherAllData
+      ebGatherAllData,
+      infoCPJDetails,
     );
 
 
@@ -1889,7 +1890,8 @@ export default function SignatureContentPolyLead({
       multipleBadgeCondition,
       setMultipleBadgeCondition,
       setOpenLeadWarningDialog,
-      ebGatherAllData
+      ebGatherAllData,
+      infoCPJDetails,
     );
 
     joint.executeSign();

@@ -10,6 +10,7 @@ import { allowFinalPOLYSignoff, signProgressionCheck, plyLayerKindTypeCheck } fr
 import {
   validatePercentUnbound
 } from "./leadSignValidations/CollectionsLeadUtil";
+import Kafka from "../kafka/Kafka";
 
 
 
@@ -218,7 +219,8 @@ export default class SignPolyLeadJoint {
     multipleBadgeCondition,
     setMultipleBadgeCondition,
     setOpenLeadWarningDialog,
-    ebGatherAllData
+    ebGatherAllData,
+    info,
   ) {
     // console.log(signOQEData);
 
@@ -270,6 +272,8 @@ export default class SignPolyLeadJoint {
     this.setOpenLeadWarningDialog = setOpenLeadWarningDialog
     this.setOpenSignProgressIndicator = setOpenSignProgressIndicator
     this.ebGatherAllData = ebGatherAllData
+    this.info = info
+    this.kafka = new Kafka(xrefId, xrefSeq, routingType, this.action, "Regular", processType, userInfo, ebGatherAllData, info);
   }
 
   executeSign() {
@@ -456,6 +460,11 @@ export default class SignPolyLeadJoint {
                 }
               }
             })
+
+            //Successful S, Z, K sign.  Async call to post to Kafka site and console log and relevant data.
+            //Independent call and currently no need to log to our DBs or notify user of errors.  
+            //Will run silently in the background and verify/debug using console log response data or go to Kafka consumer site.
+            this.kafka.postSignEvent();
           }
         },
         error => {

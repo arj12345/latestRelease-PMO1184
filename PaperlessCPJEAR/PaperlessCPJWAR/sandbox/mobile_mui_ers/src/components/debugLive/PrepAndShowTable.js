@@ -21,10 +21,10 @@ function printMultiTableRecords(tables) {
 function printTableRecords(table, tableTitle) {
   document.write(
     "<br><b>" +
-      tableTitle.toUpperCase() +
-      " (" +
-      table.length +
-      " Records) </b><br>"
+    tableTitle.toUpperCase() +
+    " (" +
+    table.length +
+    " Records) </b><br>"
   );
   // document.write("<br>Number of Table Records: " + table.length);
 
@@ -58,7 +58,7 @@ const getListOfTables = (response, serviceName) => {
     isNaN(record)
       ? tableList.push(response[record])
       : // printTableRecords(response[record], record))
-        null;
+      null;
   });
 
   //If the list of tables is zero at this point then we only have one table from the json response.
@@ -90,37 +90,37 @@ const returnListOfTablesToShow = (response, serviceName) => {
     // console.log("Record Key" + Object.keys(record));
     const paginSize = response[record].length;
 
-  
+
     //For PPLSCPJ Services that hit only one table these records are always a number e.g.  0, 1, 2, 3 etc..
     //  For any services that return data from multiple tables such as gatherAllData it provides a String value. e.g.  comments, routings
     //  This we will define as the table list.
     isNaN(record)
       ? tableList.push(
-          <WebServicesTable
-            key={index}
-            tableTitle={record}
-            header={prepareHeader(response[record])}
-            rows={response[record]}
-            paginSize={paginSize}
-          />
-        )
+        <WebServicesTable
+          key={index}
+          tableTitle={record}
+          header={prepareHeader(response[record])}
+          rows={response[record]}
+          paginSize={paginSize}
+        />
+      )
       : // printTableRecords(response[record], record))
-        null;
+      null;
   });
 
   //If the list of tables is zero at this point then we only have one table from the json response.
   tableList.length === 0 ?
-  tableList.push(
-    <WebServicesTable
-    key={serviceName}
-      tableTitle={serviceName}
-      header={prepareHeader(response)}
-      rows={response}
-      paginSize={responseLength}
-    />
-  )
-: // printTableRecords(response[record], record))
-  null;
+    tableList.push(
+      <WebServicesTable
+        key={serviceName}
+        tableTitle={serviceName}
+        header={prepareHeader(response)}
+        rows={response}
+        paginSize={responseLength}
+      />
+    )
+    : // printTableRecords(response[record], record))
+    null;
   //   ? // tableList.push(TableAndRecords(serviceName, response)),
   //     // printTableRecords(response, serviceName),
   //     // setTableMap(tableList)
@@ -150,29 +150,65 @@ const prepareHeader = records => {
   return header;
 };
 
+const cleanPrimaryKeyTableRecords = (records, tableTitle) => {
+  let cleanedUpRecords = [];
+
+  //gatherAllData service needs to be treated as a special case because the json data is broken down into 4 subcategories of tables
+  if (tableTitle.includes("gatherAllData")) {
+    cleanedUpRecords = records;
+  }
+  else {
+
+    (records instanceof Array) && records.map(record => {
+      let jsonStringify = JSON.stringify(record);
+
+      //regex checks probably won't work for all tables.  Currently fixes the primary key json issues with Mobile ERS kafka and routings table
+      let rex1 = /"id":{/
+      // let rex2 = /},/
+      let rex2 = /"_persistence_fetchGroup":null},/
+
+      jsonStringify = jsonStringify.replace(rex1, "")
+      jsonStringify = jsonStringify.replace(rex2, "")
+
+
+      cleanedUpRecords.push(JSON.parse(jsonStringify))
+    })
+  }
+
+  return cleanedUpRecords;
+}
+
 const PrepAndShowTable = ({ records, tableTitle }) => {
-  console.log("Prep And Show Table");
+
+  if (records && records <= 0) {
+    return null
+  }
+
+  console.log(`Prep And Show Table  ${tableTitle}`);
   console.log(records);
 
-  const listOfTables = returnListOfTablesToShow(records, tableTitle);
+  const cleanRecords = cleanPrimaryKeyTableRecords(records, tableTitle);
+  // const cleanRecords = records;
+
+  const listOfTables = returnListOfTablesToShow(cleanRecords, tableTitle);
 
   console.log("List of Tables");
   console.log(listOfTables);
 
   if (listOfTables.length > 0) {
     return <>
-            {/* <ServicesReport records={records} title={tableTitle}/> */}
+      {/* <ServicesReport records={records} title={tableTitle}/> */}
 
-    {listOfTables
-    }</>;
+      {listOfTables
+      }</>;
   } else {
-    const tableHeader = prepareHeader(records);
+    const tableHeader = prepareHeader(cleanRecords);
 
     return (
       <>
         {/* <ServicesReport />
         <WebServicesTable
-          tableTitle={tableTitle}
+        tableTitle={tableTitle}
           header={tableHeader}
           rows={records}
         /> */}
@@ -181,7 +217,7 @@ const PrepAndShowTable = ({ records, tableTitle }) => {
   }
 };
 
-PrepAndShowTable.propTypes = propTypes;
-PrepAndShowTable.defaultProps = defaultProps;
+// PrepAndShowTable.propTypes = propTypes;
+// PrepAndShowTable.defaultProps = defaultProps;
 
 export default PrepAndShowTable;

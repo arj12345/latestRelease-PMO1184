@@ -91,7 +91,7 @@ const PolyConvertERS3to1 = props => {
 
   return (
     <>
-      <CustomButton text="Convert Routings 3 to 1 and revert back to 3 (DXC)" onClick={handleClickOpen} />
+      <CustomButton text="Convert ERS Routings (DXC)" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen

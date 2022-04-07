@@ -199,6 +199,7 @@ export default function SignatureContentPolyLead({
   const [openLeadWarningDialog, setOpenLeadWarningDialog] = React.useState(false)
   const [listOfBadges, setListOfBadges] = React.useState([])
   const [multipleBadgeCondition, setMultipleBadgeCondition] = React.useState("")
+  const [manuallyEnteredBadgePQS , setManuallyEnteredBadgePQS] = React.useState("")
 
   //const hideOQEsList = React.useRef([]);
   const [hideOQEsList, setHideOQEsList] = React.useState([]);
@@ -217,7 +218,6 @@ export default function SignatureContentPolyLead({
   const [numberOfLayers, setNumberOfLayers] = React.useState(0) //Number of LEAD Layers coming from service that gets layer counts from user entered OQE.
   const [loadingLeadLayers, setLoadingLeadLayers] = React.useState()
 
-
   const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
   const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
 
@@ -227,7 +227,6 @@ export default function SignatureContentPolyLead({
 
   const hiddenOQEIndex = React.useRef(100);
 
-  console.log(hideOQEsList)
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     getRequiredOQEs();
@@ -1751,7 +1750,7 @@ export default function SignatureContentPolyLead({
       setMultipleBadgeCondition,
       setOpenLeadWarningDialog,
       ebGatherAllData,
-      infoCPJDetails,
+      infoCPJDetails
     );
 
 
@@ -1984,7 +1983,7 @@ export default function SignatureContentPolyLead({
 
 
       {/* The below ordering of popups matter.  Only change around if required */}
-      {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} />) : null}
+      {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} setManuallyEnteredBadgePQS={setManuallyEnteredBadgePQS} />) : null}
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
       {openConfirmSign ? (<ConfirmSignPopUp
         processType={processType}
@@ -1993,7 +1992,8 @@ export default function SignatureContentPolyLead({
         setOpenConfirmSign={setOpenConfirmSign}
         joint={joint}
         setDisableButton={setDisableButton}
-        multipleBadgeCondition={multipleBadgeCondition} />) : null}
+        multipleBadgeCondition={multipleBadgeCondition}
+        manuallyEnteredBadgePQS={manuallyEnteredBadgePQS} />) : null}
 
       {openSignProgressIndicator ? (<SignProgressIndicator
         processType={processType}

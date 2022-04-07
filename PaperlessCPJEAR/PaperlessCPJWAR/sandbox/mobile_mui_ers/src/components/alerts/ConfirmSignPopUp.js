@@ -48,13 +48,13 @@ function getProcessConfirmationMessage(processType, username) {
     return message
 }
 
-export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton, multipleBadgeCondition, createSignoffPayload, oqeListPL }) {
+export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton, multipleBadgeCondition, createSignoffPayload, oqeListPL, manuallyEnteredBadgePQS }) {
     // debugger
     const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
 
     const handleYes = () => {
         if (multipleBadgeCondition) {
-            joint.executeSignValidated(multipleBadgeCondition)
+            joint.executeSignValidated(multipleBadgeCondition, manuallyEnteredBadgePQS)
         }
         else if (processType !== "Structural") {
             joint.executeSignValidated()

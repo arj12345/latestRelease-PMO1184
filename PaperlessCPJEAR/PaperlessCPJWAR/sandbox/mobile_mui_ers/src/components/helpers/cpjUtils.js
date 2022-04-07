@@ -280,6 +280,62 @@ export const getLayer = signature => {
   return layerName;
 };
 
+export const isN834InspectionRouting = (routingType) =>{
+
+  let inspRouting = false;  //default unless one of below conditions is true
+
+  switch (routingType) {
+    case "SHEET FAB VT INSP":
+      inspRouting = true;
+      break;
+    case "PIP IV INSP":
+      inspRouting = true;
+      break;
+    case "PIP VT INSP":
+      inspRouting = true;
+      break;
+    case "SHT LAND VT INSP":
+      inspRouting = true;
+      break;
+    case "CAULK JS VT INSP":
+      inspRouting = true;
+      break;
+    case "BURN JS IV INSP":
+      inspRouting = true;
+      break;
+    case "BURN JS VT INSP":
+      inspRouting = true;
+      break;
+    case "FINAL DMG VT INSP":
+      inspRouting = true
+      break;
+
+    default:
+      break;
+  }
+
+  return inspRouting;
+}
+
+export const isN811InspectionRouting = (routingType) =>{
+
+  let inspRouting = false;  //default unless one of below conditions is true
+
+  switch (routingType) {
+    case "PIP UT INSP":
+      inspRouting = true;
+      break;
+    case "BURN JS UT INSP":
+      inspRouting = true;
+      break;
+
+    default:
+      break;
+  }
+  
+  return inspRouting;
+}
+
 
 //Function to show nicely formatted Signature OQEs in a grid layout.  Proper formatting of a signature record is required.
 // export const showOQEDetails = signature => {

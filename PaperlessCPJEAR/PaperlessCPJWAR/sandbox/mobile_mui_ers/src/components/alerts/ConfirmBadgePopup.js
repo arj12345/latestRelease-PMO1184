@@ -55,7 +55,7 @@ const useStyles = makeStyles(theme => ({
     },
   }));
 
-export default function ConfirmBadgePopUp({openSuperUserBadgeConfirm, setOpenSuperUserBadgeConfirm, listOfBadges, setDisableButton, setOpenOverride, setOpenConfirmSign, errorMessages, warningMessages, multipleBadgeCondition, joint}) {//{ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton }) {
+export default function ConfirmBadgePopUp({openSuperUserBadgeConfirm, setOpenSuperUserBadgeConfirm, listOfBadges, setDisableButton, setOpenOverride, setOpenConfirmSign, errorMessages, warningMessages, multipleBadgeCondition, joint, setManuallyEnteredBadgePQS}) {//{ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton }) {
     const classes = useStyles();
     const [textFieldValue, setTextFieldValue] = React.useState("");
     //const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
@@ -85,6 +85,8 @@ export default function ConfirmBadgePopUp({openSuperUserBadgeConfirm, setOpenSup
         }
         else if(matchFound === true){
           setOpenSuperUserBadgeConfirm(false)
+
+          setManuallyEnteredBadgePQS(textFieldValue) // for the write back to PQS, we want to use the badge the super user has entered, rather than the super users badge
           if (warningMessages.current.length > 0 || errorMessages.current.length > 0) {
             setOpenOverride(true)
           }

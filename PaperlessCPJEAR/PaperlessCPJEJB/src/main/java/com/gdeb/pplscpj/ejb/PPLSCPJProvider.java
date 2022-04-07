@@ -359,8 +359,8 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 	
 	@Override
-	public Response getKafkaConsumerData(String environment) {
-		GetKafkaConsumerData transaction = new GetKafkaConsumerData(em, sc, environment);
+	public Response getKafkaConsumerData(String environment, String auth) {
+		GetKafkaConsumerData transaction = new GetKafkaConsumerData(em, sc, environment, auth);
 		
 		return executeTransaction(transaction);
 	}

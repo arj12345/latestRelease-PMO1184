@@ -13,11 +13,12 @@ import com.gdeb.pplscpj.db.model.KafkaCode;
 import com.gdeb.rest.client.HttpResponse;
 import com.gdeb.rest.client.RestClient;
 import com.gdeb.rest.client.auth.BasicAuth;
+import com.gdeb.rest.client.auth.SSOAuth;
 import com.gdeb.rest.client.constants.MethodType;
 
 public class KafkaUtilities {
 	
-	public static HttpResponse getConsumerData(EntityManager em, String url) {
+	public static HttpResponse getConsumerData(EntityManager em, String url, String auth) {
 		CPJProperties.loadPropertiesFile();
 		
 		String user = CPJProperties.getUser();
@@ -25,6 +26,11 @@ public class KafkaUtilities {
 		String pw = CPJProperties.getPw();
 		
 		RestClient client = new RestClient(new BasicAuth(user, pw));
+//		RestClient client = new RestClient(new SSOAuth(true));  //Default
+		
+		if(auth.equals("SSO")) {
+			client = new RestClient(new SSOAuth(true)); 
+		}
 		
 		System.out.println("KAFKA CREDENTIALS");
 		System.out.println("USER " + user);

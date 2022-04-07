@@ -40,7 +40,7 @@ public class RootService {
     public static final String INITIALIZE_JOINT = "/initializeJoint";
     public static final String EXECUTE_SIGN = "/executeSign";
     public static final String GET_NEXT_STATE = "/getNextState/{processType}/{routingType}/{action}/{condition}";
-    public static final String GET_CURRENT_LAYER = "/getCurrentLayer/{xref}/{sequence}/{processType}/{currentRouting}";
+	public static final String GET_CURRENT_LAYER = "/getCurrentLayer/{xref}/{sequence}/{processType}/{currentRouting}";
     public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
     public static final String ADMIN_UPDATE_EDITORIAL = "/adminUpdateEditorial";
     public static final String EXECUTE_CUTCHIT = "/cutChit";
@@ -50,6 +50,7 @@ public class RootService {
     public static final String ADMIN_UPDATE_REWORK = "/adminUpdateRework";
     public static final String GET_KAFKA_CODE_FOR_EVENT = "/getKafkaCodeForEvent";
     public static final String GET_ALL_KAFKA_CODES = "/getAllKafkaCodes";
+    public static final String GET_KAFKA_CONSUMER_DATA = "/getKafkaConsumerData/{environment}";
     public static final String CHECK_FOR_SUPER_USER = "/checkForSuperUser/{processType}";
     public static final String GET_OVERALL_SEQ_DATA = "/getOverallSeqData/{xref}";
     public static final String DELETE_FOR_JFP2 = "/deleteForJFP2/{xref}/{sequence}/{processType}";
@@ -329,6 +330,13 @@ public class RootService {
 	@Produces("application/json")
 	public Response getAllKafkaCodes(){
 		return resource.getAllKafkaCodes();
+	}
+	
+	@GET
+	@Path(GET_KAFKA_CONSUMER_DATA)
+	@Produces("application/json")
+	public Response getKafkaConsumerData(@PathParam("environment") String environment){
+		return resource.getKafkaConsumerData(environment);
 	}
 	
 	@GET

@@ -17,6 +17,30 @@ import com.gdeb.rest.client.constants.MethodType;
 
 public class KafkaUtilities {
 	
+	public static HttpResponse getConsumerData(EntityManager em, String url) {
+		CPJProperties.loadPropertiesFile();
+		
+		String user = CPJProperties.getUser();
+		
+		String pw = CPJProperties.getPw();
+		
+		RestClient client = new RestClient(new BasicAuth(user, pw));
+		
+		System.out.println("KAFKA CREDENTIALS");
+		System.out.println("USER " + user);
+//		System.out.println("PW " + pw);
+		
+//		HttpResponse response = client.newRequest(url).setContentType("application/json; charset=utf-8").setMethodType(MethodType.POST).setAcceptHeader("application/json").setBody(body).execute();
+//		HttpResponse response = client.newRequest(url).setContentType("application/json; charset=utf-8").setMethodType(MethodType.GET).setAcceptHeader("application/json").execute();
+		
+		HttpResponse response = client.newRequest(url).setMethodType(MethodType.GET).execute();
+
+		
+		System.out.println("Response code " + response.getResponseCode());
+		
+		return response;
+	}
+	
 	public static HttpResponse createKafkaMessage(EntityManager em, KafkaMessageRequestJson req, String url) {
 		CPJProperties.loadPropertiesFile();
 		

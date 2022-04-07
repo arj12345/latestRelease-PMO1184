@@ -34,6 +34,7 @@ import com.gdeb.pplscpj.backend.transaction.GetAllSummaryThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCurrentLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetKafkaConsumerData;
 import com.gdeb.pplscpj.backend.transaction.GetLeadThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateWithConditionCheckTransaction;
@@ -353,6 +354,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getAllKafkaCodes() {
 		GetAllKafkaCodsTransaction transaction = new GetAllKafkaCodsTransaction(em, sc);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getKafkaConsumerData(String environment) {
+		GetKafkaConsumerData transaction = new GetKafkaConsumerData(em, sc, environment);
 		
 		return executeTransaction(transaction);
 	}

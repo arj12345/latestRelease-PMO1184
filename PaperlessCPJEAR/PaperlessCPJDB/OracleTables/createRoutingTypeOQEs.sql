@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Monday-April-04-2022   
+--  File created - Friday-April-08-2022   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table ROUTING_TYPE_OQES
@@ -331,7 +331,7 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 
 "otherRequiresComment": true
 }','Lead Grade','DROPDOWN','Grade D,Other','NONE',null,100);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADF1','SHEET FAB VT INSP',6,'NDT_USED','N',null,'N','{
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADF1','SHEET FAB VT INSP',6,'NDT_USED','N','NDT Used','N','{
   "collectionParent": "SHEET_FAB_VT_INSP_COLLECTION"
 }','NDT Used','DROPDOWN','VT','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADF1','QA NQC REVIEW',1,'VERIFY_LEAD_INSTALL','N',null,'N','{
@@ -349,7 +349,7 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADP1','ROASSIGN',2,'BADGE_NUMBER2','N','Badge Number 2','N',null,'Badge Number 2','TEXTFIELD',null,'NONE',null,6);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADP1','ROASSIGN',3,'BADGE_NUMBER3','N','Badge Number 3','N',null,'Badge Number 3','TEXTFIELD',null,'NONE',null,6);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADP1','ROASSIGN',4,'POSITION','Y','Position','N',null,'Position','DROPDOWN','Flat, Verticle, Horizontal, Overhead','NONE',null,100);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADP1','ROASSIGN',5,'PROCEDURE','Y','Procedure','N',null,'Procedure','DROPDOWN','LO14 (for Manual Ladle), LO15 (for Manual Torch), LO11 (for Lead Strip Caulked)','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADP1','ROASSIGN',5,'PROCEDURE','Y','Procedure','N',null,'Procedure','DROPDOWN','LO14 (for Manual Ladle), LO15 (for Manual Torch)','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADP1','PIP TRADE RTI',1,'VERIFY_PIP_RTI','Y','Verify PIP Lead Ready To Inspect','N','{
   "allowNo": false
 ,
@@ -480,8 +480,8 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
     "LEAD_GRADE"
   ]
 }','COLLECTION FOR SHT LAND VT INSP','COLLECTION',null,'NONE',null,5);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADC4','ROASSIGN',5,'PROCEDURE','N','Procedure','N',null,'Procedure','DROPDOWN','LO14 (for Manual Ladle), LO15 (for Manual Torch), LO11 (for Lead Strip Caulked)','NONE',null,100);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADC4','ROASSIGN',4,'POSITION','N','Position','N',null,'Position','DROPDOWN','Flat, Verticle, Horizontal, Overhead','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADC4','ROASSIGN',5,'PROCEDURE','Y','Procedure','N',null,'Procedure','DROPDOWN','LO11 (for Lead Strip Caulked)','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADC4','ROASSIGN',4,'POSITION','Y','Position','N',null,'Position','DROPDOWN','Flat, Verticle, Horizontal, Overhead','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADC4','ROASSIGN',3,'BADGE_NUMBER3','N','Badge Number 3','N',null,'Badge Number 3','TEXTFIELD',null,'NONE',null,6);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADC4','ROASSIGN',2,'BADGE_NUMBER2','N','Badge Number 2','N',null,'Badge Number 2','TEXTFIELD',null,'NONE',null,6);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADC4','ROASSIGN',1,'BADGE_NUMBER1','Y','Badge Number 1','N',null,'Badge Number 1','TEXTFIELD',null,'NONE',null,6);
@@ -714,7 +714,7 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','ROASSIGN',2,'BADGE_NUMBER2','N','Badge Number 2','N',null,'Badge Number 2','TEXTFIELD',null,'NONE',null,6);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','ROASSIGN',3,'BADGE_NUMBER3','N','Badge Number 3','N',null,'Badge Number 3','TEXTFIELD',null,'NONE',null,6);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','ROASSIGN',4,'POSITION','Y','Position','N',null,'Position','DROPDOWN','Flat, Verticle, Horizontal, Overhead','NONE',null,100);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','ROASSIGN',5,'PROCEDURE','Y','Procedure','N',null,'Procedure','DROPDOWN','LO14 (for Manual Ladle), LO15 (for Manual Torch), LO11 (for Lead Strip Caulked)','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','ROASSIGN',5,'PROCEDURE','Y','Procedure','N',null,'Procedure','DROPDOWN','LO15 (for Manual Torch)','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','ROASSIGN',101,'KICKREASON1','Y','Kick Reason One','N',null,'Kick Reason 1','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','ROASSIGN',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','ROASSIGN',103,'KICKREASON3','N','Kick Reason Three','N',null,'Kick Reason 3','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,105);
@@ -724,9 +724,9 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS RTI',101,'KICKREASON1','N','Kick Reason One','N',null,'Kick Reason 1','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS RTI',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS RTI',103,'KICKREASON3','N','Kick Reason Three','N',null,'Kick Reason 3','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,105);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS VT UT INSP',101,'KICKREASON1','Y','Kick Reason One','N',null,'Kick Reason 1','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS VT UT INSP',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS VT UT INSP',103,'KICKREASON3','N','Kick Reason Three','N',null,'Kick Reason 3','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,105);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS IV INSP',101,'KICKREASON1','Y','Kick Reason One','N',null,'Kick Reason 1','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS IV INSP',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS IV INSP',103,'KICKREASON3','N','Kick Reason Three','N',null,'Kick Reason 3','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,105);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','QA NQC REVIEW',101,'KICKREASON1','Y','Kick Reason One','N',null,'Kick Reason 1','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','QA NQC REVIEW',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','QA NQC REVIEW',103,'KICKREASON3','N','Kick Reason Three','N',null,'Kick Reason 3','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,105);
@@ -798,6 +798,123 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
     }
   ]
 }','NDT Used','DROPDOWN','IV','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS IV INSP',1,'NDT_USED','N','NDT Used','N','{
+  "attributeGroups": [
+{
+      "values": ["IV"],
+      "action": "ENABLE",
+      "childOQES": ["IPV_INSP_SAT"]
+    }
+  ]
+}','NDT Used','DROPDOWN','IV','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS IV INSP',2,'IPV_INSP_SAT','Y','In Process Visual Insp Sat','N','{
+  "parentOQE": "NDT_USED"
+,
+"defaultValue": "NO"
+
+,
+"allowNo": false
+,
+ "superUserOverride": true
+}','In Process Visual Insp Sat ','BOOLEAN',null,'NONE',null,5);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS VT INSP',1,'NDT_USED','Y','NDT Used','N',null,'NDT Used','DROPDOWN','VT','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS VT INSP',2,'PIP_GAP_ACCEPTABLE','Y','PIP Gap Acceptable','N','{
+"allowNo": false
+,
+ "superUserOverride": true
+}','PIP Gap Acceptable','BOOLEAN',null,'NONE',null,5);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS VT INSP',3,'THICKNESS','Y','Thickness','N','{
+  "allowZero": false
+,
+  "maxCharsBeforeDecimal": 3,
+  "maxCharsAfterDecimal":3,
+  "allowNegative": false
+}','Thickness','NUMBER',null,'NONE',null,3);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS VT INSP',4,'ID_STAMP','Y','ID Stamp','N','{
+"allowNo": false
+,
+ "superUserOverride": true
+}','ID_Stamp','BOOLEAN',null,'NONE',null,5);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS VT INSP',5,'SURFACE_VISUAL','Y','Surface Visual','N','{
+"allowNo": false
+,
+ "superUserOverride": true
+}','Surface Visual','BOOLEAN',null,'NONE',null,5);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS VT INSP',101,'KICKREASON1','Y','Kick Reason One','N',null,'Kick Reason 1','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS VT INSP',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS VT INSP',103,'KICKREASON3','N','Kick Reason Three','N',null,'Kick Reason 3','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,105);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS UT INSP',1,'NDT_USED','Y','NDT Used','N','{
+  "attributeGroups": [
+    {
+      "values": ["UT"],
+      "action": "ENABLE",
+      "childOQES": ["FULL_BOND"]
+    },
+{
+      "values": ["UT"],
+      "action": "ENABLE",
+      "childOQES": ["UT_MACHINE_NO"]
+    },
+{
+      "values": ["UT"],
+      "action": "ENABLE",
+      "childOQES": ["CPLT"]
+    },
+{
+      "values": ["UT"],
+      "action": "ENABLE",
+      "childOQES": ["TRANDUC_NO"]
+    },
+{
+      "values": ["UT"],
+      "action": "ENABLE",
+      "childOQES": ["MHZ"]
+    },
+{
+      "values": ["UT"],
+      "action": "ENABLE",
+      "childOQES": ["TRANSDUCER_SIZE"]
+    }
+  ]
+}','NDT Used','DROPDOWN','UT','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS UT INSP',2,'FULL_BOND','Y','Full Bond','N','{
+  "parentOQE": "NDT_USED"
+,
+   "defaultValue": "NO"
+}','Full Bond','BOOLEAN',null,'NONE',null,5);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS UT INSP',3,'UT_MACHINE_NO','Y','UT Machine No','N','{
+  "parentOQE": "NDT_USED"
+,
+   "defaultValue": ""
+}','UT Machine No','TEXTFIELD',null,'NONE',null,6);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS UT INSP',4,'CPLT','Y','CPLT','N','{
+  "parentOQE": "NDT_USED"
+,
+   "defaultValue": ""
+}','CPLT','TEXTFIELD',null,'NONE',null,8);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS UT INSP',5,'TRANDUC_NO','Y','Tranduc No','N','{
+  "parentOQE": "NDT_USED"
+,
+   "defaultValue": ""
+}','Tranduc No','TEXTFIELD',null,'NONE',null,9);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS UT INSP',6,'MHZ','Y','MHZ','N','{
+  "parentOQE": "NDT_USED"
+,
+   "defaultValue": ""
+}','MHZ','TEXTFIELD',null,'NONE',null,3);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS UT INSP',7,'TRANSDUCER_SIZE','Y','Transducer Size','N','{
+  "parentOQE": "NDT_USED"
+,
+   "defaultValue": ""
+,
+  "allowZero": false,
+  "maxCharsBeforeDecimal": 3,
+  "maxCharsAfterDecimal":3,
+  "allowNegative": false
+}','Transducer Size','NUMBER',null,'NONE',null,7);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS UT INSP',101,'KICKREASON1','Y','Kick Reason One','N',null,'Kick Reason 1','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS UT INSP',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADB4','BURN JS UT INSP',103,'KICKREASON3','N','Kick Reason Three','N',null,'Kick Reason 3','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 33 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,105);
 --------------------------------------------------------
 --  DDL for Index ROUTING_TYPE_OQES_PK
 --------------------------------------------------------
@@ -811,13 +928,13 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 --  Constraints for Table ROUTING_TYPE_OQES
 --------------------------------------------------------
 
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("ROUTING_TYPE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_ORDER" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_VALIDATION_REQUIRED" NOT NULL ENABLE);
   ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" ADD CONSTRAINT "ROUTING_TYPE_OQES_PK" PRIMARY KEY ("ROUTING_TYPE", "PROCESS_TYPE", "OQE")
   USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM"  ENABLE;
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_VALIDATION_REQUIRED" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_ORDER" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("ROUTING_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);

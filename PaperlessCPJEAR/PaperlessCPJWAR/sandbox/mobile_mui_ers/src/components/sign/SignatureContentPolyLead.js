@@ -1685,7 +1685,7 @@ export default function SignatureContentPolyLead({
 
     //If there is an exclusion value then we want to transition to PIP IV using this
     //special condition, if there is no exclusion value then transition to PIP UT
-    if (processType === "LEADP1" && currentRouting === "PIP VT INSP") {
+    if (processType === "LEADP1" && currentRouting === "PIP TRADE RTI") {
       const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
       if (exclusionValue) {
         specialCondition = "PANEL_EXCLUSION_YES"
@@ -1826,9 +1826,9 @@ export default function SignatureContentPolyLead({
       }
     });
 
-    //If there is an exclusion value then we want to kick back to PIP VT using this
-    //special condition, if there is no exclusion value then we kick back to PIP IV
-    if (processType === "LEADP1" && currentRouting === "PIP UT INSP") {
+    //If there is no exclusion value then we want to kick back to PIP TRADE RTI using this
+    //special condition, if there is an exclusion value then we kick back to PIP IV
+    if (processType === "LEADP1" && currentRouting === "PIP VT INSP") {
       const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
       if (exclusionValue) {
         specialCondition = "PANEL_EXCLUSION_YES"

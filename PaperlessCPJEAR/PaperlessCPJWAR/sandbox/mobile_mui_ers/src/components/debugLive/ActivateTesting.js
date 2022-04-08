@@ -350,7 +350,7 @@ const ActivateTesting = () => {
       leadtrade: "000",
       qualidlist: [
         {
-          qualid: "N834",
+          qualid: "LO14",
           attribute: "D", //P = Process and D = Procedure
           position: "F"
         }
@@ -374,7 +374,7 @@ const ActivateTesting = () => {
     const payloadPQS = {
       leadTrade: "000",
       badge: "153226",
-      qualId: "L014",
+      qualId: "LO14",
       type: "D"
     };
 

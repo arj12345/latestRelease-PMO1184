@@ -99,7 +99,7 @@ const getOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingReco
 }
 
 const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, currentRouting, userBadge, setOpenSuperUserBadgeConfirm, setListOfBadges
-  , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, setOpenLeadWarningDialog, setMultipleBadgeCondition, action) => {
+  , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, setOpenLeadWarningDialog, setMultipleBadgeCondition, action, condition) => {
   const wsURL = `${MOBILE_ERS_BASE}/validateMultipleSigners/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;
   //validateMultipleSigners/{xref}/{sequence}/{processType}/{routingType}/{badge}
 
@@ -120,7 +120,12 @@ const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, cu
           }
           else{
             if(numberOfValidSigns === "0"){
-              polyLeadSign.executeSignValidated("KICK_TO_ROASSIGN");
+              if(processType === "LEADB4"){
+                polyLeadSign.executeSignValidated("KICK_TO_TFA");
+              }
+              else{
+                polyLeadSign.executeSignValidated("KICK_TO_ROASSIGN");
+              }
             }
             else{
               polyLeadSign.executeSignValidated();
@@ -148,10 +153,15 @@ const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, cu
 
           // return Promise.resolve(multipleSignerCondition)
           if (multipleSignerRemainingSigns == "1") {
-            setMultipleBadgeCondition("FINAL_SIGN")
+            if(condition === "PANEL_EXCLUSION_YES"){
+              setMultipleBadgeCondition("FINAL_SIGN_PANEL")
+            }
+            else{
+              setMultipleBadgeCondition("FINAL_SIGN")
+            }
           }
           else if (multipleSignerRemainingSigns != "1") {
-            setMultipleBadgeCondition("INTERIM_SIGN")
+              setMultipleBadgeCondition("INTERIM_SIGN")
           }
 
           if (multipleSignerCondition === "NO_BADGE_MATCHED" || multipleSignerCondition === "MATCH_FOUND") {
@@ -486,7 +496,7 @@ export default class SignPolyLeadJoint {
 
     if (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI" || this.routingType === "BURN JS RTI") {
       validateMultipleSigns(this, this.xrefId, this.xrefSeq, this.processType, this.routingType, this.userBadge, this.setOpenSuperUserBadgeConfirm, this.setListOfBadges,
-        this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.setOpenLeadWarningDialog, this.setMultipleBadgeCondition, this.action)
+        this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.setOpenLeadWarningDialog, this.setMultipleBadgeCondition, this.action, this.condition)
     }
     else if(this.routingType === "ROASSIGN" && this.action === "S"){
       verifyBadgesPQS(this, this.signOQEData)

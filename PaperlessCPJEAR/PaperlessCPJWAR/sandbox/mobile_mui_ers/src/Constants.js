@@ -33,7 +33,7 @@ export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" 
 export const CREDS_ERS = EQACPJSIGN
 
 export const DEACTIVATE_ROUTINGS_SUMMARY = false;
-export const DEACTIVATE_ROUTINGS_TIMELINE = false;
+export const DEACTIVATE_ROUTINGS_TIMELINE = true;
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 
@@ -59,6 +59,10 @@ const getServer = () => {
   }
 
   return serverURL;
+}
+
+const getMediaQuery = () => {
+  
 }
 
 export const EBDT_BASE = getServer();

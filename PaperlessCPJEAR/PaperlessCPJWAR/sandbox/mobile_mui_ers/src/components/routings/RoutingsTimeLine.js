@@ -1,6 +1,7 @@
 import * as React from 'react';
 
 import { Box, Stepper, Step, StepLabel, Typography, makeStyles } from "@material-ui/core/";
+import { DEACTIVATE_ROUTINGS_TIMELINE } from "../../Constants";
 
 // activated: "Y"
 // creationDate: "2022-02-22T14:19:02Z"
@@ -16,6 +17,10 @@ import { Box, Stepper, Step, StepLabel, Typography, makeStyles } from "@material
 
 
 export default function RoutingsTimeLine({ routingsSummary, processType, currentRouting, stopLightStatus }) {
+
+  if (DEACTIVATE_ROUTINGS_TIMELINE || !routingsSummary) {
+    return null;
+  }
 
   const useStyles = makeStyles(() => ({
     root: {

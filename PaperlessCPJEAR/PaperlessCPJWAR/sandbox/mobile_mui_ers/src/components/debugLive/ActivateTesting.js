@@ -375,6 +375,7 @@ const ActivateTesting = () => {
       leadTrade: "000",
       badge: "153226",
       qualId: "LO14",
+      position: "F",
       type: "D"
     };
 

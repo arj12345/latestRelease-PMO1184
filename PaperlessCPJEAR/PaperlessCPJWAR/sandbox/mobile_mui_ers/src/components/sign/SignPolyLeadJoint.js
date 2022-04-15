@@ -321,6 +321,7 @@ const pqsWebServiceCall = (badge, leadTechSheet, leadPosition, polyLeadSign) =>{
 
 const pqsUpdateService = (badge, inspectorTechSheet, signatures) =>{
   let formattedTechSheet = "";
+  let formattedPosition = "";
   
   if(signatures){ // if we pass in signatures, go back to ROASSIGN routing to get tech sheet
     let goodSig
@@ -340,6 +341,12 @@ const pqsUpdateService = (badge, inspectorTechSheet, signatures) =>{
                 formattedTechSheet = techSheetArray[0];
               }
             }
+            else if(oqe.id.name === "POSITION"){
+              if(oqe.value && oqe.value.trim()){
+                const leadPosition = oqe.value;
+                formattedPosition = leadPosition.charAt(0);
+              }
+            }
           }
         }
       }
@@ -349,12 +356,25 @@ const pqsUpdateService = (badge, inspectorTechSheet, signatures) =>{
     formattedTechSheet = inspectorTechSheet
   }
 
-  const payloadPQS = {
-    leadTrade: "000",
-    badge: badge,
-    qualId: formattedTechSheet,
-    type: "D"
-  };
+  let payloadPQS
+
+  if(formattedPosition){ // if we have a position, add it to the payload
+    payloadPQS = {
+      leadTrade: "000",
+      badge: badge,
+      qualId: formattedTechSheet,
+      position: formattedPosition,
+      type: "D"
+    };
+  }
+  else{
+    payloadPQS = {
+      leadTrade: "000",
+      badge: badge,
+      qualId: formattedTechSheet,
+      type: "D"
+    };
+  }
 
   const url = EBDT_BASE + "/rest/shielding/lead/qual/date";
 

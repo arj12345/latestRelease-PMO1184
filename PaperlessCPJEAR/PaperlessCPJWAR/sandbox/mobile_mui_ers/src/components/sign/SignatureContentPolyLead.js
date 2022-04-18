@@ -199,7 +199,7 @@ export default function SignatureContentPolyLead({
   const [openLeadWarningDialog, setOpenLeadWarningDialog] = React.useState(false)
   const [listOfBadges, setListOfBadges] = React.useState([])
   const [multipleBadgeCondition, setMultipleBadgeCondition] = React.useState("")
-  const [manuallyEnteredBadgePQS , setManuallyEnteredBadgePQS] = React.useState("")
+  const [manuallyEnteredBadgePQS, setManuallyEnteredBadgePQS] = React.useState("")
 
   //const hideOQEsList = React.useRef([]);
   const [hideOQEsList, setHideOQEsList] = React.useState([]);
@@ -223,7 +223,7 @@ export default function SignatureContentPolyLead({
 
   //  CGOLDM-1872  - added to support keeping track of user oqe events on collection items.  e.g VIS_UNBD_1 vs VIS_UNBD_2.  Since the oqe ids in the tables are not generic (VIS_UNBD) we need 
   //  to keep track of what parent collection record was last changed in order to update the correct child collection records.  
-  const lastEventTriggered = React.useRef({"collectionCount" : null, "eventObject" : null}); 
+  const lastEventTriggered = React.useRef({ "collectionCount": null, "eventObject": null });
 
   const hiddenOQEIndex = React.useRef(100);
 
@@ -833,15 +833,15 @@ export default function SignatureContentPolyLead({
 
   }
 
-  const collectionDisableBasedOnAddReqs = (oqe,  childMember, collectionCount) => {
+  const collectionDisableBasedOnAddReqs = (oqe, childMember, collectionCount) => {
     if (oqe.additionalRequirements) {
       const json = JSON.parse(oqe.additionalRequirements)
       const parentOQEName = json.parentOQE
       if (parentOQEName) {
         const parentJson = parentOQEsWithJSON.current.get(parentOQEName)
-        
+
         const attributeGroups = parentJson.attributeGroups ? parentJson.attributeGroups : null
-        
+
         if (attributeGroups) {
 
           let enableFound = false
@@ -872,7 +872,7 @@ export default function SignatureContentPolyLead({
               const parentOQENameWithCollectionCount = `${parentOQEName}_${collectionCount}`
 
               const value = parentOQEsValues.get(parentOQENameWithCollectionCount)
-              
+
               console.log("parentOQEName: " + parentOQENameWithCollectionCount)
               console.log(parentOQEsWithJSON.current)
               console.log("OQE: " + oqe.oqe)
@@ -908,7 +908,7 @@ export default function SignatureContentPolyLead({
     return false
   }
 
-  const disableBasedOnAdditionalReqs = (oqe,  childMember, collectionCount) => {
+  const disableBasedOnAdditionalReqs = (oqe, childMember, collectionCount) => {
     if (oqe.additionalRequirements) {
       const json = JSON.parse(oqe.additionalRequirements)
       const parentOQEName = json.parentOQE
@@ -1098,7 +1098,7 @@ export default function SignatureContentPolyLead({
     const childsHasParent = getChildsParent(oqeRecord.additionalRequirements);
 
     const uniqueOQEName = childMember ? (oqeRecord.oqe + "_" + collectionCount) : oqeRecord.oqe; //If this is a childMember OQE then the UI component needs to be tagged with count/layer to make it unique.
-   
+
     if (childsHasParent.length > 0 && !childMember) {
       // console.log("Child OQE recognized, do not treat as regular OQE record: " + JSON.stringify(oqeRecord.oqe))
     }
@@ -1252,7 +1252,7 @@ export default function SignatureContentPolyLead({
       );
     } else if (oqeRecord.displayType === "DISPLAY") {
       //grab the data value that needs to be displayed based on the oqe name
-      let diplayOQEValue = "Value could not be found."
+      let diplayOQEValue = 0
       if (uniqueOQEName.includes("NUMBER_OF_LAYERS")) {
         if (numberOfLayers) {
           diplayOQEValue = numberOfLayers
@@ -1298,12 +1298,12 @@ export default function SignatureContentPolyLead({
     const collectionData = groupOQECollections.current;
     const oqeMembers = JSON.stringify(collectionData.oqeMembers);
     const collectionName = collectionData.name;
-    
+
     collectionData.members && collectionData.members.map((member, memberIndex) => {
       const collectionCount = memberIndex + 1;
 
       const memberName = member.joint ? member.joint : member;
-      
+
       console.log(groupOQECollections);
       //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
       const oqeCollectionRecord = {
@@ -1477,7 +1477,7 @@ export default function SignatureContentPolyLead({
 
             value && (value = value.toUpperCase())  //If value is valid then uppercase it
           }
-          
+
           if (!isChildMemberOQE && oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
             if (value === "" || (value && value.trim().length === 0)) {
               //the required oqe value is empty. Create an error
@@ -1662,7 +1662,7 @@ export default function SignatureContentPolyLead({
         }
       }
       else if (relatedF1.length > 0 || processType === LEADF1) {
-        if (bayDesignReqs.leadInstallReq&&bayDesignReqs.leadInstallReq.teAlloyLeadThickness) {
+        if (bayDesignReqs.leadInstallReq && bayDesignReqs.leadInstallReq.teAlloyLeadThickness) {
           leadThickness = convertStringToNumber(bayDesignReqs.leadInstallReq.teAlloyLeadThickness)
         }
         else {

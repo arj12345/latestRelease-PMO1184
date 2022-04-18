@@ -104,13 +104,13 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
     else if (poly(propsData.processType) && propsData.bayDesignReqs && propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.polyInstallReq.bayStatus !== INIT_ALLOWED_BAY_STATUS && TURN_ON_SIGN_DRAWER_STOPS) {
       notify(`Bay Status needs to be at ${INIT_ALLOWED_BAY_STATUS} to proceed`, ERROR)
     }
-    else if (poly(propsData.processType) && propsData.bayDesignReqs && !propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.includes("ERROR:")  && TURN_ON_SIGN_DRAWER_STOPS) {
+    else if (poly(propsData.processType) && propsData.bayDesignReqs && !propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.includes("ERROR:") && TURN_ON_SIGN_DRAWER_STOPS) {
       notify(propsData.bayDesignReqs, ERROR)
     }
-    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && propsData.relatedXREFS.includes("ERROR:")  && TURN_ON_SIGN_DRAWER_STOPS) {
+    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && propsData.relatedXREFS.includes("ERROR:") && TURN_ON_SIGN_DRAWER_STOPS) {
       notify(propsData.relatedXREFS, ERROR)
     }
-    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && listOfUnSats.length > 0  && TURN_ON_SIGN_DRAWER_STOPS) {  //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
+    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && listOfUnSats.length > 0 && TURN_ON_SIGN_DRAWER_STOPS) {  //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
       notify(`Prior shielding lines are not complete for bay: ${listOfUnSats}`, ERROR);
     }
     else {
@@ -176,7 +176,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
                 <Grid item xs={3}>
                   <RoutingsSummary
-                    routingsSummary={propsData&&propsData.ebGatherAllData&&propsData.ebGatherAllData.routingsSummary}
+                    routingsSummary={propsData && propsData.ebGatherAllData && propsData.ebGatherAllData.routingsSummary}
                     processType={propsData.processType}
                     stopLightStatus={propsData.stopLightStatus}
                   />
@@ -196,7 +196,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 </Grid>
               </Grid>
               <RoutingsTimeLine
-                routingsSummary={propsData&&propsData.ebGatherAllData&&propsData.ebGatherAllData.routingsSummary}
+                routingsSummary={propsData && propsData.ebGatherAllData && propsData.ebGatherAllData.routingsSummary}
                 processType={propsData.processType}
                 currentRouting={propsData.currentRouting}
                 stopLightStatus={propsData.stopLightStatus}
@@ -308,6 +308,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
               <SignFAB
                 openCloseSignDrawer={openCloseSignDrawer}
                 currentRouting={propsData.currentRouting}
+                ersStatus={propsData.extraDetails.openStatus}
                 cpjStatus={propsData.extraDetails.cpjStatus}
                 nextJob={propsData.nextJob}
               />

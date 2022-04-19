@@ -55,7 +55,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   dxcCPJStatus,
   processType,
   stopLightStatus,
-  overallData
+  overallData,
+  bayDesignReqs
 }) => {
   const classes = useStyles();
 
@@ -73,9 +74,20 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       allRecords.push(oneSignatureRecord(prevRecord));
     });
 
+    let exclusionInspection = false;
+
+    if (processType === "LEADP1") {
+      const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+      if (exclusionValue) {
+        exclusionInspection = true
+      }
+    }
+
     const payload = {
       listOfSignatures: allRecords,
-      stopLightStatus: stopLightStatus
+      stopLightStatus: stopLightStatus,
+      exclusionInspection: exclusionInspection,
+      action: "REWORK"
     }
 
     //console.log("LAST PREV IS " + lastPrev)
@@ -781,7 +793,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       dxcNextJob,
       dxcCPJStatus,
       processType,
-      overallData
+      overallData,
+      bayDesignReqs
     );
 
     prevAndKickedRecords.executeSign();

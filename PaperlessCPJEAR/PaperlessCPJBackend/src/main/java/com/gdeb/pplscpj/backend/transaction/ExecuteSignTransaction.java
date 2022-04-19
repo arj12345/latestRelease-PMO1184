@@ -71,12 +71,13 @@ public class ExecuteSignTransaction extends Transaction {
 		}
 
 		List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks = json.getAdminUpdatePrevsList();
-
+		boolean isCorrectiveSign = json.isCorrectiveSign();
+		
 		adminUpdateAllPrevsAndKicks.forEach(record -> {
 			System.out.println("Corrective Sign Record: " + record);
 		});
 
-		if (adminUpdateAllPrevsAndKicks != null && adminUpdateAllPrevsAndKicks.size() > 0) {
+		if (isCorrectiveSign == true) {
 			correctiveSign = true;
 		}
 
@@ -95,6 +96,7 @@ public class ExecuteSignTransaction extends Transaction {
 		String workOrder = json.getWorkOrder();
 		String deptNumber = json.getDeptNumber();
 		String stopLightStatus = json.getStopLightStatus();
+		boolean exclusionInspection = json.isExclusionInspection();
 		String lastModified = json.getLastModified();
 
 		BigDecimal changeNumber;
@@ -260,7 +262,7 @@ public class ExecuteSignTransaction extends Transaction {
 		if (correctiveSign) {
 			playThroughToNextRouting(adminUpdateAllPrevsAndKicks, nextRouting, routingSignatureJpa, processType,
 					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
-					stopLightStatus);
+					stopLightStatus, exclusionInspection);
 		}
 
 		// If this sign is a CPJ regular kick sign then a query is needed to get all the
@@ -385,7 +387,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 	private void playThroughToNextRouting(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks, String nextRouting,
 			RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull,
-			BigDecimal changeNumber, String xrefId, String xrefSeq, String stopLightStatus) {
+			BigDecimal changeNumber, String xrefId, String xrefSeq, String stopLightStatus, boolean exclusionInspection) {
 		// play through each prev or regular sign until it hits the first kick or there
 		// are no more valid signatures
 		boolean playThrough = true;
@@ -408,7 +410,10 @@ public class ExecuteSignTransaction extends Transaction {
 					} else if ((record.getSignType().equals("P") || record.getSignType().equals("S"))
 							&& !record.getRoutingType().equals("WELD INT OR FINAL")
 							&& !record.getRoutingType().equals(PLY_LAYER)
-							&& !record.getRoutingType().equals(PLY_CHECK)) {
+							&& !record.getRoutingType().equals(PLY_CHECK)
+							&& !record.getRoutingType().equals("PIP TRADE RTI")
+							&& !record.getRoutingType().equals("BURN JS RTI")
+							&& !record.getRoutingType().equals("CAULK JS RTI")) {
 
 						nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "NONE");
 						System.out.println(
@@ -596,6 +601,22 @@ public class ExecuteSignTransaction extends Transaction {
 
 							nextRouting = getNextRouting(record.getRoutingType(), processType, "S", derivedCondition);
 						}
+						else if((record.getSignType().equals("P") || record.getSignType().equals("S"))
+								&& (record.getRoutingType().equals("PIP TRADE RTI") || record.getRoutingType().equals("BURN JS RTI") || record.getRoutingType().equals("CAULK JS RTI"))) {
+							String remainingBadges = verifyBadgesAndSignCount(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), record.getRoutingType());
+							
+							if(remainingBadges.equals("1")) {
+								if(record.getRoutingType().equals("PIP TRADE RTI") && exclusionInspection) { //if we are on LEADP1 and there is an exclusion inspection value
+									nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "FINAL_SIGN_PANEL");
+								}
+								else {
+									nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "FINAL_SIGN");
+								}
+							}
+							else if (!remainingBadges.equals("1")) {
+								nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "INTERIM_SIGN");
+							}
+						}
 
 						clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), record.getRoutingType(), changeNumber);
 
@@ -623,6 +644,73 @@ public class ExecuteSignTransaction extends Transaction {
 
 	}
 
+	private String verifyBadgesAndSignCount(String xrefId, String xrefSeq, String routingType) {
+		
+		Query roAssignQuery = em.createQuery("SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'ROASSIGN' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+		
+		roAssignQuery.setParameter("arg1", xrefId);
+		roAssignQuery.setParameter("arg2", xrefSeq);
+		
+		List<RoutingSignature> roAssignSigs = roAssignQuery.getResultList();
+		
+		List<String> badges = new ArrayList<>();
+		
+		// for each signature record, we need to query the oqe table to get its corresponding BADGE_NUMBER1, BADGE_NUMBER2, and BADGE_NUMBER3 oqes
+		for(RoutingSignature result : roAssignSigs) {
+			long signatureId = result.getId();
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			oqeQuery.setParameter("arg1", signatureId);
+			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			
+			for(SignatureOqe oqe : resultListOqe) {
+				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+						
+						badges.add(oqe.getValue());
+					}
+				}
+				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+
+						badges.add(oqe.getValue());
+					}
+				}
+				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+						
+						badges.add(oqe.getValue());
+					}
+				}
+			}
+		}
+		
+		int roAssignBadgesSize = badges.size();
+		
+		System.out.println("SIZE OF THE BADGE ARRAY IS " + roAssignBadgesSize);
+		
+		List<String> badgesToRemove = new ArrayList<>();
+		//List<String> filteredDownBadges = new ArrayList<>();
+		
+		// get the existing signs for our current routing type to see how many more we need
+		Query existingSignsQuery = em.createQuery("SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+		
+		existingSignsQuery.setParameter("arg1", xrefId);
+		existingSignsQuery.setParameter("arg2", xrefSeq);
+		existingSignsQuery.setParameter("arg3", routingType);
+		
+		List<RoutingSignature> resultList = existingSignsQuery.getResultList();
+		System.out.println("Existing signs list size is: " + resultList.size());
+		boolean foundMatch = false;
+		
+		int existingSignsSize = resultList.size();
+		
+		int remainingSigns = (roAssignBadgesSize - existingSignsSize);
+		
+		String remainingSignsString = Integer.toString(remainingSigns);
+		
+		return remainingSignsString;
+	}
+	
 	private String getWeldCount(long id) {
 		String weldCount = "";
 

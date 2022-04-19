@@ -214,7 +214,8 @@ export default class SignCPJJoint {
     oqeCollections,
     setOpenSignProgressIndicator,
     ebGatherAllData,
-    info
+    info,
+    correctiveSign
   ) {
     // console.log(cpjSignOQEData);
 
@@ -260,6 +261,7 @@ export default class SignCPJJoint {
     this.ebGatherAllData = ebGatherAllData
     this.info = info
     this.kafka = new Kafka(xrefId, xrefSeq, routingType, this.action, "Regular", processType, userInfo, ebGatherAllData, info);
+    this.correctiveSign = correctiveSign
   }
 
   executeSign() {
@@ -427,6 +429,7 @@ export default class SignCPJJoint {
       leadTrade: this.leadTrade,
       workOrder: this.workOrder,
       deptNumber: this.deptNumber,
+      correctiveSign: this.correctiveSign,
       lastModified: lastModified
     };
 

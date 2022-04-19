@@ -277,6 +277,7 @@ const AdminSpeedDial = ({
               overallData={
                 ebGatherAllData ? ebGatherAllData.overallData : null
               }
+              bayDesignReqs={bayDesignReqs}
             />
           ),
           name: "Cut Chit",
@@ -313,6 +314,7 @@ const AdminSpeedDial = ({
               overallData={
                 ebGatherAllData ? ebGatherAllData.overallData : null
               }
+              bayDesignReqs={bayDesignReqs}
             />
           ),
           name: "Cut Chit",
@@ -350,6 +352,7 @@ const AdminSpeedDial = ({
               overallData={
                 ebGatherAllData ? ebGatherAllData.overallData : null
               }
+              bayDesignReqs={bayDesignReqs}
             />
           ),
           name: "Cut Chit",
@@ -392,6 +395,7 @@ const AdminSpeedDial = ({
               overallData={
                 ebGatherAllData ? ebGatherAllData.overallData : null
               }
+              bayDesignReqs={bayDesignReqs}
             />
           ),
           name: "Admin Update Rework",
@@ -429,6 +433,7 @@ const AdminSpeedDial = ({
               overallData={
                 ebGatherAllData ? ebGatherAllData.overallData : null
               }
+              bayDesignReqs={bayDesignReqs}
             />
           ),
 

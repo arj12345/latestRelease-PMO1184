@@ -1338,6 +1338,8 @@ export default function SignatureContentPolyLead({
     let comment = document.getElementById("Comment").value.toUpperCase()
     let thicknessIndex = 0
 
+    let exclusionInspection = false
+
     cpjRequiredOQEs.map((oqe, index) => {
 
       //If the record is a collection child then create it for new collection Signature_OQES table
@@ -1689,6 +1691,7 @@ export default function SignatureContentPolyLead({
       const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
       if (exclusionValue) {
         specialCondition = "PANEL_EXCLUSION_YES"
+        exclusionInspection = true
       }
     }
 
@@ -1750,7 +1753,9 @@ export default function SignatureContentPolyLead({
       setMultipleBadgeCondition,
       setOpenLeadWarningDialog,
       ebGatherAllData,
-      infoCPJDetails
+      infoCPJDetails,
+      exclusionInspection,
+      correctiveSign
     );
 
 
@@ -1765,6 +1770,8 @@ export default function SignatureContentPolyLead({
     const signOQEData = [];
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
+
+    let exclusionInspection = false
 
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
@@ -1832,6 +1839,7 @@ export default function SignatureContentPolyLead({
       const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
       if (exclusionValue) {
         specialCondition = "PANEL_EXCLUSION_YES"
+        exclusionInspection = true
       }
     }
 
@@ -1891,6 +1899,8 @@ export default function SignatureContentPolyLead({
       setOpenLeadWarningDialog,
       ebGatherAllData,
       infoCPJDetails,
+      exclusionInspection,
+      correctiveSign
     );
 
     joint.executeSign();

@@ -51,6 +51,8 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		
 		List<SignatureWithOqesFillersAndProcessTypeJson> signatures = json.getListOfSignatures();
 		String stopLightStatus = json.getStopLightStatus();
+		boolean exclusionInspection = json.isExclusionInspection();
+		String action = json.getAction();
 		
 		SignatureWithOqesFillersAndProcessTypeJson lastPrev = getLastPrevFromSortedList(signatures);
 		
@@ -80,7 +82,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		
 		//For Lead Process Types figure out in Lead class if any special conditions for state transition is needed outside of NONE.
 		if(processType.contains("LEAD")) {
-			LeadType lead = new LeadType(em, signatures, signature, oqes);
+			LeadType lead = new LeadType(em, signatures, signature, oqes, exclusionInspection, action);
 			condition = lead.getSpecialConditon();
 		}
 		else {

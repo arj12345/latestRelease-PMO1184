@@ -133,7 +133,8 @@ const initPrevAndKickRecordsPayload = (
   hull,
   processType,
   stopLightStatus,
-  lastModified
+  lastModified,
+  exclusionInspection
 ) => {
   const allRecords = [];
 
@@ -158,7 +159,8 @@ const initPrevAndKickRecordsPayload = (
     userDept: userDept,
     userId: userID,
     userBadge: userBadge,
-    lastModified: lastModified
+    lastModified: lastModified,
+    exclusionInspection: exclusionInspection
   };
 };
 
@@ -208,7 +210,8 @@ export default class AdminUpdateSignAllJoints {
     dxcCPJStatus,
     processType,
     stopLightStatus,
-    overallData
+    overallData,
+    bayDesignReqs
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -232,6 +235,7 @@ export default class AdminUpdateSignAllJoints {
     this.processType = processType;
     this.stopLightStatus = stopLightStatus;
     this.overallData = overallData;
+    this.bayDesignReqs = bayDesignReqs;
   }
 
   cleanup() {
@@ -299,6 +303,15 @@ export default class AdminUpdateSignAllJoints {
 
     const lastModified = this.overallData[0].lastModified;
 
+    let exclusionInspection = false;
+
+    if (this.processType === "LEADP1") {
+      const exclusionValue = this.bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+      if (exclusionValue) {
+        exclusionInspection = true
+      }
+    }
+
     const payload = initPrevAndKickRecordsPayload(
       this.kickedRecords,
       this.prevRecords,
@@ -314,7 +327,8 @@ export default class AdminUpdateSignAllJoints {
       this.hull,
       this.processType,
       this.stopLightStatus,
-      lastModified
+      lastModified,
+      exclusionInspection
     );
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;

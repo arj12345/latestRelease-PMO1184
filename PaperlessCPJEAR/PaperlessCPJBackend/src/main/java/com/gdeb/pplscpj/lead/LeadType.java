@@ -15,6 +15,7 @@ import com.gdeb.pplscpj.db.model.SignatureOqe;
 public class LeadType {
 
 	private final String ROASSIGN_SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'ROASSIGN' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
+	private final String EXISTING_SIGNS_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String OQE_QUERY = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1";
 
 	private final String PIP_TRADE_RTI = "PIP TRADE RTI"; // Special LeadP1 routing that needs to determine INTERIM_SIGN
@@ -22,21 +23,28 @@ public class LeadType {
 
 	private final String CAULK_JS_RTI = "CAULK JS RTI"; // Special LeadC4 routing that needs to determine INTERIM_SIGN
 														// or FINAL_SIGN special condition for transition
+	
+	private final String BURN_JS_RTI = "BURN JS RTI"; // Special LeadB4 routing that needs to determine INTERIM_SIGN
+															// or FINAL_SIGN special condition for transition
 
 	private final String ROASSIGN = "ROASSIGN";
 
 	private RoutingSignatureJson lastPrevSignature;
 	private List<SignatureOqeJson> oqes;
 	private List<SignatureWithOqesFillersAndProcessTypeJson> signatures;
+	private boolean exclusionInspection;
+	private String action;
 	private EntityManager em;
 
 	public LeadType(EntityManager em, List<SignatureWithOqesFillersAndProcessTypeJson> signatures,
-			RoutingSignatureJson lastPrevSignature, List<SignatureOqeJson> oqes) {
+			RoutingSignatureJson lastPrevSignature, List<SignatureOqeJson> oqes, boolean exclusionInspection, String action) {
 		super();
 		this.em = em;
 		this.signatures = signatures;
 		this.lastPrevSignature = lastPrevSignature;
 		this.oqes = oqes;
+		this.exclusionInspection = exclusionInspection;
+		this.action = action;
 	}
 
 	private List<String> getValidPrevBadges() {
@@ -50,8 +58,8 @@ public class LeadType {
 			String signersBadge = signature.getBadge();
 			String isSignatureKicked = signature.getKicked();
 			String signatureType = signature.getSignType();
-
-			if ((routingType.contains(PIP_TRADE_RTI) || routingType.contains(CAULK_JS_RTI)) && isSignatureKicked != "K"
+			
+			if ((routingType.contains(PIP_TRADE_RTI) || routingType.contains(CAULK_JS_RTI) || routingType.contains(BURN_JS_RTI)) && isSignatureKicked != "K"
 					&& (signatureType.equals("S") || signatureType.equals("P"))) {
 				badges.add(signersBadge);
 			}
@@ -143,6 +151,26 @@ public class LeadType {
 		return badges;
 
 	}
+	
+	private int getExistingValidSigns(String xref, String xrefSeq, String routingType) {
+		
+		// get the existing signs for our current routing type to see how many more we need
+		Query existingSignsQuery = em.createQuery(EXISTING_SIGNS_QUERY);
+		
+		existingSignsQuery.setParameter("arg1", xref);
+		existingSignsQuery.setParameter("arg2", xrefSeq);
+		existingSignsQuery.setParameter("arg3", routingType);
+		
+		List<RoutingSignature> resultList = existingSignsQuery.getResultList();
+		System.out.println("Existing signs list size is: " + resultList.size());
+		
+		if(resultList != null & resultList.size()>0) {
+			return resultList.size();
+		}
+		else {
+			return 0;
+		}
+	}
 
 	// Currently for all LEAD Type in the ROUTING_TYPE_OQES table there are all
 	// defined with condition NONE.
@@ -156,24 +184,49 @@ public class LeadType {
 		String xref = lastPrevSignature.getXrefId();
 		String xrefSeq = lastPrevSignature.getXrefSeq();
 
-		if (routingType.contains(PIP_TRADE_RTI) || routingType.contains(CAULK_JS_RTI)) {
+		if (routingType.contains(PIP_TRADE_RTI) || routingType.contains(CAULK_JS_RTI) || routingType.contains(BURN_JS_RTI)) {
 
 			List<String> roAssignBadges = getROASSIGNBadges(xref, xrefSeq);
 			List<String> userPrevdBadge = getValidPrevBadges();
+			int existingValidSignsSize = getExistingValidSigns(xref, xrefSeq, routingType);
 
 			System.out.println("ROASSIGN Badges from OQE entry");
 			System.out.println(roAssignBadges);
-			System.out.println("Valid Prevd Sign Badges on PIP_TRADE_RTI");
+			System.out.println("Valid Prevd Sign Badges on " + routingType);
 			System.out.println(userPrevdBadge);
+			System.out.println("There are " + existingValidSignsSize + " valid Existing Signs on " + routingType);
 
 			// Might be oversimplified just to check size but need to be careful on exact
 			// badge number checks. SuperUser Signs could have valid PIP_TRADE_RTI signs
 			// with different badge numbers.
-			if (userPrevdBadge.size() >= roAssignBadges.size()) {
-				conditionName = "FINAL_SIGN";
-			} else {
-				conditionName = "INTERIM_SIGN";
+			
+			if(action.equals("REWORK")) {
+				// In rework scenario, we have to add up the signs the user has preved + the existing signs that are already good.
+				if ((userPrevdBadge.size()+existingValidSignsSize) >= roAssignBadges.size()) {
+					if(routingType.contains(PIP_TRADE_RTI) && exclusionInspection) {
+						conditionName = "FINAL_SIGN_PANEL";
+					}
+					else {
+						conditionName = "FINAL_SIGN";
+					}
+				} else {
+					conditionName = "INTERIM_SIGN";
+				}
 			}
+			else if (action.equals("CUT_CHIT")) {
+				// In cut chit scenario, we only care about the signs the user is preving, no need to look at already valid signatures
+				if (userPrevdBadge.size() >= roAssignBadges.size()) {
+					if(routingType.contains(PIP_TRADE_RTI) && exclusionInspection) {
+						conditionName = "FINAL_SIGN_PANEL";
+					}
+					else {
+						conditionName = "FINAL_SIGN";
+					}
+				} else {
+					conditionName = "INTERIM_SIGN";
+				}
+			}
+			
 		}
 
 		System.out.println(routingType + " will use condition " + conditionName);

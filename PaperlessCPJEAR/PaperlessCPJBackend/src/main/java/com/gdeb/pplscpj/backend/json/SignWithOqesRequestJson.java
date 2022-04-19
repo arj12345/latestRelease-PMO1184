@@ -20,6 +20,8 @@ public class SignWithOqesRequestJson {
 	private String workOrder;
 	private String deptNumber;
 	private String stopLightStatus;
+	private boolean correctiveSign;
+	private boolean exclusionInspection;
 	//Need to pass in lastModified as String instead of Timestamp so that Gson does not handle the conversion
 	private String lastModified; 
 	
@@ -40,6 +42,8 @@ public class SignWithOqesRequestJson {
 			String workOrder, 
 			String deptNumber, 
 			String stopLightStatus,
+			boolean correctiveSign,
+			boolean exclusionInspection,
 			String lastModified
 			) {
 
@@ -48,17 +52,19 @@ public class SignWithOqesRequestJson {
 		this.condition = condition;
 		this.jointNumber = jointNumber;
 		this.hull = hull;
-		this.setRoutingSignatureRecord(routingSignatureRecord);
-		this.setRoutingOqeList(routingOqeList);
-		this.setOqeCollections(oqeCollections);
-		this.setFillerOqeList(fillerOqeList);
-		this.setAdminUpdatePrevsList(adminUpdatePrevsList);
+		this.routingSignatureRecord = routingSignatureRecord;
+		this.routingOqeList = routingOqeList;
+		this.oqeCollections = oqeCollections;
+		this.fillerOqeList = fillerOqeList;
+		this.adminUpdatePrevsList =adminUpdatePrevsList;
 		this.signDetails = signDetails;
 		this.foremanCode = foremanCode;
 		this.leadTrade = leadTrade;
 		this.workOrder = workOrder;
 		this.deptNumber = deptNumber;
 		this.stopLightStatus = stopLightStatus;
+		this.correctiveSign = correctiveSign;
+		this.exclusionInspection = exclusionInspection;
 		this.lastModified = lastModified;
 		
 	}
@@ -197,6 +203,22 @@ public class SignWithOqesRequestJson {
 		this.stopLightStatus = stopLightStatus;
 	}
 
+	public boolean isCorrectiveSign() {
+		return correctiveSign;
+	}
+
+	public void setCorrectiveSign(boolean correctiveSign) {
+		this.correctiveSign = correctiveSign;
+	}
+
+	public boolean isExclusionInspection() {
+		return exclusionInspection;
+	}
+
+	public void setExclusionInspection(boolean exclusionInspection) {
+		this.exclusionInspection = exclusionInspection;
+	}
+	
 	public String getLastModified() {
 		return lastModified;
 	}

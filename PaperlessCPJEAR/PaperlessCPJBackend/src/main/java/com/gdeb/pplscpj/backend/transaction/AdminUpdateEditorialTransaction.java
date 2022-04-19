@@ -2,6 +2,7 @@ package com.gdeb.pplscpj.backend.transaction;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -72,6 +73,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		String userId = json.getUserId();
 		String userBadge = json.getUserBadge();
 		String lastModified = json.getLastModified();
+		boolean exclusionInspection = json.isExclusionInspection();
 		
 		
 		String xref = "";
@@ -270,7 +272,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		// In this case, this was an admin updates with only prevs and no kicks, need to determine what the next routing is
 		if(!foundFirstKick) {
-			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull, processCode, processDescription, deficiencyCode, deficiencyDescription, comment, stopLightStatus);
+			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull, processCode, processDescription, deficiencyCode, deficiencyDescription, comment, stopLightStatus, exclusionInspection);
 			System.out.println("Next ROUTING is: " + nextRouting);
 		}
 		
@@ -351,7 +353,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		return isSuperUser;
 	}
 	
-	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment, String stopLightStatus) {
+	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment, String stopLightStatus, boolean exclusionInspection) {
 		String nextRouting = "";
 		RoutingSignature lastGoodSign = null;
 		
@@ -398,7 +400,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			//If it is a sign or prev then need to figure out what next routing is (not sure where to get the CONDITION here for transitioning)
 			//Query State transition OR oqe table to see what conditional oqes apply, then call getNextRouting
 			if(lastGoodSign.getSignType().equals("S") || lastGoodSign.getSignType().equals("P")) {
-				String condition = checkForConditions(lastGoodSign, stopLightStatus);
+				String condition = checkForConditions(lastGoodSign, stopLightStatus, exclusionInspection);
 				nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, "S", condition);
 			}
 		}
@@ -413,7 +415,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 	}
 	
 	
-	private String checkForConditions(RoutingSignature signature, String stopLightStatus) {
+	private String checkForConditions(RoutingSignature signature, String stopLightStatus, boolean exclusionInspection) {
 		String oqeName = "";
 		String conditionValue = "";
 		String conditionName = "";
@@ -533,11 +535,29 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			
 			}
 		}
+		else if(routingType.equalsIgnoreCase("PIP TRADE RTI") || routingType.equalsIgnoreCase("BURN JS RTI") || routingType.equalsIgnoreCase("CAULK JS RTI")) {
+			String remainingBadges = verifyBadgesAndSignCount(signature.getXrefId(), signature.getXrefSeq(), signature.getRoutingType());
+			
+			if(remainingBadges.equals("0")) { // for AUE we check for zero here, since one of the signs is being preved and we have already persisted that signature to the table
+				if(routingType.equals("PIP TRADE RTI") && exclusionInspection) { //if we are on LEADP1 and there is an exclusion inspection value
+					conditionName = "FINAL_SIGN_PANEL";
+				}
+				else {
+					conditionName = "FINAL_SIGN";
+				}
+			}
+			else if (!remainingBadges.equals("0")) {
+				conditionName = "INTERIM_SIGN";
+			}
+		}
 		
 		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")
 				|| conditionName.equalsIgnoreCase("FINAL_LAYER=YES") || conditionName.equalsIgnoreCase("FINAL_LAYER=NO") || conditionName.equalsIgnoreCase("RED")
 				|| conditionName.equalsIgnoreCase("YELLOW")
-				|| conditionName.equalsIgnoreCase("GREEN")) {
+				|| conditionName.equalsIgnoreCase("GREEN")
+				|| conditionName.equalsIgnoreCase("FINAL_SIGN_PANEL")
+				|| conditionName.equalsIgnoreCase("FINAL_SIGN")
+				|| conditionName.equalsIgnoreCase("INTERIM_SIGN")){
 			System.out.println("Special Scenario Conditions: " + conditionName);
 			return conditionName;
 		}
@@ -592,6 +612,73 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		}
 		
 		
+	}
+	
+	private String verifyBadgesAndSignCount(String xrefId, String xrefSeq, String routingType) {
+		
+		Query roAssignQuery = em.createQuery("SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'ROASSIGN' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+		
+		roAssignQuery.setParameter("arg1", xrefId);
+		roAssignQuery.setParameter("arg2", xrefSeq);
+		
+		List<RoutingSignature> roAssignSigs = roAssignQuery.getResultList();
+		
+		List<String> badges = new ArrayList<>();
+		
+		// for each signature record, we need to query the oqe table to get its corresponding BADGE_NUMBER1, BADGE_NUMBER2, and BADGE_NUMBER3 oqes
+		for(RoutingSignature result : roAssignSigs) {
+			long signatureId = result.getId();
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			oqeQuery.setParameter("arg1", signatureId);
+			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			
+			for(SignatureOqe oqe : resultListOqe) {
+				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+						
+						badges.add(oqe.getValue());
+					}
+				}
+				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+
+						badges.add(oqe.getValue());
+					}
+				}
+				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+						
+						badges.add(oqe.getValue());
+					}
+				}
+			}
+		}
+		
+		int roAssignBadgesSize = badges.size();
+		
+		System.out.println("SIZE OF THE BADGE ARRAY IS " + roAssignBadgesSize);
+		
+		List<String> badgesToRemove = new ArrayList<>();
+		//List<String> filteredDownBadges = new ArrayList<>();
+		
+		// get the existing signs for our current routing type to see how many more we need
+		Query existingSignsQuery = em.createQuery("SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+		
+		existingSignsQuery.setParameter("arg1", xrefId);
+		existingSignsQuery.setParameter("arg2", xrefSeq);
+		existingSignsQuery.setParameter("arg3", routingType);
+		
+		List<RoutingSignature> resultList = existingSignsQuery.getResultList();
+		System.out.println("Existing signs list size is: " + resultList.size());
+		boolean foundMatch = false;
+		
+		int existingSignsSize = resultList.size();
+		
+		int remainingSigns = (roAssignBadgesSize - existingSignsSize);
+		
+		String remainingSignsString = Integer.toString(remainingSigns);
+		
+		return remainingSignsString;
 	}
 	
 	private void clearRoutingPendingFlag(String xref, String routingType, long signatureId) {

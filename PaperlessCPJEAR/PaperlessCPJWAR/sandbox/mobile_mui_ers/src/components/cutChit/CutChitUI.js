@@ -56,7 +56,8 @@ const CutChitUI = ({
   hull,
   isJointButtWeld,
   stopLightStatus,
-  overallData
+  overallData,
+  bayDesignReqs
 }) => {
 
   const classes = useStyles();
@@ -371,6 +372,7 @@ const CutChitUI = ({
                   processType={processType}
                   stopLightStatus={stopLightStatus}
                   overallData={overallData}
+                  bayDesignReqs={bayDesignReqs}
                 />
                 <Button
                   onClick={handleClose}

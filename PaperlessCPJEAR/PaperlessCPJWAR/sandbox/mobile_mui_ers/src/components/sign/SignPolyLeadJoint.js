@@ -437,7 +437,9 @@ export default class SignPolyLeadJoint {
     setMultipleBadgeCondition,
     setOpenLeadWarningDialog,
     ebGatherAllData,
-    info
+    info,
+    exclusionInspection,
+    correctiveSign
   ) {
     // console.log(signOQEData);
 
@@ -491,6 +493,8 @@ export default class SignPolyLeadJoint {
     this.ebGatherAllData = ebGatherAllData
     this.info = info
     this.kafka = new Kafka(xrefId, xrefSeq, routingType, this.action, "Regular", processType, userInfo, ebGatherAllData, info);
+    this.exclusionInspection = exclusionInspection
+    this.correctiveSign = correctiveSign
   }
 
   executeSign() {
@@ -600,6 +604,8 @@ export default class SignPolyLeadJoint {
       workOrder: this.workOrder,
       deptNumber: this.deptNumber,
       stopLightStatus: this.stopLightStatus,
+      correctiveSign: this.correctiveSign,
+      exclusionInspection: this.exclusionInspection,
       lastModified: lastModified
     };
 

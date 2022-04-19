@@ -51,7 +51,8 @@ const ReviewAndSubmitCutChit = ({
   fullListOfRecords,
   processType,
   stopLightStatus,
-  overallData
+  overallData,
+  bayDesignReqs
 }) => {
   const classes = useStyles();
 
@@ -177,9 +178,20 @@ const ReviewAndSubmitCutChit = ({
       allRecords.push(oneSignatureRecord(prevRecord[0].record));
     });
 
+    let exclusionInspection = false;
+
+    if (processType === "LEADP1") {
+      const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+      if (exclusionValue) {
+        exclusionInspection = true
+      }
+    }
+
     const payload = {
       listOfSignatures: allRecords,
-      stopLightStatus: stopLightStatus
+      stopLightStatus: stopLightStatus,
+      exclusionInspection: exclusionInspection,
+      action: "CUT_CHIT"
     }
 
     return axios.post(`${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`, payload, CREDS_LOCAL)

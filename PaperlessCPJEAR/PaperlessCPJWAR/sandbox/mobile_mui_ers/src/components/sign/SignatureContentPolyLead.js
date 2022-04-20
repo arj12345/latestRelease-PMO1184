@@ -1306,7 +1306,7 @@ export default function SignatureContentPolyLead({
       //grab the data value that needs to be displayed based on the oqe name
       let diplayOQEValue = 0
       if (uniqueOQEName.includes("NUMBER_OF_LAYERS")) {
-        if (numberOfLayers) {
+        if (numberOfLayers && numberOfLayers !== undefined && numberOfLayers !== null) {
           diplayOQEValue = numberOfLayers
         }
       }

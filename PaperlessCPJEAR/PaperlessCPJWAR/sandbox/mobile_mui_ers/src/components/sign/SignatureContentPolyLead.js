@@ -1054,6 +1054,48 @@ export default function SignatureContentPolyLead({
     }
   }
 
+  const requiredShimBasedPreviousRouting = (oqeRecord) =>{
+    let shimInstalled = ""
+
+    if(oqeRecord.oqe === "INSP_OF_SHIM"){
+    for (let i = 0; i < signatures.length; i++) {
+      //Need to account for P (Prevs) as well from CC.  Whether S or P there should always be at most one valid un kicked record else it is in a corrupted state.
+      if ((signatures[i].signature.signType === "S" || signatures[i].signature.signType === "P") && signatures[i].signature.kicked === null && signatures[i].signature.routingType === "SHT LAND RTI") {
+          const oqes = signatures[i].oqes
+          for (let j = 0; j < oqes.length; j++) {
+              if (oqes[j].id.name.includes("SHIM_INSTALLED")) {
+                console.log("FOUND SHIM INSTALLED")
+                shimInstalled = oqes[j].value
+              }
+          }
+
+      }
+    }
+    }
+
+    if(shimInstalled === "YES"){
+      return true
+    }
+    else{
+      return false
+    }
+
+  }
+
+  const checkForCorrectiveSignAdditionalReqs = (oqe) =>{
+    let disableOQE = false;
+
+    if (oqe.additionalRequirements) {
+      const json = JSON.parse(oqe.additionalRequirements)
+      if(json.disableForCorrective){
+        if(json.disableForCorrective == true){
+          disableOQE = true
+        }
+      }
+    }
+
+    return disableOQE
+  }
 
   //For LEAD childMember and collectionCount are added for parent/child collection relationships defined in JSON Additional Requirements field
   const oqeFieldMap = (oqeRecord, index, childMember, collectionCount) => {
@@ -1077,6 +1119,16 @@ export default function SignatureContentPolyLead({
     let displayOQE = null;
 
     const disableBasedOnAdditionalReqsBoolean = childMember ? collectionDisableBasedOnAddReqs(oqeRecord, childMember, collectionCount) : disableBasedOnAdditionalReqs(oqeRecord, childMember, collectionCount)
+
+    let disableForCorrectiveSign = false;
+    
+    if(correctiveSign === true){
+      disableForCorrectiveSign = checkForCorrectiveSignAdditionalReqs(oqeRecord)
+    }
+
+    if(requiredShimBasedPreviousRouting(oqeRecord)){
+      requiredTextFieldRed = true;
+    }
 
     let label
     if (oqeRecord.oqeRequired === "Y" && disableBasedOnAdditionalReqsBoolean === false) { // if the field is required and not disabled
@@ -1117,7 +1169,7 @@ export default function SignatureContentPolyLead({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false} //if disable for additional reqs or disable for corrective sign are true then pass in true, else, pass in false
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -1141,7 +1193,7 @@ export default function SignatureContentPolyLead({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -1168,7 +1220,7 @@ export default function SignatureContentPolyLead({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -1186,7 +1238,7 @@ export default function SignatureContentPolyLead({
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : requiredShimBasedPreviousRouting(oqeRecord) ? "Y" : oqeRecord.oqeRequired} //required shim function is for INSP_OF_SHIM, it should only be required if shim is YES on previous routing
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setHideSpecialOQECases={setHideSpecialOQECases}
@@ -1197,7 +1249,7 @@ export default function SignatureContentPolyLead({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -1222,7 +1274,7 @@ export default function SignatureContentPolyLead({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -1266,11 +1318,11 @@ export default function SignatureContentPolyLead({
           value={diplayOQEValue}
           specialDisplayType={specialDisplayType}
           defaultTodaysDate={defaultTodaysDate}
-          requiredTextFieldRed={requiredTextFieldRed}
+          requiredTextFieldRed={requiredTextFieldRed}S
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -1398,7 +1450,7 @@ export default function SignatureContentPolyLead({
               value && (value = value.toUpperCase())  //If value is valid then uppercase it
             }
 
-            if (oqe.oqeRequired === "Y") {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+            if (oqe.oqeRequired === "Y" || requiredShimBasedPreviousRouting(oqe)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
               if (value === "" || (value && value.trim().length === 0)) {
                 //the required oqe value is empty. Create an error
                 errorMessages.current.push(name + " is a required field. It cannot be left blank.")

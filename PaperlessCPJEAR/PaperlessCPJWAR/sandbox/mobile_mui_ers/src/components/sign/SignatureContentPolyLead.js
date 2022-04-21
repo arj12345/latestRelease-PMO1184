@@ -825,6 +825,24 @@ export default function SignatureContentPolyLead({
     return matchingOQEValue;
   };
 
+  const getOQECollectionPendingPreviousValues = (find_OQE_ID, collectionCount) =>{
+    const previousOQEs = pendingSign ? pendingSign[0].oqesCollection : null;
+
+    // The way we write OQEs to the collections table, we add an _1, _2, _3, etc to the end of the name depending on the collectionCount
+    // in order to get a match, we have to append that to the end of the oqe name here
+    const oqeIdWithCounter = find_OQE_ID + "_" + collectionCount
+
+    const matchingOQE = previousOQEs
+      ? previousOQEs.filter(oqe => oqe.name === oqeIdWithCounter)
+      : null;
+    
+    const matchingOQEValue = matchingOQE[0] ? matchingOQE[0].value : null;
+
+    console.log("FIND OQE ID: " + oqeIdWithCounter + " Value=" + matchingOQEValue);
+
+    return matchingOQEValue;
+  }
+
   const removeFieldFromArray = (array, value) => {
     const index = array.indexOf(value);
     if (index > -1) {
@@ -1099,10 +1117,18 @@ export default function SignatureContentPolyLead({
 
   //For LEAD childMember and collectionCount are added for parent/child collection relationships defined in JSON Additional Requirements field
   const oqeFieldMap = (oqeRecord, index, childMember, collectionCount) => {
+
     // console.log(oqeRecord);
     let previousOQEValue
     if (correctiveSign === true) {
-      previousOQEValue = getOQEPendingPreviousValues(oqeRecord.oqe);
+      // if it is not a child member, get the OQEs from the SIGNATURE_OQE table
+      if(!childMember){
+        previousOQEValue = getOQEPendingPreviousValues(oqeRecord.oqe);
+      }
+      // if it is a child member, get the OQEs from the SIGNATURE_OQES collection table
+      else{
+        previousOQEValue = getOQECollectionPendingPreviousValues(oqeRecord.oqe, collectionCount);
+      }
     }
 
     //Check the oqe displayType and display accordingly. 5 types currently defined in Paperless ROUTING_TYPE_OQEs table

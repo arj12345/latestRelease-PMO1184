@@ -46,14 +46,14 @@ async function handleL3(relatedXrefs, errorMessages) {
         }
     }
 
-    if (numberOfLayers === 0) {
-        if (errorMessages) {
-            errorMessages.current.push("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.")
-        }
-        notify("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.", ERROR)
-    }
+    // if (numberOfLayers === 0) {
+    //     if (errorMessages) {
+    //         errorMessages.current.push("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.")
+    //     }
+    //     notify("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.", ERROR)
+    // }
 
-    return numberOfLayers;
+    return 1;
 }
 
 export default function getNumberOfLeadLayers(relatedXrefs, signatures, processType, errorMessages) {

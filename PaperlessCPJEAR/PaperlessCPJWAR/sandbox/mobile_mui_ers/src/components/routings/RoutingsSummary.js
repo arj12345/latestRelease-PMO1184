@@ -10,7 +10,7 @@ import React from "react";
 import PrepAndShowRoutingsSummaryTable from "./PrepAndShowRoutingsSummaryTable";
 import { POLY, DEACTIVATE_ROUTINGS_SUMMARY } from "../../Constants";
 
-const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus }) => {
+const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus, bayDesignReqs}) => {
 
   if (DEACTIVATE_ROUTINGS_SUMMARY || !routingsSummary) {
     return null;
@@ -35,6 +35,20 @@ const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus }) => {
       break;
     default:
       break;
+  }
+
+
+  let filteredSummary
+  // if there is no exclusion inspection, we want to hide the IV routing since it wont be applicable
+  if(processType === "LEADP1" || processType === "LEADB4"){
+    const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+    if (!exclusionValue) {
+      filteredSummary = routingsSummary.filter(record => !(record.routingType === "BURN JS IV INSP") && !(record.routingType === "PIP IV INSP"));
+    }
+  }
+
+  if(filteredSummary){
+    routingsSummary = filteredSummary
   }
 
   return (

@@ -179,6 +179,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                     routingsSummary={propsData && propsData.ebGatherAllData && propsData.ebGatherAllData.routingsSummary}
                     processType={propsData.processType}
                     stopLightStatus={propsData.stopLightStatus}
+                    bayDesignReqs={propsData.bayDesignReqs}
                   />
                 </Grid>
                 <Grid item xs={9}>

@@ -473,7 +473,7 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			if(routing.getRoutingType().equals(previousRouting.getRoutingType()) //&& routing.getChangeNumber().equals(previousRouting.getChangeNumber()) 
 					&& subRoutesMatch(routing, previousRouting)) {
 				if(!routing.getRoutingType().equals("WELD INT OR FINAL")) {
-					if(routing.getRoutingType().equals("PIP TRADE RTI")) { //special case for PIP TRADE RTI to check on change number since it is the only case (so far) that has multiple signs of the same routing name with no subroutes
+					if(routing.getRoutingType().equals("PIP TRADE RTI") || routing.getRoutingType().equals("BURN JS RTI") || routing.getRoutingType().equals("CAULK JS RTI")) { //special case for PIP TRADE RTI to check on change number since it is the only case (so far) that has multiple signs of the same routing name with no subroutes
 						if(routing.getChangeNumber().equals(previousRouting.getChangeNumber())){
 							previousRouting = routing;
 						}

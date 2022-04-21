@@ -203,7 +203,7 @@ public class LeadType {
 			if(action.equals("REWORK")) {
 				// In rework scenario, we have to add up the signs the user has preved + the existing signs that are already good.
 				if ((userPrevdBadge.size()+existingValidSignsSize) >= roAssignBadges.size()) {
-					if(routingType.contains(PIP_TRADE_RTI) && exclusionInspection) {
+					if((routingType.contains(PIP_TRADE_RTI) || routingType.contains(BURN_JS_RTI)) && exclusionInspection) {
 						conditionName = "FINAL_SIGN_PANEL";
 					}
 					else {
@@ -216,7 +216,7 @@ public class LeadType {
 			else if (action.equals("CUT_CHIT")) {
 				// In cut chit scenario, we only care about the signs the user is preving, no need to look at already valid signatures
 				if (userPrevdBadge.size() >= roAssignBadges.size()) {
-					if(routingType.contains(PIP_TRADE_RTI) && exclusionInspection) {
+					if((routingType.contains(PIP_TRADE_RTI) || routingType.contains(BURN_JS_RTI)) && exclusionInspection) {
 						conditionName = "FINAL_SIGN_PANEL";
 					}
 					else {

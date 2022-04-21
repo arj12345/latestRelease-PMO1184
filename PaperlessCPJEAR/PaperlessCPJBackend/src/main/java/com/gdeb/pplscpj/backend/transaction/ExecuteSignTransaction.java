@@ -606,7 +606,7 @@ public class ExecuteSignTransaction extends Transaction {
 							String remainingBadges = verifyBadgesAndSignCount(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), record.getRoutingType());
 							
 							if(remainingBadges.equals("1")) {
-								if(record.getRoutingType().equals("PIP TRADE RTI") && exclusionInspection) { //if we are on LEADP1 and there is an exclusion inspection value
+								if((record.getRoutingType().equals("PIP TRADE RTI") || record.getRoutingType().equals("BURN JS RTI")) && exclusionInspection) { //if we are on LEADP1 and there is an exclusion inspection value
 									nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "FINAL_SIGN_PANEL");
 								}
 								else {
@@ -1123,8 +1123,8 @@ public class ExecuteSignTransaction extends Transaction {
 		q.setParameter("arg3", routingToBeKicked);
 
 		List<RoutingSignature> signaturesToBeKicked = q.getResultList();
-
-		if (routingToBeKicked.equals(PLY_LAYER) || routingToBeKicked.equals(PLY_CHECK) || routingToBeKicked.equals("PIP TRADE RTI")) {  	//CGOLD-1671 
+		
+		if (routingToBeKicked.equals(PLY_LAYER) || routingToBeKicked.equals(PLY_CHECK) || routingToBeKicked.equals("PIP TRADE RTI") || routingToBeKicked.equals("BURN JS RTI") || routingToBeKicked.equals("CAULK JS RTI")) {  	//CGOLD-1671 
 			signaturesToBeKicked.get(0).setKicked("K");  //Valid Signatures already sorted in descending order.  Only kick the most recent signature
 		} else {
 

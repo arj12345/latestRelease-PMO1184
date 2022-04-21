@@ -539,7 +539,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			String remainingBadges = verifyBadgesAndSignCount(signature.getXrefId(), signature.getXrefSeq(), signature.getRoutingType());
 			
 			if(remainingBadges.equals("0")) { // for AUE we check for zero here, since one of the signs is being preved and we have already persisted that signature to the table
-				if(routingType.equals("PIP TRADE RTI") && exclusionInspection) { //if we are on LEADP1 and there is an exclusion inspection value
+				if((routingType.equals("PIP TRADE RTI") || routingType.equals("BURN JS RTI")) && exclusionInspection) { //if we are on LEADP1 and there is an exclusion inspection value
 					conditionName = "FINAL_SIGN_PANEL";
 				}
 				else {

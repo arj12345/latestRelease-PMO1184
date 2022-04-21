@@ -390,7 +390,7 @@ const CutChitUI = ({
                 <Grid item xs={3}>
                   <>
                     {routingsSummary ? (
-                      <RoutingsSummary routingsSummary={routingsSummary} />
+                      <RoutingsSummary routingsSummary={routingsSummary} processType={processType} bayDesignReqs={bayDesignReqs} />
                     ) : null}
                   </>
                 </Grid>

@@ -99,7 +99,7 @@ const getOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingReco
 }
 
 const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, currentRouting, userBadge, setOpenSuperUserBadgeConfirm, setListOfBadges
-  , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, setOpenLeadWarningDialog, setMultipleBadgeCondition, action, condition) => {
+  , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, setOpenLeadWarningDialog, setMultipleBadgeCondition, action, exclusionInspection) => {
   const wsURL = `${MOBILE_ERS_BASE}/validateMultipleSigners/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;
   //validateMultipleSigners/{xref}/{sequence}/{processType}/{routingType}/{badge}
 
@@ -153,7 +153,7 @@ const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, cu
 
           // return Promise.resolve(multipleSignerCondition)
           if (multipleSignerRemainingSigns == "1") {
-            if(condition === "PANEL_EXCLUSION_YES"){
+            if(exclusionInspection){
               setMultipleBadgeCondition("FINAL_SIGN_PANEL")
             }
             else{
@@ -520,7 +520,7 @@ export default class SignPolyLeadJoint {
 
     if (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI" || this.routingType === "BURN JS RTI") {
       validateMultipleSigns(this, this.xrefId, this.xrefSeq, this.processType, this.routingType, this.userBadge, this.setOpenSuperUserBadgeConfirm, this.setListOfBadges,
-        this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.setOpenLeadWarningDialog, this.setMultipleBadgeCondition, this.action, this.condition)
+        this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.setOpenLeadWarningDialog, this.setMultipleBadgeCondition, this.action, this.exclusionInspection)
     }
     else if(this.routingType === "ROASSIGN" && this.action === "S"){
       verifyBadgesPQS(this, this.signOQEData)

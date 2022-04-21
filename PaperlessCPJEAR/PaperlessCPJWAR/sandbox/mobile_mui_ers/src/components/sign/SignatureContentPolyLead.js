@@ -1312,22 +1312,43 @@ export default function SignatureContentPolyLead({
       }
 
       displayOQE = (
-        <ShowDisplayOQE
-          id={uniqueOQEName}
-          label={label}
-          value={diplayOQEValue}
-          specialDisplayType={specialDisplayType}
-          defaultTodaysDate={defaultTodaysDate}
-          requiredTextFieldRed={requiredTextFieldRed}S
-          parentOQEsValues={parentOQEsValues}
-          setParentOQEsValues={setParentOQEsValues}
-          parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
-          defaultValues={defaultValues}
-          setDefaultValues={setDefaultValues}
-          parentOQEsDefaults={parentOQEsDefaults}
-          setParentOQEsDefaults={setParentOQEsDefaults}
-        />
+        // <ShowDisplayOQE
+        //   id={uniqueOQEName}
+        //   label={label}
+        //   value={diplayOQEValue}
+        //   specialDisplayType={specialDisplayType}
+        //   defaultTodaysDate={defaultTodaysDate}
+        //   requiredTextFieldRed={requiredTextFieldRed}S
+        //   parentOQEsValues={parentOQEsValues}
+        //   setParentOQEsValues={setParentOQEsValues}
+        //   parentOQEsWithJSON={parentOQEsWithJSON}
+        //   disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+        //   defaultValues={defaultValues}
+        //   setDefaultValues={setDefaultValues}
+        //   parentOQEsDefaults={parentOQEsDefaults}
+        //   setParentOQEsDefaults={setParentOQEsDefaults}
+        // />
+        <SignTextField
+        id={uniqueOQEName}
+        label={label}
+        oqeMaxSize={oqeRecord.maxLength}
+        correctiveSign={correctiveSign}
+        previousOQEValue={previousOQEValue}
+        oqeRecordValue={diplayOQEValue}
+        specialDisplayType={specialDisplayType}
+        defaultTodaysDate={defaultTodaysDate}
+        requiredTextFieldRed={requiredTextFieldRed}
+        parentOQEsValues={parentOQEsValues}
+        setParentOQEsValues={setParentOQEsValues}
+        parentOQEsWithJSON={parentOQEsWithJSON}
+        disableComponent={true} //this is a display OQE, it is always disabled
+        defaultValues={defaultValues}
+        setDefaultValues={setDefaultValues}
+        parentOQEsDefaults={parentOQEsDefaults}
+        setParentOQEsDefaults={setParentOQEsDefaults}
+        collectionCount={collectionCount}
+        originalID={oqeRecord.oqe}
+      />
       );
     }
 
@@ -1736,13 +1757,12 @@ export default function SignatureContentPolyLead({
         errorMessages.current.push("Total entered lead thickness is greater than the required lead thickness and tolerance for this bay. Total entered thickness is " + totalThickness + " and the max thickness is " + (leadThickness + tolerance))
       }
     }
-
+    
     //If there is an exclusion value then we want to transition to PIP IV using this
     //special condition, if there is no exclusion value then transition to PIP UT
-    if (processType === "LEADP1" && currentRouting === "PIP TRADE RTI") {
+    if ((processType === "LEADP1" && currentRouting === "PIP TRADE RTI") || (processType === "LEADB4" && currentRouting === "BURN JS RTI")) {
       const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
       if (exclusionValue) {
-        specialCondition = "PANEL_EXCLUSION_YES"
         exclusionInspection = true
       }
     }
@@ -1887,7 +1907,7 @@ export default function SignatureContentPolyLead({
 
     //If there is no exclusion value then we want to kick back to PIP TRADE RTI using this
     //special condition, if there is an exclusion value then we kick back to PIP IV
-    if (processType === "LEADP1" && currentRouting === "PIP VT INSP") {
+    if ((processType === "LEADP1" && currentRouting === "PIP VT INSP") || (processType === "LEADB4" && currentRouting === "BURN JS VT INSP")) {
       const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
       if (exclusionValue) {
         specialCondition = "PANEL_EXCLUSION_YES"

@@ -28,7 +28,8 @@ export default function SignTextField ({
   }
   //defaultValues ? defaultValues : new Map()
 
-  const textFieldInitialState = correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : (oqeRecordValue ? oqeRecordValue.toUpperCase() : "")
+  //added the NaN check because the DISPLAY field type is going to use this class, its not a guarantee that the displayed OQE will be a string, so using toUpperCase() would cause a crash
+  const textFieldInitialState = correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : oqeRecordValue ? (isNaN(oqeRecordValue) ? oqeRecordValue.toUpperCase() : oqeRecordValue) : ""
 
   const [textFieldValue, setTextFieldValue] = React.useState(textFieldInitialState);
 

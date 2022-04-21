@@ -14,26 +14,26 @@ export default function ShowDisplayOQE({
     parentOQEsDefaults,
     setParentOQEsDefaults
 }) {
-    debugger
-    React.useEffect(() => {
-        debugger
-        if (value && value !== undefined && value !== null) {
-            const { name, value } = event.target;
 
-            if (parentOQEsWithJSON) {
-                if (parentOQEsWithJSON.current.size > 0) {
-                    const keys = parentOQEsWithJSON.current.keys()
-                    let i
-                    for (i of keys) {
-                        if (i === id) { //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
-                            setParentOQEsValues(new Map(parentOQEsValues.set(id, value)))
-                            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)))
-                        }
-                    }
-                }
-            }
-        }
-    }, [value]);
+    //COMMENTED OUT FOR NOW, WAS CAUSING ISSUES WITH FIREFOX. WE ONLY HAVE ONE 'DISPLAY' OQE AND IT HAS NO PARENT, SO FOR NOW WE DO NOT NEED THIS CODE
+    // React.useEffect(() => {
+    //     if (value && value !== undefined && value !== null) {
+    //         const { name, value } = event.target;
+
+    //         if (parentOQEsWithJSON) {
+    //             if (parentOQEsWithJSON.current.size > 0) {
+    //                 const keys = parentOQEsWithJSON.current.keys()
+    //                 let i
+    //                 for (i of keys) {
+    //                     if (i === id) { //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
+    //                         setParentOQEsValues(new Map(parentOQEsValues.set(id, value)))
+    //                         setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)))
+    //                     }
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }, [value]);
 
     return (
         <>

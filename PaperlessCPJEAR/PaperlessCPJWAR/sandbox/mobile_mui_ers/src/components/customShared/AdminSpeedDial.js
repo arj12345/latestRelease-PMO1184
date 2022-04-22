@@ -205,10 +205,11 @@ const AdminSpeedDial = ({
       isCPJSuperUser &&
       nextJobDefined !== JFP2 &&
       nextJobDefined !== "NONWELD" &&
+      nextJobDefined !== "" &&
       lengthCheck(comments) === 0 &&
       lengthCheck(cpjSignatures) === 0
     ) {
-      if (processType === POLY && xrefSequence === "01") {
+      if ((processType === POLY || processType.startsWith("LEAD")) && xrefSequence === "01") {
         return ({
           icon: (
             <ConvertPPLSToDesktop
@@ -225,7 +226,7 @@ const AdminSpeedDial = ({
           operation: "Desktop"
         })
       }
-      else if(processType!==POLY){
+      else if (processType !== POLY && !processType.startsWith("LEAD")) {
         return ({
           icon: (
             <ConvertPPLSToDesktop

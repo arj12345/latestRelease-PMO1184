@@ -15,7 +15,7 @@ import ChevronRightIcon from "@material-ui/icons/ChevronRight";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
-import { CREDS_LOCAL, MOBILE_ERS_BASE, POLY, P1, LEADF1, LEADP1 } from "../../Constants";
+import { CREDS_LOCAL, MOBILE_ERS_BASE, POLY, P1, LEADF1, LEADP1, PIP_VT_INSP_P1, SHT_LAND_VT_INSP_L3, CAULK_JS_VT_INSP_C4, SHEET_FAB_VT_INSP_F1 } from "../../Constants";
 import LeadExclusionWarning from "../alerts/LeadExclusionWarning";
 import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
 import SignProgressIndicator from "../alerts/SignProgressIndicator";
@@ -825,7 +825,7 @@ export default function SignatureContentPolyLead({
     return matchingOQEValue;
   };
 
-  const getOQECollectionPendingPreviousValues = (find_OQE_ID, collectionCount) =>{
+  const getOQECollectionPendingPreviousValues = (find_OQE_ID, collectionCount) => {
     const previousOQEs = pendingSign ? pendingSign[0].oqesCollection : null;
 
     // The way we write OQEs to the collections table, we add an _1, _2, _3, etc to the end of the name depending on the collectionCount
@@ -835,7 +835,7 @@ export default function SignatureContentPolyLead({
     const matchingOQE = previousOQEs
       ? previousOQEs.filter(oqe => oqe.name === oqeIdWithCounter)
       : null;
-    
+
     const matchingOQEValue = matchingOQE[0] ? matchingOQE[0].value : null;
 
     console.log("FIND OQE ID: " + oqeIdWithCounter + " Value=" + matchingOQEValue);
@@ -1072,41 +1072,41 @@ export default function SignatureContentPolyLead({
     }
   }
 
-  const requiredShimBasedPreviousRouting = (oqeRecord) =>{
+  const requiredShimBasedPreviousRouting = (oqeRecord) => {
     let shimInstalled = ""
 
-    if(oqeRecord.oqe === "INSP_OF_SHIM"){
-    for (let i = 0; i < signatures.length; i++) {
-      //Need to account for P (Prevs) as well from CC.  Whether S or P there should always be at most one valid un kicked record else it is in a corrupted state.
-      if ((signatures[i].signature.signType === "S" || signatures[i].signature.signType === "P") && signatures[i].signature.kicked === null && signatures[i].signature.routingType === "SHT LAND RTI") {
+    if (oqeRecord.oqe === "INSP_OF_SHIM") {
+      for (let i = 0; i < signatures.length; i++) {
+        //Need to account for P (Prevs) as well from CC.  Whether S or P there should always be at most one valid un kicked record else it is in a corrupted state.
+        if ((signatures[i].signature.signType === "S" || signatures[i].signature.signType === "P") && signatures[i].signature.kicked === null && signatures[i].signature.routingType === "SHT LAND RTI") {
           const oqes = signatures[i].oqes
           for (let j = 0; j < oqes.length; j++) {
-              if (oqes[j].id.name.includes("SHIM_INSTALLED")) {
-                console.log("FOUND SHIM INSTALLED")
-                shimInstalled = oqes[j].value
-              }
+            if (oqes[j].id.name.includes("SHIM_INSTALLED")) {
+              console.log("FOUND SHIM INSTALLED")
+              shimInstalled = oqes[j].value
+            }
           }
 
+        }
       }
     }
-    }
 
-    if(shimInstalled === "YES"){
+    if (shimInstalled === "YES") {
       return true
     }
-    else{
+    else {
       return false
     }
 
   }
 
-  const checkForCorrectiveSignAdditionalReqs = (oqe) =>{
+  const checkForCorrectiveSignAdditionalReqs = (oqe) => {
     let disableOQE = false;
 
     if (oqe.additionalRequirements) {
       const json = JSON.parse(oqe.additionalRequirements)
-      if(json.disableForCorrective){
-        if(json.disableForCorrective == true){
+      if (json.disableForCorrective) {
+        if (json.disableForCorrective == true) {
           disableOQE = true
         }
       }
@@ -1122,11 +1122,11 @@ export default function SignatureContentPolyLead({
     let previousOQEValue
     if (correctiveSign === true) {
       // if it is not a child member, get the OQEs from the SIGNATURE_OQE table
-      if(!childMember){
+      if (!childMember) {
         previousOQEValue = getOQEPendingPreviousValues(oqeRecord.oqe);
       }
       // if it is a child member, get the OQEs from the SIGNATURE_OQES collection table
-      else{
+      else {
         previousOQEValue = getOQECollectionPendingPreviousValues(oqeRecord.oqe, collectionCount);
       }
     }
@@ -1147,12 +1147,12 @@ export default function SignatureContentPolyLead({
     const disableBasedOnAdditionalReqsBoolean = childMember ? collectionDisableBasedOnAddReqs(oqeRecord, childMember, collectionCount) : disableBasedOnAdditionalReqs(oqeRecord, childMember, collectionCount)
 
     let disableForCorrectiveSign = false;
-    
-    if(correctiveSign === true){
+
+    if (correctiveSign === true) {
       disableForCorrectiveSign = checkForCorrectiveSignAdditionalReqs(oqeRecord)
     }
 
-    if(requiredShimBasedPreviousRouting(oqeRecord)){
+    if (requiredShimBasedPreviousRouting(oqeRecord)) {
       requiredTextFieldRed = true;
     }
 
@@ -1355,26 +1355,26 @@ export default function SignatureContentPolyLead({
         //   setParentOQEsDefaults={setParentOQEsDefaults}
         // />
         <SignTextField
-        id={uniqueOQEName}
-        label={label}
-        oqeMaxSize={oqeRecord.maxLength}
-        correctiveSign={correctiveSign}
-        previousOQEValue={previousOQEValue}
-        oqeRecordValue={diplayOQEValue}
-        specialDisplayType={specialDisplayType}
-        defaultTodaysDate={defaultTodaysDate}
-        requiredTextFieldRed={requiredTextFieldRed}
-        parentOQEsValues={parentOQEsValues}
-        setParentOQEsValues={setParentOQEsValues}
-        parentOQEsWithJSON={parentOQEsWithJSON}
-        disableComponent={true} //this is a display OQE, it is always disabled
-        defaultValues={defaultValues}
-        setDefaultValues={setDefaultValues}
-        parentOQEsDefaults={parentOQEsDefaults}
-        setParentOQEsDefaults={setParentOQEsDefaults}
-        collectionCount={collectionCount}
-        originalID={oqeRecord.oqe}
-      />
+          id={uniqueOQEName}
+          label={label}
+          oqeMaxSize={oqeRecord.maxLength}
+          correctiveSign={correctiveSign}
+          previousOQEValue={previousOQEValue}
+          oqeRecordValue={diplayOQEValue}
+          specialDisplayType={specialDisplayType}
+          defaultTodaysDate={defaultTodaysDate}
+          requiredTextFieldRed={requiredTextFieldRed}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={true} //this is a display OQE, it is always disabled
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+          collectionCount={collectionCount}
+          originalID={oqeRecord.oqe}
+        />
       );
     }
 
@@ -1723,20 +1723,26 @@ export default function SignatureContentPolyLead({
         thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, signOQEData)
       }
     }
-    if (cpjRequiredOQEs[0].routingType === "SHEET FAB VT INSP" || cpjRequiredOQEs[0].routingType === "PIP VT INSP" || cpjRequiredOQEs[0].routingType === "SHT LAND VT INSP" || cpjRequiredOQEs[0].routingType === "CAULK J/S RTI" || cpjRequiredOQEs[0].routingType === "CAULK J/S VT INSP") {
+    const leadRoutingsWithThickness = [PIP_VT_INSP_P1, SHT_LAND_VT_INSP_L3, "BURN JS VT INSP", CAULK_JS_VT_INSP_C4, SHEET_FAB_VT_INSP_F1]
+    if (processType.startsWith("LEAD") && leadRoutingsWithThickness.includes(currentRouting)) {
+      debugger
       let totalThickness = 0
       let totalFound = false
       for (let i = 0; i < signOQEData.length; i++) {
-        if (signOQEData[i].id.name.includes("THICKNESS")) {
+        if (signOQEData[i].id.name === "THICKNESS") {
           totalThickness = convertStringToNumber(signOQEData[i].value)
           totalFound = true
           break
         }
       }
+      let collectionIndex = 1
+      let collectionComparitor = "THICKNESS_" + collectionIndex
       if (!totalFound) {
         for (let j = 0; j < oqeCollections.length; j++) {
-          if (oqeCollections[j].name.includes("THICKNESS")) {
+          if (oqeCollections[j].name === "THICKNESS" || oqeCollections[j].name === collectionComparitor) {
             totalThickness += convertStringToNumber(oqeCollections[j].value)
+            collectionIndex++
+            collectionComparitor = "THICKNESS_" + collectionIndex
           }
         }
         const oqeRecord = {
@@ -1783,7 +1789,7 @@ export default function SignatureContentPolyLead({
         errorMessages.current.push("Total entered lead thickness is greater than the required lead thickness and tolerance for this bay. Total entered thickness is " + totalThickness + " and the max thickness is " + (leadThickness + tolerance))
       }
     }
-    
+
     //If there is an exclusion value then we want to transition to PIP IV using this
     //special condition, if there is no exclusion value then transition to PIP UT
     if ((processType === "LEADP1" && currentRouting === "PIP TRADE RTI") || (processType === "LEADB4" && currentRouting === "BURN JS RTI")) {

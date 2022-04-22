@@ -138,6 +138,9 @@ export default function SignNumberField({
         else if (value.includes(" ") || (value[0] !== "-" && value.includes("-")) || (value[0] === "-" && value.substring(value.indexOf("-") + 1).includes("-"))) {
             check = true
         }
+        else if (value.includes("/")) {
+            check = true
+        }
         else if (value[0] && value[0] === "-" && allowNegative) {
             if (value.length <= maxBeforeDecimal + 1) {
                 check = true

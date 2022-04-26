@@ -189,7 +189,8 @@ public class ExecuteSignTransaction extends Transaction {
 
 		List<String> requiredRoutingStrings = getRequiredRoutings(processType, routingType);
 
-		checkForRequiredOqes(requiredRoutingStrings, oqeList);
+		//Outdated method, now checked on front end
+		//checkForRequiredOqes(requiredRoutingStrings, oqeList);
 
 		em.persist(routingSignatureJpa);
 

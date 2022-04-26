@@ -131,7 +131,7 @@ export const BURN_JS_VT_UT_INSP_B4 = 'BURN JS VT UT INSP'
 export const QA_NQC_REVIEW_B4 = 'QA NQC REVIEW'
 
 export const FINAL_DMG_RTI_L6 = "FINAL DMG RTI"
-export const FINAL_DMG_VT_INSP_L6 = "FINAL_DMG_VT_INSP"
+export const FINAL_DMG_VT_INSP_L6 = "FINAL DMG VT INSP"
 export const QA_NQC_REVIEW_L6 = "QA NQC REVIEW"
 //POLY Routings
 export const POLY_PRE = "PLY PRE";

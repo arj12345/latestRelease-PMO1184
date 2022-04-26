@@ -6,7 +6,7 @@ import getURLAndPayload from "../helpers/GetURLAndPayload";
 import { allLEADTypes, poly } from "../helpers/processTypeCheck";
 import PolyFinalSignoff from "./finalSignOffERS/POLY/PolyFinalSignoff";
 import LeadFinalSignoff from "./finalSignOffERS/LEAD/LeadFinalSignoff";
-import { allowFinalPOLYSignoff, signProgressionCheck, plyLayerKindTypeCheck } from "./polySignValidations/basicErrorChecks";
+import { allowFinalPOLYSignoff, signProgressionCheck, plyLayerKindTypeCheck, leadL6SignProgressionCheck} from "./polySignValidations/basicErrorChecks";
 import {
   validatePercentUnbound
 } from "./leadSignValidations/CollectionsLeadUtil";
@@ -541,6 +541,9 @@ export default class SignPolyLeadJoint {
 
       //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
       signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.cpjSignatures, this.errorMessages, this.warningMessages);
+
+      //On LEADL6 Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
+      leadL6SignProgressionCheck(this.processType, this.routingType, this.oqeCollections, this.errorMessages, this.warningMessages);
 
       //Final POLY Signoff check.  Make sure that exactly one ERS routing exists and it is the correct Operation name
       allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings, this.errorMessages, this.setSuperuserStop)

@@ -1,4 +1,4 @@
-import { POLY, POLY_PRE, NQCI, NQCE, POLY_FINAL_ERS_ROUTING } from "../../../Constants";
+import { POLY, POLY_PRE, NQCI, NQCE, POLY_FINAL_ERS_ROUTING, LEADL6, FINAL_DMG_VT_INSP_L6 } from "../../../Constants";
 import nqciChecks from "./NQCIChecks"
 
 // POLY PRE -> ADJACENT_HOTWORK_COMPLETE if N can not go forward
@@ -70,4 +70,42 @@ export const plyLayerKindTypeCheck = (signOQEData, errorMessages) => {
   }
 
   return errorsFound;
+};
+
+
+// R/B (Y/N) – (only applicable for C4 from secondary id) only for retainer bar  R/B
+// <.03 Gap (Y/N)  (only applicable for C4 from secondary id)  = GAP
+// Fit Gap (Y/N) (only applicable for F4 from secondary id) = FIT_GAP
+// Requirements updated 4/25/22 for special F4 scenario 
+// CGOLDM-1969.  Special Scenario for F4 Joint hide/show enable/disabling features
+// 2. For Final Damage VT Inspection step of an L6 process:
+// When Calk Joints on Three Sides (C4 on 3 joints) and then the Fourth joint is an F4:
+// For the fourth joint, should show Less than 0.03 gap OQE to the F4 signoff (yes or no).
+// If the answer to the 0.03 gap yes or no is No then the next question should be "Fit Gap Per Drawing?" (yes or no). If the answer to that question is Yes, then it is ok. (Need validation that the answer must be Yes for the per drawing question.)
+export const leadL6SignProgressionCheck = (processType, routingType, oqeCollections, errorMessages, warningMessages) => {
+  let allowProgression = true;
+
+  if (processType === LEADL6) {
+
+    if (routingType === FINAL_DMG_VT_INSP_L6) {
+
+      const gapLessPoint03OQEs = oqeCollections && oqeCollections.filter(oqe => oqe.name.startsWith("GAP"))
+
+      gapLessPoint03OQEs && gapLessPoint03OQEs.map(gapOQE => {
+        if (gapOQE.value === "YES") {
+          //User selected YES for <.03 oqe now make sure FIT_GAP_PER_DRAWING is also YES
+          const fitGapeOQE = oqeCollections && oqeCollections.filter(oqe => oqe.name.startsWith(`FIT_GAP_PER_DRAWING_${gapOQE.id.counter1}`))
+          
+          if (fitGapeOQE.length > 0 && fitGapeOQE[0].value === "NO") {
+
+            allowProgression = false;
+            errorMessages.current.push(`Sign progress stopped when ${fitGapeOQE[0].name} is NO`)
+          }
+
+        }
+      })
+    }
+  }
+
+  return allowProgression;
 };

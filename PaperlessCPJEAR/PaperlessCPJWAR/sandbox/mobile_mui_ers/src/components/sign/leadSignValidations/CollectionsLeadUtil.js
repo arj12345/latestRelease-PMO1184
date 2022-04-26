@@ -89,7 +89,7 @@ export const determinSpecialLeadL6Scenario =
 
     console.log(`C4 Count: ${jointC4Count} F4 Count: ${joinF4Count}`)
 
-    if (joinF4Count === 1 && jointC4Count === 1) {
+    if (joinF4Count === 1 && jointC4Count === 3) {
         specialScenario = true;
     }
 

@@ -44,6 +44,7 @@ import {
   getCollectionType,
   getSpecialRules,
   getRelatedJoints,
+  determinSpecialLeadL6Scenario,
   getLayerMembers,
   getHideSpecialLeadCase,
   getChildsParent
@@ -217,6 +218,7 @@ export default function SignatureContentPolyLead({
 
   const [numberOfLayers, setNumberOfLayers] = React.useState(0) //Number of LEAD Layers coming from service that gets layer counts from user entered OQE.
   const [loadingLeadLayers, setLoadingLeadLayers] = React.useState()
+  const [specialJointF4Scenario, setSpecialJointF4Scenario] = React.useState()
 
   const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
   const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
@@ -233,6 +235,11 @@ export default function SignatureContentPolyLead({
     if (correctiveSign === true) {
       getAllPendingPrevs();
     }
+  }, []);
+
+  React.useEffect(() => {
+    // const dsls = determinSpecialLeadL6Scenario(relatedXREFS);
+    setSpecialJointF4Scenario(determinSpecialLeadL6Scenario(relatedXREFS));
   }, []);
 
   React.useEffect(() => {
@@ -607,8 +614,8 @@ export default function SignatureContentPolyLead({
             oqeCollectionMembers.map((member, index) => {
               // console.log("Child OQE within Parent: " + member);
               const oqeTableRecord = cpjRequiredOQEs.filter(o => (o.oqe === member));
-
-              const hideSpecialLeadCase = getHideSpecialLeadCase(joint, oqeTableRecord[0]);
+        
+              const hideSpecialLeadCase = getHideSpecialLeadCase(joint, oqeTableRecord[0], specialJointF4Scenario);
 
               if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
                 if (!hideSpecialLeadCase) {
@@ -1464,7 +1471,7 @@ export default function SignatureContentPolyLead({
           const countCollection = memberIndex + 1;
           name = oqe.oqe + "_" + countCollection;
 
-          const hideSpecialLeadCase = getHideSpecialLeadCase(member, oqe);
+          const hideSpecialLeadCase = getHideSpecialLeadCase(member, oqe, specialJointF4Scenario);
 
 
           if (!hideSpecialLeadCase && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideOQEsList.includes(name))) {
@@ -1473,7 +1480,7 @@ export default function SignatureContentPolyLead({
             //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
             if (oqe.displayType === "BOOLEAN") {
 
-              value = document.querySelector(`input[name="${name}"]:checked`).value
+              value = document.querySelector(`input[name="${name}"]:checked`)&&document.querySelector(`input[name="${name}"]:checked`).value
 
               console.log("***** Signing RadioButton " + name + " Value =" + value);
 
@@ -1537,7 +1544,7 @@ export default function SignatureContentPolyLead({
               const json = JSON.parse(oqe.additionalRequirements)
               const allowNo = json.allowNo
               const allowOverride = json.superUserOverride
-              if (allowNo === false && value === "NO" && signatureType !== "Partial") {
+              if (allowNo === false && value === "NO" && signatureType !== "Partial" && (oqe.oqe === "FIT_GAP_PER_DRAWING" && !specialJointF4Scenario)) {
                 errorMessages.current.push(oqe.oqeDisplayname + " cannot be NO.")
                 if (allowOverride === false) {
                   setSuperuserStop(true)

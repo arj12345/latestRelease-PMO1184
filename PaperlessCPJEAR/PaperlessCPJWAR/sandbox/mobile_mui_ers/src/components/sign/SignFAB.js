@@ -39,7 +39,7 @@ export default function SignFAB({
 }) {
   const classes = useStyles();
   // console.log("(SignFAB Component) current Routing=" + currentRouting);
-  debugger
+  // debugger
   const ersStatusTrimmed = returnTrimmedString(ersStatus)
   const cpjStatusTrimmed = returnTrimmedString(cpjStatus)
   const nextJobTrimmed = returnTrimmedString(nextJob)

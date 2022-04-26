@@ -19,7 +19,7 @@ import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
 function getCertificationSignatureStatement(username) {
     return <Typography variant="body1">
         <p>Signatures on this ERS Record are required to be accomplished in accordance with the following statement:</p>
-        <p style={{ color: "red", fontStyle: "italic" }}>The person designated to sign for an action verifies, based on personal observations or certified records, and certifies by his signature that the action has been performed in accordance with the specified requirements.</p>
+        <p style={{ color: "red", fontStyle: "italic" }}>The person designated to sign for an action verifies, based on personal observations or certified records, and certifies by their signature that the action has been performed in accordance with the specified requirements.</p>
         <p>Your signature on this ERS Record attests to the fact that you have read, understood and complied with this statement. Do you agree?</p>
         <p>Are you {username}?</p>
         <p>Do you want to sign?</p>
@@ -48,7 +48,7 @@ function getProcessConfirmationMessage(processType, username) {
     return message
 }
 
-export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton, multipleBadgeCondition, createSignoffPayload, oqeListPL, manuallyEnteredBadgePQS }) {
+export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton, multipleBadgeCondition, createSignoffPayload, oqeListPL, manuallyEnteredBadgePQS}) {
     // debugger
     const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
 

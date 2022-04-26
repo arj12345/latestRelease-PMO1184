@@ -17,6 +17,8 @@ import ERSAlerts from './ERSAlerts';
 import notify, { ERROR } from './notifier';
 import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
 import Toolbar from '@material-ui/core/Toolbar';
+import {EBDT_BASE} from "../../Constants";
+import axios from "axios";
 
 
 const theme = createMuiTheme({});
@@ -55,10 +57,91 @@ const useStyles = makeStyles(theme => ({
     },
   }));
 
-export default function ConfirmBadgePopUp({openSuperUserBadgeConfirm, setOpenSuperUserBadgeConfirm, listOfBadges, setDisableButton, setOpenOverride, setOpenConfirmSign, errorMessages, warningMessages, multipleBadgeCondition, joint, setManuallyEnteredBadgePQS}) {//{ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton }) {
+export default function ConfirmBadgePopUp({openSuperUserBadgeConfirm, setOpenSuperUserBadgeConfirm, listOfBadges, setDisableButton, setOpenOverride, setOpenConfirmSign, errorMessages, warningMessages, multipleBadgeCondition, joint, setManuallyEnteredBadgePQS, signType, signatures}) {//{ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton }) {
     const classes = useStyles();
     const [textFieldValue, setTextFieldValue] = React.useState("");
     //const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
+
+    const pqsValidation = (badge) => {
+      let formattedTechSheet
+      let formattedPosition
+
+      if(signatures){ // if we pass in signatures, go back to ROASSIGN routing to get tech sheet
+        let goodSig
+    
+        const goodSignsOnly = signatures.filter(sig => ((sig.signature.signType === "S" || sig.signature.signType === "P") && sig.signature.kicked !== "K"));
+    
+        // We have to go back and get the procedure/tech sheet from the ROASSIGN routing step oqes
+        for(goodSig of goodSignsOnly){
+          console.log(goodSig)
+          if(goodSig.signature.routingType === "ROASSIGN"){
+            if(goodSig.oqes){
+              let oqe
+              for(oqe of goodSig.oqes){
+                if(oqe.id.name === "PROCEDURE"){
+                  if(oqe.value && oqe.value.trim()){
+                    const techSheetArray = oqe.value.split(" ");
+                    formattedTechSheet = techSheetArray[0];
+                  }
+                }
+                else if(oqe.id.name === "POSITION"){
+                  if(oqe.value && oqe.value.trim()){
+                    const leadPosition = oqe.value;
+                    formattedPosition = leadPosition.charAt(0);
+                  }
+                }
+              }
+            }
+          }
+        }
+      } 
+
+      const payloadPQS = {
+        badge: badge,
+        leadtrade: "000",
+        qualidlist: [
+          {
+            qualid: formattedTechSheet,
+            attribute: "D", //P = Process and D = Procedure
+            position: formattedPosition
+          }
+        ]
+      };
+
+      const url = EBDT_BASE + "/rest/cpj/validwa";
+
+      return axios
+        .post(url, payloadPQS)
+        .then(response => {
+          console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
+          console.log(response.data);
+          // Will have to take response here and determine if installer is qualified or not
+          // if not, add an errorMessage and super user stop
+          if(response.data.status.status === "Success"){
+            if(response.data.isqualifiedoutput.isqualifiedlist[0].isqualified == false){
+              if(leadPosition){
+                errorMessages.current.push("Badge " + badge + " is not qualified for procedure " + formattedTechSheet + " with position " + formattedPosition + " in PQS.")
+              }
+              else{
+                errorMessages.current.push("Badge " + badge + " is not qualified for procedure " + formattedTechSheet + " in PQS.")
+              }
+            }
+          }
+          else if (response.data.status.status === "Failed"){
+            //polyLeadSign.errorMessages.current.push("Error validating badge " + badge + ": " + response.data.status.description);
+            if(response.data.status.description === "null: BADGE ID NOT ON DATABASE."){
+              errorMessages.current.push("Badge " + badge + " does not exist in PQS.");
+            }
+            else{
+              errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+            }
+          }
+        })
+        .catch(e => {
+          errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+          console.log(e);
+        });
+    }
 
     const handleEnter = event => {
         //Event keyCode 13 is for Keyboard ENTER key
@@ -86,12 +169,24 @@ export default function ConfirmBadgePopUp({openSuperUserBadgeConfirm, setOpenSup
         else if(matchFound === true){
           setOpenSuperUserBadgeConfirm(false)
 
-          setManuallyEnteredBadgePQS(textFieldValue) // for the write back to PQS, we want to use the badge the super user has entered, rather than the super users badge
-          if (warningMessages.current.length > 0 || errorMessages.current.length > 0) {
-            setOpenOverride(true)
+          if(signType === "SAT"){
+            setManuallyEnteredBadgePQS(textFieldValue) // for the write back to PQS, we want to use the badge the super user has entered, rather than the super users badge
+            pqsValidation(textFieldValue).then(() => { 
+              if (warningMessages.current.length > 0 || errorMessages.current.length > 0) {
+                setOpenOverride(true)
+              }
+              else {
+                setOpenConfirmSign(true)
+              }
+            })
           }
-          else {
-            setOpenConfirmSign(true)
+          else{
+            if (warningMessages.current.length > 0 || errorMessages.current.length > 0) {
+              setOpenOverride(true)
+            }
+            else {
+              setOpenConfirmSign(true)
+            }
           }
         }
         

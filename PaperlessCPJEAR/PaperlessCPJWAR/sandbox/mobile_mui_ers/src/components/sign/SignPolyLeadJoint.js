@@ -99,7 +99,7 @@ const getOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingReco
 }
 
 const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, currentRouting, userBadge, setOpenSuperUserBadgeConfirm, setListOfBadges
-  , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, setOpenLeadWarningDialog, setMultipleBadgeCondition, action, exclusionInspection) => {
+  , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, setOpenLeadWarningDialog, setMultipleBadgeCondition, action, exclusionInspection, signatures) => {
   const wsURL = `${MOBILE_ERS_BASE}/validateMultipleSigners/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;
   //validateMultipleSigners/{xref}/{sequence}/{processType}/{routingType}/{badge}
 
@@ -170,8 +170,40 @@ const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, cu
             }
             else {
               if (action === "S") {
-                setOpenLeadWarningDialog(true)
-                setOpenConfirmSign(true)
+                let leadTechSheet
+                let leadPosition
+
+                if(signatures){ // if we pass in signatures, go back to ROASSIGN routing to get tech sheet
+                  let goodSig
+              
+                  const goodSignsOnly = signatures.filter(sig => ((sig.signature.signType === "S" || sig.signature.signType === "P") && sig.signature.kicked !== "K"));
+              
+                  // We have to go back and get the procedure/tech sheet from the ROASSIGN routing step oqes
+                  for(goodSig of goodSignsOnly){
+                    console.log(goodSig)
+                    if(goodSig.signature.routingType === "ROASSIGN"){
+                      if(goodSig.oqes){
+                        let oqe
+                        for(oqe of goodSig.oqes){
+                          if(oqe.id.name === "PROCEDURE"){
+                            if(oqe.value && oqe.value.trim()){
+                              //const techSheetArray = oqe.value.split(" ");
+                              leadTechSheet = oqe.value;
+                            }
+                          }
+                          else if(oqe.id.name === "POSITION"){
+                            if(oqe.value && oqe.value.trim()){
+                              leadPosition = oqe.value;
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+
+                verifySingleBadgePQS(userBadge, leadTechSheet, polyLeadSign, leadPosition) 
+
               }
               else {
                 polyLeadSign.executeSignValidated();
@@ -230,9 +262,9 @@ const verifyBadgesPQS = (polyLeadSign, signOQEData) =>{
   })
 }
 
-const verifySingleBadgePQS = (badge, leadTechSheet, polyLeadSign) => {
-  // pass in blank for position since this is an inspection validation
-  pqsWebServiceCall(badge, leadTechSheet, "", polyLeadSign).then(() => {
+const verifySingleBadgePQS = (badge, leadTechSheet, polyLeadSign, leadPosition) => { //leadPosition at the end of the parameters since it is optional and will not be used on inspection validations
+ 
+  pqsWebServiceCall(badge, leadTechSheet, leadPosition, polyLeadSign).then(() => {
     if (polyLeadSign.warningMessages.current.length > 0 || polyLeadSign.errorMessages.current.length > 0) {
       polyLeadSign.setOpenOverride(true)
     }
@@ -310,7 +342,13 @@ const pqsWebServiceCall = (badge, leadTechSheet, leadPosition, polyLeadSign) =>{
         }
       }
       else if (response.data.status.status === "Failed"){
-        polyLeadSign.errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+        //polyLeadSign.errorMessages.current.push("Error validating badge " + badge + ": " + response.data.status.description);
+        if(response.data.status.description === "null: BADGE ID NOT ON DATABASE."){
+          polyLeadSign.errorMessages.current.push("Badge " + badge + " does not exist in PQS.");
+        }
+        else{
+          polyLeadSign.errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+        }
       }
     })
     .catch(e => {
@@ -520,7 +558,7 @@ export default class SignPolyLeadJoint {
 
     if (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI" || this.routingType === "BURN JS RTI") {
       validateMultipleSigns(this, this.xrefId, this.xrefSeq, this.processType, this.routingType, this.userBadge, this.setOpenSuperUserBadgeConfirm, this.setListOfBadges,
-        this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.setOpenLeadWarningDialog, this.setMultipleBadgeCondition, this.action, this.exclusionInspection)
+        this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.setOpenLeadWarningDialog, this.setMultipleBadgeCondition, this.action, this.exclusionInspection, this.cpjSignatures)
     }
     else if(this.routingType === "ROASSIGN" && this.action === "S"){
       verifyBadgesPQS(this, this.signOQEData)

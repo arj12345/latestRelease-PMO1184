@@ -3,6 +3,7 @@ import ExpansionPanel from "@material-ui/core/ExpansionPanel";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import Tooltip from "@material-ui/core/Tooltip";
 import CallSplitIcon from "@material-ui/icons/CallSplit";
+import AssignmentOutlinedIcon from '@material-ui/icons/AssignmentOutlined';
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowSignaturesTable from "./PrepAndShowSignaturesTable";
@@ -60,7 +61,7 @@ const Signatures = ({
             <ExpandMoreIcon />
           </Tooltip>
         }>
-          <CallSplitIcon style={{ marginRight: "10px" }} />
+          <AssignmentOutlinedIcon style={{ marginRight: "10px" }}/>
           <Typography variant="h6"> {title}</Typography><Typography variant="h6" style={{ fontSize: "1rem", color: "#7F8C8D", textAlign: "center", verticalAlign: 'center' }}>{titleRouting}</Typography>
         </ExpansionPanelSummary>
         <Tooltip title={checked ? "Show All" : "Hide Kicks"} placement="bottom">

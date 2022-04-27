@@ -333,7 +333,6 @@ export default class SignCPJJoint {
 
       if (finalIDAccessible[0].value.trim().length > 0) {
         const fidAccessI = parseInt(finalIDAccessible[0].value)
-
         //Convert value to a number and see if it is between 0 and 100 percent.  Error if not true
         if (fidAccessI >= 0 && fidAccessI <= 100) {
           console.log("Percent Entered for Final Accessbile Value is Valid.")
@@ -393,12 +392,12 @@ export default class SignCPJJoint {
 
 
   executeSignValidated() {
-    
+
     this.setOpenSignProgressIndicator(true)
     // alert(this.condition)  //Debug to see the condition that is being passed through
 
     let lastModified = ""
-    if(this.ebGatherAllData){
+    if (this.ebGatherAllData) {
       lastModified = this.ebGatherAllData.overallData[0].lastModified;
     }
 

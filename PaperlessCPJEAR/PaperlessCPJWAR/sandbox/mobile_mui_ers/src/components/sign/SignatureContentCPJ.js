@@ -629,7 +629,7 @@ export default function SignatureContentCPJ({
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          otherRequiresComment={setNDTProcedureOther}
+          selectionRequiresComment={setNDTProcedureOther}
           infoCPJDetails={infoCPJDetails}
         />
       );
@@ -644,7 +644,7 @@ export default function SignatureContentCPJ({
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          otherRequiresComment={setNDTProcedureOther}
+          selectionRequiresComment={setNDTProcedureOther}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {

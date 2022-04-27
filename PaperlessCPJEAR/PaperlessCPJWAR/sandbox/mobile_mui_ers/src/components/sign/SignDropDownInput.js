@@ -61,7 +61,7 @@ export default function SignDropDownInput({
   disableTextField,
   previousOQEValue,
   setCheckForKickReasonOther,
-  otherRequiresComment,
+  selectionRequiresComment,
   setHideSpecialOQECases,
   infoCPJDetails,
   parentOQEsValues,
@@ -170,25 +170,40 @@ export default function SignDropDownInput({
       setHideSpecialOQECases([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE])
     }
 
-    if (id === "NDT_PROCEDURE") {
+    /*if (id === "NDT_PROCEDURE") {
       if (selectedValueFromList === "OTHER") {
-        otherRequiresComment(true)
+        selectionRequiresComment(true)
       }
       else {
-        otherRequiresComment(false)
+        selectionRequiresComment(false)
       }
-    }
-    // debugger
+    }*/
+
+    /*else if (id === "INSP_OF_SHIM") {
+      if (selectedValueFromList === "YES") {
+        selectionRequiresComment(true)
+      }
+    }*/
+    debugger
     if (additionalRequirements) {
       const jsonAdditonalRequirements = JSON.parse(additionalRequirements)
-      // debugger
-      if (jsonAdditonalRequirements.otherRequiresComment && selectedValueFromList && selectedValueFromList.trim().toUpperCase() === "OTHER") {
-        otherRequiresComment(true)
+      let doesSelectionRequireComment = false
+      let requiredCommentSelectionString = ""
+      if (jsonAdditonalRequirements.selectionRequiresComment) {
+        doesSelectionRequireComment = jsonAdditonalRequirements.selectionRequiresComment
+        if (doesSelectionRequireComment && jsonAdditonalRequirements.requiredCommentSelectionString) {
+          requiredCommentSelectionString = jsonAdditonalRequirements.requiredCommentSelectionString
+        }
+      }
 
+      // debugger
+      let selectionCheck = false
+      if (doesSelectionRequireComment && selectedValueFromList && selectedValueFromList.trim() === requiredCommentSelectionString) {
+        selectionCheck = true
       }
-      else {
-        otherRequiresComment(false)
-      }
+
+      selectionRequiresComment(selectionCheck)
+
     }
 
 

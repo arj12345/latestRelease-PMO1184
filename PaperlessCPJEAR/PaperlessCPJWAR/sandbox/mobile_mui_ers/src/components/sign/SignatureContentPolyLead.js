@@ -209,7 +209,7 @@ export default function SignatureContentPolyLead({
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
-  const [otherRequiresComment, setOtherRequiresComment] = React.useState(false)
+  const [selectionRequiresComment, setselectionRequiresComment] = React.useState(false)
   const parentOQEsWithJSON = React.useRef(new Map());
   const [parentOQEsValues, setParentOQEsValues] = React.useState(new Map());
   const [defaultValues, setDefaultValues] = React.useState(new Map());
@@ -614,7 +614,7 @@ export default function SignatureContentPolyLead({
             oqeCollectionMembers.map((member, index) => {
               // console.log("Child OQE within Parent: " + member);
               const oqeTableRecord = cpjRequiredOQEs.filter(o => (o.oqe === member));
-        
+
               const hideSpecialLeadCase = getHideSpecialLeadCase(joint, oqeTableRecord[0], specialJointF4Scenario);
 
               if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
@@ -688,7 +688,7 @@ export default function SignatureContentPolyLead({
       label = "Comment"
     }
 
-    if (!otherRequiresComment) {
+    if (!selectionRequiresComment) {
       return (
         <TextField
           InputLabelProps={{
@@ -727,7 +727,7 @@ export default function SignatureContentPolyLead({
           inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
           margin="dense"
           id={"Comment"}
-          label={"Dropdown Input OTHER requires comment."}
+          label={"Dropdown Input Requires Comment."}
           defaultValue={""}
           fullWidth
           variant="outlined"
@@ -1276,7 +1276,7 @@ export default function SignatureContentPolyLead({
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          otherRequiresComment={setOtherRequiresComment}
+          selectionRequiresComment={setselectionRequiresComment}
           infoCPJDetails={infoCPJDetails}
           previousOQEValue={previousOQEValue}
           parentOQEsValues={parentOQEsValues}
@@ -1302,7 +1302,7 @@ export default function SignatureContentPolyLead({
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={false}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          otherRequiresComment={setOtherRequiresComment}
+          selectionRequiresComment={setselectionRequiresComment}
           previousOQEValue={previousOQEValue}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
@@ -1480,7 +1480,7 @@ export default function SignatureContentPolyLead({
             //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
             if (oqe.displayType === "BOOLEAN") {
 
-              value = document.querySelector(`input[name="${name}"]:checked`)&&document.querySelector(`input[name="${name}"]:checked`).value
+              value = document.querySelector(`input[name="${name}"]:checked`) && document.querySelector(`input[name="${name}"]:checked`).value
 
               console.log("***** Signing RadioButton " + name + " Value =" + value);
 
@@ -1672,7 +1672,7 @@ export default function SignatureContentPolyLead({
 
     //Create the collection joint/layer signature oqes records if neeeded
     createCollectionParentRecords(oqeCollections);
-    if (otherRequiresComment && comment.trim() === "") {
+    if (selectionRequiresComment && comment.trim() === "") {
       // 
       errorMessages.current.push("A comment is required for OTHER dropdown selection.")
       setSuperuserStop(true)
@@ -2104,7 +2104,7 @@ export default function SignatureContentPolyLead({
 
 
       {/* The below ordering of popups matter.  Only change around if required */}
-      {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} setManuallyEnteredBadgePQS={setManuallyEnteredBadgePQS}  signType={signatureType} signatures={signatures}  />) : null}
+      {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} setManuallyEnteredBadgePQS={setManuallyEnteredBadgePQS} signType={signatureType} signatures={signatures} />) : null}
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
       {openConfirmSign ? (<ConfirmSignPopUp
         processType={processType}

@@ -61,7 +61,7 @@ export default function SignDropDownInput({
   disableTextField,
   previousOQEValue,
   setCheckForKickReasonOther,
-  setNDTProcedureOther,
+  otherRequiresComment,
   setHideSpecialOQECases,
   infoCPJDetails,
   parentOQEsValues,
@@ -71,10 +71,11 @@ export default function SignDropDownInput({
   defaultValues,
   setDefaultValues,
   parentOQEsDefaults,
-  setParentOQEsDefaults
+  setParentOQEsDefaults,
+  additionalRequirements
 }) {
 
-  if(!defaultValues){
+  if (!defaultValues) {
     defaultValues = new Map()
   }
 
@@ -100,8 +101,8 @@ export default function SignDropDownInput({
   //   setFieldValue(defaultValue)
   // }
 
-  console.log(id)
-  console.log(fieldValue)
+  // console.log(id)
+  // console.log(fieldValue)
   //console.log(defaultValue)
 
   React.useEffect(() => {
@@ -111,7 +112,7 @@ export default function SignDropDownInput({
   }, []);
 
   React.useEffect(() => {
-    if(defaultValues.has(id)){
+    if (defaultValues.has(id)) {
       setFieldValue(defaultValues.get(id))
 
       const map = new Map(defaultValues)
@@ -129,13 +130,13 @@ export default function SignDropDownInput({
     const { value } = event.target;
     // console.log(` Selected Option is: ${value}`);
     setFieldValue(value);
-    
+
   };
 
   if (id === "LOCATION") {
     const ebLocation = checkForFitLocation(infoCPJDetails.leadTrade)
     if (ebLocation) {
-      
+
       modifiableDropDownList = modifiableDropDownList.replace(",NNS", "")
     }
 
@@ -147,12 +148,12 @@ export default function SignDropDownInput({
     //Set the actual value for this OQE
     setFieldValue(selectedValueFromList)
 
-    if(parentOQEsWithJSON){
-      if(parentOQEsWithJSON.current.size>0){
+    if (parentOQEsWithJSON) {
+      if (parentOQEsWithJSON.current.size > 0) {
         const keys = parentOQEsWithJSON.current.keys()
         let i
-        for(i of keys){
-          if(i === id){ //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
+        for (i of keys) {
+          if (i === id) { //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
             setParentOQEsValues(new Map(parentOQEsValues.set(id, selectedValueFromList)))
             setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, selectedValueFromList)))
           }
@@ -171,10 +172,22 @@ export default function SignDropDownInput({
 
     if (id === "NDT_PROCEDURE") {
       if (selectedValueFromList === "OTHER") {
-        setNDTProcedureOther(true)
+        otherRequiresComment(true)
       }
       else {
-        setNDTProcedureOther(false)
+        otherRequiresComment(false)
+      }
+    }
+    // debugger
+    if (additionalRequirements) {
+      const jsonAdditonalRequirements = JSON.parse(additionalRequirements)
+      // debugger
+      if (jsonAdditonalRequirements.otherRequiresComment && selectedValueFromList && selectedValueFromList.trim().toUpperCase() === "OTHER") {
+        otherRequiresComment(true)
+
+      }
+      else {
+        otherRequiresComment(false)
       }
     }
 

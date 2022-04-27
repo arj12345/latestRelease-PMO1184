@@ -21,7 +21,10 @@ export default function SignatureRadioButtons({
   defaultValues,
   setDefaultValues,
   parentOQEsDefaults,
-  setParentOQEsDefaults
+  setParentOQEsDefaults,
+  collectionCount,
+  originalID,
+  lastEventTriggered
 }) {
   
   if(!defaultValues){
@@ -74,6 +77,8 @@ export default function SignatureRadioButtons({
     const { name, value } = event.target;
     // alert(`Name ${name} Value: ${value}`);
 
+    lastEventTriggered.current = name && {"collectionCount" : collectionCount, "eventObject" : event.target};
+
     setRadioSelectionValue(value);
 
     if(parentOQEsWithJSON){
@@ -81,7 +86,7 @@ export default function SignatureRadioButtons({
         const keys = parentOQEsWithJSON.current.keys()
         let i
         for(i of keys){
-          if(i === id){ //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
+          if(i === id || i === originalID){ //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
             setParentOQEsValues(new Map(parentOQEsValues.set(id, value)))
             setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)))
           }

@@ -12,6 +12,8 @@ import CustomButton from "../customShared/CustomButton";
 import CutChitSignService from "./CutChitSignService";
 import { MOBILE_ERS_BASE, CREDS_LOCAL, POLY } from "../../Constants"
 import axios from "axios";
+import { RepeatOneSharp } from "@material-ui/icons";
+import notify, { ERROR, SUCCESS} from "../../components/alerts/notifier";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -48,7 +50,9 @@ const ReviewAndSubmitCutChit = ({
   nextJob,
   fullListOfRecords,
   processType,
-  stopLightStatus
+  stopLightStatus,
+  overallData,
+  bayDesignReqs
 }) => {
   const classes = useStyles();
 
@@ -174,23 +178,23 @@ const ReviewAndSubmitCutChit = ({
       allRecords.push(oneSignatureRecord(prevRecord[0].record));
     });
 
-    const payload = {
-      listOfSignatures: allRecords,
-      stopLightStatus: stopLightStatus
+    let exclusionInspection = false;
+
+    if (processType === "LEADP1") {
+      const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+      if (exclusionValue) {
+        exclusionInspection = true
+      }
     }
 
-    //console.log("LAST PREV IS " + lastPrev)
-    const wsURL = `${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`;
+    const payload = {
+      listOfSignatures: allRecords,
+      stopLightStatus: stopLightStatus,
+      exclusionInspection: exclusionInspection,
+      action: "CUT_CHIT"
+    }
 
-    axios
-      .post(wsURL, payload, CREDS_LOCAL)
-      .then(
-        response => {
-          setCutChitRouting(response.data.data)
-        })
-      .catch(error => {
-        console.log(error);
-      })
+    return axios.post(`${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`, payload, CREDS_LOCAL)
   };
 
   const oneSignatureRecord = (record) => {
@@ -215,10 +219,13 @@ const ReviewAndSubmitCutChit = ({
 
   }
 
-  const handleClickOpen = () => {
+
+  // const getCPJOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingRecords) => {
+
+  const handleClickOpen = async () => {
     setPreviewOn(true);
 
-    //let openRouting = "";
+    let failureMessage;
 
     if (numberOfPrevRecords === 0) {
       setCutChitRouting("NOT ISSUED");
@@ -228,23 +235,32 @@ const ReviewAndSubmitCutChit = ({
       console.log(prevRecords[prevRecords.length - 1])
       console.log(prevRecords[prevRecords.length - 1][0])
       //const lastPrev = prevRecords[prevRecords.length - 1][0].record
-      getNextRoutingFromPrev()
+      const response = await getNextRoutingFromPrev()
+      const resData = await response.data
+      // openRouting = await response.data.data
+
+       //Set the nextRouting data if correct
+      resData.success ? setCutChitRouting(resData.data) : (failureMessage = resData.message)
       
     }
-
+    
     //const openRouting = getFirstOpenRouting();
+    if(failureMessage){
+      notify(failureMessage, ERROR);
+    }
+    else{
+      
+      console.log("THIS IS THE ROUTING TO OPEN TO " + cutChitRouting)
+      
+      //Below element ids MUST match up with dropdown selection IDs in order to get user values.
+      setProcess(document.getElementById("CC_PROCESS_DD").value.toUpperCase());
+      setDeficiency(document.getElementById("CC_DEFICIENCY_DD").value.toUpperCase());
+      setChangeReason(document.getElementById("CC_CHANGEREASON_DD").value.toUpperCase());
+      
+      setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
 
-    console.log("THIS IS THE ROUTING TO OPEN TO " + cutChitRouting)
-
-    //setCutChitRouting(openRouting);
-
-    //Below element ids MUST match up with dropdown selection IDs in order to get user values.
-    setProcess(document.getElementById("CC_PROCESS_DD").value.toUpperCase());
-    setDeficiency(document.getElementById("CC_DEFICIENCY_DD").value.toUpperCase());
-    setChangeReason(document.getElementById("CC_CHANGEREASON_DD").value.toUpperCase());
-
-    setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
-  };
+    }
+  }
 
   const handleCloseReviewSubmitPage = () => {
     setOpen(false);
@@ -418,7 +434,8 @@ const ReviewAndSubmitCutChit = ({
       hull,
       isJointButtWeld,
       nextJob,
-      processType
+      processType,
+      overallData
     );
 
     cutChit.execute();

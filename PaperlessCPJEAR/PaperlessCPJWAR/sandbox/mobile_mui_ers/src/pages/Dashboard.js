@@ -17,6 +17,7 @@ import Signatures from "../components/routings/Signatures";
 import MechBCI from "../components/mechBCI/MechBCI";
 import Routings from "../components/routings/Routings";
 import RoutingsSummary from "../components/routings/RoutingsSummary";
+import RoutingsTimeLine from "../components/routings/RoutingsTimeLine";
 import SideNav from "../components/SideNav";
 import SignatureDrawer from "../components/sign/SignatureDrawer";
 import SignContentManager from "../components/sign/SignContentManager";
@@ -25,7 +26,8 @@ import PrintPDFReport from "../components/pdfReports/PrintPDFReport";
 import HistoryPreviousSequences from "../components/xrefHistory/HistoryPreviousSequences";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
-import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING } from "../Constants";
+import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING, TURN_ON_SIGN_DRAWER_STOPS } from "../Constants";
+import { INIT_ALLOWED_BAY_STATUS } from "../constants/PolyConstants";
 import { paperlessProcessType, poly, cpjP2, allLEADTypes, polyOrLead } from "../components/helpers/processTypeCheck";
 import notify, { ERROR } from "../components/alerts/notifier";
 import ThicknessSummary from "../components/thicknessSummary/ThicknessSummary";
@@ -95,17 +97,20 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
       const rx = new RelatedXREFs(propsData)
       listOfUnSats = rx.getRelatedXREFsUNSAT();
     }
-    
-    if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT) {
+
+    if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT && TURN_ON_SIGN_DRAWER_STOPS) {
       notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
     }
-    else if (poly(propsData.processType) && propsData.bayDesignReqs && !propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.includes("ERROR:")) {
+    else if (poly(propsData.processType) && propsData.bayDesignReqs && propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.polyInstallReq.bayStatus !== INIT_ALLOWED_BAY_STATUS && TURN_ON_SIGN_DRAWER_STOPS) {
+      notify(`Bay Status needs to be at ${INIT_ALLOWED_BAY_STATUS} to proceed`, ERROR)
+    }
+    else if (poly(propsData.processType) && propsData.bayDesignReqs && !propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.includes("ERROR:") && TURN_ON_SIGN_DRAWER_STOPS) {
       notify(propsData.bayDesignReqs, ERROR)
     }
-    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && propsData.relatedXREFS.includes("ERROR:")) {
+    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && propsData.relatedXREFS.includes("ERROR:") && TURN_ON_SIGN_DRAWER_STOPS) {
       notify(propsData.relatedXREFS, ERROR)
     }
-    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && listOfUnSats.length > 0) {  //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
+    else if ((poly(propsData.processType) || allLEADTypes(propsData.processType)) && listOfUnSats.length > 0 && TURN_ON_SIGN_DRAWER_STOPS) {  //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then do not allow sign drawer to appear. Notify user of error with a list of Unsat XREFs
       notify(`Prior shielding lines are not complete for bay: ${listOfUnSats}`, ERROR);
     }
     else {
@@ -168,20 +173,17 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
               style={{ marginRight: "40px" }}
             >
               <Grid container spacing={1}>
+
                 <Grid item xs={3}>
-                  <>
-                    {propsData.ebGatherAllData ? (
-                      <RoutingsSummary
-                        routingsSummary={propsData.ebGatherAllData.routingsSummary}
-                        processType={propsData.processType}
-                        stopLightStatus={propsData.stopLightStatus}
-                      />
-                    ) : null}
-                  </>
+                  <RoutingsSummary
+                    routingsSummary={propsData && propsData.ebGatherAllData && propsData.ebGatherAllData.routingsSummary}
+                    processType={propsData.processType}
+                    stopLightStatus={propsData.stopLightStatus}
+                    bayDesignReqs={propsData.bayDesignReqs}
+                  />
                 </Grid>
                 <Grid item xs={9}>
                   <>
-
                     {paperlessProcessType(propsData.processType) &&
                       <Signatures
                         xref={propsData.xref}
@@ -194,6 +196,13 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   </>
                 </Grid>
               </Grid>
+              <RoutingsTimeLine
+                routingsSummary={propsData && propsData.ebGatherAllData && propsData.ebGatherAllData.routingsSummary}
+                processType={propsData.processType}
+                currentRouting={propsData.currentRouting}
+                stopLightStatus={propsData.stopLightStatus}
+
+              />
               <div ref={infoRef}>
                 <InformationContentManager
                   processType={propsData.processType}
@@ -300,6 +309,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
               <SignFAB
                 openCloseSignDrawer={openCloseSignDrawer}
                 currentRouting={propsData.currentRouting}
+                ersStatus={propsData.extraDetails.openStatus}
                 cpjStatus={propsData.extraDetails.cpjStatus}
                 nextJob={propsData.nextJob}
               />
@@ -312,6 +322,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
         {
           !propsData.xrefLoading &&
           propsData.extraDetails &&
+          propsData.bayDesignReqs &&
           (paperlessProcessType(propsData.processType)) &&
           <AdminSpeedDial
             allJSONData={propsData}
@@ -335,6 +346,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             dxcNextJob={propsData.dxcNextJob}
             dxcCPJStatus={propsData.dxcCPJStatus}
             stopLightStatus={propsData.stopLightStatus}
+            bayDesignReqs={propsData.bayDesignReqs}
           />
         }
 

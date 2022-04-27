@@ -21,21 +21,39 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
+function returnTrimmedString(string) {
+  if (string !== undefined && string !== null && string !== "") {
+    return string.trim()
+  }
+  else {
+    return ""
+  }
+}
+
 export default function SignFAB({
   openCloseSignDrawer,
   currentRouting,
+  ersStatus,
   cpjStatus,
   nextJob
 }) {
   const classes = useStyles();
   // console.log("(SignFAB Component) current Routing=" + currentRouting);
+  // debugger
+  const ersStatusTrimmed = returnTrimmedString(ersStatus)
+  const cpjStatusTrimmed = returnTrimmedString(cpjStatus)
+  const nextJobTrimmed = returnTrimmedString(nextJob)
+
+
 
   if (
     currentRouting === INITIAL_CPJ_ROUTING ||
     currentRouting === FINAL_CPJ_ROUTING ||
-    cpjStatus.trim() === "SOLD" ||
-    cpjStatus.trim() === INITIAL_CPJ_ROUTING ||
-    (nextJob ? nextJob.trim() : nextJob) === JFP2
+    cpjStatusTrimmed === "SOLD" ||
+    ersStatusTrimmed === "SOLD" ||
+    cpjStatusTrimmed === INITIAL_CPJ_ROUTING ||
+    nextJobTrimmed === JFP2 ||
+    nextJobTrimmed === "COMPLM"
   ) {
     return null; // If current CPJ routing is initial or final completed then don't allow user to see Sign FAB.  If
   }

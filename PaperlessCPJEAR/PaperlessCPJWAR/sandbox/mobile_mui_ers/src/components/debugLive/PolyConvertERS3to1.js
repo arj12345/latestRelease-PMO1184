@@ -1,4 +1,4 @@
-import { Typography } from "@material-ui/core";
+import { Typography, FormControlLabel, RadioGroup, Radio } from "@material-ui/core";
 import Button from "@material-ui/core/Button";
 import Container from "@material-ui/core/Container";
 import Dialog from "@material-ui/core/Dialog";
@@ -14,20 +14,6 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
 
 const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
-const CONVERTFLAG = "CONVERT_FLAG";
-
-const convertXREFRoutings = async (xref, revertFlag) => {
-
-  const payload = {
-    xref: xref,
-    revert: revertFlag
-  };
-
-  const response = await axios.post(`${EBDT_BASE}/rest/shielding/poly/convert`, payload)
-
-  return response;
-
-};
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -50,10 +36,16 @@ const useStyles = makeStyles(theme => ({
 const PolyConvertERS3to1 = props => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
+  const [polyOrLeadRadioSelection, setPolyOrLeadRadioSelection] = React.useState("poly");
+  const [convertTrueFalseFlag, setConvertTrueFalseFlag] = React.useState("false");
+  // const [radioSelectionValue, setRadioSelectionValue] = React.useState("No");
 
-  const testInstructions1 = "- Test Conversion of Routings Service (DXC).  Input XREF and convert flag."
-  const testInstructions2 = "- If Convert Flag is set to True then 3 ERS routings will be generated."
-  const testInstructions3 = "- If Convert Flag is set to false then 1 ERS routing (MOBILE POLY) will be generated"
+  const testInstructions1 = "- Test Conversion of Routings Service (DXC)."
+  const testInstructions2 = "- e.g. /rest/shielding/poly/convert  OR  /rest/shielding/lead/convert"
+  const testInstructions3 = "- Type in XREF, select radio option for using poly or lead service"
+  const testInstructions4 = "- Select radio option for what conversion flag to use."
+  const testInstructions5 = "- false = convert to 1, true = convert to multiple ERS routings"
+
 
   const handleClickOpen = () => {
     setOpen(true);
@@ -63,21 +55,43 @@ const PolyConvertERS3to1 = props => {
     setOpen(false);
   };
 
+  const handlePolyOrLeadRadioSelect = event => {
+    setPolyOrLeadRadioSelection(event.target.value);
+  };
+
+  const handleConvertTrueFalseFlag = event => {
+    setConvertTrueFalseFlag(event.target.value);
+  };
+
   const handleClick = () => {
-
     const xrefInput = document.getElementById(USER_XREF_ENTRY_KEY).value.toUpperCase();
-    const convertFlagInput = document.getElementById(CONVERTFLAG).value;
 
-    convertXREFRoutings(xrefInput, convertFlagInput).then((res) => {
+    convertXREFRoutings(xrefInput).then((res) => {
       notify(res.data.status.description, SUCCESS);
     }).catch((error) => {
       notify(error.toString(), ERROR);
     })
   };
 
+  const convertXREFRoutings = async (xref) => {
+
+    console.log(`Convert ${polyOrLeadRadioSelection} ${xref} with convert flag set to ${convertTrueFalseFlag}`)
+
+    const convertFlag = convertTrueFalseFlag === "false" ? false : true;
+
+    const payload = {
+      xref: xref,
+      revert: convertFlag
+    };
+
+    const response = await axios.post(`${EBDT_BASE}/rest/shielding/${polyOrLeadRadioSelection}/convert`, payload)
+
+    return response;
+  };
+
   return (
     <>
-      <CustomButton text="Convert Routings 3 to 1 and revert back to 3 (DXC)" onClick={handleClickOpen} />
+      <CustomButton text="Convert ERS Routings (DXC)" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen
@@ -98,9 +112,11 @@ const PolyConvertERS3to1 = props => {
             <Grid container direction="column">
 
               <Grid item>
-              <Typography variant="h6"> {testInstructions1}</Typography>
-              <Typography variant="h6"> {testInstructions2}</Typography>
-              <Typography variant="h6"> {testInstructions3}</Typography>
+                <Typography variant="h6"> {testInstructions1}</Typography>
+                <Typography variant="h6"> {testInstructions2}</Typography>
+                <Typography variant="h6"> {testInstructions3}</Typography>
+                <Typography variant="h6"> {testInstructions4}</Typography>
+                <Typography variant="h6"> {testInstructions5}</Typography>
               </Grid>
               <Grid item>
                 <TextField
@@ -112,16 +128,46 @@ const PolyConvertERS3to1 = props => {
                   inputProps={{ maxLength: 200 }}
                 />
               </Grid>
-              <Grid item>
-                <TextField
-                  autoFocus
-                  variant="outlined"
-                  margin="dense"
-                  id={CONVERTFLAG}
-                  label="CONVERT"
-                  inputProps={{ maxLength: 200 }}
+
+              <RadioGroup
+                row
+                value={polyOrLeadRadioSelection}
+                onChange={handlePolyOrLeadRadioSelect}
+              >
+                <FormControlLabel
+                  value="poly"
+                  labelPlacement="start"
+                  control={<Radio color="primary" />}
+                  label="poly"
                 />
-              </Grid>
+                <FormControlLabel
+                  value="lead"
+                  labelPlacement="start"
+                  control={<Radio color="primary" />}
+                  label="lead"
+                />
+              </RadioGroup>
+
+              <RadioGroup
+                row
+                value={convertTrueFalseFlag}
+                onChange={handleConvertTrueFalseFlag}
+              >
+                <FormControlLabel
+                  value="false"
+                  labelPlacement="start"
+                  control={<Radio color="primary" />}
+                  label="Convert to 1 ERS Routing"
+                />
+                <FormControlLabel
+                  value="true"
+                  labelPlacement="start"
+                  control={<Radio color="primary" />}
+                  label="Convert to Multiple ERS Routings"
+                />
+              </RadioGroup>
+
+
               <Grid item>
                 <CustomButton text="Run Service" onClick={handleClick} />
               </Grid>

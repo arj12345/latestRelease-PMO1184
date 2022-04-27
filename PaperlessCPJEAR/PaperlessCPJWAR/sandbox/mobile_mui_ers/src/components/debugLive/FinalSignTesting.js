@@ -104,7 +104,7 @@ const FinalSignTesting = props => {
 
   return (
     <>
-      <CustomButton text="Final Sign Off Test" onClick={handleClickOpen} />
+      <CustomButton text="Final Sign Off" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen

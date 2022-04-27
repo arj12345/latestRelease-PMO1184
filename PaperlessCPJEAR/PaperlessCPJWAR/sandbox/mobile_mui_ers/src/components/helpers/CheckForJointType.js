@@ -89,12 +89,12 @@ export default function checkForJointType(json) {
                 jointType = "Other"
             }
         }
-        else if (json.Info.ic2.trim().startsWith("NSI-855") || json.Info.ic2.trim().startsWith("NSI855")) {
+        else if (json.Info.ic2.trim().startsWith("NSI-855") || json.Info.ic2.trim().startsWith("NSI855") || json.Info.ic2.trim().startsWith("NSI 855")) {
             //its a sheilding joint. which kind
-            if (jointType.startsWith("NSI-854") || jointType.startsWith("NSI854")) {
+            if (jointType.startsWith("NSI-854") || jointType.startsWith("NSI854") || jointType.startsWith("NSI 854")) {
                 jointType = POLY
             }
-            else if (jointType.startsWith("NSI-834") || jointType.startsWith("NSI834")) {
+            else if (jointType.startsWith("NSI-834") || jointType.startsWith("NSI834") || jointType.startsWith("NSI 834")) {
                 const secID = json.Info.secondaryId
                 let statusLevel = ""
                 if (secID) {

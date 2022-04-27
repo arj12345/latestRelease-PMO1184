@@ -1,5 +1,30 @@
 import axios from "axios";
-import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, INITIAL_CPJ_ROUTING, MOBILE_ERS_BASE, P2, POLY, POLY_PRE, P2_REFIT, LEADL3, L3_INITIAL } from "../../Constants";
+import {
+  CREDS_ERS,
+  CREDS_LOCAL,
+  EBDT_BASE,
+  INITIAL_CPJ_ROUTING,
+  MOBILE_ERS_BASE,
+  P2,
+  POLY,
+  POLY_PRE,
+  P2_REFIT,
+  LEADF1,
+  LEADP1,
+  LEADL3,
+  LEADC4,
+  LEADF4,
+  LEADB4,
+  LEADL6,
+  F1_INITIAL,
+  P1_INITIAL,
+  L3_INITIAL,
+  B4_INITIAL,
+  C4_INITIAL,
+  F4_INITIAL,
+  L6_INITIAL
+
+} from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
@@ -31,9 +56,12 @@ const showResultsERSFormatted = (messageTitle, response) => {
 };
 
 const displayErrors = error => {
-  console.log("Code: " + error.response.status);
-  console.log("Status: " + error.response.statusText);
-  console.log(error.response.data);
+  const code = error && error.response && error.response.status ? error.response.status : "?"
+  const status = error && error.response && error.response.statusText ? error.response.statusText : "?"
+  const data = error && error.response && error.response.data ? error.response.data : "?"
+  console.log("Code: " + code);
+  console.log("Status: " + status);
+  console.log(data);
 };
 
 const getOQEFormattedList = oqes => {
@@ -165,7 +193,8 @@ const initPrevAndKickRecordsPayload = (
   userDept,
   jointNumber,
   hull,
-  processType
+  processType,
+  lastModified
 ) => {
 
   const allRecords = [];
@@ -217,7 +246,8 @@ const initPrevAndKickRecordsPayload = (
     userDept: userDept,
     userId: userID,
     userBadge: userBadge,
-    processType: processType
+    processType: processType,
+    lastModified: lastModified
   };
 };
 
@@ -311,7 +341,8 @@ export default class CutChitSignService {
     hull,
     isJointButtWeld,
     nextJob,
-    processType
+    processType,
+    overallData
   ) {
     this.xref = xref;
     this.seq = seq;
@@ -341,6 +372,7 @@ export default class CutChitSignService {
     this.isJointButtWeld = isJointButtWeld;
     this.nextJob = nextJob;
     this.processType = processType
+    this.overallData = overallData
   }
 
   //Real Step 1 called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Service Step 1. 
@@ -363,6 +395,8 @@ export default class CutChitSignService {
     const deficiencyCode = this.deficiency.substring(0, 1).trim()
     const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
 
+    const lastModified = this.overallData[0].lastModified;
+
     const payloadCPJ = initPrevAndKickRecordsPayload(
       this.xref,
       this.seq,
@@ -378,7 +412,8 @@ export default class CutChitSignService {
       this.userDept,
       this.jointNumber,
       this.hull,
-      this.processType
+      this.processType,
+      lastModified
     );
 
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
@@ -410,8 +445,8 @@ export default class CutChitSignService {
         } else {
           notify("Cut Chit CPJ Service Failed | " + error.toString(), ERROR);
         }
-        this.handleClose();
-        this.handleSubmit(this.xref);
+        //this.handleClose();
+        //this.handleSubmit(this.xref);
         this.setLoadingAction(false);
       })
   }
@@ -444,7 +479,6 @@ export default class CutChitSignService {
       nextSequence < 10
         ? `0${nextSequence.toString()}`
         : nextSequence.toString();
-
     let notIssuedRouting = "";
 
     switch (this.processType) {
@@ -469,12 +503,15 @@ export default class CutChitSignService {
       case LEADF4:
         notIssuedRouting = F4_INITIAL;
         break;
+      case LEADB4:
+        notIssuedRouting = B4_INITIAL;
+        break
       case LEADL6:
         notIssuedRouting = L6_INITIAL;
         break;
     }
 
-    //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to REFIT else set it to routingFromCC.
+    //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to appropiate initial process type else set it to routingFromCC.
     const notIssuedOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? notIssuedRouting : routingFromCC;
 
     const urlAndPayload = getURLAndPayload(this.processType, xref, updatedSequence, convertRoutingNameToDesktop(routingFromCC, this.processType), convertRoutingNameToDesktop(notIssuedOrNewRouting, this.processType))
@@ -524,24 +561,14 @@ export default class CutChitSignService {
       response => {
         console.log(response);
         if (response.data.status.status === "Success") {
-          //Main ERS Cut Chit execution went through successfully now update the cpj status and nextJob in ERS
-          if (!allLEADTypes(this.processType)) {
-            this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
-          }
-          else {
-            console.log(response);
-            notify(response.data.status.description, SUCCESS, 100000);
-            this.handleClose();
-            this.handleSubmit(this.xref);
-            this.setLoadingAction(false);
-          }
+          //Main ERS Cut Chit execution went through successfully now update  nextJob in ERS
+          this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
 
           signSuccessResultsCPJFormatted("Step 3.  Execute Cut Chit Service ERS Side ", response);
 
         } else {
           notify("Error trying to Cut Chit DXC", SUCCESS);
           this.handleClose();
-          // this.handleSubmit(this.xref);
           this.setLoadingAction(false);
         }
       })

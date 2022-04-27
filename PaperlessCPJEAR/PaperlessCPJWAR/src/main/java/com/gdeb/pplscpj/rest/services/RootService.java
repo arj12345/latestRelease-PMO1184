@@ -40,7 +40,7 @@ public class RootService {
     public static final String INITIALIZE_JOINT = "/initializeJoint";
     public static final String EXECUTE_SIGN = "/executeSign";
     public static final String GET_NEXT_STATE = "/getNextState/{processType}/{routingType}/{action}/{condition}";
-    public static final String GET_CURRENT_LAYER = "/getCurrentLayer/{xref}/{sequence}/{processType}/{currentRouting}";
+	public static final String GET_CURRENT_LAYER = "/getCurrentLayer/{xref}/{sequence}/{processType}/{currentRouting}";
     public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
     public static final String ADMIN_UPDATE_EDITORIAL = "/adminUpdateEditorial";
     public static final String EXECUTE_CUTCHIT = "/cutChit";
@@ -49,6 +49,8 @@ public class RootService {
     public static final String GET_PREVIOUS_SEQUENCE_STATUS = "/getPreviousSeqStatus/{xref}/{sequence}";
     public static final String ADMIN_UPDATE_REWORK = "/adminUpdateRework";
     public static final String GET_KAFKA_CODE_FOR_EVENT = "/getKafkaCodeForEvent";
+    public static final String GET_ALL_KAFKA_CODES = "/getAllKafkaCodes";
+    public static final String GET_KAFKA_CONSUMER_DATA = "/getKafkaConsumerData/{environment}/{auth}";
     public static final String CHECK_FOR_SUPER_USER = "/checkForSuperUser/{processType}";
     public static final String GET_OVERALL_SEQ_DATA = "/getOverallSeqData/{xref}";
     public static final String DELETE_FOR_JFP2 = "/deleteForJFP2/{xref}/{sequence}/{processType}";
@@ -64,6 +66,7 @@ public class RootService {
     public static final String GET_NUMBER_OF_LEAD_LAYERS="/getNumberOfLeadLayers/{xref}/{sequence}";
 	public static final String GET_LEAD_THICKNESS="/getLeadThickness/{xref}/{sequence}/{processType}";
 	public static final String GET_POLY_FIRST_LAYER_TYPE="/getPolyFirstLayerType/{xref}/{sequence}";
+	public static final String IS_XREF_UP_TO_DATE="/isXrefUpToDate";
 
 
 
@@ -323,6 +326,20 @@ public class RootService {
 	}
 	
 	@GET
+	@Path(GET_ALL_KAFKA_CODES)
+	@Produces("application/json")
+	public Response getAllKafkaCodes(){
+		return resource.getAllKafkaCodes();
+	}
+	
+	@GET
+	@Path(GET_KAFKA_CONSUMER_DATA)
+	@Produces("application/json")
+	public Response getKafkaConsumerData(@PathParam("environment") String environment, @PathParam("auth") String auth){
+		return resource.getKafkaConsumerData(environment, auth);
+	}
+	
+	@GET
 	@Path(CHECK_FOR_SUPER_USER)
 	@Produces("application/json")
 	public Response checkForSuperUser(@PathParam("processType") String processType){
@@ -404,6 +421,13 @@ public class RootService {
 	public Response getPolyFirstLayerType(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		
 		return resource.getPolyFirstLayerType(xref, sequence);
+	}
+	@POST
+	@Path(IS_XREF_UP_TO_DATE)
+	@Produces("application/json")
+	public Response isXrefUpToDate(byte[] body){
+		
+		return resource.isXrefUpToDate(body);
 	}
 }
 

@@ -50,12 +50,13 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			List<SignatureWithOqesAndFillersJson> signsWithOQEsFillersList = Lists.newArrayList();
 			
 			Query query = em.createQuery(
-					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and a.kicked = null order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and b.id.processType = :arg3 and a.kicked = null order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
 	
 			
 			
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
+			query.setParameter("arg3", processType);
 	
 			List<RoutingSignature> resultList = query.getResultList();
 			
@@ -129,16 +130,18 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			}
 
 			Query query = em.createQuery(
-					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and a.kicked = null order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and b.id.processType = :arg3 and a.kicked = null order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
 
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
+			query.setParameter("arg3", processType);
 			
 			Query queryPrev = em.createQuery(
-					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and a.kicked = null and a.signType != 'K' order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and b.id.processType = :arg3 and a.kicked = null and a.signType != 'K' order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
 	
 			queryPrev.setParameter("arg1", xrefId);
 			queryPrev.setParameter("arg2", pastSeq);
+			queryPrev.setParameter("arg3", processType);
 	
 			List<RoutingSignature> resultList = query.getResultList();
 			List<RoutingSignature> prevSeqResultList = queryPrev.getResultList();
@@ -450,7 +453,6 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 	private List<RoutingSignature> filterDownToLastOfRoutingType(List<RoutingSignature> routingList){
 		List<RoutingSignature> filteredList = Lists.newArrayList();
 		
-		
 		RoutingSignature previousRouting = null;
 		for(int i = 0; i < routingList.size(); i++) {//RoutingSignatureJson routing : routingList) {
 			// do this for the first in the list
@@ -466,14 +468,22 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 				continue;
 			}
 			
-			
-			
-			
 			// If the current routing = the previous, then we have not yet gotten to the last in a routing type group
 			if(routing.getRoutingType().equals(previousRouting.getRoutingType()) //&& routing.getChangeNumber().equals(previousRouting.getChangeNumber()) 
 					&& subRoutesMatch(routing, previousRouting)) {
 				if(!routing.getRoutingType().equals("WELD INT OR FINAL")) {
-					previousRouting = routing;
+					if(routing.getRoutingType().equals("PIP TRADE RTI") || routing.getRoutingType().equals("BURN JS RTI") || routing.getRoutingType().equals("CAULK JS RTI")) { //special case for PIP TRADE RTI to check on change number since it is the only case (so far) that has multiple signs of the same routing name with no subroutes
+						if(routing.getChangeNumber().equals(previousRouting.getChangeNumber())){
+							previousRouting = routing;
+						}
+						else {
+							filteredList.add(previousRouting);
+							previousRouting = routing;
+						}
+					}
+					else {
+						previousRouting = routing;
+					}
 				}
 				else if(routing.getRoutingType().equals("WELD INT OR FINAL") && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) ) {
 					previousRouting = routing;

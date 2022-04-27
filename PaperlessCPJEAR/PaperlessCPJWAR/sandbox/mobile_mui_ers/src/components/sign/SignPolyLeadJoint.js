@@ -1,11 +1,17 @@
 import axios from "axios";
 import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE, POLY_FINAL_ERS_ROUTING, POLY_LAYER } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
-import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
+import { convertRouting2ERS, convertRoutingNameToDesktop, isN834InspectionRouting, isN811InspectionRouting } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
 import { allLEADTypes, poly } from "../helpers/processTypeCheck";
 import PolyFinalSignoff from "./finalSignOffERS/POLY/PolyFinalSignoff";
-import { allowFinalPOLYSignoff, signProgressionCheck, plyLayerKindTypeCheck } from "./polySignValidations/basicErrorChecks";
+import LeadFinalSignoff from "./finalSignOffERS/LEAD/LeadFinalSignoff";
+import { allowFinalPOLYSignoff, signProgressionCheck, plyLayerKindTypeCheck, leadL6SignProgressionCheck} from "./polySignValidations/basicErrorChecks";
+import {
+  validatePercentUnbound
+} from "./leadSignValidations/CollectionsLeadUtil";
+import Kafka from "../kafka/Kafka";
+
 
 
 const displaySuccessfulResults = response => {
@@ -92,57 +98,120 @@ const getOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingReco
   }
 }
 
-const validateMultipleSigns = (xref, xrefSequence, processType, currentRouting, userBadge, setOpenSuperUserBadgeConfirm, setListOfBadges
-  , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, executeSignValidated, setMultipleBadgeCondition, action) => {
+const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, currentRouting, userBadge, setOpenSuperUserBadgeConfirm, setListOfBadges
+  , warningMessages, errorMessages, setOpenOverride, setOpenConfirmSign, setOpenLeadWarningDialog, setMultipleBadgeCondition, action, exclusionInspection, signatures) => {
   const wsURL = `${MOBILE_ERS_BASE}/validateMultipleSigners/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;
   //validateMultipleSigners/{xref}/{sequence}/{processType}/{routingType}/{badge}
 
   axios
     .get(wsURL, CREDS_LOCAL)
     .then(response => {
-      console.log(response);
-      if (response.data.data) {
-        let multipleSignerCondition = response.data.data.condition
-        let multipleSignerRemainingSigns = response.data.data.remainingSignCount
-        let badges = response.data.data.badges
-        let signCondition = ""
-        console.log("BADGES " + badges)
 
-        if (multipleSignerCondition === "NO_BADGE_MATCHED") {
-          errorMessages.current.push("The badge of the user signing does not match up with any of the badges entered in the ROASSIGN step.")
-        }
-        else if (multipleSignerCondition === "NO_BADGE_MATCHED_SUPERUSER") {
-          setOpenSuperUserBadgeConfirm(true)
-          if (badges) {
-            setListOfBadges(badges)
-          }
-        }
-
-        // return Promise.resolve(multipleSignerCondition)
-        if (multipleSignerRemainingSigns == "1") {
-          setMultipleBadgeCondition("FINAL_SIGN")
-          signCondition = "FINAL_SIGN"
-        }
-        else if (multipleSignerRemainingSigns != "1") {
-          setMultipleBadgeCondition("INTERIM_SIGN")
-          signCondition = "INTERIM_SIGN"
-        }
-
-        if (multipleSignerCondition === "NO_BADGE_MATCHED" || multipleSignerCondition === "MATCH_FOUND") {
+      if(action === "K"){
+        console.log(response);
+        if (response.data.data) {
+          //let signCondition = ""
+          let numberOfValidSigns = response.data.data.currentValidSignCount
+          // When kicking, we need to check to see if there are already valid PIP TRADE RTI signs, or CAULK JS RTI signs.
+          // If there are valid signs, then we kick and stay within the current routing, if there are no remaining valid signs,
+          // that means we are on the first sign after ROASSIGN, and we should kick back to the ROASSIGN routing.
           if (warningMessages.current.length > 0 || errorMessages.current.length > 0) {
             setOpenOverride(true)
           }
-          else {
-            if (action === "S") {
-              setOpenConfirmSign(true)
+          else{
+            if(numberOfValidSigns === "0"){
+              if(processType === "LEADB4"){
+                polyLeadSign.executeSignValidated("KICK_TO_TFA");
+              }
+              else{
+                polyLeadSign.executeSignValidated("KICK_TO_ROASSIGN");
+              }
             }
-            else {
-              executeSignValidated(signCondition);
+            else{
+              polyLeadSign.executeSignValidated();
             }
           }
         }
+      }
+      else{
+      console.log(response);
+        if (response.data.data) {
+          let multipleSignerCondition = response.data.data.condition
+          let multipleSignerRemainingSigns = response.data.data.remainingSignCount
+          let badges = response.data.data.badges
+          console.log("BADGES " + badges)
 
+          if (multipleSignerCondition === "NO_BADGE_MATCHED") {
+            errorMessages.current.push("The badge of the user signing does not match up with any of the badges entered in the ROASSIGN step.")
+          }
+          else if (multipleSignerCondition === "NO_BADGE_MATCHED_SUPERUSER") {
+            setOpenSuperUserBadgeConfirm(true)
+            if (badges) {
+              setListOfBadges(badges)
+            }
+          }
 
+          // return Promise.resolve(multipleSignerCondition)
+          if (multipleSignerRemainingSigns == "1") {
+            if(exclusionInspection){
+              setMultipleBadgeCondition("FINAL_SIGN_PANEL")
+            }
+            else{
+              setMultipleBadgeCondition("FINAL_SIGN")
+            }
+          }
+          else if (multipleSignerRemainingSigns != "1") {
+              setMultipleBadgeCondition("INTERIM_SIGN")
+          }
+
+          if (multipleSignerCondition === "NO_BADGE_MATCHED" || multipleSignerCondition === "MATCH_FOUND") {
+            if (warningMessages.current.length > 0 || errorMessages.current.length > 0) {
+              setOpenOverride(true)
+            }
+            else {
+              if (action === "S") {
+                let leadTechSheet
+                let leadPosition
+
+                if(signatures){ // if we pass in signatures, go back to ROASSIGN routing to get tech sheet
+                  let goodSig
+              
+                  const goodSignsOnly = signatures.filter(sig => ((sig.signature.signType === "S" || sig.signature.signType === "P") && sig.signature.kicked !== "K"));
+              
+                  // We have to go back and get the procedure/tech sheet from the ROASSIGN routing step oqes
+                  for(goodSig of goodSignsOnly){
+                    console.log(goodSig)
+                    if(goodSig.signature.routingType === "ROASSIGN"){
+                      if(goodSig.oqes){
+                        let oqe
+                        for(oqe of goodSig.oqes){
+                          if(oqe.id.name === "PROCEDURE"){
+                            if(oqe.value && oqe.value.trim()){
+                              //const techSheetArray = oqe.value.split(" ");
+                              leadTechSheet = oqe.value;
+                            }
+                          }
+                          else if(oqe.id.name === "POSITION"){
+                            if(oqe.value && oqe.value.trim()){
+                              leadPosition = oqe.value;
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+
+                verifySingleBadgePQS(userBadge, leadTechSheet, polyLeadSign, leadPosition) 
+
+              }
+              else {
+                polyLeadSign.executeSignValidated();
+              }
+            }
+          }
+
+          }
       }
     })
     .catch(function (error) {
@@ -151,6 +220,213 @@ const validateMultipleSigns = (xref, xrefSequence, processType, currentRouting, 
 
 }
 
+const verifyBadgesPQS = (polyLeadSign, signOQEData) =>{
+  const listOfRoAssignBadges = [];
+  let leadTechSheet = "";
+  let leadPosition = "";  
+  
+  let oqe
+  for(oqe of signOQEData){
+    if(oqe.id.name === "BADGE_NUMBER1" || oqe.id.name === "BADGE_NUMBER2" || oqe.id.name === "BADGE_NUMBER3"){
+      if(oqe.value && oqe.value.trim()){
+        listOfRoAssignBadges.push(oqe.value)
+      }
+    } else  if(oqe.id.name === "POSITION"){
+      if(oqe.value && oqe.value.trim()){
+        leadPosition = oqe.value
+      }
+    } else  if(oqe.id.name === "PROCEDURE"){
+      if(oqe.value && oqe.value.trim()){
+        leadTechSheet = oqe.value
+      }
+    }
+  }
+
+  const arrayOfPromises = listOfRoAssignBadges.map(badge =>
+    pqsWebServiceCall(badge, leadTechSheet, leadPosition, polyLeadSign)
+  );
+
+  Promise.all(arrayOfPromises).then(() => {
+    if (polyLeadSign.warningMessages.current.length > 0 || polyLeadSign.errorMessages.current.length > 0) {
+      polyLeadSign.setOpenOverride(true)
+    }
+    else {
+      if (polyLeadSign.action === "S") {
+        polyLeadSign.setOpenLeadWarningDialog(true);
+        polyLeadSign.setOpenConfirmSign(true)
+      }
+      else {
+        polyLeadSign.executeSignValidated();
+      }
+    }
+  })
+}
+
+const verifySingleBadgePQS = (badge, leadTechSheet, polyLeadSign, leadPosition) => { //leadPosition at the end of the parameters since it is optional and will not be used on inspection validations
+ 
+  pqsWebServiceCall(badge, leadTechSheet, leadPosition, polyLeadSign).then(() => {
+    if (polyLeadSign.warningMessages.current.length > 0 || polyLeadSign.errorMessages.current.length > 0) {
+      polyLeadSign.setOpenOverride(true)
+    }
+    else {
+      if (polyLeadSign.action === "S") {
+        polyLeadSign.setOpenLeadWarningDialog(true);
+        polyLeadSign.setOpenConfirmSign(true)
+      }
+      else {
+        polyLeadSign.executeSignValidated();
+      }
+    }
+  })
+}
+
+const pqsWebServiceCall = (badge, leadTechSheet, leadPosition, polyLeadSign) =>{
+  let payloadPQS
+  let formattedTechSheet
+  let formattedPosition
+
+  // if a position is passed, in, this is an Installer PQS validation
+  if(leadPosition){
+    const techSheetArray = leadTechSheet.split(" ");
+
+    formattedTechSheet = techSheetArray[0];
+    formattedPosition = leadPosition.charAt(0);//formatPosition(leadPosition)
+
+    console.log("Formatted tech sheet is " + formattedTechSheet)
+    console.log("Formatted position is " + formattedPosition)
+
+    payloadPQS = {
+      badge: badge,
+      leadtrade: "000",
+      qualidlist: [
+        {
+          qualid: formattedTechSheet,
+          attribute: "D", //P = Process and D = Procedure
+          position: formattedPosition
+        }
+      ]
+    };
+  } // no position it is an Inspector PQS Validation
+  else{
+    formattedTechSheet = leadTechSheet
+
+    payloadPQS = {
+      badge: badge,
+      leadtrade: "000",
+      qualidlist: [
+        {
+          qualid: leadTechSheet,
+          attribute: "D", //P = Process and D = Procedure
+        }
+      ]
+    };
+  }
+
+  const url = EBDT_BASE + "/rest/cpj/validwa";
+
+  return axios
+    .post(url, payloadPQS)
+    .then(response => {
+      console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
+      console.log(response.data);
+      // Will have to take response here and determine if installer is qualified or not
+      // if not, add an errorMessage and super user stop
+      if(response.data.status.status === "Success"){
+        if(response.data.isqualifiedoutput.isqualifiedlist[0].isqualified == false){
+          if(leadPosition){
+            polyLeadSign.errorMessages.current.push("Badge " + badge + " is not qualified for procedure " + formattedTechSheet + " with position " + formattedPosition + " in PQS.")
+          }
+          else{
+            polyLeadSign.errorMessages.current.push("Badge " + badge + " is not qualified for procedure " + formattedTechSheet + " in PQS.")
+          }
+        }
+      }
+      else if (response.data.status.status === "Failed"){
+        //polyLeadSign.errorMessages.current.push("Error validating badge " + badge + ": " + response.data.status.description);
+        if(response.data.status.description === "null: BADGE ID NOT ON DATABASE."){
+          polyLeadSign.errorMessages.current.push("Badge " + badge + " does not exist in PQS.");
+        }
+        else{
+          polyLeadSign.errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+        }
+      }
+    })
+    .catch(e => {
+      polyLeadSign.errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+      console.log(e);
+    });
+}
+
+const pqsUpdateService = (badge, inspectorTechSheet, signatures) =>{
+  let formattedTechSheet = "";
+  let formattedPosition = "";
+  
+  if(signatures){ // if we pass in signatures, go back to ROASSIGN routing to get tech sheet
+    let goodSig
+
+    const goodSignsOnly = signatures.filter(sig => ((sig.signature.signType === "S" || sig.signature.signType === "P") && sig.signature.kicked !== "K"));
+
+    // We have to go back and get the procedure/tech sheet from the ROASSIGN routing step oqes
+    for(goodSig of goodSignsOnly){
+      console.log(goodSig)
+      if(goodSig.signature.routingType === "ROASSIGN"){
+        if(goodSig.oqes){
+          let oqe
+          for(oqe of goodSig.oqes){
+            if(oqe.id.name === "PROCEDURE"){
+              if(oqe.value && oqe.value.trim()){
+                const techSheetArray = oqe.value.split(" ");
+                formattedTechSheet = techSheetArray[0];
+              }
+            }
+            else if(oqe.id.name === "POSITION"){
+              if(oqe.value && oqe.value.trim()){
+                const leadPosition = oqe.value;
+                formattedPosition = leadPosition.charAt(0);
+              }
+            }
+          }
+        }
+      }
+    }
+  } // if we pass in tech sheet, just use that value
+  else if(inspectorTechSheet){
+    formattedTechSheet = inspectorTechSheet
+  }
+
+  let payloadPQS
+
+  if(formattedPosition){ // if we have a position, add it to the payload
+    payloadPQS = {
+      leadTrade: "000",
+      badge: badge,
+      qualId: formattedTechSheet,
+      position: formattedPosition,
+      type: "D"
+    };
+  }
+  else{
+    payloadPQS = {
+      leadTrade: "000",
+      badge: badge,
+      qualId: formattedTechSheet,
+      type: "D"
+    };
+  }
+
+  const url = EBDT_BASE + "/rest/shielding/lead/qual/date";
+
+  return axios
+    .post(url, payloadPQS)
+    .then(response => {
+      console.log("***** PQS Update Service call check ******")
+      console.log(response.data);
+    })
+    .catch(e => {
+      console.log(e);
+    });
+
+}
 
 export default class SignPolyLeadJoint {
   constructor(
@@ -197,6 +473,10 @@ export default class SignPolyLeadJoint {
     setListOfBadges,
     multipleBadgeCondition,
     setMultipleBadgeCondition,
+    setOpenLeadWarningDialog,
+    ebGatherAllData,
+    info,
+    exclusionInspection,
     correctiveSign
   ) {
     // console.log(signOQEData);
@@ -244,9 +524,14 @@ export default class SignPolyLeadJoint {
     this.openSuperUserBadgeConfirm = openSuperUserBadgeConfirm
     this.setOpenSuperUserBadgeConfirm = setOpenSuperUserBadgeConfirm
     this.setListOfBadges = setListOfBadges
-    this.multipleBadgeCondition = multipleBadgeCondition
+    this.multipleBadgeCondition = multipleBadgeCondition,
     this.setMultipleBadgeCondition = setMultipleBadgeCondition
+    this.setOpenLeadWarningDialog = setOpenLeadWarningDialog
     this.setOpenSignProgressIndicator = setOpenSignProgressIndicator
+    this.ebGatherAllData = ebGatherAllData
+    this.info = info
+    this.kafka = new Kafka(xrefId, xrefSeq, routingType, this.action, "Regular", processType, userInfo, ebGatherAllData, info);
+    this.exclusionInspection = exclusionInspection
     this.correctiveSign = correctiveSign
   }
 
@@ -257,6 +542,9 @@ export default class SignPolyLeadJoint {
       //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
       signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.cpjSignatures, this.errorMessages, this.warningMessages);
 
+      //On LEADL6 Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
+      leadL6SignProgressionCheck(this.processType, this.routingType, this.oqeCollections, this.errorMessages, this.warningMessages);
+
       //Final POLY Signoff check.  Make sure that exactly one ERS routing exists and it is the correct Operation name
       allowFinalPOLYSignoff(this.processType, this.routingType, this.action, this.ersRoutings, this.errorMessages, this.setSuperuserStop)
     }
@@ -265,11 +553,24 @@ export default class SignPolyLeadJoint {
       if (this.routingType === POLY_LAYER) {
         plyLayerKindTypeCheck(this.signOQEData, this.errorMessages)
       }
+
+      if (allLEADTypes(this.processType) && this.oqeCollections) {
+        validatePercentUnbound(this.oqeCollections, this.errorMessages)
+      }
     }
 
-    if (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI") {
-      validateMultipleSigns(this.xrefId, this.xrefSeq, this.processType, this.routingType, this.userBadge, this.setOpenSuperUserBadgeConfirm, this.setListOfBadges,
-        this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.executeSignValidated, this.setMultipleBadgeCondition, this.action)
+    if (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI" || this.routingType === "BURN JS RTI") {
+      validateMultipleSigns(this, this.xrefId, this.xrefSeq, this.processType, this.routingType, this.userBadge, this.setOpenSuperUserBadgeConfirm, this.setListOfBadges,
+        this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.setOpenLeadWarningDialog, this.setMultipleBadgeCondition, this.action, this.exclusionInspection, this.cpjSignatures)
+    }
+    else if(this.routingType === "ROASSIGN" && this.action === "S"){
+      verifyBadgesPQS(this, this.signOQEData)
+    }
+    else if(isN834InspectionRouting(this.routingType) && this.action === "S"){
+      verifySingleBadgePQS(this.userBadge, "N834", this);
+    }
+    else if(isN811InspectionRouting(this.routingType) && this.action === "S"){
+      verifySingleBadgePQS(this.userBadge, "N811", this);
     }
     else {
       if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
@@ -277,6 +578,7 @@ export default class SignPolyLeadJoint {
       }
       else {
         if (this.action === "S") {
+          this.setOpenLeadWarningDialog(true);
           this.setOpenConfirmSign(true)
         }
         else {
@@ -290,12 +592,12 @@ export default class SignPolyLeadJoint {
 
   }
 
-  executeSignValidated(signCondition) {
+  executeSignValidated(signCondition, manuallyEnteredBadgePQS) {
 
     this.setOpenSignProgressIndicator(true)
     
     if (signCondition) {
-      console.log("CONDITION " + signCondition)//this.multipleBadgeCondition)
+      console.log("CONDITION " + signCondition)
     }
     else {
       console.log("CONDITION " + this.multipleBadgeCondition)
@@ -308,6 +610,11 @@ export default class SignPolyLeadJoint {
     }
     else if (this.multipleBadgeCondition) {
       updatedCondition = this.multipleBadgeCondition
+    }
+
+    let lastModified = ""
+    if(this.ebGatherAllData){
+      lastModified = this.ebGatherAllData.overallData[0].lastModified;
     }
 
     const payload = {
@@ -338,8 +645,11 @@ export default class SignPolyLeadJoint {
       workOrder: this.workOrder,
       deptNumber: this.deptNumber,
       stopLightStatus: this.stopLightStatus,
-      correctiveSign: this.correctiveSign
+      correctiveSign: this.correctiveSign,
+      exclusionInspection: this.exclusionInspection,
+      lastModified: lastModified
     };
+
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
 
     axios
@@ -354,9 +664,17 @@ export default class SignPolyLeadJoint {
               currentRouting = response;
 
               if (currentRouting === "COMPLETE") { //POLY NQCE successful sign will go to COMPLETE, branch off to handle differently since it is final
-                const finalSignOff = new PolyFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile POLY Final Signoff", false, currentRouting);
+                debugger
+                let finalSignOff;
 
-                finalSignOff.sign().then((response) => {
+                if(allLEADTypes(this.processType)){
+                  finalSignOff = new LeadFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile LEAD Final Signoff", false, currentRouting);
+                }
+                else if(poly(this.processType)){
+                  finalSignOff = new PolyFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile POLY Final Signoff", false, currentRouting);
+                }
+                
+                 finalSignOff&&finalSignOff.sign().then((response) => {
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
                   this.setOpenSignProgressIndicator(false)
@@ -393,10 +711,16 @@ export default class SignPolyLeadJoint {
                   notify("Success", SUCCESS, 100000);
                 }
                 else if (allLEADTypes(this.processType)) {
-                  this.openCloseSignDrawer();
-                  this.handleSubmit(this.xrefId);
-                  this.setOpenSignProgressIndicator(false)
-                  notify(`${this.processType}/${currentRouting} signed successfully.  Skip set NexJob DXC call for now.`, SUCCESS, 100000);
+                  // this.openCloseSignDrawer();
+                  // this.handleSubmit(this.xrefId);
+                  // notify(`${this.processType}/${currentRouting} signed successfully.  Skip set NexJob DXC call for now.`, SUCCESS, 100000);
+
+                  this.statusNextJob_DXCS(
+                    this.xrefId,
+                    this.xrefSeq,
+                    cpjStatus,
+                    nextJob
+                  );
                 }
                 else if (poly(this.processType)) {
                   this.statusNextJob_DXCS(
@@ -409,6 +733,30 @@ export default class SignPolyLeadJoint {
                 }
               }
             })
+
+            if(this.action === "S"){ // Do not need to do PQS write backs on kicks or partials
+              //PQS Write Back
+              if (this.routingType === "PIP TRADE RTI" || this.routingType === "CAULK JS RTI" || this.routingType === "BURN JS RTI") {
+                console.log("Manually entered badge PQS is " + this.manuallyEnteredBadgePQS)
+                if(manuallyEnteredBadgePQS){// for the write back to PQS, we want to use the badge the super user has entered, rather than the super users badge
+                  pqsUpdateService(manuallyEnteredBadgePQS, "", this.cpjSignatures) //pass in blank for tech sheet since we will get this from ROASSIGN routing
+                }
+                else{
+                  pqsUpdateService(this.userBadge, "", this.cpjSignatures) //pass in blank for tech sheet since we will get this from ROASSIGN routing
+                }
+              }
+              else if(isN834InspectionRouting(this.routingType)){
+                pqsUpdateService(this.userBadge, "N834", null) //dont pass in anything for the signatures parameter since we already have tech sheet
+              }
+              else if(isN811InspectionRouting(this.routingType)){
+                pqsUpdateService(this.userBadge, "N811", null) //dont pass in anything for the signatures parameter since we already have tech sheet
+              }
+            }
+
+            //Successful S, Z, K sign.  Async call to post to Kafka site and console log and relevant data.
+            //Independent call and currently no need to log to our DBs or notify user of errors.  
+            //Will run silently in the background and verify/debug using console log response data or go to Kafka consumer site.
+            this.kafka.postSignEvent();
           }
         },
         error => {

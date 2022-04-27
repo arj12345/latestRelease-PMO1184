@@ -35,6 +35,7 @@ import { Link } from "react-router-dom";
 import HelpERS from "./HelpERS";
 import Tooltip from "@material-ui/core/Tooltip";
 import { P2, POLY } from "../Constants"
+import { allLEADTypes } from "../components/helpers/processTypeCheck"
 
 
 const drawerWidth = 474;
@@ -387,7 +388,7 @@ export default function SideNav(props) {
         );
       }
     }
-    else if (processType === POLY) {
+    else if (processType === POLY || allLEADTypes(processType)) {
       if (index === 0) {
         return (
           <Tooltip title="Info" placement="right">
@@ -490,7 +491,7 @@ export default function SideNav(props) {
         );
       }
     }
-    else if (processType === POLY) {
+    else if (processType === POLY || allLEADTypes(processType)) {
       if (index === 0) {
         return (
           <ListItem button key={text} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
@@ -582,6 +583,17 @@ export default function SideNav(props) {
             </List>
           );
         }
+        else if (allLEADTypes(processType)) {
+          return (
+            <List>
+              {['Important Info', 'Routings', 'Comments'].map((text, index) => (
+                <div>
+                  {listButtonsOpen(text, index)}
+                </div>
+              ))}
+            </List>
+          );
+        }
 
       }
     }
@@ -613,6 +625,17 @@ export default function SideNav(props) {
           return (
             <List>
               {['Important Info', 'Routings', 'Comments', 'Thickness Summary'].map((text, index) => (
+                <ListItem button key={text} button={false}>
+                  {listButtonsClosed(index)}
+                </ListItem>
+              ))}
+            </List>
+          );
+        }
+        else if (allLEADTypes(processType)) {
+          return (
+            <List>
+              {['Important Info', 'Routings', 'Comments'].map((text, index) => (
                 <ListItem button key={text} button={false}>
                   {listButtonsClosed(index)}
                 </ListItem>

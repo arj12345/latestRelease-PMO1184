@@ -629,7 +629,7 @@ export default function SignatureContentCPJ({
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          setNDTProcedureOther={setNDTProcedureOther}
+          otherRequiresComment={setNDTProcedureOther}
           infoCPJDetails={infoCPJDetails}
         />
       );
@@ -644,7 +644,7 @@ export default function SignatureContentCPJ({
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          setNDTProcedureOther={setNDTProcedureOther}
+          otherRequiresComment={setNDTProcedureOther}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -1089,6 +1089,8 @@ export default function SignatureContentCPJ({
       workOrder,
       [], //oqeCollections
       setOpenSignProgressIndicator,
+      ebGatherAllData,
+      infoCPJDetails,
       false //passing in false for corrective sign
     );
 
@@ -1855,6 +1857,8 @@ const executeKickSign = condition => {
     workOrder,
     [], //oqeCollections
     setOpenSignProgressIndicator,
+    ebGatherAllData,
+    infoCPJDetails,
     false //passing in false for corrective sign
   );
 

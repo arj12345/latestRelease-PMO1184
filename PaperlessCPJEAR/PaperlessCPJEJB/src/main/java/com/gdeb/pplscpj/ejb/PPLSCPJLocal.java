@@ -66,6 +66,10 @@ public interface PPLSCPJLocal {
 	
 	Response getKafkaCodeForEvent(byte[] body);
 	
+	Response getAllKafkaCodes();
+	
+	Response getKafkaConsumerData(String environment, String auth);
+	
 	Response checkForSuperUser(String processType);
 
 	Response getOverallSeqDataForXref(String xref);
@@ -95,4 +99,6 @@ public interface PPLSCPJLocal {
 	Response getLeadThickness(String xref, String sequence, String processType);
 	
 	Response getPolyFirstLayerType(String xref, String sequence);
+	
+	Response isXrefUpToDate(byte[] body);
 }

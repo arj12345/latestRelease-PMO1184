@@ -8,7 +8,7 @@ import React from "react";
 import GenerateP2PDF from "./GenerateP2PDF";
 import GeneratePolyPDF from "./GeneratePolyPDF"
 import GenerateLeadPDF from "./GenerateLeadPDF"
-import { P2, POLY, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6} from '../../Constants';
+import { P2, POLY, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4 } from '../../Constants';
 
 
 export default function ConfirmOpenPDF(
@@ -32,7 +32,7 @@ export default function ConfirmOpenPDF(
     const handleYes = () => {
 
         handleClose()
-
+        debugger
         if (allJSONData) {
             switch (allJSONData.processType) {
                 case P2:
@@ -82,26 +82,33 @@ export default function ConfirmOpenPDF(
                         allStopLightStatus
                     )
                     break
-                    case (LEADF1 || LEADP1 || LEADL3 || LEADC4 || LEADF4 || LEADL6):
-                        GenerateLeadPDF(
-                            allJSONData.userInfo,
-                            allJSONData.ersInfo,
-                            allJSONData.ersWeldProcedures,
-                            allJSONData.comments,
-                            allJSONData.cpjSignatures,
-                            allJSONData.ebGatherAllData,
-                            allJSONData.drawing,
-                            allJSONData.hull,
-                            allJSONData.jointNum,
-                            allJSONData.rev,
-                            allJSONData.sequence,
-                            allJSONData.xref,
-                            allJSONData.nextJob,
-                            allJSONData.extraDetails,
-                            allCPJSignatures,
-                            allCPJRoutingsSummary,
-                            allSeqERSInfo
-                        );
+                case (LEADF1):
+                case (LEADP1):
+                case (LEADL3):
+                case (LEADC4):
+                case (LEADF4):
+                case (LEADB4):
+                case (LEADL6):
+                    GenerateLeadPDF(
+                        allJSONData.userInfo,
+                        allJSONData.ersInfo,
+                        allJSONData.ersWeldProcedures,
+                        allJSONData.comments,
+                        allJSONData.cpjSignatures,
+                        allJSONData.ebGatherAllData,
+                        allJSONData.drawing,
+                        allJSONData.hull,
+                        allJSONData.jointNum,
+                        allJSONData.rev,
+                        allJSONData.sequence,
+                        allJSONData.xref,
+                        allJSONData.nextJob,
+                        allJSONData.extraDetails,
+                        allCPJSignatures,
+                        allCPJRoutingsSummary,
+                        allSeqERSInfo,
+                        allSeqBayData
+                    );
                     break
                 default:
 

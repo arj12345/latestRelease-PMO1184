@@ -55,7 +55,9 @@ const CutChitUI = ({
   jointNumber,
   hull,
   isJointButtWeld,
-  stopLightStatus
+  stopLightStatus,
+  overallData,
+  bayDesignReqs
 }) => {
 
   const classes = useStyles();
@@ -369,6 +371,8 @@ const CutChitUI = ({
                   fullListOfRecords={fullListOfRecords}
                   processType={processType}
                   stopLightStatus={stopLightStatus}
+                  overallData={overallData}
+                  bayDesignReqs={bayDesignReqs}
                 />
                 <Button
                   onClick={handleClose}
@@ -386,7 +390,7 @@ const CutChitUI = ({
                 <Grid item xs={3}>
                   <>
                     {routingsSummary ? (
-                      <RoutingsSummary routingsSummary={routingsSummary} />
+                      <RoutingsSummary routingsSummary={routingsSummary} processType={processType} bayDesignReqs={bayDesignReqs} />
                     ) : null}
                   </>
                 </Grid>

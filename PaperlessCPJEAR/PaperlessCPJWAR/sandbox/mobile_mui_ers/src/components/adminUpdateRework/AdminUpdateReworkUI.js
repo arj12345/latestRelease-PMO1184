@@ -72,7 +72,9 @@ const AdminUpdateReworkUI = ({
   hull,
   dxcNextJob,
   dxcCPJStatus,
-  stopLightStatus
+  stopLightStatus,
+  overallData,
+  bayDesignReqs
 }) => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
@@ -460,6 +462,8 @@ const AdminUpdateReworkUI = ({
                   dxcCPJStatus={dxcCPJStatus}
                   processType={processType}
                   stopLightStatus={stopLightStatus}
+                  overallData={overallData}
+                  bayDesignReqs={bayDesignReqs}
                 />
                 <Button
                   onClick={handleClose}
@@ -482,7 +486,7 @@ const AdminUpdateReworkUI = ({
                 <Grid item xs={3}>
                   <>
                     {routingsSummary ? (
-                      <RoutingsSummary routingsSummary={routingsSummary} />
+                      <RoutingsSummary routingsSummary={routingsSummary} processType={processType} bayDesignReqs={bayDesignReqs} />
                     ) : null}
                   </>
                 </Grid>

@@ -18,9 +18,10 @@ public class CutChitRequestJson {
 	private String userId;
 	private String userBadge;
 	private String processType;
+	private String lastModified;
 	
 	
-	public CutChitRequestJson(String xrefId, String xrefSeq, String cutChitRouting, List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge, String processType) {
+	public CutChitRequestJson(String xrefId, String xrefSeq, String cutChitRouting, List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge, String processType, String lastModified) {
 		this.xrefId = xrefId;
 		this.xrefSeq = xrefSeq;
 		this.cutChitRouting = cutChitRouting;
@@ -33,6 +34,7 @@ public class CutChitRequestJson {
 		this.userId = userId;
 		this.userBadge = userBadge;
 		this.processType = processType;
+		this.lastModified = lastModified;
 	}
 
 	public List<SignWithOqesRequestJson> getSignaturesWithOqesAndFillers() {
@@ -155,6 +157,14 @@ public class CutChitRequestJson {
 
 	public void setProcessType(String processType) {
 		this.processType = processType;
+	}
+
+	public String getLastModified() {
+		return lastModified;
+	}
+
+	public void setLastModified(String lastModified) {
+		this.lastModified = lastModified;
 	}
 
 

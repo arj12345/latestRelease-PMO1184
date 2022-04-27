@@ -11,6 +11,8 @@ import javax.persistence.Query;
 import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
+import com.gdeb.pplscpj.backend.json.InitializeJointRequestJson;
+import com.gdeb.pplscpj.backend.json.OverallDataJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
@@ -19,6 +21,8 @@ import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 import com.gdeb.pplscpj.db.model.StateTransition;
+import com.gdeb.pplscpj.util.OutOfSyncException;
+import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
 import com.google.gson.JsonElement;
 
@@ -30,6 +34,7 @@ public class InitializeJointTransaction extends Transaction {
 	private String sequence;
 	private String hull;
 	private String processType;
+	private Timestamp lastModified;
 
 	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A where a.id.processType = :arg1";
 	private final String STATE_TRANSITION_QUERY = "SELECT A FROM StateTransition A WHERE a.id.currentRoutingType = 'INITIAL'";
@@ -67,12 +72,31 @@ public class InitializeJointTransaction extends Transaction {
 			json = gson.fromJson(new String(body), JsonElement.class);
 
 			// Covert JSON object to JPA for Overall Data Record
-			OverallData odRecord = Chason.convert(em, OverallData.class, json);
+			InitializeJointRequestJson request = Chason.convert(em, InitializeJointRequestJson.class, json);
+			OverallData odRecord = request.getOverallData();
 
 			this.xref = odRecord.getXrefId();
 			this.sequence = odRecord.getCurrentXrefSeq();
 			this.processType = odRecord.getProcessType();
 			this.hull = odRecord.getHull();
+			this.lastModified = odRecord.getLastModified();
+			
+			System.out.println("XREF IS " + this.xref);
+			System.out.println("SEQ IS " + this.sequence);
+			System.out.println("PROC IS " + this.processType);
+			
+			
+			String lastModifiedString = request.getLastModified();
+			
+			System.out.println("OVERALL DATA LAST MODIFIED STRING" + lastModifiedString);
+			
+			boolean isXrefUpToDate = PaperlessUtils.isXrefUpToDate(em, this.xref, lastModifiedString);
+			
+			if(!isXrefUpToDate) {
+				throw new OutOfSyncException(
+						"This xref is not in sync with the database, please refresh your page");
+			}
+
 			
 			boolean isSuperUser = checkForSuperUser(this.processType);
 			

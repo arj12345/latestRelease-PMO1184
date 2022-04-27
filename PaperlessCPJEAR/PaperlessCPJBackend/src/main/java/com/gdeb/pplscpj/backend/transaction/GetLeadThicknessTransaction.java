@@ -47,6 +47,8 @@ public class GetLeadThicknessTransaction extends Transaction {
             query.setParameter("arg1", xref);
             query.setParameter("arg2", currentSequence);
             
+            boolean performQuery = true;
+            
             switch(processType) {
             case "LEADF1" :
             	query.setParameter("arg3", "SHEET FAB VT INSP");
@@ -63,38 +65,43 @@ public class GetLeadThicknessTransaction extends Transaction {
             case "LEADF4":
             	query.setParameter("arg3", "CAULK J/S VT INSP");
             	break;
+            default:
+            	performQuery = false;
             
             }
 
             float leadTotalThickness = 0.0f;
 
-            List<RoutingSignature> resultList = query.getResultList();
-            List<List<SignatureOqe>> allSignatureOQes = new ArrayList<>();
+            if(performQuery) {
+            	List<RoutingSignature> resultList = query.getResultList();
+                List<List<SignatureOqe>> allSignatureOQes = new ArrayList<>();
 
-            for (RoutingSignature rs : resultList) {
-                long signatureId = rs.getId();
+                for (RoutingSignature rs : resultList) {
+                    long signatureId = rs.getId();
 
-                Query signatureOQEQuery = em
-                        .createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
-                signatureOQEQuery.setParameter("arg1", signatureId);
-                List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
-                for(SignatureOqe signatureOQE : signatureOQEs) {
-    				if(signatureOQE.getId().getName().contains("THICKNESS")) {
-    					leadTotalThickness = Float.parseFloat(signatureOQE.getValue());
-    				}
-    			}
-                
-                /*Query signatureOQESQuery = em
-    					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
-    			signatureOQESQuery.setParameter("arg1", signatureId);
-    			List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList(); 
-    			for(SignatureOQES signatureOQE : signatureOQES) {
-    				if(signatureOQE.getName().contains("THICKNESS")) {
-    					leadTotalThickness+=Float.parseFloat(signatureOQE.getValue());
-    				}
-    			}*/
-    			
+                    Query signatureOQEQuery = em
+                            .createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
+                    signatureOQEQuery.setParameter("arg1", signatureId);
+                    List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
+                    for(SignatureOqe signatureOQE : signatureOQEs) {
+        				if(signatureOQE.getId().getName().contains("THICKNESS")) {
+        					leadTotalThickness = Float.parseFloat(signatureOQE.getValue());
+        				}
+        			}
+                    
+                    /*Query signatureOQESQuery = em
+        					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
+        			signatureOQESQuery.setParameter("arg1", signatureId);
+        			List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList(); 
+        			for(SignatureOQES signatureOQE : signatureOQES) {
+        				if(signatureOQE.getName().contains("THICKNESS")) {
+        					leadTotalThickness+=Float.parseFloat(signatureOQE.getValue());
+        				}
+        			}*/
+        			
+                }
             }
+            
 
             //PolySummaryThicknessDataJson polySummaryThicknessDataJson = new PolySummaryThicknessDataJson(allSignatureOQes);
             //allPolySummaryThicknessData.add(polySummaryThicknessDataJson);

@@ -21,7 +21,12 @@ import {
   BUTT_WELD,
   CREDS_ERS,
   CREDS_LOCAL,
-  SERVERDOMAIN
+  SERVERDOMAIN,
+  LEADF1,
+  LEADP1,
+  LEADL3,
+  LEADC4,
+  LEADF4
 } from "./Constants";
 import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
@@ -244,16 +249,15 @@ class App extends React.Component {
         //Get CPJ Signatures and set it in state
         this.getSignatures();
 
-        //Get POLY Stop light status if available.
-        if (this.state.processType && poly(this.state.processType)) {
+        if (this.state.processType && poly(this.state.processType)) {  //Poly only service calls
           this.getStopLightStatus();
+          this.getRelatedXREFS(this.state.xref)
           this.getThicknessSummaryData()
           this.getPolyBayDesignRequirements(this.state.xref)
         }
-        if (this.state.processType && (allLEADTypes(this.state.processType) || poly(this.state.processType))) {
+        if (this.state.processType && (allLEADTypes(this.state.processType))) {  //Lead only service calls
           this.getRelatedXREFS(this.state.xref)
-        }
-        if (this.state.processType && allLEADTypes(this.state.processType)) {
+          this.getLeadBayDesignRequirements(this.state.xref)
           this.getLeadThickness()
         }
 
@@ -544,7 +548,26 @@ class App extends React.Component {
     axios
       .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/requirements`, CREDS_ERS)
       .then(response => {
-        if (response.data.status.status === "Failed") {  //In case service returns 200 but no data due to any failures
+        if ((!response.data.polyInstallReq && response.request.status !== 200) || response.data.polyInstallReq === null ) {  
+          this.setState({ bayDesignReqs: "ERROR: Bay design data does not exist or access failed." })
+        }
+        else {
+          this.setState({ bayDesignReqs: response.data })
+        }
+      })
+      .catch(error => {
+        console.log(error);
+      });
+  }
+
+  getLeadBayDesignRequirements(xref) {
+
+    this.setState({ bayDesignReqs: null });
+
+    axios
+      .get(`${EBDT_BASE}/rest/shielding/lead/${xref}/requirements`, CREDS_ERS)
+      .then(response => {
+        if ((!response.data.leadInstallReq && response.request.status !== 200) || response.data.leadInstallReq === null ) {  
           this.setState({ bayDesignReqs: "ERROR: Bay design data does not exist or access failed." })
         }
         else {

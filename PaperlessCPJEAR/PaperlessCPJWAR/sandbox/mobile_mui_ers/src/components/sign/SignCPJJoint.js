@@ -3,6 +3,7 @@ import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, C
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
+import Kafka from "../kafka/Kafka";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -212,6 +213,8 @@ export default class SignCPJJoint {
     workOrder,
     oqeCollections,
     setOpenSignProgressIndicator,
+    ebGatherAllData,
+    info,
     correctiveSign
   ) {
     // console.log(cpjSignOQEData);
@@ -255,6 +258,9 @@ export default class SignCPJJoint {
     this.leadTrade = leadTrade
     this.workOrder = workOrder
     this.setOpenSignProgressIndicator = setOpenSignProgressIndicator
+    this.ebGatherAllData = ebGatherAllData
+    this.info = info
+    this.kafka = new Kafka(xrefId, xrefSeq, routingType, this.action, "Regular", processType, userInfo, ebGatherAllData, info);
     this.correctiveSign = correctiveSign
   }
 
@@ -391,6 +397,11 @@ export default class SignCPJJoint {
     this.setOpenSignProgressIndicator(true)
     // alert(this.condition)  //Debug to see the condition that is being passed through
 
+    let lastModified = ""
+    if(this.ebGatherAllData){
+      lastModified = this.ebGatherAllData.overallData[0].lastModified;
+    }
+
     const payload = {
       processType: this.processType,
       action: this.action,
@@ -418,7 +429,8 @@ export default class SignCPJJoint {
       leadTrade: this.leadTrade,
       workOrder: this.workOrder,
       deptNumber: this.deptNumber,
-      correctiveSign: this.correctiveSign
+      correctiveSign: this.correctiveSign,
+      lastModified: lastModified
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
@@ -487,6 +499,11 @@ export default class SignCPJJoint {
                 }
               }
             })
+
+            //Successful S, Z, K sign.  Async call to post to Kafka site and console log and relevant data.
+            //Independent call and currently no need to log to our DBs or notify user of errors.  
+            //Will run silently in the background and verify/debug using console log response data or go to Kafka consumer site.
+            this.kafka.postSignEvent();
           }
         },
         error => {

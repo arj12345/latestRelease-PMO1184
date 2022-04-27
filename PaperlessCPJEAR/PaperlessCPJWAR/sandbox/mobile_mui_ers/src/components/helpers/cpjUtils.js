@@ -1,7 +1,7 @@
 import Grid from "@material-ui/core/Grid";
 import React from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import { P2_BUDDYCHECK, P2_PRETACK, P2_POSTTACK, P2_ROOT_UNSAT_CORRECTED, P2_UNSAT_CORRECTED, P2_WELDINT_OR_FINAL, LEADP1, SHEET_FAB_RTI_F1, SHEET_FAB_VT_INSP_F1, QA_NQC_REVIEW_F1, LEADF1, PIP_SCRIBE_LINE_INSP_P1, ROASSIGN_P1, PIP_TRADE_RTI_P1, PIP_VT_INSP_P1, PIP_UT_IV_INSP_P1, LEADL3, SHT_LAND_RTI_L3, SHT_LAND_VT_INSP_L3, QA_NQC_REVIEW_L3, LEADC4, CAULK_JS_NQI_FA_C4, ROASSIGN_C4, CAULK_JS_RTI_C4, CAULK_JS_VT_INSP_C4, QA_NQC_REVIEW_C4, LEADF4, CAULK_JS_VT_INSP_F4, QA_NQC_REVIEW_F4, LEADL6, FINAL_DMG_RTI_L6, FINAL_DMG_VT_INSP_L6, QA_NQC_REVIEW_L6, P2 } from "../../Constants";
+import { P2_BUDDYCHECK, P2_PRETACK, P2_POSTTACK, P2_ROOT_UNSAT_CORRECTED, P2_UNSAT_CORRECTED, P2_WELDINT_OR_FINAL, LEADP1, SHEET_FAB_RTI_F1, SHEET_FAB_VT_INSP_F1, QA_NQC_REVIEW_F1, LEADF1, PIP_SCRIBE_LINE_INSP_P1, ROASSIGN_P1, PIP_TRADE_RTI_P1, PIP_VT_INSP_P1, PIP_UT_IV_INSP_P1, LEADL3, SHT_LAND_RTI_L3, SHT_LAND_VT_INSP_L3, QA_NQC_REVIEW_L3, LEADC4, CAULK_JS_NQI_FA_C4, ROASSIGN_C4, CAULK_JS_RTI_C4, CAULK_JS_VT_INSP_C4, QA_NQC_REVIEW_C4, LEADF4, CAULK_JS_VT_INSP_F4, QA_NQC_REVIEW_F4, LEADL6, FINAL_DMG_RTI_L6, FINAL_DMG_VT_INSP_L6, QA_NQC_REVIEW_L6, P2, LEADB4, ROASSIGN_B4, BURN_JS_TFA_B4, BURN_JS_RTI_B4, BURN_JS_VT_UT_INSP_B4, QA_NQC_REVIEW_B4 } from "../../Constants";
 
 // Here is a revised list of the CPJ Status and Next Job values to be used by Paperless CPJ app.  
 //The 9 characters on the right column is what is written to ERS in the CPJ Status and Next Job.  Paperless CPJ will always use the full string on the left column.  
@@ -164,6 +164,25 @@ export const convertRoutingNameToDesktop = (routingName, processType) => {
           break
       }
       break
+    case LEADB4:
+      switch (routingName) {
+        case ROASSIGN_B4:
+          nineCharacterRoutingName = `OPERASGN`
+          break
+        case BURN_JS_TFA_B4:
+          nineCharacterRoutingName = `BURNTRD`
+          break
+        case BURN_JS_RTI_B4:
+          nineCharacterRoutingName = `BURNRDY`
+          break
+        case BURN_JS_VT_UT_INSP_B4:
+          nineCharacterRoutingName = `BURNINSP`
+          break
+        case QA_NQC_REVIEW_B4:
+          nineCharacterRoutingName = `REVJT`
+          break
+      }
+      break
     case LEADL6:
       switch (routingName) {
         case FINAL_DMG_RTI_L6:
@@ -260,6 +279,62 @@ export const getLayer = signature => {
 
   return layerName;
 };
+
+export const isN834InspectionRouting = (routingType) =>{
+
+  let inspRouting = false;  //default unless one of below conditions is true
+
+  switch (routingType) {
+    case "SHEET FAB VT INSP":
+      inspRouting = true;
+      break;
+    case "PIP IV INSP":
+      inspRouting = true;
+      break;
+    case "PIP VT INSP":
+      inspRouting = true;
+      break;
+    case "SHT LAND VT INSP":
+      inspRouting = true;
+      break;
+    case "CAULK JS VT INSP":
+      inspRouting = true;
+      break;
+    case "BURN JS IV INSP":
+      inspRouting = true;
+      break;
+    case "BURN JS VT INSP":
+      inspRouting = true;
+      break;
+    case "FINAL DMG VT INSP":
+      inspRouting = true
+      break;
+
+    default:
+      break;
+  }
+
+  return inspRouting;
+}
+
+export const isN811InspectionRouting = (routingType) =>{
+
+  let inspRouting = false;  //default unless one of below conditions is true
+
+  switch (routingType) {
+    case "PIP UT INSP":
+      inspRouting = true;
+      break;
+    case "BURN JS UT INSP":
+      inspRouting = true;
+      break;
+
+    default:
+      break;
+  }
+  
+  return inspRouting;
+}
 
 
 //Function to show nicely formatted Signature OQEs in a grid layout.  Proper formatting of a signature record is required.

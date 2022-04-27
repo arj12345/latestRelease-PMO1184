@@ -50,6 +50,8 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 		
 		List<RoutingSignature> resultList = query.getResultList();
 		
+		System.out.println("FOUND " + resultList.size() + " SIGNATURES");
+		
 		verifyBadgesAndSignCount(resultList, isSuperUser);
 		
 		SimpleResponse response = createResponse(jsonResponse);
@@ -75,27 +77,35 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 			
 			for(SignatureOqe oqe : resultListOqe) {
 				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
-					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						//badge1 = oqe.getValue();
 						badges.add(oqe.getValue());
+						
+						System.out.println("BADGE #1 found! Value: " + oqe.getValue());
 					}
 				}
 				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
-					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						//badge2 = oqe.getValue();
 						badges.add(oqe.getValue());
+						
+						System.out.println("BADGE #2 found! Value: " + oqe.getValue());
 					}
 				}
 				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
-					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						//badge3 = oqe.getValue();
 						badges.add(oqe.getValue());
+						
+						System.out.println("BADGE #3 found! Value: " + oqe.getValue());
 					}
 				}
 			}
 		}
 		
 		int roAssignBadgesSize = badges.size();
+		
+		System.out.println("SIZE OF THE BADGE ARRAY IS " + roAssignBadgesSize);
 		
 		List<String> badgesToRemove = new ArrayList<>();
 		//List<String> filteredDownBadges = new ArrayList<>();
@@ -108,10 +118,12 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 		query.setParameter("arg3", routingType);
 		
 		List<RoutingSignature> resultList = query.getResultList();
+		System.out.println("Existing signs list size is: " + resultList.size());
 		boolean foundMatch = false;
 		
 		for(RoutingSignature sig : resultList) {
 			String badge = sig.getBadge();
+			System.out.println("Removing badge from list " + badge);
 			badgesToRemove.add(badge);
 		}
 		
@@ -130,16 +142,19 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 		
 		if(!foundMatch && !isSuperUser) {
 			jsonResponse.setCondition("NO_BADGE_MATCHED");
+			jsonResponse.setCurrentValidSignCount(Integer.toString(existingSignsSize));
 		}
 		if(!foundMatch && isSuperUser) {
 			jsonResponse.setCondition("NO_BADGE_MATCHED_SUPERUSER");
 			String remainingSignsString  = calculateRemainingSigns(roAssignBadgesSize, existingSignsSize);
 			jsonResponse.setRemainingSignCount(remainingSignsString);
+			jsonResponse.setCurrentValidSignCount(Integer.toString(existingSignsSize));
 		}
 		if(foundMatch){
 			jsonResponse.setCondition("MATCH_FOUND");
 			String remainingSignsString  = calculateRemainingSigns(roAssignBadgesSize, existingSignsSize);
 			jsonResponse.setRemainingSignCount(remainingSignsString);
+			jsonResponse.setCurrentValidSignCount(Integer.toString(existingSignsSize));
 		}
 	}
 	

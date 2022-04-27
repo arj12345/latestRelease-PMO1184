@@ -1,15 +1,14 @@
-import { POLY, LEAD, P2, EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, LEADP1, LEADF1 } from "../../Constants"
 import axios from "axios";
-import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatusLevel"
-import showMessage from "../alerts/ERSAlerts"
-import { ERROR } from "../alerts/notifier"
-import notify from "../alerts/notifier"
+import { CREDS_LOCAL, LEADF1, LEADL3, LEADP1, MOBILE_ERS_BASE } from "../../Constants";
+import notify, { ERROR } from "../alerts/notifier";
+import getRelatedXREFAndSeqAtStatusLevel from "../helpers/GetRelatedXREFAtStatusLevel";
 
-function handleF1(cpjSignatures) {
-
-    for (let i = 0; i < cpjSignatures.length; i++) {
-        if (cpjSignatures[i].signature.signType === "S" && cpjSignatures[i].signature.kicked === null && cpjSignatures[i].signature.routingType === "SHEET FAB RTI") {
-            const oqes = cpjSignatures[i].oqes
+function handleF1(signatures) {
+    
+    for (let i = 0; i < signatures.length; i++) {
+        //Need to account for P (Prevs) as well from CC.  Whether S or P there should always be at most one valid un kicked record else it is in a corrupted state.
+        if ((signatures[i].signature.signType === "S" || signatures[i].signature.signType === "P") && signatures[i].signature.kicked === null && signatures[i].signature.routingType === "SHEET FAB RTI") {
+            const oqes = signatures[i].oqes
             for (let j = 0; j < oqes.length; j++) {
                 if (oqes[j].id.name.includes("NUMBER_OF_LAYERS")) {
                     return oqes[j].value
@@ -34,7 +33,7 @@ async function handleL3(relatedXrefs, errorMessages) {
                 if (errorMessages) {
                     errorMessages.current.push("There are multiple related F1 status level XREFs. Can not determine which to use.")
                 }
-                notify("There are multiple related F1 status level XREFs. Can not determine which to use.", ERROR, 5000)
+                notify("There are multiple related F1 status level XREFs. Can not determine which to use.", ERROR)
             }
             else {
                 const xref = relatedF1[0].xref
@@ -51,19 +50,19 @@ async function handleL3(relatedXrefs, errorMessages) {
         if (errorMessages) {
             errorMessages.current.push("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.")
         }
-        notify("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.", ERROR, 5000)
+        notify("Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.", ERROR)
     }
 
     return numberOfLayers;
 }
 
-export default function getNumberOfLeadLayers(relatedXrefs, cpjSignatures, processType, errorMessages) {
+export default function getNumberOfLeadLayers(relatedXrefs, signatures, processType, errorMessages) {
     switch (processType) {
         case LEADP1:
             return 1
             break
         case LEADF1:
-            return handleF1(cpjSignatures)
+            return handleF1(signatures)
             break
         case LEADL3:
             return handleL3(relatedXrefs, errorMessages)

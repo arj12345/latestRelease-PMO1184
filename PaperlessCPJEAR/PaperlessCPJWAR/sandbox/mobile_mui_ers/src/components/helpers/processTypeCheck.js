@@ -1,4 +1,4 @@
-import { LEAD, LEADC4, LEADF1, LEADF4, LEADL3, LEADL6, LEADP1, MECHANICAL, NAVS, P1, P2, P3, POLY } from "../../Constants";
+import { LEAD, LEADC4, LEADF1, LEADF4, LEADL3, LEADL6, LEADP1, MECHANICAL, NAVS, P1, P2, P3, POLY, LEADB4 } from "../../Constants";
 
 
 //Checks on any process types that are run through paperless/mobile and returns true if so. Currently CPJs, Shielding POLY and LEADs.  
@@ -43,6 +43,9 @@ export const paperlessProcessType = (processType) => {
     case LEADF4:
       correctProcess = true;
       break;
+    case LEADB4:
+      correctProcess = true
+      break
     case LEADL6:
       correctProcess = true;
       break;
@@ -107,6 +110,9 @@ export const polyOrLead = (processType) => {
     case LEADF4:
       correctProcess = true;
       break;
+    case LEADB4:
+      correctProcess = true
+      break
     case LEADL6:
       correctProcess = true;
       break;
@@ -171,6 +177,9 @@ export const allLEADTypes = (processType) => {
     case LEADF4:
       correctProcess = true;
       break;
+    case LEADB4:
+      correctProcess = true
+      break
     case LEADL6:
       correctProcess = true;
       break;

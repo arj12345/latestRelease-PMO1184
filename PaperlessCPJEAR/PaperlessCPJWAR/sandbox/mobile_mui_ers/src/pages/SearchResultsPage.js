@@ -190,7 +190,7 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
         axios
           .get(jointHullServiceDXC)
           .then(response => {
-            console.log("TESTING RESPONSE TO SERVICE HERE")
+            console.log("Joint and Hull Advance Search Invoked")
             console.log(response.data.result);
     
             const data = response.data.result;

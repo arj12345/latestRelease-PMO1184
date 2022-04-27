@@ -78,7 +78,7 @@ const NextJobCPJStatusTest = props => {
 
   return (
     <>
-      <CustomButton text="Test DXC NextJob on Poly/Lead XREFs" onClick={handleClickOpen} />
+      <CustomButton text="Set NextJob on Poly/Lead XREFs (DXC)" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen

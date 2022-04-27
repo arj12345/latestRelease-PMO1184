@@ -25,7 +25,8 @@ export default class CPJJoint {
     jointNumber,
     userInfo,
     handleSubmit,
-    info
+    info,
+    ebGatherAllData
   ) {
     this.xrefId = xrefId;
     this.currentXrefSeq = currentXrefSeq;
@@ -35,6 +36,7 @@ export default class CPJJoint {
     this.userID = userInfo ? userInfo.surname.toUpperCase() : null;
     this.handleSubmit = handleSubmit;
     this.info = info;
+    this.ebGatherAllData = ebGatherAllData;
   }
 
   showResults(response) {
@@ -124,16 +126,26 @@ export default class CPJJoint {
       }
     }
 
+    let lastModifiedString = ""
+    if(this.ebGatherAllData.overallData){
+      if(this.ebGatherAllData.overallData[0]){
+        lastModifiedString = this.ebGatherAllData.overallData[0].lastModified;
+      }
+    }
+
     const initializeJointPayload = {
-      xrefId: this.xrefId,
-      currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
-      hull: this.hull,
-      jointNo: this.jointNumber,
-      lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
-      lastModifiedUser: this.userID,
-      processType: this.processType,
-      status: "O", //Initial Joint Record inserted should always be Open = "O"
-      currentXrefSeq: this.currentXrefSeq
+      overallData:{
+        xrefId: this.xrefId,
+        currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
+        hull: this.hull,
+        jointNo: this.jointNumber,
+        lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
+        lastModifiedUser: this.userID,
+        processType: this.processType,
+        status: "O", //Initial Joint Record inserted should always be Open = "O"
+        currentXrefSeq: this.currentXrefSeq
+      },
+      lastModifiedString: lastModifiedString
     };
 
     const initJointCPJService = await axios

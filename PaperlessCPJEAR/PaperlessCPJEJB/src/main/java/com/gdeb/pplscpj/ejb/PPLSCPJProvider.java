@@ -27,12 +27,14 @@ import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetAllKafkaCodsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetAllStopLightStatus;
 import com.gdeb.pplscpj.backend.transaction.GetAllSummaryThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCurrentLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetKafkaConsumerData;
 import com.gdeb.pplscpj.backend.transaction.GetLeadThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateWithConditionCheckTransaction;
@@ -59,11 +61,13 @@ import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransactionMethod2;
 import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
+import com.gdeb.pplscpj.backend.transaction.IsXrefUpToDateTransaction;
 import com.gdeb.pplscpj.backend.transaction.PostKafkaEventCode;
 import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 import com.gdeb.pplscpj.backend.transaction.ValidateMultipleSignersTransaction;
 import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
+import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.UserAuthException;
 
 
@@ -346,6 +350,20 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		return executeTransaction(transaction);
 	}
+	
+	@Override
+	public Response getAllKafkaCodes() {
+		GetAllKafkaCodsTransaction transaction = new GetAllKafkaCodsTransaction(em, sc);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getKafkaConsumerData(String environment, String auth) {
+		GetKafkaConsumerData transaction = new GetKafkaConsumerData(em, sc, environment, auth);
+		
+		return executeTransaction(transaction);
+	}
 
 	@Override
 	public Response checkForSuperUser(String processType) {
@@ -444,6 +462,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 		return executeTransaction(transaction);
 	}
+	
+	@Override
+	public Response isXrefUpToDate(byte[] body) {
+		IsXrefUpToDateTransaction transaction = new IsXrefUpToDateTransaction(em,sc,body);
+		
+		return executeTransaction(transaction);
+	}
 
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
@@ -467,7 +492,11 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		catch(UserAuthException e){
 			transaction.setRollback();
 			return Response.status(500).entity(getUserUnauth(e)).build();
-		} catch (Throwable e){
+		}
+		catch(OutOfSyncException e){
+			transaction.setRollback();
+			return Response.status(500).entity(getOutOfSync(e)).build();
+		}catch (Throwable e){
 			transaction.setRollback();
 			StringWriter sw = new StringWriter();
 			PrintWriter pw = new PrintWriter(sw);
@@ -478,6 +507,11 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		}
 	}
 
+	//Error thrown when an xref is not in sync with the database
+	private String getOutOfSync(OutOfSyncException e) {
+		return Chason.toString(new SimpleResponse(false, e.getMessage()).generateJson());
+	}
+	//Error thrown when a user does not have the required roles to perform an action based on our AUTHORIZATION table
 	private String getUserUnauth(UserAuthException e) {
 		return Chason.toString(new SimpleResponse(false, e.getMessage()).generateJson());
 	}

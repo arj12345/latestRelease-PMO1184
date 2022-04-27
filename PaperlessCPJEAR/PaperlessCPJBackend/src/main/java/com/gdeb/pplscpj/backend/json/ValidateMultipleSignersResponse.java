@@ -6,11 +6,13 @@ public class ValidateMultipleSignersResponse {
 
 	String condition;
 	String remainingSignCount;
+	String currentValidSignCount;
 	List<String> badges;
 	
-	public ValidateMultipleSignersResponse(String condition, String remainingSignCount, List<String> badges) {
+	public ValidateMultipleSignersResponse(String condition, String remainingSignCount, List<String> badges, String currentValidSignCount) {
 		this.condition = condition;
 		this.remainingSignCount = remainingSignCount;
+		this.currentValidSignCount = currentValidSignCount;
 		this.badges = badges;
 	}
 	
@@ -32,6 +34,14 @@ public class ValidateMultipleSignersResponse {
 
 	public void setRemainingSignCount(String remainingSignCount) {
 		this.remainingSignCount = remainingSignCount;
+	}
+
+	public String getCurrentValidSignCount() {
+		return currentValidSignCount;
+	}
+
+	public void setCurrentValidSignCount(String currentValidSignCount) {
+		this.currentValidSignCount = currentValidSignCount;
 	}
 
 	public List<String> getBadges() {

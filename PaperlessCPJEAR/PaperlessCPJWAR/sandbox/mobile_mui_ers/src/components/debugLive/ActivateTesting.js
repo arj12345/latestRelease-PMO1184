@@ -1,4 +1,4 @@
-import { CircularProgress } from "@material-ui/core/";
+import { Grid, CircularProgress } from "@material-ui/core/";
 import Button from "@material-ui/core/Button";
 import ButtonGroup from "@material-ui/core/ButtonGroup";
 import Dialog from "@material-ui/core/Dialog";
@@ -11,7 +11,7 @@ import Typography from "@material-ui/core/Typography";
 import axios from "axios";
 import React, { useState } from "react";
 import { useHistory } from "react-router-dom";
-import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, ENABLE_DEBUG_LIVE_MODE} from "../../Constants";
+import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, ENABLE_DEBUG_LIVE_MODE } from "../../Constants";
 import ERSAlerts from "../alerts/ERSAlerts";
 import notify, { ERROR } from "../alerts/notifier";
 import CustomButton from "../customShared/CustomButton";
@@ -52,9 +52,9 @@ const useStyles = makeStyles(theme => ({
 
 const ActivateTesting = () => {
 
-if(!ENABLE_DEBUG_LIVE_MODE){
-  return null;
-}
+  if (!ENABLE_DEBUG_LIVE_MODE) {
+    return null;
+  }
 
   const classes = useStyles();
   const [allRecords, setTableMap] = useState([]);
@@ -343,6 +343,55 @@ if(!ENABLE_DEBUG_LIVE_MODE){
       });
   };
 
+  const testPQSValidationService = () => {
+
+    const payloadPQS = {
+      badge: "153226",
+      leadtrade: "000",
+      qualidlist: [
+        {
+          qualid: "LO14",
+          attribute: "D", //P = Process and D = Procedure
+          position: "F"
+        }
+      ]
+    };
+
+    const url = EBDT_BASE + "/rest/cpj/validwa";
+
+    return axios
+      .post(url, payloadPQS)
+      .then(response => {
+        console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
+        console.log(response.data);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  }
+
+  const testPQSUpdateService = () => {
+    const payloadPQS = {
+      leadTrade: "000",
+      badge: "153226",
+      qualId: "LO14",
+      position: "F",
+      type: "D"
+    };
+
+    const url = EBDT_BASE + "/rest/shielding/lead/qual/date";
+
+    return axios
+      .post(url, payloadPQS)
+      .then(response => {
+        console.log("***** PQS Update Service call check ******")
+        console.log(response.data);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  }
+
   const showResults = response => {
     console.log("Show results from service call");
     console.log(response.data);
@@ -353,7 +402,7 @@ if(!ENABLE_DEBUG_LIVE_MODE){
     <>
       {/* <CustomButton text="" onClick={handleClickOpen} /> */}
       <Button size="small" onClick={handleClickOpen}>.</Button>
-      
+
       {loadingAction ? (
         <Dialog
           fullScreen
@@ -377,14 +426,34 @@ if(!ENABLE_DEBUG_LIVE_MODE){
               <Typography color="secondary" variant="h6">
                 1. Miscellaneous Tests
             </Typography>
-              <PolyConvertERS3to1 />
-              <PolyNextJobTest />
-              <PostKafkaEventTest />
-              <Base64DecodeTest />
-              <FinalSignTesting />
-              <ExtraQuestions />
-              <GenerateXREFpdf_2 />
-              <TestNumberInput />
+
+              <Grid container rowSpacing={1} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
+                <Grid item xs={2}>
+                  <FinalSignTesting />
+                </Grid>
+                <Grid item xs={2}>
+                  <PolyConvertERS3to1 />
+                </Grid>
+                <Grid item xs={2}>
+                  <PolyNextJobTest />
+                </Grid>
+                <Grid item xs={2}>
+                  <PostKafkaEventTest />
+                </Grid>
+                <Grid item xs={2}>
+                  <Base64DecodeTest />
+                </Grid>
+                <Grid item xs={2}>
+                  <ExtraQuestions />
+                </Grid>
+                <Grid item xs={2}>
+                  <GenerateXREFpdf_2 />
+                </Grid>
+                <Grid item xs={2}>
+                  <TestNumberInput />
+                </Grid>
+              </Grid>
+
               <Typography color="secondary" variant="h6">
                 2. DXC Services Tests
             </Typography>
@@ -398,15 +467,15 @@ if(!ENABLE_DEBUG_LIVE_MODE){
                 <NextJobCPJStatusTest />
 
                 <CustomButton
-                  text="Test DXC Welder Quals"
+                  text="DXC Welder Quals"
                   onClick={() => testDXCWelderQual()}
                 />
                 <CustomButton
-                  text="Test DXC Mic Service"
+                  text="DXC Mic Service"
                   onClick={() => testDXCMicService()}
                 />
                 <CustomButton
-                  text="Test DXC Cut Chit"
+                  text="DXC Cut Chit"
                   onClick={() => testDXCCutChitService()}
                 />
                 <CustomButton
@@ -418,16 +487,24 @@ if(!ENABLE_DEBUG_LIVE_MODE){
                   onClick={() => testConsumableInsert()}
                 />
                 <CustomButton
-                  text="Test Kafka Service"
+                  text="Kafka Service"
                   onClick={() => testKafkaService()}
                 />
                 <CustomButton
-                  text="Test Kafka Service With URL Encoded Spaces"
+                  text="Kafka Service With URL Encoded Spaces"
                   onClick={() => testKafkaServiceWithSpaces()}
                 />
                 <CustomButton
-                  text="Test Get Kafka Code From Tables"
+                  text="Get Kafka Code From Tables"
                   onClick={() => testGetKafkaEventCodeService()}
+                />
+                <CustomButton
+                  text="PQS Validation Service"
+                  onClick={() => testPQSValidationService()}
+                />
+                <CustomButton
+                  text="PQS Update Service"
+                  onClick={() => testPQSUpdateService()}
                 />
               </ButtonGroup>
               <Typography color="error" variant="h6">

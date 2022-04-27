@@ -1,5 +1,5 @@
 import { POLY, LEAD, P2, EBDT_BASE } from "../../Constants"
-import {polyOrLead} from "../helpers/processTypeCheck";
+import {poly, allLEADTypes} from "../helpers/processTypeCheck";
 
 
 export default function getURLAndPayload(jointType, xref, sequence, cpjStatus, nextJob) {
@@ -18,9 +18,8 @@ export default function getURLAndPayload(jointType, xref, sequence, cpjStatus, n
             next_job: nextJob
         };
     }
-    else if (polyOrLead(jointType)) {
+    else if (poly(jointType)) {
         url = EBDT_BASE + "/rest/shielding/poly/routing";
-        //url = "https://ebdt-dev.ebnet.gdeb.com/rest/shielding/poly/routing"
 
         payload = {
             xref: xref,
@@ -28,10 +27,16 @@ export default function getURLAndPayload(jointType, xref, sequence, cpjStatus, n
             next_job: nextJob
         };
     }
-
-    else {
-
+    else if (allLEADTypes(jointType)) {
+        url = EBDT_BASE + "/rest/shielding/lead/routing";
+        
+        payload = {
+            xref: xref,
+            seq: sequence,
+            next_job: nextJob
+        };
     }
+
 
     const dataPackage = {
         url: url,

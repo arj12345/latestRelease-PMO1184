@@ -144,7 +144,8 @@ const initPrevAndKickRecordsPayload = (
   jointNumber,
   hull,
   openRecordForPrevs,
-  processType
+  processType,
+  lastModified
 ) => {
   const allRecords = [];
 
@@ -176,7 +177,8 @@ const initPrevAndKickRecordsPayload = (
     userId: userID,
     userBadge: userBadge,
     previousSeq: previousSeq,
-    openRecordForPrevs: openRecordForPrevs
+    openRecordForPrevs: openRecordForPrevs,
+    lastModified: lastModified
   };
 };
 
@@ -200,7 +202,8 @@ export default class AdminUpdateReworkSignAllJoints {
     hull,
     dxcNextJob,
     dxcCPJStatus,
-    processType
+    processType,
+    overallData
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -225,6 +228,7 @@ export default class AdminUpdateReworkSignAllJoints {
     this.dxcNextJob = dxcNextJob;
     this.dxcCPJStatus = dxcCPJStatus;
     this.processType = processType;
+    this.overallData = overallData;
   }
   executeSign() {
 
@@ -246,9 +250,11 @@ export default class AdminUpdateReworkSignAllJoints {
       cpjStatus = convertRouting2ERS("WELD INT OR FINAL");
       nextJob = convertRoutingNameToDesktop("WELD INT OR FINAL", this.processType);
     }
+    // need to trim off the layer part of the string
     else if (this.openDisplayRecord.startsWith("PLY LAYER")) {
       nextJob = "PLY LAYER"
     }
+    // need to trim off the layer part of the string
     else if (this.openDisplayRecord.startsWith("PLY CHECK")) {
       nextJob = "PLY CHECK"
     }
@@ -296,6 +302,8 @@ export default class AdminUpdateReworkSignAllJoints {
     const deficiencyCode = this.deficiency.substring(0, 1).trim()
     const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
 
+    const lastModified = this.overallData[0].lastModified;
+
     const payload = initPrevAndKickRecordsPayload(
       this.kickedRecords,
       this.prevRecords,
@@ -312,7 +320,8 @@ export default class AdminUpdateReworkSignAllJoints {
       this.jointNumber,
       this.hull,
       this.openDisplayRecord,
-      this.processType
+      this.processType,
+      lastModified
     );
 
     const url = `${MOBILE_ERS_BASE}/adminUpdateRework`;
@@ -338,8 +347,8 @@ export default class AdminUpdateReworkSignAllJoints {
           else {
             notify(error.toString(), ERROR);
           }
-          this.handleClose();
-          this.handleSubmit(this.xref);
+          //this.handleClose();
+          //this.handleSubmit(this.xref);
           this.setLoadingAction(false);
         }
       );

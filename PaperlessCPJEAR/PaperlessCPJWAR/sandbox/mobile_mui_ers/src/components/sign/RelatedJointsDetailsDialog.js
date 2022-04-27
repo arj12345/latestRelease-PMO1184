@@ -1,6 +1,7 @@
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
 import Divider from "@material-ui/core/Divider";
+import Box from "@material-ui/core/Box";
 import Grid from "@material-ui/core/Grid";
 import IconButton from "@material-ui/core/IconButton";
 import Paper from "@material-ui/core/Paper";
@@ -11,6 +12,8 @@ import Typography from "@material-ui/core/Typography";
 import Close from "@material-ui/icons/Close";
 import React, { useState } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
+import PrepAndShowRelatedXREFs from "../customShared/PrepAndShowRelatedXREFs";
+import { Container } from "@material-ui/core";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -19,7 +22,7 @@ const useStyles = makeStyles(theme => ({
     padding: theme.spacing(0, 3)
   },
   paper: {
-    maxWidth: 800,
+    maxWidth: 1000,
     margin: `${theme.spacing(1)}px auto`,
     padding: theme.spacing(2)
   }
@@ -53,17 +56,17 @@ const RelatedJointsDetailsDialog = ({
 
         if (!joint || (joint && record.joint === joint)) { //If no joint number passed in then show all records, else filter
 
-          joint ? jointRecords.push(<Typography variant="h6" style={{ fontStyle: "bold", color: "black", textAlign: "center" }}>{record.joint}</Typography>)
-            : jointRecords.push(<Typography variant="h6" style={{ fontStyle: "bold", color: "black", textAlign: "center" }}> {index}. {record.joint}</Typography>)
+          joint ? jointRecords.push(<Typography key={index + record.joint} variant="h6" style={{ fontStyle: "bold", color: "black", textAlign: "center" }}>{record.joint}</Typography>)
+            : jointRecords.push(<Typography key={index + record.joint} variant="h6" style={{ fontStyle: "bold", color: "black", textAlign: "center" }}> {index}. {record.joint}</Typography>)
 
-          jointRecords.push(<RoutingsOQERow label={"XREF"} labelData={record.xref} />)
-          jointRecords.push(<RoutingsOQERow label={"Sequence"} labelData={record.seq} />)
+          jointRecords.push(<RoutingsOQERow key={index + record.xref} label={"XREF"} labelData={record.xref} />)
+          jointRecords.push(<RoutingsOQERow key={index + record.seq} label={"Sequence"} labelData={record.seq} />)
           // jointRecords.push(<RoutingsOQERow label={"Joint"} labelData={record.joint} />)
-          jointRecords.push(<RoutingsOQERow label={"Secondary ID"} labelData={record.secId} />)
-          jointRecords.push(<RoutingsOQERow label={"Secondary ID Ext."} labelData={record.secIdExt} />)
-          jointRecords.push(<RoutingsOQERow label={"Level."} labelData={record.level} />)
-          jointRecords.push(<RoutingsOQERow label={"Status"} labelData={record.status} />)
-          jointRecords.push(<Divider style={{ marginBottom: "1rem" }} />)
+          jointRecords.push(<RoutingsOQERow key={index + record.secId} label={"Secondary ID"} labelData={record.secId} />)
+          jointRecords.push(<RoutingsOQERow key={index + record.secIdExt} label={"Secondary ID Ext."} labelData={record.secIdExt} />)
+          jointRecords.push(<RoutingsOQERow key={index + record.level} label={"Level."} labelData={record.level} />)
+          jointRecords.push(<RoutingsOQERow key={index + record.status} label={"Status"} labelData={record.status} />)
+          // jointRecords.push(<Divider style={{ marginBottom: "1rem" }} />)
 
 
         }
@@ -82,7 +85,7 @@ const RelatedJointsDetailsDialog = ({
 
   return (
     <div className={classes.root}>
-
+      {/* <Divider style={{ background: "black", height: 2, marginTop: "2rem", marginBottom: ".5rem"}} /> */}
       <Tooltip title="Show Joint Details" placement="left-start">
         <IconButton component="span" onClick={handleClickOpen}>
           <Typography variant="h6" style={{ fontStyle: "bold", color: "darkBlue", textDecoration: "underline" }}>
@@ -91,32 +94,28 @@ const RelatedJointsDetailsDialog = ({
         </IconButton>
       </Tooltip>
 
-
       <Dialog
         fullWidth
         maxWidth="lg"
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"
-        // style={{width: "777px"}}
+      // style={{width: "777px"}}
       >
 
-        <Typography variant="h6" style={{ fontStyle: "bold", color: "black", textAlign: "center", padding: "1rem" }}>
+        <Typography variant="h6" style={{ fontStyle: "bold", color: "black", textAlign: "center", padding: "1rem", font: "serif", color: "#5F5F5F" }}>
           {oqeDisplayname}
         </Typography>
-
         <Grid container wrap="nowrap" spacing={2} direction="row">
-          <Typography variant="h6" style={{ fontStyle: "bold", paddingLeft: "2rem" }}>
+          <Typography variant="h6" style={{ fontStyle: "bold", textAlign: "center", paddingLeft: "2rem", font: "serif", color: "#5F5F5F" }}>
             Show All Related
         </Typography>
-          <Switch
+          <Switch style={{ textAlign: "center" }}
             checked={showAllRelatedXREFS}
             onChange={handleSwitchShowAll}
             color="primary"
-          />
+            />
         </Grid>
-
-
 
         <DialogActions>
           <IconButton component="span" onClick={handleClose}>
@@ -124,7 +123,7 @@ const RelatedJointsDetailsDialog = ({
           </IconButton>{" "}
         </DialogActions>
         <Paper className={classes.paper}>
-          {showAllRelatedXREFS ? showAllRelatedJoints(relatedXREFS, null) : showAllRelatedJoints(relatedXREFS, joint)}
+          {showAllRelatedXREFS ? <PrepAndShowRelatedXREFs relatedXREFS={relatedXREFS} /> : showAllRelatedJoints(relatedXREFS, joint)}
         </Paper>
       </Dialog>
     </div>

@@ -18,15 +18,22 @@ import {
 
 //*************** SERVER AND CM BUSECTION *****************************/
 
-export const BUILD_VERSION = "Q1B3362022v7.8.0";
+export const BUILD_VERSION = "Q1B3372022v8.0.5";
 
 export const ENABLE_DEBUG_LIVE_MODE = true;  // Should always be false and turned off prior to build for prod.
+
+export const TURN_ON_SIGN_DRAWER_STOPS = true;  // Should always be true and only set to false to help in dev/stage testing
+
+export const TURN_ON_KAFKA_NOTIFY_DETAILS = false;  // Should always be false in PROD to run kafka posts silently in background jobs.
 
 // export const CREDS_LOCAL = null;
 // export const CREDS_ERS = null;
 
 export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
 export const CREDS_ERS = EQACPJSIGN
+
+export const DEACTIVATE_ROUTINGS_SUMMARY = false;
+export const DEACTIVATE_ROUTINGS_TIMELINE = true;
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 
@@ -54,6 +61,10 @@ const getServer = () => {
   return serverURL;
 }
 
+const getMediaQuery = () => {
+  
+}
+
 export const EBDT_BASE = getServer();
 
 //*************** SHARED STRUCTURAL, CPJ, POLY SECTION *****************************/
@@ -77,6 +88,7 @@ export const LEADP1 = 'LEADP1'
 export const LEADL3 = 'LEADL3';
 export const LEADC4 = 'LEADC4';
 export const LEADF4 = 'LEADF4';
+export const LEADB4 = 'LEADB4'
 export const LEADL6 = 'LEADL6';
 
 //Initial LEAD Routings
@@ -85,6 +97,7 @@ export const P1_INITIAL = "PIP SCRIBE LINE INSP";
 export const L3_INITIAL = "SHT LAND RTI";
 export const C4_INITIAL = "CAULK JS NQI FA";
 export const F4_INITIAL = "CAULK JS VT INSP";
+export const B4_INITIAL = "ROASSIGN"
 export const L6_INITIAL = "FINAL DMG RTI";
 
 //All LEAD Routings
@@ -111,8 +124,14 @@ export const QA_NQC_REVIEW_C4 = "QA NQC REVIEW"
 export const CAULK_JS_VT_INSP_F4 = "CAULK JS VT INSP"
 export const QA_NQC_REVIEW_F4 = "QA NQC REVIEW"
 
+export const ROASSIGN_B4 = 'ROASSIGN'
+export const BURN_JS_TFA_B4 = 'BURN JS TFA'
+export const BURN_JS_RTI_B4 = 'BURN JS RTI'
+export const BURN_JS_VT_UT_INSP_B4 = 'BURN JS VT UT INSP'
+export const QA_NQC_REVIEW_B4 = 'QA NQC REVIEW'
+
 export const FINAL_DMG_RTI_L6 = "FINAL DMG RTI"
-export const FINAL_DMG_VT_INSP_L6 = "FINAL_DMG_VT_INSP"
+export const FINAL_DMG_VT_INSP_L6 = "FINAL DMG VT INSP"
 export const QA_NQC_REVIEW_L6 = "QA NQC REVIEW"
 //POLY Routings
 export const POLY_PRE = "PLY PRE";

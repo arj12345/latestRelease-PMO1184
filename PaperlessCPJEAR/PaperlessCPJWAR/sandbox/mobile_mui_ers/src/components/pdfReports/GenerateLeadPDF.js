@@ -19,8 +19,9 @@ import createRoutingsSummaryPage from "./common/CreatePages/CreateRoutingsSummar
 import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage"
 import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
 import addDateAndPageHeader from "./common/AddDateAndPageHeader"
+import createLeadInfoPage from "./common/CreatePages/CreateLeadInfoPage"
 
-function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo) {
+function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqBayData) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
 
@@ -70,7 +71,18 @@ function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjS
 
     for (let j = 0; j < allSequences.length; j++) {
         const currentSequence = allSequences[j]
-        createP2InfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)
+debugger
+        let bayDesignReqs
+        if (allSeqBayData) {
+            for (let k = 0; k < allSeqBayData.length; k++) {
+                if (allSeqBayData[k].xrefSequence === currentSequence) {
+                    bayDesignReqs = allSeqBayData[k].bayData.leadInstallReq
+                    break
+                }
+            }
+        }
+debugger
+        createLeadInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, bayDesignReqs, currentSequence)
         //const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence)
         //createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures)
         const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)

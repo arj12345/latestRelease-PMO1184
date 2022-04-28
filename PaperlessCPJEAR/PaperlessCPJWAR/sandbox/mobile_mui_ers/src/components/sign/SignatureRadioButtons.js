@@ -77,7 +77,9 @@ export default function SignatureRadioButtons({
     const { name, value } = event.target;
     // alert(`Name ${name} Value: ${value}`);
 
-    lastEventTriggered.current = name && {"collectionCount" : collectionCount, "eventObject" : event.target};
+    if(lastEventTriggered){
+      lastEventTriggered.current = name && {"collectionCount" : collectionCount, "eventObject" : event.target};
+    }
 
     setRadioSelectionValue(value);
 

@@ -762,7 +762,7 @@ export default function SignatureContentCPJ({
   };
 
   const executeRegularSign = finalLayer => {
-    const cpjSignOQEData = [];
+    const oqeCollections = [];
     const cpjSignFillerData = [];
 
     let specialCondition = "NONE";
@@ -889,16 +889,31 @@ export default function SignatureContentCPJ({
 
           }
         } else {
+          // const oqeRecord = {
+          //   id: {
+          //     name: name,
+          //     signatureId: 0
+          //   },
+          //   counter: index,
+          //   value: value
+          // };
+
+          //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
           const oqeRecord = {
             id: {
-              name: name,
-              signatureId: 0
+              signatureId: 0,
+              counter1: index,
+              counter2: -1,
+              xrefSeq: xrefSequence,
+              xrefId: xref,
             },
-            counter: index,
+            collectionName: currentRouting,
+            displayName: oqe.oqeDisplayname,
+            name: name,
             value: value
           };
 
-          cpjSignOQEData.push(oqeRecord);
+          oqeCollections.push(oqeRecord);
         }
       }
     });
@@ -907,27 +922,40 @@ export default function SignatureContentCPJ({
     if (currentRouting === P2_WELDINT_OR_FINAL) {
       const weldLayerOqeRecord = {
         id: {
-          name: "WELD_LAYER",
-          signatureId: 0
+          signatureId: 0,
+          counter1: oqeCollections.length + 1,
+          counter2: -1,
+          xrefSeq: xrefSequence,
+          xrefId: xref,
         },
-        counter: cpjSignOQEData.length + 1,
+        collectionName: currentRouting,
+        displayName: oqe.oqeDisplayname,
+        name: "WELD_LAYER",
         value: currentLayer
       };
-      cpjSignOQEData.push(weldLayerOqeRecord);
+
+      oqeCollections.push(weldLayerOqeRecord);
 
       if (!finalLayer) {
         specialCondition = "FINAL_LAYER_NO";
       } else {
+
         const finalLayerOqeRecord = {
           id: {
-            name: "FINAL_LAYER",
-            signatureId: 0
+            signatureId: 0,
+            counter1: oqeCollections.length + 1,
+            counter2: -1,
+            xrefSeq: xrefSequence,
+            xrefId: xref,
           },
-          counter: cpjSignOQEData.length + 1,
+          collectionName: currentRouting,
+          displayName: oqe.oqeDisplayname,
+          name: "FINAL_LAYER",
           value: "YES"
         };
+  
+        oqeCollections.push(finalLayerOqeRecord);
 
-        cpjSignOQEData.push(finalLayerOqeRecord);
         specialCondition = finalLayer;
       }
     }
@@ -950,20 +978,20 @@ export default function SignatureContentCPJ({
 
       let oqe
 
-      for (oqe of cpjSignOQEData) {
-        if (oqe.id.name === "IS_THIS_REFIT") {
+      for (oqe of oqeCollections) {
+        if (oqe.name === "IS_THIS_REFIT") {
           isRefit = oqe.value;
         }
-        else if (oqe.id.name === "NEW_MATERIAL_MEMBER1") {
+        else if (oqe.name === "NEW_MATERIAL_MEMBER1") {
           newMaterialMemb1 = oqe.value;
         }
-        else if (oqe.id.name === "NEW_MATERIAL_MEMBER2") {
+        else if (oqe.name === "NEW_MATERIAL_MEMBER2") {
           newMaterialMemb2 = oqe.value;
         }
-        else if (oqe.id.name === "5X_VT_PERF_MEMBER1") {
+        else if (oqe.name === "5X_VT_PERF_MEMBER1") {
           vtMember1 = oqe.value;
         }
-        else if (oqe.id.name === "5X_VT_PERF_MEMBER2") {
+        else if (oqe.name === "5X_VT_PERF_MEMBER2") {
           vtMember2 = oqe.value;
         }
       }
@@ -1066,7 +1094,7 @@ export default function SignatureContentCPJ({
       comment,
       userInfo,
       isCPJSuperUser,
-      cpjSignOQEData,
+      [], //cpjSignOQEData,
       cpjSignFillerData,
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
@@ -1087,7 +1115,7 @@ export default function SignatureContentCPJ({
       foremanCode,
       leadTrade,
       workOrder,
-      [], //oqeCollections
+      oqeCollections, //oqeCollections
       setOpenSignProgressIndicator,
       ebGatherAllData,
       infoCPJDetails,
@@ -1114,14 +1142,14 @@ export default function SignatureContentCPJ({
         let materialType;
 
         if (currentRouting === P2_WELDINT_OR_FINAL) {
-          for (oqe of cpjSignOQEData) {
-            if (oqe.id.name === "FILLER_MIC") {
+          for (oqe of oqeCollections) {
+            if (oqe.name === "FILLER_MIC") {
               if (oqe.value.trim().length > 0) {
                 micNumber = oqe.value;
                 console.log("got mic # " + micNumber)
               }
             }
-            else if (oqe.id.name === "FILLER_MATERIAL_TYPE") {
+            else if (oqe.name === "FILLER_MATERIAL_TYPE") {
               if (oqe.value.trim().length > 0) {
                 materialType = oqe.value;
                 console.log("got material type " + materialType)
@@ -1130,14 +1158,14 @@ export default function SignatureContentCPJ({
           }
         }
         else if (currentRouting === "FIT") {
-          for (oqe of cpjSignOQEData) {
-            if (oqe.id.name === "INSERT_MIC") {
+          for (oqe of oqeCollections) {
+            if (oqe.name === "INSERT_MIC") {
               if (oqe.value.trim().length > 0) {
                 micNumber = oqe.value;
                 console.log("got mic # " + micNumber)
               }
             }
-            else if (oqe.id.name === "INSERT_MATERIAL_TYPE") {
+            else if (oqe.name === "INSERT_MATERIAL_TYPE") {
               if (oqe.value.trim().length > 0) {
                 materialType = oqe.value;
                 console.log("got material type " + materialType)
@@ -1147,10 +1175,10 @@ export default function SignatureContentCPJ({
         }
 
         if (micNumber && materialType) {
-          micService(micNumber, materialType, joint, currentRouting, userInfo, cpjSignOQEData);
+          micService(micNumber, materialType, joint, currentRouting, userInfo, oqeCollections);
         }
         else if (currentRouting === P2_WELDINT_OR_FINAL) {
-          verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+          verifyWeldQuals(userInfo, oqeCollections, joint);
         } else if (currentRouting === "FIT") {
           console.log("Mic Number and/or material type left empty")
           joint.executeSign();
@@ -1178,7 +1206,7 @@ export default function SignatureContentCPJ({
 
           // Verify all mics, if they all pass, then move on to welder quals
           validateListOfMics(micNumbers, micNumberMaterialMap).then(() =>
-            verifyWeldQuals(userInfo, cpjSignOQEData, joint)
+            verifyWeldQuals(userInfo, oqeCollections, joint)
           )
             .catch(e => {
               console.log(e);
@@ -1186,7 +1214,7 @@ export default function SignatureContentCPJ({
 
         }
         else {
-          verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+          verifyWeldQuals(userInfo, oqeCollections, joint);
         }
       }
     }
@@ -1200,11 +1228,11 @@ export default function SignatureContentCPJ({
 
         let oqe
 
-        for (oqe of cpjSignOQEData) {
-          if (oqe.id.name === "WELDING_REQUIRED") {
+        for (oqe of oqeCollections) {
+          if (oqe.name === "WELDING_REQUIRED") {
             moreWeldingRequired = oqe.value;
           }
-          else if (oqe.id.name === "5XVT_EXCAVATION") {
+          else if (oqe.name === "5XVT_EXCAVATION") {
             excavation = oqe.value;
           }
         }
@@ -1448,7 +1476,7 @@ export default function SignatureContentCPJ({
     return Promise.resolve()
   }
 
-  const verifyWeldQuals = (userInfo, cpjSignOQEData, joint) => {
+  const verifyWeldQuals = (userInfo, oqeCollections, joint) => {
     let welderBadge;
     let welderTechSheet;
     let techSheetRev;
@@ -1464,11 +1492,11 @@ export default function SignatureContentCPJ({
 
     let oqe;
 
-    for (oqe of cpjSignOQEData) {
-      if (oqe.id.name === "TECH_SHEET") {
+    for (oqe of oqeCollections) {
+      if (oqe.name === "TECH_SHEET") {
         welderTechSheet = oqe.value;
         console.log("Got Tech Sheet " + welderTechSheet);
-      } else if (oqe.id.name === "TECH_SHEET_REV") {
+      } else if (oqe.name === "TECH_SHEET_REV") {
         techSheetRev = oqe.value;
         console.log("Got Tech Sheet Rev " + techSheetRev);
       }
@@ -1497,7 +1525,7 @@ export default function SignatureContentCPJ({
     joint,
     currentRouting,
     userInfo,
-    cpjSignOQEData
+    oqeCollections
   ) => {
     const axios = require("axios");
 
@@ -1524,7 +1552,7 @@ export default function SignatureContentCPJ({
               materialDesign.includes(materialType.trim()) ||
               remarks.includes(materialType.trim()))
           ) {
-              verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+              verifyWeldQuals(userInfo, oqeCollections, joint);
           }
           else if (
             materialType &&
@@ -1547,7 +1575,7 @@ export default function SignatureContentCPJ({
     if (currentRouting === "FIT") {
       joint.executeSign();
     } else if (currentRouting === P2_WELDINT_OR_FINAL) {
-      verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+      verifyWeldQuals(userInfo, oqeCollections, joint);
     }
   }
 } else if (res.data.status.status === "Failed") {
@@ -1558,7 +1586,7 @@ export default function SignatureContentCPJ({
   if (currentRouting === "FIT") {
     joint.executeSign();
   } else if (currentRouting === P2_WELDINT_OR_FINAL) {
-    verifyWeldQuals(userInfo, cpjSignOQEData, joint);
+    verifyWeldQuals(userInfo, oqeCollections, joint);
   }
 }
       })
@@ -1726,22 +1754,41 @@ const welderQualWebService = (payload, joint) => {
 
 
 const executeKickSign = condition => {
-  const cpjSignOQEData = [];
+  const oqeCollections = [];
   const cpjSignFillerData = [];
   let specialCondition = condition ? condition : "NONE";
   let signDetails = "Regular"
 
   // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
   if (currentRouting === P2_WELDINT_OR_FINAL) {
+  //   const weldLayerOqeRecord = {
+  //     id: {
+  //       name: "WELD_LAYER",
+  //       signatureId: 0
+  //     },
+  //     counter: cpjSignOQEData.length + 1,
+  //     value: currentLayer
+  //   };
+  //   cpjSignOQEData.push(weldLayerOqeRecord);
+  // }
+
+
+    //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
     const weldLayerOqeRecord = {
       id: {
-        name: "WELD_LAYER",
-        signatureId: 0
+        signatureId: 0,
+        counter1: oqeCollections.length + 1,
+        counter2: -1,
+        xrefSeq: xrefSequence,
+        xrefId: xref,
       },
-      counter: cpjSignOQEData.length + 1,
+      collectionName: currentRouting,
+      displayName: oqe.oqeDisplayname,
+      name: "WELD_LAYER",
       value: currentLayer
     };
-    cpjSignOQEData.push(weldLayerOqeRecord);
+
+    oqeCollections.push(weldLayerOqeRecord);
   }
 
   cpjRequiredOQEs.map((oqe, index) => {
@@ -1792,27 +1839,34 @@ const executeKickSign = condition => {
         }
       }
 
+
+      //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
       const oqeRecord = {
         id: {
-          name: name,
-          signatureId: 0
+          signatureId: 0,
+          counter1: index,
+          counter2: -1,
+          xrefSeq: xrefSequence,
+          xrefId: xref,
         },
-        counter: index,
+        collectionName: currentRouting,
+        displayName: oqe.oqeDisplayname,
+        name: name,
         value: value
       };
 
-      cpjSignOQEData.push(oqeRecord);
+      oqeCollections.push(oqeRecord);
     }
   });
 
   //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
   //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons. 
-  if (currentRouting === P2_ROOT_NDT && checkForUnderWeldedKickReasons(cpjSignOQEData)) {
+  if (currentRouting === P2_ROOT_NDT && checkForUnderWeldedKickReasons(oqeCollections)) {
     specialCondition = KICK_TO_WELD_ROOT;
   }
 
   console.log(
-    `About to Kick Sign: ${cpjSignOQEData.length}  ${cpjSignOQEData}`
+    `About to Kick Sign: ${oqeCollections.length}  ${oqeCollections}`
   );
 
   let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
@@ -1834,7 +1888,7 @@ const executeKickSign = condition => {
     comment,
     userInfo,
     isCPJSuperUser,
-    cpjSignOQEData,
+    [], //cpjSignOQEData,
     cpjSignFillerData,
     [], //Regular Sign, pass in empty array of admin update prevs/kicks
     handleSubmit,
@@ -1855,7 +1909,7 @@ const executeKickSign = condition => {
     foremanCode,
     leadTrade,
     workOrder,
-    [], //oqeCollections
+    oqeCollections, //oqeCollections
     setOpenSignProgressIndicator,
     ebGatherAllData,
     infoCPJDetails,

@@ -166,7 +166,7 @@ function getPlugOQEValue(cpjSignatures) {
     s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
   );
 
-  const plugSerialNumber = fitSignature[0] ? fitSignature[0].oqes.find(oqe => oqe.id.name.trim() === "PLUG_SERIAL_NUMBER") : "";
+  const plugSerialNumber = fitSignature[0] ? fitSignature[0].oqesCollection.find(oqe => oqe.name.trim() === "PLUG_SERIAL_NUMBER") : "";
 
   console.log(`Fit Plug Serial Number to check against: ${plugSerialNumber.value}`)
 
@@ -272,21 +272,21 @@ export default class SignCPJJoint {
     let fillerMaterialValue = undefined
     let plugRemoved = undefined
     let enteredDrawingRev = undefined
-    for (let i = 0; i < this.cpjSignOQEData.length; i++) {
-      const data = this.cpjSignOQEData[i]
-      if (data.id.name === "TECH_SHEET") {
+    for (let i = 0; i < this.oqeCollections.length; i++) {
+      const data = this.oqeCollections[i]
+      if (data.name === "TECH_SHEET") {
         techSheetValue = data.value.trim();
       }
-      if (data.id.name === "TECH_SHEET_REV") {
+      if (data.name === "TECH_SHEET_REV") {
         techSheetRevValue = data.value.trim();
       }
-      if (data.id.name === "FILLER_MATERIAL_TYPE") {
+      if (data.name === "FILLER_MATERIAL_TYPE") {
         fillerMaterialValue = data.value.trim();
       }
-      if (data.id.name === "PLUG_REMOVED") {
+      if (data.name === "PLUG_REMOVED") {
         plugRemoved = data.value.trim();
       }
-      if (data.id.name === "DRAWING_REV") {
+      if (data.name === "DRAWING_REV") {
         enteredDrawingRev = data.value.trim();
       }
     }
@@ -326,7 +326,7 @@ export default class SignCPJJoint {
     else if (this.routingType === P2_FINAL_NDT && this.action !== "K") {  //Check should not be done on KICK signs
 
       //get the Final ID Accessible OQE record
-      const finalIDAccessible = this.cpjSignOQEData.filter(oqe => oqe.id.name === "FINAL_ID_ACCESSIBILE");
+      const finalIDAccessible = this.oqeCollections.filter(oqe => oqe.name === "FINAL_ID_ACCESSIBILE");
 
       // console.log("FINAL ID ACCESSIBLE VALUE: " + finalIDAccessible[0].value)
       // console.log("FINAL ID ACCESSIBLE VALUE Length: " + finalIDAccessible[0].value.length)
@@ -350,10 +350,10 @@ export default class SignCPJJoint {
     if (this.isJointButtWeld) {
 
       //Now get a list of INSERT MATERIAL TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
-      const userEnteredInsertTypes = this.getInsertMaterialTypeOQEs(this.cpjSignOQEData);
+      const userEnteredInsertTypes = this.getInsertMaterialTypeOQEs(this.oqeCollections);
 
       //Now get a list of INSERT MATERIAL TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
-      const userEnteredInsertSizes = this.getInsertSizeOQEs(this.cpjSignOQEData);
+      const userEnteredInsertSizes = this.getInsertSizeOQEs(this.oqeCollections);
 
       // console.log("User Entered INSERT MAT TYPES: " + userEnteredInsertTypes);
       // console.log("User Entered INSERT SIZES: " + userEnteredInsertSizes);
@@ -621,14 +621,14 @@ export default class SignCPJJoint {
   //This function is meant to help with the Consumable Insert Validation Check on Insert Type validation.
   //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all INSERT_MATERIAL_TYPE and values
   //entered in by the user.  This list will then be validated before signing is allowed.
-  getInsertMaterialTypeOQEs(cpjSignOQEData) {
+  getInsertMaterialTypeOQEs(oqeCollections) {
     const listOfMaterialTypes = [];
 
-    if (cpjSignOQEData) {
-      console.log(cpjSignOQEData);
+    if (oqeCollections) {
+      console.log(oqeCollections);
 
-      cpjSignOQEData.map(oqeRecord => {
-        if (oqeRecord.id.name === "INSERT_MATERIAL_TYPE") {
+      oqeCollections.map(oqeRecord => {
+        if (oqeRecord.name === "INSERT_MATERIAL_TYPE") {
           console.log(oqeRecord.value), listOfMaterialTypes.push(oqeRecord.value);
         }
       });
@@ -639,14 +639,14 @@ export default class SignCPJJoint {
   //This function is meant to help with the Consumable Insert Validation Check on Insert Size validation.
   //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all INSERT_SIZE and values
   //entered in by the user.  This list will then be validated before signing is allowed.
-  getInsertSizeOQEs(cpjSignOQEData) {
+  getInsertSizeOQEs(oqeCollections) {
     const listOfInsertSizes = [];
 
-    if (cpjSignOQEData) {
-      console.log(cpjSignOQEData);
+    if (oqeCollections) {
+      console.log(oqeCollections);
 
-      cpjSignOQEData.map(oqeRecord => {
-        if (oqeRecord.id.name === "INSERT_SIZE") {
+      oqeCollections.map(oqeRecord => {
+        if (oqeRecord.name === "INSERT_SIZE") {
           console.log(oqeRecord.value), listOfInsertSizes.push(oqeRecord.value);
         }
       });

@@ -59,7 +59,7 @@ export default function SignNumberField({
     React.useEffect(() => {
         if (collectionCount > 0) {
 
-            if (defaultValues.has(originalID)) {
+            if (defaultValues.has(originalID)&&lastEventTriggered) {
 
                 //If initial sign drawer load eventType is null then load the defaults from DB tables. Else we check on what collection user is trying to update and we only default OQE collections children.
                 if (!lastEventTriggered.current.eventObject || collectionCount === lastEventTriggered.current.collectionCount) {

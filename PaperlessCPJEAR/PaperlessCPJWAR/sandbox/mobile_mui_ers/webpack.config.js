@@ -3,8 +3,8 @@ const path = require('path')
 var HtmlWebpackPlugin = require('html-webpack-plugin')
 
 //hostname path for DXC web services
-//  const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
-const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
+ const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
+// const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
 // const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
 
 //hostname for CPJ local testing
@@ -140,7 +140,8 @@ module.exports = {
         }
       },
       '/Mobile_ERS/rest': {
-        target:CALLHANSBASE,
+        target:CALLHAN_BASE,
+        // target:WYNN_BASE,
         // target:CALLHAN_BASE,
         // target:JORDAN_BASE,
         secure: false,
@@ -174,7 +175,7 @@ module.exports = {
         }
       },
       '/Mobile_ERS/*': {
-        target: 'http://ah886223eb:8080/',
+        target: 'http://localhost:8080/',
         // target: 'http://ah886215eb:8080/',
         // target: 'http://ah944057eb:8080/',
         pathRewrite: { '^/Mobile_ERS/': '' }

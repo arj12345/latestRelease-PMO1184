@@ -496,7 +496,8 @@ export default class SignPolyLeadJoint {
     this.userID = userInfo.surname.toUpperCase();
     this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
-    this.signOQEData = signOQEData ? signOQEData : [];
+    this.signOQEData = [];
+    // this.signOQEData = signOQEData ? signOQEData : [];
     this.oqeCollections = oqeCollections ? oqeCollections : [];
     this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
@@ -664,7 +665,6 @@ export default class SignPolyLeadJoint {
               currentRouting = response;
 
               if (currentRouting === "COMPLETE") { //POLY NQCE successful sign will go to COMPLETE, branch off to handle differently since it is final
-                debugger
                 let finalSignOff;
 
                 if(allLEADTypes(this.processType)){

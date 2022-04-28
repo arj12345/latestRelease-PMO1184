@@ -6,15 +6,18 @@ export const showOQEDetails = (signature) => {
   const oqesList = [];
 
   //Original non-collection OQE records. Records from SIGNATURE_OQE table
-  signature.oqes
-    ? signature.oqes.map((oqe, index) =>
-      oqesList.push(
+  signature.oqesCollection
+    ? signature.oqesCollection.map((oqe, index) =>
+    //Only way to separate a regular sign oqe record vs a Collection type is search for "COLLECTION" string in collection Name field
+    // Or depend on counter2 being set to -1.  We show collections below so don't need to display twice.  
+    (oqe.id.counter2 < 0) && oqesList.push(
         <Grid key={index} item xs={3}>
-          <RoutingsOQERow
-            key={index}
-            label={oqe.id.name}
-            labelData={oqe.value}
-          />
+            <RoutingsOQERow
+              key={index}
+              label={oqe.name}
+              longLabel={oqe.displayName}
+              labelData={oqe.value}
+            />
         </Grid>
       )
     )
@@ -37,6 +40,7 @@ export const showOQEDetails = (signature) => {
           <RoutingsOQERow
             key={oqe.id.counter1}
             label={oqe.displayName}
+            longLabel={oqe.displayName}
             labelData={oqe.value}
           />
         )

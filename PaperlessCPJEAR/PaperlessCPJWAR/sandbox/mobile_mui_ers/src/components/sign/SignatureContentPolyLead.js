@@ -614,7 +614,7 @@ export default function SignatureContentPolyLead({
             oqeCollectionMembers.map((member, index) => {
               // console.log("Child OQE within Parent: " + member);
               const oqeTableRecord = cpjRequiredOQEs.filter(o => (o.oqe === member));
-        
+
               const hideSpecialLeadCase = getHideSpecialLeadCase(joint, oqeTableRecord[0], specialJointF4Scenario);
 
               if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
@@ -1480,7 +1480,7 @@ export default function SignatureContentPolyLead({
             //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
             if (oqe.displayType === "BOOLEAN") {
 
-              value = document.querySelector(`input[name="${name}"]:checked`)&&document.querySelector(`input[name="${name}"]:checked`).value
+              value = document.querySelector(`input[name="${name}"]:checked`) && document.querySelector(`input[name="${name}"]:checked`).value
 
               console.log("***** Signing RadioButton " + name + " Value =" + value);
 
@@ -1653,16 +1653,32 @@ export default function SignatureContentPolyLead({
 
 
           //**** Each unique OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
-          const oqeRecord = {
+          // const oqeRecord = {
+          //   id: {
+          //     name: name,
+          //     signatureId: 0
+          //   },
+          //   counter: index,
+          //   value: value
+          // };
+
+          //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
+          const oqeCollectionRecord = {
             id: {
-              name: name,
-              signatureId: 0
+              signatureId: 0,
+              counter1: index,
+              counter2: -1,
+              xrefSeq: xrefSequence,
+              xrefId: xref,
             },
-            counter: index,
+            collectionName: currentRouting,
+            displayName: oqe.oqeDisplayname,
+            name: name,
             value: value
           };
 
-          !name.includes("_COLLECTION") && signOQEData.push(oqeRecord);
+          !name.includes("_COLLECTION") && oqeCollections.push(oqeCollectionRecord);
+          // !name.includes("_COLLECTION") && signOQEData.push(oqeRecord);
 
           thicknessIndex++
         }
@@ -1732,7 +1748,6 @@ export default function SignatureContentPolyLead({
     }
     const leadRoutingsWithThickness = [PIP_VT_INSP_P1, SHT_LAND_VT_INSP_L3, "BURN JS VT INSP", CAULK_JS_VT_INSP_C4, SHEET_FAB_VT_INSP_F1]
     if (processType.startsWith("LEAD") && leadRoutingsWithThickness.includes(currentRouting)) {
-      debugger
       let totalThickness = 0
       let totalFound = false
       for (let i = 0; i < signOQEData.length; i++) {
@@ -1878,7 +1893,7 @@ export default function SignatureContentPolyLead({
   };
 
   const executeKickSign = condition => {
-    const signOQEData = [];
+    const oqeCollections = [];
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
 
@@ -1931,16 +1946,35 @@ export default function SignatureContentPolyLead({
           }
         }
 
-        const oqeRecord = {
+        // const oqeRecord = {
+        //   id: {
+        //     name: name,
+        //     signatureId: 0
+        //   },
+        //   counter: index,
+        //   value: value
+        // };
+
+
+        // signOQEData.push(oqeRecord);
+
+
+        //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
+        const oqeCollectionRecord = {
           id: {
-            name: name,
-            signatureId: 0
+            signatureId: 0,
+            counter1: index,
+            counter2: -1,
+            xrefSeq: xrefSequence,
+            xrefId: xref,
           },
-          counter: index,
+          collectionName: `Kick ${currentRouting}`,
+          displayName: oqe.oqeDisplayname,
+          name: name,
           value: value
         };
 
-        signOQEData.push(oqeRecord);
+        oqeCollections.push(oqeCollectionRecord)
       }
     });
 
@@ -1955,7 +1989,7 @@ export default function SignatureContentPolyLead({
     }
 
     console.log(
-      `About to Kick Sign: ${signOQEData.length}  ${signOQEData}`
+      `About to Kick Sign: ${oqeCollections.length}  ${oqeCollections}`
     );
 
     let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
@@ -1977,8 +2011,8 @@ export default function SignatureContentPolyLead({
       comment,
       userInfo,
       isCPJSuperUser,
-      signOQEData,
       [],
+      oqeCollections,
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,
@@ -2104,7 +2138,7 @@ export default function SignatureContentPolyLead({
 
 
       {/* The below ordering of popups matter.  Only change around if required */}
-      {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} setManuallyEnteredBadgePQS={setManuallyEnteredBadgePQS}  signType={signatureType} signatures={signatures}  />) : null}
+      {openSuperUserBadgeConfirm ? (<ConfirmBadgePopUp listOfBadges={listOfBadges} openSuperUserBadgeConfirm={openSuperUserBadgeConfirm} setOpenSuperUserBadgeConfirm={setOpenSuperUserBadgeConfirm} setDisableButton={setDisableButton} setOpenOverride={setOpenOverride} setOpenConfirmSign={setOpenConfirmSign} errorMessages={errorMessages} warningMessages={warningMessages} multipleBadgeCondition={multipleBadgeCondition} joint={joint} setManuallyEnteredBadgePQS={setManuallyEnteredBadgePQS} signType={signatureType} signatures={signatures} />) : null}
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} />) : null}
       {openConfirmSign ? (<ConfirmSignPopUp
         processType={processType}

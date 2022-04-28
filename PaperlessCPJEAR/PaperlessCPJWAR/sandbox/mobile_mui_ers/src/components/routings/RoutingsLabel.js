@@ -5,10 +5,10 @@ import React from "react";
 const SmallLabel = withStyles({
   root: {
     color: "#25274D",
-    width: 200,
+    width: 210,
     border: 1,
     height: 15,
-    fontSize: "12px",
+    fontSize: "11px",
     boxShadow: "0 3px 5px 2px rgba(169, 169, 169, .3)",
     textAlign: "center",
     paddingTop: "8px",
@@ -20,10 +20,10 @@ const SmallLabel = withStyles({
 const MediumLabel = withStyles({
   root: {
     color: "#25274D",
-    width: 425,
+    width: 210,
     border: 1,
     height: 15,
-    fontSize: "12px",
+    fontSize: "10px",
     boxShadow: "0 3px 5px 2px rgba(169, 169, 169, .3)",
     textAlign: "center",
     paddingTop: "8px",
@@ -57,7 +57,7 @@ const RoutingsLabel = props => {
   if (props.label.length > 50) {
     return <LargeLabel>{props.label}</LargeLabel>;
   }
-  else if (props.label.length > 25) {
+  else if (props.label.length > 30) {
     return <MediumLabel>{props.label}</MediumLabel>;
   }
   else {

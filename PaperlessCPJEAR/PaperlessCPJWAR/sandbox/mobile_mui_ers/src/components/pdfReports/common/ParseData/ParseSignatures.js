@@ -16,8 +16,6 @@ function getWeldLayer(oqes) {
 }
 
 export default function parseSignatures(cpjSignatures, sequence) {
-    //parse signatures
-    // debugger
     const signatures = []
     let j = 1;
     for (let i = 0; i < cpjSignatures.length; i++) {

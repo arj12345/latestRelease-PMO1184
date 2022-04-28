@@ -178,10 +178,8 @@ export default function SignDropDownInput({
         otherRequiresComment(false)
       }
     }
-    // debugger
     if (additionalRequirements) {
       const jsonAdditonalRequirements = JSON.parse(additionalRequirements)
-      // debugger
       if (jsonAdditonalRequirements.otherRequiresComment && selectedValueFromList && selectedValueFromList.trim().toUpperCase() === "OTHER") {
         otherRequiresComment(true)
 

@@ -209,7 +209,7 @@ export default function SignatureContentPolyLead({
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
-  const [selectionRequiresComment, setselectionRequiresComment] = React.useState(false)
+  const [oqesRequiringComment, setOqesRequiringComment] = React.useState([])
   const parentOQEsWithJSON = React.useRef(new Map());
   const [parentOQEsValues, setParentOQEsValues] = React.useState(new Map());
   const [defaultValues, setDefaultValues] = React.useState(new Map());
@@ -688,7 +688,7 @@ export default function SignatureContentPolyLead({
       label = "Comment"
     }
 
-    if (!selectionRequiresComment) {
+    if (!oqesRequiringComment.length > 0) {
       return (
         <TextField
           InputLabelProps={{
@@ -1276,7 +1276,6 @@ export default function SignatureContentPolyLead({
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          selectionRequiresComment={setselectionRequiresComment}
           infoCPJDetails={infoCPJDetails}
           previousOQEValue={previousOQEValue}
           parentOQEsValues={parentOQEsValues}
@@ -1288,6 +1287,8 @@ export default function SignatureContentPolyLead({
           parentOQEsDefaults={parentOQEsDefaults}
           setParentOQEsDefaults={setParentOQEsDefaults}
           additionalRequirements={oqeRecord.additionalRequirements}
+          oqesRequiringComment={oqesRequiringComment}
+          setOqesRequiringComment={setOqesRequiringComment}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -1302,7 +1303,6 @@ export default function SignatureContentPolyLead({
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={false}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          selectionRequiresComment={setselectionRequiresComment}
           previousOQEValue={previousOQEValue}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
@@ -1313,6 +1313,8 @@ export default function SignatureContentPolyLead({
           parentOQEsDefaults={parentOQEsDefaults}
           setParentOQEsDefaults={setParentOQEsDefaults}
           additionalRequirements={oqeRecord.additionalRequirements}
+          oqesRequiringComment={oqesRequiringComment}
+          setOqesRequiringComment={setOqesRequiringComment}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -1672,9 +1674,9 @@ export default function SignatureContentPolyLead({
 
     //Create the collection joint/layer signature oqes records if neeeded
     createCollectionParentRecords(oqeCollections);
-    if (selectionRequiresComment && comment.trim() === "") {
-      // 
-      errorMessages.current.push("A comment is required for OTHER dropdown selection.")
+    if (oqesRequiringComment.length>0 && comment.trim() === "") {
+      //
+      errorMessages.current.push("A comment is required for the oqes you have selected.")
       setSuperuserStop(true)
     }
 

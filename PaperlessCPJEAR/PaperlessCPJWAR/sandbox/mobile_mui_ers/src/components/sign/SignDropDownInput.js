@@ -61,7 +61,6 @@ export default function SignDropDownInput({
   disableTextField,
   previousOQEValue,
   setCheckForKickReasonOther,
-  selectionRequiresComment,
   setHideSpecialOQECases,
   infoCPJDetails,
   parentOQEsValues,
@@ -72,7 +71,9 @@ export default function SignDropDownInput({
   setDefaultValues,
   parentOQEsDefaults,
   setParentOQEsDefaults,
-  additionalRequirements
+  additionalRequirements,
+  oqesRequiringComment,
+  setOqesRequiringComment
 }) {
 
   if (!defaultValues) {
@@ -196,14 +197,39 @@ export default function SignDropDownInput({
         }
       }
 
+      // console.log("REQUIRED COMMENT SELECTION STRING IS " + requiredCommentSelectionString)
+      // console.log("SELECTION REQUIRED IS " + doesSelectionRequireComment)
+      // console.log("SELECTED VALUE FROM LIST IS " + selectedValueFromList)
+
       // debugger
       let selectionCheck = false
       if (doesSelectionRequireComment && selectedValueFromList && selectedValueFromList.trim() === requiredCommentSelectionString) {
         selectionCheck = true
       }
 
-      selectionRequiresComment(selectionCheck)
+      // A selection was made that requires a comment, add this oqe name to the oqesRequiringComment array
+      if(selectionCheck){
+        const oqesRequiringCommentCopy = [ ...oqesRequiringComment,  id];
 
+        setOqesRequiringComment(oqesRequiringCommentCopy);
+      }
+      else{
+        const oqesRequiringCommentCopy = [ ...oqesRequiringComment];
+
+        let indexToRemove = -1
+
+        // get the index of the oqe we want to remove from the comments required array
+        indexToRemove = oqesRequiringCommentCopy.indexOf(id)
+        
+        if(indexToRemove != -1){
+
+        oqesRequiringCommentCopy.splice(indexToRemove,1)
+        }
+
+        setOqesRequiringComment(oqesRequiringCommentCopy)
+      }
+
+      
     }
 
 

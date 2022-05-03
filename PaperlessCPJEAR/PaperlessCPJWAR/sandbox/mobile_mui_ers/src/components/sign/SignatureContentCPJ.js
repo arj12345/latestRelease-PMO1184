@@ -202,7 +202,7 @@ export default function SignatureContentCPJ({
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
-  const [ndtProcedureOther, setNDTProcedureOther] = React.useState(false)
+  const [oqesRequiringComment, setOqesRequiringComment] = React.useState([])
 
   const handleBSEObjects = event => {
     console.log("Name: " + event.target.name);
@@ -424,7 +424,7 @@ export default function SignatureContentCPJ({
       label = "Comment"
     }
 
-    if (!ndtProcedureOther) {
+    if (!oqesRequiringComment.length>0) {
       return (
         <TextField
           InputLabelProps={{
@@ -629,8 +629,11 @@ export default function SignatureContentCPJ({
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          otherRequiresComment={setNDTProcedureOther}
+         // selectionRequiresComment={setNDTProcedureOther}
           infoCPJDetails={infoCPJDetails}
+          oqesRequiringComment={oqesRequiringComment}
+          setOqesRequiringComment={setOqesRequiringComment}
+          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -644,7 +647,10 @@ export default function SignatureContentCPJ({
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          otherRequiresComment={setNDTProcedureOther}
+          //selectionRequiresComment={setNDTProcedureOther}
+          oqesRequiringComment={oqesRequiringComment}
+          setOqesRequiringComment={setOqesRequiringComment}
+          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -960,9 +966,9 @@ export default function SignatureContentCPJ({
       }
     }
     if (currentRouting === P2_FINAL_NDT) {
-      if (ndtProcedureOther && comment.trim() === "") {
-        // 
-        errorMessages.current.push("A comment is required for NDT Procedure OTHER")
+      if (oqesRequiringComment.length >0 && comment.trim() === "") {
+        // for now this error message is specific to NDT Procedure OTHER, since it is the only case for P2 where we have this
+        errorMessages.current.push("A comment is required for NDT Procedure OTHER") 
         setSuperuserStop(true)
       }
     }

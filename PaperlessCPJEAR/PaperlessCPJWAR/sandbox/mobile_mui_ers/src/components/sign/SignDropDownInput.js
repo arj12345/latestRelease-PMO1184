@@ -61,7 +61,6 @@ export default function SignDropDownInput({
   disableTextField,
   previousOQEValue,
   setCheckForKickReasonOther,
-  otherRequiresComment,
   setHideSpecialOQECases,
   infoCPJDetails,
   parentOQEsValues,
@@ -72,7 +71,9 @@ export default function SignDropDownInput({
   setDefaultValues,
   parentOQEsDefaults,
   setParentOQEsDefaults,
-  additionalRequirements
+  additionalRequirements,
+  oqesRequiringComment,
+  setOqesRequiringComment
 }) {
 
   if (!defaultValues) {
@@ -170,23 +171,63 @@ export default function SignDropDownInput({
       setHideSpecialOQECases([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE])
     }
 
-    if (id === "NDT_PROCEDURE") {
+    /*if (id === "NDT_PROCEDURE") {
       if (selectedValueFromList === "OTHER") {
-        otherRequiresComment(true)
+        selectionRequiresComment(true)
       }
       else {
-        otherRequiresComment(false)
+        selectionRequiresComment(false)
       }
-    }
+    }*/
+
+    /*else if (id === "INSP_OF_SHIM") {
+      if (selectedValueFromList === "YES") {
+        selectionRequiresComment(true)
+      }
+    }*/
     if (additionalRequirements) {
       const jsonAdditonalRequirements = JSON.parse(additionalRequirements)
-      if (jsonAdditonalRequirements.otherRequiresComment && selectedValueFromList && selectedValueFromList.trim().toUpperCase() === "OTHER") {
-        otherRequiresComment(true)
+      let doesSelectionRequireComment = false
+      let requiredCommentSelectionString = ""
+      if (jsonAdditonalRequirements.selectionRequiresComment) {
+        doesSelectionRequireComment = jsonAdditonalRequirements.selectionRequiresComment
+        if (doesSelectionRequireComment && jsonAdditonalRequirements.requiredCommentSelectionString) {
+          requiredCommentSelectionString = jsonAdditonalRequirements.requiredCommentSelectionString
+        }
+      }
 
+      // console.log("REQUIRED COMMENT SELECTION STRING IS " + requiredCommentSelectionString)
+      // console.log("SELECTION REQUIRED IS " + doesSelectionRequireComment)
+      // console.log("SELECTED VALUE FROM LIST IS " + selectedValueFromList)
+
+      let selectionCheck = false
+      if (doesSelectionRequireComment && selectedValueFromList && selectedValueFromList.trim() === requiredCommentSelectionString) {
+        selectionCheck = true
       }
-      else {
-        otherRequiresComment(false)
+
+      // A selection was made that requires a comment, add this oqe name to the oqesRequiringComment array
+      if(selectionCheck){
+        const oqesRequiringCommentCopy = [ ...oqesRequiringComment,  id];
+
+        setOqesRequiringComment(oqesRequiringCommentCopy);
       }
+      else{
+        const oqesRequiringCommentCopy = [ ...oqesRequiringComment];
+
+        let indexToRemove = -1
+
+        // get the index of the oqe we want to remove from the comments required array
+        indexToRemove = oqesRequiringCommentCopy.indexOf(id)
+        
+        if(indexToRemove != -1){
+
+        oqesRequiringCommentCopy.splice(indexToRemove,1)
+        }
+
+        setOqesRequiringComment(oqesRequiringCommentCopy)
+      }
+
+      
     }
 
 

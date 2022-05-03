@@ -192,7 +192,7 @@ export default function SignatureContentCPJ_AU({
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
-  const [ndtProcedureOther, setNDTProcedureOther] = React.useState(false)
+  const [oqesRequiringComment, setOqesRequiringComment] = React.useState([])
 
   const [openSignProgressIndicator, setOpenSignProgressIndicator] = React.useState(false)
 
@@ -474,7 +474,7 @@ export default function SignatureContentCPJ_AU({
 
   const getCommentField = () => {
 
-    if (!ndtProcedureOther) {
+    if (!oqesRequiringComment.length>0) {
       return (
         <TextField
           InputLabelProps={{
@@ -625,8 +625,11 @@ export default function SignatureContentCPJ_AU({
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           previousOQEValue={previousOQEValue}
           setHideSpecialOQECases={setHideSpecialOQECases}
-          otherRequiresComment={setNDTProcedureOther}
+          //selectionRequiresComment={setNDTProcedureOther}
           infoCPJDetails={infoCPJDetails}
+          oqesRequiringComment={oqesRequiringComment}
+          setOqesRequiringComment={setOqesRequiringComment}
+          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -640,7 +643,10 @@ export default function SignatureContentCPJ_AU({
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           previousOQEValue={previousOQEValue}
-          otherRequiresComment={setNDTProcedureOther}
+          //selectionRequiresComment={setNDTProcedureOther}
+          oqesRequiringComment={oqesRequiringComment}
+          setOqesRequiringComment={setOqesRequiringComment}
+          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -901,7 +907,7 @@ export default function SignatureContentCPJ_AU({
     }
 
     if (currentRouting === P2_FINAL_NDT) {
-      if (ndtProcedureOther && comment.trim() === "") {
+      if (oqesRequiringComment.length>0 && comment.trim() === "") {
         errorMessages.current.push("A comment is required for NDT Procedure OTHER")
         setSuperuserStop(true)
       }

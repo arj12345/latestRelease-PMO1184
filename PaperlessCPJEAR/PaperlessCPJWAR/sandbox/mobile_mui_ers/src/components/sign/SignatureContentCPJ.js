@@ -935,7 +935,7 @@ export default function SignatureContentCPJ({
           xrefId: xref,
         },
         collectionName: currentRouting,
-        displayName: oqe.oqeDisplayname,
+        displayName: `Weld Layer ${currentLayer}`,
         name: "WELD_LAYER",
         value: currentLayer
       };
@@ -955,7 +955,7 @@ export default function SignatureContentCPJ({
             xrefId: xref,
           },
           collectionName: currentRouting,
-          displayName: oqe.oqeDisplayname,
+          displayName: `Weld Layer ${currentLayer}`,
           name: "FINAL_LAYER",
           value: "YES"
         };

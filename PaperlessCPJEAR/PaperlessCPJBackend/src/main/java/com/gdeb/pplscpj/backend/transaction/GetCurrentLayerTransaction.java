@@ -10,14 +10,15 @@ import javax.persistence.Query;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
+//import com.gdeb.pplscpj.db.model.SignatureOqe;
 
 public class GetCurrentLayerTransaction extends Transaction {
 
 	private final String AUE_PENDING_KICKS_QUERY_P2 = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and a.signType = 'K' and a.pending = 'P' and a.kicked is NULL order by a.id desc";
 
 	private final String SIGNATURES_QUERY_P2 = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
-	private final String OQE_QUERY_P2 = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
+	private final String OQE_QUERY_P2 = "SELECT a from SignatureOQES a where  a.id.signatureId = :arg1 and (a.name = 'WELD_LAYER' or a.name = 'WELDER_COUNT')";
 	
 	private final String SIGNATURES_QUERY_PLY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and (a.routingType = 'PLY LAYER' or a.routingType = 'PLY CHECK') and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String AUE_PENDING_KICKS_QUERY_PLY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and (a.routingType = 'PLY LAYER' or a.routingType = 'PLY CHECK') and a.signType = 'K' and a.pending = 'P' and a.kicked is NULL order by a.id desc";
@@ -185,13 +186,13 @@ public class GetCurrentLayerTransaction extends Transaction {
 			
 			Query query = em.createQuery(OQE_QUERY_P2);
 			query.setParameter("arg1", signatureId);
-			List<SignatureOqe> resultListOqe = query.getResultList();
+			List<SignatureOQES> resultListOqe = query.getResultList();
 			String layer = "";
 
-			for (SignatureOqe oqe : resultListOqe) {
-				if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("WELD_LAYER")) {
+			for (SignatureOQES oqe : resultListOqe) {
+				if (oqe.getName() != null && oqe.getName().trim().equals("WELD_LAYER")) {
 					layer = oqe.getValue();
-					System.out.println("Name " + oqe.getId().getName() + " Layer " + layer);
+					System.out.println("Name " + oqe.getName() + " Layer " + layer);
 
 				}
 			}
@@ -225,14 +226,14 @@ public class GetCurrentLayerTransaction extends Transaction {
 			long signatureId = result.getId();
 			Query query = em.createQuery(OQE_QUERY_P2);
 			query.setParameter("arg1", signatureId);
-			List<SignatureOqe> resultListOqe = query.getResultList();
+			List<SignatureOQES> resultListOqe = query.getResultList();
 			String weldCount = "";
 			String layer = "";
 
-			for (SignatureOqe oqe : resultListOqe) {
-				if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("WELDER_COUNT")) {
+			for (SignatureOQES oqe : resultListOqe) {
+				if (oqe.getName() != null && oqe.getName().trim().equals("WELDER_COUNT")) {
 					weldCount = oqe.getValue();
-				} else if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("WELD_LAYER")) {
+				} else if (oqe.getName() != null && oqe.getName().trim().equals("WELD_LAYER")) {
 					layer = oqe.getValue();
 				}
 			}

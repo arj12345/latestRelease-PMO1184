@@ -224,6 +224,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   xrefSequence={propsData.sequence}
                   handleSubmit={handleSubmit}
                   commentsRef={commentsRef}
+                  jointType={propsData.processType}
                 />
               </div>
               {poly(propsData.processType) &&

@@ -9,7 +9,7 @@ import javax.persistence.EntityManager;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
 
 public class CheckOQEForFinalLayerTransaction extends Transaction{
 
@@ -43,13 +43,13 @@ public class CheckOQEForFinalLayerTransaction extends Transaction{
 		List<Long> resultList = (List<Long>)query.getResultList();
 		
 		for(Long sigId : resultList){
-			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", sigId);
 			
-			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 			
-			for(SignatureOqe oqe : resultListOqe){
-				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("FINAL_LAYER")) {
+			for(SignatureOQES oqe : resultListOqe){
+				if(oqe.getName() !=null && oqe.getName().trim().equals("FINAL_LAYER")) {
 					String finalLayer = oqe.getValue();
 					if(finalLayer!=null && finalLayer.equals("YES")){
 						finalLayerAnswer = "Y";

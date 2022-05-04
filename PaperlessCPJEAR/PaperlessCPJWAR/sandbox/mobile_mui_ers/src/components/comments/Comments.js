@@ -18,6 +18,8 @@ import CommentDXC from "./CommentDXC";
 import { convertUTCDateToLocalDate } from "../helpers/cpjUtils";
 import Tooltip from "@material-ui/core/Tooltip";
 import { spacing } from '@material-ui/system'
+import Toolbar from '@material-ui/core/Toolbar';
+import Button from "@material-ui/core/Button";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -40,7 +42,14 @@ const useStyles = makeStyles(theme => ({
     "&$cssFocused": { color: "#3498db !important" },
     //marginLeft: "1.5rem",
     //marginRight: "1.5rem"
-  }
+  },
+  flexEnd:{
+    justifyContent: 'flex-end',
+    padding: 0
+  },
+  buttonColor: {
+    color: "#3498db !important"
+  },
 }));
 
 const getCPJComments = ebGatherAllData => {
@@ -112,19 +121,23 @@ const Comments = ({
   xref,
   xrefSequence,
   handleSubmit,
-  commentsRef //Quick link back to comments section
+  commentsRef, //Quick link back to comments section,
+  jointType //passing in jointType since we now do check in app.js
 }) => {
   const classes = useStyles();
 
   const [open, setOpen] = useState(false);
   const [loadingAction, setLoadingAction] = useState(false);
+  const [openBG, setOpenBG] = useState(false);
 
-  const jointType = getJointProcessType(ebGatherAllData);
+  //const jointType = getJointProcessType(ebGatherAllData);
   const cpjComments = getCPJComments(ebGatherAllData);
 
   // console.log("Joint Type Returned from Overall Data Table: " + jointType)
 
   const buttonTitle = `Submit`;
+
+  const readyForBG = "READY FOR BKGMT"
 
   let commentsTitle = "Comments";
 
@@ -145,15 +158,28 @@ const Comments = ({
     // scrollToComponent(commentsRef.current, {align: 'top'})
   };
 
+  const openReadyForBGDialog = () =>{
+    setOpenBG(true)
+  } 
+
   const openLoadingDialog = () => {
     setLoadingAction(true);
     setOpen(true);
   };
 
-  const closeLoadingDialog = () => {
+  const closeLoadingDialog = () => { 
     setLoadingAction(false);
     setOpen(false);
   };
+
+  const handleYesBG = () => {
+    setOpenBG(false)
+    addNewDXCComment("READY FOR BKGMT")
+  }
+
+  const handleNoBG = () => {
+    setOpenBG(false)
+  }
 
   const addNewCPJComment = comment => {
     const newComment = new CommentCPJ(
@@ -194,7 +220,7 @@ const Comments = ({
     //Recognize if the user tried to submit a blank or empty comment.  Notify user of their mistake and no need to go any further.
     if (newComment) {
       //Check Joint Type.  If CPJ Joint use CPJ EB Service.  If not a CPJ Joint then submit the comment to ERS using existing DXC's write service.
-      jointType !== ""
+      jointType !== "Other"
         ? addNewCPJComment(newComment)
         : addNewDXCComment(newComment);
     } else {
@@ -305,8 +331,36 @@ const Comments = ({
           }}  //Even though the service takes max 50 chars we need to reduce down to 44 since that is the MF max.
         />
 
-        <CustomButton text={buttonTitle} onClick={e => addNewComment()} />
+        
+        
+
+        <Toolbar>
+            <CustomButton text={buttonTitle} onClick={e => addNewComment()} />
+            {jointType === "Other" ? (<CustomButton text={readyForBG} onClick={e => openReadyForBGDialog()}/>): null} 
+        </Toolbar>
       </ExpansionPanel>
+
+      {openBG === true ? (
+      <Dialog
+        open={openBG}
+        disableBackdropClick={true}
+        aria-labelledby="form-dialog-title"
+      >
+        <DialogTitle id="form-dialog-title">
+          Are you sure you want to submit a "READY FOR BKGMT" comment?
+          </DialogTitle>
+        <DialogContent className={classes.root}>
+        <Toolbar classes={{root: classes.flexEnd}}>
+          <Button onClick={e => handleNoBG()}  classes={{ root: classes.buttonColor }}>
+            Cancel
+          </Button>
+          <CustomButton text="Submit" onClick={e => handleYesBG()}/>
+          </Toolbar>
+        </DialogContent>
+
+      </Dialog>
+    ) : null}
+      
     </>
   );
 };

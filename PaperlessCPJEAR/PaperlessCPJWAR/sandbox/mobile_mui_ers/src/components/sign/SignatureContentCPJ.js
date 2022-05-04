@@ -865,17 +865,68 @@ export default function SignatureContentCPJ({
             let fillerMic = filler.FillerMic
 
             if (fillerMatSize && fillerMatType && fillerMic) {
-              const fillerOqeRecord = {
+              // const fillerOqeRecord = {
+              //   id: {
+              //     counter: filler.Counter,
+              //     signatureId: 0
+              //   },
+              //   fillerMatSize: filler.FillerMatSize,
+              //   fillerMatType: filler.FillerMatType,
+              //   fillerMic: filler.FillerMic
+              // };
+
+              // cpjSignFillerData.push(fillerOqeRecord);
+
+              //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
+              const fillerMICRecord = {
                 id: {
-                  counter: filler.Counter,
-                  signatureId: 0
+                  signatureId: 0,
+                  counter1: filler.Counter,
+                  counter2: 1,
+                  xrefSeq: xrefSequence,
+                  xrefId: xref,
                 },
-                fillerMatSize: filler.FillerMatSize,
-                fillerMatType: filler.FillerMatType,
-                fillerMic: filler.FillerMic
+                // collectionName: currentRouting,
+                collectionName: "FILLERS_COLLECTION",
+                displayName: "Filler MIC",
+                name: "FILLER_MIC",
+                value: filler.FillerMic
               };
 
-              cpjSignFillerData.push(fillerOqeRecord);
+              oqeCollections.push(fillerMICRecord);
+
+              const fillerMatTypeRecord = {
+                id: {
+                  signatureId: 0,
+                  counter1: filler.Counter,
+                  counter2: 2,
+                  xrefSeq: xrefSequence,
+                  xrefId: xref,
+                },
+                collectionName: "FILLERS_COLLECTION",
+                displayName: "Filler Material Type",
+                name: "FILLER_MAT_TYPE",
+                value: filler.FillerMatType
+              };
+
+              oqeCollections.push(fillerMatTypeRecord);
+
+              const fillerMatSizeRecord = {
+                id: {
+                  signatureId: 0,
+                  counter1: filler.Counter,
+                  counter2: 3,
+                  xrefSeq: xrefSequence,
+                  xrefId: xref,
+                },
+                collectionName: "FILLERS_COLLECTION",
+                displayName: "Filler Material Size",
+                name: "FILLER_MAT_SIZE",
+                value: filler.FillerMatSize
+              };
+
+              oqeCollections.push(fillerMatSizeRecord);
+
             }
             else {
               if (errorShown === false) {

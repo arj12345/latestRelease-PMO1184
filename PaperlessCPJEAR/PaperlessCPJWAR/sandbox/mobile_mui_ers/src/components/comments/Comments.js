@@ -137,7 +137,7 @@ const Comments = ({
 
   const buttonTitle = `Submit`;
 
-  const readyForBG = "Ready For Backgouge"
+  const readyForBG = "READY FOR BKGMT"
 
   let commentsTitle = "Comments";
 
@@ -174,7 +174,7 @@ const Comments = ({
 
   const handleYesBG = () => {
     setOpenBG(false)
-    addNewDXCComment("READY FOR BACKGOUGE")
+    addNewDXCComment("READY FOR BKGMT")
   }
 
   const handleNoBG = () => {
@@ -347,7 +347,7 @@ const Comments = ({
         aria-labelledby="form-dialog-title"
       >
         <DialogTitle id="form-dialog-title">
-          Are you sure you want to submit a "READY FOR BACKGOUGE" comment?
+          Are you sure you want to submit a "READY FOR BKGMT" comment?
           </DialogTitle>
         <DialogContent className={classes.root}>
         <Toolbar classes={{root: classes.flexEnd}}>

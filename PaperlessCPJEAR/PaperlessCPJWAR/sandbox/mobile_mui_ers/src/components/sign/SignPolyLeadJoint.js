@@ -443,7 +443,6 @@ export default class SignPolyLeadJoint {
     comment,
     userInfo,
     isCPJSuperUser,
-    signOQEData,
     oqeCollections,
     allAdminUpdatePendingRecords,
     handleSubmit,
@@ -479,8 +478,6 @@ export default class SignPolyLeadJoint {
     exclusionInspection,
     correctiveSign
   ) {
-    // console.log(signOQEData);
-
     // console.log(userInfo);
     this.xrefId = xrefId;
     this.xrefSeq = xrefSeq;
@@ -496,8 +493,6 @@ export default class SignPolyLeadJoint {
     this.userID = userInfo.surname.toUpperCase();
     this.isCPJSuperUser = isCPJSuperUser;
     this.userBadge = userInfo.badge;
-    this.signOQEData = [];
-    // this.signOQEData = signOQEData ? signOQEData : [];
     this.oqeCollections = oqeCollections ? oqeCollections : [];
     this.allAdminUpdatePendingRecords = allAdminUpdatePendingRecords;
     this.handleSubmit = handleSubmit;
@@ -637,7 +632,7 @@ export default class SignPolyLeadJoint {
         dateTime: null,
         id: null
       },
-      routingOqeList: this.signOQEData,
+      routingOqeList: [],  //Previously array data for old signature oqe table but replaced with new table.  Remove eventually once service updated.
       oqeCollections: this.oqeCollections,
       fillerOqeList: null,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,

@@ -15,7 +15,7 @@ import ChevronRightIcon from "@material-ui/icons/ChevronRight";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
-import { CREDS_LOCAL, MOBILE_ERS_BASE, POLY, P1, LEADF1, LEADP1, PIP_VT_INSP_P1, SHT_LAND_VT_INSP_L3, CAULK_JS_VT_INSP_C4, SHEET_FAB_VT_INSP_F1 } from "../../Constants";
+import { CREDS_LOCAL, MOBILE_ERS_BASE, POLY, P1, LEADF1, LEADP1, LEADL6, PIP_VT_INSP_P1, SHT_LAND_VT_INSP_L3, CAULK_JS_VT_INSP_C4, SHEET_FAB_VT_INSP_F1 } from "../../Constants";
 import LeadExclusionWarning from "../alerts/LeadExclusionWarning";
 import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
 import SignProgressIndicator from "../alerts/SignProgressIndicator";
@@ -239,7 +239,7 @@ export default function SignatureContentPolyLead({
 
   React.useEffect(() => {
     // const dsls = determinSpecialLeadL6Scenario(relatedXREFS);
-    setSpecialJointF4Scenario(determinSpecialLeadL6Scenario(relatedXREFS));
+    (processType === LEADL6) && setSpecialJointF4Scenario(determinSpecialLeadL6Scenario(relatedXREFS));
   }, []);
 
   React.useEffect(() => {
@@ -471,39 +471,69 @@ export default function SignatureContentPolyLead({
       });
   };
 
-  const addPolyTotalsAsOQEs = (totals, name, index, signOQEData) => {
+  const addPolyTotalsAsOQEs = (totals, name, index, oqeCollections) => {
+
+    // const oqeRecord1 = {
+    //   id: {
+    //     name: `${name}T1`,
+    //     signatureId: 0
+    //   },
+    //   counter: index,
+    //   value: totals.T1Display
+    // };
 
     const oqeRecord1 = {
       id: {
-        name: `${name}T1`,
-        signatureId: 0
+        signatureId: 0,
+        counter1: index,
+        counter2: -1,
+        xrefSeq: xrefSequence,
+        xrefId: xref,
       },
-      counter: index,
+      collectionName: currentRouting,
+      displayName: `${name}T1`,
+      name: `${name}T1`,
       value: totals.T1Display
     };
-    signOQEData.push(oqeRecord1);
+
+    oqeCollections.push(oqeRecord1);
+
     index++
 
     const oqeRecord2 = {
       id: {
-        name: `${name}T2`,
-        signatureId: 0
+        signatureId: 0,
+        counter1: index,
+        counter2: -1,
+        xrefSeq: xrefSequence,
+        xrefId: xref,
       },
-      counter: index,
+      collectionName: currentRouting,
+      displayName: `${name}T2`,
+      name: `${name}T2`,
       value: totals.T2Display
     };
-    signOQEData.push(oqeRecord2);
+
+    oqeCollections.push(oqeRecord2);
+
     index++
 
     const oqeRecord3 = {
       id: {
-        name: `${name}T3`,
-        signatureId: 0
+        signatureId: 0,
+        counter1: index,
+        counter2: -1,
+        xrefSeq: xrefSequence,
+        xrefId: xref,
       },
-      counter: index,
+      collectionName: currentRouting,
+      displayName: `${name}T3`,
+      name: `${name}T3`,
       value: totals.T3Display
     };
-    signOQEData.push(oqeRecord3);
+
+    oqeCollections.push(oqeRecord3);
+
     index++
 
     return index
@@ -1439,8 +1469,6 @@ export default function SignatureContentPolyLead({
     const signOQEData = [];
     const oqeCollections = [];
 
-    // getNumberOfLeadLayers(relatedXREFS, signOQEData, processType)
-
     let specialCondition = "NONE";
     let signDetails = "Regular"
     let comment = document.getElementById("Comment").value.toUpperCase()
@@ -1628,20 +1656,17 @@ export default function SignatureContentPolyLead({
               specialCondition = "FINAL_LAYER=NO";
             }
           }
-          /*if (oqe.routingType === "PLY PRE" && (oqe.oqe === "AVAILABLE_POLY_DEPTH1" || oqe.oqe === "AVAILABLE_POLY_DEPTH2" || oqe.oqe === "AVAILABLE_POLY_DEPTH3")) {
-            const convertedValue = convertStringToNumber(value)
-          }
-          if (oqe.routingType === "PLY LAYER" && (oqe.oqe === "LAYER_THICKNESS1" || oqe.oqe === "LAYER_THICKNESS2" || oqe.oqe === "LAYER_THICKNESS3")) {
-            const convertedValue = convertStringToNumber(value)
-          }*/
+
           if (oqe.displayType === "NUMBER") {
             if (value === undefined || value === null || value.trim() === "") {
               if (oqe.oqeRequired === "Y") {
-                validateNumber(name, value, oqe.displayType2, oqe.additionalRequirements, errorMessages, signOQEData, hiddenOQEIndex)
+                //Note that this function can possibly create some hidden OQEs as well as validating.
+                validateNumber(xref, xrefSequence, currentRouting, name, value, oqe.displayType2, oqe.additionalRequirements, errorMessages, oqeCollections, hiddenOQEIndex)
               }
             }
             else {
-              validateNumber(name, value, oqe.displayType2, oqe.additionalRequirements, errorMessages, signOQEData, hiddenOQEIndex)
+              //Note that this function can possibly create some hidden OQEs as well as validating.
+              validateNumber(xref, xrefSequence, currentRouting, name, value, oqe.displayType2, oqe.additionalRequirements, errorMessages, oqeCollections, hiddenOQEIndex)
             }
           }
 
@@ -1680,7 +1705,6 @@ export default function SignatureContentPolyLead({
           };
 
           !name.includes("_COLLECTION") && oqeCollections.push(oqeCollectionRecord);
-          // !name.includes("_COLLECTION") && signOQEData.push(oqeRecord);
 
           thicknessIndex++
         }
@@ -1695,7 +1719,6 @@ export default function SignatureContentPolyLead({
       errorMessages.current.push("A comment is required for the oqes you have selected.")
       setSuperuserStop(true)
     }
-
     if (processType === POLY) {
       if (cpjRequiredOQEs[0].routingType === "PLY PRE") {
         for (let i = 0; i < signOQEData.length; i++) {
@@ -1742,10 +1765,10 @@ export default function SignatureContentPolyLead({
       } else if (cpjRequiredOQEs[0].routingType === "NQCI" || cpjRequiredOQEs[0].routingType === "NQCE") {
         validateTotalThickness(thicknessSummaryData.overallTotal, bayDesignReqs, errorMessages)
 
-        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, signOQEData)
-        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, signOQEData)
-        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.PPCTotal, "PPCTotal", thicknessIndex, signOQEData)
-        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, signOQEData)
+        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.overallTotal, "OverallTotal", thicknessIndex, oqeCollections)
+        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.HDPETotal, "HDPETotal", thicknessIndex, oqeCollections)
+        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.PPCTotal, "PPCTotal", thicknessIndex, oqeCollections)
+        thicknessIndex = addPolyTotalsAsOQEs(thicknessSummaryData.beadsTotal, "BeadTotal", thicknessIndex, oqeCollections)
       }
     }
     const leadRoutingsWithThickness = [PIP_VT_INSP_P1, SHT_LAND_VT_INSP_L3, "BURN JS VT INSP", CAULK_JS_VT_INSP_C4, SHEET_FAB_VT_INSP_F1]
@@ -1849,7 +1872,6 @@ export default function SignatureContentPolyLead({
       comment,
       userInfo,
       isCPJSuperUser,
-      signOQEData,
       oqeCollections,
       allAdminUpdatePendingRecords,
       handleSubmit,
@@ -1947,19 +1969,6 @@ export default function SignatureContentPolyLead({
             specialCondition = oqe.condition;
           }
         }
-
-        // const oqeRecord = {
-        //   id: {
-        //     name: name,
-        //     signatureId: 0
-        //   },
-        //   counter: index,
-        //   value: value
-        // };
-
-
-        // signOQEData.push(oqeRecord);
-
 
         //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
         const oqeCollectionRecord = {

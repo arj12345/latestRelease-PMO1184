@@ -73,7 +73,7 @@ const getSpecialConditions = (cpjSignatures, signatureType, stopLightStatus, rou
       const matchingPolyLayerSignature = cpjSignatures.filter(
         s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === POLY_LAYER && s.signature.subRoute == polyLayerI)
       );
-      let lastLayerOQE = matchingPolyLayerSignature[0] ? matchingPolyLayerSignature[0].oqes.find(oqe => oqe.id.name.trim() === "LAST_LAYER") : "";
+      let lastLayerOQE = matchingPolyLayerSignature[0] ? matchingPolyLayerSignature[0].oqes.find(oqe => oqe.name.trim() === "LAST_LAYER") : "";
       console.log("Last Layer " + lastLayerOQE ? lastLayerOQE.value : "")
 
       if (lastLayerOQE) {
@@ -185,13 +185,13 @@ const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, cu
                       if(goodSig.oqes){
                         let oqe
                         for(oqe of goodSig.oqes){
-                          if(oqe.id.name === "PROCEDURE"){
+                          if(oqe.name === "PROCEDURE"){
                             if(oqe.value && oqe.value.trim()){
                               //const techSheetArray = oqe.value.split(" ");
                               leadTechSheet = oqe.value;
                             }
                           }
-                          else if(oqe.id.name === "POSITION"){
+                          else if(oqe.name === "POSITION"){
                             if(oqe.value && oqe.value.trim()){
                               leadPosition = oqe.value;
                             }
@@ -220,22 +220,22 @@ const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, cu
 
 }
 
-const verifyBadgesPQS = (polyLeadSign, signOQEData) =>{
+const verifyBadgesPQS = (polyLeadSign, oqeCollections) =>{
   const listOfRoAssignBadges = [];
   let leadTechSheet = "";
   let leadPosition = "";  
   
   let oqe
-  for(oqe of signOQEData){
-    if(oqe.id.name === "BADGE_NUMBER1" || oqe.id.name === "BADGE_NUMBER2" || oqe.id.name === "BADGE_NUMBER3"){
+  for(oqe of oqeCollections){
+    if(oqe.name === "BADGE_NUMBER1" || oqe.name === "BADGE_NUMBER2" || oqe.name === "BADGE_NUMBER3"){
       if(oqe.value && oqe.value.trim()){
         listOfRoAssignBadges.push(oqe.value)
       }
-    } else  if(oqe.id.name === "POSITION"){
+    } else  if(oqe.name === "POSITION"){
       if(oqe.value && oqe.value.trim()){
         leadPosition = oqe.value
       }
-    } else  if(oqe.id.name === "PROCEDURE"){
+    } else  if(oqe.name === "PROCEDURE"){
       if(oqe.value && oqe.value.trim()){
         leadTechSheet = oqe.value
       }
@@ -373,13 +373,13 @@ const pqsUpdateService = (badge, inspectorTechSheet, signatures) =>{
         if(goodSig.oqes){
           let oqe
           for(oqe of goodSig.oqes){
-            if(oqe.id.name === "PROCEDURE"){
+            if(oqe.name === "PROCEDURE"){
               if(oqe.value && oqe.value.trim()){
                 const techSheetArray = oqe.value.split(" ");
                 formattedTechSheet = techSheetArray[0];
               }
             }
-            else if(oqe.id.name === "POSITION"){
+            else if(oqe.name === "POSITION"){
               if(oqe.value && oqe.value.trim()){
                 const leadPosition = oqe.value;
                 formattedPosition = leadPosition.charAt(0);
@@ -539,9 +539,10 @@ export default class SignPolyLeadJoint {
   executeSign() {
 
     if (this.action === "S") {
+      debugger
 
       //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
-      signProgressionCheck(this.processType, this.routingType, this.signOQEData, this.cpjSignatures, this.errorMessages, this.warningMessages);
+      signProgressionCheck(this.processType, this.routingType, this.oqeCollections, this.cpjSignatures, this.errorMessages, this.warningMessages);
 
       //On LEADL6 Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
       leadL6SignProgressionCheck(this.processType, this.routingType, this.oqeCollections, this.errorMessages, this.warningMessages);
@@ -552,7 +553,7 @@ export default class SignPolyLeadJoint {
 
     if (this.action === "S" || this.action === "Z") {  //Only execute these checks on Signs and Partials
       if (this.routingType === POLY_LAYER) {
-        plyLayerKindTypeCheck(this.signOQEData, this.errorMessages)
+        plyLayerKindTypeCheck(this.oqeCollections, this.errorMessages)
       }
 
       if (allLEADTypes(this.processType) && this.oqeCollections) {
@@ -565,7 +566,7 @@ export default class SignPolyLeadJoint {
         this.warningMessages, this.errorMessages, this.setOpenOverride, this.setOpenConfirmSign, this.setOpenLeadWarningDialog, this.setMultipleBadgeCondition, this.action, this.exclusionInspection, this.cpjSignatures)
     }
     else if(this.routingType === "ROASSIGN" && this.action === "S"){
-      verifyBadgesPQS(this, this.signOQEData)
+      verifyBadgesPQS(this, this.oqeCollections)
     }
     else if(isN834InspectionRouting(this.routingType) && this.action === "S"){
       verifySingleBadgePQS(this.userBadge, "N834", this);

@@ -4,29 +4,29 @@ import nqciChecks from "./NQCIChecks"
 // POLY PRE -> ADJACENT_HOTWORK_COMPLETE if N can not go forward
 // POLY PRE -> BAY_LEAD_CLEANLINESS in N can not go forward
 // POLY PRE -> DEPTH_SAT_FOR_POLY  in N can not go forward
-export const signProgressionCheck = (processType, routingType, signOQEData, signatures, errorMessages, warningMessages) => {
+export const signProgressionCheck = (processType, routingType, oqeCollections, signatures, errorMessages, warningMessages) => {
   let allowProgression = true;
 
-  if (signOQEData && processType === POLY) {
-    // console.log(signOQEData);
+  if (oqeCollections && processType === POLY) {
+    // console.log(oqeCollections);
 
     if (routingType === POLY_PRE) {
-      signOQEData.map(oqeRecord => {
-        console.log(`NAME: ${oqeRecord.id.name} VALUE: ${oqeRecord.value}`)
+      oqeCollections.map(oqeRecord => {
+        console.log(`NAME: ${oqeRecord.name} VALUE: ${oqeRecord.value}`)
 
-        if ((oqeRecord.id.name === "ADJACENT_HOTWORK_COMPLETE" ||
-          oqeRecord.id.name === "BAY_LEAD_CLEANLINESS" ||
-          oqeRecord.id.name === "DEPTH_SAT_FOR_POLY")
+        if ((oqeRecord.name === "ADJACENT_HOTWORK_COMPLETE" ||
+          oqeRecord.name === "BAY_LEAD_CLEANLINESS" ||
+          oqeRecord.name === "DEPTH_SAT_FOR_POLY")
           && oqeRecord.value === "NO") {
 
           allowProgression = false;
-          errorMessages.current.push(`Sign progress stopped when ${oqeRecord.id.name} is NO`)
+          errorMessages.current.push(`Sign progress stopped when ${oqeRecord.name} is NO`)
         }
       });
     }
 
     if (routingType === NQCI) {
-      allowProgression = nqciChecks(signatures, signOQEData, errorMessages, warningMessages)
+      allowProgression = nqciChecks(signatures, oqeCollections, errorMessages, warningMessages)
     }
 
   }
@@ -47,7 +47,7 @@ export const allowFinalPOLYSignoff = (processType, routingType, signType, ersRou
   return allowFinalSignoff;
 };
 
-export const plyLayerKindTypeCheck = (signOQEData, errorMessages) => {
+export const plyLayerKindTypeCheck = (oqeCollections, errorMessages) => {
   let errorsFound = false;
 
   //Final check to make sure user didn't try something stupid.  
@@ -57,8 +57,8 @@ export const plyLayerKindTypeCheck = (signOQEData, errorMessages) => {
   // 3. SPP/BEAD
 
   //Each PLY LAYER sign is allowed one kind and one type
-  const oqeKIND = signOQEData && signOQEData.filter(oqe => oqe.id.name === 'POLY_KIND')
-  const oqeTYPE = signOQEData && signOQEData.filter(oqe => oqe.id.name === 'POLY_TYPE')
+  const oqeKIND = oqeCollections && oqeCollections.filter(oqe => oqe.name === 'POLY_KIND')
+  const oqeTYPE = oqeCollections && oqeCollections.filter(oqe => oqe.name === 'POLY_TYPE')
 
   if (oqeKIND && oqeTYPE) {
     const oqeKINDvalue = oqeKIND[0].value

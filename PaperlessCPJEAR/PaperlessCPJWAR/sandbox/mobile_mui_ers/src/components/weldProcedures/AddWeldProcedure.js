@@ -42,6 +42,7 @@ const AddWeldProcedure = props => {
 
   const xref = props.xref;
   const handleSubmit = props.handleSubmit;
+  const setOpenSignDrawer = props.setOpenSignDrawer;
 
   const handleClickOpen = () => {
     setOpen(true);
@@ -61,7 +62,7 @@ const AddWeldProcedure = props => {
     pos3,
     pos4,
     pos5,
-    pos6
+    pos6,
   ) => {
     const payload = {
       wp_selected: "M",
@@ -129,6 +130,7 @@ const AddWeldProcedure = props => {
             setLoadingAction(false);
             notify(response.data.responseMsg, SUCCESS);
             handleSubmit(xref);
+            setOpenSignDrawer(false)
           } else {
             handleClose(); //Closes Weld Procedure Add Form
             setLoadingAction(false);

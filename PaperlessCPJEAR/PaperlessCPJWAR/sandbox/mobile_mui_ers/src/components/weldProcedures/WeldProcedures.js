@@ -35,7 +35,8 @@ const WeldProcedures = ({
   weldProcedures,
   xref,
   handleSubmit,
-  setLoadingState
+  setLoadingState,
+  setOpenSignDrawer
 }) => {
   const classes = useStyles();
 
@@ -95,12 +96,14 @@ const WeldProcedures = ({
               handleSubmit={handleSubmit}
               setLoadingState={setLoadingState}
               activateSelect={activateSelect}
+              setOpenSignDrawer={setOpenSignDrawer}
             />
           </Grid>
         ) : null}
         <AddWeldProcedure
           xref={xref}
           handleSubmit={handleSubmit}
+          setOpenSignDrawer={setOpenSignDrawer}
           style={{ marginTop: "10px", marginBottom: "10px" }}
         />
       </ExpansionPanel>

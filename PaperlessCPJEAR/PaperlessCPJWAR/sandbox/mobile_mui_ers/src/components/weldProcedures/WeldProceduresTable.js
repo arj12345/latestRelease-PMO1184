@@ -35,7 +35,7 @@ const useStyles = makeStyles({
   }
 });
 
-const WeldProceduresTable = ({weldProcedures, xref, handleSubmit, setLoadingState, activateSelect}) => {
+const WeldProceduresTable = ({weldProcedures, xref, handleSubmit, setLoadingState, activateSelect, setOpenSignDrawer}) => {
 
   const classes = useStyles();
 
@@ -82,6 +82,7 @@ const WeldProceduresTable = ({weldProcedures, xref, handleSubmit, setLoadingStat
                 setLoadingState={setLoadingState}
                 activateSelect={activateSelect}
                 handleSubmit={handleSubmit}
+                setOpenSignDrawer={setOpenSignDrawer}
                 />
           ))}
         </TableBody>

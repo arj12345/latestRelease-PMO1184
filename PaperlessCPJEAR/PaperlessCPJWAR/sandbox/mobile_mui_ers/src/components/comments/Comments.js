@@ -122,7 +122,8 @@ const Comments = ({
   xrefSequence,
   handleSubmit,
   commentsRef, //Quick link back to comments section,
-  jointType //passing in jointType since we now do check in app.js
+  jointType, //passing in jointType since we now do check in app.js
+  setOpenSignDrawer
 }) => {
   const classes = useStyles();
 
@@ -190,7 +191,8 @@ const Comments = ({
       userInfo.departmentnumber,
       userInfo.surname.toUpperCase(),
       cleanup,
-      closeLoadingDialog
+      closeLoadingDialog,
+      setOpenSignDrawer
     );
 
     openLoadingDialog(true);
@@ -204,7 +206,8 @@ const Comments = ({
       xref,
       comment,
       cleanup,
-      closeLoadingDialog
+      closeLoadingDialog,
+      setOpenSignDrawer
     );
 
     openLoadingDialog(true);

@@ -225,6 +225,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   handleSubmit={handleSubmit}
                   commentsRef={commentsRef}
                   jointType={propsData.processType}
+                  setOpenSignDrawer={setOpenSignDrawer}
                 />
               </div>
               {poly(propsData.processType) &&
@@ -243,6 +244,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                       weldProcedures={propsData.weldProcedures}
                       xref={propsData.xref}
                       handleSubmit={handleSubmit}
+                      setOpenSignDrawer={setOpenSignDrawer}
                     />
                   </div>
                 )

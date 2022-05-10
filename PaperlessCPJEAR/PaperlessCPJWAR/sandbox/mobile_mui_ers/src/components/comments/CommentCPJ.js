@@ -13,6 +13,7 @@ export default class CommentCPJ {
     username,
     cleanup,
     closeLoadingDialog,
+    setOpenSignDrawer
   ) {
     this.xrefId = xrefId;
     this.xrefSeq = xrefSeq;
@@ -22,6 +23,7 @@ export default class CommentCPJ {
     this.username = username;
     this.cleanup = cleanup;
     this.closeLoadingDialog = closeLoadingDialog;
+    this.setOpenSignDrawer = setOpenSignDrawer;
   }
 
   insert() {
@@ -54,6 +56,7 @@ export default class CommentCPJ {
 
             //If the submission of the comments was successful then reload dashboard xref value to show updated Comments List
             this.cleanup();
+            this.setOpenSignDrawer(false)
             // scrollToComponent(this.commentsRef, {align: 'top'})
 
           } else {

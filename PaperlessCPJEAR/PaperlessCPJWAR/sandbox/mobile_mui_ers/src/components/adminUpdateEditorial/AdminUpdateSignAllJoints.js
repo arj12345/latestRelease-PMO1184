@@ -18,51 +18,6 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
-const getOQEFormattedList = oqes => {
-  const cpjSignOQEData = [];
-  // const cpjSignFillerData = [];
-
-  oqes.map((oqe, index) => {
-    const name = oqe.id.name;
-    const value = oqe.value.toUpperCase();
-
-    // console.log(`Signing ${name}=${value}`);
-
-    const oqeRecord = {
-      id: {
-        name: name,
-        signatureId: 0
-      },
-      counter: index,
-      value: value
-    };
-
-    cpjSignOQEData.push(oqeRecord);
-  });
-
-  return cpjSignOQEData;
-};
-
-const getFillersFormattedList = fillers => {
-  const cpjSignFillerData = [];
-
-  fillers.map((filler, index) => {
-    const fillerOqeRecord = {
-      id: {
-        counter: filler.id.counter,
-        signatureId: 0
-      },
-      fillerMatSize: filler.fillerMatSize,
-      fillerMatType: filler.fillerMatType,
-      fillerMic: filler.fillerMic
-    };
-
-    cpjSignFillerData.push(fillerOqeRecord);
-  });
-
-  return cpjSignFillerData;
-};
-
 const getCollectionOQEsFormattedList = collectionOQEs => {
   const collectionOQEsData = [];
 
@@ -112,8 +67,8 @@ const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, joi
       id: null,
     },
     stopLightStatus: stopLightStatus,
-    routingOqeList: getOQEFormattedList(record.oqes),
-    fillerOqeList: getFillersFormattedList(record.fillers),
+    routingOqeList: [],
+    fillerOqeList: [],
     oqeCollections: getCollectionOQEsFormattedList(record.oqesCollection)
   };
 };

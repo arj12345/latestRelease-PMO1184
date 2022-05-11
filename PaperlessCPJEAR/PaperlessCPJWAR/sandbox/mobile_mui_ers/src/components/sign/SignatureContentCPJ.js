@@ -888,7 +888,7 @@ export default function SignatureContentCPJ({
                 },
                 // collectionName: currentRouting,
                 collectionName: "FILLERS_COLLECTION",
-                displayName: "Filler MIC",
+                displayName: `Filler MIC ${filler.Counter}`,
                 name: "FILLER_MIC",
                 value: filler.FillerMic
               };
@@ -904,7 +904,7 @@ export default function SignatureContentCPJ({
                   xrefId: xref,
                 },
                 collectionName: "FILLERS_COLLECTION",
-                displayName: "Filler Material Type",
+                displayName: `Filler Material Type ${filler.Counter}`,
                 name: "FILLER_MAT_TYPE",
                 value: filler.FillerMatType
               };
@@ -920,7 +920,7 @@ export default function SignatureContentCPJ({
                   xrefId: xref,
                 },
                 collectionName: "FILLERS_COLLECTION",
-                displayName: "Filler Material Size",
+                displayName: `Filler Material Size ${filler.Counter}`,
                 name: "FILLER_MAT_SIZE",
                 value: filler.FillerMatSize
               };

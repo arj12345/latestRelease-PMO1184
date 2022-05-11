@@ -8,16 +8,16 @@ export const showOQEDetails = (signature) => {
   //Original non-collection OQE records. Records from SIGNATURE_OQE table
   signature.oqesCollection
     ? signature.oqesCollection.map((oqe, index) =>
-    //Only way to separate a regular sign oqe record vs a Collection type is search for "COLLECTION" string in collection Name field
-    // Or depend on counter2 being set to -1.  We show collections below so don't need to display twice.  
-    (oqe.id.counter2 < 0) && oqesList.push(
+      //Only way to separate a regular sign oqe record vs a Collection type is search for "COLLECTION" string in collection Name field
+      // Or depend on counter2 being set to -1.  We show collections below so don't need to display twice.  
+      (oqe.id.counter2 < 0) && oqesList.push(
         <Grid key={index} item xs={3}>
-            <RoutingsOQERow
-              key={index}
-              label={oqe.name}
-              longLabel={oqe.displayName}
-              labelData={oqe.value}
-            />
+          <RoutingsOQERow
+            key={index}
+            label={oqe.name}
+            longLabel={oqe.displayName}
+            labelData={oqe.value}
+          />
         </Grid>
       )
     )
@@ -59,34 +59,42 @@ export const showOQEDetails = (signature) => {
   })
 
 
+  const fillersCollection = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.collectionName === "FILLERS_COLLECTION");
+
   //Filler records.  Records from FILLER_OQE table
   let keyIndexCounter = 1000;
 
-  signature.fillers
-    ? signature.fillers.map((oqe, index) => {
+  fillersCollection&&fillersCollection.map((oqe, index) => {
       const fillerCounter = index + 1;
       keyIndexCounter = keyIndexCounter + 10; //Used to generate a unique key for react mapping and avoid react unique key warning message.
+
+      //Now filter out by matching oqe collection counter
+      const singleFillerCollection = fillersCollection.filter(oqe => oqe.id.counter1 === fillerCounter);
+
+      const fillerList = [];
+
+      singleFillerCollection
+        && singleFillerCollection.map((filler, index) => {
+          const fillerCounter = index + 1;
+
+          // const fillerOQELabel = `${filler.displayName} ${fillerCounter}`
+
+          fillerList.push(
+            <RoutingsOQERow
+              key={filler.counter1 + filler.counter2}
+              label={filler.displayName}
+              labelData={filler.value}
+            />
+          );
+        })
+
+
       oqesList.push(
         <Grid key={keyIndexCounter} item xs={3}>
-          <RoutingsOQERow
-            key={keyIndexCounter + 1}
-            label={`Filler ${fillerCounter} MIC`}
-            labelData={oqe.fillerMic}
-          />
-          <RoutingsOQERow
-            key={keyIndexCounter + 2}
-            label={`Filler ${fillerCounter} Material Type`}
-            labelData={oqe.fillerMatType}
-          />
-          <RoutingsOQERow
-            key={keyIndexCounter + 3}
-            label={`Filler ${fillerCounter} Material Size`}
-            labelData={oqe.fillerMatSize}
-          />
+          {fillerList}
         </Grid>
       );
-    })
-    : null;
+    });
 
   // console.log(
   //   `Routing Type=${signature.signature.routingType} OQE List Size=${oqesList.length}`

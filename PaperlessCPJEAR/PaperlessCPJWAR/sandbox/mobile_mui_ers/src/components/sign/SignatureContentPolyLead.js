@@ -852,7 +852,7 @@ export default function SignatureContentPolyLead({
     const previousOQEs = pendingSign ? pendingSign[0].oqes : null;
 
     const matchingOQE = previousOQEs
-      ? previousOQEs.filter(oqe => oqe.id.name === find_OQE_ID)
+      ? previousOQEs.filter(oqe => oqe.name === find_OQE_ID)
       : null;
 
     const matchingOQEValue = matchingOQE[0] ? matchingOQE[0].value : null;
@@ -1118,7 +1118,7 @@ export default function SignatureContentPolyLead({
         if ((signatures[i].signature.signType === "S" || signatures[i].signature.signType === "P") && signatures[i].signature.kicked === null && signatures[i].signature.routingType === "SHT LAND RTI") {
           const oqes = signatures[i].oqes
           for (let j = 0; j < oqes.length; j++) {
-            if (oqes[j].id.name.includes("SHIM_INSTALLED")) {
+            if (oqes[j].name.includes("SHIM_INSTALLED")) {
               console.log("FOUND SHIM INSTALLED")
               shimInstalled = oqes[j].value
             }
@@ -1466,7 +1466,6 @@ export default function SignatureContentPolyLead({
   }
 
   const executeRegularSign = () => {
-    const signOQEData = [];
     const oqeCollections = [];
 
     let specialCondition = "NONE";
@@ -1721,11 +1720,11 @@ export default function SignatureContentPolyLead({
     }
     if (processType === POLY) {
       if (cpjRequiredOQEs[0].routingType === "PLY PRE") {
-        for (let i = 0; i < signOQEData.length; i++) {
-          if (signOQEData[i].id.name.includes("AVAILABLE_POLY_DEPTH")) {
-            const number = signOQEData[i].id.name.slice(-1)
+        for (let i = 0; i < oqeCollections.length; i++) {
+          if (oqeCollections[i].name.includes("AVAILABLE_POLY_DEPTH")) {
+            const number = oqeCollections[i].name.slice(-1)
             if (number !== "H") {
-              validatePolyDepth(signOQEData[i].value, number, bayDesignReqs, errorMessages)
+              validatePolyDepth(oqeCollections[i].value, number, bayDesignReqs, errorMessages)
             }
           }
         }
@@ -1735,24 +1734,24 @@ export default function SignatureContentPolyLead({
         let thickness3 = 0
         let washerLayer = false
         let finalLayer = false
-        for (let i = 0; i < signOQEData.length; i++) {
-          switch (signOQEData[i].id.name) {
+        for (let i = 0; i < oqeCollections.length; i++) {
+          switch (oqeCollections[i].name) {
             case "LAYER_THICKNESS1":
-              thickness1 = convertStringToNumber(signOQEData[i].value)
+              thickness1 = convertStringToNumber(oqeCollections[i].value)
               break
             case "LAYER_THICKNESS2":
-              thickness2 = convertStringToNumber(signOQEData[i].value)
+              thickness2 = convertStringToNumber(oqeCollections[i].value)
               break
             case "LAYER_THICKNESS3":
-              thickness3 = convertStringToNumber(signOQEData[i].value)
+              thickness3 = convertStringToNumber(oqeCollections[i].value)
               break
             case "WASHER_LAYER":
-              if (signOQEData[i].value === "YES") {
+              if (oqeCollections[i].value === "YES") {
                 washerLayer = true
               }
               break
             case "LAST_LAYER":
-              if (signOQEData[i].value === "YES") {
+              if (oqeCollections[i].value === "YES") {
                 finalLayer = true
               }
               break
@@ -1775,9 +1774,9 @@ export default function SignatureContentPolyLead({
     if (processType.startsWith("LEAD") && leadRoutingsWithThickness.includes(currentRouting)) {
       let totalThickness = 0
       let totalFound = false
-      for (let i = 0; i < signOQEData.length; i++) {
-        if (signOQEData[i].id.name === "THICKNESS") {
-          totalThickness = convertStringToNumber(signOQEData[i].value)
+      for (let i = 0; i < oqeCollections.length; i++) {
+        if (oqeCollections[i].name === "THICKNESS") {
+          totalThickness = convertStringToNumber(oqeCollections[i].value)
           totalFound = true
           break
         }
@@ -1800,7 +1799,7 @@ export default function SignatureContentPolyLead({
           counter: thicknessIndex,
           value: totalThickness
         };
-        signOQEData.push(oqeRecord);
+        oqeCollections.push(oqeRecord);
         thicknessIndex++
       }
 

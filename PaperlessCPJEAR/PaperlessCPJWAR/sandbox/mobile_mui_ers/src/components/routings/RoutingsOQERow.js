@@ -15,7 +15,7 @@ const useStyles = makeStyles(() => ({
     font: "serif",
   },
   customArrow: {
-    color: "black"
+    color: "red"
   }
 }));
 
@@ -44,7 +44,8 @@ const RoutingsOQERow = ({ label, longLabel, labelData, hideIfEmpty }) => {
             tooltip: classes.customTooltip,
             arrow: classes.customArrow
           }}
-          title={longLabel} placement="top">
+          arrow
+          title={longLabel ? longLabel : label} placement="top">
           <Box p={1.2}>
             <Grid key={label + labelDataValue} container direction="row" spacing={2}>
               <RoutingsLabel label={label} />

@@ -4,8 +4,8 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.gdeb.pplscpj.db.model.SignatureOqe;
-import com.gdeb.pplscpj.db.model.SignatureOqePK;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
+import com.gdeb.pplscpj.db.model.SignatureOQESPK;
 
 public class PolySummaryThicknessDataJson {
 	public List<Layer> layers = new ArrayList<>();
@@ -16,9 +16,9 @@ public class PolySummaryThicknessDataJson {
 	public Totals beadsTotal;
 	
 	
-	public PolySummaryThicknessDataJson(List<List<SignatureOqe>> allSignatureOqes) {
+	public PolySummaryThicknessDataJson(List<List<SignatureOQES>> allSignatureOqes) {
 		// TODO Auto-generated constructor stub
-		for(List<SignatureOqe> signatureOqes : allSignatureOqes) {
+		for(List<SignatureOQES> signatureOqes : allSignatureOqes) {
 			Layer layer = new Layer(signatureOqes);
 			layers.add(layer);
 		}
@@ -85,11 +85,11 @@ public class PolySummaryThicknessDataJson {
 		public String kind;
 		public String type;
 		
-		public Layer(List<SignatureOqe> signatureOqes) {
+		public Layer(List<SignatureOQES> signatureOqes) {
 			//this.signatureOQEs = signatureOqes;
-			for(SignatureOqe signatureOqe : signatureOqes) {
-				SignatureOqePK id = signatureOqe.getId();
-				String name = id.getName();
+			for(SignatureOQES signatureOqe : signatureOqes) {
+				SignatureOQESPK id = signatureOqe.getId();
+				String name = signatureOqe.getName();
 				switch(name) {
 					case "LAYER_THICKNESS1" :
 						this.T1 = signatureOqe.getValue().trim();

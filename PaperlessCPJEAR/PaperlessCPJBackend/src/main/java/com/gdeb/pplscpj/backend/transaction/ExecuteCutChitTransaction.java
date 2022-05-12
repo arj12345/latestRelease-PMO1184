@@ -13,7 +13,6 @@ import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.CutChitRequestJson;
-import com.gdeb.pplscpj.backend.json.FillerOqeJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
@@ -21,7 +20,6 @@ import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
-import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
@@ -182,7 +180,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 			long signatureId = signWithOqesAndFillers.getOriginalSignatureId();
 			RoutingSignatureJson routingSignature = signWithOqesAndFillers.getRoutingSignatureRecord();
 			List<SignatureOqeJson> oqeList = signWithOqesAndFillers.getRoutingOqeList();
-			List<FillerOqeJson> fillerList = signWithOqesAndFillers.getFillerOqeList();
 			List<SignatureOQESJson> oqeCollections = signWithOqesAndFillers.getOqeCollections();
 			String signType = routingSignature.getSignType();
 			String routingType = routingSignature.getRoutingType();
@@ -246,16 +243,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 				signatureOqeJpa.getId().setSignatureId(newSignatureId);
 				em.persist(signatureOqeJpa);
-			}
-
-			if (fillerList != null && fillerList.size() > 0) {
-				for (FillerOqeJson filler : fillerList) {
-					JsonElement fillerOqeElement = Chason.convert(filler);
-					FillerOqe fillerOqeJpa = Chason.convert(em, FillerOqe.class, fillerOqeElement);
-
-					fillerOqeJpa.getId().setSignatureId(newSignatureId);
-					em.persist(fillerOqeJpa);
-				}
 			}
 			
 			if(oqeCollections != null && oqeCollections.size()>0) {

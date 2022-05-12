@@ -13,8 +13,6 @@
 	   	<class>com.gdeb.pplscpj.db.model.RoutingTypeOqePK</class>
 	   	<class>com.gdeb.pplscpj.db.model.SignatureOqe</class>
 	   	<class>com.gdeb.pplscpj.db.model.SignatureOqePK</class>
-	   	<class>com.gdeb.pplscpj.db.model.FillerOqe</class>
-	   	<class>com.gdeb.pplscpj.db.model.FillerOqePK</class>
 	   	<class>com.gdeb.pplscpj.db.model.RoutingsSummaryPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.UsefulInfo</class>
 	   	<class>com.gdeb.pplscpj.db.model.RoutingSignature</class>

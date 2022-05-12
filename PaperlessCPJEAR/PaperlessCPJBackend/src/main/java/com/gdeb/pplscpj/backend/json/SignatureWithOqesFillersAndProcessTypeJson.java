@@ -7,16 +7,14 @@ public class SignatureWithOqesFillersAndProcessTypeJson {
 
 	private RoutingSignatureJson signature;
 	private List<SignatureOqeJson> oqes;
-	private List<FillerOqeJson> fillers;
 	private String processType;
 	private BigDecimal routingNumber;
 	private BigDecimal secondaryRoutingNumber;
 	
-	public SignatureWithOqesFillersAndProcessTypeJson(RoutingSignatureJson signature, List<SignatureOqeJson> oqes, List<FillerOqeJson> fillers, String processType, BigDecimal routingNumber, BigDecimal secondaryRoutingNumber) {
+	public SignatureWithOqesFillersAndProcessTypeJson(RoutingSignatureJson signature, List<SignatureOqeJson> oqes, String processType, BigDecimal routingNumber, BigDecimal secondaryRoutingNumber) {
 
 		this.setSignature(signature);
 		this.setOqes(oqes);
-		this.setFillers(fillers);
 		this.setProcessType(processType);
 		this.setRoutingNumber(routingNumber);
 		this.setSecondaryRoutingNumber(secondaryRoutingNumber);
@@ -48,20 +46,6 @@ public class SignatureWithOqesFillersAndProcessTypeJson {
 	 */
 	public void setOqes(List<SignatureOqeJson> oqes) {
 		this.oqes = oqes;
-	}
-
-	/**
-	 * @return the fillers
-	 */
-	public List<FillerOqeJson> getFillers() {
-		return fillers;
-	}
-
-	/**
-	 * @param fillers the fillers to set
-	 */
-	public void setFillers(List<FillerOqeJson> fillers) {
-		this.fillers = fillers;
 	}
 
 	public String getProcessType() {

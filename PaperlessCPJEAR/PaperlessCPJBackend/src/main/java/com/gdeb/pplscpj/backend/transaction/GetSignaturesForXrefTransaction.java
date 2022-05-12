@@ -8,13 +8,11 @@ import javax.persistence.EntityManager;
 import javax.persistence.Query;
 
 import com.gdeb.chason.Chason;
-import com.gdeb.pplscpj.backend.json.FillerOqeJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SignatureWithOqesAndFillersJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
-import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
@@ -53,30 +51,21 @@ public class GetSignaturesForXrefTransaction extends Transaction {
 					.createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
 			signatureOQEQuery.setParameter("arg1", signatureId);
 
-			// Create query to find all the matching signature Filler records using this
-			// foreign key id
-			Query signatureFillerQuery = em
-					.createQuery("Select a from FillerOqe a where a.id.signatureId = :arg1 order by a.id.counter");
-			signatureFillerQuery.setParameter("arg1", signatureId);
-			
 			Query signatureOQESQuery = em
 					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
 			signatureOQESQuery.setParameter("arg1", signatureId);
 
 			List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
 
-			List<FillerOqe> signatureFillers = signatureFillerQuery.getResultList();
-			
 			List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList();
 
 			
 			List<SignatureOqeJson> convertedSignatureOQE = convertSignatureOQE(signatureOQEs);
-			List<FillerOqeJson> convertedSignatureFiller = convertSignatureFiller(signatureFillers);
 			List<SignatureOQESJson> convertedSignatureOQES = convertSignatureOQES(signatureOQES);
 
 			
 			SignatureWithOqesAndFillersJson signatureWithOQEsAndFillers = new SignatureWithOqesAndFillersJson(
-					new RoutingSignatureJson(rs), convertedSignatureOQE, convertedSignatureFiller, convertedSignatureOQES);
+					new RoutingSignatureJson(rs), convertedSignatureOQE, convertedSignatureOQES);
 
 			signsWithOQEsFillersList.add(signatureWithOQEsAndFillers);
 
@@ -102,15 +91,6 @@ public class GetSignaturesForXrefTransaction extends Transaction {
 			output.add(new SignatureOqeJson(signatureOQE));
 		}
 
-		return output;
-	}
-	
-	private List<FillerOqeJson> convertSignatureFiller(List<FillerOqe> results) {
-		List<FillerOqeJson> output = new ArrayList<>();
-		for (FillerOqe signatureFiller : results) {
-			output.add(new FillerOqeJson(signatureFiller));
-		}
-		
 		return output;
 	}
 	

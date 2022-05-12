@@ -13,15 +13,11 @@ import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.AdminUpdateRecordJson;
-import com.gdeb.pplscpj.backend.json.FillerOqeJson;
-import com.gdeb.pplscpj.backend.json.KafkaMessageRequestJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
-import com.gdeb.pplscpj.db.model.FillerOqe;
-import com.gdeb.pplscpj.db.model.KafkaCode;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
@@ -30,11 +26,9 @@ import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.gdeb.pplscpj.db.model.SignatureOqe;
-import com.gdeb.pplscpj.util.KafkaUtilities;
 import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
-import com.gdeb.rest.client.HttpResponse;
 import com.google.gson.JsonElement;
 
 public class ExecuteSignTransaction extends Transaction {
@@ -88,7 +82,6 @@ public class ExecuteSignTransaction extends Transaction {
 		RoutingSignatureJson routingSignature = json.getRoutingSignatureRecord();
 		List<SignatureOqeJson> oqeList = json.getRoutingOqeList();
 		List<SignatureOQESJson> oqeCollections = json.getOqeCollections();
-		List<FillerOqeJson> fillerList = json.getFillerOqeList();
 		String signType = routingSignature.getSignType();
 		String signDetails = json.getSignDetails();
 		String foremanCode = json.getForemanCode();
@@ -214,16 +207,6 @@ public class ExecuteSignTransaction extends Transaction {
 			
 			soj.getId().setSignatureId(signatureId);
 			em.persist(soj);
-		}
-
-		if (fillerList != null && fillerList.size() > 0) {
-			for (FillerOqeJson filler : fillerList) {
-				JsonElement fillerOqeElement = Chason.convert(filler);
-				FillerOqe fillerOqeJpa = Chason.convert(em, FillerOqe.class, fillerOqeElement);
-
-				fillerOqeJpa.getId().setSignatureId(signatureId);
-				em.persist(fillerOqeJpa);
-			}
 		}
 
 		// Special Case for WELD INT OR FINAL Kicks where we need to use "NONE" even

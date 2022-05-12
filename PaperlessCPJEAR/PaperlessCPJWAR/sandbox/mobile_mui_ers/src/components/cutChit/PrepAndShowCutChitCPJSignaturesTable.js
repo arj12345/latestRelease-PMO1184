@@ -102,7 +102,6 @@ const prepareRows = (signaturesMap) => {
         details: oqesList,
         oqes: signature.oqes,
         oqesCollection: signature.oqesCollection,
-        fillers: signature.fillers,
         signatureID: signature.signature.id,
         correctiveSignerId: signature.signature.correctiveSignerId,
         correctiveSignerBadge: signature.signature.correctiveSignerBadge,

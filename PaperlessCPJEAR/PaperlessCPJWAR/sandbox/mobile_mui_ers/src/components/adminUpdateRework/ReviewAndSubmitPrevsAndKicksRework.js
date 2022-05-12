@@ -746,7 +746,6 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     // signType: signature.signature.signType,
     // details: oqesList,
     // oqes: signature.oqes,
-    // fillers: signature.fillers,
     // signatureID: signature.signature.id,
     // xrefId: signature.signature.xrefId,
     // xrefSeq: signature.signature.xrefSeq

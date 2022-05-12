@@ -12,7 +12,6 @@ public class SignWithOqesRequestJson {
 	private RoutingSignatureJson routingSignatureRecord;
 	private List<SignatureOqeJson> routingOqeList;
 	private List<SignatureOQESJson> oqeCollections;
-	private List<FillerOqeJson> fillerOqeList;
 	private List<AdminUpdateRecordJson> adminUpdatePrevsList;
 	private String signDetails;
 	private String foremanCode;
@@ -34,7 +33,6 @@ public class SignWithOqesRequestJson {
 			String condition, 
 			String jointNumber, 
 			String hull, 
-			List<FillerOqeJson> fillerOqeList, 
 			List<AdminUpdateRecordJson> adminUpdatePrevsList, 
 			String signDetails, 
 			String foremanCode, 
@@ -55,7 +53,6 @@ public class SignWithOqesRequestJson {
 		this.routingSignatureRecord = routingSignatureRecord;
 		this.routingOqeList = routingOqeList;
 		this.oqeCollections = oqeCollections;
-		this.fillerOqeList = fillerOqeList;
 		this.adminUpdatePrevsList =adminUpdatePrevsList;
 		this.signDetails = signDetails;
 		this.foremanCode = foremanCode;
@@ -137,14 +134,6 @@ public class SignWithOqesRequestJson {
 
 	public void setHull(String hull) {
 		this.hull = hull;
-	}
-
-	public List<FillerOqeJson> getFillerOqeList() {
-		return fillerOqeList;
-	}
-
-	public void setFillerOqeList(List<FillerOqeJson> fillerOqeList) {
-		this.fillerOqeList = fillerOqeList;
 	}
 
 	public List<AdminUpdateRecordJson> getAdminUpdatePrevsList() {

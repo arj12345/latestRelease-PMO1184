@@ -128,7 +128,6 @@ const oneAURecord = (
       id: null
     },
     routingOqeList:[],
-    fillerOqeList: [],
     oqeCollections: getCollectionOQEsFormattedList(record.oqesCollection)
   };
 };

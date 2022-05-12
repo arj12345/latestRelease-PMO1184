@@ -55,7 +55,7 @@ const signaturesTableHeader = [
 const isWasherLayer = oqes => {
   let washerLayer = "";
 
-  const waherLayerOQE = oqes ? oqes.filter(oqe => oqe.id.name === "WASHER_LAYER") : null;
+  const waherLayerOQE = oqes ? oqes.filter(oqe => oqe.name === "WASHER_LAYER") : null;
 
   waherLayerOQE[0] ? (washerLayer = waherLayerOQE[0].value) : null;
 
@@ -65,8 +65,8 @@ const isWasherLayer = oqes => {
 const getWeldLayer = signature => {
   let weldLayerName = "";
 
-  const weldLayerCount = signature.oqes
-    ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
+  const weldLayerCount = signature.oqesCollection 
+    ? signature.oqesCollection .filter(oqe => oqe.name === "WELD_LAYER")
     : null;
 
   weldLayerCount[0]
@@ -142,7 +142,7 @@ const prepareRows = signaturesMap => {
             adminSignType={signature.signature.adminSignType}
           />
         ),
-        signStatus: getSignStatus(signature.signature, signature.oqes),
+        signStatus: getSignStatus(signature.signature, signature.oqesCollection),
         comments: signature.signature.comments,
         signType: signature.signature.signType,
         pending: signature.signature.pending,

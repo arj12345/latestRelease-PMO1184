@@ -260,8 +260,8 @@ export const getLayer = signature => {
   let layerName = "";
 
   if (signature.signature.routingType === P2_WELDINT_OR_FINAL) {
-    const weldLayerCount = signature.oqes
-      ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
+    const weldLayerCount = signature.oqesCollection 
+      ? signature.oqesCollection .filter(oqe => oqe.name === "WELD_LAYER")
       : null;
 
     if (weldLayerCount !== null) {

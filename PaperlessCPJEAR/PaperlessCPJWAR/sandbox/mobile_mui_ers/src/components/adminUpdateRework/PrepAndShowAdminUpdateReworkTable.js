@@ -43,8 +43,8 @@ const signaturesTableHeader = [
 const getWeldLayer = signature => {
   let weldLayerName = "";
 
-  const weldLayerCount = signature.oqes
-    ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
+  const weldLayerCount = signature.oqesCollection 
+    ? signature.oqesCollection .filter(oqe => oqe.name === "WELD_LAYER")
     : null;
 
   weldLayerCount[0]
@@ -124,7 +124,6 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
         details: oqesList,
         oqes: signature.oqes,
         oqesCollection: signature.oqesCollection,
-        fillers: signature.fillers,
         signatureID: signature.signature.id,
         correctiveSignerId: signature.signature.correctiveSignerId,
         correctiveSignerBadge: signature.signature.correctiveSignerBadge,
@@ -151,7 +150,7 @@ const weldIntOrFinalCorrupted = (signature, signaturesMap) => {
   if (s.routingType === "WELD INT OR FINAL" && s.signType === "K") {
     // console.log((signature))
 
-    const welderCountOQE = signature.oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
+    const welderCountOQE = signature.oqesCollection .filter(oqe => (oqe.name === "WELDER_COUNT"))
     const welderCountValue = welderCountOQE[0].value;
 
     // 

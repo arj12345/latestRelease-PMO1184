@@ -35,8 +35,8 @@ const signaturesTableHeader = [
 const getWeldLayer = signature => {
   let weldLayerName = "";
 
-  const weldLayerCount = signature.oqes
-    ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
+  const weldLayerCount = signature.oqesCollection 
+    ? signature.oqesCollection .filter(oqe => oqe.name === "WELD_LAYER")
     : null;
 
   weldLayerCount[0]
@@ -99,7 +99,6 @@ const prepareRows = (signaturesMap, prevKickComment2) => {
         details: oqesList,
         oqes: signature.oqes,
         oqesCollection: signature.oqesCollection,
-        fillers: signature.fillers,
         signatureID: signature.signature.id,
         correctiveSignerId: signature.signature.correctiveSignerId,
         correctiveSignerBadge: signature.signature.correctiveSignerBadge,

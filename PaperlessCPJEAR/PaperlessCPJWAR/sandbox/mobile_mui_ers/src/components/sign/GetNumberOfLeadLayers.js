@@ -8,9 +8,9 @@ function handleF1(signatures) {
     for (let i = 0; i < signatures.length; i++) {
         //Need to account for P (Prevs) as well from CC.  Whether S or P there should always be at most one valid un kicked record else it is in a corrupted state.
         if ((signatures[i].signature.signType === "S" || signatures[i].signature.signType === "P") && signatures[i].signature.kicked === null && signatures[i].signature.routingType === "SHEET FAB RTI") {
-            const oqes = signatures[i].oqes
+            const oqes = signatures[i].oqesCollection
             for (let j = 0; j < oqes.length; j++) {
-                if (oqes[j].id.name.includes("NUMBER_OF_LAYERS")) {
+                if (oqes[j].name.includes("NUMBER_OF_LAYERS")) {
                     return oqes[j].value
                 }
             }

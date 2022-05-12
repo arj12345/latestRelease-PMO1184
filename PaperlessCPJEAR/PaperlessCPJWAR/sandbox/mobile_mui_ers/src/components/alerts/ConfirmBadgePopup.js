@@ -75,16 +75,16 @@ export default function ConfirmBadgePopUp({openSuperUserBadgeConfirm, setOpenSup
         for(goodSig of goodSignsOnly){
           console.log(goodSig)
           if(goodSig.signature.routingType === "ROASSIGN"){
-            if(goodSig.oqes){
+            if(goodSig.oqesCollection){
               let oqe
-              for(oqe of goodSig.oqes){
-                if(oqe.id.name === "PROCEDURE"){
+              for(oqe of goodSig.oqesCollection){
+                if(oqe.name === "PROCEDURE"){
                   if(oqe.value && oqe.value.trim()){
                     const techSheetArray = oqe.value.split(" ");
                     formattedTechSheet = techSheetArray[0];
                   }
                 }
-                else if(oqe.id.name === "POSITION"){
+                else if(oqe.name === "POSITION"){
                   if(oqe.value && oqe.value.trim()){
                     const leadPosition = oqe.value;
                     formattedPosition = leadPosition.charAt(0);

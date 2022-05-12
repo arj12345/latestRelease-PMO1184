@@ -383,9 +383,9 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       console.log(prevRecord)
       if (prevRecord.routingTypeRaw === "PLY PRE") {
         let oqe
-        const oqes = prevRecord.oqes
-        for(oqe of oqes){
-           if(oqe.id.name === "POLY_STOPLIGHT_STATUS"){
+        const oqesCollection  = prevRecord.oqesCollection 
+        for(oqe of oqesCollection ){
+           if(oqe.name === "POLY_STOPLIGHT_STATUS"){
              status = oqe.value
            }
         }
@@ -412,7 +412,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     for (record in fullListOfRecords) {
       if (fullListOfRecords[record].routingTypeRaw === "WELD INT OR FINAL") {
         const layerNumber = fullListOfRecords[record].subRoute
-        const welderCountOQE = fullListOfRecords[record].oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
+        const welderCountOQE = fullListOfRecords[record].oqesCollection.filter(oqe => (oqe.name === "WELDER_COUNT"))
         const welderCountValue = welderCountOQE[0].value;
         const allWeldIntOrFinalLayerSignatures = fullListOfRecords.filter(sig => (sig.subRoute === layerNumber));
         // Only want to pull good signatures from current sequence, in case of cut chit > rework > preving from last seq, we dont want to consider those good sigs
@@ -441,8 +441,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
         passedWeldIntOrFinal = true
 
         const layerNumber = prevRecords[prevRecord].subRoute
-        const welderCountOQE = prevRecords[prevRecord].oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
-        const finalLayerYesOQE = prevRecords[prevRecord].oqes.filter(oqe => (oqe.id.name === "FINAL_LAYER"))
+        const welderCountOQE = prevRecords[prevRecord].oqesCollection.filter(oqe => (oqe.name === "WELDER_COUNT"))
+        const finalLayerYesOQE = prevRecords[prevRecord].oqesCollection.filter(oqe => (oqe.name === "FINAL_LAYER"))
         let finalLayerValue = ""
         if (finalLayerYesOQE[0]) {
           finalLayerValue = finalLayerYesOQE[0].value;
@@ -745,7 +745,6 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     // badge: signature.signature.badge,
     // signType: signature.signature.signType,
     // details: oqesList,
-    // oqes: signature.oqes,
     // signatureID: signature.signature.id,
     // xrefId: signature.signature.xrefId,
     // xrefSeq: signature.signature.xrefSeq

@@ -534,7 +534,6 @@ export default class SignPolyLeadJoint {
   executeSign() {
 
     if (this.action === "S") {
-      debugger
 
       //On Poly Signs check on certain routings and oqe user input to prevent progression when needed.  Error messages will be added in check function.
       signProgressionCheck(this.processType, this.routingType, this.oqeCollections, this.cpjSignatures, this.errorMessages, this.warningMessages);

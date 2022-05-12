@@ -5,9 +5,8 @@ import RoutingsOQERow from "../../routings/RoutingsOQERow";
 export const showOQEDetails = (signature) => {
   const oqesList = [];
 
-  //Original non-collection OQE records. Records from SIGNATURE_OQE table
-  signature.oqesCollection
-    ? signature.oqesCollection.map((oqe, index) =>
+  //Original non-collection OQE records. Switchover to SIGNATURE_OQES table 5/01/22 CGOLDM-1970
+  signature.oqesCollection&&signature.oqesCollection.map((oqe, index) =>
       //Only way to separate a regular sign oqe record vs a Collection type is search for "COLLECTION" string in collection Name field
       // Or depend on counter2 being set to -1.  We show collections below so don't need to display twice.  
       (oqe.id.counter2 < 0) && oqesList.push(
@@ -21,7 +20,6 @@ export const showOQEDetails = (signature) => {
         </Grid>
       )
     )
-    : null;
 
 
   //New Collection records added for POLY/LEAD support. Records from SIGNATURE_OQES table
@@ -58,26 +56,19 @@ export const showOQEDetails = (signature) => {
     );
   })
 
-
+  //For this one signature find all filler collection records
   const fillersCollection = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.collectionName === "FILLERS_COLLECTION");
 
-  //Filler records.  Records from FILLER_OQE table
-  let keyIndexCounter = 1000;
-
   fillersCollection&&fillersCollection.map((oqe, index) => {
-      const fillerCounter = index + 1;
-      keyIndexCounter = keyIndexCounter + 10; //Used to generate a unique key for react mapping and avoid react unique key warning message.
+      const fillerCollectionCount = index + 1;
 
       //Now filter out by matching oqe collection counter
-      const singleFillerCollection = fillersCollection.filter(oqe => oqe.id.counter1 === fillerCounter);
+      const singleFillerCollection = fillersCollection.filter(oqe => oqe.id.counter1 === fillerCollectionCount);
 
       const fillerList = [];
 
       singleFillerCollection
         && singleFillerCollection.map((filler, index) => {
-          const fillerCounter = index + 1;
-
-          // const fillerOQELabel = `${filler.displayName} ${fillerCounter}`
 
           fillerList.push(
             <RoutingsOQERow
@@ -90,7 +81,7 @@ export const showOQEDetails = (signature) => {
 
 
       oqesList.push(
-        <Grid key={keyIndexCounter} item xs={3}>
+        <Grid item xs={3}>
           {fillerList}
         </Grid>
       );

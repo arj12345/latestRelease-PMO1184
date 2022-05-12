@@ -2021,7 +2021,6 @@ export default function SignatureContentPolyLead({
       comment,
       userInfo,
       isCPJSuperUser,
-      [],
       oqeCollections,
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,

@@ -90,6 +90,7 @@ const AdminUpdateReworkUI = ({
   const [section, setSection] = React.useState(() => []);
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
   const [validated, setValidate] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
 
   const processDropDownList =
     "1 - DESIGN, 2 - PLANNING, 3 - MATERIAL, 4 - MACHINING, 5 - WELD, 6 - RECORD ENTRY ERROR, 7 - FABRICATION ERROR, 8 - INSTALLATION ERROR, 9 - OTHER";
@@ -256,9 +257,10 @@ const AdminUpdateReworkUI = ({
 
   const handleClickOpen = () => {
     setOpen(true);
+    setLoading(true);
 
     //Admin Update Rework is only allowed to proceed if there are no pending AU kicked signatures.
-    joint.getPendingSignatures(setPendingSignatures, setValidate);
+    joint.getPendingSignatures(setPendingSignatures, setValidate, setLoading, setOpen );
 
     if (pendingSignatures) {
       //Number of pending signatures

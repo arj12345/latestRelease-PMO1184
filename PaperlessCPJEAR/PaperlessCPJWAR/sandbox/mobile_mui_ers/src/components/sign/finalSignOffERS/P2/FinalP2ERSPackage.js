@@ -275,19 +275,24 @@ export default class FinalP2ERSPackage {
         s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
       );
 
-      fillerMaterial1 = fitSignatures[0] ? fitSignatures[0].oqesCollection .find(oqe => oqe.name.trim() === "INSERT_MIC").value : "";
+      fillerMaterial1 = fitSignatures[0] ? fitSignatures[0].oqesCollection.find(oqe => oqe.name.trim() === "INSERT_MIC").value : "";
 
     }
     else {
       const tackSignatures = this.allCPJSignatures.filter(
         s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_TACK)
       );
-      fillerMaterial1 = tackSignatures[0] && (tackSignatures[0].fillers[0] ? tackSignatures[0].fillers[0].fillerMic : "")
+      let fillerMICRecords = [];
+
+      fillerMICRecords = tackSignatures[0] && tackSignatures[0].oqesCollection && tackSignatures[0].oqesCollection.filter(oqe => oqe.collectionName === "FILLERS_COLLECTION" && oqe.name === "FILLER_MIC");
+      
+      //Potentially could be multiple FILLER_MIC values but reqs say get value of first MIC filler record
+      fillerMaterial1 = fillerMICRecords && fillerMICRecords[0].value
     }
 
     console.log("Filler Material 1: " + fillerMaterial1)
 
-    return fillerMaterial1;
+    return fillerMaterial1 ? fillerMaterial1 : "???";
 
   }
 

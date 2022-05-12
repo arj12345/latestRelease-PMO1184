@@ -16,7 +16,6 @@ import com.gdeb.pplscpj.backend.json.CutChitRequestJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
-import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
@@ -29,7 +28,6 @@ import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
@@ -179,7 +177,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 			String condition = signWithOqesAndFillers.getCondition();
 			long signatureId = signWithOqesAndFillers.getOriginalSignatureId();
 			RoutingSignatureJson routingSignature = signWithOqesAndFillers.getRoutingSignatureRecord();
-			List<SignatureOqeJson> oqeList = signWithOqesAndFillers.getRoutingOqeList();
 			List<SignatureOQESJson> oqeCollections = signWithOqesAndFillers.getOqeCollections();
 			String signType = routingSignature.getSignType();
 			String routingType = routingSignature.getRoutingType();
@@ -237,13 +234,13 @@ public class ExecuteCutChitTransaction extends Transaction {
 			em.flush();
 
 
-			for (SignatureOqeJson oqe : oqeList) {
-				JsonElement signatureOqeElement = Chason.convert(oqe);
-				SignatureOqe signatureOqeJpa = Chason.convert(em, SignatureOqe.class, signatureOqeElement);
-
-				signatureOqeJpa.getId().setSignatureId(newSignatureId);
-				em.persist(signatureOqeJpa);
-			}
+//			for (SignatureOqeJson oqe : oqeList) {
+//				JsonElement signatureOqeElement = Chason.convert(oqe);
+//				SignatureOqe signatureOqeJpa = Chason.convert(em, SignatureOqe.class, signatureOqeElement);
+//
+//				signatureOqeJpa.getId().setSignatureId(newSignatureId);
+//				em.persist(signatureOqeJpa);
+//			}
 			
 			if(oqeCollections != null && oqeCollections.size()>0) {
 				for(SignatureOQESJson oqes : oqeCollections) {
@@ -677,13 +674,13 @@ public class ExecuteCutChitTransaction extends Transaction {
 		}
 
 		if (routingTypeHasCondition) {
-			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", id);
 
-			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 
-			for (SignatureOqe oqe : resultListOqe) {
-				if (oqe.getId().getName().equals(oqeName)) {
+			for (SignatureOQES oqe : resultListOqe) {
+				if (oqe.getName().equals(oqeName)) {
 					conditionValue = oqe.getValue();
 				}
 			}

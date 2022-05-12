@@ -11,9 +11,11 @@ const displaySuccessfulResults = response => {
 };
 
 const displayErrors = error => {
-  console.log("Code: " + error.response.status);
-  console.log("Status: " + error.response.statusText);
-  console.log(error.response.data);
+  if(error&&error.response){
+    console.log("Code: " + error.response.status);
+    console.log("Status: " + error.response.statusText);
+    console.log(error.response.data);
+  }
 };
 
 export default class CPJJoint {
@@ -61,27 +63,27 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getPendingSignatures/${this.xrefId}/${this.currentXrefSeq}`;
 
     // console.log(`Calling ${url}`);
-
+    
     return axios
-      .get(url, CREDS_LOCAL)
-      .then(response => {
-        displaySuccessfulResults(response);
-
-        const pendingKickSigns = response.data.data;
-
-        setPendingSignatures(pendingKickSigns);
-
-        console.log("Pending Kick Signatures  " + pendingKickSigns.length);
-        pendingKickSigns.length > 0
-          ? (setValidate(false), setOpen(false))
-          : (setValidate(true), setOpen(true));
-        // response.data.data.length > 0 ? setOpen(false) : setOpen(true);
-        pendingKickSigns.length > 0
-          ? notify(
-            `There are Pending Kick Signatures. Cut Chit cannot be used until these are all cleared. Pendings Left: ${pendingKickSigns.length}`,
-            ERROR
-          )
-          : null;
+    .get(url, CREDS_LOCAL)
+    .then(response => {
+      displaySuccessfulResults(response);
+      
+      const pendingKickSigns = response.data.data;
+      
+      setPendingSignatures(pendingKickSigns);
+      
+      console.log("Pending Kick Signatures  " + pendingKickSigns.length);
+      pendingKickSigns.length > 0
+      ? (setValidate(false), setOpen(false))
+      : (setValidate(true), setOpen(true));
+      // response.data.data.length > 0 ? setOpen(false) : setOpen(true);
+      pendingKickSigns.length > 0
+      ? notify(
+        `There are Pending Kick Signatures. Cut Chit cannot be used until these are all cleared. Pendings Left: ${pendingKickSigns.length}`,
+        ERROR
+        )
+        : null;
         setLoading(false);
       })
       .catch(error => {

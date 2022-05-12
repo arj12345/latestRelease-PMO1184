@@ -22,6 +22,8 @@ import addDateAndPageHeader from "./common/AddDateAndPageHeader"
 import createPolyInfoPage from "./common/CreatePages/CreatePolyInfoPage"
 import parseThicknessSummary from "./common/ParseData/ParseTicknessSummary";
 import createThicknessSummaryPage from "./common/CreatePages/CreateThicknessSummaryPage";
+import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
+import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
 
 function GeneratePolyPDF(
     userInfo,
@@ -43,7 +45,8 @@ function GeneratePolyPDF(
     allSeqERSInfo,
     allThicknessSummaryData,
     allSeqBayData,
-    allStopLightStatus
+    allStopLightStatus,
+    oqeProcessTypeData
 ) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
@@ -126,6 +129,8 @@ function GeneratePolyPDF(
     }
     const comments = parseAllComments(ersComments, rawCPJComments)
     createCommentsPage(documentProperties, headerInfo, 0, comments)
+    const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData)
+    createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData)
     addDateAndPageHeader(documentProperties, today, userInfo)
 
 

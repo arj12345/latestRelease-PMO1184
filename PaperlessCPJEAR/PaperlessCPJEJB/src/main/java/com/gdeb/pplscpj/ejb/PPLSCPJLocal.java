@@ -101,4 +101,6 @@ public interface PPLSCPJLocal {
 	Response getPolyFirstLayerType(String xref, String sequence);
 	
 	Response isXrefUpToDate(byte[] body);
+	
+	Response getOqeForProcessType(String processType);
 }

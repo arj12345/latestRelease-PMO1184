@@ -8,7 +8,8 @@ import React from "react";
 import GenerateP2PDF from "./GenerateP2PDF";
 import GeneratePolyPDF from "./GeneratePolyPDF"
 import GenerateLeadPDF from "./GenerateLeadPDF"
-import { P2, POLY, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4 } from '../../Constants';
+import axios from "axios";
+import { P2, POLY, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4, MOBILE_ERS_BASE, CREDS_LOCAL } from '../../Constants';
 
 
 export default function ConfirmOpenPDF(
@@ -32,91 +33,103 @@ export default function ConfirmOpenPDF(
     const handleYes = () => {
 
         handleClose()
-        debugger
-        if (allJSONData) {
-            switch (allJSONData.processType) {
-                case P2:
-                    GenerateP2PDF(
-                        allJSONData.userInfo,
-                        allJSONData.ersInfo,
-                        allJSONData.ersWeldProcedures,
-                        allJSONData.comments,
-                        allJSONData.cpjSignatures,
-                        allJSONData.ebGatherAllData,
-                        allJSONData.drawing,
-                        allJSONData.hull,
-                        allJSONData.jointNum,
-                        allJSONData.rev,
-                        allJSONData.sequence,
-                        allJSONData.xref,
-                        allJSONData.nextJob,
-                        allJSONData.extraDetails,
-                        allCPJSignatures,
-                        allCPJRoutingsSummary,
-                        allSeqERSInfo,
-                        allSeqWeldProcs
-                    );
+        
+        //web service call to get all oqes sorted in alphabetical order for OQES DEFINITION PAGE
+        const wsURL = MOBILE_ERS_BASE + "/getOqeForProcessType/" + allJSONData.processType;
 
-                    break
-                case POLY:
-                    GeneratePolyPDF(
-                        allJSONData.userInfo,
-                        allJSONData.ersInfo,
-                        allJSONData.ersWeldProcedures,
-                        allJSONData.comments,
-                        allJSONData.cpjSignatures,
-                        allJSONData.ebGatherAllData,
-                        allJSONData.drawing,
-                        allJSONData.hull,
-                        allJSONData.jointNum,
-                        allJSONData.rev,
-                        allJSONData.sequence,
-                        allJSONData.xref,
-                        allJSONData.nextJob,
-                        allJSONData.extraDetails,
-                        allCPJSignatures,
-                        allCPJRoutingsSummary,
-                        allSeqERSInfo,
-                        allThicknessSummaryData,
-                        allSeqBayData,
-                        allStopLightStatus
-                    )
-                    break
-                case (LEADF1):
-                case (LEADP1):
-                case (LEADL3):
-                case (LEADC4):
-                case (LEADF4):
-                case (LEADB4):
-                case (LEADL6):
-                    GenerateLeadPDF(
-                        allJSONData.userInfo,
-                        allJSONData.ersInfo,
-                        allJSONData.ersWeldProcedures,
-                        allJSONData.comments,
-                        allJSONData.cpjSignatures,
-                        allJSONData.ebGatherAllData,
-                        allJSONData.drawing,
-                        allJSONData.hull,
-                        allJSONData.jointNum,
-                        allJSONData.rev,
-                        allJSONData.sequence,
-                        allJSONData.xref,
-                        allJSONData.nextJob,
-                        allJSONData.extraDetails,
-                        allCPJSignatures,
-                        allCPJRoutingsSummary,
-                        allSeqERSInfo,
-                        allSeqBayData
-                    );
-                    break
-                default:
-
+        axios
+        .get(wsURL, CREDS_LOCAL)
+        .then(response => {
+            const oqeProcessTypeData = response.data.data
+            if (allJSONData) {
+                switch (allJSONData.processType) {
+                    case P2:
+                        GenerateP2PDF(
+                            allJSONData.userInfo,
+                            allJSONData.ersInfo,
+                            allJSONData.ersWeldProcedures,
+                            allJSONData.comments,
+                            allJSONData.cpjSignatures,
+                            allJSONData.ebGatherAllData,
+                            allJSONData.drawing,
+                            allJSONData.hull,
+                            allJSONData.jointNum,
+                            allJSONData.rev,
+                            allJSONData.sequence,
+                            allJSONData.xref,
+                            allJSONData.nextJob,
+                            allJSONData.extraDetails,
+                            allCPJSignatures,
+                            allCPJRoutingsSummary,
+                            allSeqERSInfo,
+                            allSeqWeldProcs,
+                            oqeProcessTypeData
+                        );
+    
+                        break
+                    case POLY:
+                        GeneratePolyPDF(
+                            allJSONData.userInfo,
+                            allJSONData.ersInfo,
+                            allJSONData.ersWeldProcedures,
+                            allJSONData.comments,
+                            allJSONData.cpjSignatures,
+                            allJSONData.ebGatherAllData,
+                            allJSONData.drawing,
+                            allJSONData.hull,
+                            allJSONData.jointNum,
+                            allJSONData.rev,
+                            allJSONData.sequence,
+                            allJSONData.xref,
+                            allJSONData.nextJob,
+                            allJSONData.extraDetails,
+                            allCPJSignatures,
+                            allCPJRoutingsSummary,
+                            allSeqERSInfo,
+                            allThicknessSummaryData,
+                            allSeqBayData,
+                            allStopLightStatus,
+                            oqeProcessTypeData
+                        )
+                        break
+                    case (LEADF1):
+                    case (LEADP1):
+                    case (LEADL3):
+                    case (LEADC4):
+                    case (LEADF4):
+                    case (LEADB4):
+                    case (LEADL6):
+                        GenerateLeadPDF(
+                            allJSONData.userInfo,
+                            allJSONData.ersInfo,
+                            allJSONData.ersWeldProcedures,
+                            allJSONData.comments,
+                            allJSONData.cpjSignatures,
+                            allJSONData.ebGatherAllData,
+                            allJSONData.drawing,
+                            allJSONData.hull,
+                            allJSONData.jointNum,
+                            allJSONData.rev,
+                            allJSONData.sequence,
+                            allJSONData.xref,
+                            allJSONData.nextJob,
+                            allJSONData.extraDetails,
+                            allCPJSignatures,
+                            allCPJRoutingsSummary,
+                            allSeqERSInfo,
+                            allSeqBayData,
+                            oqeProcessTypeData
+                        );
+                        break
+                    default:
+    
+                }
+    
             }
-
-        }
-
-
+        })
+        .catch(function (error) {
+            console.log(error);
+        });
 
     }
 

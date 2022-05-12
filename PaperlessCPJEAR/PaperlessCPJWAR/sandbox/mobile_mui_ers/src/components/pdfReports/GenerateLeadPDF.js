@@ -20,8 +20,10 @@ import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSig
 import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
 import addDateAndPageHeader from "./common/AddDateAndPageHeader"
 import createLeadInfoPage from "./common/CreatePages/CreateLeadInfoPage"
+import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
+import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
 
-function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqBayData) {
+function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqBayData,oqeProcessTypeData) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
 
@@ -92,6 +94,8 @@ function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjS
     }
     const comments = parseAllComments(ersComments, rawCPJComments)
     createCommentsPage(documentProperties, headerInfo, 0, comments)
+    const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData)
+    createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData)
     addDateAndPageHeader(documentProperties, today, userInfo)
 
 

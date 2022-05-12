@@ -39,6 +39,7 @@ import com.gdeb.pplscpj.backend.transaction.GetLeadThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateWithConditionCheckTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNumberOfLeadLayersTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetOqeForProcessTypeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallSeqDataForXrefTransaction;
@@ -466,6 +467,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response isXrefUpToDate(byte[] body) {
 		IsXrefUpToDateTransaction transaction = new IsXrefUpToDateTransaction(em,sc,body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getOqeForProcessType(String processType) {
+		GetOqeForProcessTypeTransaction transaction = new GetOqeForProcessTypeTransaction(em,sc,processType);
 		
 		return executeTransaction(transaction);
 	}

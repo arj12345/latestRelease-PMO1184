@@ -19,8 +19,10 @@ import createRoutingsSummaryPage from "./common/CreatePages/CreateRoutingsSummar
 import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage"
 import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
 import addDateAndPageHeader from "./common/AddDateAndPageHeader"
+import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
+import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
 
-function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs) {
+function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs, oqeProcessTypeData) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
 
@@ -80,6 +82,8 @@ function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSig
     }
     const comments = parseAllComments(ersComments, rawCPJComments)
     createCommentsPage(documentProperties, headerInfo, 0, comments)
+    const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData)
+    createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData)
     addDateAndPageHeader(documentProperties, today, userInfo)
 
 

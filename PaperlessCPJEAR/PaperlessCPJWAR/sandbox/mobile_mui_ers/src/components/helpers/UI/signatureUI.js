@@ -37,7 +37,7 @@ export const showOQEDetails = (signature) => {
         collectionsList.push(
           <RoutingsOQERow
             key={oqe.id.counter1}
-            label={oqe.displayName}
+            label={oqe.name}
             longLabel={oqe.displayName}
             labelData={oqe.value}
           />

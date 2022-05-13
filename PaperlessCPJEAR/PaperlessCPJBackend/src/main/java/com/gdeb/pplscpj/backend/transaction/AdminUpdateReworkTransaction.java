@@ -236,13 +236,13 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			//  This does not mean that the transaction will commit so if anything fails within the transaction everything will still gracefully roll back.
 			em.flush();
 			
-			for(SignatureOQESJson oqe : oqeCollections) {
-				JsonElement signatureOqeElement = Chason.convert(oqe);
-				SignatureOQES signatureOqeJpa = Chason.convert(em, SignatureOQES.class, signatureOqeElement);
-
-				signatureOqeJpa.getId().setSignatureId(newSignatureId);
-				em.persist(signatureOqeJpa);
-			}
+//			for(SignatureOQESJson oqe : oqeCollections) {
+//				JsonElement signatureOqeElement = Chason.convert(oqe);
+//				SignatureOQES signatureOqeJpa = Chason.convert(em, SignatureOQES.class, signatureOqeElement);
+//
+//				signatureOqeJpa.getId().setSignatureId(newSignatureId);
+//				em.persist(signatureOqeJpa);
+//			}
 			
 			if(oqeCollections != null && oqeCollections.size()>0) {
 				System.out.println("Oqe collections size is " + oqeCollections.size());

@@ -221,13 +221,13 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			em.flush();
 			
 			
-			for(SignatureOQESJson oqe : oqeCollections) {
-				JsonElement signatureOqeElement = Chason.convert(oqe);
-				SignatureOQES signatureOqeJpa = Chason.convert(em, SignatureOQES.class, signatureOqeElement);
-
-				signatureOqeJpa.getId().setSignatureId(newSignatureId);
-				em.persist(signatureOqeJpa);
-			}
+//			for(SignatureOQESJson oqe : oqeCollections) {
+//				JsonElement signatureOqeElement = Chason.convert(oqe);
+//				SignatureOQES signatureOqeJpa = Chason.convert(em, SignatureOQES.class, signatureOqeElement);
+//
+//				signatureOqeJpa.getId().setSignatureId(newSignatureId);
+//				em.persist(signatureOqeJpa);
+//			}
 			
 			if(oqeCollections != null && oqeCollections.size()>0) {
 				for(SignatureOQESJson oqes : oqeCollections) {

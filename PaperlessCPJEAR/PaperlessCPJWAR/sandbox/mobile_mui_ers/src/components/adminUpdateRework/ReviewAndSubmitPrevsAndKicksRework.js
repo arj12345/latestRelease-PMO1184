@@ -103,7 +103,6 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
         console.log(error);
       })
   };
-
   const oneSignatureRecord = (record) => {
     return {
       signature: {
@@ -757,17 +756,17 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     // get service before we have the data available here.
     kickedRecords.map((kickRecord, index) => {
       console.log(
-        `KICK: ${kickRecord.signatureID} , ${kickRecord.xrefId} , ${kickRecord.xrefSeq}, ${kickRecord.routingTypeRaw}, ${kickRecord.dateTime} ${kickRecord.oqes}`
+        `KICK: ${kickRecord.signatureID} , ${kickRecord.xrefId} , ${kickRecord.xrefSeq}, ${kickRecord.routingTypeRaw}, ${kickRecord.dateTime} ${kickRecord.oqesCollection}`
       );
       console.log(
-        `Kick Records OQE Length ${kickRecord.oqes.length}`
+        `Kick Records OQE Length ${kickRecord.oqesCollection&&kickRecord.oqesCollection.length}`
       );
     });
 
     //Show Prev Records
     prevRecords.map((prevRecord, index) => {
       console.log(
-        `PREV: ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingTypeRaw}, ${prevRecord.dateTime} ${prevRecord.oqes}`
+        `PREV: ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingTypeRaw}, ${prevRecord.dateTime} ${prevRecord.oqesCollection}`
       );
     });
 

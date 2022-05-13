@@ -459,16 +459,16 @@ export default function SignatureContentCPJ_AU({
   };
 
   const getOQEPendingPreviousValues = find_OQE_ID => {
-    const previousOQEs = pendingSign ? pendingSign[0].oqes : null;
-
+    const previousOQEs = pendingSign ? pendingSign[0].oqesCollection : null;
+    
     const matchingOQE = previousOQEs
-      ? previousOQEs.filter(oqe => oqe.id.name === find_OQE_ID)
-      : null;
-
+    ? previousOQEs.filter(oqe => oqe.name === find_OQE_ID)
+    : null;
+    
     const matchingOQEValue = matchingOQE[0] ? matchingOQE[0].value : null;
-
+    
     console.log("FIND OQE ID: " + find_OQE_ID + " Value=" + matchingOQEValue);
-
+    
     return matchingOQEValue;
   };
 

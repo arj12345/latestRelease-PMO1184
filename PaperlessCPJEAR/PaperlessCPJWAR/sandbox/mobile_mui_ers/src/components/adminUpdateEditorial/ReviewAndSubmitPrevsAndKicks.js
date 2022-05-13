@@ -180,18 +180,17 @@ const ReviewAndSubmitPrevsAndKicks = ({
     // get service before we have the data available here.
     kickedRecords.map((kickRecord, index) => {
       console.log(
-        `KICK: ${kickRecord[0].record.signatureID} , ${kickRecord[0].record.xrefId} , ${kickRecord[0].record.xrefSeq}, ${kickRecord[0].record.routingTypeRaw}, ${kickRecord[0].record.dateTime} ${kickRecord[0].record.oqes}`
+        `KICK: ${kickRecord[0].record.signatureID} , ${kickRecord[0].record.xrefId} , ${kickRecord[0].record.xrefSeq}, ${kickRecord[0].record.routingTypeRaw}, ${kickRecord[0].record.dateTime} ${kickRecord[0].record.oqesCollection}`
       );
       console.log(
-        `Kick Records OQE Length ${kickRecord[0].record.oqes.length}`
+        `Kick Records OQE Length ${kickRecord[0].record.oqesCollection.length}`
       );
     });
 
     //Show Prev Records
     prevRecords.map((prevRecord, index) => {
       console.log(
-        `PREV: ${prevRecord[0].record.signatureID} , ${prevRecord[0].record.xrefId} ,  ${prevRecord[0].record.xrefSeq},  ${prevRecord[0].record.routingTypeRaw}, ${prevRecord[0].record.dateTime} ${prevRecord[0].record.oqes}`
-      );
+oqesCollection      );
     });
 
     const prevAndKickedRecords = new AdminUpdateSignAllJoints(

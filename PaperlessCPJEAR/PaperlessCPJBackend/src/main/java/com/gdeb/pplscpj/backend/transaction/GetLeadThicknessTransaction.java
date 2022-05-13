@@ -14,7 +14,6 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
 
 public class GetLeadThicknessTransaction extends Transaction {
 
@@ -74,17 +73,17 @@ public class GetLeadThicknessTransaction extends Transaction {
 
             if(performQuery) {
             	List<RoutingSignature> resultList = query.getResultList();
-                List<List<SignatureOqe>> allSignatureOQes = new ArrayList<>();
+                List<List<SignatureOQES>> allSignatureOQes = new ArrayList<>();
 
                 for (RoutingSignature rs : resultList) {
                     long signatureId = rs.getId();
 
                     Query signatureOQEQuery = em
-                            .createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
+                            .createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.counter");
                     signatureOQEQuery.setParameter("arg1", signatureId);
-                    List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
-                    for(SignatureOqe signatureOQE : signatureOQEs) {
-        				if(signatureOQE.getId().getName().contains("THICKNESS")) {
+                    List<SignatureOQES> signatureOQEs = signatureOQEQuery.getResultList();
+                    for(SignatureOQES signatureOQE : signatureOQEs) {
+        				if(signatureOQE.getName().contains("THICKNESS")) {
         					leadTotalThickness = Float.parseFloat(signatureOQE.getValue());
         				}
         			}

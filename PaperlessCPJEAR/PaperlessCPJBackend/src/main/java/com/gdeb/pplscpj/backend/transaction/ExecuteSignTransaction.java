@@ -16,7 +16,6 @@ import com.gdeb.pplscpj.backend.json.AdminUpdateRecordJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
-import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
@@ -25,7 +24,6 @@ import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
@@ -80,7 +78,6 @@ public class ExecuteSignTransaction extends Transaction {
 		String hull = json.getHull();
 		String condition = json.getCondition();
 		RoutingSignatureJson routingSignature = json.getRoutingSignatureRecord();
-		List<SignatureOqeJson> oqeList = json.getRoutingOqeList();
 		List<SignatureOQESJson> oqeCollections = json.getOqeCollections();
 		String signType = routingSignature.getSignType();
 		String signDetails = json.getSignDetails();
@@ -193,14 +190,6 @@ public class ExecuteSignTransaction extends Transaction {
 		// within the transaction everything will still gracefully roll back.
 		em.flush();
 
-		for (SignatureOqeJson oqe : oqeList) {
-			JsonElement signatureOqeElement = Chason.convert(oqe);
-			SignatureOqe signatureOqeJpa = Chason.convert(em, SignatureOqe.class, signatureOqeElement);
-
-			signatureOqeJpa.getId().setSignatureId(signatureId);
-			em.persist(signatureOqeJpa);
-		}
-		
 		for (SignatureOQESJson co: oqeCollections) {
 			JsonElement element = Chason.convert(co);
 			SignatureOQES soj = Chason.convert(em, SignatureOQES.class, element);
@@ -454,14 +443,14 @@ public class ExecuteSignTransaction extends Transaction {
 
 							for (Long sigId : resultListSigsForLayer) {
 								Query oqeQuery = em
-										.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+										.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 								oqeQuery.setParameter("arg1", sigId);
 
-								List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+								List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 
-								for (SignatureOqe oqe : resultListOqe) {
-									if (oqe.getId().getName() != null
-											&& oqe.getId().getName().trim().equals("FINAL_LAYER")) {
+								for (SignatureOQES oqe : resultListOqe) {
+									if (oqe.getName() != null
+											&& oqe.getName().trim().equals("FINAL_LAYER")) {
 										String finalLayer = oqe.getValue();
 										if (finalLayer != null && finalLayer.equals("YES")) {
 											finalLayerAnswer = "Y";
@@ -533,14 +522,14 @@ public class ExecuteSignTransaction extends Transaction {
 							if (derivedCondition.equals("NONE")) {// We did not derive this is a yellow or red light
 																	// transition, need to check for final layer
 								Query oqeQuery = em
-										.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+										.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 								oqeQuery.setParameter("arg1", idLong);
 
-								List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+								List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 
-								for (SignatureOqe oqe : resultListOqe) {
-									if (oqe.getId().getName() != null
-											&& oqe.getId().getName().trim().equals("LAST_LAYER")) {
+								for (SignatureOQES oqe : resultListOqe) {
+									if (oqe.getName() != null
+											&& oqe.getName().trim().equals("LAST_LAYER")) {
 										String lastLayer = oqe.getValue();
 										if (lastLayer != null && lastLayer.equals("YES")) {
 											derivedCondition = "FINAL_LAYER=YES";
@@ -566,14 +555,14 @@ public class ExecuteSignTransaction extends Transaction {
 
 							for (Long sigId : resultListSigsForLayer) {
 								Query oqeQuery = em
-										.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+										.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 								oqeQuery.setParameter("arg1", sigId);
 
-								List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+								List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 
-								for (SignatureOqe oqe : resultListOqe) {
-									if (oqe.getId().getName() != null
-											&& oqe.getId().getName().trim().equals("LAST_LAYER")) {
+								for (SignatureOQES oqe : resultListOqe) {
+									if (oqe.getName() != null
+											&& oqe.getName().trim().equals("LAST_LAYER")) {
 										String lastLayer = oqe.getValue();
 										if (lastLayer != null && lastLayer.equals("YES")) {
 											derivedCondition = "FINAL_LAYER=YES";
@@ -642,24 +631,24 @@ public class ExecuteSignTransaction extends Transaction {
 		// for each signature record, we need to query the oqe table to get its corresponding BADGE_NUMBER1, BADGE_NUMBER2, and BADGE_NUMBER3 oqes
 		for(RoutingSignature result : roAssignSigs) {
 			long signatureId = result.getId();
-			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", signatureId);
-			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 			
-			for(SignatureOqe oqe : resultListOqe) {
-				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
+			for(SignatureOQES oqe : resultListOqe) {
+				if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER1")) {
 					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						
 						badges.add(oqe.getValue());
 					}
 				}
-				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
+				else if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER2")) {
 					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 
 						badges.add(oqe.getValue());
 					}
 				}
-				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
+				else if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER3")) {
 					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						
 						badges.add(oqe.getValue());
@@ -699,13 +688,13 @@ public class ExecuteSignTransaction extends Transaction {
 		String weldCount = "";
 
 		Query oqeQuery = em.createQuery(
-				"SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and a.id.name = 'WELDER_COUNT'");
+				"SELECT a from SignatureOQES a where  a.id.signatureId = :arg1 and a.id.name = 'WELDER_COUNT'");
 
 		oqeQuery.setParameter("arg1", id);
 
-		List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+		List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 
-		for (SignatureOqe oqe : resultListOqe) {
+		for (SignatureOQES oqe : resultListOqe) {
 			weldCount = oqe.getValue();
 		}
 
@@ -738,18 +727,18 @@ public class ExecuteSignTransaction extends Transaction {
 			for (RoutingSignature result : resultList) {
 				long signatureId = result.getId();
 				Query oqeQuery = em.createQuery(
-						"SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')");
+						"SELECT a from SignatureOQES a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')");
 				oqeQuery.setParameter("arg1", signatureId);
-				List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+				List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 				String weldCount = "";
 				String layer = "";
 
 				System.out.println("SIgnature ID= " + signatureId);
 
-				for (SignatureOqe oqe : resultListOqe) {
-					if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("WELDER_COUNT")) {
+				for (SignatureOQES oqe : resultListOqe) {
+					if (oqe.getName() != null && oqe.getName().trim().equals("WELDER_COUNT")) {
 						weldCount = oqe.getValue();
-					} else if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("WELD_LAYER")) {
+					} else if (oqe.getName() != null && oqe.getName().trim().equals("WELD_LAYER")) {
 						layer = oqe.getValue();
 					}
 				}
@@ -871,16 +860,16 @@ public class ExecuteSignTransaction extends Transaction {
 		return requiredRoutingStrings;
 	}
 
-	private void checkForRequiredOqes(List<String> requiredRoutingStrings, List<SignatureOqeJson> oqeList) {
+	private void checkForRequiredOqes(List<String> requiredRoutingStrings, List<SignatureOQESJson> oqeList) {
 		// if name of oqe matches up with required name from required oqe query, we need
 		// to make sure that value
 		// is not blank or null.
-		for (SignatureOqeJson oqe : oqeList) {
+		for (SignatureOQESJson oqe : oqeList) {
 			if (oqe.getId() != null) {
-				if (requiredRoutingStrings.contains(oqe.getId().getName())) {
+				if (requiredRoutingStrings.contains(oqe.getName())) {
 					if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						throw new BadRequestException("Required oqe fields cannot be blank. The required oqe "
-								+ oqe.getId().getName() + " did not have a value.");
+								+ oqe.getName() + " did not have a value.");
 					}
 				}
 			} else {

@@ -16,7 +16,6 @@ import com.gdeb.pplscpj.backend.json.AdminUpdateReworkRequestJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
-import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
@@ -27,7 +26,6 @@ import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.RoutingSignatureWithRoutingNumber;
@@ -172,7 +170,6 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			String condition = signWithOqesAndFillers.getCondition();
 			long signatureId = signWithOqesAndFillers.getOriginalSignatureId();
 			RoutingSignatureJson routingSignature = signWithOqesAndFillers.getRoutingSignatureRecord();
-			List<SignatureOqeJson> oqeList = signWithOqesAndFillers.getRoutingOqeList();
 			List<SignatureOQESJson> oqeCollections = signWithOqesAndFillers.getOqeCollections();
 			String signType = routingSignature.getSignType();
 			String routingType = routingSignature.getRoutingType();
@@ -239,9 +236,9 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			//  This does not mean that the transaction will commit so if anything fails within the transaction everything will still gracefully roll back.
 			em.flush();
 			
-			for(SignatureOqeJson oqe : oqeList) {
+			for(SignatureOQESJson oqe : oqeCollections) {
 				JsonElement signatureOqeElement = Chason.convert(oqe);
-				SignatureOqe signatureOqeJpa = Chason.convert(em, SignatureOqe.class, signatureOqeElement);
+				SignatureOQES signatureOqeJpa = Chason.convert(em, SignatureOQES.class, signatureOqeElement);
 
 				signatureOqeJpa.getId().setSignatureId(newSignatureId);
 				em.persist(signatureOqeJpa);
@@ -430,18 +427,18 @@ public class AdminUpdateReworkTransaction extends Transaction{
 	}
 	
 	private void updateFinalLayerOQE(long signatureId) {
-		Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+		Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 		
 		oqeQuery.setParameter("arg1", signatureId);
 		
-		List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+		List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 		
 		//Since we are opening a new layer, we need to set the final layer to No so we dont break playthrough logic
 		//with admin update editorial
-		for(SignatureOqe oqe : resultListOqe) {
-			System.out.println("NAME:" + oqe.getId().getName());
+		for(SignatureOQES oqe : resultListOqe) {
+			System.out.println("NAME:" + oqe.getName());
 			System.out.println("VALUE:" + oqe.getValue());
-			if(oqe.getId().getName().equals("FINAL_LAYER")) {
+			if(oqe.getName().equals("FINAL_LAYER")) {
 				oqe.setValue("No");
 				em.merge(oqe);
 			}
@@ -619,10 +616,10 @@ public class AdminUpdateReworkTransaction extends Transaction{
 			}
 		}
 		
-		private List<SignatureOqeJson> convertSignatureOQE(List<SignatureOqe> results) {
-			List<SignatureOqeJson> sigOqe = new ArrayList<>();
-			for (SignatureOqe signatureOQE : results) {
-				sigOqe.add(new SignatureOqeJson(signatureOQE));
+		private List<SignatureOQESJson> convertSignatureOQE(List<SignatureOQES> results) {
+			List<SignatureOQESJson> sigOqe = new ArrayList<>();
+			for (SignatureOQES signatureOQE : results) {
+				sigOqe.add(new SignatureOQESJson(signatureOQE));
 			}
 
 			return sigOqe;
@@ -653,13 +650,13 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		}
 		
 		if(routingTypeHasCondition) {
-			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", id);
 			
-			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 			
-			for(SignatureOqe oqe : resultListOqe) {
-				if(oqe.getId().getName().equals(oqeName)) {
+			for(SignatureOQES oqe : resultListOqe) {
+				if(oqe.getName().equals(oqeName)) {
 					conditionValue = oqe.getValue();
 				}
 			}
@@ -669,15 +666,15 @@ public class AdminUpdateReworkTransaction extends Transaction{
 		//  If one of the OQE records is FINAL_LAYER = YES then we go to FINAL NDT.  Else if there is no FINAL LAYER OQE record then the condition should 
 		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by the state transition table.
 		else if(routingType.equalsIgnoreCase("WELD INT OR FINAL")) {
-			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", id);
 			
 			conditionName = "FINAL_LAYER_NO"; //Default
 			
-			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 			
-			for(SignatureOqe oqe : resultListOqe) {
-				if(oqe.getId().getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating that it can only be YES.
+			for(SignatureOQES oqe : resultListOqe) {
+				if(oqe.getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating that it can only be YES.
 					conditionName = "FINAL_LAYER_YES";
 				}
 			}

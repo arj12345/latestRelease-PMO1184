@@ -7,16 +7,17 @@ import javax.persistence.EntityManager;
 import javax.persistence.Query;
 
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
-import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SignatureWithOqesFillersAndProcessTypeJson;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
+
 
 public class LeadType {
 
 	private final String ROASSIGN_SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'ROASSIGN' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String EXISTING_SIGNS_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
-	private final String OQE_QUERY = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1";
+	private final String OQE_QUERY = "SELECT a from SignatureOQES a where  a.id.signatureId = :arg1";
 
 	private final String PIP_TRADE_RTI = "PIP TRADE RTI"; // Special LeadP1 routing that needs to determine INTERIM_SIGN
 															// or FINAL_SIGN special condition for transition
@@ -30,14 +31,14 @@ public class LeadType {
 	private final String ROASSIGN = "ROASSIGN";
 
 	private RoutingSignatureJson lastPrevSignature;
-	private List<SignatureOqeJson> oqes;
+	private List<SignatureOQESJson> oqes;
 	private List<SignatureWithOqesFillersAndProcessTypeJson> signatures;
 	private boolean exclusionInspection;
 	private String action;
 	private EntityManager em;
 
 	public LeadType(EntityManager em, List<SignatureWithOqesFillersAndProcessTypeJson> signatures,
-			RoutingSignatureJson lastPrevSignature, List<SignatureOqeJson> oqes, boolean exclusionInspection, String action) {
+			RoutingSignatureJson lastPrevSignature, List<SignatureOQESJson> oqes, boolean exclusionInspection, String action) {
 		super();
 		this.em = em;
 		this.signatures = signatures;
@@ -127,20 +128,20 @@ public class LeadType {
 
 		Query query = em.createQuery(OQE_QUERY);
 		query.setParameter("arg1", signatureID);
-		List<SignatureOqe> resultListOqe = query.getResultList();
+		List<SignatureOQES> resultListOqe = query.getResultList();
 
-		for (SignatureOqe oqe : resultListOqe) {
-			if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
+		for (SignatureOQES oqe : resultListOqe) {
+			if (oqe.getName() != null && oqe.getName().trim().equals("BADGE_NUMBER1")) {
 				if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 					badges.add(oqe.getValue());
 					System.out.println("BADGE #1 found! Value: " + oqe.getValue());
 				}
-			} else if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
+			} else if (oqe.getName() != null && oqe.getName().trim().equals("BADGE_NUMBER2")) {
 				if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 					badges.add(oqe.getValue());
 					System.out.println("BADGE #2 found! Value: " + oqe.getValue());
 				}
-			} else if (oqe.getId().getName() != null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
+			} else if (oqe.getName() != null && oqe.getName().trim().equals("BADGE_NUMBER3")) {
 				if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 					badges.add(oqe.getValue());
 					System.out.println("BADGE #3 found! Value: " + oqe.getValue());

@@ -16,7 +16,6 @@ import com.gdeb.pplscpj.backend.json.AdminUpdateEditorialRequestJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
-import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
@@ -27,7 +26,6 @@ import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
@@ -152,9 +150,9 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		if(processType.equals("POLY") && stopLightStatus.equals("NA")) {
 			for(SignWithOqesRequestJson sig : signWithOqesAndFillersList) {
 				if(sig.getRoutingSignatureRecord().getRoutingType().equals("PLY PRE")) {
-					List<SignatureOqeJson> oqes = sig.getRoutingOqeList();
-					for(SignatureOqeJson oqe : oqes) {
-						if(oqe.getId().getName().equals("POLY_STOPLIGHT_STATUS")) {
+					List<SignatureOQESJson> oqes = sig.getOqeCollections();
+					for(SignatureOQESJson oqe : oqes) {
+						if(oqe.getName().equals("POLY_STOPLIGHT_STATUS")) {
 							stopLightStatus = oqe.getValue();
 						}
 					}
@@ -172,7 +170,6 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			String condition = signWithOqesAndFillers.getCondition();
 			long signatureId = signWithOqesAndFillers.getOriginalSignatureId();
 			RoutingSignatureJson routingSignature = signWithOqesAndFillers.getRoutingSignatureRecord();
-			List<SignatureOqeJson> oqeList = signWithOqesAndFillers.getRoutingOqeList();
 			List<SignatureOQESJson> oqeCollections = signWithOqesAndFillers.getOqeCollections();
 			String signType = routingSignature.getSignType();
 			String routingType = routingSignature.getRoutingType();
@@ -224,9 +221,9 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			em.flush();
 			
 			
-			for(SignatureOqeJson oqe : oqeList) {
+			for(SignatureOQESJson oqe : oqeCollections) {
 				JsonElement signatureOqeElement = Chason.convert(oqe);
-				SignatureOqe signatureOqeJpa = Chason.convert(em, SignatureOqe.class, signatureOqeElement);
+				SignatureOQES signatureOqeJpa = Chason.convert(em, SignatureOQES.class, signatureOqeElement);
 
 				signatureOqeJpa.getId().setSignatureId(newSignatureId);
 				em.persist(signatureOqeJpa);
@@ -426,13 +423,13 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		}
 		
 		if(routingTypeHasCondition) {
-			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", id);
 			
-			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 			
-			for(SignatureOqe oqe : resultListOqe) {
-				if(oqe.getId().getName().equals(oqeName)) {
+			for(SignatureOQES oqe : resultListOqe) {
+				if(oqe.getName().equals(oqeName)) {
 					conditionValue = oqe.getValue();
 				}
 			}
@@ -441,15 +438,15 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		//  If one of the OQE records is FINAL_LAYER = YES then we go to FINAL NDT.  Else if there is no FINAL LAYER OQE record then the condition should 
 		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by the state transition table.
 		else if(routingType.equalsIgnoreCase("WELD INT OR FINAL")) {
-			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", id);
 			
 			conditionName = "FINAL_LAYER_NO"; //Default
 			
-			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 			
-			for(SignatureOqe oqe : resultListOqe) {
-				if(oqe.getId().getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating that it can only be YES.
+			for(SignatureOQES oqe : resultListOqe) {
+				if(oqe.getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating that it can only be YES.
 					conditionName = "FINAL_LAYER_YES";
 				}
 			}
@@ -470,16 +467,16 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 	        }
 	      }
 	      if(conditionName.equals("")){
-	    	  	Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+	    	  	Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 	    	  
 	    	  	long idLong = signature.getId();
 	    	  	
 				oqeQuery.setParameter("arg1", idLong);
 				
-				List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+				List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 				
-				for(SignatureOqe oqe : resultListOqe) {
-					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+				for(SignatureOQES oqe : resultListOqe) {
+					if(oqe.getName() !=null && oqe.getName().trim().equals("LAST_LAYER")) {
 						String lastLayer = oqe.getValue();
 						if(lastLayer!=null && lastLayer.equals("YES")){
 							conditionName = "FINAL_LAYER=YES";
@@ -506,13 +503,13 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			List<Long> resultListSigsForLayer = (List<Long>)sigsForLayerQuery.getResultList();
 			
 			for(Long sigId : resultListSigsForLayer){
-				Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+				Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 				oqeQuery.setParameter("arg1", sigId);
 				
-				List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+				List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 				
-				for(SignatureOqe oqe : resultListOqe){
-					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+				for(SignatureOQES oqe : resultListOqe){
+					if(oqe.getName() !=null && oqe.getName().trim().equals("LAST_LAYER")) {
 						String lastLayer = oqe.getValue();
 						if(lastLayer!=null && lastLayer.equals("YES")){
 							conditionName = "FINAL_LAYER=YES";
@@ -615,24 +612,24 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		// for each signature record, we need to query the oqe table to get its corresponding BADGE_NUMBER1, BADGE_NUMBER2, and BADGE_NUMBER3 oqes
 		for(RoutingSignature result : roAssignSigs) {
 			long signatureId = result.getId();
-			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", signatureId);
-			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 			
-			for(SignatureOqe oqe : resultListOqe) {
-				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
+			for(SignatureOQES oqe : resultListOqe) {
+				if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER1")) {
 					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						
 						badges.add(oqe.getValue());
 					}
 				}
-				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
+				else if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER2")) {
 					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 
 						badges.add(oqe.getValue());
 					}
 				}
-				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
+				else if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER3")) {
 					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						
 						badges.add(oqe.getValue());

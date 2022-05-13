@@ -14,14 +14,12 @@ import javax.ws.rs.BadRequestException;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
-import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SignatureWithOqesAndFillersJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.RoutingSignatureComparator;
 import com.gdeb.pplscpj.util.RoutingSignatureWithRoutingNumber;
 import com.google.common.collect.Lists;
@@ -64,33 +62,17 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 	
 			for (RoutingSignature rs : currentSequenceLastOfRoutingType) {
 				long signatureId = rs.getId();
-		
-				// Create query to find all the matching signature OQE records using this
-				// foreign key id
-				Query signatureOQEQuery = em
-						.createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
-				signatureOQEQuery.setParameter("arg1", signatureId);
 	
 				Query signatureOQESQuery = em
 						.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
 				signatureOQESQuery.setParameter("arg1", signatureId);
 
-				List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
-
-				
 				List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList();
 
-
-//				for (SignatureOqe signOQE : signatureOQEs) {
-//					System.out.println(signOQE.toString());
-//				}
-
-				List<SignatureOqeJson> convertedSignatureOQE = convertSignatureOQE(signatureOQEs);
 				List<SignatureOQESJson> convertedSignatureOQES = convertSignatureOQES(signatureOQES);
 
-				
 				SignatureWithOqesAndFillersJson signatureWithOQEsAndFillers = new SignatureWithOqesAndFillersJson(
-						new RoutingSignatureJson(rs), convertedSignatureOQE, convertedSignatureOQES);
+						new RoutingSignatureJson(rs), convertedSignatureOQES);
 	
 				signsWithOQEsFillersList.add(signatureWithOQEsAndFillers);
 			}
@@ -188,31 +170,17 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			for (RoutingSignature rs : sortedSignatureList) {
 				long signatureId = rs.getId();
 	
-				// Create query to find all the matching signature OQE records using this
-				// foreign key id
-				Query signatureOQEQuery = em
-						.createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
-				signatureOQEQuery.setParameter("arg1", signatureId);
-	
 				Query signatureOQESQuery = em
 						.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
 				signatureOQESQuery.setParameter("arg1", signatureId);
 
-				List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
-
 				List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList();
 
-
-//				for (SignatureOqe signOQE : signatureOQEs) {
-//					System.out.println(signOQE.toString());
-//				}
-
-				List<SignatureOqeJson> convertedSignatureOQE = convertSignatureOQE(signatureOQEs);
 				List<SignatureOQESJson> convertedSignatureOQES = convertSignatureOQES(signatureOQES);
 
 				
 				SignatureWithOqesAndFillersJson signatureWithOQEsAndFillers = new SignatureWithOqesAndFillersJson(
-						new RoutingSignatureJson(rs), convertedSignatureOQE, convertedSignatureOQES);
+						new RoutingSignatureJson(rs), convertedSignatureOQES);
 	
 				signsWithOQEsFillersList.add(signatureWithOQEsAndFillers);
 				
@@ -237,7 +205,7 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 		for(SignatureWithOqesAndFillersJson sig : signsWithOQEsFillersList) {
 			RoutingSignatureJson signature = sig.getSignature();
 			
-			HashMap<String, String> conditionAndValue = checkForConditionAndValue(signature, sig.getOqes());
+			HashMap<String, String> conditionAndValue = checkForConditionAndValue(signature, sig.getOqesCollection());
 
 			for(String conditionName : conditionAndValue.keySet()) {
 				String conditionValue = conditionAndValue.get(conditionName);
@@ -297,7 +265,7 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 	 * @param oqes
 	 * @return
 	 */
-	private HashMap<String, String> checkForConditionAndValue(RoutingSignatureJson signature, List<SignatureOqeJson> oqes) {
+	private HashMap<String, String> checkForConditionAndValue(RoutingSignatureJson signature, List<SignatureOQESJson> oqes) {
 		String oqeName = "";
 		String conditionValue = "";
 		String conditionName = "";
@@ -321,8 +289,8 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 		}
 		
 		if(routingTypeHasCondition) {
-			for(SignatureOqeJson oqe : oqes) {
-				if(oqe.getId().getName().equals(oqeName)) {
+			for(SignatureOQESJson oqe : oqes) {
+				if(oqe.getName().equals(oqeName)) {
 					conditionValue = oqe.getValue();
 				}
 			}
@@ -334,7 +302,7 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by the state transition table.
 //		else if(routingType.equalsIgnoreCase("WELD INT OR FINAL")) {
 //			conditionName = "FINAL_LAYER_NO";
-//			for(SignatureOqeJson oqe : oqes) {
+//			for(SignatureOQESJson oqe : oqes) {
 //				if(oqe.getId().getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating that it can only be YES.
 //					conditionName = "FINAL_LAYER_YES";
 //				}
@@ -511,10 +479,10 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 		return output;
 	}
 
-	private List<SignatureOqeJson> convertSignatureOQE(List<SignatureOqe> results) {
-		List<SignatureOqeJson> output = new ArrayList<>();
-		for (SignatureOqe signatureOQE : results) {
-			output.add(new SignatureOqeJson(signatureOQE));
+	private List<SignatureOQESJson> convertSignatureOQE(List<SignatureOQES> results) {
+		List<SignatureOQESJson> output = new ArrayList<>();
+		for (SignatureOQES signatureOQE : results) {
+			output.add(new SignatureOQESJson(signatureOQE));
 		}
 
 		return output;

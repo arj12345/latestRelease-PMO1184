@@ -11,7 +11,7 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.json.ValidateMultipleSignersResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
 
 public class ValidateMultipleSignersTransaction extends Transaction{
 
@@ -73,10 +73,10 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 			long signatureId = result.getId();
 			Query query = em.createQuery(OQE_QUERY);
 			query.setParameter("arg1", signatureId);
-			List<SignatureOqe> resultListOqe = query.getResultList();
+			List<SignatureOQES> resultListOqe = query.getResultList();
 			
-			for(SignatureOqe oqe : resultListOqe) {
-				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
+			for(SignatureOQES oqe : resultListOqe) {
+				if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER1")) {
 					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						//badge1 = oqe.getValue();
 						badges.add(oqe.getValue());
@@ -84,7 +84,7 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 						System.out.println("BADGE #1 found! Value: " + oqe.getValue());
 					}
 				}
-				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
+				else if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER2")) {
 					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						//badge2 = oqe.getValue();
 						badges.add(oqe.getValue());
@@ -92,7 +92,7 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 						System.out.println("BADGE #2 found! Value: " + oqe.getValue());
 					}
 				}
-				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
+				else if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER3")) {
 					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						//badge3 = oqe.getValue();
 						badges.add(oqe.getValue());

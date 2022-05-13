@@ -10,7 +10,6 @@ public class SignWithOqesRequestJson {
 	private String jointNumber;
 	private String hull;
 	private RoutingSignatureJson routingSignatureRecord;
-	private List<SignatureOqeJson> routingOqeList;
 	private List<SignatureOQESJson> oqeCollections;
 	private List<AdminUpdateRecordJson> adminUpdatePrevsList;
 	private String signDetails;
@@ -26,7 +25,6 @@ public class SignWithOqesRequestJson {
 	
 	public SignWithOqesRequestJson(
 			RoutingSignatureJson routingSignatureRecord, 
-			List<SignatureOqeJson> routingOqeList, 
 			List<SignatureOQESJson> oqeCollections, 
 			String processType, 
 			long originalSignatureId, 
@@ -51,7 +49,6 @@ public class SignWithOqesRequestJson {
 		this.jointNumber = jointNumber;
 		this.hull = hull;
 		this.routingSignatureRecord = routingSignatureRecord;
-		this.routingOqeList = routingOqeList;
 		this.oqeCollections = oqeCollections;
 		this.adminUpdatePrevsList =adminUpdatePrevsList;
 		this.signDetails = signDetails;
@@ -86,14 +83,6 @@ public class SignWithOqesRequestJson {
 
 	public void setRoutingSignatureRecord(RoutingSignatureJson routingSignatureRecord) {
 		this.routingSignatureRecord = routingSignatureRecord;
-	}
-
-	public List<SignatureOqeJson> getRoutingOqeList() {
-		return routingOqeList;
-	}
-
-	public void setRoutingOqeList(List<SignatureOqeJson> routingOqeList) {
-		this.routingOqeList = routingOqeList;
 	}
 
 	public String getProcessType() {

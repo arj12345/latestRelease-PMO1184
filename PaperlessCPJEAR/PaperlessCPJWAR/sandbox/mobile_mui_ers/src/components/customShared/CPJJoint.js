@@ -80,7 +80,7 @@ export default class CPJJoint {
       // response.data.data.length > 0 ? setOpen(false) : setOpen(true);
       pendingKickSigns.length > 0
       ? notify(
-        `There are Pending Kick Signatures. Cut Chit cannot be used until these are all cleared. Pendings Left: ${pendingKickSigns.length}`,
+        `There are Pending Kick Signatures. Clear all before proceeding. Pendings Left: ${pendingKickSigns.length}`,
         ERROR
         )
         : null;

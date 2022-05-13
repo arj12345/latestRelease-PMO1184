@@ -1,6 +1,5 @@
 package com.gdeb.pplscpj.backend.transaction;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.ejb.SessionContext;
@@ -8,12 +7,10 @@ import javax.persistence.EntityManager;
 import javax.persistence.Query;
 
 import com.gdeb.chason.Chason;
-import com.gdeb.pplscpj.backend.json.PolySummaryThicknessDataJson;
-import com.gdeb.pplscpj.backend.json.RoutingsSummaryJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
-import com.gdeb.pplscpj.db.model.RoutingsSummary;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
+
 
 public class GetNumberOfLeadLayersTransaction extends Transaction {
 
@@ -39,7 +36,7 @@ public class GetNumberOfLeadLayersTransaction extends Transaction {
 		query.setParameter("arg2", sequence);
 
 		List<RoutingSignature> resultList = query.getResultList();
-		//List<List<SignatureOqe>> allSignatureOQes = new ArrayList<>();
+		//List<List<SignatureOQES>> allSignatureOQes = new ArrayList<>();
 		
 		
 		//from the SHEET FAB RTI routing get the NUMBER_OF_LAYERS OQE and return its value.
@@ -49,13 +46,12 @@ public class GetNumberOfLeadLayersTransaction extends Transaction {
 
 			// Create query to find all the matching signature OQE records using this
 			// foreign key id
-			Query signatureOQEQuery = em
-					.createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
+			Query signatureOQEQuery = em.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.counter");
 			signatureOQEQuery.setParameter("arg1", signatureId);
 
-			List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
-			for(SignatureOqe signatureOqe : signatureOQEs) {
-				if(signatureOqe.getId().getName().contentEquals("NUMBER_OF_LAYERS")) {
+			List<SignatureOQES> signatureOQEs = signatureOQEQuery.getResultList();
+			for(SignatureOQES signatureOqe : signatureOQEs) {
+				if(signatureOqe.getName().contentEquals("NUMBER_OF_LAYERS")) {
 					String numberOfLayersString = signatureOqe.getValue();
 					if(numberOfLayersString != null) {
 						numberOfLayers = Integer.parseInt(numberOfLayersString);

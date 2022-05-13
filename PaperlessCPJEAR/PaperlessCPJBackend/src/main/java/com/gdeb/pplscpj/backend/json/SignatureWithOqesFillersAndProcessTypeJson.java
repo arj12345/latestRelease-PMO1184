@@ -2,16 +2,18 @@ package com.gdeb.pplscpj.backend.json;
 
 import java.math.BigDecimal;
 import java.util.List;
+import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
+
 
 public class SignatureWithOqesFillersAndProcessTypeJson {
 
 	private RoutingSignatureJson signature;
-	private List<SignatureOqeJson> oqes;
+	private List<SignatureOQESJson> oqes;
 	private String processType;
 	private BigDecimal routingNumber;
 	private BigDecimal secondaryRoutingNumber;
 	
-	public SignatureWithOqesFillersAndProcessTypeJson(RoutingSignatureJson signature, List<SignatureOqeJson> oqes, String processType, BigDecimal routingNumber, BigDecimal secondaryRoutingNumber) {
+	public SignatureWithOqesFillersAndProcessTypeJson(RoutingSignatureJson signature, List<SignatureOQESJson> oqes, String processType, BigDecimal routingNumber, BigDecimal secondaryRoutingNumber) {
 
 		this.setSignature(signature);
 		this.setOqes(oqes);
@@ -37,14 +39,14 @@ public class SignatureWithOqesFillersAndProcessTypeJson {
 	/**
 	 * @return the oqes
 	 */
-	public List<SignatureOqeJson> getOqes() {
+	public List<SignatureOQESJson> getOqes() {
 		return oqes;
 	}
 
 	/**
 	 * @param oqes the oqes to set
 	 */
-	public void setOqes(List<SignatureOqeJson> oqes) {
+	public void setOqes(List<SignatureOQESJson> oqes) {
 		this.oqes = oqes;
 	}
 

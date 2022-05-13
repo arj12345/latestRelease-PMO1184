@@ -10,8 +10,8 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SignatureWithOqesAndFillersJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
-import com.gdeb.pplscpj.db.model.SignatureOqePK;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
+import com.gdeb.pplscpj.db.model.SignatureOQESPK;
 import com.google.common.collect.Lists;
 
 public class GetPolyFirstLayerTypeTransaction extends Transaction{
@@ -44,17 +44,17 @@ public class GetPolyFirstLayerTypeTransaction extends Transaction{
 			// Create query to find all the matching signature OQE records using this
 			// foreign key id
 			Query signatureOQEQuery = em
-					.createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
+					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.counter");
 			signatureOQEQuery.setParameter("arg1", signatureId);
 
 			
 
-			List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
+			List<SignatureOQES> signatureOQEs = signatureOQEQuery.getResultList();
 
 
-			for (SignatureOqe signOQE : signatureOQEs) {
-				SignatureOqePK signaturePK = signOQE.getId();
-				if(signaturePK.getName() != null && signaturePK.getName().equals("POLY_TYPE")) {
+			for (SignatureOQES signOQE : signatureOQEs) {
+				SignatureOQESPK signaturePK = signOQE.getId();
+				if(signOQE.getName() != null && signOQE.getName().equals("POLY_TYPE")) {
 					if(signOQE.getValue() != null) {
 						polyType = signOQE.getValue();
 					}

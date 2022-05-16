@@ -97,7 +97,7 @@ const useStyles = makeStyles(theme => ({
   toolbar: {
     display: 'flex',
     //alignItems: 'left',
-    justifyContent: 'flex-start',
+    // justifyContent: 'flex-start',
     padding: theme.spacing(0, 1),
     ...theme.mixins.toolbar,
   },
@@ -680,7 +680,7 @@ export default function SideNav(props) {
 
         <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
 
-        <Grid container justify="center">
+        <Grid container justifyContent="center">
           {isOpenButtons()}
         </Grid>
         <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />

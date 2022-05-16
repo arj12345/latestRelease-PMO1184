@@ -43,6 +43,7 @@ import com.gdeb.pplscpj.backend.transaction.GetOqeForProcessTypeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallSeqDataForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetOverridesTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPendingSignsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPolyFirstLayerTypeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPreviousSequenceStatusTransaction;
@@ -61,14 +62,17 @@ import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction
 import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransactionMethod2;
+import com.gdeb.pplscpj.backend.transaction.InsertOverrideTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
 import com.gdeb.pplscpj.backend.transaction.IsXrefUpToDateTransaction;
 import com.gdeb.pplscpj.backend.transaction.PostKafkaEventCode;
 import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
+import com.gdeb.pplscpj.backend.transaction.UpdateOverrideTransaction;
 import com.gdeb.pplscpj.backend.transaction.ValidateMultipleSignersTransaction;
 import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
 import com.gdeb.pplscpj.util.OutOfSyncException;
+import com.gdeb.pplscpj.util.OverrideExistsException;
 import com.gdeb.pplscpj.util.UserAuthException;
 
 
@@ -478,6 +482,28 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 
+	@Override
+	public Response insertOverride(byte[] body) {
+		InsertOverrideTransaction transaction = new InsertOverrideTransaction(em, sc, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+//	@Override
+//	public Response updateOverride(byte[] body) {
+//		UpdateOverrideTransaction transaction = new UpdateOverrideTransaction(em, sc, body);
+//		
+//		return executeTransaction(transaction);
+//	}
+	
+	@Override
+	public Response getOverrides(String xref, String sequence, String processType) {
+
+		GetOverridesTransaction transaction = new GetOverridesTransaction(em,sc,xref, sequence, processType);
+
+		return executeTransaction(transaction);
+	}
+	
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());
@@ -504,7 +530,11 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		catch(OutOfSyncException e){
 			transaction.setRollback();
 			return Response.status(500).entity(getOutOfSync(e)).build();
-		}catch (Throwable e){
+		}catch(OverrideExistsException e){
+			transaction.setRollback();
+			return Response.status(500).entity(getOverrideExists(e)).build();
+		}
+		catch (Throwable e){
 			transaction.setRollback();
 			StringWriter sw = new StringWriter();
 			PrintWriter pw = new PrintWriter(sw);
@@ -515,6 +545,10 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		}
 	}
 
+	//Error thrown when an xref is not in sync with the database
+	private String getOverrideExists(OverrideExistsException e) {
+		return Chason.toString(new SimpleResponse(false, e.getMessage()).generateJson());
+	}
 	//Error thrown when an xref is not in sync with the database
 	private String getOutOfSync(OutOfSyncException e) {
 		return Chason.toString(new SimpleResponse(false, e.getMessage()).generateJson());

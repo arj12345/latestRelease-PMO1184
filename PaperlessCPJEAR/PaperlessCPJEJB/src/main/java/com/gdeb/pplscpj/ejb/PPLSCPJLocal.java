@@ -103,4 +103,10 @@ public interface PPLSCPJLocal {
 	Response isXrefUpToDate(byte[] body);
 	
 	Response getOqeForProcessType(String processType);
+	
+	Response insertOverride(byte[] body);
+	
+	//Response updateOverride(byte[] body);
+	
+	Response getOverrides(String xref, String sequence, String processType);
 }

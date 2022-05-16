@@ -68,6 +68,9 @@ public class RootService {
 	public static final String GET_POLY_FIRST_LAYER_TYPE="/getPolyFirstLayerType/{xref}/{sequence}";
 	public static final String IS_XREF_UP_TO_DATE="/isXrefUpToDate";
 	public static final String GET_OQE_FOR_PROCESS_TYPE = "/getOqeForProcessType/{processType}";
+	public static final String INSERT_OVERRIDE = "/insertOverride";
+	public static final String UPDATE_OVERRIDE = "/updateOverride";
+	public static final String GET_OVERRIDES = "/getOverrides/{xref}/{sequence}/{processType}";
 
 
 
@@ -436,6 +439,30 @@ public class RootService {
 	@Produces("application/json")
 	public Response getOqeForProcessType(@PathParam("processType") String processType){
 		return resource.getOqeForProcessType(processType);
+	}
+	
+	@POST
+	@Path(INSERT_OVERRIDE)
+	@Produces("application/json")
+	public Response insertOverride(byte[] body){
+		
+		return resource.insertOverride(body);
+	}
+	
+//	@POST
+//	@Path(UPDATE_OVERRIDE)
+//	@Produces("application/json")
+//	public Response updateOverride(byte[] body){
+//		
+//		return resource.updateOverride(body);
+//	}
+	
+	@GET
+	@Path(GET_OVERRIDES)
+	@Produces("application/json")
+	public Response getOverrides(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
+		
+		return resource.getOverrides(xref, sequence, processType);
 	}
 }
 

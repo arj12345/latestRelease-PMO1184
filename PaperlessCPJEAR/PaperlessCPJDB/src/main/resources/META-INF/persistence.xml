@@ -24,6 +24,8 @@
 	   	<class>com.gdeb.pplscpj.db.model.RoutingPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.SignatureOQES</class>
 	   	<class>com.gdeb.pplscpj.db.model.SignatureOQESPK</class>
+	   	<class>com.gdeb.pplscpj.db.model.Overrides</class>
+	   	<class>com.gdeb.pplscpj.db.model.OverridesPK</class>
 
 		
 		<exclude-unlisted-classes>false</exclude-unlisted-classes>

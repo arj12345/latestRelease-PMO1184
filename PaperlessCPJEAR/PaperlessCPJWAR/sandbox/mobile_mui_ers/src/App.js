@@ -426,9 +426,8 @@ class App extends React.Component {
     json.routings ? this.setState({ routings: json.routings }) : null;
 
     //Comments
-    //json.comments ? this.setState({ comments: json.comments }) : [];
-    //console.log(this.state.cpjSequences)
-    this.filterComments(json.comments)
+    //CGOLDM-1990 - If Other type of xref currently meaning Structural then do not try to filter out duplicates and just set comments given from DXC Service.
+    (jointType !== "Other") ? this.filterComments(json.comments) : this.setState({ comments: json.comments });
 
     //Weld Procures
     json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : [];

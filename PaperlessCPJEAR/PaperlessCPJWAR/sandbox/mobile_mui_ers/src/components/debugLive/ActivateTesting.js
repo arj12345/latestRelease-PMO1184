@@ -299,6 +299,88 @@ const ActivateTesting = () => {
       });
   };
 
+  const bodyPayloadOverride = {
+    id:{
+      xrefId: "TESTX",
+      xrefSeq: "1",
+      routingType: "FINAL NDT",
+      processType: "P2",
+      badge: "153226"
+    },
+    username: "cluzzi",
+    active: "Y",
+    enabledBadge: "222222",
+    enabledUsername: "SUPERV",
+    enabledTime: null,
+    overrideComment: "OVERRIDE TEST",
+    validationType: "TEST",
+    disabledUsername: null,
+    disabledBadge: null,
+    disabledTime: null
+  }
+
+  const testInsertOverrideService = () => {
+    const axios = require("axios");
+
+    //const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
+
+    const url = "/Mobile_ERS/rest/insertOverride";
+
+    return axios
+      .post(url, bodyPayloadOverride, CREDS_LOCAL)
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
+  const bodyDisableOverride = {
+
+    xrefId: "TESTX",
+    xrefSeq: "1",
+    routingType: "FINAL NDT",
+    processType: "P2",
+    badge: "153226",
+    disabledUsername: "superDisable",
+    disabledBadge: "333333",
+  }
+
+  const testDisableOverrideService = () => {
+    const axios = require("axios");
+
+    //const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
+
+    const url = "/Mobile_ERS/rest/disableOverride";
+
+    return axios
+      .post(url, bodyDisableOverride, CREDS_LOCAL)
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
+  const testGetOverridesService = () => {
+    const axios = require("axios");
+
+    //const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
+
+    const url = "/Mobile_ERS/rest/getOverrides/TESTX/1/P2";
+
+    return axios
+      .get(url, CREDS_LOCAL)
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  }
+
   const testKafkaService = () => {
     const axios = require("axios");
 
@@ -505,6 +587,18 @@ const ActivateTesting = () => {
                 <CustomButton
                   text="PQS Update Service"
                   onClick={() => testPQSUpdateService()}
+                />
+                <CustomButton
+                  text="Insert Override"
+                  onClick={() => testInsertOverrideService()}
+                />
+                <CustomButton
+                  text="Disable Override"
+                  onClick={() => testDisableOverrideService()}
+                />
+                <CustomButton
+                  text="Get Overrides"
+                  onClick={() => testGetOverridesService()}
                 />
               </ButtonGroup>
               <Typography color="error" variant="h6">

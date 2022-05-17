@@ -69,7 +69,7 @@ public class RootService {
 	public static final String IS_XREF_UP_TO_DATE="/isXrefUpToDate";
 	public static final String GET_OQE_FOR_PROCESS_TYPE = "/getOqeForProcessType/{processType}";
 	public static final String INSERT_OVERRIDE = "/insertOverride";
-	public static final String UPDATE_OVERRIDE = "/updateOverride";
+	public static final String DISABLE_OVERRIDE = "/disableOverride";
 	public static final String GET_OVERRIDES = "/getOverrides/{xref}/{sequence}/{processType}";
 
 
@@ -449,13 +449,13 @@ public class RootService {
 		return resource.insertOverride(body);
 	}
 	
-//	@POST
-//	@Path(UPDATE_OVERRIDE)
-//	@Produces("application/json")
-//	public Response updateOverride(byte[] body){
-//		
-//		return resource.updateOverride(body);
-//	}
+	@POST
+	@Path(DISABLE_OVERRIDE)
+	@Produces("application/json")
+	public Response disableOverride(byte[] body){
+		
+		return resource.disableOverride(body);
+	}
 	
 	@GET
 	@Path(GET_OVERRIDES)

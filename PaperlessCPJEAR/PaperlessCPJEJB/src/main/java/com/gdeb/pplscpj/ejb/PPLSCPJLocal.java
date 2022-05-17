@@ -106,7 +106,7 @@ public interface PPLSCPJLocal {
 	
 	Response insertOverride(byte[] body);
 	
-	//Response updateOverride(byte[] body);
+	Response disableOverride(byte[] body);
 	
 	Response getOverrides(String xref, String sequence, String processType);
 }

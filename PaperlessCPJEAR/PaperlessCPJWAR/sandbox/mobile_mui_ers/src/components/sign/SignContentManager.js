@@ -119,62 +119,33 @@ const SignContentManager = ({
 
   const content =
     (processType === "P2") ? (
-      pendingSign.length > 0 ? (
-        <SignatureContentCPJ_AU
-          oqeData={oqeData}
-          userInfo={userInfo}
-          ebGatherAllData={ebGatherAllData}
-          xref={xref}
-          xrefSequence={xrefSequence}
-          processType={processType}
-          hull={hull}
-          jointNumber={jointNumber}
-          drawingRev={drawingRev}
-          handleSubmit={handleSubmit}
-          nextJob={nextJob}
-          openCloseSignDrawer={openCloseSignDrawer}
-          currentLayer={currentLayer}
-          pendingSign={pendingSign}
-          cpjSignatures={cpjSignatures}
-          Info={Info}
-          infoCPJDetails={infoCPJDetails}
-          isCPJSuperUser={isCPJSuperUser}
-          weldProcedures={weldProcedures}
-          isJointButtWeld={isJointButtWeld}
-          dxcNextJob={dxcNextJob}
-          dxcCPJStatus={dxcCPJStatus}
-          foremanCode={foremanCode}
-          leadTrade={leadTrade}
-          workOrder={workOrder}
-        />
-      ) : (
-          <SignatureContentCPJ
-            oqeData={oqeData}
-            userInfo={userInfo}
-            ebGatherAllData={ebGatherAllData}
-            cpjSignatures={cpjSignatures}
-            xref={xref}
-            xrefSequence={xrefSequence}
-            processType={processType}
-            hull={hull}
-            jointNumber={jointNumber}
-            drawingRev={drawingRev}
-            handleSubmit={handleSubmit}
-            nextJob={nextJob}
-            openCloseSignDrawer={openCloseSignDrawer}
-            currentLayer={currentLayer}
-            Info={Info}
-            infoCPJDetails={infoCPJDetails}
-            weldProcedures={weldProcedures}
-            isJointButtWeld={isJointButtWeld}
-            isCPJSuperUser={isCPJSuperUser}
-            dxcNextJob={dxcNextJob}
-            dxcCPJStatus={dxcCPJStatus}
-            foremanCode={foremanCode}
-            leadTrade={leadTrade}
-            workOrder={workOrder}
-          />
-        )
+        <SignatureContentCPJ
+        oqeData={oqeData}
+        userInfo={userInfo}
+        ebGatherAllData={ebGatherAllData}
+        cpjSignatures={cpjSignatures}
+        xref={xref}
+        xrefSequence={xrefSequence}
+        processType={processType}
+        hull={hull}
+        jointNumber={jointNumber}
+        drawingRev={drawingRev}
+        handleSubmit={handleSubmit}
+        nextJob={nextJob}
+        openCloseSignDrawer={openCloseSignDrawer}
+        currentLayer={currentLayer}
+        Info={Info}
+        infoCPJDetails={infoCPJDetails}
+        weldProcedures={weldProcedures}
+        isJointButtWeld={isJointButtWeld}
+        isCPJSuperUser={isCPJSuperUser}
+        dxcNextJob={dxcNextJob}
+        dxcCPJStatus={dxcCPJStatus}
+        foremanCode={foremanCode}
+        leadTrade={leadTrade}
+        workOrder={workOrder}
+        pendingSign={pendingSign}
+      />
     ) : (processType === "POLY"  || allLEADTypes(processType)) ? (
       <SignatureContentPolyLead
         oqeData={oqeData}

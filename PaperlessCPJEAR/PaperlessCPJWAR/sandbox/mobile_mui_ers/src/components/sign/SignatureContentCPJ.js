@@ -140,6 +140,11 @@ const useStyles = makeStyles(theme => ({
   cssRequiredLabel: {
     "&$cssFocused": { color: "#ff0000 !important" }
   },
+  correctiveSignHeader: {  //Red title for AUE corrective Sign
+    flexGrow: 1,
+    color: "red",
+    size: "15px"
+  },
 }));
 
 export default function SignatureContentCPJ({
@@ -166,7 +171,8 @@ export default function SignatureContentCPJ({
   dxcCPJStatus,
   foremanCode,
   leadTrade,
-  workOrder
+  workOrder,
+  pendingSign
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -204,6 +210,40 @@ export default function SignatureContentCPJ({
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
   const [oqesRequiringComment, setOqesRequiringComment] = React.useState([])
 
+  //AUE
+  const getAllPendingPrevs = () => {
+
+    const allPendingPrevsJSONFormatted = [];
+    
+    if(pendingSign.length > 0){
+
+      const pendingSignChangeNumber = pendingSign ? pendingSign[0].signature.changeNumber : null;
+      
+      console.log("Pending Sign Change Number: " + pendingSignChangeNumber)
+      
+      //Filter out based on the current routing and if it is a Pending.
+      const allPendingPrevs = cpjSignatures.filter(
+        signature => (((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K")) && signature.signature.changeNumber > pendingSignChangeNumber
+        );
+        
+    allPendingPrevs
+    ? allPendingPrevs.map(auRecord => {
+      allPendingPrevsJSONFormatted.push({
+          id: auRecord.signature.id,
+          signType: auRecord.signature.signType,
+          routingType: auRecord.signature.routingType,
+          condition: "NONE"
+        });
+      })
+      : null;
+
+      console.log("ALL PENDING PREVS " + allPendingPrevs);
+    }
+
+    return allPendingPrevsJSONFormatted;
+  };
+
+
   const handleBSEObjects = event => {
     console.log("Name: " + event.target.name);
     console.log("Id: " + event.target.id);
@@ -217,6 +257,13 @@ export default function SignatureContentCPJ({
     booleanSingleEntryCopy[event.target.name] = valueToSet.toUpperCase();
     setBooleanSingleEntry(booleanSingleEntryCopy);
     // console.log(booleanSingleEntryCopy);
+  };
+
+  //Function to handle setting any previous oqe value for BOOLEAN_SINGLE_ENTRY.  Only needed for AUE and not regular signs.
+  const handleBSE_AUE_PreviousValue = (id, previousOQEValue) => {
+    const booleanSingleEntryCopy = { ...booleanSingleEntry };
+    booleanSingleEntryCopy[id] = previousOQEValue;
+    setBooleanSingleEntry(booleanSingleEntryCopy);
   };
 
   const handleSignRadioChoice = event => {
@@ -245,6 +292,7 @@ export default function SignatureContentCPJ({
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     getRequiredOQEs();
+    getAllPendingPrevs();
   }, []);
 
   const getRequiredOQEs = () => {
@@ -373,6 +421,21 @@ export default function SignatureContentCPJ({
     // }
   };
 
+  //Show Routing title in Sign Drawer.  switch between regular and AUE corrective sign styles.
+  const getSignDrawerTitle = () => {
+
+    const title = pendingSign.length > 0 ? `${currentRouting} - Corrective Sign Editorial` :  currentRouting;
+    const style = pendingSign.length > 0 ? classes.correctiveSignHeader :  classes.signHeader;
+
+    return (
+      <>
+        <Typography variant="h6" className={style}>
+          {title}
+        </Typography>
+      </>
+    );
+  };
+
   const getOQESignForm = (infoCPJDetails) => {
     //If Kick is selected by user show only the kick OQEs
     if (signatureType === "Kick") {
@@ -412,6 +475,21 @@ export default function SignatureContentCPJ({
           </Grid>
         </>
       );
+  };
+
+  //AUE Corrective Sign
+  const getOQEPendingPreviousValues = find_OQE_ID => {
+    const previousOQEs = pendingSign ? pendingSign[0].oqesCollection : null;
+    
+    const matchingOQE = previousOQEs
+    ? previousOQEs.filter(oqe => oqe.name === find_OQE_ID)
+    : null;
+    
+    const matchingOQEValue = matchingOQE[0] ? matchingOQE[0].value : null;
+    
+    console.log("FIND OQE ID: " + find_OQE_ID + " Value=" + matchingOQEValue);
+    
+    return matchingOQEValue;
   };
 
   const getCommentField = (signatureType) => {
@@ -554,8 +632,48 @@ export default function SignatureContentCPJ({
     );
   }
 
+  //Corrective Sign AUE.  Helper function for getFillersCollection to get unique list of collections.
+  const getFillerCollectionCounts = (allPreviousFillers) => {
+
+    const uniqueCollectionCount = [];
+
+    allPreviousFillers && allPreviousFillers.map((prevFiller) => {
+      uniqueCollectionCount.push(prevFiller.id.counter1)
+    })
+    return [...new Set(uniqueCollectionCount)]
+  }
+
+  //Method is used for SignFillers to get a correctly formatted list of any previous fillers from original signature.
+  const getFillersCollection = () => {
+
+    let previousFillersArray = []
+
+    const allPreviousFillers = pendingSign && pendingSign[0].oqesCollection.filter(oqe => oqe.collectionName === "FILLERS_COLLECTION");
+
+    const collectionsCounter = getFillerCollectionCounts(allPreviousFillers);
+
+    collectionsCounter && collectionsCounter.map((collection) => {
+
+      const singleFillerCollection = allPreviousFillers.filter(oqe => oqe.id.counter1 === collection);
+
+      const prevMIC = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MIC");
+      const prevMaterialType = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MAT_TYPE");
+      const prevMatSize = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MAT_SIZE");
+
+      previousFillersArray.push({ FillerMic: prevMIC[0] && prevMIC[0].value, FillerMatType: prevMaterialType[0] && prevMaterialType[0].value, FillerMatSize: prevMatSize[0] && prevMatSize[0].value, Counter: collection })
+    })
+
+    return previousFillersArray;
+  };
+
   const oqeFieldMap = (oqeRecord, index) => {
-    // console.log(oqeRecord);
+
+    const previousOQEValue = pendingSign.length > 0 ? getOQEPendingPreviousValues(oqeRecord.oqe) : null;
+
+    //previousOQEValue works for all cases except for Fillers Collection.  
+    //With Fillers Collection we have to drill down one more level to fillers table and 
+    // initialize previous fillers data oqe correctly to be passed on to SignFillers display component.
+    const previousFillers = (oqeRecord.oqe === "FILLERS_COLLECTION" && pendingSign.length) ? getFillersCollection() : null;
 
     //Check the oqe displayType and display accordingly. 5 types currently defined in CPJ
     //  1.  TEXTFIELD (default)
@@ -598,7 +716,8 @@ export default function SignatureContentCPJ({
           margin="dense"
           id={oqeRecord.oqe}
           label={label}
-          defaultValue={defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
+          defaultValue={previousOQEValue ? previousOQEValue : (defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : ""))}
+          // defaultValue={defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
           fullWidth
           variant="outlined"
         />
@@ -613,6 +732,7 @@ export default function SignatureContentCPJ({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
+          previousOQEValue={previousOQEValue}
           processType={processType}
         />
       );
@@ -627,6 +747,7 @@ export default function SignatureContentCPJ({
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+          previousOQEValue={previousOQEValue}
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
          // selectionRequiresComment={setNDTProcedureOther}
@@ -646,6 +767,7 @@ export default function SignatureContentCPJ({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
+          previousOQEValue={previousOQEValue}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           //selectionRequiresComment={setNDTProcedureOther}
           oqesRequiringComment={oqesRequiringComment}
@@ -668,7 +790,9 @@ export default function SignatureContentCPJ({
           title={label}
           handleBSEObjects={handleBSEObjects}
           oqeMaxSize={oqeRecord.maxLength}
+          handleBSE_AUE_PreviousValue={handleBSE_AUE_PreviousValue}
           clearTextField={clearTextField}
+          previousOQEValue={previousOQEValue}
         />
       );
 
@@ -677,7 +801,7 @@ export default function SignatureContentCPJ({
         <SignFillers
           fillersArray={fillersArray}
           setFillersArray={setFillersArray}
-          previousFillers={null}
+          previousFillers={previousFillers}
           isJointButtWeld={isJointButtWeld}
         />
       );
@@ -1137,6 +1261,9 @@ export default function SignatureContentCPJ({
       setSuperuserStop(true)
     }
 
+    const allAdminUpdatePendingRecords = getAllPendingPrevs();
+    const correctiveSign = pendingSign.length > 0 ? true : false;
+
     const joint = new SignCPJJoint(
       xref,
       xrefSequence,
@@ -1153,7 +1280,8 @@ export default function SignatureContentCPJ({
       isCPJSuperUser,
       [], //cpjSignOQEData,
       cpjSignFillerData,
-      [], //Regular Sign, pass in empty array of admin update prevs/kicks
+      allAdminUpdatePendingRecords,
+      // [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,
       isJointButtWeld,
@@ -1176,7 +1304,7 @@ export default function SignatureContentCPJ({
       setOpenSignProgressIndicator,
       ebGatherAllData,
       infoCPJDetails,
-      false //passing in false for corrective sign
+      correctiveSign 
     );
 
 
@@ -1840,7 +1968,7 @@ const executeKickSign = condition => {
         xrefId: xref,
       },
       collectionName: currentRouting,
-      displayName: oqe.oqeDisplayname,
+      displayName: "WELD_LAYER",
       name: "WELD_LAYER",
       value: currentLayer
     };
@@ -2044,16 +2172,12 @@ return (
     <Container>
       {getSignRadioOptions()}
 
-      <Typography variant="h6" className={classes.signHeader}>
-        {currentRouting}
-      </Typography>
+      {getSignDrawerTitle()}
 
       {checkForLayerRouting()}
 
       {getOQESignForm(infoCPJDetails)}
-      {/* <SignFillers fillersArray = {fillersArray} setFillersArray = {setFillersArray}/> */}
     </Container>
-    {/* <FinalLayerDialog yesFunction={() => setAnswerYes()} noFunction={() => setAnswerNo()}/> */}
     {openFinalLayer === true ? (
       <Dialog
         open={openFinalLayer}

@@ -69,7 +69,7 @@ public class Overrides implements Serializable {
 		return this.disabledUsername;
 	}
 
-	public void setColumn1(String disabledUsername) {
+	public void setDisabledUsername(String disabledUsername) {
 		this.disabledUsername = disabledUsername;
 	}
 

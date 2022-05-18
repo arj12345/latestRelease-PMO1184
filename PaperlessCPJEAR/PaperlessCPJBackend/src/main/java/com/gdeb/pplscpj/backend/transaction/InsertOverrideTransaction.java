@@ -1,5 +1,7 @@
 package com.gdeb.pplscpj.backend.transaction;
 
+import java.sql.Timestamp;
+import java.util.Date;
 import java.util.List;
 
 import javax.ejb.SessionContext;
@@ -18,8 +20,6 @@ public class InsertOverrideTransaction extends Transaction{
     private byte[] body;
     private String output;
 
-//    private static final Logger log = Logger.getLogger(InsertRoutingTransaction.class);
-
     public InsertOverrideTransaction(EntityManager em, SessionContext sc, byte[] body) {
 	super(em, sc);
 	this.body = body;
@@ -28,24 +28,40 @@ public class InsertOverrideTransaction extends Transaction{
     @Override
 	public void execute() {
 
+    	String xrefId = "";
+    	String xrefSeq = "";
+    	String processType = "";
+    	String routingType = "";
+    	String badge = "";
+    	
+    	Overrides record = null;
+    	
 		JsonElement json = null;
 		try {
 			// Convert from byte[] to JSON object thru the used of GSON..
 			json = gson.fromJson(new String(body), JsonElement.class);
 			// Covert JSON object to JPA
-			Overrides record = Chason.convert(em, Overrides.class, json);
+			record = Chason.convert(em, Overrides.class, json);
 			
-//			String xref = record.getId().getXrefId();
-//			String xrefSeq = record.getId().getXrefSeq();
-//			String processType = record.getId().getProcessType();
-//			String routingType = record.getId().getRoutingType();
-//			String badge = record.getId().getBadge();
+			xrefId = record.getId().getXrefId();
+			xrefSeq = record.getId().getXrefSeq();
+			processType = record.getId().getProcessType();
+			routingType = record.getId().getRoutingType();
+			badge = record.getId().getBadge();
 			
-			OverridesPK pk = record.getId();
+		} catch (Throwable e) {
+			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
+			throw new BadRequestException("Form submitted was improperly formatted.");
+		}
+
 			
-			Query query = em.createQuery("Select a from Overrides a where a.id = :arg1");
+			Query query = em.createQuery("Select a from Overrides a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4 and a.id.badge = :arg5");
 				
-			query.setParameter("arg1", pk);
+			query.setParameter("arg1", xrefId);
+			query.setParameter("arg2", xrefSeq);
+			query.setParameter("arg3", processType);
+			query.setParameter("arg4", routingType);
+			query.setParameter("arg5", badge);
 			
 			List<Overrides> resultList = query.getResultList();
 			
@@ -56,15 +72,14 @@ public class InsertOverrideTransaction extends Transaction{
 				}
 			}
 			
+			record.setEnabledTime(new Timestamp(new Date().getTime()));
+			
 			em.persist(record);
 			em.flush();
 			em.getEntityManagerFactory().getCache().evictAll();
 
 			output = Chason.toString(new SimpleResponse(true, GENERIC_SUCCESS, null).generateJson());
-		} catch (Throwable e) {
-			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
-			throw new BadRequestException("Form submitted was improperly formatted.");
-		}
+		
 
 	}
 

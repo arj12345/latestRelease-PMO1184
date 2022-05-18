@@ -7,11 +7,12 @@ import com.gdeb.pplscpj.db.model.OverridesPK;
 
 public class OverridesJson {
 
-	private String xrefId;
-	private String xrefSeq;
-	private String routingType;
-	private String processType;
-	private String badge;
+//	private String xrefId;
+//	private String xrefSeq;
+//	private String routingType;
+//	private String processType;
+//	private String badge;
+	private OverridesPK id;
 	
 	private String active;
 	private String disabledUsername;
@@ -26,12 +27,12 @@ public class OverridesJson {
 	
 	
 	public OverridesJson(Overrides jpa) {
-		OverridesPK pk = jpa.getId();
-		this.xrefId = pk.getXrefId();
-		this.xrefSeq = pk.getXrefSeq();
-		this.routingType = pk.getRoutingType();
-		this.processType = pk.getProcessType();
-		this.badge = pk.getBadge();
+		this.id = jpa.getId();
+//		this.xrefId = pk.getXrefId();
+//		this.xrefSeq = pk.getXrefSeq();
+//		this.routingType = pk.getRoutingType();
+//		this.processType = pk.getProcessType();
+//		this.badge = pk.getBadge();
 		this.active = jpa.getActive();
 		this.disabledUsername = jpa.getDisabledUsername();
 		this.disabledBadge = jpa.getDisabledBadge();
@@ -45,54 +46,54 @@ public class OverridesJson {
 	}
 
 
-	public String getXrefId() {
-		return xrefId;
-	}
-
-
-	public void setXrefId(String xrefId) {
-		this.xrefId = xrefId;
-	}
-
-
-	public String getXrefSeq() {
-		return xrefSeq;
-	}
-
-
-	public void setXrefSeq(String xrefSeq) {
-		this.xrefSeq = xrefSeq;
-	}
-
-
-	public String getRoutingType() {
-		return routingType;
-	}
-
-
-	public void setRoutingType(String routingType) {
-		this.routingType = routingType;
-	}
-
-
-	public String getProcessType() {
-		return processType;
-	}
-
-
-	public void setProcessType(String processType) {
-		this.processType = processType;
-	}
-
-
-	public String getBadge() {
-		return badge;
-	}
-
-
-	public void setBadge(String badge) {
-		this.badge = badge;
-	}
+//	public String getXrefId() {
+//		return xrefId;
+//	}
+//
+//
+//	public void setXrefId(String xrefId) {
+//		this.xrefId = xrefId;
+//	}
+//
+//
+//	public String getXrefSeq() {
+//		return xrefSeq;
+//	}
+//
+//
+//	public void setXrefSeq(String xrefSeq) {
+//		this.xrefSeq = xrefSeq;
+//	}
+//
+//
+//	public String getRoutingType() {
+//		return routingType;
+//	}
+//
+//
+//	public void setRoutingType(String routingType) {
+//		this.routingType = routingType;
+//	}
+//
+//
+//	public String getProcessType() {
+//		return processType;
+//	}
+//
+//
+//	public void setProcessType(String processType) {
+//		this.processType = processType;
+//	}
+//
+//
+//	public String getBadge() {
+//		return badge;
+//	}
+//
+//
+//	public void setBadge(String badge) {
+//		this.badge = badge;
+//	}
 
 
 	public String getActive() {
@@ -192,5 +193,15 @@ public class OverridesJson {
 
 	public void setValidationType(String validationType) {
 		this.validationType = validationType;
+	}
+
+
+	public OverridesPK getId() {
+		return id;
+	}
+
+
+	public void setId(OverridesPK id) {
+		this.id = id;
 	}
 }

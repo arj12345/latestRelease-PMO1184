@@ -24,6 +24,7 @@ import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckForSuperUserTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
+import com.gdeb.pplscpj.backend.transaction.DisableOverrideTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
@@ -68,7 +69,6 @@ import com.gdeb.pplscpj.backend.transaction.IsXrefUpToDateTransaction;
 import com.gdeb.pplscpj.backend.transaction.PostKafkaEventCode;
 import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
-import com.gdeb.pplscpj.backend.transaction.UpdateOverrideTransaction;
 import com.gdeb.pplscpj.backend.transaction.ValidateMultipleSignersTransaction;
 import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
 import com.gdeb.pplscpj.util.OutOfSyncException;
@@ -489,12 +489,12 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 	
-//	@Override
-//	public Response updateOverride(byte[] body) {
-//		UpdateOverrideTransaction transaction = new UpdateOverrideTransaction(em, sc, body);
-//		
-//		return executeTransaction(transaction);
-//	}
+	@Override
+	public Response disableOverride(byte[] body) {
+		DisableOverrideTransaction transaction = new DisableOverrideTransaction(em, sc, body);
+		
+		return executeTransaction(transaction);
+	}
 	
 	@Override
 	public Response getOverrides(String xref, String sequence, String processType) {

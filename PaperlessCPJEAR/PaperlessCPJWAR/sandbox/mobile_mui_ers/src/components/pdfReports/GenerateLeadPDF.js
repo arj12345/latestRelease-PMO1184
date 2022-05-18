@@ -73,7 +73,6 @@ function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjS
 
     for (let j = 0; j < allSequences.length; j++) {
         const currentSequence = allSequences[j]
-// debugger
         let bayDesignReqs
         if (allSeqBayData) {
             for (let k = 0; k < allSeqBayData.length; k++) {
@@ -83,7 +82,6 @@ function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjS
                 }
             }
         }
-// debugger
         createLeadInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, bayDesignReqs, currentSequence)
         //const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence)
         //createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures)

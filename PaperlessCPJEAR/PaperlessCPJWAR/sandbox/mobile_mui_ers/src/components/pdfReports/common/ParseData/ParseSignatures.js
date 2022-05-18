@@ -6,7 +6,7 @@ import { number } from "prop-types";
 function getWeldLayer(oqes) {
     let layer = 0
     for (let j = 0; j < oqes.length; j++) {
-        const oqeName = oqes[j].id.name
+        const oqeName = oqes[j].name
         if (oqeName === "WELD_LAYER") {
             layer = oqes[j].value
             break
@@ -15,21 +15,31 @@ function getWeldLayer(oqes) {
     return layer
 }
 
+const getFillerCollectionCounts = (allPreviousFillers) => {
+
+    const uniqueCollectionCount = [];
+
+    allPreviousFillers && allPreviousFillers.map((prevFiller) => {
+      uniqueCollectionCount.push(prevFiller.id.counter1)
+    })
+    return [...new Set(uniqueCollectionCount)]
+  }
+
 export default function parseSignatures(cpjSignatures, sequence) {
     const signatures = []
     let j = 1;
     for (let i = 0; i < cpjSignatures.length; i++) {
         const rawSignatures = cpjSignatures[i].signature
-        const oqes = cpjSignatures[i].oqes
+        // const oqes = cpjSignatures[i].oqes
         const oqesCollection = cpjSignatures[i].oqesCollection
-        const oqesFillers = cpjSignatures[i].fillers
+        // const oqesFillers = cpjSignatures[i].fillers
 
         const xrefSeq = rawSignatures.xrefSeq
         if (xrefSeq.trim() === sequence.trim()) {
             let routingType = rawSignatures.routingType
             if (routingType === P2_WELDINT_OR_FINAL) {
                 //get the weld layer and append it to the end of the routing type
-                const layer = " - Layer " + getWeldLayer(oqes)
+                const layer = " - Layer " + getWeldLayer(oqesCollection)
                 routingType += layer
             }
             else if (routingType === "PLY LAYER" || routingType === "PLY CHECK") {
@@ -81,12 +91,12 @@ export default function parseSignatures(cpjSignatures, sequence) {
             j++
             //130 characters across to work with
             const totalOQEs = []
-            if (oqes.length > 0) {
+            if (oqesCollection.length > 0) {
                 const OQELabel = ["", { content: "OQES:", styles: { halign: 'right' } }]
                 totalOQEs.push(OQELabel)
-                let numberOfDisplayOQEs = oqes.length
-                for (let q = 0; q < oqes.length; q++) {
-                    if (oqes[q].id.name.slice(-2) === "_H") {
+                let numberOfDisplayOQEs = oqesCollection.length
+                for (let q = 0; q < oqesCollection.length; q++) {
+                    if (oqesCollection[q].name.slice(-2) === "_H") {
                         numberOfDisplayOQEs = numberOfDisplayOQEs - 1
                     }
                 }
@@ -99,18 +109,20 @@ export default function parseSignatures(cpjSignatures, sequence) {
                 let line = 0
 
                 for (let j = 0; j < numberOfDisplayOQEs; j++) {
-                    const oqeName = oqes[j].id.name
-                    if (oqeName.slice(-2) !== "_H") {
-                        const oqeSignatureId = oqes[j].id.signatureId
-                        const value = oqes[j].value
-
-                        const newLine = totalOQEs[line]
-                        newLine.push({
-                            content: oqeName + ": " + value,
-                            colSpan: 2
-                        })
-                        if ((j + 1) % 3 === 0) {
-                            line++
+                    if(oqesCollection[j].id.counter2 === -1){  //-1 distinguishes a regular single OQE vs collection oqes 
+                        const oqeName = oqesCollection[j].name
+                        if (oqeName.slice(-2) !== "_H") {
+                            const oqeSignatureId = oqesCollection[j].id.signatureId
+                            const value = oqesCollection[j].value
+                            
+                            const newLine = totalOQEs[line]
+                            newLine.push({
+                                content: oqeName + ": " + value,
+                                colSpan: 2
+                            })
+                            if ((j + 1) % 3 === 0) {
+                                line++
+                            }
                         }
                     }
                 }
@@ -121,22 +133,46 @@ export default function parseSignatures(cpjSignatures, sequence) {
             }
 
             //filler oqes
-            if (oqesFillers && oqesFillers.length > 0) {
-                for (let j = 0; j < oqesFillers.length; j++) {
-                    const fillerMatSize = oqesFillers[j].fillerMatSize
-                    const fillerMatType = oqesFillers[j].fillerMatType
-                    const fillerMic = oqesFillers[j].fillerMic
-                    const fillerOQELine = [
-                        "",
-                        "",
-                        { content: "FILLER " + (j + 1) + " :", styles: { halign: 'right' } },
-                        { content: "Material Size: " + fillerMatSize },
-                        { content: "Material Type: " + fillerMatType },
-                        { content: "MIC: " + fillerMic },
-                    ]
-                    signatures.push(fillerOQELine)
-                }
-            }
+            // if (oqesFillers && oqesFillers.length > 0) {
+            //     for (let j = 0; j < oqesFillers.length; j++) {
+            //         const fillerMatSize = oqesFillers[j].fillerMatSize
+            //         const fillerMatType = oqesFillers[j].fillerMatType
+            //         const fillerMic = oqesFillers[j].fillerMic
+            //         const fillerOQELine = [
+            //             "",
+            //             "",
+            //             { content: "FILLER " + (j + 1) + " :", styles: { halign: 'right' } },
+            //             { content: "Material Size: " + fillerMatSize },
+            //             { content: "Material Type: " + fillerMatType },
+            //             { content: "MIC: " + fillerMic },
+            //         ]
+            //         signatures.push(fillerOQELine)
+            //     }
+            // }
+
+            const allPreviousFillers = oqesCollection && oqesCollection.filter(oqe => oqe.collectionName === "FILLERS_COLLECTION");
+
+            const collectionsCounter = getFillerCollectionCounts(allPreviousFillers);
+        
+            collectionsCounter && collectionsCounter.map((collection) => {
+        
+              const singleFillerCollection = allPreviousFillers.filter(oqe => oqe.id.counter1 === collection);
+        
+              const prevMIC = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MIC");
+              const prevMaterialType = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MAT_TYPE");
+              const prevMatSize = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MAT_SIZE");
+
+              const fillerOQELine = [
+                "",
+                "",
+                { content: "FILLER " + (collection) + " :", styles: { halign: 'right' } },
+                { content: "Material Size: " + prevMatSize[0].value },
+                { content: "Material Type: " + prevMaterialType[0].value },
+                { content: "MIC: " + prevMIC[0].value },
+            ]
+            signatures.push(fillerOQELine)
+        
+            })
 
 
             //130 characters across to work with
@@ -159,18 +195,20 @@ export default function parseSignatures(cpjSignatures, sequence) {
                 let line = 0
 
                 for (let j = 0; j < numberOfDisplayOQEs; j++) {
-                    const oqeName = oqesCollection[j].name
-                    if (oqeName.slice(-2) !== "_H") {
-                        const oqeSignatureId = oqesCollection[j].id.signatureId
-                        const value = oqesCollection[j].value
+                    if (oqesCollection[j].name.includes("_COLLECTION")) {  //-1 distinguishes a regular single OQE vs collection oqes 
+                        const oqeName = oqesCollection[j].name
+                        if (oqeName.slice(-2) !== "_H") {
+                            const oqeSignatureId = oqesCollection[j].id.signatureId
+                            const value = oqesCollection[j].value
 
-                        const newLine = totalCollectionOQEs[line]
-                        newLine.push({
-                            content: oqeName + ": " + value,
-                            colSpan: 2
-                        })
-                        if ((j + 1) % 3 === 0) {
-                            line++
+                            const newLine = totalCollectionOQEs[line]
+                            newLine.push({
+                                content: oqeName + ": " + value,
+                                colSpan: 2
+                            })
+                            if ((j + 1) % 3 === 0) {
+                                line++
+                            }
                         }
                     }
                 }

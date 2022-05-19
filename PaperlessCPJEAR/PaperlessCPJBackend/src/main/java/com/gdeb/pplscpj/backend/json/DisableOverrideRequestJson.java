@@ -7,15 +7,17 @@ public class DisableOverrideRequestJson {
 	private String badge;
 	private String processType;
 	private String routingType;
+	private String validationType;
 	private String disabledBadge;
 	private String disabledUsername;
 	
-	public DisableOverrideRequestJson(String xrefId, String xrefSeq, String badge, String processType, String routingType, String disabledBadge, String disabledUsername) {
+	public DisableOverrideRequestJson(String xrefId, String xrefSeq, String badge, String processType, String routingType, String validationType, String disabledBadge, String disabledUsername) {
 		this.xrefId = xrefId;
 		this.xrefSeq = xrefSeq;
 		this.badge = badge;
 		this.processType = processType;
 		this.routingType = routingType;
+		this.validationType = validationType;
 		this.disabledBadge = disabledBadge;
 		this.disabledUsername = disabledUsername;
 	}
@@ -58,6 +60,14 @@ public class DisableOverrideRequestJson {
 
 	public void setRoutingType(String routingType) {
 		this.routingType = routingType;
+	}
+
+	public String getValidationType() {
+		return validationType;
+	}
+
+	public void setValidationType(String validationType) {
+		this.validationType = validationType;
 	}
 
 	public String getDisabledBadge() {

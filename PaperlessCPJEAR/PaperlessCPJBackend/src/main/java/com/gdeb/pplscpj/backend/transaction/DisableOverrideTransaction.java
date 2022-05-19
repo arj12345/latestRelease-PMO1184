@@ -1,7 +1,6 @@
 package com.gdeb.pplscpj.backend.transaction;
 
 import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -12,19 +11,13 @@ import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.DisableOverrideRequestJson;
-import com.gdeb.pplscpj.backend.json.RoutingJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
-import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
-import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
 import com.gdeb.pplscpj.db.model.Overrides;
-import com.gdeb.pplscpj.db.model.OverridesPK;
-import com.gdeb.pplscpj.db.model.Routing;
-import com.gdeb.pplscpj.util.OverrideExistsException;
 import com.google.gson.JsonElement;
 
 public class DisableOverrideTransaction extends Transaction{
 
-	private final String OVERRIDES_QUERY = "Select a from Overrides a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4 and a.id.badge = :arg5";
+	private final String OVERRIDES_QUERY = "Select a from Overrides a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4 and a.id.badge = :arg5 and a.id.validationType = :arg6";
 	private String output;
 	private byte[] body;
 		
@@ -46,6 +39,7 @@ public class DisableOverrideTransaction extends Transaction{
     	String processType = "";
     	String routingType = "";
     	String badge = "";
+    	String validationType = "";
     	String disabledBadge = "";
     	String disabledUsername = "";
 		
@@ -61,6 +55,7 @@ public class DisableOverrideTransaction extends Transaction{
 			processType = record.getProcessType();
 			routingType = record.getRoutingType();
 			badge = record.getBadge();
+			validationType = record.getValidationType();
 			disabledBadge = record.getDisabledBadge();
 			disabledUsername = record.getDisabledUsername();
 		} 
@@ -79,7 +74,7 @@ public class DisableOverrideTransaction extends Transaction{
 			query.setParameter("arg3", processType);
 			query.setParameter("arg4", routingType);
 			query.setParameter("arg5", badge);
-			
+			query.setParameter("arg6", validationType);
 			
 			List<Overrides> resultList = query.getResultList();
 
@@ -87,48 +82,32 @@ public class DisableOverrideTransaction extends Transaction{
 
 			Overrides overridesJpa = new Overrides();
 
-			OverridesPK overridesPK = new OverridesPK();
-
 			// if the xref already exists in the table, we need to update the record
 			if (resultList.size() > 0) {
 				
 				for(Overrides result : resultList) {
 					if(result.getActive() != null && result.getActive().equals("Y")) {
-						existingRecord = result;
+						result.setActive("N");
+						result.setDisabledBadge(disabledBadge);
+						result.setDisabledUsername(disabledUsername);
+						result.setDisabledTime(new Timestamp(new Date().getTime()));
+						em.merge(result);
+						//existingRecord = result;
 					}
 				}
 
-				if (existingRecord != null) {
-					existingRecord.setActive("N");
-				}
+//				if (existingRecord != null) {
+//					existingRecord.setActive("N");
+//				}
 
-				existingRecord.setDisabledBadge(disabledBadge);
-				existingRecord.setDisabledUsername(disabledUsername);
-				existingRecord.setDisabledTime(new Timestamp(new Date().getTime()));
 				
-				em.merge(existingRecord);
+				
+				//em.merge(existingRecord);
 			}
 
 			output = Chason.toString(new SimpleResponse(true, GENERIC_SUCCESS, null).generateJson());
 		
 		
-	}
-
-	private List<RoutingJson> convert(List<Routing> results) {
-		List<RoutingJson> output = new ArrayList<>();
-		for(Routing routing : results){
-			output.add(new RoutingJson(routing));
-		}
-		
-		return output;
-	}
-
-	private SimpleResponse createResponse(List<RoutingJson> results) {
-		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
-	}
-
-	private void setOutput(SimpleResponse response){
-		output = Chason.toString(response.generateJson());
 	}
 
 	@Override

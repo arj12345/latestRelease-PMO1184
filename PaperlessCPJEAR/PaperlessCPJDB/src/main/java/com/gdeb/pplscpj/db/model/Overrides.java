@@ -20,14 +20,14 @@ public class Overrides implements Serializable {
 
 	private String active;
 
-	@Column(name="DISABLED_USERNAME")
-	private String disabledUsername;
-
 	@Column(name="DISABLED_BADGE")
 	private String disabledBadge;
 
 	@Column(name="DISABLED_TIME")
 	private Timestamp disabledTime;
+
+	@Column(name="DISABLED_USERNAME")
+	private String disabledUsername;
 
 	@Column(name="ENABLED_BADGE")
 	private String enabledBadge;
@@ -42,9 +42,6 @@ public class Overrides implements Serializable {
 	private String overrideComment;
 
 	private String username;
-
-	@Column(name="VALIDATION_TYPE")
-	private String validationType;
 
 	public Overrides() {
 	}
@@ -65,14 +62,6 @@ public class Overrides implements Serializable {
 		this.active = active;
 	}
 
-	public String getDisabledUsername() {
-		return this.disabledUsername;
-	}
-
-	public void setDisabledUsername(String disabledUsername) {
-		this.disabledUsername = disabledUsername;
-	}
-
 	public String getDisabledBadge() {
 		return this.disabledBadge;
 	}
@@ -87,6 +76,14 @@ public class Overrides implements Serializable {
 
 	public void setDisabledTime(Timestamp disabledTime) {
 		this.disabledTime = disabledTime;
+	}
+
+	public String getDisabledUsername() {
+		return this.disabledUsername;
+	}
+
+	public void setDisabledUsername(String disabledUsername) {
+		this.disabledUsername = disabledUsername;
 	}
 
 	public String getEnabledBadge() {
@@ -127,14 +124,6 @@ public class Overrides implements Serializable {
 
 	public void setUsername(String username) {
 		this.username = username;
-	}
-
-	public String getValidationType() {
-		return this.validationType;
-	}
-
-	public void setValidationType(String validationType) {
-		this.validationType = validationType;
 	}
 
 }

@@ -23,7 +23,6 @@ public class OverridesJson {
 	private String enabledUsername;
 	private String overrideComment;
 	private String username;
-	private String validationType;
 	
 	
 	public OverridesJson(Overrides jpa) {
@@ -42,7 +41,6 @@ public class OverridesJson {
 		this.enabledUsername = jpa.getEnabledUsername();
 		this.overrideComment = jpa.getOverrideComment();
 		this.username = jpa.getUsername();
-		this.validationType = jpa .getValidationType();
 	}
 
 
@@ -184,17 +182,6 @@ public class OverridesJson {
 	public void setUsername(String username) {
 		this.username = username;
 	}
-
-
-	public String getValidationType() {
-		return validationType;
-	}
-
-
-	public void setValidationType(String validationType) {
-		this.validationType = validationType;
-	}
-
 
 	public OverridesPK getId() {
 		return id;

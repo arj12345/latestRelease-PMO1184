@@ -6,13 +6,14 @@ import java.util.List;
 
 import javax.ejb.SessionContext;
 import javax.persistence.EntityManager;
+import javax.persistence.LockModeType;
 import javax.persistence.Query;
-import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.db.model.Overrides;
 import com.gdeb.pplscpj.db.model.OverridesPK;
 import com.gdeb.pplscpj.util.OverrideExistsException;
+import com.gdeb.rest.client.exception.BadRequestException;
 import com.google.gson.JsonElement;
 
 public class InsertOverrideTransaction extends Transaction{
@@ -33,6 +34,7 @@ public class InsertOverrideTransaction extends Transaction{
     	String processType = "";
     	String routingType = "";
     	String badge = "";
+    	String validationType = "";
     	
     	Overrides record = null;
     	
@@ -43,11 +45,14 @@ public class InsertOverrideTransaction extends Transaction{
 			// Covert JSON object to JPA
 			record = Chason.convert(em, Overrides.class, json);
 			
-			xrefId = record.getId().getXrefId();
-			xrefSeq = record.getId().getXrefSeq();
-			processType = record.getId().getProcessType();
-			routingType = record.getId().getRoutingType();
-			badge = record.getId().getBadge();
+			OverridesPK pk = record.getId();
+			
+			xrefId = pk.getXrefId();
+			xrefSeq = pk.getXrefSeq();
+			processType = pk.getProcessType();
+			routingType = pk.getRoutingType();
+			badge = pk.getBadge();
+			validationType = pk.getValidationType();
 			
 		} catch (Throwable e) {
 			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
@@ -55,23 +60,51 @@ public class InsertOverrideTransaction extends Transaction{
 		}
 
 			
-			Query query = em.createQuery("Select a from Overrides a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4 and a.id.badge = :arg5");
-				
+			Query query = em.createQuery("Select a from Overrides a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4 and a.id.badge = :arg5 and a.id.validationType = :arg6 order by a.id.counter desc");
+			query.setLockMode(LockModeType.PESSIMISTIC_WRITE); // This is JPQL's way of doing a SELECT FOR UPDATE statement
+			
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
 			query.setParameter("arg3", processType);
 			query.setParameter("arg4", routingType);
 			query.setParameter("arg5", badge);
+			query.setParameter("arg6", validationType);
 			
 			List<Overrides> resultList = query.getResultList();
 			
-			for(Overrides overRide : resultList) {
-				if(overRide.getActive() !=null && overRide.getActive().equals("Y")) {
+			for(Overrides override : resultList) {
+				if(override.getActive() !=null && override.getActive().equals("Y")) {
 					//throw error that there is already an active override for this PK
 					throw new OverrideExistsException("The override you are trying to add already exists and is active for this xref, seq, and routing");
 				}
 			}
+			long counter = 1;
 			
+			if(resultList.size() > 0) {
+				counter = resultList.get(0).getId().getCounter();
+				counter++;
+			}
+			
+//			Query counterQuery = em.createQuery("Select a.id.counter from Overrides a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4 and a.id.badge = :arg5 and a.id.validationType = :arg6 DESC");
+//			counterQuery.setLockMode(LockModeType.PESSIMISTIC_WRITE); // This is JPQL's way of doing a SELECT FOR UPDATE statement
+//			
+//			counterQuery.setParameter("arg1", xrefId);
+//			counterQuery.setParameter("arg2", xrefSeq);
+//			counterQuery.setParameter("arg3", processType);
+//			counterQuery.setParameter("arg4", routingType);
+//			counterQuery.setParameter("arg5", badge);
+//			counterQuery.setParameter("arg6", validationType);
+			
+			
+			
+			//List<Long> maxCounter = counterQuery.getResultList();
+
+//			if(maxCounter.size() > 0) {
+//				counter = maxCounter.get(0);
+//				counter++;
+//			}
+			
+			record.getId().setCounter(counter);
 			record.setEnabledTime(new Timestamp(new Date().getTime()));
 			
 			em.persist(record);

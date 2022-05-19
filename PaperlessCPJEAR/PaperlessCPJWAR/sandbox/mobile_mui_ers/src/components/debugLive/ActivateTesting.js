@@ -301,11 +301,13 @@ const ActivateTesting = () => {
 
   const bodyPayloadOverride = {
     id:{
-      xrefId: "TESTX",
-      xrefSeq: "1",
-      routingType: "FINAL NDT",
-      processType: "P2",
-      badge: "153226"
+    xrefId: "TESTX",
+    xrefSeq: "1",
+    routingType: "FINAL NDT",
+    processType: "P2",
+    badge: "153226",
+    validationType: "CORNERSTONE",
+    counter: 0
     },
     username: "cluzzi",
     active: "Y",
@@ -313,7 +315,6 @@ const ActivateTesting = () => {
     enabledUsername: "SUPERV",
     enabledTime: null,
     overrideComment: "OVERRIDE TEST",
-    validationType: "TEST",
     disabledUsername: null,
     disabledBadge: null,
     disabledTime: null
@@ -343,6 +344,7 @@ const ActivateTesting = () => {
     routingType: "FINAL NDT",
     processType: "P2",
     badge: "153226",
+    validationType: "CORNERSTONE",
     disabledUsername: "superDisable",
     disabledBadge: "333333",
   }

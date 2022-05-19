@@ -12,21 +12,32 @@ public class OverridesPK implements Serializable {
 	//default serial version id, required for serializable classes.
 	private static final long serialVersionUID = 1L;
 
+	private long counter;
+
 	@Column(name="XREF_ID")
 	private String xrefId;
 
 	@Column(name="XREF_SEQ")
 	private String xrefSeq;
 
+	@Column(name="PROCESS_TYPE")
+	private String processType;
+
 	@Column(name="ROUTING_TYPE")
 	private String routingType;
 
-	@Column(name="PROCESS_TYPE")
-	private String processType;
+	@Column(name="VALIDATION_TYPE")
+	private String validationType;
 
 	private String badge;
 
 	public OverridesPK() {
+	}
+	public long getCounter() {
+		return this.counter;
+	}
+	public void setCounter(long counter) {
+		this.counter = counter;
 	}
 	public String getXrefId() {
 		return this.xrefId;
@@ -40,17 +51,23 @@ public class OverridesPK implements Serializable {
 	public void setXrefSeq(String xrefSeq) {
 		this.xrefSeq = xrefSeq;
 	}
+	public String getProcessType() {
+		return this.processType;
+	}
+	public void setProcessType(String processType) {
+		this.processType = processType;
+	}
 	public String getRoutingType() {
 		return this.routingType;
 	}
 	public void setRoutingType(String routingType) {
 		this.routingType = routingType;
 	}
-	public String getProcessType() {
-		return this.processType;
+	public String getValidationType() {
+		return this.validationType;
 	}
-	public void setProcessType(String processType) {
-		this.processType = processType;
+	public void setValidationType(String validationType) {
+		this.validationType = validationType;
 	}
 	public String getBadge() {
 		return this.badge;
@@ -68,20 +85,24 @@ public class OverridesPK implements Serializable {
 		}
 		OverridesPK castOther = (OverridesPK)other;
 		return 
-			this.xrefId.equals(castOther.xrefId)
+			(this.counter == castOther.counter)
+			&& this.xrefId.equals(castOther.xrefId)
 			&& this.xrefSeq.equals(castOther.xrefSeq)
-			&& this.routingType.equals(castOther.routingType)
 			&& this.processType.equals(castOther.processType)
+			&& this.routingType.equals(castOther.routingType)
+			&& this.validationType.equals(castOther.validationType)
 			&& this.badge.equals(castOther.badge);
 	}
 
 	public int hashCode() {
 		final int prime = 31;
 		int hash = 17;
+		hash = hash * prime + ((int) (this.counter ^ (this.counter >>> 32)));
 		hash = hash * prime + this.xrefId.hashCode();
 		hash = hash * prime + this.xrefSeq.hashCode();
-		hash = hash * prime + this.routingType.hashCode();
 		hash = hash * prime + this.processType.hashCode();
+		hash = hash * prime + this.routingType.hashCode();
+		hash = hash * prime + this.validationType.hashCode();
 		hash = hash * prime + this.badge.hashCode();
 		
 		return hash;

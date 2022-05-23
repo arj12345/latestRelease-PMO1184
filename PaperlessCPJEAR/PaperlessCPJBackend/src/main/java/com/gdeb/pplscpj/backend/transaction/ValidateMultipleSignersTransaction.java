@@ -17,7 +17,7 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 
 	private final String ROASSIGN_SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'ROASSIGN' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String EXISTING_SIGNS_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
-	private final String OQE_QUERY = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1";// and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
+	private final String OQE_QUERY = "SELECT a from SignatureOQES a where  a.id.signatureId = :arg1";// and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
 	private String output;
 	private String xrefId;
 	private String xrefSeq;

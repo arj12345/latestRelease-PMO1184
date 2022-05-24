@@ -187,11 +187,11 @@ const ReviewAndSubmitPrevsAndKicks = ({
       );
     });
 
-    //Show Prev Records
-    prevRecords.map((prevRecord, index) => {
-      console.log(
-oqesCollection      );
-    });
+//     //Show Prev Records
+//     prevRecords.map((prevRecord, index) => {
+//       console.log(
+// oqesCollection      );
+//     });
 
     const prevAndKickedRecords = new AdminUpdateSignAllJoints(
       xref,

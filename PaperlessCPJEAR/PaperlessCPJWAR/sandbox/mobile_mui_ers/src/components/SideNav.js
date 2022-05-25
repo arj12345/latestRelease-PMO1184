@@ -152,7 +152,6 @@ export default function SideNav(props) {
 
 
 
-
   const isOpenArrow = () => {
     if (open) {
       return (
@@ -341,7 +340,7 @@ export default function SideNav(props) {
   }
 
   const listButtonsClosed = (index) => {
-    if (processType === P2) {
+    if (processType === P2 || processType === "Other") {
       if (index === 0) {
         return (
           <Tooltip title="Info" placement="right">
@@ -439,7 +438,7 @@ export default function SideNav(props) {
   }
 
   const listButtonsOpen = (text, index) => {
-    if (processType === P2) {
+    if (processType === P2 || processType === "Other") {
       if (index === 0) {
         return (
           <ListItem button key={text} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
@@ -561,7 +560,7 @@ export default function SideNav(props) {
         );
       }
       else {
-        if (processType === P2) {
+        if (processType === P2 || processType === "Other") {
           return (
             <List>
               {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
@@ -610,7 +609,7 @@ export default function SideNav(props) {
         );
       }
       else {
-        if (processType === P2) {
+        if (processType === P2 || processType === "Other") {
           return (
             <List>
               {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (

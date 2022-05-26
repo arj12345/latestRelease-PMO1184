@@ -9,7 +9,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
 import notify, {ERROR} from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
 import axios from "axios";
 
@@ -100,7 +100,7 @@ const PostKafkaEventTest = () => {
 
   return (
     <>
-      <CustomButton text="Post Kafka Event Code" onClick={handleClickOpen} />
+      <CustomButtonDebugLive text="Post Kafka Event Code" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen
@@ -145,7 +145,7 @@ const PostKafkaEventTest = () => {
                 label="EVENT CODE"
               />
               <Grid item>
-                <CustomButton text="SUBMIT" onClick={postKafkaEvent} />
+                <CustomButtonDebugLive text="SUBMIT" onClick={postKafkaEvent} />
               </Grid>
             </Grid>
           </Container>

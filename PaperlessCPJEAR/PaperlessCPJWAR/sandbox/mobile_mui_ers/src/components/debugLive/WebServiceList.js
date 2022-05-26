@@ -17,6 +17,7 @@ const useStyles = makeStyles(theme => ({
 
 const webServicesList = [
   "",
+  "getOverrides/TESTX/1/P2",
   "getAllKafkaCodes",
   "getRoutings",
   "getInfo",

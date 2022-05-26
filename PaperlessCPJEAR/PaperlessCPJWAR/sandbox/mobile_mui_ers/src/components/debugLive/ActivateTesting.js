@@ -14,7 +14,7 @@ import { useHistory } from "react-router-dom";
 import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, ENABLE_DEBUG_LIVE_MODE } from "../../Constants";
 import ERSAlerts from "../alerts/ERSAlerts";
 import notify, { ERROR } from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import ExtraQuestions from "./ExtraQuestions";
 import Base64DecodeTest from "./Base64DecodeTest";
 import PostKafkaEventTest from "./PostKafkaEventTest";
@@ -28,9 +28,9 @@ import PrepAndShowTable from "./PrepAndShowTable";
 // import ServicesReport from "./ServicesReport";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
-import TestPDFGenerator from "./TestPDFGenerator"
-import testNumberInput from "./TestNumberInput"
+// import TestPDFGenerator from "./TestPDFGenerator"
 import TestNumberInput from "./TestNumberInput";
+import PMI_Services_Test from "./PMI_Services_Test";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -300,14 +300,14 @@ const ActivateTesting = () => {
   };
 
   const bodyPayloadOverride = {
-    id:{
-    xrefId: "TESTX",
-    xrefSeq: "1",
-    routingType: "FINAL NDT",
-    processType: "P2",
-    badge: "153226",
-    validationType: "CORNERSTONE",
-    counter: 0
+    id: {
+      xrefId: "TESTX",
+      xrefSeq: "1",
+      routingType: "FINAL NDT",
+      processType: "P2",
+      badge: "153226",
+      validationType: "CORNERSTONE",
+      counter: 0
     },
     username: "cluzzi",
     active: "Y",
@@ -484,7 +484,7 @@ const ActivateTesting = () => {
 
   return (
     <>
-      {/* <CustomButton text="" onClick={handleClickOpen} /> */}
+      {/* <CustomButtonDebugLive text="" onClick={handleClickOpen} /> */}
       <Button size="small" onClick={handleClickOpen}>.</Button>
 
       {loadingAction ? (
@@ -512,97 +512,103 @@ const ActivateTesting = () => {
             </Typography>
 
               <Grid container rowSpacing={1} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
-                <Grid item xs={2}>
+                <Grid item xs={1.5}>
                   <FinalSignTesting />
                 </Grid>
-                <Grid item xs={2}>
+                <Grid item xs={1.5}>
                   <PolyConvertERS3to1 />
                 </Grid>
-                <Grid item xs={2}>
+                <Grid item xs={1.5}>
                   <PolyNextJobTest />
                 </Grid>
-                <Grid item xs={2}>
+                <Grid item xs={1.5}>
                   <PostKafkaEventTest />
                 </Grid>
-                <Grid item xs={2}>
+                <Grid item xs={1.5}>
                   <Base64DecodeTest />
                 </Grid>
-                <Grid item xs={2}>
+                <Grid item xs={1.5}>
                   <ExtraQuestions />
                 </Grid>
-                <Grid item xs={2}>
-                  <GenerateXREFpdf_2 />
-                </Grid>
-                <Grid item xs={2}>
+                {/* <Grid item xs={2}>
+                  <GenerateXREFpdf_2 />   //This test no longer works, fix or update needed
+                </Grid> */}
+                {/* <Grid item xs={1.5}>
+                  <TestNumberInputOld />  //Replaced and updated, original test archived as TestNumberInputOld
+                </Grid> */}
+                <Grid item xs={1.5}>
                   <TestNumberInput />
+                </Grid>
+                <Grid item xs={1.5}>
+                  <PMI_Services_Test />
                 </Grid>
               </Grid>
 
               <Typography color="secondary" variant="h6">
                 2. DXC Services Tests
             </Typography>
-              <ButtonGroup
-                size="large"
-                color="primary"
-                aria-label="large outlined primary button group"
-              >
-                <GetWeldProcsBySequence />
+              <Grid container rowSpacing={.5} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
+                  <GetWeldProcsBySequence />
 
-                <NextJobCPJStatusTest />
+                  <NextJobCPJStatusTest />
 
-                <CustomButton
+                <CustomButtonDebugLive
                   text="DXC Welder Quals"
                   onClick={() => testDXCWelderQual()}
                 />
-                <CustomButton
+                <CustomButtonDebugLive
                   text="DXC Mic Service"
                   onClick={() => testDXCMicService()}
                 />
-                <CustomButton
+                <CustomButtonDebugLive
                   text="DXC Cut Chit"
                   onClick={() => testDXCCutChitService()}
                 />
-                <CustomButton
-                  text="DXC Update Weld Procedures"
+                <CustomButtonDebugLive
+                  text="Update Weld Procedures"
                   onClick={() => testUpdateWeldProcedures()}
                 />
-                <CustomButton
-                  text="DXC ConsumableInsert"
+                <CustomButtonDebugLive
+                  text="ConsumableInsert"
                   onClick={() => testConsumableInsert()}
                 />
-                <CustomButton
+                <CustomButtonDebugLive
                   text="Kafka Service"
                   onClick={() => testKafkaService()}
                 />
-                <CustomButton
-                  text="Kafka Service With URL Encoded Spaces"
+                <CustomButtonDebugLive
+                  text="Kafka Service w/Spaces"
+                  toolTipText="Kafka Service With URL Encoded Spaces"
                   onClick={() => testKafkaServiceWithSpaces()}
                 />
-                <CustomButton
-                  text="Get Kafka Code From Tables"
+                <CustomButtonDebugLive
+                  text="Kafka FIT Code"
                   onClick={() => testGetKafkaEventCodeService()}
                 />
-                <CustomButton
+                <CustomButtonDebugLive
                   text="PQS Validation Service"
                   onClick={() => testPQSValidationService()}
                 />
-                <CustomButton
+                <CustomButtonDebugLive
                   text="PQS Update Service"
                   onClick={() => testPQSUpdateService()}
                 />
-                <CustomButton
+                <CustomButtonDebugLive
                   text="Insert Override"
                   onClick={() => testInsertOverrideService()}
                 />
-                <CustomButton
+                <CustomButtonDebugLive
                   text="Disable Override"
                   onClick={() => testDisableOverrideService()}
                 />
-                <CustomButton
-                  text="Get Overrides"
-                  onClick={() => testGetOverridesService()}
-                />
-              </ButtonGroup>
+                <Grid item xs={2}>
+
+                  <CustomButtonDebugLive
+                    text="Get Overrides"
+                    onClick={() => testGetOverridesService()}
+                  />
+                </Grid>
+              </Grid>
               <Typography color="error" variant="h6">
                 3. Paperless CPJ Services Tests
             </Typography>

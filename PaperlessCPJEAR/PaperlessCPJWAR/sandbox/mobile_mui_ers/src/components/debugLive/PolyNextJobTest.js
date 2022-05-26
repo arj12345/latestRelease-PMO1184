@@ -9,7 +9,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import { EBDT_BASE } from "../../Constants";
 import axios from "axios";
 import {convertRouting2ERS} from "../helpers/cpjUtils";
@@ -51,7 +51,7 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const NextJobCPJStatusTest = props => {
+const PolyNextJobTest = props => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
 
@@ -78,7 +78,7 @@ const NextJobCPJStatusTest = props => {
 
   return (
     <>
-      <CustomButton text="Set NextJob on Poly/Lead XREFs (DXC)" onClick={handleClickOpen} />
+      <CustomButtonDebugLive text="Set NextJob Only" toolTipText="Set NextJob on Poly/Lead XREFs (DXC)" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen
@@ -142,7 +142,7 @@ const NextJobCPJStatusTest = props => {
                 />
               </Grid> */}
               <Grid item>
-                <CustomButton text="Set NextJob on the POLY/LEAD XREF" onClick={handleClick} />
+                <CustomButtonDebugLive text="Set NextJob on the POLY/LEAD XREF" onClick={handleClick} />
               </Grid>
             </Grid>
           </Container>
@@ -160,4 +160,4 @@ const NextJobCPJStatusTest = props => {
   );
 };
 
-export default NextJobCPJStatusTest;
+export default PolyNextJobTest;

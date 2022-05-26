@@ -9,7 +9,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
 import notify from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 
 
 const BASE64_KEY = "BASE64_KEY";
@@ -56,7 +56,7 @@ const Base64DecodeTest = () => {
 
   return (
     <>
-      <CustomButton text="Base64 Decoding" onClick={handleClickOpen} />
+      <CustomButtonDebugLive text="Base64 Decoding" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen
@@ -90,7 +90,7 @@ const Base64DecodeTest = () => {
                 label="Base 64 String"
               />
               <Grid item>
-                <CustomButton text="DECODE" onClick={decodeBase64} />
+                <CustomButtonDebugLive text="DECODE" onClick={decodeBase64} />
               </Grid>
             </Grid>
           </Container>

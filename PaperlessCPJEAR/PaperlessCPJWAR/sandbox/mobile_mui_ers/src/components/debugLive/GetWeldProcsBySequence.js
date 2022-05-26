@@ -7,18 +7,18 @@ import DialogTitle from "@material-ui/core/DialogTitle";
 import Grid from "@material-ui/core/Grid";
 import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
-import React, { useState } from "react";
-import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
-import { EBDT_BASE, CREDS_ERS} from "../../Constants";
 import axios from "axios";
+import React, { useState } from "react";
+import { CREDS_ERS, EBDT_BASE } from "../../Constants";
+import notify, { ERROR } from "../alerts/notifier";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 
 const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
 const USER_SEQ_ENTRY_KEY = "UXEK_SEQ";
 
 const getWeldProceduresBySequence = async (xref, sequence) => {
 
-  const response = await axios.get(`${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${sequence}`,CREDS_ERS)
+  const response = await axios.get(`${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${sequence}`, CREDS_ERS)
 
   return response;
 
@@ -70,7 +70,7 @@ const GetWeldProcsBySequence = () => {
 
   return (
     <>
-      <CustomButton text="Test Get Weld Procedures By Sequence" onClick={handleClickOpen} />
+      <CustomButtonDebugLive text="Get Weld Proc By Seq" toolTipText="Get Weld Procedures By Seq" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen
@@ -114,7 +114,7 @@ const GetWeldProcsBySequence = () => {
                 />
               </Grid>
               <Grid item>
-                <CustomButton text="Get Weld Procedures By Sequence" onClick={handleClick} />
+                <CustomButtonDebugLive text="Get Weld Procedures By Sequence" onClick={handleClick} />
               </Grid>
             </Grid>
           </Container>

@@ -15,7 +15,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
-import CustomButton from "../customShared/CustomButton";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import SignDropDownInput from "../sign/SignDropDownInput";
 
 const useStyles = makeStyles(theme => ({
@@ -83,7 +83,7 @@ const ExtraQuestions = props => {
 
   return (
     <>
-      <CustomButton text="Extra Question Examples" onClick={handleClickOpen} />
+      <CustomButtonDebugLive text="Extra Question Examples" onClick={handleClickOpen} />
 
       {loadingAction ? (
         <Dialog

@@ -9,7 +9,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
 import notify, { ERROR, SUCCESS, INFORMATION } from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
 
 
@@ -104,7 +104,7 @@ const FinalSignTesting = props => {
 
   return (
     <>
-      <CustomButton text="Final Sign Off" onClick={handleClickOpen} />
+      <CustomButtonDebugLive text="Final Sign Off" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen
@@ -168,7 +168,7 @@ const FinalSignTesting = props => {
                 />
               </Grid>
               <Grid item>
-                <CustomButton text="FINAL ERS SIGNOFF" onClick={handleFinalSignoff} />
+                <CustomButtonDebugLive text="FINAL ERS SIGNOFF" onClick={handleFinalSignoff} />
               </Grid>
             </Grid>
           </Container>

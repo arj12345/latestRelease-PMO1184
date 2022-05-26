@@ -11,7 +11,7 @@ import axios from "axios";
 import React, { useState } from "react";
 import { EBDT_BASE } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 
 const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
 
@@ -91,7 +91,7 @@ const PolyConvertERS3to1 = props => {
 
   return (
     <>
-      <CustomButton text="Convert ERS Routings (DXC)" onClick={handleClickOpen} />
+      <CustomButtonDebugLive text="Convert ERS Routings (DXC)" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen
@@ -169,7 +169,7 @@ const PolyConvertERS3to1 = props => {
 
 
               <Grid item>
-                <CustomButton text="Run Service" onClick={handleClick} />
+                <CustomButtonDebugLive text="Run Service" onClick={handleClick} />
               </Grid>
             </Grid>
           </Container>

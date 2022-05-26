@@ -9,7 +9,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import { EBDT_BASE } from "../../Constants";
 import axios from "axios";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
@@ -84,7 +84,7 @@ const NextJobCPJStatusTest = props => {
 
   return (
     <>
-      <CustomButton text="Test DXC Status, NextJob" onClick={handleClickOpen} />
+      <CustomButtonDebugLive text="Set CPJStatus, NextJob" onClick={handleClickOpen} />
 
       <Dialog
         fullScreen
@@ -168,7 +168,7 @@ const NextJobCPJStatusTest = props => {
                 />
               </Grid> */}
               <Grid item>
-                <CustomButton text="Set CPJ Status and NextJob" onClick={handleClick} />
+                <CustomButtonDebugLive text="Set CPJ Status and NextJob" onClick={handleClick} />
               </Grid>
             </Grid>
           </Container>

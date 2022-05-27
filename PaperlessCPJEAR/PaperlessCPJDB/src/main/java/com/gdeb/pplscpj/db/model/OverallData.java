@@ -40,6 +40,9 @@ public class OverallData implements Serializable {
 
 	@Column(name="CURRENT_XREF_SEQ")
 	private String currentXrefSeq;
+	
+	@Column(name="EDITORIAL_LAST_ROUTING")
+	private String editorialLastRouting;
 
 	public OverallData() {
 	}
@@ -114,6 +117,14 @@ public class OverallData implements Serializable {
 
 	public void setCurrentXrefSeq(String currentXrefSeq) {
 		this.currentXrefSeq = currentXrefSeq;
+	}
+	
+	public String getEditorialLastRouting() {
+		return this.editorialLastRouting;
+	}
+
+	public void setEditorialLastRouting(String editorialLastRouting) {
+		this.editorialLastRouting = editorialLastRouting;
 	}
 
 }

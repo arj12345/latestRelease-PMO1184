@@ -212,7 +212,8 @@ const ReviewAndSubmitPrevsAndKicks = ({
       processType,
       stopLightStatus,
       overallData,
-      bayDesignReqs
+      bayDesignReqs,
+      currentRouting
     );
 
     prevAndKickedRecords.executeSign();

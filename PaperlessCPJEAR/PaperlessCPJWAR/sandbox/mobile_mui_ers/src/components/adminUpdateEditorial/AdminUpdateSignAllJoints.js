@@ -89,7 +89,8 @@ const initPrevAndKickRecordsPayload = (
   processType,
   stopLightStatus,
   lastModified,
-  exclusionInspection
+  exclusionInspection,
+  currentRouting
 ) => {
   const allRecords = [];
 
@@ -115,7 +116,8 @@ const initPrevAndKickRecordsPayload = (
     userId: userID,
     userBadge: userBadge,
     lastModified: lastModified,
-    exclusionInspection: exclusionInspection
+    exclusionInspection: exclusionInspection,
+    currentRouting: currentRouting
   };
 };
 
@@ -166,7 +168,8 @@ export default class AdminUpdateSignAllJoints {
     processType,
     stopLightStatus,
     overallData,
-    bayDesignReqs
+    bayDesignReqs,
+    currentRouting
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -191,6 +194,7 @@ export default class AdminUpdateSignAllJoints {
     this.stopLightStatus = stopLightStatus;
     this.overallData = overallData;
     this.bayDesignReqs = bayDesignReqs;
+    this.currentRouting = currentRouting;
   }
 
   cleanup() {
@@ -283,7 +287,8 @@ export default class AdminUpdateSignAllJoints {
       this.processType,
       this.stopLightStatus,
       lastModified,
-      exclusionInspection
+      exclusionInspection,
+      this.currentRouting
     );
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;

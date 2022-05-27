@@ -46,8 +46,6 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		AdminUpdateEditorialRequestJson json = null;
 		
-		boolean foundFirstKick = false;
-		
 		String nextRouting = "";
 		
 		try {
@@ -70,6 +68,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		String userBadge = json.getUserBadge();
 		String lastModified = json.getLastModified();
 		boolean exclusionInspection = json.isExclusionInspection();
+		String currentRouting = json.getCurrentRouting();
 		
 		
 		String xref = "";
@@ -160,9 +159,24 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			}
 		}
 		
+		Query checkForPendingsQuery = em.createQuery(
+				"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.signType = 'K' and a.pending = 'P' order by a.changeNumber, a.dateTime");
+
+		checkForPendingsQuery.setParameter("arg1", xref);
+		checkForPendingsQuery.setParameter("arg2", seq);
+		
+		List<RoutingSignature> kickResultList = checkForPendingsQuery.getResultList();
+		
+		System.out.println("KICK result size is " +  kickResultList.size());
+		
+		
+		// If there are currently no pending kicks and this is a new editorial then update the last editorial routing in the overall data table
+		if(kickResultList == null || kickResultList.size() == 0) {
+			System.out.println("UPDATING LAST EDITORIAL ROUTING TO " + currentRouting);
+			updateLastEditorialRouting(currentRouting, xref);
+		}
+		
 		for(SignWithOqesRequestJson signWithOqesAndFillers : signWithOqesAndFillersList) {
-			
-			boolean isFirstKick = false;
 			
 			String signatureProcessType = signWithOqesAndFillers.getProcessType();
 			String signatureJointNumber = signWithOqesAndFillers.getJointNumber();
@@ -178,13 +192,6 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			BigDecimal subRoute = routingSignature.getSubRoute();
 			
 			System.out.println(routingType);
-			
-			if(signType != null && signType.equals("K") && foundFirstKick == false) {
-				nextRouting = routingSignature.getRoutingType();
-				foundFirstKick = true;
-				isFirstKick = true;
-				System.out.println("FOUND FIRST KICK");
-			}
 			
 			//Clear any previous Kick that were pending.  For each routing we only want to mark the latest Kick Sign as Pending.
 			clearRoutingPendingFlag(xref, routingType, signatureId);
@@ -239,26 +246,15 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 				}
 			}
 			
-			if(isFirstKick) {
-				insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), signatureProcessType, routingType, signatureJointNumber, signatureHull, nextRouting, routingSignatureJpa.getDateTime());
-			
-				insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), signatureProcessType, signatureJointNumber, signatureHull, nextRouting, routingSignatureJpa.getDateTime(), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
-
-				if(signType != null && signType.equals("K")) {
-					updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), signatureProcessType, routingType, routingSignatureJpa.getSignType());
-				}
-			}
-			else {
-				updateStatusRoutingsSummary(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), signatureProcessType, routingType, routingSignatureJpa.getSignType());
-			}
+			updateStatusRoutingsSummary(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), signatureProcessType, routingType, routingSignatureJpa.getSignType());
 			
 		}
 		
-		// In this case, this was an admin updates with only prevs and no kicks, need to determine what the next routing is
-		if(!foundFirstKick) {
-			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull, processCode, processDescription, deficiencyCode, deficiencyDescription, comment, stopLightStatus, exclusionInspection);
+		// need to determine what the next routing is and update tables accordingly
+
+			nextRouting = determineNextRoutingAndUpdateTables(xref, seq, processType, jointNumber, hull, processCode, processDescription, deficiencyCode, deficiencyDescription, comment, stopLightStatus, exclusionInspection, userId);
 			System.out.println("Next ROUTING is: " + nextRouting);
-		}
+
 		
 		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xref, seq, userId, userBadge, userDept, new Timestamp(new Date().getTime()));
 		
@@ -267,6 +263,23 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		SimpleResponse response = createResponse(nextRouting);
 		setOutput(response);
+	}
+	
+	private void updateLastEditorialRouting(String currentRouting, String xrefId) {
+		Query queryForEditorialLastRouting = em.createQuery("select a from OverallData a where a.xrefId = :arg1");
+
+		queryForEditorialLastRouting.setParameter("arg1", xrefId);
+
+		List<OverallData> overallDataList = queryForEditorialLastRouting.getResultList();
+		
+//		OverallData record = null;
+
+		if(overallDataList != null && !overallDataList.isEmpty()) {
+			
+			OverallData record = overallDataList.get(0);
+			record.setEditorialLastRouting(currentRouting);
+			em.merge(record);
+		}
 	}
 	
 	private void insertComment(String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String xref, String seq, String userId, String badge, String dept, Timestamp dateTime) {
@@ -337,7 +350,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		return isSuperUser;
 	}
 	
-	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment, String stopLightStatus, boolean exclusionInspection) {
+	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType, String jointNumber, String hull, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment, String stopLightStatus, boolean exclusionInspection, String username) {
 		String nextRouting = "";
 		RoutingSignature lastGoodSign = null;
 		
@@ -357,42 +370,39 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		//If there were no pending kicks, then we need to look for the last good signature
 		if(nextRouting.equals("")) {
-			//QUERY TO GET LIST IN SORTED ORDER
 			
-			//NEED TO MAKE SURE THAT IT DOES NOT GET SIGNATURES WITH SOMETHING IN THE "KICKED" COLUMN OR ANY "K" signs
-			Query query = em.createQuery(
-					"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.kicked = null and a.signType != 'K' order by a.changeNumber, a.dateTime");
-	
-			query.setParameter("arg1", xrefId);
-			query.setParameter("arg2", xrefSeq);
+			Query queryForEditorialLastRouting = em.createQuery("select a from OverallData a where a.xrefId = :arg1");
+
+			queryForEditorialLastRouting.setParameter("arg1", xrefId);
+
+			List<OverallData> overallDataList = queryForEditorialLastRouting.getResultList();
 			
-			List<RoutingSignature> resultList = query.getResultList();
+			OverallData record = null;
 			
-			//Loop through until you find a good sign (partial(Z), sign(S), or prev(P), not kick)
-			for(RoutingSignature sig : resultList) {
-				if(sig.getSignType() !=null && (sig.getSignType().equals("S") || sig.getSignType().equals("Z") || sig.getSignType().equals("P"))) {
-					lastGoodSign = sig;
+			if(overallDataList != null && overallDataList.size()>0) {
+
+				record = overallDataList.get(0);
+				if(record.getEditorialLastRouting() != null && !record.getEditorialLastRouting().isEmpty()) {
+					nextRouting = record.getEditorialLastRouting();
 				}
+				
+				record.setEditorialLastRouting(null);
+				em.merge(record);
 			}
 			
-			System.out.println("AUE: Last Good Signature for XREF/n" + lastGoodSign.toString());
-			
-			//After loop, if the last good signature is a partial, then return that routing
-			if(lastGoodSign.getSignType().equals("Z")) {
-				nextRouting = lastGoodSign.getRoutingType();
-			}
-			//If it is a sign or prev then need to figure out what next routing is (not sure where to get the CONDITION here for transitioning)
-			//Query State transition OR oqe table to see what conditional oqes apply, then call getNextRouting
-			if(lastGoodSign.getSignType().equals("S") || lastGoodSign.getSignType().equals("P")) {
-				String condition = checkForConditions(lastGoodSign, stopLightStatus, exclusionInspection);
-				nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, "S", condition);
-			}
 		}
 		
 		if(!nextRouting.equals("")) {
-			insertOrUpdateOverallDataTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), lastGoodSign.getUsername(), processType, lastGoodSign.getRoutingType(), jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
-			insertOrUpdateOverallSeqDataTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), lastGoodSign.getUsername(), processType, jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
-			updateRoutingsSummaryTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), processType, nextRouting, lastGoodSign.getSignType());
+			insertOrUpdateOverallDataTable(xrefId, xrefSeq, username, processType, "", jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
+			insertOrUpdateOverallSeqDataTable(xrefId, xrefSeq, username, processType, jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
+			if(lastGoodSign != null) {
+				//if we found a pending kick, pass in its sign type (will always be K)
+				updateRoutingsSummaryTable(xrefId, xrefSeq, processType, nextRouting, lastGoodSign.getSignType());
+			}
+			else{
+				//if we did not find a pending kick, the we are in a prev scenario
+				updateRoutingsSummaryTable(xrefId, xrefSeq, processType, nextRouting, "P");
+			}
 		}
 		
 		return nextRouting;
@@ -751,6 +761,10 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		// if the xref already exists in the table, we need to update the record
 		if(overallDataList.size()>0) {
+			// Had to add this because the editorialLastRouting was getting wiped out at this point. If the xref exists, we want to get that value from it
+			OverallData existingOverallData = overallDataList.get(0);
+			overallDataJpa.setEditorialLastRouting(existingOverallData.getEditorialLastRouting());
+			
 			em.merge(overallDataJpa);
 		}
 		// if the xref does not yet exist, we need to insert it into the table
@@ -891,7 +905,10 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		if(signType !=null && signType.equals("K")) {
 			currentRouting.setStatus("O");
 		}
-		else {
+		else if(signType !=null && signType.equals("P")) {
+			currentRouting.setStatus("P");
+		}
+		else if(signType !=null && signType.equals("S")) {
 			currentRouting.setStatus("S");
 		}
 		

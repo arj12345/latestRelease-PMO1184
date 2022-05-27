@@ -214,28 +214,35 @@ public class ExecuteSignTransaction extends Transaction {
 			nextRouting = getNextRouting(routingType, processType, signType, condition);
 		}
 
-		System.out.println("Current Routing: " + routingType + " Going to Next Routing: " + nextRouting);
+		
 
-		// Clear the Admin Update Kick Record's pending flag
-		clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), routingType, changeNumber);
-
-		insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
-				routingSignatureJpa.getUsername(), processType, routingType, jointNumber, hull, nextRouting,
-				routingSignatureJpa.getDateTime());
-
-		insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
-				routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting,
-				routingSignatureJpa.getDateTime(), signType);
-
-		updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
-				routingType, nextRouting, routingSignatureJpa.getSignType());
-
-		// If this is a corrective sign, run through the play through logic until there
-		// are no more nextRoutings
+		// If this is a corrective sign
 		if (correctiveSign) {
-			playThroughToNextRouting(adminUpdateAllPrevsAndKicks, nextRouting, routingSignatureJpa, processType,
-					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
-					stopLightStatus, exclusionInspection);
+//			playThroughToNextRouting(adminUpdateAllPrevsAndKicks, nextRouting, routingSignatureJpa, processType,
+//					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+//					stopLightStatus, exclusionInspection);
+			
+			// removed playthrough logic for a simpler approach
+			
+			// Clear the Admin Update Kick Record's pending flag
+			clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), routingType, changeNumber);
+			
+			getNextRoutingFromCorrectiveSign(adminUpdateAllPrevsAndKicks, routingSignatureJpa, processType, jointNumber, hull, routingSignatureJpa.getXrefId());
+		}
+		// If this is a regular sign
+		else {
+			System.out.println("Current Routing: " + routingType + " Going to Next Routing: " + nextRouting);
+
+			insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+					routingSignatureJpa.getUsername(), processType, routingType, jointNumber, hull, nextRouting,
+					routingSignatureJpa.getDateTime());
+
+			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+					routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting,
+					routingSignatureJpa.getDateTime(), signType);
+
+			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
+					routingType, nextRouting, routingSignatureJpa.getSignType());
 		}
 
 		// If this sign is a CPJ regular kick sign then a query is needed to get all the
@@ -358,6 +365,76 @@ public class ExecuteSignTransaction extends Transaction {
 		}
 	}
 
+	private void getNextRoutingFromCorrectiveSign(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks, RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull, String xrefId) {
+		String nextRouting = "";
+		for (AdminUpdateRecordJson record : adminUpdateAllPrevsAndKicks) {
+			if (record.getSignType().equals("K")) {
+				nextRouting = record.getRoutingType();
+				break;
+			}
+		}
+		
+		// if next routing is not empty transition to the pending kick routing
+		if(!nextRouting.equals("")) {
+			//clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), record.getRoutingType(), changeNumber);
+
+			insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(),
+					routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
+					routingSignatureJpa.getRoutingType(), jointNumber, hull, nextRouting,
+					routingSignatureJpa.getDateTime());
+
+			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(),
+					routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
+					jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(),
+					"S"); // pretty sure S is the only possibility here, need to double check
+
+			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+					processType, routingSignatureJpa.getRoutingType(), nextRouting, "S");
+		}
+		// else we did not find a next routing, that means there were no more pending kicks, we need to grab the last_routing_editorial from the overall data table
+		else {
+			Query queryForEditorialLastRouting = em.createQuery("select a from OverallData a where a.xrefId = :arg1");
+
+			queryForEditorialLastRouting.setParameter("arg1", xrefId);
+
+			List<OverallData> overallDataList = queryForEditorialLastRouting.getResultList();
+			
+			System.out.println("OVERALL DATA SIZE " + overallDataList.size());
+			System.out.println("Xref " + xrefId);
+			
+			OverallData record = null;
+			
+			if(overallDataList != null && overallDataList.size()>0) {
+
+				record = overallDataList.get(0);
+				if(record.getEditorialLastRouting() != null && !record.getEditorialLastRouting().isEmpty()) {
+					nextRouting = record.getEditorialLastRouting();
+				}
+				
+				record.setEditorialLastRouting(null);
+				em.merge(record);
+			}
+			
+			System.out.println("RETRIEVED NEXT ROUTING FROM TABLE VALUE IS: " + nextRouting);
+			
+			
+			
+			insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(),
+					routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
+					routingSignatureJpa.getRoutingType(), jointNumber, hull, nextRouting,
+					routingSignatureJpa.getDateTime());
+
+			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(),
+					routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
+					jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(),
+					"S"); // pretty sure S is the only possibility here, need to double check
+
+			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+					processType, routingSignatureJpa.getRoutingType(), nextRouting, "S");
+		}
+		
+	}
+	
 	private void playThroughToNextRouting(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks, String nextRouting,
 			RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull,
 			BigDecimal changeNumber, String xrefId, String xrefSeq, String stopLightStatus, boolean exclusionInspection) {
@@ -1001,6 +1078,10 @@ public class ExecuteSignTransaction extends Transaction {
 
 		// if the xref already exists in the table, we need to update the record
 		if (overallDataList.size() > 0) {
+			// Had to add this because the editorialLastRouting was getting wiped out at this point. If the xref exists, we want to get that value from it
+			OverallData existingOverallData = overallDataList.get(0);
+			overallDataJpa.setEditorialLastRouting(existingOverallData.getEditorialLastRouting());
+			
 			em.merge(overallDataJpa);
 		}
 		// if the xref does not yet exist, we need to insert it into the table
@@ -1025,6 +1106,10 @@ public class ExecuteSignTransaction extends Transaction {
 		// with JPA it seems you cannot update a record if certain columns are set to
 		// null
 
+		System.out.println("CURRENT ROUTING TO SET TO N IS : " + routingType);
+		System.out.println("CURRENT ROUTING SIGN TYPE TO SET IS : " + signType);
+		System.out.println("NEXT ROUTING TO SET TO N IS : " + nextRoutingType);
+		
 		Query queryForCurrentRouting = em.createQuery(
 				"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
 

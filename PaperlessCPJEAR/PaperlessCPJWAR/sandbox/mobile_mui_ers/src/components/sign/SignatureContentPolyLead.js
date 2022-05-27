@@ -473,15 +473,6 @@ export default function SignatureContentPolyLead({
 
   const addPolyTotalsAsOQEs = (totals, name, index, oqeCollections) => {
 
-    // const oqeRecord1 = {
-    //   id: {
-    //     name: `${name}T1`,
-    //     signatureId: 0
-    //   },
-    //   counter: index,
-    //   value: totals.T1Display
-    // };
-
     const oqeRecord1 = {
       id: {
         signatureId: 0,
@@ -1677,17 +1668,6 @@ export default function SignatureContentPolyLead({
           value ? value : (value = " "); //Value cannot be null when inserted into the table.
           console.log(`Signing ${name}=${value}`);
 
-
-          //**** Each unique OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
-          // const oqeRecord = {
-          //   id: {
-          //     name: name,
-          //     signatureId: 0
-          //   },
-          //   counter: index,
-          //   value: value
-          // };
-
           //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
           const oqeCollectionRecord = {
             id: {
@@ -1791,14 +1771,21 @@ export default function SignatureContentPolyLead({
             collectionComparitor = "THICKNESS_" + collectionIndex
           }
         }
+
         const oqeRecord = {
           id: {
-            name: "TOTAL_THICKNESS",
-            signatureId: 0
+            signatureId: 0,
+            counter1: thicknessIndex,
+            counter2: -1,
+            xrefSeq: xrefSequence,
+            xrefId: xref,
           },
-          counter: thicknessIndex,
+          collectionName: currentRouting,
+          displayName: "Total Thickness",
+          name: "TOTAL_THICKNESS",
           value: totalThickness
         };
+
         oqeCollections.push(oqeRecord);
         thicknessIndex++
       }

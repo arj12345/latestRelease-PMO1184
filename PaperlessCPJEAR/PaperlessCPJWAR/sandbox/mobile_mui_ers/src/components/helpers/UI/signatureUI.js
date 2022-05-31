@@ -2,6 +2,16 @@ import { Grid } from "@material-ui/core/";
 import React from "react";
 import RoutingsOQERow from "../../routings/RoutingsOQERow";
 
+const getFillerCollectionCounts = (allPreviousFillers) => {
+
+  const uniqueCollectionCount = [];
+
+  allPreviousFillers && allPreviousFillers.map((prevFiller) => {
+    uniqueCollectionCount.push(prevFiller.id.counter1)
+  })
+  return [...new Set(uniqueCollectionCount)]
+}
+
 export const showOQEDetails = (signature) => {
   const oqesList = [];
 
@@ -59,20 +69,24 @@ export const showOQEDetails = (signature) => {
   //For this one signature find all filler collection records
   const fillersCollection = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.collectionName === "FILLERS_COLLECTION");
 
-  fillersCollection&&fillersCollection.map((oqe, index) => {
-      const fillerCollectionCount = index + 1;
+  const collectionsCounter = getFillerCollectionCounts(fillersCollection);
+
+  collectionsCounter&&collectionsCounter.map((collection, index) => {
+      // const fillerCollectionCount = index + 1;
 
       //Now filter out by matching oqe collection counter
-      const singleFillerCollection = fillersCollection.filter(oqe => oqe.id.counter1 === fillerCollectionCount);
+      const singleFillerCollection = fillersCollection.filter(oqe => oqe.id.counter1 === collection);
 
       const fillerList = [];
 
       singleFillerCollection
         && singleFillerCollection.map((filler, index) => {
 
+          const uniqueKey = `${filler.id.counter1}${filler.id.counter2}`
+
           fillerList.push(
             <RoutingsOQERow
-              key={filler.counter1 + filler.counter2}
+              key={uniqueKey}
               label={filler.displayName}
               labelData={filler.value}
             />
@@ -81,7 +95,7 @@ export const showOQEDetails = (signature) => {
 
 
       oqesList.push(
-        <Grid item xs={3}>
+        <Grid key={collection + 100} item xs={3}>
           {fillerList}
         </Grid>
       );

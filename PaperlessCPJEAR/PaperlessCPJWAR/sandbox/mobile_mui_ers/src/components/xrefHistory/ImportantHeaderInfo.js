@@ -35,38 +35,38 @@ export default function ImportantHeaderInfo({
         </Toolbar>
         <Divider style={{ backgroundColor: "darkBlue" }} />
         <Grid container spacing={3}>
-          <Grid item xs={1.5}>
+          <Grid item xs={2}>
             <RoutingsOQERow key={"XREF"} label={"XREF"} labelData={xref} />
           </Grid>
-          <Grid item xs={1.5}>
+          <Grid item xs={2}>
             <RoutingsOQERow
               key={"SEQUENCE"}
               label={"SEQUENCE"}
               labelData={sequence}
             />
           </Grid>
-          <Grid item xs={1.5}>
+          <Grid item xs={2}>
             <RoutingsOQERow key={"JOINT"} label={"JOINT"} labelData={joint} />
           </Grid>
-          <Grid item xs={1.5}>
+          <Grid item xs={2}>
             <RoutingsOQERow key={"HULL"} label={"HULL"} labelData={hull} />
           </Grid>
-          <Grid item xs={1.5}>
+          <Grid item xs={2}>
             <RoutingsOQERow
               key={"DRAWING/REV"}
               label={"DRAWING/REV"}
               labelData={`${drawing}/${drawingRev}`}
             />
           </Grid>
-          <Grid item xs={1.5}>
+          <Grid item xs={2}>
             <RoutingsOQERow key={"STATUS"} label={"STATUS"} labelData={info ? info.openStatus : ""} />
           </Grid>
           {processType === P2 ?
-            (<Grid item xs={1.5}>
+            (<Grid item xs={2}>
               <RoutingsOQERow key={"CPJ STATUS"} label={"CPJ STATUS"} labelData={info ? info.cpjStatus : ""} />
             </Grid>)
             : null}
-          <Grid item xs={1.5}>
+          <Grid item xs={2}>
             <RoutingsOQERow key={"NEXTJOB"} label={"NEXTJOB"} labelData={info ? info.nextJob : ""} />
           </Grid>
         </Grid>

@@ -11,3 +11,10 @@ SELECT * FROM v$version WHERE banner LIKE 'Oracle%';
 update pplscpj.kafka_codes set url = null;
 
 update pplscpj.kafka_codes set url = https://ebdtw-dev.ebnet.gdeb.com/OCIKafka_Server/cpj/produce;
+
+
+select distinct SWSS_STATUS from DB2.EB7HEERX;
+
+
+-- Status types for ERS Routing Signs.  Blank = O, S, Z, K, P
+select distinct SO_STATUS from DB2.EB7HEERS;    

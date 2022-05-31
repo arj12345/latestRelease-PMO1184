@@ -32,6 +32,11 @@ export const TURN_ON_KAFKA_NOTIFY_DETAILS = false;  // Should always be false in
 export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
 export const CREDS_ERS = EQACPJSIGN
 
+
+  // `withCredentials` indicates whether or not cross-site Access-Control requests
+  // should be made using credentials
+export const PMI_CONFIG = { withCredentials: false  } 
+
 export const DEACTIVATE_ROUTINGS_SUMMARY = false;
 export const DEACTIVATE_ROUTINGS_TIMELINE = true;
 

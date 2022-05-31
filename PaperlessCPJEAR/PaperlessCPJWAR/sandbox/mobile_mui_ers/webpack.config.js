@@ -4,9 +4,14 @@ var HtmlWebpackPlugin = require('html-webpack-plugin')
 
 //hostname path for DXC web services
  const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'          //DEV
-// const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
-// const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
+ // const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'          //STAGE
+ // const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'      //PROD
 
+ //hostname path for PMI Searchlight services
+ const PMI_SEARCHLIGHT = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111'          //DEV
+//  const PMI_SEARCHLIGHT = 'https://pmi-searchlight-stg.ipde.gdeb.com:7111'          //STAGE
+//  const PMI_SEARCHLIGHT = 'https://pmi-searchlight-prd.ipde.gdeb.com:7111'          //DEV
+ 
 //hostname for CPJ local testing
 const WYNN_BASE = 'http://ah886223eb:7001/'
 const CALLHANSBASE = 'http://ah935529eb:7001/'
@@ -140,8 +145,7 @@ module.exports = {
         }
       },
       '/Mobile_ERS/rest': {
-        target:CALLHAN_BASE,
-        // target:WYNN_BASE,
+        target:WYNN_BASE,
         // target:CALLHAN_BASE,
         // target:JORDAN_BASE,
         secure: false,
@@ -179,7 +183,23 @@ module.exports = {
         // target: 'http://ah886215eb:8080/',
         // target: 'http://ah944057eb:8080/',
         pathRewrite: { '^/Mobile_ERS/': '' }
-      }
+      },
+      '/searchlight/*': {
+        target: PMI_SEARCHLIGHT,
+        secure: false,
+        changeOrigin: true,
+        autoRewrite: true,
+        followRedirects: true,
+        onProxyRes: proxyRes => {
+          proxyRes.headers['www-authenticate'] = proxyRes.headers['www-authenticate'] && proxyRes.headers['www-authenticate'].split(',')
+          proxyRes.headers['authorization'] = proxyRes.headers['authorization'] && proxyRes.headers['authorization'].split(',')
+        },
+        onProxyReq: proxyReq => {
+          if (proxyReq.getHeader('Origin')) {
+            proxyReq.removeHeader('Origin');
+          }
+        }
+      },
     }
   },
   

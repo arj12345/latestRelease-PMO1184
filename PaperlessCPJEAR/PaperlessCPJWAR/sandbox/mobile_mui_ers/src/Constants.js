@@ -35,10 +35,10 @@ export const CREDS_ERS = EQACPJSIGN
 
   // `withCredentials` indicates whether or not cross-site Access-Control requests
   // should be made using credentials
-export const PMI_CONFIG = { withCredentials: false  } 
+export const PMI_CONFIG = { withCredentials: true  } 
 
 export const DEACTIVATE_ROUTINGS_SUMMARY = false;
-export const DEACTIVATE_ROUTINGS_TIMELINE = true;
+export const DEACTIVATE_ROUTINGS_TIMELINE = false;
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 

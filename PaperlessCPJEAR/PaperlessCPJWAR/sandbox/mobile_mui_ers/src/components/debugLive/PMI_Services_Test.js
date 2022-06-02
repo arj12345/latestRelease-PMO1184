@@ -9,10 +9,11 @@ import Paper from "@material-ui/core/Paper";
 import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import React, { useState, useEffect } from "react";
-import notify, { ERROR } from "../alerts/notifier";
+import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import ClickableImage from "../pmi/ClickableImage";
 import PMIViewsDisplay from "../pmi/PMIViewsDisplay";
+import PMIServices from "../pmi/PMIServices";
 import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, MOBILE_ERS_BASE, PMI_CONFIG } from "../../Constants";
 import axios from "axios";
 
@@ -66,22 +67,22 @@ const PMI_Services_Test = () => {
         setOpen(false);
     };
 
-    const getPMIViews = async () => {
+    const getPMIViews = () => {
+
+        const pmiServ = new PMIServices(document.getElementById(XREF).value);
 
 
-        const xref = document.getElementById(XREF).value;
-        // const url = "https://pmi-searchlight-dev.ipde.gdeb.com:7111/searchlight/api/v1/view/012%20-%20A47%20PLAN%20VIEW%20%28013%29/DISCL022999/A/image";
-        // const url = "/searchlight/api/v1/view/012%20-%20A47%20PLAN%20VIEW%20%28013%29/DISCL022999/A/image";
-        // const url = "/searchlight/api/v1/view/joint?xref=54121";
+        pmiServ.getViews().then((response) => {
 
-        const response = await axios.get(`/searchlight/api/v1/view/joint?xref=${xref}`, CREDS_ERS);
+            const pmisArray = response && response[0].pmis
 
-        const jsoneResponse = await response.data;
+            pmisArray && setPMIS(pmisArray);
 
-        const pmisArray = jsoneResponse && jsoneResponse[0].pmis
-
-
-        pmisArray && setPMIS(pmisArray);
+            console.log(pmisArray)
+            notify(`Got ${pmisArray.length} PMI Views!!`, SUCCESS);
+        }).catch(error => {
+            notify("Failed getting PMI Views " + error.toString(), ERROR);
+        })
 
     };
 
@@ -126,7 +127,7 @@ const PMI_Services_Test = () => {
                             </Grid>
                         </Grid>
                         <Grid container direction="column">
-                            {pmis.length > 0 && <PMIViewsDisplay pmis={pmis}/>}
+                            {pmis.length > 0 && <PMIViewsDisplay pmis={pmis} />}
                         </Grid>
                     </Container>
                 </DialogContent>

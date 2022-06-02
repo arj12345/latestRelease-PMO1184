@@ -1,0 +1,60 @@
+import { Typography } from "@material-ui/core";
+import Button from "@material-ui/core/Button";
+import { Container, Box } from "@material-ui/core/";
+import Dialog from "@material-ui/core/Dialog";
+import DialogActions from "@material-ui/core/DialogActions";
+import DialogContent from "@material-ui/core/DialogContent";
+import DialogTitle from "@material-ui/core/DialogTitle";
+import Grid from "@material-ui/core/Grid";
+import Paper from "@material-ui/core/Paper";
+import { makeStyles } from "@material-ui/core/styles";
+import TextField from "@material-ui/core/TextField";
+import React, { useState, useEffect } from "react";
+import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import ClickableImage from "../pmi/ClickableImage";
+import PMIViewsDisplay from "../pmi/PMIViewsDisplay";
+import PMIServices from "../pmi/PMIServices";
+import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, MOBILE_ERS_BASE, PMI_CONFIG } from "../../Constants";
+import axios from "axios";
+
+
+
+
+const PMITabView = ({ xref }) => {
+
+  const [pmis, setPMIS] = useState([]);
+
+  // Similar to componentDidMount and componentDidUpdate:
+  React.useEffect(() => {
+
+debugger
+    const pmiServ = new PMIServices(xref);
+
+
+    pmiServ.getViews().then((response) => {
+
+      const pmisArray = response && response[0].pmis
+
+      pmisArray && setPMIS(pmisArray);
+
+      console.log(pmisArray)
+      // notify(`Got ${pmisArray.length} PMI Views!!`, SUCCESS);
+    }).catch(error => {
+      notify("Failed getting PMI Views " + error.toString(), ERROR);
+    })
+  }, []);
+
+
+
+
+  return (
+    <>
+      <Grid container direction="column">
+        {pmis.length > 0 && <PMIViewsDisplay pmis={pmis} />}
+      </Grid>
+    </>
+
+  );
+};
+
+export default PMITabView;

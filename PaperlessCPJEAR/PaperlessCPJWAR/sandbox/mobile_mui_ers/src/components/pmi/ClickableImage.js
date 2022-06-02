@@ -3,7 +3,7 @@ import Box from "@material-ui/core/Box";
 import Tooltip from "@material-ui/core/Tooltip";
 import { makeStyles } from "@material-ui/core/styles";
 import React from "react";
-
+import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 
 const useStyles = makeStyles(theme => ({
   button: {
@@ -16,14 +16,15 @@ const useStyles = makeStyles(theme => ({
   },
   imageSizing: {
     flex: 1,
-    height: "80%",
-    width: "80%",
+    height: "50%",
+    width: "50%",
     resizeMode: "contain"
   },
   customTooltip: {
     // backgroundColor: "rgba(220, 0, 78, 0.8)",
     // backgroundColor: "black",
-    backgroundColor: "#5F5F5F",
+    // backgroundColor: "#5F5F5F",
+    backgroundColor: "#FF69B4",  //Hot Pink
     fontSize: "1rem",
     font: "serif",
   },
@@ -33,29 +34,35 @@ const useStyles = makeStyles(theme => ({
 
 }));
 
-// const useStyles = makeStyles(() => ({
-//   customTooltip: {
-//     // backgroundColor: "rgba(220, 0, 78, 0.8)",
-//     // backgroundColor: "black",
-//     backgroundColor: "#5F5F5F",
-//     fontSize: "1rem",
-//     font: "serif",
-//   },
-//   customArrow: {
-//     color: "red"
-//   }
-// }));
-
 const ClickableImage = ({ url, toolTip, longLabel }) => {
   const classes = useStyles();
 
-  const imageClick = () => {
-    alert("image clicked");
+  const handleImageClick = (e) => {
+
+    switch (e.detail) {  //Check for number of mouse clicks
+      // case 1:
+      //   console.log("Single Click");
+      //   break;
+      case 2:
+        console.log("Double Click!!");
+        var win = window.open(url, "_blank");
+
+        if (win) {
+          win.focus();
+        } else {
+          notify(`Unable to open up image. Try again later.`, ERROR)
+        }
+        break;
+      // case 3:
+      // console.log("Triple Clicked!!!");
+      // break;
+    }
+
   }
 
-  const imageMouseOver = () => {
-    // alert("image mouseOver");
-  }
+  // const imageMouseOver = () => {
+  //   // alert("image mouseOver");
+  // }
 
   return (
     <>
@@ -66,7 +73,8 @@ const ClickableImage = ({ url, toolTip, longLabel }) => {
         }}
         arrow
         title={toolTip ? toolTip : "?"} placement="right">
-        <img src={url} onClick={imageClick} onMouseOver={imageMouseOver} className={classes.imageSizing} />
+        <img src={url} onClick={handleImageClick} className={classes.imageSizing} />
+        {/* <img src={url} ondblclick={handleImageClick} onMouseOver={imageMouseOver} className={classes.imageSizing} />   //ondblclick does not work with react, will handle using event details. */}
       </Tooltip>
     </>
   );

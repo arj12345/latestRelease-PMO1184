@@ -16,7 +16,7 @@ const useStyles = makeStyles(theme => ({
   },
   imageList: {
     width: "100%",
-    height: 750,
+    // height: 750,
   },
 
 }));
@@ -41,41 +41,40 @@ const PMIViewsDisplay = ({ pmis }) => {
     // )
 
 
-    images.push(
-      <ImageListItem cols={4 || 1}>
+    // images.push(
+    //   <ImageListItem cols={4 || 1}>
 
-        <Typography variant="h6" style={{ font: "serif", color: "#5F5F5F" }}>
-          Test ViewName Title
-        </Typography>
+    //     <Typography variant="h6" style={{ font: "serif", color: "#5F5F5F" }}>
+    //       Test ViewName Title
+    //     </Typography>
 
-        <ClickableImage url={`http://localhost:8080/searchlight/api/v1/view/012%20-%20A47%20PLAN%20VIEW%20%28013%29/DISCL022999/A/image`} />
+    //     <ClickableImage url={`http://localhost:8080/searchlight/api/v1/view/012%20-%20A47%20PLAN%20VIEW%20%28013%29/DISCL022999/A/image`} />
 
-      </ImageListItem>
+    //   </ImageListItem>
 
-    )
+    // )
 
     pmis && pmis.map((pmi, index) => {
+
+      const imageCount = index + 1;
 
       const viewName = pmi && pmi.modelView.viewName;
       const disclosure = pmi && pmi.owningModel.owningModelId;
       const disclosreRev = pmi && pmi.owningModel.owningModelRev;
-      const toolTip = pmi && pmi.modelView.viewName + ` (Double Click to open FullScreen.)`;
+      // const toolTip = pmi && pmi.modelView.viewName + `Double click for fullscreen view`;
 
-      const headerTitle = `${viewName}  ${disclosure}/${disclosreRev}`
+      // const headerTitle = `${viewName}  ${disclosure}/${disclosreRev}`
+      const headerTitle = `${imageCount}. ${viewName}`
 
       const newImageURL = `http://localhost:8080/searchlight/api/v1/view/${viewName}/${disclosure}/${disclosreRev}/image`
 
       images.push(
-        <ImageListItem key={index} cols={4 || 1}>
-
-          <Typography variant="h6" style={{ font: "serif", color: "#5F5F5F" }}>
+        <ImageListItem key={index}>
+          <Typography variant="h6" style={{fontStyle: "bold",  font: "serif", color: "#5F5F5F"}}>
             {headerTitle}
           </Typography>
-
-          <ClickableImage url={newImageURL} toolTip={toolTip} />
-
+          <ClickableImage url={newImageURL} viewName={viewName} disclosure={disclosure} disclosreRev={disclosreRev} />
         </ImageListItem>
-
       )
 
     })
@@ -86,8 +85,7 @@ const PMIViewsDisplay = ({ pmis }) => {
 
   return (
     <div className={classes.root}>
-      {/* < ImageList rowHeight={160} className={classes.imageList} cols={3} > */}
-      < ImageList rowHeight={2000} className={classes.imageList} cols={3} >
+      < ImageList rowHeight={300} className={classes.imageList} cols={4} >
         {showAllPMIs()}
       </ImageList>
 

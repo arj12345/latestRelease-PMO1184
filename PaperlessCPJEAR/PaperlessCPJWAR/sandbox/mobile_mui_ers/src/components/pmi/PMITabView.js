@@ -13,23 +13,42 @@ import React, { useState, useEffect } from "react";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import ClickableImage from "../pmi/ClickableImage";
 import PMIViewsDisplay from "../pmi/PMIViewsDisplay";
+import PMIListViews from "../pmi/PMIListViews";
 import PMIServices from "../pmi/PMIServices";
 import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, MOBILE_ERS_BASE, PMI_CONFIG } from "../../Constants";
 import axios from "axios";
 
-
-
-
-const PMITabView = ({ xref }) => {
+const PMITabView = ({ xref, tab }) => {
 
   const [pmis, setPMIS] = useState([]);
 
-  // Similar to componentDidMount and componentDidUpdate:
+  const displayTabView = () => {
+    debugger
+
+    if (tab === 1)
+      return (
+
+        <>
+          <Grid container direction="column">
+            {pmis.length > 0 && <PMIViewsDisplay pmis={pmis} />}
+          </Grid>
+        </>
+      )
+      else if (tab === 2){
+        return (
+          <>
+            <Grid container direction="column">
+              {pmis.length > 0 && <PMIListViews pmis={pmis} />}
+            </Grid>
+          </>
+        )
+    }
+
+  }
+
   React.useEffect(() => {
 
-debugger
     const pmiServ = new PMIServices(xref);
-
 
     pmiServ.getViews().then((response) => {
 
@@ -44,16 +63,10 @@ debugger
     })
   }, []);
 
-
-
-
   return (
     <>
-      <Grid container direction="column">
-        {pmis.length > 0 && <PMIViewsDisplay pmis={pmis} />}
-      </Grid>
+      {displayTabView()}
     </>
-
   );
 };
 

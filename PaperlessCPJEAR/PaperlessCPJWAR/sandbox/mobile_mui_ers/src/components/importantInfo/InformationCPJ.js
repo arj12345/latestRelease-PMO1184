@@ -102,9 +102,11 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
                   scrollButtons="auto"
                   aria-label="scrollable auto tabs example"
                 >
-                  <Tab label="Information" {...a11yProps(0)} />
-                  <Tab label="PMI Views Images" {...a11yProps(1)} />
-                  <Tab label="PMI Views Lists" {...a11yProps(2)} />
+                            {/* <Typography variant="h6"> {title}</Typography> */}
+
+                  <Tab style={{fontSize: "16px"}} label="Information" {...a11yProps(0)} />
+                  <Tab style={{fontSize: "16px"}} label="PMI Views Images" {...a11yProps(1)} />
+                  <Tab style={{fontSize: "16px"}} label="PMI Views Lists" {...a11yProps(2)} />
                 </Tabs>
 
               }
@@ -398,10 +400,12 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
               {/*TODO, Hard Coded to testing XREFS for now. */}
 
             <TabPanel value={tabIndex} index={1}>
-              <PMITabView xref={"54121"} />
+              {/* <PMITabView xref={"54121"} tab={1}/> */}
+              <PMITabView xref={"65X5S"} tab={1}/>
             </TabPanel>
             <TabPanel value={tabIndex} index={2}>
-              <PMITabView xref={"65X5S"} />
+              <PMITabView xref={"54121"} tab={2}/>
+              {/* <PMITabView xref={"65X5S"} tab={2}/> */}
             </TabPanel>
 
 

@@ -67,7 +67,7 @@ const FinalSignTesting = props => {
 
     const finalERSSignOff = new CPJFinalSignoff(xrefInput, sequenceInput, signTypeInput, commentInput, true, "TACK", "P2");
 
-    finalERSSignOff.sign().then((response)=>{
+    finalERSSignOff.sign().then((response) => {
       // notify("ERS Final Signoff Completed");
       notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
     }).catch(error => {
@@ -107,7 +107,8 @@ const FinalSignTesting = props => {
       <CustomButtonDebugLive text="Final Sign Off" onClick={handleClickOpen} />
 
       <Dialog
-        fullScreen
+        // fullScreen
+        maxWidth="xl"
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"

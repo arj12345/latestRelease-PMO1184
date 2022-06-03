@@ -59,7 +59,7 @@ const Base64DecodeTest = () => {
       <CustomButtonDebugLive text="Base64 Decoding" onClick={handleClickOpen} />
 
       <Dialog
-        fullScreen
+        maxWidth="xl"
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"

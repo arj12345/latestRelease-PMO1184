@@ -94,7 +94,8 @@ const PolyConvertERS3to1 = props => {
       <CustomButtonDebugLive text="Convert ERS Routings (DXC)" onClick={handleClickOpen} />
 
       <Dialog
-        fullScreen
+        // fullScreen
+        maxWidth="xl"
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"

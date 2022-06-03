@@ -12,7 +12,7 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import { EBDT_BASE } from "../../Constants";
 import axios from "axios";
-import {convertRouting2ERS} from "../helpers/cpjUtils";
+import { convertRouting2ERS } from "../helpers/cpjUtils";
 
 const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
 const USER_SEQ_ENTRY_KEY = "UXEK_SEQ";
@@ -81,13 +81,14 @@ const PolyNextJobTest = props => {
       <CustomButtonDebugLive text="Set NextJob Only" toolTipText="Set NextJob on Poly/Lead XREFs (DXC)" onClick={handleClickOpen} />
 
       <Dialog
-        fullScreen
+        // fullScreen
+        maxWidth="xl"
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"
       >
         <DialogTitle id="form-dialog-title">
-        Test DXC NextJob on Poly/Lead XREFs
+          Test DXC NextJob on Poly/Lead XREFs
           </DialogTitle>
         <DialogContent>
           <Container

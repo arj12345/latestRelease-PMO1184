@@ -11,14 +11,14 @@ import InformationLead from "./InformationLead";
 const InformationContentManager = ({
     processType,
     Info,
-    cpjInfo,
+    InfoExtra,
     bayDesignReqs,
     stopLightStatus
 }) => {
 
     switch (processType) {
-        case P2: return <InformationCPJ infoPlusCPJ={cpjInfo} />
-        case POLY: return <InformationPoly infoPlusCPJ={cpjInfo} bayDesignReq={bayDesignReqs} stopLightStatus={stopLightStatus} />
+        case P2: return <InformationCPJ InfoExtra={InfoExtra} />
+        case POLY: return <InformationPoly InfoExtra={InfoExtra} bayDesignReq={bayDesignReqs} stopLightStatus={stopLightStatus} />
         case LEADP1:
         case LEADF1:
         case LEADL3:
@@ -26,7 +26,7 @@ const InformationContentManager = ({
         case LEADB4:
         case LEADC4:
         case LEADL6:
-            return <InformationLead infoPlusCPJ={cpjInfo} bayDesignReq={bayDesignReqs} />
+            return <InformationLead InfoExtra={InfoExtra} bayDesignReq={bayDesignReqs} />
         default:
             return <Information Info={Info} />  //Structural will be the default card
     }

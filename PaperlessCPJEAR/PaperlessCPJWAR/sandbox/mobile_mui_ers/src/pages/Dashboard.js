@@ -12,7 +12,6 @@ import { Link, useHistory } from "react-router-dom";
 import ERSAlerts from "../components/alerts/ERSAlerts";
 import Comments from "../components/comments/Comments";
 import AdminSpeedDial from "../components/customShared/AdminSpeedDial";
-import InformationContentManager from "../components/importantInfo/InformationContentManager";
 import Signatures from "../components/routings/Signatures";
 import MechBCI from "../components/mechBCI/MechBCI";
 import Routings from "../components/routings/Routings";
@@ -32,6 +31,7 @@ import { paperlessProcessType, poly, cpjP2, allLEADTypes, polyOrLead } from "../
 import notify, { ERROR } from "../components/alerts/notifier";
 import ThicknessSummary from "../components/thicknessSummary/ThicknessSummary";
 import RelatedXREFs from "../components/sign/finalSignOffERS/POLY/RelatedXREFs";
+import InformationMainTabs from "../components/importantInfo/InformationMainTabs";
 
 export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQE }) {
   // console.log(propsData);
@@ -204,10 +204,11 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
               />
               <div ref={infoRef}>
-                <InformationContentManager
+                <InformationMainTabs
+                  xref={propsData.xref}
                   processType={propsData.processType}
                   Info={propsData.Info}
-                  cpjInfo={propsData.extraDetails}
+                  InfoExtra={propsData.extraDetails}
                   bayDesignReqs={propsData.bayDesignReqs}
                   stopLightStatus={propsData.stopLightStatus}
                 />

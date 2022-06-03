@@ -88,7 +88,7 @@ const PMI_Services_Test = () => {
 
     return (
         <>
-            <CustomButtonDebugLive text="PMI Test" onClick={handleClickOpen} />
+            <CustomButtonDebugLive text="PMI" onClick={handleClickOpen} />
 
             <Dialog
                 // fullScreen

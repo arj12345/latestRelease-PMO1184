@@ -8,7 +8,7 @@ import Grid from "@material-ui/core/Grid";
 import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
-import notify, {ERROR} from "../alerts/notifier";
+import notify, { ERROR } from "../alerts/notifier";
 import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
 import axios from "axios";
@@ -83,10 +83,10 @@ const PostKafkaEventTest = () => {
       .post(url, getKafkaBody(xref, eventCode, null, null), CREDS_LOCAL)
       .then(response => {
         console.log(response);
-        if(response.data.success){
+        if (response.data.success) {
           notify(response.data.data);
         }
-        else{  //200 Response but service failed somewhere.  Show detailed Failure Message
+        else {  //200 Response but service failed somewhere.  Show detailed Failure Message
           notify(response.data.message, ERROR);
         }
       })
@@ -103,7 +103,8 @@ const PostKafkaEventTest = () => {
       <CustomButtonDebugLive text="Post Kafka Event Code" onClick={handleClickOpen} />
 
       <Dialog
-        fullScreen
+        // fullScreen
+        maxWidth="xl"
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"

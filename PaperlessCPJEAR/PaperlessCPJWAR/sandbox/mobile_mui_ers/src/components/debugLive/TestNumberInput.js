@@ -67,7 +67,7 @@ const TestNumberInput = () => {
       <CustomButtonDebugLive text="Convert Number Input" onClick={handleClickOpen} />
 
       <Dialog
-        fullScreen
+        maxWidth="xl"
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"

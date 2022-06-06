@@ -1,4 +1,4 @@
-import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, MOBILE_ERS_BASE, PMI_CONFIG } from "../../Constants";
+import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, MOBILE_ERS_BASE, PMI_BASE, PMI_CONFIG } from "../../Constants";
 import axios from "axios";
 
 export default class PMIServices {
@@ -10,7 +10,7 @@ export default class PMIServices {
 
   async getViews() {
 
-    const response = await axios.get(`/searchlight/api/v1/view/joint?xref=${this.xref}`, CREDS_ERS);
+    const response = await axios.get(`${PMI_BASE}/searchlight/api/v1/view/joint?xref=${this.xref}`, PMI_CONFIG);
 
     return await response.data;;
   };

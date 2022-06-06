@@ -66,11 +66,30 @@ const getServer = () => {
   return serverURL;
 }
 
+const getPMIServer = () => {
+
+  let serverURL = '';  //LOCAL Testing
+
+  if (SERVERDOMAIN.includes("-prd")) {  //PROD
+    serverURL = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111';
+  }
+  else if (SERVERDOMAIN.includes("-stg")) {   //STAGE
+    serverURL = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111'
+  }
+  else if (SERVERDOMAIN.includes("-dev")) {  //DEV
+    serverURL = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111'
+  }
+
+  return serverURL;
+}
+
 const getMediaQuery = () => {
   
 }
 
 export const EBDT_BASE = getServer();
+
+export const PMI_BASE = getPMIServer();
 
 //*************** SHARED STRUCTURAL, CPJ, POLY SECTION *****************************/
 

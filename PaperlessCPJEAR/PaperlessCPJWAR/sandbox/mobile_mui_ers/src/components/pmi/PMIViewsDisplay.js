@@ -5,6 +5,7 @@ import React from "react";
 import ClickableImage from "./ClickableImage";
 import { Typography } from "@material-ui/core";
 import { makeStyles } from "@material-ui/core/styles";
+import {PMI_BASE} from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -35,7 +36,7 @@ const PMIViewsDisplay = ({ pmis }) => {
     // images.push(
     //   <Grid item>
     //     <Grid container direction="row">
-    //       <ClickableImage url={`http://localhost:8080/searchlight/api/v1/view/012%20-%20A47%20PLAN%20VIEW%20%28013%29/DISCL022999/A/image`} />
+    //       <ClickableImage url={`${PMI_BASE}/searchlight/api/v1/view/012%20-%20A47%20PLAN%20VIEW%20%28013%29/DISCL022999/A/image`} />
     //     </Grid>
     //   </Grid>
     // )
@@ -48,7 +49,7 @@ const PMIViewsDisplay = ({ pmis }) => {
     //       Test ViewName Title
     //     </Typography>
 
-    //     <ClickableImage url={`http://localhost:8080/searchlight/api/v1/view/012%20-%20A47%20PLAN%20VIEW%20%28013%29/DISCL022999/A/image`} />
+    //     <ClickableImage url={`${PMI_BASE}/searchlight/api/v1/view/012%20-%20A47%20PLAN%20VIEW%20%28013%29/DISCL022999/A/image`} />
 
     //   </ImageListItem>
 
@@ -66,7 +67,7 @@ const PMIViewsDisplay = ({ pmis }) => {
       // const headerTitle = `${viewName}  ${disclosure}/${disclosreRev}`
       const headerTitle = `${imageCount}. ${viewName}`
 
-      const newImageURL = `http://localhost:8080/searchlight/api/v1/view/${viewName}/${disclosure}/${disclosreRev}/image`
+      const newImageURL = `${PMI_BASE}/searchlight/api/v1/view/${viewName}/${disclosure}/${disclosreRev}/image`
 
       images.push(
         <ImageListItem key={index}>
@@ -78,7 +79,6 @@ const PMIViewsDisplay = ({ pmis }) => {
       )
 
     })
-    debugger
     return images;
   }
 

@@ -23,9 +23,8 @@ const PMITabView = ({ xref, tab }) => {
   const [pmis, setPMIS] = useState([]);
 
   const displayTabView = () => {
-    debugger
-
-    if (tab === 1)
+debugger
+    if (tab === 0)
       return (
 
         <>
@@ -34,16 +33,15 @@ const PMITabView = ({ xref, tab }) => {
           </Grid>
         </>
       )
-      else if (tab === 2){
-        return (
-          <>
-            <Grid container direction="column">
-              {pmis.length > 0 && <PMIListViews pmis={pmis} />}
-            </Grid>
-          </>
-        )
-    }
+    else if (tab === 1)
+      return (
 
+        <>
+          <Grid container direction="column">
+            {pmis.length > 0 && <PMIListViews pmis={pmis} />}
+          </Grid>
+        </>
+      )
   }
 
   React.useEffect(() => {

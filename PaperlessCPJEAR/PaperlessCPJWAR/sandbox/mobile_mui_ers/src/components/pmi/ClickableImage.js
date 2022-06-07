@@ -42,9 +42,11 @@ const HtmlTooltip = withStyles((theme) => ({
     // backgroundColor: '#f5f5f9',
     // backgroundColor: '#bdc3c7',  //Silver
     // backgroundColor: '#dfe6e9',  //City Light
-    backgroundColor: '#b8e994',  //Paradise Green
+    // backgroundColor: '#b8e994',  //Paradise Green
+    backgroundColor: 'black',  //Paradise Green
     // color: 'rgba(0, 0, 0, 0.87)',
-    color: 'rgba(0, 0, 0, 0.87)',
+    // color: 'rgba(0, 0, 0, 0.87)',
+    color: 'white',
     maxWidth: 400,
     fontSize: "1rem",
     // fontSize: theme.typography.pxToRem(12),
@@ -58,19 +60,28 @@ const ClickableImage = ({ url, viewName, disclosure, disclosreRev }) => {
   const handleImageClick = (e) => {
 
     switch (e.detail) {  //Check for number of mouse clicks
-      // case 1:
-      //   console.log("Single Click");
-      //   break;
-      case 2:
-        // console.log("Double Click!!");
+      case 1:
         var win = window.open(url, "_blank");
 
         if (win) {
+          setTimeout(function () {
+            win.document.title = viewName;
+          }, 1000);
           win.focus();
         } else {
           notify(`Unable to open up image. Try again later.`, ERROR)
         }
         break;
+      // case 2:
+      //   // console.log("Double Click!!");
+      //   var win = window.open(url, "_blank");
+
+      //   if (win) {
+      //     win.focus();
+      //   } else {
+      //     notify(`Unable to open up image. Try again later.`, ERROR)
+      //   }
+      //   break;
       // case 3:
       // console.log("Triple Clicked!!!");
       // break;
@@ -91,7 +102,7 @@ const ClickableImage = ({ url, viewName, disclosure, disclosreRev }) => {
           <React.Fragment>
             <Typography color="inherit">{viewName}</Typography>
             <Typography color="inherit">{disclosure}/{disclosreRev}</Typography>
-            <b><em>{"Double click for fullscreen view"}</em></b>
+            <b><em>{"Click for fullscreen view"}</em></b>
           </React.Fragment>
         }>
         <img src={url} onClick={handleImageClick} className={classes.imageSizing} />

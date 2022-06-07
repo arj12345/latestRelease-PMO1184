@@ -112,8 +112,8 @@ const InformationMainTabs = ({
                   {/* <Typography variant="h6"> {title}</Typography> */}
 
                   <Tab style={{ fontSize: "16px" }} label="Information" {...a11yProps(0)} />
-                  <Tab style={{ fontSize: "16px" }} label="PMI Views Images" {...a11yProps(1)} />
-                  <Tab style={{ fontSize: "16px" }} label="PMI Views Lists" {...a11yProps(2)} />
+                  {/* <Tab style={{ fontSize: "16px" }} label="PMI Views Images" {...a11yProps(1)} /> */}
+                  <Tab style={{ fontSize: "16px" }} label="PMI Views List" {...a11yProps(2)} />
                 </Tabs>
 
               }
@@ -138,12 +138,6 @@ const InformationMainTabs = ({
               {/* <PMITabView xref={"54121"} tab={1}/> */}
               <PMITabView xref={"65X5S"} tab={1} />
             </TabPanel>
-            <TabPanel value={tabIndex} index={2}>
-              <PMITabView xref={"54121"} tab={2} />
-              {/* <PMITabView xref={"65X5S"} tab={2}/> */}
-            </TabPanel>
-
-
 
           </Box>
         </Accordion>

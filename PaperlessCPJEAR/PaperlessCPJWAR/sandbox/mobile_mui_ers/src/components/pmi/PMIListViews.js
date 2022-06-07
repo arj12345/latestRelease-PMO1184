@@ -6,6 +6,7 @@ import ClickableImage from "./ClickableImage";
 import ClickableViewName from "./ClickableViewName";
 import { Typography } from "@material-ui/core";
 import { makeStyles } from "@material-ui/core/styles";
+import { PMI_BASE } from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -40,11 +41,11 @@ const PMIListViews = ({ pmis }) => {
       const viewName = pmi && pmi.modelView.viewName;
       const disclosure = pmi && pmi.owningModel.owningModelId;
       const disclosreRev = pmi && pmi.owningModel.owningModelRev;
-      const toolTip = pmi && pmi.modelView.viewName + ` Double Click to open FullScreen.`;
+      const toolTip = pmi && pmi.modelView.viewName + `Click to open FullScreen.`;
 
       const headerTitle = `${viewName}  ${disclosure}/${disclosreRev}`
 
-      const newImageURL = `http://localhost:8080/searchlight/api/v1/view/${viewName}/${disclosure}/${disclosreRev}/image`
+      const newImageURL = `${PMI_BASE}/searchlight/api/v1/view/${viewName}/${disclosure}/${disclosreRev}/image`
 
       viewNames.push(
         <Grid item>

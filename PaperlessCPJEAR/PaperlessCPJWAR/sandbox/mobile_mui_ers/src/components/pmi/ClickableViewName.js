@@ -11,6 +11,7 @@ import AccordionDetails from '@material-ui/core/AccordionDetails';
 import Typography from '@material-ui/core/Typography';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import ClickableImage from './ClickableImage';
+import {PMI_BASE} from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -31,7 +32,7 @@ const ClickableViewName = ({count, viewName, disclosure, disclosreRev }) => {
 
   const rowTitle = `${count}.  ${viewName}`;
 
-  const imageURL = `http://localhost:8080/searchlight/api/v1/view/${viewName}/${disclosure}/${disclosreRev}/image`
+  const imageURL = `${PMI_BASE}/searchlight/api/v1/view/${viewName}/${disclosure}/${disclosreRev}/image`
 
   return (
     <div className={classes.root}>

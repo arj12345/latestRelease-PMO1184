@@ -32,6 +32,7 @@ import notify, { ERROR } from "../components/alerts/notifier";
 import ThicknessSummary from "../components/thicknessSummary/ThicknessSummary";
 import RelatedXREFs from "../components/sign/finalSignOffERS/POLY/RelatedXREFs";
 import InformationMainTabs from "../components/importantInfo/InformationMainTabs";
+import PMIViewsMain from "../components/pmi/PMIViewsMain";
 
 export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQE }) {
   // console.log(propsData);
@@ -213,6 +214,16 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   stopLightStatus={propsData.stopLightStatus}
                 />
               </div>
+              <>
+                <PMIViewsMain
+                  xref={propsData.xref}
+                  processType={propsData.processType}
+                  Info={propsData.Info}
+                  InfoExtra={propsData.extraDetails}
+                  bayDesignReqs={propsData.bayDesignReqs}
+                  stopLightStatus={propsData.stopLightStatus}
+                />
+              </>
               <div ref={routingsRef}>
                 <Routings routings={propsData.routings} />
               </div>

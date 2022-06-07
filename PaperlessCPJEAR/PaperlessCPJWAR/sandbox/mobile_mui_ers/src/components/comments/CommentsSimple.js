@@ -8,7 +8,7 @@ export default function CommentsSimple({ ersComments, cpjComments }) {
     <>
       <DialogContentText style={{ font: "18px", color: "#6D80B6" }}>
         {ersComments ? `Comments (${ersComments.length + cpjComments.length})` : `Comments`}
-      </DialogContentText>,
+      </DialogContentText>
                   <Divider style={{ font: "18px", color: "#6D80B6" }} />
       <Grid container direction="row">
         <Box p={1}>

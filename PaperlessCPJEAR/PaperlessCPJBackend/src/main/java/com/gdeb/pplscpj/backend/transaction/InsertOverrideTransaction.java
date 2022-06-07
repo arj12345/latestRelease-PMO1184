@@ -75,7 +75,7 @@ public class InsertOverrideTransaction extends Transaction{
 			for(Overrides override : resultList) {
 				if(override.getActive() !=null && override.getActive().equals("Y")) {
 					//throw error that there is already an active override for this PK
-					throw new OverrideExistsException("The override you are trying to add already exists and is active for this xref, seq, process type, routing, validation type, and badge");
+					throw new OverrideExistsException("The override you are trying to add already exists and is active for the badge entered");
 				}
 			}
 			long counter = 1;

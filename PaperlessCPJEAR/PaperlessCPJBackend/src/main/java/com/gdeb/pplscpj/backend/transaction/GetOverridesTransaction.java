@@ -14,7 +14,7 @@ import com.gdeb.pplscpj.db.model.Overrides;
 
 public class GetOverridesTransaction extends Transaction{
 	
-	private final String OVERRIDES_QUERY = "Select a from Overrides a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3";
+	private final String OVERRIDES_QUERY = "Select a from Overrides a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 order by a.active DESC, a.enabledTime DESC";
 	private String xrefId;
 	private String xrefSeq;
 	private String processType;

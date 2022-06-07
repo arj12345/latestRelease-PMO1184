@@ -41,8 +41,6 @@ public class Overrides implements Serializable {
 	@Column(name="OVERRIDE_COMMENT")
 	private String overrideComment;
 
-	private String username;
-
 	public Overrides() {
 	}
 
@@ -116,14 +114,6 @@ public class Overrides implements Serializable {
 
 	public void setOverrideComment(String overrideComment) {
 		this.overrideComment = overrideComment;
-	}
-
-	public String getUsername() {
-		return this.username;
-	}
-
-	public void setUsername(String username) {
-		this.username = username;
 	}
 
 }

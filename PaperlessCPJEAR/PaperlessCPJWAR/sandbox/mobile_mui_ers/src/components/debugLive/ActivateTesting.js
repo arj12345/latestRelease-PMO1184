@@ -309,7 +309,6 @@ const ActivateTesting = () => {
       validationType: "CORNERSTONE",
       counter: 0
     },
-    username: "cluzzi",
     active: "Y",
     enabledBadge: "222222",
     enabledUsername: "SUPERV",

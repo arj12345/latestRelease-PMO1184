@@ -7,6 +7,7 @@ import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
 import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP2, P2, POLY } from "../../Constants";
 import AdminUpdateUI from "../adminUpdateEditorial/AdminUpdateUI";
+import OverridesPage from "../overridesManagement/OverridesPage";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CutChitUI from "../cutChit/CutChitUI";
@@ -19,6 +20,7 @@ const INIT_JOINT_KEY = "IJK";
 const UPDATE_WELD_PROC_KEY = "UWPK";
 const ADMIN_UPDATE_EDITORIAL_KEY = "AUE";
 const ADMIN_UPDATE_REWORK_KEY = "AUR";
+const OVERRIDES_MANAGEMENT_KEY = "OVM";
 
 const useStyles = makeStyles(theme => ({
   speedDial: {
@@ -446,6 +448,26 @@ const AdminSpeedDial = ({
 
   }
 
+  function getOverridesManagement() {
+      return (
+        {
+          icon: (
+            <OverridesPage
+              allJSONData={allJSONData}
+              xref={xref}
+              xrefSequence={xrefSequence}
+              processType={processType}
+              userInfo={userInfo}
+              handleSubmit={handleSubmit}
+            />
+          ),
+
+          name: "Manage Overrides",
+          operation: OVERRIDES_MANAGEMENT_KEY
+        }
+      )
+  }
+
   function getInitializeJoint() {
     if (cpjStatus === INITIAL_CPJ_ROUTING || currentRouting === INITIAL_CPJ_ROUTING) {
       return (
@@ -477,6 +499,7 @@ const AdminSpeedDial = ({
 
   const determineActions = () => {
     const totalActions = [
+      getOverridesManagement(),
       getAdminUpdateEditorial(),
       getAdminUpdateRework(),
       getCutChit(),

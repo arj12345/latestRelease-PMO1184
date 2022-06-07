@@ -22,7 +22,6 @@ public class OverridesJson {
 	private Timestamp enabledTime;
 	private String enabledUsername;
 	private String overrideComment;
-	private String username;
 	
 	
 	public OverridesJson(Overrides jpa) {
@@ -40,7 +39,6 @@ public class OverridesJson {
 		this.enabledTime = jpa.getEnabledTime();
 		this.enabledUsername = jpa.getEnabledUsername();
 		this.overrideComment = jpa.getOverrideComment();
-		this.username = jpa.getUsername();
 	}
 
 
@@ -171,16 +169,6 @@ public class OverridesJson {
 
 	public void setOverrideComment(String overrideComment) {
 		this.overrideComment = overrideComment;
-	}
-
-
-	public String getUsername() {
-		return username;
-	}
-
-
-	public void setUsername(String username) {
-		this.username = username;
 	}
 
 	public OverridesPK getId() {

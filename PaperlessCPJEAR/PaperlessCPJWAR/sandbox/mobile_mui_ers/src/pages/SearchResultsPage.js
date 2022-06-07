@@ -291,7 +291,6 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
             <section className={classes.rightToolbar}>
             <Toolbar>
             <TextField
-              autoFocus
               variant="outlined"
               id="jointEntry"
               label="Joint Number"
@@ -301,7 +300,6 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
             />
 
             <TextField
-              autoFocus
               variant="outlined"
               id="hullEntry"
               label="Hull Number"

@@ -143,7 +143,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
   return (
     <div className={classes.spacing}>
       {/* <Tooltip title={<h6 style={{ fontSize: '1rem' }}>View Previous Sequences</h6>} placement="left" arrow> */}
-      <Tooltip title="View Previous Sequences" placement="left" arrow>
+      <Tooltip title="View Previous Sequences" placement="left">
         <Fab
           className={classes.fab}
           onClick={() =>

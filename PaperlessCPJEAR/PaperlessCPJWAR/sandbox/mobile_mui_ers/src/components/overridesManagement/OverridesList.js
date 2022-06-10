@@ -56,7 +56,7 @@ const OverridesList = ({ overridesRows, handleSubmit, setOpenDisable, setDisabli
   const getDisableButton = (index, row) => {
     if (row.active === "Y") {
       return(<Button variant="contained" color="secondary" size="medium" value={index} onClick={handleOpenDisable} key={index}>DISABLE</Button>);
-    }  //onClick={handleChange}  style={{marginTop: "15px", minWidth: "100px"}
+    } 
   }
 
   const showOverridesTable = () => {

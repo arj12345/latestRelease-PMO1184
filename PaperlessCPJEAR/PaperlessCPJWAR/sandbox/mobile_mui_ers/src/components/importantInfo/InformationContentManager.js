@@ -1,5 +1,5 @@
 import React from "react";
-import { P2, POLY, LEADL3, LEADP1, LEADF1, LEADF4, LEADB4, LEADC4, LEADL6 } from "../../Constants";
+import { P1, P2, POLY, LEADL3, LEADP1, LEADF1, LEADF4, LEADB4, LEADC4, LEADL6 } from "../../Constants";
 import Information from "./Information";
 import InformationCPJ from "./InformationCPJ";
 import InformationPoly from "./InformationPoly";
@@ -17,6 +17,8 @@ const InformationContentManager = ({
 }) => {
 
     switch (processType) {
+        // case P1: 
+        case P1: 
         case P2: return <InformationCPJ InfoExtra={InfoExtra} />
         case POLY: return <InformationPoly InfoExtra={InfoExtra} bayDesignReq={bayDesignReqs} stopLightStatus={stopLightStatus} />
         case LEADP1:

@@ -23,7 +23,7 @@ const PMITabView = ({ xref, tab }) => {
   const [pmis, setPMIS] = useState([]);
 
   const displayTabView = () => {
-debugger
+    
     if (tab === 0)
       return (
 

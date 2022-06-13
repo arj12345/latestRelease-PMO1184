@@ -175,6 +175,10 @@ export const P3 = 'P3'   //P3 Brazed
 export const MECHANICAL = 'Mechanical'
 export const NAVS = 'NAVS'
 
+export const OTHER = "Other"   //Currently representative of Structural XREFs.  Anything not considered CPJ (P1, P2), POLY or LEAD.
+
+
+export const JFP1 = "JFP1"
 export const JFP2 = "JFP2"
 export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
 

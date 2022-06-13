@@ -31,7 +31,7 @@ import {
 import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
-import checkForJointType from "./components/helpers/CheckForJointType"
+import getProcessType from "./components/helpers/CheckForJointType"
 import { paperlessProcessType, poly, allLEADTypes } from "./components/helpers/processTypeCheck"
 import { JFP2 } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
@@ -402,23 +402,12 @@ class App extends React.Component {
     this.setState({ jointNum: json.jointNum });
     this.setState({ nextJob: json.nextJob });
 
-    //Set IC1 Process Type to check on CPJ joints if available
-    //json.Info.ic1 ? this.setState({ processType: json.Info.ic1 }) : null;
+    const jointType = getProcessType(json.Info, json.jointNum)
 
-    // // We ONLY want to call the signature service if we are not on a P2 joint. If it is P2, this service has no value to us
-    const jointType = checkForJointType(json)
-    // //console.log(jointType)
-    // if(jointType==="Other"){
-    //   this.fetchMyInfoOQE(json.xref)
-    // }
-    //place p2 validation check here
     json.Info ? this.setState({ processType: jointType }) : null;
 
     //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
     this.getCPJSuperUser(jointType);
-
-    //Force the XREF to be of processType P2 for testing only.  This will treat any XREF as a P2 CPJ joint and branch accordingly
-    //this.setState({ processType: P2})
 
     json.Info ? this.setState({ Info: json.Info }) : null;
 

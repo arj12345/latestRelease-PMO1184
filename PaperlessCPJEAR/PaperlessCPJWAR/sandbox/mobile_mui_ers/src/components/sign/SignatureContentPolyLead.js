@@ -6,7 +6,7 @@ import FormControlLabel from "@material-ui/core/FormControlLabel";
 import IconButton from "@material-ui/core/IconButton";
 import Radio from "@material-ui/core/Radio";
 import RadioGroup from "@material-ui/core/RadioGroup";
-import { createMuiTheme, fade, makeStyles } from "@material-ui/core/styles";
+import { createTheme, fade, makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import Toolbar from "@material-ui/core/Toolbar";
 import Tooltip from "@material-ui/core/Tooltip";
@@ -50,7 +50,7 @@ import {
   getChildsParent
 } from "./leadSignValidations/CollectionsLeadUtil";
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 theme.overrides = {
   MuiOutlinedInput: {
     root: {

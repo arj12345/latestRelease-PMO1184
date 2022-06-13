@@ -8,7 +8,7 @@ import notify, { ERROR } from "../components/alerts/notifier";
 import { Link } from "react-router-dom";
 import Feather from '../images/Feather.svg';
 import CustomButton from "../components/customShared/CustomButton";
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 import ERSAlerts from "../components/alerts/ERSAlerts";
 import {
   Box,
@@ -22,7 +22,7 @@ import {
   TextField
 } from "@material-ui/core/";
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 
 theme.overrides = {
   MuiOutlinedInput: {

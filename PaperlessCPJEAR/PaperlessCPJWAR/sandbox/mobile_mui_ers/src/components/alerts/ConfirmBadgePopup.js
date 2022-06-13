@@ -15,13 +15,13 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import CustomButton from '../customShared/CustomButton';
 import ERSAlerts from './ERSAlerts';
 import notify, { ERROR } from './notifier';
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 import Toolbar from '@material-ui/core/Toolbar';
 import {EBDT_BASE} from "../../Constants";
 import axios from "axios";
 
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 
 theme.overrides = {
   MuiOutlinedInput: {

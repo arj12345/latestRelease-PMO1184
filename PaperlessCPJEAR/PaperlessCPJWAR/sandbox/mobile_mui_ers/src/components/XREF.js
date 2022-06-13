@@ -7,9 +7,9 @@ import SearchIcon from "@material-ui/icons/Search";
 import React from "react";
 import styled from "styled-components";
 import { useHistory } from "react-router-dom";
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 
 //Used to link to handleSubmit call on XREF search for Search ICON mouse click
 const HOMEPAGE_XREF_SEARCH_ID = "HomeXREFSearchIconID";

@@ -3,7 +3,7 @@ import AppBar from "@material-ui/core/AppBar";
 import Button from "@material-ui/core/Button";
 import Divider from "@material-ui/core/Divider";
 import IconButton from "@material-ui/core/IconButton";
-import { createMuiTheme, fade, makeStyles } from "@material-ui/core/styles";
+import { createTheme, fade, makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import Toolbar from "@material-ui/core/Toolbar";
 import Tooltip from "@material-ui/core/Tooltip";
@@ -50,7 +50,7 @@ import SignProgressIndicator from "../alerts/SignProgressIndicator";
 import { hideOQEs, passSpecialCaseCheck, checkForUnderWeldedKickReasons } from "../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../helpers/cpjServices";
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 theme.overrides = {
   MuiOutlinedInput: {
     root: {

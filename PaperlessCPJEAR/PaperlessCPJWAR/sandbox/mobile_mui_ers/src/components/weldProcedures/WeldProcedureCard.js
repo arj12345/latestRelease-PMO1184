@@ -11,9 +11,9 @@ import { EBDT_BASE } from "../../Constants";
 import CustomAlert from "../customShared/CustomAlert";
 import {SUCCESS, WARNING, ERROR} from "../alerts/notifier";
 import notify from "../alerts/notifier";
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 
 const MANUAL_WP_SELECT = "M";
 const MANUAL_WP_DESLECTED = "X";

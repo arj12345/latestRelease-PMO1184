@@ -6,10 +6,10 @@ import React from "react";
 import Button from "@material-ui/core/Button";
 import TextField from "@material-ui/core/TextField";
 
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 import { fade, makeStyles } from "@material-ui/core/styles";
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 theme.overrides = {
   MuiOutlinedInput: {
     root: {

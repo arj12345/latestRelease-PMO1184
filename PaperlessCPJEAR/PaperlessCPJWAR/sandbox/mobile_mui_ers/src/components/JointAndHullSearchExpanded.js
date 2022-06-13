@@ -13,10 +13,10 @@ import notify, { ERROR } from "../components/alerts/notifier";
 import CustomButton from "../components/customShared/CustomButton";
 import { useHistory } from "react-router-dom";
 import { EBDT_BASE } from "../Constants";
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 import Toolbar from '@material-ui/core/Toolbar';
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 
 theme.overrides = {
   MuiOutlinedInput: {

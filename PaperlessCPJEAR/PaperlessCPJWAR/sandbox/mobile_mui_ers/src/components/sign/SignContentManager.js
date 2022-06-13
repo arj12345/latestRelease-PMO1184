@@ -2,7 +2,6 @@ import React from "react";
 import ResignSignatureAlert from "./ResignSignatureAlert";
 import SignatureContent from "./SignatureContent";
 import SignatureContentCPJ from "./SignatureContentCPJ";
-import SignatureContentCPJ_AU from "./SignatureContentCPJ_AU";
 import SignatureContentPolyLead from "./SignatureContentPolyLead";
 import { P2, MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 import { allLEADTypes } from '../helpers/processTypeCheck';

@@ -8,7 +8,7 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { Link } from "react-router-dom";
 //import Feather from '../images/Feather.svg';
 import CustomButton from "../customShared/CustomButton";
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 import ERSAlerts from "../alerts/ERSAlerts";
 import SupervisorAccount from "@material-ui/icons/SupervisorAccount";
 import Gavel  from '@material-ui/icons/Gavel';
@@ -32,7 +32,7 @@ import {
   DialogContent,
 } from "@material-ui/core/";
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 
 theme.overrides = {
   MuiOutlinedInput: {

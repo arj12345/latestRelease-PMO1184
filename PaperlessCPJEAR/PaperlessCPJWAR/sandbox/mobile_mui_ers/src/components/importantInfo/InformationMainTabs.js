@@ -1,3 +1,4 @@
+import Container from "@material-ui/core/Container";
 import Box from "@material-ui/core/Box";
 import Tabs from '@material-ui/core/Tabs';
 import Tab from '@material-ui/core/Tab';
@@ -32,8 +33,8 @@ function TabPanel(props) {
     >
       {value === index && (
         <Box p={3}>
-          <Typography>{children}</Typography>
-        </Box>
+            <Typography  component={'span'}>{children}</Typography>
+          </Box>
       )}
     </div>
   );
@@ -132,7 +133,7 @@ const InformationMainTabs = ({
                 stopLightStatus={stopLightStatus}
               />
             </TabPanel>
-            
+
             {/*TODO, Hard Coded to testing XREFS for now. */}
             <TabPanel value={tabIndex} index={1}>
               {/* <PMITabView xref={"54121"} tab={1}/> */}

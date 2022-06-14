@@ -33,7 +33,7 @@ import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 import getProcessType from "./components/helpers/CheckForJointType"
 import { paperlessProcessType, poly, allLEADTypes } from "./components/helpers/processTypeCheck"
-import { JFP2 } from "./Constants";
+import { JFP1, JFP2 } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
 
 //For Testing progress indicator delay
@@ -369,6 +369,9 @@ class App extends React.Component {
     }
     if (this.state.nextJob.startsWith(JFP2)) {
       this.setState({ currentRouting: JFP2 });
+    }
+    else if (this.state.nextJob.startsWith(JFP1)) {
+      this.setState({ currentRouting: JFP1 });
     }
     else {
       this.setState({ currentRouting: currentRouting });

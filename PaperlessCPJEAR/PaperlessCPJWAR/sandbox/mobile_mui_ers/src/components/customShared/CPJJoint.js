@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, P1, JFP1, JFP2, INITIAL_CPJ_ROUTING, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
@@ -11,7 +11,7 @@ const displaySuccessfulResults = response => {
 };
 
 const displayErrors = error => {
-  if(error&&error.response){
+  if (error && error.response) {
     console.log("Code: " + error.response.status);
     console.log("Status: " + error.response.statusText);
     console.log(error.response.data);
@@ -63,27 +63,27 @@ export default class CPJJoint {
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getPendingSignatures/${this.xrefId}/${this.currentXrefSeq}`;
 
     // console.log(`Calling ${url}`);
-    
+
     return axios
-    .get(url, CREDS_LOCAL)
-    .then(response => {
-      displaySuccessfulResults(response);
-      
-      const pendingKickSigns = response.data.data;
-      
-      setPendingSignatures(pendingKickSigns);
-      
-      console.log("Pending Kick Signatures  " + pendingKickSigns.length);
-      pendingKickSigns.length > 0
-      ? (setValidate(false), setOpen(false))
-      : (setValidate(true), setOpen(true));
-      // response.data.data.length > 0 ? setOpen(false) : setOpen(true);
-      pendingKickSigns.length > 0
-      ? notify(
-        `There are Pending Kick Signatures. Clear all before proceeding. Pendings Left: ${pendingKickSigns.length}`,
-        ERROR
-        )
-        : null;
+      .get(url, CREDS_LOCAL)
+      .then(response => {
+        displaySuccessfulResults(response);
+
+        const pendingKickSigns = response.data.data;
+
+        setPendingSignatures(pendingKickSigns);
+
+        console.log("Pending Kick Signatures  " + pendingKickSigns.length);
+        pendingKickSigns.length > 0
+          ? (setValidate(false), setOpen(false))
+          : (setValidate(true), setOpen(true));
+        // response.data.data.length > 0 ? setOpen(false) : setOpen(true);
+        pendingKickSigns.length > 0
+          ? notify(
+            `There are Pending Kick Signatures. Clear all before proceeding. Pendings Left: ${pendingKickSigns.length}`,
+            ERROR
+          )
+          : null;
         setLoading(false);
       })
       .catch(error => {
@@ -111,7 +111,7 @@ export default class CPJJoint {
     console.log(`Next Job ${this.info.nextJob}`)
 
     //If the nextJob is JFP2, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
-    if (this.info.nextJob === JFP2) {
+    if (this.info.nextJob === JFP2 || this.info.nextJob === JFP1) {
 
       const forceCompatiblePayload = {
         xref: this.xrefId,
@@ -129,14 +129,14 @@ export default class CPJJoint {
     }
 
     let lastModifiedString = ""
-    if(this.ebGatherAllData.overallData){
-      if(this.ebGatherAllData.overallData[0]){
+    if (this.ebGatherAllData.overallData) {
+      if (this.ebGatherAllData.overallData[0]) {
         lastModifiedString = this.ebGatherAllData.overallData[0].lastModified;
       }
     }
 
     const initializeJointPayload = {
-      overallData:{
+      overallData: {
         xrefId: this.xrefId,
         currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
         hull: this.hull,
@@ -166,14 +166,22 @@ export default class CPJJoint {
       // action: "W"  //W action will ONLY update weld procedures
       // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
     };
+    
+    let printCPJCardResponse ;
 
-    const printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload)
-    console.log("Step 2: PrintCPJCard DXC Service Completed")
-    console.log(printCPJCardResponse);
+    if (this.info.ic1 !== P1) {   //TODO CGOLD-2005  prevent the 622 on action "A" error.  Once DXC service is ready this will be added back in to printCPJ card on P1 xrefs.
+      printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload)
+      console.log("Step 2: PrintCPJCard DXC Service Completed")
+      console.log(printCPJCardResponse);
 
-    //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
-    if (printCPJCardResponse.data.status.status !== "Success") {
-      throw new Error(printCPJCardResponse.data.status.description);
+      //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
+      if (printCPJCardResponse.data.status.status !== "Success") {
+        throw new Error(printCPJCardResponse.data.status.description);
+      }
+    }
+    else {
+      printCPJCardResponse  = " - Skipped over PrintCPJ DXC Service (CGOLD-2005)"
+      // alert(this.info)
     }
 
     const urlAndPayload = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRoutingNameToDesktop(cpjStatusAndNextJob, this.processType), convertRoutingNameToDesktop(cpjStatusAndNextJob, this.processType))

@@ -169,7 +169,7 @@ const leadProcessType = (IC1) => {
 const getLeadType = (secondaryId) => {
 
     let statusLevel = ""
-    debugger
+    
     if (secondaryId) {
         statusLevel = secondaryId.trim().slice(-2)
     }

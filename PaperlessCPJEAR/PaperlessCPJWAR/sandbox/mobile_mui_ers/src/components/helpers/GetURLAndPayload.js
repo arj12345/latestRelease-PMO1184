@@ -1,4 +1,4 @@
-import { POLY, LEAD, P2, EBDT_BASE } from "../../Constants"
+import { POLY, LEAD, P1, P2, EBDT_BASE } from "../../Constants"
 import {poly, allLEADTypes} from "../helpers/processTypeCheck";
 
 
@@ -8,7 +8,7 @@ export default function getURLAndPayload(jointType, xref, sequence, cpjStatus, n
 
     
 
-    if (jointType === P2) {
+    if (jointType === P2 || jointType === P1) {
         url = EBDT_BASE + "/rest/cpj/routing";
 
         payload = {

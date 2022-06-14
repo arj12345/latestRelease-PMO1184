@@ -5,11 +5,11 @@ import SpeedDial from "@material-ui/lab/SpeedDial";
 import SpeedDialAction from "@material-ui/lab/SpeedDialAction";
 import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
-import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP2, P2, POLY } from "../../Constants";
+import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP1, JFP2, P2, POLY } from "../../Constants";
 import AdminUpdateUI from "../adminUpdateEditorial/AdminUpdateUI";
 import OverridesPage from "../overridesManagement/OverridesPage";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
-import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import notify, { ERROR, SUCCESS, WARNING } from "../alerts/notifier";
 import CutChitUI from "../cutChit/CutChitUI";
 import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
 import ConvertPPLSToDesktop from "./ConvertPPLSToDesktop";
@@ -145,8 +145,13 @@ const AdminSpeedDial = ({
       } else if (allCPJ(processType)) {
 
         joint.initialize().then((response) => {
+
+          const responseMessage = response.data ? response.data.status.description : response;
+
           handleSubmit(xref);
-          notify("Initialize Joint (PrintCPJ Card) Completed - " + response.data.status.description, SUCCESS);
+          response.data ? 
+            notify(`Initialize Joint (PrintCPJ Card) Completed - ${responseMessage}`, SUCCESS)
+            : notify(`Initialize Joint (PrintCPJ Card) Completed - ${responseMessage}`, WARNING)
         }).catch(error => {
           notify(error.toString(), ERROR);
         })
@@ -154,7 +159,7 @@ const AdminSpeedDial = ({
     } else if (operation == UPDATE_WELD_PROC_KEY) {
       joint.updateWeldProcedures_DXCS("W");
     }
-    else if (operation == "JFP2" || operation == "Desktop") {
+    else if (operation == JFP1 || operation == JFP2 || operation == "Desktop") {
       if (openPopUp === false) {
         openDialog()
       }
@@ -205,6 +210,7 @@ const AdminSpeedDial = ({
   function getConvertToDesktop() {
     if (
       isCPJSuperUser &&
+      nextJobDefined !== JFP1 &&
       nextJobDefined !== JFP2 &&
       nextJobDefined !== "NONWELD" &&
       nextJobDefined !== "" &&
@@ -251,7 +257,7 @@ const AdminSpeedDial = ({
 
   function getCutChit() {
     if (processType === P2 || processType === "Other" || processType === "Unknown") {
-      if (nextJobDefined === JFP2 ||
+      if (nextJobDefined === JFP1 || nextJobDefined === JFP2 ||
         cpjStatus !== INITIAL_CPJ_ROUTING) {
         return ({
           icon: (
@@ -367,7 +373,9 @@ const AdminSpeedDial = ({
   }
 
   function getAdminUpdateRework() {
-    if (nextJobDefined !== JFP2
+    if (
+      nextJobDefined !== JFP1
+      && nextJobDefined !== JFP2
       && cpjStatus !== "SOLD"
       && ersStatus !== "SOLD") {
       return (
@@ -409,7 +417,8 @@ const AdminSpeedDial = ({
 
   }
   function getAdminUpdateEditorial() {
-    if (nextJobDefined !== JFP2
+    if (nextJobDefined !== JFP1
+      && nextJobDefined !== JFP2
       && cpjStatus !== "SOLD"
       && ersStatus !== "SOLD") {
       return (
@@ -478,7 +487,9 @@ const AdminSpeedDial = ({
 
   function getUpdateWeldProcedures() {
     if (processType === P2) {
-      if (nextJobDefined !== JFP2
+      if (
+        nextJobDefined !== JFP1
+        && nextJobDefined !== JFP2
         && cpjStatus !== "SOLD"
         && cpjStatus !== INITIAL_CPJ_ROUTING
         && currentRouting !== INITIAL_CPJ_ROUTING

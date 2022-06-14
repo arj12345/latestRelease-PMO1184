@@ -11,8 +11,8 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { WARNING } from "./notifier"
-import { POLY, P2 } from "../../Constants"
-
+import { POLY, P2, P1 } from "../../Constants"
+import { allCPJ, polyOrLead } from "../helpers/processTypeCheck"
 
 
 function formatMessages(messages) {
@@ -74,11 +74,11 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
         setContinueWithErrors(true)
         removeMessages(warningMessages, errorMessages)
         setSuperuserStop(false)
-        if (processType === P2) {
+        if (allCPJ(processType)) {
             joint.executeSignValidated()
             setOpenOverride(false)
         }
-        else {
+        else if(polyOrLead(processType)){
             setOpenOverride(false)
             setOpenConfirmSign(true)
         }

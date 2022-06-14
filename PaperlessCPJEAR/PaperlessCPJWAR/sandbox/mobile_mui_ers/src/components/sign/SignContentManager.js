@@ -3,7 +3,7 @@ import ResignSignatureAlert from "./ResignSignatureAlert";
 import SignatureContent from "./SignatureContent";
 import SignatureContentCPJ from "./SignatureContentCPJ";
 import SignatureContentPolyLead from "./SignatureContentPolyLead";
-import { LEAD, LEADC4, LEADF1, LEADF4, LEADL3, LEADL6, LEADP1, MECHANICAL, NAVS, P1, P2, P3, POLY, LEADB4 } from "../../Constants";
+import { LEAD, LEADC4, LEADF1, LEADF4, LEADL3, LEADL6, LEADP1, MECHANICAL, NAVS, P1, P2, P3, POLY, LEADB4, MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 import { allLEADTypes } from '../helpers/processTypeCheck';
 import axios from "axios";
 import {
@@ -165,114 +165,120 @@ const SignContentManager = ({
     return "F";
   }
 
-  //if the badge signing does not match the corrective signer badge field and there is no override
-  //we already check if they are super user in the checkForPendings function, so we do not need to check here
-  if (doneCheckingForPendings && pendingNoMatch && !overrideFound) {
-    return
-    <ResignSignatureAlert
-      pendingSign={pendingSign[0]}
-      openCloseSignDrawer={openCloseSignDrawer}
-    />
+  const getSignDrawer = (processType) => {
+
+    switch (processType) {
+      case P1:
+      case P2:
+        return <SignatureContentCPJ
+          oqeData={oqeData}
+          userInfo={userInfo}
+          ebGatherAllData={ebGatherAllData}
+          cpjSignatures={cpjSignatures}
+          xref={xref}
+          xrefSequence={xrefSequence}
+          processType={processType}
+          hull={hull}
+          jointNumber={jointNumber}
+          drawingRev={drawingRev}
+          handleSubmit={handleSubmit}
+          nextJob={nextJob}
+          openCloseSignDrawer={openCloseSignDrawer}
+          currentLayer={currentLayer}
+          Info={Info}
+          infoCPJDetails={infoCPJDetails}
+          weldProcedures={weldProcedures}
+          isJointButtWeld={isJointButtWeld}
+          isCPJSuperUser={isCPJSuperUser}
+          dxcNextJob={dxcNextJob}
+          dxcCPJStatus={dxcCPJStatus}
+          foremanCode={foremanCode}
+          leadTrade={leadTrade}
+          workOrder={workOrder}
+          pendingSign={pendingSign}
+        />
+      case POLY:
+      case LEAD:
+      case LEADF1:
+      case LEADP1:
+      case LEADL3:
+      case LEADC4:
+      case LEADF4:
+      case LEADB4:
+      case LEADL6:
+        return <SignatureContentPolyLead
+          oqeData={oqeData}
+          userInfo={userInfo}
+          ebGatherAllData={ebGatherAllData}
+          ersRoutings={ersRoutings}
+          signatures={cpjSignatures}
+          xref={xref}
+          xrefSequence={xrefSequence}
+          processType={processType}
+          hull={hull}
+          jointNumber={jointNumber}
+          drawingRev={drawingRev}
+          handleSubmit={handleSubmit}
+          nextJob={nextJob}
+          openCloseSignDrawer={openCloseSignDrawer}
+          currentLayer={currentLayer}
+          Info={Info}
+          infoCPJDetails={infoCPJDetails}
+          isCPJSuperUser={isCPJSuperUser}
+          dxcNextJob={dxcNextJob}
+          dxcCPJStatus={dxcCPJStatus}
+          foremanCode={foremanCode}
+          leadTrade={leadTrade}
+          workOrder={workOrder}
+          pendingSign={pendingSign}
+          stopLightStatus={stopLightStatus}
+          thicknessSummaryData={thicknessSummaryData}
+          bayDesignReqs={bayDesignReqs}
+          relatedXREFS={relatedXREFS}
+        />
+
+      default:
+        return (
+          !oqeLoading
+            ? (
+              <SignatureContent
+                oqeData={oqeData}
+                xref={xref}
+                handleSubmit={handleSubmit}
+                nextJob={nextJob}
+                openCloseSignDrawer={openCloseSignDrawer}
+                correctionFactor={checkForCorrectionFactor()}
+                userInfo={userInfo}
+              />
+            ) : (
+              <Container>
+                <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+                  <CircularProgress style={{ color: "#3498db" }} />
+                </Box>
+                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                  Loading....
+        </Box>
+              </Container>
+            )
+        );
+        break;
+    };
   }
 
+  return (
+    <>
+      {!(doneCheckingForPendings && pendingNoMatch && !overrideFound) && getSignDrawer(processType)}
 
-  switch (processType) {
-    case P1:
-    case P2:
-      return <SignatureContentCPJ
-        oqeData={oqeData}
-        userInfo={userInfo}
-        ebGatherAllData={ebGatherAllData}
-        cpjSignatures={cpjSignatures}
-        xref={xref}
-        xrefSequence={xrefSequence}
-        processType={processType}
-        hull={hull}
-        jointNumber={jointNumber}
-        drawingRev={drawingRev}
-        handleSubmit={handleSubmit}
-        nextJob={nextJob}
-        openCloseSignDrawer={openCloseSignDrawer}
-        currentLayer={currentLayer}
-        Info={Info}
-        infoCPJDetails={infoCPJDetails}
-        weldProcedures={weldProcedures}
-        isJointButtWeld={isJointButtWeld}
-        isCPJSuperUser={isCPJSuperUser}
-        dxcNextJob={dxcNextJob}
-        dxcCPJStatus={dxcCPJStatus}
-        foremanCode={foremanCode}
-        leadTrade={leadTrade}
-        workOrder={workOrder}
-        pendingSign={pendingSign}
-      />
-    case POLY:
-    case LEAD:
-    case LEADF1:
-    case LEADP1:
-    case LEADL3:
-    case LEADC4:
-    case LEADF4:
-    case LEADB4:
-    case LEADL6:
-      return <SignatureContentPolyLead
-        oqeData={oqeData}
-        userInfo={userInfo}
-        ebGatherAllData={ebGatherAllData}
-        ersRoutings={ersRoutings}
-        signatures={cpjSignatures}
-        xref={xref}
-        xrefSequence={xrefSequence}
-        processType={processType}
-        hull={hull}
-        jointNumber={jointNumber}
-        drawingRev={drawingRev}
-        handleSubmit={handleSubmit}
-        nextJob={nextJob}
-        openCloseSignDrawer={openCloseSignDrawer}
-        currentLayer={currentLayer}
-        Info={Info}
-        infoCPJDetails={infoCPJDetails}
-        isCPJSuperUser={isCPJSuperUser}
-        dxcNextJob={dxcNextJob}
-        dxcCPJStatus={dxcCPJStatus}
-        foremanCode={foremanCode}
-        leadTrade={leadTrade}
-        workOrder={workOrder}
-        pendingSign={pendingSign}
-        stopLightStatus={stopLightStatus}
-        thicknessSummaryData={thicknessSummaryData}
-        bayDesignReqs={bayDesignReqs}
-        relatedXREFS={relatedXREFS}
-      />
-
-    default:
-      return (
-        !oqeLoading
-          ? (
-            <SignatureContent
-              oqeData={oqeData}
-              xref={xref}
-              handleSubmit={handleSubmit}
-              nextJob={nextJob}
-              openCloseSignDrawer={openCloseSignDrawer}
-              correctionFactor={checkForCorrectionFactor()}
-              userInfo={userInfo}
-            />
-          ) : (
-            <Container>
-              <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-                <CircularProgress style={{ color: "#3498db" }} />
-              </Box>
-              <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-                Loading....
-        </Box>
-            </Container>
-          )
-      );
-      break;
-    // <>{getSignDrawer(processType)}</>;
-  };
+      {
+        //if the badge signing does not match the corrective signer badge field and there is no override
+        //we already check if they are super user in the checkForPendings function, so we do not need to check here
+        (doneCheckingForPendings && pendingNoMatch && !overrideFound) &&
+        <ResignSignatureAlert
+          pendingSign={pendingSign[0]}
+          openCloseSignDrawer={openCloseSignDrawer}
+        />
+      }
+    </>)
 };
 
 

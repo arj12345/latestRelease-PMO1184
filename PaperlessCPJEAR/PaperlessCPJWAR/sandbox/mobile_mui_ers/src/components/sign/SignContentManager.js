@@ -60,6 +60,7 @@ const SignContentManager = ({
 
   const [overrideFound, setOverrideFound]  = React.useState(false)
   const [pendingNoMatch, setPendingNoMatch] = React.useState(false) //if there is a pending sign and the current users badge does not match
+  const [doneCheckingForPendings, setDoneCheckingForPendings] = React.useState(false) 
   const [pendingSign, setPendingSign] = React.useState([])
 
   const findPendingSigns = () => {
@@ -86,7 +87,7 @@ const SignContentManager = ({
 
     setPendingSign(pendingSigns)
 
-    if ((processType === P2 || processType === "POLY" || allLEADTypes(processType)) && pendingSigns.length > 0) {
+    if (pendingSigns.length > 0 && (processType === P2 || processType === "POLY" || allLEADTypes(processType))) {
       console.log(
         "Corrective Signer=" + pendingSigns[0].signature.correctiveSignerId
       );
@@ -106,9 +107,17 @@ const SignContentManager = ({
       //Validate that the current user from SS is the same person by badge as the required corrective signer.
       if (pendingSigns[0].signature.correctiveSignerBadge !== userInfo.badge && !isCPJSuperUser) {
         setPendingNoMatch(true)
-        //check for overrides
+        // if we are on a non structural case and there are pendings, and the badges dont match up, check for overrides
         doesOverrideExist()
       }
+      else{
+        // if we are on a non structural case and there are pendings, but the badges match up correctly, we are done
+        setDoneCheckingForPendings(true)
+      }
+    }
+    else{
+      // if we are on a structural case we are done, no need to check pendings
+      setDoneCheckingForPendings(true)
     }
   }
 
@@ -130,7 +139,8 @@ const SignContentManager = ({
             setOverrideFound(true)
           }
         }
-
+        // we are done after overrides have been checked for
+        setDoneCheckingForPendings(true)
       },
       error => {
         if (error.response.data.message) {
@@ -158,13 +168,13 @@ const SignContentManager = ({
   const content =
    //if the badge signing does not match the corrective signer badge field and there is no override
   //we already check if they are super user in the checkForPendings function, so we do not need to check here
-    (pendingNoMatch && !overrideFound) ? (
+    (doneCheckingForPendings && pendingNoMatch && !overrideFound) ? (
       <ResignSignatureAlert
         pendingSign={pendingSign[0]}
         openCloseSignDrawer={openCloseSignDrawer}
       />
     ) :
-    (processType === "P2") ? (
+    (doneCheckingForPendings && processType === "P2") ? (
         <SignatureContentCPJ
         oqeData={oqeData}
         userInfo={userInfo}
@@ -192,7 +202,7 @@ const SignContentManager = ({
         workOrder={workOrder}
         pendingSign={pendingSign}
       />
-    ) : (processType === "POLY"  || allLEADTypes(processType)) ? (
+    ) : (doneCheckingForPendings && (processType === "POLY"  || allLEADTypes(processType))) ? (
       <SignatureContentPolyLead
         oqeData={oqeData}
         userInfo={userInfo}
@@ -224,7 +234,7 @@ const SignContentManager = ({
         relatedXREFS={relatedXREFS}
       />
     ) : (
-          !oqeLoading
+        doneCheckingForPendings && !oqeLoading
             ? (
               <SignatureContent
                 oqeData={oqeData}

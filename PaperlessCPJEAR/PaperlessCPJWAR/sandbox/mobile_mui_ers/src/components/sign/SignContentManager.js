@@ -3,7 +3,7 @@ import ResignSignatureAlert from "./ResignSignatureAlert";
 import SignatureContent from "./SignatureContent";
 import SignatureContentCPJ from "./SignatureContentCPJ";
 import SignatureContentPolyLead from "./SignatureContentPolyLead";
-import { P2, MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
+import { LEAD, LEADC4, LEADF1, LEADF4, LEADL3, LEADL6, LEADP1, MECHANICAL, NAVS, P1, P2, P3, POLY, LEADB4 } from "../../Constants";
 import { allLEADTypes } from '../helpers/processTypeCheck';
 import axios from "axios";
 import {
@@ -58,9 +58,9 @@ const SignContentManager = ({
 
   console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
 
-  const [overrideFound, setOverrideFound]  = React.useState(false)
+  const [overrideFound, setOverrideFound] = React.useState(false)
   const [pendingNoMatch, setPendingNoMatch] = React.useState(false) //if there is a pending sign and the current users badge does not match
-  const [doneCheckingForPendings, setDoneCheckingForPendings] = React.useState(false) 
+  const [doneCheckingForPendings, setDoneCheckingForPendings] = React.useState(false)
   const [pendingSign, setPendingSign] = React.useState([])
 
   const findPendingSigns = () => {
@@ -72,7 +72,7 @@ const SignContentManager = ({
         signature.signature.routingType === currentRouting &&
         signature.signature.pending === "P"
     );
-    
+
     //If there is a pending there should only be one at most for each routing.  Flag error notify if more than one Pending is returned?
     //notify(ERROR multiple Pendings for this routing)
 
@@ -110,12 +110,12 @@ const SignContentManager = ({
         // if we are on a non structural case and there are pendings, and the badges dont match up, check for overrides
         doesOverrideExist()
       }
-      else{
+      else {
         // if we are on a non structural case and there are pendings, but the badges match up correctly, we are done
         setDoneCheckingForPendings(true)
       }
     }
-    else{
+    else {
       // if we are on a structural case we are done, no need to check pendings
       setDoneCheckingForPendings(true)
     }
@@ -131,10 +131,10 @@ const SignContentManager = ({
 
         const overrides = res;
         let i
-        for(i of overrides){
+        for (i of overrides) {
           console.log("Override")
           console.log(i)
-          if(i.active === "Y" && i.id.badge === userInfo.badge  && i.id.routingType === currentRouting && i.id.validationType === "EDITORIAL"){
+          if (i.active === "Y" && i.id.badge === userInfo.badge && i.id.routingType === currentRouting && i.id.validationType === "EDITORIAL") {
             console.log("OVERRIDE FOUND!")
             setOverrideFound(true)
           }
@@ -142,14 +142,14 @@ const SignContentManager = ({
         // we are done after overrides have been checked for
         setDoneCheckingForPendings(true)
       },
-      error => {
-        if (error.response.data.message) {
-          notify(error.response.data.message, ERROR);
-        }
-        else {
-          notify(error.toString(), ERROR);
-        }
-      });
+        error => {
+          if (error.response.data.message) {
+            notify(error.response.data.message, ERROR);
+          }
+          else {
+            notify(error.toString(), ERROR);
+          }
+        });
   };
 
   const checkForCorrectionFactor = () => {
@@ -165,17 +165,21 @@ const SignContentManager = ({
     return "F";
   }
 
-  const content =
-   //if the badge signing does not match the corrective signer badge field and there is no override
+  //if the badge signing does not match the corrective signer badge field and there is no override
   //we already check if they are super user in the checkForPendings function, so we do not need to check here
-    (doneCheckingForPendings && pendingNoMatch && !overrideFound) ? (
-      <ResignSignatureAlert
-        pendingSign={pendingSign[0]}
-        openCloseSignDrawer={openCloseSignDrawer}
-      />
-    ) :
-    (doneCheckingForPendings && processType === "P2") ? (
-        <SignatureContentCPJ
+  if (doneCheckingForPendings && pendingNoMatch && !overrideFound) {
+    return
+    <ResignSignatureAlert
+      pendingSign={pendingSign[0]}
+      openCloseSignDrawer={openCloseSignDrawer}
+    />
+  }
+
+
+  switch (processType) {
+    case P1:
+    case P2:
+      return <SignatureContentCPJ
         oqeData={oqeData}
         userInfo={userInfo}
         ebGatherAllData={ebGatherAllData}
@@ -202,8 +206,16 @@ const SignContentManager = ({
         workOrder={workOrder}
         pendingSign={pendingSign}
       />
-    ) : (doneCheckingForPendings && (processType === "POLY"  || allLEADTypes(processType))) ? (
-      <SignatureContentPolyLead
+    case POLY:
+    case LEAD:
+    case LEADF1:
+    case LEADP1:
+    case LEADL3:
+    case LEADC4:
+    case LEADF4:
+    case LEADB4:
+    case LEADL6:
+      return <SignatureContentPolyLead
         oqeData={oqeData}
         userInfo={userInfo}
         ebGatherAllData={ebGatherAllData}
@@ -233,31 +245,34 @@ const SignContentManager = ({
         bayDesignReqs={bayDesignReqs}
         relatedXREFS={relatedXREFS}
       />
-    ) : (
-        doneCheckingForPendings && !oqeLoading
-            ? (
-              <SignatureContent
-                oqeData={oqeData}
-                xref={xref}
-                handleSubmit={handleSubmit}
-                nextJob={nextJob}
-                openCloseSignDrawer={openCloseSignDrawer}
-                correctionFactor={checkForCorrectionFactor()}
-                userInfo={userInfo}
-              />
-            ) : (
-              <Container>
-                <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-                  <CircularProgress style={{ color: "#3498db" }} />
-                </Box>
-                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-                  Loading....
-                </Box>
-              </Container>
-            )
-        );
 
-  return <>{content}</>;
+    default:
+      return (
+        !oqeLoading
+          ? (
+            <SignatureContent
+              oqeData={oqeData}
+              xref={xref}
+              handleSubmit={handleSubmit}
+              nextJob={nextJob}
+              openCloseSignDrawer={openCloseSignDrawer}
+              correctionFactor={checkForCorrectionFactor()}
+              userInfo={userInfo}
+            />
+          ) : (
+            <Container>
+              <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+                <CircularProgress style={{ color: "#3498db" }} />
+              </Box>
+              <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                Loading....
+        </Box>
+            </Container>
+          )
+      );
+      break;
+    // <>{getSignDrawer(processType)}</>;
+  };
 };
 
 

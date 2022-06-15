@@ -275,7 +275,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
               </Box>
               </Container>
             )}{" "}
-          {drawerState ? (
+          {drawerState && (
             <SignatureDrawer
               content={
                 <SignContentManager
@@ -314,7 +314,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
               }
               openCloseSignDrawer={openCloseSignDrawer}
             />
-          ) : null}
+          )}
         </Toolbar>
 
         {

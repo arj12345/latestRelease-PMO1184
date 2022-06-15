@@ -267,7 +267,7 @@ const SignContentManager = ({
 
   return (
     <>
-      {!(doneCheckingForPendings && pendingNoMatch && !overrideFound) && getSignDrawer(processType)}
+      {(doneCheckingForPendings && !pendingNoMatch && !overrideFound) && getSignDrawer(processType)}
 
       {
         //if the badge signing does not match the corrective signer badge field and there is no override

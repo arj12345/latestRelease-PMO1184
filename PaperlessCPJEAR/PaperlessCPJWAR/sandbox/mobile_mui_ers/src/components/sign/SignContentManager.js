@@ -267,16 +267,16 @@ const SignContentManager = ({
 
   return (
     <>
-      {(doneCheckingForPendings && !pendingNoMatch && !overrideFound) && getSignDrawer(processType)}
-
       {
         //if the badge signing does not match the corrective signer badge field and there is no override
         //we already check if they are super user in the checkForPendings function, so we do not need to check here
-        (doneCheckingForPendings && pendingNoMatch && !overrideFound) &&
-        <ResignSignatureAlert
-          pendingSign={pendingSign[0]}
-          openCloseSignDrawer={openCloseSignDrawer}
-        />
+        (doneCheckingForPendings && pendingNoMatch && !overrideFound) ?
+          <ResignSignatureAlert
+            pendingSign={pendingSign[0]}
+            openCloseSignDrawer={openCloseSignDrawer}
+          />
+          :
+          (doneCheckingForPendings && getSignDrawer(processType))
       }
     </>)
 };

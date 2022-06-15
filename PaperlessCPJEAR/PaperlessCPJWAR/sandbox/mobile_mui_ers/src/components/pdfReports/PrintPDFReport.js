@@ -6,7 +6,7 @@ import React from "react";
 import notify, { ERROR } from "../../components/alerts/notifier";
 import CPJJoint from "../customShared/CPJJoint";
 import ConfirmOpenPDF from "./ConfirmOpenPDF";
-import { JFP2, P2, POLY, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS, EBDT_BASE, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4 } from '../../Constants';
+import { JFP2, P1, P2, POLY, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS, EBDT_BASE, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4 } from '../../Constants';
 import axios from "axios";
 
 const useStyles = makeStyles(theme => ({
@@ -125,6 +125,7 @@ const getDataForReport = async (xref, sequence, processType, allSequences, allSe
   await joint.getAllERSInformation(allSequences, allSeqERSInfo, setAllSeqERSInfo)
 
   switch (processType) {
+    case P1:
     case P2:
       await joint.getAllWeldProcedures(allSequences, allSeqWeldProcs, setAllSeqWeldProcs)
 
@@ -235,7 +236,7 @@ export default function PrintPDFReport({ allJSONData }) {
 
   if (
     (allJSONData.nextJob ? allJSONData.nextJob.trim() : allJSONData.nextJob) === JFP2
-  ) {
+    ) {
     return null; // If current CPJ routing is initial or final completed then don't allow user to see Sign FAB.  If
   }
 

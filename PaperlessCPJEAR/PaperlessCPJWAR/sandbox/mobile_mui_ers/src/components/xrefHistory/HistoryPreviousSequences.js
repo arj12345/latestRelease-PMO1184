@@ -17,7 +17,7 @@ import notify, { ERROR } from "../../components/alerts/notifier";
 import SequenceViewerManager from "./SequenceViewerManager";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Switch from "@material-ui/core/Switch";
-import { JFP2, P2, POLY } from "../../Constants";
+import { JFP1, JFP2, P1, P2, POLY } from "../../Constants";
 import {allLEADTypes} from "../../components/helpers/processTypeCheck";
 import XREFSeqViewerServices from "./XREFSeqViewerServices";
 
@@ -79,6 +79,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
     allLEADTypes(processType) && xrefServices.getBayDesignDataBySeq_SV_DXCS(defaultSequence, setBayDesignDataBySeq, "LEAD");
     processType === POLY && xrefServices.getStopLightStatusBySequence(defaultSequence, setStopLightStatus);
     processType === POLY && xrefServices.getThicknessSummaryBySequence(defaultSequence, setThicknessSummaryDataBySeq);
+    processType === P1 && xrefServices.getWeldProceduresBySeq_SV_DXCS(defaultSequence, setWeldProcedures);
     processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(defaultSequence, setWeldProcedures);
   };
 
@@ -102,6 +103,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       allLEADTypes(processType) && xrefServices.getBayDesignDataBySeq_SV_DXCS(defaultSequence, setBayDesignDataBySeq, "LEAD");
       processType === POLY && xrefServices.getStopLightStatusBySequence(newSequenceDisplay, setStopLightStatus);
       processType === POLY && xrefServices.getThicknessSummaryBySequence(newSequenceDisplay, setThicknessSummaryDataBySeq);
+      processType === P1 && xrefServices.getWeldProceduresBySeq_SV_DXCS(newSequenceDisplay, setWeldProcedures);
       processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(newSequenceDisplay, setWeldProcedures);
     }
   };
@@ -122,6 +124,7 @@ export default function HistoryPreviousSequences({ allJSONData }) {
       allLEADTypes(processType) && xrefServices.getBayDesignDataBySeq_SV_DXCS(defaultSequence, setBayDesignDataBySeq, "LEAD");
       processType === POLY && xrefServices.getStopLightStatusBySequence(newSequenceDisplay, setStopLightStatus);
       processType === POLY && xrefServices.getThicknessSummaryBySequence(newSequenceDisplay, setThicknessSummaryDataBySeq);
+      processType === P1 && xrefServices.getWeldProceduresBySeq_SV_DXCS(newSequenceDisplay, setWeldProcedures);
       processType === P2 && xrefServices.getWeldProceduresBySeq_SV_DXCS(newSequenceDisplay, setWeldProcedures);
     }
   };

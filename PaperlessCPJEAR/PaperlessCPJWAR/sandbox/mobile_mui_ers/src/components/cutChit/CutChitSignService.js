@@ -5,6 +5,7 @@ import {
   EBDT_BASE,
   INITIAL_CPJ_ROUTING,
   MOBILE_ERS_BASE,
+  P1,
   P2,
   POLY,
   POLY_PRE,
@@ -436,6 +437,7 @@ export default class CutChitSignService {
     let notIssuedRouting = "";
 
     switch (this.processType) {
+      case P1:
       case P2:
         notIssuedRouting = P2_REFIT;
         break;

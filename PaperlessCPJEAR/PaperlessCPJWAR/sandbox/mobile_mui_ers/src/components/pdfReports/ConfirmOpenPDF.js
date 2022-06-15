@@ -9,7 +9,7 @@ import GenerateP2PDF from "./GenerateP2PDF";
 import GeneratePolyPDF from "./GeneratePolyPDF"
 import GenerateLeadPDF from "./GenerateLeadPDF"
 import axios from "axios";
-import { P2, POLY, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4, MOBILE_ERS_BASE, CREDS_LOCAL } from '../../Constants';
+import { P1, P2, POLY, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4, MOBILE_ERS_BASE, CREDS_LOCAL } from '../../Constants';
 
 
 export default function ConfirmOpenPDF(
@@ -43,6 +43,7 @@ export default function ConfirmOpenPDF(
             const oqeProcessTypeData = response.data.data
             if (allJSONData) {
                 switch (allJSONData.processType) {
+                    case P1:
                     case P2:
                         GenerateP2PDF(
                             allJSONData.userInfo,

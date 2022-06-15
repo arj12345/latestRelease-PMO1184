@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, P2_FINAL_NDT, CREDS_LOCAL } from "../../../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, INITIAL_CPJ_ROUTING, P2_FINAL_NDT, CREDS_LOCAL } from "../../../../Constants";
 import FinalP2ERSPackage from "./FinalP2ERSPackage";
 import getURLAndPayload from "../../../helpers/GetURLAndPayload"
 

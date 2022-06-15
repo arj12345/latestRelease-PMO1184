@@ -2,7 +2,7 @@ import React from "react";
 import { makeStyles } from "@material-ui/core/styles";
 import Fab from "@material-ui/core/Fab";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
-import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2_FINAL_NDT, JFP2 } from "../../Constants";
+import { INITIAL_CPJ_ROUTING, FINAL_CPJ_ROUTING, P2_FINAL_NDT, JFP1, JFP2 } from "../../Constants";
 import Tooltip from "@material-ui/core/Tooltip";
 
 
@@ -51,6 +51,7 @@ export default function SignFAB({
     cpjStatusTrimmed === "SOLD" ||
     ersStatusTrimmed === "SOLD" ||
     cpjStatusTrimmed === INITIAL_CPJ_ROUTING ||
+    nextJobTrimmed === JFP1 ||
     nextJobTrimmed === JFP2 ||
     nextJobTrimmed === "COMPLM"
   ) {

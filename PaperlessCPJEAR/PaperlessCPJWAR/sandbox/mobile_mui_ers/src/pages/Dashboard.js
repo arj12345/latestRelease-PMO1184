@@ -25,7 +25,7 @@ import PrintPDFReport from "../components/pdfReports/PrintPDFReport";
 import HistoryPreviousSequences from "../components/xrefHistory/HistoryPreviousSequences";
 import WeldProcedures from "../components/weldProcedures/WeldProcedures";
 import SimpleErrorPage from "./SimpleErrorPage";
-import { P2, P2_FINAL_NDT, POLY, JFP2, INITIAL_CPJ_ROUTING, TURN_ON_SIGN_DRAWER_STOPS } from "../Constants";
+import { P2, P2_FINAL_NDT, POLY, INITIAL_CPJ_ROUTING, TURN_ON_SIGN_DRAWER_STOPS } from "../Constants";
 import { INIT_ALLOWED_BAY_STATUS } from "../constants/PolyConstants";
 import { paperlessProcessType, poly, cpjP2, allLEADTypes, polyOrLead } from "../components/helpers/processTypeCheck";
 import notify, { ERROR } from "../components/alerts/notifier";

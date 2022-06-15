@@ -110,7 +110,7 @@ export default class CPJJoint {
     console.log("***** BEGIN Initializing Joint  *******")
     console.log(`Next Job ${this.info.nextJob}`)
 
-    //If the nextJob is JFP2, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
+    //If the nextJob is JFP2 or JFP1, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
     if (this.info.nextJob === JFP2 || this.info.nextJob === JFP1) {
 
       const forceCompatiblePayload = {
@@ -120,11 +120,11 @@ export default class CPJJoint {
         next_job: "FIT"
       };
 
-      const forceJFP2toFITResponse = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload, CREDS_ERS)
+      const forceToFITResponse = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload, CREDS_ERS)
 
       //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
-      if (forceJFP2toFITResponse.data.status.status !== "Success") {
-        throw new Error(forceJFP2toFITResponse.data.description);
+      if (forceToFITResponse.data.status.status !== "Success") {
+        throw new Error(forceToFITResponse.data.description);
       }
     }
 

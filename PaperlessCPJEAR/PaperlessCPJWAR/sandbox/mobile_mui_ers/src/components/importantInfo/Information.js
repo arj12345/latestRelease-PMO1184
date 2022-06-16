@@ -40,7 +40,7 @@ const Information = ({ Info }) => {
                 labelData={Info.secondaryIdExt}
                 hideIfEmpty="true"
               />
-              <CustomLabelDataRow label="NCC/NON" labelData={Info.nqcnon} />
+              <CustomLabelDataRow label="NQC/NON" labelData={Info.nqcnon} />
               <CustomLabelDataRow label="Subsafe" labelData={Info.subSafe} />
               <CustomLabelDataRow label="DSS-SOC" labelData={Info.dsssoc} />
               <CustomLabelDataRow label="Part 1" labelData={Info.part1} />

@@ -1,7 +1,7 @@
 import { Grid } from "@material-ui/core/";
 import { green, red } from "@material-ui/core/colors";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import { makeStyles } from "@material-ui/core/styles";
 import { Close, DoneOutline } from "@material-ui/icons/";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
@@ -66,8 +66,8 @@ const RoutingCard = ({ operation, status, dateCompleted, signatures }) => {
 
   return (
     <>
-      <ExpansionPanel style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary
+      <Accordion style={{ marginTop: "10px" }}>
+        <AccordionSummary
           style={{ minHeight: "80px" }}
           expandIcon={
             <Tooltip title="Hide/Show" placement="bottom">
@@ -121,7 +121,7 @@ const RoutingCard = ({ operation, status, dateCompleted, signatures }) => {
               </Grid>
             ) : null}
           </Grid>
-        </ExpansionPanelSummary>
+        </AccordionSummary>
         {/* {oqeSize > 0 ? (
             <Grid item xs={12}>
               <font className="additionalInfo">Number of OQE's: {oqeSize}</font>
@@ -147,7 +147,7 @@ const RoutingCard = ({ operation, status, dateCompleted, signatures }) => {
             hideIfEmpty="true"
           />
         </Grid>
-      </ExpansionPanel>
+      </Accordion>
 
     </>
   );

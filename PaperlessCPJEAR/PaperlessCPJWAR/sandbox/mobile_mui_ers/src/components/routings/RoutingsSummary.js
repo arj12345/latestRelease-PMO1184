@@ -1,7 +1,7 @@
 import { Typography } from "@material-ui/core";
 import Grid from "@material-ui/core/Grid";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import Tooltip from "@material-ui/core/Tooltip";
 import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
@@ -54,8 +54,8 @@ const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus, bayDes
   return (
     <>
       {/* <Grid item xs={3}> */}
-        <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-          <ExpansionPanelSummary
+        <Accordion defaultExpanded style={{ marginTop: "10px" }}>
+          <AccordionSummary
             expandIcon={
               <Tooltip title="Hide/Show" placement="bottom">
                 <ExpandMoreIcon />
@@ -69,11 +69,11 @@ const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus, bayDes
                 <TrafficIcon style={{ marginLeft: "7px", color: stopLightIconColor }} />
               </Tooltip>
             ) : null}
-          </ExpansionPanelSummary>
+          </AccordionSummary>
           {routingsSummary ? (
             <PrepAndShowRoutingsSummaryTable summaryData={routingsSummary} />
           ) : null}
-        </ExpansionPanel>
+        </Accordion>
       {/* </Grid> */}
     </>
   );

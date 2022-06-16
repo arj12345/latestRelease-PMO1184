@@ -3,8 +3,8 @@ import { Box, CircularProgress, Divider } from "@material-ui/core/";
 import Dialog from "@material-ui/core/Dialog";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import Grid from "@material-ui/core/Grid";
 import { makeStyles } from "@material-ui/core/styles";
 import CommentOutlined from "@material-ui/icons/CommentOutlined";
@@ -254,15 +254,15 @@ const Comments = ({
   return (
     <>
       <Divider />
-      <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={
+      <Accordion defaultExpanded style={{ marginTop: "10px" }}>
+        <AccordionSummary expandIcon={
           <Tooltip title="Hide/Show" placement="bottom">
             <ExpandMoreIcon />
           </Tooltip>
         }>
           <CommentOutlined style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {commentsTitle}</Typography>
-        </ExpansionPanelSummary>
+        </AccordionSummary>
 
         {comments ? (
           <Grid container direction="row">
@@ -341,7 +341,7 @@ const Comments = ({
             <CustomButton text={buttonTitle} onClick={e => addNewComment()} />
             {jointType === "Other" ? (<CustomButton text={readyForBG} onClick={e => openReadyForBGDialog()}/>): null} 
         </Toolbar>
-      </ExpansionPanel>
+      </Accordion>
 
       {openBG === true ? (
       <Dialog

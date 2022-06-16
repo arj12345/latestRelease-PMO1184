@@ -5,8 +5,8 @@ import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogContentText from "@material-ui/core/DialogContentText";
 import DialogTitle from "@material-ui/core/DialogTitle";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import { makeStyles } from "@material-ui/core/styles";
 import ClosedCaption from "@material-ui/icons/ClosedCaption";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
@@ -259,14 +259,14 @@ const CutChitUI = ({
                 Current Routing: {currentRouting ? currentRouting : nextJob}
               </Typography>
 
-              <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
-                <ExpansionPanelSummary expandIcon={
+              <Accordion defaultExpanded style={{ marginTop: "5px" }}>
+                <AccordionSummary expandIcon={
                   <Tooltip title="Hide/Show" placement="bottom">
                     <ExpandMoreIcon />
                   </Tooltip>
                 }>
                   {/* <Typography variant="b1">Minimize Control Area</Typography> */}
-                </ExpansionPanelSummary>
+                </AccordionSummary>
 
                 <Container
                   maxWidth="md"
@@ -350,7 +350,7 @@ const CutChitUI = ({
                     </Grid>
                   </Grid>
                 </Container>
-              </ExpansionPanel>
+              </Accordion>
 
               <DialogActions>
                 <ReviewAndSubmitCutChit

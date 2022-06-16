@@ -1,6 +1,6 @@
 import { Checkbox, Box, Grid, Typography } from "@material-ui/core";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import Tooltip from "@material-ui/core/Tooltip";
 import CallSplitIcon from "@material-ui/icons/CallSplit";
 import AssignmentOutlinedIcon from '@material-ui/icons/AssignmentOutlined';
@@ -55,15 +55,15 @@ const Signatures = ({
   const titleRouting = `Current Routing: ${currentRouting}`
   return (
     <>
-      <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={
+      <Accordion defaultExpanded style={{ marginTop: "10px" }}>
+        <AccordionSummary expandIcon={
           <Tooltip title="Hide/Show" placement="bottom">
             <ExpandMoreIcon />
           </Tooltip>
         }>
           <AssignmentOutlinedIcon style={{ marginRight: "10px" }}/>
           <Typography variant="h6"> {title}</Typography><Typography variant="h6" style={{ fontSize: "1rem", color: "#7F8C8D", textAlign: "center", verticalAlign: 'center' }}>{titleRouting}</Typography>
-        </ExpansionPanelSummary>
+        </AccordionSummary>
         <Tooltip title={checked ? "Show All" : "Hide Kicks"} placement="bottom">
           <Checkbox
             checked={checked}
@@ -74,7 +74,7 @@ const Signatures = ({
         {signaturesShown ? (
           <PrepAndShowSignaturesTable signatures={signaturesShown} setTableCount={setTableCount} />
         ) : null}
-      </ExpansionPanel>
+      </Accordion>
     </>
   );
 };

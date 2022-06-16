@@ -26,7 +26,7 @@ const useStyles = makeStyles((theme) => ({
     color: "white",
     backgroundColor: "#3498db",
     "&:hover": {
-      backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
+      backgroundColor: "#1f74ad" //alpha("#3498db", 0.7)
     }
   },
 }));

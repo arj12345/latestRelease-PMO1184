@@ -1,6 +1,6 @@
 import React from "react";
 import Button from "@material-ui/core/Button";
-import { fade, makeStyles } from "@material-ui/core/styles";
+import { alpha, makeStyles } from "@material-ui/core/styles";
 import DeleteIcon from "@material-ui/icons/Delete";
 import CloudUploadIcon from "@material-ui/icons/CloudUpload";
 import KeyboardVoiceIcon from "@material-ui/icons/KeyboardVoice";
@@ -13,7 +13,7 @@ const useStyles = makeStyles(theme => ({
     margin: theme.spacing(1),
     backgroundColor: "#3498db",
     "&:hover": {
-      backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
+      backgroundColor: "#1f74ad" //alpha("#3498db", 0.7)
     }
   }
 }));

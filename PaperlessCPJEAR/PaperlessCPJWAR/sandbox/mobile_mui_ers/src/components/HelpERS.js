@@ -4,7 +4,7 @@ import ListItemIcon from "@material-ui/core/ListItemIcon";
 import ListItemText from "@material-ui/core/ListItemText";
 import Menu from "@material-ui/core/Menu";
 import MenuItem from "@material-ui/core/MenuItem";
-import { fade, withStyles } from "@material-ui/core/styles";
+import { alpha, withStyles } from "@material-ui/core/styles";
 import Help from "@material-ui/icons/HelpOutline";
 import PictureAsPdf from "@material-ui/icons/PictureAsPdf";
 import React from "react";

@@ -6,7 +6,7 @@ import FormControlLabel from "@material-ui/core/FormControlLabel";
 import IconButton from "@material-ui/core/IconButton";
 import Radio from "@material-ui/core/Radio";
 import RadioGroup from "@material-ui/core/RadioGroup";
-import { createTheme, fade, makeStyles } from "@material-ui/core/styles";
+import { createTheme, alpha, makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import Toolbar from "@material-ui/core/Toolbar";
 import Tooltip from "@material-ui/core/Tooltip";
@@ -104,7 +104,7 @@ const useStyles = makeStyles(theme => ({
     paddingBottom: "10px",
     backgroundColor: "#3498db",
     "&:hover": {
-      backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
+      backgroundColor: "#1f74ad" //alpha("#3498db", 0.7)
     }
   },
   textFields: {
@@ -117,7 +117,7 @@ const useStyles = makeStyles(theme => ({
   icon: {
     backgroundColor: "#103859",
     "&:hover": {
-      backgroundColor: fade("#103859", 0.8)
+      backgroundColor: alpha("#103859", 0.8)
     }
   },
   formControl: {

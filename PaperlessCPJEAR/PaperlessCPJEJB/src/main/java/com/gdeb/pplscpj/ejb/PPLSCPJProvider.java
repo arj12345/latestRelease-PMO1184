@@ -23,6 +23,7 @@ import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckForSuperUserTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
+import com.gdeb.pplscpj.backend.transaction.DeleteAttachmentTransaction;
 import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
 import com.gdeb.pplscpj.backend.transaction.DisableOverrideTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
@@ -32,6 +33,7 @@ import com.gdeb.pplscpj.backend.transaction.GetAllKafkaCodsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetAllStopLightStatus;
 import com.gdeb.pplscpj.backend.transaction.GetAllSummaryThicknessTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetAttachmentsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCurrentLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
@@ -60,6 +62,7 @@ import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeCPJ;
 import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction;
+import com.gdeb.pplscpj.backend.transaction.InsertAttachmentTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransactionMethod2;
@@ -504,6 +507,27 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		return executeTransaction(transaction);
 	}
 	
+	@Override
+	public Response insertAttachment(byte[] body) {
+		InsertAttachmentTransaction transaction = new InsertAttachmentTransaction(em, sc, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response deleteAttachment(byte[] body) {
+		DeleteAttachmentTransaction transaction = new DeleteAttachmentTransaction(em, sc, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getAttachments(String xref, String sequence, String processType) {
+
+		GetAttachmentsTransaction transaction = new GetAttachmentsTransaction(em,sc,xref, sequence, processType);
+
+		return executeTransaction(transaction);
+	}
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());

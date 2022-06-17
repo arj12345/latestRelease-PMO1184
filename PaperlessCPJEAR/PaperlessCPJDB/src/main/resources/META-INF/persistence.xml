@@ -26,6 +26,9 @@
 	   	<class>com.gdeb.pplscpj.db.model.SignatureOQESPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.Override</class>
 	   	<class>com.gdeb.pplscpj.db.model.OverridePK</class>
+	   	<class>com.gdeb.pplscpj.db.model.Attachment</class>
+	   	<class>com.gdeb.pplscpj.db.model.AttachmentPK</class>
+	   	
 
 		
 		<exclude-unlisted-classes>false</exclude-unlisted-classes>

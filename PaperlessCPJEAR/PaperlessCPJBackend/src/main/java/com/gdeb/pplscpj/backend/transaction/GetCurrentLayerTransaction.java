@@ -43,7 +43,7 @@ public class GetCurrentLayerTransaction extends Transaction {
 		
 		String layer = "";
 				
-		if(processType.equals("P2")) {
+		if(processType.equals("P2") || processType.equals("P1")) {
 			layer = calculateWeldLayerP2();
 		}
 		else if(processType.equals("POLY")) {

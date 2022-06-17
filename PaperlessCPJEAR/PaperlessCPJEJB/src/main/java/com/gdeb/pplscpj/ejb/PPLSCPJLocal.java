@@ -109,4 +109,10 @@ public interface PPLSCPJLocal {
 	Response disableOverride(byte[] body);
 	
 	Response getOverrides(String xref, String sequence, String processType);
+	
+	Response insertAttachment(byte[] body);
+	
+	Response deleteAttachment(byte[] body);
+	
+	Response getAttachments(String xref, String sequence, String processType);
 }

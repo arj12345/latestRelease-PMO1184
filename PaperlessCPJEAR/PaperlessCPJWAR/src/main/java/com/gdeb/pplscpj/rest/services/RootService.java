@@ -71,6 +71,9 @@ public class RootService {
 	public static final String INSERT_OVERRIDE = "/insertOverride";
 	public static final String DISABLE_OVERRIDE = "/disableOverride";
 	public static final String GET_OVERRIDES = "/getOverrides/{xref}/{sequence}/{processType}";
+	public static final String INSERT_ATTACHMENT = "/insertAttachment";
+	public static final String DELETE_ATTACHMENT = "/deleteAttachment";
+	public static final String GET_ATTACHMENTS = "/getAttachments/{xref}/{sequence}/{processType}";
 
 
 
@@ -463,6 +466,30 @@ public class RootService {
 	public Response getOverrides(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
 		
 		return resource.getOverrides(xref, sequence, processType);
+	}
+	
+	@POST
+	@Path(INSERT_ATTACHMENT)
+	@Produces("application/json")
+	public Response insertAttachment(byte[] body){
+		
+		return resource.insertAttachment(body);
+	}
+	
+	@POST
+	@Path(DELETE_ATTACHMENT)
+	@Produces("application/json")
+	public Response deleteAttachment(byte[] body){
+		
+		return resource.deleteAttachment(body);
+	}
+	
+	@GET
+	@Path(GET_ATTACHMENTS)
+	@Produces("application/json")
+	public Response getAttachments(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
+		
+		return resource.getAttachments(xref, sequence, processType);
 	}
 }
 

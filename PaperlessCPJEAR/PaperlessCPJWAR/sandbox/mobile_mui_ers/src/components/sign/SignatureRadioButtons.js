@@ -70,7 +70,7 @@ export default function SignatureRadioButtons({
   }
 
   //Special case where the condition for transition to GRADE A and BUDDY CHECK should not be changed for a Pending Corrective Signature.
-  const disableSpecialConditions = (previousOQEValue && checkForSpecialConditions()) ? "disabled" : null;
+  const disableSpecialConditions = (previousOQEValue && checkForSpecialConditions()) ? true : null;
 
   const handleChange = event => {
 

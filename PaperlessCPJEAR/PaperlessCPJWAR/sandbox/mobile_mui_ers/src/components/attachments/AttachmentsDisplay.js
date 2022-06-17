@@ -67,7 +67,7 @@ const AttachmentsDisplay = ({ attachments }) => {
       // const headerTitle = `${count}. ${name}`
 
       images.push(
-        <Grid item>
+        <Grid item key={index}>
           <Grid container direction="row">
             <Typography variant="h6" style={{ fontStyle: "bold", font: "serif", color: "#5F5F5F" }}>
               <Tooltip title={fileToolTip} >

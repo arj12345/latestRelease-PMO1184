@@ -11,11 +11,9 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import AttachmentIcon from '@material-ui/icons/Attachment';
 // import AttachmentIcon from '@mui/icons-material/Attachment';
 import PropTypes from 'prop-types';
-import React from "react";
+import React, { useState } from "react";
 import AttachmentsTabView from "../attachments/AttachmentsTabView";
-
-
-
+import AttachmentServices from "../attachments/AttachmentServices";
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -67,7 +65,24 @@ const AttachmentsMain = ({
   stopLightStatus
 }) => {
 
-  const [tabIndex, setTabIndex] = React.useState(0);   //INitial Information default to first tab
+  const [tabIndex, setTabIndex] = useState(0);   //INitial Information default to first tab
+  const [attachments, setAttachments] = useState([]);
+
+  const title = `Attachments (${attachments.length})`
+
+  React.useEffect(() => {
+
+    const attachments = new AttachmentServices(xref);
+
+    attachments.getAttachments().then((response) => {
+
+      response && setAttachments(response);
+
+    }).catch(error => {
+      notify("Failed getting Attachments " + error.toString(), ERROR);
+    })
+  }, []);
+
 
   const handleChange = (event, tabIndex) => {
     setTabIndex(tabIndex);
@@ -104,7 +119,7 @@ const AttachmentsMain = ({
                   scrollButtons="auto"
                   aria-label="scrollable auto tabs example"
                 >
-                  <Tab style={{ fontSize: "16px" }} label="Attachments" {...a11yProps(0)} />
+                  <Tab style={{ fontSize: "16px" }} label={title}  {...a11yProps(0)} />
                 </Tabs>
 
               }
@@ -115,7 +130,7 @@ const AttachmentsMain = ({
           <Box p={1.5}>
 
             <TabPanel value={tabIndex} index={0}>
-              <AttachmentsTabView xref={"TBD"} tab={0} />
+              <AttachmentsTabView xref={"TBD"} tab={0} attachments={attachments}/>
             </TabPanel>
           </Box>
         </Accordion>

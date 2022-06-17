@@ -7,9 +7,9 @@ import AttachmentsDisplay from "../attachments/AttachmentsDisplay";
 import AttachmentServices from "../attachments/AttachmentServices";
 import CustomButton from "../customShared/CustomButton";
 
-const AttachmentsTabView = ({ xref, tab }) => {
+const AttachmentsTabView = ({ xref, tab, attachments }) => {
 
-  const [attachments, setAttachments] = useState([]);
+  // const [attachments, setAttachments] = useState([]);
 
   const handleAddAttachment = () => {
     notify("Chosen File has been uploaded")
@@ -22,7 +22,7 @@ const AttachmentsTabView = ({ xref, tab }) => {
 
         <>
           <Grid container direction="column">
-            {attachments.length > 0 && <AttachmentsDisplay attachments={attachments} />}
+            {attachments&&attachments.length > 0 && <AttachmentsDisplay attachments={attachments} />}
 
             <Divider style={{ background: "black", height: 7, marginTop: "2rem", marginBottom: "2rem" }} />
 
@@ -37,18 +37,18 @@ const AttachmentsTabView = ({ xref, tab }) => {
       )
   }
 
-  React.useEffect(() => {
+  // React.useEffect(() => {
 
-    const attachments = new AttachmentServices(xref);
+  //   const attachments = new AttachmentServices(xref);
 
-    attachments.getAttachments().then((response) => {
+  //   attachments.getAttachments().then((response) => {
 
-      response && setAttachments(response);
+  //     response && setAttachments(response);
 
-    }).catch(error => {
-      notify("Failed getting Attachments " + error.toString(), ERROR);
-    })
-  }, []);
+  //   }).catch(error => {
+  //     notify("Failed getting Attachments " + error.toString(), ERROR);
+  //   })
+  // }, []);
 
   return (
     <>

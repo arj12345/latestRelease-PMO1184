@@ -33,6 +33,7 @@ import ThicknessSummary from "../components/thicknessSummary/ThicknessSummary";
 import RelatedXREFs from "../components/sign/finalSignOffERS/POLY/RelatedXREFs";
 import InformationMainTabs from "../components/importantInfo/InformationMainTabs";
 import PMIViewsMain from "../components/pmi/PMIViewsMain";
+import AttachmentsMain from "../components/attachments/AttachmentsMain";
 
 export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQE }) {
 
@@ -224,6 +225,16 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   stopLightStatus={propsData.stopLightStatus}
                 />
               </div>
+              <>
+                <AttachmentsMain
+                  xref={propsData.xref}
+                  processType={propsData.processType}
+                  Info={propsData.Info}
+                  InfoExtra={propsData.extraDetails}
+                  bayDesignReqs={propsData.bayDesignReqs}
+                  stopLightStatus={propsData.stopLightStatus}
+                />
+              </>
               <>
                 <PMIViewsMain
                   xref={propsData.xref}

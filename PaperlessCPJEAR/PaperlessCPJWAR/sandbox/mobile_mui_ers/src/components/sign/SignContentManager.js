@@ -83,11 +83,11 @@ const SignContentManager = ({
   const checkForPendings = () => {
     //List of all signatures for this xref/seq.  If we find a Pending "P" sign for this routing then we know this is a administrative update
     // Editoral, Rework or Cut Chit scenario.
-    const pendingSigns = cpjSignatures && (processType === P2 || processType === "POLY" || allLEADTypes(processType)) ? findPendingSigns() : 0;
+    const pendingSigns = cpjSignatures && (processType === P2 || processType === P1 || processType === "POLY" || allLEADTypes(processType)) ? findPendingSigns() : 0;
 
     setPendingSign(pendingSigns)
 
-    if (pendingSigns.length > 0 && (processType === P2 || processType === "POLY" || allLEADTypes(processType))) {
+    if (pendingSigns.length > 0 && (processType === P2 || processType === P1 || processType === "POLY" || allLEADTypes(processType))) {
       console.log(
         "Corrective Signer=" + pendingSigns[0].signature.correctiveSignerId
       );

@@ -34,7 +34,7 @@ import scrollToComponent from 'react-scroll-to-component';
 import { Link } from "react-router-dom";
 import HelpERS from "./HelpERS";
 import Tooltip from "@material-ui/core/Tooltip";
-import { P2, POLY } from "../Constants"
+import { P2, POLY, P1 } from "../Constants"
 import { allLEADTypes } from "../components/helpers/processTypeCheck"
 
 
@@ -196,7 +196,7 @@ export default function SideNav(props) {
 
   const isOpenLabels = () => {
     if (open) {
-      if (processType === P2) {
+      if (processType === P2 || processType === P1) {
         if (currentRouting === "WELD INT OR FINAL") {
           return (
             <div>
@@ -247,7 +247,7 @@ export default function SideNav(props) {
       }
     }
     else {
-      if (processType === P2) {
+      if (processType === P2 || processType === P1) {
         if (currentRouting === "WELD INT OR FINAL") {
           return (
             <div>
@@ -340,7 +340,7 @@ export default function SideNav(props) {
   }
 
   const listButtonsClosed = (index) => {
-    if (processType === P2 || processType === "Other") {
+    if (processType === P2 || processType === P1 || processType === "Other") {
       if (index === 0) {
         return (
           <Tooltip title="Info" placement="right">
@@ -438,7 +438,7 @@ export default function SideNav(props) {
   }
 
   const listButtonsOpen = (text, index) => {
-    if (processType === P2 || processType === "Other") {
+    if (processType === P2 || processType === P1 || processType === "Other") {
       if (index === 0) {
         return (
           <ListItem button key={text} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
@@ -560,7 +560,7 @@ export default function SideNav(props) {
         );
       }
       else {
-        if (processType === P2 || processType === "Other") {
+        if (processType === P2 || processType === P1 || processType === "Other") {
           return (
             <List>
               {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
@@ -609,7 +609,7 @@ export default function SideNav(props) {
         );
       }
       else {
-        if (processType === P2 || processType === "Other") {
+        if (processType === P2 || processType === P1 || processType === "Other") {
           return (
             <List>
               {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (

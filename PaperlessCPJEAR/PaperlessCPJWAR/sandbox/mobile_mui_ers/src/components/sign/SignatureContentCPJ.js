@@ -237,7 +237,7 @@ export default function SignatureContentCPJ({
       })
       : null;
 
-      console.log("ALL PENDING PREVS " + allPendingPrevs);
+      // console.log("ALL PENDING PREVS " + allPendingPrevs);
     }
 
     return allPendingPrevsJSONFormatted;
@@ -326,11 +326,12 @@ export default function SignatureContentCPJ({
     axios
       .get(wsURL, CREDS_LOCAL)
       .then(response => {
-        console.log(response.data.data);
+        response.data.data&&console.table(response.data.data);
+
         setCPJRequiredOQEs(response.data.data);
       })
       .catch(function (error) {
-        console.log(error);
+        console.error(error);
       });
   };
 

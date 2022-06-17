@@ -35,7 +35,6 @@ import InformationMainTabs from "../components/importantInfo/InformationMainTabs
 import PMIViewsMain from "../components/pmi/PMIViewsMain";
 
 export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQE }) {
-  // console.log(propsData);
 
   const infoRef = useRef();
   const routingsRef = useRef();
@@ -47,7 +46,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   const history = useHistory();
 
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
-  const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
+  // const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
 
 
   if (!xref && !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails && propsData.bayDesignReqs) {
@@ -73,8 +72,8 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
         if (badge !== null) {
           waq.isqualifiedoutput && waq.isqualifiedoutput.isqualifiedlist && waq.isqualifiedoutput.isqualifiedlist.map(isQual => {
 
-            console.log("PQS Qual ID: " + isQual.qualid)
-            console.log("PQS isQualified: " + isQual.isqualified)
+            // console.log("PQS Qual ID: " + isQual.qualid)
+            // console.log("PQS isQualified: " + isQual.isqualified)
 
             //If either of the 2 checks VTP and SSP311 pass for this user then allow authorization.
             if (isQual.isqualified) {
@@ -91,6 +90,14 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
+    
+   console.group(`Sign Details`);
+  //  console.log(console);
+   console.clear();
+   console.log(`%cProcess Type is ${propsData.processType}`, 'color: #fff; background: #1e90ff; padding: 4px')
+   console.table(propsData)
+   console.groupEnd()
+
 
     let listOfUnSats = [];  //Default is empty,  This will only get populated if processType is POLY and related XREFS are lower level and "U" or unsat.  
     // If this is a POLY xref then check to see if any related xrefs are still not SOLD.  Prevent sign if listOfUnSats is not empty.
@@ -167,6 +174,9 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             info={propsData.Info}
           />
           {!propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails && propsData.bayDesignReqs ? (
+
+            // console.table(propsData),
+
             //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
             <Container
               display="flex"
@@ -336,6 +346,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
         {
           !propsData.xrefLoading &&
+          !propsData.pplsLoading &&
           propsData.extraDetails &&
           propsData.bayDesignReqs &&
           (paperlessProcessType(propsData.processType)) &&
@@ -364,6 +375,8 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             bayDesignReqs={propsData.bayDesignReqs}
           />
         }
+        
+        {/* {propsData.Info && !propsData.pplsLoading && propsData.extraDetails && propsData.bayDesignReqs  && (console.clear(), console.log(`%cProcess Type is ${propsData.processType}`, 'color: #fff; background: #1e90ff; padding: 4px'), console.table(propsData))} */}
 
         <ERSAlerts />
       </div>

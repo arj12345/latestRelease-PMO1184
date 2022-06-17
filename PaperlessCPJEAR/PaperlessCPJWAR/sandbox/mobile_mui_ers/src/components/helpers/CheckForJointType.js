@@ -231,7 +231,7 @@ export default function getProcessType(Info, jointNum) {
         IC1 && leadProcessType(IC1) && (jointType = getLeadType(Info.secondaryId));
     }
 
-    console.log(`%cProcess Type is ${jointType}`, 'color: #fff; background: #1e90ff; padding: 4px');
+    // console.log(`%cProcess Type is ${jointType}`, 'color: #fff; background: #1e90ff; padding: 4px');
     // alert(`Process Type is ${jointType}`);
 
     return jointType

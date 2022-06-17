@@ -51,10 +51,11 @@ const PMITabView = ({ xref, tab }) => {
     pmiServ.getViews().then((response) => {
 
       const pmisArray = response && response[0].pmis
+      // const pmisArray = response && response[0]
 
       pmisArray && setPMIS(pmisArray);
 
-      console.log(pmisArray)
+      // console.log(pmisArray)
       // notify(`Got ${pmisArray.length} PMI Views!!`, SUCCESS);
     }).catch(error => {
       notify("Failed getting PMI Views " + error.toString(), ERROR);

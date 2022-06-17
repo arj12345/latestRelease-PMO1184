@@ -59,26 +59,34 @@ class App extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
+      isCPJSuperUser: false,
+      firstName: null,
+      lastName: null,
+      jobTitle: null,
+      
       xref: null,
+      sequence: null,
+      hull: null,
+      drawing: null,
+      rev: null,
+      jointNum: null,
+      nextJob: null,
+      
       Info: null,
+      extraDetails: null,
       routings: null,
       comments: [],
       weldProcedures: [],
       mechJoint: null,
       oqeData: null,
-      extraDetails: null,
       dxcNextJob: null,
       dxcCPJStatus: null,
-
+      
       userInfo: null,
-      firstName: null,
-      lastName: null,
-      jobTitle: null,
-
+      
       xrefLoading: false,
       oqeLoading: false,
       pplsLoading: false,
-      xrefLoaded: false,
       errorOnXREFSearch: false,
       responseCode: "Unknown",
       processType: null,
@@ -91,7 +99,6 @@ class App extends React.Component {
       currentLayer: null,
 
       isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A" and "PN-1B"
-      isCPJSuperUser: false,
       overallCPJSequenceData: null,
       cpjSequences: null,
       //DXC Services
@@ -104,12 +111,15 @@ class App extends React.Component {
 
     this.handleChange = this.handleChange.bind(this);
     this.handleSubmit = this.handleSubmit.bind(this);
-    this.setLoadingState = this.setLoadingState.bind(this);
+    // this.setLoadingState = this.setLoadingState.bind(this);
   }
 
   componentDidMount() {
     // const subdomain = window.location.hostname.split('.')[0]
     // console.log("SubDomains: " + subdomain)
+
+    console.log("Server Domain: " + SERVERDOMAIN)
+
     this.getUserInformation();
 
     //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
@@ -129,7 +139,7 @@ class App extends React.Component {
         this.setState({ cpjSignatures: res });
       })
       .catch(function (error) {
-        console.log(error);
+        console.error(error);
       });
   };
 
@@ -143,7 +153,7 @@ class App extends React.Component {
         this.setState({ stopLightStatus: res });
       })
       .catch(function (error) {
-        console.log(error);
+        console.error(error);
       });
   };
 
@@ -157,7 +167,7 @@ class App extends React.Component {
         this.setState({ thicknessSummaryData: res });
       })
       .catch(function (error) {
-        console.log(error);
+        console.error(error);
       });
   };
 
@@ -172,7 +182,7 @@ class App extends React.Component {
         this.setState({ leadThickness: res });
       })
       .catch(function (error) {
-        console.log(error);
+        console.error(error);
       });
   };
 
@@ -190,16 +200,13 @@ class App extends React.Component {
     axios
       .get(wsURL, CREDS_LOCAL)
       .then(response => {
-        //overallCPJSequenceData
         this.setState({ overallCPJSequenceData: response.data.data })
         this.createCPJSequenceArray(response.data.data)
-        //this.setState({ cpjSequences: response.data.data });
-        console.log(`cpjSequences Details`)
-        console.log(response)
+        response.data&&console.table(response.data.data)
       })
       .catch(function (error) {
         // notify(error.toString(), ERROR);
-        console.log(error);
+        console.error(error);
       });
   }
 
@@ -211,13 +218,10 @@ class App extends React.Component {
       .get(wsURL, CREDS_LOCAL)
       .then(response => {
         this.setState({ isCPJSuperUser: response.data.data === "Y" ? true : false });
-        console.log(`CPJ SuperUser? ${response.data.data}`)
-        console.log(`checkForSuperUser Details`)
-        console.log(response)
       })
       .catch(function (error) {
         // notify(error.toString(), ERROR);
-        console.log(error);
+        console.error(error);
       });
   };
 
@@ -267,7 +271,6 @@ class App extends React.Component {
         if (this.state.currentRouting === P2_WELDINT_OR_FINAL || this.state.currentRouting === "PLY LAYER" || this.state.currentRouting === "PLY CHECK") {
           this.getCurrentLayer();
         } else {
-          // console.log(`Clear(null) Current Weld Layer for routing ${this.state.currentRouting}`);
           this.setState({ currentLayer: null });
         }
 
@@ -275,7 +278,7 @@ class App extends React.Component {
       })
       .catch(function (error) {
         notify(error.toString(), ERROR);
-        console.log(error);
+        console.error(error);
         this.setState({ pplsLoading: false });
       });
   };
@@ -290,13 +293,11 @@ class App extends React.Component {
         console.log(`Current Layer ${this.state.currentLayer}`);
       })
       .catch(function (error) {
-        console.log(error);
+        console.error(error);
       });
   };
 
   getUserInformation = () => {
-
-    console.log("Server Domain: " + SERVERDOMAIN)
 
     const userInformation = EBDT_BASE + "/rest_ejb/was.1/user/personInfo";
 
@@ -304,14 +305,14 @@ class App extends React.Component {
       axios
         .get(userInformation, CREDS_ERS)
         .then(response => {
-          console.log(response);
+          response.data&&console.table(response.data);
           this.setState({ firstName: response.data.givenname });
           this.setState({ lastName: response.data.surname });
           this.setState({ jobTitle: response.data.title });
           this.setState({ userInfo: response.data });
         })
         .catch(function (error) {
-          console.log(error);
+          console.error(error);
         });
     }
   };
@@ -338,11 +339,11 @@ class App extends React.Component {
       .post(url, payloadPQS)
       .then(response => {
         this.setState({ workActivityQuals: response.data });
-        console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
-        console.log(response.data);
+        // console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
+        // console.log(response.data);
       })
       .catch(e => {
-        console.log(e);
+        console.error(e);
       });
   };
 
@@ -396,7 +397,6 @@ class App extends React.Component {
 
 
   setXREFData = json => {
-    // console.log(json)
     this.setState({ xref: json.xref });
     this.setState({ sequence: json.sequence });
     this.setState({ hull: json.hull });
@@ -478,8 +478,6 @@ class App extends React.Component {
     this.setState({ processType: null });
 
     this.setState({ ebGatherAllData: null });
-
-    //console.log(this.state.xrefLoading);
   };
 
   getXREFInformation(xref) {
@@ -494,17 +492,12 @@ class App extends React.Component {
         this.setState({ responseCode: response.status });
         this.setState({ errorOnXREFSearch: false });
         this.setState({ xrefLoading: false });
-        this.setState({ xrefLoaded: true });
       })
       .catch(error => {
-        // console.log(error);
         this.setState({ responseCode: error });
         this.setState({ errorOnXREFSearch: true });
-        this.setState({ xrefLoaded: false });
         this.setState({ xrefLoading: false });
       });
-
-    //console.log(this.state.xrefLoading);
   }
 
   getXREFExtraDetails(xref) {
@@ -528,7 +521,7 @@ class App extends React.Component {
 
       })
       .catch(error => {
-        console.log(error);
+        console.error(error);
       });
   }
 
@@ -547,7 +540,7 @@ class App extends React.Component {
         }
       })
       .catch(error => {
-        console.log(error);
+        console.error(error);
       });
   }
 
@@ -566,7 +559,7 @@ class App extends React.Component {
         }
       })
       .catch(error => {
-        console.log(error);
+        console.error(error);
       });
   }
 
@@ -584,7 +577,7 @@ class App extends React.Component {
         }
       })
       .catch(error => {
-        console.log(error);
+        console.error(error);
       });
   }
 
@@ -597,24 +590,18 @@ class App extends React.Component {
       .get(url, CREDS_ERS)
       .then(response => {
         this.setOQEData(response.data);
-        // this.setState({ responseCode: response.status });
-        //this.setState({ errorOnXREFSearch: false });
         this.setState({ oqeLoading: false });
       })
       .catch(error => {
-        console.log(error);
+        console.error(error);
         notify(error.toString(), ERROR);
-        // this.setState({ responseCode: error });
-        //this.setState({ errorOnXREFSearch: true });
-        //this.setState({ oqeLoading: false });
       });
 
-    //console.log(this.state.xrefLoading);
   }
 
-  setLoadingState(loading) {
-    this.setState({ xrefLoading: loading });
-  }
+  // setLoadingState(loading) {
+  //   this.setState({ xrefLoading: loading });
+  // }
 
   handleChange(event) {
     this.setState({ xref: event.target.value });

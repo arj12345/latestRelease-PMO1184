@@ -56,7 +56,7 @@ const SignContentManager = ({
     checkForPendings()
   }, []);
 
-  console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
+  // console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
 
   const [overrideFound, setOverrideFound] = React.useState(false)
   const [pendingNoMatch, setPendingNoMatch] = React.useState(false) //if there is a pending sign and the current users badge does not match

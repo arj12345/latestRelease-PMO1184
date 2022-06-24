@@ -8,9 +8,9 @@ import javax.persistence.Query;
 import javax.ws.rs.WebApplicationException;
 
 import com.gdeb.chason.Chason;
+import com.gdeb.pplscpj.backend.json.DeleteAttachmentRequestJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Attachment;
-import com.gdeb.pplscpj.db.model.AttachmentPK;
 import com.gdeb.rest.client.exception.BadRequestException;
 import com.google.gson.JsonElement;
 
@@ -27,7 +27,7 @@ public class DeleteAttachmentTransaction extends Transaction{
 	@Override
 	public void execute() {
 		
-		Attachment record = null;
+		DeleteAttachmentRequestJson request = null;
     	
 		JsonElement json = null;
 		
@@ -41,15 +41,13 @@ public class DeleteAttachmentTransaction extends Transaction{
 			// Convert from byte[] to JSON object thru the used of GSON..
 			json = gson.fromJson(new String(body), JsonElement.class);
 			// Covert JSON object to JPA
-			record = Chason.convert(em, Attachment.class, json);
+			request = Chason.convert(em, DeleteAttachmentRequestJson.class, json);
 			
-			AttachmentPK pk = record.getId();
-			
-			xrefId = pk.getXrefId();
-			xrefSeq = pk.getXrefSeq();
-			processType = pk.getProcessType();
-			routingType = pk.getRoutingType();
-			attachmentName = pk.getAttachmentName();
+			xrefId = request.getXrefId();
+			xrefSeq = request.getXrefSeq();
+			processType = request.getProcessType();
+			//routingType = request.getRoutingType();
+			attachmentName = request.getAttachmentName();
 			
 		} catch (Throwable e) {
 			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
@@ -58,13 +56,13 @@ public class DeleteAttachmentTransaction extends Transaction{
 		
 		try {
 		
-		Query attachmentQuery = em.createQuery("Select a from Attachment a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4 and a.id.attachmentName = :arg5");
+		Query attachmentQuery = em.createQuery("Select a from Attachment a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.attachmentName = :arg4");
 
 		attachmentQuery.setParameter("arg1", xrefId);
 		attachmentQuery.setParameter("arg2", xrefSeq);
 		attachmentQuery.setParameter("arg3", processType);
-		attachmentQuery.setParameter("arg4", routingType);
-		attachmentQuery.setParameter("arg5", attachmentName);
+		//attachmentQuery.setParameter("arg4", routingType);
+		attachmentQuery.setParameter("arg4", attachmentName);
 
 		List<Attachment> attachmentQueryResultList = attachmentQuery.getResultList();
 

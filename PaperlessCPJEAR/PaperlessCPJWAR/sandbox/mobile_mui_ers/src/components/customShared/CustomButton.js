@@ -30,6 +30,7 @@ const CustomButton = props => {
         className={classes.button}
         startIcon={props.icon}
         onClick={props.onClick}
+        disabled={props.disabled ? props.disabled : false}
       >
         {props.text}
       </Button>

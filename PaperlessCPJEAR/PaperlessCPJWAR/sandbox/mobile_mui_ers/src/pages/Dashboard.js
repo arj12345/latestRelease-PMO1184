@@ -228,11 +228,15 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
               <>
                 <AttachmentsMain
                   xref={propsData.xref}
+                  sequence={propsData.sequence}
                   processType={propsData.processType}
+                  routingType={propsData.currentRouting}
                   Info={propsData.Info}
                   InfoExtra={propsData.extraDetails}
                   bayDesignReqs={propsData.bayDesignReqs}
                   stopLightStatus={propsData.stopLightStatus}
+                  userInfo={propsData.userInfo}
+                  handleSubmit={handleSubmit}
                 />
               </>
               <>

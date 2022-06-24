@@ -1,5 +1,8 @@
 package com.gdeb.pplscpj.backend.transaction;
 
+import java.sql.Timestamp;
+import java.util.Date;
+
 import javax.ejb.SessionContext;
 import javax.persistence.EntityManager;
 
@@ -35,6 +38,8 @@ public class InsertAttachmentTransaction extends Transaction{
 			throw new BadRequestException("Form submitted was improperly formatted.");
 		}
 			
+			record.setCreatedTime(new Timestamp(new Date().getTime()));
+		
 			em.persist(record);
 			em.flush();
 			em.getEntityManagerFactory().getCache().evictAll();

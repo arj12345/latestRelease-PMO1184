@@ -8,7 +8,8 @@ import React from "react";
 import { Typography } from "@material-ui/core";
 import { makeStyles } from "@material-ui/core/styles";
 import Tooltip from "@material-ui/core/Tooltip";
-import notify from "../alerts/notifier";
+import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import AttachmentServices from "../attachments/AttachmentServices";
 
 
 const useStyles = makeStyles(theme => ({
@@ -27,13 +28,24 @@ const useStyles = makeStyles(theme => ({
 }));
 
 
-const AttachmentsDisplay = ({ attachments }) => {
+const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo, handleSubmit, attachments }) => {
 
 
   const classes = useStyles();
 
-  const handleDelete = () => {
-    notify("Attachment has been deleted (Run Service Here)")
+  const handleDelete = (name) => {
+    const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
+
+    //const attachmentName = event.currentTarget.value;
+
+    attachmentsServices.deleteAttachment(name).then((response) => {
+
+      notify(response.data.message, SUCCESS);
+      handleSubmit(xref)
+
+    }).catch(error => {
+      notify("Failed attempting to delete an attachment" + error.toString(), ERROR);
+    })
   }
 
   const handleDownload = () => {
@@ -49,17 +61,13 @@ const AttachmentsDisplay = ({ attachments }) => {
 
       const count = index + 1;
 
-      //       acronym: "AWPSS"
-      // additionalInformation: null
-      // deactivated: null
-      // details: null
-      // name: "Automated Weld Process Selection System"
-      // timestamp: "2020-04-29T00:00:00Z"
-      // url: null
 
-      const name = a && a.name;
-      const type = a && a.acronym
-      const addedDate = a && a.timestamp
+      console.log("TEST!!")
+      console.log(a)
+
+      const name = a && a.id.attachmentName;
+      const type = a && a.attachmentType
+      const addedDate = a && a.createdTime
 
       const fileToolTip = `Type:  ${type}  Added: ${addedDate}`
 
@@ -76,7 +84,7 @@ const AttachmentsDisplay = ({ attachments }) => {
               <Tooltip title="Download Attachment" onClick={handleDownload}>
                 <GetAppIcon style={{ marginRight: "10px" }} />
               </Tooltip>
-              <Tooltip title="Delete Attachment" onClick={handleDelete} >
+              <Tooltip title="Delete Attachment" onClick={() => handleDelete(name)} >
                 <DeleteIcon style={{ marginRight: "10px" }} />
               </Tooltip>
               {name}

@@ -58,23 +58,33 @@ const useStyles = makeStyles((theme) => ({
 
 const AttachmentsMain = ({
   xref,
+  sequence,
   processType,
+  routingType,
   Info,
   InfoExtra,
   bayDesignReqs,
-  stopLightStatus
+  stopLightStatus,
+  userInfo,
+  handleSubmit
 }) => {
 
-  const [tabIndex, setTabIndex] = useState(0);   //INitial Information default to first tab
+  const [tabIndex, setTabIndex] = useState(0);   //Initial Information default to first tab
   const [attachments, setAttachments] = useState([]);
 
   const title = `Attachments (${attachments.length})`
 
   React.useEffect(() => {
+    console.log("TEST!!!!!!!!!!!")
+    console.log(xref)
+    console.log(sequence)
+    console.log(processType)
+    console.log(routingType)
 
-    const attachments = new AttachmentServices(xref);
 
-    attachments.getAttachments().then((response) => {
+    const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
+
+    attachmentsServices.getAttachments().then((response) => {
 
       response && setAttachments(response);
 
@@ -130,7 +140,7 @@ const AttachmentsMain = ({
           <Box p={1.5}>
 
             <TabPanel value={tabIndex} index={0}>
-              <AttachmentsTabView xref={"TBD"} tab={0} attachments={attachments}/>
+              <AttachmentsTabView xref={xref} sequence={sequence} processType={processType} routingType={routingType} tab={0} attachments={attachments} userInfo={userInfo} handleSubmit={handleSubmit}/>
             </TabPanel>
           </Box>
         </Accordion>

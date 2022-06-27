@@ -48,7 +48,15 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
     })
   }
 
-  const handleDownload = () => {
+  const handleDownload = (attachmentBlob, fileName) => {
+
+    const binaryString = Array.from(new Uint8Array(attachmentBlob), byte => String.fromCharCode(byte)).join("");
+
+    let a = document.createElement("a"); //Create <a>
+    a.href = binaryString; //Base64 Goes here
+    a.download = fileName; //File name Here
+    a.click(); 
+
     notify("Attachment has been downloaded (Run Service Here)")
   }
 
@@ -68,6 +76,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
       const name = a && a.id.attachmentName;
       const type = a && a.attachmentType
       const addedDate = a && a.createdTime
+      const attachmentBlob = a && a.attachment
 
       const fileToolTip = `Type:  ${type}  Added: ${addedDate}`
 
@@ -81,7 +90,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
               <Tooltip title={fileToolTip} >
                 <InfoIcon style={{ marginRight: "10px" }} />
               </Tooltip>
-              <Tooltip title="Download Attachment" onClick={handleDownload}>
+              <Tooltip title="Download Attachment" onClick={() => handleDownload(attachmentBlob, name)}>
                 <GetAppIcon style={{ marginRight: "10px" }} />
               </Tooltip>
               <Tooltip title="Delete Attachment" onClick={() => handleDelete(name)} >

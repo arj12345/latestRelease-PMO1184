@@ -14,6 +14,7 @@ import PropTypes from 'prop-types';
 import React, { useState } from "react";
 import AttachmentsTabView from "../attachments/AttachmentsTabView";
 import AttachmentServices from "../attachments/AttachmentServices";
+import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -115,7 +116,7 @@ const AttachmentsMain = ({
             </Tooltip>
           }>
             <AttachmentIcon style={{ marginRight: "10px" }} />
-            <FormControlLabel
+            {/* <FormControlLabel
               aria-label="Acknowledge"
               onClick={(event) => event.stopPropagation()}
               onFocus={(event) => event.stopPropagation()}
@@ -129,19 +130,20 @@ const AttachmentsMain = ({
                   scrollButtons="auto"
                   aria-label="scrollable auto tabs example"
                 >
-                  <Tab style={{ fontSize: "16px" }} label={title}  {...a11yProps(0)} />
+                  <Tab style={{ fontSize: "16px", color: "black"}} label={title}  {...a11yProps(0)} />
                 </Tabs>
 
               }
-            />
+            /> */}
+            <Typography variant="h6"> {title}</Typography>
 
           </AccordionSummary>
 
           <Box p={1.5}>
 
-            <TabPanel value={tabIndex} index={0}>
+            {/* <TabPanel value={tabIndex} index={0}> */}
               <AttachmentsTabView xref={xref} sequence={sequence} processType={processType} routingType={routingType} tab={0} attachments={attachments} userInfo={userInfo} handleSubmit={handleSubmit}/>
-            </TabPanel>
+            {/* </TabPanel> */}
           </Box>
         </Accordion>
       </>

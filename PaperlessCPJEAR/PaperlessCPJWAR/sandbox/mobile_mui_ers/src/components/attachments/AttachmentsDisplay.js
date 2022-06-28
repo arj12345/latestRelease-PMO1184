@@ -1,15 +1,30 @@
-import Grid from "@material-ui/core/Grid";
 import ImageList from "@material-ui/core/ImageList";
 import ImageListItem from "@material-ui/core/ImageListItem";
 import GetAppIcon from '@material-ui/icons/GetApp';
 import DeleteIcon from '@material-ui/icons/Delete';
 import InfoIcon from '@material-ui/icons/Info';
-import React from "react";
-import { Typography } from "@material-ui/core";
+import React, { useState } from "react";
 import { makeStyles } from "@material-ui/core/styles";
-import Tooltip from "@material-ui/core/Tooltip";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import AttachmentServices from "../attachments/AttachmentServices";
+import ListItemAvatar from '@material-ui/core/ListItemAvatar';
+import ListItemIcon from '@material-ui/core/ListItemIcon';
+import ListItemText from '@material-ui/core/ListItemText';
+import ListItem from '@material-ui/core/ListItem';
+import Avatar from '@material-ui/core/Avatar';
+import CustomButton from "../customShared/CustomButton";
+import {
+  Toolbar,
+  Grid,
+  Typography,
+  Tooltip,
+  List,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  IconButton,
+  Button
+} from "@material-ui/core/";
 
 
 const useStyles = makeStyles(theme => ({
@@ -24,21 +39,39 @@ const useStyles = makeStyles(theme => ({
     width: "100%",
     // height: 750,
   },
+  buttonColor: {
+    color: "#3498db !important"
+  },
+  flexEnd:{
+    justifyContent: 'flex-end',
+  },
 
 }));
 
 
 const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo, handleSubmit, attachments }) => {
 
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+  const [attachmentToDelete, setAttachmentToDelete] = useState("");
 
   const classes = useStyles();
 
-  const handleDelete = (name) => {
+  const prepareDelete = (name) =>{
+    setAttachmentToDelete(name)
+    setOpenConfirmDelete(true)
+  }
+
+  const handleConfirmDeleteClose = () =>{
+    setAttachmentToDelete("")
+    setOpenConfirmDelete(false)
+  }
+
+  const handleDelete = () => {
     const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
 
     //const attachmentName = event.currentTarget.value;
 
-    attachmentsServices.deleteAttachment(name).then((response) => {
+    attachmentsServices.deleteAttachment(attachmentToDelete).then((response) => {
 
       notify(response.data.message, SUCCESS);
       handleSubmit(xref)
@@ -63,7 +96,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
   const show = () => {
 
-    const images = []
+    const attachmentsList = []
 
     attachments && attachments.map((a, index) => {
 
@@ -83,35 +116,87 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
       // const headerTitle = `${viewName}  ${disclosure}/${disclosreRev}`
       // const headerTitle = `${count}. ${name}`
 
-      images.push(
+      attachmentsList.push(
         <Grid item key={index}>
           <Grid container direction="row">
             <Typography variant="h6" style={{ fontStyle: "bold", font: "serif", color: "#5F5F5F" }}>
               <Tooltip title={fileToolTip} >
-                <InfoIcon style={{ marginRight: "10px" }} />
+              <IconButton style={{ marginRight: "10px" }} disableFocusRipple={true} disableRipple={true}>
+                <InfoIcon/>
+              </IconButton>
               </Tooltip>
-              <Tooltip title="Download Attachment" onClick={() => handleDownload(attachmentBlob, name)}>
-                <GetAppIcon style={{ marginRight: "10px" }} />
+              <Tooltip title="Download Attachment" >
+                {/* <GetAppIcon style={{ marginRight: "10px" }} /> */}
+                <IconButton style={{ marginRight: "10px" }}>
+                  <GetAppIcon onClick={() => handleDownload(attachmentBlob, name)}/>
+                </IconButton>
               </Tooltip>
-              <Tooltip title="Delete Attachment" onClick={() => handleDelete(name)} >
-                <DeleteIcon style={{ marginRight: "10px" }} />
+              <Tooltip title="Delete Attachment">
+                {/* <DeleteIcon style={{ marginRight: "10px" }} /> */}
+                <IconButton style={{ marginRight: "10px" }}>
+                  <DeleteIcon onClick={() => prepareDelete(name)}/>
+                </IconButton>
               </Tooltip>
               {name}
             </Typography>
           </Grid>
         </Grid>
-
-
       )
 
+      // attachmentsList.push(
+      //   <ListItem
+      //     secondaryAction={
+      //       <IconButton edge="end" aria-label="delete">
+      //         <DeleteIcon onClick={() => handleDelete(name)}/>
+      //       </IconButton>
+      //     }
+      //     >
+      //     <ListItemAvatar>
+      //       <Avatar>
+      //         <GetAppIcon />
+      //         {/* <Tooltip title={fileToolTip} >
+      //         <InfoIcon style={{ marginRight: "10px" }} />
+      //         </Tooltip> */}
+      //       </Avatar>
+      //     </ListItemAvatar>
+      //     <ListItemText
+      //       primary="Single-line item"
+      //       //secondary={secondary ? 'Secondary text' : null}
+      //     />
+      //   </ListItem>
+      // )
+
     })
-    return images;
+    return attachmentsList;
   }
 
 
   return (
     <>
+    <List dense={true}>
       {show()}
+    </List>
+    {openConfirmDelete === true ? (
+        <Dialog
+          open={openConfirmDelete}
+          disableBackdropClick={true}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogTitle id="form-dialog-title">
+            Are you sure you want to delete this attachment?
+            </DialogTitle>
+          <DialogContent>
+          <Typography>{attachmentToDelete}</Typography>
+          <Toolbar classes={{root: classes.flexEnd}}>
+            <Button onClick={() => handleConfirmDeleteClose()}  classes={{ root: classes.buttonColor }}>
+              Cancel
+            </Button>
+            <CustomButton text="Submit" onClick={() => handleDelete()}/>
+            </Toolbar>
+          </DialogContent>
+
+        </Dialog>
+      ) : null}
     </>
 
   );

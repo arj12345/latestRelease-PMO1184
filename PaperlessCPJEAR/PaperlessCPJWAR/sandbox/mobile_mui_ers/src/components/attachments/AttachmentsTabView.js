@@ -37,11 +37,12 @@ const AttachmentsTabView = ({ xref, sequence, processType, routingType, tab, att
           <Grid container direction="column">
             {attachments&&attachments.length > 0 && <AttachmentsDisplay xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} attachments={attachments} />}
 
-            <Divider style={{ background: "black", height: 7, marginTop: "2rem", marginBottom: "2rem" }} />
+            {/* <Divider style={{ background: "black", height: 7, marginTop: "2rem", marginBottom: "2rem" }} /> */}
+            <Divider style={{height: 2, marginTop: "1rem", marginBottom: "1rem" }}/>
 
             <AttachmentReader setAttachmentName={setAttachmentName} setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled}/>
-            <CustomButton
-            
+            <CustomButton 
+              noMargin={true}
               text="Add New Attachment"
               onClick={handleAddAttachment}
               disabled={insertAttachmentDisabled}

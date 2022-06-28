@@ -376,7 +376,7 @@ const OverridesPage = ({xref, xrefSequence, processType, handleSubmit, userInfo,
                   <DialogTitle id="form-dialog-title">
                     Are you sure you want to disable this override?
                     </DialogTitle>
-                  <DialogContent className={classes.root}>
+                  <DialogContent>
                   {getDialogContent()}
                   <Toolbar classes={{root: classes.flexEnd}}>
                     <Button onClick={e => handleDisableClose()}  classes={{ root: classes.buttonColor }}>

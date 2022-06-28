@@ -30,7 +30,7 @@ function AttachmentReader({setAttachmentName, setAttachmentToInsert, setInsertAt
 
     return (
         <>
-            <input type="file" accept=".pdf, image/*" multiple={false} onChange={e => handleFileChosen(e.target.files[0])} />
+            <input style={{marginBottom:"1rem"}} type="file" accept=".pdf, image/*" multiple={false} onChange={e => handleFileChosen(e.target.files[0])} />
         </>
     );
 }

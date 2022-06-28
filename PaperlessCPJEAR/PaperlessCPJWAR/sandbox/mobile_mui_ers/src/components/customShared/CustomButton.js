@@ -15,6 +15,13 @@ const useStyles = makeStyles(theme => ({
     "&:hover": {
       backgroundColor: "#1f74ad" //alpha("#3498db", 0.7)
     }
+  },
+  buttonNoMargin: {
+    margin: 0,
+    backgroundColor: "#3498db",
+    "&:hover": {
+      backgroundColor: "#1f74ad" //alpha("#3498db", 0.7)
+    }
   }
 }));
 
@@ -27,7 +34,7 @@ const CustomButton = props => {
         variant="contained"
         color="primary"
         size="large"
-        className={classes.button}
+        className={props.noMargin ? classes.buttonNoMargin : classes.button}
         startIcon={props.icon}
         onClick={props.onClick}
         disabled={props.disabled ? props.disabled : false}

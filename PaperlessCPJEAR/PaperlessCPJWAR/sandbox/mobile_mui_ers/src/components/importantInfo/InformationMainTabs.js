@@ -104,8 +104,8 @@ const InformationMainTabs = ({
                 <Tabs
                   value={tabIndex}
                   onChange={handleChange}
-                  indicatorColor="primary"
-                  textColor="primary"
+                  TabIndicatorProps={{style: {backgroundColor: "black"}}}
+                  textColor="black"
                   variant="scrollable"
                   scrollButtons="auto"
                   aria-label="scrollable auto tabs example"

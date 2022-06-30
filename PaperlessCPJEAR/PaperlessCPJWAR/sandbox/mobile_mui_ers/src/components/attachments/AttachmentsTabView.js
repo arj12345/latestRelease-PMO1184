@@ -13,12 +13,12 @@ const AttachmentsTabView = ({ xref, sequence, processType, routingType, tab, att
   // const [attachments, setAttachments] = useState([]);
   const [attachmentToInsert, setAttachmentToInsert] = useState(null);
   const [insertAttachmentDisabled, setInsertAttachmentDisabled] = useState(true)
-  const [attachmentName, setAttachmentName] = useState("");
+  const [attachmentTitle, setAttachmentTitle] = useState("");
 
   const handleAddAttachment = () => {
     const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
 
-    attachmentsServices.insertAttachment(attachmentToInsert,attachmentName).then((response) => {
+    attachmentsServices.insertAttachment(attachmentToInsert,attachmentTitle).then((response) => {
 
       notify(response.data.message, SUCCESS);
       handleSubmit(xref)
@@ -40,7 +40,7 @@ const AttachmentsTabView = ({ xref, sequence, processType, routingType, tab, att
             {/* <Divider style={{ background: "black", height: 7, marginTop: "2rem", marginBottom: "2rem" }} /> */}
             <Divider style={{height: 2, marginTop: "1rem", marginBottom: "1rem" }}/>
 
-            <AttachmentReader setAttachmentName={setAttachmentName} setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled}/>
+            <AttachmentReader setAttachmentTitle={setAttachmentTitle} setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled}/>
             <CustomButton 
               noMargin={true}
               text="Add New Attachment"

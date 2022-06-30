@@ -14,16 +14,14 @@ import com.gdeb.pplscpj.db.model.Attachment;
 
 public class GetAttachmentsTransaction extends Transaction{
 	
-	private final String ATTACHMENTS_QUERY = "Select a from Attachment a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3";
+	private final String ATTACHMENTS_QUERY = "Select a from Attachment a where a.id.xrefId = :arg1 and a.id.processType = :arg2";
 	private String xrefId;
-	private String xrefSeq;
 	private String processType;
 	private String output;
 		
-	public GetAttachmentsTransaction(EntityManager em, SessionContext sc, String xrefId, String xrefSeq, String processType) {
+	public GetAttachmentsTransaction(EntityManager em, SessionContext sc, String xrefId, String processType) {
 		super(em, sc);
 		this.xrefId = xrefId;
-		this.xrefSeq = xrefSeq;
 		this.processType = processType;
 	}
 
@@ -32,8 +30,7 @@ public class GetAttachmentsTransaction extends Transaction{
 		
 		Query query = em.createQuery(ATTACHMENTS_QUERY);
 		query.setParameter("arg1", xrefId);
-		query.setParameter("arg2", xrefSeq);
-		query.setParameter("arg3", processType);
+		query.setParameter("arg2", processType);
 		
 		List<Attachment> resultList = query.getResultList();
 		

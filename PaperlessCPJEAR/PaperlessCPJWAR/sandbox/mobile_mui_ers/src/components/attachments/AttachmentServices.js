@@ -33,7 +33,7 @@ export default class AttachmentServices {
     
     //const url = "/Mobile_ERS/rest/getAttachments/" + this.xref + "/" + this.sequence + "/" + this.processType;
 
-    const url = `${MOBILE_ERS_BASE}/getAttachments/${this.xref}/${this.sequence}/${this.processType}`;
+    const url = `${MOBILE_ERS_BASE}/getAttachments/${this.xref}/${this.processType}`;
 
     const response = await axios.get(url, CREDS_LOCAL) 
 
@@ -44,7 +44,7 @@ export default class AttachmentServices {
     return await response.data.data
     }
 
-    async insertAttachment (attachmentToInsert, attachmentName) {
+    async insertAttachment (attachmentToInsert, attachmentFilename) {
 
       // let testByteArray = convertImage(ORPImage)
   
@@ -69,17 +69,18 @@ export default class AttachmentServices {
         const payloadAttachment = {
         id: {
             xrefId: this.xref,
-            xrefSeq: this.sequence,
             processType: this.processType,
-            routingType: this.routingType,
-            attachmentName: attachmentName
+            attachmentTitle:  attachmentFilename //setting this to filename for testing purposes, will need to be switched to title that the user will type in
         },
+        xrefSeq: this.sequence,
+        routingType: this.routingType,
+        attachmentFilename: attachmentFilename,
         attachment: btoaString,
         attachmentType: "TEST",
         badge: this.userInfo.badge,
         createdTime: null,
         securityType: "TEST",
-        signatureId: 1,
+        attachmentComment: "TEST COMMENT",
         username: this.userInfo.surname
         };
     
@@ -98,12 +99,11 @@ export default class AttachmentServices {
         return await response
     }
 
-    async deleteAttachment (attachmentName){
+    async deleteAttachment (attachmentTitle){
       const payloadDeleteAttachment = {
         xrefId: this.xref,
-        xrefSeq: this.sequence,
         processType: this.processType,
-        attachmentName: attachmentName
+        attachmentTitle: attachmentTitle
     };
 
     // const url = "/Mobile_ERS/rest/deleteAttachment";

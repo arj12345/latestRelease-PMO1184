@@ -106,7 +106,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
       console.log("TEST!!")
       console.log(a)
 
-      const name = a && a.id.attachmentName;
+      const name = a && a.id.attachmentTitle;
       const type = a && a.attachmentType
       const addedDate = a && a.createdTime
       const attachmentBlob = a && a.attachment

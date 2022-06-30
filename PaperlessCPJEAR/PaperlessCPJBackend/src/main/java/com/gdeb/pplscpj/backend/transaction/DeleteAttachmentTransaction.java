@@ -32,10 +32,8 @@ public class DeleteAttachmentTransaction extends Transaction{
 		JsonElement json = null;
 		
     	String xrefId = "";
-    	String xrefSeq = "";
     	String processType = "";
-    	String routingType = "";
-    	String attachmentName = "";
+    	String attachmentTitle = "";
 		
 		try {
 			// Convert from byte[] to JSON object thru the used of GSON..
@@ -44,10 +42,8 @@ public class DeleteAttachmentTransaction extends Transaction{
 			request = Chason.convert(em, DeleteAttachmentRequestJson.class, json);
 			
 			xrefId = request.getXrefId();
-			xrefSeq = request.getXrefSeq();
 			processType = request.getProcessType();
-			//routingType = request.getRoutingType();
-			attachmentName = request.getAttachmentName();
+			attachmentTitle = request.getAttachmentTitle();
 			
 		} catch (Throwable e) {
 			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
@@ -56,13 +52,11 @@ public class DeleteAttachmentTransaction extends Transaction{
 		
 		try {
 		
-		Query attachmentQuery = em.createQuery("Select a from Attachment a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.attachmentName = :arg4");
+		Query attachmentQuery = em.createQuery("Select a from Attachment a where a.id.xrefId = :arg1 and a.id.processType = :arg2 and a.id.attachmentTitle = :arg3");
 
 		attachmentQuery.setParameter("arg1", xrefId);
-		attachmentQuery.setParameter("arg2", xrefSeq);
-		attachmentQuery.setParameter("arg3", processType);
-		//attachmentQuery.setParameter("arg4", routingType);
-		attachmentQuery.setParameter("arg4", attachmentName);
+		attachmentQuery.setParameter("arg2", processType);
+		attachmentQuery.setParameter("arg3", attachmentTitle);
 
 		List<Attachment> attachmentQueryResultList = attachmentQuery.getResultList();
 

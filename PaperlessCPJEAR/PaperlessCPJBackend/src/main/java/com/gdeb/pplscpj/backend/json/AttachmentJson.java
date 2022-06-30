@@ -19,6 +19,10 @@ public class AttachmentJson {
 	private String securityType;
 	private BigDecimal signatureId;
 	private String username;
+	private String xrefSeq;
+	private String routingType;
+	private String attachmentComment;
+	private String attachmentFilename;
 
 	public AttachmentJson (Attachment jpa) {
 		this.id = jpa.getId();
@@ -27,8 +31,11 @@ public class AttachmentJson {
 		this.badge = jpa.getBadge();
 		this.createdTime = jpa.getCreatedTime();
 		this.securityType = jpa.getSecurityType();
-		this.signatureId = jpa.getSignatureId();
 		this.username = jpa.getUsername();
+		this.xrefSeq = jpa.getXrefSeq();
+		this.routingType = jpa.getRoutingType();
+		this.attachmentComment = jpa.getAttachmentComment();
+		this.attachmentFilename = jpa.getAttachmentFilename();
 	}
 
 	public AttachmentPK getId() {
@@ -93,6 +100,38 @@ public class AttachmentJson {
 
 	public void setUsername(String username) {
 		this.username = username;
+	}
+
+	public String getXrefSeq() {
+		return xrefSeq;
+	}
+
+	public void setXrefSeq(String xrefSeq) {
+		this.xrefSeq = xrefSeq;
+	}
+
+	public String getAttachmentComment() {
+		return attachmentComment;
+	}
+
+	public void setAttachmentComment(String attachmentComment) {
+		this.attachmentComment = attachmentComment;
+	}
+
+	public String getRoutingType() {
+		return routingType;
+	}
+
+	public void setRoutingType(String routingType) {
+		this.routingType = routingType;
+	}
+
+	public String getAttachmentFilename() {
+		return attachmentFilename;
+	}
+
+	public void setAttachmentFilename(String attachmentFilename) {
+		this.attachmentFilename = attachmentFilename;
 	}
 	
 }

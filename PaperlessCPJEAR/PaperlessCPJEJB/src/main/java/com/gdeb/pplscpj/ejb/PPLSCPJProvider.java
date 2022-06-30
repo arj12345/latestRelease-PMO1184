@@ -522,9 +522,9 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 	
 	@Override
-	public Response getAttachments(String xref, String sequence, String processType) {
+	public Response getAttachments(String xref, String processType) {
 
-		GetAttachmentsTransaction transaction = new GetAttachmentsTransaction(em,sc,xref, sequence, processType);
+		GetAttachmentsTransaction transaction = new GetAttachmentsTransaction(em,sc,xref, processType);
 
 		return executeTransaction(transaction);
 	}

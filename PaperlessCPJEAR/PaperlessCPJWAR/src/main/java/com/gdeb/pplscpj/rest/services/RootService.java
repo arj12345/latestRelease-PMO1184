@@ -73,7 +73,7 @@ public class RootService {
 	public static final String GET_OVERRIDES = "/getOverrides/{xref}/{sequence}/{processType}";
 	public static final String INSERT_ATTACHMENT = "/insertAttachment";
 	public static final String DELETE_ATTACHMENT = "/deleteAttachment";
-	public static final String GET_ATTACHMENTS = "/getAttachments/{xref}/{sequence}/{processType}";
+	public static final String GET_ATTACHMENTS = "/getAttachments/{xref}/{processType}";
 
 
 
@@ -487,9 +487,9 @@ public class RootService {
 	@GET
 	@Path(GET_ATTACHMENTS)
 	@Produces("application/json")
-	public Response getAttachments(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
+	public Response getAttachments(@PathParam("xref") String xref, @PathParam("processType") String processType){
 		
-		return resource.getAttachments(xref, sequence, processType);
+		return resource.getAttachments(xref, processType);
 	}
 }
 

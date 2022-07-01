@@ -5,27 +5,20 @@ import React, { useState } from "react";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import AttachmentReader from "../attachments/AttachmentReader";
 import AttachmentsDisplay from "../attachments/AttachmentsDisplay";
+import AddAttachment from "../attachments/AddAttachment";
 import AttachmentServices from "../attachments/AttachmentServices";
 import CustomButton from "../customShared/CustomButton";
 
 const AttachmentsTabView = ({ xref, sequence, processType, routingType, tab, attachments, userInfo, handleSubmit }) => {
 
   // const [attachments, setAttachments] = useState([]);
-  const [attachmentToInsert, setAttachmentToInsert] = useState(null);
-  const [insertAttachmentDisabled, setInsertAttachmentDisabled] = useState(true)
-  const [attachmentTitle, setAttachmentTitle] = useState("");
+  // const [attachmentToInsert, setAttachmentToInsert] = useState(null);
+  // const [insertAttachmentDisabled, setInsertAttachmentDisabled] = useState(true)
+  // const [attachmentTitle, setAttachmentTitle] = useState("");
+  const [openAddAttachment, setOpenAddAttachment] = useState(false);
 
-  const handleAddAttachment = () => {
-    const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
-
-    attachmentsServices.insertAttachment(attachmentToInsert,attachmentTitle).then((response) => {
-
-      notify(response.data.message, SUCCESS);
-      handleSubmit(xref)
-
-    }).catch(error => {
-      notify("Failed attempting to add an attachment" + error.toString(), ERROR);
-    })
+  const handleOpenAddAttachment = () => {
+    setOpenAddAttachment(true)
   }
 
   const displayTabView = () => {
@@ -35,20 +28,22 @@ const AttachmentsTabView = ({ xref, sequence, processType, routingType, tab, att
 
         <>
           <Grid container direction="column">
-            {attachments&&attachments.length > 0 && <AttachmentsDisplay xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} attachments={attachments} />}
+            <AttachmentsDisplay xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} attachments={attachments} />
 
             {/* <Divider style={{ background: "black", height: 7, marginTop: "2rem", marginBottom: "2rem" }} /> */}
             <Divider style={{height: 2, marginTop: "1rem", marginBottom: "1rem" }}/>
 
-            <AttachmentReader setAttachmentTitle={setAttachmentTitle} setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled}/>
             <CustomButton 
               noMargin={true}
               text="Add New Attachment"
-              onClick={handleAddAttachment}
-              disabled={insertAttachmentDisabled}
+              onClick={handleOpenAddAttachment}
             />
 
           </Grid>
+
+          {openAddAttachment === true ? (
+            <AddAttachment xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} openAddAttachment={openAddAttachment} setOpenAddAttachment={setOpenAddAttachment}/>
+          ) : null}
         </>
       )
   }

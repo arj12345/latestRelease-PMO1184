@@ -44,7 +44,7 @@ export default class AttachmentServices {
     return await response.data.data
     }
 
-    async insertAttachment (attachmentToInsert, attachmentFilename) {
+    async insertAttachment (attachmentToInsert, attachmentTitle, attachmentComment, attachmentFilename) {
 
       // let testByteArray = convertImage(ORPImage)
   
@@ -70,7 +70,7 @@ export default class AttachmentServices {
         id: {
             xrefId: this.xref,
             processType: this.processType,
-            attachmentTitle:  attachmentFilename //setting this to filename for testing purposes, will need to be switched to title that the user will type in
+            attachmentTitle:  attachmentTitle
         },
         xrefSeq: this.sequence,
         routingType: this.routingType,
@@ -80,7 +80,7 @@ export default class AttachmentServices {
         badge: this.userInfo.badge,
         createdTime: null,
         securityType: "TEST",
-        attachmentComment: "TEST COMMENT",
+        attachmentComment: attachmentComment,
         username: this.userInfo.surname
         };
     

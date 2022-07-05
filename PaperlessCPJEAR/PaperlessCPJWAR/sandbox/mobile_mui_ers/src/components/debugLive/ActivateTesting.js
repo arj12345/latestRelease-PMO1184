@@ -31,6 +31,7 @@ import WebServiceList from "./WebServiceList";
 // import TestPDFGenerator from "./TestPDFGenerator"
 import TestNumberInput from "./TestNumberInput";
 import PMI_Services_Test from "./PMI_Services_Test";
+import Attachments_Test from "./Attachments_Test";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -540,6 +541,9 @@ const ActivateTesting = () => {
                 </Grid>
                 <Grid item xs={1.5}>
                   <PMI_Services_Test />
+                </Grid>
+                <Grid item xs={1.5}>
+                  <Attachments_Test />
                 </Grid>
               </Grid>
 

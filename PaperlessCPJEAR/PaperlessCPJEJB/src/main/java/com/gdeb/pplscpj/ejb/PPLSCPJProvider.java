@@ -74,8 +74,8 @@ import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 import com.gdeb.pplscpj.backend.transaction.ValidateMultipleSignersTransaction;
 import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
+import com.gdeb.pplscpj.util.AlreadyExistsException;
 import com.gdeb.pplscpj.util.OutOfSyncException;
-import com.gdeb.pplscpj.util.OverrideExistsException;
 import com.gdeb.pplscpj.util.UserAuthException;
 
 
@@ -554,9 +554,9 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		catch(OutOfSyncException e){
 			transaction.setRollback();
 			return Response.status(500).entity(getOutOfSync(e)).build();
-		}catch(OverrideExistsException e){
+		}catch(AlreadyExistsException e){
 			transaction.setRollback();
-			return Response.status(500).entity(getOverrideExists(e)).build();
+			return Response.status(500).entity(getAlreadyExists(e)).build();
 		}
 		catch (Throwable e){
 			transaction.setRollback();
@@ -569,8 +569,8 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		}
 	}
 
-	//Error thrown when an xref is not in sync with the database
-	private String getOverrideExists(OverrideExistsException e) {
+	//Error thrown when a PK is violated and a record already exists
+	private String getAlreadyExists(AlreadyExistsException e) {
 		return Chason.toString(new SimpleResponse(false, e.getMessage()).generateJson());
 	}
 	//Error thrown when an xref is not in sync with the database

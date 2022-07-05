@@ -26,16 +26,16 @@ import {
   DialogContent,
   IconButton,
   Button,
-  Divider
+  Divider,
+  Box
 } from "@material-ui/core/";
 
 
 const useStyles = makeStyles(theme => ({
   root: {
     display: "flex",
-    "& > *": {
-      margin: theme.spacing(1)
-    }
+    marginBottom: "2rem",
+    flexDirection: 'row'
   },
   imageList: {
     width: "100%",
@@ -47,26 +47,26 @@ const useStyles = makeStyles(theme => ({
   flexEnd:{
     justifyContent: 'flex-end',
   },
-  nameSG: {
+  attachmentTitle: {
     fontFamily: "Roboto",
     fontSize: "16px",
     fontWeight: 500,
     color: "#103859"
   }
-  ,badgeSG: {
+  ,attachmentInfo: {
     fontFamily: "Roboto",
     fontSize: "14px",
     fontWeight: 400,
     color: "rgb(111, 115, 117)"
   },
-  dateSG: {
+  attachmentDate: {
     fontFamily: "Roboto",
     fontSize: "12px",
     fontWeight: 400,
     color: "rgb(111, 115, 117)",
     marginTop: "12px"
   },
-  commentSG: {
+  attachmentComment: {
     fontFamily: "Roboto",
     fontSize: "14px",
     fontWeight: 300,
@@ -119,66 +119,61 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
     a.download = fileName; //File name Here
     a.click(); 
 
-    notify("Attachment has been downloaded (Run Service Here)")
   }
 
   const attachmentsContent = (attachmentTitle, attachmentFileName, attachmentComment, badge, username, timeCreated, attachmentBlob) =>{
     return(
-      <Grid container className={classes.root} alignItems="flex-start" style={{ marginBottom: "1.5rem" }}>
-          <Grid item>
-            <Grid
-              container
-              alignItems="flex-start"
-              spacing={2}
-              direction="column"
-            >
-              <Grid container direction="row" spacing={2}>
-              {/* style={{ marginTop: "5px" }} */}
-              <Tooltip title="Download Attachment" >
-                {/* <GetAppIcon style={{ marginRight: "10px" }} /> */}
-                <IconButton style={{ marginRight: "10px" }}>
-                  <GetAppIcon onClick={() => handleDownload(attachmentBlob, attachmentFileName)}/>
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Delete Attachment">
-                <IconButton style={{ marginRight: "10px" }}>
-                  <DeleteIcon onClick={() => prepareDelete(attachmentTitle)}/>
-                </IconButton>
-              </Tooltip>
-
-              <Grid item direction="column" spacing={2}> 
-              {/* may need to change to container */}
-                <Grid item>
-                  <font className={classes.nameSG}>
-                    <b>{attachmentTitle}</b>
-                  </font>
-                </Grid>
-                <Grid item >
-                <font className={classes.commentSG}>{attachmentComment}</font>
-                </Grid>
-              </Grid>
-                <Grid item>
-                  <font className={classes.badgeSG}>
-                    Sequence: {sequence}  &nbsp;&nbsp;&nbsp;  Badge: {badge}
-                  </font>
-                </Grid>
-                <Grid item>
-                  <font className={classes.badgeSG}>
-                  Filename: {attachmentFileName}  &nbsp;&nbsp;&nbsp;  Time Added: {timeCreated}
-                  </font>
-                </Grid>
-                {/* <Grid item>
-                  <font className={classes.badgeSG}>
-                    {deficiencyCodeLabel}  &nbsp;&nbsp;&nbsp;  {deficiencyDescriptionLabel}
-                  </font>
-                </Grid> */}
-              </Grid>
-              {/* <font className={classes.dateSG}>{timeCreated}</font> */}
-              
-              {/* <Divider  /> */}
-            </Grid>
-          </Grid>
+     <Box className={classes.root}>
+       
+       <Grid item direction="row">
+        <Tooltip title="Download Attachment" >
+          {/* <GetAppIcon style={{ marginRight: "10px" }} /> */}
+          <IconButton style={{ marginRight: "10px" }}>
+            <GetAppIcon onClick={() => handleDownload(attachmentBlob, attachmentFileName)}/>
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Delete Attachment">
+          <IconButton style={{ marginRight: "10px" }}>
+            <DeleteIcon onClick={() => prepareDelete(attachmentTitle)}/>
+          </IconButton>
+        </Tooltip>
+       </Grid>
+       <Grid item direction="column">
+      <Grid container direction="row" spacing={2} style={{ marginBottom: "1px" }}>
+        <Grid item>
+          <font className={classes.attachmentTitle}>
+            <b>{attachmentTitle}</b>
+          </font>
         </Grid>
+        
+        <Grid item>
+          <font className={classes.attachmentInfo}>
+            Sequence: {sequence}
+          </font>
+        </Grid>
+        <Grid item>
+          <font className={classes.attachmentInfo}>
+            Badge: {badge}
+          </font>
+        </Grid>
+        <Grid item>
+          <font className={classes.attachmentInfo}>
+            Filename: {attachmentFileName}
+          </font>
+        </Grid>
+        <Grid item>
+          <font className={classes.attachmentInfo}>
+            Time Added: {timeCreated}
+          </font>
+        </Grid>
+      </Grid>
+
+        <Grid item >
+          <font className={classes.attachmentComment}>{attachmentComment}</font>
+        </Grid>
+      
+       </Grid>
+       </Box>
     );
   }
 

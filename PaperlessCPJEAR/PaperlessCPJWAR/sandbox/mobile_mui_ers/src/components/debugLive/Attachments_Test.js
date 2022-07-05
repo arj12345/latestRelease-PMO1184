@@ -47,6 +47,7 @@ const Attachments_Test = () => {
     const [attachmentToInsert, setAttachmentToInsert] = useState(null);
     const [attachment, setAttachment] = useState(null);
     const [insertAttachmentDisabled, setInsertAttachmentDisabled] = useState(true)
+    const [attachmentFilename, setAttachmentFilename] = useState("")
 
     const handleClickOpen = () => {
         setAttachmentToInsert(null)
@@ -69,17 +70,18 @@ const Attachments_Test = () => {
             const payloadAttachment = {
             id: {
                 xrefId: "TEST2",
-                xrefSeq: "01",
                 processType: "P2",
-                routingType: "FIT",
-                attachmentName: "TestAttachment"
+                attachmentTitle: "UnitTestAttachment"
             },
+            xrefSeq: "01",
+            routingType: "FIT",
+            attachmentFilename: "TEST.PNG",
             attachment: btoaString,
-            attachmentType: "PNG",
+            attachmentType: null,
             badge: "153226",
             createdTime: null,
-            securityType: "NOFORN",
-            signatureId: 1,
+            securityType: null,
+            attachmentComment: "TEST COMMENT",
             username: "cluzzi"
             };
         
@@ -88,6 +90,7 @@ const Attachments_Test = () => {
             return axios
             .post(url, payloadAttachment)
             .then(response => {
+                notify(response.data.message, SUCCESS);
                 console.log(response.data);
             })
             .catch(e => {
@@ -99,9 +102,8 @@ const Attachments_Test = () => {
       const testDeleteAttachmentService = () =>{
             const payloadDeleteAttachment = {
                 xrefId: "TEST2",
-                xrefSeq: "01",
                 processType: "P2",
-                attachmentName: "TestAttachment"
+                attachmentTitle: "UnitTestAttachment"
             };
         
             const url = "/Mobile_ERS/rest/deleteAttachment";
@@ -109,6 +111,7 @@ const Attachments_Test = () => {
             return axios
             .post(url, payloadDeleteAttachment)
             .then(response => {
+                notify(response.data.message, SUCCESS);
                 console.log(response.data);
             })
             .catch(e => {
@@ -137,7 +140,7 @@ const Attachments_Test = () => {
 
     const getAttachments = () => {
     
-        const url = "/Mobile_ERS/rest/getAttachments/TEST2/01/P2";
+        const url = "/Mobile_ERS/rest/getAttachments/TEST2/P2";
     
         return axios
             .get(url)
@@ -230,7 +233,7 @@ const Attachments_Test = () => {
 
 
                             
-                            <AttachmentReader setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled} />
+                            <AttachmentReader setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled} setAttachmentFilename={setAttachmentFilename}/>
                             <Button
                                 disabled={insertAttachmentDisabled}
                                 onClick={() => testInsertAttachmentService()}

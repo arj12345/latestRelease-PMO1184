@@ -92,7 +92,12 @@ const AddAttachment = ({xref, sequence, processType, routingType, userInfo, hand
         handleSubmit(xref)
 
         }).catch(error => {
-        notify("Failed attempting to add an attachment" + error.toString(), ERROR);
+          if (error.response.data.message) {
+            notify(error.response.data.message, ERROR);
+          }
+          else {
+            notify(error.toString(), ERROR);
+          }
         })
     }
   }

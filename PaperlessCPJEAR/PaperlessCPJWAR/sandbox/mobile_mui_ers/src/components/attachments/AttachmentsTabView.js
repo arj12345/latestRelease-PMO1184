@@ -31,7 +31,7 @@ const AttachmentsTabView = ({ xref, sequence, processType, routingType, tab, att
             <AttachmentsDisplay xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} attachments={attachments} />
 
             {/* <Divider style={{ background: "black", height: 7, marginTop: "2rem", marginBottom: "2rem" }} /> */}
-            <Divider style={{height: 2, marginTop: "1rem", marginBottom: "1rem" }}/>
+            {/* <Divider style={{height: 2, marginTop: "1rem", marginBottom: "1rem" }}/> */}
 
             <CustomButton 
               noMargin={true}

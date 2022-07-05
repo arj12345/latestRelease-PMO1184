@@ -76,10 +76,10 @@ export default class AttachmentServices {
         routingType: this.routingType,
         attachmentFilename: attachmentFilename,
         attachment: btoaString,
-        attachmentType: "TEST",
+        attachmentType: null,
         badge: this.userInfo.badge,
         createdTime: null,
-        securityType: "TEST",
+        securityType: null,
         attachmentComment: attachmentComment,
         username: this.userInfo.surname
         };

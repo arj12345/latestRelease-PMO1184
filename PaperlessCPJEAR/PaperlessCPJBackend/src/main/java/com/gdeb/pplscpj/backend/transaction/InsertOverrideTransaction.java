@@ -12,7 +12,7 @@ import javax.persistence.Query;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.db.model.Overrides;
 import com.gdeb.pplscpj.db.model.OverridesPK;
-import com.gdeb.pplscpj.util.OverrideExistsException;
+import com.gdeb.pplscpj.util.AlreadyExistsException;
 import com.gdeb.rest.client.exception.BadRequestException;
 import com.google.gson.JsonElement;
 
@@ -75,7 +75,7 @@ public class InsertOverrideTransaction extends Transaction{
 			for(Overrides override : resultList) {
 				if(override.getActive() !=null && override.getActive().equals("Y")) {
 					//throw error that there is already an active override for this PK
-					throw new OverrideExistsException("The override you are trying to add already exists and is active for the badge entered");
+					throw new AlreadyExistsException("The override you are trying to add already exists and is active for the badge entered");
 				}
 			}
 			long counter = 1;

@@ -17,7 +17,7 @@ import notify, { ERROR } from "../../components/alerts/notifier";
 import SequenceViewerManager from "./SequenceViewerManager";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Switch from "@material-ui/core/Switch";
-import { JFP1, JFP2, P1, P2, POLY } from "../../Constants";
+import { P1, P2, POLY } from "../../Constants";
 import {allLEADTypes} from "../../components/helpers/processTypeCheck";
 import XREFSeqViewerServices from "./XREFSeqViewerServices";
 
@@ -136,12 +136,6 @@ export default function HistoryPreviousSequences({ allJSONData }) {
     console.log(showOQEs.state);
 
   };
-
-  if (
-    (allJSONData.nextJob ? allJSONData.nextJob.trim() : allJSONData.nextJob) === JFP2
-  ) {
-    return null; // If current CPJ routing is initial or final completed then don't allow user to see Sign FAB.  If
-  }
 
   return (
     <div className={classes.spacing}>

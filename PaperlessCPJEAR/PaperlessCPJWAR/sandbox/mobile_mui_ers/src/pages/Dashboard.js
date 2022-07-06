@@ -28,6 +28,7 @@ import SimpleErrorPage from "./SimpleErrorPage";
 import { P2, P2_FINAL_NDT, POLY, INITIAL_CPJ_ROUTING, TURN_ON_SIGN_DRAWER_STOPS } from "../Constants";
 import { INIT_ALLOWED_BAY_STATUS } from "../constants/PolyConstants";
 import { paperlessProcessType, poly, cpjP2, allLEADTypes, polyOrLead } from "../components/helpers/processTypeCheck";
+import { jfpTypes } from "../components/helpers/nextJobChecks";
 import notify, { ERROR } from "../components/alerts/notifier";
 import ThicknessSummary from "../components/thicknessSummary/ThicknessSummary";
 import RelatedXREFs from "../components/sign/finalSignOffERS/POLY/RelatedXREFs";
@@ -355,9 +356,9 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
               />
             ) : null}
 
-        {!propsData.xrefLoading && propsData.extraDetails && (paperlessProcessType(propsData.processType)) && <PrintPDFReport allJSONData={propsData} />}
+        {!propsData.xrefLoading && propsData.extraDetails && (paperlessProcessType(propsData.processType)) && (!jfpTypes(propsData.nextJob)) && <PrintPDFReport allJSONData={propsData} />}
 
-        {!propsData.xrefLoading && propsData.extraDetails && (paperlessProcessType(propsData.processType)) && <HistoryPreviousSequences allJSONData={propsData} />}
+        {!propsData.xrefLoading && propsData.extraDetails && (paperlessProcessType(propsData.processType)) && (!jfpTypes(propsData.nextJob)) &&  <HistoryPreviousSequences allJSONData={propsData} />}
 
         {
           !propsData.xrefLoading &&

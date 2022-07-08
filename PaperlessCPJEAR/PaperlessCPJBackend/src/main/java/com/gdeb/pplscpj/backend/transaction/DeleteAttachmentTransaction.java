@@ -32,8 +32,7 @@ public class DeleteAttachmentTransaction extends Transaction{
 		JsonElement json = null;
 		
     	String xrefId = "";
-    	String processType = "";
-    	String attachmentTitle = "";
+    	long attachmentId;
 		
 		try {
 			// Convert from byte[] to JSON object thru the used of GSON..
@@ -42,8 +41,7 @@ public class DeleteAttachmentTransaction extends Transaction{
 			request = Chason.convert(em, DeleteAttachmentRequestJson.class, json);
 			
 			xrefId = request.getXrefId();
-			processType = request.getProcessType();
-			attachmentTitle = request.getAttachmentTitle();
+			attachmentId = request.getAttachmentId();
 			
 		} catch (Throwable e) {
 			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
@@ -52,11 +50,10 @@ public class DeleteAttachmentTransaction extends Transaction{
 		
 		try {
 		
-		Query attachmentQuery = em.createQuery("Select a from Attachment a where a.id.xrefId = :arg1 and a.id.processType = :arg2 and a.id.attachmentTitle = :arg3");
+		Query attachmentQuery = em.createQuery("Select a from Attachment a where a.id.xrefId = :arg1 and a.id.attachmentId = :arg2");
 
 		attachmentQuery.setParameter("arg1", xrefId);
-		attachmentQuery.setParameter("arg2", processType);
-		attachmentQuery.setParameter("arg3", attachmentTitle);
+		attachmentQuery.setParameter("arg2", attachmentId);
 
 		List<Attachment> attachmentQueryResultList = attachmentQuery.getResultList();
 

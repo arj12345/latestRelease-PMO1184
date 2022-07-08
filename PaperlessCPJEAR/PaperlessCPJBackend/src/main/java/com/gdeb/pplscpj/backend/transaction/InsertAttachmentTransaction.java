@@ -6,11 +6,13 @@ import java.util.List;
 
 import javax.ejb.SessionContext;
 import javax.persistence.EntityManager;
+import javax.persistence.LockModeType;
 import javax.persistence.Query;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.db.model.Attachment;
 import com.gdeb.pplscpj.db.model.AttachmentPK;
+import com.gdeb.pplscpj.db.model.Overrides;
 import com.gdeb.pplscpj.util.AlreadyExistsException;
 import com.gdeb.rest.client.exception.BadRequestException;
 import com.google.gson.JsonElement;
@@ -19,7 +21,7 @@ public class InsertAttachmentTransaction extends Transaction{
 
     private byte[] body;
     private String output;
-    private final String ATTACHMENTS_QUERY = "Select a from Attachment a where a.id.xrefId = :arg1 and a.id.processType = :arg2 and a.id.attachmentTitle = :arg3";
+    private final String ATTACHMENTS_QUERY = "Select a from Attachment a where a.id.xrefId = :arg1 and a.xrefSeq = :arg2 and a.attachmentTitle = :arg3";
 
     
     public InsertAttachmentTransaction(EntityManager em, SessionContext sc, byte[] body) {
@@ -47,23 +49,39 @@ public class InsertAttachmentTransaction extends Transaction{
 			// Check to see if attachment already exists		
 			AttachmentPK pk = record.getId();
 			String xrefId = pk.getXrefId();
-			String processType = pk.getProcessType();
-			String attachmentTitle = pk.getAttachmentTitle();
+			String xrefSeq = record.getXrefSeq();
+			String attachmentTitle = record.getAttachmentTitle();
 			
 			Query query = em.createQuery(ATTACHMENTS_QUERY);
 			query.setParameter("arg1", xrefId);
-			query.setParameter("arg2", processType);
+			query.setParameter("arg2", xrefSeq);
 			query.setParameter("arg3", attachmentTitle);
 			
 			List<Attachment> resultList = query.getResultList();
 			
 			if(resultList != null && resultList.size()>0) {
-				throw new AlreadyExistsException("The attachment name entered already exists for this xref");
+				throw new AlreadyExistsException("The attachment name entered already exists for this xref and sequence");
 			}
 			
 			
 			record.setCreatedTime(new Timestamp(new Date().getTime()));
+			
+			//manage attachment_id here
+			Query idQuery = em.createQuery("Select a from Attachment a where a.id.xrefId = :arg1 order by a.id.attachmentId desc");
+			idQuery.setLockMode(LockModeType.PESSIMISTIC_WRITE); // This is JPQL's way of doing a SELECT FOR UPDATE statement
+			idQuery.setParameter("arg1", xrefId);
+			
+			List<Attachment> idResultList = idQuery.getResultList();
 		
+			long counter = 1;
+			
+			if(resultList.size() > 0) {
+				counter = resultList.get(0).getId().getAttachmentId();
+				counter++;
+			}
+			
+			record.getId().setAttachmentId(counter);
+			
 			em.persist(record);
 			em.flush();
 			em.getEntityManagerFactory().getCache().evictAll();

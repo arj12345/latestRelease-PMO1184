@@ -1,6 +1,5 @@
 package com.gdeb.pplscpj.backend.json;
 
-import java.math.BigDecimal;
 import java.sql.Timestamp;
 
 import javax.persistence.EmbeddedId;
@@ -17,12 +16,18 @@ public class AttachmentJson {
 	private String badge;
 	private Timestamp createdTime;
 	private String securityType;
-	private BigDecimal signatureId;
 	private String username;
 	private String xrefSeq;
 	private String routingType;
+	private String processType;
+	private String attachmentTitle;
 	private String attachmentComment;
 	private String attachmentFilename;
+	private String status;
+	private String modifiedBadge;
+	private String modifiedComment;
+	private Timestamp modifiedTime;
+	
 
 	public AttachmentJson (Attachment jpa) {
 		this.id = jpa.getId();
@@ -36,6 +41,12 @@ public class AttachmentJson {
 		this.routingType = jpa.getRoutingType();
 		this.attachmentComment = jpa.getAttachmentComment();
 		this.attachmentFilename = jpa.getAttachmentFilename();
+		this.processType = jpa.getProcessType();
+		this.attachmentTitle = jpa.getAttachmentTitle();
+		this.status = jpa.getStatus();
+		this.modifiedBadge = jpa.getModifiedBadge();
+		this.modifiedComment = jpa.getModifiedComment();
+		this.modifiedTime = jpa.getModifiedTime();
 	}
 
 	public AttachmentPK getId() {
@@ -86,14 +97,6 @@ public class AttachmentJson {
 		this.securityType = securityType;
 	}
 
-	public BigDecimal getSignatureId() {
-		return signatureId;
-	}
-
-	public void setSignatureId(BigDecimal signatureId) {
-		this.signatureId = signatureId;
-	}
-
 	public String getUsername() {
 		return username;
 	}
@@ -132,6 +135,54 @@ public class AttachmentJson {
 
 	public void setAttachmentFilename(String attachmentFilename) {
 		this.attachmentFilename = attachmentFilename;
+	}
+
+	public String getProcessType() {
+		return processType;
+	}
+
+	public void setProcessType(String processType) {
+		this.processType = processType;
+	}
+
+	public String getAttachmentTitle() {
+		return attachmentTitle;
+	}
+
+	public void setAttachmentTitle(String attachmentTitle) {
+		this.attachmentTitle = attachmentTitle;
+	}
+
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
+	}
+
+	public String getModifiedBadge() {
+		return modifiedBadge;
+	}
+
+	public void setModifiedBadge(String modifiedBadge) {
+		this.modifiedBadge = modifiedBadge;
+	}
+
+	public String getModifiedComment() {
+		return modifiedComment;
+	}
+
+	public void setModifiedComment(String modifiedComment) {
+		this.modifiedComment = modifiedComment;
+	}
+
+	public Timestamp getModifiedTime() {
+		return modifiedTime;
+	}
+
+	public void setModifiedTime(Timestamp modifiedTime) {
+		this.modifiedTime = modifiedTime;
 	}
 	
 }

@@ -3,13 +3,11 @@ package com.gdeb.pplscpj.backend.json;
 public class DeleteAttachmentRequestJson {
 
 	private String xrefId;
-	private String processType;
-	private String attachmentTitle;
+	private long attachmentId;
 	
-	public DeleteAttachmentRequestJson(String xrefId, String processType, String attachmentTitle) {
+	public DeleteAttachmentRequestJson(String xrefId, long attachmentId) {
 		this.xrefId = xrefId;
-		this.processType = processType;
-		this.attachmentTitle = attachmentTitle;
+		this.attachmentId = attachmentId;
 	}
 
 	public String getXrefId() {
@@ -20,21 +18,14 @@ public class DeleteAttachmentRequestJson {
 		this.xrefId = xrefId;
 	}
 
-
-	public String getProcessType() {
-		return processType;
+	public long getAttachmentId() {
+		return attachmentId;
 	}
 
-	public void setProcessType(String processType) {
-		this.processType = processType;
+	public void setAttachmentId(long attachmentId) {
+		this.attachmentId = attachmentId;
 	}
 
-	public String getAttachmentTitle() {
-		return attachmentTitle;
-	}
 
-	public void setAttachmentTitle(String attachmentTitle) {
-		this.attachmentTitle = attachmentTitle;
-	}
 	
 }

@@ -81,17 +81,20 @@ const useStyles = makeStyles(theme => ({
 const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo, handleSubmit, attachments }) => {
 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
-  const [attachmentToDelete, setAttachmentToDelete] = useState("");
+  const [attachmentToDeleteId, setAttachmentToDeleteId] = useState(0);
+  const [attachmentToDeleteName, setAttachmentToDeleteName] = useState("");
 
   const classes = useStyles();
 
-  const prepareDelete = (name) =>{
-    setAttachmentToDelete(name)
+  const prepareDelete = (name, id) =>{
+    setAttachmentToDeleteName(name)
+    setAttachmentToDeleteId(id)
     setOpenConfirmDelete(true)
   }
 
   const handleConfirmDeleteClose = () =>{
-    setAttachmentToDelete("")
+    setAttachmentToDeleteName("")
+    setAttachmentToDeleteId(0)
     setOpenConfirmDelete(false)
   }
 
@@ -100,7 +103,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
     //const attachmentName = event.currentTarget.value;
 
-    attachmentsServices.deleteAttachment(attachmentToDelete).then((response) => {
+    attachmentsServices.deleteAttachment(attachmentToDeleteId).then((response) => {
 
       notify(response.data.message, SUCCESS);
       handleSubmit(xref)
@@ -121,7 +124,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
   }
 
-  const attachmentsContent = (attachmentTitle, attachmentFileName, attachmentComment, badge, username, timeCreated, attachmentBlob) =>{
+  const attachmentsContent = (attachmentTitle, attachmentFileName, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId) =>{
     return(
      <Box className={classes.root}>
        
@@ -134,7 +137,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
         </Tooltip>
         <Tooltip title="Delete Attachment">
           <IconButton style={{ marginRight: "10px" }}>
-            <DeleteIcon onClick={() => prepareDelete(attachmentTitle)}/>
+            <DeleteIcon onClick={() => prepareDelete(attachmentTitle, attachmentId)}/>
           </IconButton>
         </Tooltip>
        </Grid>
@@ -188,12 +191,13 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
       console.log("TEST!!")
       console.log(a)
 
-      const name = a && a.id.attachmentTitle;
+      const name = a && a.attachmentTitle;
       const type = a && a.attachmentType
       const addedDate = a && a.createdTime
       const attachmentBlob = a && a.attachment
       const fileName = a && a.attachmentFilename
       const attachmentComment = a && a.attachmentComment
+      const attachmentId = a && a.id.attachmentId
 
       const formattedAddedDate = convertUTCDateToLocalDate(
         new Date(addedDate)
@@ -214,7 +218,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
               </IconButton>
               </Tooltip> */}
               
-              {attachmentsContent(name, fileName, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentBlob)}
+              {attachmentsContent(name, fileName, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentBlob, attachmentId)}
             {/* </Typography> */}
           </Grid>
         </Grid>
@@ -263,7 +267,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
             Are you sure you want to delete this attachment?
             </DialogTitle>
           <DialogContent>
-          <Typography>{attachmentToDelete}</Typography>
+          <Typography>{attachmentToDeleteName}</Typography>
           <Toolbar classes={{root: classes.flexEnd}}>
             <Button onClick={() => handleConfirmDeleteClose()}  classes={{ root: classes.buttonColor }}>
               Cancel

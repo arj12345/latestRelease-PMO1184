@@ -15,11 +15,8 @@ public class AttachmentPK implements Serializable {
 	@Column(name="XREF_ID")
 	private String xrefId;
 
-	@Column(name="PROCESS_TYPE")
-	private String processType;
-
-	@Column(name="ATTACHMENT_TITLE")
-	private String attachmentTitle;
+	@Column(name="ATTACHMENT_ID")
+	private long attachmentId;
 
 	public AttachmentPK() {
 	}
@@ -29,17 +26,11 @@ public class AttachmentPK implements Serializable {
 	public void setXrefId(String xrefId) {
 		this.xrefId = xrefId;
 	}
-	public String getProcessType() {
-		return this.processType;
+	public long getAttachmentId() {
+		return this.attachmentId;
 	}
-	public void setProcessType(String processType) {
-		this.processType = processType;
-	}
-	public String getAttachmentTitle() {
-		return this.attachmentTitle;
-	}
-	public void setAttachmentTitle(String attachmentTitle) {
-		this.attachmentTitle = attachmentTitle;
+	public void setAttachmentId(long attachmentId) {
+		this.attachmentId = attachmentId;
 	}
 
 	public boolean equals(Object other) {
@@ -52,16 +43,14 @@ public class AttachmentPK implements Serializable {
 		AttachmentPK castOther = (AttachmentPK)other;
 		return 
 			this.xrefId.equals(castOther.xrefId)
-			&& this.processType.equals(castOther.processType)
-			&& this.attachmentTitle.equals(castOther.attachmentTitle);
+			&& (this.attachmentId == castOther.attachmentId);
 	}
 
 	public int hashCode() {
 		final int prime = 31;
 		int hash = 17;
 		hash = hash * prime + this.xrefId.hashCode();
-		hash = hash * prime + this.processType.hashCode();
-		hash = hash * prime + this.attachmentTitle.hashCode();
+		hash = hash * prime + ((int) (this.attachmentId ^ (this.attachmentId >>> 32)));
 		
 		return hash;
 	}

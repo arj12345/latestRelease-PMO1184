@@ -27,6 +27,9 @@ public class Attachment implements Serializable {
 	@Column(name="ATTACHMENT_FILENAME")
 	private String attachmentFilename;
 
+	@Column(name="ATTACHMENT_TITLE")
+	private String attachmentTitle;
+
 	@Column(name="ATTACHMENT_TYPE")
 	private String attachmentType;
 
@@ -35,11 +38,25 @@ public class Attachment implements Serializable {
 	@Column(name="CREATED_TIME")
 	private Timestamp createdTime;
 
+	@Column(name="MODIFIED_BADGE")
+	private String modifiedBadge;
+
+	@Column(name="MODIFIED_COMMENT")
+	private String modifiedComment;
+
+	@Column(name="MODIFIED_TIME")
+	private Timestamp modifiedTime;
+
+	@Column(name="PROCESS_TYPE")
+	private String processType;
+
 	@Column(name="ROUTING_TYPE")
 	private String routingType;
 
 	@Column(name="SECURITY_TYPE")
 	private String securityType;
+
+	private String status;
 
 	private String username;
 
@@ -81,6 +98,14 @@ public class Attachment implements Serializable {
 		this.attachmentFilename = attachmentFilename;
 	}
 
+	public String getAttachmentTitle() {
+		return this.attachmentTitle;
+	}
+
+	public void setAttachmentTitle(String attachmentTitle) {
+		this.attachmentTitle = attachmentTitle;
+	}
+
 	public String getAttachmentType() {
 		return this.attachmentType;
 	}
@@ -105,6 +130,38 @@ public class Attachment implements Serializable {
 		this.createdTime = createdTime;
 	}
 
+	public String getModifiedBadge() {
+		return this.modifiedBadge;
+	}
+
+	public void setModifiedBadge(String modifiedBadge) {
+		this.modifiedBadge = modifiedBadge;
+	}
+
+	public String getModifiedComment() {
+		return this.modifiedComment;
+	}
+
+	public void setModifiedComment(String modifiedComment) {
+		this.modifiedComment = modifiedComment;
+	}
+
+	public Timestamp getModifiedTime() {
+		return this.modifiedTime;
+	}
+
+	public void setModifiedTime(Timestamp modifiedTime) {
+		this.modifiedTime = modifiedTime;
+	}
+
+	public String getProcessType() {
+		return this.processType;
+	}
+
+	public void setProcessType(String processType) {
+		this.processType = processType;
+	}
+
 	public String getRoutingType() {
 		return this.routingType;
 	}
@@ -119,6 +176,14 @@ public class Attachment implements Serializable {
 
 	public void setSecurityType(String securityType) {
 		this.securityType = securityType;
+	}
+
+	public String getStatus() {
+		return this.status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
 	}
 
 	public String getUsername() {

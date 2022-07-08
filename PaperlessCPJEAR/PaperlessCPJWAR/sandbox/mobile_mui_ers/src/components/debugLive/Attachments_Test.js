@@ -70,11 +70,12 @@ const Attachments_Test = () => {
             const payloadAttachment = {
             id: {
                 xrefId: "TEST2",
-                processType: "P2",
-                attachmentTitle: "UnitTestAttachment"
+                attachmentId: 0
             },
             xrefSeq: "01",
             routingType: "FIT",
+            processType: "P2",
+            attachmentTitle: "UnitTestAttachment",
             attachmentFilename: "TEST.PNG",
             attachment: btoaString,
             attachmentType: null,
@@ -82,7 +83,11 @@ const Attachments_Test = () => {
             createdTime: null,
             securityType: null,
             attachmentComment: "TEST COMMENT",
-            username: "cluzzi"
+            username: "cluzzi",
+            status: "ACTIVE",
+            modifiedBadge: null,
+            modifiedComment: null,
+            modifiedTime: null
             };
         
             const url = "/Mobile_ERS/rest/insertAttachment";
@@ -99,11 +104,11 @@ const Attachments_Test = () => {
             }
       }
 
+
       const testDeleteAttachmentService = () =>{
             const payloadDeleteAttachment = {
                 xrefId: "TEST2",
-                processType: "P2",
-                attachmentTitle: "UnitTestAttachment"
+                attachmentId: 1
             };
         
             const url = "/Mobile_ERS/rest/deleteAttachment";

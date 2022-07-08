@@ -143,7 +143,7 @@ const AddAttachment = ({xref, sequence, processType, routingType, userInfo, hand
             id="ATTACHMENT_TITLE"
             label="Attachment Name"
             fullWidth
-            inputProps={{style: { textTransform: "uppercase" }, maxLength: 20 }}
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
             />
             <TextField
             InputLabelProps={{

@@ -38,8 +38,8 @@ export default class AttachmentServices {
     const response = await axios.get(url, CREDS_LOCAL) 
 
     console.log(response.data);
-    console.log(response.data.data[0])
-    console.log(response.data.data[0].attachment)
+    // console.log(response.data.data[0])
+    // console.log(response.data.data[0].attachment)
 
     return await response.data.data
     }
@@ -69,11 +69,12 @@ export default class AttachmentServices {
         const payloadAttachment = {
         id: {
             xrefId: this.xref,
-            processType: this.processType,
-            attachmentTitle:  attachmentTitle
+            attachmentId: 0
         },
         xrefSeq: this.sequence,
         routingType: this.routingType,
+        processType: this.processType,
+        attachmentTitle:  attachmentTitle,
         attachmentFilename: attachmentFilename,
         attachment: btoaString,
         attachmentType: null,
@@ -81,7 +82,11 @@ export default class AttachmentServices {
         createdTime: null,
         securityType: null,
         attachmentComment: attachmentComment,
-        username: this.userInfo.surname
+        username: this.userInfo.surname,
+        status: "ACTIVE",
+        modifiedBadge: null,
+        modifiedComment: null,
+        modifiedTime: null
         };
     
         const url = `${MOBILE_ERS_BASE}/insertAttachment`
@@ -99,11 +104,10 @@ export default class AttachmentServices {
         return await response
     }
 
-    async deleteAttachment (attachmentTitle){
+    async deleteAttachment (attachmentId){
       const payloadDeleteAttachment = {
         xrefId: this.xref,
-        processType: this.processType,
-        attachmentTitle: attachmentTitle
+        attachmentId: attachmentId
     };
 
     // const url = "/Mobile_ERS/rest/deleteAttachment";

@@ -104,10 +104,12 @@ export default class AttachmentServices {
         return await response
     }
 
-    async deleteAttachment (attachmentId){
+    async deleteAttachment (attachmentId, deleteComment){
       const payloadDeleteAttachment = {
         xrefId: this.xref,
-        attachmentId: attachmentId
+        attachmentId: attachmentId,
+        modifiedBadge: this.userInfo.badge,
+        modifiedComment: deleteComment
     };
 
     // const url = "/Mobile_ERS/rest/deleteAttachment";

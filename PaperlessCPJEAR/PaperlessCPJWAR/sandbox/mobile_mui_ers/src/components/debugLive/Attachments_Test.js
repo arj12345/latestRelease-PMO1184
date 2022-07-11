@@ -108,7 +108,9 @@ const Attachments_Test = () => {
       const testDeleteAttachmentService = () =>{
             const payloadDeleteAttachment = {
                 xrefId: "TEST2",
-                attachmentId: 1
+                attachmentId: 1,
+                modifiedBadge: "153226",
+                modifiedComment: "TESTING DELETE SERVICE"
             };
         
             const url = "/Mobile_ERS/rest/deleteAttachment";

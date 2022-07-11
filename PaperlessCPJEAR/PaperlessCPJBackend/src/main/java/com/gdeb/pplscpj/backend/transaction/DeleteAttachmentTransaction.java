@@ -1,5 +1,7 @@
 package com.gdeb.pplscpj.backend.transaction;
 
+import java.sql.Timestamp;
+import java.util.Date;
 import java.util.List;
 
 import javax.ejb.SessionContext;
@@ -33,6 +35,8 @@ public class DeleteAttachmentTransaction extends Transaction{
 		
     	String xrefId = "";
     	long attachmentId;
+    	String modifiedBadge;
+    	String modifiedComment;
 		
 		try {
 			// Convert from byte[] to JSON object thru the used of GSON..
@@ -42,6 +46,8 @@ public class DeleteAttachmentTransaction extends Transaction{
 			
 			xrefId = request.getXrefId();
 			attachmentId = request.getAttachmentId();
+			modifiedBadge = request.getModifiedBadge();
+			modifiedComment = request.getModifiedComment();
 			
 		} catch (Throwable e) {
 			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
@@ -58,7 +64,14 @@ public class DeleteAttachmentTransaction extends Transaction{
 		List<Attachment> attachmentQueryResultList = attachmentQuery.getResultList();
 
 		for(Attachment attachmentRecord : attachmentQueryResultList) {
-			em.remove(attachmentRecord);
+			//em.remove(attachmentRecord); // change so that instead of a true delete, we are going to update the record
+			attachmentRecord.setAttachment(null);
+			attachmentRecord.setModifiedTime(new Timestamp(new Date().getTime()));
+			attachmentRecord.setModifiedBadge(modifiedBadge);
+			attachmentRecord.setModifiedComment(modifiedComment);
+			attachmentRecord.setStatus("DELETED");
+			
+			em.merge(attachmentRecord);
 		}
 		
 		} catch (Throwable e) {
@@ -68,6 +81,10 @@ public class DeleteAttachmentTransaction extends Transaction{
 		String responseString = "Operation completed successfully"; // " + String.valueOf(deleteCount) + " records deleted.";
 		
 		SimpleResponse response = createResponse(responseString);
+		
+		em.flush();
+		em.getEntityManagerFactory().getCache().evictAll();
+		
 		setOutput(response);
 
 	}

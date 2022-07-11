@@ -27,7 +27,9 @@ import {
   IconButton,
   Button,
   Divider,
-  Box
+  Box,
+  TextField,
+  DialogContentText 
 } from "@material-ui/core/";
 
 
@@ -73,7 +75,20 @@ const useStyles = makeStyles(theme => ({
     color: "#103859",
     marginTop: "20px",
     lineHeight: "20p"
-  }
+  },
+  errorText: {
+    color: "red"
+  },
+  cssOutlinedInput: {
+    '&$cssFocused $notchedOutline': {
+      borderColor: '#3498db !important',
+    }
+
+  },
+  cssFocused: {},
+  notchedOutline: {
+    borderWidth: '1px',
+  },
 
 }));
 
@@ -83,6 +98,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [attachmentToDeleteId, setAttachmentToDeleteId] = useState(0);
   const [attachmentToDeleteName, setAttachmentToDeleteName] = useState("");
+  const [fieldsMissing, setFieldsMissing] = useState(false);
 
   const classes = useStyles();
 
@@ -96,21 +112,28 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
     setAttachmentToDeleteName("")
     setAttachmentToDeleteId(0)
     setOpenConfirmDelete(false)
+    setFieldsMissing(false)
   }
 
   const handleDelete = () => {
     const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
 
     //const attachmentName = event.currentTarget.value;
+    let deleteComment = document.getElementById("DELETE_COMMENT").value.toUpperCase()
 
-    attachmentsServices.deleteAttachment(attachmentToDeleteId).then((response) => {
+    if(!deleteComment){
+      setFieldsMissing(true)
+    }
+    else{
+      attachmentsServices.deleteAttachment(attachmentToDeleteId, deleteComment).then((response) => {
 
-      notify(response.data.message, SUCCESS);
-      handleSubmit(xref)
+        notify(response.data.message, SUCCESS);
+        handleSubmit(xref)
 
-    }).catch(error => {
-      notify("Failed attempting to delete an attachment" + error.toString(), ERROR);
-    })
+      }).catch(error => {
+        notify("Failed attempting to delete an attachment" + error.toString(), ERROR);
+      })
+    }
   }
 
   const handleDownload = (attachmentBlob, fileName) => {
@@ -267,7 +290,35 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
             Are you sure you want to delete this attachment?
             </DialogTitle>
           <DialogContent>
+          {fieldsMissing ? (
+            <DialogContentText className={classes.errorText}>A comment is required to delete an attachment.</DialogContentText>
+
+        )
+        :
+            null
+        }
           <Typography>{attachmentToDeleteName}</Typography>
+          <TextField
+            InputLabelProps={{
+                classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+                },
+            }}
+            InputProps={{
+                classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+                }
+            }}
+            variant="outlined"
+            margin="dense"
+            id="DELETE_COMMENT"
+            label="Comment"
+            fullWidth
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
+            />
           <Toolbar classes={{root: classes.flexEnd}}>
             <Button onClick={() => handleConfirmDeleteClose()}  classes={{ root: classes.buttonColor }}>
               Cancel

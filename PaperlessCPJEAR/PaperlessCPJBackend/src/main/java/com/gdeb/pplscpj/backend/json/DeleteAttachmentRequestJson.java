@@ -4,10 +4,14 @@ public class DeleteAttachmentRequestJson {
 
 	private String xrefId;
 	private long attachmentId;
+	private String modifiedBadge;
+	private String modifiedComment;
 	
-	public DeleteAttachmentRequestJson(String xrefId, long attachmentId) {
+	public DeleteAttachmentRequestJson(String xrefId, long attachmentId, String modifiedBadge, String modifiedComment) {
 		this.xrefId = xrefId;
 		this.attachmentId = attachmentId;
+		this.modifiedBadge = modifiedBadge;
+		this.modifiedComment = modifiedComment;
 	}
 
 	public String getXrefId() {
@@ -24,6 +28,22 @@ public class DeleteAttachmentRequestJson {
 
 	public void setAttachmentId(long attachmentId) {
 		this.attachmentId = attachmentId;
+	}
+
+	public String getModifiedBadge() {
+		return modifiedBadge;
+	}
+
+	public void setModifiedBadge(String modifiedBadge) {
+		this.modifiedBadge = modifiedBadge;
+	}
+
+	public String getModifiedComment() {
+		return modifiedComment;
+	}
+
+	public void setModifiedComment(String modifiedComment) {
+		this.modifiedComment = modifiedComment;
 	}
 
 

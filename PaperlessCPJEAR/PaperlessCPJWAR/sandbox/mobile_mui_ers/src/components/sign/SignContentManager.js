@@ -2,6 +2,7 @@ import React from "react";
 import ResignSignatureAlert from "./ResignSignatureAlert";
 import SignatureContent from "./SignatureContent";
 import SignatureContentCPJ from "./SignatureContentCPJ";
+import SignatureContentP1 from "./P1/SignatureContentP1";
 import SignatureContentPolyLead from "./SignatureContentPolyLead";
 import { LEAD, LEADC4, LEADF1, LEADF4, LEADL3, LEADL6, LEADP1, MECHANICAL, NAVS, P1, P2, P3, POLY, LEADB4, MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 import { allLEADTypes } from '../helpers/processTypeCheck';
@@ -169,6 +170,33 @@ const SignContentManager = ({
 
     switch (processType) {
       case P1:
+        return <SignatureContentP1
+          oqeData={oqeData}
+          userInfo={userInfo}
+          ebGatherAllData={ebGatherAllData}
+          cpjSignatures={cpjSignatures}
+          xref={xref}
+          xrefSequence={xrefSequence}
+          processType={processType}
+          hull={hull}
+          jointNumber={jointNumber}
+          drawingRev={drawingRev}
+          handleSubmit={handleSubmit}
+          nextJob={nextJob}
+          openCloseSignDrawer={openCloseSignDrawer}
+          currentLayer={currentLayer}
+          Info={Info}
+          infoCPJDetails={infoCPJDetails}
+          weldProcedures={weldProcedures}
+          isJointButtWeld={isJointButtWeld}
+          isCPJSuperUser={isCPJSuperUser}
+          dxcNextJob={dxcNextJob}
+          dxcCPJStatus={dxcCPJStatus}
+          foremanCode={foremanCode}
+          leadTrade={leadTrade}
+          workOrder={workOrder}
+          pendingSign={pendingSign}
+        />
       case P2:
         return <SignatureContentCPJ
           oqeData={oqeData}

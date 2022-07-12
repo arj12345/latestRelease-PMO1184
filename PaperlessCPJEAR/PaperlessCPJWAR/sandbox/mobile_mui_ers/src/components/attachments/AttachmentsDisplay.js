@@ -151,7 +151,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
     return(
      <Box className={classes.root}>
        
-       <Grid item direction="row">
+       <Grid container direction="row">
         <Tooltip title="Download Attachment" >
           {/* <GetAppIcon style={{ marginRight: "10px" }} /> */}
           <IconButton style={{ marginRight: "10px" }}>
@@ -164,7 +164,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
           </IconButton>
         </Tooltip>
        </Grid>
-       <Grid item direction="column">
+       <Grid container direction="column">
       <Grid container direction="row" spacing={2} style={{ marginBottom: "1px" }}>
         <Grid item>
           <font className={classes.attachmentTitle}>

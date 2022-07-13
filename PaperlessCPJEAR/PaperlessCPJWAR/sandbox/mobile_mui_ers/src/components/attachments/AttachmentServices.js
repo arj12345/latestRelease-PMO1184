@@ -44,7 +44,7 @@ export default class AttachmentServices {
     return await response.data.data
     }
 
-    async insertAttachment (attachmentToInsert, attachmentTitle, attachmentComment, attachmentFilename) {
+    async insertAttachment (attachmentToInsert, attachmentTitle, attachmentComment, attachmentFilename, attachmentFileType) {
 
       // let testByteArray = convertImage(ORPImage)
   
@@ -77,7 +77,7 @@ export default class AttachmentServices {
         attachmentTitle:  attachmentTitle,
         attachmentFilename: attachmentFilename,
         attachment: btoaString,
-        attachmentType: null,
+        attachmentType: attachmentFileType,
         badge: this.userInfo.badge,
         createdTime: null,
         securityType: null,
@@ -109,7 +109,8 @@ export default class AttachmentServices {
         xrefId: this.xref,
         attachmentId: attachmentId,
         modifiedBadge: this.userInfo.badge,
-        modifiedComment: deleteComment
+        modifiedComment: deleteComment,
+        processType: this.processType
     };
 
     // const url = "/Mobile_ERS/rest/deleteAttachment";

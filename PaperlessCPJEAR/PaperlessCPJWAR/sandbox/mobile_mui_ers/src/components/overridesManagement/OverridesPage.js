@@ -321,14 +321,14 @@ const OverridesPage = ({xref, xrefSequence, processType, handleSubmit, userInfo,
           >
           <Container
             display="flex"
-            maxWidth={true}
+            maxWidth="xl"
             className={classes.removePadding}
             spacing={1}
             style={{ backgroundColor: "#ecf0f1", minHeight:"100vh"}} //This container is here strictly to add a grey background of 100vh even if the table is very small (example only a few records so it doesnt fill up the screen)
           >
           <Container
               display="flex"
-              maxWidth={true}
+              maxWidth="xl"
               className={classes.removePadding}
               spacing={1}
               style={{ backgroundColor: "#ecf0f1", backgroundSize: "100%"}}
@@ -370,7 +370,7 @@ const OverridesPage = ({xref, xrefSequence, processType, handleSubmit, userInfo,
               {openDisable === true ? (
                 <Dialog
                   open={openDisable}
-                  disableBackdropClick={true}
+                  //disableBackdropClick={true}
                   aria-labelledby="form-dialog-title"
                 >
                   <DialogTitle id="form-dialog-title">

@@ -60,6 +60,7 @@ class App extends React.Component {
     super(props);
     this.state = {
       isCPJSuperUser: false,
+      isAuthorizedForAttDelete: false,
       firstName: null,
       lastName: null,
       jobTitle: null,
@@ -212,12 +213,14 @@ class App extends React.Component {
 
   getCPJSuperUser = (processType) => {
 
-    const wsURL = `${MOBILE_ERS_BASE}/checkForSuperUser/${processType}`;
+    const wsURL = `${MOBILE_ERS_BASE}/checkForPermissions/${processType}`;
 
     axios
       .get(wsURL, CREDS_LOCAL)
       .then(response => {
-        this.setState({ isCPJSuperUser: response.data.data === "Y" ? true : false });
+
+        this.setState({ isCPJSuperUser: response.data.data.isSuperUser === "Y" ? true : false });
+        this.setState({ isAuthorizedForAttDelete: response.data.data.isAuthorizedForAttDelete === "Y" ? true : false });
       })
       .catch(function (error) {
         // notify(error.toString(), ERROR);

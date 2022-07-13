@@ -21,7 +21,7 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
-import com.gdeb.pplscpj.backend.transaction.CheckForSuperUserTransaction;
+import com.gdeb.pplscpj.backend.transaction.CheckForPermissionsTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.DeleteAttachmentTransaction;
 import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
@@ -374,8 +374,8 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 
 	@Override
-	public Response checkForSuperUser(String processType) {
-		CheckForSuperUserTransaction transaction = new CheckForSuperUserTransaction(em,sc, processType);
+	public Response checkForPermissions(String processType) {
+		CheckForPermissionsTransaction transaction = new CheckForPermissionsTransaction(em,sc, processType);
 		
 		return executeTransaction(transaction);
 	}

@@ -110,7 +110,8 @@ const Attachments_Test = () => {
                 xrefId: "TEST2",
                 attachmentId: 1,
                 modifiedBadge: "153226",
-                modifiedComment: "TESTING DELETE SERVICE"
+                modifiedComment: "TESTING DELETE SERVICE",
+                processType: "P2"
             };
         
             const url = "/Mobile_ERS/rest/deleteAttachment";

@@ -13,6 +13,7 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.DeleteAttachmentRequestJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Attachment;
+import com.gdeb.pplscpj.util.UserAuthException;
 import com.gdeb.rest.client.exception.BadRequestException;
 import com.google.gson.JsonElement;
 
@@ -29,14 +30,16 @@ public class DeleteAttachmentTransaction extends Transaction{
 	@Override
 	public void execute() {
 		
+		
 		DeleteAttachmentRequestJson request = null;
     	
 		JsonElement json = null;
 		
     	String xrefId = "";
     	long attachmentId;
-    	String modifiedBadge;
-    	String modifiedComment;
+    	String modifiedBadge = "";
+    	String modifiedComment = "";
+    	String processType = "";
 		
 		try {
 			// Convert from byte[] to JSON object thru the used of GSON..
@@ -48,10 +51,19 @@ public class DeleteAttachmentTransaction extends Transaction{
 			attachmentId = request.getAttachmentId();
 			modifiedBadge = request.getModifiedBadge();
 			modifiedComment = request.getModifiedComment();
+			processType = request.getProcessType();
 			
 		} catch (Throwable e) {
 			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
 			throw new BadRequestException("Form submitted was improperly formatted.");
+		}
+		
+
+		boolean isAuthorizedToDelete = checkForDeleteAttachmentRole(processType);
+		
+		if(isAuthorizedToDelete == false) {
+			throw new UserAuthException(
+					"User does not have permission to delete " + processType + " attachments");
 		}
 		
 		try {
@@ -87,6 +99,53 @@ public class DeleteAttachmentTransaction extends Transaction{
 		
 		setOutput(response);
 
+	}
+	
+	private boolean checkForDeleteAttachmentRole(String processType) {
+		boolean isAuthorized = false;
+
+		// query authorization table and get list of appropriate user roles
+
+		Query authQuery = em.createQuery(
+				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
+
+		authQuery.setParameter("arg1", "DELETE_ATTACHMENT");
+		authQuery.setParameter("arg2", "DELETE_ATTACHMENT");
+		authQuery.setParameter("arg3", processType);
+		
+
+		List<String> resultList = authQuery.getResultList();
+
+		String[] userRoles = new String[0];
+		String roles = "";
+
+		if (resultList.size() > 0) {
+			roles = resultList.get(0);
+			if (roles != null) {
+				userRoles = roles.split(",");
+			}
+		}
+
+		// checking for super user role
+		for (String role : userRoles) {
+			if (sc.isCallerInRole(role.trim())) {
+				isAuthorized = true;
+				break;
+			}
+		}
+
+		// checking for userID
+		if (isAuthorized == false) {
+			for (String role : userRoles) {
+				if (sc.getCallerPrincipal().getName() != null
+						&& sc.getCallerPrincipal().getName().equals(role.trim())) {
+					isAuthorized = true;
+					break;
+				}
+			}
+		}
+
+		return isAuthorized;
 	}
 
 	private SimpleResponse createResponse(String result) {

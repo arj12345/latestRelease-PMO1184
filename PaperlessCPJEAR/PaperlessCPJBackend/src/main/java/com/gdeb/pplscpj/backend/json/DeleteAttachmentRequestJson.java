@@ -6,12 +6,14 @@ public class DeleteAttachmentRequestJson {
 	private long attachmentId;
 	private String modifiedBadge;
 	private String modifiedComment;
+	private String processType;
 	
-	public DeleteAttachmentRequestJson(String xrefId, long attachmentId, String modifiedBadge, String modifiedComment) {
+	public DeleteAttachmentRequestJson(String xrefId, long attachmentId, String modifiedBadge, String modifiedComment, String processType) {
 		this.xrefId = xrefId;
 		this.attachmentId = attachmentId;
 		this.modifiedBadge = modifiedBadge;
 		this.modifiedComment = modifiedComment;
+		this.processType = processType;
 	}
 
 	public String getXrefId() {
@@ -44,6 +46,14 @@ public class DeleteAttachmentRequestJson {
 
 	public void setModifiedComment(String modifiedComment) {
 		this.modifiedComment = modifiedComment;
+	}
+
+	public String getProcessType() {
+		return processType;
+	}
+
+	public void setProcessType(String processType) {
+		this.processType = processType;
 	}
 
 

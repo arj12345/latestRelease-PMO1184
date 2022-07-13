@@ -41,8 +41,8 @@ const useStyles = makeStyles(theme => ({
   addOverrideButton: {
 
     position: "fixed",
-    bottom: theme.spacing.unit * 2,
-    right: theme.spacing.unit * 3,
+    bottom: theme.spacing(2),
+    right: theme.spacing(3),
     color: "white",
     backgroundColor: "#3498db",
     "&:hover": {
@@ -182,7 +182,7 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
         >
             {routings.map((routing, index) => {
                 return (
-                <MenuItem value={routing}>{routing}</MenuItem>
+                <MenuItem key={index} value={routing}>{routing}</MenuItem>
                 );
             })}
         </Select>

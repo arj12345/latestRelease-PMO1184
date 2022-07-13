@@ -53,6 +53,7 @@ const AddAttachment = ({xref, sequence, processType, routingType, userInfo, hand
   const [insertAttachmentDisabled, setInsertAttachmentDisabled] = useState(true)
   //const [attachmentTitle, setAttachmentTitle] = useState("");
 
+  const [attachmentFileType, setAttachmentFileType] = useState("")
   const [attachmentFilename, setAttachmentFilename] = useState("")
   const [attachmentComment, setAttachmentComment] = useState("")
   const [fieldsMissing, setFieldsMissing] = useState(false);
@@ -86,7 +87,7 @@ const AddAttachment = ({xref, sequence, processType, routingType, userInfo, hand
         setFieldsMissing(true)
     }
     else{
-        attachmentsServices.insertAttachment(attachmentToInsert,attachmentTitle, attachmentComment, attachmentFilename).then((response) => {
+        attachmentsServices.insertAttachment(attachmentToInsert,attachmentTitle, attachmentComment, attachmentFilename, attachmentFileType).then((response) => {
 
         notify(response.data.message, SUCCESS);
         handleSubmit(xref)
@@ -121,7 +122,7 @@ const AddAttachment = ({xref, sequence, processType, routingType, userInfo, hand
             null
         }
 
-         <AttachmentReader setAttachmentFilename={setAttachmentFilename} setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled}/>
+         <AttachmentReader setAttachmentFilename={setAttachmentFilename} setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled} setAttachmentFileType={setAttachmentFileType}/>
            
             
             <TextField

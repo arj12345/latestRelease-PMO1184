@@ -14,7 +14,7 @@ import com.gdeb.pplscpj.db.model.Attachment;
 
 public class GetAttachmentsTransaction extends Transaction{
 	
-	private final String ATTACHMENTS_QUERY = "Select a from Attachment a where a.id.xrefId = :arg1 and a.processType = :arg2";
+	private final String ATTACHMENTS_QUERY = "Select a from Attachment a where a.id.xrefId = :arg1 and a.processType = :arg2 order by a.createdTime";
 	private String xrefId;
 	private String processType;
 	private String output;

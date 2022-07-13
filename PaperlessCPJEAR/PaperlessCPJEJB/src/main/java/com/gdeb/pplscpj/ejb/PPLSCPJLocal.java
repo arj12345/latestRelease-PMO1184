@@ -70,7 +70,7 @@ public interface PPLSCPJLocal {
 	
 	Response getKafkaConsumerData(String environment, String auth);
 	
-	Response checkForSuperUser(String processType);
+	Response checkForPermissions(String processType);
 
 	Response getOverallSeqDataForXref(String xref);
 	

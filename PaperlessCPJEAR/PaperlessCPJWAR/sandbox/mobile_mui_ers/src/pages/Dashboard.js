@@ -238,6 +238,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   stopLightStatus={propsData.stopLightStatus}
                   userInfo={propsData.userInfo}
                   handleSubmit={handleSubmit}
+                  isAuthorizedForAttDelete={propsData.isAuthorizedForAttDelete}
                 />
               </>
               <>

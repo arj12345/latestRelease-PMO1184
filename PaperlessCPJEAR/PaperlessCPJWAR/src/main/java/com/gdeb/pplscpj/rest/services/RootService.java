@@ -51,7 +51,7 @@ public class RootService {
     public static final String GET_KAFKA_CODE_FOR_EVENT = "/getKafkaCodeForEvent";
     public static final String GET_ALL_KAFKA_CODES = "/getAllKafkaCodes";
     public static final String GET_KAFKA_CONSUMER_DATA = "/getKafkaConsumerData/{environment}/{auth}";
-    public static final String CHECK_FOR_SUPER_USER = "/checkForSuperUser/{processType}";
+    public static final String CHECK_FOR_PERMISSIONS = "/checkForPermissions/{processType}";
     public static final String GET_OVERALL_SEQ_DATA = "/getOverallSeqData/{xref}";
     public static final String DELETE_FOR_JFP2 = "/deleteForJFP2/{xref}/{sequence}/{processType}";
     public static final String INITIALIZE = "/initialize";
@@ -347,10 +347,10 @@ public class RootService {
 	}
 	
 	@GET
-	@Path(CHECK_FOR_SUPER_USER)
+	@Path(CHECK_FOR_PERMISSIONS)
 	@Produces("application/json")
-	public Response checkForSuperUser(@PathParam("processType") String processType){
-		return resource.checkForSuperUser(processType);
+	public Response checkForPermissions(@PathParam("processType") String processType){
+		return resource.checkForPermissions(processType);
 	}
 	
 	@GET

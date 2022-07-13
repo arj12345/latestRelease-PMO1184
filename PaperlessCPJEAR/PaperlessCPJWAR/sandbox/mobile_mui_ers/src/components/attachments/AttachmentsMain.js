@@ -67,7 +67,8 @@ const AttachmentsMain = ({
   bayDesignReqs,
   stopLightStatus,
   userInfo,
-  handleSubmit
+  handleSubmit,
+  isAuthorizedForAttDelete
 }) => {
 
   const [tabIndex, setTabIndex] = useState(0);   //Initial Information default to first tab
@@ -76,12 +77,6 @@ const AttachmentsMain = ({
   const title = `Attachments (${attachments.length})`
 
   React.useEffect(() => {
-    console.log("TEST!!!!!!!!!!!")
-    console.log(xref)
-    console.log(sequence)
-    console.log(processType)
-    console.log(routingType)
-
 
     const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
 
@@ -142,7 +137,7 @@ const AttachmentsMain = ({
           <Box p={1.5}>
 
             {/* <TabPanel value={tabIndex} index={0}> */}
-              <AttachmentsTabView xref={xref} sequence={sequence} processType={processType} routingType={routingType} tab={0} attachments={attachments} userInfo={userInfo} handleSubmit={handleSubmit}/>
+              <AttachmentsTabView xref={xref} sequence={sequence} processType={processType} routingType={routingType} tab={0} attachments={attachments} userInfo={userInfo} handleSubmit={handleSubmit} isAuthorizedForAttDelete={isAuthorizedForAttDelete}/>
             {/* </TabPanel> */}
           </Box>
         </Accordion>

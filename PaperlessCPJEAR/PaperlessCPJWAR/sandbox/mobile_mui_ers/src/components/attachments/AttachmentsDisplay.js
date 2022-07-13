@@ -93,7 +93,7 @@ const useStyles = makeStyles(theme => ({
 }));
 
 
-const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo, handleSubmit, attachments }) => {
+const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo, handleSubmit, attachments, isAuthorizedForAttDelete }) => {
 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [attachmentToDeleteId, setAttachmentToDeleteId] = useState(0);
@@ -147,21 +147,28 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
   }
 
- const attachmentsContent = (attachmentTitle, attachmentFileName, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId) => {
+ const attachmentsContent = (attachmentTitle, attachmentType, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId) => {
     return (
       <Box className={classes.root}>
-
+        {attachmentBlob ? 
         <Tooltip title="Download Attachment" >
-          {/* <GetAppIcon style={{ marginRight: "10px" }} /> */}
-          <IconButton style={{ marginRight: "10px" }}>
-            <GetAppIcon onClick={() => handleDownload(attachmentBlob, attachmentFileName)} />
-          </IconButton>
+        <IconButton onClick={() => handleDownload(attachmentBlob, attachmentTitle)} style={{ marginRight: "10px" }}>
+          <GetAppIcon/>
+        </IconButton>
         </Tooltip>
+        : 
+        <IconButton disabled={true} style={{ marginRight: "10px" }}>
+          <GetAppIcon/>
+        </IconButton>
+        }
+        {isAuthorizedForAttDelete ?
         <Tooltip title="Delete Attachment">
-          <IconButton style={{ marginRight: "10px" }}>
-            <DeleteIcon onClick={() => prepareDelete(attachmentTitle, attachmentId)} />
-          </IconButton>
+        <IconButton onClick={() => prepareDelete(attachmentTitle, attachmentId)} style={{ marginRight: "10px" }}>
+          <DeleteIcon/>
+        </IconButton>
         </Tooltip>
+        : null}
+        
 
         <Grid container direction="column" >
           <Grid container direction="row" spacing={2} style={{ marginBottom: "1px" }}>
@@ -183,7 +190,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
             </Grid>
             <Grid item>
               <font className={classes.attachmentInfo}>
-                Filename: {attachmentFileName}
+                File Type: {attachmentType}
               </font>
             </Grid>
             <Grid item>
@@ -218,6 +225,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
       const addedDate = a && a.createdTime
       const attachmentBlob = a && a.attachment
       const fileName = a && a.attachmentFilename
+      const fileType = a && a.attachmentType
       const attachmentComment = a && a.attachmentComment
       const attachmentId = a && a.id.attachmentId
 
@@ -240,7 +248,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
               </IconButton>
               </Tooltip> */}
               
-              {attachmentsContent(name, fileName, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentBlob, attachmentId)}
+              {attachmentsContent(name, fileType, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentBlob, attachmentId)}
             {/* </Typography> */}
           </Grid>
         </Grid>

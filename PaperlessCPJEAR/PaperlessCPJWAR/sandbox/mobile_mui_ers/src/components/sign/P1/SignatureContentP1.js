@@ -50,6 +50,7 @@ import SignProgressIndicator from "../../alerts/SignProgressIndicator";
 import { hideOQEs, passSpecialCaseCheck, checkForUnderWeldedKickReasons } from "../../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../../helpers/cpjServices";
 import AttachmentsMain from "../../attachments/AttachmentsMain";
+import AttachmentsSignDrawer from "../../attachments/AttachmentsSignDrawer";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -196,6 +197,7 @@ export default function SignatureContentP1({
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
+  const [attachmentOQEs, setAttachmentOQEs] = React.useState([])
 
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
@@ -733,6 +735,24 @@ export default function SignatureContentP1({
     // pendingSign
 
     if (oqeRecord.displayType === "ATTACHMENT") {
+      displayOQE = (
+        <AttachmentsSignDrawer
+        xref={xref}
+        sequence={xrefSequence}
+        processType={processType}
+        routingType={currentRouting}
+        Info={Info}
+        InfoExtra={infoCPJDetails}
+        bayDesignReqs={null}
+        stopLightStatus={null}
+        userInfo={userInfo}
+        handleSubmit={handleSubmit}
+        setAttachmentOQEs={setAttachmentOQEs}
+        attachmentOQEs={attachmentOQEs}
+      />
+      )
+    }
+    if (oqeRecord.displayType === "ATTACHMENT1") {
       displayOQE = (
         <AttachmentsMain
         xref={xref}

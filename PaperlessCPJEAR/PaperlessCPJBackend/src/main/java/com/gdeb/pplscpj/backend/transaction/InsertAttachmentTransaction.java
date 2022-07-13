@@ -75,8 +75,8 @@ public class InsertAttachmentTransaction extends Transaction{
 		
 			long counter = 1;
 			
-			if(resultList.size() > 0) {
-				counter = resultList.get(0).getId().getAttachmentId();
+			if(idResultList.size() > 0) {
+				counter = idResultList.get(0).getId().getAttachmentId();
 				counter++;
 			}
 			

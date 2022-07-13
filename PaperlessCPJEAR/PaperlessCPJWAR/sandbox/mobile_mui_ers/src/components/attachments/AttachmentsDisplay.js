@@ -147,59 +147,58 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
   }
 
-  const attachmentsContent = (attachmentTitle, attachmentFileName, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId) =>{
-    return(
-     <Box className={classes.root}>
-       
-       <Grid container direction="row">
+ const attachmentsContent = (attachmentTitle, attachmentFileName, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId) => {
+    return (
+      <Box className={classes.root}>
+
         <Tooltip title="Download Attachment" >
           {/* <GetAppIcon style={{ marginRight: "10px" }} /> */}
           <IconButton style={{ marginRight: "10px" }}>
-            <GetAppIcon onClick={() => handleDownload(attachmentBlob, attachmentFileName)}/>
+            <GetAppIcon onClick={() => handleDownload(attachmentBlob, attachmentFileName)} />
           </IconButton>
         </Tooltip>
         <Tooltip title="Delete Attachment">
           <IconButton style={{ marginRight: "10px" }}>
-            <DeleteIcon onClick={() => prepareDelete(attachmentTitle, attachmentId)}/>
+            <DeleteIcon onClick={() => prepareDelete(attachmentTitle, attachmentId)} />
           </IconButton>
         </Tooltip>
-       </Grid>
-       <Grid container direction="column">
-      <Grid container direction="row" spacing={2} style={{ marginBottom: "1px" }}>
-        <Grid item>
-          <font className={classes.attachmentTitle}>
-            <b>{attachmentTitle}</b>
-          </font>
-        </Grid>
-        
-        <Grid item>
-          <font className={classes.attachmentInfo}>
-            Sequence: {sequence}
-          </font>
-        </Grid>
-        <Grid item>
-          <font className={classes.attachmentInfo}>
-            Badge: {badge}
-          </font>
-        </Grid>
-        <Grid item>
-          <font className={classes.attachmentInfo}>
-            Filename: {attachmentFileName}
-          </font>
-        </Grid>
-        <Grid item>
-          <font className={classes.attachmentInfo}>
-            Time Added: {timeCreated}
-          </font>
-        </Grid>
-      </Grid>
 
-        <Grid item >
-          <font className={classes.attachmentComment}>{attachmentComment}</font>
+        <Grid container direction="column" >
+          <Grid container direction="row" spacing={2} style={{ marginBottom: "1px" }}>
+            <Grid item>
+              <font className={classes.attachmentTitle}>
+                <b>{attachmentTitle}</b>
+              </font>
+            </Grid>
+
+            <Grid item>
+              <font className={classes.attachmentInfo}>
+                Sequence: {sequence}
+              </font>
+            </Grid>
+            <Grid item>
+              <font className={classes.attachmentInfo}>
+                Badge: {badge}
+              </font>
+            </Grid>
+            <Grid item>
+              <font className={classes.attachmentInfo}>
+                Filename: {attachmentFileName}
+              </font>
+            </Grid>
+            <Grid item>
+              <font className={classes.attachmentInfo}>
+                Time Added: {timeCreated}
+              </font>
+            </Grid>
+          </Grid>
+
+          <Grid item >
+            <font className={classes.attachmentComment}>{attachmentComment}</font>
+          </Grid>
         </Grid>
-      
-       </Grid>
-       </Box>
+
+      </Box>
     );
   }
 

@@ -140,9 +140,11 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
     const binaryString = Array.from(new Uint8Array(attachmentBlob), byte => String.fromCharCode(byte)).join("");
 
-    let a = document.createElement("a"); //Create <a>
+    const formattedFileName = fileName.replace(/ /g, "_"); // replace spaces with underscores for download
+
+    const a = document.createElement("a"); //Create <a>
     a.href = binaryString; //Base64 Goes here
-    a.download = fileName; //File name Here
+    a.download = formattedFileName; //File name Here
     a.click(); 
 
   }

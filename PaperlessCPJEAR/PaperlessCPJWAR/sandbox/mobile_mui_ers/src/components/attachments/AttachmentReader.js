@@ -3,7 +3,7 @@ import React from 'react';
 import { Typography } from "@material-ui/core";
 
 
-function AttachmentReader({setAttachmentFilename, setAttachmentToInsert, setInsertAttachmentDisabled, setAttachmentFileType}) {
+function AttachmentReader({setAttachmentFilename, setAttachmentToInsert, setInsertAttachmentDisabled, setAttachmentFileType, titleInput, setTitleInput}) {
 
     let fileReader
 
@@ -20,6 +20,11 @@ function AttachmentReader({setAttachmentFilename, setAttachmentToInsert, setInse
             fileReader.readAsDataURL(file)
 
             fileReader.addEventListener("load", function () {
+                const filenameNoExtension = file.name.replace(/\.[^/.]+$/, "")
+                if(!titleInput){
+                    setTitleInput(filenameNoExtension)
+                }
+
                 const extension = file.name.split('.').pop().toLowerCase()
                 setAttachmentFileType(extension)
                 setAttachmentFilename(file.name)

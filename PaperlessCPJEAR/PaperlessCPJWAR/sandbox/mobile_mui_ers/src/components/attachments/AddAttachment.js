@@ -55,15 +55,16 @@ const AddAttachment = ({xref, sequence, processType, routingType, userInfo, hand
 
   const [attachmentFileType, setAttachmentFileType] = useState("")
   const [attachmentFilename, setAttachmentFilename] = useState("")
-  const [attachmentComment, setAttachmentComment] = useState("")
+  // const [attachmentComment, setAttachmentComment] = useState("")
   const [fieldsMissing, setFieldsMissing] = useState(false);
+  const [titleInput, setTitleInput] = useState("");
 
-  const handleClickOpen = () => {
-    setFieldsMissing(false)
-    setAttachmentTitle("")
-    setAttachmentComment("")
-    setOpenAddAttachment(true);
-  };
+  // const handleClickOpen = () => {
+  //   setFieldsMissing(false)
+  //   setAttachmentTitle("")
+  //   setAttachmentComment("")
+  //   setOpenAddAttachment(true);
+  // };
 
   const handleClose = () => {
     setOpenAddAttachment(false);
@@ -122,7 +123,7 @@ const AddAttachment = ({xref, sequence, processType, routingType, userInfo, hand
             null
         }
 
-         <AttachmentReader setAttachmentFilename={setAttachmentFilename} setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled} setAttachmentFileType={setAttachmentFileType}/>
+         <AttachmentReader setAttachmentFilename={setAttachmentFilename} setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled} setAttachmentFileType={setAttachmentFileType} titleInput={titleInput} setTitleInput={setTitleInput}/>
            
             
             <TextField
@@ -144,6 +145,8 @@ const AddAttachment = ({xref, sequence, processType, routingType, userInfo, hand
             id="ATTACHMENT_TITLE"
             label="Attachment Name"
             fullWidth
+            value={titleInput}
+            onChange={(e) => setTitleInput(e.target.value)}
             inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
             />
             <TextField

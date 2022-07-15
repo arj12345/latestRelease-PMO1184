@@ -74,6 +74,7 @@ public class RootService {
 	public static final String INSERT_ATTACHMENT = "/insertAttachment";
 	public static final String DELETE_ATTACHMENT = "/deleteAttachment";
 	public static final String GET_ATTACHMENTS = "/getAttachments/{xref}/{processType}";
+	public static final String DEACTIVATE_ATTACHMENT = "/deactivateAttachment";
 
 
 
@@ -490,6 +491,14 @@ public class RootService {
 	public Response getAttachments(@PathParam("xref") String xref, @PathParam("processType") String processType){
 		
 		return resource.getAttachments(xref, processType);
+	}
+	
+	@POST
+	@Path(DEACTIVATE_ATTACHMENT)
+	@Produces("application/json")
+	public Response deactivateAttachment(byte[] body){
+		
+		return resource.deactivateAttachment(body);
 	}
 }
 

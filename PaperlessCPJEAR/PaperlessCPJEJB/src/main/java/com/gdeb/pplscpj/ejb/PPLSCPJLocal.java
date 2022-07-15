@@ -115,4 +115,6 @@ public interface PPLSCPJLocal {
 	Response deleteAttachment(byte[] body);
 	
 	Response getAttachments(String xref, String processType);
+	
+	Response deactivateAttachment(byte[] body);
 }

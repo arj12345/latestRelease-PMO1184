@@ -23,6 +23,7 @@ import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckForPermissionsTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
+import com.gdeb.pplscpj.backend.transaction.DeactivateAttachmentTransaction;
 import com.gdeb.pplscpj.backend.transaction.DeleteAttachmentTransaction;
 import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
 import com.gdeb.pplscpj.backend.transaction.DisableOverrideTransaction;
@@ -526,6 +527,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 		GetAttachmentsTransaction transaction = new GetAttachmentsTransaction(em,sc,xref, processType);
 
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response deactivateAttachment(byte[] body) {
+		DeactivateAttachmentTransaction transaction = new DeactivateAttachmentTransaction(em, sc, body);
+		
 		return executeTransaction(transaction);
 	}
 	//--------------------------------------------------------------------------------------------

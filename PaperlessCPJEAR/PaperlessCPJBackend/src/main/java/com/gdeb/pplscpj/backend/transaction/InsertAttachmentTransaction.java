@@ -14,6 +14,7 @@ import com.gdeb.pplscpj.db.model.Attachment;
 import com.gdeb.pplscpj.db.model.AttachmentPK;
 import com.gdeb.pplscpj.db.model.Overrides;
 import com.gdeb.pplscpj.util.AlreadyExistsException;
+import com.gdeb.pplscpj.util.UserAuthException;
 import com.gdeb.rest.client.exception.BadRequestException;
 import com.google.gson.JsonElement;
 
@@ -51,6 +52,15 @@ public class InsertAttachmentTransaction extends Transaction{
 			String xrefId = pk.getXrefId();
 			String xrefSeq = record.getXrefSeq();
 			String attachmentTitle = record.getAttachmentTitle();
+			String processType = record.getProcessType();
+			
+			boolean isAuthorizedToAdd = checkForAddAttachmentRole(processType);
+			
+			if(isAuthorizedToAdd == false) {
+				throw new UserAuthException(
+						"User does not have permission to add " + processType + " attachments");
+			}
+			
 			
 			Query query = em.createQuery(ATTACHMENTS_QUERY);
 			query.setParameter("arg1", xrefId);
@@ -89,6 +99,53 @@ public class InsertAttachmentTransaction extends Transaction{
 			output = Chason.toString(new SimpleResponse(true, GENERIC_SUCCESS, null).generateJson());
 		
 
+	}
+    
+	private boolean checkForAddAttachmentRole(String processType) {
+		boolean isAuthorized = false;
+
+		// query authorization table and get list of appropriate user roles
+
+		Query authQuery = em.createQuery(
+				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
+
+		authQuery.setParameter("arg1", "ADD_ATTACHMENT");
+		authQuery.setParameter("arg2", "ADD_ATTACHMENT");
+		authQuery.setParameter("arg3", processType);
+		
+
+		List<String> resultList = authQuery.getResultList();
+
+		String[] userRoles = new String[0];
+		String roles = "";
+
+		if (resultList.size() > 0) {
+			roles = resultList.get(0);
+			if (roles != null) {
+				userRoles = roles.split(",");
+			}
+		}
+
+		// checking for delete attachment role
+		for (String role : userRoles) {
+			if (sc.isCallerInRole(role.trim())) {
+				isAuthorized = true;
+				break;
+			}
+		}
+
+		// checking for userID
+		if (isAuthorized == false) {
+			for (String role : userRoles) {
+				if (sc.getCallerPrincipal().getName() != null
+						&& sc.getCallerPrincipal().getName().equals(role.trim())) {
+					isAuthorized = true;
+					break;
+				}
+			}
+		}
+
+		return isAuthorized;
 	}
 
     @Override

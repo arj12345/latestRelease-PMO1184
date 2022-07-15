@@ -61,6 +61,7 @@ class App extends React.Component {
     this.state = {
       isCPJSuperUser: false,
       isAuthorizedForAttDelete: false,
+      isAuthorizedForAttAdd: false,
       firstName: null,
       lastName: null,
       jobTitle: null,
@@ -221,6 +222,7 @@ class App extends React.Component {
 
         this.setState({ isCPJSuperUser: response.data.data.isSuperUser === "Y" ? true : false });
         this.setState({ isAuthorizedForAttDelete: response.data.data.isAuthorizedForAttDelete === "Y" ? true : false });
+        this.setState({ isAuthorizedForAttAdd: response.data.data.isAuthorizedForAttAdd === "Y" ? true : false });
       })
       .catch(function (error) {
         // notify(error.toString(), ERROR);

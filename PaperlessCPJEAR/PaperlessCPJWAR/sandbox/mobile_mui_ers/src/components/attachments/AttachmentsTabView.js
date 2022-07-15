@@ -9,7 +9,7 @@ import AddAttachment from "../attachments/AddAttachment";
 import AttachmentServices from "../attachments/AttachmentServices";
 import CustomButton from "../customShared/CustomButton";
 
-const AttachmentsTabView = ({ xref, sequence, processType, routingType, tab, attachments, userInfo, handleSubmit, isAuthorizedForAttDelete }) => {
+const AttachmentsTabView = ({ xref, sequence, processType, routingType, tab, attachments, userInfo, handleSubmit, isAuthorizedForAttDelete, isAuthorizedForAttAdd }) => {
 
   // const [attachments, setAttachments] = useState([]);
   // const [attachmentToInsert, setAttachmentToInsert] = useState(null);
@@ -28,16 +28,26 @@ const AttachmentsTabView = ({ xref, sequence, processType, routingType, tab, att
 
         <>
           <Grid container direction="column">
-            <AttachmentsDisplay xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} attachments={attachments} isAuthorizedForAttDelete={isAuthorizedForAttDelete}/>
+            <AttachmentsDisplay xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} attachments={attachments} isAuthorizedForAttDelete={isAuthorizedForAttDelete} isAuthorizedForAttAdd={isAuthorizedForAttAdd}/>
 
             {/* <Divider style={{ background: "black", height: 7, marginTop: "2rem", marginBottom: "2rem" }} /> */}
             {/* <Divider style={{height: 2, marginTop: "1rem", marginBottom: "1rem" }}/> */}
 
+            {isAuthorizedForAttAdd ? 
             <CustomButton 
-              noMargin={true}
-              text="Add New Attachment"
-              onClick={handleOpenAddAttachment}
+            noMargin={true}
+            text="Add New Attachment"
+            onClick={handleOpenAddAttachment}
             />
+            : 
+            <CustomButton 
+            disabled={true}
+            noMargin={true}
+            text="Add New Attachment"
+            onClick={handleOpenAddAttachment}
+            />
+            }
+            
 
           </Grid>
 

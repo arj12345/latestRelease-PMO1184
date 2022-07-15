@@ -25,9 +25,11 @@ public class CheckForPermissionsTransaction extends Transaction{
 		
 		String isSuperUser = "N";
 		String isAuthorizedForAttDelete = "N";
+		String isAuthorizedForAttAdd = "N";
 		
 		boolean superUser = checkForSuperUser(processType);
 		boolean authorizedDelete = checkForDeleteAttachmentRole(processType);
+		boolean authorizedAdd = checkForAddAttachmentRole(processType);
 		
 		if(superUser == true) {
 			isSuperUser = "Y";
@@ -35,8 +37,11 @@ public class CheckForPermissionsTransaction extends Transaction{
 		if(authorizedDelete == true) {
 			isAuthorizedForAttDelete = "Y";
 		}
+		if(authorizedAdd == true) {
+			isAuthorizedForAttAdd = "Y";
+		}
 		
-		CheckForPermissionsResponse permissionsResponse = new CheckForPermissionsResponse(isSuperUser, isAuthorizedForAttDelete);
+		CheckForPermissionsResponse permissionsResponse = new CheckForPermissionsResponse(isSuperUser, isAuthorizedForAttDelete, isAuthorizedForAttAdd);
 		
 		SimpleResponse response = createResponse(permissionsResponse);
 		setOutput(response);
@@ -97,6 +102,53 @@ public class CheckForPermissionsTransaction extends Transaction{
 
 		authQuery.setParameter("arg1", "DELETE_ATTACHMENT");
 		authQuery.setParameter("arg2", "DELETE_ATTACHMENT");
+		authQuery.setParameter("arg3", processType);
+		
+
+		List<String> resultList = authQuery.getResultList();
+
+		String[] userRoles = new String[0];
+		String roles = "";
+
+		if (resultList.size() > 0) {
+			roles = resultList.get(0);
+			if (roles != null) {
+				userRoles = roles.split(",");
+			}
+		}
+
+		// checking for delete attachment role
+		for (String role : userRoles) {
+			if (sc.isCallerInRole(role.trim())) {
+				isAuthorized = true;
+				break;
+			}
+		}
+
+		// checking for userID
+		if (isAuthorized == false) {
+			for (String role : userRoles) {
+				if (sc.getCallerPrincipal().getName() != null
+						&& sc.getCallerPrincipal().getName().equals(role.trim())) {
+					isAuthorized = true;
+					break;
+				}
+			}
+		}
+
+		return isAuthorized;
+	}
+	
+	private boolean checkForAddAttachmentRole(String processType) {
+		boolean isAuthorized = false;
+
+		// query authorization table and get list of appropriate user roles
+
+		Query authQuery = em.createQuery(
+				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
+
+		authQuery.setParameter("arg1", "ADD_ATTACHMENT");
+		authQuery.setParameter("arg2", "ADD_ATTACHMENT");
 		authQuery.setParameter("arg3", processType);
 		
 

@@ -68,7 +68,8 @@ const AttachmentsMain = ({
   stopLightStatus,
   userInfo,
   handleSubmit,
-  isAuthorizedForAttDelete
+  isAuthorizedForAttDelete,
+  isAuthorizedForAttAdd
 }) => {
 
   const [tabIndex, setTabIndex] = useState(0);   //Initial Information default to first tab
@@ -137,7 +138,7 @@ const AttachmentsMain = ({
           <Box p={1.5}>
 
             {/* <TabPanel value={tabIndex} index={0}> */}
-              <AttachmentsTabView xref={xref} sequence={sequence} processType={processType} routingType={routingType} tab={0} attachments={attachments} userInfo={userInfo} handleSubmit={handleSubmit} isAuthorizedForAttDelete={isAuthorizedForAttDelete}/>
+              <AttachmentsTabView xref={xref} sequence={sequence} processType={processType} routingType={routingType} tab={0} attachments={attachments} userInfo={userInfo} handleSubmit={handleSubmit} isAuthorizedForAttDelete={isAuthorizedForAttDelete} isAuthorizedForAttAdd={isAuthorizedForAttAdd}/>
             {/* </TabPanel> */}
           </Box>
         </Accordion>

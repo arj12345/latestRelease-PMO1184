@@ -239,6 +239,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   userInfo={propsData.userInfo}
                   handleSubmit={handleSubmit}
                   isAuthorizedForAttDelete={propsData.isAuthorizedForAttDelete}
+                  isAuthorizedForAttAdd={propsData.isAuthorizedForAttAdd}
                 />
               </>
               <>

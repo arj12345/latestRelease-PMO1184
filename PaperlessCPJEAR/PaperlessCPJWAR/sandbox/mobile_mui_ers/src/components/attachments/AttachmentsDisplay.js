@@ -2,6 +2,7 @@ import ImageList from "@material-ui/core/ImageList";
 import ImageListItem from "@material-ui/core/ImageListItem";
 import GetAppIcon from '@material-ui/icons/GetApp';
 import DeleteIcon from '@material-ui/icons/Delete';
+import DoNotDisturbIcon from '@material-ui/icons/NotInterested';
 import InfoIcon from '@material-ui/icons/Info';
 import React, { useState } from "react";
 import { makeStyles } from "@material-ui/core/styles";
@@ -37,7 +38,8 @@ const useStyles = makeStyles(theme => ({
   root: {
     display: "flex",
     marginBottom: "2rem",
-    flexDirection: 'row'
+    flexDirection: 'row',
+    justifyContent: "center"
   },
   imageList: {
     width: "100%",
@@ -89,15 +91,21 @@ const useStyles = makeStyles(theme => ({
   notchedOutline: {
     borderWidth: '1px',
   },
+  cssLabel: {
+    '&$cssFocused': { color: '#3498db !important' }
+  },
 
 }));
 
 
-const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo, handleSubmit, attachments, isAuthorizedForAttDelete }) => {
+const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo, handleSubmit, attachments, isAuthorizedForAttDelete, isAuthorizedForAttAdd }) => {
 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [attachmentToDeleteId, setAttachmentToDeleteId] = useState(0);
   const [attachmentToDeleteName, setAttachmentToDeleteName] = useState("");
+  const [openConfirmDeactivate, setOpenConfirmDeactivate] = useState(false);
+  const [attachmentToDeactivateId, setAttachmentToDeactivateId] = useState(0);
+  const [attachmentToDeactivateName, setAttachmentToDeactivateName] = useState("");
   const [fieldsMissing, setFieldsMissing] = useState(false);
 
   const classes = useStyles();
@@ -136,6 +144,40 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
     }
   }
 
+  const prepareDeactivate = (name, id) =>{
+    setAttachmentToDeactivateName(name)
+    setAttachmentToDeactivateId(id)
+    setOpenConfirmDeactivate(true)
+  }
+
+  const handleConfirmDeactivateClose = () =>{
+    setAttachmentToDeactivateName("")
+    setAttachmentToDeactivateId(0)
+    setOpenConfirmDeactivate(false)
+    setFieldsMissing(false)
+  }
+
+  const handleDeactivate = () => {
+    const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
+
+    //const attachmentName = event.currentTarget.value;
+    let deactivateComment = document.getElementById("DEACTIVATE_COMMENT").value.toUpperCase()
+
+    if(!deactivateComment){
+      setFieldsMissing(true)
+    }
+    else{
+      attachmentsServices.deactivateAttachment(attachmentToDeactivateId, deactivateComment).then((response) => {
+
+        notify(response.data.message, SUCCESS);
+        handleSubmit(xref)
+
+      }).catch(error => {
+        notify("Failed attempting to deactivate an attachment" + error.toString(), ERROR);
+      })
+    }
+  }
+
   const handleDownload = (attachmentBlob, fileName) => {
 
     const binaryString = Array.from(new Uint8Array(attachmentBlob), byte => String.fromCharCode(byte)).join("");
@@ -149,23 +191,26 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
   }
 
- const attachmentsContent = (attachmentTitle, attachmentType, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId) => {
+ const attachmentsContent = (attachmentTitle, attachmentType, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime) => {
     return (
       <Box className={classes.root}>
-        {attachmentBlob ? 
         <Tooltip title="Download Attachment" >
-        <IconButton onClick={() => handleDownload(attachmentBlob, attachmentTitle)} style={{ marginRight: "10px" }}>
+        <IconButton disabled={attachmentBlob ? false : true} onClick={() => handleDownload(attachmentBlob, attachmentTitle)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
           <GetAppIcon/>
         </IconButton>
         </Tooltip>
-        : 
-        <IconButton disabled={true} style={{ marginRight: "10px" }}>
-          <GetAppIcon/>
+        {isAuthorizedForAttAdd ?
+        <Tooltip title="Deactivate Attachment">
+        <IconButton disabled={(status === "DEACTIVATED" || status === "DELETED") ? true : false} onClick={() => prepareDeactivate(attachmentTitle, attachmentId)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
+          <DoNotDisturbIcon/>
         </IconButton>
-        }
+        </Tooltip>
+         : 
+         null
+         } 
         {isAuthorizedForAttDelete ?
         <Tooltip title="Delete Attachment">
-        <IconButton onClick={() => prepareDelete(attachmentTitle, attachmentId)} style={{ marginRight: "10px" }}>
+        <IconButton disabled={(!attachmentBlob || status === "DELETED") ? true : false} onClick={() => prepareDelete(attachmentTitle, attachmentId)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
           <DeleteIcon/>
         </IconButton>
         </Tooltip>
@@ -202,9 +247,64 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
             </Grid>
           </Grid>
 
+          {status === "DEACTIVATED" ? 
+          <div>
+          <Grid container direction="row" spacing={2} style={{ marginBottom: "1px" }}>
+            <Grid item>
+              <font className={classes.attachmentInfo}>
+                Deactivated Badge: {modifiedBadge}
+              </font>
+            </Grid>
+            <Grid item>
+              <font className={classes.attachmentInfo}>
+                Deactivated Time: {formattedModifiedTime}
+              </font>
+            </Grid>
+            </Grid>
+
+          <Grid item >
+          <font className={classes.attachmentComment}>Deactivated Comment: {modifiedComment}</font>
+          </Grid>
+
+          <Grid item >
+            <font className={classes.attachmentComment}>Original Comment: {attachmentComment}</font>
+          </Grid>
+          </div>
+          : 
+          null}
+
+        {status === "DELETED" ? 
+          <div>
+          <Grid container direction="row" spacing={2} style={{ marginBottom: "1px" }}>
+            <Grid item>
+              <font className={classes.attachmentInfo}>
+                Deleted Badge: {modifiedBadge}
+              </font>
+            </Grid>
+            <Grid item>
+              <font className={classes.attachmentInfo}>
+                Deleted Time: {formattedModifiedTime}
+              </font>
+            </Grid>
+            </Grid>
+
+          <Grid item >
+          <font className={classes.attachmentComment}>Deleted Comment: {modifiedComment}</font>
+          </Grid>
+
+          <Grid item >
+            <font className={classes.attachmentComment}>Original Comment: {attachmentComment}</font>
+          </Grid>
+          </div>
+          : 
+          null}
+
+        {status !== "DEACTIVATED" && status !== "DELETED" ? 
           <Grid item >
             <font className={classes.attachmentComment}>{attachmentComment}</font>
           </Grid>
+        :
+        null}
         </Grid>
 
       </Box>
@@ -226,13 +326,20 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
       const type = a && a.attachmentType
       const addedDate = a && a.createdTime
       const attachmentBlob = a && a.attachment
-      const fileName = a && a.attachmentFilename
       const fileType = a && a.attachmentType
       const attachmentComment = a && a.attachmentComment
       const attachmentId = a && a.id.attachmentId
+      const status = a && a.status
+      const modifiedBadge = a && a.modifiedBadge;
+      const modifiedComment = a && a.modifiedComment;
+      const modifiedTime = a && a.modifiedTime;
 
       const formattedAddedDate = convertUTCDateToLocalDate(
         new Date(addedDate)
+      );
+
+      const formattedModifiedTime = convertUTCDateToLocalDate(
+        new Date(modifiedTime)
       );
 
       const fileToolTip = `Type:  ${type}  Added: ${addedDate}`
@@ -250,7 +357,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
               </IconButton>
               </Tooltip> */}
               
-              {attachmentsContent(name, fileType, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentBlob, attachmentId)}
+              {attachmentsContent(name, fileType, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime)}
             {/* </Typography> */}
           </Grid>
         </Grid>
@@ -296,7 +403,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
           aria-labelledby="form-dialog-title"
         >
           <DialogTitle id="form-dialog-title">
-            Are you sure you want to delete this attachment?
+            Are you sure you want to delete this attachment? This action cannot be undone.
             </DialogTitle>
           <DialogContent>
           {fieldsMissing ? (
@@ -333,6 +440,56 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
               Cancel
             </Button>
             <CustomButton text="Submit" onClick={() => handleDelete()}/>
+            </Toolbar>
+          </DialogContent>
+
+        </Dialog>
+      ) : null}
+
+      {openConfirmDeactivate === true ? (
+        <Dialog
+          open={openConfirmDeactivate}
+          disableBackdropClick={true}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogTitle id="form-dialog-title">
+            Are you sure you want to deactivate this attachment? This action cannot be undone.
+            </DialogTitle>
+          <DialogContent>
+          {fieldsMissing ? (
+            <DialogContentText className={classes.errorText}>A comment is required to deactivate an attachment.</DialogContentText>
+
+        )
+        :
+            null
+        }
+          <Typography>{attachmentToDeactivateName}</Typography>
+          <TextField
+            InputLabelProps={{
+                classes: {
+                root: classes.cssLabel,
+                focused: classes.cssFocused,
+                },
+            }}
+            InputProps={{
+                classes: {
+                root: classes.cssOutlinedInput,
+                focused: classes.cssFocused,
+                notchedOutline: classes.notchedOutline,
+                }
+            }}
+            variant="outlined"
+            margin="dense"
+            id="DEACTIVATE_COMMENT"
+            label="Comment"
+            fullWidth
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
+            />
+          <Toolbar classes={{root: classes.flexEnd}}>
+            <Button onClick={() => handleConfirmDeactivateClose()}  classes={{ root: classes.buttonColor }}>
+              Cancel
+            </Button>
+            <CustomButton text="Submit" onClick={() => handleDeactivate()}/>
             </Toolbar>
           </DialogContent>
 

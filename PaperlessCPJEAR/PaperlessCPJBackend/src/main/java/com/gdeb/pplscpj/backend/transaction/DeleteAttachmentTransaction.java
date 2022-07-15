@@ -10,7 +10,7 @@ import javax.persistence.Query;
 import javax.ws.rs.WebApplicationException;
 
 import com.gdeb.chason.Chason;
-import com.gdeb.pplscpj.backend.json.DeleteAttachmentRequestJson;
+import com.gdeb.pplscpj.backend.json.DeleteOrDeactivateAttachmentRequestJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Attachment;
 import com.gdeb.pplscpj.util.UserAuthException;
@@ -31,7 +31,7 @@ public class DeleteAttachmentTransaction extends Transaction{
 	public void execute() {
 		
 		
-		DeleteAttachmentRequestJson request = null;
+		DeleteOrDeactivateAttachmentRequestJson request = null;
     	
 		JsonElement json = null;
 		
@@ -45,7 +45,7 @@ public class DeleteAttachmentTransaction extends Transaction{
 			// Convert from byte[] to JSON object thru the used of GSON..
 			json = gson.fromJson(new String(body), JsonElement.class);
 			// Covert JSON object to JPA
-			request = Chason.convert(em, DeleteAttachmentRequestJson.class, json);
+			request = Chason.convert(em, DeleteOrDeactivateAttachmentRequestJson.class, json);
 			
 			xrefId = request.getXrefId();
 			attachmentId = request.getAttachmentId();
@@ -58,13 +58,13 @@ public class DeleteAttachmentTransaction extends Transaction{
 			throw new BadRequestException("Form submitted was improperly formatted.");
 		}
 		
-
 		boolean isAuthorizedToDelete = checkForDeleteAttachmentRole(processType);
 		
 		if(isAuthorizedToDelete == false) {
 			throw new UserAuthException(
 					"User does not have permission to delete " + processType + " attachments");
 		}
+
 		
 		try {
 		
@@ -126,7 +126,7 @@ public class DeleteAttachmentTransaction extends Transaction{
 			}
 		}
 
-		// checking for super user role
+		// checking for delete attachment role
 		for (String role : userRoles) {
 			if (sc.isCallerInRole(role.trim())) {
 				isAuthorized = true;

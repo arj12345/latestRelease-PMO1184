@@ -45,26 +45,11 @@ export default class AttachmentServices {
     }
 
     async insertAttachment (attachmentToInsert, attachmentTitle, attachmentComment, attachmentFilename, attachmentFileType) {
-
-      // let testByteArray = convertImage(ORPImage)
-  
-      // let blob = new Blob([ORPImage], {type: 'image/png'});
-  
-      // let reader = new FileReader();
-      // reader.readAsDataURL(blob);
-      // let passIn = reader.result;
   
         const btoaString = btoa(attachmentToInsert)
     
         console.log("BTOA")
         console.log(btoaString)
-    
-        // const buffer = new ArrayBuffer(ORPImage)
-        // const bufferTest = new Uint8Array(buffer)
-        // console.log("BUFFER")
-        // console.log(buffer)
-        // console.log("BUFFERTEST")
-        // console.log(bufferTest)
     
         const payloadAttachment = {
         id: {
@@ -91,14 +76,6 @@ export default class AttachmentServices {
     
         const url = `${MOBILE_ERS_BASE}/insertAttachment`
     
-        // return axios
-        // .post(url, payloadAttachment)
-        // .then(response => {
-        //     console.log(response.data);
-        // })
-        // .catch(e => {
-        //     console.log(e);
-        // });
         const response = await axios.post(url, payloadAttachment, CREDS_LOCAL) 
 
         return await response
@@ -113,20 +90,25 @@ export default class AttachmentServices {
         processType: this.processType
     };
 
-    // const url = "/Mobile_ERS/rest/deleteAttachment";
-
-    // return axios
-    // .post(url, payloadDeleteAttachment)
-    // .then(response => {
-    //     console.log(response.data);
-    // })
-    // .catch(e => {
-    //     console.log(e);
-    // });
-
     const url = `${MOBILE_ERS_BASE}/deleteAttachment`
     
     const response = await axios.post(url, payloadDeleteAttachment, CREDS_LOCAL) 
+
+    return await response
+    }
+
+    async deactivateAttachment (attachmentId, deactivateComment){
+      const payloadDeactivateAttachment = {
+        xrefId: this.xref,
+        attachmentId: attachmentId,
+        modifiedBadge: this.userInfo.badge,
+        modifiedComment: deactivateComment,
+        processType: this.processType
+    };
+
+    const url = `${MOBILE_ERS_BASE}/deactivateAttachment`
+    
+    const response = await axios.post(url, payloadDeactivateAttachment, CREDS_LOCAL) 
 
     return await response
     }

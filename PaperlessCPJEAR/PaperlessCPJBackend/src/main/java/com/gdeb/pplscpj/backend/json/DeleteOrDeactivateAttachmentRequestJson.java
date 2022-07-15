@@ -1,6 +1,6 @@
 package com.gdeb.pplscpj.backend.json;
 
-public class DeleteAttachmentRequestJson {
+public class DeleteOrDeactivateAttachmentRequestJson {
 
 	private String xrefId;
 	private long attachmentId;
@@ -8,7 +8,7 @@ public class DeleteAttachmentRequestJson {
 	private String modifiedComment;
 	private String processType;
 	
-	public DeleteAttachmentRequestJson(String xrefId, long attachmentId, String modifiedBadge, String modifiedComment, String processType) {
+	public DeleteOrDeactivateAttachmentRequestJson(String xrefId, long attachmentId, String modifiedBadge, String modifiedComment, String processType) {
 		this.xrefId = xrefId;
 		this.attachmentId = attachmentId;
 		this.modifiedBadge = modifiedBadge;

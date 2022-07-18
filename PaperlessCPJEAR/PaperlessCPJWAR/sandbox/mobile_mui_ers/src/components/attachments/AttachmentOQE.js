@@ -4,6 +4,9 @@
 
 // }
 
+
+// const btoaString = btoa(attachmentToInsert)
+
 export default class AttachmentOQE {
   constructor(
     xref,
@@ -11,7 +14,7 @@ export default class AttachmentOQE {
     processType,
     routingType,
     userInfo,
-    attachmentToInsert,
+    attachment,
     attachmentTitle,
     attachmentComment,
     attachmentFilename
@@ -21,10 +24,40 @@ export default class AttachmentOQE {
     this.processType = processType ? processType : "";
     this.routingType = routingType ? routingType : "";
     this.userInfo = userInfo ? userInfo : "";
-    this.attachmentToInsert = attachmentToInsert ? attachmentToInsert : "";
+    this.attachment = attachment ? attachment : "";
     this.attachmentTitle = attachmentTitle ? attachmentTitle : "";
     this.attachmentComment = attachmentComment ? attachmentComment : "";
     this.attachmentFilename = attachmentFilename ? attachmentFilename : "";
+  }
+
+  getServiceSideFormattedPayload() {
+
+    const btoaString = btoa(this.attachment)
+
+    const payloadAttachment = {
+      id: {
+        xrefId: this.xref,
+        attachmentId: 0
+      },
+      xrefSeq: this.sequence,
+      routingType: this.routingType,
+      processType: this.processType,
+      attachmentTitle: this.attachmentTitle,
+      attachmentFilename: this.attachmentFilename,
+      attachment: null,
+      attachmentType: this.attachmentFileType,
+      badge: this.userInfo.badge,
+      createdTime: null,
+      securityType: null,
+      attachmentComment: this.attachmentComment,
+      username: this.userInfo.surname,
+      status: "ACTIVE",
+      modifiedBadge: null,
+      modifiedComment: null,
+      modifiedTime: null
+    };
+
+    return payloadAttachment;
   }
 
   getJointNum() {

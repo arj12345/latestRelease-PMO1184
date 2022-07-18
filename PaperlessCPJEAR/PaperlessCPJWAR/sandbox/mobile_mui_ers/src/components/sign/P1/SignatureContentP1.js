@@ -1368,7 +1368,8 @@ export default function SignatureContentP1({
       setOpenSignProgressIndicator,
       ebGatherAllData,
       infoCPJDetails,
-      correctiveSign 
+      correctiveSign,
+      attachmentOQEs,
     );
 
 
@@ -2162,7 +2163,8 @@ const executeKickSign = condition => {
     setOpenSignProgressIndicator,
     ebGatherAllData,
     infoCPJDetails,
-    false //passing in false for corrective sign
+    false, //passing in false for corrective sign
+    attachmentOQEs,
   );
 
 

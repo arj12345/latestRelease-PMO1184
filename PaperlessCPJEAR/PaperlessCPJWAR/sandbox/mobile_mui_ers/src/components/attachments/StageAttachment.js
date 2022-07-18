@@ -50,13 +50,16 @@ const StageAttachment = ({ xref, sequence, processType, routingType, userInfo, h
   const classes = useStyles();
 
   // const [open, setOpen] = useState(false);
-  const [attachmentToInsert, setAttachmentToInsert] = useState(null);
+  const [attachment, setAttachmentToInsert] = useState(null);
   const [insertAttachmentDisabled, setInsertAttachmentDisabled] = useState(true)
   //const [attachmentTitle, setAttachmentTitle] = useState("");
 
+  const [attachmentFileType, setAttachmentFileType] = useState("")
   const [attachmentFilename, setAttachmentFilename] = useState("")
   const [attachmentComment, setAttachmentComment] = useState("")
   const [fieldsMissing, setFieldsMissing] = useState(false);
+  const [titleInput, setTitleInput] = useState("");
+
 
   const handleClickOpen = () => {
     setFieldsMissing(false)
@@ -78,9 +81,9 @@ const StageAttachment = ({ xref, sequence, processType, routingType, userInfo, h
       setFieldsMissing(true)
     }
     else {
-      const attachmentOQE = new AttachmentOQE(xref, sequence, processType, routingType, userInfo, attachmentToInsert, attachmentTitle, attachmentComment, attachmentFilename);
+      const attachmentOQE = new AttachmentOQE(xref, sequence, processType, routingType, userInfo, attachment, attachmentTitle, attachmentComment, attachmentFilename);
 
-      setAttachmentOQEs([...attachmentOQEs, attachmentOQE])
+      setAttachmentOQEs([...attachmentOQEs, attachmentOQE.getServiceSideFormattedPayload()])
 
       setOpenAddAttachment(false);
     }
@@ -105,7 +108,7 @@ const StageAttachment = ({ xref, sequence, processType, routingType, userInfo, h
             null
           }
 
-          <AttachmentReader setAttachmentFilename={setAttachmentFilename} setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled} />
+          <AttachmentReader setAttachmentFilename={setAttachmentFilename} setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled} setAttachmentFileType={setAttachmentFileType} titleInput={titleInput} setTitleInput={setTitleInput}/>
 
 
           <TextField
@@ -127,7 +130,9 @@ const StageAttachment = ({ xref, sequence, processType, routingType, userInfo, h
             id="ATTACHMENT_TITLE"
             label="Attachment Name"
             fullWidth
-            inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
+            value={titleInput}
+            onChange={(e) => setTitleInput(e.target.value)}
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 255 }}
           />
           <TextField
             InputLabelProps={{

@@ -10,7 +10,7 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 // import AttachmentIcon from '@mui/icons-material/Attachment';
 import PropTypes from 'prop-types';
 import React, { useState } from "react";
-import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import notify, { ERROR } from "../alerts/notifier";
 import AttachmentServices from "../attachments/AttachmentServices";
 import AttachmentsSignDrawerDisplay from "../attachments/AttachmentsSignDrawerDisplay";
 import StageAttachment from "../attachments/StageAttachment";
@@ -109,10 +109,10 @@ const AttachmentsSignDrawer = ({
       const attachmentComment = a.attachmentComment;
       const attachmentToInsert = a.attachmentToInsert;
       const attachmentFilename = a.attachmentFilename;
-debugger
+
       attachmentsServices.insertAttachment(attachmentToInsert, attachmentTitle, attachmentComment, attachmentFilename).then((response) => {
 
-        notify(response.data.message, SUCCESS);
+        // notify(response.data.message, SUCCESS);
         console.log(`Added ${attachmentTitle} Succesfully? =${response.data.message}`)
         // handleSubmit(xref)
 
@@ -127,6 +127,8 @@ debugger
 
     });
 
+    handleSubmit(xref);
+
   }
 
   const removeAttachmentReference = (attachmentOQEs, name) => {
@@ -137,10 +139,7 @@ debugger
         i--;
       }
     }
-    // setAttachmentOQEs(attachmentOQEs);
     handleRefresh();
-
-
   }
 
   const handleChange = (event, tabIndex) => {
@@ -168,21 +167,17 @@ debugger
         </AccordionSummary>
 
         <Box p={1.5}>
-          {/* <AttachmentsTabView xref={xref} sequence={sequence} processType={processType} routingType={routingType} tab={0} attachments={attachments} userInfo={userInfo} handleSubmit={handleSubmit}/> */}
-
           <>
             <Grid container direction="column">
               <AttachmentsSignDrawerDisplay xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} attachmentOQEs={attachmentOQEs} setAttachmentOQEs={setAttachmentOQEs} removeAttachmentReference={removeAttachmentReference} />
 
               <CustomButton
-                noMargin={true}
                 text="Add Attachment"
                 onClick={handleOpenAddAttachment}
               />
 
               <CustomButton
-                noMargin={true}
-                text="Commit!!!"
+                text="Commit Attachments to DB (TESTING)"
                 onClick={handleAddAllAttachments}
               />
 
@@ -200,10 +195,6 @@ debugger
               attachmentOQEs={attachmentOQEs}
               setAttachmentOQEs={setAttachmentOQEs}
             />}
-
-            {/* {openAddAttachment === true ? (
-            <AddAttachment xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} openAddAttachment={openAddAttachment} setOpenAddAttachment={setOpenAddAttachment}/>
-          ) : null} */}
           </>
 
         </Box>

@@ -3,6 +3,7 @@ import ImageListItem from "@material-ui/core/ImageListItem";
 import GetAppIcon from '@material-ui/icons/GetApp';
 import DeleteIcon from '@material-ui/icons/Delete';
 import RemoveIcon from '@material-ui/icons/Remove';
+import RemoveCircleOutlineTwoToneIcon from '@material-ui/icons/RemoveCircleOutlineTwoTone';
 import InfoIcon from '@material-ui/icons/Info';
 import React, { useState } from "react";
 import { makeStyles } from "@material-ui/core/styles";
@@ -101,53 +102,8 @@ const AttachmentsSignDrawerDisplay = ({ xref, sequence, processType, routingType
   const [attachmentToDeleteName, setAttachmentToDeleteName] = useState("");
   const [fieldsMissing, setFieldsMissing] = useState(false);
 
-  const [attachmentsDisplay, setAttachmentsDisplay] = useState(attachmentOQEs);
 
   const classes = useStyles();
-
-  const prepareDelete = (name, id) => {
-    setAttachmentToDeleteName(name)
-    setAttachmentToDeleteId(id)
-    setOpenConfirmDelete(true)
-  }
-
-  // const removeFieldFromArray = (array, value) => {
-  //   const index = array.indexOf(value);
-  //   if (index > -1) {
-  //     array.splice(index, 1);
-  //   }
-  //   debugger
-  //   setAttachmentOQEs(array);
-  //   setAttachmentsDisplay(array);
-  // }
-
-  // const removeAttachmentReference = (attachmentOQEs, name) => {
-
-  //   for (var i = 0; i < attachmentOQEs.length; i++) {
-  //     debugger
-  //     if (attachmentOQEs[i].attachmentTitle === name) {
-  //       debugger
-  //       attachmentOQEs.splice(i, 1);
-  //       i--;
-  //     }
-  //   }
-  //   debugger
-  //   setAttachmentOQEs(attachmentOQEs);
-  //   // setRefresh(attachmentOQEs.length);
-  //   setCount(attachmentOQEs.length)
-  //   //   for( var i = 0; i < arr.length; i++){ 
-
-  //   //     if ( arr[i] === 5) { 
-  //   //         arr.splice(i, 1); 
-  //   //         i--; 
-  //   //     }
-  //   // }
-
-
-  //   // removeFieldFromArray(attachmentOQEs, name);
-
-
-  // }
 
   const handleConfirmDeleteClose = () => {
     setAttachmentToDeleteName("")
@@ -195,7 +151,7 @@ const AttachmentsSignDrawerDisplay = ({ xref, sequence, processType, routingType
         <Grid container direction="row">
           <Tooltip title="Remove Attachment">
             <IconButton style={{ marginRight: "10px" }}>
-              <RemoveIcon onClick={() => removeAttachmentReference(attachmentOQEs, attachmentTitle)} />
+              <RemoveCircleOutlineTwoToneIcon onClick={() => removeAttachmentReference(attachmentOQEs, attachmentTitle)} />
             </IconButton>
           </Tooltip>
         </Grid>
@@ -217,61 +173,6 @@ const AttachmentsSignDrawerDisplay = ({ xref, sequence, processType, routingType
     );
   }
 
-  // const attachmentsContent = (attachmentTitle, attachmentFileName, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId) =>{
-  //   return(
-  //    <Box className={classes.root}>
-
-  //      <Grid container direction="row">
-  //       <Tooltip title="Download Attachment" >
-  //         {/* <GetAppIcon style={{ marginRight: "10px" }} /> */}
-  //         <IconButton style={{ marginRight: "10px" }}>
-  //           <GetAppIcon onClick={() => handleDownload(attachmentBlob, attachmentFileName)}/>
-  //         </IconButton>
-  //       </Tooltip>
-  //       <Tooltip title="Delete Attachment">
-  //         <IconButton style={{ marginRight: "10px" }}>
-  //           <DeleteIcon onClick={() => prepareDelete(attachmentTitle, attachmentId)}/>
-  //         </IconButton>
-  //       </Tooltip>
-  //      </Grid>
-  //      <Grid container direction="column">
-  //     <Grid container direction="row" spacing={2} style={{ marginBottom: "1px" }}>
-  //       <Grid item>
-  //         <font className={classes.attachmentTitle}>
-  //           <b>{attachmentTitle}</b>
-  //         </font>
-  //       </Grid>
-
-  //       <Grid item>
-  //         <font className={classes.attachmentInfo}>
-  //           Sequence: {sequence}
-  //         </font>
-  //       </Grid>
-  //       <Grid item>
-  //         <font className={classes.attachmentInfo}>
-  //           Badge: {badge}
-  //         </font>
-  //       </Grid>
-  //       <Grid item>
-  //         <font className={classes.attachmentInfo}>
-  //           Filename: {attachmentFileName}
-  //         </font>
-  //       </Grid>
-  //       <Grid item>
-  //         <font className={classes.attachmentInfo}>
-  //           Time Added: {timeCreated}
-  //         </font>
-  //       </Grid>
-  //     </Grid>
-
-  //       <Grid item >
-  //         <font className={classes.attachmentComment}>{attachmentComment}</font>
-  //       </Grid>
-
-  //      </Grid>
-  //      </Box>
-  //   );
-  // }
 
   const show = () => {
 

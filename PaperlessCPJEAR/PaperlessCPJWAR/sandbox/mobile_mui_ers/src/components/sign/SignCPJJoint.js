@@ -215,7 +215,8 @@ export default class SignCPJJoint {
     setOpenSignProgressIndicator,
     ebGatherAllData,
     info,
-    correctiveSign
+    correctiveSign,
+    attachmentOQEs
   ) {
     // console.log(cpjSignOQEData);
 
@@ -262,6 +263,7 @@ export default class SignCPJJoint {
     this.info = info
     this.kafka = new Kafka(xrefId, xrefSeq, routingType, this.action, "Regular", processType, userInfo, ebGatherAllData, info);
     this.correctiveSign = correctiveSign
+    this.attachmentOQEs = attachmentOQEs
   }
 
   executeSign() {
@@ -400,7 +402,6 @@ export default class SignCPJJoint {
     if (this.ebGatherAllData) {
       lastModified = this.ebGatherAllData.overallData[0].lastModified;
     }
-
     const payload = {
       processType: this.processType,
       action: this.action,
@@ -421,6 +422,7 @@ export default class SignCPJJoint {
       },
       routingOqeList: this.cpjSignOQEData,
       oqeCollections: this.oqeCollections,
+      attachmentOQEs: this.attachmentOQEs,
       fillerOqeList: this.cpjFillerData,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
       signDetails: this.signDetails,

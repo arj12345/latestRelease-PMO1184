@@ -11,6 +11,7 @@ public class SignWithOqesRequestJson {
 	private String hull;
 	private RoutingSignatureJson routingSignatureRecord;
 	private List<SignatureOQESJson> oqeCollections;
+	private List<AttachmentJson> attachmentOQEs;
 	private List<AdminUpdateRecordJson> adminUpdatePrevsList;
 	private String signDetails;
 	private String foremanCode;
@@ -26,6 +27,7 @@ public class SignWithOqesRequestJson {
 	public SignWithOqesRequestJson(
 			RoutingSignatureJson routingSignatureRecord, 
 			List<SignatureOQESJson> oqeCollections, 
+			List<AttachmentJson> attachmentOQEs,
 			String processType, 
 			long originalSignatureId, 
 			String condition, 
@@ -50,6 +52,7 @@ public class SignWithOqesRequestJson {
 		this.hull = hull;
 		this.routingSignatureRecord = routingSignatureRecord;
 		this.oqeCollections = oqeCollections;
+		this.attachmentOQEs = attachmentOQEs;
 		this.adminUpdatePrevsList =adminUpdatePrevsList;
 		this.signDetails = signDetails;
 		this.foremanCode = foremanCode;
@@ -61,6 +64,20 @@ public class SignWithOqesRequestJson {
 		this.exclusionInspection = exclusionInspection;
 		this.lastModified = lastModified;
 		
+	}
+
+	/**
+	 * @return the attachmentOQEs
+	 */
+	public List<AttachmentJson> getAttachmentOQEs() {
+		return attachmentOQEs;
+	}
+
+	/**
+	 * @param attachmentOQEs the attachmentOQEs to set
+	 */
+	public void setAttachmentOQEs(List<AttachmentJson> attachmentOQEs) {
+		this.attachmentOQEs = attachmentOQEs;
 	}
 
 	/**

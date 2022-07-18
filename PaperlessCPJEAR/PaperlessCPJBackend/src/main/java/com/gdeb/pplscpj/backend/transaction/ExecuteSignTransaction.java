@@ -8,15 +8,18 @@ import java.util.List;
 
 import javax.ejb.SessionContext;
 import javax.persistence.EntityManager;
+import javax.persistence.LockModeType;
 import javax.persistence.Query;
 import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.AdminUpdateRecordJson;
+import com.gdeb.pplscpj.backend.json.AttachmentJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.Attachment;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
@@ -52,7 +55,7 @@ public class ExecuteSignTransaction extends Transaction {
 		SignWithOqesRequestJson json = null;
 
 		boolean correctiveSign = false;
-
+		
 		try {
 			json = gson.fromJson(toJson(content), SignWithOqesRequestJson.class);
 		} catch (Throwable e) {
@@ -79,6 +82,7 @@ public class ExecuteSignTransaction extends Transaction {
 		String condition = json.getCondition();
 		RoutingSignatureJson routingSignature = json.getRoutingSignatureRecord();
 		List<SignatureOQESJson> oqeCollections = json.getOqeCollections();
+		List<AttachmentJson> oqeAttachments = json.getAttachmentOQEs();
 		String signType = routingSignature.getSignType();
 		String signDetails = json.getSignDetails();
 		String foremanCode = json.getForemanCode();
@@ -196,6 +200,52 @@ public class ExecuteSignTransaction extends Transaction {
 			
 			soj.getId().setSignatureId(signatureId);
 			em.persist(soj);
+		}
+		
+		int attachmentCount = 0;
+		for ( AttachmentJson attachment: oqeAttachments) {
+			attachmentCount++;
+			
+			JsonElement element = Chason.convert(attachment);
+			Attachment a = Chason.convert(em, Attachment.class, element);
+			
+			
+			a.setCreatedTime(new Timestamp(new Date().getTime()));
+			
+			//manage attachment_id here
+			Query idQuery = em.createQuery("Select a from Attachment a where a.id.xrefId = :arg1 order by a.id.attachmentId desc");
+			idQuery.setLockMode(LockModeType.PESSIMISTIC_WRITE); // This is JPQL's way of doing a SELECT FOR UPDATE statement
+			idQuery.setParameter("arg1", a.getId().getXrefId());
+			
+			List<Attachment> idResultList = idQuery.getResultList();
+		
+			long counter = 1;
+			
+			if(idResultList.size() > 0) {
+				counter = idResultList.get(0).getId().getAttachmentId();
+				counter++;
+			}
+			
+			a.getId().setAttachmentId(counter);
+			
+			
+			em.persist(a);
+			
+			//Now create a signauture oqe record to match attachment record
+			SignatureOQES attachmentSignOQE = Chason.convert(em, SignatureOQES.class, element);
+			
+			attachmentSignOQE.getId().setSignatureId(signatureId);
+			attachmentSignOQE.getId().setXrefId(a.getId().getXrefId());
+			attachmentSignOQE.getId().setXrefSeq(a.getXrefSeq());
+			attachmentSignOQE.getId().setCounter1(attachmentCount);
+			attachmentSignOQE.getId().setCounter2(counter);
+			attachmentSignOQE.setCollectionName("ATTACHMENT COLLECTION");
+			attachmentSignOQE.setDisplayName(a.getAttachmentTitle());
+			attachmentSignOQE.setName(a.getAttachmentFilename());
+			attachmentSignOQE.setValue(String.valueOf(counter));
+			
+			
+			em.persist(attachmentSignOQE);
 		}
 
 		// Special Case for WELD INT OR FINAL Kicks where we need to use "NONE" even

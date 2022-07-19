@@ -45,13 +45,14 @@ export default class AttachmentOQE {
       attachmentTitle: this.attachmentTitle,
       attachmentFilename: this.attachmentFilename,
       attachment: null,
+      attachmentBlob: btoaString,
       attachmentType: this.attachmentFileType,
       badge: this.userInfo.badge,
       createdTime: null,
       securityType: null,
       attachmentComment: this.attachmentComment,
       username: this.userInfo.surname,
-      status: "ACTIVE",
+      status: "-RWXSign",
       modifiedBadge: null,
       modifiedComment: null,
       modifiedTime: null
@@ -60,21 +61,16 @@ export default class AttachmentOQE {
     return payloadAttachment;
   }
 
-  getJointNum() {
-    // return this.info ? this.info.jointNum : "";
+  getFileName() {
+    return this.attachmentFilename ? this.attachmentFilename : "";
   }
-
-  getCode() {
-    // return this.info ? this.info.secondaryId.substring(18, 19).trim() : "";
+  
+  getFileTitle() {
+    return this.attachmentTitle ? this.attachmentTitle : "";
   }
-
-  getLevel() {
-    // return this.info ? this.info.secondaryId.substring(19, 20).trim() : "";
+  
+  getComment() {
+    return this.attachmentComment ? this.attachmentComment : "";
   }
-
-  getCodeWithLevel() {
-    // return this.info ? this.info.secondaryId.substring(18, 20).trim() : "";
-  }
-
 
 }

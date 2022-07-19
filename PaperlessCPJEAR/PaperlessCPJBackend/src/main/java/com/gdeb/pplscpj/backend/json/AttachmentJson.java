@@ -12,6 +12,7 @@ public class AttachmentJson {
 	@EmbeddedId
 	private AttachmentPK id;
 	private byte[] attachment;
+	private String attachmentBlob;  //String type for BLOB to support executeSign and attachments list payload to SignatureOQESJson
 	private String attachmentType;
 	private String badge;
 	private Timestamp createdTime;
@@ -48,6 +49,22 @@ public class AttachmentJson {
 		this.modifiedComment = jpa.getModifiedComment();
 		this.modifiedTime = jpa.getModifiedTime();
 	}
+
+	/**
+	 * @return the attachmentBlob
+	 */
+	public String getAttachmentBlob() {
+		return attachmentBlob;
+	}
+
+
+	/**
+	 * @param attachmentBlob the attachmentBlob to set
+	 */
+	public void setAttachmentBlob(String attachmentBlob) {
+		this.attachmentBlob = attachmentBlob;
+	}
+
 
 	public AttachmentPK getId() {
 		return id;

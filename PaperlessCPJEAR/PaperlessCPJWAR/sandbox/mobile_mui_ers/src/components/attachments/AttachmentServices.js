@@ -25,7 +25,6 @@ export default class AttachmentServices {
   //   // const onlyPRODFilteredList = response&&response.data&&response.data.data&&response.data.data.filter((d, index) => d.acronym === "PROD");
   //   const onlyPRODFilteredList = response && response.data && response.data.data && response.data.data.filter((d, index) => index < 7);  //Just get the first 7 records from Usefull info table for testing
 
-  //   // debugger
   //   return await onlyPRODFilteredList;
   // };
 

@@ -737,6 +737,7 @@ export default function SignatureContentP1({
     if (oqeRecord.displayType === "ATTACHMENT") {
       displayOQE = (
         <AttachmentsSignDrawer
+        componentTitle={oqeRecord.oqeDisplayname}
         xref={xref}
         sequence={xrefSequence}
         processType={processType}

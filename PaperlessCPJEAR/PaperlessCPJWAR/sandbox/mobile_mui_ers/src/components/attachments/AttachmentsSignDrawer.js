@@ -59,6 +59,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const AttachmentsSignDrawer = ({
+  componentTitle,
   xref,
   sequence,
   processType,
@@ -75,7 +76,7 @@ const AttachmentsSignDrawer = ({
 
   const [tabIndex, setTabIndex] = useState(0);   //Initial Information default to first tab
 
-  const title = `Attachments SD (${attachmentOQEs.length})`
+  const title = componentTitle ? `${componentTitle} (${attachmentOQEs.length})`: `Attachments (${attachmentOQEs.length})`
 
   const [openAddAttachment, setOpenAddAttachment] = useState(false);
   const [refresh, setRefresh] = useState(false);
@@ -175,11 +176,11 @@ const AttachmentsSignDrawer = ({
                 text="Add Attachment"
                 onClick={handleOpenAddAttachment}
               />
-
+{/* 
               <CustomButton
                 text="Commit Attachments to DB (TESTING)"
                 onClick={handleAddAllAttachments}
-              />
+              /> */}
 
             </Grid>
 

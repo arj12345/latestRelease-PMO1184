@@ -3,6 +3,7 @@ package com.gdeb.pplscpj.backend.transaction;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 
@@ -52,21 +53,21 @@ public class ExecuteSignTransaction extends Transaction {
 	@Override
 	public void execute() {
 
-		SignWithOqesRequestJson json = null;
+		SignWithOqesRequestJson signRecord = null;
 
 		boolean correctiveSign = false;
 		
 		try {
-			json = gson.fromJson(toJson(content), SignWithOqesRequestJson.class);
+			signRecord = gson.fromJson(toJson(content), SignWithOqesRequestJson.class);
 		} catch (Throwable e) {
 			e.printStackTrace();
 		}
-		if (json == null) {
+		if (signRecord == null) {
 			throw new BadRequestException("Form provided was improperly formatted.");
 		}
 
-		List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks = json.getAdminUpdatePrevsList();
-		boolean isCorrectiveSign = json.isCorrectiveSign();
+		List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks = signRecord.getAdminUpdatePrevsList();
+		boolean isCorrectiveSign = signRecord.isCorrectiveSign();
 		
 		adminUpdateAllPrevsAndKicks.forEach(record -> {
 			System.out.println("Corrective Sign Record: " + record);
@@ -76,22 +77,22 @@ public class ExecuteSignTransaction extends Transaction {
 			correctiveSign = true;
 		}
 
-		String processType = json.getProcessType();
-		String jointNumber = json.getJointNumber();
-		String hull = json.getHull();
-		String condition = json.getCondition();
-		RoutingSignatureJson routingSignature = json.getRoutingSignatureRecord();
-		List<SignatureOQESJson> oqeCollections = json.getOqeCollections();
-		List<AttachmentJson> oqeAttachments = json.getAttachmentOQEs();
+		String processType = signRecord.getProcessType();
+		String jointNumber = signRecord.getJointNumber();
+		String hull = signRecord.getHull();
+		String condition = signRecord.getCondition();
+		RoutingSignatureJson routingSignature = signRecord.getRoutingSignatureRecord();
+		List<SignatureOQESJson> oqeCollections = signRecord.getOqeCollections();
+		List<AttachmentJson> oqeAttachments = signRecord.getAttachmentOQEs();
 		String signType = routingSignature.getSignType();
-		String signDetails = json.getSignDetails();
-		String foremanCode = json.getForemanCode();
-		String leadTrade = json.getLeadTrade();
-		String workOrder = json.getWorkOrder();
-		String deptNumber = json.getDeptNumber();
-		String stopLightStatus = json.getStopLightStatus();
-		boolean exclusionInspection = json.isExclusionInspection();
-		String lastModified = json.getLastModified();
+		String signDetails = signRecord.getSignDetails();
+		String foremanCode = signRecord.getForemanCode();
+		String leadTrade = signRecord.getLeadTrade();
+		String workOrder = signRecord.getWorkOrder();
+		String deptNumber = signRecord.getDeptNumber();
+		String stopLightStatus = signRecord.getStopLightStatus();
+		boolean exclusionInspection = signRecord.isExclusionInspection();
+		String lastModified = signRecord.getLastModified();
 
 		BigDecimal changeNumber;
 
@@ -209,6 +210,9 @@ public class ExecuteSignTransaction extends Transaction {
 			JsonElement element = Chason.convert(attachment);
 			Attachment a = Chason.convert(em, Attachment.class, element);
 			
+			byte[] decodedAttachment2Bytes = Base64.getDecoder().decode(attachment.getAttachmentBlob());
+			
+			a.setAttachment(decodedAttachment2Bytes);
 			
 			a.setCreatedTime(new Timestamp(new Date().getTime()));
 			
@@ -227,7 +231,6 @@ public class ExecuteSignTransaction extends Transaction {
 			}
 			
 			a.getId().setAttachmentId(counter);
-			
 			
 			em.persist(a);
 			

@@ -76,7 +76,7 @@ const AttachmentsSignDrawer = ({
 
   const [tabIndex, setTabIndex] = useState(0);   //Initial Information default to first tab
 
-  const title = componentTitle ? `${componentTitle} (${attachmentOQEs.length})`: `Attachments (${attachmentOQEs.length})`
+  const title = componentTitle ? `${componentTitle} (${attachmentOQEs.length})` : `Attachments (${attachmentOQEs.length})`
 
   const [openAddAttachment, setOpenAddAttachment] = useState(false);
   const [refresh, setRefresh] = useState(false);
@@ -92,17 +92,6 @@ const AttachmentsSignDrawer = ({
   const handleAddAllAttachments = () => {
 
     const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
-
-    //     attachmentComment: "B"
-    // attachmentFilename: "keyboard-shortcuts-windows.pdf"
-    // attachmentTitle: "A"
-    // attachmentToInsert: "data:application/pdf;base64,JVBERi0xLjcNCiW1tbW1D
-    // processType: "P1"
-    // routingType: "GRADE A"
-    // sequence: "01"
-    // userInfo: {badge: '908044', userid: 'eqacpjsign', givenname: '', initials: '', surname: 'eqacpjsign', …}
-    // xref: "9ZU50"
-    // [[Prototype]]: Object
 
     attachmentOQEs && attachmentOQEs.map((a, index) => {
 
@@ -132,10 +121,12 @@ const AttachmentsSignDrawer = ({
 
   }
 
-  const removeAttachmentReference = (attachmentOQEs, name) => {
+  const removeAttachmentReference = (attachmentOQEs, attachment) => {
+
+    debugger
 
     for (var i = 0; i < attachmentOQEs.length; i++) {
-      if (attachmentOQEs[i].attachmentTitle === name) {
+      if (attachmentOQEs[i].attachmentTitle === attachment.attachmentTitle) {
         attachmentOQEs.splice(i, 1);
         i--;
       }
@@ -156,50 +147,32 @@ const AttachmentsSignDrawer = ({
 
   return (
     <>
-      <Accordion defaultExpanded style={{ marginTop: "10px" }}>
-        <AccordionSummary expandIcon={
-          <Tooltip title="Hide/Show" placement="bottom">
-            <ExpandMoreIcon />
-          </Tooltip>
-        }>
-          <AttachmentIcon style={{ marginRight: "10px" }} />
-          <Typography variant="h6"> {title}</Typography>
+      <Grid container direction="row">
+        <AttachmentIcon style={{ marginRight: "10px" }} />
+        <Typography variant="h6"> {title}</Typography>
 
-        </AccordionSummary>
+        <Grid container direction="column">
+          <AttachmentsSignDrawerDisplay xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} attachmentOQEs={attachmentOQEs} setAttachmentOQEs={setAttachmentOQEs} removeAttachmentReference={removeAttachmentReference} />
 
-        <Box p={1.5}>
-          <>
-            <Grid container direction="column">
-              <AttachmentsSignDrawerDisplay xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} attachmentOQEs={attachmentOQEs} setAttachmentOQEs={setAttachmentOQEs} removeAttachmentReference={removeAttachmentReference} />
+          <CustomButton
+            text="Add Attachment"
+            onClick={handleOpenAddAttachment}
+          />
+        </Grid>
 
-              <CustomButton
-                text="Add Attachment"
-                onClick={handleOpenAddAttachment}
-              />
-{/* 
-              <CustomButton
-                text="Commit Attachments to DB (TESTING)"
-                onClick={handleAddAllAttachments}
-              /> */}
-
-            </Grid>
-
-            {openAddAttachment && <StageAttachment
-              xref={xref}
-              sequence={sequence}
-              processType={processType}
-              routingType={routingType}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              openAddAttachment={openAddAttachment}
-              setOpenAddAttachment={setOpenAddAttachment}
-              attachmentOQEs={attachmentOQEs}
-              setAttachmentOQEs={setAttachmentOQEs}
-            />}
-          </>
-
-        </Box>
-      </Accordion>
+        {openAddAttachment && <StageAttachment
+          xref={xref}
+          sequence={sequence}
+          processType={processType}
+          routingType={routingType}
+          userInfo={userInfo}
+          handleSubmit={handleSubmit}
+          openAddAttachment={openAddAttachment}
+          setOpenAddAttachment={setOpenAddAttachment}
+          attachmentOQEs={attachmentOQEs}
+          setAttachmentOQEs={setAttachmentOQEs}
+        />}
+      </Grid>
     </>
   );
 };

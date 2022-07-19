@@ -21,6 +21,8 @@ import PostKafkaEventTest from "./PostKafkaEventTest";
 import FinalSignTesting from "./FinalSignTesting";
 import NextJobCPJStatusTest from "./NextJobCPJStatusTest";
 import PolyConvertERS3to1 from "./PolyConvertERS3to1";
+import GetMakeFromeNounName from "./GetMakeFromeNounName";
+import GetMakeFromMaterialUsingMIC from "./GetMakeFromMaterialUsingMIC";
 import PolyNextJobTest from "./PolyNextJobTest";
 import GetWeldProcsBySequence from "./GetWeldProcsBySequence";
 import GenerateXREFpdf_2 from "./GenerateXREFpdf_2";
@@ -512,37 +514,37 @@ const ActivateTesting = () => {
             </Typography>
 
               <Grid container rowSpacing={1} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
-                <Grid item xs={1.5}>
+                <Grid item xs={'auto'}>
                   <FinalSignTesting />
                 </Grid>
-                <Grid item xs={1.5}>
+                <Grid item xs={'auto'}>
                   <PolyConvertERS3to1 />
                 </Grid>
-                <Grid item xs={1.5}>
+                <Grid item xs={'auto'}>
                   <PolyNextJobTest />
                 </Grid>
-                <Grid item xs={1.5}>
+                <Grid item xs={'auto'}>
                   <PostKafkaEventTest />
                 </Grid>
-                <Grid item xs={1.5}>
+                <Grid item xs={'auto'}>
                   <Base64DecodeTest />
                 </Grid>
-                <Grid item xs={1.5}>
+                <Grid item xs={'auto'}>
                   <ExtraQuestions />
                 </Grid>
                 {/* <Grid item xs={2}>
                   <GenerateXREFpdf_2 />   //This test no longer works, fix or update needed
                 </Grid> */}
-                {/* <Grid item xs={1.5}>
+                {/* <Grid item xs={'auto'}>
                   <TestNumberInputOld />  //Replaced and updated, original test archived as TestNumberInputOld
                 </Grid> */}
-                <Grid item xs={1.5}>
+                <Grid item xs={'auto'}>
                   <TestNumberInput />
                 </Grid>
-                <Grid item xs={1.5}>
+                <Grid item xs={'auto'}>
                   <PMI_Services_Test />
                 </Grid>
-                <Grid item xs={1.5}>
+                <Grid item xs={'auto'}>
                   <Attachments_Test />
                 </Grid>
               </Grid>
@@ -551,9 +553,17 @@ const ActivateTesting = () => {
                 2. DXC Services Tests
             </Typography>
               <Grid container rowSpacing={.5} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
-                  <GetWeldProcsBySequence />
 
-                  <NextJobCPJStatusTest />
+                <Grid item xs={'auto'}>
+                  <GetMakeFromeNounName />
+                </Grid>
+
+                <Grid item xs={'auto'}>
+                  <GetMakeFromMaterialUsingMIC />
+                </Grid>
+                <GetWeldProcsBySequence />
+
+                <NextJobCPJStatusTest />
 
                 <CustomButtonDebugLive
                   text="DXC Welder Quals"

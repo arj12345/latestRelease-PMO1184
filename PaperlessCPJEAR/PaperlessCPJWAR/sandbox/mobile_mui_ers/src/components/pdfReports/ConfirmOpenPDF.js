@@ -23,7 +23,8 @@ export default function ConfirmOpenPDF(
         allSeqWeldProcs,
         allThicknessSummaryData,
         allSeqBayData,
-        allStopLightStatus
+        allStopLightStatus,
+        allAttachments
     }) {
 
     const handleClose = () => {
@@ -64,7 +65,8 @@ export default function ConfirmOpenPDF(
                             allCPJRoutingsSummary,
                             allSeqERSInfo,
                             allSeqWeldProcs,
-                            oqeProcessTypeData
+                            oqeProcessTypeData,
+                            allAttachments
                         );
     
                         break
@@ -90,7 +92,8 @@ export default function ConfirmOpenPDF(
                             allThicknessSummaryData,
                             allSeqBayData,
                             allStopLightStatus,
-                            oqeProcessTypeData
+                            oqeProcessTypeData,
+                            allAttachments
                         )
                         break
                     case (LEADF1):
@@ -119,7 +122,8 @@ export default function ConfirmOpenPDF(
                             allCPJRoutingsSummary,
                             allSeqERSInfo,
                             allSeqBayData,
-                            oqeProcessTypeData
+                            oqeProcessTypeData,
+                            allAttachments
                         );
                         break
                     default:

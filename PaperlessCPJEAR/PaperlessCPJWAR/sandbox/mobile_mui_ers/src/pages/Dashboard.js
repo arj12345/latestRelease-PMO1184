@@ -227,6 +227,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 />
               </div>
               <>
+              {propsData.attachments &&
                 <AttachmentsMain
                   xref={propsData.xref}
                   sequence={propsData.sequence}
@@ -240,7 +241,9 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   handleSubmit={handleSubmit}
                   isAuthorizedForAttDelete={propsData.isAuthorizedForAttDelete}
                   isAuthorizedForAttAdd={propsData.isAuthorizedForAttAdd}
+                  attachments={propsData.attachments}
                 />
+              }
               </>
               <>
                 <PMIViewsMain

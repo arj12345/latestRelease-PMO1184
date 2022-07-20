@@ -9,6 +9,7 @@ import InformationLeadBySeq from "./InformationLeadBySeq";
 import SignaturesTableBySeq from "./SignaturesTableBySeq";
 import RoutingsSummaryBySeq from "./RoutingsSummaryBySeq";
 import ThicknessSummary from "../thicknessSummary/ThicknessSummary";
+import AttachmentsBySeq from "./AttachmentsBySeq";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -186,6 +187,12 @@ export default function LEADSequenceCard({
             tableHeader=""
             records={signaturesBySeq}
             showOQEs={showOQEs}
+          />
+          <AttachmentsBySeq
+            tableTitle="Attachments"
+            tableHeader=""
+            sequence={xrefSequenceDisplay}
+            records={allJSONData.attachments}
           />
           <CommentsTableBySeq
             tableTitle="Comments"

@@ -212,6 +212,9 @@ const generateAllXREFSequenceArray = (defaultSequence) => {
 export default function PrintPDFReport({ allJSONData }) {
   const classes = useStyles();
 
+  console.log("ALL JSON DATA HERE")
+  console.log(allJSONData)
+
   const [allCPJSignatures, setAllCPJSignatures] = React.useState();
   const [allCPJRoutingsSummary, setAllCPJRoutingsSummary] = React.useState();
   const [allSequences, setAllSequences] = React.useState(allJSONData ? generateAllXREFSequenceArray(allJSONData.sequence) : []);   //This will store array of all sequence numbers
@@ -283,6 +286,7 @@ export default function PrintPDFReport({ allJSONData }) {
         allThicknessSummaryData={allThicknessSummaryData}
         allSeqBayData={allSeqBayData}
         allStopLightStatus={allStopLightStatus}
+        allAttachments={ allJSONData.attachments}
       />) : null}
 
     </div>

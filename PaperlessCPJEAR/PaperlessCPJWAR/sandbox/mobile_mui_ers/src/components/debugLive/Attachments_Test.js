@@ -48,6 +48,8 @@ const Attachments_Test = () => {
     const [attachment, setAttachment] = useState(null);
     const [insertAttachmentDisabled, setInsertAttachmentDisabled] = useState(true)
     const [attachmentFilename, setAttachmentFilename] = useState("")
+    const [titleInput, setTitleInput] = useState("")
+    const [attachmentFileType, setAttachmentFileType] = useState("")
 
     const handleClickOpen = () => {
         setAttachmentToInsert(null)
@@ -241,7 +243,7 @@ const Attachments_Test = () => {
 
 
                             
-                            <AttachmentReader setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled} setAttachmentFilename={setAttachmentFilename}/>
+                            <AttachmentReader setAttachmentToInsert={setAttachmentToInsert} setInsertAttachmentDisabled={setInsertAttachmentDisabled} setAttachmentFilename={setAttachmentFilename} setTitleInput={setTitleInput} setAttachmentFileType={setAttachmentFileType}/>
                             <Button
                                 disabled={insertAttachmentDisabled}
                                 onClick={() => testInsertAttachmentService()}

@@ -9,6 +9,7 @@ import InformationPolyBySeq from "./InformationPolyBySeq";
 import SignaturesTableBySeq from "./SignaturesTableBySeq";
 import RoutingsSummaryBySeq from "./RoutingsSummaryBySeq";
 import ThicknessSummary from "../thicknessSummary/ThicknessSummary";
+import AttachmentsBySeq from "./AttachmentsBySeq";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -186,6 +187,12 @@ export default function POLYSequenceCard({
             tableHeader=""
             records={signaturesBySeq}
             showOQEs={showOQEs}
+          />
+          <AttachmentsBySeq
+            tableTitle="Attachments"
+            tableHeader=""
+            sequence={xrefSequenceDisplay}
+            records={allJSONData.attachments}
           />
           <CommentsTableBySeq
             tableTitle="Comments"

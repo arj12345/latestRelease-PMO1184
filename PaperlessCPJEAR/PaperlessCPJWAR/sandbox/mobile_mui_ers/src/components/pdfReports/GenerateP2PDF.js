@@ -21,8 +21,10 @@ import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresP
 import addDateAndPageHeader from "./common/AddDateAndPageHeader"
 import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
 import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
+import parseAttachments from "./common/ParseData/parseAttachments"
+import createAttachmentsPage from './common/CreatePages/createAttachmentsPage'
 
-function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs, oqeProcessTypeData) {
+function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs, oqeProcessTypeData, allAttachments) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
 
@@ -80,6 +82,8 @@ function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSig
         const signatures = parseSignatures(allCPJSignatures, currentSequence)
         createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
     }
+    const attachments = parseAttachments(allAttachments)
+    createAttachmentsPage(documentProperties, headerInfo, attachments)
     const comments = parseAllComments(ersComments, rawCPJComments)
     createCommentsPage(documentProperties, headerInfo, 0, comments)
     const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData)

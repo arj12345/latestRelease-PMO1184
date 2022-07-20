@@ -38,8 +38,7 @@ const useStyles = makeStyles(theme => ({
   root: {
     display: "flex",
     marginBottom: "2rem",
-    flexDirection: 'row',
-    justifyContent: "center"
+    flexDirection: 'row'
   },
   imageList: {
     width: "100%",
@@ -191,7 +190,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
   }
 
- const attachmentsContent = (attachmentTitle, attachmentType, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime) => {
+ const attachmentsContent = (attachmentTitle, attachmentType, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime, attachmentSequence) => {
     return (
       <Box className={classes.root}>
         <Tooltip title="Download Attachment" >
@@ -227,7 +226,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
             <Grid item>
               <font className={classes.attachmentInfo}>
-                Sequence: {sequence}
+                Sequence: {attachmentSequence}
               </font>
             </Grid>
             <Grid item>
@@ -243,6 +242,11 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
             <Grid item>
               <font className={classes.attachmentInfo}>
                 Time Added: {timeCreated}
+              </font>
+            </Grid>
+            <Grid item>
+              <font className={classes.attachmentInfo}>
+                Status: {status}
               </font>
             </Grid>
           </Grid>
@@ -333,6 +337,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
       const modifiedBadge = a && a.modifiedBadge;
       const modifiedComment = a && a.modifiedComment;
       const modifiedTime = a && a.modifiedTime;
+      const attachmentSequence = a && a.xrefSeq
 
       const formattedAddedDate = convertUTCDateToLocalDate(
         new Date(addedDate)
@@ -357,7 +362,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
               </IconButton>
               </Tooltip> */}
               
-              {attachmentsContent(name, fileType, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime)}
+              {attachmentsContent(name, fileType, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime, attachmentSequence)}
             {/* </Typography> */}
           </Grid>
         </Grid>

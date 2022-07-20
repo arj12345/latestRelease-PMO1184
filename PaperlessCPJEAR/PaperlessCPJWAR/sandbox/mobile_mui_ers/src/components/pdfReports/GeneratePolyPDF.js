@@ -24,6 +24,8 @@ import parseThicknessSummary from "./common/ParseData/ParseTicknessSummary";
 import createThicknessSummaryPage from "./common/CreatePages/CreateThicknessSummaryPage";
 import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
 import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
+import parseAttachments from "./common/ParseData/parseAttachments"
+import createAttachmentsPage from './common/CreatePages/createAttachmentsPage'
 
 function GeneratePolyPDF(
     userInfo,
@@ -46,7 +48,8 @@ function GeneratePolyPDF(
     allThicknessSummaryData,
     allSeqBayData,
     allStopLightStatus,
-    oqeProcessTypeData
+    oqeProcessTypeData,
+    allAttachments
 ) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
@@ -127,6 +130,8 @@ function GeneratePolyPDF(
         const signatures = parseSignatures(allCPJSignatures, currentSequence)
         createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
     }
+    const attachments = parseAttachments(allAttachments)
+    createAttachmentsPage(documentProperties, headerInfo, attachments)
     const comments = parseAllComments(ersComments, rawCPJComments)
     createCommentsPage(documentProperties, headerInfo, 0, comments)
     const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData)

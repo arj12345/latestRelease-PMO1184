@@ -69,26 +69,27 @@ const AttachmentsMain = ({
   userInfo,
   handleSubmit,
   isAuthorizedForAttDelete,
-  isAuthorizedForAttAdd
+  isAuthorizedForAttAdd,
+  attachments
 }) => {
 
   const [tabIndex, setTabIndex] = useState(0);   //Initial Information default to first tab
-  const [attachments, setAttachments] = useState([]);
+  //const [attachments, setAttachments] = useState([]);
 
   const title = `Attachments (${attachments.length})`
 
-  React.useEffect(() => {
+  // React.useEffect(() => {
 
-    const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
+  //   const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
 
-    attachmentsServices.getAttachments().then((response) => {
+  //   attachmentsServices.getAttachments().then((response) => {
 
-      response && setAttachments(response);
+  //     response && setAttachments(response);
 
-    }).catch(error => {
-      notify("Failed getting Attachments " + error.toString(), ERROR);
-    })
-  }, []);
+  //   }).catch(error => {
+  //     notify("Failed getting Attachments " + error.toString(), ERROR);
+  //   })
+  // }, []);
 
 
   const handleChange = (event, tabIndex) => {

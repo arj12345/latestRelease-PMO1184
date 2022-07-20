@@ -99,6 +99,7 @@ class App extends React.Component {
       ebGatherAllData: null,
       currentRouting: null,
       currentLayer: null,
+      attachments: null,
 
       isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A" and "PN-1B"
       overallCPJSequenceData: null,
@@ -242,6 +243,28 @@ class App extends React.Component {
 
     this.loadWebServiceCallLayer(url);
   };
+
+  getAttachments = (xref, processType) => {
+
+    const url = `${MOBILE_ERS_BASE}/getAttachments/${xref}/${processType}`
+
+    axios
+        .get(url)
+        .then(response => {
+        console.log("LOOK FOR TEST HERREEEEE")
+        console.log(response.data);
+        //console.log(response.data.data[0])
+        //console.log(response.data.data[0].attachment)
+        if(response.data.data){
+            this.setState({ attachments: response.data.data })
+        }
+
+
+        })
+        .catch(e => {
+        console.log(e);
+        });
+    }
 
   loadWebServiceCall = webServiceURL => {
     this.setState({ pplsLoading: true });
@@ -417,6 +440,9 @@ class App extends React.Component {
     //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
     this.getCPJSuperUser(jointType);
 
+    //Get the attachments for an xref
+    this.getAttachments(this.state.xref, this.state.processType)
+
     json.Info ? this.setState({ Info: json.Info }) : null;
 
     //Routings
@@ -431,7 +457,6 @@ class App extends React.Component {
 
     //Mech-BCI
     json.mechJoint ? this.setState({ mechJoint: json.mechJoint }) : null;
-
 
     //Once Sequence is set, get EB gatherAllData Service
     //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData

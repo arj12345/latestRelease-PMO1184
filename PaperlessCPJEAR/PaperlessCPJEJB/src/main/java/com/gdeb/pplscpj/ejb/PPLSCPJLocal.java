@@ -117,4 +117,6 @@ public interface PPLSCPJLocal {
 	Response getAttachments(String xref, String processType);
 	
 	Response deactivateAttachment(byte[] body);
+	
+	Response getCornerstoneExpired(String badge);
 }

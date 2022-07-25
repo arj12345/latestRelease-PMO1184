@@ -36,6 +36,7 @@ import com.gdeb.pplscpj.backend.transaction.GetAllStopLightStatus;
 import com.gdeb.pplscpj.backend.transaction.GetAllSummaryThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAttachmentsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetCornerstoneExpiredTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCurrentLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetKafkaConsumerData;
@@ -534,6 +535,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	public Response deactivateAttachment(byte[] body) {
 		DeactivateAttachmentTransaction transaction = new DeactivateAttachmentTransaction(em, sc, body);
 		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getCornerstoneExpired(String badge) {
+
+		GetCornerstoneExpiredTransaction transaction = new GetCornerstoneExpiredTransaction(em,sc, badge);
+
 		return executeTransaction(transaction);
 	}
 	//--------------------------------------------------------------------------------------------

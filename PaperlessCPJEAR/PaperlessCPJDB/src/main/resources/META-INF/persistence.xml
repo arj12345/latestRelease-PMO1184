@@ -28,6 +28,7 @@
 	   	<class>com.gdeb.pplscpj.db.model.OverridePK</class>
 	   	<class>com.gdeb.pplscpj.db.model.Attachment</class>
 	   	<class>com.gdeb.pplscpj.db.model.AttachmentPK</class>
+	   	<class>com.gdeb.pplscpj.db.model.UserTraining</class>
 	   	
 
 		

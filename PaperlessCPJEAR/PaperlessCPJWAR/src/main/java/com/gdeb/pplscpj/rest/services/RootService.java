@@ -75,6 +75,7 @@ public class RootService {
 	public static final String DELETE_ATTACHMENT = "/deleteAttachment";
 	public static final String GET_ATTACHMENTS = "/getAttachments/{xref}/{processType}";
 	public static final String DEACTIVATE_ATTACHMENT = "/deactivateAttachment";
+	public static final String GET_CORNERSTONE_EXPIRED = "/getCornerstoneExpired/{badge}";
 
 
 
@@ -499,6 +500,14 @@ public class RootService {
 	public Response deactivateAttachment(byte[] body){
 		
 		return resource.deactivateAttachment(body);
+	}
+	
+	@GET
+	@Path(GET_CORNERSTONE_EXPIRED)
+	@Produces("application/json")
+	public Response getCornerstoneExpired(@PathParam("badge") String badge){
+		
+		return resource.getCornerstoneExpired(badge);
 	}
 }
 

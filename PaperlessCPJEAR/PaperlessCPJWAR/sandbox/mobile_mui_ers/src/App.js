@@ -249,7 +249,7 @@ class App extends React.Component {
     const url = `${MOBILE_ERS_BASE}/getAttachments/${xref}/${processType}`
 
     axios
-        .get(url)
+        .get(url, CREDS_LOCAL)
         .then(response => {
         console.log("LOOK FOR TEST HERREEEEE")
         console.log(response.data);

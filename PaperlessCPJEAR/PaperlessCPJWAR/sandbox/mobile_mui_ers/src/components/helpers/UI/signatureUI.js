@@ -1,6 +1,7 @@
 import { Grid } from "@material-ui/core/";
 import React from "react";
 import RoutingsOQERow from "../../routings/RoutingsOQERow";
+import AttachmentsOQERow from "../../attachments/AttachmentsOQERow";
 
 const getFillerCollectionCounts = (allPreviousFillers) => {
 
@@ -65,42 +66,33 @@ export const showOQEDetails = (signature) => {
     );
   })
 
+//Attachments List
+const allSignatureAttachments = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.collectionName === "ATTACHMENT_COLLECTION");
 
-  //Attachments List
-  const attachmentGroupParent = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.collectionName === "ATTACHMENT COLLECTION");
+const attachmentsList = [];
 
-  attachmentGroupParent && attachmentGroupParent.map((attachment, index) => {
-    // console.log(collection)
-    const attachmentsList = [];
-    const collectionChildIDs = attachment.id.counter1 && attachment.id.counter1  //Counter1 value represents the group of children OQE ids for each collection
-    const collectionGroupChildren = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.id.counter1 === collectionChildIDs);
-   
-    collectionGroupChildren && collectionGroupChildren.map((oqe, index) => {
+const numberOfAttachmentOQEs = allSignatureAttachments.length > 0 && allSignatureAttachments.length
 
-      if (oqe.id.counter2 !== 0) {  //Counter2 zero record represents the parent collection record.  filter out since we already show this.
+allSignatureAttachments && allSignatureAttachments.map((attachment, index) => {
+
+  
+  
         attachmentsList.push(
-          <RoutingsOQERow
-            key={oqe.id.counter1}
-            label={oqe.name}
-            longLabel={oqe.displayName}
-            labelData={oqe.value}
+          <AttachmentsOQERow
+            key={index}
+            label={attachment.displayName}
+            longLabel={attachment.displayName}
+            count={index + 1}
           />
         )
-      }
-
-    }
-    )
-
-    //Display the title of the collection along with all child oqe members below parent
-    oqesList.push(
-      <Grid key={attachment.displayName} item xs={3}>
-        <b>{attachment.displayName}</b>
-        {attachmentsList}
-      </Grid>
-    );
   })
-
-
+  
+  numberOfAttachmentOQEs && oqesList.push(
+    <Grid key={attachmentsList} item xs={3}>
+      <b>Attachments ({numberOfAttachmentOQEs})</b>
+      {attachmentsList}
+    </Grid>
+  );
 
 
 

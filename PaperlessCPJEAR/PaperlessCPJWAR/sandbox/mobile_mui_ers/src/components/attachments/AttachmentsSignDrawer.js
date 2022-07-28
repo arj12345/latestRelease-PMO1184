@@ -93,6 +93,7 @@ const AttachmentsSignDrawer = ({
 
         attachmentOQEsOriginal.map((a, index) => {
 
+          // attachmentId,
           // xref,
           // sequence,
           // processType,
@@ -106,8 +107,8 @@ const AttachmentsSignDrawer = ({
           // status,
           // modifiedBadge,
           // modifiedComment,
-          debugger
-          const attachmentOQE = new AttachmentOQE(a.attachmentId, xref, sequence, processType, routingType, userInfo, null, a.displayName, "AUE", a.name, null, "Corrective",userInfo.badge, "AUE Updated");
+          // securityType,
+          const attachmentOQE = new AttachmentOQE(a.attachmentId, xref, sequence, processType, routingType, userInfo, null, a.displayName, "AUE", a.name, null, "CORRECTIVE",userInfo.badge, "AUE Updated", null);
 
           originalAttachments.push(attachmentOQE.getServiceSideFormattedPayload())
         })
@@ -162,7 +163,7 @@ const AttachmentsSignDrawer = ({
       if (attachmentOQEs[i].attachmentTitle === attachment.attachmentTitle) {
 
         //Identify a Corrective Sign Attachment vs normal new attachment.  Dereference if AUE
-        if(attachment.status === "Corrective"){
+        if(attachment.status === "CORRECTIVE"){
           attachment.status = "DEACTIVATED";
         }
         else if(attachment.status !== "DEACTIVATED"){

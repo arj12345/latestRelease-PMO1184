@@ -81,7 +81,7 @@ const StageAttachment = ({ xref, sequence, processType, routingType, userInfo, h
       setFieldsMissing(true)
     }
     else {
-      const attachmentOQE = new AttachmentOQE(xref, sequence, processType, routingType, userInfo, attachment, attachmentTitle, attachmentComment, attachmentFilename);
+      const attachmentOQE = new AttachmentOQE(null, xref, sequence, processType, routingType, userInfo, attachment, attachmentTitle, attachmentComment, attachmentFilename);
 
       setAttachmentOQEs([...attachmentOQEs, attachmentOQE.getServiceSideFormattedPayload()])
 

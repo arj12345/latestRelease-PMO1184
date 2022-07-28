@@ -39,8 +39,8 @@ public class ExecuteSignTransaction extends Transaction {
 	private String output;
 
 	private static final String DO_NOT_CLEAR = "DO_NOT_CLEAR";
-	
-	//POLY 
+
+	// POLY
 	private static final String PLY_LAYER = "PLY LAYER";
 	private static final String PLY_CHECK = "PLY CHECK";
 	private static final String GO_PLY_CHECK_CONDITION = "G02PLYCHECK";
@@ -56,7 +56,7 @@ public class ExecuteSignTransaction extends Transaction {
 		SignWithOqesRequestJson signRecord = null;
 
 		boolean correctiveSign = false;
-		
+
 		try {
 			signRecord = gson.fromJson(toJson(content), SignWithOqesRequestJson.class);
 		} catch (Throwable e) {
@@ -68,7 +68,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 		List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks = signRecord.getAdminUpdatePrevsList();
 		boolean isCorrectiveSign = signRecord.isCorrectiveSign();
-		
+
 		adminUpdateAllPrevsAndKicks.forEach(record -> {
 			System.out.println("Corrective Sign Record: " + record);
 		});
@@ -102,12 +102,11 @@ public class ExecuteSignTransaction extends Transaction {
 		String routingType = routingSignatureJpa.getRoutingType();
 
 		boolean isXrefUpToDate = PaperlessUtils.isXrefUpToDate(em, routingSignatureJpa.getXrefId(), lastModified);
-		
-		if(!isXrefUpToDate) {
-			throw new OutOfSyncException(
-					"This xref is not in sync with the database, please refresh your page");
+
+		if (!isXrefUpToDate) {
+			throw new OutOfSyncException("This xref is not in sync with the database, please refresh your page");
 		}
-		
+
 		boolean isSuperUser = checkForSuperUser(processType);
 
 		if (isSuperUser == false) {
@@ -184,8 +183,8 @@ public class ExecuteSignTransaction extends Transaction {
 
 		List<String> requiredRoutingStrings = getRequiredRoutings(processType, routingType);
 
-		//Outdated method, now checked on front end
-		//checkForRequiredOqes(requiredRoutingStrings, oqeList);
+		// Outdated method, now checked on front end
+		// checkForRequiredOqes(requiredRoutingStrings, oqeList);
 
 		em.persist(routingSignatureJpa);
 
@@ -195,62 +194,67 @@ public class ExecuteSignTransaction extends Transaction {
 		// within the transaction everything will still gracefully roll back.
 		em.flush();
 
-		for (SignatureOQESJson co: oqeCollections) {
+		for (SignatureOQESJson co : oqeCollections) {
 			JsonElement element = Chason.convert(co);
 			SignatureOQES soj = Chason.convert(em, SignatureOQES.class, element);
-			
+
 			soj.getId().setSignatureId(signatureId);
 			em.persist(soj);
 		}
-		
+
 		int attachmentCount = 0;
-		for ( AttachmentJson attachment: oqeAttachments) {
-			attachmentCount++;
-			
+		for (AttachmentJson attachment : oqeAttachments) {
+
 			JsonElement element = Chason.convert(attachment);
 			Attachment a = Chason.convert(em, Attachment.class, element);
-			
-			byte[] decodedAttachment2Bytes = Base64.getDecoder().decode(attachment.getAttachmentBlob());
-			
-			a.setAttachment(decodedAttachment2Bytes);
-			
-			a.setCreatedTime(new Timestamp(new Date().getTime()));
-			
-			//manage attachment_id here
-			Query idQuery = em.createQuery("Select a from Attachment a where a.id.xrefId = :arg1 order by a.id.attachmentId desc");
-			idQuery.setLockMode(LockModeType.PESSIMISTIC_WRITE); // This is JPQL's way of doing a SELECT FOR UPDATE statement
+
+			// manage attachment_id here
+			Query idQuery = em.createQuery(
+					"Select a from Attachment a where a.id.xrefId = :arg1 order by a.id.attachmentId desc");
+			idQuery.setLockMode(LockModeType.PESSIMISTIC_WRITE); // This is JPQL's way of doing a SELECT FOR UPDATE
+			// statement
 			idQuery.setParameter("arg1", a.getId().getXrefId());
-			
+
 			List<Attachment> idResultList = idQuery.getResultList();
-		
+
 			long counter = 1;
-			
-			if(idResultList.size() > 0) {
+
+			if (idResultList.size() > 0) {
 				counter = idResultList.get(0).getId().getAttachmentId();
 				counter++;
 			}
-			
-			a.getId().setAttachmentId(counter);
-			
-			em.persist(a);
-			
-			//Now create a signauture oqe record to match attachment record
-			SignatureOQES attachmentSignOQE = Chason.convert(em, SignatureOQES.class, element);
-			
-			attachmentSignOQE.getId().setSignatureId(signatureId);
-			attachmentSignOQE.getId().setXrefId(a.getId().getXrefId());
-			attachmentSignOQE.getId().setXrefSeq(a.getXrefSeq());
-			attachmentSignOQE.getId().setCounter1(attachmentCount);
-			attachmentSignOQE.getId().setCounter2(counter);
-			attachmentSignOQE.setCollectionName("ATTACHMENT COLLECTION");
-			attachmentSignOQE.setDisplayName(a.getAttachmentTitle());
-			attachmentSignOQE.setName(a.getAttachmentFilename());
-			attachmentSignOQE.setAttachment_Id(counter);
-			attachmentSignOQE.setOqe_Type("ATTACHMENT_COLLECTION");
-			attachmentSignOQE.setValue(String.valueOf(counter));
-			
-			
-			em.persist(attachmentSignOQE);
+
+			// Check for AUE CORRECTIVE or DEACTIVATED records
+			if (attachment.getStatus().equals("DEACTIVATED")) {
+				deactivateAttachmentRecord(a);
+			} else if (!attachment.getStatus().equals("CORRECTIVE")) {
+				attachmentCount++;
+				byte[] decodedAttachment2Bytes = Base64.getDecoder().decode(attachment.getAttachmentBlob());
+				a.setAttachment(decodedAttachment2Bytes);
+				a.setCreatedTime(new Timestamp(new Date().getTime()));
+				a.getId().setAttachmentId(counter);
+				em.persist(a);
+			}
+
+			if (!attachment.getStatus().equals("DEACTIVATED")) {  //Only add Attachment records to Signatures OQES that have not been deactivated.
+
+				// Now create a signauture oqe record to match attachment record
+				SignatureOQES attachmentSignOQE = Chason.convert(em, SignatureOQES.class, element);
+
+				attachmentSignOQE.getId().setSignatureId(signatureId);
+				attachmentSignOQE.getId().setXrefId(a.getId().getXrefId());
+				attachmentSignOQE.getId().setXrefSeq(a.getXrefSeq());
+				attachmentSignOQE.getId().setCounter1(attachmentCount);
+				attachmentSignOQE.getId().setCounter2(counter);
+				attachmentSignOQE.setCollectionName("ATTACHMENT_COLLECTION");
+				attachmentSignOQE.setDisplayName(a.getAttachmentTitle());
+				attachmentSignOQE.setName(a.getAttachmentFilename());
+				attachmentSignOQE.setAttachmentId(counter);
+				attachmentSignOQE.setOqeType("ATTACHMENT_COLLECTION");
+				attachmentSignOQE.setValue(String.valueOf(counter));
+
+				em.persist(attachmentSignOQE);
+			}
 		}
 
 		// Special Case for WELD INT OR FINAL Kicks where we need to use "NONE" even
@@ -261,7 +265,8 @@ public class ExecuteSignTransaction extends Transaction {
 			nextRouting = getNextRouting(routingType, processType, signType, "NONE");
 		} else {
 
-			//CGOLD-1671 If POLY and kick condition derive special conditions when needed for proper state transition
+			// CGOLD-1671 If POLY and kick condition derive special conditions when needed
+			// for proper state transition
 			if (processType.equals("POLY") && signType.equals("K")) {
 				condition = getDerivedCondition(routingSignature, routingType, processType, signType, condition);
 			}
@@ -269,20 +274,19 @@ public class ExecuteSignTransaction extends Transaction {
 			nextRouting = getNextRouting(routingType, processType, signType, condition);
 		}
 
-		
-
 		// If this is a corrective sign
 		if (correctiveSign) {
 //			playThroughToNextRouting(adminUpdateAllPrevsAndKicks, nextRouting, routingSignatureJpa, processType,
 //					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 //					stopLightStatus, exclusionInspection);
-			
+
 			// removed playthrough logic for a simpler approach
-			
+
 			// Clear the Admin Update Kick Record's pending flag
 			clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), routingType, changeNumber);
-			
-			getNextRoutingFromCorrectiveSign(adminUpdateAllPrevsAndKicks, routingSignatureJpa, processType, jointNumber, hull, routingSignatureJpa.getXrefId());
+
+			getNextRoutingFromCorrectiveSign(adminUpdateAllPrevsAndKicks, routingSignatureJpa, processType, jointNumber,
+					hull, routingSignatureJpa.getXrefId());
 		}
 		// If this is a regular sign
 		else {
@@ -320,6 +324,25 @@ public class ExecuteSignTransaction extends Transaction {
 		output = nextRouting;
 	}
 
+	private void deactivateAttachmentRecord(Attachment attachment) {
+
+		Query attachmentsQuery = em.createQuery("select a from Attachment a where a.id.attachmentId = :arg1");
+
+		attachmentsQuery.setParameter("arg1", attachment.getId().getAttachmentId());
+
+		List<Attachment> attachmentsList = attachmentsQuery.getResultList();
+
+		if (attachmentsList != null && !attachmentsList.isEmpty()) {
+
+			for (Attachment a : attachmentsList) {
+
+				a.setStatus("DEACTIVATED");
+				a.setModifiedComment("Deactivated by AUE");
+				em.merge(a);
+			}
+		}
+	}
+
 	private boolean checkForSuperUser(String processType) {
 		boolean isSuperUser = false;
 
@@ -331,7 +354,6 @@ public class ExecuteSignTransaction extends Transaction {
 		authQuery.setParameter("arg1", "SUPERUSER");
 		authQuery.setParameter("arg2", "SUPERUSER");
 		authQuery.setParameter("arg3", processType);
-		
 
 		List<String> resultList = authQuery.getResultList();
 
@@ -420,7 +442,8 @@ public class ExecuteSignTransaction extends Transaction {
 		}
 	}
 
-	private void getNextRoutingFromCorrectiveSign(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks, RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull, String xrefId) {
+	private void getNextRoutingFromCorrectiveSign(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks,
+			RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull, String xrefId) {
 		String nextRouting = "";
 		for (AdminUpdateRecordJson record : adminUpdateAllPrevsAndKicks) {
 			if (record.getSignType().equals("K")) {
@@ -428,71 +451,70 @@ public class ExecuteSignTransaction extends Transaction {
 				break;
 			}
 		}
-		
+
 		// if next routing is not empty transition to the pending kick routing
-		if(!nextRouting.equals("")) {
-			//clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), record.getRoutingType(), changeNumber);
+		if (!nextRouting.equals("")) {
+			// clearRoutingPendingFlag(routingSignatureJpa.getXrefId(),
+			// record.getRoutingType(), changeNumber);
 
-			insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(),
-					routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
-					routingSignatureJpa.getRoutingType(), jointNumber, hull, nextRouting,
-					routingSignatureJpa.getDateTime());
+			insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+					routingSignatureJpa.getUsername(), processType, routingSignatureJpa.getRoutingType(), jointNumber,
+					hull, nextRouting, routingSignatureJpa.getDateTime());
 
-			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(),
-					routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
-					jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(),
-					"S"); // pretty sure S is the only possibility here, need to double check
+			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+					routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting,
+					routingSignatureJpa.getDateTime(), "S"); // pretty sure S is the only possibility here, need to
+																// double check
 
-			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
-					processType, routingSignatureJpa.getRoutingType(), nextRouting, "S");
+			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
+					routingSignatureJpa.getRoutingType(), nextRouting, "S");
 		}
-		// else we did not find a next routing, that means there were no more pending kicks, we need to grab the last_routing_editorial from the overall data table
+		// else we did not find a next routing, that means there were no more pending
+		// kicks, we need to grab the last_routing_editorial from the overall data table
 		else {
 			Query queryForEditorialLastRouting = em.createQuery("select a from OverallData a where a.xrefId = :arg1");
 
 			queryForEditorialLastRouting.setParameter("arg1", xrefId);
 
 			List<OverallData> overallDataList = queryForEditorialLastRouting.getResultList();
-			
+
 			System.out.println("OVERALL DATA SIZE " + overallDataList.size());
 			System.out.println("Xref " + xrefId);
-			
+
 			OverallData record = null;
-			
-			if(overallDataList != null && overallDataList.size()>0) {
+
+			if (overallDataList != null && overallDataList.size() > 0) {
 
 				record = overallDataList.get(0);
-				if(record.getEditorialLastRouting() != null && !record.getEditorialLastRouting().isEmpty()) {
+				if (record.getEditorialLastRouting() != null && !record.getEditorialLastRouting().isEmpty()) {
 					nextRouting = record.getEditorialLastRouting();
 				}
-				
+
 				record.setEditorialLastRouting(null);
 				em.merge(record);
 			}
-			
+
 			System.out.println("RETRIEVED NEXT ROUTING FROM TABLE VALUE IS: " + nextRouting);
-			
-			
-			
-			insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(),
-					routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
-					routingSignatureJpa.getRoutingType(), jointNumber, hull, nextRouting,
-					routingSignatureJpa.getDateTime());
 
-			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(),
-					routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
-					jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(),
-					"S"); // pretty sure S is the only possibility here, need to double check
+			insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+					routingSignatureJpa.getUsername(), processType, routingSignatureJpa.getRoutingType(), jointNumber,
+					hull, nextRouting, routingSignatureJpa.getDateTime());
 
-			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
-					processType, routingSignatureJpa.getRoutingType(), nextRouting, "S");
+			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+					routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting,
+					routingSignatureJpa.getDateTime(), "S"); // pretty sure S is the only possibility here, need to
+																// double check
+
+			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
+					routingSignatureJpa.getRoutingType(), nextRouting, "S");
 		}
-		
+
 	}
-	
+
 	private void playThroughToNextRouting(List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks, String nextRouting,
 			RoutingSignature routingSignatureJpa, String processType, String jointNumber, String hull,
-			BigDecimal changeNumber, String xrefId, String xrefSeq, String stopLightStatus, boolean exclusionInspection) {
+			BigDecimal changeNumber, String xrefId, String xrefSeq, String stopLightStatus,
+			boolean exclusionInspection) {
 		// play through each prev or regular sign until it hits the first kick or there
 		// are no more valid signatures
 		boolean playThrough = true;
@@ -514,8 +536,7 @@ public class ExecuteSignTransaction extends Transaction {
 						break;
 					} else if ((record.getSignType().equals("P") || record.getSignType().equals("S"))
 							&& !record.getRoutingType().equals("WELD INT OR FINAL")
-							&& !record.getRoutingType().equals(PLY_LAYER)
-							&& !record.getRoutingType().equals(PLY_CHECK)
+							&& !record.getRoutingType().equals(PLY_LAYER) && !record.getRoutingType().equals(PLY_CHECK)
 							&& !record.getRoutingType().equals("PIP TRADE RTI")
 							&& !record.getRoutingType().equals("BURN JS RTI")
 							&& !record.getRoutingType().equals("CAULK JS RTI")) {
@@ -581,8 +602,7 @@ public class ExecuteSignTransaction extends Transaction {
 								List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 
 								for (SignatureOQES oqe : resultListOqe) {
-									if (oqe.getName() != null
-											&& oqe.getName().trim().equals("FINAL_LAYER")) {
+									if (oqe.getName() != null && oqe.getName().trim().equals("FINAL_LAYER")) {
 										String finalLayer = oqe.getValue();
 										if (finalLayer != null && finalLayer.equals("YES")) {
 											finalLayerAnswer = "Y";
@@ -643,7 +663,8 @@ public class ExecuteSignTransaction extends Transaction {
 						if (record.getRoutingType().equals(PLY_LAYER)) {
 							if (stopLightStatus != null && stopLightStatus.equals("RED")) {
 								derivedCondition = "RED";
-							} else if (stopLightStatus != null && (stopLightStatus.equals("YELLOW") || stopLightStatus.equals("GREEN"))) {
+							} else if (stopLightStatus != null
+									&& (stopLightStatus.equals("YELLOW") || stopLightStatus.equals("GREEN"))) {
 
 								Integer modulusThree = (currentLayer - 1) % 3;
 
@@ -660,8 +681,7 @@ public class ExecuteSignTransaction extends Transaction {
 								List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 
 								for (SignatureOQES oqe : resultListOqe) {
-									if (oqe.getName() != null
-											&& oqe.getName().trim().equals("LAST_LAYER")) {
+									if (oqe.getName() != null && oqe.getName().trim().equals("LAST_LAYER")) {
 										String lastLayer = oqe.getValue();
 										if (lastLayer != null && lastLayer.equals("YES")) {
 											derivedCondition = "FINAL_LAYER=YES";
@@ -693,8 +713,7 @@ public class ExecuteSignTransaction extends Transaction {
 								List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 
 								for (SignatureOQES oqe : resultListOqe) {
-									if (oqe.getName() != null
-											&& oqe.getName().trim().equals("LAST_LAYER")) {
+									if (oqe.getName() != null && oqe.getName().trim().equals("LAST_LAYER")) {
 										String lastLayer = oqe.getValue();
 										if (lastLayer != null && lastLayer.equals("YES")) {
 											derivedCondition = "FINAL_LAYER=YES";
@@ -705,20 +724,34 @@ public class ExecuteSignTransaction extends Transaction {
 							}
 
 							nextRouting = getNextRouting(record.getRoutingType(), processType, "S", derivedCondition);
-						}
-						else if((record.getSignType().equals("P") || record.getSignType().equals("S"))
-								&& (record.getRoutingType().equals("PIP TRADE RTI") || record.getRoutingType().equals("BURN JS RTI") || record.getRoutingType().equals("CAULK JS RTI"))) {
-							String remainingBadges = verifyBadgesAndSignCount(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), record.getRoutingType());
-							
-							if(remainingBadges.equals("1")) {
-								if((record.getRoutingType().equals("PIP TRADE RTI") || record.getRoutingType().equals("BURN JS RTI")) && exclusionInspection) { //if we are on LEADP1 and there is an exclusion inspection value
-									nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "FINAL_SIGN_PANEL");
+						} else if ((record.getSignType().equals("P") || record.getSignType().equals("S"))
+								&& (record.getRoutingType().equals("PIP TRADE RTI")
+										|| record.getRoutingType().equals("BURN JS RTI")
+										|| record.getRoutingType().equals("CAULK JS RTI"))) {
+							String remainingBadges = verifyBadgesAndSignCount(routingSignatureJpa.getXrefId(),
+									routingSignatureJpa.getXrefSeq(), record.getRoutingType());
+
+							if (remainingBadges.equals("1")) {
+								if ((record.getRoutingType().equals("PIP TRADE RTI")
+										|| record.getRoutingType().equals("BURN JS RTI")) && exclusionInspection) { // if
+																													// we
+																													// are
+																													// on
+																													// LEADP1
+																													// and
+																													// there
+																													// is
+																													// an
+																													// exclusion
+																													// inspection
+																													// value
+									nextRouting = getNextRouting(record.getRoutingType(), processType, "S",
+											"FINAL_SIGN_PANEL");
+								} else {
+									nextRouting = getNextRouting(record.getRoutingType(), processType, "S",
+											"FINAL_SIGN");
 								}
-								else {
-									nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "FINAL_SIGN");
-								}
-							}
-							else if (!remainingBadges.equals("1")) {
+							} else if (!remainingBadges.equals("1")) {
 								nextRouting = getNextRouting(record.getRoutingType(), processType, "S", "INTERIM_SIGN");
 							}
 						}
@@ -750,72 +783,74 @@ public class ExecuteSignTransaction extends Transaction {
 	}
 
 	private String verifyBadgesAndSignCount(String xrefId, String xrefSeq, String routingType) {
-		
-		Query roAssignQuery = em.createQuery("SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'ROASSIGN' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
-		
+
+		Query roAssignQuery = em.createQuery(
+				"SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'ROASSIGN' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+
 		roAssignQuery.setParameter("arg1", xrefId);
 		roAssignQuery.setParameter("arg2", xrefSeq);
-		
+
 		List<RoutingSignature> roAssignSigs = roAssignQuery.getResultList();
-		
+
 		List<String> badges = new ArrayList<>();
-		
-		// for each signature record, we need to query the oqe table to get its corresponding BADGE_NUMBER1, BADGE_NUMBER2, and BADGE_NUMBER3 oqes
-		for(RoutingSignature result : roAssignSigs) {
+
+		// for each signature record, we need to query the oqe table to get its
+		// corresponding BADGE_NUMBER1, BADGE_NUMBER2, and BADGE_NUMBER3 oqes
+		for (RoutingSignature result : roAssignSigs) {
 			long signatureId = result.getId();
 			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", signatureId);
 			List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
-			
-			for(SignatureOQES oqe : resultListOqe) {
-				if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER1")) {
-					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
-						
-						badges.add(oqe.getValue());
-					}
-				}
-				else if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER2")) {
-					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+
+			for (SignatureOQES oqe : resultListOqe) {
+				if (oqe.getName() != null && oqe.getName().trim().equals("BADGE_NUMBER1")) {
+					if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 
 						badges.add(oqe.getValue());
 					}
-				}
-				else if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER3")) {
-					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
-						
+				} else if (oqe.getName() != null && oqe.getName().trim().equals("BADGE_NUMBER2")) {
+					if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+
+						badges.add(oqe.getValue());
+					}
+				} else if (oqe.getName() != null && oqe.getName().trim().equals("BADGE_NUMBER3")) {
+					if (oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
+
 						badges.add(oqe.getValue());
 					}
 				}
 			}
 		}
-		
+
 		int roAssignBadgesSize = badges.size();
-		
+
 		System.out.println("SIZE OF THE BADGE ARRAY IS " + roAssignBadgesSize);
-		
+
 		List<String> badgesToRemove = new ArrayList<>();
-		//List<String> filteredDownBadges = new ArrayList<>();
-		
-		// get the existing signs for our current routing type to see how many more we need
-		Query existingSignsQuery = em.createQuery("SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
-		
+		// List<String> filteredDownBadges = new ArrayList<>();
+
+		// get the existing signs for our current routing type to see how many more we
+		// need
+		Query existingSignsQuery = em.createQuery(
+				"SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+
 		existingSignsQuery.setParameter("arg1", xrefId);
 		existingSignsQuery.setParameter("arg2", xrefSeq);
 		existingSignsQuery.setParameter("arg3", routingType);
-		
+
 		List<RoutingSignature> resultList = existingSignsQuery.getResultList();
 		System.out.println("Existing signs list size is: " + resultList.size());
 		boolean foundMatch = false;
-		
+
 		int existingSignsSize = resultList.size();
-		
+
 		int remainingSigns = (roAssignBadgesSize - existingSignsSize);
-		
+
 		String remainingSignsString = Integer.toString(remainingSigns);
-		
+
 		return remainingSignsString;
 	}
-	
+
 	private String getWeldCount(long id) {
 		String weldCount = "";
 
@@ -1011,13 +1046,14 @@ public class ExecuteSignTransaction extends Transaction {
 		}
 	}
 
-	
-	//CGOLD-1671  Method currently only used for POLY but can be updated as needed for different processTypes
-	private String getDerivedCondition(RoutingSignatureJson routingSignature, String routingType, String processType, String signType, String condition) {
+	// CGOLD-1671 Method currently only used for POLY but can be updated as needed
+	// for different processTypes
+	private String getDerivedCondition(RoutingSignatureJson routingSignature, String routingType, String processType,
+			String signType, String condition) {
 
 		String derivedCondition = condition;
 
-		int polyLayerI = -1;  //Default, not all signatures have a subroute value for layers.
+		int polyLayerI = -1; // Default, not all signatures have a subroute value for layers.
 
 		if (routingType.equals(PLY_LAYER)) {
 			polyLayerI = routingSignature.getSubRoute().intValue();
@@ -1031,23 +1067,26 @@ public class ExecuteSignTransaction extends Transaction {
 		Query q1 = em.createQuery(
 				"SELECT a FROM RoutingSignature a WHERE a.xrefId = :arg1 AND a.xrefSeq = :arg2 AND (a.routingType = 'PLY LAYER' OR a.routingType = 'PLY CHECK') AND (a.signType = 'S' OR a.signType = 'P') AND (a.kicked = null) ORDER BY a.id DESC"); // ASC
 																																																														// order
-		if (routingType.equals(PLY_LAYER) && polyLayerI == 1) {	//Poly Layer 1 needs to go back to PLY PRE
+		if (routingType.equals(PLY_LAYER) && polyLayerI == 1) { // Poly Layer 1 needs to go back to PLY PRE
 			derivedCondition = "LAYER=01";
-		} else if (routingType.equals(PLY_LAYER) && polyLayerI > 1) {  //Poly Layer > 1 needs to query and determine if we kick PLY LAYER or PLY CHECK
+		} else if (routingType.equals(PLY_LAYER) && polyLayerI > 1) { // Poly Layer > 1 needs to query and determine if
+																		// we kick PLY LAYER or PLY CHECK
 
 			q.setParameter("arg1", routingSignature.getXrefId());
 			q.setParameter("arg2", routingSignature.getXrefSeq());
-			q.setParameter("arg3", polyLayerI - 1);  //Check on current layer minus one
+			q.setParameter("arg3", polyLayerI - 1); // Check on current layer minus one
 
 			List<RoutingSignature> plyCheckSignatures = q.getResultList();
 
 			System.out.println("Poly Check Signatures: " + plyCheckSignatures);
 
-			if (plyCheckSignatures.size() > 0) { //Valid ply check found set condition to state transition
+			if (plyCheckSignatures.size() > 0) { // Valid ply check found set condition to state transition
 				derivedCondition = GO_PLY_CHECK_CONDITION;
 			}
 
-		} else if (routingType.equals("NQCI")) {  //NQCI is similar to PLY LAYER but does not know latest subroute.  Need to query on the last valid layer and determine if it is PLY LAYER or PLY CHECK
+		} else if (routingType.equals("NQCI")) { // NQCI is similar to PLY LAYER but does not know latest subroute. Need
+													// to query on the last valid layer and determine if it is PLY LAYER
+													// or PLY CHECK
 
 			q1.setParameter("arg1", routingSignature.getXrefId());
 			q1.setParameter("arg2", routingSignature.getXrefSeq());
@@ -1055,9 +1094,13 @@ public class ExecuteSignTransaction extends Transaction {
 			List<RoutingSignature> plyLayerAndCheckSignatures = q1.getResultList();
 
 			System.out.println("Poly Last Valid Signature: " + plyLayerAndCheckSignatures.get(0));
-			System.out.println("Poly Last Signature Routing Type: " + plyLayerAndCheckSignatures.get(0).getRoutingType());
+			System.out
+					.println("Poly Last Signature Routing Type: " + plyLayerAndCheckSignatures.get(0).getRoutingType());
 
-			if (plyLayerAndCheckSignatures.size() > 0 && plyLayerAndCheckSignatures.get(0).getRoutingType().equals(PLY_CHECK)) {  //Valid ply check found set condition to state transition
+			if (plyLayerAndCheckSignatures.size() > 0
+					&& plyLayerAndCheckSignatures.get(0).getRoutingType().equals(PLY_CHECK)) { // Valid ply check found
+																								// set condition to
+																								// state transition
 				derivedCondition = GO_PLY_CHECK_CONDITION;
 			}
 
@@ -1133,10 +1176,11 @@ public class ExecuteSignTransaction extends Transaction {
 
 		// if the xref already exists in the table, we need to update the record
 		if (overallDataList.size() > 0) {
-			// Had to add this because the editorialLastRouting was getting wiped out at this point. If the xref exists, we want to get that value from it
+			// Had to add this because the editorialLastRouting was getting wiped out at
+			// this point. If the xref exists, we want to get that value from it
 			OverallData existingOverallData = overallDataList.get(0);
 			overallDataJpa.setEditorialLastRouting(existingOverallData.getEditorialLastRouting());
-			
+
 			em.merge(overallDataJpa);
 		}
 		// if the xref does not yet exist, we need to insert it into the table
@@ -1164,7 +1208,7 @@ public class ExecuteSignTransaction extends Transaction {
 		System.out.println("CURRENT ROUTING TO SET TO N IS : " + routingType);
 		System.out.println("CURRENT ROUTING SIGN TYPE TO SET IS : " + signType);
 		System.out.println("NEXT ROUTING TO SET TO N IS : " + nextRoutingType);
-		
+
 		Query queryForCurrentRouting = em.createQuery(
 				"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
 
@@ -1195,9 +1239,13 @@ public class ExecuteSignTransaction extends Transaction {
 		// P2. In this case
 		// we go to UNSAT CORRECTED routing
 		// For POLY if we are kicking NQCE we still want to step into this code
-		// Same goes for LEAD with QA NQC REVIEW (final routing for B4, C4, F1, F4, L3, and L6) and PIP UT INSP (final routing for P1 lead)
-		if ((!routingType.equals("FINAL NDT") && !routingType.equals("NQCE") && !routingType.equals("QA NQC REVIEW") && !routingType.equals("PIP UT INSP") )
-				|| ((routingType.equals("FINAL NDT") || routingType.equals("NQCE") || routingType.equals("QA NQC REVIEW") || routingType.equals("PIP UT INSP")) && signType.equals("K")) ) {
+		// Same goes for LEAD with QA NQC REVIEW (final routing for B4, C4, F1, F4, L3,
+		// and L6) and PIP UT INSP (final routing for P1 lead)
+		if ((!routingType.equals("FINAL NDT") && !routingType.equals("NQCE") && !routingType.equals("QA NQC REVIEW")
+				&& !routingType.equals("PIP UT INSP"))
+				|| ((routingType.equals("FINAL NDT") || routingType.equals("NQCE")
+						|| routingType.equals("QA NQC REVIEW") || routingType.equals("PIP UT INSP"))
+						&& signType.equals("K"))) {
 			Query queryForNextRouting = em.createQuery(
 					"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
 
@@ -1236,9 +1284,12 @@ public class ExecuteSignTransaction extends Transaction {
 		q.setParameter("arg3", routingToBeKicked);
 
 		List<RoutingSignature> signaturesToBeKicked = q.getResultList();
-		
-		if (routingToBeKicked.equals(PLY_LAYER) || routingToBeKicked.equals(PLY_CHECK) || routingToBeKicked.equals("PIP TRADE RTI") || routingToBeKicked.equals("BURN JS RTI") || routingToBeKicked.equals("CAULK JS RTI")) {  	//CGOLD-1671 
-			signaturesToBeKicked.get(0).setKicked("K");  //Valid Signatures already sorted in descending order.  Only kick the most recent signature
+
+		if (routingToBeKicked.equals(PLY_LAYER) || routingToBeKicked.equals(PLY_CHECK)
+				|| routingToBeKicked.equals("PIP TRADE RTI") || routingToBeKicked.equals("BURN JS RTI")
+				|| routingToBeKicked.equals("CAULK JS RTI")) { // CGOLD-1671
+			signaturesToBeKicked.get(0).setKicked("K"); // Valid Signatures already sorted in descending order. Only
+														// kick the most recent signature
 		} else {
 
 			for (RoutingSignature signature : signaturesToBeKicked) {

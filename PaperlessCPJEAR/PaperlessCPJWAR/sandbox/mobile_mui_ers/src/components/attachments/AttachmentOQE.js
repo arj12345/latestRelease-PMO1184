@@ -22,8 +22,8 @@ export default class AttachmentOQE {
     modifiedBadge,
     modifiedComment,
     securityType,
-  ) {
-    this.attachmentId ? attachmentId : 0;
+    ) {
+    this.attachmentId = attachmentId ? attachmentId : 0;
     this.xref = xref ? xref : "";
     this.sequence = sequence ? sequence : "";
     this.processType = processType ? processType : "";
@@ -38,17 +38,16 @@ export default class AttachmentOQE {
     this.modifiedBadge = modifiedBadge ? modifiedBadge : null;
     this.modifiedComment = modifiedComment ? modifiedComment : null;
     this.securityType = securityType ? securityType : "Unclassified";
-    
   }
 
   getServiceSideFormattedPayload() {
 
     const btoaString = btoa(this.attachment)
-
+    
     const payloadAttachment = {
       id: {
         xrefId: this.xref,
-        attachmentId: this.attachmentId,
+        attachmentId: this.attachmentId
       },
       xrefSeq: this.sequence,
       routingType: this.routingType,
@@ -75,11 +74,11 @@ export default class AttachmentOQE {
   getFileName() {
     return this.attachmentFilename ? this.attachmentFilename : "";
   }
-  
+
   getFileTitle() {
     return this.attachmentTitle ? this.attachmentTitle : "";
   }
-  
+
   getComment() {
     return this.attachmentComment ? this.attachmentComment : "";
   }

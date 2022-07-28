@@ -21,8 +21,8 @@ public class SignatureOQESJson {
 		this.displayName = jpa.getDisplayName();
 		this.name = jpa.getName();
 		this.value = jpa.getValue();
-		this.oqeType = jpa.getOqe_Type();
-		this.attachmentId = jpa.getAttachment_Id();
+		this.oqeType = jpa.getOqeType();
+		this.attachmentId = jpa.getAttachmentId();
 		
 	}
 

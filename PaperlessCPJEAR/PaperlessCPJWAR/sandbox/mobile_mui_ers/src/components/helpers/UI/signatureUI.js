@@ -14,7 +14,6 @@ const getFillerCollectionCounts = (allPreviousFillers) => {
 
 export const showOQEDetails = (signature) => {
   const oqesList = [];
-
   //Original non-collection OQE records. Switchover to SIGNATURE_OQES table 5/01/22 CGOLDM-1970
   signature.oqesCollection&&signature.oqesCollection.map((oqe, index) =>
       //Only way to separate a regular sign oqe record vs a Collection type is search for "COLLECTION" string in collection Name field
@@ -65,6 +64,47 @@ export const showOQEDetails = (signature) => {
       </Grid>
     );
   })
+
+
+  //Attachments List
+  const attachmentGroupParent = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.collectionName === "ATTACHMENT COLLECTION");
+
+  attachmentGroupParent && attachmentGroupParent.map((attachment, index) => {
+    // console.log(collection)
+    const attachmentsList = [];
+    const collectionChildIDs = attachment.id.counter1 && attachment.id.counter1  //Counter1 value represents the group of children OQE ids for each collection
+    const collectionGroupChildren = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.id.counter1 === collectionChildIDs);
+   
+    collectionGroupChildren && collectionGroupChildren.map((oqe, index) => {
+
+      if (oqe.id.counter2 !== 0) {  //Counter2 zero record represents the parent collection record.  filter out since we already show this.
+        attachmentsList.push(
+          <RoutingsOQERow
+            key={oqe.id.counter1}
+            label={oqe.name}
+            longLabel={oqe.displayName}
+            labelData={oqe.value}
+          />
+        )
+      }
+
+    }
+    )
+
+    //Display the title of the collection along with all child oqe members below parent
+    oqesList.push(
+      <Grid key={attachment.displayName} item xs={3}>
+        <b>{attachment.displayName}</b>
+        {attachmentsList}
+      </Grid>
+    );
+  })
+
+
+
+
+
+
 
   //For this one signature find all filler collection records
   const fillersCollection = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.collectionName === "FILLERS_COLLECTION");

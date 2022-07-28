@@ -65,33 +65,11 @@ const AttachmentDetailsPopup = ({
             <RoutingsOQERow label={"Comment"} labelData={attachment.attachmentComment} />
             <RoutingsOQERow label={"File Name"} labelData={attachment.attachmentFilename} />
             <RoutingsOQERow label={"File Type"} labelData={attachment.attachmentType} />
-            <RoutingsOQERow label={"Created Time"} labelData={attachment.createdTime} />
+            {/* <RoutingsOQERow label={"Created Time"} labelData={attachment.createdTime} /> */}
             <RoutingsOQERow label={"Added by"} labelData={attachment.username} />
             <RoutingsOQERow label={"Badge"} labelData={attachment.badge} />
             <RoutingsOQERow label={"Status"} labelData={attachment.status} />
             <RoutingsOQERow label={"Security Level"} labelData={attachment.securityType} />
-
-
-            {/* attachment: null
-attachmentBlob: "ZGF0YTppbWFnZS9qcGVnO2Jhc2U2NCwvOWovNEFBUVNrWkpSZ
-attachmentComment: "TEST LONG COMMENT JPEG"
-attachmentFilename: "EBparkignSpot.jpg"
-attachmentTitle: "EBPARKIGNSPOT"
-attachmentType: undefined
-badge: "908044"
-createdTime: null
-id: {xrefId: '9ZU4G', attachmentId: 0}
-modifiedBadge: null
-modifiedComment: null
-modifiedTime: null
-processType: "P1"
-routingType: "FIT"
-securityType: null
-status: "-RWXSign"
-username: "eqacpjsign"
-xrefSeq: "01"
-[[Prototype]]: Object */} 
-            
           </Grid>
         </Paper>
       </Dialog>

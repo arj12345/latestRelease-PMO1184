@@ -330,7 +330,6 @@ export default function SignatureContentP1({
       .get(wsURL, CREDS_LOCAL)
       .then(response => {
         response.data.data&&console.table(response.data.data);
-
         setCPJRequiredOQEs(response.data.data);
       })
       .catch(function (error) {
@@ -484,7 +483,7 @@ export default function SignatureContentP1({
   //AUE Corrective Sign
   const getOQEPendingPreviousValues = find_OQE_ID => {
     const previousOQEs = pendingSign ? pendingSign[0].oqesCollection : null;
-    
+
     const matchingOQE = previousOQEs
     ? previousOQEs.filter(oqe => oqe.name === find_OQE_ID)
     : null;
@@ -750,6 +749,7 @@ export default function SignatureContentP1({
         handleSubmit={handleSubmit}
         setAttachmentOQEs={setAttachmentOQEs}
         attachmentOQEs={attachmentOQEs}
+        pendingSign={pendingSign}
       />
       )
     }

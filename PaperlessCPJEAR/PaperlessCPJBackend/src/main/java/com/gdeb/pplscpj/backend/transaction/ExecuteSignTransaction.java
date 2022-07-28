@@ -245,6 +245,8 @@ public class ExecuteSignTransaction extends Transaction {
 			attachmentSignOQE.setCollectionName("ATTACHMENT COLLECTION");
 			attachmentSignOQE.setDisplayName(a.getAttachmentTitle());
 			attachmentSignOQE.setName(a.getAttachmentFilename());
+			attachmentSignOQE.setAttachment_Id(counter);
+			attachmentSignOQE.setOqe_Type("ATTACHMENT_COLLECTION");
 			attachmentSignOQE.setValue(String.valueOf(counter));
 			
 			

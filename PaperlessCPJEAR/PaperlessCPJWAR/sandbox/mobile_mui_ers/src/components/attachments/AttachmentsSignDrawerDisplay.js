@@ -39,41 +39,38 @@ const AttachmentsSignDrawerDisplay = ({ xref, sequence, processType, routingType
 
   const attachmentsContent = (attachment) => {
 
-    const titleDisplay = attachment.attachmentTitle&&attachment.attachmentTitle.length < 20 ? attachment.attachmentTitle : `${attachment.attachmentTitle.substring(0, 20).trim()}...`
+    const titleDisplay = attachment.attachmentTitle && attachment.attachmentTitle.length < 20 ? attachment.attachmentTitle : `${attachment.attachmentTitle.substring(0, 20).trim()}...`
 
     return (
-        <Grid container>
-          <Tooltip title="Remove Attachment">
-            <IconButton style={{ marginRight: "10px" }}>
-              <RemoveCircleOutlineTwoToneIcon onClick={() => removeAttachmentReference(attachmentOQEs, attachment)} />
-            </IconButton>
-          </Tooltip>
-          <Typography style={{fontSize: ".8rem", fontWeight: "bold", marginTop: "1rem"}}>
+      <Grid container>
+        <Tooltip title="Remove Attachment">
+          <IconButton style={{ marginRight: "10px" }}>
+            <RemoveCircleOutlineTwoToneIcon onClick={() => removeAttachmentReference(attachmentOQEs, attachment)} />
+          </IconButton>
+        </Tooltip>
+        <Typography style={{ fontSize: ".8rem", fontWeight: "bold", marginTop: "1rem" }}>
           {/* <Typography style={{fontSize: "1rem", fontWeight: "bold", font: "serif", color: "#5F5F5F", marginTop: "1rem"}}> */}
           {titleDisplay}
-          </Typography>
-          <AttachmentDetailsPopup attachment={attachment} />
-        </Grid>
+        </Typography>
+        <AttachmentDetailsPopup attachment={attachment} />
+      </Grid>
     );
   }
 
   const show = () => {
 
     const attachmentsList = []
-
     attachmentOQEs && attachmentOQEs.map((attachment, index) => {
 
-      // console.table(attachment)
-      // const name = a && a.attachmentTitle;
-      // const comment = a && a.attachmentComment;
-
-      attachmentsList.push(
-        <Grid item key={index}>
-          <Grid container direction="row">
-            {attachmentsContent(attachment)}
+      if (attachment.status !== "DEACTIVATED") {
+        attachmentsList.push(
+          <Grid item key={index}>
+            <Grid container direction="row">
+              {attachmentsContent(attachment)}
+            </Grid>
           </Grid>
-        </Grid>
-      )
+        )
+      }
 
     })
     return attachmentsList;
@@ -82,7 +79,7 @@ const AttachmentsSignDrawerDisplay = ({ xref, sequence, processType, routingType
 
   return (
     <>
-        {show()}
+      {show()}
     </>
   );
 };

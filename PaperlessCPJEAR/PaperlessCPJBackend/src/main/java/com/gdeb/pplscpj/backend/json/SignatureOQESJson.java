@@ -10,6 +10,8 @@ public class SignatureOQESJson {
 	private String displayName;
 	private String name;
 	private String value;
+	private String oqeType;
+	private long attachmentId;
 	
 	
 	public SignatureOQESJson(SignatureOQES jpa) {
@@ -19,6 +21,41 @@ public class SignatureOQESJson {
 		this.displayName = jpa.getDisplayName();
 		this.name = jpa.getName();
 		this.value = jpa.getValue();
+		this.oqeType = jpa.getOqe_Type();
+		this.attachmentId = jpa.getAttachment_Id();
+		
+	}
+
+
+	/**
+	 * @return the oqeType
+	 */
+	public String getOqeType() {
+		return oqeType;
+	}
+
+
+	/**
+	 * @param oqeType the oqeType to set
+	 */
+	public void setOqeType(String oqeType) {
+		this.oqeType = oqeType;
+	}
+
+
+	/**
+	 * @return the attachmentId
+	 */
+	public long getAttachmentId() {
+		return attachmentId;
+	}
+
+
+	/**
+	 * @param attachmentId the attachmentId to set
+	 */
+	public void setAttachmentId(long attachmentId) {
+		this.attachmentId = attachmentId;
 	}
 
 

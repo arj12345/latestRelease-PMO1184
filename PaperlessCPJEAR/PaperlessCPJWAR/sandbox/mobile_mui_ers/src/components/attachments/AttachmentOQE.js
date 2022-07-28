@@ -1,14 +1,13 @@
-// const showBayData = (info) => {
+const getAttachmentFileType = (fileName) => {
 
-//   console.log(info)
+  const fileSplit = fileName.split(".")
 
-// }
-
-
-// const btoaString = btoa(attachmentToInsert)
+  return fileSplit[1]
+}
 
 export default class AttachmentOQE {
   constructor(
+    attachmentId,
     xref,
     sequence,
     processType,
@@ -17,8 +16,14 @@ export default class AttachmentOQE {
     attachment,
     attachmentTitle,
     attachmentComment,
-    attachmentFilename
+    attachmentFilename,
+    attachmentType,
+    status,
+    modifiedBadge,
+    modifiedComment,
+    securityType,
   ) {
+    this.attachmentId ? attachmentId : 0;
     this.xref = xref ? xref : "";
     this.sequence = sequence ? sequence : "";
     this.processType = processType ? processType : "";
@@ -28,6 +33,12 @@ export default class AttachmentOQE {
     this.attachmentTitle = attachmentTitle ? attachmentTitle : "";
     this.attachmentComment = attachmentComment ? attachmentComment : "";
     this.attachmentFilename = attachmentFilename ? attachmentFilename : "";
+    this.attachmentType = attachmentFilename ? getAttachmentFileType(attachmentFilename) : null;
+    this.status = status ? status : "ACTIVE";
+    this.modifiedBadge = modifiedBadge ? modifiedBadge : null;
+    this.modifiedComment = modifiedComment ? modifiedComment : null;
+    this.securityType = securityType ? securityType : "Unclassified";
+    
   }
 
   getServiceSideFormattedPayload() {
@@ -37,7 +48,7 @@ export default class AttachmentOQE {
     const payloadAttachment = {
       id: {
         xrefId: this.xref,
-        attachmentId: 0
+        attachmentId: this.attachmentId,
       },
       xrefSeq: this.sequence,
       routingType: this.routingType,
@@ -46,15 +57,15 @@ export default class AttachmentOQE {
       attachmentFilename: this.attachmentFilename,
       attachment: null,
       attachmentBlob: btoaString,
-      attachmentType: this.attachmentFileType,
+      attachmentType: this.attachmentType,
       badge: this.userInfo.badge,
       createdTime: null,
-      securityType: null,
+      securityType: this.securityType,
       attachmentComment: this.attachmentComment,
       username: this.userInfo.surname,
-      status: "-RWXSign",
-      modifiedBadge: null,
-      modifiedComment: null,
+      status: this.status,
+      modifiedBadge: this.modifiedBadge,
+      modifiedComment: this.modifiedComment,
       modifiedTime: null
     };
 

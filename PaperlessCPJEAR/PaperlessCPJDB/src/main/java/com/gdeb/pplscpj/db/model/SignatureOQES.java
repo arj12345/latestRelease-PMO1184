@@ -27,6 +27,39 @@ public class SignatureOQES implements Serializable {
 
 	@Column(name="\"VALUE\"")
 	private String value;
+	
+	private long Attachment_Id;
+	
+	@Column(name="OQE_TYPE")
+	private String Oqe_Type;
+
+	/**
+	 * @return the attachment_Id
+	 */
+	public long getAttachment_Id() {
+		return Attachment_Id;
+	}
+
+	/**
+	 * @param attachment_Id the attachment_Id to set
+	 */
+	public void setAttachment_Id(long attachment_Id) {
+		Attachment_Id = attachment_Id;
+	}
+
+	/**
+	 * @return the oqe_Type
+	 */
+	public String getOqe_Type() {
+		return Oqe_Type;
+	}
+
+	/**
+	 * @param oqe_Type the oqe_Type to set
+	 */
+	public void setOqe_Type(String oqe_Type) {
+		Oqe_Type = oqe_Type;
+	}
 
 	public SignatureOQES() {
 	}

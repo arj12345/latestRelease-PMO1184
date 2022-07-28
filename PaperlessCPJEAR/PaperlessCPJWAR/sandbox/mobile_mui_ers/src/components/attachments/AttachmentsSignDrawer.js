@@ -13,6 +13,7 @@ import React, { useState } from "react";
 import notify, { ERROR } from "../alerts/notifier";
 import AttachmentServices from "../attachments/AttachmentServices";
 import AttachmentsSignDrawerDisplay from "../attachments/AttachmentsSignDrawerDisplay";
+import AttachmentOQE from "../attachments/AttachmentOQE";
 import StageAttachment from "../attachments/StageAttachment";
 import CustomButton from "../customShared/CustomButton";
 
@@ -71,7 +72,8 @@ const AttachmentsSignDrawer = ({
   userInfo,
   handleSubmit,
   setAttachmentOQEs,
-  attachmentOQEs
+  attachmentOQEs,
+  pendingSign,
 }) => {
 
   const [tabIndex, setTabIndex] = useState(0);   //Initial Information default to first tab
@@ -80,6 +82,39 @@ const AttachmentsSignDrawer = ({
 
   const [openAddAttachment, setOpenAddAttachment] = useState(false);
   const [refresh, setRefresh] = useState(false);
+
+    React.useEffect(() => {
+
+      const attachmentOQEsOriginal = pendingSign[0]&&pendingSign[0].oqesCollection.filter(oqe => oqe.oqeType === "ATTACHMENT_COLLECTION")
+
+      const originalAttachments = []
+
+      if(attachmentOQEsOriginal){
+
+        attachmentOQEsOriginal.map((a, index) => {
+
+          // xref,
+          // sequence,
+          // processType,
+          // routingType,
+          // userInfo,
+          // attachment,
+          // attachmentTitle,
+          // attachmentComment,
+          // attachmentFilename,
+          // attachmentType,
+          // status,
+          // modifiedBadge,
+          // modifiedComment,
+          debugger
+          const attachmentOQE = new AttachmentOQE(a.attachmentId, xref, sequence, processType, routingType, userInfo, null, a.displayName, "AUE", a.name, null, "Corrective",userInfo.badge, "AUE Updated");
+
+          originalAttachments.push(attachmentOQE.getServiceSideFormattedPayload())
+        })
+
+        setAttachmentOQEs(...attachmentOQEs, originalAttachments)
+      }
+    }, []);
 
   const handleOpenAddAttachment = () => {
     setOpenAddAttachment(true)
@@ -123,12 +158,17 @@ const AttachmentsSignDrawer = ({
 
   const removeAttachmentReference = (attachmentOQEs, attachment) => {
 
-    debugger
-
     for (var i = 0; i < attachmentOQEs.length; i++) {
       if (attachmentOQEs[i].attachmentTitle === attachment.attachmentTitle) {
-        attachmentOQEs.splice(i, 1);
-        i--;
+
+        //Identify a Corrective Sign Attachment vs normal new attachment.  Dereference if AUE
+        if(attachment.status === "Corrective"){
+          attachment.status = "DEACTIVATED";
+        }
+        else if(attachment.status !== "DEACTIVATED"){
+          attachmentOQEs.splice(i, 1);
+          i--;
+        }
       }
     }
     handleRefresh();

@@ -9,16 +9,8 @@ export default class PMIServices {
   }
 
   async getViews() {
+    const response = await axios.get(`${PMI_BASE}/searchlight/api/v1/view/xref/${this.xref}`, PMI_CONFIG);
 
-    return [];
+    return await response.data;
   };
-
-  //TODO Currently being updated by PMI team and broken.  Needs to be updated eventually.
-  // async getViews() {
-
-  //   const response = await axios.get(`${PMI_BASE}/searchlight/api/v1/view/joint?xref=${this.xref}`, PMI_CONFIG);
-
-  //   return await response.data;;
-  // };
-
 }

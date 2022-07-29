@@ -37,11 +37,10 @@ const PMIListViews = ({ pmis }) => {
     pmis && pmis.map((pmi, index) => {
 
       const count = index + 1;
-
-      const viewName = pmi && pmi.modelView.viewName;
-      const disclosure = pmi && pmi.owningModel.owningModelId;
-      const disclosreRev = pmi && pmi.owningModel.owningModelRev;
-      const toolTip = pmi && pmi.modelView.viewName + `Click to open FullScreen.`;
+      const viewName = pmi && pmi.viewName;
+      const disclosure = pmi && pmi.owningModelId;
+      const disclosreRev = pmi && pmi.owningModelRev;
+      const toolTip = pmi && pmi.viewName + `Click to open FullScreen.`;
 
       const headerTitle = `${viewName}  ${disclosure}/${disclosreRev}`
 

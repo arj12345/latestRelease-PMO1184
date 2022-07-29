@@ -50,15 +50,12 @@ const PMITabView = ({ xref, tab }) => {
 
     pmiServ.getViews().then((response) => {
 
-      const pmisArray = response && response[0].pmis
-      // const pmisArray = response && response[0]
-
-      pmisArray && setPMIS(pmisArray);
-
-      // console.log(pmisArray)
-      // notify(`Got ${pmisArray.length} PMI Views!!`, SUCCESS);
+      response && setPMIS(response);
+      // console.log(response)
+      // notify(`Got ${response.length} PMI Views!!`, SUCCESS);
     }).catch(error => {
-      // notify("Failed getting PMI Views " + error.toString(), ERROR);  //TODO Activate this once getViews Service is working again.
+      // notify("Failed getting PMI Views " + error.toString(), ERROR); 
+      // notify("Failed getting PMI Views " + error.response.data.errors.LOA, ERROR); 
     })
   }, []);
 

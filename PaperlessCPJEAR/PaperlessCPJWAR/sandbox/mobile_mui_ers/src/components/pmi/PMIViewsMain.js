@@ -113,7 +113,7 @@ const PMIViewsMain = ({
           <Box p={1.5}>
 
             <TabPanel value={tabIndex} index={0}>
-              <PMITabView xref={"54121"} tab={0} />
+              <PMITabView xref={xref} tab={0} />
             </TabPanel>
           </Box>
         </Accordion>

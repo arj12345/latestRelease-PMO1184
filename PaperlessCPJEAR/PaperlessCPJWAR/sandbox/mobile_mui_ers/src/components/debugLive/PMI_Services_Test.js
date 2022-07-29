@@ -81,7 +81,8 @@ const PMI_Services_Test = () => {
             console.log(pmisArray)
             notify(`Got ${pmisArray.length} PMI Views!!`, SUCCESS);
         }).catch(error => {
-            notify("Failed getting PMI Views " + error.toString(), ERROR);
+            // notify("Failed getting PMI Views " + error.toString(), ERROR); 
+            // notify("Failed getting PMI Views " + error.response.data.errors.LOA, ERROR);
         })
 
     };

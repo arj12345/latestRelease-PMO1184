@@ -133,10 +133,8 @@ const InformationMainTabs = ({
               />
             </TabPanel>
 
-            {/*TODO, Hard Coded to testing XREFS for now. */}
             <TabPanel value={tabIndex} index={1}>
-              {/* <PMITabView xref={"54121"} tab={1}/> */}
-              <PMITabView xref={"65X5S"} tab={1} />
+              <PMITabView xref={xref} tab={1} />
             </TabPanel>
 
           </Box>

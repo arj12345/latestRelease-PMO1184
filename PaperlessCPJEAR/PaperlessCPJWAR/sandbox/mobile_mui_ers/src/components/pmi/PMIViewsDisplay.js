@@ -58,10 +58,9 @@ const PMIViewsDisplay = ({ pmis }) => {
     pmis && pmis.map((pmi, index) => {
 
       const imageCount = index + 1;
-
-      const viewName = pmi && pmi.modelView.viewName;
-      const disclosure = pmi && pmi.owningModel.owningModelId;
-      const disclosreRev = pmi && pmi.owningModel.owningModelRev;
+      const viewName = pmi && pmi.viewName;
+      const disclosure = pmi && pmi.owningModelId;
+      const disclosreRev = pmi && pmi.owningModelRev;
       // const toolTip = pmi && pmi.modelView.viewName + `Double click for fullscreen view`;
 
       // const headerTitle = `${viewName}  ${disclosure}/${disclosreRev}`

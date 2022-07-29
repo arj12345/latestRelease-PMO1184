@@ -71,10 +71,10 @@ const getPMIServer = () => {
   let serverURL = '';  //LOCAL Testing
 
   if (SERVERDOMAIN.includes("-prd")) {  //PROD
-    serverURL = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111';
+    serverURL = 'https://pmi-searchlight-prd.ipde.gdeb.com:7111';
   }
   else if (SERVERDOMAIN.includes("-stg")) {   //STAGE
-    serverURL = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111'
+    serverURL = 'https://pmi-searchlight-stg.ipde.gdeb.com:7111'
   }
   else if (SERVERDOMAIN.includes("-dev")) {  //DEV
     serverURL = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111'

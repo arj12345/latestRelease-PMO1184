@@ -190,7 +190,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
   }
 
- const attachmentsContent = (attachmentTitle, attachmentType, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime, attachmentSequence) => {
+ const attachmentsContent = (attachmentTitle, attachmentType, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime, attachmentSequence, attachmentRoutingType) => {
     return (
       <Box className={classes.root}>
         <Tooltip title="Download Attachment" >
@@ -200,7 +200,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
         </Tooltip>
         {isAuthorizedForAttAdd ?
         <Tooltip title="Deactivate Attachment">
-        <IconButton disabled={(status === "DEACTIVATED" || status === "DELETED") ? true : false} onClick={() => prepareDeactivate(attachmentTitle, attachmentId)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
+        <IconButton disabled={(status === "DEACTIVATED" || status === "DELETED" || !attachmentRoutingType) ? true : false} onClick={() => prepareDeactivate(attachmentTitle, attachmentId)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
           <DoNotDisturbIcon/>
         </IconButton>
         </Tooltip>
@@ -338,6 +338,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
       const modifiedComment = a && a.modifiedComment;
       const modifiedTime = a && a.modifiedTime;
       const attachmentSequence = a && a.xrefSeq
+      const attachmentRoutingType = a && a.routingType
 
       const formattedAddedDate = convertUTCDateToLocalDate(
         new Date(addedDate)
@@ -362,7 +363,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
               </IconButton>
               </Tooltip> */}
               
-              {attachmentsContent(name, fileType, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime, attachmentSequence)}
+              {attachmentsContent(name, fileType, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime, attachmentSequence, attachmentRoutingType)}
             {/* </Typography> */}
           </Grid>
         </Grid>

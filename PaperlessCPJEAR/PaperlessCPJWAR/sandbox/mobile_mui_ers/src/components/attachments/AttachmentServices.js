@@ -49,6 +49,8 @@ export default class AttachmentServices {
     
         console.log("BTOA")
         console.log(btoaString)
+
+        const routingType = this.routingType ? this.routingType : null
     
         const payloadAttachment = {
         id: {
@@ -56,7 +58,7 @@ export default class AttachmentServices {
             attachmentId: 0
         },
         xrefSeq: this.sequence,
-        routingType: this.routingType,
+        routingType: routingType,
         processType: this.processType,
         attachmentTitle:  attachmentTitle,
         attachmentFilename: attachmentFilename,

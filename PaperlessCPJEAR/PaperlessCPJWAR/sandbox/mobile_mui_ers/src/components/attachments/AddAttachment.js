@@ -59,6 +59,8 @@ const AddAttachment = ({xref, sequence, processType, routingType, userInfo, hand
   const [fieldsMissing, setFieldsMissing] = useState(false);
   const [titleInput, setTitleInput] = useState("");
 
+
+
   // const handleClickOpen = () => {
   //   setFieldsMissing(false)
   //   setAttachmentTitle("")
@@ -79,7 +81,7 @@ const AddAttachment = ({xref, sequence, processType, routingType, userInfo, hand
 //   }
 
   const handleAddAttachment = () => {
-    const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
+    const attachmentsServices = new AttachmentServices(xref, sequence, processType, null, userInfo); // pass in null for routing type, we dont want to add that for a general xref attachment
 
     let attachmentTitle = document.getElementById("ATTACHMENT_TITLE").value.toUpperCase()
     let attachmentComment = document.getElementById("ATTACHMENT_COMMENT").value.toUpperCase()

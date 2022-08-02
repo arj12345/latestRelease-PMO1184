@@ -225,7 +225,7 @@ public class ExecuteSignTransaction extends Transaction {
 			}
 
 			// Check for AUE CORRECTIVE or DEACTIVATED records
-			if (attachment.getStatus().equals("DEACTIVATED")) {
+			if (attachment.getStatus().equals("KICKED")) {
 				deactivateAttachmentRecord(a);
 			} else if (!attachment.getStatus().equals("CORRECTIVE")) {
 				attachmentCount++;
@@ -236,7 +236,7 @@ public class ExecuteSignTransaction extends Transaction {
 				em.persist(a);
 			}
 
-			if (!attachment.getStatus().equals("DEACTIVATED")) {  //Only add Attachment records to Signatures OQES that have not been deactivated.
+			if (!attachment.getStatus().equals("KICKED")) {  //Only add Attachment records to Signatures OQES that have not been deactivated.
 
 				// Now create a signauture oqe record to match attachment record
 				SignatureOQES attachmentSignOQE = Chason.convert(em, SignatureOQES.class, element);
@@ -336,8 +336,8 @@ public class ExecuteSignTransaction extends Transaction {
 
 			for (Attachment a : attachmentsList) {
 
-				a.setStatus("DEACTIVATED");
-				a.setModifiedComment("Deactivated by AUE");
+				a.setStatus("KICKED");
+				a.setModifiedComment("AUE Kicked");
 				em.merge(a);
 			}
 		}

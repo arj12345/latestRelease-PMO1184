@@ -707,32 +707,6 @@ export default function SignatureContentP1({
       defaultTodaysDate = new Date().toISOString().slice(0, 10);  //MUI TextField defaultValue needs to be in this specific format to work properly
     }
 
-    // userInfo,
-    // ebGatherAllData,
-    // cpjSignatures,
-    // xref,
-    // xrefSequence,
-    // processType,
-    // hull,
-    // jointNumber,
-    // drawingRev,
-    // handleSubmit,
-    // openCloseSignDrawer,
-    // nextJob,
-    // oqeData,
-    // currentLayer,
-    // Info,
-    // infoCPJDetails,
-    // weldProcedures,
-    // isJointButtWeld,
-    // isCPJSuperUser,
-    // dxcNextJob,
-    // dxcCPJStatus,
-    // foremanCode,
-    // leadTrade,
-    // workOrder,
-    // pendingSign
-
     if (oqeRecord.displayType === "ATTACHMENT") {
       displayOQE = (
         <AttachmentsSignDrawer
@@ -750,22 +724,6 @@ export default function SignatureContentP1({
         setAttachmentOQEs={setAttachmentOQEs}
         attachmentOQEs={attachmentOQEs}
         pendingSign={pendingSign}
-      />
-      )
-    }
-    if (oqeRecord.displayType === "ATTACHMENT1") {
-      displayOQE = (
-        <AttachmentsMain
-        xref={xref}
-        sequence={xrefSequence}
-        processType={processType}
-        routingType={currentRouting}
-        Info={Info}
-        InfoExtra={infoCPJDetails}
-        bayDesignReqs={null}
-        stopLightStatus={null}
-        userInfo={userInfo}
-        handleSubmit={handleSubmit}
       />
       )
     }
@@ -1134,15 +1092,8 @@ export default function SignatureContentP1({
             }
 
           }
-        } else {
-          // const oqeRecord = {
-          //   id: {
-          //     name: name,
-          //     signatureId: 0
-          //   },
-          //   counter: index,
-          //   value: value
-          // };
+        } 
+        else if(oqe.displayType !== "ATTACHMENT"){
 
           //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
           const oqeRecord = {

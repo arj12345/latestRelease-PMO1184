@@ -164,9 +164,9 @@ const AttachmentsSignDrawer = ({
 
         //Identify a Corrective Sign Attachment vs normal new attachment.  Dereference if AUE
         if(attachment.status === "CORRECTIVE"){
-          attachment.status = "DEACTIVATED";
+          attachment.status = "KICKED";
         }
-        else if(attachment.status !== "DEACTIVATED"){
+        else if(attachment.status !== "KICKED"){
           attachmentOQEs.splice(i, 1);
           i--;
         }

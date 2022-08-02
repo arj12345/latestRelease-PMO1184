@@ -62,7 +62,7 @@ const AttachmentsSignDrawerDisplay = ({ xref, sequence, processType, routingType
     const attachmentsList = []
     attachmentOQEs && attachmentOQEs.map((attachment, index) => {
 
-      if (attachment.status !== "DEACTIVATED") {
+      if (attachment.status !== "KICKED") {
         attachmentsList.push(
           <Grid item key={index}>
             <Grid container direction="row">

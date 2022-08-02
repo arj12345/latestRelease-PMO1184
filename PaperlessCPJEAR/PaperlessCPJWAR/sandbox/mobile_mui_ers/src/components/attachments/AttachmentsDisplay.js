@@ -200,7 +200,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
         </Tooltip>
         {isAuthorizedForAttAdd ?
         <Tooltip title="Deactivate Attachment">
-        <IconButton disabled={(status === "DEACTIVATED" || status === "DELETED" || !attachmentRoutingType) ? true : false} onClick={() => prepareDeactivate(attachmentTitle, attachmentId)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
+        <IconButton disabled={(status === "DEACTIVATED" || status === "DELETED" || attachmentRoutingType) ? true : false} onClick={() => prepareDeactivate(attachmentTitle, attachmentId)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
           <DoNotDisturbIcon/>
         </IconButton>
         </Tooltip>

@@ -52,6 +52,7 @@ import com.gdeb.pplscpj.backend.transaction.GetOverridesTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPendingSignsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPolyFirstLayerTypeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPreviousSequenceStatusTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetRequiredValidationsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForAdminUpdateReworkTransaction;
@@ -542,6 +543,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	public Response getCornerstoneExpired(String badge) {
 
 		GetCornerstoneExpiredTransaction transaction = new GetCornerstoneExpiredTransaction(em,sc, badge);
+
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getRequiredValidations(String processType, String routingType) {
+
+		GetRequiredValidationsTransaction transaction = new GetRequiredValidationsTransaction(em,sc, processType, routingType);
 
 		return executeTransaction(transaction);
 	}

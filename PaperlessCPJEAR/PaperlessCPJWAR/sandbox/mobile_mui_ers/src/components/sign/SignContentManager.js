@@ -50,7 +50,9 @@ const SignContentManager = ({
   stopLightStatus,
   thicknessSummaryData,
   bayDesignReqs,
-  relatedXREFS
+  relatedXREFS,
+  isTrainingOutOfDate,
+  setOpenValidationReport
 }) => {
 
   React.useEffect(() => {
@@ -224,6 +226,8 @@ const SignContentManager = ({
           leadTrade={leadTrade}
           workOrder={workOrder}
           pendingSign={pendingSign}
+          isTrainingOutOfDate={isTrainingOutOfDate}
+          setOpenValidationReport={setOpenValidationReport}
         />
       case POLY:
       case LEAD:

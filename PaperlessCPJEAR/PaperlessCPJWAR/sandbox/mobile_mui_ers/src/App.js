@@ -100,6 +100,7 @@ class App extends React.Component {
       currentRouting: null,
       currentLayer: null,
       attachments: null,
+      requiredValidations: null,
 
       isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A" and "PN-1B"
       overallCPJSequenceData: null,
@@ -251,8 +252,6 @@ class App extends React.Component {
     axios
         .get(url, CREDS_LOCAL)
         .then(response => {
-        console.log("LOOK FOR TEST HERREEEEE")
-        console.log(response.data);
         //console.log(response.data.data[0])
         //console.log(response.data.data[0].attachment)
         if(response.data.data){
@@ -265,6 +264,25 @@ class App extends React.Component {
         console.log(e);
         });
     }
+
+  getRequiredValidations = (processType, routingType) =>{
+    const url = `${MOBILE_ERS_BASE}/getRequiredValidations/${processType}/${routingType}`
+
+    axios
+        .get(url, CREDS_LOCAL)
+        .then(response => {
+        if(response.data.data){
+          console.log("REQUIRED VALIDATIONS TEST")
+          console.log(response.data.data)
+            this.setState({ requiredValidations: response.data.data })
+        }
+
+        })
+        .catch(e => {
+        console.log(e);
+        });
+    }
+  
 
   loadWebServiceCall = webServiceURL => {
     this.setState({ pplsLoading: true });
@@ -295,6 +313,12 @@ class App extends React.Component {
 
         //Once response is returned from gatherAllData service, set the current CPJ routing.
         this.setCurrentCPJRouting(response.data.data);
+
+        //Get the attachments for an xref
+        this.getAttachments(this.state.xref, this.state.processType)
+
+        //Get required validations for the process type and current routing
+        this.getRequiredValidations(this.state.processType, this.state.currentRouting)
 
         if (this.state.currentRouting === P2_WELDINT_OR_FINAL || this.state.currentRouting === "PLY LAYER" || this.state.currentRouting === "PLY CHECK") {
           this.getCurrentLayer();
@@ -439,9 +463,6 @@ class App extends React.Component {
 
     //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
     this.getCPJSuperUser(jointType);
-
-    //Get the attachments for an xref
-    this.getAttachments(this.state.xref, this.state.processType)
 
     json.Info ? this.setState({ Info: json.Info }) : null;
 

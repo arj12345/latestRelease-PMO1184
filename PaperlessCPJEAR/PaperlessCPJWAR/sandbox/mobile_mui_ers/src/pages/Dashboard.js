@@ -48,6 +48,8 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   const history = useHistory();
 
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
+  const [isTrainingOutOfDate, setIsTrainingOutOfDate] = useState(false) //Put this state variable here so at the signFAB level we can determine if trainings are out of date and pass that into the sign drawer components
+  const [openValidationReport, setOpenValidationReport] = React.useState(false)
   // const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
 
 
@@ -341,6 +343,8 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   thicknessSummaryData={propsData.thicknessSummaryData}
                   bayDesignReqs={propsData.bayDesignReqs}
                   relatedXREFS={propsData.relatedXREFS}
+                  isTrainingOutOfDate={isTrainingOutOfDate}
+                  setOpenValidationReport={setOpenValidationReport}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}
@@ -358,6 +362,12 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 ersStatus={propsData.extraDetails.openStatus}
                 cpjStatus={propsData.extraDetails.cpjStatus}
                 nextJob={propsData.nextJob}
+                requiredValidations={propsData.requiredValidations}
+                userInfo={propsData.userInfo}
+                setIsTrainingOutOfDate={setIsTrainingOutOfDate}
+                setOpenValidationReport={setOpenValidationReport}
+                openValidationReport={openValidationReport}
+                drawerState={drawerState}
               />
             ) : null}
 

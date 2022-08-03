@@ -155,7 +155,9 @@ export default function SignatureContentCPJ({
   foremanCode,
   leadTrade,
   workOrder,
-  pendingSign
+  pendingSign,
+  isTrainingOutOfDate,
+  setOpenValidationReport
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -176,9 +178,10 @@ export default function SignatureContentCPJ({
   const [openOverride, setOpenOverride] = React.useState(false)
   const [openSignProgressIndicator, setOpenSignProgressIndicator] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
-  const [disableButton, setDisableButton] = React.useState(false)
+  const [disableButton, setDisableButton] = React.useState((isTrainingOutOfDate && signatureType==="SAT") ? true : false)
   const [joint, setJoint] = React.useState()
   const [attachmentOQEs, setAttachmentOQEs] = React.useState([])
+  
 
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
@@ -257,6 +260,13 @@ export default function SignatureContentCPJ({
     // alert(`Name ${name} Value: ${value}`);
 
     setSignatureType(value);
+
+    if(isTrainingOutOfDate && value ==="SAT"){
+      setDisableButton(true)
+    }
+    else{
+      setDisableButton(false)
+    }
   };
 
   const clearTextField = componentID => {
@@ -405,6 +415,19 @@ export default function SignatureContentCPJ({
     );
     // }
   };
+
+  const showOutOfDateMessage = () =>{
+
+
+    return (
+      <>
+        <Typography variant="h6" className={classes.correctiveSignHeader}>
+          You cannot sign off on this routing with out of date training
+        </Typography>
+        <CustomButton text="Open Cornerstone Report" onClick={() => setOpenValidationReport(true)}/>
+      </>
+    );
+  }
 
   //Show Routing title in Sign Drawer.  switch between regular and AUE corrective sign styles.
   const getSignDrawerTitle = () => {
@@ -2174,8 +2197,18 @@ return (
       {getSignDrawerTitle()}
 
       {checkForLayerRouting()}
-
-      {getOQESignForm(infoCPJDetails)}
+      {(isTrainingOutOfDate && signatureType === "SAT") ? 
+      <div>
+      {showOutOfDateMessage()} 
+      </div>
+      :
+      (
+      <div>
+        {getOQESignForm(infoCPJDetails)}
+      </div>
+      )
+      }
+      
     </Container>
     {openFinalLayer === true ? (
       <Dialog

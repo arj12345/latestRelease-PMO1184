@@ -119,4 +119,6 @@ public interface PPLSCPJLocal {
 	Response deactivateAttachment(byte[] body);
 	
 	Response getCornerstoneExpired(String badge);
+	
+	Response getRequiredValidations(String processType, String routingType);
 }

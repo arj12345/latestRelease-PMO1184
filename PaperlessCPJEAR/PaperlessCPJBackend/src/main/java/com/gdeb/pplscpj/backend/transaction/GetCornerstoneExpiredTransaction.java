@@ -33,11 +33,22 @@ public class GetCornerstoneExpiredTransaction extends Transaction{
 		
 		System.out.println("CORNERSTONE QUERY RETURNED " + resultList.size() + " RESULTS");
 		
-		List<UserTraining> incompleteOrExpiredTrainings = getIncompleteOrExpired(resultList);
-		
-		List<UserTrainingJson> converted = convert(incompleteOrExpiredTrainings);
-		SimpleResponse response = createResponse(converted);
-		setOutput(response);
+		if(resultList.size() == 0) {
+			String message = "The badge provided was not found in cornerstone";
+			
+			SimpleResponse response =  new SimpleResponse(false, GENERIC_FAILURE, Chason.convert(message));
+			
+			setOutput(response);
+		}
+		else {
+			
+			List<UserTraining> incompleteOrExpiredTrainings = getIncompleteOrExpired(resultList);
+			
+			List<UserTrainingJson> converted = convert(incompleteOrExpiredTrainings);
+			SimpleResponse response = createResponse(converted);
+			setOutput(response);
+		}
+
 	}
 
 	private List<UserTrainingJson> convert(List<UserTraining> results) {

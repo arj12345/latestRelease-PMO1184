@@ -1,9 +1,16 @@
 import { Container, Grid } from "@material-ui/core/";
 import AppBar from "@material-ui/core/AppBar";
 import Button from "@material-ui/core/Button";
+import Dialog from "@material-ui/core/Dialog";
+import DialogActions from "@material-ui/core/DialogActions";
+import DialogContent from "@material-ui/core/DialogContent";
+import DialogTitle from "@material-ui/core/DialogTitle";
 import Divider from "@material-ui/core/Divider";
+import FormControlLabel from "@material-ui/core/FormControlLabel";
 import IconButton from "@material-ui/core/IconButton";
-import { createTheme, alpha, makeStyles } from "@material-ui/core/styles";
+import Radio from "@material-ui/core/Radio";
+import RadioGroup from "@material-ui/core/RadioGroup";
+import { alpha, createTheme, makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import Toolbar from "@material-ui/core/Toolbar";
 import Tooltip from "@material-ui/core/Tooltip";
@@ -12,43 +19,19 @@ import ChevronRightIcon from "@material-ui/icons/ChevronRight";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
+import { CREDS_ERS, CREDS_LOCAL, DO_NOT_CLEAR, EBDT_BASE, KICK_TO_GRADE_A, KICK_TO_WELD_ROOT, MOBILE_ERS_BASE, P2_BUDDYCHECK, P2_FINAL_NDT, P2_FIT, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE, P2_GRADE_A, P2_ROOT_NDT, P2_TACK, P2_WELDINT_OR_FINAL } from "../../Constants";
+import notify, { ERROR } from "../alerts/notifier";
+import SignProgressIndicator from "../alerts/SignProgressIndicator";
+import WarningOverride from "../alerts/WarningOverride";
+import AttachmentsSignDrawer from "../attachments/AttachmentsSignDrawer";
+import CustomButton from "../customShared/CustomButton";
+import { checkForUnderWeldedKickReasons, hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
+import { postKafkaEvent } from "../helpers/cpjServices";
 import SignatureRadioButtons from "./SignatureRadioButtons";
 import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
 import SignCPJJoint from "./SignCPJJoint";
 import SignDropDownInput from "./SignDropDownInput";
 import SignFillers from "./SignFillers";
-import Radio from "@material-ui/core/Radio";
-import RadioGroup from "@material-ui/core/RadioGroup";
-import FormControlLabel from "@material-ui/core/FormControlLabel";
-import notify, { ERROR } from "../alerts/notifier";
-import Dialog from "@material-ui/core/Dialog";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import CustomButton from "../customShared/CustomButton";
-import {
-  EBDT_BASE,
-  MOBILE_ERS_BASE,
-  P2_WELDINT_OR_FINAL,
-  P2_ROOT_NDT,
-  P2_TACK,
-  P2_GRADE_A,
-  KICK_TO_GRADE_A,
-  KICK_TO_WELD_ROOT,
-  DO_NOT_CLEAR,
-  P2_FIT_SHIP_WELD_OQE,
-  P2_FIT_SHOP_WELD_OQE,
-  P2_FIT_FRAME_COMP_LVL_CLOCK_OQE,
-  CREDS_LOCAL,
-  CREDS_ERS,
-  P2_FINAL_NDT,
-  P2_BUDDYCHECK,
-  P2_FIT
-} from "../../Constants";
-import WarningOverride from "../alerts/WarningOverride";
-import SignProgressIndicator from "../alerts/SignProgressIndicator";
-import { hideOQEs, passSpecialCaseCheck, checkForUnderWeldedKickReasons } from "../helpers/cpjOQEValidator";
-import { postKafkaEvent } from "../helpers/cpjServices";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -195,6 +178,7 @@ export default function SignatureContentCPJ({
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
   const [disableButton, setDisableButton] = React.useState(false)
   const [joint, setJoint] = React.useState()
+  const [attachmentOQEs, setAttachmentOQEs] = React.useState([])
 
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
@@ -705,7 +689,27 @@ export default function SignatureContentCPJ({
       defaultTodaysDate = new Date().toISOString().slice(0, 10);  //MUI TextField defaultValue needs to be in this specific format to work properly
     }
 
-    if (oqeRecord.displayType === "TEXTFIELD") {
+    if (oqeRecord.displayType === "ATTACHMENT") {
+      displayOQE = (
+        <AttachmentsSignDrawer
+        componentTitle={oqeRecord.oqeDisplayname}
+        xref={xref}
+        sequence={xrefSequence}
+        processType={processType}
+        routingType={currentRouting}
+        Info={Info}
+        InfoExtra={infoCPJDetails}
+        bayDesignReqs={null}
+        stopLightStatus={null}
+        userInfo={userInfo}
+        handleSubmit={handleSubmit}
+        setAttachmentOQEs={setAttachmentOQEs}
+        attachmentOQEs={attachmentOQEs}
+        pendingSign={pendingSign}
+      />
+      )
+    }
+    else if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
         <TextField
           key={index}
@@ -1070,15 +1074,7 @@ export default function SignatureContentCPJ({
             }
 
           }
-        } else {
-          // const oqeRecord = {
-          //   id: {
-          //     name: name,
-          //     signatureId: 0
-          //   },
-          //   counter: index,
-          //   value: value
-          // };
+        } else if (oqe.displayType !== "ATTACHMENT") {
 
           //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
           const oqeRecord = {
@@ -1305,7 +1301,8 @@ export default function SignatureContentCPJ({
       setOpenSignProgressIndicator,
       ebGatherAllData,
       infoCPJDetails,
-      correctiveSign 
+      correctiveSign,
+      attachmentOQEs,
     );
 
 
@@ -2099,7 +2096,8 @@ const executeKickSign = condition => {
     setOpenSignProgressIndicator,
     ebGatherAllData,
     infoCPJDetails,
-    false //passing in false for corrective sign
+    false, //passing in false for corrective sign,
+    attachmentOQEs,
   );
 
 

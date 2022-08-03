@@ -5,7 +5,7 @@ import SpeedDial from "@material-ui/lab/SpeedDial";
 import SpeedDialAction from "@material-ui/lab/SpeedDialAction";
 import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
-import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP1, JFP2, P2, POLY } from "../../Constants";
+import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP1, JFP2, P1, P2, POLY } from "../../Constants";
 import AdminUpdateUI from "../adminUpdateEditorial/AdminUpdateUI";
 import OverridesPage from "../overridesManagement/OverridesPage";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
@@ -256,7 +256,7 @@ const AdminSpeedDial = ({
   }
 
   function getCutChit() {
-    if (processType === P2 || processType === "Other" || processType === "Unknown") {
+    if (processType === P1 || processType === P2 || processType === "Other" || processType === "Unknown") {
       if (nextJobDefined === JFP1 || nextJobDefined === JFP2 ||
         cpjStatus !== INITIAL_CPJ_ROUTING) {
         return ({

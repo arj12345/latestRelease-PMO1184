@@ -9,11 +9,8 @@ import javax.persistence.Query;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.AuthorizationJson;
-import com.gdeb.pplscpj.backend.json.GetValidationsResponse;
-import com.gdeb.pplscpj.backend.json.RoutingsSummaryJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Authorization;
-import com.gdeb.pplscpj.db.model.RoutingsSummary;
 
 public class GetRequiredValidationsTransaction extends Transaction{
 

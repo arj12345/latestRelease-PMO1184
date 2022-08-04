@@ -103,6 +103,7 @@ const PMIViewsMain = ({
                   aria-label="scrollable auto tabs example"
                 >
                   <Tab style={{ fontSize: "16px" }} label="PMI Views" {...a11yProps(0)} />
+                  <Tab style={{ fontSize: "16px" }} label="PMI List Views" {...a11yProps(1)} />
                 </Tabs>
 
               }
@@ -114,6 +115,10 @@ const PMIViewsMain = ({
 
             <TabPanel value={tabIndex} index={0}>
               <PMITabView xref={xref} tab={0} />
+            </TabPanel>
+
+            <TabPanel value={tabIndex} index={1}>
+              <PMITabView xref={xref} tab={1} />
             </TabPanel>
           </Box>
         </Accordion>

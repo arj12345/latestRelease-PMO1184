@@ -12,7 +12,7 @@ import React from "react";
 import CustomLabelDataRow from "../customShared/CustomLabelDataRow";
 import Tooltip from "@material-ui/core/Tooltip";
 import FormControlLabel from '@material-ui/core/FormControlLabel';
-import PMITabView from "../pmi/PMITabView";
+// import PMITabView from "../pmi/PMITabView";
 
 import { makeStyles } from "@material-ui/core/styles";
 
@@ -113,7 +113,7 @@ const InformationMainTabs = ({
 
                   <Tab style={{ fontSize: "16px" }} label="Information" {...a11yProps(0)} />
                   {/* <Tab style={{ fontSize: "16px" }} label="PMI Views Images" {...a11yProps(1)} /> */}
-                  <Tab style={{ fontSize: "16px" }} label="PMI Views List" {...a11yProps(2)} />
+                  {/* <Tab style={{ fontSize: "16px" }} label="PMI Views List" {...a11yProps(2)} /> */}
                 </Tabs>
 
               }
@@ -133,9 +133,9 @@ const InformationMainTabs = ({
               />
             </TabPanel>
 
-            <TabPanel value={tabIndex} index={1}>
+            {/* <TabPanel value={tabIndex} index={1}>
               <PMITabView xref={xref} tab={1} />
-            </TabPanel>
+            </TabPanel> */}
 
           </Box>
         </Accordion>

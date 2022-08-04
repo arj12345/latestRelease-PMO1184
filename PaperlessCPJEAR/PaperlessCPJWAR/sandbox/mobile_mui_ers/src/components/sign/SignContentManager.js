@@ -7,6 +7,7 @@ import SignatureContentPolyLead from "./SignatureContentPolyLead";
 import { LEAD, LEADC4, LEADF1, LEADF4, LEADL3, LEADL6, LEADP1, MECHANICAL, NAVS, P1, P2, P3, POLY, LEADB4, MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 import { allLEADTypes } from '../helpers/processTypeCheck';
 import axios from "axios";
+import { checkForEditorialOverride } from '../overridesManagement/OverrideChecker';
 import {
   Box,
   CircularProgress,
@@ -52,7 +53,8 @@ const SignContentManager = ({
   bayDesignReqs,
   relatedXREFS,
   isTrainingOutOfDate,
-  setOpenValidationReport
+  setOpenValidationReport,
+  overrides
 }) => {
 
   React.useEffect(() => {
@@ -63,7 +65,6 @@ const SignContentManager = ({
 
   const [overrideFound, setOverrideFound] = React.useState(false)
   const [pendingNoMatch, setPendingNoMatch] = React.useState(false) //if there is a pending sign and the current users badge does not match
-  const [doneCheckingForPendings, setDoneCheckingForPendings] = React.useState(false)
   const [pendingSign, setPendingSign] = React.useState([])
 
   const findPendingSigns = () => {
@@ -111,49 +112,12 @@ const SignContentManager = ({
       if (pendingSigns[0].signature.correctiveSignerBadge !== userInfo.badge && !isCPJSuperUser) {
         setPendingNoMatch(true)
         // if we are on a non structural case and there are pendings, and the badges dont match up, check for overrides
-        doesOverrideExist()
+        const foundEditorial = checkForEditorialOverride(userInfo.badge, currentRouting, overrides)
+
+        setOverrideFound(foundEditorial)
       }
-      else {
-        // if we are on a non structural case and there are pendings, but the badges match up correctly, we are done
-        setDoneCheckingForPendings(true)
-      }
-    }
-    else {
-      // if we are on a structural case we are done, no need to check pendings
-      setDoneCheckingForPendings(true)
     }
   }
-
-  const doesOverrideExist = () => {
-    const wsURL = `${MOBILE_ERS_BASE}/getOverrides/${xref}/${xrefSequence}/${processType}`;
-
-    axios
-      .get(wsURL, CREDS_LOCAL)
-      .then(response => {
-        const res = response.data.data;
-
-        const overrides = res;
-        let i
-        for (i of overrides) {
-          console.log("Override")
-          console.log(i)
-          if (i.active === "Y" && i.id.badge === userInfo.badge && i.id.routingType === currentRouting && i.id.validationType === "EDITORIAL") {
-            console.log("OVERRIDE FOUND!")
-            setOverrideFound(true)
-          }
-        }
-        // we are done after overrides have been checked for
-        setDoneCheckingForPendings(true)
-      },
-        error => {
-          if (error.response.data.message) {
-            notify(error.response.data.message, ERROR);
-          }
-          else {
-            notify(error.toString(), ERROR);
-          }
-        });
-  };
 
   const checkForCorrectionFactor = () => {
     if (oqeData) {
@@ -302,13 +266,13 @@ const SignContentManager = ({
       {
         //if the badge signing does not match the corrective signer badge field and there is no override
         //we already check if they are super user in the checkForPendings function, so we do not need to check here
-        (doneCheckingForPendings && pendingNoMatch && !overrideFound) ?
+        (pendingNoMatch && !overrideFound) ?
           <ResignSignatureAlert
             pendingSign={pendingSign[0]}
             openCloseSignDrawer={openCloseSignDrawer}
           />
           :
-          (doneCheckingForPendings && getSignDrawer(processType))
+          getSignDrawer(processType)
       }
     </>)
 };

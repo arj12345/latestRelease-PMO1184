@@ -106,7 +106,7 @@ const useStyles = makeStyles(theme => ({
   
 }));
 
-const OverridesPage = ({xref, xrefSequence, processType, handleSubmit, userInfo, allJSONData})=> {
+const OverridesPage = ({xref, xrefSequence, processType, handleSubmit, userInfo, allJSONData, updateOverrides, overrides})=> {
     const classes = useStyles();
     const [overridesRows, setOverridesRows] = useState([]);
     const [errorMessage, setErrorMessage] = useState("");
@@ -130,7 +130,7 @@ const OverridesPage = ({xref, xrefSequence, processType, handleSubmit, userInfo,
     const routings = gatherAllRoutings();
 
     const handleClickOpen = () => {
-      getOverrides()
+      prepareRows(overrides)
       setOpen(true);
     };
 
@@ -149,6 +149,10 @@ const OverridesPage = ({xref, xrefSequence, processType, handleSubmit, userInfo,
       .then(response => {
         const res = response.data.data;
   
+        //this is added because when we add an override we do not do a full refresh of the entire xref
+        //we need to update the parent state object so that the override will work right away
+        updateOverrides(res)
+
         prepareRows(res)
   
       },

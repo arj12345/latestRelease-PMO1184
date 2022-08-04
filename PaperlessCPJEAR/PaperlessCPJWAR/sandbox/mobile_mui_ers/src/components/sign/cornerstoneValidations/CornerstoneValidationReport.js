@@ -86,12 +86,12 @@ const useStyles = makeStyles(theme => ({
 
 const CornerstoneValidationReport = ({openValidationReport, setOpenValidationReport, openCloseSignDrawer, expiredTrainings, drawerState}) => {
   const classes = useStyles();
-  console.log("ExpiredTrainings On Re Render")
-  console.log(expiredTrainings)
-  expiredTrainings.map((training, index) => {
-    console.log(training)
-    // <Typography>Test {training.title}</Typography>
-    })
+  // console.log("ExpiredTrainings On Re Render")
+  // console.log(expiredTrainings)
+  // expiredTrainings.map((training, index) => {
+  //   console.log(training)
+  //   // <Typography>Test {training.title}</Typography>
+  //   })
 
   // const [open, setOpen] = useState(false);
 
@@ -111,7 +111,24 @@ const CornerstoneValidationReport = ({openValidationReport, setOpenValidationRep
 
   return (
     <>  
-        <Dialog
+      {expiredTrainings === "The badge provided was not found in cornerstone" ? 
+      (
+      <Dialog
+        open={openValidationReport}
+        onClose={handleClose}
+        >
+        <DialogTitle>The Badge Provided Was Not Found In Cornerstone, You Will Not Be Able To Sign Until This Is Resolved</DialogTitle>
+        <DialogActions>
+        <CustomButton text="Close" onClick={handleClose}/>
+        </DialogActions>
+        
+        </Dialog>
+
+      )
+      :
+      (
+
+      <Dialog
         open={openValidationReport}
         onClose={handleClose}
         >
@@ -153,13 +170,14 @@ const CornerstoneValidationReport = ({openValidationReport, setOpenValidationRep
         }
         </DialogContent>
         <DialogActions>
-        {/* <Button onClick={handleClose}  classes={{ root: classes.buttonColor }}>
-            Cancel
-        </Button> */}
         <CustomButton text="Close" onClick={handleClose}/>
         </DialogActions>
         
         </Dialog>
+
+      )
+      }
+        
         
     </>
   );

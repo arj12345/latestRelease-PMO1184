@@ -14,7 +14,7 @@ import {
 import axios from 'axios';
 import Tooltip from "@material-ui/core/Tooltip";
 import CornerstoneValidationReport from './cornerstoneValidations/CornerstoneValidationReport';
-
+import { checkForCornerstoneOverride } from '../overridesManagement/OverrideChecker';
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -51,7 +51,8 @@ export default function SignFAB({
   setIsTrainingOutOfDate,
   setOpenValidationReport,
   openValidationReport,
-  drawerState
+  drawerState,
+  overrides
 }) {
   const classes = useStyles();
   // console.log("(SignFAB Component) current Routing=" + currentRouting);
@@ -61,7 +62,7 @@ export default function SignFAB({
   const [expiredTrainings, setExpiredTrainings] = React.useState([])
 
   const checkCornerstoneTraining = () =>{
-    const badge = "107885"//userInfo.badge HARDCODED FOR TESTING
+    const badge = userInfo.badge //"107885"// WAS HARDCODED FOR TESTING
 
     console.log(badge)
 
@@ -72,13 +73,13 @@ export default function SignFAB({
         .then(response => {
         if(response.data.data){
           setExpiredTrainings(response.data.data)
-          console.log("LOOK HERE")
-          console.log(expiredTrainings)
-          console.log(response.data.data)
 
           if(response.data.data.length>0){
             setIsTrainingOutOfDate(true)
             setOpenValidationReport(true)
+          }
+          else{
+            openCloseSignDrawer()
           }
         }
         })
@@ -94,8 +95,7 @@ export default function SignFAB({
     let i
     for(i of requiredValidations){
       if(i.validationChecks){
-        console.log("VALIDATION TESTTTT")
-        console.log(i.validationChecks)
+
         const json = JSON.parse(i.validationChecks)
         const validationsRaw = json.validations
         validationsRequired = validationsRaw.split(",")
@@ -107,8 +107,15 @@ export default function SignFAB({
       let i
       for(i of validationsRequired){
         if(i.trim() === "CORNERSTONE"){
-          //perform cornerstone validation
-          checkCornerstoneTraining()
+          //check for any cornerstone overrides for the badge
+          if(checkForCornerstoneOverride(userInfo.badge, currentRouting, overrides)){
+            setIsTrainingOutOfDate(false) //in the case where someone had out of date trainings, and then immediately added an override, we need to set this to false
+            openCloseSignDrawer()
+          }
+          else{
+            //perform cornerstone validation if no override is present
+            checkCornerstoneTraining()
+          }
         }
       }
     }

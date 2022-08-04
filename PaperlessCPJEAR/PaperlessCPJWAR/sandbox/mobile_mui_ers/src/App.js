@@ -100,7 +100,8 @@ class App extends React.Component {
       currentRouting: null,
       currentLayer: null,
       attachments: null,
-      requiredValidations: null,
+      requiredValidations: [],
+      overrides: [],
 
       isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A" and "PN-1B"
       overallCPJSequenceData: null,
@@ -245,6 +246,30 @@ class App extends React.Component {
     this.loadWebServiceCallLayer(url);
   };
 
+  updateOverrides = (updatedList) =>{
+    this.setState({ overrides: updatedList })
+  }
+
+  getOverrides = (xref, xrefSeq, processType) => {
+    const wsURL = `${MOBILE_ERS_BASE}/getOverrides/${xref}/${xrefSeq}/${processType}`;
+
+    axios
+      .get(wsURL, CREDS_LOCAL)
+      .then(response => {
+        const res = response.data.data;
+        this.setState({ overrides: res })
+      },
+        error => {
+          if (error.response.data.message) {
+            notify(error.response.data.message, ERROR);
+          }
+          else {
+            notify(error.toString(), ERROR);
+          }
+        });
+  };
+
+  
   getAttachments = (xref, processType) => {
 
     const url = `${MOBILE_ERS_BASE}/getAttachments/${xref}/${processType}`
@@ -319,6 +344,9 @@ class App extends React.Component {
 
         //Get required validations for the process type and current routing
         this.getRequiredValidations(this.state.processType, this.state.currentRouting)
+
+        //Get all overrides for the xref, sequence, and processType
+        this.getOverrides(this.state.xref, this.state.sequence, this.state.processType)
 
         if (this.state.currentRouting === P2_WELDINT_OR_FINAL || this.state.currentRouting === "PLY LAYER" || this.state.currentRouting === "PLY CHECK") {
           this.getCurrentLayer();
@@ -698,6 +726,7 @@ class App extends React.Component {
                   handleSubmit={this.handleSubmit}
                   queryStrings={props}
                   fetchMyInfoOQE={this.fetchMyInfoOQE.bind(this)}
+                  updateOverrides={this.updateOverrides}
                 />
               )}
             />

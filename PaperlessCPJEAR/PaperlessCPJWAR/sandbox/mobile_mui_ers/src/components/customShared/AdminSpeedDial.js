@@ -74,7 +74,9 @@ const AdminSpeedDial = ({
   dxcNextJob,
   dxcCPJStatus,
   stopLightStatus,
-  bayDesignReqs
+  bayDesignReqs,
+  overrides,
+  updateOverrides
 }) => {
 
 
@@ -468,6 +470,8 @@ const AdminSpeedDial = ({
               processType={processType}
               userInfo={userInfo}
               handleSubmit={handleSubmit}
+              overrides={overrides}
+              updateOverrides={updateOverrides}
             />
           ),
 

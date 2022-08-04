@@ -424,7 +424,7 @@ export default function SignatureContentCPJ({
         <Typography variant="h6" className={classes.correctiveSignHeader}>
           You cannot sign off on this routing with out of date training
         </Typography>
-        <CustomButton text="Open Cornerstone Report" onClick={() => setOpenValidationReport(true)}/>
+        <CustomButton noMargin={true} text="Open Cornerstone Report" onClick={() => setOpenValidationReport(true)}/>
       </>
     );
   }

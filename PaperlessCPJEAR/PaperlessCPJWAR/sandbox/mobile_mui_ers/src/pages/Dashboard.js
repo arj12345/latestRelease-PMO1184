@@ -36,7 +36,7 @@ import InformationMainTabs from "../components/importantInfo/InformationMainTabs
 import PMIViewsMain from "../components/pmi/PMIViewsMain";
 import AttachmentsMain from "../components/attachments/AttachmentsMain";
 
-export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQE }) {
+export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQE, updateOverrides }) {
 
   const infoRef = useRef();
   const routingsRef = useRef();
@@ -345,6 +345,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   relatedXREFS={propsData.relatedXREFS}
                   isTrainingOutOfDate={isTrainingOutOfDate}
                   setOpenValidationReport={setOpenValidationReport}
+                  overrides={propsData.overrides}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}
@@ -368,6 +369,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 setOpenValidationReport={setOpenValidationReport}
                 openValidationReport={openValidationReport}
                 drawerState={drawerState}
+                overrides={propsData.overrides}
               />
             ) : null}
 
@@ -404,6 +406,8 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             dxcCPJStatus={propsData.dxcCPJStatus}
             stopLightStatus={propsData.stopLightStatus}
             bayDesignReqs={propsData.bayDesignReqs}
+            overrides={propsData.overrides}
+            updateOverrides={updateOverrides}
           />
         }
         

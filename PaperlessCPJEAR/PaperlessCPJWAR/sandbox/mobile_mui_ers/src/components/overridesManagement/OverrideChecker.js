@@ -1,0 +1,23 @@
+export const checkForCornerstoneOverride = (badge, routingType, overrides) =>{
+    
+    let i
+    for(i of overrides){
+        if (i.active === "Y" && i.id.badge === badge && i.id.routingType === routingType && i.id.validationType === "CORNERSTONE") {
+            return true
+        }
+    }
+
+    return false
+}
+
+export const checkForEditorialOverride = (badge, routingType, overrides) =>{
+    
+    let i
+    for(i of overrides){
+        if (i.active === "Y" && i.id.badge === badge && i.id.routingType === routingType && i.id.validationType === "EDITORIAL") {
+            return true
+        }
+    }
+
+    return false
+}

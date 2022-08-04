@@ -95,7 +95,8 @@ export default function ConfirmOpenPDF(
                             allSeqBayData,
                             allStopLightStatus,
                             oqeProcessTypeData,
-                            allAttachments
+                            allAttachments,
+                            pmiViews,
                         )
                         break
                     case (LEADF1):
@@ -125,7 +126,8 @@ export default function ConfirmOpenPDF(
                             allSeqERSInfo,
                             allSeqBayData,
                             oqeProcessTypeData,
-                            allAttachments
+                            allAttachments,
+                            pmiViews,
                         );
                         break
                     default:

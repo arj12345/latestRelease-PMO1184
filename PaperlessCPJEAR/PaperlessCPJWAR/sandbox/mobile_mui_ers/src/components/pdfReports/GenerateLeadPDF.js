@@ -24,8 +24,9 @@ import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
 import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
 import parseAttachments from "./common/ParseData/parseAttachments"
 import createAttachmentsPage from './common/CreatePages/createAttachmentsPage'
+import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
 
-function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqBayData,oqeProcessTypeData, allAttachments) {
+function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqBayData,oqeProcessTypeData, allAttachments, pmiViews) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
 
@@ -87,6 +88,7 @@ function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjS
         createLeadInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, bayDesignReqs, currentSequence)
         //const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence)
         //createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures)
+        CreatePMIViewsPage(documentProperties, headerInfo, currentSequence, pmiViews)
         const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)
         createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary)
         const signatures = parseSignatures(allCPJSignatures, currentSequence)

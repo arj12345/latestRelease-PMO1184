@@ -26,6 +26,7 @@ import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
 import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
 import parseAttachments from "./common/ParseData/parseAttachments"
 import createAttachmentsPage from './common/CreatePages/createAttachmentsPage'
+import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
 
 function GeneratePolyPDF(
     userInfo,
@@ -49,7 +50,8 @@ function GeneratePolyPDF(
     allSeqBayData,
     allStopLightStatus,
     oqeProcessTypeData,
-    allAttachments
+    allAttachments,
+    pmiViews,
 ) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
@@ -121,6 +123,7 @@ function GeneratePolyPDF(
         }
         createPolyInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, bayDesignReqs, stopLightStatus, currentSequence)
 
+        CreatePMIViewsPage(documentProperties, headerInfo, currentSequence, pmiViews)
         //parse and create thickness summary
         const thicknessSummary = parseThicknessSummary(allThicknessSummaryData, currentSequence)
         createThicknessSummaryPage(documentProperties, headerInfo, currentSequence, thicknessSummary)

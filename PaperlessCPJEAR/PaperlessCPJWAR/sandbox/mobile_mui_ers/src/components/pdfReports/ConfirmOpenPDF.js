@@ -24,7 +24,8 @@ export default function ConfirmOpenPDF(
         allThicknessSummaryData,
         allSeqBayData,
         allStopLightStatus,
-        allAttachments
+        allAttachments,
+        pmiViews
     }) {
 
     const handleClose = () => {
@@ -66,7 +67,8 @@ export default function ConfirmOpenPDF(
                             allSeqERSInfo,
                             allSeqWeldProcs,
                             oqeProcessTypeData,
-                            allAttachments
+                            allAttachments,
+                            pmiViews,
                         );
     
                         break
@@ -150,7 +152,7 @@ export default function ConfirmOpenPDF(
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
             >
-                <DialogTitle id="alert-dialog-title">PAPERLESS CPJ REPORT</DialogTitle>
+                <DialogTitle id="alert-dialog-title">PAPERLESS REPORT</DialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
                         Do you wish to open the report in a new window?

@@ -6,6 +6,7 @@ import React from "react";
 import notify, { ERROR } from "../../components/alerts/notifier";
 import CPJJoint from "../customShared/CPJJoint";
 import ConfirmOpenPDF from "./ConfirmOpenPDF";
+import PMIServices from "../pmi/PMIServices";
 import { P1, P2, POLY, MOBILE_ERS_BASE, CREDS_LOCAL, CREDS_ERS, EBDT_BASE, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4 } from '../../Constants';
 import axios from "axios";
 
@@ -166,7 +167,8 @@ const handleClickOpen = (
   setOpenPDFDialog,
   allSeqBayData,
   setAllSeqBayData,
-  setAllStopLightStatus
+  setAllStopLightStatus,
+  pmiViews,
 ) => {
 
 
@@ -179,6 +181,9 @@ const handleClickOpen = (
       }
       else if (!extraDetails) {
         notify("Error with Extra Details", ERROR)
+      }
+      else if (!pmiViews) {
+        notify("PMI Views not ready.", ERROR);
       }
       else {
         setOpenPDFDialog(true);
@@ -224,7 +229,8 @@ export default function PrintPDFReport({ allJSONData }) {
   const [allThicknessSummaryData, setAllThicknessSummaryData] = React.useState()
   const [allSeqBayData, setAllSeqBayData] = React.useState([]);
   const [allStopLightStatus, setAllStopLightStatus] = React.useState([]);
-
+  const [pmiViews, setPMIViews] = React.useState();
+  
 
   //On Component Mount load all the CPJ Signatures as well as all CPJ Routing Summary Records.
   const joint = new CPJJoint(allJSONData.xref);
@@ -235,6 +241,15 @@ export default function PrintPDFReport({ allJSONData }) {
 
   React.useEffect(() => {
     joint.getAllCPJRoutingsSummary(setAllCPJRoutingsSummary);
+  }, []);
+
+  React.useEffect(() => {
+    const pmiServ = new PMIServices(allJSONData.xref);  //TODO hardcode to get data
+    // const pmiServ = new PMIServices("9ZU43");
+    pmiServ.getViews().then((response) => {response && setPMIViews(response);}).catch(error => {
+      console.log("Unable to get PMI Views for PDF Report. " + error)
+      setPMIViews([]) //Service returns 400 if failed so need to set to empty array
+    })
   }, []);
 
 
@@ -267,7 +282,8 @@ export default function PrintPDFReport({ allJSONData }) {
               setOpenPDFDialog,
               allSeqBayData,
               setAllSeqBayData,
-              setAllStopLightStatus
+              setAllStopLightStatus,
+              pmiViews
             )
           }
         >
@@ -287,6 +303,7 @@ export default function PrintPDFReport({ allJSONData }) {
         allSeqBayData={allSeqBayData}
         allStopLightStatus={allStopLightStatus}
         allAttachments={ allJSONData.attachments}
+        pmiViews={pmiViews}
       />) : null}
 
     </div>

@@ -18,13 +18,14 @@ import createP2InfoPage from "./common/CreatePages/CreateP2InfoPage"
 import createRoutingsSummaryPage from "./common/CreatePages/CreateRoutingsSummaryPage"
 import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage"
 import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
+import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
 import addDateAndPageHeader from "./common/AddDateAndPageHeader"
 import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
 import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
 import parseAttachments from "./common/ParseData/parseAttachments"
 import createAttachmentsPage from './common/CreatePages/createAttachmentsPage'
 
-function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs, oqeProcessTypeData, allAttachments) {
+function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs, oqeProcessTypeData, allAttachments, pmiViews) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
 
@@ -76,6 +77,7 @@ function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSig
         const currentSequence = allSequences[j]
         createP2InfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)
         const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence)
+        CreatePMIViewsPage(documentProperties, headerInfo, currentSequence, pmiViews)
         createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures)
         const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)
         createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary)

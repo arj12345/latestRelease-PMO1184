@@ -370,6 +370,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                 openValidationReport={openValidationReport}
                 drawerState={drawerState}
                 overrides={propsData.overrides}
+                isCPJSuperUser={propsData.isCPJSuperUser}
               />
             ) : null}
 

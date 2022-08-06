@@ -52,7 +52,8 @@ export default function SignFAB({
   setOpenValidationReport,
   openValidationReport,
   drawerState,
-  overrides
+  overrides,
+  isCPJSuperUser
 }) {
   const classes = useStyles();
   // console.log("(SignFAB Component) current Routing=" + currentRouting);
@@ -62,7 +63,7 @@ export default function SignFAB({
   const [expiredTrainings, setExpiredTrainings] = React.useState([])
 
   const checkCornerstoneTraining = () =>{
-    const badge = userInfo.badge //"107885"// WAS HARDCODED FOR TESTING
+    const badge = userInfo.badge //"107885"// WAS HARDCODED FOR TESTING IN DEV
 
     console.log(badge)
 
@@ -75,8 +76,13 @@ export default function SignFAB({
           setExpiredTrainings(response.data.data)
 
           if(response.data.data.length>0){
-            setIsTrainingOutOfDate(true)
-            setOpenValidationReport(true)
+            if(isCPJSuperUser){
+              setOpenValidationReport(true)
+            }
+            else{
+              setIsTrainingOutOfDate(true)
+              setOpenValidationReport(true)
+            }  
           }
           else{
             openCloseSignDrawer()
@@ -142,7 +148,7 @@ export default function SignFAB({
   return (
     <div>
       {openValidationReport ?
-        <CornerstoneValidationReport openValidationReport={openValidationReport} setOpenValidationReport={setOpenValidationReport} openCloseSignDrawer={openCloseSignDrawer} expiredTrainings={expiredTrainings} drawerState={drawerState}/>
+        <CornerstoneValidationReport openValidationReport={openValidationReport} setOpenValidationReport={setOpenValidationReport} openCloseSignDrawer={openCloseSignDrawer} expiredTrainings={expiredTrainings} drawerState={drawerState} isCPJSuperUser={isCPJSuperUser}/>
       :
         null
       }

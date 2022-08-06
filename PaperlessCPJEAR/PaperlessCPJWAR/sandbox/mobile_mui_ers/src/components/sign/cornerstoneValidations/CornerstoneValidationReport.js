@@ -84,20 +84,9 @@ const useStyles = makeStyles(theme => ({
 
 }));
 
-const CornerstoneValidationReport = ({openValidationReport, setOpenValidationReport, openCloseSignDrawer, expiredTrainings, drawerState}) => {
+const CornerstoneValidationReport = ({openValidationReport, setOpenValidationReport, openCloseSignDrawer, expiredTrainings, drawerState, isCPJSuperUser}) => {
   const classes = useStyles();
-  // console.log("ExpiredTrainings On Re Render")
-  // console.log(expiredTrainings)
-  // expiredTrainings.map((training, index) => {
-  //   console.log(training)
-  //   // <Typography>Test {training.title}</Typography>
-  //   })
-
-  // const [open, setOpen] = useState(false);
-
-  // const handleClickOpen = () => {
-  //   setOpen(true);
-  // };
+  const expiredTrainingsTitle = (isCPJSuperUser ? "You Have Expired Training In Cornerstone, You May Proceed With Signing" : "You Have Expired Training In Cornerstone, You Will Not Be Able To Sign Until All Training Is Up To Date")
 
   const handleClose = () => {
     if(drawerState===false){
@@ -132,7 +121,7 @@ const CornerstoneValidationReport = ({openValidationReport, setOpenValidationRep
         open={openValidationReport}
         onClose={handleClose}
         >
-        <DialogTitle>You Have Expired Training In Cornerstone, You Will Not Be Able To Sign Until All Training Is Up To Date</DialogTitle>
+        <DialogTitle>{expiredTrainingsTitle}</DialogTitle>
         <DialogContent>
         {expiredTrainings.map((training, index) => {
           return (

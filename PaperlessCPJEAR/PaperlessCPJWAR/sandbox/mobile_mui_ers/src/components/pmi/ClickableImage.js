@@ -1,76 +1,33 @@
-import Container from "@material-ui/core/Container";
-import Box from "@material-ui/core/Box";
+import { makeStyles, withStyles } from '@material-ui/core/styles';
 import Tooltip from "@material-ui/core/Tooltip";
 import Typography from "@material-ui/core/Typography";
-import { withStyles, makeStyles } from '@material-ui/core/styles';
 import React from "react";
-import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import PMILargerView from "./PMILargerView";
+import HTMLToolTip from "../customShared/HTMLToolTip";
 
 const useStyles = makeStyles(theme => ({
-  button: {
-    "& > *": {
-      margin: theme.spacing(1)
-    }
-  },
-  buttonColor: {
-    color: "#3498db !important"
-  },
   imageSizing: {
     flex: 1,
     // height: "20%",
     width: "80%",
     resizeMode: "contain"
   },
-  customTooltip: {
-    // backgroundColor: "rgba(220, 0, 78, 0.8)",
-    // backgroundColor: "black",
-    // backgroundColor: "#5F5F5F",
-    backgroundColor: "#FF69B4",  //Hot Pink
-    fontSize: "1rem",
-    font: "serif",
-  },
-  customArrow: {
-    color: "blue"
-  }
-
 }));
-
-const HtmlTooltip = withStyles((theme) => ({
-  tooltip: {
-    // backgroundColor: "white",  //Hot Pink
-    // backgroundColor: "#FF69B4",  //Hot Pink
-    // backgroundColor: '#f5f5f9',
-    // backgroundColor: '#bdc3c7',  //Silver
-    // backgroundColor: '#dfe6e9',  //City Light
-    // backgroundColor: '#b8e994',  //Paradise Green
-    backgroundColor: 'black',  //Paradise Green
-    // color: 'rgba(0, 0, 0, 0.87)',
-    // color: 'rgba(0, 0, 0, 0.87)',
-    color: 'white',
-    maxWidth: 400,
-    fontSize: "1rem",
-    // fontSize: theme.typography.pxToRem(12),
-    border: '1px solid #dadde9',
-  },
-}))(Tooltip);
 
 const ClickableImage = ({ url, viewName, disclosure, disclosreRev }) => {
   const classes = useStyles();
+
+  const [tabIndex, setTabIndex] = React.useState(0);   //INitial Information default to first tab
+
+  const [openPMILargeView, setOpenPMILargeView] = React.useState(false);
 
   const handleImageClick = (e) => {
 
     switch (e.detail) {  //Check for number of mouse clicks
       case 1:
-        var win = window.open(url, "_blank");
+        // var win = window.open(url, "_blank");  //Do not send to new windows browser tab due to some security concerns?
 
-        if (win) {
-          setTimeout(function () {
-            win.document.title = viewName;
-          }, 1000);
-          win.focus();
-        } else {
-          notify(`Unable to open up image. Try again later.`, ERROR)
-        }
+        setOpenPMILargeView(!openPMILargeView);
         break;
       // case 2:
       //   // console.log("Double Click!!");
@@ -94,10 +51,8 @@ const ClickableImage = ({ url, viewName, disclosure, disclosreRev }) => {
   // }
 
   return (
-
-
     <>
-      <HtmlTooltip
+      <HTMLToolTip
         title={
           <React.Fragment>
             <Typography color="inherit">{viewName}</Typography>
@@ -106,8 +61,15 @@ const ClickableImage = ({ url, viewName, disclosure, disclosreRev }) => {
           </React.Fragment>
         }>
         <img src={url} onClick={handleImageClick} className={classes.imageSizing} />
-        {/* <img src={url} ondblclick={handleImageClick} onMouseOver={imageMouseOver} className={classes.imageSizing} />   //ondblclick does not work with react, will handle using event details. */}
-      </HtmlTooltip>
+      </HTMLToolTip>
+
+      {openPMILargeView && (<PMILargerView 
+      url= { url } 
+      viewName={viewName}
+      disclosure={disclosure}
+      disclosureRev={disclosreRev}
+      openPMILargeView={openPMILargeView} 
+      handleImageClick={handleImageClick}/>)}
     </>
   );
 };

@@ -28,7 +28,7 @@ function TabPanel(props) {
       {...other}
     >
       {value === index && (
-        <Box p={3}>
+        <Box p={3} style={{ paddingTop: "0px" }}>
           <Typography component={'span'}>{children}</Typography>
         </Box>
       )}
@@ -97,7 +97,7 @@ const PMIViewsMain = ({
                 <Tabs
                   value={tabIndex}
                   onChange={handleChange}
-                  TabIndicatorProps={{style: {backgroundColor: "black"}}}
+                  TabIndicatorProps={{ style: { backgroundColor: "black" } }}
                   variant="scrollable"
                   scrollButtons="auto"
                   aria-label="scrollable auto tabs example"

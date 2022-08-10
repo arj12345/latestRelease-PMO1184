@@ -1,9 +1,8 @@
-import { makeStyles, withStyles } from '@material-ui/core/styles';
-import Tooltip from "@material-ui/core/Tooltip";
+import { makeStyles } from '@material-ui/core/styles';
 import Typography from "@material-ui/core/Typography";
 import React from "react";
-import PMILargerView from "./PMILargerView";
 import HTMLToolTip from "../customShared/HTMLToolTip";
+import PMILargerView from "./PMILargerView";
 
 const useStyles = makeStyles(theme => ({
   imageSizing: {
@@ -26,6 +25,7 @@ const ClickableImage = ({ url, viewName, disclosure, disclosreRev }) => {
     switch (e.detail) {  //Check for number of mouse clicks
       case 1:
         // var win = window.open(url, "_blank");  //Do not send to new windows browser tab due to some security concerns?
+        // var win = window.open("https://homeport.ecms.gdeb.com/Pages/default.aspx", "_blank");  //Do not send to new windows browser tab due to some security concerns?
 
         setOpenPMILargeView(!openPMILargeView);
         break;
@@ -63,13 +63,13 @@ const ClickableImage = ({ url, viewName, disclosure, disclosreRev }) => {
         <img src={url} onClick={handleImageClick} className={classes.imageSizing} />
       </HTMLToolTip>
 
-      {openPMILargeView && (<PMILargerView 
-      url= { url } 
-      viewName={viewName}
-      disclosure={disclosure}
-      disclosureRev={disclosreRev}
-      openPMILargeView={openPMILargeView} 
-      handleImageClick={handleImageClick}/>)}
+      {openPMILargeView && (<PMILargerView
+        url={url}
+        viewName={viewName}
+        disclosure={disclosure}
+        disclosureRev={disclosreRev}
+        openPMILargeView={openPMILargeView}
+        handleImageClick={handleImageClick} />)}
     </>
   );
 };

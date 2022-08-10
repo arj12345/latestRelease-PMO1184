@@ -1,29 +1,43 @@
-import { Typography } from "@material-ui/core";
-import Button from "@material-ui/core/Button";
-import { Container, Box } from "@material-ui/core/";
-import Dialog from "@material-ui/core/Dialog";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
+import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Grid from "@material-ui/core/Grid";
-import Paper from "@material-ui/core/Paper";
-import { makeStyles } from "@material-ui/core/styles";
-import TextField from "@material-ui/core/TextField";
-import React, { useState, useEffect } from "react";
-import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import ClickableImage from "../pmi/ClickableImage";
-import PMIViewsDisplay from "../pmi/PMIViewsDisplay";
+import Switch from '@material-ui/core/Switch';
+import React, { useState } from "react";
 import PMIListViews from "../pmi/PMIListViews";
 import PMIServices from "../pmi/PMIServices";
-import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, MOBILE_ERS_BASE, PMI_CONFIG } from "../../Constants";
-import axios from "axios";
+import PMIViewsDisplay from "../pmi/PMIViewsDisplay";
+
 
 const PMITabView = ({ xref, tab }) => {
 
   const [pmis, setPMIS] = useState([]);
+  const [showAllPMIs, setShowAllPMIs] = useState(false);
+  const [switchLabel, setSwitchLabel] = useState("Work Order Views");
+
+  const handleSwitchToggle = () => {
+
+    // console.log("Before set: " +showAllPMIs)
+    const testToggle = !showAllPMIs ? "9ZU4X" : "9ZU43"  //TODO  Used for testing only.  2 stage xrefs that have 2 different pmi views.  Remove when better test data available.
+    !showAllPMIs ? setSwitchLabel("All Related Views") : setSwitchLabel("Work Order Views")
+
+    // const pmiServ = new PMIServices(testToggle);  //TODO Jury rigged since we don't have test data to work with for this scenario. Uncomment this to test different PMI view once toggle is hit.  Forces toggle between 9ZU4X and 9ZU43 
+    const pmiServ = new PMIServices(xref);
+
+    pmiServ.getViews(!showAllPMIs).then((response) => {
+
+      response && setPMIS(response);
+      // console.log(response)
+      // notify(`Got ${response.length} PMI Views!!`, SUCCESS);
+    }).catch(error => {
+      // notify("Failed getting PMI Views " + error.toString(), ERROR); 
+      // notify("Failed getting PMI Views " + error.response.data.errors.LOA, ERROR); 
+    })
+
+    setShowAllPMIs(!showAllPMIs);
+  }
 
   const displayTabView = () => {
-    
+
+
     if (tab === 0)
       return (
 
@@ -60,9 +74,21 @@ const PMITabView = ({ xref, tab }) => {
   }, []);
 
   return (
-    <>
+    <div style={{ marginTop: "0px", paddingTop: "0px" }}>
+      <FormControlLabel
+        control={
+          <Switch
+            checked={showAllPMIs}
+            onChange={handleSwitchToggle}
+            color="primary"
+            value="showAllPMIs"
+          />
+        }
+        label={switchLabel}
+        style={{ paddingBottom: "1%" }}
+      />
       {displayTabView()}
-    </>
+    </div>
   );
 };
 

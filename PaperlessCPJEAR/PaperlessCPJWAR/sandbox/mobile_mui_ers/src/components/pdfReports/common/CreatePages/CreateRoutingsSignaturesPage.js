@@ -32,7 +32,7 @@ export default function createRoutingsSignaturesPage(documentProperties, headerI
             0: { cellWidth: 6 }
         },
 
-        head: [["", "ROUTING", "ST", "STATUS", "COMMENTS", "ES NAME", "BADGE", "DATE SIGNED", "MODIFIED"]],
+        head: [["", "ROUTING", "ST", "STATUS", "COMMENTS", "ES NAME", "BADGE", "DATE SIGNED", "MODIFIED",""]],
         body: signatures
     });
 }

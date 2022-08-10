@@ -174,6 +174,29 @@ export default function parseSignatures(cpjSignatures, sequence) {
         
             })
 
+            const allAttachments = oqesCollection && oqesCollection.filter(oqe => oqe.collectionName === "ATTACHMENT_COLLECTION");
+
+            let attachmentNumber = 0;
+            allAttachments.map((attachment) => {
+              
+              if(attachmentNumber===0){
+                const attachmentsLabel = ["", { content: "ATTACHMENTS:", styles: { halign: 'right' } }]
+
+                attachmentsLabel.push(attachment.displayName)
+                signatures.push(attachmentsLabel)
+              }
+              else{
+                const attachmentLine = [
+                    "",
+                    "",
+                    { content: attachment.displayName, styles: { halign: 'left' } },
+                ]
+
+                signatures.push(attachmentLine)
+              }
+              
+              attachmentNumber++
+            })
 
             //130 characters across to work with
             const totalCollectionOQEs = []
@@ -181,6 +204,7 @@ export default function parseSignatures(cpjSignatures, sequence) {
                 const OQELabel = ["", { content: "COLLECTION OQES:", styles: { halign: 'right' } }]
                 totalCollectionOQEs.push(OQELabel)
                 let numberOfDisplayOQEs = oqesCollection.length
+
                 for (let q = 0; q < oqesCollection.length; q++) {
                     if (oqesCollection[q].name.slice(-2) === "_H") {
                         numberOfDisplayOQEs = numberOfDisplayOQEs - 1
@@ -197,6 +221,7 @@ export default function parseSignatures(cpjSignatures, sequence) {
                 for (let j = 0; j < numberOfDisplayOQEs; j++) {
                     if (oqesCollection[j].name.includes("_COLLECTION")) {  //-1 distinguishes a regular single OQE vs collection oqes 
                         const oqeName = oqesCollection[j].name
+
                         if (oqeName.slice(-2) !== "_H") {
                             const oqeSignatureId = oqesCollection[j].id.signatureId
                             const value = oqesCollection[j].value

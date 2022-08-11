@@ -10,7 +10,7 @@ import PMIViewsDisplay from "../pmi/PMIViewsDisplay";
 const PMITabView = ({ xref, tab }) => {
 
   const [pmis, setPMIS] = useState([]);
-  const [showAllPMIs, setShowAllPMIs] = useState(true);
+  const [showAllPMIs, setShowAllPMIs] = useState(false);
   const [switchLabel, setSwitchLabel] = useState("Work Order Views");
 
   const handleSwitchToggle = () => {
@@ -22,7 +22,7 @@ const PMITabView = ({ xref, tab }) => {
     // const pmiServ = new PMIServices(testToggle);  //TODO Jury rigged since we don't have test data to work with for this scenario. Uncomment this to test different PMI view once toggle is hit.  Forces toggle between 9ZU4X and 9ZU43 
     const pmiServ = new PMIServices(xref);
 
-    pmiServ.getViews(!showAllPMIs).then((response) => {
+    pmiServ.getViews(showAllPMIs).then((response) => {
 
       response && setPMIS(response);
       // console.log(response)

@@ -10,7 +10,7 @@ import PMIViewsDisplay from "../pmi/PMIViewsDisplay";
 const PMITabView = ({ xref, tab }) => {
 
   const [pmis, setPMIS] = useState([]);
-  const [showAllPMIs, setShowAllPMIs] = useState(false);
+  const [showAllPMIs, setShowAllPMIs] = useState(true);
   const [switchLabel, setSwitchLabel] = useState("Work Order Views");
 
   const handleSwitchToggle = () => {
@@ -62,7 +62,7 @@ const PMITabView = ({ xref, tab }) => {
 
     const pmiServ = new PMIServices(xref);
 
-    pmiServ.getViews().then((response) => {
+    pmiServ.getDefaultViews().then((response) => {
 
       response && setPMIS(response);
       // console.log(response)

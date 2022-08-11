@@ -20,7 +20,7 @@ const useStyles = makeStyles(theme => ({
     width: "100%",
     height: "750",
   },
-  
+
 
 }));
 
@@ -47,12 +47,7 @@ const PMIListViews = ({ pmis }) => {
       const newImageURL = `${PMI_BASE}/searchlight/api/v1/view/${viewName}/${disclosure}/${disclosreRev}/image`
 
       viewNames.push(
-        <Grid item>
-          <Grid container direction="row">
-            <ClickableViewName count={count} viewName={viewName} disclosure={disclosure} disclosreRev={disclosreRev} />
-          </Grid>
-        </Grid>
-
+        <ClickableViewName count={count} viewName={viewName} disclosure={disclosure} disclosreRev={disclosreRev} />
       )
 
     })
@@ -64,8 +59,8 @@ const PMIListViews = ({ pmis }) => {
     <div className={classes.root}>
       {/* <Grid container direction="column" > */}
       {/* < ImageList className={classes.imageList} cols={1} > */}
-        {showAllPMIs()}
-        {/* </ImageList> */}
+      {showAllPMIs()}
+      {/* </ImageList> */}
 
       {/* </Grid> */}
 

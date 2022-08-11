@@ -8,9 +8,9 @@ export default class PMIServices {
     this.xref = xref ? xref : "";
   }
 
-  //Default
-  async getViews() {
-    const response = await axios.get(`${PMI_BASE}/searchlight/api/v1/view/xref/${this.xref}`, PMI_CONFIG);
+  // Default
+  async getDefaultViews() {
+    const response = await axios.get(`${PMI_BASE}/searchlight/api/v1/view/xref/${this.xref}/?work-order-specific=true`, PMI_CONFIG);
 
     return await response.data;
   };

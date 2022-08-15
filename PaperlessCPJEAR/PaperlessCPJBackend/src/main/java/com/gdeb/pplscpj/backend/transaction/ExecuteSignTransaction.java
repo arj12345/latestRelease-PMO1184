@@ -217,11 +217,11 @@ public class ExecuteSignTransaction extends Transaction {
 
 			List<Attachment> idResultList = idQuery.getResultList();
 
-			long counter = 1;
+			long attachmentCounter = 1;
 
 			if (idResultList.size() > 0) {
-				counter = idResultList.get(0).getId().getAttachmentId();
-				counter++;
+				attachmentCounter = idResultList.get(0).getId().getAttachmentId();
+				attachmentCounter++;
 			}
 
 			// Check for AUE CORRECTIVE or DEACTIVATED records
@@ -232,11 +232,22 @@ public class ExecuteSignTransaction extends Transaction {
 				byte[] decodedAttachment2Bytes = Base64.getDecoder().decode(attachment.getAttachmentBlob());
 				a.setAttachment(decodedAttachment2Bytes);
 				a.setCreatedTime(new Timestamp(new Date().getTime()));
-				a.getId().setAttachmentId(counter);
+				a.getId().setAttachmentId(attachmentCounter);
 				em.persist(a);
 			}
 
-			if (!attachment.getStatus().equals("KICKED")) {  //Only add Attachment records to Signatures OQES that have not been deactivated.
+			//Only add Attachment records to Signatures OQES that have not been deactivated.
+			// This will include Corrective Attachment Records where we need to keep original attachment ID 
+			if (!attachment.getStatus().equals("KICKED")) {  
+				
+				long oqeAttachmentID = attachmentCounter;
+				
+				if(attachment.getStatus().equals("CORRECTIVE")) {
+					oqeAttachmentID = attachment.getId().getAttachmentId();
+					
+					System.out.println(attachment.getAttachmentFilename());
+					System.out.println(oqeAttachmentID);
+				}
 
 				// Now create a signauture oqe record to match attachment record
 				SignatureOQES attachmentSignOQE = Chason.convert(em, SignatureOQES.class, element);
@@ -245,13 +256,13 @@ public class ExecuteSignTransaction extends Transaction {
 				attachmentSignOQE.getId().setXrefId(a.getId().getXrefId());
 				attachmentSignOQE.getId().setXrefSeq(a.getXrefSeq());
 				attachmentSignOQE.getId().setCounter1(attachmentCount);
-				attachmentSignOQE.getId().setCounter2(counter);
+//				attachmentSignOQE.getId().setCounter2(attachmentCounter);
 				attachmentSignOQE.setCollectionName("ATTACHMENT_COLLECTION");
 				attachmentSignOQE.setDisplayName(a.getAttachmentTitle());
 				attachmentSignOQE.setName(a.getAttachmentFilename());
-				attachmentSignOQE.setAttachmentId(counter);
+				attachmentSignOQE.setAttachmentId(oqeAttachmentID);
 				attachmentSignOQE.setOqeType("ATTACHMENT_COLLECTION");
-				attachmentSignOQE.setValue(String.valueOf(counter));
+				attachmentSignOQE.setValue(String.valueOf(oqeAttachmentID));
 
 				em.persist(attachmentSignOQE);
 			}

@@ -33,7 +33,8 @@ export const showOQEDetails = (signature) => {
 
 
   //New Collection records added for POLY/LEAD support. Records from SIGNATURE_OQES table
-  const collectionGroupParent = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.id.counter2 === 0);
+  //Don't recognize ATTACHMENT_COLLECTION records, this needs to be handled differently.
+  const collectionGroupParent = signature.oqesCollection && signature.oqesCollection.filter(oqe => (oqe.id.counter2 === 0 && oqe.oqeType !== "ATTACHMENT_COLLECTION"));
 
   collectionGroupParent && collectionGroupParent.map((collection, index) => {
     // console.log(collection)

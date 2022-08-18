@@ -354,8 +354,8 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
         </Toolbar>
 
         {
-          !propsData.xrefLoading &&
-            propsData.extraDetails
+          !propsData.xrefLoading && !propsData.pplsLoading
+            && propsData.extraDetails
             ? (
               <SignFAB
                 openCloseSignDrawer={openCloseSignDrawer}

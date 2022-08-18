@@ -13,6 +13,7 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.DisableOverrideRequestJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Overrides;
+import com.gdeb.pplscpj.util.UserAuthException;
 import com.google.gson.JsonElement;
 
 public class DisableOverrideTransaction extends Transaction{
@@ -66,6 +67,58 @@ public class DisableOverrideTransaction extends Transaction{
 			}
 		
 			
+		boolean isSuperUser = checkForSuperUser(processType);
+
+		if (isSuperUser == false) {
+			// query authorization table and get list of appropriate user roles
+			String authValidationType = "OVERRIDE_" + validationType.toUpperCase();
+
+			Query authQuery = em.createQuery(
+					"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3 and a.id.processType = :arg4");
+
+			authQuery.setParameter("arg1", authValidationType);
+			authQuery.setParameter("arg2", authValidationType);
+			authQuery.setParameter("arg3", "Regular");
+			authQuery.setParameter("arg4", processType);
+
+			List<String> resultList = authQuery.getResultList();
+
+			String[] userRoles = new String[0];
+			String roles = "";
+
+			if (resultList.size() > 0) {
+				roles = resultList.get(0);
+				if (roles != null) {
+					userRoles = roles.split(",");
+				}
+			}
+
+			boolean doesUserHavePermission = false;
+			for (String role : userRoles) {
+				if (sc.isCallerInRole(role.trim())) {
+					doesUserHavePermission = true;
+					System.out.println("User has permission to disable override with role " + role);
+					break;
+				}
+			}
+
+			// checking for userID
+			if (doesUserHavePermission == false) {
+				for (String role : userRoles) {
+					if (sc.getCallerPrincipal().getName() != null
+							&& sc.getCallerPrincipal().getName().equals(role.trim())) {
+						doesUserHavePermission = true;
+						break;
+					}
+				}
+			}
+
+			if (doesUserHavePermission == false) {
+				throw new UserAuthException(
+						"User does not have permissions to disable an override for the override type: " + validationType);
+			}
+		}
+		
 			Query query = em.createQuery(OVERRIDES_QUERY);
 			
 				
@@ -108,6 +161,52 @@ public class DisableOverrideTransaction extends Transaction{
 			output = Chason.toString(new SimpleResponse(true, GENERIC_SUCCESS, null).generateJson());
 		
 		
+	}
+	
+	private boolean checkForSuperUser(String processType) {
+		boolean isSuperUser = false;
+
+		// query authorization table and get list of appropriate user roles
+
+		Query authQuery = em.createQuery(
+				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
+
+		authQuery.setParameter("arg1", "SUPERUSER");
+		authQuery.setParameter("arg2", "SUPERUSER");
+		authQuery.setParameter("arg3", processType);
+
+		List<String> resultList = authQuery.getResultList();
+
+		String[] userRoles = new String[0];
+		String roles = "";
+
+		if (resultList.size() > 0) {
+			roles = resultList.get(0);
+			if (roles != null) {
+				userRoles = roles.split(",");
+			}
+		}
+
+		// checking for super user role
+		for (String role : userRoles) {
+			if (sc.isCallerInRole(role.trim())) {
+				isSuperUser = true;
+				break;
+			}
+		}
+
+		// checking for userID
+		if (isSuperUser == false) {
+			for (String role : userRoles) {
+				if (sc.getCallerPrincipal().getName() != null
+						&& sc.getCallerPrincipal().getName().equals(role.trim())) {
+					isSuperUser = true;
+					break;
+				}
+			}
+		}
+
+		return isSuperUser;
 	}
 
 	@Override

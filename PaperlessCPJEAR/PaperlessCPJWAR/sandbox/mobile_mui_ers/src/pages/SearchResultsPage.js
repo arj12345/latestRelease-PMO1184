@@ -322,7 +322,7 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
           <MuiThemeProvider theme={theme}>
           <Container
               display="flex"
-              maxWidth="xl"
+              maxWidth={true}
               className={classes.removePadding}
               //style={{ marginRight: "40px" }}
               spacing={1}

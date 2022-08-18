@@ -429,6 +429,13 @@ export default function SignatureContent({
   }
 
   const oqeFieldMap = (data, index) => {
+
+    //CGOLDM-2058 Mobile ERS - Comment vs. Comments Odd Behavior
+    if (data.labelName === "Comments") {
+      console.log("Comments OQE found from oqe dxc service.  Special Case so ignore here and handle specifically in our getComments Area")
+      return;
+    }
+
     //console.log(data)
     if (data.required === "F") {
       if ((data.dropDown != null && data.dropDown != undefined) && data.dropDown.length > 0) {
@@ -595,6 +602,8 @@ export default function SignatureContent({
     } else {
       return null;
     }
+
+
   };
 
   const oqeListPayload = oqeList => {
@@ -643,6 +652,12 @@ export default function SignatureContent({
     const precision = data.precision;
     let value = "";
 
+    //CGOLDM-2058 Mobile ERS - Comment vs. Comments Odd Behavior
+    if (labelName === "Comments") {
+      console.log("Comments OQE found from oqe dxc service.  This oqe is specially handled in comments function. No value to process here.")
+      return;
+    }
+
     if (((data.radioButton != null && data.radioButton != undefined) && data.radioButton.length > 0) || ((data.dropDown != null && data.dropDown != undefined) && data.dropDown.length > 0)) {
       if (dynamicObjectsArray[data.labelName]) {
         value = dynamicObjectsArray[data.labelName];
@@ -683,7 +698,12 @@ export default function SignatureContent({
 
     if (oqeData) {
       const oqeList = oqeData.map(oqeData => createOQEList(oqeData));
-      setoqeListPL(oqeListPayload(oqeList));
+
+      //CGOLDM-2058 Mobile ERS - Comment vs. Comments Odd Behavior
+      //Skipped over Comments oqe and map returns undefined record so it needs to be cleaned up in payload prior to service call.
+      const oqeListCleaned = oqeList.filter(Boolean);
+
+      setoqeListPL(oqeListPayload(oqeListCleaned));
 
       if (precisionErrorCount === 0) {
         console.log("GOING THROUGH WITH SIGN")
@@ -740,7 +760,17 @@ export default function SignatureContent({
 
   //Gets the proper Textfield based on sign or partial radio selection.
   //Comments are required for Partial Signs but not for Full Signs.
-  const getProperComments = value => {
+  const getProperComments = (value, oqeData) => {
+    //value passed in is Sign, Partial or Kick
+
+    //CGOLM-2058 - Mobile ERS - Comment vs. Comments Odd Behavior
+    const commentsOQEs = oqeData && oqeData.filter(oqe => (oqe.labelName === "Comments"))
+
+    if ((value !== "Partial") && !commentsOQEs) {
+      console.log(`CGOLDM-2058 - Sign/Kick when there is no comments oqes from dxc service.  Do not show comments oqe field.`)
+      return;
+    }
+
     let requiredProp = null;
 
     value === "Partial" ? (requiredProp = true) : null;
@@ -902,7 +932,7 @@ export default function SignatureContent({
             This XREF is complete.
           </Typography>
         ) : (
-            getProperComments(value)
+            getProperComments(value, oqeData)
           )}
 
         {getOQESignForm(oqeData)}

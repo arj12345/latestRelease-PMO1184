@@ -385,7 +385,7 @@ export default function SignatureContent({
     //   }
   };
 
-  const getOQESignForm = oqeData => {
+  const getOQESignForm = (value, oqeData) => {
     if (oqeData) {
       return (
         <>
@@ -393,7 +393,7 @@ export default function SignatureContent({
             <Grid container item xs={12} spacing={1}>
               {oqeData.map((oqe, index) => (
                 <Grid key={index} item xs={12}>
-                  {oqeFieldMap(oqe, index)}
+                  {oqeFieldMap(value, oqe, index)}
                 </Grid>
               ))}
             </Grid>
@@ -428,11 +428,12 @@ export default function SignatureContent({
 
   }
 
-  const oqeFieldMap = (data, index) => {
+  const oqeFieldMap = (value, data, index) => {
 
     //CGOLDM-2058 Mobile ERS - Comment vs. Comments Odd Behavior
-    if (data.labelName === "Comments") {
-      console.log("Comments OQE found from oqe dxc service.  Special Case so ignore here and handle specifically in our getComments Area")
+    //value represents Sign, Partial, Kick
+    if (data.labelName === "Comments" && value ==="Partial") {
+      // console.log("Comments OQE found from oqe dxc service.  Special Case so ignore here and handle specifically in our getComments Area")
       return;
     }
 
@@ -653,10 +654,10 @@ export default function SignatureContent({
     let value = "";
 
     //CGOLDM-2058 Mobile ERS - Comment vs. Comments Odd Behavior
-    if (labelName === "Comments") {
-      console.log("Comments OQE found from oqe dxc service.  This oqe is specially handled in comments function. No value to process here.")
-      return;
-    }
+    // if (labelName === "Comments") {
+    //   // console.log("Comments OQE found from oqe dxc service.  This oqe is specially handled in comments function. No value to process here.")
+    //   return;
+    // }
 
     if (((data.radioButton != null && data.radioButton != undefined) && data.radioButton.length > 0) || ((data.dropDown != null && data.dropDown != undefined) && data.dropDown.length > 0)) {
       if (dynamicObjectsArray[data.labelName]) {
@@ -664,7 +665,7 @@ export default function SignatureContent({
       }
     }
     else {
-      value = document.getElementById(data.labelName).value;
+      value = document.getElementById(data.labelName)&&document.getElementById(data.labelName).value;
     }
     const length = data.length;
     const sequence = data.sequence;
@@ -698,7 +699,6 @@ export default function SignatureContent({
 
     if (oqeData) {
       const oqeList = oqeData.map(oqeData => createOQEList(oqeData));
-
       //CGOLDM-2058 Mobile ERS - Comment vs. Comments Odd Behavior
       //Skipped over Comments oqe and map returns undefined record so it needs to be cleaned up in payload prior to service call.
       const oqeListCleaned = oqeList.filter(Boolean);
@@ -706,7 +706,7 @@ export default function SignatureContent({
       setoqeListPL(oqeListPayload(oqeListCleaned));
 
       if (precisionErrorCount === 0) {
-        console.log("GOING THROUGH WITH SIGN")
+        // console.log("GOING THROUGH WITH SIGN")
         //createSignoffPayload(oqeListPL);
         setOpenConfirmSign(true)
       }
@@ -724,8 +724,8 @@ export default function SignatureContent({
     const postURL = EBDT_BASE + "/rest/ersso/signature/signoff/" + xref;
 
     const signoffOption = value;
-    const comment = document.getElementById("comment").value;
-
+    const comment = document.getElementById("comment") ? document.getElementById("comment").value : "";
+    
     axios
       .post(
         postURL,
@@ -764,10 +764,10 @@ export default function SignatureContent({
     //value passed in is Sign, Partial or Kick
 
     //CGOLM-2058 - Mobile ERS - Comment vs. Comments Odd Behavior
-    const commentsOQEs = oqeData && oqeData.filter(oqe => (oqe.labelName === "Comments"))
+    // const commentsOQEs = oqeData && oqeData.filter(oqe => (oqe.labelName === "Comments"))
 
-    if ((value !== "Partial") && !commentsOQEs) {
-      console.log(`CGOLDM-2058 - Sign/Kick when there is no comments oqes from dxc service.  Do not show comments oqe field.`)
+    if ((value !== "Partial")) {
+      // console.log(`CGOLDM-2058 - Sign/Kick when there is no comments oqes from dxc service.  Do not show comments oqe field.`)
       return;
     }
 
@@ -935,7 +935,7 @@ export default function SignatureContent({
             getProperComments(value, oqeData)
           )}
 
-        {getOQESignForm(oqeData)}
+        {getOQESignForm(value, oqeData)}
       </Container>
       {openConfirmSign ? (<ConfirmSignPopUp processType={"Structural"} userInfo={userInfo} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} setDisableButton={setDisableButton} createSignoffPayload={createSignoffPayload} oqeListPL={oqeListPL} />) : null}
     </div>

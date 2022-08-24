@@ -476,7 +476,8 @@ export default class SignPolyLeadJoint {
     ebGatherAllData,
     info,
     exclusionInspection,
-    correctiveSign
+    correctiveSign,
+    attachmentOQEs    
   ) {
     // console.log(userInfo);
     this.xrefId = xrefId;
@@ -529,6 +530,7 @@ export default class SignPolyLeadJoint {
     this.kafka = new Kafka(xrefId, xrefSeq, routingType, this.action, "Regular", processType, userInfo, ebGatherAllData, info);
     this.exclusionInspection = exclusionInspection
     this.correctiveSign = correctiveSign
+    this.attachmentOQEs = attachmentOQEs
   }
 
   executeSign() {
@@ -633,6 +635,7 @@ export default class SignPolyLeadJoint {
       },
       routingOqeList: [],  //Previously array data for old signature oqe table but replaced with new table.  Remove eventually once service updated.
       oqeCollections: this.oqeCollections,
+      attachmentOQEs: this.attachmentOQEs,
       fillerOqeList: null,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
       signDetails: this.signDetails,

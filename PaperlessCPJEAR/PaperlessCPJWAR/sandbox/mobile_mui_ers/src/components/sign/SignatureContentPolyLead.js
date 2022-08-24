@@ -219,6 +219,7 @@ export default function SignatureContentPolyLead({
   const [numberOfLayers, setNumberOfLayers] = React.useState(0) //Number of LEAD Layers coming from service that gets layer counts from user entered OQE.
   const [loadingLeadLayers, setLoadingLeadLayers] = React.useState()
   const [specialJointF4Scenario, setSpecialJointF4Scenario] = React.useState()
+  const [attachmentOQEs, setAttachmentOQEs] = React.useState([])
 
   const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
   const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
@@ -1208,6 +1209,26 @@ export default function SignatureContentPolyLead({
     if (childsHasParent.length > 0 && !childMember) {
       // console.log("Child OQE recognized, do not treat as regular OQE record: " + JSON.stringify(oqeRecord.oqe))
     }
+    else if (oqeRecord.displayType === "ATTACHMENT") {
+      displayOQE = (
+        <AttachmentsSignDrawer
+        componentTitle={oqeRecord.oqeDisplayname}
+        xref={xref}
+        sequence={xrefSequence}
+        processType={processType}
+        routingType={currentRouting}
+        Info={Info}
+        InfoExtra={infoCPJDetails}
+        bayDesignReqs={null}
+        stopLightStatus={null}
+        userInfo={userInfo}
+        handleSubmit={handleSubmit}
+        setAttachmentOQEs={setAttachmentOQEs}
+        attachmentOQEs={attachmentOQEs}
+        pendingSign={pendingSign}
+      />
+      )
+    }
     else if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
         <SignTextField
@@ -1891,7 +1912,8 @@ export default function SignatureContentPolyLead({
       ebGatherAllData,
       infoCPJDetails,
       exclusionInspection,
-      correctiveSign
+      correctiveSign,
+      attachmentOQEs
     );
 
 
@@ -2041,7 +2063,8 @@ export default function SignatureContentPolyLead({
       ebGatherAllData,
       infoCPJDetails,
       exclusionInspection,
-      correctiveSign
+      correctiveSign,
+      attachmentOQEs
     );
 
     joint.executeSign();

@@ -1,4 +1,5 @@
 import TextField from "@material-ui/core/TextField";
+import Typography from "@material-ui/core/Typography";
 import React from "react";
 
 export default function SignTextField ({
@@ -88,16 +89,31 @@ export default function SignTextField ({
 
   return (
     <>
+          {label.length > 33 ? (
+        requiredTextFieldRed === true ? (
+          <Typography
+            color="error"
+          >
+            {label}
+          </Typography>
+        ) :
+          <Typography>
+            {label}
+          </Typography>
+        )
+        :
+        null
+        }
       <TextField
           //key={index}
           type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
-          multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
-          rows={label.length > 42 && 2}
+          //multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
+          //rows={label.length > 42 && 2} // removed the multi line logic, if oqe is longer than 33 the label gets displayed above the text field
           error={disableComponent ? false : requiredTextFieldRed}
           inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeMaxSize }}
           margin="dense"
           id={id}
-          label={label}
+          label={label.length > 33 ? "" : label}
           //defaultValue={correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
           value={textFieldValue}
           onChange={handleChange}

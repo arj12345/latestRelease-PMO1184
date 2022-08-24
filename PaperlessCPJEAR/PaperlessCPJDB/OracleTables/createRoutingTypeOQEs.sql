@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Tuesday-August-23-2022   
+--  File created - Wednesday-August-24-2022   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table ROUTING_TYPE_OQES
@@ -14,7 +14,7 @@
 	"OQE_DETAILS" VARCHAR2(1200 BYTE), 
 	"OQE_VALIDATION_REQUIRED" VARCHAR2(1 BYTE) DEFAULT 'N', 
 	"ADDITIONAL_REQUIREMENTS" VARCHAR2(2400 BYTE), 
-	"OQE_DISPLAYNAME" VARCHAR2(75 BYTE), 
+	"OQE_DISPLAYNAME" VARCHAR2(255 BYTE), 
 	"DISPLAY_TYPE" VARCHAR2(50 BYTE) DEFAULT 'TEXTFIELD', 
 	"DROPDOWN_LIST" VARCHAR2(1200 BYTE), 
 	"CONDITION" VARCHAR2(50 BYTE) DEFAULT 'NONE', 

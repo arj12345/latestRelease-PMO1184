@@ -734,21 +734,38 @@ export default function SignatureContentCPJ({
     }
     else if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
+        <div>
+        {label.length > 33 ? (
+        requiredTextFieldRed === true ? (
+          <Typography
+            color="error"
+          >
+            {label}
+          </Typography>
+        ) :
+          <Typography>
+            {label}
+          </Typography>
+        )
+        :
+        null
+        }
         <TextField
           key={index}
           type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
-          multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
-          rows={label.length > 42 && 2}
+          //multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
+          //rows={label.length > 42 && 2} // removed the multi line logic, if oqe is longer than 33 the label gets displayed above the text field
           error={requiredTextFieldRed}
           inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
           margin="dense"
           id={oqeRecord.oqe}
-          label={label}
+          label={label.length > 33 ? "" : label}
           defaultValue={previousOQEValue ? previousOQEValue : (defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : ""))}
           // defaultValue={defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
           fullWidth
           variant="outlined"
         />
+        </div>
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (

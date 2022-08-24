@@ -294,7 +294,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 	private void updateAttachmentRecords(List<Long> attachmentsIDPrevList, String xrefId, String badge) {
 
-		Query attachmentsQuery = em.createQuery("select a from Attachment a where a.id.xrefId = :arg1");
+		Query attachmentsQuery = em.createQuery("select a from Attachment a where a.id.xrefId = :arg1 and a.routingType != null");
 
 		attachmentsQuery.setParameter("arg1", xrefId);
 

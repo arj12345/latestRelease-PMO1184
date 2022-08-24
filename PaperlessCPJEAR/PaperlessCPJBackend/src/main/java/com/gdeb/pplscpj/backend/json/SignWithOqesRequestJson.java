@@ -18,6 +18,18 @@ public class SignWithOqesRequestJson {
 	private String leadTrade;
 	private String workOrder;
 	private String deptNumber;
+	@Override
+	public String toString() {
+		return "SignWithOqesRequestJson [processType=" + processType + ", originalSignatureId=" + originalSignatureId
+				+ ", condition=" + condition + ", jointNumber=" + jointNumber + ", hull=" + hull
+				+ ", routingSignatureRecord=" + routingSignatureRecord + ", oqeCollections=" + oqeCollections
+				+ ", attachmentOQEs=" + attachmentOQEs + ", adminUpdatePrevsList=" + adminUpdatePrevsList
+				+ ", signDetails=" + signDetails + ", foremanCode=" + foremanCode + ", leadTrade=" + leadTrade
+				+ ", workOrder=" + workOrder + ", deptNumber=" + deptNumber + ", stopLightStatus=" + stopLightStatus
+				+ ", correctiveSign=" + correctiveSign + ", exclusionInspection=" + exclusionInspection
+				+ ", lastModified=" + lastModified + "]";
+	}
+
 	private String stopLightStatus;
 	private boolean correctiveSign;
 	private boolean exclusionInspection;

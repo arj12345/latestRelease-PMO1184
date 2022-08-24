@@ -55,8 +55,6 @@ public class ExecuteSignTransaction extends Transaction {
 
 		SignWithOqesRequestJson signRecord = null;
 
-		boolean correctiveSign = false;
-
 		try {
 			signRecord = gson.fromJson(toJson(content), SignWithOqesRequestJson.class);
 		} catch (Throwable e) {
@@ -65,17 +63,14 @@ public class ExecuteSignTransaction extends Transaction {
 		if (signRecord == null) {
 			throw new BadRequestException("Form provided was improperly formatted.");
 		}
+		
+		System.out.println(signRecord.toString());
 
 		List<AdminUpdateRecordJson> adminUpdateAllPrevsAndKicks = signRecord.getAdminUpdatePrevsList();
-		boolean isCorrectiveSign = signRecord.isCorrectiveSign();
 
 		adminUpdateAllPrevsAndKicks.forEach(record -> {
 			System.out.println("Corrective Sign Record: " + record);
 		});
-
-		if (isCorrectiveSign == true) {
-			correctiveSign = true;
-		}
 
 		String processType = signRecord.getProcessType();
 		String jointNumber = signRecord.getJointNumber();
@@ -107,6 +102,118 @@ public class ExecuteSignTransaction extends Transaction {
 			throw new OutOfSyncException("This xref is not in sync with the database, please refresh your page");
 		}
 
+		// handles SuperUser check and other authorization table checks on roles
+		checkAccessPermissions(routingType, signType, signDetails, processType);
+
+		routingSignatureJpa.setDateTime(new Timestamp(new Date().getTime()));
+
+		/*
+		 * We know the routing signatures table sequence is
+		 * pplscpj.routing_signatures_id. Do a select on this SEQUENCE to get a unique
+		 * nextVal and set this to Signatures and the two OQE child tables.
+		 */
+		long signatureId = routingSignatureJpa.getNextValue(em);
+
+		System.out.println("Unique Signature ID (From Dual) : " + signatureId);
+
+		routingSignatureJpa.setId(signatureId);
+
+		// If this is a corrective sign get the Pending Kick Record and the change
+		// number from this record.
+		if (signRecord.isCorrectiveSign()) {
+			changeNumber = getChangeNumberFromPendingKick(routingSignatureJpa);
+			routingSignatureJpa.setChangeNumber(changeNumber);
+		} else {
+			changeNumber = BigDecimal.valueOf(determineChangeNumberForSignature(routingSignatureJpa.getXrefId()));
+			routingSignatureJpa.setChangeNumber(changeNumber);
+		}
+
+		List<String> requiredRoutingStrings = getRequiredRoutings(processType, routingType);
+
+		// Outdated method, now checked on front end
+		// checkForRequiredOqes(requiredRoutingStrings, oqeList);
+
+		em.persist(routingSignatureJpa);
+
+		// The children table foreign key constraints to signatures table might not
+		// recognized unless we explicitly call flush to insert the record into table.
+		// This does not mean that the transaction will commit so if anything fails
+		// within the transaction everything will still gracefully roll back.
+		em.flush();
+
+		updateOQERecords(signatureId, oqeCollections);
+
+		updateAttachmentRecords(signatureId, oqeAttachments);
+
+		// Special Case for WELD INT OR FINAL Kicks where we need to use "NONE" even
+		// though the condition is passed in as DO_NOT_CLEAR
+		String nextRouting = "";
+
+		if (condition.equals(DO_NOT_CLEAR)) {
+			nextRouting = getNextRouting(routingType, processType, signType, "NONE");
+		} else {
+
+			// CGOLD-1671 If POLY and kick condition derive special conditions when needed
+			// for proper state transition
+			if (processType.equals("POLY") && signType.equals("K")) {
+				condition = getDerivedCondition(routingSignature, routingType, processType, signType, condition);
+			}
+
+			nextRouting = getNextRouting(routingType, processType, signType, condition);
+		}
+
+		// If this is a corrective sign
+		if (signRecord.isCorrectiveSign()) {
+//			playThroughToNextRouting(adminUpdateAllPrevsAndKicks, nextRouting, routingSignatureJpa, processType,
+//					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+//					stopLightStatus, exclusionInspection);
+
+			// removed playthrough logic for a simpler approach
+
+			// Clear the Admin Update Kick Record's pending flag
+			clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), routingType, changeNumber);
+
+			getNextRoutingFromCorrectiveSign(adminUpdateAllPrevsAndKicks, routingSignatureJpa, processType, jointNumber,
+					hull, routingSignatureJpa.getXrefId());
+		}
+		// If this is a regular sign
+		else {
+			System.out.println("Current Routing: " + routingType);
+			System.out.println("Next Routing: " + nextRouting);
+
+			insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+					routingSignatureJpa.getUsername(), processType, routingType, jointNumber, hull, nextRouting,
+					routingSignatureJpa.getDateTime());
+
+			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
+					routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting,
+					routingSignatureJpa.getDateTime(), signType);
+
+			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
+					routingType, nextRouting, routingSignatureJpa.getSignType());
+		}
+
+		// If this sign is a CPJ regular kick sign then a query is needed to get all the
+		// existing signatures or prevs for the routing that is being kicked
+		// This should match with the NextRouting on a kick. e.g. PRE-TACK INSP kick
+		// will go to nextRouting FIT. valid FIT signs or prevs will then marked and
+		// updated
+		// with Kick flag. For P2 joints a special case is required during WELD INT OR
+		// FINAL kicked signatures where we leave everything alone using the
+		// DO_NOT_CLEAR condition flag.
+		if (signType.equals("K") && !condition.equals(DO_NOT_CLEAR)) {
+			setSignaturesToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
+		} else if (condition.equals(DO_NOT_CLEAR)) {
+			setLastLayerSignatureToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
+		}
+
+		em.flush();
+		em.getEntityManagerFactory().getCache().evictAll();
+
+		output = nextRouting;
+	}
+
+	private void checkAccessPermissions(String routingType, String signType, String signDetails, String processType) {
 		boolean isSuperUser = checkForSuperUser(processType);
 
 		if (isSuperUser == false) {
@@ -157,43 +264,9 @@ public class ExecuteSignTransaction extends Transaction {
 						"User does not have permissions to sign off for the routing type: " + routingType);
 			}
 		}
+	}
 
-		routingSignatureJpa.setDateTime(new Timestamp(new Date().getTime()));
-
-		/*
-		 * We know the routing signatures table sequence is
-		 * pplscpj.routing_signatures_id. Do a select on this SEQUENCE to get a unique
-		 * nextVal and set this to Signatures and the two OQE child tables.
-		 */
-		long signatureId = routingSignatureJpa.getNextValue(em);
-
-		System.out.println("Routing Signature Next Value: " + signatureId);
-
-		routingSignatureJpa.setId(signatureId);
-
-		// If this is a corrective sign get the Pending Kick Record and the change
-		// number from this record.
-		if (correctiveSign) {
-			changeNumber = getChangeNumberFromPendingKick(routingSignatureJpa);
-			routingSignatureJpa.setChangeNumber(changeNumber);
-		} else {
-			changeNumber = BigDecimal.valueOf(determineChangeNumberForSignature(routingSignatureJpa.getXrefId()));
-			routingSignatureJpa.setChangeNumber(changeNumber);
-		}
-
-		List<String> requiredRoutingStrings = getRequiredRoutings(processType, routingType);
-
-		// Outdated method, now checked on front end
-		// checkForRequiredOqes(requiredRoutingStrings, oqeList);
-
-		em.persist(routingSignatureJpa);
-
-		// The children table foreign key constraints to signatures table might not
-		// recognized unless we explicitly call flush to insert the record into table.
-		// This does not mean that the transaction will commit so if anything fails
-		// within the transaction everything will still gracefully roll back.
-		em.flush();
-
+	private void updateOQERecords(long signatureId, List<SignatureOQESJson> oqeCollections) {
 		for (SignatureOQESJson co : oqeCollections) {
 			JsonElement element = Chason.convert(co);
 			SignatureOQES soj = Chason.convert(em, SignatureOQES.class, element);
@@ -201,7 +274,9 @@ public class ExecuteSignTransaction extends Transaction {
 			soj.getId().setSignatureId(signatureId);
 			em.persist(soj);
 		}
+	}
 
+	private void updateAttachmentRecords(long signatureId, List<AttachmentJson> oqeAttachments) {
 		int attachmentCount = 0;
 		for (AttachmentJson attachment : oqeAttachments) {
 
@@ -235,16 +310,18 @@ public class ExecuteSignTransaction extends Transaction {
 				em.persist(a);
 			}
 
-			//Only add Attachment records to Signatures OQES that have not been deactivated.
-			// This will include Corrective Attachment Records where we need to keep original attachment ID 
-			if (!attachment.getStatus().equals("KICKED")) {  
+			// Only add Attachment records to Signatures OQES that have not been
+			// deactivated.
+			// This will include Corrective Attachment Records where we need to keep
+			// original attachment ID
+			if (!attachment.getStatus().equals("KICKED")) {
 				attachmentCount++;
-				
+
 				long oqeAttachmentID = attachmentCounter;
-				
-				if(attachment.getStatus().equals("CORRECTIVE")) {
+
+				if (attachment.getStatus().equals("CORRECTIVE")) {
 					oqeAttachmentID = attachment.getId().getAttachmentId();
-					
+
 					System.out.println(attachment.getAttachmentFilename());
 					System.out.println(oqeAttachmentID);
 				}
@@ -267,72 +344,6 @@ public class ExecuteSignTransaction extends Transaction {
 				em.persist(attachmentSignOQE);
 			}
 		}
-
-		// Special Case for WELD INT OR FINAL Kicks where we need to use "NONE" even
-		// though the condition is passed in as DO_NOT_CLEAR
-		String nextRouting = "";
-
-		if (condition.equals(DO_NOT_CLEAR)) {
-			nextRouting = getNextRouting(routingType, processType, signType, "NONE");
-		} else {
-
-			// CGOLD-1671 If POLY and kick condition derive special conditions when needed
-			// for proper state transition
-			if (processType.equals("POLY") && signType.equals("K")) {
-				condition = getDerivedCondition(routingSignature, routingType, processType, signType, condition);
-			}
-
-			nextRouting = getNextRouting(routingType, processType, signType, condition);
-		}
-
-		// If this is a corrective sign
-		if (correctiveSign) {
-//			playThroughToNextRouting(adminUpdateAllPrevsAndKicks, nextRouting, routingSignatureJpa, processType,
-//					jointNumber, hull, changeNumber, routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
-//					stopLightStatus, exclusionInspection);
-
-			// removed playthrough logic for a simpler approach
-
-			// Clear the Admin Update Kick Record's pending flag
-			clearRoutingPendingFlag(routingSignatureJpa.getXrefId(), routingType, changeNumber);
-
-			getNextRoutingFromCorrectiveSign(adminUpdateAllPrevsAndKicks, routingSignatureJpa, processType, jointNumber,
-					hull, routingSignatureJpa.getXrefId());
-		}
-		// If this is a regular sign
-		else {
-			System.out.println("Current Routing: " + routingType + " Going to Next Routing: " + nextRouting);
-
-			insertOrUpdateOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
-					routingSignatureJpa.getUsername(), processType, routingType, jointNumber, hull, nextRouting,
-					routingSignatureJpa.getDateTime());
-
-			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
-					routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting,
-					routingSignatureJpa.getDateTime(), signType);
-
-			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
-					routingType, nextRouting, routingSignatureJpa.getSignType());
-		}
-
-		// If this sign is a CPJ regular kick sign then a query is needed to get all the
-		// existing signatures or prevs for the routing that is being kicked
-		// This should match with the NextRouting on a kick. e.g. PRE-TACK INSP kick
-		// will go to nextRouting FIT. valid FIT signs or prevs will then marked and
-		// updated
-		// with Kick flag. For P2 joints a special case is required during WELD INT OR
-		// FINAL kicked signatures where we leave everything alone using the
-		// DO_NOT_CLEAR condition flag.
-		if (signType.equals("K") && !condition.equals(DO_NOT_CLEAR)) {
-			setSignaturesToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
-		} else if (condition.equals(DO_NOT_CLEAR)) {
-			setLastLayerSignatureToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
-		}
-
-		em.flush();
-		em.getEntityManagerFactory().getCache().evictAll();
-
-		output = nextRouting;
 	}
 
 	private void deactivateAttachmentRecord(Attachment attachment) {
@@ -1216,9 +1227,9 @@ public class ExecuteSignTransaction extends Transaction {
 		// with JPA it seems you cannot update a record if certain columns are set to
 		// null
 
-		System.out.println("CURRENT ROUTING TO SET TO N IS : " + routingType);
-		System.out.println("CURRENT ROUTING SIGN TYPE TO SET IS : " + signType);
-		System.out.println("NEXT ROUTING TO SET TO N IS : " + nextRoutingType);
+//		System.out.println("CURRENT ROUTING TO SET TO N IS : " + routingType);
+//		System.out.println("CURRENT ROUTING SIGN TYPE TO SET IS : " + signType);
+//		System.out.println("NEXT ROUTING TO SET TO N IS : " + nextRoutingType);
 
 		Query queryForCurrentRouting = em.createQuery(
 				"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");

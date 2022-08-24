@@ -87,98 +87,131 @@ public class ExecuteCutChitTransaction extends Transaction {
 			userBadge = json.getUserBadge();
 			processType = json.getProcessType();
 			lastModified = json.getLastModified();
-			
+
 			System.out.println("Executing CPJ Cut Chit");
 			System.out.println(json.toString());
 
 		} catch (Throwable e) {
 		}
-		
+
 		if (json == null) {
 			throw new BadRequestException("Form provided was improperly formatted.");
 		}
-		
+
 		boolean isXrefUpToDate = PaperlessUtils.isXrefUpToDate(em, xrefId, lastModified);
-		
-		if(!isXrefUpToDate) {
-			throw new OutOfSyncException(
-					"This xref is not in sync with the database, please refresh your page");
+
+		if (!isXrefUpToDate) {
+			throw new OutOfSyncException("This xref is not in sync with the database, please refresh your page");
 		}
 
 		List<SignWithOqesRequestJson> signWithOqesAndFillersList = json.getSignaturesWithOqesAndFillers();
-		
+
 		// The below list will be used to store all the routings that were passed in as
 		// being PREV'd. This list will be used
 		// to validate and set the correct statuses in the Routings Summary
 		// initialization.
 		List<String> prevsListForRoutingsSummaryCheck = Lists.newArrayList();
-		
+
 		List<Long> attachmentsIDPrevList = Lists.newArrayList();
 
-
 		System.out.println("CUT CHIT -> Number of PREVs " + signWithOqesAndFillersList.size());
-		System.out
-				.println("CUT CHIT -> XREF " + xrefId + " Sequence " + xrefSeq + " CC Open Routing " + cutChitRouting);
+		System.out.println("CUT CHIT -> XREF " + xrefId + " Sequence " + xrefSeq + " CC Open Routing " + cutChitRouting);
 
 		String jointNumber = "";
 		String hull = "";
-		
-		if(signWithOqesAndFillersList !=null && signWithOqesAndFillersList.size()>0) {
-			if(signWithOqesAndFillersList.get(0) != null) {
-				if(signWithOqesAndFillersList.get(0).getRoutingSignatureRecord() !=null) {
+
+		if (signWithOqesAndFillersList != null && signWithOqesAndFillersList.size() > 0) {
+			if (signWithOqesAndFillersList.get(0) != null) {
+				if (signWithOqesAndFillersList.get(0).getRoutingSignatureRecord() != null) {
 					jointNumber = signWithOqesAndFillersList.get(0).getJointNumber();
 					hull = signWithOqesAndFillersList.get(0).getHull();
 				}
 			}
 		}
-		
+
+		handleAccessPermissions(processType);
+
+		handleSignaturesAndOQES(signWithOqesAndFillersList, prevsListForRoutingsSummaryCheck, attachmentsIDPrevList);
+
+		// Only initialize routings summary records on the new sequence if we have a
+		// proper OPEN routing. If the UI passes in NOT ISSUED then
+		// routings summary records should not be created until the user Initializes the
+		// JOINT gain in the UI.
+		if (!cutChitRouting.equals("NOT ISSUED")) {
+			initRoutingSummary(xrefId, xrefSeq, processType, nextSequenceI, cutChitRouting,
+					prevsListForRoutingsSummaryCheck);
+		}
+
+		// Cleanup method to recognize Prev attachments and update non prev records to
+		// be KICKED
+		updateAttachmentRecords(attachmentsIDPrevList, xrefId, userBadge);
+
+		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O");
+
+		insertOrUpdateOverallSeqDataTable(xrefId, xrefSeq, nextSequenceI, userId, processType, jointNumber, hull,
+				cutChitRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode,
+				deficiencyDescription, comment);
+
+		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xrefId,
+				nextSequenceI, userId, userBadge, userDept, new Timestamp(new Date().getTime()));
+
+		em.getEntityManagerFactory().getCache().evictAll();
+
+		SimpleResponse response = createResponse(nextRouting);
+		setOutput(response);
+	}
+
+	private void handleAccessPermissions(String processType) {
 		boolean isSuperUser = checkForSuperUser(processType);
-		
-		if(isSuperUser == false) {
-			//query authorization table and get list of appropriate user roles
-			
-			Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.processType = :arg2");
-			
+
+		if (isSuperUser == false) {
+			// query authorization table and get list of appropriate user roles
+
+			Query authQuery = em.createQuery(
+					"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.processType = :arg2");
+
 			authQuery.setParameter("arg1", "CUT CHIT");
 			authQuery.setParameter("arg2", processType);
-			
+
 			List<String> resultList = authQuery.getResultList();
-			
+
 			String[] userRoles = new String[0];
 			String roles = "";
-			
-			if(resultList.size()>0) {
+
+			if (resultList.size() > 0) {
 				roles = resultList.get(0);
-				if(roles != null) {
+				if (roles != null) {
 					userRoles = roles.split(",");
 				}
 			}
-			
+
 			boolean doesUserHavePermission = false;
-			for(String role : userRoles) {
-				if(sc.isCallerInRole(role.trim())) {
+			for (String role : userRoles) {
+				if (sc.isCallerInRole(role.trim())) {
 					doesUserHavePermission = true;
 					break;
 				}
 			}
-			
-			//checking for userID
-			if(doesUserHavePermission == false) {
-				for(String role : userRoles) {
-					if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
+
+			// checking for userID
+			if (doesUserHavePermission == false) {
+				for (String role : userRoles) {
+					if (sc.getCallerPrincipal().getName() != null
+							&& sc.getCallerPrincipal().getName().equals(role.trim())) {
 						doesUserHavePermission = true;
 						break;
 					}
 				}
 			}
-			
-			if(doesUserHavePermission == false) {
+
+			if (doesUserHavePermission == false) {
 				throw new UserAuthException("User does not have permissions to perform a cut chit");
 			}
 		}
-		
-		
-		
+	}
+
+	private void handleSignaturesAndOQES(List<SignWithOqesRequestJson> signWithOqesAndFillersList,
+			List<String> prevsListForRoutingsSummaryCheck, List<Long> attachmentsIDPrevList) {
 		for (SignWithOqesRequestJson signWithOqesAndFillers : signWithOqesAndFillersList) {
 
 			String condition = signWithOqesAndFillers.getCondition();
@@ -194,10 +227,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 			prevsListForRoutingsSummaryCheck.add(routingType);
 
-//			System.out.println(routingType);
-//			System.out.println("XREF Seq: " + xrefSequence);
-//			System.out.println("XREF Next Seq: " + nextSequence);
-
 			JsonElement routingSignatureElement = Chason.convert(routingSignature);
 			RoutingSignature routingSignatureJpa = Chason.convert(em, RoutingSignature.class, routingSignatureElement);
 
@@ -208,8 +237,9 @@ public class ExecuteCutChitTransaction extends Transaction {
 			}
 
 			routingSignatureJpa.setDateTime(dateTime);
-			
-			//Use routing signatures table sequence nextVal method to get the latest unique id.
+
+			// Use routing signatures table sequence nextVal method to get the latest unique
+			// id.
 			long newSignatureId = routingSignatureJpa.getNextValue(em);
 			routingSignatureJpa.setId(newSignatureId);
 
@@ -235,20 +265,22 @@ public class ExecuteCutChitTransaction extends Transaction {
 //			setKickedFlagOnOriginalSignature(signType, signatureId, dateTime);
 
 			em.persist(routingSignatureJpa);
-			
-			//The children table foreign key constraints to signatures table might not recognized unless we explicitly call flush to insert the record into table.  
-			//  This does not mean that the transaction will commit so if anything fails within the transaction everything will still gracefully roll back.
+
+			// The children table foreign key constraints to signatures table might not
+			// recognized unless we explicitly call flush to insert the record into table.
+			// This does not mean that the transaction will commit so if anything fails
+			// within the transaction everything will still gracefully roll back.
 			em.flush();
 
-			
-			if(oqeCollections != null && oqeCollections.size()>0) {
-				for(SignatureOQESJson oqes : oqeCollections) {
+			if (oqeCollections != null && oqeCollections.size() > 0) {
+				for (SignatureOQESJson oqes : oqeCollections) {
 					JsonElement oqesElement = Chason.convert(oqes);
 					SignatureOQES oqesJpa = Chason.convert(em, SignatureOQES.class, oqesElement);
-					
+
 					if (oqesJpa.getOqeType() != null && oqesJpa.getOqeType().equals("ATTACHMENT_COLLECTION")) {
-						
-						//Attachment OQE record found and Attachment ID will be added to prev's list for processing later in attachments cleanup method.
+
+						// Attachment OQE record found and Attachment ID will be added to prev's list
+						// for processing later in attachments cleanup method.
 						attachmentsIDPrevList.add(oqesJpa.getAttachmentId());
 					}
 
@@ -258,30 +290,8 @@ public class ExecuteCutChitTransaction extends Transaction {
 			}
 
 		}
-		
-		// Only initialize routings summary records on the new sequence if we have a
-		// proper OPEN routing. If the UI passes in NOT ISSUED then
-		// routings summary records should not be created until the user Initializes the
-		// JOINT gain in the UI.
-		if (!cutChitRouting.equals("NOT ISSUED")) {
-			initRoutingSummary(xrefId, xrefSeq, processType, nextSequenceI, cutChitRouting, prevsListForRoutingsSummaryCheck);
-		}
-		
-		//Cleanup method to recognize Prev attachments and update non prev records to be KICKED
-		updateAttachmentRecords(attachmentsIDPrevList, xrefId, userBadge);
-
-		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O");
-		
-		insertOrUpdateOverallSeqDataTable(xrefId, xrefSeq, nextSequenceI, userId, processType, jointNumber, hull, cutChitRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
-
-		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xrefId, nextSequenceI, userId, userBadge, userDept, new Timestamp(new Date().getTime()));
-		
-		em.getEntityManagerFactory().getCache().evictAll();
-
-		SimpleResponse response = createResponse(nextRouting);
-		setOutput(response);
 	}
-	
+
 	private void updateAttachmentRecords(List<Long> attachmentsIDPrevList, String xrefId, String badge) {
 
 		Query attachmentsQuery = em.createQuery("select a from Attachment a where a.id.xrefId = :arg1");
@@ -291,15 +301,14 @@ public class ExecuteCutChitTransaction extends Transaction {
 		List<Attachment> attachmentsList = attachmentsQuery.getResultList();
 
 		if (attachmentsList != null && !attachmentsList.isEmpty()) {
-			
+
 			for (Attachment a : attachmentsList) {
-				
-				if(attachmentsIDPrevList.contains(a.getId().getAttachmentId())){
+
+				if (attachmentsIDPrevList.contains(a.getId().getAttachmentId())) {
 					a.setModifiedBadge(badge);
 					a.setModifiedComment("See Signatures for history. (CC Prev)");
 					a.setModifiedTime(new Timestamp(new Date().getTime()));
-				}
-				else {
+				} else {
 					a.setStatus("KICKED");
 					a.setModifiedBadge(badge);
 					a.setModifiedComment("See Signatures for history. (CC Kick)");
@@ -309,8 +318,10 @@ public class ExecuteCutChitTransaction extends Transaction {
 			}
 		}
 	}
-	
-	private void insertComment(String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String xref, Integer nextSequenceI, String userId, String badge, String dept, Timestamp dateTime) {
+
+	private void insertComment(String comment, String processCode, String processDescription, String deficiencyCode,
+			String deficiencyDescription, String xref, Integer nextSequenceI, String userId, String badge, String dept,
+			Timestamp dateTime) {
 		Comment commentRecord = new Comment();
 		CommentPK pk = new CommentPK();
 		String paddedNextSequence = nextSequenceI.toString();
@@ -324,7 +335,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 		pk.setXrefId(xref);
 		pk.setXrefSeq(paddedNextSequence);
 		pk.setCreatedTime(dateTime);
-		 
+
 		commentRecord.setId(pk);
 		commentRecord.setBadge(badge);
 		commentRecord.setComments(comment);
@@ -335,24 +346,28 @@ public class ExecuteCutChitTransaction extends Transaction {
 		commentRecord.setUsername(userId);
 		commentRecord.setDepartment(dept);
 		commentRecord.setCommentType("CC");
-		
+
 		em.persist(commentRecord);
 	}
-	
-	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, Integer nextSequenceI, String username, String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String comment) {
-		Query queryForXref = em.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
-		
+
+	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, Integer nextSequenceI, String username,
+			String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime,
+			String processCode, String processDescription, String deficiencyCode, String deficiencyDescription,
+			String comment) {
+		Query queryForXref = em
+				.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
+
 		queryForXref.setParameter("arg1", xref);
 		queryForXref.setParameter("arg2", sequence);
-		
+
 		List<OverallXrefSeqData> overallDataList = queryForXref.getResultList();
-		
+
 		OverallXrefSeqData existingRecord = null;
-		
+
 		OverallXrefSeqData overallSeqDataJpa = new OverallXrefSeqData();
-		
+
 		OverallXrefSeqDataPK overallSeqDataPK = new OverallXrefSeqDataPK();
-		
+
 		String paddedNextSequence = nextSequenceI.toString();
 
 		// If the next sequence number is less than it needs to be padded with a leading
@@ -361,11 +376,11 @@ public class ExecuteCutChitTransaction extends Transaction {
 			DecimalFormat df = new DecimalFormat("00");
 			paddedNextSequence = df.format(nextSequenceI);
 		}
-		
-		if(nextRouting !=null && nextRouting.equals("NOT ISSUED")) {
+
+		if (nextRouting != null && nextRouting.equals("NOT ISSUED")) {
 			existingRecord = overallDataList.get(0);
-			
-			if(existingRecord != null) {
+
+			if (existingRecord != null) {
 				existingRecord.setDeficiencyCode(deficiencyCode);
 				existingRecord.setDeficiencyDescription(deficiencyDescription);
 				existingRecord.setOtherDescription(comment);
@@ -374,15 +389,13 @@ public class ExecuteCutChitTransaction extends Transaction {
 				existingRecord.setEventType("CC");
 				existingRecord.setLastModifiedUser(username);
 				existingRecord.setModifiedTime(dateTime);
-			
+
 				em.merge(existingRecord);
 			}
-		}
-		else {		
+		} else {
 			overallSeqDataPK.setXrefId(xref);
 			overallSeqDataPK.setXrefSeq(paddedNextSequence);
-			
-			
+
 			overallSeqDataJpa.setId(overallSeqDataPK);
 			overallSeqDataJpa.setCreatedTime(dateTime);
 			overallSeqDataJpa.setCurrentRouting(nextRouting);
@@ -401,12 +414,12 @@ public class ExecuteCutChitTransaction extends Transaction {
 			overallSeqDataJpa.setStatus("O");
 			overallSeqDataJpa.setCreatedTime(dateTime);
 			overallSeqDataJpa.setIssuedTime(dateTime);
-			
+
 			// update the old record, and insert a new one
-			if(overallDataList.size()>0) {
+			if (overallDataList.size() > 0) {
 				existingRecord = overallDataList.get(0);
-				
-				if(existingRecord != null) {
+
+				if (existingRecord != null) {
 					existingRecord.setDeficiencyCode(deficiencyCode);
 					existingRecord.setDeficiencyDescription(deficiencyDescription);
 					existingRecord.setOtherDescription(comment);
@@ -415,7 +428,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 					existingRecord.setEventType("CC");
 					existingRecord.setLastModifiedUser(username);
 					existingRecord.setModifiedTime(dateTime);
-					
+
 					em.merge(existingRecord);
 				}
 				em.persist(overallSeqDataJpa);
@@ -438,7 +451,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 		authQuery.setParameter("arg1", "SUPERUSER");
 		authQuery.setParameter("arg2", "SUPERUSER");
 		authQuery.setParameter("arg3", processType);
-		
 
 		List<String> resultList = authQuery.getResultList();
 
@@ -473,7 +485,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 		return isSuperUser;
 	}
-	
+
 	public void updateOverallDataRecord(String xrefId, Integer nextSequenceI, String cutChitRouting, String status) {
 
 		String paddedNextSequence = nextSequenceI.toString();
@@ -510,9 +522,9 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 	}
 
-	public void initRoutingSummary(String xrefId, String xrefSeq, String processType, Integer nextSequenceI, String cutChitRouting,
-			List<String> prevsListForRoutingsSummaryCheck) {
-		
+	public void initRoutingSummary(String xrefId, String xrefSeq, String processType, Integer nextSequenceI,
+			String cutChitRouting, List<String> prevsListForRoutingsSummaryCheck) {
+
 		System.out.println("\n\n\t *** Cut Chit Init Routings Summary Records Start.");
 		System.out.println("\tPrevs " + prevsListForRoutingsSummaryCheck.toString());
 		System.out.println("\tCurrent Sequence: " + xrefSeq);
@@ -526,7 +538,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 			paddedNextSequence = df.format(nextSequenceI);
 		}
 
-
 		JsonElement json = null;
 
 		try {
@@ -536,7 +547,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 			Query query = em.createQuery(ROUTINGS_QUERY);
 
 			query.setParameter("arg1", processType); // We only want to get the routings for this type of joint.
-												// e.g.
+			// e.g.
 			List<Routing> routingTypes = query.getResultList();
 
 			for (Routing routingType : routingTypes) {
@@ -564,19 +575,20 @@ public class ExecuteCutChitTransaction extends Transaction {
 													// routing types for this type of joint
 				record.setId(recordPK);
 
-				// Set additional data for routing summary record, can be updated through update service
+				// Set additional data for routing summary record, can be updated through update
+				// service
 				if (prevsListForRoutingsSummaryCheck.contains(routing)) {
-					record.setStatus("P");  //If this routing was PREV'd by the user then we need to set status to P for new sequence.
+					record.setStatus("P"); // If this routing was PREV'd by the user then we need to set status to P for
+											// new sequence.
 					record.setActivated("Y");
 
-				} else if(cutChitRouting.equals(routingType.getId().getRoutingType())){
-					record.setActivated("Y"); 
+				} else if (cutChitRouting.equals(routingType.getId().getRoutingType())) {
+					record.setActivated("Y");
+					record.setStatus("O");
+				} else {
 					record.setStatus("O");
 				}
-				else {
-					record.setStatus("O");
-				}
-				
+
 				record.setCurrentRouting(currentRoutingFlag);
 				record.setDisplayOrder(displayOrder);
 				record.setDetails(routingType.getDisplayName());
@@ -590,10 +602,11 @@ public class ExecuteCutChitTransaction extends Transaction {
 				if (routing.equalsIgnoreCase("GRADE A") || routing.equalsIgnoreCase("BUDDY CHECK")
 						|| routing.equalsIgnoreCase("ROOT UNSAT CORRECTED")
 						|| routing.equalsIgnoreCase("UNSAT CORRECTED")) {
-				} else if(prevsListForRoutingsSummaryCheck.size() > 0 && routing.equalsIgnoreCase("REFIT") && xrefSeq.equalsIgnoreCase("01") ) { // Special Case only off Seq 01.  If routing is prev'd past REFIT then we do not open or activate REFIT
+				} else if (prevsListForRoutingsSummaryCheck.size() > 0 && routing.equalsIgnoreCase("REFIT")
+						&& xrefSeq.equalsIgnoreCase("01")) { // Special Case only off Seq 01. If routing is prev'd past
+																// REFIT then we do not open or activate REFIT
 					record.setActivated("N");
-				}
-				else {
+				} else {
 					record.setActivated("Y");
 				}
 

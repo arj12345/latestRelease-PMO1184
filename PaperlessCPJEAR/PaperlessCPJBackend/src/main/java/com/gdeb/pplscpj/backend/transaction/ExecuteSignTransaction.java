@@ -228,7 +228,6 @@ public class ExecuteSignTransaction extends Transaction {
 			if (attachment.getStatus().equals("KICKED")) {
 				deactivateAttachmentRecord(a);
 			} else if (!attachment.getStatus().equals("CORRECTIVE")) {
-				attachmentCount++;
 				byte[] decodedAttachment2Bytes = Base64.getDecoder().decode(attachment.getAttachmentBlob());
 				a.setAttachment(decodedAttachment2Bytes);
 				a.setCreatedTime(new Timestamp(new Date().getTime()));
@@ -239,6 +238,7 @@ public class ExecuteSignTransaction extends Transaction {
 			//Only add Attachment records to Signatures OQES that have not been deactivated.
 			// This will include Corrective Attachment Records where we need to keep original attachment ID 
 			if (!attachment.getStatus().equals("KICKED")) {  
+				attachmentCount++;
 				
 				long oqeAttachmentID = attachmentCounter;
 				

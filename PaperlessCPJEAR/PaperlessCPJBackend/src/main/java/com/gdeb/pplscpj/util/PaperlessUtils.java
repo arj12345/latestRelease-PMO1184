@@ -45,23 +45,23 @@ public class PaperlessUtils {
 			
 			String overallDataTimestampString = overallDataTimestamp.toString();
 			
-			System.out.println("TIMESTAMP IS " + overallDataTimestamp.toString());
-			
-			System.out.println("TIMESTAMP IS " + lastModified);
+//			System.out.println("TIMESTAMP IS " + overallDataTimestamp.toString());
+//			
+//			System.out.println("TIMESTAMP IS " + lastModified);
 			
 			overallDataTimestampString = overallDataTimestampString.replaceAll("\\s","T");
 	
 			overallDataTimestampString = overallDataTimestampString + "Z"; // Adding in these changes to make the format match what is passed in for "lastModified" yyyy-MM-dd'T'HH:mm:ss.SSS'Z'
 			
-			System.out.println("TIMESTAMP IS " + overallDataTimestampString);
+//			System.out.println("TIMESTAMP IS " + overallDataTimestampString);
 			
 			TemporalAccessor ta = DateTimeFormatter.ISO_INSTANT.parse(lastModified);
 		    Instant time1 = Instant.from(ta);
-		    System.out.println(time1.toString());
+//		    System.out.println(time1.toString());
 		    
 		    TemporalAccessor ta2 = DateTimeFormatter.ISO_INSTANT.parse(overallDataTimestampString);
 		    Instant time2 = Instant.from(ta2);
-		    System.out.println(time2.toString());
+//		    System.out.println(time2.toString());
 			
 		
 		    // compare with what is passed in
@@ -70,6 +70,7 @@ public class PaperlessUtils {
 				return false;
 			}
 			else {
+				System.out.println("isXrefUpToDate check completed and is in Sync with DB.  Transaction will continue as normal.");
 				// if the same return true
 				return true;
 			}

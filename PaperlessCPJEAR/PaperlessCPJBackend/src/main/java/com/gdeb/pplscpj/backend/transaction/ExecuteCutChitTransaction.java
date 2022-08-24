@@ -17,6 +17,7 @@ import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.db.model.Attachment;
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
 import com.gdeb.pplscpj.db.model.OverallData;
@@ -50,10 +51,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 	@Override
 	public void execute() {
-		
-		
-		
-		System.out.println("Executing CPJ Cut Chit");
 
 		CutChitRequestJson json = null;
 
@@ -90,8 +87,13 @@ public class ExecuteCutChitTransaction extends Transaction {
 			userBadge = json.getUserBadge();
 			processType = json.getProcessType();
 			lastModified = json.getLastModified();
+			
+			System.out.println("Executing CPJ Cut Chit");
+			System.out.println(json.toString());
+
 		} catch (Throwable e) {
 		}
+		
 		if (json == null) {
 			throw new BadRequestException("Form provided was improperly formatted.");
 		}
@@ -110,6 +112,9 @@ public class ExecuteCutChitTransaction extends Transaction {
 		// to validate and set the correct statuses in the Routings Summary
 		// initialization.
 		List<String> prevsListForRoutingsSummaryCheck = Lists.newArrayList();
+		
+		List<Long> attachmentsIDPrevList = Lists.newArrayList();
+
 
 		System.out.println("CUT CHIT -> Number of PREVs " + signWithOqesAndFillersList.size());
 		System.out
@@ -172,6 +177,8 @@ public class ExecuteCutChitTransaction extends Transaction {
 			}
 		}
 		
+		
+		
 		for (SignWithOqesRequestJson signWithOqesAndFillers : signWithOqesAndFillersList) {
 
 			String condition = signWithOqesAndFillers.getCondition();
@@ -233,19 +240,17 @@ public class ExecuteCutChitTransaction extends Transaction {
 			//  This does not mean that the transaction will commit so if anything fails within the transaction everything will still gracefully roll back.
 			em.flush();
 
-
-//			for (SignatureOqeJson oqe : oqeList) {
-//				JsonElement signatureOqeElement = Chason.convert(oqe);
-//				SignatureOqe signatureOqeJpa = Chason.convert(em, SignatureOqe.class, signatureOqeElement);
-//
-//				signatureOqeJpa.getId().setSignatureId(newSignatureId);
-//				em.persist(signatureOqeJpa);
-//			}
 			
 			if(oqeCollections != null && oqeCollections.size()>0) {
 				for(SignatureOQESJson oqes : oqeCollections) {
 					JsonElement oqesElement = Chason.convert(oqes);
 					SignatureOQES oqesJpa = Chason.convert(em, SignatureOQES.class, oqesElement);
+					
+					if (oqesJpa.getOqeType() != null && oqesJpa.getOqeType().equals("ATTACHMENT_COLLECTION")) {
+						
+						//Attachment OQE record found and Attachment ID will be added to prev's list for processing later in attachments cleanup method.
+						attachmentsIDPrevList.add(oqesJpa.getAttachmentId());
+					}
 
 					oqesJpa.getId().setSignatureId(newSignatureId);
 					em.persist(oqesJpa);
@@ -253,7 +258,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 			}
 
 		}
-
+		
 		// Only initialize routings summary records on the new sequence if we have a
 		// proper OPEN routing. If the UI passes in NOT ISSUED then
 		// routings summary records should not be created until the user Initializes the
@@ -261,6 +266,9 @@ public class ExecuteCutChitTransaction extends Transaction {
 		if (!cutChitRouting.equals("NOT ISSUED")) {
 			initRoutingSummary(xrefId, xrefSeq, processType, nextSequenceI, cutChitRouting, prevsListForRoutingsSummaryCheck);
 		}
+		
+		//Cleanup method to recognize Prev attachments and update non prev records to be KICKED
+		updateAttachmentRecords(attachmentsIDPrevList, xrefId, userBadge);
 
 		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O");
 		
@@ -272,6 +280,34 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 		SimpleResponse response = createResponse(nextRouting);
 		setOutput(response);
+	}
+	
+	private void updateAttachmentRecords(List<Long> attachmentsIDPrevList, String xrefId, String badge) {
+
+		Query attachmentsQuery = em.createQuery("select a from Attachment a where a.id.xrefId = :arg1");
+
+		attachmentsQuery.setParameter("arg1", xrefId);
+
+		List<Attachment> attachmentsList = attachmentsQuery.getResultList();
+
+		if (attachmentsList != null && !attachmentsList.isEmpty()) {
+			
+			for (Attachment a : attachmentsList) {
+				
+				if(attachmentsIDPrevList.contains(a.getId().getAttachmentId())){
+					a.setModifiedBadge(badge);
+					a.setModifiedComment("See Signatures for history. (CC Prev)");
+					a.setModifiedTime(new Timestamp(new Date().getTime()));
+				}
+				else {
+					a.setStatus("KICKED");
+					a.setModifiedBadge(badge);
+					a.setModifiedComment("See Signatures for history. (CC Kick)");
+					a.setModifiedTime(new Timestamp(new Date().getTime()));
+					System.out.println("Attachment CC Kicking " + a.getAttachmentFilename());
+				}
+			}
+		}
 	}
 	
 	private void insertComment(String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String xref, Integer nextSequenceI, String userId, String badge, String dept, Timestamp dateTime) {

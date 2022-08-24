@@ -190,7 +190,9 @@ export default function CPJSequenceCard({
             tableTitle="Attachments"
             tableHeader=""
             sequence={xrefSequenceDisplay}
-            records={allJSONData.attachments}
+            attachments={allJSONData.attachments}
+            signaturesBySeq={signaturesBySeq}
+            showOQEs={showOQEs}
           />
           <CommentsTableBySeq
             tableTitle="Comments"

@@ -81,7 +81,9 @@ const getCollectionOQEsFormattedList = collectionOQEs => {
       collectionName: oqes.collectionName,
       displayName: oqes.displayName,
       name: oqes.name,
-      value: oqes.value
+      value: oqes.value,
+      attachmentId: oqes.attachmentId,
+      oqeType: oqes.oqeType
     };
 
     collectionOQEsData.push(oqeCollectionRecord)

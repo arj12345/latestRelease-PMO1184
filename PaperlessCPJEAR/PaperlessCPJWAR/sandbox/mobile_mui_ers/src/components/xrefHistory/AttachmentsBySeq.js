@@ -18,15 +18,43 @@ const useStyles = makeStyles({
   }
 });
 
+const attachmentInPrevSignature = (attachment, signaturesBySeq) => {
+  let isAttachmentFound = false
+
+  const attachmentTitle = attachment.attachmentTitle;
+  const attachmentIDToLocate = attachment.id.attachmentId;
+
+  //Travers through all valid signatures and return true if this attachment is still valid
+  signaturesBySeq && signaturesBySeq.map(signature => {
+
+    const oqes = signature.oqesCollection;
+    oqes && oqes.map(oqe => {
+
+      if(oqe.attachmentId === attachmentIDToLocate){
+        isAttachmentFound = true;
+        debugger
+        return;
+      }
+    })
+    
+    
+  })
+  
+  debugger
+  return isAttachmentFound;
+}
+
 export default function AttachmentsBySeq({
   tableTitle,
   tableHeader,
   sequence,
-  records
+  attachments,
+  signaturesBySeq,
+  showOQEs,
 }) {
   const classes = useStyles();
 
-  if (!records) return null;
+  if (!attachments) return null;
 
   return (
     <Paper style={{ marginBottom: "3%", marginLeft: "3%", marginRight: "3%" }}>
@@ -64,31 +92,32 @@ export default function AttachmentsBySeq({
             </TableRow>
           </TableHead>
           <TableBody>
-            {records.length > 0 ? (
-              records.map((row, index) => (
-                  (row.xrefSeq === sequence ? 
-                    <TableRow key={index}>
+            {attachments.length > 0 ? (
+              attachments.map((attachment, index) => (
+                // ((parseInt(row.xrefSeq) === parseInt(sequence) && attachmentInPrevSignature(attachments, signaturesBySeq, showOQEs )) ? 
+                // (attachmentInPrevSignature(attachments, signaturesBySeq, showOQEs) ?
+                // (parseInt(row.xrefSeq) === parseInt(sequence))&&
+                (parseInt(attachment.xrefSeq) === parseInt(sequence) || attachmentInPrevSignature(attachment, signaturesBySeq)) &&
+                <TableRow key={index}>
                   <TableCell component="th" scope="row">
-                    {row.attachmentTitle}
+                    {attachment.attachmentTitle}
                   </TableCell>
-                  <TableCell align="left">{row.xrefSeq}</TableCell>
-                  <TableCell align="left">{row.badge}</TableCell>
-                  <TableCell align="left">{row.attachmentType}</TableCell>
-                  <TableCell align="left">{convertUTCDateToLocalDate(new Date(row.createdTime))}</TableCell>
-                  <TableCell align="left">{row.status}</TableCell>
-                  <TableCell align="left">{row.attachmentComment}</TableCell>
-                  <TableCell align="left">{(row.modifiedTime ? convertUTCDateToLocalDate(new Date(row.modifiedTime)) : "")}</TableCell>
-                  <TableCell align="left">{row.modifiedBadge}</TableCell>
-                  <TableCell align="left">{row.modifiedComment}</TableCell>
+                  <TableCell align="left">{attachment.xrefSeq}</TableCell>
+                  <TableCell align="left">{attachment.badge}</TableCell>
+                  <TableCell align="left">{attachment.attachmentType}</TableCell>
+                  <TableCell align="left">{convertUTCDateToLocalDate(new Date(attachment.createdTime))}</TableCell>
+                  <TableCell align="left">{attachment.status}</TableCell>
+                  <TableCell align="left">{attachment.attachmentComment}</TableCell>
+                  <TableCell align="left">{(attachment.modifiedTime ? convertUTCDateToLocalDate(new Date(attachment.modifiedTime)) : "")}</TableCell>
+                  <TableCell align="left">{attachment.modifiedBadge}</TableCell>
+                  <TableCell align="left">{attachment.modifiedComment}</TableCell>
                 </TableRow>
-                    : null)
-                
               ))
             ) : (
-              <TableRow>
-                <TableCell align="left">No Records Found</TableCell>{" "}
-              </TableRow>
-            )}{" "}
+                <TableRow>
+                  <TableCell align="left">No Records Found</TableCell>{" "}
+                </TableRow>
+              )}{" "}
           </TableBody>
         </Table>
       </TableContainer>

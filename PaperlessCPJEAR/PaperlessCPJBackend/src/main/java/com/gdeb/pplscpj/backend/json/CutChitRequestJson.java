@@ -5,6 +5,16 @@ import java.util.List;
 public class CutChitRequestJson {
 
 	
+	@Override
+	public String toString() {
+		return "CutChitRequestJson [signaturesWithOqesAndFillers=" + signaturesWithOqesAndFillers + ", xrefSeq="
+				+ xrefSeq + ", xrefId=" + xrefId + ", cutChitRouting=" + cutChitRouting + ", comment=" + comment
+				+ ", processCode=" + processCode + ", processDescription=" + processDescription + ", deficiencyCode="
+				+ deficiencyCode + ", deficiencyDescription=" + deficiencyDescription + ", userDept=" + userDept
+				+ ", userId=" + userId + ", userBadge=" + userBadge + ", processType=" + processType + ", lastModified="
+				+ lastModified + "]";
+	}
+
 	private List<SignWithOqesRequestJson> signaturesWithOqesAndFillers;
 	private String xrefSeq;
 	private String xrefId;

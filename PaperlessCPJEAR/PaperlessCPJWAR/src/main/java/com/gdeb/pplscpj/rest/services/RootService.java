@@ -76,7 +76,7 @@ public class RootService {
 	public static final String GET_ATTACHMENTS = "/getAttachments/{xref}/{processType}";
 	public static final String DEACTIVATE_ATTACHMENT = "/deactivateAttachment";
 	public static final String GET_CORNERSTONE_EXPIRED = "/getCornerstoneExpired/{badge}";
-	public static final String GET_REQUIRED_VALIDATIONS = "getRequiredValidations/{processType}/{routingType}";
+	public static final String GET_REQUIRED_VALIDATIONS = "/getRequiredValidations/{processType}/{routingType}";
 
 
 

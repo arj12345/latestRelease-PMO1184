@@ -2,6 +2,8 @@ import { Grid } from "@material-ui/core/";
 import React from "react";
 import RoutingsOQERow from "../../routings/RoutingsOQERow";
 import AttachmentsOQERow from "../../attachments/AttachmentsOQERow";
+import { NORMAL_OQE, HIDDEN_OQE, CHILD_OQE} from "../../../Constants"
+
 
 const getFillerCollectionCounts = (allPreviousFillers) => {
 
@@ -17,9 +19,8 @@ export const showOQEDetails = (signature) => {
   const oqesList = [];
   //Original non-collection OQE records. Switchover to SIGNATURE_OQES table 5/01/22 CGOLDM-1970
   signature.oqesCollection&&signature.oqesCollection.map((oqe, index) =>
-      //Only way to separate a regular sign oqe record vs a Collection type is search for "COLLECTION" string in collection Name field
-      // Or depend on counter2 being set to -1.  We show collections below so don't need to display twice.  
-      (oqe.id.counter2 < 0) && oqesList.push(
+      //Separate a regular sign oqe record vs a Collection type is search on "NORMAL" in oqeType field
+      (oqe.oqeType === NORMAL_OQE) && oqesList.push(
         <Grid key={index} item xs={3}>
           <RoutingsOQERow
             key={index}
@@ -34,17 +35,17 @@ export const showOQEDetails = (signature) => {
 
   //New Collection records added for POLY/LEAD support. Records from SIGNATURE_OQES table
   //Don't recognize ATTACHMENT_COLLECTION records, this needs to be handled differently.
-  const collectionGroupParent = signature.oqesCollection && signature.oqesCollection.filter(oqe => (oqe.id.counter2 === 0 && oqe.oqeType !== "ATTACHMENT_COLLECTION"));
+  const collectionGroupParent = signature.oqesCollection && signature.oqesCollection.filter(oqe => (oqe.oqeType&&oqe.oqeType.includes("_COLLECTION") && oqe.oqeType !== "ATTACHMENT_COLLECTION" && (oqe.oqeType !== NORMAL_OQE) && (oqe.oqeType !== HIDDEN_OQE)));
 
   collectionGroupParent && collectionGroupParent.map((collection, index) => {
     // console.log(collection)
     const collectionsList = [];
-    const collectionChildIDs = collection.id.counter1 && collection.id.counter1  //Counter1 value represents the group of children OQE ids for each collection
+    const collectionChildIDs = collection.id.counter2 && collection.id.counter2 
     const collectionGroupChildren = signature.oqesCollection && signature.oqesCollection.filter(oqe => oqe.id.counter1 === collectionChildIDs);
 
     collectionGroupChildren && collectionGroupChildren.map((oqe, index) => {
 
-      if (oqe.id.counter2 !== 0) {  //Counter2 zero record represents the parent collection record.  filter out since we already show this.
+      if (oqe.oqeType === CHILD_OQE) {  //Counter2 zero record represents the parent collection record.  filter out since we already show this.
         collectionsList.push(
           <RoutingsOQERow
             key={oqe.id.counter1}

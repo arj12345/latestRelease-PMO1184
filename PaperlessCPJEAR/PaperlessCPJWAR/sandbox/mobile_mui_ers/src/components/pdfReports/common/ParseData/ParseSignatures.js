@@ -1,5 +1,5 @@
 
-import { P2_WELDINT_OR_FINAL } from "../../../../Constants"
+import { P2_WELDINT_OR_FINAL, NORMAL_OQE } from "../../../../Constants"
 import { convertUTCDateToLocalDate } from "../../../helpers/cpjUtils"
 import { number } from "prop-types";
 
@@ -109,7 +109,7 @@ export default function parseSignatures(cpjSignatures, sequence) {
                 let line = 0
 
                 for (let j = 0; j < numberOfDisplayOQEs; j++) {
-                    if(oqesCollection[j].id.counter2 === -1){  //-1 distinguishes a regular single OQE vs collection oqes 
+                    if(oqesCollection[j].oqeType === NORMAL_OQE){  //-1 distinguishes a regular single OQE vs collection oqes 
                         const oqeName = oqesCollection[j].name
                         if (oqeName.slice(-2) !== "_H") {
                             const oqeSignatureId = oqesCollection[j].id.signatureId

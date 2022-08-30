@@ -15,7 +15,7 @@ import ChevronRightIcon from "@material-ui/icons/ChevronRight";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
-import { CREDS_LOCAL, MOBILE_ERS_BASE, POLY, P1, LEADF1, LEADP1, LEADL6, PIP_VT_INSP_P1, SHT_LAND_VT_INSP_L3, CAULK_JS_VT_INSP_C4, SHEET_FAB_VT_INSP_F1 } from "../../Constants";
+import { CREDS_LOCAL, MOBILE_ERS_BASE, POLY, P1, LEADF1, LEADP1, LEADL6, PIP_VT_INSP_P1, SHT_LAND_VT_INSP_L3, CAULK_JS_VT_INSP_C4, SHEET_FAB_VT_INSP_F1, NORMAL_OQE, CHILD_OQE } from "../../Constants";
 import LeadExclusionWarning from "../alerts/LeadExclusionWarning";
 import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
 import SignProgressIndicator from "../alerts/SignProgressIndicator";
@@ -478,14 +478,14 @@ export default function SignatureContentPolyLead({
       id: {
         signatureId: 0,
         counter1: index,
-        counter2: -1,
         xrefSeq: xrefSequence,
         xrefId: xref,
       },
       collectionName: currentRouting,
       displayName: `${name}T1`,
       name: `${name}T1`,
-      value: totals.T1Display
+      value: totals.T1Display,
+      oqeType: NORMAL_OQE
     };
 
     oqeCollections.push(oqeRecord1);
@@ -496,14 +496,14 @@ export default function SignatureContentPolyLead({
       id: {
         signatureId: 0,
         counter1: index,
-        counter2: -1,
         xrefSeq: xrefSequence,
         xrefId: xref,
       },
       collectionName: currentRouting,
       displayName: `${name}T2`,
       name: `${name}T2`,
-      value: totals.T2Display
+      value: totals.T2Display,
+      oqeType: NORMAL_OQE
     };
 
     oqeCollections.push(oqeRecord2);
@@ -514,14 +514,14 @@ export default function SignatureContentPolyLead({
       id: {
         signatureId: 0,
         counter1: index,
-        counter2: -1,
         xrefSeq: xrefSequence,
         xrefId: xref,
       },
       collectionName: currentRouting,
       displayName: `${name}T3`,
       name: `${name}T3`,
-      value: totals.T3Display
+      value: totals.T3Display,
+      oqeType: NORMAL_OQE
     };
 
     oqeCollections.push(oqeRecord3);
@@ -1459,8 +1459,7 @@ export default function SignatureContentPolyLead({
       const oqeCollectionRecord = {
         id: {
           signatureId: 0,
-          counter1: collectionCount,
-          counter2: 0,
+          counter2: collectionCount,
           xrefSeq: xrefSequence,
           xrefId: xref,
         },
@@ -1468,7 +1467,8 @@ export default function SignatureContentPolyLead({
         collectionName: collectionName,
         displayName: memberName,
         name: "ID " + collectionCount,
-        value: memberName
+        value: memberName,
+        oqeType: collectionName
       };
 
 
@@ -1576,7 +1576,8 @@ export default function SignatureContentPolyLead({
               collectionName: childsParent + "=)" + memberName,
               displayName: oqe.oqeDisplayname,
               name: name,
-              value: value
+              value: value,
+              oqeType: CHILD_OQE
             };
 
             oqeCollections.push(oqeCollectionRecord)
@@ -1694,14 +1695,14 @@ export default function SignatureContentPolyLead({
             id: {
               signatureId: 0,
               counter1: index,
-              counter2: -1,
               xrefSeq: xrefSequence,
               xrefId: xref,
             },
             collectionName: currentRouting,
             displayName: oqe.oqeDisplayname,
             name: name,
-            value: value
+            value: value,
+            oqeType: NORMAL_OQE
           };
 
           !name.includes("_COLLECTION") && oqeCollections.push(oqeCollectionRecord);
@@ -1797,14 +1798,14 @@ export default function SignatureContentPolyLead({
           id: {
             signatureId: 0,
             counter1: thicknessIndex,
-            counter2: -1,
             xrefSeq: xrefSequence,
             xrefId: xref,
           },
           collectionName: currentRouting,
           displayName: "Total Thickness",
           name: "TOTAL_THICKNESS",
-          value: totalThickness
+          value: totalThickness,
+          oqeType: NORMAL_OQE
         };
 
         oqeCollections.push(oqeRecord);
@@ -1983,14 +1984,14 @@ export default function SignatureContentPolyLead({
           id: {
             signatureId: 0,
             counter1: index,
-            counter2: -1,
             xrefSeq: xrefSequence,
             xrefId: xref,
           },
           collectionName: `Kick ${currentRouting}`,
           displayName: oqe.oqeDisplayname,
           name: name,
-          value: value
+          value: value,
+          oqeType: NORMAL_OQE
         };
 
         oqeCollections.push(oqeCollectionRecord)

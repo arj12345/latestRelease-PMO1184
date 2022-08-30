@@ -101,6 +101,13 @@ export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electron
 export const INITIAL_CPJ_ROUTING = "NOT ISSUED";
 export const FINAL_CPJ_ROUTING = "COMPLETE";
 
+//Represents certain types of OQES that can be defined in new SIGNATURE_OQES oqeType field.  
+//More oqe types were added since original concept was introduced.  This makes it clear what each oqe record is.
+// COLLECTION for parent and attachments are represented with "_COLLECTION" string in oqeType field.
+export const NORMAL_OQE = "NORMAL";   //Original concept of one name/value pair oqe record.  Single entry record.
+export const HIDDEN_OQE = "HIDDEN";   //Added during POLY/LEAD thickness calculations.  Dynamically calculated and stored but primarily hidden from UI areas
+export const CHILD_OQE = "CHILD";     //Added during POLY/LEAD representing individual children oqe records of a given Parent collection oqe.
+
 
 //*************** POLY SHIELDING SECTION *****************************/
 

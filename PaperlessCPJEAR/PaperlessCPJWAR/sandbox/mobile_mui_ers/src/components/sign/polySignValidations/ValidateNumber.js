@@ -1,4 +1,5 @@
 import convertStringToNumber from "../../helpers/ConvertStringToNumber"
+import {HIDDEN_OQE} from "../../../Constants"
 
 function checkFraction(name, value, errorMessages) {
     let number = 0
@@ -56,27 +57,18 @@ function checkIfZero(name, value, errorMessages) {
 
 function createHiddenOQE(xref, xrefSequence, currentRouting, name, value, oqeCollections, hiddenOQEIndex) {
 
-    // const oqeRecord = {
-    //     id: {
-    //         name: name + "_H",
-    //         signatureId: 0
-    //     },
-    //     counter: hiddenOQEIndex.current,
-    //     value: convertStringToNumber(value)
-    // };
-
     const oqeRecord = {
         id: {
           signatureId: 0,
           counter1: hiddenOQEIndex.current,
-          counter2: -2,
           xrefSeq: xrefSequence,
           xrefId: xref,
         },
         collectionName: currentRouting,
-        displayName: "HIDDEN",
+        displayName: HIDDEN_OQE,
         name: name + "_H",
-        value: convertStringToNumber(value)
+        value: convertStringToNumber(value),
+        oqeType: HIDDEN_OQE
       };
 
     oqeCollections.push(oqeRecord);

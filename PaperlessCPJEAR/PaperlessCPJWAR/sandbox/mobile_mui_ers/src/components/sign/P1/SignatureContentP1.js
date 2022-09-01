@@ -158,7 +158,8 @@ export default function SignatureContentP1({
   foremanCode,
   leadTrade,
   workOrder,
-  pendingSign
+  pendingSign,
+  requiredValidations
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -1323,6 +1324,7 @@ export default function SignatureContentP1({
       infoCPJDetails,
       correctiveSign,
       attachmentOQEs,
+      requiredValidations
     );
 
 
@@ -2117,6 +2119,7 @@ export default function SignatureContentP1({
       infoCPJDetails,
       false, //passing in false for corrective sign
       attachmentOQEs,
+      requiredValidations
     );
 
 

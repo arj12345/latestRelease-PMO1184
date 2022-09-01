@@ -173,6 +173,130 @@ function getPlugOQEValue(cpjSignatures) {
   return plugSerialNumber.value.trim()
 }
 
+const pqsWebServiceCall = (badge, pqsQualList, signCPJ) =>{
+  //TODO make sure we have the right quals being checked here
+  const payloadPQS = {
+    badge: badge,
+    leadtrade: "000",
+    qualidlist: pqsQualList
+  };
+
+  const url = EBDT_BASE + "/rest/cpj/validwa";
+
+  return axios
+    .post(url, payloadPQS)
+    .then(response => {
+      console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
+      console.log(response.data);
+      // Will have to take response here and determine if installer is qualified or not
+      // if not, add an errorMessage and super user stop
+      if(response.data.status.status === "Success"){
+        if(response.data.isqualifiedoutput.isqualifiedlist[0].isqualified == false){
+          signCPJ.errorMessages.current.push("Badge " + badge + " is not qualified for procedure MDD-01464 in PQS.")
+        }
+      }
+      else if (response.data.status.status === "Failed"){
+        //polyLeadSign.errorMessages.current.push("Error validating badge " + badge + ": " + response.data.status.description);
+        if(response.data.status.description === "null: BADGE ID NOT ON DATABASE."){
+          signCPJ.errorMessages.current.push("Badge " + badge + " does not exist in PQS.");
+        }
+        else{
+          signCPJ.errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+        }
+      }
+
+      checkForErrorsAndExecute(signCPJ)
+    })
+    .catch(e => {
+      signCPJ.errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+      checkForErrorsAndExecute(signCPJ)
+      console.log(e);
+    });
+}
+
+function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData, userBadge, signCPJ){
+  let validationsRequired = []
+  let oqeDependencies = []
+  let pqsQualList
+  //signCPJ.errorMessages.current.push("TEST STOP")
+
+  let i
+  for(i of requiredValidations){
+    if(i.id.signType === signType && i.validationChecks){
+      
+      const json = JSON.parse(i.validationChecks)
+      validationsRequired = json.validations
+      oqeDependencies = json.oqeDependencies
+      pqsQualList = json.pqsQualList
+      // const validationsRaw = json.validations
+      // validationsRequired = validationsRaw.split(",")
+    }
+  }
+
+  // if validations required, perform them
+  if(validationsRequired.length > 0){
+    let signValidationFound = false
+    let i
+    for(i of validationsRequired){
+      if(i.trim() === "PQS"){
+        signValidationFound = true
+        let oqeDependencyFound = false
+        let oqeMatchFound = false
+        //check for oqe dependencies
+        if(oqeDependencies.length>0){
+          let j
+          for(j of oqeDependencies){
+           //console.log(j)
+            if(j.validation === i.trim()){ //if this validation matches the current one we are checking (PQS)
+              oqeDependencyFound = true
+              const oqeName = j.oqeName
+              const oqeValue = j.oqeValue
+              let k
+              for(k of oqeData){
+                //loop through the oqe data to find a match on the name, then check the value to see if it matches our value
+                //if it does, then run the qual check
+                if(oqeName === k.name && oqeValue === k.value){
+                  oqeMatchFound = true
+                  pqsWebServiceCall(userBadge, pqsQualList, signCPJ)
+                  break;
+                }
+                // else we do not need to run the check
+              }
+            }
+          }
+        }
+
+        //if none exist, run the qual check
+        if(oqeDependencyFound === false){
+          //pqs qual check
+          pqsWebServiceCall(userBadge, pqsQualList, signCPJ)
+        }
+        // else if we found an oqe dependency but did not have the value to trigger the check, just sign off as normal
+        else if(oqeDependencyFound === true && oqeMatchFound === false){
+          checkForErrorsAndExecute(signCPJ)
+        }
+      }
+      // if we did not find any sign validations, check for warning/errors and executeSign
+      if(signValidationFound === false){
+        checkForErrorsAndExecute(signCPJ)
+      }
+    }
+  } // if there are no validations at all on this routing, check for warning/errors and executeSign
+  else{
+    checkForErrorsAndExecute(signCPJ)
+  }
+
+}
+
+function checkForErrorsAndExecute(signCPJ){
+  if (signCPJ.warningMessages.current.length > 0 || signCPJ.errorMessages.current.length > 0) {
+    signCPJ.setOpenOverride(true)
+  }
+  else {
+    signCPJ.executeSignValidated();
+  }
+}
+
 
 
 export default class SignCPJJoint {
@@ -216,7 +340,8 @@ export default class SignCPJJoint {
     ebGatherAllData,
     info,
     correctiveSign,
-    attachmentOQEs
+    attachmentOQEs,
+    requiredValidations
   ) {
     // console.log(cpjSignOQEData);
 
@@ -264,6 +389,7 @@ export default class SignCPJJoint {
     this.kafka = new Kafka(xrefId, xrefSeq, routingType, this.action, "Regular", processType, userInfo, ebGatherAllData, info);
     this.correctiveSign = correctiveSign
     this.attachmentOQEs = attachmentOQEs
+    this.requiredValidations = requiredValidations
   }
 
   executeSign() {
@@ -369,12 +495,7 @@ export default class SignCPJJoint {
       } else {
         //Valid P2 Butt Weld Joint but the routing does not have any INSERT MATERIAL TYPE OR SIZE OQES to validate against.
         // Still need to sign this routing.
-        if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-          this.setOpenOverride(true)
-        }
-        else {
-          this.executeSignValidated();
-        }
+        runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this)
       }
     }
     else {
@@ -382,12 +503,7 @@ export default class SignCPJJoint {
       console.log("ERRORS CURRENT " + this.errorMessages.current.length)
       console.log("WARNINGS CURRENT " + this.warningMessages.current.length)
 
-      if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-        this.setOpenOverride(true)
-      }
-      else {
-        this.executeSignValidated();
-      }
+      runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this)
     }
   }
 
@@ -755,12 +871,7 @@ export default class SignCPJJoint {
               )
             }
 
-            if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-              this.setOpenOverride(true)
-            }
-            else {
-              this.executeSignValidated();
-            }
+            runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this)
           }
           )
           .catch(e => {
@@ -768,9 +879,7 @@ export default class SignCPJJoint {
           });
       } else {
         this.errorMessages.current.push("No Weld Procedures to validate Consumable Insert Material Type and Insert Size. Check to see if one was selected (ACT = 'S' or 'M')")
-        if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-          this.setOpenOverride(true)
-        }
+        runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this)
       }
     }
   }

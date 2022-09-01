@@ -54,7 +54,8 @@ const SignContentManager = ({
   relatedXREFS,
   isTrainingOutOfDate,
   setOpenValidationReport,
-  overrides
+  overrides,
+  requiredValidations
 }) => {
 
   React.useEffect(() => {
@@ -162,6 +163,7 @@ const SignContentManager = ({
           leadTrade={leadTrade}
           workOrder={workOrder}
           pendingSign={pendingSign}
+          requiredValidations={requiredValidations}
         />
       case P2:
         return <SignatureContentCPJ

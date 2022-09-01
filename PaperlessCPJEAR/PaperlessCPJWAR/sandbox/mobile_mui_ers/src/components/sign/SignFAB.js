@@ -9,12 +9,16 @@ import {
     JFP1,
     JFP2,
     MOBILE_ERS_BASE,
-    CREDS_LOCAL
+    CREDS_LOCAL,
+    EBDT_BASE
 } from '../../Constants';
 import axios from 'axios';
 import Tooltip from "@material-ui/core/Tooltip";
 import CornerstoneValidationReport from './cornerstoneValidations/CornerstoneValidationReport';
 import { checkForCornerstoneOverride } from '../overridesManagement/OverrideChecker';
+import notify, { ERROR } from "../../components/alerts/notifier";
+import ERSAlerts from "../../components/alerts/ERSAlerts";
+
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -94,25 +98,74 @@ export default function SignFAB({
         });
   }
 
+  const pqsWebServiceCall = (badge, pqsQualList) =>{
+    //TODO make sure we have the right quals being checked here
+    const payloadPQS = {
+      badge: badge,
+      leadtrade: "000",
+      qualidlist: pqsQualList
+    };
+  
+    const url = EBDT_BASE + "/rest/cpj/validwa";
+  
+    return axios
+      .post(url, payloadPQS)
+      .then(response => {
+        console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
+        console.log(response.data);
+        // Will have to take response here and determine if installer is qualified or not
+        // if not, add an errorMessage and super user stop
+        if(response.data.status.status === "Success"){
+          if(response.data.isqualifiedoutput.isqualifiedlist[0].isqualified == false){
+            notify("Badge " + badge + " is not qualified for procedure MDD-01464 in PQS.", ERROR)
+            //notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
+          }
+          else if(response.data.isqualifiedoutput.isqualifiedlist[0].isqualified == true){
+            openCloseSignDrawer()
+          }
+        }
+        else if (response.data.status.status === "Failed"){
+          //polyLeadSign.errorMessages.current.push("Error validating badge " + badge + ": " + response.data.status.description);
+          if(response.data.status.description === "null: BADGE ID NOT ON DATABASE."){
+            notify("Badge " + badge + " does not exist in PQS.", ERROR);
+          }
+          else{
+            notify("There was an error validating against badge " + badge + " in PQS.", ERROR)
+          }
+        }
+      })
+      .catch(e => {
+        signCPJ.errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+        console.log(e);
+      });
+  }
+
   // at this point we should know if the routing we are on requires validation
   const checkForValidations = () =>{
     let validationsRequired = []
+    let oqeDependencies
+    let pqsQualList
 
     let i
     for(i of requiredValidations){
       if(i.validationChecks){
-
+        
         const json = JSON.parse(i.validationChecks)
-        const validationsRaw = json.validations
-        validationsRequired = validationsRaw.split(",")
+        validationsRequired = json.validations
+        oqeDependencies = json.oqeDependencies
+        pqsQualList = json.pqsQualList
+        // const validationsRaw = json.validations
+        // validationsRequired = validationsRaw.split(",")
       }
     }
 
     // if validations required, perform them
     if(validationsRequired.length > 0){
+      let fabButtonValidationFound = false
       let i
       for(i of validationsRequired){
         if(i.trim() === "CORNERSTONE"){
+          fabButtonValidationFound = true
           //check for any cornerstone overrides for the badge
           if(checkForCornerstoneOverride(userInfo.badge, currentRouting, overrides)){
             setIsTrainingOutOfDate(false) //in the case where someone had out of date trainings, and then immediately added an override, we need to set this to false
@@ -123,6 +176,43 @@ export default function SignFAB({
             checkCornerstoneTraining()
           }
         }
+        if(i.trim() === "PQS"){
+          // if there are oqe dependencies, we need to make sure none of them are for PQS, else this check would need ot be done at a later step
+          if(oqeDependencies){
+            if(oqeDependencies.length>0){
+              let pqsOqeDependency = false
+              let j
+              for(j of oqeDependencies){
+                if(j.validation === "PQS"){
+                  pqsOqeDependency = true
+                }
+              }
+
+              if(pqsOqeDependency === false){
+                fabButtonValidationFound = true
+                if(!isCPJSuperUser){ //if a super user, than skip this check
+                  pqsWebServiceCall(userInfo.badge, pqsQualList)
+                }
+                else{
+                  openCloseSignDrawer()
+                }
+              }
+            }
+          } //if there are no oqe dependencies at all, this PQS check is for signFAB and should be called here
+          else{
+            fabButtonValidationFound = true
+            if(!isCPJSuperUser){ //if a super user, than skip this check
+              pqsWebServiceCall(userInfo.badge, pqsQualList)
+            }
+            else{
+              openCloseSignDrawer()
+            }
+          }
+        }
+      }
+      // If this routing has validations, but none of them are to be done from the sign FAB, then open the sign drawer
+      if(fabButtonValidationFound === false){
+        openCloseSignDrawer()
       }
     }
     //else open sign drawer
@@ -165,6 +255,7 @@ export default function SignFAB({
       </Tooltip>
 
     </div>
+    <ERSAlerts />
     </div>
   );
 }

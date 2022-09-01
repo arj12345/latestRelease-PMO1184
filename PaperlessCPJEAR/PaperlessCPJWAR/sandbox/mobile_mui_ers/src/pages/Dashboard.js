@@ -64,33 +64,34 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   }, []);
 
 
-  const workActivitySignAuthorized = () => {
-    let isQualified = false;
-    //For P2 this validation is only needed for FINAL NDT routing
-    if (propsData.currentRouting === P2_FINAL_NDT) {
-      if (propsData.workActivityQuals) {
-        const waq = propsData.workActivityQuals;
-        //First check if this user does not exist in the PQS DB.
-        const badge = waq.isqualifiedoutput ? waq.isqualifiedoutput.inputbadge : null;
+  // const workActivitySignAuthorized = () => {
+  //   let isQualified = false;
+  //   //For P2 this validation is only needed for FINAL NDT routing
+  //   if (propsData.currentRouting === P2_FINAL_NDT) {
+  //     if (propsData.workActivityQuals) {
+  //       debugger
+  //       const waq = propsData.workActivityQuals;
+  //       //First check if this user does not exist in the PQS DB.
+  //       const badge = waq.isqualifiedoutput ? waq.isqualifiedoutput.inputbadge : null;
 
-        if (badge !== null) {
-          waq.isqualifiedoutput && waq.isqualifiedoutput.isqualifiedlist && waq.isqualifiedoutput.isqualifiedlist.map(isQual => {
+  //       if (badge !== null) {
+  //         waq.isqualifiedoutput && waq.isqualifiedoutput.isqualifiedlist && waq.isqualifiedoutput.isqualifiedlist.map(isQual => {
 
-            // console.log("PQS Qual ID: " + isQual.qualid)
-            // console.log("PQS isQualified: " + isQual.isqualified)
+  //           // console.log("PQS Qual ID: " + isQual.qualid)
+  //           // console.log("PQS isQualified: " + isQual.isqualified)
 
-            //If either of the 2 checks VTP and SSP311 pass for this user then allow authorization.
-            if (isQual.isqualified) {
-              isQualified = true;
-            }
-          })
+  //           //If either of the 2 checks VTP and SSP311 pass for this user then allow authorization.
+  //           if (isQual.isqualified) {
+  //             isQualified = true;
+  //           }
+  //         })
 
-        }
-      }
-    }
+  //       }
+  //     }
+  //   }
 
-    return isQualified;
-  };
+  //   return isQualified;
+  // };
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
@@ -110,10 +111,10 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
       listOfUnSats = rx.getRelatedXREFsUNSAT();
     }
 
-    if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT && TURN_ON_SIGN_DRAWER_STOPS) {
-      notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
-    }
-    else if (poly(propsData.processType) && propsData.bayDesignReqs && propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.polyInstallReq.bayStatus !== INIT_ALLOWED_BAY_STATUS && TURN_ON_SIGN_DRAWER_STOPS) {
+    // if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT && TURN_ON_SIGN_DRAWER_STOPS) {
+    //   notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
+    // }
+    if(poly(propsData.processType) && propsData.bayDesignReqs && propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.polyInstallReq.bayStatus !== INIT_ALLOWED_BAY_STATUS && TURN_ON_SIGN_DRAWER_STOPS) {
       notify(`Bay Status needs to be at ${INIT_ALLOWED_BAY_STATUS} to proceed`, ERROR)
     }
     else if (poly(propsData.processType) && propsData.bayDesignReqs && !propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.includes("ERROR:") && TURN_ON_SIGN_DRAWER_STOPS) {
@@ -346,6 +347,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   isTrainingOutOfDate={isTrainingOutOfDate}
                   setOpenValidationReport={setOpenValidationReport}
                   overrides={propsData.overrides}
+                  requiredValidations={propsData.requiredValidations}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}

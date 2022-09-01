@@ -444,10 +444,10 @@ class App extends React.Component {
 
     if ((currentRouting === P2_FINAL_NDT || currentRouting === NQCE) && status === "S") {
       currentRouting = FINAL_CPJ_ROUTING;
-    } else if (currentRouting === P2_FINAL_NDT && status === "O") {
-      //If FINAL NDT for P2 joints then check on user's PQS work activity qualification using DXC service
-      this.getWorkActivityValidation();
-    }
+    }// else if (currentRouting === P2_FINAL_NDT && status === "O") {
+    //   //If FINAL NDT for P2 joints then check on user's PQS work activity qualification using DXC service
+    //   this.getWorkActivityValidation();
+    // }
     if (this.state.nextJob.startsWith(JFP2)) {
       this.setState({ currentRouting: JFP2 });
     }

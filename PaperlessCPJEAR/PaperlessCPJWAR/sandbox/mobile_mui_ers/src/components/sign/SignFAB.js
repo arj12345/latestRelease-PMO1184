@@ -146,6 +146,7 @@ export default function SignFAB({
     let oqeDependencies
     let pqsQualList
 
+    if(requiredValidations){
     let i
     for(i of requiredValidations){
       if(i.validationChecks){
@@ -157,6 +158,7 @@ export default function SignFAB({
         // const validationsRaw = json.validations
         // validationsRequired = validationsRaw.split(",")
       }
+    }
     }
 
     // if validations required, perform them

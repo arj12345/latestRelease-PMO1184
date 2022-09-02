@@ -220,6 +220,7 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
   let pqsQualList
   //signCPJ.errorMessages.current.push("TEST STOP")
 
+  if(requiredValidations){
   let i
   for(i of requiredValidations){
     if(i.id.signType === signType && i.validationChecks){
@@ -231,6 +232,7 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
       // const validationsRaw = json.validations
       // validationsRequired = validationsRaw.split(",")
     }
+  }
   }
 
   // if validations required, perform them

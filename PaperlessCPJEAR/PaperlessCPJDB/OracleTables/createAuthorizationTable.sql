@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Thursday-September-01-2022   
+--  File created - Friday-September-02-2022   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table AUTHORIZATION
@@ -10,7 +10,7 @@
 	"SIGN_TYPE" VARCHAR2(20 BYTE), 
 	"ROLES_ALLOWED" VARCHAR2(255 BYTE), 
 	"SIGN_DETAILS" VARCHAR2(50 BYTE), 
-	"VALIDATION_CHECKS" VARCHAR2(255 BYTE), 
+	"VALIDATION_CHECKS" VARCHAR2(2400 BYTE), 
 	"PROCESS_TYPE" VARCHAR2(20 BYTE)
    ) SEGMENT CREATION IMMEDIATE 
   PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 NOCOMPRESS LOGGING

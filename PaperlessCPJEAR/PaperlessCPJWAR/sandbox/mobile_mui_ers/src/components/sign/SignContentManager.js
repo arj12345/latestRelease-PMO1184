@@ -194,6 +194,7 @@ const SignContentManager = ({
           pendingSign={pendingSign}
           isTrainingOutOfDate={isTrainingOutOfDate}
           setOpenValidationReport={setOpenValidationReport}
+          requiredValidations={requiredValidations}
         />
       case POLY:
       case LEAD:

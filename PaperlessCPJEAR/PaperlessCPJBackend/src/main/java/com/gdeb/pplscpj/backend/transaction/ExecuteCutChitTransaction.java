@@ -281,7 +281,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 						// Attachment OQE record found and Attachment ID will be added to prev's list
 						// for processing later in attachments cleanup method.
-						attachmentsIDPrevList.add(oqesJpa.getAttachmentId());
+						attachmentsIDPrevList.add(oqesJpa.getId().getAttachmentId());
 					}
 
 					oqesJpa.getId().setSignatureId(newSignatureId);

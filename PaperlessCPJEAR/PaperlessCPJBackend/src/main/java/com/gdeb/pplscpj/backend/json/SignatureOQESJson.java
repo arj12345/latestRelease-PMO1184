@@ -22,7 +22,7 @@ public class SignatureOQESJson {
 		this.name = jpa.getName();
 		this.value = jpa.getValue();
 		this.oqeType = jpa.getOqeType();
-		this.attachmentId = jpa.getAttachmentId();
+		this.attachmentId = jpa.getId().getAttachmentId();
 		
 	}
 

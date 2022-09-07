@@ -333,11 +333,11 @@ public class ExecuteSignTransaction extends Transaction {
 				attachmentSignOQE.getId().setXrefId(a.getId().getXrefId());
 				attachmentSignOQE.getId().setXrefSeq(a.getXrefSeq());
 				attachmentSignOQE.getId().setCounter1(attachmentCount);
-//				attachmentSignOQE.getId().setCounter2(attachmentCounter);
+//				attachmentSignOQE.getId().setCounter2(attachmentCount);
 				attachmentSignOQE.setCollectionName("ATTACHMENT_COLLECTION");
 				attachmentSignOQE.setDisplayName(a.getAttachmentTitle());
 				attachmentSignOQE.setName(a.getAttachmentFilename());
-				attachmentSignOQE.setAttachmentId(oqeAttachmentID);
+				attachmentSignOQE.getId().setAttachmentId(oqeAttachmentID);
 				attachmentSignOQE.setOqeType("ATTACHMENT_COLLECTION");
 				attachmentSignOQE.setValue(String.valueOf(oqeAttachmentID));
 

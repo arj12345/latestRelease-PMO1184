@@ -256,8 +256,8 @@ public class AdminUpdateReworkTransaction extends Transaction {
 					if (oqesJpa.getOqeType() != null && oqesJpa.getOqeType().equals("ATTACHMENT_COLLECTION")) {
 						System.out.println(oqesJpa.getDisplayName());
 						System.out.println(oqesJpa.getOqeType());
-						System.out.println(oqesJpa.getAttachmentId());
-						updateAttachmentRecord(oqesJpa.getAttachmentId(), signType, badge);
+						System.out.println(oqesJpa.getId().getAttachmentId());
+						updateAttachmentRecord(oqesJpa.getId().getAttachmentId(), signType, badge);
 					}
 
 					oqesJpa.getId().setSignatureId(newSignatureId);

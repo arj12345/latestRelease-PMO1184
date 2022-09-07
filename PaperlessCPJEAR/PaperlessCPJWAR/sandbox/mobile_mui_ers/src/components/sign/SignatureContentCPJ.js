@@ -158,7 +158,8 @@ export default function SignatureContentCPJ({
   workOrder,
   pendingSign,
   isTrainingOutOfDate,
-  setOpenValidationReport
+  setOpenValidationReport,
+  requiredValidations,
 }) {
   const classes = useStyles();
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
@@ -1352,8 +1353,9 @@ export default function SignatureContentCPJ({
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
     if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
-
       console.log(cpjSignFillerData)
+      console.log(requiredValidations)
+      debugger
 
       // If we are on fit, than only one set of MIC #s and materials will exist, for
       // other routings, it will be a list
@@ -1409,6 +1411,7 @@ export default function SignatureContentCPJ({
         }
       }
       else if (currentRouting === "TACK" || currentRouting === "WELD ROOT") { //if its TACK or WELD ROOT we need to do weld qual check
+        debugger
         console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
         if (cpjSignFillerData.length > 0 && (cpjSignFillerData[0].fillerMic && cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)) {
@@ -2063,7 +2066,7 @@ const executeKickSign = condition => {
         }
       }
 
-
+debugger
       //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
       const oqeRecord = {
         id: {

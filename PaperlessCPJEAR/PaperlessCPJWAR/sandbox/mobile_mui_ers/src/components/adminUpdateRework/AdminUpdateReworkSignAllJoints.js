@@ -34,7 +34,7 @@ const getCollectionOQEsFormattedList = collectionOQEs => {
       displayName: oqes.displayName,
       name: oqes.name,
       value: oqes.value,
-      attachmentId: oqes.attachmentId,
+      attachmentId: oqes.id.attachmentId,
       oqeType: oqes.oqeType
     };
 

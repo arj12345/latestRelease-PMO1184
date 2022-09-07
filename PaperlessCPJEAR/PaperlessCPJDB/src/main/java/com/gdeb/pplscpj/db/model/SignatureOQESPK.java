@@ -24,6 +24,9 @@ public class SignatureOQESPK implements Serializable {
 
 	@Column(name="XREF_ID")
 	private String xrefId;
+	
+	@Column(name="ATTACHMENT_ID")
+	private long attachmentId;
 
 	public SignatureOQESPK() {
 	}
@@ -57,6 +60,14 @@ public class SignatureOQESPK implements Serializable {
 	public void setXrefId(String xrefId) {
 		this.xrefId = xrefId;
 	}
+	
+	public long getAttachmentId() {
+		return attachmentId;
+	}
+
+	public void setAttachmentId(long attachmentId) {
+		this.attachmentId = attachmentId;
+	}
 
 	public boolean equals(Object other) {
 		if (this == other) {
@@ -68,6 +79,7 @@ public class SignatureOQESPK implements Serializable {
 		SignatureOQESPK castOther = (SignatureOQESPK)other;
 		return 
 			(this.signatureId == castOther.signatureId)
+			&& (this.attachmentId == castOther.attachmentId)
 			&& (this.counter1 == castOther.counter1)
 			&& (this.counter2 == castOther.counter2)
 			&& this.xrefSeq.equals(castOther.xrefSeq)
@@ -78,6 +90,7 @@ public class SignatureOQESPK implements Serializable {
 		final int prime = 31;
 		int hash = 17;
 		hash = hash * prime + ((int) (this.signatureId ^ (this.signatureId >>> 32)));
+		hash = hash * prime + ((int) (this.attachmentId ^ (this.attachmentId >>> 32)));
 		hash = hash * prime + ((int) (this.counter1 ^ (this.counter1 >>> 32)));
 		hash = hash * prime + ((int) (this.counter2 ^ (this.counter2 >>> 32)));
 		hash = hash * prime + this.xrefSeq.hashCode();

@@ -32,7 +32,6 @@ const attachmentInPrevSignature = (attachment, signaturesBySeq) => {
 
       if(oqe.attachmentId === attachmentIDToLocate){
         isAttachmentFound = true;
-        debugger
         return;
       }
     })
@@ -40,7 +39,6 @@ const attachmentInPrevSignature = (attachment, signaturesBySeq) => {
     
   })
   
-  debugger
   return isAttachmentFound;
 }
 

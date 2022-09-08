@@ -69,7 +69,6 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   //   //For P2 this validation is only needed for FINAL NDT routing
   //   if (propsData.currentRouting === P2_FINAL_NDT) {
   //     if (propsData.workActivityQuals) {
-  //       debugger
   //       const waq = propsData.workActivityQuals;
   //       //First check if this user does not exist in the PQS DB.
   //       const badge = waq.isqualifiedoutput ? waq.isqualifiedoutput.inputbadge : null;

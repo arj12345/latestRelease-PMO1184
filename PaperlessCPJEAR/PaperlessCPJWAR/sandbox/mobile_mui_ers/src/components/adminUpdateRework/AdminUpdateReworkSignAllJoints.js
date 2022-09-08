@@ -29,12 +29,12 @@ const getCollectionOQEsFormattedList = collectionOQEs => {
         counter2: oqes.id.counter2,
         xrefSeq: oqes.id.xrefSeq,
         xrefId: oqes.id.xrefId,
+        attachmentId: oqes.id.attachmentId,
       },
       collectionName: oqes.collectionName,
       displayName: oqes.displayName,
       name: oqes.name,
       value: oqes.value,
-      attachmentId: oqes.id.attachmentId,
       oqeType: oqes.oqeType
     };
 

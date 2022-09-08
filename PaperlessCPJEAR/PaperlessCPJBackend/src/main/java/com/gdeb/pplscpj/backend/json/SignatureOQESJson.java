@@ -11,7 +11,6 @@ public class SignatureOQESJson {
 	private String name;
 	private String value;
 	private String oqeType;
-	private long attachmentId;
 	
 	
 	public SignatureOQESJson(SignatureOQES jpa) {
@@ -22,8 +21,6 @@ public class SignatureOQESJson {
 		this.name = jpa.getName();
 		this.value = jpa.getValue();
 		this.oqeType = jpa.getOqeType();
-		this.attachmentId = jpa.getId().getAttachmentId();
-		
 	}
 
 
@@ -42,21 +39,6 @@ public class SignatureOQESJson {
 		this.oqeType = oqeType;
 	}
 
-
-	/**
-	 * @return the attachmentId
-	 */
-	public long getAttachmentId() {
-		return attachmentId;
-	}
-
-
-	/**
-	 * @param attachmentId the attachmentId to set
-	 */
-	public void setAttachmentId(long attachmentId) {
-		this.attachmentId = attachmentId;
-	}
 
 
 	@Override

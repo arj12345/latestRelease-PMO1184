@@ -79,43 +79,28 @@ const AttachmentsSignDrawer = ({
   const [tabIndex, setTabIndex] = useState(0);   //Initial Information default to first tab
 
   const title = componentTitle ? `${componentTitle} (${attachmentOQEs.length})` : `Attachments (${attachmentOQEs.length})`
+  const titleCorrective = componentTitle ? `${componentTitle}` : `Attachments`
 
   const [openAddAttachment, setOpenAddAttachment] = useState(false);
   const [refresh, setRefresh] = useState(false);
 
-    React.useEffect(() => {
+  React.useEffect(() => {
 
-      const attachmentOQEsOriginal = pendingSign[0]&&pendingSign[0].oqesCollection.filter(oqe => oqe.oqeType === "ATTACHMENT_COLLECTION")
+    const attachmentOQEsOriginal = pendingSign[0] && pendingSign[0].oqesCollection.filter(oqe => oqe.oqeType === "ATTACHMENT_COLLECTION")
 
-      const originalAttachments = []
+    const originalAttachments = []
 
-      if(attachmentOQEsOriginal){
+    if (attachmentOQEsOriginal) {
 
-        attachmentOQEsOriginal.map((a, index) => {
+      attachmentOQEsOriginal.map((a, index) => {
 
-          // attachmentId,
-          // xref,
-          // sequence,
-          // processType,
-          // routingType,
-          // userInfo,
-          // attachment,
-          // attachmentTitle,
-          // attachmentComment,
-          // attachmentFilename,
-          // attachmentType,
-          // status,
-          // modifiedBadge,
-          // modifiedComment,
-          // securityType,
-          const attachmentOQE = new AttachmentOQE(a.attachmentId, xref, sequence, processType, routingType, userInfo, null, a.displayName, "AUE", a.name, null, "CORRECTIVE",userInfo.badge, "AUE Updated", null);
+        const attachmentOQE = new AttachmentOQE(a.id.attachmentId, xref, sequence, processType, routingType, userInfo, null, a.displayName, "AUE", a.name, null, "CORRECTIVE", userInfo.badge, "AUE Updated", null);
 
-          originalAttachments.push(attachmentOQE.getServiceSideFormattedPayload())
-        })
-
-        setAttachmentOQEs(...attachmentOQEs, originalAttachments)
-      }
-    }, []);
+        originalAttachments.push(attachmentOQE.getServiceSideFormattedPayload())
+      })
+      setAttachmentOQEs(...attachmentOQEs, originalAttachments)
+    }
+  }, []);
 
   const handleOpenAddAttachment = () => {
     setOpenAddAttachment(true)
@@ -158,15 +143,15 @@ const AttachmentsSignDrawer = ({
   }
 
   const removeAttachmentReference = (attachmentOQEs, attachment) => {
-
+    
     for (var i = 0; i < attachmentOQEs.length; i++) {
       if (attachmentOQEs[i].attachmentTitle === attachment.attachmentTitle) {
 
         //Identify a Corrective Sign Attachment vs normal new attachment.  Dereference if AUE
-        if(attachment.status === "CORRECTIVE"){
+        if (attachment.status === "CORRECTIVE") {
           attachment.status = "KICKED";
         }
-        else if(attachment.status !== "KICKED"){
+        else if (attachment.status !== "KICKED") {
           attachmentOQEs.splice(i, 1);
           i--;
         }
@@ -190,7 +175,7 @@ const AttachmentsSignDrawer = ({
     <>
       <Grid container direction="row">
         <AttachmentIcon style={{ marginRight: "10px" }} />
-        <Typography variant="h6"> {title}</Typography>
+        <Typography variant="h6"> {pendingSign[0] ? titleCorrective : title}</Typography>
 
         <Grid container direction="column">
           <AttachmentsSignDrawerDisplay xref={xref} sequence={sequence} processType={processType} routingType={routingType} userInfo={userInfo} handleSubmit={handleSubmit} attachmentOQEs={attachmentOQEs} setAttachmentOQEs={setAttachmentOQEs} removeAttachmentReference={removeAttachmentReference} />

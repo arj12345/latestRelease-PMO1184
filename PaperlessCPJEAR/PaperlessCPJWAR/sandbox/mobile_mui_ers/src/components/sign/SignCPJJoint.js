@@ -244,6 +244,7 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
         signValidationFound = true
         let oqeDependencyFound = false
         let oqeMatchFound = false
+      if(oqeDependencies){
         //check for oqe dependencies
         if(oqeDependencies.length>0){
           let j
@@ -267,6 +268,7 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
             }
           }
         }
+      }
 
         //if none exist, run the qual check
         if(oqeDependencyFound === false){
@@ -551,7 +553,6 @@ export default class SignCPJJoint {
       correctiveSign: this.correctiveSign,
       lastModified: lastModified
     };
-
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
 

@@ -124,11 +124,16 @@ export default class CPJFinalSignoff {
       throw new Error(ersFinalSignoff.data.description);
     }
 
-    //Only execute step 3 of setting nextJob to COMPLM if this is a sign on FINAL NDT routing.  
+    //Only execute step 3 of setting nextJob to COMPLM if this is a sign on FINAL NDT routing for P2 OR a sign on Records Review for P1
     // Partial signs being called from Cut Chit will not require this step to be executed.
     if (this.signType === "Sign") {
+      let nextJob = "COMPLM"
 
-      const urlAndPayload = getURLAndPayload(this.processType, this.xref,this.sequence,"SOLD", "COMPLM")
+      if(this.currentRouting === "FILE RT FILM PACKS" && this.processType === "P1"){
+        nextJob = "RTFile"
+      }
+
+      const urlAndPayload = getURLAndPayload(this.processType, this.xref,this.sequence,"SOLD", nextJob)
       const url = urlAndPayload.url
       const finalNextJobPayload = urlAndPayload.payload
 

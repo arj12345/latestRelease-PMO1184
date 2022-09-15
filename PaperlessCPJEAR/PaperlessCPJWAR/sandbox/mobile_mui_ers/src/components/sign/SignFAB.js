@@ -224,11 +224,12 @@ export default function SignFAB({
 
   }
 
+  // if we are on FILE RT FILM PACKS, the status will be sold but we still want the user to be able to sign
   if (
     currentRouting === INITIAL_CPJ_ROUTING ||
     currentRouting === FINAL_CPJ_ROUTING ||
-    cpjStatusTrimmed === "SOLD" ||
-    ersStatusTrimmed === "SOLD" ||
+    (cpjStatusTrimmed === "SOLD" && currentRouting !== "FILE RT FILM PACKS") ||
+    (ersStatusTrimmed === "SOLD"  && currentRouting !== "FILE RT FILM PACKS") ||
     cpjStatusTrimmed === INITIAL_CPJ_ROUTING ||
     nextJobTrimmed === JFP1 ||
     nextJobTrimmed === JFP2 ||

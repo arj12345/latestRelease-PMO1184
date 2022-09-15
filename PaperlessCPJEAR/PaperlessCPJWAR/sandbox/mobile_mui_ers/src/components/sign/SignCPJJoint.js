@@ -301,6 +301,18 @@ function checkForErrorsAndExecute(signCPJ){
   }
 }
 
+function checkForRTCondition(signatures){
+  let rtFound = false
+  let i
+  for(i of signatures){
+    // if there is a good (not kicked) Sign or Prev for RTVIEWER, then we know RT has been performed
+    if(i.signature.routingType === "RT VIEWER" && (i.signature.signType === "S" || i.signature.signType === "P") && i.signature.kicked === null){
+      rtFound = true
+    }
+  }
+  return rtFound
+}
+
 
 
 export default class SignCPJJoint {
@@ -397,6 +409,15 @@ export default class SignCPJJoint {
   }
 
   executeSign() {
+
+    if(this.routingType === "RECORDS REVIEW" && this.processType === "P1"){
+      if(checkForRTCondition(this.cpjSignatures)){
+        this.condition = "RT_YES"
+      }
+      else{
+        this.condition = "RT_NO"
+      }
+    }
 
     //if tech sheet required
     let techSheetValue = undefined
@@ -570,7 +591,9 @@ export default class SignCPJJoint {
 
               currentRouting = response;
 
-              if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
+              // if we are signing off from FILE RT FILM PACKS -> COMPLETE, we do not want to write to ers
+              // if we signed off RECORDS REVIEW and transitioned to FILE RT FILM PACKS, then we do want to write to ers
+              if ((currentRouting === "COMPLETE" && this.routingType !== "FILE RT FILM PACKS") || (currentRouting === "FILE RT FILM PACKS" && this.processType === "P1")) { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
                 const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting, this.processType);
 
                 finalERSSignOff.sign().then((response) => {
@@ -584,6 +607,7 @@ export default class SignCPJJoint {
                   this.setOpenSignProgressIndicator(false)
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
+                  console.log(error)
                   notify(error.toString(), ERROR);
                 })
               }
@@ -592,14 +616,14 @@ export default class SignCPJJoint {
                 let cpjStatus
                 let nextJob
 
-                if (currentRouting === "COMPLETE") {
+                if (currentRouting === "COMPLETE" && this.routingType === "FILE RT FILM PACKS") {
                   cpjStatus = "SOLD";
+                  nextJob = "COMPLM";
                 }
                 else {
                   cpjStatus = convertRouting2ERS(currentRouting);
+                  nextJob = convertRoutingNameToDesktop(currentRouting, this.processType)
                 }
-
-                nextJob = convertRoutingNameToDesktop(currentRouting, this.processType)
 
                 if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
                   //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE

@@ -35,6 +35,7 @@ import SignBooleanSingleEntryHideShow from "../SignBooleanSingleEntryHideShow";
 import SignCPJJoint from "../SignCPJJoint";
 import SignDropDownInput from "../SignDropDownInput";
 import SignFillers from "../SignFillers";
+import {welderQualValidationRequired} from "../../validation/WeldProcedureChecks";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -1389,7 +1390,7 @@ export default function SignatureContentP1({
           joint.executeSign();
         }
       }
-      else if (currentRouting === "TACK" || currentRouting === "WELD ROOT") { //if its TACK or WELD ROOT we need to do weld qual check
+      else if (welderQualValidationRequired(requiredValidations)) { //if its TACK or WELD ROOT we need to do weld qual check
         console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
         if (cpjSignFillerData.length > 0 && (cpjSignFillerData[0].fillerMic && cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)) {
@@ -1421,6 +1422,9 @@ export default function SignatureContentP1({
         else {
           verifyWeldQuals(userInfo, oqeCollections, joint);
         }
+      }
+      else{
+        joint.executeSign();
       }
     }
     else if (currentRouting === "ROOT NDT" || currentRouting === "REFIT" || currentRouting === "ROOT UNSAT CORRECTED") {

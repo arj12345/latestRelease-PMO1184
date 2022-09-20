@@ -21,7 +21,7 @@ import axios from "axios";
 import React from "react";
 import {
   CREDS_ERS, CREDS_LOCAL, DO_NOT_CLEAR, EBDT_BASE, KICK_TO_GRADE_A, KICK_TO_WELD_ROOT, MOBILE_ERS_BASE, P2_BUDDYCHECK, P2_FINAL_NDT, P2_FIT, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE, P2_GRADE_A, P2_ROOT_NDT,
-  P2_TACK, P2_WELDINT_OR_FINAL, NORMAL_OQE
+  P2_TACK, P2_WELDINT_OR_FINAL, NORMAL_OQE, BUDDY_CHECK_REQUIRED,
 } from "../../../Constants";
 import notify, { ERROR } from "../../alerts/notifier";
 import SignProgressIndicator from "../../alerts/SignProgressIndicator";
@@ -36,6 +36,7 @@ import SignCPJJoint from "../SignCPJJoint";
 import SignDropDownInput from "../SignDropDownInput";
 import SignFillers from "../SignFillers";
 import {welderQualValidationRequired} from "../../validation/WeldProcedureChecks";
+import {notBuddyCheckSpecialCase} from "../specialConditions/BuddyCheck";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -452,7 +453,7 @@ export default function SignatureContentP1({
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(oqe.oqe)) &&
+                notBuddyCheckSpecialCase(oqe, leadTrade) && !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(oqe.oqe)) &&
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
                     isJointButtWeld) ? (
                     <Grid key={index} item xs={12}>
@@ -931,8 +932,8 @@ export default function SignatureContentP1({
       const name = oqe.oqe;
 
       if (
-        !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(name)) &&
-        ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
+        notBuddyCheckSpecialCase(oqe, leadTrade) && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(name)) &&
+        ((!isJointButtWeld && !hideOQEsList.includes(name))  || isJointButtWeld)
       ) {
         let value = "";
         let fillersCollection = [];
@@ -966,7 +967,7 @@ export default function SignatureContentP1({
           value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && notBuddyCheckSpecialCase(oqe, leadTrade) && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || (value && value.trim().length === 0)) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")

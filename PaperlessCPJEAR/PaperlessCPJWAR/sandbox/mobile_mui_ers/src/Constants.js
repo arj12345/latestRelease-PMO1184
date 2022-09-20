@@ -189,6 +189,18 @@ export const JFP1 = "JFP1"
 export const JFP2 = "JFP2"
 export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
 
+// P1 routings as defined in the CPJ Routings Table. REFIT only occurs on sequence > 1
+export const P1_REFIT = "REFIT";
+export const P1_FIT = "FIT";
+export const P1_GRADE_A = "GRADE A";
+export const P1_PRETACK = "PRE-TACK INSP";
+export const P1_TACK = "TACK";
+export const P1_POSTTACK = "POST TACK INSP";
+export const P1_BUDDYCHECK = "BUDDY CHECK";
+export const P1_WELDROOT = "WELD ROOT";
+export const P1_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X VT
+export const P1_WELDINT_OR_FINAL = "WELD INT OR FINAL";
+
 //P2 Joints currently contains one routing where SSP Work Activity PQS validation is needed.  FINAL NDT
 //13 P2 routings as defined in the CPJ Routings Table.  4 are optional, REFIT only occurs on sequence > 1
 export const P2_REFIT = "REFIT";
@@ -217,6 +229,10 @@ export const P2_FIT_SHIP_SHOP = "SHIP_SHOP";
 export const P2_FIT_SHIP_WELD_OQE = "SHIP JOINT";
 export const P2_FIT_SHOP_WELD_OQE = "SHOP JOINT";
 export const P2_FIT_FRAME_COMP_LVL_CLOCK_OQE = "FRAME_COMP_LVL_CLOCK";
+
+//P1 and P2 Special Condtion for transition from POST TACK to BUDDY CHECK ROUTINGS. 
+//CGOLDM-2003 = auto transition to BUDDY CHECK if Lead Trade is 904 else ask user oqe question to determine special condition transition
+export const BUDDY_CHECK_REQUIRED = "BUDDY_CHECK_REQUIRED";
 
 //P2 Kafka Event Codes from KAFKA_CODES DB table
 export const P2_REFIT_EVENT_CODE = "P2_REFIT_NOT_QUAL";

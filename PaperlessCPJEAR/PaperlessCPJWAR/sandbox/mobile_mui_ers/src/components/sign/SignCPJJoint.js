@@ -4,6 +4,7 @@ import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 import Kafka from "../kafka/Kafka";
+import {checkForBuddyCheckTransition} from "./specialConditions/BuddyCheck";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -418,6 +419,9 @@ export default class SignCPJJoint {
         this.condition = "RT_NO"
       }
     }
+
+    //CGOLDM-2003  If leadTrade 904 for certain scenario we auto transition and open up Buddy Check Routing. 
+    this.condition = checkForBuddyCheckTransition(this.processType, this.routingType, this.condition, this.leadTrade)
 
     //if tech sheet required
     let techSheetValue = undefined

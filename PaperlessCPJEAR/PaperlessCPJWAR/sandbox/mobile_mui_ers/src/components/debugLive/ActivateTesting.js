@@ -502,6 +502,21 @@ const ActivateTesting = () => {
         });
   }
 
+  const testCriticalDataChangeService = () => {
+    const axios = require("axios");
+
+    const url = "/Mobile_ERS/rest/criticalDataChange/9ZU8Y";
+
+    return axios
+      .get(url, CREDS_LOCAL)
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
   return (
     <>
       {/* <CustomButtonDebugLive text="" onClick={handleClickOpen} /> */}
@@ -635,6 +650,10 @@ const ActivateTesting = () => {
                 <CustomButtonDebugLive
                   text="Cornerstone Training"
                   onClick={() => testCornerstoneTrainingService()}
+                />
+                <CustomButtonDebugLive
+                  text="Critical Data Change Partial"
+                  onClick={() => testCriticalDataChangeService()}
                 />
                 <Grid item xs={2}>
 

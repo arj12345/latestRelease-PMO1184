@@ -23,6 +23,7 @@ import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckForPermissionsTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
+import com.gdeb.pplscpj.backend.transaction.CriticalDataChangeTransaction;
 import com.gdeb.pplscpj.backend.transaction.DeactivateAttachmentTransaction;
 import com.gdeb.pplscpj.backend.transaction.DeleteAttachmentTransaction;
 import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
@@ -551,6 +552,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	public Response getRequiredValidations(String processType, String routingType) {
 
 		GetRequiredValidationsTransaction transaction = new GetRequiredValidationsTransaction(em,sc, processType, routingType);
+
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response criticalDataChange(String xref) {
+
+		CriticalDataChangeTransaction transaction = new CriticalDataChangeTransaction(em,sc, xref);
 
 		return executeTransaction(transaction);
 	}

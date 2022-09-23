@@ -121,4 +121,6 @@ public interface PPLSCPJLocal {
 	Response getCornerstoneExpired(String badge);
 	
 	Response getRequiredValidations(String processType, String routingType);
+	
+	Response criticalDataChange(String xref);
 }

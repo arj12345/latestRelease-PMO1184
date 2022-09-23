@@ -77,6 +77,7 @@ public class RootService {
 	public static final String DEACTIVATE_ATTACHMENT = "/deactivateAttachment";
 	public static final String GET_CORNERSTONE_EXPIRED = "/getCornerstoneExpired/{badge}";
 	public static final String GET_REQUIRED_VALIDATIONS = "/getRequiredValidations/{processType}/{routingType}";
+	public static final String CRITICAL_DATA_CHANGE = "/criticalDataChange/{xref}";
 
 
 
@@ -517,6 +518,14 @@ public class RootService {
 	public Response getRequiredValidations(@PathParam("processType") String processType, @PathParam("routingType") String routingType){
 		
 		return resource.getRequiredValidations(processType, routingType);
+	}
+	
+	@GET
+	@Path(CRITICAL_DATA_CHANGE)
+	@Produces("application/json")
+	public Response criticalDataChange(@PathParam("xref") String xref){
+		
+		return resource.criticalDataChange(xref);
 	}
 }
 

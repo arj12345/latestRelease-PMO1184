@@ -1,27 +1,94 @@
 
+//CGOLDM-2017 - configurable weld procedure checks.  Turn on/off be setting below values in validation fields rules of Authorization table.
 //This should map to Mobile ERS Authorization table within the Validion Checks Field.
+//Make sure that the below constants values match with the routing validation rules and CPJ signs will run through respective checks.
+
+
 //e.g. 
 //{
-//    "validations": ["CORNERSTONE", "MIC_CHECK", "WELDQUAL"]
+//    "validations": ["CORNERSTONE",  "WELDER_QUALIFIED"]
 //   }
 
-export const WELDER_QUALIFIED = 'WELDQUAL';
+export const WELDER_QUALIFIED = 'WELDER_QUALIFIED';   //TACK and WELD ROOT
+export const REFIT_SELECTED_TECH_SHEET_QUALIFIED = 'REFIT_TECH_SHEET_QUALIFIED';  //REFIT
+export const SELECTED_TECH_SHEET_QUALIFIED = 'SELECTED_TECH_SHEET_QUALIFIED';  //ROOT NDT
+export const ROOT_CORRECTED_SELECTED_TECH_SHEET_QUALIFIED = 'ROOT_CORRECTED_TECH_SHEET_QUALIFIED';  //ROOT UNSAT CORRECTED and ROOT KICK CORRECTED
 
 export const welderQualValidationRequired = (requiredValidations) => {
 
-    let welderQualificationRequired = false;
-  
-      requiredValidations&&requiredValidations.map(rv => {
+  let welderQualificationRequired = false;
 
-        const validationsList = JSON.parse(rv.validationChecks).validations
+  requiredValidations && requiredValidations.map(rv => {
 
-        validationsList&&validationsList.map(vdl => {
-            console.log(vdl)
-            if(vdl === WELDER_QUALIFIED){
-                welderQualificationRequired = true
-            }
-        })
-      })
+    const validationsList = JSON.parse(rv.validationChecks).validations
 
-    return welderQualificationRequired;
-  };
+    validationsList && validationsList.map(vdl => {
+      console.log(vdl)
+      if (vdl === WELDER_QUALIFIED) {
+        welderQualificationRequired = true
+      }
+    })
+  })
+
+  return welderQualificationRequired;
+};
+
+//Check currently needed on routings REFIT
+export const selectedTechSheetQualifiedRefit = (requiredValidations) => {
+
+  let welderQualificationRequired = false;
+
+  requiredValidations && requiredValidations.map(rv => {
+
+    const validationsList = JSON.parse(rv.validationChecks).validations
+
+    validationsList && validationsList.map(vdl => {
+      console.log(vdl)
+      if (vdl === REFIT_SELECTED_TECH_SHEET_QUALIFIED) {
+        welderQualificationRequired = true
+      }
+    })
+  })
+
+  return welderQualificationRequired;
+};
+
+
+//Check currently needed on ROOT NDT routings
+export const weldQualsForAllSelectedTechniqueSheets = (requiredValidations) => {
+  let welderQualificationRequired = false;
+
+  requiredValidations && requiredValidations.map(rv => {
+
+    const validationsList = JSON.parse(rv.validationChecks).validations
+
+    validationsList && validationsList.map(vdl => {
+      console.log(vdl)
+      if (vdl === SELECTED_TECH_SHEET_QUALIFIED) {
+        welderQualificationRequired = true
+      }
+    })
+  })
+
+  return welderQualificationRequired;
+};
+
+//Check currently needed on routings ROOT UNSAT CORRECTED and ROOT KICK CORRECTED 
+export const selectedTechSheetQualifiedRootCorrected = (requiredValidations) => {
+
+  let welderQualificationRequired = false;
+
+  requiredValidations && requiredValidations.map(rv => {
+
+    const validationsList = JSON.parse(rv.validationChecks).validations
+
+    validationsList && validationsList.map(vdl => {
+      console.log(vdl)
+      if (vdl === ROOT_CORRECTED_SELECTED_TECH_SHEET_QUALIFIED) {
+        welderQualificationRequired = true
+      }
+    })
+  })
+  return welderQualificationRequired;
+};
+

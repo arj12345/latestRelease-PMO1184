@@ -19,8 +19,10 @@ import ChevronRightIcon from "@material-ui/icons/ChevronRight";
 import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
-import { CREDS_ERS, CREDS_LOCAL, DO_NOT_CLEAR, EBDT_BASE, KICK_TO_GRADE_A, KICK_TO_WELD_ROOT, MOBILE_ERS_BASE, P2_BUDDYCHECK, P2_FINAL_NDT, P2_FIT, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE, P2_GRADE_A,
-   P2_ROOT_NDT, P2_TACK, P2_WELDINT_OR_FINAL, NORMAL_OQE} from "../../Constants";
+import {
+  CREDS_ERS, CREDS_LOCAL, DO_NOT_CLEAR, EBDT_BASE, KICK_TO_GRADE_A, KICK_TO_WELD_ROOT, MOBILE_ERS_BASE, P2_BUDDYCHECK, P2_FINAL_NDT, P2_FIT, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE, P2_GRADE_A,
+  P2_ROOT_NDT, P2_TACK, P2_WELDINT_OR_FINAL, NORMAL_OQE
+} from "../../Constants";
 import notify, { ERROR } from "../alerts/notifier";
 import SignProgressIndicator from "../alerts/SignProgressIndicator";
 import WarningOverride from "../alerts/WarningOverride";
@@ -33,8 +35,13 @@ import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
 import SignCPJJoint from "./SignCPJJoint";
 import SignDropDownInput from "./SignDropDownInput";
 import SignFillers from "./SignFillers";
-import {welderQualValidationRequired} from "../validation/WeldProcedureChecks";
-import {notBuddyCheckSpecialCase} from "./specialConditions/BuddyCheck";
+import {
+  welderQualValidationRequired,
+  weldQualsForAllSelectedTechniqueSheets,
+  selectedTechSheetQualifiedRootCorrected,
+  selectedTechSheetQualifiedRefit,
+} from "../validation/WeldProcedureChecks";
+import { notBuddyCheckSpecialCase } from "./specialConditions/BuddyCheck";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -182,10 +189,10 @@ export default function SignatureContentCPJ({
   const [openOverride, setOpenOverride] = React.useState(false)
   const [openSignProgressIndicator, setOpenSignProgressIndicator] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
-  const [disableButton, setDisableButton] = React.useState((isTrainingOutOfDate && signatureType==="SAT") ? true : false)
+  const [disableButton, setDisableButton] = React.useState((isTrainingOutOfDate && signatureType === "SAT") ? true : false)
   const [joint, setJoint] = React.useState()
   const [attachmentOQEs, setAttachmentOQEs] = React.useState([])
-  
+
 
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
@@ -205,28 +212,28 @@ export default function SignatureContentCPJ({
   const getAllPendingPrevs = () => {
 
     const allPendingPrevsJSONFormatted = [];
-    
-    if(pendingSign.length > 0){
+
+    if (pendingSign.length > 0) {
 
       const pendingSignChangeNumber = pendingSign ? pendingSign[0].signature.changeNumber : null;
-      
+
       console.log("Pending Sign Change Number: " + pendingSignChangeNumber)
-      
+
       //Filter out based on the current routing and if it is a Pending.
       const allPendingPrevs = cpjSignatures.filter(
         signature => (((signature.signature.signType === "P" || signature.signature.signType === "K") && signature.signature.pending === "P") || ((signature.signature.signType === "S" || signature.signature.signType === "P") && signature.signature.kicked !== "K")) && signature.signature.changeNumber > pendingSignChangeNumber
-        );
-        
-    allPendingPrevs
-    ? allPendingPrevs.map(auRecord => {
-      allPendingPrevsJSONFormatted.push({
-          id: auRecord.signature.id,
-          signType: auRecord.signature.signType,
-          routingType: auRecord.signature.routingType,
-          condition: "NONE"
-        });
-      })
-      : null;
+      );
+
+      allPendingPrevs
+        ? allPendingPrevs.map(auRecord => {
+          allPendingPrevsJSONFormatted.push({
+            id: auRecord.signature.id,
+            signType: auRecord.signature.signType,
+            routingType: auRecord.signature.routingType,
+            condition: "NONE"
+          });
+        })
+        : null;
 
       // console.log("ALL PENDING PREVS " + allPendingPrevs);
     }
@@ -265,10 +272,10 @@ export default function SignatureContentCPJ({
 
     setSignatureType(value);
 
-    if(isTrainingOutOfDate && value ==="SAT"){
+    if (isTrainingOutOfDate && value === "SAT") {
       setDisableButton(true)
     }
-    else{
+    else {
       setDisableButton(false)
     }
   };
@@ -324,7 +331,7 @@ export default function SignatureContentCPJ({
     axios
       .get(wsURL, CREDS_LOCAL)
       .then(response => {
-        response.data.data&&console.table(response.data.data);
+        response.data.data && console.table(response.data.data);
 
         setCPJRequiredOQEs(response.data.data);
       })
@@ -420,7 +427,7 @@ export default function SignatureContentCPJ({
     // }
   };
 
-  const showOutOfDateMessage = () =>{
+  const showOutOfDateMessage = () => {
 
 
     return (
@@ -428,7 +435,7 @@ export default function SignatureContentCPJ({
         <Typography variant="h6" className={classes.correctiveSignHeader}>
           You cannot sign off on this routing with out of date training
         </Typography>
-        <CustomButton noMargin={true} text="Open Cornerstone Report" onClick={() => setOpenValidationReport(true)}/>
+        <CustomButton noMargin={true} text="Open Cornerstone Report" onClick={() => setOpenValidationReport(true)} />
       </>
     );
   }
@@ -436,8 +443,8 @@ export default function SignatureContentCPJ({
   //Show Routing title in Sign Drawer.  switch between regular and AUE corrective sign styles.
   const getSignDrawerTitle = () => {
 
-    const title = pendingSign.length > 0 ? `${currentRouting} - Corrective Sign Editorial` :  currentRouting;
-    const style = pendingSign.length > 0 ? classes.correctiveSignHeader :  classes.signHeader;
+    const title = pendingSign.length > 0 ? `${currentRouting} - Corrective Sign Editorial` : currentRouting;
+    const style = pendingSign.length > 0 ? classes.correctiveSignHeader : classes.signHeader;
 
     return (
       <>
@@ -492,15 +499,15 @@ export default function SignatureContentCPJ({
   //AUE Corrective Sign
   const getOQEPendingPreviousValues = find_OQE_ID => {
     const previousOQEs = pendingSign ? pendingSign[0].oqesCollection : null;
-    
+
     const matchingOQE = previousOQEs
-    ? previousOQEs.filter(oqe => oqe.name === find_OQE_ID)
-    : null;
-    
+      ? previousOQEs.filter(oqe => oqe.name === find_OQE_ID)
+      : null;
+
     const matchingOQEValue = matchingOQE[0] ? matchingOQE[0].value : null;
-    
+
     console.log("FIND OQE ID: " + find_OQE_ID + " Value=" + matchingOQEValue);
-    
+
     return matchingOQEValue;
   };
 
@@ -514,7 +521,7 @@ export default function SignatureContentCPJ({
       label = "Comment"
     }
 
-    if (!oqesRequiringComment.length>0) {
+    if (!oqesRequiringComment.length > 0) {
       return (
         <TextField
           InputLabelProps={{
@@ -719,56 +726,56 @@ export default function SignatureContentCPJ({
     if (oqeRecord.displayType === "ATTACHMENT") {
       displayOQE = (
         <AttachmentsSignDrawer
-        componentTitle={oqeRecord.oqeDisplayname}
-        xref={xref}
-        sequence={xrefSequence}
-        processType={processType}
-        routingType={currentRouting}
-        Info={Info}
-        InfoExtra={infoCPJDetails}
-        bayDesignReqs={null}
-        stopLightStatus={null}
-        userInfo={userInfo}
-        handleSubmit={handleSubmit}
-        setAttachmentOQEs={setAttachmentOQEs}
-        attachmentOQEs={attachmentOQEs}
-        pendingSign={pendingSign}
-      />
+          componentTitle={oqeRecord.oqeDisplayname}
+          xref={xref}
+          sequence={xrefSequence}
+          processType={processType}
+          routingType={currentRouting}
+          Info={Info}
+          InfoExtra={infoCPJDetails}
+          bayDesignReqs={null}
+          stopLightStatus={null}
+          userInfo={userInfo}
+          handleSubmit={handleSubmit}
+          setAttachmentOQEs={setAttachmentOQEs}
+          attachmentOQEs={attachmentOQEs}
+          pendingSign={pendingSign}
+        />
       )
     }
     else if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
         <div>
-        {label.length > 33 ? (
-        requiredTextFieldRed === true ? (
-          <Typography
-            color="error"
-          >
-            {label}
-          </Typography>
-        ) :
-          <Typography>
-            {label}
-          </Typography>
-        )
-        :
-        null
-        }
-        <TextField
-          key={index}
-          type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
-          //multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
-          //rows={label.length > 42 && 2} // removed the multi line logic, if oqe is longer than 33 the label gets displayed above the text field
-          error={requiredTextFieldRed}
-          inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
-          margin="dense"
-          id={oqeRecord.oqe}
-          label={label.length > 33 ? "" : label}
-          defaultValue={previousOQEValue ? previousOQEValue : (defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : ""))}
-          // defaultValue={defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
-          fullWidth
-          variant="outlined"
-        />
+          {label.length > 33 ? (
+            requiredTextFieldRed === true ? (
+              <Typography
+                color="error"
+              >
+                {label}
+              </Typography>
+            ) :
+              <Typography>
+                {label}
+              </Typography>
+          )
+            :
+            null
+          }
+          <TextField
+            key={index}
+            type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
+            //multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
+            //rows={label.length > 42 && 2} // removed the multi line logic, if oqe is longer than 33 the label gets displayed above the text field
+            error={requiredTextFieldRed}
+            inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
+            margin="dense"
+            id={oqeRecord.oqe}
+            label={label.length > 33 ? "" : label}
+            defaultValue={previousOQEValue ? previousOQEValue : (defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : ""))}
+            // defaultValue={defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
+            fullWidth
+            variant="outlined"
+          />
         </div>
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {
@@ -799,7 +806,7 @@ export default function SignatureContentCPJ({
           previousOQEValue={previousOQEValue}
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-         // selectionRequiresComment={setNDTProcedureOther}
+          // selectionRequiresComment={setNDTProcedureOther}
           infoCPJDetails={infoCPJDetails}
           oqesRequiringComment={oqesRequiringComment}
           setOqesRequiringComment={setOqesRequiringComment}
@@ -896,7 +903,7 @@ export default function SignatureContentCPJ({
 
   const executeWeldSign = () => {
     const welderCount = getWelderCount();
-    
+
     //welderCount cant be zero
     const number = Number(welderCount)
     if (number === 0) {
@@ -1175,16 +1182,16 @@ export default function SignatureContentCPJ({
           value: "YES",
           oqeType: NORMAL_OQE
         };
-  
+
         oqeCollections.push(finalLayerOqeRecord);
 
         specialCondition = finalLayer;
       }
     }
     if (currentRouting === P2_FINAL_NDT) {
-      if (oqesRequiringComment.length >0 && comment.trim() === "") {
+      if (oqesRequiringComment.length > 0 && comment.trim() === "") {
         // for now this error message is specific to NDT Procedure OTHER, since it is the only case for P2 where we have this
-        errorMessages.current.push("A comment is required for NDT Procedure OTHER") 
+        errorMessages.current.push("A comment is required for NDT Procedure OTHER")
         setSuperuserStop(true)
       }
     }
@@ -1284,7 +1291,7 @@ export default function SignatureContentCPJ({
     }
 
     if (currentRouting === P2_BUDDYCHECK) {
-      
+
       const currentBadge = userInfo.badge
       for (let i = 0; i < cpjSignatures.length; i++) {
         if (cpjSignatures[i].signature.routingType === P2_FIT) {
@@ -1444,53 +1451,54 @@ export default function SignatureContentCPJ({
           verifyWeldQuals(userInfo, oqeCollections, joint);
         }
       }
-      else{
+      else {
         joint.executeSign();
       }
     }
-    else if (currentRouting === "ROOT NDT" || currentRouting === "REFIT" || currentRouting === "ROOT UNSAT CORRECTED") {
-      if (currentRouting === "ROOT NDT") {
-        verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
-      }
-      else if (currentRouting === "ROOT UNSAT CORRECTED") {
-        let moreWeldingRequired = "";
-        let excavation = "";
+    // else if (currentRouting === "ROOT NDT" || currentRouting === "REFIT" || currentRouting === "ROOT UNSAT CORRECTED") {
+    else if (weldQualsForAllSelectedTechniqueSheets(requiredValidations)) {
+      verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+    }
+    else if (selectedTechSheetQualifiedRootCorrected(requiredValidations)) {
 
-        let oqe
+      let moreWeldingRequired = "";
+      let excavation = "";
 
-        for (oqe of oqeCollections) {
-          if (oqe.name === "WELDING_REQUIRED") {
-            moreWeldingRequired = oqe.value;
-          }
-          else if (oqe.name === "5XVT_EXCAVATION") {
-            excavation = oqe.value;
-          }
-        }
+      let oqe
 
-        if (moreWeldingRequired === "YES") {
-          if (excavation === "YES") {
-            verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
-          }
-          else if (excavation === "NO") {
-            errorMessages.current.push("If more welding is required, 5XVT Excavation must be performed")
-            joint.executeSign();
-          }
+      for (oqe of oqeCollections) {
+        if (oqe.name === "WELDING_REQUIRED") {
+          moreWeldingRequired = oqe.value;
         }
-        else if (moreWeldingRequired === "NO" && excavation === "YES") {
-          errorMessages.current.push("5XVT Excavation can only be selected as 'Yes' if more welding is required")
-          joint.executeSign();
-        }
-        else {//both oqes are set to "NO" in this case
-          joint.executeSign();
+        else if (oqe.name === "5XVT_EXCAVATION") {
+          excavation = oqe.value;
         }
       }
-      else if (currentRouting === "REFIT") {
-        if (refitWeldQualValidationsNeeded === true) {
+
+      if (moreWeldingRequired === "YES") {
+        if (excavation === "YES") {
           verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
         }
-        else {
+        else if (excavation === "NO") {
+          errorMessages.current.push("If more welding is required, 5XVT Excavation must be performed")
           joint.executeSign();
         }
+      }
+      else if (moreWeldingRequired === "NO" && excavation === "YES") {
+        errorMessages.current.push("5XVT Excavation can only be selected as 'Yes' if more welding is required")
+        joint.executeSign();
+      }
+      else {//both oqes are set to "NO" in this case
+        joint.executeSign();
+      }
+    }
+    else if (selectedTechSheetQualifiedRefit(requiredValidations)) {
+
+      if (refitWeldQualValidationsNeeded === true) {
+        verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+      }
+      else {
+        joint.executeSign();
       }
     }
     else {
@@ -1557,7 +1565,7 @@ export default function SignatureContentCPJ({
   };
 
   const checkForError = (response, micNumber, micNumberMaterialMap) => {
-    
+
     //console.log(response.data.status.status);
     if (response.data.status.status === "Success") {
       // Get the material for the mic number
@@ -1568,7 +1576,7 @@ export default function SignatureContentCPJ({
       const specification = response.data.materialnamedata.specification;
       //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
       const remarks = response.data.materialnamedata.remarks;
-      
+
       if (
         materialType &&
         (specification.includes(materialType.trim()) ||
@@ -1657,7 +1665,7 @@ export default function SignatureContentCPJ({
       welderQualWebService(bodyPayLoadWelder, joint)
 
       /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
-
+  
       Promise.all(isQualifiedArray).then(
         isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
           () => joint.executeSign()
@@ -1759,7 +1767,7 @@ export default function SignatureContentCPJ({
   ) => {
     const axios = require("axios");
 
-    
+
 
     const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
 
@@ -1774,7 +1782,7 @@ export default function SignatureContentCPJ({
           const specification = res.data.materialnamedata.specification;
           //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
           const remarks = res.data.materialnamedata.remarks;
-          
+
           if (
             materialType &&
             currentRouting === P2_WELDINT_OR_FINAL &&
@@ -1782,484 +1790,483 @@ export default function SignatureContentCPJ({
               materialDesign.includes(materialType.trim()) ||
               remarks.includes(materialType.trim()))
           ) {
-              verifyWeldQuals(userInfo, oqeCollections, joint);
+            verifyWeldQuals(userInfo, oqeCollections, joint);
           }
           else if (
             materialType &&
             currentRouting === "FIT" &&
             (materialType.trim() === specification ||
-            materialType.trim() ===materialDesign ||
-            materialType.trim() ===remarks))
-          {
+              materialType.trim() === materialDesign ||
+              materialType.trim() === remarks)) {
             joint.executeSign();
           }
           else {
-    // ADD WARNING MESSAGE THAT MATERIAL DOES NOT MATCH
-    warningMessages.current.push(
-      "The material " +
-      materialType +
-      " for the MIC Number: " +
-      micNumber +
-      " does not match the material in MQS"
-    );
-    if (currentRouting === "FIT") {
-      joint.executeSign();
-    } else if (currentRouting === P2_WELDINT_OR_FINAL) {
-      verifyWeldQuals(userInfo, oqeCollections, joint);
-    }
-  }
-} else if (res.data.status.status === "Failed") {
-  // ADD WARNING MESSAGE THAT MIC NUMBER DOES NOT EXIST
-  warningMessages.current.push(
-    "The MIC Number: " + micNumber + " does not exist in MQS"
-  );
-  if (currentRouting === "FIT") {
-    joint.executeSign();
-  } else if (currentRouting === P2_WELDINT_OR_FINAL) {
-    verifyWeldQuals(userInfo, oqeCollections, joint);
-  }
-}
-      })
-      .catch (e => {
-  // NOTIFY THAT AN ERROR OCCURRED
-  notify(
-    "An error occured while attempting to verify the MIC number: " +
-    micNumber +
-    " in MQS",
-    ERROR
-  );
-  setDisableButton(false)
-  console.log(e);
-});
-  };
-
-/*const checkTechSheetWelderQual = (userInfo, weldProc) => {
-  let welderBadge;
-  let welderTechSheet;
-  let techSheetRev;
-
-  welderBadge = userInfo.badge;
-
-  welderTechSheet = weldProc.wp_tech_sht
-  techSheetRev = weldProc.wp_revision
-
-  if (welderTechSheet) {
-    welderTechSheet = welderTechSheet.trim()
-  }
-
-  if (techSheetRev) {
-    techSheetRev = techSheetRev.trim()
-  }
-
-  const bodyPayLoadWelder = {
-    weldqualinputlist: [
-      {
-        welderbadge: welderBadge,
-        weldtechniquesheet: welderTechSheet,
-        weldrevision: techSheetRev,
-        ship: hull,
-        joint: jointNumber
-      }
-    ]
-  };
-
-  const axios = require("axios");
-
-  const url = EBDT_BASE + "/rest/cpj/weldqual";
-
-  return axios
-    .post(url, bodyPayLoadWelder, CREDS_ERS)
-    .then(res => {
-      if (res.data.status.status === "Success") {
-
-        if (res.data.weldqualoutputlist[0].isqualified == true) {
-          return Promise.resolve(true)
+            // ADD WARNING MESSAGE THAT MATERIAL DOES NOT MATCH
+            warningMessages.current.push(
+              "The material " +
+              materialType +
+              " for the MIC Number: " +
+              micNumber +
+              " does not match the material in MQS"
+            );
+            if (currentRouting === "FIT") {
+              joint.executeSign();
+            } else if (currentRouting === P2_WELDINT_OR_FINAL) {
+              verifyWeldQuals(userInfo, oqeCollections, joint);
+            }
+          }
+        } else if (res.data.status.status === "Failed") {
+          // ADD WARNING MESSAGE THAT MIC NUMBER DOES NOT EXIST
+          warningMessages.current.push(
+            "The MIC Number: " + micNumber + " does not exist in MQS"
+          );
+          if (currentRouting === "FIT") {
+            joint.executeSign();
+          } else if (currentRouting === P2_WELDINT_OR_FINAL) {
+            verifyWeldQuals(userInfo, oqeCollections, joint);
+          }
         }
-        else if (res.data.weldqualoutputlist[0].isqualified == false) {
+      })
+      .catch(e => {
+        // NOTIFY THAT AN ERROR OCCURRED
+        notify(
+          "An error occured while attempting to verify the MIC number: " +
+          micNumber +
+          " in MQS",
+          ERROR
+        );
+        setDisableButton(false)
+        console.log(e);
+      });
+  };
+
+  /*const checkTechSheetWelderQual = (userInfo, weldProc) => {
+    let welderBadge;
+    let welderTechSheet;
+    let techSheetRev;
+  
+    welderBadge = userInfo.badge;
+  
+    welderTechSheet = weldProc.wp_tech_sht
+    techSheetRev = weldProc.wp_revision
+  
+    if (welderTechSheet) {
+      welderTechSheet = welderTechSheet.trim()
+    }
+  
+    if (techSheetRev) {
+      techSheetRev = techSheetRev.trim()
+    }
+  
+    const bodyPayLoadWelder = {
+      weldqualinputlist: [
+        {
+          welderbadge: welderBadge,
+          weldtechniquesheet: welderTechSheet,
+          weldrevision: techSheetRev,
+          ship: hull,
+          joint: jointNumber
+        }
+      ]
+    };
+  
+    const axios = require("axios");
+  
+    const url = EBDT_BASE + "/rest/cpj/weldqual";
+  
+    return axios
+      .post(url, bodyPayLoadWelder, CREDS_ERS)
+      .then(res => {
+        if (res.data.status.status === "Success") {
+  
+          if (res.data.weldqualoutputlist[0].isqualified == true) {
+            return Promise.resolve(true)
+          }
+          else if (res.data.weldqualoutputlist[0].isqualified == false) {
+            return Promise.resolve(false)
+          }
+        }
+        else if (res.data.status.status === "Failed") {
           return Promise.resolve(false)
         }
-      }
-      else if (res.data.status.status === "Failed") {
+      })
+      .catch(e => {
+        notify(error.toString(), ERROR);
+        console.log(e);
         return Promise.resolve(false)
-      }
-    })
-    .catch(e => {
-      notify(error.toString(), ERROR);
-      console.log(e);
-      return Promise.resolve(false)
-    });
-}*/
+      });
+  }*/
 
-const welderQualWebService = (payload, joint) => {
-  const axios = require("axios");
+  const welderQualWebService = (payload, joint) => {
+    const axios = require("axios");
 
-  const url = EBDT_BASE + "/rest/cpj/weldqual";
-  return axios
-  .post(url, payload, CREDS_ERS)
-  .then(res => {
-    if (res.data.status.status === "Success") {
+    const url = EBDT_BASE + "/rest/cpj/weldqual";
+    return axios
+      .post(url, payload, CREDS_ERS)
+      .then(res => {
+        if (res.data.status.status === "Success") {
 
-      console.log("weld qual service came back successfully")
-      let anyQualified = false
-    // 
-    for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
-      const qualified = res.data.weldqualoutputlist[i].isqualified;
-      if (qualified === true) {
-        console.log("welder was qualified")
-        joint.executeSign();
-        anyQualified = true
-        break
-      }
-    }
+          console.log("weld qual service came back successfully")
+          let anyQualified = false
+          // 
+          for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
+            const qualified = res.data.weldqualoutputlist[i].isqualified;
+            if (qualified === true) {
+              console.log("welder was qualified")
+              joint.executeSign();
+              anyQualified = true
+              break
+            }
+          }
 
-        if (anyQualified === false) {
-          errorMessages.current.push(
-            "The welder signing for this xref is not qualified for the recorded technique sheet"
-          );
-          postKafkaEvent(xref, xrefSequence, currentRouting, userInfo, infoCPJDetails,foremanCode);
+          if (anyQualified === false) {
+            errorMessages.current.push(
+              "The welder signing for this xref is not qualified for the recorded technique sheet"
+            );
+            postKafkaEvent(xref, xrefSequence, currentRouting, userInfo, infoCPJDetails, foremanCode);
+            joint.executeSign();
+          }
+        } else if (res.data.status.status === "Failed") {
+          errorMessages.current.push(res.data.status.description);
           joint.executeSign();
         }
-      } else if (res.data.status.status === "Failed") {
-        errorMessages.current.push(res.data.status.description);
-        joint.executeSign();
-      }
-    })
-    .catch(e => {
-      notify(e.toString(), ERROR);
-      console.log(e);
-    });
-};
+      })
+      .catch(e => {
+        notify(e.toString(), ERROR);
+        console.log(e);
+      });
+  };
 
-// const getKafkaCode = (currentRouting, processType) =>{
-//   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
+  // const getKafkaCode = (currentRouting, processType) =>{
+  //   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
 
-//   const payload = {
-//     action: currentRouting,
-//     signType: "VALIDATION",
-//     signDetails: "Regular",
-//     processType: processType
-//   };
-
-//   axios
-//     .post(url, JSON.stringify(payload),CREDS_LOCAL)
-//     .then(
-//       response => {
-
-//         if (response.data.success) {
-//           response.data.eventCode;
-//           this.callKafkaService(eventCode)
-
-//         }
-//       },
-//       error => {
-//         notify(error.toString(), ERROR);
-//         console.log(error);
-//       }
-//     );
-
-// }
-
-// const callKafkaService = (eventCode) =>{
-//   const axios = require("axios");
-
-//   const xref = xrefId;
-
-//   const badge = userInfo.userBadge;
-
-//   const xrefSeq = xrefSeq;
-
-//   //http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/{eventcode}/{xref}/{badge}/{xrefSeq}
-
-//   const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/" + eventCode + "/" + xref + "/" + badge + "/" + xrefSeq
-
-//   return axios
-//     .post(url, {},CREDS_LOCAL)
-//     .then(res => {
-//       showResults(res);
-//     })
-//     .catch(e => {
-//       console.log(e);
-//     });
-// }
-
-
-const executeKickSign = condition => {
-  const oqeCollections = [];
-  const cpjSignFillerData = [];
-  let specialCondition = condition ? condition : "NONE";
-  let signDetails = "Regular"
-
-  // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
-  if (currentRouting === P2_WELDINT_OR_FINAL) {
-  //   const weldLayerOqeRecord = {
-  //     id: {
-  //       name: "WELD_LAYER",
-  //       signatureId: 0
-  //     },
-  //     counter: cpjSignOQEData.length + 1,
-  //     value: currentLayer
+  //   const payload = {
+  //     action: currentRouting,
+  //     signType: "VALIDATION",
+  //     signDetails: "Regular",
+  //     processType: processType
   //   };
-  //   cpjSignOQEData.push(weldLayerOqeRecord);
+
+  //   axios
+  //     .post(url, JSON.stringify(payload),CREDS_LOCAL)
+  //     .then(
+  //       response => {
+
+  //         if (response.data.success) {
+  //           response.data.eventCode;
+  //           this.callKafkaService(eventCode)
+
+  //         }
+  //       },
+  //       error => {
+  //         notify(error.toString(), ERROR);
+  //         console.log(error);
+  //       }
+  //     );
+
+  // }
+
+  // const callKafkaService = (eventCode) =>{
+  //   const axios = require("axios");
+
+  //   const xref = xrefId;
+
+  //   const badge = userInfo.userBadge;
+
+  //   const xrefSeq = xrefSeq;
+
+  //   //http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/{eventcode}/{xref}/{badge}/{xrefSeq}
+
+  //   const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/" + eventCode + "/" + xref + "/" + badge + "/" + xrefSeq
+
+  //   return axios
+  //     .post(url, {},CREDS_LOCAL)
+  //     .then(res => {
+  //       showResults(res);
+  //     })
+  //     .catch(e => {
+  //       console.log(e);
+  //     });
   // }
 
 
-    //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
-    const weldLayerOqeRecord = {
-      id: {
-        signatureId: 0,
-        counter1: oqeCollections.length + 1,
-        xrefSeq: xrefSequence,
-        xrefId: xref,
-      },
-      collectionName: currentRouting,
-      displayName: "WELD_LAYER",
-      name: "WELD_LAYER",
-      value: currentLayer,
-      oqeType: NORMAL_OQE
-    };
+  const executeKickSign = condition => {
+    const oqeCollections = [];
+    const cpjSignFillerData = [];
+    let specialCondition = condition ? condition : "NONE";
+    let signDetails = "Regular"
 
-    oqeCollections.push(weldLayerOqeRecord);
-  }
+    // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
+    if (currentRouting === P2_WELDINT_OR_FINAL) {
+      //   const weldLayerOqeRecord = {
+      //     id: {
+      //       name: "WELD_LAYER",
+      //       signatureId: 0
+      //     },
+      //     counter: cpjSignOQEData.length + 1,
+      //     value: currentLayer
+      //   };
+      //   cpjSignOQEData.push(weldLayerOqeRecord);
+      // }
 
-  cpjRequiredOQEs.map((oqe, index) => {
-    const name = oqe.oqe;
-
-    if (name.startsWith("KICKREASON")) {
-      let value = "";
-      let fillersCollection = [];
-
-      //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
-      if (oqe.displayType === "BOOLEAN") {
-        value = document.querySelector(`input[name="${name}"]:checked`).value
-
-        console.log("***** Signing RadioButton " + name + " Value =" + value);
-
-        if (value) {
-          console.log("Radio Button (BOOLEAN) value was set to " + value);
-        } else {
-          console.log("A valid yes/no was not set properly, default No");
-          value = "NO";
-        }
-      } else {
-        value = document.getElementById(oqe.oqe)
-          ? document.getElementById(oqe.oqe).value
-          : "";
-      }
-
-      value ? value : (value = " "); //Value cannot be null when inserted into the table.
-      console.log(`Signing ${name}=${value}`);
-
-      if (oqe.oqeRequired === "Y") {
-        if (value === "" || value.trim().length === 0) {
-          //the required oqe value is empty. Create an error
-          errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
-          setSuperuserStop(true)
-        }
-      }
-
-      //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
-      // For this case we check that the user selected YES in radio option, if so then set condition.
-      if (oqe.condition !== null && oqe.condition !== "NONE") {
-        console.log(
-          `Special Condition Found for this routing. Special Condition=${oqe.condition}`
-        );
-        console.log(value);
-        if (value === "YES") {
-          specialCondition = oqe.condition;
-        }
-      }
 
       //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
-      const oqeRecord = {
+      const weldLayerOqeRecord = {
         id: {
           signatureId: 0,
-          counter1: index,
+          counter1: oqeCollections.length + 1,
           xrefSeq: xrefSequence,
           xrefId: xref,
         },
         collectionName: currentRouting,
-        displayName: oqe.oqeDisplayname,
-        name: name,
-        value: value,
+        displayName: "WELD_LAYER",
+        name: "WELD_LAYER",
+        value: currentLayer,
         oqeType: NORMAL_OQE
       };
 
-      oqeCollections.push(oqeRecord);
+      oqeCollections.push(weldLayerOqeRecord);
     }
-  });
 
-  //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
-  //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons. 
-  if (currentRouting === P2_ROOT_NDT && checkForUnderWeldedKickReasons(oqeCollections)) {
-    specialCondition = KICK_TO_WELD_ROOT;
-  }
+    cpjRequiredOQEs.map((oqe, index) => {
+      const name = oqe.oqe;
 
-  console.log(
-    `About to Kick Sign: ${oqeCollections.length}  ${oqeCollections}`
-  );
+      if (name.startsWith("KICKREASON")) {
+        let value = "";
+        let fillersCollection = [];
 
-  let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
+        //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
+        if (oqe.displayType === "BOOLEAN") {
+          value = document.querySelector(`input[name="${name}"]:checked`).value
 
-  //Check if the user left the comments field blank generate error message if true
-  emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")
+          console.log("***** Signing RadioButton " + name + " Value =" + value);
 
-  const joint = new SignCPJJoint(
-    xref,
-    xrefSequence,
-    signatureType,
-    currentRouting,
-    processType,
-    specialCondition,
-    hull,
-    jointNumber,
-    drawingRev,
-    currentLayer,
-    comment,
-    userInfo,
-    isCPJSuperUser,
-    [], //cpjSignOQEData,
-    cpjSignFillerData,
-    [], //Regular Sign, pass in empty array of admin update prevs/kicks
-    handleSubmit,
-    openCloseSignDrawer,
-    isJointButtWeld,
-    weldProcedures,
-    errorMessages,
-    warningMessages,
-    setSuperuserStop,
-    openOverride,
-    setOpenOverride,
-    continueWithErrors,
-    setContinueWithErrors,
-    signDetails,
-    cpjSignatures,
-    dxcNextJob,
-    dxcCPJStatus,
-    foremanCode,
-    leadTrade,
-    workOrder,
-    oqeCollections, //oqeCollections
-    setOpenSignProgressIndicator,
-    ebGatherAllData,
-    infoCPJDetails,
-    false, //passing in false for corrective sign,
-    attachmentOQEs,
-  );
+          if (value) {
+            console.log("Radio Button (BOOLEAN) value was set to " + value);
+          } else {
+            console.log("A valid yes/no was not set properly, default No");
+            value = "NO";
+          }
+        } else {
+          value = document.getElementById(oqe.oqe)
+            ? document.getElementById(oqe.oqe).value
+            : "";
+        }
 
+        value ? value : (value = " "); //Value cannot be null when inserted into the table.
+        console.log(`Signing ${name}=${value}`);
 
-  joint.executeSign();
-};
+        if (oqe.oqeRequired === "Y") {
+          if (value === "" || value.trim().length === 0) {
+            //the required oqe value is empty. Create an error
+            errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
+            setSuperuserStop(true)
+          }
+        }
 
-const checkForLayerRouting = () => {
-  if (currentRouting === P2_WELDINT_OR_FINAL) {
-    return (
-      <Typography variant="body1" className={classes.signHeader}>
-        {"CURRENT WELD LAYER: " + currentLayer}
-      </Typography>
+        //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
+        // For this case we check that the user selected YES in radio option, if so then set condition.
+        if (oqe.condition !== null && oqe.condition !== "NONE") {
+          console.log(
+            `Special Condition Found for this routing. Special Condition=${oqe.condition}`
+          );
+          console.log(value);
+          if (value === "YES") {
+            specialCondition = oqe.condition;
+          }
+        }
+
+        //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
+        const oqeRecord = {
+          id: {
+            signatureId: 0,
+            counter1: index,
+            xrefSeq: xrefSequence,
+            xrefId: xref,
+          },
+          collectionName: currentRouting,
+          displayName: oqe.oqeDisplayname,
+          name: name,
+          value: value,
+          oqeType: NORMAL_OQE
+        };
+
+        oqeCollections.push(oqeRecord);
+      }
+    });
+
+    //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
+    //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons. 
+    if (currentRouting === P2_ROOT_NDT && checkForUnderWeldedKickReasons(oqeCollections)) {
+      specialCondition = KICK_TO_WELD_ROOT;
+    }
+
+    console.log(
+      `About to Kick Sign: ${oqeCollections.length}  ${oqeCollections}`
     );
-  }
-};
 
-//Gets the proper Textfield based on sign or partial radio selection.
-//Comments are required for Partial Signs but not for Full Signs.
-const getProperComments = value => {
-  let requiredProp = null;
+    let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
 
-  value === "Partial" ? (requiredProp = true) : null;
+    //Check if the user left the comments field blank generate error message if true
+    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")
+
+    const joint = new SignCPJJoint(
+      xref,
+      xrefSequence,
+      signatureType,
+      currentRouting,
+      processType,
+      specialCondition,
+      hull,
+      jointNumber,
+      drawingRev,
+      currentLayer,
+      comment,
+      userInfo,
+      isCPJSuperUser,
+      [], //cpjSignOQEData,
+      cpjSignFillerData,
+      [], //Regular Sign, pass in empty array of admin update prevs/kicks
+      handleSubmit,
+      openCloseSignDrawer,
+      isJointButtWeld,
+      weldProcedures,
+      errorMessages,
+      warningMessages,
+      setSuperuserStop,
+      openOverride,
+      setOpenOverride,
+      continueWithErrors,
+      setContinueWithErrors,
+      signDetails,
+      cpjSignatures,
+      dxcNextJob,
+      dxcCPJStatus,
+      foremanCode,
+      leadTrade,
+      workOrder,
+      oqeCollections, //oqeCollections
+      setOpenSignProgressIndicator,
+      ebGatherAllData,
+      infoCPJDetails,
+      false, //passing in false for corrective sign,
+      attachmentOQEs,
+    );
+
+
+    joint.executeSign();
+  };
+
+  const checkForLayerRouting = () => {
+    if (currentRouting === P2_WELDINT_OR_FINAL) {
+      return (
+        <Typography variant="body1" className={classes.signHeader}>
+          {"CURRENT WELD LAYER: " + currentLayer}
+        </Typography>
+      );
+    }
+  };
+
+  //Gets the proper Textfield based on sign or partial radio selection.
+  //Comments are required for Partial Signs but not for Full Signs.
+  const getProperComments = value => {
+    let requiredProp = null;
+
+    value === "Partial" ? (requiredProp = true) : null;
+
+    return (
+      <div>
+        <TextField
+          multiline={true}
+          rows={2}
+          InputLabelProps={{
+            classes: {
+              root: classes.cssLabel,
+              focused: classes.cssFocused
+            }
+          }}
+          InputProps={{
+            classes: {
+              root: classes.cssOutlinedInput,
+              focused: classes.cssFocused,
+              notchedOutline: classes.notchedOutline
+            }
+          }}
+          //className={classes.commentField}
+          required={requiredProp}
+          inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
+          margin="dense"
+          id="comment"
+          label="Comment"
+          fullWidth
+          variant="outlined"
+        />
+        <Divider style={{ marginTop: "10px", marginBottom: "10px" }} />
+      </div>
+    );
+  };
 
   return (
-    <div>
-      <TextField
-        multiline={true}
-        rows={2}
-        InputLabelProps={{
-          classes: {
-            root: classes.cssLabel,
-            focused: classes.cssFocused
-          }
-        }}
-        InputProps={{
-          classes: {
-            root: classes.cssOutlinedInput,
-            focused: classes.cssFocused,
-            notchedOutline: classes.notchedOutline
-          }
-        }}
-        //className={classes.commentField}
-        required={requiredProp}
-        inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
-        margin="dense"
-        id="comment"
-        label="Comment"
-        fullWidth
-        variant="outlined"
-      />
-      <Divider style={{ marginTop: "10px", marginBottom: "10px" }} />
-    </div>
-  );
-};
-
-return (
-  <div className={classes.root}>
-    <AppBar className={classes.appBar}>
-      <Toolbar>
-        <Button className={classes.signButton} onClick={executeSign} disabled={disableButton}>
-          <EditOutlinedIcon /> EXECUTE SIGN
+    <div className={classes.root}>
+      <AppBar className={classes.appBar}>
+        <Toolbar>
+          <Button className={classes.signButton} onClick={executeSign} disabled={disableButton}>
+            <EditOutlinedIcon /> EXECUTE SIGN
           </Button>
-        <Tooltip title="Hide">
-          <IconButton edge="end" onClick={openCloseSignDrawer}>
-            <ChevronRightIcon />
-          </IconButton>
-        </Tooltip>
-      </Toolbar>
-    </AppBar>
+          <Tooltip title="Hide">
+            <IconButton edge="end" onClick={openCloseSignDrawer}>
+              <ChevronRightIcon />
+            </IconButton>
+          </Tooltip>
+        </Toolbar>
+      </AppBar>
 
-    <Container>
-      {getSignRadioOptions()}
+      <Container>
+        {getSignRadioOptions()}
 
-      {getSignDrawerTitle()}
+        {getSignDrawerTitle()}
 
-      {checkForLayerRouting()}
-      {(isTrainingOutOfDate && signatureType === "SAT") ? 
-      <div>
-      {showOutOfDateMessage()} 
-      </div>
-      :
-      (
-      <div>
-        {getOQESignForm(infoCPJDetails)}
-      </div>
-      )
-      }
-      
-    </Container>
-    {openFinalLayer === true ? (
-      <Dialog
-        open={openFinalLayer}
-        //onClose={handleClose}
-        disableBackdropClick={true}
-        aria-labelledby="form-dialog-title"
-      >
-        <DialogTitle id="form-dialog-title">
-          Is this the final weld layer?
+        {checkForLayerRouting()}
+        {(isTrainingOutOfDate && signatureType === "SAT") ?
+          <div>
+            {showOutOfDateMessage()}
+          </div>
+          :
+          (
+            <div>
+              {getOQESignForm(infoCPJDetails)}
+            </div>
+          )
+        }
+
+      </Container>
+      {openFinalLayer === true ? (
+        <Dialog
+          open={openFinalLayer}
+          //onClose={handleClose}
+          disableBackdropClick={true}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogTitle id="form-dialog-title">
+            Is this the final weld layer?
           </DialogTitle>
-        <DialogContent className={classes.root}>
-          <CustomButton text="YES" onClick={() => setAnswerYes()} />
+          <DialogContent className={classes.root}>
+            <CustomButton text="YES" onClick={() => setAnswerYes()} />
 
-          <CustomButton text="NO" onClick={() => setAnswerNo()} />
-        </DialogContent>
-        <DialogActions></DialogActions>
-      </Dialog>
-    ) : null}
+            <CustomButton text="NO" onClick={() => setAnswerNo()} />
+          </DialogContent>
+          <DialogActions></DialogActions>
+        </Dialog>
+      ) : null}
 
-    {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} />) : null}
-  
-    {openSignProgressIndicator ? (<SignProgressIndicator
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} />) : null}
+
+      {openSignProgressIndicator ? (<SignProgressIndicator
         processType={processType}
         userInfo={userInfo}
         openSignProgressIndicator={openSignProgressIndicator}
-        setOpenSignProgressIndicator={setOpenSignProgressIndicator} 
-         />) : null}
-  </div>
-);
+        setOpenSignProgressIndicator={setOpenSignProgressIndicator}
+      />) : null}
+    </div>
+  );
 }

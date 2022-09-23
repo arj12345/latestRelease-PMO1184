@@ -35,8 +35,13 @@ import SignBooleanSingleEntryHideShow from "../SignBooleanSingleEntryHideShow";
 import SignCPJJoint from "../SignCPJJoint";
 import SignDropDownInput from "../SignDropDownInput";
 import SignFillers from "../SignFillers";
-import {welderQualValidationRequired} from "../../validation/WeldProcedureChecks";
-import {notBuddyCheckSpecialCase} from "../specialConditions/BuddyCheck";
+import {
+  welderQualValidationRequired,
+  weldQualsForAllSelectedTechniqueSheets,
+  selectedTechSheetQualifiedRootCorrected,
+  selectedTechSheetQualifiedRefit,
+} from "../../validation/WeldProcedureChecks";
+import { notBuddyCheckSpecialCase } from "../specialConditions/BuddyCheck";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -933,7 +938,7 @@ export default function SignatureContentP1({
 
       if (
         notBuddyCheckSpecialCase(oqe, leadTrade) && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(name)) &&
-        ((!isJointButtWeld && !hideOQEsList.includes(name))  || isJointButtWeld)
+        ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
       ) {
         let value = "";
         let fillersCollection = [];
@@ -1424,53 +1429,55 @@ export default function SignatureContentP1({
           verifyWeldQuals(userInfo, oqeCollections, joint);
         }
       }
-      else{
+      else {
         joint.executeSign();
       }
     }
-    else if (currentRouting === "ROOT NDT" || currentRouting === "REFIT" || currentRouting === "ROOT UNSAT CORRECTED") {
-      if (currentRouting === "ROOT NDT") {
-        verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
-      }
-      else if (currentRouting === "ROOT UNSAT CORRECTED") {
-        let moreWeldingRequired = "";
-        let excavation = "";
+    else if (weldQualsForAllSelectedTechniqueSheets(requiredValidations)) {
 
-        let oqe
+      verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+    }
+    else if (selectedTechSheetQualifiedRootCorrected(requiredValidations)) {
 
-        for (oqe of oqeCollections) {
-          if (oqe.name === "WELDING_REQUIRED") {
-            moreWeldingRequired = oqe.value;
-          }
-          else if (oqe.name === "5XVT_EXCAVATION") {
-            excavation = oqe.value;
-          }
-        }
+      let moreWeldingRequired = "";
+      let excavation = "";
 
-        if (moreWeldingRequired === "YES") {
-          if (excavation === "YES") {
-            verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
-          }
-          else if (excavation === "NO") {
-            errorMessages.current.push("If more welding is required, 5XVT Excavation must be performed")
-            joint.executeSign();
-          }
+      let oqe
+
+      for (oqe of oqeCollections) {
+        if (oqe.name === "WELDING_REQUIRED") {
+          moreWeldingRequired = oqe.value;
         }
-        else if (moreWeldingRequired === "NO" && excavation === "YES") {
-          errorMessages.current.push("5XVT Excavation can only be selected as 'Yes' if more welding is required")
-          joint.executeSign();
-        }
-        else {//both oqes are set to "NO" in this case
-          joint.executeSign();
+        else if (oqe.name === "5XVT_EXCAVATION") {
+          excavation = oqe.value;
         }
       }
-      else if (currentRouting === "REFIT") {
-        if (refitWeldQualValidationsNeeded === true) {
+
+      if (moreWeldingRequired === "YES") {
+        if (excavation === "YES") {
           verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
         }
-        else {
+        else if (excavation === "NO") {
+          errorMessages.current.push("If more welding is required, 5XVT Excavation must be performed")
           joint.executeSign();
         }
+      }
+      else if (moreWeldingRequired === "NO" && excavation === "YES") {
+        errorMessages.current.push("5XVT Excavation can only be selected as 'Yes' if more welding is required")
+        joint.executeSign();
+      }
+      else {//both oqes are set to "NO" in this case
+        joint.executeSign();
+      }
+    }
+    else if (selectedTechSheetQualifiedRefit(requiredValidations)) {
+
+      if (refitWeldQualValidationsNeeded === true) {
+
+        verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+      }
+      else {
+        joint.executeSign();
       }
     }
     else {
@@ -1637,19 +1644,18 @@ export default function SignatureContentP1({
       welderQualWebService(bodyPayLoadWelder, joint)
 
       /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
-
+      
       Promise.all(isQualifiedArray).then(
         isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
           () => joint.executeSign()
-        )
-      )*/
+          )
+          )*/
 
     }
     else {
       errorMessages.current.push("There are no valid weld procedures, please manually add a weld procedure to continue.")
       joint.executeSign()
     }
-
   }
 
   const checkForNoProc = (weldProc) => {

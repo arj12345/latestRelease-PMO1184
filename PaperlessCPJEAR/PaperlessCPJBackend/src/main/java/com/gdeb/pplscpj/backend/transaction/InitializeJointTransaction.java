@@ -42,7 +42,7 @@ public class InitializeJointTransaction extends Transaction {
 	// This query will check for a existing overall data record for the given XREF
 	// and at status NOT ISSUED. Covers the Cut Chit scenarios
 	// and prevents a new OverallData record from being created.
-	private final String CHECK_FOR_EXISTING_OVERALLDATA = "SELECT A FROM OverallData A where a.xrefId = :arg1 and a.currentRouting = 'NOT ISSUED'";
+	private final String CHECK_FOR_EXISTING_OVERALLDATA = "SELECT A FROM OverallData A where a.xrefId = :arg1";
 
 	public InitializeJointTransaction(EntityManager em, SessionContext sc, byte[] body) {
 		super(em, sc);

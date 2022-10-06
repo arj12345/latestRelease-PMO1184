@@ -35,6 +35,7 @@ import com.gdeb.pplscpj.backend.transaction.GetAllKafkaCodsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetAllStopLightStatus;
 import com.gdeb.pplscpj.backend.transaction.GetAllSummaryThicknessTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetAttachmentBlobsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAttachmentsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCornerstoneExpiredTransaction;
@@ -561,6 +562,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 		CriticalDataChangeTransaction transaction = new CriticalDataChangeTransaction(em,sc, xref);
 
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getAttachmentBlobs(byte[] body) {
+		GetAttachmentBlobsTransaction transaction = new GetAttachmentBlobsTransaction(em, sc, body);
+		
 		return executeTransaction(transaction);
 	}
 	//--------------------------------------------------------------------------------------------

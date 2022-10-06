@@ -137,7 +137,7 @@ const CornerstoneValidationReport = ({openValidationReport, setOpenValidationRep
     
                 <Grid item>
                   <font className={classes.trainingInfo}>
-                    Course Code: {training.courseCode}
+                    Course Code: {training.id.courseCode}
                   </font>
                 </Grid>
                 <Grid item>

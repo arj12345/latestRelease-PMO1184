@@ -123,4 +123,6 @@ public interface PPLSCPJLocal {
 	Response getRequiredValidations(String processType, String routingType);
 	
 	Response criticalDataChange(String xref);
+	
+	Response getAttachmentBlobs(byte[] body);
 }

@@ -78,6 +78,7 @@ public class RootService {
 	public static final String GET_CORNERSTONE_EXPIRED = "/getCornerstoneExpired/{badge}";
 	public static final String GET_REQUIRED_VALIDATIONS = "/getRequiredValidations/{processType}/{routingType}";
 	public static final String CRITICAL_DATA_CHANGE = "/criticalDataChange/{xref}";
+	public static final String GET_ATTACHMENT_BLOBS = "/getAttachmentBlobs";
 
 
 
@@ -526,6 +527,14 @@ public class RootService {
 	public Response criticalDataChange(@PathParam("xref") String xref){
 		
 		return resource.criticalDataChange(xref);
+	}
+	
+	@POST
+	@Path(GET_ATTACHMENT_BLOBS)
+	@Produces("application/json")
+	public Response getAttachmentBlobs(byte[] body){
+		
+		return resource.getAttachmentBlobs(body);
 	}
 }
 

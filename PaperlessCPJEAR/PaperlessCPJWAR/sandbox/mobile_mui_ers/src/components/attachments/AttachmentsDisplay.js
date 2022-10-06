@@ -30,7 +30,9 @@ import {
   Divider,
   Box,
   TextField,
-  DialogContentText 
+  DialogContentText,
+  CircularProgress,
+  Container
 } from "@material-ui/core/";
 
 
@@ -106,6 +108,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
   const [attachmentToDeactivateId, setAttachmentToDeactivateId] = useState(0);
   const [attachmentToDeactivateName, setAttachmentToDeactivateName] = useState("");
   const [fieldsMissing, setFieldsMissing] = useState(false);
+  const [loadingAttachment, setLoadingAttachment] = useState(false)
 
   const classes = useStyles();
 
@@ -177,6 +180,33 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
     }
   }
 
+  const getAttachmentBlobAndDownload = (fileName, attachmentId) =>{
+    const attachmentsServices = new AttachmentServices(xref, sequence, processType, routingType, userInfo);
+    
+    const attachmentIdList = [attachmentId]
+
+    setLoadingAttachment(true)
+    attachmentsServices.getAttachmentBlob(attachmentIdList).then((response) => {
+      setLoadingAttachment(false)
+
+      //get blob
+      console.log(response.data);
+      console.log(response.data.data);
+      console.log(response.data.data.blobAndInfoList[0].attachment)
+      
+      if(response.data.data.blobAndInfoList[0]){
+        handleDownload(response.data.data.blobAndInfoList[0].attachment, fileName)
+      }
+      else{
+        notify("Unable to retrieve the selected attachment from the server", ERROR);
+      }
+
+    }).catch(error => {
+      setLoadingAttachment(false)
+      notify("Failed attempting to fetch an attachment from the server" + error.toString(), ERROR);
+    })
+  }
+
   const handleDownload = (attachmentBlob, fileName) => {
 
     const binaryString = Array.from(new Uint8Array(attachmentBlob), byte => String.fromCharCode(byte)).join("");
@@ -190,17 +220,17 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
   }
 
- const attachmentsContent = (attachmentTitle, attachmentType, attachmentComment, badge, username, timeCreated, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime, attachmentSequence, attachmentRoutingType) => {
+ const attachmentsContent = (attachmentTitle, attachmentType, attachmentComment, badge, username, timeCreated, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime, attachmentSequence, attachmentRoutingType) => {
     return (
       <Box className={classes.root}>
         <Tooltip title="Download Attachment" >
-        <IconButton disabled={attachmentBlob ? false : true} onClick={() => handleDownload(attachmentBlob, attachmentTitle)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
+        <IconButton disabled={status === "DELETED" ? true : false} onClick={() => getAttachmentBlobAndDownload(attachmentTitle, attachmentId)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
           <GetAppIcon/>
         </IconButton>
         </Tooltip>
         {isAuthorizedForAttAdd ?
         <Tooltip title="Deactivate Attachment">
-        <IconButton disabled={(status === "DEACTIVATED" || status === "DELETED" || attachmentRoutingType) ? true : false} onClick={() => prepareDeactivate(attachmentTitle, attachmentId)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
+        <IconButton disabled={(status === "DEACTIVATED" || status === "DELETED" || status === "KICKED" || attachmentRoutingType) ? true : false} onClick={() => prepareDeactivate(attachmentTitle, attachmentId)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
           <DoNotDisturbIcon/>
         </IconButton>
         </Tooltip>
@@ -209,7 +239,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
          } 
         {isAuthorizedForAttDelete ?
         <Tooltip title="Delete Attachment">
-        <IconButton disabled={(!attachmentBlob || status === "DELETED") ? true : false} onClick={() => prepareDelete(attachmentTitle, attachmentId)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
+        <IconButton disabled={status === "DELETED" ? true : false} onClick={() => prepareDelete(attachmentTitle, attachmentId)} style={{ width:"48px", height:"49px", marginRight: "10px" }}>
           <DeleteIcon/>
         </IconButton>
         </Tooltip>
@@ -251,7 +281,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
             </Grid>
           </Grid>
 
-          {status === "DEACTIVATED" ? 
+          {status === "DEACTIVATED" || status === "KICKED" ? 
           <div>
           <Grid container direction="row" spacing={2} style={{ marginBottom: "1px" }}>
             <Grid item>
@@ -303,7 +333,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
           : 
           null}
 
-        {status !== "DEACTIVATED" && status !== "DELETED" ? 
+        {status !== "DEACTIVATED" && status !== "DELETED"  && status !== "KICKED" ? 
           <Grid item >
             <font className={classes.attachmentComment}>{attachmentComment}</font>
           </Grid>
@@ -329,7 +359,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
       const name = a && a.attachmentTitle;
       const type = a && a.attachmentType
       const addedDate = a && a.createdTime
-      const attachmentBlob = a && a.attachment
+      //const attachmentBlob = a && a.attachment Blob is no longer passed in here, blob will be retrieved from server when user downloads attachment
       const fileType = a && a.attachmentType
       const attachmentComment = a && a.attachmentComment
       const attachmentId = a && a.id.attachmentId
@@ -363,7 +393,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
               </IconButton>
               </Tooltip> */}
               
-              {attachmentsContent(name, fileType, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentBlob, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime, attachmentSequence, attachmentRoutingType)}
+              {attachmentsContent(name, fileType, attachmentComment, userInfo.badge, userInfo.surname, formattedAddedDate, attachmentId, status, modifiedBadge, modifiedComment, formattedModifiedTime, attachmentSequence, attachmentRoutingType)}
             {/* </Typography> */}
           </Grid>
         </Grid>
@@ -497,6 +527,24 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
             </Button>
             <CustomButton text="Submit" onClick={() => handleDeactivate()}/>
             </Toolbar>
+          </DialogContent>
+
+        </Dialog>
+      ) : null}
+
+      {loadingAttachment === true ? (
+        <Dialog
+          open={loadingAttachment}
+          disableBackdropClick={true}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogTitle id="form-dialog-title">
+            Downloading attachment...
+            </DialogTitle>
+          <DialogContent>
+              <Box display="flex" justifyContent="center" style={{ marginBottom: 10 }}>
+                <CircularProgress style={{ color: "#3498db" }} />
+              </Box>
           </DialogContent>
 
         </Dialog>

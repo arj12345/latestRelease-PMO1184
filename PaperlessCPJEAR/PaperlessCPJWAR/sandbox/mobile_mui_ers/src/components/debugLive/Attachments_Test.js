@@ -72,7 +72,7 @@ const Attachments_Test = () => {
             const payloadAttachment = {
             id: {
                 xrefId: "TEST2",
-                attachmentId: 0
+                attachmentId: 1
             },
             xrefSeq: "01",
             routingType: "FIT",
@@ -198,6 +198,31 @@ const Attachments_Test = () => {
             });
         }
 
+        const testGetAttachmentBlob = () => {
+    
+            const payloadAttachmentBlobs = {
+                xrefId: "TEST2",
+                attachmentIds: [1],
+            };
+
+            const url = "/Mobile_ERS/rest/getAttachmentBlobs";
+        
+            return axios
+                .post(url, payloadAttachmentBlobs)
+                .then(response => {
+                console.log(response.data);
+                console.log(response.data.data);
+                console.log(response.data.data.blobAndInfoList[0].attachment)
+                if(response.data.data.blobAndInfoList[0]){
+                    setAttachment(response.data.data.blobAndInfoList[0].attachment)
+                }
+    
+                })
+                .catch(e => {
+                console.log(e);
+                });
+            }
+
     const showAttachment = () =>{
 
 
@@ -257,7 +282,7 @@ const Attachments_Test = () => {
                             />
                             <CustomButtonDebugLive
                                 text="Get Attachment"
-                                onClick={() => getAttachments()}
+                                onClick={() => testGetAttachmentBlob()}
                             />
                             {/* <Grid item>
                                 <CustomButtonDebugLive text="SUBMIT" onClick={getPMIViews} />

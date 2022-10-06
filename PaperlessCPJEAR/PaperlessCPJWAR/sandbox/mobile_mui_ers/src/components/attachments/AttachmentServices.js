@@ -114,4 +114,18 @@ export default class AttachmentServices {
     return await response
     }
 
+    async getAttachmentBlob  (attachmentIdList) {
+    
+      const payloadAttachmentBlobs = {
+          xrefId: this.xref,
+          attachmentIds: attachmentIdList,
+      };
+
+      const url = `${MOBILE_ERS_BASE}/getAttachmentBlobs`
+  
+      const response = await axios.post(url, payloadAttachmentBlobs, CREDS_LOCAL) 
+
+      return await response
+      }
+
 }

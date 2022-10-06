@@ -3,6 +3,7 @@ package com.gdeb.pplscpj.db.model;
 import java.sql.Date;
 
 import javax.persistence.Column;
+import javax.persistence.EmbeddedId;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.NamedQuery;
@@ -13,13 +14,9 @@ import javax.persistence.Table;
 @NamedQuery(name="UserTraining.findAll", query="SELECT a FROM UserTraining a")
 //@Immutable
 public class UserTraining {
- 
     
-    private String badge;
-    
-    @Id //this is probably not the actual PK, but JPA requires a PK on the object
-    @Column(name="COURSE_CODE")
-    private String courseCode;
+	@EmbeddedId
+    private UserTrainingPK id;
  
     private String title;
     
@@ -45,20 +42,12 @@ public class UserTraining {
     @Column(name="DAYS_DUE")
     private long daysDue;
 
-	public String getBadge() {
-		return badge;
+	public UserTrainingPK getId() {
+		return id;
 	}
 
-	public void setBadge(String badge) {
-		this.badge = badge;
-	}
-
-	public String getCourseCode() {
-		return courseCode;
-	}
-
-	public void setCourseCode(String courseCode) {
-		this.courseCode = courseCode;
+	public void setId(UserTrainingPK id) {
+		this.id = id;
 	}
 
 	public String getTitle() {

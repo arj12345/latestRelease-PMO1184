@@ -3,10 +3,10 @@ package com.gdeb.pplscpj.backend.json;
 import java.sql.Date;
 
 import com.gdeb.pplscpj.db.model.UserTraining;
+import com.gdeb.pplscpj.db.model.UserTrainingPK;
 
 public class UserTrainingJson {
-	private String badge;
-    private String courseCode;
+	private UserTrainingPK id;
     private String title;
     private String certificationFamily;
     private String sectionTitle;
@@ -18,8 +18,7 @@ public class UserTrainingJson {
     private long daysDue;
     
     public UserTrainingJson(UserTraining jpa) {
-    	this.badge = jpa.getBadge();
-    	this.courseCode = jpa.getCourseCode();
+    	this.id = jpa.getId();
     	this.title = jpa.getTitle();
     	this.certificationFamily = jpa.getCertificationFamily();
     	this.sectionTitle = jpa.getSectionTitle();
@@ -31,21 +30,19 @@ public class UserTrainingJson {
     	this.daysDue = jpa.getDaysDue();
     }
 
-	public String getBadge() {
-		return badge;
+    
+
+	public UserTrainingPK getId() {
+		return id;
 	}
 
-	public void setBadge(String badge) {
-		this.badge = badge;
+
+
+	public void setId(UserTrainingPK id) {
+		this.id = id;
 	}
 
-	public String getCourseCode() {
-		return courseCode;
-	}
 
-	public void setCourseCode(String courseCode) {
-		this.courseCode = courseCode;
-	}
 
 	public String getTitle() {
 		return title;

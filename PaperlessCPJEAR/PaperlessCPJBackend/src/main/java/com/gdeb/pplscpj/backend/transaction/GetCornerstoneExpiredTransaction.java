@@ -14,7 +14,7 @@ import com.gdeb.pplscpj.db.model.UserTraining;
 
 public class GetCornerstoneExpiredTransaction extends Transaction{
 	
-	private final String CORNERSTONE_QUERY = "Select a from UserTraining a where a.badge = :arg1";
+	private final String CORNERSTONE_QUERY = "Select a from UserTraining a where a.id.badge = :arg1";
 	private String badge;
 	private String output;
 		

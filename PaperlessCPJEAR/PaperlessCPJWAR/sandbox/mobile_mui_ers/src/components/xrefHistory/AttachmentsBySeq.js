@@ -19,6 +19,7 @@ const useStyles = makeStyles({
 });
 
 const attachmentInPrevSignature = (attachment, signaturesBySeq) => {
+
   let isAttachmentFound = false
 
   const attachmentTitle = attachment.attachmentTitle;
@@ -30,7 +31,7 @@ const attachmentInPrevSignature = (attachment, signaturesBySeq) => {
     const oqes = signature.oqesCollection;
     oqes && oqes.map(oqe => {
 
-      if(oqe.attachmentId === attachmentIDToLocate){
+      if(oqe.id.attachmentId === attachmentIDToLocate){
         isAttachmentFound = true;
         return;
       }

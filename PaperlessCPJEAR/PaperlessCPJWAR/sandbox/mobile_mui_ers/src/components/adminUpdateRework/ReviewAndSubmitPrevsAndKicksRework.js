@@ -118,8 +118,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
         changeNumber: record.changeNumber,
         id: record.signatureID
       },
-      oqes: record.oqes,
-      fillers: record.fillers,
+      oqes: record.oqesCollection,
       processType: processType
     };
 

@@ -197,7 +197,9 @@ const ReviewAndSubmitCutChit = ({
     return axios.post(`${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`, payload, CREDS_LOCAL)
   };
 
+
   const oneSignatureRecord = (record) => {
+
     return {
       signature: {
         xrefId: record.xrefId,
@@ -212,8 +214,7 @@ const ReviewAndSubmitCutChit = ({
         changeNumber: record.changeNumber,
         id: null
       },
-      oqes: record.oqes,
-      fillers: record.fillers,
+      oqes: record.oqesCollection,
       processType: processType
     };
 

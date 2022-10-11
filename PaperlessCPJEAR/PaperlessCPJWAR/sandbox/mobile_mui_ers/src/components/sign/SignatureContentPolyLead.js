@@ -49,6 +49,7 @@ import {
   getHideSpecialLeadCase,
   getChildsParent
 } from "./leadSignValidations/CollectionsLeadUtil";
+import { emptyCommentOnOtherKickReason, checkKickReason } from "./specialConditions/KickChecks";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -274,6 +275,11 @@ export default function SignatureContentPolyLead({
       }
     }
   }, [parentOQEsValues]);
+
+  React.useEffect(() => {
+    //CGOLDM-2063 - Moved to here and has to be called here vs in execute Kick Sign function in order to check on each time the user makes a kick reason selection.  Or changes their minds.
+    checkForKickReasonOther && checkKickReason(checkForKickReasonOther, currentRouting)
+  }, [checkForKickReasonOther]); //Only rerun check if Kick Reason changes
 
   const determineOqesToHideFromDesignData = () => {
     const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
@@ -570,13 +576,13 @@ export default function SignatureContentPolyLead({
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
-              {checkForKickReasonOther ? getKickReasonOtherComment() : null}
+            {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                oqe.oqe.startsWith("KICKREASON") ? (
+                oqe.oqe.startsWith("KICKREASON") && (
                   <Grid key={index} item xs={12}>
                     {oqeFieldMap(oqe, index, false)}
                   </Grid>
-                ) : null
+                )
               )}
             </Grid>
           </Grid>
@@ -758,26 +764,6 @@ export default function SignatureContentPolyLead({
     }
   }
 
-
-  //Check if any of the kick reasons are other and the kick reason other comments field was blank
-  const emptyCommentOnOtherKickReason = (comment) => {
-    let pass = false;
-
-    const commentTrimmed = comment && comment.trim();  //Trim comment in case user typed in a bunch of spaces.
-    if (commentTrimmed === "") {
-      //Previously selected Kick Reasons before current selection is set.
-      let kr1 = document.getElementById("KICKREASON1").value;
-      let kr2 = document.getElementById("KICKREASON2").value;
-      let kr3 = document.getElementById("KICKREASON3").value;
-
-      if (kr1.includes("Other") || kr2.includes("Other") || kr3.includes("Other")) {
-        pass = true;
-      }
-    }
-
-    return pass;
-  }
-
   //Check if any of the other already selected Kick Reasons included Other.  Return true only if none of them include "Other".
   //This will allow getKickReasonOtherComment check to leave comments field alone when needed.
   const otherKickReasonsNotOther = (oqe, reason) => {
@@ -812,9 +798,6 @@ export default function SignatureContentPolyLead({
     if (!kickReason.includes("06") && !kickReason.includes("Other") && otherKickReasonsNotOther(kickOQE, kickReason)) {
       return null;
     }
-    // else{
-    //   notify(`Other Kick Reason (Code 06) requires that you type in a reason in the comments.`)
-    // }
 
     return (
       <TextField
@@ -2012,10 +1995,10 @@ export default function SignatureContentPolyLead({
       `About to Kick Sign: ${oqeCollections.length}  ${oqeCollections}`
     );
 
-    let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
+    let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : document.getElementById("Comment").value.toUpperCase();
 
     //Check if the user left the comments field blank generate error message if true
-    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")
+    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")  && setSuperuserStop(true)
 
     const joint = new SignPolyLeadJoint(
       xref,
@@ -2079,45 +2062,6 @@ export default function SignatureContentPolyLead({
         </Typography>
       );
     }
-  };
-
-  //Gets the proper Textfield based on sign or partial radio selection.
-  //Comments are required for Partial Signs but not for Full Signs.
-  const getProperComments = value => {
-    let requiredProp = null;
-
-    value === "Partial" ? (requiredProp = true) : null;
-
-    return (
-      <div>
-        <TextField
-          multiline={true}
-          rows={2}
-          InputLabelProps={{
-            classes: {
-              root: classes.cssLabel,
-              focused: classes.cssFocused
-            }
-          }}
-          InputProps={{
-            classes: {
-              root: classes.cssOutlinedInput,
-              focused: classes.cssFocused,
-              notchedOutline: classes.notchedOutline
-            }
-          }}
-          //className={classes.commentField}
-          required={requiredProp}
-          inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
-          margin="dense"
-          id="comment"
-          label="Comment"
-          fullWidth
-          variant="outlined"
-        />
-        <Divider style={{ marginTop: "10px", marginBottom: "10px" }} />
-      </div>
-    );
   };
 
   return (

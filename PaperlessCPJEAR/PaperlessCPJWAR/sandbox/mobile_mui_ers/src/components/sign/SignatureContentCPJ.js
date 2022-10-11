@@ -42,6 +42,7 @@ import {
   selectedTechSheetQualifiedRefit,
 } from "../validation/WeldProcedureChecks";
 import { notBuddyCheckSpecialCase } from "./specialConditions/BuddyCheck";
+import { emptyCommentOnOtherKickReason, checkKickReason } from "./specialConditions/KickChecks";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -300,6 +301,11 @@ export default function SignatureContentCPJ({
     getAllPendingPrevs();
   }, []);
 
+  React.useEffect(() => {
+    //CGOLDM-2063 - Moved to here and has to be called here vs in execute Kick Sign function in order to check on each time the user makes a kick reason selection.  Or changes their minds.
+    checkForKickReasonOther && checkKickReason(checkForKickReasonOther, currentRouting)
+  }, [checkForKickReasonOther]); //Only rerun check if Kick Reason changes
+
   const getRequiredOQEs = () => {
     const url = `getOverallData/${xref}`;
 
@@ -462,7 +468,7 @@ export default function SignatureContentCPJ({
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
-              {checkForKickReasonOther ? getKickReasonOtherComment() : null}
+              {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
                 oqe.oqe.startsWith("KICKREASON") ? (
                   <Grid key={index} item xs={12}>
@@ -569,26 +575,6 @@ export default function SignatureContentCPJ({
     }
   }
 
-
-  //Check if any of the kick reasons are other and the kick reason other comments field was blank
-  const emptyCommentOnOtherKickReason = (comment) => {
-    let pass = false;
-
-    const commentTrimmed = comment && comment.trim();  //Trim comment in case user typed in a bunch of spaces.
-    if (commentTrimmed === "") {
-      //Previously selected Kick Reasons before current selection is set.
-      let kr1 = document.getElementById("KICKREASON1").value;
-      let kr2 = document.getElementById("KICKREASON2").value;
-      let kr3 = document.getElementById("KICKREASON3").value;
-
-      if (kr1.includes("Other") || kr2.includes("Other") || kr3.includes("Other")) {
-        pass = true;
-      }
-    }
-
-    return pass;
-  }
-
   //Check if any of the other already selected Kick Reasons included Other.  Return true only if none of them include "Other".
   //This will allow getKickReasonOtherComment check to leave comments field alone when needed.
   const otherKickReasonsNotOther = (oqe, reason) => {
@@ -630,9 +616,6 @@ export default function SignatureContentCPJ({
 
       return null;
     }
-    // else{
-    //   notify(`Other Kick Reason (Code 06) requires that you type in a reason in the comments.`)
-    // }
 
     return (
       <TextField
@@ -1937,57 +1920,6 @@ export default function SignatureContentCPJ({
       });
   };
 
-  // const getKafkaCode = (currentRouting, processType) =>{
-  //   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
-
-  //   const payload = {
-  //     action: currentRouting,
-  //     signType: "VALIDATION",
-  //     signDetails: "Regular",
-  //     processType: processType
-  //   };
-
-  //   axios
-  //     .post(url, JSON.stringify(payload),CREDS_LOCAL)
-  //     .then(
-  //       response => {
-
-  //         if (response.data.success) {
-  //           response.data.eventCode;
-  //           this.callKafkaService(eventCode)
-
-  //         }
-  //       },
-  //       error => {
-  //         notify(error.toString(), ERROR);
-  //         console.log(error);
-  //       }
-  //     );
-
-  // }
-
-  // const callKafkaService = (eventCode) =>{
-  //   const axios = require("axios");
-
-  //   const xref = xrefId;
-
-  //   const badge = userInfo.userBadge;
-
-  //   const xrefSeq = xrefSeq;
-
-  //   //http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/{eventcode}/{xref}/{badge}/{xrefSeq}
-
-  //   const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/" + eventCode + "/" + xref + "/" + badge + "/" + xrefSeq
-
-  //   return axios
-  //     .post(url, {},CREDS_LOCAL)
-  //     .then(res => {
-  //       showResults(res);
-  //     })
-  //     .catch(e => {
-  //       console.log(e);
-  //     });
-  // }
 
 
   const executeKickSign = condition => {
@@ -1998,17 +1930,6 @@ export default function SignatureContentCPJ({
 
     // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
     if (currentRouting === P2_WELDINT_OR_FINAL) {
-      //   const weldLayerOqeRecord = {
-      //     id: {
-      //       name: "WELD_LAYER",
-      //       signatureId: 0
-      //     },
-      //     counter: cpjSignOQEData.length + 1,
-      //     value: currentLayer
-      //   };
-      //   cpjSignOQEData.push(weldLayerOqeRecord);
-      // }
-
 
       //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
       const weldLayerOqeRecord = {
@@ -2105,10 +2026,10 @@ export default function SignatureContentCPJ({
       `About to Kick Sign: ${oqeCollections.length}  ${oqeCollections}`
     );
 
-    let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
+    let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : document.getElementById("Comment").value.toUpperCase();
 
     //Check if the user left the comments field blank generate error message if true
-    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")
+    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")  && setSuperuserStop(true)
 
     const joint = new SignCPJJoint(
       xref,
@@ -2165,45 +2086,6 @@ export default function SignatureContentCPJ({
         </Typography>
       );
     }
-  };
-
-  //Gets the proper Textfield based on sign or partial radio selection.
-  //Comments are required for Partial Signs but not for Full Signs.
-  const getProperComments = value => {
-    let requiredProp = null;
-
-    value === "Partial" ? (requiredProp = true) : null;
-
-    return (
-      <div>
-        <TextField
-          multiline={true}
-          rows={2}
-          InputLabelProps={{
-            classes: {
-              root: classes.cssLabel,
-              focused: classes.cssFocused
-            }
-          }}
-          InputProps={{
-            classes: {
-              root: classes.cssOutlinedInput,
-              focused: classes.cssFocused,
-              notchedOutline: classes.notchedOutline
-            }
-          }}
-          //className={classes.commentField}
-          required={requiredProp}
-          inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
-          margin="dense"
-          id="comment"
-          label="Comment"
-          fullWidth
-          variant="outlined"
-        />
-        <Divider style={{ marginTop: "10px", marginBottom: "10px" }} />
-      </div>
-    );
   };
 
   return (

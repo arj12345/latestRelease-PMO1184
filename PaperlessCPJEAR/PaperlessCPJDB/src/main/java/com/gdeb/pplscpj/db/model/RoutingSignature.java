@@ -4,9 +4,11 @@ import java.io.Serializable;
 import javax.persistence.*;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
+import com.gdeb.pplscpj.db.model.SignatureOQES;;
 
 /**
  * The persistent class for the ROUTING_SIGNATURES database table.
@@ -221,6 +223,15 @@ public class RoutingSignature implements Serializable {
 		Query q = em.createNativeQuery("SELECT PPLSCPJ.ROUTING_SIGNATURES_ID.NEXTVAL FROM DUAL");
 
 		return ((BigDecimal)q.getSingleResult()).longValue();
+	}
+	
+	public List<SignatureOQES> getOQEs(EntityManager em){
+		
+		Query q = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
+		q.setParameter("arg1", this.id);
+
+		return q.getResultList();
+		
 	}
 
 }

@@ -19,6 +19,8 @@ import com.gdeb.pplscpj.backend.json.CriticalDataChangeRequest;
 import com.gdeb.pplscpj.backend.json.CriticalDataChangeResponse;
 import com.gdeb.pplscpj.backend.json.OverallDataJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.config.CPJProperties;
+import com.gdeb.pplscpj.config.SystemCheck;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
@@ -27,43 +29,56 @@ import com.gdeb.rest.client.HttpResponse;
 import com.gdeb.rest.client.RestClient;
 import com.gdeb.rest.client.auth.BasicAuth;
 import com.gdeb.rest.client.constants.MethodType;
+import com.gdeb.pplscpj.payloadERS.Payload;
+
+import com.gdeb.pplscpj.config.CPJProperties;
 
 public class CriticalDataChangeTransaction extends Transaction{
-
+	
 	String xrefId;
-	private String partialUrl = "https://ebdtw-stg.ebnet.gdeb.com/rest/cpj/signature/signoff/";
-	private String infoServiceUrl = "https://ebdtw-stg.ebnet.gdeb.com/rest/ersso/";
+	private String mobileEnv;
+	private String partialUrl = "/rest/cpj/signature/signoff/";
+	private String infoServiceUrl = "/rest/ersso/info/";
 	//private String cutChitAndNextJobUrl = "https://ebdtw-stg.ebnet.gdeb.com/rest/cpj/routing";
 	private final String GET_SIGNATURES_QUERY = "Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2";
 	private final String OVERALL_DATA_QUERY = "Select a from OverallData a where a.xrefId = :arg1";
 	private String output;
 	
+	String currentSeq;
+	String jointType;
+	String currentNextJobRouting;
+	
 	public CriticalDataChangeTransaction(EntityManager em, SessionContext sc, String xrefId) {
 		super(em, sc);
+		
+		CPJProperties.loadPropertiesFile();
+		
+		mobileEnv = CPJProperties.getMobileEnv();
+		
 		this.xrefId = xrefId;
 	}
 
 	@Override
 	public void execute() {
 		
-		String currentSeq;
+//		String currentSeq = "";
+//		String jointType = "";
 		String nextJob = "";
 		boolean signaturesExist = false;
 		
-		String user = "";
-		String pw = "";
+		String user = CPJProperties.getMobileUser();
 		
-		RestClient client = new RestClient(new BasicAuth(user, pw));
+		RestClient client = new RestClient(new BasicAuth(user, CPJProperties.getMobilePW()));
 		
 		System.out.println("CREDENTIALS");
 		System.out.println("USER " + user);
 
 		
-		currentSeq = getSeqFromInfoService(client);
+		setInfoServiceValues(client);
 		
 		Query query = em.createQuery(GET_SIGNATURES_QUERY);
 		query.setParameter("arg1", xrefId);
-		query.setParameter("arg2", currentSeq);
+		query.setParameter("arg2", this.currentSeq);
 		List<RoutingSignature> signatureRecords = query.getResultList();
 		
 		if(signatureRecords != null && signatureRecords.size()>0) {
@@ -75,7 +90,9 @@ public class CriticalDataChangeTransaction extends Transaction{
 		if(signaturesExist == true) {
 			String processType = getProcessTypeFromOverallData();
 			
-			String partialResponse = partialSign(client);
+			Payload cpjPayload = new Payload(em, signatureRecords, this.jointType, this.currentNextJobRouting, "Partial");
+			
+			String partialResponse = partialSign(client, cpjPayload);
 			
 			if(processType !=null && (processType.equals("P2") || processType.equals("P1"))) {
 				// If the partial Sign was succesful, do a cut chit in the mobile tables
@@ -95,9 +112,9 @@ public class CriticalDataChangeTransaction extends Transaction{
 		setOutput(response);
 	}
 	
-	private String getSeqFromInfoService(RestClient client) {
+	private void setInfoServiceValues(RestClient client) {
 		
-		String urlWithXref = infoServiceUrl + xrefId;
+		String urlWithXref = mobileEnv + infoServiceUrl + xrefId;
 		
 		HttpResponse nextJobResponse = client.newRequest(urlWithXref).setContentType("application/json; charset=utf-8").setMethodType(MethodType.GET).setAcceptHeader("application/json").execute();
 		
@@ -110,9 +127,14 @@ public class CriticalDataChangeTransaction extends Transaction{
 		//we need to step in to the json and grab the "status" JSON object, which contains the "status" field that will be "Failed" or "Success"
 		JSONObject jsonResponse = new JSONObject(bytesToString);
 		//JSONObject erssoJson = new JSONObject(jsonResponse.getString("erssoRecord"));
-		String sequenceString = jsonResponse.getString("sequence");
-	
-	return sequenceString;
+		this.currentSeq= jsonResponse.getString("latestSeq");
+		this.jointType= jsonResponse.getString("jointType");
+		this.currentNextJobRouting= jsonResponse.getString("nextJob");
+		
+		System.out.println(this.currentSeq);
+		System.out.println(this.jointType);
+		System.out.println(this.currentNextJobRouting);
+		
 }
 	
 	private String getProcessTypeFromOverallData() {
@@ -132,23 +154,23 @@ public class CriticalDataChangeTransaction extends Transaction{
 		return processType;
 	}
 	
-	private String partialSign(RestClient client) {
+	private String partialSign(RestClient client, Payload cpjPayload ) {
 		CriticalDataChangeRequest req = new CriticalDataChangeRequest();
 		
-		CriticalChangeOqeFieldListJson oqeList = new CriticalChangeOqeFieldListJson();
+//		CriticalChangeOqeFieldListJson oqeList = new CriticalChangeOqeFieldListJson();
 		
 		List<CriticalChangeOqeFieldItemJson> oqe = new ArrayList<>();
 		
 		req.setSignoffOption("Partial");
 		req.setComment("TESTING PARTIAL SERVICE IN SERVICE");
 		
-		CriticalChangeOqeFieldItemJson testOqe = new CriticalChangeOqeFieldItemJson("Rev Used", "Rev Used", "T", "A", "3", "1");
+//		CriticalChangeOqeFieldItemJson testOqe = new CriticalChangeOqeFieldItemJson("Rev Used", "Rev Used", "T", "A", "3", "1");
 		
-		oqe.add(testOqe);
+//		oqe.add(testOqe);
+//		
+//		oqeList.setOqeField(oqe);
 		
-		oqeList.setOqeField(oqe);
-		
-		req.setOqeFieldList(oqeList);
+		req.setOqeFieldList(cpjPayload.getOQEsPayload());
 		
 		byte[] body = null;
 		try {
@@ -159,7 +181,7 @@ public class CriticalDataChangeTransaction extends Transaction{
 			e.printStackTrace();
 		}
 		
-		String urlWithXref = partialUrl + xrefId;
+		String urlWithXref = mobileEnv + partialUrl + xrefId;
 		
 		HttpResponse partialResponse = client.newRequest(urlWithXref).setContentType("application/json; charset=utf-8").setMethodType(MethodType.POST).setAcceptHeader("application/json").setBody(body).execute();
 		

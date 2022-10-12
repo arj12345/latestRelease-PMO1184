@@ -18,3 +18,8 @@ select distinct SWSS_STATUS from DB2.EB7HEERX;
 
 -- Status types for ERS Routing Signs.  Blank = O, S, Z, K, P
 select distinct SO_STATUS from DB2.EB7HEERS;    
+
+update pplscpj.routing_type_oqes set dropdown_list = '01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 34 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required' where process_type = 'P1' AND OQE LIKE '%KICKREASON%'
+
+
+select * from pplscpj.routing_type_oqes where oqe like '%KICKREASON%'

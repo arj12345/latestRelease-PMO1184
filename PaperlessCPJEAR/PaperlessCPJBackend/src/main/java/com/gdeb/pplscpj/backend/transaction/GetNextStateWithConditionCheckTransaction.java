@@ -54,6 +54,8 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		String stopLightStatus = json.getStopLightStatus();
 		boolean exclusionInspection = json.isExclusionInspection();
 		String action = json.getAction();
+		String jointType = json.getJointType();
+		String leadTrade = json.getLeadTrade();
 		
 		SignatureWithOqesFillersAndProcessTypeJson lastPrev = getLastPrevFromSortedList(signatures);
 		
@@ -87,7 +89,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			condition = lead.getSpecialConditon();
 		}
 		else {
-		    condition = checkForConditions(signature, oqes, stopLightStatus);
+		    condition = checkForConditions(signature, oqes, stopLightStatus, jointType, leadTrade, processType);
 		}
 		
 		String nextRouting = getNextRouting(routingType, processType, signType, condition);
@@ -151,7 +153,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		output = Chason.toString(response.generateJson());
 	}
 	
-	private String checkForConditions(RoutingSignatureJson signature, List<SignatureOQESJson> oqes, String stopLightStatus) {
+	private String checkForConditions(RoutingSignatureJson signature, List<SignatureOQESJson> oqes, String stopLightStatus, String jointType, String leadTrade, String processType) {
 		String oqeName = "";
 		String conditionValue = "";
 		String conditionName = "";
@@ -172,15 +174,17 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			}
 		}
 		
-		if(routingTypeHasCondition) {
+		
+		
+		// for POST TACK INSP if lead trade is 904, do not check the oqes for the condition. Set it to buddy check required
+		if(routingTypeHasCondition && !(routingType.equalsIgnoreCase("POST TACK INSP") && leadTrade !=null && leadTrade.equals("904"))) {
+			
 			for(SignatureOQESJson oqe : oqes) {
 				if(oqe.getName().equals(oqeName)) {
 					conditionValue = oqe.getValue();
 				}
 			}
 		}
-		
-		
 		 //Special Scenario for WELD INT OR FINAL P2 Routing.  We Still need to get the Signature OQE records for the last good signature.
 		//  If one of the OQE records is FINAL_LAYER = YES then we go to FINAL NDT.  Else if there is no FINAL LAYER OQE record then the condition should 
 		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by the state transition table.
@@ -252,6 +256,16 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			
 			}
 		}
+		else if(routingType.equalsIgnoreCase("FIT") && processType.equals("P1")) {
+			if(jointType !=null && jointType.equals("WB")) {
+				conditionName = "WB";
+			}
+		}
+		else if(routingType.equalsIgnoreCase("POST TACK INSP")) {
+			if(leadTrade !=null && leadTrade.equals("904")) {
+				conditionName = "BUDDY_CHECK_REQUIRED";
+			}
+		}
 		
 		System.out.println("ROUTING TYPE IS: " + routingType);
 		System.out.println("CONDITION VALUE IS: " + conditionValue);
@@ -260,7 +274,9 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")
 				|| conditionName.equalsIgnoreCase("FINAL_LAYER=YES") || conditionName.equalsIgnoreCase("FINAL_LAYER=NO") || conditionName.equalsIgnoreCase("RED")
 				|| conditionName.equalsIgnoreCase("YELLOW")
-				|| conditionName.equalsIgnoreCase("GREEN")) {
+				|| conditionName.equalsIgnoreCase("GREEN")
+				|| conditionName.equalsIgnoreCase("WB")
+				|| conditionName.equalsIgnoreCase("BUDDY_CHECK_REQUIRED")) {
 			System.out.println("Special Scenario Conditions: " + conditionName);
 			return conditionName;
 		}

@@ -52,7 +52,9 @@ const ReviewAndSubmitCutChit = ({
   processType,
   stopLightStatus,
   overallData,
-  bayDesignReqs
+  bayDesignReqs,
+  leadTrade,
+  jointType
 }) => {
   const classes = useStyles();
 
@@ -191,7 +193,9 @@ const ReviewAndSubmitCutChit = ({
       listOfSignatures: allRecords,
       stopLightStatus: stopLightStatus,
       exclusionInspection: exclusionInspection,
-      action: "CUT_CHIT"
+      action: "CUT_CHIT",
+      leadTrade: leadTrade,
+      jointType: jointType
     }
 
     return axios.post(`${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`, payload, CREDS_LOCAL)

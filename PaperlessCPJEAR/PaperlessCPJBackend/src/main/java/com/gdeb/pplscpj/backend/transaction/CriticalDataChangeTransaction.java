@@ -2,8 +2,6 @@ package com.gdeb.pplscpj.backend.transaction;
 
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
-import java.sql.Timestamp;
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,24 +12,19 @@ import javax.persistence.Query;
 import com.bea.httppubsub.json.JSONObject;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.CriticalChangeOqeFieldItemJson;
-import com.gdeb.pplscpj.backend.json.CriticalChangeOqeFieldListJson;
 import com.gdeb.pplscpj.backend.json.CriticalDataChangeRequest;
 import com.gdeb.pplscpj.backend.json.CriticalDataChangeResponse;
-import com.gdeb.pplscpj.backend.json.OverallDataJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.config.CPJProperties;
-import com.gdeb.pplscpj.config.SystemCheck;
 import com.gdeb.pplscpj.db.model.OverallData;
-import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
-import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
+import com.gdeb.pplscpj.payloadERS.ERSPayload;
+import com.gdeb.pplscpj.payloadERS.P1Payload;
+import com.gdeb.pplscpj.payloadERS.P2Payload;
 import com.gdeb.rest.client.HttpResponse;
 import com.gdeb.rest.client.RestClient;
 import com.gdeb.rest.client.auth.BasicAuth;
 import com.gdeb.rest.client.constants.MethodType;
-import com.gdeb.pplscpj.payloadERS.Payload;
-
-import com.gdeb.pplscpj.config.CPJProperties;
 
 public class CriticalDataChangeTransaction extends Transaction{
 	
@@ -90,9 +83,17 @@ public class CriticalDataChangeTransaction extends Transaction{
 		if(signaturesExist == true) {
 			String processType = getProcessTypeFromOverallData();
 			
-			Payload cpjPayload = new Payload(em, signatureRecords, this.jointType, this.currentNextJobRouting, "Partial");
+			ERSPayload cpj4ERSPaylod = null;
 			
-			String partialResponse = partialSign(client, cpjPayload);
+			if(processType.equals("P1")){
+				cpj4ERSPaylod = new P1Payload(em, signatureRecords, this.jointType, this.currentNextJobRouting, "Partial");
+			}
+			
+			else if(processType.equals("P2")){
+				cpj4ERSPaylod = new P2Payload(em, signatureRecords, this.jointType, this.currentNextJobRouting, "Partial");
+			}
+			
+			String partialResponse = partialSign(client, cpj4ERSPaylod);
 			
 			if(processType !=null && (processType.equals("P2") || processType.equals("P1"))) {
 				// If the partial Sign was succesful, do a cut chit in the mobile tables
@@ -154,23 +155,15 @@ public class CriticalDataChangeTransaction extends Transaction{
 		return processType;
 	}
 	
-	private String partialSign(RestClient client, Payload cpjPayload ) {
+	private String partialSign(RestClient client, ERSPayload ersPayload ) {
 		CriticalDataChangeRequest req = new CriticalDataChangeRequest();
-		
-//		CriticalChangeOqeFieldListJson oqeList = new CriticalChangeOqeFieldListJson();
 		
 		List<CriticalChangeOqeFieldItemJson> oqe = new ArrayList<>();
 		
 		req.setSignoffOption("Partial");
-		req.setComment("TESTING PARTIAL SERVICE IN SERVICE");
+		req.setComment("Partial Sign by Mobile ERS for CDC");
 		
-//		CriticalChangeOqeFieldItemJson testOqe = new CriticalChangeOqeFieldItemJson("Rev Used", "Rev Used", "T", "A", "3", "1");
-		
-//		oqe.add(testOqe);
-//		
-//		oqeList.setOqeField(oqe);
-		
-		req.setOqeFieldList(cpjPayload.getOQEsPayload());
+		req.setOqeFieldList(ersPayload.getOQEs());
 		
 		byte[] body = null;
 		try {

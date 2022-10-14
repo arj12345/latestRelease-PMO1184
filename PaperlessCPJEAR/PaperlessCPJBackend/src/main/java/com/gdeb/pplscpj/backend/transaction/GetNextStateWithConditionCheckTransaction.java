@@ -56,6 +56,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		String action = json.getAction();
 		String jointType = json.getJointType();
 		String leadTrade = json.getLeadTrade();
+		String rtCondition = json.getRtCondition();
 		
 		SignatureWithOqesFillersAndProcessTypeJson lastPrev = getLastPrevFromSortedList(signatures);
 		
@@ -88,8 +89,11 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			LeadType lead = new LeadType(em, signatures, signature, oqes, exclusionInspection, action);
 			condition = lead.getSpecialConditon();
 		}
+		else if(routingType.equalsIgnoreCase("RECORDS REVIEW") && processType.equals("P1")) {
+			condition = rtCondition;
+		}
 		else {
-		    condition = checkForConditions(signature, oqes, stopLightStatus, jointType, leadTrade, processType);
+		    condition = checkForConditions(signature, oqes, stopLightStatus, jointType, leadTrade, processType, routingType);
 		}
 		
 		String nextRouting = getNextRouting(routingType, processType, signType, condition);
@@ -153,13 +157,11 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		output = Chason.toString(response.generateJson());
 	}
 	
-	private String checkForConditions(RoutingSignatureJson signature, List<SignatureOQESJson> oqes, String stopLightStatus, String jointType, String leadTrade, String processType) {
+	private String checkForConditions(RoutingSignatureJson signature, List<SignatureOQESJson> oqes, String stopLightStatus, String jointType, String leadTrade, String processType, String routingType) {
 		String oqeName = "";
 		String conditionValue = "";
 		String conditionName = "";
 		boolean routingTypeHasCondition = false;
-
-		String routingType = signature.getRoutingType();
 		
 		Query conditionQuery = em.createQuery("Select a from RoutingTypeOqe a where a.id.routingType = :arg1");
 		conditionQuery.setParameter("arg1", routingType);

@@ -379,7 +379,8 @@ const AdminSpeedDial = ({
       nextJobDefined !== JFP1
       && nextJobDefined !== JFP2
       && cpjStatus !== "SOLD"
-      && ersStatus !== "SOLD") {
+      && ersStatus !== "SOLD"
+      && currentRouting !== "FILE RT FILM PACKS") {
       return (
         {
           icon: (
@@ -422,7 +423,8 @@ const AdminSpeedDial = ({
     if (nextJobDefined !== JFP1
       && nextJobDefined !== JFP2
       && cpjStatus !== "SOLD"
-      && ersStatus !== "SOLD") {
+      && ersStatus !== "SOLD"
+      && currentRouting !== "FILE RT FILM PACKS") {
       return (
         {
           icon: (

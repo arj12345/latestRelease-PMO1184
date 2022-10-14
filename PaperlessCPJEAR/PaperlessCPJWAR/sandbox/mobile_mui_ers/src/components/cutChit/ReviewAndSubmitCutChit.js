@@ -172,9 +172,24 @@ const ReviewAndSubmitCutChit = ({
     }
   };
 
+  function checkForRTCondition(signatures){
+    let rtFound = false
+    let i
+    for(i of signatures){
+      // if there is a good (not kicked) Sign or Prev for RTVIEWER, then we know RT has been performed
+      if(i.signature.routingType === "RT VIEWER" && (i.signature.signType === "S" || i.signature.signType === "P") && i.signature.kicked === null){
+        rtFound = true
+      }
+    }
+    return rtFound
+  }
+
 
   function getNextRoutingFromPrev() {
     const allRecords = []
+    let rtCondition = ""
+
+    const lastPrev = prevRecords[prevRecords.length - 1][0].record
 
     prevRecords.map((prevRecord, index) => {
       allRecords.push(oneSignatureRecord(prevRecord[0].record));
@@ -189,13 +204,23 @@ const ReviewAndSubmitCutChit = ({
       }
     }
 
+    if(lastPrev.routingTypeRaw === "RECORDS REVIEW" && processType === "P1"){
+      if(checkForRTCondition(signatures)){
+        rtCondition = "RT_YES"
+      }
+      else{
+        rtCondition = "RT_NO"
+      }
+    }
+
     const payload = {
       listOfSignatures: allRecords,
       stopLightStatus: stopLightStatus,
       exclusionInspection: exclusionInspection,
       action: "CUT_CHIT",
       leadTrade: leadTrade,
-      jointType: jointType
+      jointType: jointType,
+      rtCondition: rtCondition
     }
 
     return axios.post(`${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`, payload, CREDS_LOCAL)

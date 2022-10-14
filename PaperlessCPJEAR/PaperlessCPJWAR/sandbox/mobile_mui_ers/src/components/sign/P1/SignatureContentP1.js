@@ -1284,6 +1284,10 @@ export default function SignatureContentP1({
       }
     }
 
+    if(currentRouting === "FIT" && isJointButtWeld){
+      specialCondition = "WB";
+    }
+
     if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")
       setSuperuserStop(true)
@@ -1342,7 +1346,7 @@ export default function SignatureContentP1({
     setJoint(joint);
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
-    if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
+    if (currentRouting === "CONSUMABLE INSERT" || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
 
       console.log(cpjSignFillerData)
 
@@ -1351,7 +1355,7 @@ export default function SignatureContentP1({
       //TEST CASE
       //MIC # GN160001-XX
       //material MDSGX or TESTSPECS
-      if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === P2_WELDINT_OR_FINAL) {
+      if (currentRouting === "CONSUMABLE INSERT" || currentRouting === P2_WELDINT_OR_FINAL) {
         let oqe;
         let micNumber;
         let materialType;
@@ -1372,7 +1376,7 @@ export default function SignatureContentP1({
             }
           }
         }
-        else if (currentRouting === "FIT") {
+        else if (currentRouting === "CONSUMABLE INSERT") {
           for (oqe of oqeCollections) {
             if (oqe.name === "INSERT_MIC") {
               if (oqe.value.trim().length > 0) {
@@ -1394,7 +1398,7 @@ export default function SignatureContentP1({
         }
         else if (currentRouting === P2_WELDINT_OR_FINAL) {
           verifyWeldQuals(userInfo, oqeCollections, joint);
-        } else if (currentRouting === "FIT") {
+        } else if (currentRouting === "CONSUMABLE INSERT") {
           console.log("Mic Number and/or material type left empty")
           joint.executeSign();
         }
@@ -1775,7 +1779,7 @@ export default function SignatureContentP1({
           }
           else if (
             materialType &&
-            currentRouting === "FIT" &&
+            currentRouting === "CONSUMABLE INSERT" &&
             (materialType.trim() === specification ||
               materialType.trim() === materialDesign ||
               materialType.trim() === remarks)) {
@@ -1790,7 +1794,7 @@ export default function SignatureContentP1({
               micNumber +
               " does not match the material in MQS"
             );
-            if (currentRouting === "FIT") {
+            if (currentRouting === "CONSUMABLE INSERT") {
               joint.executeSign();
             } else if (currentRouting === P2_WELDINT_OR_FINAL) {
               verifyWeldQuals(userInfo, oqeCollections, joint);
@@ -1801,7 +1805,7 @@ export default function SignatureContentP1({
           warningMessages.current.push(
             "The MIC Number: " + micNumber + " does not exist in MQS"
           );
-          if (currentRouting === "FIT") {
+          if (currentRouting === "CONSUMABLE INSERT") {
             joint.executeSign();
           } else if (currentRouting === P2_WELDINT_OR_FINAL) {
             verifyWeldQuals(userInfo, oqeCollections, joint);

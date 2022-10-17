@@ -34,6 +34,7 @@ import SignatureRadioButtons from "./SignatureRadioButtons";
 import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
 import SignCPJJoint from "./SignCPJJoint";
 import SignDropDownInput from "./SignDropDownInput";
+import SignTextField from "./SignTextField";
 import SignFillers from "./SignFillers";
 import {
   welderQualValidationRequired,
@@ -43,6 +44,8 @@ import {
 } from "../validation/WeldProcedureChecks";
 import { notBuddyCheckSpecialCase } from "./specialConditions/BuddyCheck";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "./specialConditions/KickChecks";
+import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs } from "./additionalRequirements/oqeAdditionalRequirements";
+
 
 const theme = createTheme({});
 theme.overrides = {
@@ -172,6 +175,8 @@ export default function SignatureContentCPJ({
   requiredValidations,
 }) {
   const classes = useStyles();
+
+  const correctiveSign = pendingSign.length > 0 ? true : false;
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
@@ -203,11 +208,17 @@ export default function SignatureContentCPJ({
 
   //Added to handle special scenarios where oqe needs to hide or show based on user OQE selections.  e.g. P2 FIT routing where user selects SHIP or SHOP WELD.  Need to hide or show FRAME, CLOCK LOCATION TextField
   //By Default we hide it initially until user selects SHIP JOINT
-  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE]);
+  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([]);
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
-  const [oqesRequiringComment, setOqesRequiringComment] = React.useState([])
+  const [oqesRequiringComment, setOqesRequiringComment] = React.useState([]);
+
+  const parentOQEsWithJSON = React.useRef(new Map());
+  const [parentOQEsValues, setParentOQEsValues] = React.useState(new Map());
+  const [defaultValues, setDefaultValues] = React.useState(new Map());
+  const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
+  const disabledFields = React.useRef([]);
 
   //AUE
   const getAllPendingPrevs = () => {
@@ -339,7 +350,9 @@ export default function SignatureContentCPJ({
       .then(response => {
         response.data.data && console.table(response.data.data);
 
-        setCPJRequiredOQEs(response.data.data);
+        getOQEsWithAdditionalReqs(response.data.data, parentOQEsWithJSON, parentOQEsValues, setParentOQEsValues, defaultValues, setDefaultValues).then(() => setCPJRequiredOQEs(response.data.data));
+
+        // setCPJRequiredOQEs(response.data.data);
       })
       .catch(function (error) {
         console.error(error);
@@ -689,8 +702,17 @@ export default function SignatureContentCPJ({
 
     let displayOQE = null;
 
+    const disableBasedOnAdditionalReqsBoolean = disableBasedOnAdditionalReqs(oqeRecord, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues)
+
+    let disableForCorrectiveSign = false;
+
+    if (correctiveSign === true) {
+      disableForCorrectiveSign = checkForCorrectiveSignAdditionalReqs(oqeRecord)
+    }
+
+
     let label
-    if (oqeRecord.oqeRequired === "Y") {
+    if (oqeRecord.oqeRequired === "Y" && disableBasedOnAdditionalReqsBoolean === false) { // if the field is required and not disabled
       label = oqeRecord.oqeDisplayname + " *"
       requiredTextFieldRed = true;
     }
@@ -728,38 +750,27 @@ export default function SignatureContentCPJ({
     }
     else if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
-        <div>
-          {label.length > 33 ? (
-            requiredTextFieldRed === true ? (
-              <Typography
-                color="error"
-              >
-                {label}
-              </Typography>
-            ) :
-              <Typography>
-                {label}
-              </Typography>
-          )
-            :
-            null
-          }
-          <TextField
-            key={index}
-            type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
-            //multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
-            //rows={label.length > 42 && 2} // removed the multi line logic, if oqe is longer than 33 the label gets displayed above the text field
-            error={requiredTextFieldRed}
-            inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
-            margin="dense"
-            id={oqeRecord.oqe}
-            label={label.length > 33 ? "" : label}
-            defaultValue={previousOQEValue ? previousOQEValue : (defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : ""))}
-            // defaultValue={defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
-            fullWidth
-            variant="outlined"
-          />
-        </div>
+        <SignTextField
+          key={index}
+          id={oqeRecord.oqe}
+          label={label}
+          oqeMaxSize={oqeRecord.maxLength}
+          correctiveSign={correctiveSign}
+          previousOQEValue={previousOQEValue}
+          oqeRecordValue={oqeRecord.value}
+          specialDisplayType={specialDisplayType}
+          defaultTodaysDate={defaultTodaysDate}
+          requiredTextFieldRed={requiredTextFieldRed}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false} //if disable for additional reqs or disable for corrective sign are true then pass in true, else, pass in false
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+          originalID={oqeRecord.oqe}
+        />
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (
@@ -783,17 +794,24 @@ export default function SignatureContentCPJ({
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired} 
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
-          previousOQEValue={previousOQEValue}
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          // selectionRequiresComment={setNDTProcedureOther}
           infoCPJDetails={infoCPJDetails}
+          previousOQEValue={previousOQEValue}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+          additionalRequirements={oqeRecord.additionalRequirements}
           oqesRequiringComment={oqesRequiringComment}
           setOqesRequiringComment={setOqesRequiringComment}
-          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -979,7 +997,7 @@ export default function SignatureContentCPJ({
           value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && notBuddyCheckSpecialCase(oqe, leadTrade) && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && notBuddyCheckSpecialCase(oqe, leadTrade) && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)  && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || (value && value.trim().length === 0)) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
@@ -2029,7 +2047,7 @@ export default function SignatureContentCPJ({
     let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : document.getElementById("Comment").value.toUpperCase();
 
     //Check if the user left the comments field blank generate error message if true
-    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")  && setSuperuserStop(true)
+    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.") && setSuperuserStop(true)
 
     const joint = new SignCPJJoint(
       xref,

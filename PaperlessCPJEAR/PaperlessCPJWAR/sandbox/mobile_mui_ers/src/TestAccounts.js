@@ -5,7 +5,7 @@
 //http://elbsrvgro741.us-ct-eb01.gdeb.com/ad_html/ebwebprojs/docs/Desktop_roles_testing.htm
 
 export const SINGLE = "LDAP?test1" 
-export const SINGLE_NEW = "LDAP?test12345 " 
+export const SINGLE_NEW = "LDAP?test12345" 
 export const DOUBLE = "LDAP?test1LDAP?test1"
 
 export const PLANNER ={auth: { username: "planner", password: SINGLE} };

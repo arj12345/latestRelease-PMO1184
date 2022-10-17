@@ -5,11 +5,13 @@
 //http://elbsrvgro741.us-ct-eb01.gdeb.com/ad_html/ebwebprojs/docs/Desktop_roles_testing.htm
 
 export const SINGLE = "LDAP?test1" 
+export const SINGLE_NEW = "LDAP?test12345 " 
 export const DOUBLE = "LDAP?test1LDAP?test1"
 
 export const PLANNER ={auth: { username: "planner", password: SINGLE} };
 export const EQACPJ ={auth: { username: "eqacpj", password: SINGLE} };
 export const EQACPJSIGN ={auth: { username: "eqacpjsign", password: SINGLE} };
+export const CPJ_U_CC ={auth: { username: "cpj_u_cc", password: SINGLE_NEW} };
 
 // Shielding record signing in Mobile ERS
 export const NQCE_Review ={auth: { username: "enqcerev", password: DOUBLE} };

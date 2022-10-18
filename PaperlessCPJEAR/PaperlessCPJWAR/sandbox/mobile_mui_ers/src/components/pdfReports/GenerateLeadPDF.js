@@ -25,6 +25,7 @@ import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionP
 import parseAttachments from "./common/ParseData/parseAttachments"
 import createAttachmentsPage from './common/CreatePages/createAttachmentsPage'
 import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
+import appendAttachmentPDFS from './common/AppendAttachmentPDFs'
 
 function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqBayData,oqeProcessTypeData, allAttachments, pmiViews) {
     const today = new Date();
@@ -102,16 +103,15 @@ function GenerateLeadPDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjS
     createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData)
     addDateAndPageHeader(documentProperties, today, userInfo)
 
-
-
-    console.log("DATA URL NEW WINDOW")
-    //document output
-    //doc.save("testPDF" + '_' + dateCreated + '.pdf')
-    doc.output("dataurlnewwindow", { filename: xref + "_report.pdf" });
+    appendAttachmentPDFS(doc, allAttachments, xref).then(
+        pdfBlob => {
+            console.log("PDF generated successfully")
+            window.open(URL.createObjectURL(pdfBlob));  // will open a new tab
+        },
+        reason => {
+            console.log("PDF generation failed")
+        }
+    );
 };
-
-
-
-
 
 export default GenerateLeadPDF

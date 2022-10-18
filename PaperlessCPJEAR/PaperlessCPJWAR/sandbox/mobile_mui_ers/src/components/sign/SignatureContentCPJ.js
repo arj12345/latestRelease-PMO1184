@@ -780,10 +780,19 @@ export default function SignatureContentCPJ({
           title={oqeRecord.oqeDisplayname}
           required={oqeRecord.oqeRequired}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           previousOQEValue={previousOQEValue}
           processType={processType}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+          originalID={oqeRecord.oqe}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -822,14 +831,22 @@ export default function SignatureContentCPJ({
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
-          previousOQEValue={previousOQEValue}
+          disableTextField={false}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          //selectionRequiresComment={setNDTProcedureOther}
+          previousOQEValue={previousOQEValue}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+          additionalRequirements={oqeRecord.additionalRequirements}
           oqesRequiringComment={oqesRequiringComment}
           setOqesRequiringComment={setOqesRequiringComment}
-          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {

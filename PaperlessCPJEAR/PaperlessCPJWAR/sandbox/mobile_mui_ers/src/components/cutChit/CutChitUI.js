@@ -373,6 +373,8 @@ const CutChitUI = ({
                   stopLightStatus={stopLightStatus}
                   overallData={overallData}
                   bayDesignReqs={bayDesignReqs}
+                  leadTrade={info.leadTrade}
+                  jointType={info.jointType}
                 />
                 <Button
                   onClick={handleClose}

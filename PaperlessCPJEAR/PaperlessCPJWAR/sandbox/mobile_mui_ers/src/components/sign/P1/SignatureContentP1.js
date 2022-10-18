@@ -34,6 +34,7 @@ import SignatureRadioButtons from "../SignatureRadioButtons";
 import SignBooleanSingleEntryHideShow from "../SignBooleanSingleEntryHideShow";
 import SignCPJJoint from "../SignCPJJoint";
 import SignDropDownInput from "../SignDropDownInput";
+import SignTextField from "../SignTextField";
 import SignFillers from "../SignFillers";
 import {
   welderQualValidationRequired,
@@ -42,6 +43,8 @@ import {
   selectedTechSheetQualifiedRefit,
 } from "../../validation/WeldProcedureChecks";
 import { notBuddyCheckSpecialCase } from "../specialConditions/BuddyCheck";
+import { emptyCommentOnOtherKickReason, checkKickReason } from "../specialConditions/KickChecks";
+import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs } from "../additionalRequirements/oqeAdditionalRequirements";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -169,6 +172,8 @@ export default function SignatureContentP1({
   requiredValidations
 }) {
   const classes = useStyles();
+
+  const correctiveSign = pendingSign.length > 0 ? true : false;
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
@@ -199,11 +204,17 @@ export default function SignatureContentP1({
 
   //Added to handle special scenarios where oqe needs to hide or show based on user OQE selections.  e.g. P2 FIT routing where user selects SHIP or SHOP WELD.  Need to hide or show FRAME, CLOCK LOCATION TextField
   //By Default we hide it initially until user selects SHIP JOINT
-  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE]);
+  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([]);
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
-  const [oqesRequiringComment, setOqesRequiringComment] = React.useState([])
+  const [oqesRequiringComment, setOqesRequiringComment] = React.useState([]);
+
+  const parentOQEsWithJSON = React.useRef(new Map());
+  const [parentOQEsValues, setParentOQEsValues] = React.useState(new Map());
+  const [defaultValues, setDefaultValues] = React.useState(new Map());
+  const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
+  const disabledFields = React.useRef([]);
 
   //AUE
   const getAllPendingPrevs = () => {
@@ -290,6 +301,11 @@ export default function SignatureContentP1({
     getAllPendingPrevs();
   }, []);
 
+  React.useEffect(() => {
+    //CGOLDM-2063 - Moved to here and has to be called here vs in execute Kick Sign function in order to check on each time the user makes a kick reason selection.  Or changes their minds.
+    checkForKickReasonOther && checkKickReason(checkForKickReasonOther, currentRouting)
+  }, [checkForKickReasonOther]); //Only rerun check if Kick Reason changes
+
   const getRequiredOQEs = () => {
     const url = `getOverallData/${xref}`;
 
@@ -317,12 +333,12 @@ export default function SignatureContentP1({
 
   const getOQEs = (processType, currentRouting) => {
     const wsURL = `${MOBILE_ERS_BASE}/getOqe/${processType}/${currentRouting}`;
-
     axios
       .get(wsURL, CREDS_LOCAL)
       .then(response => {
         response.data.data && console.table(response.data.data);
-        setCPJRequiredOQEs(response.data.data);
+
+        getOQEsWithAdditionalReqs(response.data.data, parentOQEsWithJSON, parentOQEsValues, setParentOQEsValues, defaultValues, setDefaultValues).then(() => setCPJRequiredOQEs(response.data.data));
       })
       .catch(function (error) {
         console.error(error);
@@ -438,13 +454,13 @@ export default function SignatureContentP1({
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
-              {checkForKickReasonOther ? getKickReasonOtherComment() : null}
+              {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                oqe.oqe.startsWith("KICKREASON") ? (
+                oqe.oqe.startsWith("KICKREASON") && (
                   <Grid key={index} item xs={12}>
                     {oqeFieldMap(oqe, index)}
                   </Grid>
-                ) : null
+                ) 
               )}
             </Grid>
           </Grid>
@@ -488,6 +504,7 @@ export default function SignatureContentP1({
   };
 
   const getCommentField = (signatureType) => {
+
     let label
 
     if (signatureType === "Partial") {
@@ -545,26 +562,6 @@ export default function SignatureContentP1({
     }
   }
 
-
-  //Check if any of the kick reasons are other and the kick reason other comments field was blank
-  const emptyCommentOnOtherKickReason = (comment) => {
-    let pass = false;
-
-    const commentTrimmed = comment && comment.trim();  //Trim comment in case user typed in a bunch of spaces.
-    if (commentTrimmed === "") {
-      //Previously selected Kick Reasons before current selection is set.
-      let kr1 = document.getElementById("KICKREASON1").value;
-      let kr2 = document.getElementById("KICKREASON2").value;
-      let kr3 = document.getElementById("KICKREASON3").value;
-
-      if (kr1.includes("Other") || kr2.includes("Other") || kr3.includes("Other")) {
-        pass = true;
-      }
-    }
-
-    return pass;
-  }
-
   //Check if any of the other already selected Kick Reasons included Other.  Return true only if none of them include "Other".
   //This will allow getKickReasonOtherComment check to leave comments field alone when needed.
   const otherKickReasonsNotOther = (oqe, reason) => {
@@ -606,9 +603,6 @@ export default function SignatureContentP1({
 
       return null;
     }
-    // else{
-    //   notify(`Other Kick Reason (Code 06) requires that you type in a reason in the comments.`)
-    // }
 
     return (
       <TextField
@@ -620,6 +614,25 @@ export default function SignatureContentP1({
         margin="dense"
         id={"KICK_OTHER_COMMENT"}
         label={"Kick Reason (06-Other) requires a comment."}
+        defaultValue={""}
+        fullWidth
+        variant="outlined"
+      />
+    );
+  }
+
+  
+  const getKickComment = () => {
+
+    return (
+      <TextField
+        key={"KICK_COMMENT"}
+        multiline
+        rows={2}
+        inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
+        margin="dense"
+        id={"KICK_COMMENT"}
+        label={"Kick Reason Comment."}
         defaultValue={""}
         fullWidth
         variant="outlined"
@@ -682,8 +695,16 @@ export default function SignatureContentP1({
 
     let displayOQE = null;
 
+    const disableBasedOnAdditionalReqsBoolean = disableBasedOnAdditionalReqs(oqeRecord, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues)
+
+    let disableForCorrectiveSign = false;
+
+    if (correctiveSign === true) {
+      disableForCorrectiveSign = checkForCorrectiveSignAdditionalReqs(oqeRecord)
+    }
+
     let label
-    if (oqeRecord.oqeRequired === "Y") {
+    if (oqeRecord.oqeRequired === "Y" && disableBasedOnAdditionalReqsBoolean === false) { // if the field is required and not disabled
       label = oqeRecord.oqeDisplayname + " *"
       requiredTextFieldRed = true;
     }
@@ -721,38 +742,27 @@ export default function SignatureContentP1({
     }
     else if (oqeRecord.displayType === "TEXTFIELD") {
       displayOQE = (
-        <div>
-          {label.length > 33 ? (
-            requiredTextFieldRed === true ? (
-              <Typography
-                color="error"
-              >
-                {label}
-              </Typography>
-            ) :
-              <Typography>
-                {label}
-              </Typography>
-          )
-            :
-            null
-          }
-          <TextField
-            key={index}
-            type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
-            //multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
-            //rows={label.length > 42 && 2} // removed the multi line logic, if oqe is longer than 33 the label gets displayed above the text field
-            error={requiredTextFieldRed}
-            inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeRecord.maxLength }}
-            margin="dense"
-            id={oqeRecord.oqe}
-            label={label.length > 33 ? "" : label}
-            defaultValue={previousOQEValue ? previousOQEValue : (defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : ""))}
-            // defaultValue={defaultTodaysDate ? defaultTodaysDate : (oqeRecord.value ? oqeRecord.value.toUpperCase() : "")}
-            fullWidth
-            variant="outlined"
-          />
-        </div>
+        <SignTextField
+          key={index}
+          id={oqeRecord.oqe}
+          label={label}
+          oqeMaxSize={oqeRecord.maxLength}
+          correctiveSign={correctiveSign}
+          previousOQEValue={previousOQEValue}
+          oqeRecordValue={oqeRecord.value}
+          specialDisplayType={specialDisplayType}
+          defaultTodaysDate={defaultTodaysDate}
+          requiredTextFieldRed={requiredTextFieldRed}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false} //if disable for additional reqs or disable for corrective sign are true then pass in true, else, pass in false
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+          originalID={oqeRecord.oqe}
+        />
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (
@@ -762,10 +772,19 @@ export default function SignatureContentP1({
           title={oqeRecord.oqeDisplayname}
           required={oqeRecord.oqeRequired}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
           previousOQEValue={previousOQEValue}
           processType={processType}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+          originalID={oqeRecord.oqe}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -776,17 +795,24 @@ export default function SignatureContentP1({
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired} 
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
-          previousOQEValue={previousOQEValue}
           setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          // selectionRequiresComment={setNDTProcedureOther}
           infoCPJDetails={infoCPJDetails}
+          previousOQEValue={previousOQEValue}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+          additionalRequirements={oqeRecord.additionalRequirements}
           oqesRequiringComment={oqesRequiringComment}
           setOqesRequiringComment={setOqesRequiringComment}
-          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -797,14 +823,22 @@ export default function SignatureContentP1({
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={oqeRecord.oqeRequired}
+          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
           oqeMaxSize={oqeRecord.maxLength}
-          previousOQEValue={previousOQEValue}
+          disableTextField={false}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
-          //selectionRequiresComment={setNDTProcedureOther}
+          previousOQEValue={previousOQEValue}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+          additionalRequirements={oqeRecord.additionalRequirements}
           oqesRequiringComment={oqesRequiringComment}
           setOqesRequiringComment={setOqesRequiringComment}
-          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -972,7 +1006,7 @@ export default function SignatureContentP1({
           value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && notBuddyCheckSpecialCase(oqe, leadTrade) && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && notBuddyCheckSpecialCase(oqe, leadTrade) && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)  && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || (value && value.trim().length === 0)) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
@@ -1280,6 +1314,10 @@ export default function SignatureContentP1({
         }
       }
     }
+    
+    if(currentRouting === "FIT" && isJointButtWeld){
+      specialCondition = "WB";
+    }
 
     if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")
@@ -1339,7 +1377,7 @@ export default function SignatureContentP1({
     setJoint(joint);
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
-    if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
+    if (currentRouting === "CONSUMABLE INSERT" || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
 
       console.log(cpjSignFillerData)
 
@@ -1348,7 +1386,7 @@ export default function SignatureContentP1({
       //TEST CASE
       //MIC # GN160001-XX
       //material MDSGX or TESTSPECS
-      if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === P2_WELDINT_OR_FINAL) {
+      if (currentRouting === "CONSUMABLE INSERT" || currentRouting === P2_WELDINT_OR_FINAL) {
         let oqe;
         let micNumber;
         let materialType;
@@ -1369,7 +1407,7 @@ export default function SignatureContentP1({
             }
           }
         }
-        else if (currentRouting === "FIT") {
+        else if (currentRouting === "CONSUMABLE INSERT") {
           for (oqe of oqeCollections) {
             if (oqe.name === "INSERT_MIC") {
               if (oqe.value.trim().length > 0) {
@@ -1391,7 +1429,7 @@ export default function SignatureContentP1({
         }
         else if (currentRouting === P2_WELDINT_OR_FINAL) {
           verifyWeldQuals(userInfo, oqeCollections, joint);
-        } else if (currentRouting === "FIT") {
+        } else if (currentRouting === "CONSUMABLE INSERT") {
           console.log("Mic Number and/or material type left empty")
           joint.executeSign();
         }
@@ -1772,7 +1810,7 @@ export default function SignatureContentP1({
           }
           else if (
             materialType &&
-            currentRouting === "FIT" &&
+            currentRouting === "CONSUMABLE INSERT" &&
             (materialType.trim() === specification ||
               materialType.trim() === materialDesign ||
               materialType.trim() === remarks)) {
@@ -1787,7 +1825,7 @@ export default function SignatureContentP1({
               micNumber +
               " does not match the material in MQS"
             );
-            if (currentRouting === "FIT") {
+            if (currentRouting === "CONSUMABLE INSERT") {
               joint.executeSign();
             } else if (currentRouting === P2_WELDINT_OR_FINAL) {
               verifyWeldQuals(userInfo, oqeCollections, joint);
@@ -1798,7 +1836,7 @@ export default function SignatureContentP1({
           warningMessages.current.push(
             "The MIC Number: " + micNumber + " does not exist in MQS"
           );
-          if (currentRouting === "FIT") {
+          if (currentRouting === "CONSUMABLE INSERT") {
             joint.executeSign();
           } else if (currentRouting === P2_WELDINT_OR_FINAL) {
             verifyWeldQuals(userInfo, oqeCollections, joint);
@@ -1915,59 +1953,6 @@ export default function SignatureContentP1({
       });
   };
 
-  // const getKafkaCode = (currentRouting, processType) =>{
-  //   const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
-
-  //   const payload = {
-  //     action: currentRouting,
-  //     signType: "VALIDATION",
-  //     signDetails: "Regular",
-  //     processType: processType
-  //   };
-
-  //   axios
-  //     .post(url, JSON.stringify(payload),CREDS_LOCAL)
-  //     .then(
-  //       response => {
-
-  //         if (response.data.success) {
-  //           response.data.eventCode;
-  //           this.callKafkaService(eventCode)
-
-  //         }
-  //       },
-  //       error => {
-  //         notify(error.toString(), ERROR);
-  //         console.log(error);
-  //       }
-  //     );
-
-  // }
-
-  // const callKafkaService = (eventCode) =>{
-  //   const axios = require("axios");
-
-  //   const xref = xrefId;
-
-  //   const badge = userInfo.userBadge;
-
-  //   const xrefSeq = xrefSeq;
-
-  //   //http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/{eventcode}/{xref}/{badge}/{xrefSeq}
-
-  //   const url = "http://ah875036eb:7001/KafkaWebSocket/kafka/cpj/produce/local/" + eventCode + "/" + xref + "/" + badge + "/" + xrefSeq
-
-  //   return axios
-  //     .post(url, {},CREDS_LOCAL)
-  //     .then(res => {
-  //       showResults(res);
-  //     })
-  //     .catch(e => {
-  //       console.log(e);
-  //     });
-  // }
-
-
   const executeKickSign = condition => {
     const oqeCollections = [];
     const cpjSignFillerData = [];
@@ -1976,17 +1961,6 @@ export default function SignatureContentP1({
 
     // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
     if (currentRouting === P2_WELDINT_OR_FINAL) {
-      //   const weldLayerOqeRecord = {
-      //     id: {
-      //       name: "WELD_LAYER",
-      //       signatureId: 0
-      //     },
-      //     counter: cpjSignOQEData.length + 1,
-      //     value: currentLayer
-      //   };
-      //   cpjSignOQEData.push(weldLayerOqeRecord);
-      // }
-
 
       //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
       const weldLayerOqeRecord = {
@@ -2084,10 +2058,10 @@ export default function SignatureContentP1({
       `About to Kick Sign: ${oqeCollections.length}  ${oqeCollections}`
     );
 
-    let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
+    let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : document.getElementById("Comment").value.toUpperCase();
 
     //Check if the user left the comments field blank generate error message if true
-    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")
+    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.") && setSuperuserStop(true)
 
     const joint = new SignCPJJoint(
       xref,
@@ -2145,45 +2119,6 @@ export default function SignatureContentP1({
         </Typography>
       );
     }
-  };
-
-  //Gets the proper Textfield based on sign or partial radio selection.
-  //Comments are required for Partial Signs but not for Full Signs.
-  const getProperComments = value => {
-    let requiredProp = null;
-
-    value === "Partial" ? (requiredProp = true) : null;
-
-    return (
-      <div>
-        <TextField
-          multiline={true}
-          rows={2}
-          InputLabelProps={{
-            classes: {
-              root: classes.cssLabel,
-              focused: classes.cssFocused
-            }
-          }}
-          InputProps={{
-            classes: {
-              root: classes.cssOutlinedInput,
-              focused: classes.cssFocused,
-              notchedOutline: classes.notchedOutline
-            }
-          }}
-          //className={classes.commentField}
-          required={requiredProp}
-          inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
-          margin="dense"
-          id="comment"
-          label="Comment"
-          fullWidth
-          variant="outlined"
-        />
-        <Divider style={{ marginTop: "10px", marginBottom: "10px" }} />
-      </div>
-    );
   };
 
   return (

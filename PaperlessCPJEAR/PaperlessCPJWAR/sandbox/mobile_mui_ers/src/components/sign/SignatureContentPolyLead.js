@@ -49,6 +49,8 @@ import {
   getHideSpecialLeadCase,
   getChildsParent
 } from "./leadSignValidations/CollectionsLeadUtil";
+import { emptyCommentOnOtherKickReason, checkKickReason } from "./specialConditions/KickChecks";
+import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs } from "./additionalRequirements/oqeAdditionalRequirements";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -275,6 +277,11 @@ export default function SignatureContentPolyLead({
     }
   }, [parentOQEsValues]);
 
+  React.useEffect(() => {
+    //CGOLDM-2063 - Moved to here and has to be called here vs in execute Kick Sign function in order to check on each time the user makes a kick reason selection.  Or changes their minds.
+    checkForKickReasonOther && checkKickReason(checkForKickReasonOther, currentRouting)
+  }, [checkForKickReasonOther]); //Only rerun check if Kick Reason changes
+
   const determineOqesToHideFromDesignData = () => {
     const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
     console.log("Exclusion VALUE is: " + exclusionValue)
@@ -319,52 +326,6 @@ export default function SignatureContentPolyLead({
         console.log(error);
       });
   }
-
-  const getOQEsWithAdditionalReqs = (oqes) => {
-
-    {
-      oqes.map((oqe, index) => {
-        if (oqe.additionalRequirements) {
-          console.log(collectionsGenerated.current)
-          let json = JSON.parse(oqe.additionalRequirements)
-          const oqeName = oqe.oqe
-
-          if (json.attributeGroups) { //If json contains attributeGroups, we know it is a parent OQE
-            // We need to capture this parent oqe value right from the start, since some components like radio buttons
-            // are defaulted to "NO" we also need to see if any child oqe defaulting depends on that component
-            if (json.defaultValue) {
-              setParentOQEsValues(new Map(parentOQEsValues.set(oqeName, json.defaultValue)))
-              setDefaultValues(new Map(defaultValues.set(oqeName, json.defaultValue)))
-              let i
-              for (i of json.attributeGroups) {
-                if (i.action === "DEFAULT") {
-                  let j
-                  for (j of i.values) {
-                    if (json.defaultValue === j) {
-                      let k
-                      for (k of i.childOQES) {
-                        setDefaultValues(new Map(defaultValues.set(k, i.childDefault)))
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            parentOQEsWithJSON.current.set(oqeName, json) // set JSON or attribute groups? to map with oqe name
-          }
-          else {
-            if (json.defaultValue) { // if this is just a child default value, then set it
-              setDefaultValues(new Map(defaultValues.set(oqeName, json.defaultValue)))
-            }
-          }
-        }
-      }
-      )
-    }
-    //setParentOQEs(map);
-    return Promise.resolve()
-  }
-
 
   const getAllPendingPrevs = () => {
     const allPendingPrevsJSONFormatted = [];
@@ -463,7 +424,7 @@ export default function SignatureContentPolyLead({
       .then(response => {
         console.log(response.data.data);
 
-        getOQEsWithAdditionalReqs(response.data.data).then(() => setCPJRequiredOQEs(response.data.data));
+        getOQEsWithAdditionalReqs(response.data.data,  parentOQEsWithJSON, parentOQEsValues, setParentOQEsValues, defaultValues, setDefaultValues).then(() => setCPJRequiredOQEs(response.data.data));
         //setCPJRequiredOQEs(response.data.data);
 
       })
@@ -570,13 +531,13 @@ export default function SignatureContentPolyLead({
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
-              {checkForKickReasonOther ? getKickReasonOtherComment() : null}
+            {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                oqe.oqe.startsWith("KICKREASON") ? (
+                oqe.oqe.startsWith("KICKREASON") && (
                   <Grid key={index} item xs={12}>
                     {oqeFieldMap(oqe, index, false)}
                   </Grid>
-                ) : null
+                )
               )}
             </Grid>
           </Grid>
@@ -758,26 +719,6 @@ export default function SignatureContentPolyLead({
     }
   }
 
-
-  //Check if any of the kick reasons are other and the kick reason other comments field was blank
-  const emptyCommentOnOtherKickReason = (comment) => {
-    let pass = false;
-
-    const commentTrimmed = comment && comment.trim();  //Trim comment in case user typed in a bunch of spaces.
-    if (commentTrimmed === "") {
-      //Previously selected Kick Reasons before current selection is set.
-      let kr1 = document.getElementById("KICKREASON1").value;
-      let kr2 = document.getElementById("KICKREASON2").value;
-      let kr3 = document.getElementById("KICKREASON3").value;
-
-      if (kr1.includes("Other") || kr2.includes("Other") || kr3.includes("Other")) {
-        pass = true;
-      }
-    }
-
-    return pass;
-  }
-
   //Check if any of the other already selected Kick Reasons included Other.  Return true only if none of them include "Other".
   //This will allow getKickReasonOtherComment check to leave comments field alone when needed.
   const otherKickReasonsNotOther = (oqe, reason) => {
@@ -812,9 +753,6 @@ export default function SignatureContentPolyLead({
     if (!kickReason.includes("06") && !kickReason.includes("Other") && otherKickReasonsNotOther(kickOQE, kickReason)) {
       return null;
     }
-    // else{
-    //   notify(`Other Kick Reason (Code 06) requires that you type in a reason in the comments.`)
-    // }
 
     return (
       <TextField
@@ -925,78 +863,6 @@ export default function SignatureContentPolyLead({
               console.log("OQE: " + oqe.oqe)
               console.log("ChildMember: " + childMember)
               console.log("CollectionCount: " + collectionCount)
-              //console.log("valid value / value")
-              //console.log(k + " / " + value)
-
-              if (k === value) {
-                //console.log("found a valid value")
-                // enable field
-
-                removeFieldFromArray(disabledFields.current, oqe.oqe)
-                return false
-              }
-            }
-            // disable the field, no valid values
-            // also return the field to default
-
-            disabledFields.current.push(oqe.oqe)
-            return true
-          }
-          else {//in this case the parent has attribute groups, but none of them are the enable/disable type
-
-            removeFieldFromArray(disabledFields.current, oqe.oqe)
-            return false
-          }
-        }
-      }
-    }
-    // keep field enabled, this oqe doesnt need to look at enable/disable logic since it has no additional requirements
-    removeFieldFromArray(disabledFields.current, oqe.oqe)
-    return false
-  }
-
-  const disableBasedOnAdditionalReqs = (oqe, childMember, collectionCount) => {
-    if (oqe.additionalRequirements) {
-      const json = JSON.parse(oqe.additionalRequirements)
-      const parentOQEName = json.parentOQE
-      // const defaultValue = json.defaultValue
-
-      //console.log("MAPPPP")
-      //console.log(parentOQEsWithJSON.current)
-      if (parentOQEName) {
-        //console.log("parentOQEName: " + parentOQEName)
-        const parentJson = parentOQEsWithJSON.current.get(parentOQEName)
-
-        const attributeGroups = parentJson.attributeGroups ? parentJson.attributeGroups : null
-
-        if (attributeGroups) {
-
-          let enableFound = false
-          let i
-          let validValues
-          for (i of attributeGroups) {
-            const action = i.action
-
-            if (action === "ENABLE") {
-              enableFound = true
-              const childOQEs = i.childOQES
-              //console.log("CHILD OQES")
-              //console.log(i)
-              //console.log(childOQEs)
-              let j
-              for (j of childOQEs) {
-                if (j === oqe.oqe) {
-                  validValues = i.values
-                }
-              }
-            }
-          }
-
-          if (enableFound === true) {
-            let k
-            for (k of validValues) {
-              const value = parentOQEsValues.get(parentOQEName)
-
               //console.log("valid value / value")
               //console.log(k + " / " + value)
 
@@ -1173,8 +1039,8 @@ export default function SignatureContentPolyLead({
 
     let displayOQE = null;
 
-    const disableBasedOnAdditionalReqsBoolean = childMember ? collectionDisableBasedOnAddReqs(oqeRecord, childMember, collectionCount) : disableBasedOnAdditionalReqs(oqeRecord, childMember, collectionCount)
-
+    const disableBasedOnAdditionalReqsBoolean = childMember ? collectionDisableBasedOnAddReqs(oqeRecord, childMember, collectionCount) : disableBasedOnAdditionalReqs(oqeRecord, childMember, collectionCount, disabledFields, parentOQEsWithJSON, parentOQEsValues)
+    
     let disableForCorrectiveSign = false;
 
     if (correctiveSign === true) {
@@ -1628,7 +1494,7 @@ export default function SignatureContentPolyLead({
             value && (value = value.toUpperCase())  //If value is valid then uppercase it
           }
 
-          if (!isChildMemberOQE && oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+          if (!isChildMemberOQE && oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
             if (value === "" || (value && value.trim().length === 0)) {
               //the required oqe value is empty. Create an error
               errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
@@ -2012,10 +1878,10 @@ export default function SignatureContentPolyLead({
       `About to Kick Sign: ${oqeCollections.length}  ${oqeCollections}`
     );
 
-    let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : "";
+    let comment = document.getElementById("KICK_OTHER_COMMENT") ? document.getElementById("KICK_OTHER_COMMENT").value.toUpperCase() : document.getElementById("Comment").value.toUpperCase();
 
     //Check if the user left the comments field blank generate error message if true
-    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")
+    emptyCommentOnOtherKickReason(comment) && errorMessages.current.push("Other Kick Reason (Code 06) requires that you type in a reason in the comments.")  && setSuperuserStop(true)
 
     const joint = new SignPolyLeadJoint(
       xref,
@@ -2079,45 +1945,6 @@ export default function SignatureContentPolyLead({
         </Typography>
       );
     }
-  };
-
-  //Gets the proper Textfield based on sign or partial radio selection.
-  //Comments are required for Partial Signs but not for Full Signs.
-  const getProperComments = value => {
-    let requiredProp = null;
-
-    value === "Partial" ? (requiredProp = true) : null;
-
-    return (
-      <div>
-        <TextField
-          multiline={true}
-          rows={2}
-          InputLabelProps={{
-            classes: {
-              root: classes.cssLabel,
-              focused: classes.cssFocused
-            }
-          }}
-          InputProps={{
-            classes: {
-              root: classes.cssOutlinedInput,
-              focused: classes.cssFocused,
-              notchedOutline: classes.notchedOutline
-            }
-          }}
-          //className={classes.commentField}
-          required={requiredProp}
-          inputProps={{ style: { textTransform: "uppercase" }, maxLength: 50 }}
-          margin="dense"
-          id="comment"
-          label="Comment"
-          fullWidth
-          variant="outlined"
-        />
-        <Divider style={{ marginTop: "10px", marginBottom: "10px" }} />
-      </div>
-    );
   };
 
   return (

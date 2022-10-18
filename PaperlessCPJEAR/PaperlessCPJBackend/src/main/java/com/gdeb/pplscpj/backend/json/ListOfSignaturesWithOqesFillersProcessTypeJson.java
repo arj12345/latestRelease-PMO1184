@@ -6,13 +6,19 @@ public class ListOfSignaturesWithOqesFillersProcessTypeJson {
 
 	List<SignatureWithOqesFillersAndProcessTypeJson> listOfSignatures;
 	String stopLightStatus;
+	String jointType;
+	String leadTrade;
+	String rtCondition;
 	boolean exclusionInspection;
 	String action; // will be passed in as REWORK or CUT_CHIT
 	
-	public ListOfSignaturesWithOqesFillersProcessTypeJson(List<SignatureWithOqesFillersAndProcessTypeJson> listOfSignatures, String stopLightStatus, boolean exclusionInspection) {
+	public ListOfSignaturesWithOqesFillersProcessTypeJson(List<SignatureWithOqesFillersAndProcessTypeJson> listOfSignatures, String stopLightStatus, boolean exclusionInspection, String action, String leadTrade, String jointType, String rtCondition) {
 		this.listOfSignatures = listOfSignatures;
 		this.stopLightStatus = stopLightStatus;
 		this.exclusionInspection = exclusionInspection;
+		this.leadTrade = leadTrade;
+		this.jointType = jointType;
+		this.rtCondition = rtCondition;
 	}
 
 	public List<SignatureWithOqesFillersAndProcessTypeJson> getListOfSignatures() {
@@ -45,6 +51,30 @@ public class ListOfSignaturesWithOqesFillersProcessTypeJson {
 
 	public void setAction(String action) {
 		this.action = action;
+	}
+
+	public String getJointType() {
+		return jointType;
+	}
+
+	public void setJointType(String jointType) {
+		this.jointType = jointType;
+	}
+
+	public String getLeadTrade() {
+		return leadTrade;
+	}
+
+	public void setLeadTrade(String leadTrade) {
+		this.leadTrade = leadTrade;
+	}
+
+	public String getRtCondition() {
+		return rtCondition;
+	}
+
+	public void setRtCondition(String rtCondition) {
+		this.rtCondition = rtCondition;
 	}
 	
 	

@@ -5,7 +5,6 @@ import { Typography } from '@material-ui/core';
 import React from "react";
 import DetailedOQEInformation from "./DetailedOQEInformation";
 import SmartMenuListSelection from "./SmartMenuListSelection";
-import { P2_FIT_SHIP_WELD_OQE, P2_FIT_SHOP_WELD_OQE, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE } from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -107,12 +106,6 @@ export default function SignDropDownInput({
   //console.log(defaultValue)
 
   React.useEffect(() => {
-    //Check previousOQEValue for special case SHIP JOINT, if so show the FRAME OQE
-    previousOQEValue === P2_FIT_SHIP_WELD_OQE && setHideSpecialOQECases([""])
-
-  }, []);
-
-  React.useEffect(() => {
     if (defaultValues.has(id)) {
       setFieldValue(defaultValues.get(id))
 
@@ -162,29 +155,6 @@ export default function SignDropDownInput({
       }
     }
 
-
-    //Should be made more flexible if more special scenarios comes up in the future.  For now we will hard code for the one know case on
-    // P2 FIT routing for SHI WELD or SHOP WELD dropdown selection
-    if (selectedValueFromList === P2_FIT_SHIP_WELD_OQE) {
-      setHideSpecialOQECases([""])  //If the user selects SHIP JOINT then we show as required Frame, Comp, Deck Level, Clock Location
-    } else if (selectedValueFromList === P2_FIT_SHOP_WELD_OQE) {
-      setHideSpecialOQECases([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE])
-    }
-
-    /*if (id === "NDT_PROCEDURE") {
-      if (selectedValueFromList === "OTHER") {
-        selectionRequiresComment(true)
-      }
-      else {
-        selectionRequiresComment(false)
-      }
-    }*/
-
-    /*else if (id === "INSP_OF_SHIM") {
-      if (selectedValueFromList === "YES") {
-        selectionRequiresComment(true)
-      }
-    }*/
     if (additionalRequirements) {
       const jsonAdditonalRequirements = JSON.parse(additionalRequirements)
       let doesSelectionRequireComment = false

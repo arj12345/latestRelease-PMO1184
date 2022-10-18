@@ -13,6 +13,7 @@ import {
   LEAD_ROAssign,
   LEAD_LeadTrade,
   LEAD_InspNQCI,
+  CPJ_U_CC,
 } from "./TestAccounts";
 
 
@@ -35,7 +36,8 @@ export const CREDS_ERS = EQACPJSIGN
 
   // `withCredentials` indicates whether or not cross-site Access-Control requests
   // should be made using credentials
-export const PMI_CONFIG = { withCredentials: true  } 
+export const PMI_CONFIG = EQACPJSIGN
+// export const PMI_CONFIG = {withCredentials: true  } 
 
 export const DEACTIVATE_ROUTINGS_SUMMARY = false;
 export const DEACTIVATE_ROUTINGS_TIMELINE = false;

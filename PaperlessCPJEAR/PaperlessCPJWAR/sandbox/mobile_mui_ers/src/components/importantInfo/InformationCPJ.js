@@ -239,6 +239,10 @@ const InformationCPJ = ({ InfoExtra }) => {
             <Box p={.25}>
               <CustomLabelDataRow
                 label="RT"
+                labelData={InfoExtra.rtNdt}
+              />
+              <CustomLabelDataRow
+                label="RT Final"
                 labelData={InfoExtra.rt}
               />
               <CustomLabelDataRow

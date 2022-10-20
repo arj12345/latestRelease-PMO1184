@@ -44,7 +44,7 @@ import {
 } from "../validation/WeldProcedureChecks";
 import { notBuddyCheckSpecialCase } from "./specialConditions/BuddyCheck";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "./specialConditions/KickChecks";
-import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs } from "./additionalRequirements/oqeAdditionalRequirements";
+import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault } from "./additionalRequirements/oqeAdditionalRequirements";
 
 
 const theme = createTheme({});
@@ -305,6 +305,21 @@ export default function SignatureContentCPJ({
     setOpenFinalLayer(false);
     executeRegularSign();
   };
+
+  React.useEffect(() => {
+    let i
+    if (cpjRequiredOQEs) {
+      for (i of cpjRequiredOQEs) {
+        if (disabledFields.current.includes(i.oqe)) {
+          //console.log("WE HAVE A DISABLED FIELD" + i.oqe)
+          checkForDefault(i, true,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
+        }
+        else {
+          checkForDefault(i, false,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
+        }
+      }
+    }
+  }, [parentOQEsValues]);
 
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {

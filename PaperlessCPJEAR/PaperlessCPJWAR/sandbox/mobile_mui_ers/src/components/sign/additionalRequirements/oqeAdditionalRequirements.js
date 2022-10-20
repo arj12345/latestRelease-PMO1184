@@ -116,3 +116,93 @@ export const disableBasedOnAdditionalReqs = (oqe, childMember, collectionCount, 
   removeFieldFromArray(disabledFields && disabledFields.current, oqe.oqe)
   return false
 }
+
+export const checkForDefault = (oqe, isDisabled, defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues) => {
+  if (isDisabled) {
+    if (oqe.additionalRequirements) {
+      const json = JSON.parse(oqe.additionalRequirements)
+      const defaultValue = json.defaultValue
+      setDefaultValues(new Map(defaultValues.set(oqe.oqe, defaultValue)))
+    }
+  }
+  else {
+    if (oqe.additionalRequirements) {
+      const json = JSON.parse(oqe.additionalRequirements)
+      const parentOQEName = json.parentOQE
+      if (parentOQEName) {
+        //console.log("parentOQEName: " + parentOQEName)
+        //console.log(parentOQEsDefaults)
+        if (parentOQEsDefaults.has(parentOQEName)) {
+          const parentJson = parentOQEsWithJSON.current.get(parentOQEName)
+
+          const attributeGroups = parentJson.attributeGroups ? parentJson.attributeGroups : null
+
+          if (attributeGroups) {
+
+            let i
+            for (i of attributeGroups) {
+              let validValues
+              const action = i.action
+              const childDefault = i.childDefault
+
+              if (action === "DEFAULT") {
+                const childOQEs = i.childOQES
+                //console.log("CHILD OQES")
+                //console.log(i)
+                //console.log(childOQEs)
+                let j
+                for (j of childOQEs) {
+                  if (j === oqe.oqe) {
+                    validValues = i.values
+                  }
+                }
+              }
+              if (validValues) {
+                let k
+                for (k of validValues) {
+                  const value = parentOQEsValues.get(parentOQEName)
+
+                  //console.log("valid value / value")
+                  //console.log(k + " / " + value)
+
+                  if (k === value) {
+                    //console.log("found a valid value")
+                    //console.log("child default is " + childDefault)
+                    //console.log("BEFOREEE PARENTOQES")
+                    //console.log(parentOQEsDefaults)
+                    // enable field
+                    setDefaultValues(new Map(defaultValues.set(oqe.oqe, childDefault)))
+                    //defaultValues.current.set(oqe.oqe, childDefault)
+                    const map = new Map(parentOQEsDefaults)
+                    map.delete(parentOQEName)
+                    //console.log(map)
+                    setParentOQEsDefaults(new Map(map))
+                    //parentOQEsDefaults.delete(parentOQEName)
+                    //console.log("AFTERRR PARENTOQES")
+                    //console.log(parentOQEsDefaults)
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+
+export const checkForCorrectiveSignAdditionalReqs = (oqe) => {
+  let disableOQE = false;
+
+  if (oqe.additionalRequirements) {
+    const json = JSON.parse(oqe.additionalRequirements)
+    if (json.disableForCorrective) {
+      if (json.disableForCorrective == true) {
+        disableOQE = true
+      }
+    }
+  }
+
+  return disableOQE
+}

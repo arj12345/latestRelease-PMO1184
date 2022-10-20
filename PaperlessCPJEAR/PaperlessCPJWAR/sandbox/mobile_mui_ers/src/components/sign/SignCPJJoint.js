@@ -598,7 +598,17 @@ export default class SignCPJJoint {
               // if we are signing off from FILE RT FILM PACKS -> COMPLETE, we do not want to write to ers
               // if we signed off RECORDS REVIEW and transitioned to FILE RT FILM PACKS, then we do want to write to ers
               if ((currentRouting === "COMPLETE" && this.routingType !== "FILE RT FILM PACKS") || (currentRouting === "FILE RT FILM PACKS" && this.processType === "P1")) { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
-                const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting, this.processType);
+                
+                let finalSignComment = ""
+
+                if(this.processType === "P2"){
+                  finalSignComment = "Mobile P2 Final NDT Signoff"
+                }
+                else if (this.processType === "P1"){
+                  finalSignComment = "Mobile P1 Records Review Signoff"
+                }
+                
+                const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", finalSignComment, this.isJointButtWeld, currentRouting, this.processType);
 
                 finalERSSignOff.sign().then((response) => {
                   this.openCloseSignDrawer();

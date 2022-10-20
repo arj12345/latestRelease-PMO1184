@@ -27,6 +27,7 @@ import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionP
 import parseAttachments from "./common/ParseData/parseAttachments"
 import createAttachmentsPage from './common/CreatePages/createAttachmentsPage'
 import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
+import appendAttachmentPDFS from './common/AppendAttachmentPDFs'
 
 function GeneratePolyPDF(
     userInfo,
@@ -141,16 +142,15 @@ function GeneratePolyPDF(
     createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData)
     addDateAndPageHeader(documentProperties, today, userInfo)
 
-
-
-    console.log("DATA URL NEW WINDOW")
-    //document output
-    //doc.save("testPDF" + '_' + dateCreated + '.pdf')
-    doc.output("dataurlnewwindow", { filename: xref + "_report.pdf" });
+    appendAttachmentPDFS(doc, allAttachments, xref).then(
+        pdfBlob => {
+            console.log("PDF generated successfully")
+            window.open(URL.createObjectURL(pdfBlob));  // will open a new tab
+        },
+        reason => {
+            console.log("PDF generation failed")
+        }
+    );
 };
-
-
-
-
 
 export default GeneratePolyPDF

@@ -27,6 +27,8 @@ export const hideOQEs = (oqe, infoCPJDetails) => {
   return hideMe;
 }
 
+
+//This function is no longer needed as of 10/20/22 once switch to config rules from additional reqs field.  CGOLDM-2019
 export const passSpecialCaseCheck = (oqe, hideSpecialOQECases) => {
 
   let checkPass = true;

@@ -60,7 +60,6 @@ export default function SignDropDownInput({
   disableTextField,
   previousOQEValue,
   setCheckForKickReasonOther,
-  setHideSpecialOQECases,
   infoCPJDetails,
   parentOQEsValues,
   setParentOQEsValues,
@@ -224,7 +223,7 @@ export default function SignDropDownInput({
             onClick={disableComponent ? null : openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield
             value={fieldValue}
             multiline
-            rows={textFieldRows}
+            minRows={textFieldRows}
           />
           <SmartMenuListSelection
             id={id}
@@ -266,7 +265,7 @@ export default function SignDropDownInput({
               value={fieldValue}
               // defaultValue={previousOQEValue}
               multiline
-              rows={textFieldRows}
+              minRows={textFieldRows}
             />
             <SmartMenuListSelection
               id={id}

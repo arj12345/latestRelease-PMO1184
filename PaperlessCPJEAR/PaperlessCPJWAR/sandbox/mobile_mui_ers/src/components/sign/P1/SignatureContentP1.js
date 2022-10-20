@@ -28,7 +28,7 @@ import SignProgressIndicator from "../../alerts/SignProgressIndicator";
 import WarningOverride from "../../alerts/WarningOverride";
 import AttachmentsSignDrawer from "../../attachments/AttachmentsSignDrawer";
 import CustomButton from "../../customShared/CustomButton";
-import { checkForUnderWeldedKickReasons, hideOQEs, passSpecialCaseCheck } from "../../helpers/cpjOQEValidator";
+import { checkForUnderWeldedKickReasons, hideOQEs } from "../../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../../helpers/cpjServices";
 import SignatureRadioButtons from "../SignatureRadioButtons";
 import SignBooleanSingleEntryHideShow from "../SignBooleanSingleEntryHideShow";
@@ -201,10 +201,6 @@ export default function SignatureContentP1({
       ? []
       : ["INSERT_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
   ); //If this is a butt weld then we need to hide or filter out these routings for P2
-
-  //Added to handle special scenarios where oqe needs to hide or show based on user OQE selections.  e.g. P2 FIT routing where user selects SHIP or SHOP WELD.  Need to hide or show FRAME, CLOCK LOCATION TextField
-  //By Default we hide it initially until user selects SHIP JOINT
-  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([]);
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
@@ -489,7 +485,7 @@ export default function SignatureContentP1({
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                notBuddyCheckSpecialCase(oqe, leadTrade) && !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(oqe.oqe)) &&
+                notBuddyCheckSpecialCase(oqe, leadTrade) && !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
                     isJointButtWeld) ? (
                     <Grid key={index} item xs={12}>
@@ -813,7 +809,6 @@ export default function SignatureContentP1({
           oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired} 
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
-          setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           infoCPJDetails={infoCPJDetails}
           previousOQEValue={previousOQEValue}
@@ -986,7 +981,7 @@ export default function SignatureContentP1({
       const name = oqe.oqe;
 
       if (
-        notBuddyCheckSpecialCase(oqe, leadTrade) && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideSpecialOQECases.includes(name)) &&
+        notBuddyCheckSpecialCase(oqe, leadTrade) && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
         ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
       ) {
         let value = "";
@@ -1021,7 +1016,7 @@ export default function SignatureContentP1({
           value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && notBuddyCheckSpecialCase(oqe, leadTrade) && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails)  && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && notBuddyCheckSpecialCase(oqe, leadTrade) && !hideOQEs(oqe, infoCPJDetails)  && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || (value && value.trim().length === 0)) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")

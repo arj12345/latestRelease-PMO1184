@@ -49,7 +49,7 @@ export default function SignTextField({
   }, [defaultValues.size]);
 
   React.useEffect(() => {
-    console.log(collectionCount)
+    collectionCount&&console.log(collectionCount)
 
     let genericID = id;
 
@@ -91,7 +91,7 @@ export default function SignTextField({
   //Only shows if label is longer than so many chars.  Also check for required and disable flags to style correctly.
   const getLongLengthLabel = () => {
 
-    const showRequiredRedLabel = requiredTextFieldRed ? "error" : "";
+    const showRequiredRedLabel = requiredTextFieldRed ? "error" : "primary";
     const disableColor = disableComponent && DISABLED_COLOR;
 
     return (

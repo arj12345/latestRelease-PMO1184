@@ -21,7 +21,7 @@ import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp";
 import SignProgressIndicator from "../alerts/SignProgressIndicator";
 import WarningOverride from "../alerts/WarningOverride";
 import convertStringToNumber from "../helpers/ConvertStringToNumber";
-import { hideOQEs, passSpecialCaseCheck } from "../helpers/cpjOQEValidator";
+import { hideOQEs } from "../helpers/cpjOQEValidator";
 import validateTotalThickness from "./polySignValidations/ValidateTotalThickness";
 import SignatureRadioButtons from "./SignatureRadioButtons";
 import SignBooleanSingleEntryHideShow from "./SignBooleanSingleEntryHideShow";
@@ -50,7 +50,7 @@ import {
   getChildsParent
 } from "./leadSignValidations/CollectionsLeadUtil";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "./specialConditions/KickChecks";
-import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs } from "./additionalRequirements/oqeAdditionalRequirements";
+import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForDefault, checkForCorrectiveSignAdditionalReqs} from "./additionalRequirements/oqeAdditionalRequirements";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -207,8 +207,6 @@ export default function SignatureContentPolyLead({
   //const hideOQEsList = React.useRef([]);
   const [hideOQEsList, setHideOQEsList] = React.useState([]);
 
-  const [hideSpecialOQECases, setHideSpecialOQECases] = React.useState([]);
-
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
   const [oqesRequiringComment, setOqesRequiringComment] = React.useState([])
@@ -268,10 +266,10 @@ export default function SignatureContentPolyLead({
       for (i of cpjRequiredOQEs) {
         if (disabledFields.current.includes(i.oqe)) {
           //console.log("WE HAVE A DISABLED FIELD" + i.oqe)
-          checkForDefault(i, true)
+          checkForDefault(i, true,  defaultValues, setDefaultValues, parentOQEsWithJSON, setParentOQEsDefaults, parentOQEsValues)
         }
         else {
-          checkForDefault(i, false)
+          checkForDefault(i, false,  defaultValues, setDefaultValues, parentOQEsWithJSON, setParentOQEsDefaults, parentOQEsValues)
         }
       }
     }
@@ -893,80 +891,6 @@ export default function SignatureContentPolyLead({
     return false
   }
 
-  // const checkForDefault = (oqe, isDisabled) => {
-  //   if (isDisabled) {
-  //     if (oqe.additionalRequirements) {
-  //       const json = JSON.parse(oqe.additionalRequirements)
-  //       const defaultValue = json.defaultValue
-  //       setDefaultValues(new Map(defaultValues.set(oqe.oqe, defaultValue)))
-  //     }
-  //   }
-  //   else {
-  //     if (oqe.additionalRequirements) {
-  //       const json = JSON.parse(oqe.additionalRequirements)
-  //       const parentOQEName = json.parentOQE
-  //       if (parentOQEName) {
-  //         //console.log("parentOQEName: " + parentOQEName)
-  //         //console.log(parentOQEsDefaults)
-  //         if (parentOQEsDefaults.has(parentOQEName)) {
-  //           const parentJson = parentOQEsWithJSON.current.get(parentOQEName)
-
-  //           const attributeGroups = parentJson.attributeGroups ? parentJson.attributeGroups : null
-
-  //           if (attributeGroups) {
-
-  //             let i
-  //             for (i of attributeGroups) {
-  //               let validValues
-  //               const action = i.action
-  //               const childDefault = i.childDefault
-
-  //               if (action === "DEFAULT") {
-  //                 const childOQEs = i.childOQES
-  //                 //console.log("CHILD OQES")
-  //                 //console.log(i)
-  //                 //console.log(childOQEs)
-  //                 let j
-  //                 for (j of childOQEs) {
-  //                   if (j === oqe.oqe) {
-  //                     validValues = i.values
-  //                   }
-  //                 }
-  //               }
-  //               if (validValues) {
-  //                 let k
-  //                 for (k of validValues) {
-  //                   const value = parentOQEsValues.get(parentOQEName)
-
-  //                   //console.log("valid value / value")
-  //                   //console.log(k + " / " + value)
-
-  //                   if (k === value) {
-  //                     //console.log("found a valid value")
-  //                     //console.log("child default is " + childDefault)
-  //                     //console.log("BEFOREEE PARENTOQES")
-  //                     //console.log(parentOQEsDefaults)
-  //                     // enable field
-  //                     setDefaultValues(new Map(defaultValues.set(oqe.oqe, childDefault)))
-  //                     //defaultValues.current.set(oqe.oqe, childDefault)
-  //                     const map = new Map(parentOQEsDefaults)
-  //                     map.delete(parentOQEName)
-  //                     //console.log(map)
-  //                     setParentOQEsDefaults(new Map(map))
-  //                     //parentOQEsDefaults.delete(parentOQEName)
-  //                     //console.log("AFTERRR PARENTOQES")
-  //                     //console.log(parentOQEsDefaults)
-  //                   }
-  //                 }
-  //               }
-  //             }
-  //           }
-  //         }
-  //       }
-  //     }
-  //   }
-  // }
-
   const requiredShimBasedPreviousRouting = (oqeRecord) => {
     let shimInstalled = ""
 
@@ -993,21 +917,6 @@ export default function SignatureContentPolyLead({
       return false
     }
 
-  }
-
-  const checkForCorrectiveSignAdditionalReqs = (oqe) => {
-    let disableOQE = false;
-
-    if (oqe.additionalRequirements) {
-      const json = JSON.parse(oqe.additionalRequirements)
-      if (json.disableForCorrective) {
-        if (json.disableForCorrective == true) {
-          disableOQE = true
-        }
-      }
-    }
-
-    return disableOQE
   }
 
   //For LEAD childMember and collectionCount are added for parent/child collection relationships defined in JSON Additional Requirements field
@@ -1182,7 +1091,6 @@ export default function SignatureContentPolyLead({
           oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : requiredShimBasedPreviousRouting(oqeRecord) ? "Y" : oqeRecord.oqeRequired} //required shim function is for INSP_OF_SHIM, it should only be required if shim is YES on previous routing
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
-          setHideSpecialOQECases={setHideSpecialOQECases}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           infoCPJDetails={infoCPJDetails}
           previousOQEValue={previousOQEValue}
@@ -1494,7 +1402,7 @@ export default function SignatureContentPolyLead({
             value && (value = value.toUpperCase())  //If value is valid then uppercase it
           }
 
-          if (!isChildMemberOQE && oqe.oqeRequired === "Y" && passSpecialCaseCheck(oqe, hideSpecialOQECases) && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+          if (!isChildMemberOQE && oqe.oqeRequired === "Y" && !hideOQEs(oqe, infoCPJDetails) && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
             if (value === "" || (value && value.trim().length === 0)) {
               //the required oqe value is empty. Create an error
               errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")

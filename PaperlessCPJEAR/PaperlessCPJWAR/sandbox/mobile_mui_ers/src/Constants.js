@@ -246,3 +246,5 @@ export const P2_WELDROOT_EVENT_CODE = "P2_WELD_ROOT_NOT_QUAL";
 export const P2_ROOTNDT_EVENT_CODE = "P2_ROOT_NDT_NOT_QUAL";
 export const P2_ROOT_UNSAT_CORRECTED_EVENT_CODE = "P2_ROOT_UNSAT_CORRECTED_NOT_QUAL";
 
+//Common CSS Styles
+export const DISABLED_COLOR = "#EBEBE4";  //default disabled font color

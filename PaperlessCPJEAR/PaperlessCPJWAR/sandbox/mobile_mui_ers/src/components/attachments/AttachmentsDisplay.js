@@ -351,10 +351,7 @@ const AttachmentsDisplay = ({ xref, sequence, processType, routingType, userInfo
 
     attachments && attachments.map((a, index) => {
 
-
-
-      console.log("TEST!!")
-      console.log(a)
+      console.table(a)
 
       const name = a && a.attachmentTitle;
       const type = a && a.attachmentType

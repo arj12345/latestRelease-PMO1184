@@ -146,7 +146,36 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
         }
       });
   };
-  
+
+  //Override types. Name is what's displayed in the UI. Value must match
+  //value appended to OVERRIDE in the corresponding permission ACTION value.
+  //E.g. the Cornerstone override permission's ACTION value is OVERRIDE_CORNERSTONE, 
+  //so the Cornerstone Override must have value: "CORNERSTONE"
+
+  //Universal override types.
+  let overrideTypes = [
+    {
+      name: "CORNERSTONE",
+      value: "CORNERSTONE"
+    },
+    {
+      name: "EDITORIAL",
+      value: "EDITORIAL"
+    }
+  ];
+
+  //P1-specific override types
+  if(processType === "P1"){
+
+    //For CGOLDM-2100 - New RT Kick Validation Override Needed If Welding Eng Required
+    overrideTypes.push(
+      {
+        name: "WELDING ENGINEERING",
+        value: "WELD_ENG"
+      }
+    );
+    
+  }
 
   return (
     <>
@@ -196,10 +225,12 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
             value={overrideType}
             label="Override Type"
             onChange={changeOverrideType}
-            
         >
-            <MenuItem value={"CORNERSTONE"}>CORNERSTONE</MenuItem>
-            <MenuItem value={"EDITORIAL"}>EDITORIAL</MenuItem>
+            {overrideTypes.map((overrideType) => {
+                return (
+                  <MenuItem value={overrideType.value}>{overrideType.name}</MenuItem>
+                );
+            })}
         </Select>
         </FormControl>
         

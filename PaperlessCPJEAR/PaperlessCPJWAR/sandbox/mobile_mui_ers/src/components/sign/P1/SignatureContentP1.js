@@ -20,8 +20,10 @@ import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
 import {
-  CREDS_ERS, CREDS_LOCAL, DO_NOT_CLEAR, EBDT_BASE, KICK_TO_GRADE_A, KICK_TO_WELD_ROOT, MOBILE_ERS_BASE, P2_BUDDYCHECK, P2_FINAL_NDT, P2_FIT, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE, P2_GRADE_A, P2_ROOT_NDT,
-  P2_TACK, P2_WELDINT_OR_FINAL, NORMAL_OQE, BUDDY_CHECK_REQUIRED,
+    CREDS_ERS, CREDS_LOCAL, DO_NOT_CLEAR, EBDT_BASE, KICK_TO_GRADE_A, KICK_TO_WELD_ROOT, MOBILE_ERS_BASE,
+    P1_RT_KICK, P1_WELD_ENG_REQ_OQE,
+    P2_BUDDYCHECK, P2_FINAL_NDT, P2_FIT, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE, P2_GRADE_A, P2_ROOT_NDT, P2_TACK, P2_WELDINT_OR_FINAL,
+    NORMAL_OQE, BUDDY_CHECK_REQUIRED,
 } from "../../../Constants";
 import notify, { ERROR } from "../../alerts/notifier";
 import SignProgressIndicator from "../../alerts/SignProgressIndicator";
@@ -176,6 +178,7 @@ export default function SignatureContentP1({
   const correctiveSign = pendingSign.length > 0 ? true : false;
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
+  const [overrides, setOverrides] = React.useState([]);
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
   const signRadioChoices = ["SAT", "Partial", "Kick"];
@@ -1329,6 +1332,25 @@ export default function SignatureContentP1({
       specialCondition = "WB";
     }
 
+    /*
+    --------------------------------------------------------------------------------------
+    Added for CGOLDM-2100 - New RT Kick Validation Override Needed If Welding Eng Required
+    --------------------------------------------------------------------------------------
+    If we are on RT_KICK, check whether Welding Engineering authorization is required,
+    and if so whether a Welding Engineering override exists.
+    */
+
+    if(currentRouting === P1_RT_KICK){
+      if(cpjRequiredOQEs.find(oqe => oqe.name === P1_WELD_ENG_REQ_OQE).value === "YES"){
+        //Engineering override required
+        if(overrides.find(override => override.id.validationType) === undefined){
+          //No Welding Engineering authorization exists
+          errorMessages.current.push("No Welding Engineering authorization found");
+          setSuperuserStop(true);  
+        }
+      }
+    }
+    
     if (signatureType === "Partial" && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")
       setSuperuserStop(true)

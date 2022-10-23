@@ -1,16 +1,17 @@
 
 
 import {
-  P2_FIT,
-  P2_TACK,
-  P2_WELDROOT,
-  P2_WELDINT_OR_FINAL,
-  P2_POSTTACK,
-  P2_FINAL_NDT,
-  P2_ROOT_NDT,
-  P2_FIT_SHIP_SHOP,
-  P2_FIT_SHIP_WELD_OQE,
-  P2_FIT_SHOP_WELD_OQE,
+  P1_FIT,
+  P1_CONSUMABLE_INSERT,
+  P1_TACK,
+  P1_WELDROOT,
+  P1_WELDINT_OR_FINAL,
+  P1_POSTTACK,
+  P1_ROOT_NDT,
+  P1_FINAL_LAYER_VT,
+  FIT_SHIP_SHOP,
+  FIT_SHIP_WELD_OQE,
+  FIT_SHOP_WELD_OQE,
 } from "../../../../Constants"
 
 import {convertToERSMainFrameFormat} from "../../../helpers/cpjUtils";
@@ -39,7 +40,7 @@ const getAllWeldIntOrFinalSigns = (allCPJSignatures) => {
 
   //Filter out Tack signatures
   const tackSignatures = allCPJSignatures.filter(
-    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_TACK)
+    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_TACK)
   );
 
   //Build the list of all welder signature badges
@@ -51,7 +52,7 @@ const getAllWeldIntOrFinalSigns = (allCPJSignatures) => {
 
   //Filter out Weld Root signatures
   const weldRootSignatures = allCPJSignatures.filter(
-    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_WELDROOT)
+    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_WELDROOT)
   );
 
   //Build the list of all welder signature badges
@@ -63,7 +64,7 @@ const getAllWeldIntOrFinalSigns = (allCPJSignatures) => {
 
   //Filter out WELD INT or FINAL signatures
   const weldIntOrFinalSignatures = allCPJSignatures.filter(
-    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_WELDINT_OR_FINAL)
+    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_WELDINT_OR_FINAL)
   );
 
   //Build the list of all welder signature badges
@@ -77,7 +78,7 @@ const getAllWeldIntOrFinalSigns = (allCPJSignatures) => {
   return [...new Set(allWelderBadges)];
 }
 
-export default class FinalP2ERSPackage {
+export default class FinalP1ERSPackage {
   constructor(
     allCPJSignatures,
     isJointButtWeld,
@@ -95,38 +96,28 @@ export default class FinalP2ERSPackage {
     console.log("********************************")
   }
 
-  //Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
-  getRevUsed() {
-    //Filter out FIT signature based on Sign or Prev and Not Kicked.
-    const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
-    );
-    let drawingRev = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "DRAWING_REV") : "";
-    console.log("Drawing Rev: " + drawingRev ? drawingRev.value : "")
-
-    return drawingRev ? drawingRev.value : "";
-
-  }
 
   //Filter out TACK signature based on Sign or Prev and Not Kicked.
   //Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
   getMotherHoodRev() {
     const signatureTACK = this.allCPJSignatures.filter(
-      signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === P2_TACK)
+      signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === P1_TACK)
     );
+    
+    let motherHoodRev = signatureTACK[0] && signatureTACK[0].oqesCollection .find(oqe => oqe.name.trim() === "MOTHERHOOD_REV") ;
 
-    let motherHoodRev = signatureTACK[0] ? signatureTACK[0].oqesCollection .find(oqe => oqe.name.trim() === "MOTHERHOOD_REV") : "";
+    motherHoodRev = motherHoodRev ?  motherHoodRev.value : "";
+    
+    console.log(`Motherhood Rev: ${motherHoodRev}`)
 
-    console.log("MotherHood Rev: " + motherHoodRev ? motherHoodRev.value : "")
-
-    return motherHoodRev ? motherHoodRev.value : "";
+    return motherHoodRev;
   }
 
   //For P2 this is defined as the signer of the POST TACK INSP Routing
   //Fitter Badge – find the last Post Tack get the last signer badge.
   getFitterBadge() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_POSTTACK)
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_POSTTACK)
     );
 
     console.log(signature[0] ? ("Fitter Badge: " + signature[0].signature.badge) : "")
@@ -137,7 +128,7 @@ export default class FinalP2ERSPackage {
   //Root NDT – For P2, write back “5X”.
   getRootNDT() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_ROOT_NDT)
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_ROOT_NDT)
     );
 
     return signature[0] ? "5X" : "";
@@ -157,10 +148,10 @@ export default class FinalP2ERSPackage {
   // NDT Disposition – if Final NDT then use “A”.  But if prior to Cut Chit then “R” if current routing step is Final NDT.  For any other routing use blank.  Note, prior to Cut Chit, need to do a Partial Sign to ERS.  Note Cut Chit results in that other status field as being DEPROGRESSED
   getNDTDisp(currentRouting) {
     let ndtDisposition = "";
-    if (this.signOrPartial === "Partial" && currentRouting === P2_FINAL_NDT) {
+    if (this.signOrPartial === "Partial" && currentRouting === P1_FINAL_LAYER_VT) {
       ndtDisposition = "R";
     }
-    else if (this.signOrPartial === "Partial" && currentRouting !== P2_FINAL_NDT) {
+    else if (this.signOrPartial === "Partial" && currentRouting !== P1_FINAL_LAYER_VT) {
       ndtDisposition = "";
     }
     else {
@@ -174,7 +165,7 @@ export default class FinalP2ERSPackage {
   //Final Inspection Badge – Find last routing signature badge for Final NDT.
   getFinalInspectionBadge() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
     );
 
     console.log(signature[0] ? ("Final Inspector Badge: " + signature[0].signature.badge) : "")
@@ -184,7 +175,7 @@ export default class FinalP2ERSPackage {
 
   getFinalIdOk() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
     );
 
     let finalIDOK = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "ID_OK") : "";
@@ -199,7 +190,7 @@ export default class FinalP2ERSPackage {
   //NDT Disposition Date – Add new OQE to enter the date when NDT was performed.  Write back that date to ERS.   Final NDT.  (Entered 02/19/2021 but saved as 02/19/21 in Desktop.)
   getFinalNDTDispositionDate() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
     );
 
     let finalDispositionDate = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
@@ -211,7 +202,7 @@ export default class FinalP2ERSPackage {
 
   getSoldDate() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
     );
 
     console.log(signature[0] ? ("Sold Date: " + signature[0].signature.dateTime) : "Sold Date: ")
@@ -228,13 +219,13 @@ export default class FinalP2ERSPackage {
     let locationCode = "";
 
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FIT)
     );
 
-    const shipOrShop = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === P2_FIT_SHIP_SHOP) : "";
+    const shipOrShop = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === FIT_SHIP_SHOP) : "";
     const location = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "LOCATION") : "";
 
-    if (shipOrShop.value === P2_FIT_SHIP_WELD_OQE) {
+    if (shipOrShop.value === FIT_SHIP_WELD_OQE) {
       if (location.value === "GROTON") {
         locationCode = "H";
       }
@@ -245,7 +236,7 @@ export default class FinalP2ERSPackage {
         locationCode = "R"
       }
     }
-    else if (shipOrShop.value === P2_FIT_SHOP_WELD_OQE) {
+    else if (shipOrShop.value === FIT_SHOP_WELD_OQE) {
       if (location.value === "GROTON") {
         locationCode = "S";
       }
@@ -272,7 +263,7 @@ export default class FinalP2ERSPackage {
 
     if (this.isJointButtWeld) {
       const fitSignatures = this.allCPJSignatures.filter(
-        s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
+        s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_CONSUMABLE_INSERT)
       );
 
       const insertMIC = fitSignatures[0] && fitSignatures[0].oqesCollection.find(oqe => oqe.name.trim() === "INSERT_MIC");
@@ -280,7 +271,7 @@ export default class FinalP2ERSPackage {
     }
     else {
       const tackSignatures = this.allCPJSignatures.filter(
-        s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_TACK)
+        s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_TACK)
       );
       let fillerMICRecords = [];
 

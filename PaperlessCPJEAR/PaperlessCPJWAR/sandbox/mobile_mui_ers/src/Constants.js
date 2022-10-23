@@ -194,6 +194,7 @@ export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Co
 // P1 routings as defined in the CPJ Routings Table. REFIT only occurs on sequence > 1
 export const P1_REFIT = "REFIT";
 export const P1_FIT = "FIT";
+export const P1_CONSUMABLE_INSERT = "CONSUMABLE INSERT";
 export const P1_GRADE_A = "GRADE A";
 export const P1_PRETACK = "PRE-TACK INSP";
 export const P1_TACK = "TACK";
@@ -203,6 +204,7 @@ export const P1_WELDROOT = "WELD ROOT";
 export const P1_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X VT
 export const P1_RT_KICK = "RT KICK";
 export const P1_WELDINT_OR_FINAL = "WELD INT OR FINAL";
+export const P1_FINAL_LAYER_VT = "FINAL LAYER VT";
 
 //P1 Special OQE checks
 export const P1_WELD_ENG_REQ_OQE = "WELDING_ENGINEERING_REQUIRED";
@@ -230,11 +232,11 @@ export const KICK_TO_WELD_ROOT = "KICK_TO_WELD_ROOT";  //Special condition field
 export const DO_NOT_CLEAR = "DO_NOT_CLEAR";        //Special condition field for P2 WELD INT OR FINAL routing where a kick signature is created but we leave the kicked signatures alone. Must match with value on executeSign service code.
 
 
-//P2 Special OQE checks 
-export const P2_FIT_SHIP_SHOP = "SHIP_SHOP";
-export const P2_FIT_SHIP_WELD_OQE = "SHIP JOINT";
-export const P2_FIT_SHOP_WELD_OQE = "SHOP JOINT";
-export const P2_FIT_FRAME_COMP_LVL_CLOCK_OQE = "FRAME_COMP_LVL_CLOCK";
+//P1 and P2 Special OQE checks 
+export const FIT_SHIP_SHOP = "SHIP_SHOP";
+export const FIT_SHIP_WELD_OQE = "SHIP JOINT";
+export const FIT_SHOP_WELD_OQE = "SHOP JOINT";
+export const FIT_FRAME_COMP_LVL_CLOCK_OQE = "FRAME_COMP_LVL_CLOCK";
 
 //P1 and P2 Special Condtion for transition from POST TACK to BUDDY CHECK ROUTINGS. 
 //CGOLDM-2003 = auto transition to BUDDY CHECK if Lead Trade is 904 else ask user oqe question to determine special condition transition

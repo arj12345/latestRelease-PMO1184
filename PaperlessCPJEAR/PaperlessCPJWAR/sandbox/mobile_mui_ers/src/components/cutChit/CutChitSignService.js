@@ -384,12 +384,10 @@ export default class CutChitSignService {
         response => {
           if (response.data.success) {
             signSuccessResultsCPJFormatted("Execute CPJ CC Step 1: ", response);
-debugger
             // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.  
             // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
             // 10/14/21 updated for POLY - DO NOT Attempt this on a POLY XREF.  Partial Sign to ERS is not needed for POLY
             if (!this.nextJob.startsWith("COMPL") && allCPJ(this.processType)) {
-              debugger
               this.partialOQESignoff_DXCS();
             } else {
               this.executeERSCutChit_DXCS();
@@ -412,16 +410,13 @@ debugger
   //Step 2
   partialOQESignoff_DXCS() {
     const partialCCSignoff = new CPJFinalSignoff(this.xref, this.seq, "Partial", this.comment, this.isJointButtWeld, this.currentRouting, this.processType);
-debugger
     partialCCSignoff.sign().then(() => {
 
       // DXC OQEs were added as part of partial signoff for current routing.  Now do DXC side Cut Chit to depropgress joint.
       this.executeERSCutChit_DXCS();
-      debugger
 
       console.log("Partial Cut Chit OQE Signoff Completed.")
     }).catch(error => {
-      debugger
       console.log("Partial Cut Chit OQE Signoff Failed.")
       notify("Partial Cut Chit OQE Signoff Failed.", ERROR);
       this.handleSubmit(this.xref);

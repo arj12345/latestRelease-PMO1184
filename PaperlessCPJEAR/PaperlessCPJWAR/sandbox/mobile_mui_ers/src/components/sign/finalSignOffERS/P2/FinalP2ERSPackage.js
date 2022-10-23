@@ -8,12 +8,12 @@ import {
   P2_POSTTACK,
   P2_FINAL_NDT,
   P2_ROOT_NDT,
-  P2_FIT_SHIP_SHOP,
-  P2_FIT_SHIP_WELD_OQE,
-  P2_FIT_SHOP_WELD_OQE,
+  FIT_SHIP_SHOP,
+  FIT_SHIP_WELD_OQE,
+  FIT_SHOP_WELD_OQE,
 } from "../../../../Constants"
 
-import {convertToERSMainFrameFormat} from "../../../helpers/cpjUtils";
+import { convertToERSMainFrameFormat } from "../../../helpers/cpjUtils";
 
 // Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
 // Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
@@ -101,7 +101,7 @@ export default class FinalP2ERSPackage {
     const signature = this.allCPJSignatures.filter(
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
     );
-    let drawingRev = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "DRAWING_REV") : "";
+    let drawingRev = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "DRAWING_REV") : "";
     console.log("Drawing Rev: " + drawingRev ? drawingRev.value : "")
 
     return drawingRev ? drawingRev.value : "";
@@ -115,11 +115,13 @@ export default class FinalP2ERSPackage {
       signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === P2_TACK)
     );
 
-    let motherHoodRev = signatureTACK[0] ? signatureTACK[0].oqesCollection .find(oqe => oqe.name.trim() === "MOTHERHOOD_REV") : "";
+    let motherHoodRev = signatureTACK[0] && signatureTACK[0].oqesCollection.find(oqe => oqe.name.trim() === "MOTHERHOOD_REV");
 
-    console.log("MotherHood Rev: " + motherHoodRev ? motherHoodRev.value : "")
+    motherHoodRev = motherHoodRev ? motherHoodRev.value : "";
 
-    return motherHoodRev ? motherHoodRev.value : "";
+    console.log(`Motherhood Rev: ${motherHoodRev}`)
+
+    return motherHoodRev;
   }
 
   //For P2 this is defined as the signer of the POST TACK INSP Routing
@@ -187,7 +189,7 @@ export default class FinalP2ERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
 
-    let finalIDOK = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "ID_OK") : "";
+    let finalIDOK = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "ID_OK") : "";
 
     console.log(finalIDOK ? ("Final ID OK: " + finalIDOK.value) : "")
 
@@ -202,7 +204,7 @@ export default class FinalP2ERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
 
-    let finalDispositionDate = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
+    let finalDispositionDate = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
 
     console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate.value) : "")
 
@@ -231,10 +233,10 @@ export default class FinalP2ERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
     );
 
-    const shipOrShop = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === P2_FIT_SHIP_SHOP) : "";
-    const location = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "LOCATION") : "";
+    const shipOrShop = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === FIT_SHIP_SHOP) : "";
+    const location = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "LOCATION") : "";
 
-    if (shipOrShop.value === P2_FIT_SHIP_WELD_OQE) {
+    if (shipOrShop.value === FIT_SHIP_WELD_OQE) {
       if (location.value === "GROTON") {
         locationCode = "H";
       }
@@ -245,7 +247,7 @@ export default class FinalP2ERSPackage {
         locationCode = "R"
       }
     }
-    else if (shipOrShop.value === P2_FIT_SHOP_WELD_OQE) {
+    else if (shipOrShop.value === FIT_SHOP_WELD_OQE) {
       if (location.value === "GROTON") {
         locationCode = "S";
       }
@@ -275,8 +277,8 @@ export default class FinalP2ERSPackage {
         s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
       );
 
-      fillerMaterial1 = fitSignatures[0] ? fitSignatures[0].oqesCollection.find(oqe => oqe.name.trim() === "INSERT_MIC").value : "";
-
+      const insertMIC = fitSignatures[0] && fitSignatures[0].oqesCollection.find(oqe => oqe.name.trim() === "INSERT_MIC");
+      fillerMaterial1 = insertMIC ? insertMIC.value : "";
     }
     else {
       const tackSignatures = this.allCPJSignatures.filter(
@@ -285,7 +287,7 @@ export default class FinalP2ERSPackage {
       let fillerMICRecords = [];
 
       fillerMICRecords = tackSignatures[0] && tackSignatures[0].oqesCollection && tackSignatures[0].oqesCollection.filter(oqe => oqe.collectionName === "FILLERS_COLLECTION" && oqe.name === "FILLER_MIC");
-      
+
       //Potentially could be multiple FILLER_MIC values but reqs say get value of first MIC filler record
       fillerMaterial1 = fillerMICRecords && fillerMICRecords[0].value
     }

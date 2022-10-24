@@ -19,7 +19,7 @@ import {
 
 //*************** SERVER AND CM BUSECTION *****************************/
 
-export const BUILD_VERSION = "Q1B3372022v8.0.5";
+export const BUILD_VERSION = "Q4B3412022v8.3.5";
 
 export const ENABLE_DEBUG_LIVE_MODE = true;  // Should always be false and turned off prior to build for prod.
 
@@ -72,14 +72,16 @@ const getPMIServer = () => {
 
   let serverURL = '';  //LOCAL Testing
 
-  if (SERVERDOMAIN.includes("-prd")) {  //PROD
-    serverURL = 'https://pmi-searchlight-prd.ipde.gdeb.com:7111';
-  }
-  else if (SERVERDOMAIN.includes("-stg")) {   //STAGE
+  if (SERVERDOMAIN.includes("-stg")) {   //STAGE
     serverURL = 'https://pmi-searchlight-stg.ipde.gdeb.com:7111'
   }
   else if (SERVERDOMAIN.includes("-dev")) {  //DEV
     serverURL = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111'
+  }
+  else if (SERVERDOMAIN.includes("localhost")) {  //Localhost
+  }
+  else{  //PROD
+    serverURL = 'https://pmi-searchlight.ipde.gdeb.com:7111';
   }
 
   return serverURL;

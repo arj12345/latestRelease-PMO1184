@@ -67,7 +67,7 @@ export default class CPJJoint {
     return axios
       .get(url, CREDS_LOCAL)
       .then(response => {
-        displaySuccessfulResults(response);
+        // displaySuccessfulResults(response);
 
         const pendingKickSigns = response.data.data;
 

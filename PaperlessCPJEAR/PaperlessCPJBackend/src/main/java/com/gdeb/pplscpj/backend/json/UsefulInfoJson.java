@@ -15,15 +15,6 @@ public class UsefulInfoJson {
 
 	private Date timestamp;
 	
-	/**
-	 * @param name
-	 * @param acronym
-	 * @param details
-	 * @param additionalInformation
-	 * @param url
-	 * @param deactivated
-	 * @param timestamp
-	 */
 	public UsefulInfoJson(UsefulInfo jpa) {
 		super();
 		this.name = jpa.getName();

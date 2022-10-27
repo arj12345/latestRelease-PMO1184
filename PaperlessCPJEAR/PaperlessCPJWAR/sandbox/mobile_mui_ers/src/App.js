@@ -35,6 +35,7 @@ import getProcessType from "./components/helpers/CheckForJointType"
 import { paperlessProcessType, poly, allLEADTypes } from "./components/helpers/processTypeCheck"
 import { JFP1, JFP2 } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
+import { getRTType } from "./components/helpers/rtChecker";
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -112,6 +113,9 @@ class App extends React.Component {
       //Poly 
       bayDesignReqs: null,
       relatedXREFS: [],
+
+      //P1 NN
+      rtType: null,
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -596,6 +600,7 @@ class App extends React.Component {
         this.setState({ extraDetails: response.data })
         this.setState({ dxcNextJob: response.data.nextJob })
         this.setState({ dxcCPJStatus: response.data.cpjStatus })
+        this.setState({ rtType: getRTType(response.data) })
 
 
       })

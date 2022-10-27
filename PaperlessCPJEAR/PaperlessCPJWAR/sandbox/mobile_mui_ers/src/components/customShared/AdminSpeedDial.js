@@ -76,7 +76,8 @@ const AdminSpeedDial = ({
   stopLightStatus,
   bayDesignReqs,
   overrides,
-  updateOverrides
+  updateOverrides,
+  rtType,
 }) => {
 
 
@@ -89,7 +90,9 @@ const AdminSpeedDial = ({
     userInfo,
     handleSubmit,
     info,
-    ebGatherAllData
+    ebGatherAllData,
+    rtType,
+    info,
   );
 
   const polyOrLeadXREF = new PolyLeadXREF(

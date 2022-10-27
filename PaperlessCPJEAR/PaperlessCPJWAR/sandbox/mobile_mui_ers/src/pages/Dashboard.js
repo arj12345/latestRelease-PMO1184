@@ -410,6 +410,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             bayDesignReqs={propsData.bayDesignReqs}
             overrides={propsData.overrides}
             updateOverrides={updateOverrides}
+            rtType={propsData.rtType}
           />
         }
         

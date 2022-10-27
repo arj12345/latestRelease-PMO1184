@@ -12,7 +12,6 @@ import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.InitializeJointRequestJson;
-import com.gdeb.pplscpj.backend.json.OverallDataJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
@@ -25,6 +24,12 @@ import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.gdeb.pplscpj.backend.routings.RTsP1;
+import com.gdeb.pplscpj.backend.routings.OptionalP1;
+import com.gdeb.pplscpj.backend.routings.OptionalP2;
+import com.google.gson.Gson;
 
 public class InitializeJointTransaction extends Transaction {
 
@@ -52,196 +57,222 @@ public class InitializeJointTransaction extends Transaction {
 	@Override
 	public void execute() {
 
-		
-//		private String xrefId;
-//		private String currentRouting;
-//		private String hull;
-//		private String jointNo;
-//		private Timestamp lastModified;
-//		private String lastModifiedUser;
-//		private String processType;
-//		private String status;
-//		private String currentXrefSeq;
-		
-		
-		
+		Gson gsonG = new Gson();
+		JsonParser parser = new JsonParser();
+
 		JsonElement json = null;
 
-//		try {
-			// Convert from byte[] to JSON object thru the used of GSON..
-			json = gson.fromJson(new String(body), JsonElement.class);
+		json = gson.fromJson(new String(body), JsonElement.class);
 
-			// Covert JSON object to JPA for Overall Data Record
-			InitializeJointRequestJson request = Chason.convert(em, InitializeJointRequestJson.class, json);
-			OverallData odRecord = request.getOverallData();
+		InitializeJointRequestJson request = Chason.convert(em, InitializeJointRequestJson.class, json);
+		OverallData odRecord = request.getOverallData();
 
-			this.xref = odRecord.getXrefId();
-			this.sequence = odRecord.getCurrentXrefSeq();
-			this.processType = odRecord.getProcessType();
-			this.hull = odRecord.getHull();
-			this.lastModified = odRecord.getLastModified();
-			
-			System.out.println("XREF IS " + this.xref);
-			System.out.println("SEQ IS " + this.sequence);
-			System.out.println("PROC IS " + this.processType);
-			
-			
-			String lastModifiedString = request.getLastModified();
-			
-			System.out.println("OVERALL DATA LAST MODIFIED STRING" + lastModifiedString);
-			
-			boolean isXrefUpToDate = PaperlessUtils.isXrefUpToDate(em, this.xref, lastModifiedString);
-			
-			if(!isXrefUpToDate) {
-				throw new OutOfSyncException(
-						"This xref is not in sync with the database, please refresh your page");
+		this.xref = odRecord.getXrefId();
+		this.sequence = odRecord.getCurrentXrefSeq();
+		this.processType = odRecord.getProcessType();
+		this.hull = odRecord.getHull();
+		this.lastModified = odRecord.getLastModified();
+
+		System.out.println("Initializing " + this.xref + "/" + this.sequence + "/" + this.processType);
+
+		String lastModifiedString = request.getLastModified();
+		String rtType = request.getRTType();
+		String info = request.getInfo();
+
+		JsonObject infoObj = gsonG.fromJson(info, JsonElement.class).getAsJsonObject();
+
+		JsonElement jointType = infoObj.get("jointType");
+		JsonElement leadTrade = infoObj.get("leadTrade");
+
+//		System.out.println(jointType.toString());
+//		System.out.println(leadTrade.toString());
+
+		System.out.println("RT: " + rtType + " Lead Trade: " + leadTrade + " Joint Type: " + jointType);
+		System.out.println("OVERALL DATA LAST MODIFIED STRING" + lastModifiedString);
+
+		boolean isXrefUpToDate = PaperlessUtils.isXrefUpToDate(em, this.xref, lastModifiedString);
+
+		if (!isXrefUpToDate) {
+			throw new OutOfSyncException("This xref is not in sync with the database, please refresh your page");
+		}
+
+		boolean isSuperUser = checkForSuperUser(this.processType);
+
+		if (isSuperUser == false) {
+			// query authorization table and get list of appropriate user roles
+
+			Query authQuery = em.createQuery(
+					"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3 and a.id.processType = :arg4");
+
+			authQuery.setParameter("arg1", "ISSUE JOINT");
+			authQuery.setParameter("arg2", "ISSUE JOINT");
+			authQuery.setParameter("arg3", "Regular");
+			authQuery.setParameter("arg4", this.processType);
+
+			List<String> resultList = authQuery.getResultList();
+
+			String[] userRoles = new String[0];
+			String roles = "";
+
+			if (resultList.size() > 0) {
+				roles = resultList.get(0);
+				if (roles != null) {
+					userRoles = roles.split(",");
+				}
 			}
 
-			
-			boolean isSuperUser = checkForSuperUser(this.processType);
-			
-			if(isSuperUser == false) {
-				//query authorization table and get list of appropriate user roles
-				
-				Query authQuery = em.createQuery("Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.signDetails = :arg3 and a.id.processType = :arg4");
-				
-				authQuery.setParameter("arg1", "ISSUE JOINT");
-				authQuery.setParameter("arg2", "ISSUE JOINT");
-				authQuery.setParameter("arg3", "Regular");
-				authQuery.setParameter("arg4", this.processType);
-				
-				List<String> resultList = authQuery.getResultList();
-				
-				String[] userRoles = new String[0];
-				String roles = "";
-				
-				if(resultList.size()>0) {
-					roles = resultList.get(0);
-					if(roles != null) {
-						userRoles = roles.split(",");
-					}
+			boolean doesUserHavePermission = false;
+			for (String role : userRoles) {
+				if (sc.isCallerInRole(role.trim())) {
+					doesUserHavePermission = true;
+					System.out.println("User has permission to sign with role " + role);
+					break;
 				}
-				
-				boolean doesUserHavePermission = false;
-				for(String role : userRoles) {
-					if(sc.isCallerInRole(role.trim())) {
+			}
+
+			// checking for userID
+			if (doesUserHavePermission == false) {
+				for (String role : userRoles) {
+					if (sc.getCallerPrincipal().getName() != null
+							&& sc.getCallerPrincipal().getName().equals(role.trim())) {
 						doesUserHavePermission = true;
-						System.out.println("User has permission to sign with role " + role);
 						break;
 					}
 				}
-				
-				//checking for userID
-				if(doesUserHavePermission == false) {
-					for(String role : userRoles) {
-						if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
-							doesUserHavePermission = true;
-							break;
-						}
+			}
+
+			if (doesUserHavePermission == false) {
+				throw new UserAuthException("User does not have permissions to initialize joint");
+			}
+		}
+
+		String userName = odRecord.getLastModifiedUser();
+		String jointNumber = odRecord.getJointNo();
+		String initRoutingType = this.getInitialRouting();
+
+		// Validate and correct any potential issues with the record before em persist
+		this.validateRecord(odRecord, initRoutingType);
+
+		// Only persist the record if none already exist.
+		if (!checkExistingODRecord()) {
+			em.persist(odRecord);
+		} else {
+			// Cut Chit Scenario. The Initial routing type for P2 joints needs to be REFIT.
+//				initRoutingType = "REFIT";
+			odRecord.setCurrentRouting(initRoutingType);
+			em.merge(odRecord);
+		}
+
+		insertOrUpdateOverallSeqDataTable(this.xref, this.sequence, userName, processType, jointNumber, hull,
+				initRoutingType, new Timestamp(new Date().getTime()));
+
+		// Query the Routing Table to get all available routings that are required to be
+		// created for this
+		// Joint during initialization.
+		Query query = em.createQuery(ROUTINGS_QUERY);
+
+		query.setParameter("arg1", this.processType); // We only want to get the routings for this type of joint.
+		// e.g.
+		List<Routing> routingTypes = query.getResultList();
+
+		for (Routing routingType : routingTypes) {
+
+			String currentRoutingFlag = "N"; // Defaulted to No
+
+			if (initRoutingType.equals(routingType.getId().getRoutingType())) {
+				currentRoutingFlag = "Y"; // Set this Routing to be current routing type if being initialize and
+				// coming from State Transition table.
+			}
+
+			RoutingsSummaryPK recordPK = new RoutingsSummaryPK();
+			RoutingsSummary record = new RoutingsSummary();
+
+			BigDecimal displayOrder = routingType.getRoutingOrder();
+
+			String routing = routingType.getId().getRoutingType();
+
+			// Set the PK data for this record
+			recordPK.setXrefId(this.xref);
+			recordPK.setXrefSeq(this.sequence);
+			recordPK.setProcessType(this.processType);
+			recordPK.setRoutingType(routing); // Very important part that sets all the
+			// available
+			// routing types for this type of joint
+			record.setId(recordPK);
+
+			// Set additional data for routing summary record, can be updated through update
+			// service
+			record.setStatus("O");
+			record.setCurrentRouting(currentRoutingFlag);
+			record.setDisplayOrder(displayOrder);
+			record.setDetails(routingType.getDisplayName());
+			record.setCreationDate(new Timestamp(new Date().getTime()));
+			record.setHull(hull);
+			record.setActivated("Y"); // Default all to Y
+
+			// This REFIT rule applies to CPJ P1 NN and P2 types
+			if (routing.equalsIgnoreCase("REFIT") && this.sequence.equals("01")) {
+				record.setActivated("N");
+			}
+
+			if (this.processType.equals("P2")) {
+
+				if (OptionalP2.includes(routing)) {
+
+					if (routing.equals(OptionalP2.BUDDY_CHECK.getRoutingName()) && leadTrade != null
+							&& leadTrade.toString().contains("904")) {
+						// Must use contains since jsonelement includes double quotes in string.
+						System.out.println(routing + " 904 LT case, leave activated.");
+
+					} else {
+						System.out.println("Deactivating " + routing);
+						record.setActivated("N");
 					}
 				}
-				
-				if(doesUserHavePermission == false) {
-					throw new UserAuthException("User does not have permissions to initialize joint");
+
+			} else if (this.processType.equals("P1")) {
+
+				if (OptionalP1.includes(routing)) {
+
+					// P1 BUDDY CHECK and CONSUMABLE INSERT Optional routings are special cases that
+					// depend on leadTrade and butt weld criterias
+
+					if (routing.equals(OptionalP1.BUDDY_CHECK.getRoutingName()) && leadTrade != null
+							&& leadTrade.toString().contains("904")) {
+						// Must use contains since jsonelement includes double quotes in string.
+						System.out.println(routing + " 904 LT case, leave activated.");
+
+					} else if (routing.equals(OptionalP1.CONSUMABLE_INSERT.getRoutingName()) && jointType != null
+							&& jointType.toString().contains("WB")) {
+						System.out.println(routing + " Butt Weld (WB) case, leave activated.");
+					} else {
+						System.out.println(routing + " deactivated.");
+						record.setActivated("N");
+					}
+				}
+
+				if (rtType.equals("NOTRT")) { // Comes from client side payload value for rtType
+
+					if (RTsP1.includes(routing)) {
+						System.out.println("Deactivating " + routing);
+						record.setActivated("N");
+					}
 				}
 			}
 
-			String userName = odRecord.getLastModifiedUser();
-			String jointNumber = odRecord.getJointNo();
-			//String 
-			
-			String initRoutingType = this.getInitialRouting();
+			em.persist(record);
+		}
 
-			// Validate and correct any potential issues with the record before em persist
-			this.validateRecord(odRecord, initRoutingType);
+		em.flush();
 
-			// Only persist the record if none already exist.
-			if (!checkExistingODRecord()) {
-				em.persist(odRecord);
-			}
-			else {
-				//Cut Chit Scenario.  The Initial routing type for P2 joints needs to be REFIT.  
-//				initRoutingType = "REFIT";
-				odRecord.setCurrentRouting(initRoutingType);
-				em.merge(odRecord);
-			}
-			
-			insertOrUpdateOverallSeqDataTable(this.xref, this.sequence, userName, processType, jointNumber, hull, initRoutingType, new Timestamp(new Date().getTime()));
+		// To remove all instances of a particular entity class, including subclasses,
+		// completely clear the cache.
+		em.getEntityManagerFactory().getCache().evictAll();
 
-			// Query the Routing Table to get all available routings that are required to be
-			// created for this
-			// Joint during initialization.
-			Query query = em.createQuery(ROUTINGS_QUERY);
-
-			query.setParameter("arg1", this.processType); // We only want to get the routings for this type of joint.
-															// e.g.
-			List<Routing> routingTypes = query.getResultList();
-
-			for (Routing routingType : routingTypes) {
-
-				String currentRoutingFlag = "N"; // Defaulted to No
-
-				if (initRoutingType.equals(routingType.getId().getRoutingType())) {
-					currentRoutingFlag = "Y"; // Set this Routing to be current routing type if being initialize and
-												// coming from State Transition table.
-				}
-
-				RoutingsSummaryPK recordPK = new RoutingsSummaryPK();
-				RoutingsSummary record = new RoutingsSummary();
-
-				BigDecimal displayOrder = routingType.getRoutingOrder();
-
-				String routing = routingType.getId().getRoutingType();
-
-				// Set the PK data for this record
-				recordPK.setXrefId(this.xref);
-				recordPK.setXrefSeq(this.sequence);
-				recordPK.setProcessType(this.processType);
-				recordPK.setRoutingType(routing); // Very important part that sets all the
-													// available
-													// routing types for this type of joint
-				record.setId(recordPK);
-
-				// Set additional data for routing summary record, can be updated through update
-				// service
-				record.setStatus("O");
-				record.setCurrentRouting(currentRoutingFlag);
-				record.setDisplayOrder(displayOrder);
-				record.setDetails(routingType.getDisplayName());
-				record.setCreationDate(new Timestamp(new Date().getTime()));
-				record.setHull(hull);
-
-				// For P2 Joints the below five routings are defined as initially optional. Do
-				// not activate them until they become routings based on user oqe entries and
-				// state transition.  On REFIT we only hide if the XREF sequence is the first or "01".
-				if ((routing.equalsIgnoreCase("REFIT") && this.sequence.equals("01")) || routing.equalsIgnoreCase("GRADE A")
-						|| routing.equalsIgnoreCase("BUDDY CHECK") || routing.equalsIgnoreCase("ROOT UNSAT CORRECTED")
-						|| routing.equalsIgnoreCase("UNSAT CORRECTED")) {
-					record.setActivated("N");
-				} else {
-					record.setActivated("Y");
-				}
-
-				em.persist(record);
-			}
-
-			em.flush();
-
-			// To remove all instances of a particular entity class, including subclasses,
-			// completely clear the cache.
-			em.getEntityManagerFactory().getCache().evictAll();
-
-			SimpleResponse response = createResponse(odRecord);
-			setOutput(response);
-
-//		} catch (Throwable e) {
-//			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
-//			System.out.println("Output:" + output);
-//			throw new BadRequestException("Form submitted was improperly formatted.");
-//		}
-
+		SimpleResponse response = createResponse(odRecord);
+		setOutput(response);
 	}
-	
+
 	private boolean checkForSuperUser(String processType) {
 		boolean isSuperUser = false;
 
@@ -253,7 +284,6 @@ public class InitializeJointTransaction extends Transaction {
 		authQuery.setParameter("arg1", "SUPERUSER");
 		authQuery.setParameter("arg2", "SUPERUSER");
 		authQuery.setParameter("arg3", processType);
-		
 
 		List<String> resultList = authQuery.getResultList();
 
@@ -288,31 +318,32 @@ public class InitializeJointTransaction extends Transaction {
 
 		return isSuperUser;
 	}
-	
-	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, String username, String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime) {
-		Query queryForXref = em.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
-		
+
+	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, String username, String processType,
+			String jointNumber, String hull, String nextRouting, Timestamp dateTime) {
+		Query queryForXref = em
+				.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
+
 		queryForXref.setParameter("arg1", xref);
 		queryForXref.setParameter("arg2", sequence);
-		
+
 		List<OverallXrefSeqData> overallDataList = queryForXref.getResultList();
-		
+
 		OverallXrefSeqData overallSeqDataJpa = new OverallXrefSeqData();
-		
+
 		OverallXrefSeqDataPK overallSeqDataPK = new OverallXrefSeqDataPK();
-		
+
 		overallSeqDataPK.setXrefId(xref);
 		overallSeqDataPK.setXrefSeq(sequence);
-		
-		
+
 		overallSeqDataJpa.setId(overallSeqDataPK);
-		overallSeqDataJpa.setCreatedTime(dateTime);//for intialize joint
+		overallSeqDataJpa.setCreatedTime(dateTime);// for intialize joint
 		overallSeqDataJpa.setCurrentRouting(nextRouting);
 		overallSeqDataJpa.setDeficiencyCode(null);
 		overallSeqDataJpa.setDeficiencyDescription(null);
 		overallSeqDataJpa.setEventType("INIT");
 		overallSeqDataJpa.setHull(hull);
-		overallSeqDataJpa.setIssuedTime(dateTime);//for intialize joint
+		overallSeqDataJpa.setIssuedTime(dateTime);// for intialize joint
 		overallSeqDataJpa.setJointNo(jointNumber);
 		overallSeqDataJpa.setLastModifiedUser(username);
 		overallSeqDataJpa.setModifiedTime(dateTime);
@@ -321,10 +352,9 @@ public class InitializeJointTransaction extends Transaction {
 		overallSeqDataJpa.setProcessDescription(null);
 		overallSeqDataJpa.setProcessType(processType);
 		overallSeqDataJpa.setStatus("O");
-		
-		
+
 		// if the xref already exists in the table, we need to update the record
-		if(overallDataList.size()>0) {
+		if (overallDataList.size() > 0) {
 			em.merge(overallSeqDataJpa);
 		}
 		// if the xref does not yet exist, we need to insert it into the table
@@ -396,17 +426,20 @@ public class InitializeJointTransaction extends Transaction {
 		}
 
 		try {
-			Query stQuery = em.createQuery(STATE_TRANSITION_QUERY);  //Get only State Transition Records that are "INITIAL" routing
+			Query stQuery = em.createQuery(STATE_TRANSITION_QUERY); // Get only State Transition Records that are
+																	// "INITIAL" routing
 
 			List<StateTransition> stateTransitions = stQuery.getResultList();
 
-			for (StateTransition st : stateTransitions) {
-				System.out.println(st.toString());
+			System.out.println("Finding INITIAL routing in State Transition table ...");
 
-				if (st.getId().getProcessType().equals(this.processType) && st.getCondition().contains(tableConditionPlusXREFSeq)) {
+			for (StateTransition st : stateTransitions) {
+//				System.out.println(st.toString());
+
+				if (st.getId().getProcessType().equals(this.processType)
+						&& st.getCondition().contains(tableConditionPlusXREFSeq)) {
 					initialRoutingType = st.getId().getNextRoutingType();
-				}
-				else if(st.getId().getProcessType().equals(this.processType) && st.getCondition().contains("NONE")) {  //For process types that don't need special conditions and always go to same routing when initialized.  e.g. POLY
+				} else if (st.getId().getProcessType().equals(this.processType) && st.getCondition().contains("NONE")) {
 					initialRoutingType = st.getId().getNextRoutingType();
 				}
 			}
@@ -414,8 +447,8 @@ public class InitializeJointTransaction extends Transaction {
 		} catch (Throwable e) {
 			throw new BadRequestException("Unable to query state transistion table.");
 		}
-		
-		System.out.println("Initial Routing will be: " + initialRoutingType);
+
+		System.out.println("Initial Routing found: " + initialRoutingType);
 
 		return initialRoutingType;
 	}

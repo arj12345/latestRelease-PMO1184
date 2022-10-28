@@ -1,5 +1,3 @@
-import { LEAD, LEADC4, LEADF1, LEADF4, LEADL3, LEADL6, LEADP1, MECHANICAL, NAVS, P1, P2, P3, POLY, LEADB4 } from "../../Constants";
-
 //3 Types of RT used below
 const RT = "RT";
 const NOT_RT = "NOTRT";
@@ -25,7 +23,7 @@ export const getRTType = (info) => {
 
   if (rt === "R") {  //First level check for all RT conditions
 
-    if (ic2 === "OPTOP") {  //Case 1
+    if (ic2 === "OPTO") {  //Case 1
       rtType = RT;
     }
     else if (rtDegrees === "360" || rtDegrees === "100") {  //Case 2

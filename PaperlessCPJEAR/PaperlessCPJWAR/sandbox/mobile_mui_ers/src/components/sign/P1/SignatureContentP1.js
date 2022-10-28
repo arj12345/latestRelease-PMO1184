@@ -21,7 +21,7 @@ import axios from "axios";
 import React from "react";
 import {
     CREDS_ERS, CREDS_LOCAL, DO_NOT_CLEAR, EBDT_BASE, KICK_TO_GRADE_A, KICK_TO_WELD_ROOT, MOBILE_ERS_BASE,
-    P1_RT_KICK, P1_WELD_ENG_REQ_OQE,
+    P1_RT_KICK_CORRECTED, P1_WELD_ENG_REQ_OQE,
     P2_BUDDYCHECK, P2_FINAL_NDT, P2_FIT, P2_GRADE_A, P2_ROOT_NDT, P2_TACK, P2_WELDINT_OR_FINAL,
     NORMAL_OQE, BUDDY_CHECK_REQUIRED,
 } from "../../../Constants";
@@ -1340,13 +1340,13 @@ export default function SignatureContentP1({
     and if so whether a Welding Engineering override exists.
     */
 
-    if(currentRouting === P1_RT_KICK){
-      if(cpjRequiredOQEs.find(oqe => oqe.name === P1_WELD_ENG_REQ_OQE).value === "YES"){
+    if(currentRouting === P1_RT_KICK_CORRECTED){
+      if(oqeCollections.find(oqe => oqe.name === P1_WELD_ENG_REQ_OQE).value === "YES"){
         //Engineering override required
         if(overrides.find(override => override.id.validationType) === undefined){
           //No Welding Engineering authorization exists
-          errorMessages.current.push("No Welding Engineering authorization found");
-          setSuperuserStop(true);  
+          errorMessages.current.push("A Welding Engineering authorization override is required");
+          setSuperuserStop(true);
         }
       }
     }

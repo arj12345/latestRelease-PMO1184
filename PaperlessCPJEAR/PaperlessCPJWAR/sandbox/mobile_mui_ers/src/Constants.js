@@ -204,7 +204,7 @@ export const P1_POSTTACK = "POST TACK INSP";
 export const P1_BUDDYCHECK = "BUDDY CHECK";
 export const P1_WELDROOT = "WELD ROOT";
 export const P1_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X VT
-export const P1_RT_KICK = "RT KICK";
+export const P1_RT_KICK_CORRECTED = "RT KICK CORRECTED";
 export const P1_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P1_FINAL_LAYER_VT = "FINAL LAYER VT";
 

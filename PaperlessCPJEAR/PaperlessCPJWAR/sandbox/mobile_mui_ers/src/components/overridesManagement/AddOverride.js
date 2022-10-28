@@ -7,7 +7,7 @@ import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogContentText from "@material-ui/core/DialogContentText";
 import DialogTitle from "@material-ui/core/DialogTitle";
-import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, CREDS_LOCAL, P1 } from "../../Constants";
 import { CircularProgress } from "@material-ui/core/";
 import axios from "axios";
 import { SUCCESS, WARNING, ERROR } from "../alerts/notifier";
@@ -165,7 +165,7 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
   ];
 
   //P1-specific override types
-  if(processType === "P1"){
+  if(processType === P1){
 
     //For CGOLDM-2100 - New RT Kick Validation Override Needed If Welding Eng Required
     overrideTypes.push(

@@ -36,7 +36,7 @@ export default class CPJFinalSignoff {
             { labelName: "MV Badge", legacyName: "MV Badge", required: "T", value: "", length: "9", sequence: "6" },
             { labelName: "PT RPR", legacyName: "PT RPR", required: "T", value: "", length: "1", sequence: "7" },
             { labelName: "Compl Loc", legacyName: "Compl Loc", required: "T", value: finalP1Package.getCompletionLocation(), length: "1", sequence: "8" },
-            { labelName: "Filler Material 1", legacyName: "Filler Material 1", required: " ", value: finalP1Package.getFillerMaterial1(), length: "22", sequence: "9" },
+            { labelName: "Filler Material 1", legacyName: "Filler Material 1", required: "T", value: finalP1Package.getFillerMaterial1(), length: "22", sequence: "9" },
             { labelName: "Welder 1", legacyName: "Welder 1", required: "T", value: finalP1Package.getWelderBadge1(), length: "9", sequence: "10" },
             { labelName: "Welder 2", legacyName: "Welder 2", required: "T", value: finalP1Package.getWelderBadge2(), length: "9", sequence: "11" },
             { labelName: "Welder 3", legacyName: "Welder 3", required: "T", value: finalP1Package.getWelderBadge3(), length: "9", sequence: "12" },

@@ -180,10 +180,13 @@ export default class FinalP1ERSPackage {
 
     let finalIDOK = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "ID_OK") : "";
 
-    console.log(finalIDOK ? ("Final ID OK: " + finalIDOK.value) : "")
+    finalIDOK = finalIDOK&&finalIDOK.value;
+    
+    //ERS only takes in one character.  convert true/false to Y/N 
+     finalIDOK === "YES" ? finalIDOK = "Y" : finalIDOK = "N";
 
-    //ERS only takes in one character.  convert true/false to Y/N if on Sign.  If Partial leave alone.
-    this.signOrPartial === "Sign" ? (finalIDOK.value === "YES" ? finalIDOK = "Y" : finalIDOK = "N") : "";
+    console.log("Final ID OK: " + finalIDOK) 
+    
     return finalIDOK;
   }
 

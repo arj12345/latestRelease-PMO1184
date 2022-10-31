@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Wednesday-October-26-2022   
+--  File created - Monday-October-31-2022   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table STATE_TRANSITION
@@ -291,6 +291,7 @@ Insert into PPLSCPJ.STATE_TRANSITION (PROCESS_TYPE,CURRENT_ROUTING_TYPE,NEXT_ROU
 Insert into PPLSCPJ.STATE_TRANSITION (PROCESS_TYPE,CURRENT_ROUTING_TYPE,NEXT_ROUTING_TYPE,ACTION,CONDITION,KICK_REASON) values ('P1','RECORDS REVIEW','FILE RT FILM PACKS','S','RT_YES',null);
 Insert into PPLSCPJ.STATE_TRANSITION (PROCESS_TYPE,CURRENT_ROUTING_TYPE,NEXT_ROUTING_TYPE,ACTION,CONDITION,KICK_REASON) values ('P1','FILE RT FILM PACKS','COMPLETE','S','NONE',null);
 Insert into PPLSCPJ.STATE_TRANSITION (PROCESS_TYPE,CURRENT_ROUTING_TYPE,NEXT_ROUTING_TYPE,ACTION,CONDITION,KICK_REASON) values ('P1','RT KICK 5XVT','WELD INT OR FINAL','S','NONE',null);
+Insert into PPLSCPJ.STATE_TRANSITION (PROCESS_TYPE,CURRENT_ROUTING_TYPE,NEXT_ROUTING_TYPE,ACTION,CONDITION,KICK_REASON) values ('P1','RT KICK 5XVT','RT KICK 5XVT','K','NONE',null);
 --------------------------------------------------------
 --  DDL for Index STATE_TRANSITION_PK
 --------------------------------------------------------

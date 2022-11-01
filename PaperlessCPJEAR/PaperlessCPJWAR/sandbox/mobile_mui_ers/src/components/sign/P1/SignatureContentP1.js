@@ -171,7 +171,8 @@ export default function SignatureContentP1({
   leadTrade,
   workOrder,
   pendingSign,
-  requiredValidations
+  requiredValidations,
+  specialConditions
 }) {
   const classes = useStyles();
 
@@ -462,6 +463,7 @@ export default function SignatureContentP1({
   };
 
   const getOQESignForm = (infoCPJDetails) => {
+
     //If Kick is selected by user show only the kick OQEs
     if (signatureType === "Kick") {
       return (
@@ -689,6 +691,9 @@ export default function SignatureContentP1({
   };
 
   const oqeFieldMap = (oqeRecord, index) => {
+
+    // specialConditions.currentStates()  //TODO: CGOLDM-2103 Debug Check on Special Conditions for P1
+    // debugger
 
     const previousOQEValue = pendingSign.length > 0 ? getOQEPendingPreviousValues(oqeRecord.oqe) : null;
 

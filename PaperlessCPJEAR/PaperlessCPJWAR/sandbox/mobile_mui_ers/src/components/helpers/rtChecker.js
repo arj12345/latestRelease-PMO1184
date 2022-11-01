@@ -14,8 +14,10 @@ export const getRTType = (info) => {
   let rtType = NOT_RT;
 
   const rt = info.rtNdt;
-  const rtDegrees = info.rtdeg;
-  const ic2 = info.ic2;  //Used to check for OPTO type 
+  const jointNumber = info.jointNum && info.jointNum.trim();
+  const finalJointNumChar = jointNumber.charAt(jointNumber.length - 1)
+  const rtDegrees = info.rtdeg && info.rtdeg.trim();
+  const ic2 = info.ic2 && info.ic2.trim();  //Used to check for OPTO type 
   const jsi1 = info.jsiRemarks1;
   const jsi2 = info.jsiRemarks2;
   const jsi3 = info.jsiRemarks3;
@@ -23,7 +25,7 @@ export const getRTType = (info) => {
 
   if (rt === "R") {  //First level check for all RT conditions
 
-    if (ic2 === "OPTO") {  //Case 1
+    if (ic2 === "OPTO" || finalJointNumChar.toUpperCase() === "E") {  //Case 1
       rtType = RT;
     }
     else if (rtDegrees === "360" || rtDegrees === "100") {  //Case 2
@@ -36,7 +38,7 @@ export const getRTType = (info) => {
       rtType = RT4042;
     }
   }
-  
+
   return rtType;
 }
 

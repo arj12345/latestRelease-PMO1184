@@ -55,7 +55,8 @@ const SignContentManager = ({
   isTrainingOutOfDate,
   setOpenValidationReport,
   overrides,
-  requiredValidations
+  requiredValidations,
+  specialConditions
 }) => {
 
   React.useEffect(() => {
@@ -164,6 +165,7 @@ const SignContentManager = ({
           workOrder={workOrder}
           pendingSign={pendingSign}
           requiredValidations={requiredValidations}
+          specialConditions={specialConditions}
         />
       case P2:
         return <SignatureContentCPJ

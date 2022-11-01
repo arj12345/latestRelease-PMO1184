@@ -36,6 +36,7 @@ import { paperlessProcessType, poly, allLEADTypes } from "./components/helpers/p
 import { JFP1, JFP2 } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
 import { getRTType } from "./components/helpers/rtChecker";
+import { specialConditions } from "./components/helpers/specialStates";
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -116,6 +117,7 @@ class App extends React.Component {
 
       //P1 NN
       rtType: null,
+      specialConditions: null,
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -601,6 +603,7 @@ class App extends React.Component {
         this.setState({ dxcNextJob: response.data.nextJob })
         this.setState({ dxcCPJStatus: response.data.cpjStatus })
         this.setState({ rtType: getRTType(response.data) })
+        this.setState({ specialConditions: specialConditions(response.data) })
 
 
       })

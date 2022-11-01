@@ -9,6 +9,7 @@ import {
   P1_POSTTACK,
   P1_ROOT_NDT,
   P1_FINAL_LAYER_VT,
+  P1_RECORDS_REVIEW,
   FIT_SHIP_SHOP,
   FIT_SHIP_WELD_OQE,
   FIT_SHOP_WELD_OQE,
@@ -205,7 +206,7 @@ export default class FinalP1ERSPackage {
 
   getSoldDate() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_RECORDS_REVIEW)
     );
 
     console.log(signature[0] ? ("Sold Date: " + signature[0].signature.dateTime) : "Sold Date: ")

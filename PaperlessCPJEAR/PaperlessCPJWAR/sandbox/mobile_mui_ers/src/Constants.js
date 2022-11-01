@@ -207,6 +207,7 @@ export const P1_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X VT
 export const P1_RT_KICK_CORRECTED = "RT KICK CORRECTED";
 export const P1_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P1_FINAL_LAYER_VT = "FINAL LAYER VT";
+export const P1_RECORDS_REVIEW = "RECORDS REVIEW";
 
 //P1 Special OQE checks
 export const P1_WELD_ENG_REQ_OQE = "WELDING_ENGINEERING_REQUIRED";

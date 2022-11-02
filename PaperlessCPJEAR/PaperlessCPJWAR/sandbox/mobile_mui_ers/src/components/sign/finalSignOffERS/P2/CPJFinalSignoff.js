@@ -183,7 +183,6 @@ export default class CPJFinalSignoff {
       comment: this.comment,
       oqeFieldList: this.getOqeFieldListForProcessType(allCPJSignatures)
     };
-    debugger
     const ersFinalSignoff = await axios.post(`${EBDT_BASE}/rest/cpj/signature/signoff/${this.xref}`, cpjSignPayload)
     console.log("Step 2: ERS DXC Signoff Service to send OQE data")
     console.log(ersFinalSignoff);

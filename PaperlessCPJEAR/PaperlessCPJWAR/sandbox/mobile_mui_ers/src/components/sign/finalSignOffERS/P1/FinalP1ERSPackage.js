@@ -42,7 +42,6 @@ const getOQEValue = (routing, oqeID, allCPJSignatures) => {
 
   console.log(`${oqeID} : ${oqeValue}`)
 
-  debugger
   return oqeValue;
 }
 
@@ -102,11 +101,23 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
   //Filter out TACK signature based on Sign or Prev and Not Kicked.
   //Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
   getMotherHoodRev() {
-    const signatureTACK = this.allCPJSignatures.filter(
-      signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === P1_TACK)
+    const signatureWeldIntOrFinal = this.allCPJSignatures.filter(
+      signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === P1_WELDINT_OR_FINAL)
     );
 
-    let motherHoodRev = signatureTACK[0] && signatureTACK[0].oqesCollection.find(oqe => oqe.name.trim() === "MOTHERHOOD_REV");
+    const weldIntOrFinalSignCount = signatureWeldIntOrFinal && signatureWeldIntOrFinal.length;
+
+    let motherHoodRev;
+
+    if (weldIntOrFinalSignCount > 0) {
+      motherHoodRev = signatureWeldIntOrFinal[weldIntOrFinalSignCount - 1].oqesCollection.find(oqe => oqe.name.trim() === "MOTHERHOOD_REV");
+    }
+    else {  //No Weld Int or Final Records found so get Motherhood Rev from TACK routing if available
+      const signatureTACK = this.allCPJSignatures.filter(
+        signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === P1_TACK)
+      );
+      motherHoodRev = signatureTACK[0] && signatureTACK[0].oqesCollection.find(oqe => oqe.name.trim() === "MOTHERHOOD_REV");
+    }
 
     motherHoodRev = motherHoodRev ? motherHoodRev.value : "";
 
@@ -158,12 +169,18 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
     );
 
-    let finalIDOK = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "ID_OK") : "";
+    let finalIDOK = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === "ID_OK");
 
-    finalIDOK = finalIDOK && finalIDOK.value;
+    if (finalIDOK) {  //Signature Found and OQE value found then convert to Y or N
+      finalIDOK = finalIDOK && finalIDOK.value;
 
-    //ERS only takes in one character.  convert true/false to Y/N 
-    finalIDOK === "YES" ? finalIDOK = "Y" : finalIDOK = "N";
+      //ERS only takes in one character.  convert true/false to Y/N 
+      finalIDOK === "YES" ? finalIDOK = "Y" : finalIDOK = "N";
+
+    }
+    else {  //return blank string as part of 52 
+      finalIDOK = "";
+    }
 
     console.log("Final ID OK: " + finalIDOK)
 
@@ -178,7 +195,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
     let finalDispositionDate = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
 
-    console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate.value) : "")
+    console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate.value) : "Final NDT Disposition Date: ")
 
     return finalDispositionDate ? convertToERSMainFrameFormat(finalDispositionDate.value, "NDT_DISPOSITION_DATE") : "";
   }
@@ -347,23 +364,17 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
     // oqeValue = oqeValue ? oqeValue.value : "";
 
-    console.log(`Cut Reason: Test 9O`)
 
-    return "9O";
+    return "NA";  //TODO CGOLDM-2218
   }
 
   //Below only applicable to Cut Chit with Partial sign and not Final Signoff or Crit Data Change
   // 27. Cut Date = Date when Cut Chit is performed by Mobile.Format needed is dd / MM / yy
   getCutDate() {
-    // const signature = this.allCPJSignatures.filter(s => (s.signature.kicked === "K") && s.signature.routingType === P1_RECORDS_REVIEW);
-
-    // let oqeValue = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === "KICK_DEPT_2")
-
-    // oqeValue = oqeValue ? oqeValue.value : "";
-
-    console.log(`Cut Date: Test xyz`)
-
-    return "11/01/22";
+    const currentDate = new Date();
+    const convertedDate = convertToERSMainFrameFormat(currentDate, "CUT_CHIT");
+    console.log(`Cut Date: ${convertedDate}`)
+    return convertedDate;  //TODO CGOLDM-2218
   }
 
 

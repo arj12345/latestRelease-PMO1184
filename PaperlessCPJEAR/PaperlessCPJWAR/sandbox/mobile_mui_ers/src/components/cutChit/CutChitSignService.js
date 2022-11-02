@@ -30,7 +30,9 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
-import { allCPJ, polyOrLead, allLEADTypes } from "../helpers/processTypeCheck";
+import { allCPJ, polyOrLead, allLEADTypes, poly } from "../helpers/processTypeCheck";
+import PolyFinalSignoff from '../sign/finalSignOffERS/POLY/PolyFinalSignoff';
+import LeadFinalSignoff from '../sign/finalSignOffERS/LEAD/LeadFinalSignoff';
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -151,7 +153,8 @@ const initPrevAndKickRecordsPayload = (
   jointNumber,
   hull,
   processType,
-  lastModified
+  lastModified,
+  lastPrevRouting
 ) => {
 
   const allRecords = [];
@@ -204,7 +207,8 @@ const initPrevAndKickRecordsPayload = (
     userId: userID,
     userBadge: userBadge,
     processType: processType,
-    lastModified: lastModified
+    lastModified: lastModified,
+    lastPrev: lastPrevRouting
   };
 };
 
@@ -299,7 +303,8 @@ export default class CutChitSignService {
     isJointButtWeld,
     nextJob,
     processType,
-    overallData
+    overallData,
+    lastPrevRouting
   ) {
     this.xref = xref;
     this.seq = seq;
@@ -330,6 +335,7 @@ export default class CutChitSignService {
     this.nextJob = nextJob;
     this.processType = processType
     this.overallData = overallData
+    this.lastPrevRouting = lastPrevRouting
   }
 
   //Real Step 1 called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Service Step 1. 
@@ -370,7 +376,8 @@ export default class CutChitSignService {
       this.jointNumber,
       this.hull,
       this.processType,
-      lastModified
+      lastModified,
+      this.lastPrevRouting
     );
 
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
@@ -387,7 +394,8 @@ export default class CutChitSignService {
             // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.  
             // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
             // 10/14/21 updated for POLY - DO NOT Attempt this on a POLY XREF.  Partial Sign to ERS is not needed for POLY
-            if (!this.nextJob.startsWith("COMPL") && allCPJ(this.processType)) {
+            // 11/1/21 updated for P1 - Do not attempt a partial if nextJob is RTFILE, the xref is already SOLD at this point.
+            if (!this.nextJob.startsWith("COMPL") && !this.nextJob.startsWith("RTFILE") && allCPJ(this.processType)) {
               this.partialOQESignoff_DXCS();
             } else {
               this.executeERSCutChit_DXCS();
@@ -419,6 +427,36 @@ export default class CutChitSignService {
     }).catch(error => {
       console.log("Partial Cut Chit OQE Signoff Failed.")
       notify("Partial Cut Chit OQE Signoff Failed.", ERROR);
+      this.handleSubmit(this.xref);
+    })
+  }
+
+  finalOQESignoff_DXCS(updatedSequence, routingFromCC) {
+    let finalSignOff;
+
+    if(this.processType === "P1"){
+      finalSignOff = new CPJFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile P1 Records Review Signoff", this.isJointButtWeld, routingFromCC, this.processType);
+    }
+    else if(this.processType === "P2"){
+      finalSignOff = new CPJFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, routingFromCC, this.processType);
+    }
+    else if(allLEADTypes(this.processType)){
+      finalSignOff = new LeadFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile LEAD Final Signoff", false, routingFromCC);
+    }
+    else if(poly(this.processType)){
+      finalSignOff = new PolyFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile POLY Final Signoff", false, routingFromCC);
+    }
+
+    finalSignOff&&finalSignOff.sign().then(() => {
+      console.log("Final OQE Signoff Completed.")
+      this.setLoadingAction(false);
+      this.handleClose();
+      this.handleSubmit(this.xref);
+    }).catch(error => {
+      console.log("Final OQE Signoff Failed.")
+      notify("Final OQE Signoff Failed.", ERROR);
+      this.setLoadingAction(false);
+      this.handleClose();
       this.handleSubmit(this.xref);
     })
   }
@@ -470,7 +508,26 @@ export default class CutChitSignService {
     //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to appropiate initial process type else set it to routingFromCC.
     const notIssuedOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? notIssuedRouting : routingFromCC;
 
-    const urlAndPayload = getURLAndPayload(this.processType, xref, updatedSequence, convertRoutingNameToDesktop(routingFromCC, this.processType), convertRoutingNameToDesktop(notIssuedOrNewRouting, this.processType))
+    let cpjStatus = ""
+    let nextJob = ""
+
+    if(notIssuedOrNewRouting === "COMPLETE"){
+        cpjStatus = "SOLD"
+        nextJob = "COMPLM"
+    }
+    else if(notIssuedOrNewRouting === "FILE RT FILM PACKS"){
+      // in this case, we have preved up to RECORDS REVIEW with RT, we will transition to FILE RT FILM PACKS and set cpj status to SOLD
+        cpjStatus = "SOLD"
+        nextJob = "RTFILE"
+    }
+    else{
+      cpjStatus = convertRoutingNameToDesktop(routingFromCC, this.processType)
+      nextJob = convertRoutingNameToDesktop(notIssuedOrNewRouting, this.processType)
+    }
+
+    const urlAndPayload = getURLAndPayload(this.processType, xref, updatedSequence, cpjStatus, nextJob)
+   
+
     const url = urlAndPayload.url;
     const payload = urlAndPayload.payload
 
@@ -480,18 +537,25 @@ export default class CutChitSignService {
 
         if (response.data.status.status === "Success") {
           notify(response.data.status.description, SUCCESS, 100000);
-          this.handleClose();
-          this.handleSubmit(this.xref);
           signSuccessResultsCPJFormatted("Final CC Step to set cpj status and nextJob", response);
-          this.setLoadingAction(false);
+
+          // if the user prev'd everything to the point where we are setting the xref to sold, do the final signoff on the new sequence
+          if(cpjStatus === "SOLD"){
+            this.finalOQESignoff_DXCS(updatedSequence, routingFromCC)
+          }
+          else{
+            this.setLoadingAction(false);
+            this.handleClose();
+            this.handleSubmit(this.xref);
+          }
 
           //this.getKafkaCode()
         } else {
           console.log(response);
           notify(response.data.status.description, ERROR, 20000);
+          this.setLoadingAction(false);
           this.handleClose();
           this.handleSubmit(this.xref);
-          this.setLoadingAction(false);
         }
       })
   }

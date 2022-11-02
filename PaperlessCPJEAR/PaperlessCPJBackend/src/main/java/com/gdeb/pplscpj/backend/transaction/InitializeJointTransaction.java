@@ -80,11 +80,21 @@ public class InitializeJointTransaction extends Transaction {
 		String rtType = request.getRTType();
 		String info = request.getInfo();
 
-		JsonObject infoObj = gsonG.fromJson(info, JsonElement.class).getAsJsonObject();
+		JsonObject infoObj = null;
+		
+		if(info !=null) {
+		 infoObj = gsonG.fromJson(info, JsonElement.class).getAsJsonObject();
+		}
 
-		JsonElement jointType = infoObj.get("jointType");
-		JsonElement leadTrade = infoObj.get("leadTrade");
-
+		JsonElement jointType = null;
+		JsonElement leadTrade = null;
+		
+		// added null check
+		if(infoObj != null) {
+			jointType = infoObj.get("jointType");
+			leadTrade = infoObj.get("leadTrade");
+		}
+		
 //		System.out.println(jointType.toString());
 //		System.out.println(leadTrade.toString());
 

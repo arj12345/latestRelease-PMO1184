@@ -5,6 +5,7 @@ import { getDistinctList, convertRouting2ERS, convertRoutingNameToDesktop } from
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 import Kafka from "../kafka/Kafka";
 import {checkForBuddyCheckTransition} from "./specialConditions/BuddyCheck";
+import { checkForRTPerformed } from '../helpers/rtChecker';
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -302,19 +303,6 @@ function checkForErrorsAndExecute(signCPJ){
   }
 }
 
-function checkForRTCondition(signatures){
-  let rtFound = false
-  let i
-  for(i of signatures){
-    // if there is a good (not kicked) Sign or Prev for RTVIEWER, then we know RT has been performed
-    if(i.signature.routingType === "RT VIEWER" && (i.signature.signType === "S" || i.signature.signType === "P") && i.signature.kicked === null){
-      rtFound = true
-    }
-  }
-  return rtFound
-}
-
-
 
 export default class SignCPJJoint {
   constructor(
@@ -412,7 +400,7 @@ export default class SignCPJJoint {
   executeSign() {
 
     if(this.routingType === "RECORDS REVIEW" && this.processType === "P1"){
-      if(checkForRTCondition(this.cpjSignatures)){
+      if(checkForRTPerformed(this.cpjSignatures)){
         this.condition = "RT_YES"
       }
       else{

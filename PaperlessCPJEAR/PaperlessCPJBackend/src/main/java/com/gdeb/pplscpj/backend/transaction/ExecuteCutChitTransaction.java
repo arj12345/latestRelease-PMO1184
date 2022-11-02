@@ -70,6 +70,8 @@ public class ExecuteCutChitTransaction extends Transaction {
 		String userBadge = "";
 		String processType = "";
 		String lastModified = "";
+		//If we passed in "COMPLETE" as the cutChitRouting, we want to make sure we are setting the overall data tables value correctly, we do not want to set it to COMPLETE, we want to set it to the last routing (i.e. FINAL NDT, RECORDS REVIEW, FILE RT FILM PACKS)
+		String lastPrev = "";
 
 		try {
 			json = gson.fromJson(toJson(content), CutChitRequestJson.class);
@@ -87,6 +89,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 			userBadge = json.getUserBadge();
 			processType = json.getProcessType();
 			lastModified = json.getLastModified();
+			lastPrev = json.getLastPrev();
 
 			System.out.println("Executing CPJ Cut Chit");
 			System.out.println(json.toString());
@@ -145,12 +148,12 @@ public class ExecuteCutChitTransaction extends Transaction {
 		// Cleanup method to recognize Prev attachments and update non prev records to
 		// be KICKED
 		updateAttachmentRecords(attachmentsIDPrevList, xrefId, userBadge);
-
-		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O");
+		
+		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O", lastPrev);
 
 		insertOrUpdateOverallSeqDataTable(xrefId, xrefSeq, nextSequenceI, userId, processType, jointNumber, hull,
 				cutChitRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode,
-				deficiencyDescription, comment);
+				deficiencyDescription, comment, lastPrev);
 
 		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xrefId,
 				nextSequenceI, userId, userBadge, userDept, new Timestamp(new Date().getTime()));
@@ -353,7 +356,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, Integer nextSequenceI, String username,
 			String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime,
 			String processCode, String processDescription, String deficiencyCode, String deficiencyDescription,
-			String comment) {
+			String comment, String lastPrev) {
 		Query queryForXref = em
 				.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
 
@@ -398,7 +401,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 			overallSeqDataJpa.setId(overallSeqDataPK);
 			overallSeqDataJpa.setCreatedTime(dateTime);
-			overallSeqDataJpa.setCurrentRouting(nextRouting);
 			overallSeqDataJpa.setDeficiencyCode(null);
 			overallSeqDataJpa.setDeficiencyDescription(null);
 			overallSeqDataJpa.setEventType("CC");
@@ -411,9 +413,17 @@ public class ExecuteCutChitTransaction extends Transaction {
 			overallSeqDataJpa.setProcessCode(null);
 			overallSeqDataJpa.setProcessDescription(null);
 			overallSeqDataJpa.setProcessType(processType);
-			overallSeqDataJpa.setStatus("O");
 			overallSeqDataJpa.setCreatedTime(dateTime);
 			overallSeqDataJpa.setIssuedTime(dateTime);
+			
+			if(nextRouting != null && nextRouting.equals("COMPLETE")) {
+				overallSeqDataJpa.setCurrentRouting(lastPrev);
+				overallSeqDataJpa.setStatus("S");
+			}
+			else {
+				overallSeqDataJpa.setCurrentRouting(nextRouting);
+				overallSeqDataJpa.setStatus("O");
+			}
 
 			// update the old record, and insert a new one
 			if (overallDataList.size() > 0) {
@@ -486,7 +496,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 		return isSuperUser;
 	}
 
-	public void updateOverallDataRecord(String xrefId, Integer nextSequenceI, String cutChitRouting, String status) {
+	public void updateOverallDataRecord(String xrefId, Integer nextSequenceI, String cutChitRouting, String status, String lastPrev) {
 
 		String paddedNextSequence = nextSequenceI.toString();
 
@@ -497,6 +507,8 @@ public class ExecuteCutChitTransaction extends Transaction {
 			paddedNextSequence = df.format(nextSequenceI);
 		}
 
+		
+		
 		try {
 
 			Query query = em.createQuery(GET_OVERALL_DATA_QUERY);
@@ -508,8 +520,15 @@ public class ExecuteCutChitTransaction extends Transaction {
 			for (OverallData overallDataRecord : overallDataRecords) {
 
 				overallDataRecord.setCurrentXrefSeq(paddedNextSequence);
-				overallDataRecord.setCurrentRouting(cutChitRouting);
-				overallDataRecord.setStatus(status);
+				
+				if(cutChitRouting != null && cutChitRouting.equals("COMPLETE")) {
+					overallDataRecord.setCurrentRouting(lastPrev);
+					overallDataRecord.setStatus("S");
+				}
+				else {
+					overallDataRecord.setCurrentRouting(cutChitRouting);
+					overallDataRecord.setStatus(status);
+				}
 
 				em.persist(overallDataRecord);
 			}

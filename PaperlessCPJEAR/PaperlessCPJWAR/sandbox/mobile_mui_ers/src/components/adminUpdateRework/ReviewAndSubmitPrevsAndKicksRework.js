@@ -13,6 +13,7 @@ import notify, { ERROR, WARNING } from "../alerts/notifier";
 import AdminUpdateReworkSignAllJoints from "./AdminUpdateReworkSignAllJoints";
 import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants"
 import axios from "axios";
+import { checkForRTPerformed } from '../helpers/rtChecker';
 
 
 const useStyles = makeStyles(theme => ({
@@ -58,7 +59,9 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   overallData,
   bayDesignReqs,
   leadTrade,
-  jointType
+  jointType,
+  signatures,
+  isJointButtWeld
 }) => {
   const classes = useStyles();
 
@@ -68,9 +71,19 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   const [process, setProcess] = useState("");
   const [deficiency, setDeficiency] = useState("");
   const [changeReason, setChangeReason] = useState("");
+  const [lastPrevRouting, setLastPrevRouting] = useState("")
 
   function getNextRoutingFromPrev() {
     const allRecords = []
+    let rtCondition = ""
+
+    console.log("TESTTTTT")
+    console.log(prevRecords)
+
+    const lastPrev = prevRecords[prevRecords.length - 1]
+    setLastPrevRouting(lastPrev.routingTypeRaw)
+
+    console.log(lastPrev)
 
     prevRecords.map((prevRecord, index) => {
       allRecords.push(oneSignatureRecord(prevRecord));
@@ -85,13 +98,23 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       }
     }
 
+    if(lastPrev.routingTypeRaw === "RECORDS REVIEW" && processType === "P1"){
+      if(checkForRTPerformed(signatures)){
+        rtCondition = "RT_YES"
+      }
+      else{
+        rtCondition = "RT_NO"
+      }
+    }
+
     const payload = {
       listOfSignatures: allRecords,
       stopLightStatus: stopLightStatus,
       exclusionInspection: exclusionInspection,
       action: "REWORK",
       leadTrade: leadTrade,
-      jointType: jointType
+      jointType: jointType,
+      rtCondition: rtCondition
     }
 
     //console.log("LAST PREV IS " + lastPrev)
@@ -146,7 +169,6 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       getNextRoutingFromPrev()
 
     }
-
 
     if (prevRecords.length > 0 && !isCurrentRoutingInPrevs()) {
       notify("You cannot prev ahead until the current routing " + currentRouting + " has been signed (or preved if available)", WARNING);
@@ -691,12 +713,23 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
 
     return (
       <div>
+        {openDisplayRecord === "COMPLETE" 
+        ? 
         <Typography
-          variant="h6"
-          style={{ paddingLeft: "10px", paddingBottom: "7px" }}
-        >
-          The routing {openDisplayRecord} will be opened
-        </Typography>
+        variant="h6"
+        style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+      >
+        The xref will be set to COMPLETE
+      </Typography>
+        :
+        <Typography
+        variant="h6"
+        style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+      >
+        The routing {openDisplayRecord} will be opened
+      </Typography>
+        }
+        
         <Typography variant="body2" style={{ paddingLeft: "10px" }}>
           Process: {process}
         </Typography>
@@ -794,7 +827,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       dxcCPJStatus,
       processType,
       overallData,
-      bayDesignReqs
+      isJointButtWeld,
+      lastPrevRouting
     );
 
     prevAndKickedRecords.executeSign();

@@ -9,14 +9,13 @@ import axios from "axios";
 import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 import Tooltip from "@material-ui/core/Tooltip";
 
-const AdminUpdateReworkSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, updateRecordToOpen, clearUnnecessaryRecords, kickedRecords, recordToOpen, setFullListOfRecords, previousSeq, previousSeqSummary, highestWeldID, setHighestWeldID }) => {
+const AdminUpdateReworkSignatures = ({ xref, xrefSequence, processType, updateRecordToKick, updateRecordToPrev, updateRecordToOpen, clearUnnecessaryRecords, kickedRecords, recordToOpen, setFullListOfRecords, previousSeq, previousSeqSummary, highestWeldID, setHighestWeldID, signatures, setSignatures }) => {
 
   let signatureCount = 0;
-  const [signatures, setSignatures] = React.useState(null);
+  
 
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
-    setSignatures
     getSignatures();
   }, []);
 

@@ -14,6 +14,7 @@ import { MOBILE_ERS_BASE, CREDS_LOCAL, POLY } from "../../Constants"
 import axios from "axios";
 import { RepeatOneSharp } from "@material-ui/icons";
 import notify, { ERROR, SUCCESS} from "../../components/alerts/notifier";
+import { checkForRTPerformed } from '../helpers/rtChecker';
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -66,6 +67,7 @@ const ReviewAndSubmitCutChit = ({
   const [changeReason, setChangeReason] = useState("");
 
   const [cutChitRouting, setCutChitRouting] = useState("");
+  const [lastPrevRouting, setLastPrevRouting] = useState("");
 
   const numberOfPrevRecords = prevRecords.length;
 
@@ -172,24 +174,13 @@ const ReviewAndSubmitCutChit = ({
     }
   };
 
-  function checkForRTCondition(signatures){
-    let rtFound = false
-    let i
-    for(i of signatures){
-      // if there is a good (not kicked) Sign or Prev for RTVIEWER, then we know RT has been performed
-      if(i.signature.routingType === "RT VIEWER" && (i.signature.signType === "S" || i.signature.signType === "P") && i.signature.kicked === null){
-        rtFound = true
-      }
-    }
-    return rtFound
-  }
-
 
   function getNextRoutingFromPrev() {
     const allRecords = []
     let rtCondition = ""
 
     const lastPrev = prevRecords[prevRecords.length - 1][0].record
+    setLastPrevRouting(lastPrev.routingTypeRaw)
 
     prevRecords.map((prevRecord, index) => {
       allRecords.push(oneSignatureRecord(prevRecord[0].record));
@@ -205,7 +196,7 @@ const ReviewAndSubmitCutChit = ({
     }
 
     if(lastPrev.routingTypeRaw === "RECORDS REVIEW" && processType === "P1"){
-      if(checkForRTCondition(signatures)){
+      if(checkForRTPerformed(signatures)){
         rtCondition = "RT_YES"
       }
       else{
@@ -333,12 +324,22 @@ const ReviewAndSubmitCutChit = ({
         >
           {xref} sequence {xrefSequence} will be deprogressed.
         </Typography>
+        {cutChitRouting === "COMPLETE" 
+        ? 
         <Typography
-          variant="h6"
-          style={{ paddingLeft: "10px", paddingBottom: "7px" }}
-        >
-          New Sequence will open to {cutChitRouting}
-        </Typography>
+        variant="h6"
+        style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+      >
+        New Sequence will be created and the xref will be set to COMPLETE
+      </Typography>
+        :
+        <Typography
+        variant="h6"
+        style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+      >
+        New Sequence will open to {cutChitRouting}
+      </Typography>
+        }
         <Typography variant="body2" style={{ paddingLeft: "10px" }}>
           Process: {process}
         </Typography>
@@ -465,7 +466,8 @@ const ReviewAndSubmitCutChit = ({
       isJointButtWeld,
       nextJob,
       processType,
-      overallData
+      overallData,
+      lastPrevRouting
     );
 
     cutChit.execute();

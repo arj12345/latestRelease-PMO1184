@@ -28,12 +28,12 @@ export default class CPJFinalSignoff {
       const finalP1Package = new FinalP1ERSPackage(allCPJSignatures, this.isJointButtWeld, this.signType);
       return ({
           oqeField: [
-           // { labelName: "Rev Used", legacyName: "Rev Used", required: "T", value: finalP2Package.getRevUsed(), length: "3", sequence: "1" },
+           { labelName: "Rev Used", legacyName: "Rev Used", required: "T", value: "", length: "3", sequence: "1" },
             { labelName: "Weld Proc Rev", legacyName: "Weld Proc Rev", required: "T", value: finalP1Package.getMotherHoodRev(), length: "2", sequence: "2" },
             { labelName: "MQS ID 1", legacyName: "MQS ID 1", required: "T", value: "", length: "22", sequence: "3" },
             { labelName: "MQS ID 2", legacyName: "MQS ID 2", required: "T", value: "", length: "22", sequence: "4" },
             { labelName: "Fitter Badge", legacyName: "Fitter Badge", required: "T", value: finalP1Package.getFitterBadge(), length: "9", sequence: "5" },
-            { labelName: "MV Badge", legacyName: "MV Badge", required: "T", value: "", length: "9", sequence: "6" },
+            { labelName: "MV Badge", legacyName: "MV Badge", required: "T", value: finalP1Package.getMVBadge(), length: "9", sequence: "6" },
             { labelName: "PT RPR", legacyName: "PT RPR", required: "T", value: "", length: "1", sequence: "7" },
             { labelName: "Compl Loc", legacyName: "Compl Loc", required: "T", value: finalP1Package.getCompletionLocation(), length: "1", sequence: "8" },
             { labelName: "Filler Material 1", legacyName: "Filler Material 1", required: "T", value: finalP1Package.getFillerMaterial1(), length: "22", sequence: "9" },
@@ -52,17 +52,17 @@ export default class CPJFinalSignoff {
             { labelName: "ID OK", legacyName: "ID OK", required: "T", value: finalP1Package.getFinalIdOk(), length: "1", sequence: "22" },
             { labelName: "GTA", legacyName: "GTA", required: "T", value: "", length: "1", sequence: "23" },
             { labelName: "NDT Disp Date", legacyName: "NDT Disp Date", required: "T", value: finalP1Package.getFinalNDTDispositionDate(), length: "10", sequence: "24" },
-            { labelName: "RT Deg Act", legacyName: "RT Deg Act", required: "T", value: "", length: "3", sequence: "25" },
+            { labelName: "RT Deg Act", legacyName: "RT Deg Act", required: "T", value: finalP1Package.getRTDegrees(), length: "3", sequence: "25" },
             { labelName: "Sold Date", legacyName: "Sold Date", required: "T", value: finalP1Package.getSoldDate(), length: "10", sequence: "26" },
-            { labelName: "RT Disp", legacyName: "RT Disp", required: "T", value: "", length: "1", sequence: "27" },
+            { labelName: "RT Disp", legacyName: "RT Disp", required: "T", value: finalP1Package.getRTDisposition(), length: "1", sequence: "27" },
             { labelName: "RT Disp Date", legacyName: "RT Disp Date", required: "T", value: "", length: "10", sequence: "28" },
-            { labelName: "Viewer", legacyName: "Viewer", required: "T", value: "", length: "9", sequence: "29" },
-            { labelName: "RT Defect 1", legacyName: "RT Defect 1", required: "T", value: "", length: "4", sequence: "30" },
-            { labelName: "RT Defect 2", legacyName: "RT Defect 2", required: "T", value: "", length: "4", sequence: "31" },
-            { labelName: "RT Defect 3", legacyName: "RT Defect 3", required: "T", value: "", length: "4", sequence: "32" },
-            { labelName: "RT Defect 4", legacyName: "RT Defect 4", required: "T", value: "", length: "4", sequence: "33" },
-            { labelName: "RT Defect 5", legacyName: "RT Defect 5", required: "T", value: "", length: "4", sequence: "34" },
-            { labelName: "Shooter", legacyName: "Shooter", required: "T", value: "", length: "9", sequence: "35" },
+            { labelName: "Viewer", legacyName: "Viewer", required: "T", value: finalP1Package.getRTViewerBadge(), length: "9", sequence: "29" },
+            { labelName: "RT Defect 1", legacyName: "RT Defect 1", required: "T", value: finalP1Package.getDefect1(), length: "4", sequence: "30" },
+            { labelName: "RT Defect 2", legacyName: "RT Defect 2", required: "T", value: finalP1Package.getDefect2(), length: "4", sequence: "31" },
+            { labelName: "RT Defect 3", legacyName: "RT Defect 3", required: "T", value: finalP1Package.getDefect3(), length: "4", sequence: "32" },
+            { labelName: "RT Defect 4", legacyName: "RT Defect 4", required: "T", value: finalP1Package.getDefect4(), length: "4", sequence: "33" },
+            { labelName: "RT Defect 5", legacyName: "RT Defect 5", required: "T", value: finalP1Package.getDefect5(), length: "4", sequence: "34" },
+            { labelName: "Shooter", legacyName: "Shooter", required: "T", value: finalP1Package.getRTShooterBadge(), length: "9", sequence: "35" },
             { labelName: "Shot 1", legacyName: "Shot 1", required: "T", value: "", length: "2", sequence: "36" },
             { labelName: "Shot 2", legacyName: "Shot 2", required: "T", value: "", length: "2", sequence: "37" },
             { labelName: "Shot 3", legacyName: "Shot 3", required: "T", value: "", length: "2", sequence: "38" },
@@ -74,11 +74,11 @@ export default class CPJFinalSignoff {
             { labelName: "Grinder Badge", legacyName: "Grinder Badge", required: "T", value: "", length: "9", sequence: "44" },
             { labelName: "Grinder Req", legacyName: "Grinder Req", required: "T", value: "", length: "1", sequence: "45" },
             { labelName: "CC Num", legacyName: "CC Num", required: "T", value: "", length: "6", sequence: "46" },
-            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: "", length: "4", sequence: "47" },
-            { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: "", length: "10", sequence: "48" },
-            { labelName: "Kick Reason", legacyName: "Kick Reason", required: "T", value: "", length: "10", sequence: "49" },
-            { labelName: "Kick Dept 1", legacyName: "Kick Dept 1", required: "T", value: "", length: "3", sequence: "50" },
-            { labelName: "Kick Dept 2", legacyName: "Kick Dept 2", required: "T", value: "", length: "3", sequence: "51" },
+            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: finalP1Package.getCutReason(), length: "4", sequence: "47" },
+            { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: finalP1Package.getCutDate(), length: "10", sequence: "48" },
+            { labelName: "Kick Reason", legacyName: "Kick Reason", required: "T", value: finalP1Package.getKickReason(), length: "10", sequence: "49" },
+            { labelName: "Kick Dept 1", legacyName: "Kick Dept 1", required: "T", value: finalP1Package.getKickDept1(), length: "3", sequence: "50" },
+            { labelName: "Kick Dept 2", legacyName: "Kick Dept 2", required: "T", value: finalP1Package.getKickDept2(), length: "3", sequence: "51" },
             { labelName: "Additional Information", legacyName: "UserDefinedElem", required: "F", value: "", length: "200", sequence: "52" },
             { labelName: "Reject Document", legacyName: "UserDefinedElem", required: "F", value: "", length: "20", sequence: "53" },
           ]
@@ -183,6 +183,7 @@ export default class CPJFinalSignoff {
       comment: this.comment,
       oqeFieldList: this.getOqeFieldListForProcessType(allCPJSignatures)
     };
+    debugger
     const ersFinalSignoff = await axios.post(`${EBDT_BASE}/rest/cpj/signature/signoff/${this.xref}`, cpjSignPayload)
     console.log("Step 2: ERS DXC Signoff Service to send OQE data")
     console.log(ersFinalSignoff);

@@ -448,9 +448,10 @@ class App extends React.Component {
       ? overallDataFirstElement.status
       : "";
 
-    // if ((currentRouting === P2_FINAL_NDT || currentRouting === NQCE) && status === "S") { //11/2/22 Updated to no longer set current routing to COMPLETE. Should stay on final routing that was signed and cpj status should go to sold, next job to COMPLM
-    //   currentRouting = FINAL_CPJ_ROUTING;
-    // }// else if (currentRouting === P2_FINAL_NDT && status === "O") {
+    if ((currentRouting === P2_FINAL_NDT || currentRouting === NQCE) && status === "S") { 
+      currentRouting = FINAL_CPJ_ROUTING;
+    }
+    // else if (currentRouting === P2_FINAL_NDT && status === "O") {
     //   //If FINAL NDT for P2 joints then check on user's PQS work activity qualification using DXC service
     //   this.getWorkActivityValidation();
     // }

@@ -144,7 +144,7 @@ export default function SignDropDownInput({
 
   }
 
-  //Handle conditions for modifying the list of options presented to the user exist
+  //Handle conditional modification of the list of options presented to the user
   if(additionalReqsObj && additionalReqsObj.conditions && additionalReqsObj.conditions.length > 0){
 
     //Functions containing the logic for whether or not a condition applies

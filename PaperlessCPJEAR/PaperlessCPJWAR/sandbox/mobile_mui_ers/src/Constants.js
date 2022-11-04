@@ -191,6 +191,7 @@ export const OTHER = "Other"   //Currently representative of Structural XREFs.  
 
 export const JFP1 = "JFP1"
 export const JFP2 = "JFP2"
+export const COMPLM = "COMPLM" //nextJob when a mobile xref is complete
 export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
 
 // P1 routings as defined in the CPJ Routings Table. REFIT only occurs on sequence > 1

@@ -33,7 +33,7 @@ import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 import getProcessType from "./components/helpers/CheckForJointType"
 import { paperlessProcessType, poly, allLEADTypes } from "./components/helpers/processTypeCheck"
-import { JFP1, JFP2 } from "./Constants";
+import { JFP1, JFP2,COMPLM } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
 import { getRTType } from "./components/helpers/rtChecker";
 import { specialConditions } from "./components/helpers/specialStates";
@@ -448,8 +448,11 @@ class App extends React.Component {
       ? overallDataFirstElement.status
       : "";
 
-    if ((currentRouting === P2_FINAL_NDT || currentRouting === NQCE) && status === "S") { 
-      currentRouting = FINAL_CPJ_ROUTING;
+    // if ((currentRouting === P2_FINAL_NDT || currentRouting === NQCE) && status === "S") { //11/4/22 changing this code to check on COMPLM so that it is generic for all routings
+    //   currentRouting = FINAL_CPJ_ROUTING;
+    // }
+    if (this.state.nextJob.startsWith(COMPLM)) {
+      currentRouting = FINAL_CPJ_ROUTING
     }
     // else if (currentRouting === P2_FINAL_NDT && status === "O") {
     //   //If FINAL NDT for P2 joints then check on user's PQS work activity qualification using DXC service

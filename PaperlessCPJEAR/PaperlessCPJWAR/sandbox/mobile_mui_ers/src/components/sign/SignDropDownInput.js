@@ -26,6 +26,12 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
+const CONDITION_TYPE_REPLACE = "REPLACE";
+const CONDITION_TYPE_APPEND = "APPEND";
+const CONDITION_TYPE_FILTER = "FILTER";
+
+const LIST_ITEM_DELIMITER = ",";
+
 const checkForDefaults = (id) => {
   if (id === "5X_VT_PERF_MEMBER1" || id === "5X_VT_PERF_MEMBER2" || id === "NEW_MATERIAL_MEMBER1" || id === "NEW_MATERIAL_MEMBER2") {
     return "NA"
@@ -71,7 +77,8 @@ export default function SignDropDownInput({
   setParentOQEsDefaults,
   additionalRequirements,
   oqesRequiringComment,
-  setOqesRequiringComment
+  setOqesRequiringComment,
+  specialConditions
 }) {
 
   if (!defaultValues) {
@@ -90,8 +97,10 @@ export default function SignDropDownInput({
 
   const updatedTitle = (oqeRequired === "Y") ? title + " *" : title;
 
-  let modifiableDropDownList = JSON.parse(JSON.stringify(dropdownList))
+  const additionalReqsObj = (additionalRequirements) ? JSON.parse(additionalRequirements) : null;
 
+  let modifiableDropDownList = JSON.parse(JSON.stringify(dropdownList))
+  
   //Below anchor open values used to pass to SmartMenuListSelection in order to open Dropdown list when user clicks anywhwere on TextField area.
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
@@ -135,6 +144,110 @@ export default function SignDropDownInput({
 
   }
 
+  //Handle conditions for modifying the list of options presented to the user exist
+  if(additionalReqsObj && additionalReqsObj.conditions && additionalReqsObj.conditions.length > 0){
+
+    //Functions containing the logic for whether or not a condition applies
+    const conditionFunctions = {
+      Test_Condition_Function_True: () => {
+        return true;
+      },
+
+      Test_Condition_Function_False: () => {
+        return false;
+      },
+
+      RootNDT_NDTProcedure_Opto: () => {
+        return specialConditions.opto();
+      }
+    }
+
+    //Functions containing the logic for filtering the dropdown list values in filter cases
+    //Input and output should both be an array of strings
+    const filterFunctions = {
+      Test_Filter_Function_1: (values) => {
+        return ["A", "B", "C"];
+      },
+
+      Test_Filter_Function_2: (values) => {
+        values.shift();
+        values.pop();
+        return values;
+      }
+    }
+
+    additionalReqsObj.conditions.forEach(condition => {
+      try{
+        if(!condition.condition) throw "no condition function specified";
+        if(!condition.type) throw "no condition type specified";
+
+        //This is the function that checks whether the condition is applicable to the OQE
+        let conditionFunction = conditionFunctions[condition.condition];
+        if(!conditionFunction) throw "no condition logic found";
+
+        if(conditionFunction()){
+          let conditionType = condition.type.toUpperCase();
+
+          if(conditionType === CONDITION_TYPE_REPLACE){
+            if(condition.values){
+              modifiableDropDownList = condition.values.join(LIST_ITEM_DELIMITER).trim();
+              console.log(title + " list values replaced");
+            }
+            else{
+              throw "no values found for replace";
+            }
+          }
+
+          else if(conditionType === CONDITION_TYPE_APPEND){
+            if(condition.values){
+              let origValues = modifiableDropDownList.trim();
+              let appendValues = condition.values.join(LIST_ITEM_DELIMITER).trim();
+              let addComma = (origValues.length > 0 && appendValues.length > 0);
+              
+              modifiableDropDownList = origValues + (addComma ? "," : "") + appendValues;
+
+              console.log(title + " list values appended");
+            }
+            else{
+              throw "no values found for append";
+            }
+          }
+
+          else if(conditionType === CONDITION_TYPE_FILTER){
+            if(!condition.filter) throw "no filter function specified";
+            
+            //This is the function that does the filtering of the default values list
+            let filterFunction = filterFunctions[condition.filter];
+            if(!filterFunction) throw "no filter logic found";
+
+            //Turns CSV string of dropdown list values into an array, passes it to the filter
+            //function, and converts returned array of filtered values back into a CSV string
+            let inputValuesArray = modifiableDropDownList.split(LIST_ITEM_DELIMITER);
+            let filteredValuesArray = filterFunction(inputValuesArray);
+            let filteredValues = filteredValuesArray.join(LIST_ITEM_DELIMITER);
+
+            //Note: We use different logic here to check if filteredValues
+            //exists because we don't want it to fail for an empty string
+            if(typeof filteredValues === "string"){
+              modifiableDropDownList = filteredValues;
+              console.log(title + " list values filtered");
+            }
+            else{
+              throw "invalid result from filter";
+            }
+          }
+
+          else{
+            throw "unrecognized condition type";
+          }
+        }
+      }
+      catch(ex){
+        console.error(title + " list value conditional update failed: " + ex);
+      }
+    });
+  }
+
   const setTextfieldValue = selectedValueFromList => {
     // console.log(selectedValueFromList)
 
@@ -154,14 +267,13 @@ export default function SignDropDownInput({
       }
     }
 
-    if (additionalRequirements) {
-      const jsonAdditonalRequirements = JSON.parse(additionalRequirements)
+    if (additionalReqsObj) {
       let doesSelectionRequireComment = false
       let requiredCommentSelectionString = ""
-      if (jsonAdditonalRequirements.selectionRequiresComment) {
-        doesSelectionRequireComment = jsonAdditonalRequirements.selectionRequiresComment
-        if (doesSelectionRequireComment && jsonAdditonalRequirements.requiredCommentSelectionString) {
-          requiredCommentSelectionString = jsonAdditonalRequirements.requiredCommentSelectionString
+      if (additionalReqsObj.selectionRequiresComment) {
+        doesSelectionRequireComment = additionalReqsObj.selectionRequiresComment
+        if (doesSelectionRequireComment && additionalReqsObj.requiredCommentSelectionString) {
+          requiredCommentSelectionString = additionalReqsObj.requiredCommentSelectionString
         }
       }
 

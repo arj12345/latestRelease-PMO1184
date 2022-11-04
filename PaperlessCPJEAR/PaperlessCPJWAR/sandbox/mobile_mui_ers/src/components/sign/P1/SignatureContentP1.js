@@ -831,6 +831,7 @@ export default function SignatureContentP1({
           additionalRequirements={oqeRecord.additionalRequirements}
           oqesRequiringComment={oqesRequiringComment}
           setOqesRequiringComment={setOqesRequiringComment}
+          specialConditions={specialConditions}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -857,6 +858,7 @@ export default function SignatureContentP1({
           additionalRequirements={oqeRecord.additionalRequirements}
           oqesRequiringComment={oqesRequiringComment}
           setOqesRequiringComment={setOqesRequiringComment}
+          specialConditions={specialConditions}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {

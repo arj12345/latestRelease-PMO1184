@@ -55,7 +55,9 @@ const ReviewAndSubmitCutChit = ({
   overallData,
   bayDesignReqs,
   leadTrade,
-  jointType
+  jointType,
+  info,
+  specialConditions,
 }) => {
   const classes = useStyles();
 
@@ -467,7 +469,9 @@ const ReviewAndSubmitCutChit = ({
       nextJob,
       processType,
       overallData,
-      lastPrevRouting
+      lastPrevRouting,
+      info,
+      specialConditions,
     );
 
     cutChit.execute();

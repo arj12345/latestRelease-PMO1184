@@ -77,7 +77,7 @@ const AdminSpeedDial = ({
   bayDesignReqs,
   overrides,
   updateOverrides,
-  rtType,
+  specialConditions,
 }) => {
 
 
@@ -91,7 +91,7 @@ const AdminSpeedDial = ({
     handleSubmit,
     info,
     ebGatherAllData,
-    rtType,
+    specialConditions,
     info,
   );
 
@@ -105,7 +105,8 @@ const AdminSpeedDial = ({
     handleSubmit,
     info,
     bayDesignReqs,
-    ebGatherAllData
+    ebGatherAllData,
+    specialConditions,
   );
 
   const classes = useStyles();
@@ -292,6 +293,7 @@ const AdminSpeedDial = ({
                 ebGatherAllData ? ebGatherAllData.overallData : null
               }
               bayDesignReqs={bayDesignReqs}
+              specialConditions={specialConditions}
             />
           ),
           name: "Cut Chit",

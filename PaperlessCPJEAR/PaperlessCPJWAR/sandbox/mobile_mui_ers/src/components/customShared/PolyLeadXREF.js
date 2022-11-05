@@ -68,7 +68,8 @@ export default class PolyLeadXREF {
     handleSubmit,
     info,
     bayDesignReqs,
-    ebGatherAllData
+    ebGatherAllData,
+    specialConditions
   ) {
     this.xrefId = xrefId;
     this.currentXrefSeq = currentXrefSeq;
@@ -81,6 +82,7 @@ export default class PolyLeadXREF {
     this.bayDesignReqs = bayDesignReqs
     this.bay = new Bay(info);
     this.ebGatherAllData = ebGatherAllData;
+    this.specialConditions = specialConditions;
   }
 
 

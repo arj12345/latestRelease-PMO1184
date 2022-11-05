@@ -4,7 +4,6 @@ import java.util.List;
 
 public class CutChitRequestJson {
 
-	
 	@Override
 	public String toString() {
 		return "CutChitRequestJson [signaturesWithOqesAndFillers=" + signaturesWithOqesAndFillers + ", xrefSeq="
@@ -18,7 +17,7 @@ public class CutChitRequestJson {
 	private List<SignWithOqesRequestJson> signaturesWithOqesAndFillers;
 	private String xrefSeq;
 	private String xrefId;
-	private String cutChitRouting; //This will be the routing that the new sequence will start with.
+	private String cutChitRouting; // This will be the routing that the new sequence will start with.
 	private String comment;
 	private String processCode;
 	private String processDescription;
@@ -30,9 +29,14 @@ public class CutChitRequestJson {
 	private String processType;
 	private String lastModified;
 	private String lastPrev;
-	
-	
-	public CutChitRequestJson(String xrefId, String xrefSeq, String cutChitRouting, List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge, String processType, String lastModified, String lastPrev) {
+	private String rtType;
+	private String info;
+
+	public CutChitRequestJson(String xrefId, String xrefSeq, String cutChitRouting,
+			List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode,
+			String processDescription, String deficiencyCode, String deficiencyDescription, String userDept,
+			String userId, String userBadge, String processType, String lastModified, String lastPrev, String rtType,
+			String info) {
 		this.xrefId = xrefId;
 		this.xrefSeq = xrefSeq;
 		this.cutChitRouting = cutChitRouting;
@@ -47,6 +51,22 @@ public class CutChitRequestJson {
 		this.processType = processType;
 		this.lastModified = lastModified;
 		this.lastPrev = lastPrev;
+		this.rtType = rtType;
+		this.info = info;
+	}
+
+	/**
+	 * @return the rtType
+	 */
+	public String getRtType() {
+		return rtType;
+	}
+
+	/**
+	 * @return the info
+	 */
+	public String getInfo() {
+		return info;
 	}
 
 	public List<SignWithOqesRequestJson> getSignaturesWithOqesAndFillers() {
@@ -186,6 +206,5 @@ public class CutChitRequestJson {
 	public void setLastPrev(String lastPrev) {
 		this.lastPrev = lastPrev;
 	}
-
 
 }

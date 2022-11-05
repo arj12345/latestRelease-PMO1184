@@ -29,7 +29,7 @@ export default class CPJJoint {
     handleSubmit,
     info,
     ebGatherAllData,
-    rtType,
+    specialConditions,
   ) {
     this.xrefId = xrefId;
     this.currentXrefSeq = currentXrefSeq;
@@ -40,7 +40,7 @@ export default class CPJJoint {
     this.handleSubmit = handleSubmit;
     this.info = info;
     this.ebGatherAllData = ebGatherAllData;
-    this.rtType = rtType;
+    this.specialConditions = specialConditions;
   }
 
   showResults(response) {
@@ -111,7 +111,7 @@ export default class CPJJoint {
 
     console.log("***** BEGIN Initializing Joint  *******")
     console.log(`Next Job ${this.info.nextJob}`)
-    console.log(`RT ${this.rtType}`)
+    console.log(`RT ${this.specialConditions.getRTType()}`)
 
     //If the nextJob is JFP2 or JFP1, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
     if (this.info.nextJob === JFP2 || this.info.nextJob === JFP1) {
@@ -152,7 +152,7 @@ export default class CPJJoint {
         currentXrefSeq: this.currentXrefSeq
       },
       lastModifiedString: lastModifiedString,
-      rtType: this.rtType,
+      rtType: this.specialConditions.getRTType(),
       info: JSON.stringify(this.info)
     };
 

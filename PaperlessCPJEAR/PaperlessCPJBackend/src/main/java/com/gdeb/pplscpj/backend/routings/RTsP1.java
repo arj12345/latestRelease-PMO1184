@@ -4,9 +4,9 @@ import java.util.*;
 
 public enum RTsP1{
     RTSHOOTER("RT SHOOTER"),
-    RTVIEWER("RT VIEWER"),
-    RTKICKCORRECTED("RT KICK CORRECTED"),
-    RTKICK5XVT("RT KICK 5XVT");
+    RTVIEWER("RT VIEWER");
+//    RTKICKCORRECTED("RT KICK CORRECTED"),
+//    RTKICK5XVT("RT KICK 5XVT");
 
     private final String routingName;
 

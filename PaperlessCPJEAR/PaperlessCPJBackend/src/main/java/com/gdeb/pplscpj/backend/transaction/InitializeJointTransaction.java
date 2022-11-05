@@ -1,6 +1,5 @@
 package com.gdeb.pplscpj.backend.transaction;
 
-import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.Date;
 import java.util.List;
@@ -13,24 +12,18 @@ import javax.ws.rs.BadRequestException;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.InitializeJointRequestJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.backend.routings.Routings;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
-import com.gdeb.pplscpj.db.model.Routing;
-import com.gdeb.pplscpj.db.model.RoutingsSummary;
-import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 import com.gdeb.pplscpj.db.model.StateTransition;
 import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
+import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.gdeb.pplscpj.backend.routings.RTsP1;
-import com.gdeb.pplscpj.backend.routings.Routings;
-import com.gdeb.pplscpj.backend.routings.OptionalP1;
-import com.gdeb.pplscpj.backend.routings.OptionalP2;
-import com.google.gson.Gson;
 
 public class InitializeJointTransaction extends Transaction {
 
@@ -42,7 +35,6 @@ public class InitializeJointTransaction extends Transaction {
 	private String processType;
 	private Timestamp lastModified;
 
-	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A where a.id.processType = :arg1";
 	private final String STATE_TRANSITION_QUERY = "SELECT A FROM StateTransition A WHERE a.id.currentRoutingType = 'INITIAL'";
 
 	// This query will check for a existing overall data record for the given XREF
@@ -59,7 +51,6 @@ public class InitializeJointTransaction extends Transaction {
 	public void execute() {
 
 		Gson gsonG = new Gson();
-		JsonParser parser = new JsonParser();
 
 		JsonElement json = null;
 
@@ -95,9 +86,6 @@ public class InitializeJointTransaction extends Transaction {
 			leadTrade = infoObj.get("leadTrade");
 		}
 		
-//		System.out.println(jointType.toString());
-//		System.out.println(leadTrade.toString());
-
 		System.out.println("RT: " + rtType + " Lead Trade: " + leadTrade + " Joint Type: " + jointType);
 		System.out.println("OVERALL DATA LAST MODIFIED STRING" + lastModifiedString);
 

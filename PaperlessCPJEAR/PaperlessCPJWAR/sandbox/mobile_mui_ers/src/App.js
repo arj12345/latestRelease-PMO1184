@@ -35,7 +35,6 @@ import getProcessType from "./components/helpers/CheckForJointType"
 import { paperlessProcessType, poly, allLEADTypes } from "./components/helpers/processTypeCheck"
 import { JFP1, JFP2,COMPLM } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
-import { getRTType } from "./components/helpers/rtChecker";
 import { specialConditions } from "./components/helpers/specialStates";
 
 //For Testing progress indicator delay
@@ -116,7 +115,6 @@ class App extends React.Component {
       relatedXREFS: [],
 
       //P1 NN
-      rtType: null,
       specialConditions: null,
     };
 
@@ -606,7 +604,6 @@ class App extends React.Component {
         this.setState({ extraDetails: response.data })
         this.setState({ dxcNextJob: response.data.nextJob })
         this.setState({ dxcCPJStatus: response.data.cpjStatus })
-        this.setState({ rtType: getRTType(response.data) })
         this.setState({ specialConditions: specialConditions(response.data) })
 
 

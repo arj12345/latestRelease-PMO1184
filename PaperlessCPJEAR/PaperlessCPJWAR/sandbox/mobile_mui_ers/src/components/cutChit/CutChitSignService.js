@@ -154,7 +154,10 @@ const initPrevAndKickRecordsPayload = (
   hull,
   processType,
   lastModified,
-  lastPrevRouting
+  lastPrevRouting,
+  info,
+  specialConditions,
+  rtType,
 ) => {
 
   const allRecords = [];
@@ -208,7 +211,9 @@ const initPrevAndKickRecordsPayload = (
     userBadge: userBadge,
     processType: processType,
     lastModified: lastModified,
-    lastPrev: lastPrevRouting
+    lastPrev: lastPrevRouting,
+    rtType: rtType,
+    info: JSON.stringify(info)
   };
 };
 
@@ -304,7 +309,9 @@ export default class CutChitSignService {
     nextJob,
     processType,
     overallData,
-    lastPrevRouting
+    lastPrevRouting,
+    info,
+    specialConditions,
   ) {
     this.xref = xref;
     this.seq = seq;
@@ -336,6 +343,9 @@ export default class CutChitSignService {
     this.processType = processType
     this.overallData = overallData
     this.lastPrevRouting = lastPrevRouting
+    this.info = info;
+    this.specialConditions = specialConditions;
+    this.rtType = specialConditions ? specialConditions.getRTType() : ""; //RT currently only applies to P1 NN
   }
 
   //Real Step 1 called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Service Step 1. 
@@ -377,14 +387,16 @@ export default class CutChitSignService {
       this.hull,
       this.processType,
       lastModified,
-      this.lastPrevRouting
+      this.lastPrevRouting,
+      this.info,
+      this.specialConditions,
+      this.rtType,
     );
 
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
     console.log("CPJ Cut Chit Payload Stringify" + JSON.stringify(payloadCPJ));
 
     const url = `${MOBILE_ERS_BASE}/cutChit`;
-
     axios
       .post(url, payloadCPJ, CREDS_LOCAL)
       .then(

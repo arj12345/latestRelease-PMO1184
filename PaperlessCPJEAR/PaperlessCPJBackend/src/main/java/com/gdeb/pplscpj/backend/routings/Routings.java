@@ -10,13 +10,9 @@ import javax.persistence.EntityManager;
 import javax.persistence.Query;
 import javax.ws.rs.BadRequestException;
 
-import com.gdeb.chason.Chason;
-import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Routing;
-import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
 import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
-import com.google.common.collect.Lists;
 import com.google.gson.JsonElement;
 
 public class Routings {
@@ -34,7 +30,7 @@ public class Routings {
 	List<String> prevsListForRoutingsSummaryCheck;
 
 	private final String ROUTINGS_QUERY = "SELECT A FROM Routing A where a.id.processType = :arg1";
-
+	
 	public Routings(EntityManager em, String processType, String hull, String xref, String sequence,
 			JsonElement jointType, JsonElement leadTrade, String rtType, String initRoutingType) {
 		this.em = em;
@@ -64,6 +60,9 @@ public class Routings {
 		this.prevsListForRoutingsSummaryCheck = prevsListForRoutingsSummaryCheck;
 	}
 
+	/*
+	 * Used for InitializeJointTransacation when issue joint is called on NOT ISSUED
+	 */
 	public void init() {
 // Query the Routing Table to get all available routings that are required to be
 // created for this
@@ -187,50 +186,30 @@ public class Routings {
 
 			for (Routing routingType : routingTypes) {
 
-				String routing = routingType.getId().getRoutingType();
-				String currentRoutingFlag = "N"; // Defaulted to No
-
-				if (initRoutingType.equals(routing)) {
-					currentRoutingFlag = "Y"; // Set this Routing to be current routing type if being initialize and
-												// coming from State Transition table.
-				}
-
 				RoutingsSummaryPK recordPK = new RoutingsSummaryPK();
 				RoutingsSummary record = new RoutingsSummary();
-
 				BigDecimal displayOrder = routingType.getRoutingOrder();
+
+				String routing = routingType.getId().getRoutingType();
+//				String currentRoutingFlag = "N"; // Defaulted to No
 
 				// Set the PK data for this record
 				recordPK.setXrefId(xref);
 				recordPK.setXrefSeq(paddedNextSequence);
 				recordPK.setProcessType(processType);
-				recordPK.setRoutingType(routing); // Very important part that sets all the
-													// available
-													// routing types for this type of joint
+				recordPK.setRoutingType(routing);
 				record.setId(recordPK);
 
-				// Set additional data for routing summary record, can be updated through update
-				// service
-				if (prevsListForRoutingsSummaryCheck.contains(routing)) {
-					record.setStatus("P"); // If this routing was PREV'd by the user then we need to set status to P for
-											// new sequence.
-					record.setActivated("Y");
-
-				} else if (initRoutingType.equals(routing)) {
-					record.setActivated("Y");
-					record.setStatus("O");
-				} else {
-					record.setStatus("O");
-				}
-
-				record.setCurrentRouting(currentRoutingFlag);
+				record.setCurrentRouting("N");
 				record.setDisplayOrder(displayOrder);
 				record.setDetails(routingType.getDisplayName());
 				record.setCreationDate(new Timestamp(new Date().getTime()));
 				record.setHull("");
+				record.setStatus("O");
 				record.setActivated("Y");
 
-				if (!initRoutingType.equals(routing)) {
+				// Deactivate proper routings
+				if (!initRoutingType.equals(routing)) { // Make sure we do not deactivate the current open routing
 
 					if (processType.equals("P2")) {
 
@@ -276,6 +255,19 @@ public class Routings {
 							}
 						}
 					}
+				}
+
+				if (initRoutingType.equals(routing)) { // Current open routing after Cut. Set Activated, Open and
+														// Current Routing yes
+					record.setActivated("Y");
+					record.setCurrentRouting("Y");
+				}
+
+				// If this routing was PREV'd by the user then we need to set status to P for
+				// new sequence and make sure to activate
+				if (prevsListForRoutingsSummaryCheck.contains(routing)) {
+					record.setStatus("P");
+					record.setActivated("Y");
 				}
 
 				em.persist(record);

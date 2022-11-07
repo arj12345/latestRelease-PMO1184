@@ -17,6 +17,9 @@ import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.backend.routings.OptionalP1;
+import com.gdeb.pplscpj.backend.routings.OptionalP2;
+import com.gdeb.pplscpj.backend.routings.RTsP1;
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
 import com.gdeb.pplscpj.db.model.OverallData;
@@ -395,14 +398,8 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		if(!nextRouting.equals("")) {
 			insertOrUpdateOverallDataTable(xrefId, xrefSeq, username, processType, "", jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
 			insertOrUpdateOverallSeqDataTable(xrefId, xrefSeq, username, processType, jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode, deficiencyDescription, comment);
-			if(lastGoodSign != null) {
-				//if we found a pending kick, pass in its sign type (will always be K)
-				updateRoutingsSummaryTable(xrefId, xrefSeq, processType, nextRouting, lastGoodSign.getSignType());
-			}
-			else{
-				//if we did not find a pending kick, the we are in a prev scenario
-				updateRoutingsSummaryTable(xrefId, xrefSeq, processType, nextRouting, "P");
-			}
+			
+			updateRoutingsSummaryTable(xrefId, xrefSeq, processType, nextRouting);
 		}
 		
 		return nextRouting;
@@ -823,7 +820,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		}
 	}
 	
-	private void updateRoutingsSummaryTable(String xref, String sequence, String processType, String routingType, String signType) {
+	private void updateRoutingsSummaryTable(String xref, String sequence, String processType, String routingType) {
 		
 		// GET all of the routing summary records and set current routing to N
 		Query queryForAllRoutings = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3");
@@ -841,7 +838,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			}
 		}
 		
-		
+
 		
 		// Then GET the specific record for the first kicked routing and set the current routing to Y
 		Query queryForRouting = em.createQuery("select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
@@ -851,14 +848,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		queryForRouting.setParameter("arg3", processType);
 		queryForRouting.setParameter("arg4", routingType);
 		
-		System.out.println("TESTING xref");
-		System.out.println(xref);
-		System.out.println("TESTING sequence");
-		System.out.println(sequence);
-		System.out.println("TESTING process type");
-		System.out.println(processType);
-		System.out.println("TESTING routing type");
-		System.out.println(routingType);
+		System.out.println(xref + "|" + sequence + "|" + processType + " Next Routing: " + routingType);
 		
 		List<RoutingsSummary> currentRoutingList = queryForRouting.getResultList();
 		
@@ -872,12 +862,9 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		}
 		
 		currentRouting.setStatus("O");
-
+		currentRouting.setActivated("Y");
 		currentRouting.setCurrentRouting("Y");
-		
 		em.merge(currentRouting);
-		
-
 	}
 	
 	private void updateStatusRoutingsSummary(String xref, String sequence, String processType, String routingType, String signType) {
@@ -906,9 +893,11 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 			currentRouting.setStatus("O");
 		}
 		else if(signType !=null && signType.equals("P")) {
+			currentRouting.setActivated("Y");
 			currentRouting.setStatus("P");
 		}
 		else if(signType !=null && signType.equals("S")) {
+			currentRouting.setActivated("Y");
 			currentRouting.setStatus("S");
 		}
 		

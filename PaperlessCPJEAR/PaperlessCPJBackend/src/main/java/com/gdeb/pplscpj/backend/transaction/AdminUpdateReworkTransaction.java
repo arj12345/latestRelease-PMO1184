@@ -17,6 +17,8 @@ import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.backend.routings.OptionalP1;
+import com.gdeb.pplscpj.backend.routings.OptionalP2;
 import com.gdeb.pplscpj.db.model.Attachment;
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
@@ -859,10 +861,9 @@ public class AdminUpdateReworkTransaction extends Transaction {
 					reworkSignType = reworkListSignature.getRoutingSignatureRecord().getSignType();
 				}
 			}
-
-			if ((reworkRoutingType.equalsIgnoreCase("GRADE A") || reworkRoutingType.equalsIgnoreCase("BUDDY CHECK")
-					|| reworkRoutingType.equalsIgnoreCase("ROOT UNSAT CORRECTED")
-					|| reworkRoutingType.equalsIgnoreCase("UNSAT CORRECTED"))) {
+			
+			//Look at possible optional routings for P1 and P2 
+			if((processType.equals("P1") && OptionalP1.includes(reworkRoutingType)) || (processType.equals("P2") && OptionalP2.includes(reworkRoutingType))) {
 
 				if (reworkSignType.equals("K")) {
 					listOfRoutingsToDeactivate.add(reworkRoutingType);

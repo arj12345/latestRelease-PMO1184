@@ -166,6 +166,7 @@ const SignContentManager = ({
           pendingSign={pendingSign}
           requiredValidations={requiredValidations}
           specialConditions={specialConditions}
+          overrides={overrides}
         />
       case P2:
         return <SignatureContentCPJ

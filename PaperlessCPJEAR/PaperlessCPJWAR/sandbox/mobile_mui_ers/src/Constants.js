@@ -191,6 +191,7 @@ export const OTHER = "Other"   //Currently representative of Structural XREFs.  
 
 export const JFP1 = "JFP1"
 export const JFP2 = "JFP2"
+export const COMPLM = "COMPLM" //nextJob when a mobile xref is complete
 export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
 
 // P1 routings as defined in the CPJ Routings Table. REFIT only occurs on sequence > 1
@@ -204,9 +205,12 @@ export const P1_POSTTACK = "POST TACK INSP";
 export const P1_BUDDYCHECK = "BUDDY CHECK";
 export const P1_WELDROOT = "WELD ROOT";
 export const P1_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X VT
-export const P1_RT_KICK = "RT KICK";
+export const P1_RT_SHOOTER = "RT SHOOTER";  
+export const P1_RT_VIEWER = "RT VIEWER";  
+export const P1_RT_KICK_CORRECTED = "RT KICK CORRECTED";
 export const P1_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P1_FINAL_LAYER_VT = "FINAL LAYER VT";
+export const P1_RECORDS_REVIEW = "RECORDS REVIEW";
 
 //P1 Special OQE checks
 export const P1_WELD_ENG_REQ_OQE = "WELDING_ENGINEERING_REQUIRED";

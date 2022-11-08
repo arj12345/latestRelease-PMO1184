@@ -1,9 +1,12 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
+import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS, P2_FINAL_NDT } from "../../Constants";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
 import { cpjP2, polyOrLead, allLEADTypes, poly } from "../helpers/processTypeCheck";
+import LeadFinalSignoff from '../sign/finalSignOffERS/LEAD/LeadFinalSignoff';
+import PolyFinalSignoff from '../sign/finalSignOffERS/POLY/PolyFinalSignoff';
+import CPJFinalSignoff from '../sign/finalSignOffERS/P2/CPJFinalSignoff';
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -102,7 +105,8 @@ const initPrevAndKickRecordsPayload = (
   hull,
   openRecordForPrevs,
   processType,
-  lastModified
+  lastModified,
+  lastPrevRouting
 ) => {
   const allRecords = [];
 
@@ -135,7 +139,8 @@ const initPrevAndKickRecordsPayload = (
     userBadge: userBadge,
     previousSeq: previousSeq,
     openRecordForPrevs: openRecordForPrevs,
-    lastModified: lastModified
+    lastModified: lastModified,
+    lastPrev: lastPrevRouting
   };
 };
 
@@ -160,7 +165,9 @@ export default class AdminUpdateReworkSignAllJoints {
     dxcNextJob,
     dxcCPJStatus,
     processType,
-    overallData
+    overallData,
+    isJointButtWeld,
+    lastPrevRouting
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -186,6 +193,8 @@ export default class AdminUpdateReworkSignAllJoints {
     this.dxcCPJStatus = dxcCPJStatus;
     this.processType = processType;
     this.overallData = overallData;
+    this.isJointButtWeld = isJointButtWeld;
+    this.lastPrevRouting = lastPrevRouting;
   }
   executeSign() {
 
@@ -214,6 +223,15 @@ export default class AdminUpdateReworkSignAllJoints {
     // need to trim off the layer part of the string
     else if (this.openDisplayRecord.startsWith("PLY CHECK")) {
       nextJob = "PLY CHECK"
+    }
+    else if(this.openDisplayRecord === "COMPLETE"){
+      cpjStatus = "SOLD"
+      nextJob = "COMPLM"
+    }
+    else if(this.openDisplayRecord === "FILE RT FILM PACKS"){
+      // in this case, we have preved up to RECORDS REVIEW with RT, we will transition to FILE RT FILM PACKS and set cpj status to SOLD
+        cpjStatus = "SOLD"
+        nextJob = "RTFILE"
     }
     else {
       cpjStatus = convertRouting2ERS(this.openDisplayRecord);
@@ -248,6 +266,36 @@ export default class AdminUpdateReworkSignAllJoints {
     }
   }
 
+  finalOQESignoff_DXCS(routingFromAUR) {
+    let finalSignOff;
+
+    if(this.processType === "P1"){
+      finalSignOff = new CPJFinalSignoff(this.xref, this.xrefSequence, "Sign", "Mobile P1 Records Review Signoff", this.isJointButtWeld, routingFromAUR, this.processType);
+    }
+    else if(this.processType === "P2"){
+      finalSignOff = new CPJFinalSignoff(this.xref, this.xrefSequence, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, routingFromAUR, this.processType);
+    }
+    else if(allLEADTypes(this.processType)){
+      finalSignOff = new LeadFinalSignoff(this.xref, this.xrefSequence, "Sign", "Mobile LEAD Final Signoff", false, routingFromAUR);
+    }
+    else if(poly(this.processType)){
+      finalSignOff = new PolyFinalSignoff(this.xref, this.xrefSequence, "Sign", "Mobile POLY Final Signoff", false, routingFromAUR);
+    }
+
+    finalSignOff&&finalSignOff.sign().then(() => {
+      console.log("Final OQE Signoff Completed.")
+      this.setLoadingAction(false);
+      this.handleClose();
+      this.handleSubmit(this.xref);
+    }).catch(error => {
+      console.log("Final OQE Signoff Failed.")
+      notify("Final OQE Signoff Failed.", ERROR);
+      this.setLoadingAction(false);
+      this.handleClose();
+      this.handleSubmit(this.xref);
+    })
+  }
+
   //This CPJ Side service will only execute if the CPJ Status/NextJob DXC Service passed.
   executeCPJReworkService() {
 
@@ -278,7 +326,8 @@ export default class AdminUpdateReworkSignAllJoints {
       this.hull,
       this.openDisplayRecord,
       this.processType,
-      lastModified
+      lastModified,
+      this.lastPrevRouting
     );
 
     const url = `${MOBILE_ERS_BASE}/adminUpdateRework`;
@@ -289,11 +338,16 @@ export default class AdminUpdateReworkSignAllJoints {
         response => {
           if (response.data.success) {
             notify(response.data.message, SUCCESS);
-
-            this.handleClose();
-            this.handleSubmit(this.xref);
             displaySuccessfulResults(response);
-            this.setLoadingAction(false);
+            
+            if(this.openDisplayRecord === "COMPLETE" || this.openDisplayRecord === "FILE RT FILM PACKS"){
+              this.finalOQESignoff_DXCS(this.openDisplayRecord)
+            }
+            else{
+              this.setLoadingAction(false);
+              this.handleClose();
+              this.handleSubmit(this.xref);
+            }
           }
         },
         error => {

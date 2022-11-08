@@ -28,7 +28,8 @@ export default class CPJJoint {
     userInfo,
     handleSubmit,
     info,
-    ebGatherAllData
+    ebGatherAllData,
+    specialConditions,
   ) {
     this.xrefId = xrefId;
     this.currentXrefSeq = currentXrefSeq;
@@ -39,6 +40,7 @@ export default class CPJJoint {
     this.handleSubmit = handleSubmit;
     this.info = info;
     this.ebGatherAllData = ebGatherAllData;
+    this.specialConditions = specialConditions;
   }
 
   showResults(response) {
@@ -109,6 +111,7 @@ export default class CPJJoint {
 
     console.log("***** BEGIN Initializing Joint  *******")
     console.log(`Next Job ${this.info.nextJob}`)
+    console.log(`RT ${this.specialConditions.getRTType()}`)
 
     //If the nextJob is JFP2 or JFP1, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
     if (this.info.nextJob === JFP2 || this.info.nextJob === JFP1) {
@@ -129,6 +132,7 @@ export default class CPJJoint {
     }
 
     let lastModifiedString = ""
+
     if (this.ebGatherAllData.overallData) {
       if (this.ebGatherAllData.overallData[0]) {
         lastModifiedString = this.ebGatherAllData.overallData[0].lastModified;
@@ -147,12 +151,14 @@ export default class CPJJoint {
         status: "O", //Initial Joint Record inserted should always be Open = "O"
         currentXrefSeq: this.currentXrefSeq
       },
-      lastModifiedString: lastModifiedString
+      lastModifiedString: lastModifiedString,
+      rtType: this.specialConditions.getRTType(),
+      info: JSON.stringify(this.info)
     };
 
     const initJointCPJService = await axios
-      .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload, CREDS_LOCAL).catch(e => { throw new Error(e.response.data.message) });  //Important to catch the correct message from 500 error that will get thrown from service side code.
-
+    .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload, CREDS_LOCAL).catch(e => { throw new Error(e.response.data.message) });  //Important to catch the correct message from 500 error that will get thrown from service side code.
+    
     console.log("Step 1: Initialize Joint CPJ Side")
     console.log(initJointCPJService);
 

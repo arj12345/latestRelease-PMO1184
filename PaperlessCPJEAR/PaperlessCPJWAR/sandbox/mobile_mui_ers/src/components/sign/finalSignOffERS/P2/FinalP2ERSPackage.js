@@ -14,6 +14,7 @@ import {
 } from "../../../../Constants"
 
 import { convertToERSMainFrameFormat } from "../../../helpers/cpjUtils";
+import FinalERSPackage from "../FinalERSPackage";
 
 // Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
 // Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
@@ -32,61 +33,17 @@ import { convertToERSMainFrameFormat } from "../../../helpers/cpjUtils";
 // Compl Loc – (C or K or S or H or R or N), - fyi we currently have FIT routing 2 OQEs ship or shop (ship joint or shop joint), location (Groton, Q.P., NNS, or Other). If shop and Q.P. then value should be K.  If Ship and Q.P. then value should be C (cylinder).  If Groton then S for shop and H for ship.  If NNS, if ship then value should be R and shop the value should be N.  Remove Other from selection for P2 scenarios.
 // GT 6 – if the distinct welders is more than 6, then the value must be Y otherwise N. 
 
-
-//Welder Badger (could be more than 6) – all distinct badges of welders.  Rtgs include Tack, Root, Weld Int or Final
-const getAllWeldIntOrFinalSigns = (allCPJSignatures) => {
-  const allWelderBadges = [];
-
-  //Filter out Tack signatures
-  const tackSignatures = allCPJSignatures.filter(
-    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_TACK)
-  );
-
-  //Build the list of all welder signature badges
-  if (tackSignatures) {
-    tackSignatures.map(s => {
-      allWelderBadges.push(s.signature.badge);
-    })
-  }
-
-  //Filter out Weld Root signatures
-  const weldRootSignatures = allCPJSignatures.filter(
-    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_WELDROOT)
-  );
-
-  //Build the list of all welder signature badges
-  if (weldRootSignatures) {
-    weldRootSignatures.map(s => {
-      allWelderBadges.push(s.signature.badge);
-    })
-  }
-
-  //Filter out WELD INT or FINAL signatures
-  const weldIntOrFinalSignatures = allCPJSignatures.filter(
-    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_WELDINT_OR_FINAL)
-  );
-
-  //Build the list of all welder signature badges
-  if (weldIntOrFinalSignatures) {
-    weldIntOrFinalSignatures.map(s => {
-      allWelderBadges.push(s.signature.badge);
-    })
-  }
-
-  //Only return the distinct list of welder badges
-  return [...new Set(allWelderBadges)];
-}
-
-export default class FinalP2ERSPackage {
+export default class FinalP2ERSPackage extends FinalERSPackage {
   constructor(
     allCPJSignatures,
     isJointButtWeld,
     signOrPartial
   ) {
-    this.allCPJSignatures = allCPJSignatures;
-    this.isJointButtWeld = isJointButtWeld;
-    this.distinctWelderBadges = getAllWeldIntOrFinalSigns(allCPJSignatures);
-    this.signOrPartial = signOrPartial;
+    super(
+      allCPJSignatures,
+      isJointButtWeld,
+      signOrPartial
+    )
   }
 
   getAllSignatures() {
@@ -122,18 +79,6 @@ export default class FinalP2ERSPackage {
     console.log(`Motherhood Rev: ${motherHoodRev}`)
 
     return motherHoodRev;
-  }
-
-  //For P2 this is defined as the signer of the POST TACK INSP Routing
-  //Fitter Badge – find the last Post Tack get the last signer badge.
-  getFitterBadge() {
-    const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_POSTTACK)
-    );
-
-    console.log(signature[0] ? ("Fitter Badge: " + signature[0].signature.badge) : "")
-
-    return signature[0] ? signature[0].signature.badge : "";
   }
 
   //Root NDT – For P2, write back “5X”.
@@ -189,12 +134,15 @@ export default class FinalP2ERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
 
-    let finalIDOK = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "ID_OK") : "";
+    let finalIDOK = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === "ID_OK");
 
-    console.log(finalIDOK ? ("Final ID OK: " + finalIDOK.value) : "")
+    finalIDOK = finalIDOK ? finalIDOK.value : "";
 
-    //ERS only takes in one character.  convert true/false to Y/N if on Sign.  If Partial leave alone.
-    this.signOrPartial === "Sign" ? (finalIDOK.value === "YES" ? finalIDOK = "Y" : finalIDOK = "N") : "";
+    //ERS only takes in one character.  convert true/false to Y/N 
+    finalIDOK === "YES" ? finalIDOK = "Y" : finalIDOK = "N";
+
+    console.log("Final ID OK: " + finalIDOK)
+
     return finalIDOK;
   }
 
@@ -221,50 +169,6 @@ export default class FinalP2ERSPackage {
     return signature[0] ? convertToERSMainFrameFormat(signature[0].signature.dateTime, "ERS_FINAL_SOLD_DATE") : "";
   }
 
-  // Compl Loc – (C or K or S or H or R or N), - fyi we currently have FIT routing 2 OQEs ship or shop (ship joint or shop joint), location (Groton, Q.P., NNS, or Other).
-  //  If shop and Q.P. then value should be K.  If Ship and Q.P. then value should be C (cylinder).  If Groton then S for shop and H for ship.  
-  //  If NNS, if ship then value should be R and shop the value should be N.  Remove Other from selection for P2 scenarios.
-  // GT 6 – if the distinct welders is more than 6, then the value must be Y otherwise N. 
-  getCompletionLocation() {
-
-    let locationCode = "";
-
-    const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
-    );
-
-    const shipOrShop = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === FIT_SHIP_SHOP) : "";
-    const location = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "LOCATION") : "";
-
-    if (shipOrShop.value === FIT_SHIP_WELD_OQE) {
-      if (location.value === "GROTON") {
-        locationCode = "H";
-      }
-      else if (location.value === "QP") {
-        locationCode = "C"
-      }
-      else if (location.value === "NNS") {
-        locationCode = "R"
-      }
-    }
-    else if (shipOrShop.value === FIT_SHOP_WELD_OQE) {
-      if (location.value === "GROTON") {
-        locationCode = "S";
-      }
-      else if (location.value === "QP") {
-        locationCode = "K"
-      }
-      else if (location.value === "NNS") {
-        locationCode = "N"
-      }
-    }
-
-    console.log("SHIP or SHOP: " + shipOrShop.value)
-    console.log("Location: " + location.value)
-    console.log("Location Code: " + locationCode)
-
-    return locationCode;
-  }
 
 
   //Filler Material 1 – for BW this is the consumable insert MIC Number from FIT.  For non-BW, this is the first Filler Mic from TACK routing step.
@@ -295,40 +199,6 @@ export default class FinalP2ERSPackage {
     console.log("Filler Material 1: " + fillerMaterial1)
 
     return fillerMaterial1 ? fillerMaterial1 : "???";
-
-  }
-
-  getWelderBadge1() {
-    return this.distinctWelderBadges[0] ? this.distinctWelderBadges[0] : "";
-  }
-
-  getWelderBadge2() {
-    return this.distinctWelderBadges[1] ? this.distinctWelderBadges[1] : "";
-  }
-
-  getWelderBadge3() {
-    return this.distinctWelderBadges[2] ? this.distinctWelderBadges[2] : "";
-  }
-
-  getWelderBadge4() {
-    return this.distinctWelderBadges[3] ? this.distinctWelderBadges[3] : "";
-  }
-
-  getWelderBadge5() {
-    return this.distinctWelderBadges[4] ? this.distinctWelderBadges[4] : "";
-  }
-
-  getWelderBadge6() {
-    return this.distinctWelderBadges[5] ? this.distinctWelderBadges[5] : "";
-  }
-
-  getGreaterThanSixWelders() {
-    let greaterThanSix = "";
-    greaterThanSix = this.distinctWelderBadges.length > 6 ? "Y" : "N";
-
-    (this.signOrPartial === "Partial" && this.distinctWelderBadges.length <= 6) ? greaterThanSix = "" : null;
-
-    return greaterThanSix;
 
   }
 }

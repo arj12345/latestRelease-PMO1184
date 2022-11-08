@@ -33,8 +33,9 @@ import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 import getProcessType from "./components/helpers/CheckForJointType"
 import { paperlessProcessType, poly, allLEADTypes } from "./components/helpers/processTypeCheck"
-import { JFP1, JFP2 } from "./Constants";
+import { JFP1, JFP2,COMPLM } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
+import { specialConditions } from "./components/helpers/specialStates";
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -112,6 +113,9 @@ class App extends React.Component {
       //Poly 
       bayDesignReqs: null,
       relatedXREFS: [],
+
+      //P1 NN
+      specialConditions: null,
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -442,9 +446,13 @@ class App extends React.Component {
       ? overallDataFirstElement.status
       : "";
 
-    if ((currentRouting === P2_FINAL_NDT || currentRouting === NQCE) && status === "S") {
-      currentRouting = FINAL_CPJ_ROUTING;
-    }// else if (currentRouting === P2_FINAL_NDT && status === "O") {
+    // if ((currentRouting === P2_FINAL_NDT || currentRouting === NQCE) && status === "S") { //11/4/22 changing this code to check on COMPLM so that it is generic for all routings
+    //   currentRouting = FINAL_CPJ_ROUTING;
+    // }
+    if (this.state.nextJob.startsWith(COMPLM)) {
+      currentRouting = FINAL_CPJ_ROUTING
+    }
+    // else if (currentRouting === P2_FINAL_NDT && status === "O") {
     //   //If FINAL NDT for P2 joints then check on user's PQS work activity qualification using DXC service
     //   this.getWorkActivityValidation();
     // }
@@ -596,6 +604,7 @@ class App extends React.Component {
         this.setState({ extraDetails: response.data })
         this.setState({ dxcNextJob: response.data.nextJob })
         this.setState({ dxcCPJStatus: response.data.cpjStatus })
+        this.setState({ specialConditions: specialConditions(response.data) })
 
 
       })

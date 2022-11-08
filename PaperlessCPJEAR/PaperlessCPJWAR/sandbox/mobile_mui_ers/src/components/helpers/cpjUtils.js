@@ -222,7 +222,7 @@ export const convertToERSMainFrameFormat = (dateString, oqeType) => {
   let mainFrameTypeDate = dateString;
 
   if (oqeType === "NDT_DISPOSITION_DATE") {
-    console.log(dateString);
+    // console.log(dateString);
     //Convert YYYY-MM-DD format to MM/DD/YYYY
 
     const dd = dateString.substring(8, 10)

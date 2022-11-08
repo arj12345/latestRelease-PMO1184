@@ -37,11 +37,9 @@ public class GetAttachmentsTransaction extends Transaction{
 		
 		List<Object[]> resultList = query.getResultList();
 		
-		System.out.println("TESTING CHECK HERE");
-		System.out.println(resultList);
-		
 		List<Attachment> attachmentList = new ArrayList<Attachment>();
 		
+		System.out.println("Number of Attachments: "  + resultList.size());
 		for(Object[] i : resultList) {
 			Attachment attachment = new Attachment();
 			AttachmentPK attPK = new AttachmentPK();
@@ -69,16 +67,8 @@ public class GetAttachmentsTransaction extends Transaction{
 			
 			attachmentList.add(attachment);
 			
-			System.out.println(i[0]);
-			System.out.println(i[0].toString());
-			
-//			for(Object j : i) {
-//				Field[] test = j.getClass().getDeclaredFields();
-//				
-//				for(Field k : test) {
-//					System.out.println(k.getName());
-//				}
-//			}
+			System.out.println(i[3]);  //Attachment File Name
+
 		}
 		
 		List<AttachmentJson> converted = convert(attachmentList);

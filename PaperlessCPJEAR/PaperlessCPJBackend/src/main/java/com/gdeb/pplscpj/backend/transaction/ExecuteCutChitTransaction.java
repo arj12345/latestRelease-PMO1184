@@ -17,23 +17,24 @@ import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.backend.routings.Routings;
 import com.gdeb.pplscpj.db.model.Attachment;
 import com.gdeb.pplscpj.db.model.Comment;
 import com.gdeb.pplscpj.db.model.CommentPK;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
-import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
-import com.gdeb.pplscpj.db.model.RoutingsSummaryPK;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.PaperlessUtils;
 import com.gdeb.pplscpj.util.UserAuthException;
 import com.google.common.collect.Lists;
+import com.google.gson.Gson;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 
 public class ExecuteCutChitTransaction extends Transaction {
 
@@ -51,6 +52,8 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 	@Override
 	public void execute() {
+		
+		Gson gsonG = new Gson();
 
 		CutChitRequestJson json = null;
 
@@ -70,6 +73,18 @@ public class ExecuteCutChitTransaction extends Transaction {
 		String userBadge = "";
 		String processType = "";
 		String lastModified = "";
+		String rtType = "";
+		String info = "";
+		
+		JsonElement jointType = null;
+		JsonElement leadTrade = null;
+		JsonElement infoHull = null;
+		
+		// If we passed in "COMPLETE" as the cutChitRouting, we want to make sure we are
+		// setting the overall data tables value correctly, we do not want to set it to
+		// COMPLETE, we want to set it to the last routing (i.e. FINAL NDT, RECORDS
+		// REVIEW, FILE RT FILM PACKS)
+		String lastPrev = "";
 
 		try {
 			json = gson.fromJson(toJson(content), CutChitRequestJson.class);
@@ -87,6 +102,23 @@ public class ExecuteCutChitTransaction extends Transaction {
 			userBadge = json.getUserBadge();
 			processType = json.getProcessType();
 			lastModified = json.getLastModified();
+			lastPrev = json.getLastPrev();
+			rtType = json.getRtType();
+			info = json.getInfo();
+			
+			JsonObject infoObj = null;
+			
+			if(info !=null) {
+			 infoObj = gsonG.fromJson(info, JsonElement.class).getAsJsonObject();
+			}
+
+			if(infoObj != null) {
+				jointType = infoObj.get("jointType");
+				leadTrade = infoObj.get("leadTrade");
+				infoHull = infoObj.get("hull");
+			}
+			
+			System.out.println("RT: " + rtType + " Lead Trade: " + leadTrade + " Joint Type: " + jointType);
 
 			System.out.println("Executing CPJ Cut Chit");
 			System.out.println(json.toString());
@@ -115,7 +147,8 @@ public class ExecuteCutChitTransaction extends Transaction {
 		List<Long> attachmentsIDPrevList = Lists.newArrayList();
 
 		System.out.println("CUT CHIT -> Number of PREVs " + signWithOqesAndFillersList.size());
-		System.out.println("CUT CHIT -> XREF " + xrefId + " Sequence " + xrefSeq + " CC Open Routing " + cutChitRouting);
+		System.out
+				.println("CUT CHIT -> XREF " + xrefId + " Sequence " + xrefSeq + " CC Open Routing " + cutChitRouting);
 
 		String jointNumber = "";
 		String hull = "";
@@ -138,19 +171,20 @@ public class ExecuteCutChitTransaction extends Transaction {
 		// routings summary records should not be created until the user Initializes the
 		// JOINT gain in the UI.
 		if (!cutChitRouting.equals("NOT ISSUED")) {
-			initRoutingSummary(xrefId, xrefSeq, processType, nextSequenceI, cutChitRouting,
-					prevsListForRoutingsSummaryCheck);
+			// Routings Summary Records initialize on Cut with Prevs
+			Routings routings = new Routings(this.em, processType, infoHull.toString(), xrefId, xrefSeq, nextSequenceI, jointType, leadTrade, rtType, cutChitRouting, prevsListForRoutingsSummaryCheck);
+			routings.initWithPrevsCC();
 		}
 
 		// Cleanup method to recognize Prev attachments and update non prev records to
 		// be KICKED
 		updateAttachmentRecords(attachmentsIDPrevList, xrefId, userBadge);
 
-		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O");
+		updateOverallDataRecord(xrefId, nextSequenceI, cutChitRouting, "O", lastPrev);
 
 		insertOrUpdateOverallSeqDataTable(xrefId, xrefSeq, nextSequenceI, userId, processType, jointNumber, hull,
 				cutChitRouting, new Timestamp(new Date().getTime()), processCode, processDescription, deficiencyCode,
-				deficiencyDescription, comment);
+				deficiencyDescription, comment, lastPrev);
 
 		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xrefId,
 				nextSequenceI, userId, userBadge, userDept, new Timestamp(new Date().getTime()));
@@ -294,7 +328,8 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 	private void updateAttachmentRecords(List<Long> attachmentsIDPrevList, String xrefId, String badge) {
 
-		Query attachmentsQuery = em.createQuery("select a from Attachment a where a.id.xrefId = :arg1 and a.routingType != null");
+		Query attachmentsQuery = em
+				.createQuery("select a from Attachment a where a.id.xrefId = :arg1 and a.routingType != null");
 
 		attachmentsQuery.setParameter("arg1", xrefId);
 
@@ -353,7 +388,7 @@ public class ExecuteCutChitTransaction extends Transaction {
 	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, Integer nextSequenceI, String username,
 			String processType, String jointNumber, String hull, String nextRouting, Timestamp dateTime,
 			String processCode, String processDescription, String deficiencyCode, String deficiencyDescription,
-			String comment) {
+			String comment, String lastPrev) {
 		Query queryForXref = em
 				.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
 
@@ -398,7 +433,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 			overallSeqDataJpa.setId(overallSeqDataPK);
 			overallSeqDataJpa.setCreatedTime(dateTime);
-			overallSeqDataJpa.setCurrentRouting(nextRouting);
 			overallSeqDataJpa.setDeficiencyCode(null);
 			overallSeqDataJpa.setDeficiencyDescription(null);
 			overallSeqDataJpa.setEventType("CC");
@@ -411,9 +445,16 @@ public class ExecuteCutChitTransaction extends Transaction {
 			overallSeqDataJpa.setProcessCode(null);
 			overallSeqDataJpa.setProcessDescription(null);
 			overallSeqDataJpa.setProcessType(processType);
-			overallSeqDataJpa.setStatus("O");
 			overallSeqDataJpa.setCreatedTime(dateTime);
 			overallSeqDataJpa.setIssuedTime(dateTime);
+
+			if (nextRouting != null && nextRouting.equals("COMPLETE")) {
+				overallSeqDataJpa.setCurrentRouting(lastPrev);
+				overallSeqDataJpa.setStatus("S");
+			} else {
+				overallSeqDataJpa.setCurrentRouting(nextRouting);
+				overallSeqDataJpa.setStatus("O");
+			}
 
 			// update the old record, and insert a new one
 			if (overallDataList.size() > 0) {
@@ -486,7 +527,8 @@ public class ExecuteCutChitTransaction extends Transaction {
 		return isSuperUser;
 	}
 
-	public void updateOverallDataRecord(String xrefId, Integer nextSequenceI, String cutChitRouting, String status) {
+	public void updateOverallDataRecord(String xrefId, Integer nextSequenceI, String cutChitRouting, String status,
+			String lastPrev) {
 
 		String paddedNextSequence = nextSequenceI.toString();
 
@@ -508,8 +550,14 @@ public class ExecuteCutChitTransaction extends Transaction {
 			for (OverallData overallDataRecord : overallDataRecords) {
 
 				overallDataRecord.setCurrentXrefSeq(paddedNextSequence);
-				overallDataRecord.setCurrentRouting(cutChitRouting);
-				overallDataRecord.setStatus(status);
+
+				if (cutChitRouting != null && cutChitRouting.equals("COMPLETE")) {
+					overallDataRecord.setCurrentRouting(lastPrev);
+					overallDataRecord.setStatus("S");
+				} else {
+					overallDataRecord.setCurrentRouting(cutChitRouting);
+					overallDataRecord.setStatus(status);
+				}
 
 				em.persist(overallDataRecord);
 			}
@@ -522,306 +570,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 
 	}
 
-	public void initRoutingSummary(String xrefId, String xrefSeq, String processType, Integer nextSequenceI,
-			String cutChitRouting, List<String> prevsListForRoutingsSummaryCheck) {
-
-		System.out.println("\n\n\t *** Cut Chit Init Routings Summary Records Start.");
-		System.out.println("\tPrevs " + prevsListForRoutingsSummaryCheck.toString());
-		System.out.println("\tCurrent Sequence: " + xrefSeq);
-
-		String paddedNextSequence = nextSequenceI.toString();
-
-		// If the next sequence number is less than it needs to be padded with a leading
-		// zero to match with ERS sequence number pattern
-		if (nextSequenceI < 10) {
-			DecimalFormat df = new DecimalFormat("00");
-			paddedNextSequence = df.format(nextSequenceI);
-		}
-
-		JsonElement json = null;
-
-		try {
-			// Query the Routing Table to get all available routings that are required to be
-			// created for this
-			// Joint during initialization.
-			Query query = em.createQuery(ROUTINGS_QUERY);
-
-			query.setParameter("arg1", processType); // We only want to get the routings for this type of joint.
-			// e.g.
-			List<Routing> routingTypes = query.getResultList();
-
-			for (Routing routingType : routingTypes) {
-
-				String currentRoutingFlag = "N"; // Defaulted to No
-
-				if (cutChitRouting.equals(routingType.getId().getRoutingType())) {
-					currentRoutingFlag = "Y"; // Set this Routing to be current routing type if being initialize and
-												// coming from State Transition table.
-				}
-
-				RoutingsSummaryPK recordPK = new RoutingsSummaryPK();
-				RoutingsSummary record = new RoutingsSummary();
-
-				BigDecimal displayOrder = routingType.getRoutingOrder();
-
-				String routing = routingType.getId().getRoutingType();
-
-				// Set the PK data for this record
-				recordPK.setXrefId(xrefId);
-				recordPK.setXrefSeq(paddedNextSequence);
-				recordPK.setProcessType(processType);
-				recordPK.setRoutingType(routing); // Very important part that sets all the
-													// available
-													// routing types for this type of joint
-				record.setId(recordPK);
-
-				// Set additional data for routing summary record, can be updated through update
-				// service
-				if (prevsListForRoutingsSummaryCheck.contains(routing)) {
-					record.setStatus("P"); // If this routing was PREV'd by the user then we need to set status to P for
-											// new sequence.
-					record.setActivated("Y");
-
-				} else if (cutChitRouting.equals(routingType.getId().getRoutingType())) {
-					record.setActivated("Y");
-					record.setStatus("O");
-				} else {
-					record.setStatus("O");
-				}
-
-				record.setCurrentRouting(currentRoutingFlag);
-				record.setDisplayOrder(displayOrder);
-				record.setDetails(routingType.getDisplayName());
-				record.setCreationDate(new Timestamp(new Date().getTime()));
-				record.setHull("");
-
-				// For P2 Joints on Cut Chit the below five routings are defined as initially
-				// optional. Do
-				// not activate them until they become routings based on user oqe entries and
-				// state transition
-				if (routing.equalsIgnoreCase("GRADE A") || routing.equalsIgnoreCase("BUDDY CHECK")
-						|| routing.equalsIgnoreCase("ROOT UNSAT CORRECTED")
-						|| routing.equalsIgnoreCase("UNSAT CORRECTED")) {
-				} else if (prevsListForRoutingsSummaryCheck.size() > 0 && routing.equalsIgnoreCase("REFIT")
-						&& xrefSeq.equalsIgnoreCase("01")) { // Special Case only off Seq 01. If routing is prev'd past
-																// REFIT then we do not open or activate REFIT
-					record.setActivated("N");
-				} else {
-					record.setActivated("Y");
-				}
-
-				em.persist(record);
-			}
-
-			em.flush();
-
-			// To remove all instances of a particular entity class, including subclasses,
-			// completely clear the cache.
-			em.getEntityManagerFactory().getCache().evictAll();
-
-			SimpleResponse response = createResponse("Routngs Summary Results!");
-			setOutput(response);
-
-		} catch (Throwable e) {
-			output = Chason.toString(new SimpleResponse(false, GENERIC_FAILURE, null).generateJson());
-			System.out.println("Output:" + output);
-			throw new BadRequestException("Form submitted was improperly formatted.");
-		}
-
-	}
-
-	private String determineNextRoutingAndUpdateTables(String xrefId, String xrefSeq, String processType,
-			String jointNumber, String hull) {
-		String nextRouting = "";
-		RoutingSignature lastGoodSign = null;
-
-		Query kickQuery = em.createQuery(
-				"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.signType = 'K' and a.pending = 'P' order by a.changeNumber, a.routingType, a.dateTime");
-
-		kickQuery.setParameter("arg1", xrefId);
-		kickQuery.setParameter("arg2", xrefSeq);
-
-		List<RoutingSignature> kickResultList = kickQuery.getResultList();
-
-		for (RoutingSignature pendingK : kickResultList) {
-			nextRouting = pendingK.getRoutingType();
-			lastGoodSign = pendingK;
-			break;
-		}
-
-		// If there were no pending kicks, then we need to look for the last good
-		// signature
-		if (nextRouting.equals("")) {
-			// QUERY TO GET LIST IN SORTED ORDER
-
-			// NEED TO MAKE SURE THAT IT DOES NOT GET SIGNATURES WITH SOMETHING IN THE
-			// "KICKED" COLUMN OR ANY "K" signs
-			Query query = em.createQuery(
-					"Select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.kicked = null and a.signType != 'K' order by a.changeNumber, a.routingType, a.dateTime");
-
-			query.setParameter("arg1", xrefId);
-			query.setParameter("arg2", xrefSeq);
-
-			List<RoutingSignature> resultList = query.getResultList();
-
-			// Loop through until you find a good sign (partial(Z), sign(S), or prev(P), not
-			// kick)
-			for (RoutingSignature sig : resultList) {
-				if (sig.getSignType() != null && (sig.getSignType().equals("S") || sig.getSignType().equals("Z")
-						|| sig.getSignType().equals("P"))) {
-					lastGoodSign = sig;
-				}
-			}
-
-			// After loop, if the last good signature is a partial, then return that routing
-			if (lastGoodSign.getSignType().equals("Z")) {
-				nextRouting = lastGoodSign.getRoutingType();
-			}
-			// If it is a sign or prev then need to figure out what next routing is (not
-			// sure where to get the CONDITION here for transitioning)
-			// Query State transition OR oqe table to see what conditional oqes apply, then
-			// call getNextRouting
-			if (lastGoodSign.getSignType().equals("S") || lastGoodSign.getSignType().equals("P")) {
-				String condition = checkForConditions(lastGoodSign);
-				nextRouting = getNextRouting(lastGoodSign.getRoutingType(), processType, lastGoodSign.getSignType(),
-						condition);
-			}
-		}
-
-		if (!nextRouting.equals("")) {
-			insertOrUpdateOverallDataTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(),
-					lastGoodSign.getUsername(), processType, lastGoodSign.getRoutingType(), jointNumber, hull,
-					nextRouting, new Timestamp(new Date().getTime()));
-			updateRoutingsSummaryTable(lastGoodSign.getXrefId(), lastGoodSign.getXrefSeq(), processType, nextRouting,
-					lastGoodSign.getSignType());
-		}
-
-		return nextRouting;
-	}
-
-	private String checkForConditions(RoutingSignature signature) {
-		String oqeName = "";
-		String conditionValue = "";
-		String conditionName = "";
-		boolean routingTypeHasCondition = false;
-
-		long id = signature.getId();
-		// String idString = Long.toString(id);
-		String routingType = signature.getRoutingType();
-
-		Query conditionQuery = em.createQuery("Select a from RoutingTypeOqe a where a.id.routingType = :arg1");
-		conditionQuery.setParameter("arg1", routingType);
-
-		List<RoutingTypeOqe> resultList = conditionQuery.getResultList();
-
-		for (RoutingTypeOqe result : resultList) {
-			if (result.getCondition() != null && !result.getCondition().equals("NONE")) {
-				routingTypeHasCondition = true;
-				oqeName = result.getId().getOqe();
-				conditionName = result.getCondition();
-			}
-		}
-
-		if (routingTypeHasCondition) {
-			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
-			oqeQuery.setParameter("arg1", id);
-
-			List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
-
-			for (SignatureOQES oqe : resultListOqe) {
-				if (oqe.getName().equals(oqeName)) {
-					conditionValue = oqe.getValue();
-				}
-			}
-		}
-
-		if (conditionValue.equals("YES")) {
-			return conditionName;
-		} else {
-			return "NONE";
-		}
-	}
-
-	private String getNextRouting(String routingType, String processType, String signType, String condition) {
-
-		Query queryId = em.createQuery(
-				"select a.id.nextRoutingType from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2"
-						+ " and a.action = :arg3 and a.condition = :arg4");
-
-		queryId.setParameter("arg1", routingType);
-		queryId.setParameter("arg2", processType);
-		queryId.setParameter("arg3", signType);
-		queryId.setParameter("arg4", condition);
-
-		// Need to get a "List" when you get the query results, however this should
-		// always just be one record.
-		List<String> nextRoutingList = queryId.getResultList();
-
-		String nextRouting = "";
-
-		if (nextRoutingList != null && nextRoutingList.size() > 0) {
-			nextRouting = nextRoutingList.get(0);
-		} else {
-			throw new BadRequestException("Unable to find next routing/state in the state transition table");
-		}
-
-		return nextRouting;
-	}
-
-	private void clearOldPendings(String xref) {
-		Query queryId = em.createQuery("select a from RoutingSignature a where a.xrefId = :arg1");
-
-		queryId.setParameter("arg1", xref);
-
-		List<RoutingSignature> signatureList = queryId.getResultList();
-
-		for (RoutingSignature sig : signatureList) {
-			if (sig.getPending() != null && sig.getPending() != "") {
-				sig.setPending(null);
-				em.merge(sig);
-			}
-		}
-
-	}
-
-	private void clearRoutingPendingFlag(String xref, String routingType, long signatureId) {
-		Query queryId = em.createQuery(
-				"select a from RoutingSignature a where a.xrefId = :arg1 and a.routingType = :arg2 and a.id = :arg3");
-
-		queryId.setParameter("arg1", xref);
-		queryId.setParameter("arg2", routingType);
-		queryId.setParameter("arg3", signatureId);
-
-		List<RoutingSignature> signatureList = queryId.getResultList();
-
-		System.out
-				.println("Clear Pending Flag on " + xref + " Routing Type " + routingType + " Sign ID " + signatureId);
-
-		for (RoutingSignature sig : signatureList) {
-//			System.out.println("Clear Pending Flag on " + sig.getCorrectiveSignerId() + " Routing Type " + sig.getRoutingType());
-			if (sig.getPending() != null && sig.getPending() != "") {
-				sig.setPending(null);
-				em.merge(sig);
-			}
-		}
-
-	}
-
-	private void setKickedFlagOnOriginalSignature(String signType, long signatureId, Timestamp dateTime) {
-		Query queryId = em.createQuery("select a from RoutingSignature a where a.id = :arg1");
-
-		queryId.setParameter("arg1", signatureId);
-
-		List<RoutingSignature> signatureList = queryId.getResultList();
-
-		RoutingSignature signature = signatureList.get(0);
-
-		signature.setKicked(signType);
-		signature.setModifiedTime(dateTime);
-		signature.setAdminSignType("Editorial");
-
-		em.merge(signature);
-	}
 
 	private BigDecimal getChangeNumberFromOriginalSignature(long signatureId) {
 		Query queryId = em.createQuery("select a.changeNumber from RoutingSignature a where a.id = :arg1");
@@ -835,117 +583,6 @@ public class ExecuteCutChitTransaction extends Transaction {
 		return changeNumber;
 	}
 
-	private void insertOrUpdateOverallDataTable(String xref, String sequence, String username, String processType,
-			String routingType, String jointNumber, String hull, String nextRouting, Timestamp dateTime) {
-		Query queryForXref = em.createQuery("select a from OverallData a where a.xrefId = :arg1");
-
-		queryForXref.setParameter("arg1", xref);
-
-		List<OverallData> overallDataList = queryForXref.getResultList();
-
-		OverallData overallDataJpa = new OverallData();
-
-		overallDataJpa.setXrefId(xref);
-		overallDataJpa.setCurrentXrefSeq(sequence);
-		overallDataJpa.setHull(hull);
-		overallDataJpa.setJointNo(jointNumber);
-		overallDataJpa.setLastModified(dateTime);
-		overallDataJpa.setLastModifiedUser(username);
-		overallDataJpa.setProcessType(processType);
-
-		overallDataJpa.setStatus("O");
-		overallDataJpa.setCurrentRouting(nextRouting);
-
-		// if the xref already exists in the table, we need to update the record
-		if (overallDataList.size() > 0) {
-			em.merge(overallDataJpa);
-		}
-		// if the xref does not yet exist, we need to insert it into the table
-		else {
-			em.persist(overallDataJpa);
-		}
-	}
-
-	private void updateRoutingsSummaryTable(String xref, String sequence, String processType, String routingType,
-			String signType) {
-
-		// GET all of the routing summary records and set current routing to N
-		Query queryForAllRoutings = em.createQuery(
-				"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3");
-
-		queryForAllRoutings.setParameter("arg1", xref);
-		queryForAllRoutings.setParameter("arg2", sequence);
-		queryForAllRoutings.setParameter("arg3", processType);
-
-		List<RoutingsSummary> allRoutingsList = queryForAllRoutings.getResultList();
-
-		for (RoutingsSummary routing : allRoutingsList) {
-			if (routing.getCurrentRouting() != null && !routing.getCurrentRouting().equals("N")) {
-				routing.setCurrentRouting("N");
-				em.merge(routing);
-			}
-		}
-
-		// Then GET the specific record for the first kicked routing and set the current
-		// routing to Y
-		Query queryForRouting = em.createQuery(
-				"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
-
-		queryForRouting.setParameter("arg1", xref);
-		queryForRouting.setParameter("arg2", sequence);
-		queryForRouting.setParameter("arg3", processType);
-		queryForRouting.setParameter("arg4", routingType);
-
-		List<RoutingsSummary> currentRoutingList = queryForRouting.getResultList();
-
-		RoutingsSummary currentRouting;
-
-		if (currentRoutingList != null) {
-			currentRouting = currentRoutingList.get(0);
-		} else {
-			throw new BadRequestException("Unable to find record for xref in routing summary table");
-		}
-
-		currentRouting.setStatus("O");
-
-		currentRouting.setCurrentRouting("Y");
-
-		em.merge(currentRouting);
-
-	}
-
-	private void updateStatusRoutingsSummary(String xref, String sequence, String processType, String routingType,
-			String signType) {
-
-		// Then GET the specific record for this routing and set status to S
-		// THIS IS FOR A SPECIAL CASE WHERE MORE THAN ONE ADMIN UPDATE WAS DONE, we do
-		// not want to leave an O routing from the last admin update as O.
-		Query queryForRouting = em.createQuery(
-				"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
-
-		queryForRouting.setParameter("arg1", xref);
-		queryForRouting.setParameter("arg2", sequence);
-		queryForRouting.setParameter("arg3", processType);
-		queryForRouting.setParameter("arg4", routingType);
-
-		List<RoutingsSummary> currentRoutingList = queryForRouting.getResultList();
-
-		RoutingsSummary currentRouting;
-
-		if (currentRoutingList != null) {
-			currentRouting = currentRoutingList.get(0);
-		} else {
-			throw new BadRequestException("Unable to find record for xref in routing summary table");
-		}
-
-		if (signType != null && signType.equals("K")) {
-			currentRouting.setStatus("O");
-		} else {
-			currentRouting.setStatus("S");
-		}
-
-		em.merge(currentRouting);
-	}
 
 	private SimpleResponse createResponse(String results) {
 		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));

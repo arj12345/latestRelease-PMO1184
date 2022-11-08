@@ -9,12 +9,41 @@ import {
   P1_POSTTACK,
   P1_ROOT_NDT,
   P1_FINAL_LAYER_VT,
+  P1_RT_SHOOTER,
+  P1_RT_VIEWER,
+  P1_RECORDS_REVIEW,
   FIT_SHIP_SHOP,
   FIT_SHIP_WELD_OQE,
   FIT_SHOP_WELD_OQE,
 } from "../../../../Constants"
 
-import {convertToERSMainFrameFormat} from "../../../helpers/cpjUtils";
+import { convertToERSMainFrameFormat } from "../../../helpers/cpjUtils";
+import FinalERSPackage from "../FinalERSPackage";
+
+const getBadge = (routing, allCPJSignatures) => {
+  const signature = allCPJSignatures.filter(s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === routing));
+
+  //If a signature is found on routing then return badge # else return empty string as part of 52 required oqes
+  const badge = signature[0] ? signature[0].signature.badge : ""
+
+  console.log(`${routing} Badge: ${badge}`)
+
+  return badge;
+}
+
+//For Sign of Prev Signatures
+//One Routing and One OQE returns the value else returns empty string.
+const getOQEValue = (routing, oqeID, allCPJSignatures) => {
+  const signature = allCPJSignatures.filter(s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === routing));
+
+  let oqeValue = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === oqeID)
+
+  oqeValue = oqeValue ? oqeValue.value : "";
+
+  console.log(`${oqeID} : ${oqeValue}`)
+
+  return oqeValue;
+}
 
 // Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
 // Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
@@ -34,60 +63,32 @@ import {convertToERSMainFrameFormat} from "../../../helpers/cpjUtils";
 // GT 6 – if the distinct welders is more than 6, then the value must be Y otherwise N. 
 
 
-//Welder Badger (could be more than 6) – all distinct badges of welders.  Rtgs include Tack, Root, Weld Int or Final
-const getAllWeldIntOrFinalSigns = (allCPJSignatures) => {
-  const allWelderBadges = [];
+//New Rules that were previously blank for P2
+// 17.  MV Badge = 6 digit badge from new CONSUMBLE INSERT routing if available.  If not Butt Weld XREF then this will not apply and return blank
+// 18. RT Deg Act = RT SHOOTER -> RT_DEGREE oqe -> Dropdown 60 or 360 allowed
+// 19. RT Disp = RT VIEWER ->  FINAL_DISPOSITION OQE -> Dropdown A, R, V, B allowed
+// 20. Viewer = RT VIEWER routing 6 digit badge signoff, last valid sign based on chronological order
+// 21 Shooter = RT SHOOTER routing 6 digit badge signoff, last valid sign based on chronological order
+// 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5).  5 defects sent over from 5 different Mobile Defect OQEs
+// 23  Kick Reason = RECORDS REVIEW -> Only from KICK sign and KICK REASON 1 oqe.  last valid kick sign based on chronological order.  Do not worry about “DOC” special condition for now.  If over 10 chars Kick Reason 1 selected truncate to 10 before sending over.
+// 24. Kick Dept 1  = RECORDS REVIEW -> Only from KICK sign and new KICK DEPT 1 oqe will be added along with kick reasons.  last valid kick sign based on chronological order
+// 25. Kick Dept 2 = RECORDS REVIEW -> Only from KICK sign and new KICK DEPT 2  oqe will be added along with kick reasons.  last last valid kick sign based on chronological order
 
-  //Filter out Tack signatures
-  const tackSignatures = allCPJSignatures.filter(
-    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_TACK)
-  );
+// //Below only applicable to Cut Chit with Partial sign and not Final Signoff or Crit Data Change
+// 26. Cut Reason = 2 letter/number from Cut for Process Code + Deficiency Code.  Max allowed is 4 chars (e.g.  9 – OTHER, O – OTHER we would send “9O” to Cut Reason)
+// 27. Cut Date = Date when Cut Chit is performed by Mobile.  Format needed is dd/MM/yy
 
-  //Build the list of all welder signature badges
-  if (tackSignatures) {
-    tackSignatures.map(s => {
-      allWelderBadges.push(s.signature.badge);
-    })
-  }
-
-  //Filter out Weld Root signatures
-  const weldRootSignatures = allCPJSignatures.filter(
-    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_WELDROOT)
-  );
-
-  //Build the list of all welder signature badges
-  if (weldRootSignatures) {
-    weldRootSignatures.map(s => {
-      allWelderBadges.push(s.signature.badge);
-    })
-  }
-
-  //Filter out WELD INT or FINAL signatures
-  const weldIntOrFinalSignatures = allCPJSignatures.filter(
-    s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_WELDINT_OR_FINAL)
-  );
-
-  //Build the list of all welder signature badges
-  if (weldIntOrFinalSignatures) {
-    weldIntOrFinalSignatures.map(s => {
-      allWelderBadges.push(s.signature.badge);
-    })
-  }
-
-  //Only return the distinct list of welder badges
-  return [...new Set(allWelderBadges)];
-}
-
-export default class FinalP1ERSPackage {
+export default class FinalP1ERSPackage extends FinalERSPackage {
   constructor(
     allCPJSignatures,
     isJointButtWeld,
     signOrPartial
   ) {
-    this.allCPJSignatures = allCPJSignatures;
-    this.isJointButtWeld = isJointButtWeld;
-    this.distinctWelderBadges = getAllWeldIntOrFinalSigns(allCPJSignatures);
-    this.signOrPartial = signOrPartial;
+    super(
+      allCPJSignatures,
+      isJointButtWeld,
+      signOrPartial
+    )
   }
 
   getAllSignatures() {
@@ -100,38 +101,34 @@ export default class FinalP1ERSPackage {
   //Filter out TACK signature based on Sign or Prev and Not Kicked.
   //Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
   getMotherHoodRev() {
-    const signatureTACK = this.allCPJSignatures.filter(
-      signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === P1_TACK)
+    const signatureWeldIntOrFinal = this.allCPJSignatures.filter(
+      signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === P1_WELDINT_OR_FINAL)
     );
-    
-    let motherHoodRev = signatureTACK[0] && signatureTACK[0].oqesCollection .find(oqe => oqe.name.trim() === "MOTHERHOOD_REV") ;
 
-    motherHoodRev = motherHoodRev ?  motherHoodRev.value : "";
-    
+    const weldIntOrFinalSignCount = signatureWeldIntOrFinal && signatureWeldIntOrFinal.length;
+
+    let motherHoodRev;
+
+    if (weldIntOrFinalSignCount > 0) {
+      motherHoodRev = signatureWeldIntOrFinal[weldIntOrFinalSignCount - 1].oqesCollection.find(oqe => oqe.name.trim() === "MOTHERHOOD_REV");
+    }
+    else {  //No Weld Int or Final Records found so get Motherhood Rev from TACK routing if available
+      const signatureTACK = this.allCPJSignatures.filter(
+        signature => ((signature.signature.signType === "P" || signature.signature.signType === "S") && (signature.signature.kicked !== "K") && signature.signature.routingType === P1_TACK)
+      );
+      motherHoodRev = signatureTACK[0] && signatureTACK[0].oqesCollection.find(oqe => oqe.name.trim() === "MOTHERHOOD_REV");
+    }
+
+    motherHoodRev = motherHoodRev ? motherHoodRev.value : "";
+
     console.log(`Motherhood Rev: ${motherHoodRev}`)
 
     return motherHoodRev;
   }
 
-  //For P2 this is defined as the signer of the POST TACK INSP Routing
-  //Fitter Badge – find the last Post Tack get the last signer badge.
-  getFitterBadge() {
-    const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_POSTTACK)
-    );
-
-    console.log(signature[0] ? ("Fitter Badge: " + signature[0].signature.badge) : "")
-
-    return signature[0] ? signature[0].signature.badge : "";
-  }
-
-  //Root NDT – For P2, write back “5X”.
+  //Root NDT – For P1, write back OQE value for NDT_TYPE recorded
   getRootNDT() {
-    const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_ROOT_NDT)
-    );
-
-    return signature[0] ? "5X" : "";
+    return getOQEValue(P1_ROOT_NDT, "NDT_TYPE", this.allCPJSignatures);
   }
 
   //Final NDT – For P2, write back “VT”.
@@ -164,13 +161,7 @@ export default class FinalP1ERSPackage {
   //For P2 this is defined as the signer of the FINAL NDT Routing
   //Final Inspection Badge – Find last routing signature badge for Final NDT.
   getFinalInspectionBadge() {
-    const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
-    );
-
-    console.log(signature[0] ? ("Final Inspector Badge: " + signature[0].signature.badge) : "")
-
-    return signature[0] ? signature[0].signature.badge : "";
+    return getBadge(P1_FINAL_LAYER_VT, this.allCPJSignatures);
   }
 
   getFinalIdOk() {
@@ -178,12 +169,21 @@ export default class FinalP1ERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
     );
 
-    let finalIDOK = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "ID_OK") : "";
+    let finalIDOK = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === "ID_OK");
 
-    console.log(finalIDOK ? ("Final ID OK: " + finalIDOK.value) : "")
+    if (finalIDOK) {  //Signature Found and OQE value found then convert to Y or N
+      finalIDOK = finalIDOK && finalIDOK.value;
 
-    //ERS only takes in one character.  convert true/false to Y/N if on Sign.  If Partial leave alone.
-    this.signOrPartial === "Sign" ? (finalIDOK.value === "YES" ? finalIDOK = "Y" : finalIDOK = "N") : "";
+      //ERS only takes in one character.  convert true/false to Y/N 
+      finalIDOK === "YES" ? finalIDOK = "Y" : finalIDOK = "N";
+
+    }
+    else {  //return blank string as part of 52 
+      finalIDOK = "";
+    }
+
+    console.log("Final ID OK: " + finalIDOK)
+
     return finalIDOK;
   }
 
@@ -193,16 +193,16 @@ export default class FinalP1ERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
     );
 
-    let finalDispositionDate = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
+    let finalDispositionDate = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
 
-    console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate.value) : "")
+    console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate.value) : "Final NDT Disposition Date: ")
 
     return finalDispositionDate ? convertToERSMainFrameFormat(finalDispositionDate.value, "NDT_DISPOSITION_DATE") : "";
   }
 
   getSoldDate() {
     const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_RECORDS_REVIEW)
     );
 
     console.log(signature[0] ? ("Sold Date: " + signature[0].signature.dateTime) : "Sold Date: ")
@@ -210,50 +210,6 @@ export default class FinalP1ERSPackage {
     return signature[0] ? convertToERSMainFrameFormat(signature[0].signature.dateTime, "ERS_FINAL_SOLD_DATE") : "";
   }
 
-  // Compl Loc – (C or K or S or H or R or N), - fyi we currently have FIT routing 2 OQEs ship or shop (ship joint or shop joint), location (Groton, Q.P., NNS, or Other).
-  //  If shop and Q.P. then value should be K.  If Ship and Q.P. then value should be C (cylinder).  If Groton then S for shop and H for ship.  
-  //  If NNS, if ship then value should be R and shop the value should be N.  Remove Other from selection for P2 scenarios.
-  // GT 6 – if the distinct welders is more than 6, then the value must be Y otherwise N. 
-  getCompletionLocation() {
-
-    let locationCode = "";
-
-    const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FIT)
-    );
-
-    const shipOrShop = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === FIT_SHIP_SHOP) : "";
-    const location = signature[0] ? signature[0].oqesCollection .find(oqe => oqe.name.trim() === "LOCATION") : "";
-
-    if (shipOrShop.value === FIT_SHIP_WELD_OQE) {
-      if (location.value === "GROTON") {
-        locationCode = "H";
-      }
-      else if (location.value === "QP") {
-        locationCode = "C"
-      }
-      else if (location.value === "NNS") {
-        locationCode = "R"
-      }
-    }
-    else if (shipOrShop.value === FIT_SHOP_WELD_OQE) {
-      if (location.value === "GROTON") {
-        locationCode = "S";
-      }
-      else if (location.value === "QP") {
-        locationCode = "K"
-      }
-      else if (location.value === "NNS") {
-        locationCode = "N"
-      }
-    }
-
-    console.log("SHIP or SHOP: " + shipOrShop.value)
-    console.log("Location: " + location.value)
-    console.log("Location Code: " + locationCode)
-
-    return locationCode;
-  }
 
 
   //Filler Material 1 – for BW this is the consumable insert MIC Number from FIT.  For non-BW, this is the first Filler Mic from TACK routing step.
@@ -276,7 +232,7 @@ export default class FinalP1ERSPackage {
       let fillerMICRecords = [];
 
       fillerMICRecords = tackSignatures[0] && tackSignatures[0].oqesCollection && tackSignatures[0].oqesCollection.filter(oqe => oqe.collectionName === "FILLERS_COLLECTION" && oqe.name === "FILLER_MIC");
-      
+
       //Potentially could be multiple FILLER_MIC values but reqs say get value of first MIC filler record
       fillerMaterial1 = fillerMICRecords && fillerMICRecords[0].value
     }
@@ -286,37 +242,142 @@ export default class FinalP1ERSPackage {
 
   }
 
-  getWelderBadge1() {
-    return this.distinctWelderBadges[0] ? this.distinctWelderBadges[0] : "";
+  // 17.  MV Badge = 6 digit badge from new CONSUMBLE INSERT routing if available.  If not Butt Weld XREF then this will not apply and return blank
+  getMVBadge() {
+    return getBadge(P1_CONSUMABLE_INSERT, this.allCPJSignatures);
   }
 
-  getWelderBadge2() {
-    return this.distinctWelderBadges[1] ? this.distinctWelderBadges[1] : "";
-  }
+  // 18. RT Deg Act = RT SHOOTER -> RT_DEGREE oqe -> Dropdown 60 or 360 allowed
+  getRTDegrees() {
+    const signature = this.allCPJSignatures.filter(
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_RT_SHOOTER)
+    );
 
-  getWelderBadge3() {
-    return this.distinctWelderBadges[2] ? this.distinctWelderBadges[2] : "";
-  }
+    let rtDegrees = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === "RT_DEGREE")
 
-  getWelderBadge4() {
-    return this.distinctWelderBadges[3] ? this.distinctWelderBadges[3] : "";
-  }
+    rtDegrees = rtDegrees ? rtDegrees.value : "";
 
-  getWelderBadge5() {
-    return this.distinctWelderBadges[4] ? this.distinctWelderBadges[4] : "";
-  }
+    console.log("RT Degrees: " + rtDegrees)
 
-  getWelderBadge6() {
-    return this.distinctWelderBadges[5] ? this.distinctWelderBadges[5] : "";
-  }
-
-  getGreaterThanSixWelders() {
-    let greaterThanSix = "";
-    greaterThanSix = this.distinctWelderBadges.length > 6 ? "Y" : "N";
-
-    (this.signOrPartial === "Partial" && this.distinctWelderBadges.length <= 6) ? greaterThanSix = "" : null;
-
-    return greaterThanSix;
+    return rtDegrees;
 
   }
+
+  // 19. RT Disp = RT VIEWER ->  FINAL_DISPOSITION OQE -> Dropdown A, R, V, B allowed
+  getRTDisposition() {
+    const signature = this.allCPJSignatures.filter(
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_RT_VIEWER)
+    );
+
+    let rtFinalDisp = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === "FINAL_DISPOSITION")
+
+    rtFinalDisp = rtFinalDisp ? rtFinalDisp.value : "";
+
+    console.log("RT Final Disposition: " + rtFinalDisp)
+
+    return rtFinalDisp;
+
+  }
+
+  // 20. Viewer = RT VIEWER routing 6 digit badge signoff, last valid sign based on chronological order
+  getRTViewerBadge() {
+    return getBadge(P1_RT_VIEWER, this.allCPJSignatures);
+  }
+
+  // 21 Shooter = RT SHOOTER routing 6 digit badge signoff, last valid sign based on chronological order
+  getRTShooterBadge() {
+    return getBadge(P1_RT_SHOOTER, this.allCPJSignatures);
+  }
+
+
+  // 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5).  5 defects sent over from 5 different Mobile Defect OQEs
+  getDefect1() {
+    return getOQEValue(P1_RT_VIEWER, "DEFECT_CODE_1", this.allCPJSignatures);
+  }
+
+  // 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5).  5 defects sent over from 5 different Mobile Defect OQEs
+  getDefect2() {
+    return getOQEValue(P1_RT_VIEWER, "DEFECT_CODE_2", this.allCPJSignatures);
+  }
+
+  // 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5).  5 defects sent over from 5 different Mobile Defect OQEs
+  getDefect3() {
+    return getOQEValue(P1_RT_VIEWER, "DEFECT_CODE_3", this.allCPJSignatures);
+  }
+
+  // 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5).  5 defects sent over from 5 different Mobile Defect OQEs
+  getDefect4() {
+    return getOQEValue(P1_RT_VIEWER, "DEFECT_CODE_4", this.allCPJSignatures);
+  }
+
+  // 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5).  5 defects sent over from 5 different Mobile Defect OQEs
+  getDefect5() {
+    return getOQEValue(P1_RT_VIEWER, "DEFECT_CODE_5", this.allCPJSignatures);
+  }
+
+
+  // 23  Kick Reason = RECORDS REVIEW -> Only from KICK sign and KICK REASON 1 oqe.  last valid kick sign based on chronological order.  Do not worry about “DOC” special condition for now.  If over 10 chars Kick Reason 1 selected truncate to 10 before sending over.
+  getKickReason() {
+    const signature = this.allCPJSignatures.filter(s => (s.signature.kicked === "K") && (s.signature.routingType === P1_RECORDS_REVIEW));
+
+    let oqeValue = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === "KICKREASON1")
+
+    oqeValue = oqeValue ? oqeValue.value : "";
+
+    console.log(`Kick Reason 1: ${oqeValue}`)
+
+    return oqeValue;
+  }
+
+  // 24. Kick Dept 1  = RECORDS REVIEW -> Only from KICK sign and new KICK DEPT 1 oqe will be added along with kick reasons.  last valid kick sign based on chronological order
+  getKickDept1() {
+    const signature = this.allCPJSignatures.filter(s => (s.signature.kicked === "K") && (s.signature.routingType === P1_RECORDS_REVIEW));
+
+    let oqeValue = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === "KICK_DEPT_1")
+
+    oqeValue = oqeValue ? oqeValue.value : "";
+
+    console.log(`Kick Dept 1: ${oqeValue}`)
+
+    return oqeValue;
+  }
+
+  // 25. Kick Dept 2 = RECORDS REVIEW -> Only from KICK sign and new KICK DEPT 2  oqe will be added along with kick reasons.  last last valid kick sign based on chronological order
+  getKickDept2() {
+    const signature = this.allCPJSignatures.filter(s => (s.signature.kicked === "K") && (s.signature.routingType === P1_RECORDS_REVIEW));
+
+    let oqeValue = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === "KICK_DEPT_2")
+
+    oqeValue = oqeValue ? oqeValue.value : "";
+
+    console.log(`Kick Dept 2: ${oqeValue}`)
+
+    return oqeValue;
+  }
+
+  //Below only applicable to Cut Chit with Partial sign and not Final Signoff or Crit Data Change
+  // 26. Cut Reason = 2 letter/number from Cut for Process Code + Deficiency Code.  Max allowed is 4 chars (e.g.  9 – OTHER, O – OTHER we would send “9O” to Cut Reason)
+  getCutReason() {
+    // const signature = this.allCPJSignatures.filter(s => (s.signature.kicked === "K") && s.signature.routingType === P1_RECORDS_REVIEW);
+
+    // let oqeValue = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === "KICK_DEPT_2")
+
+    // oqeValue = oqeValue ? oqeValue.value : "";
+
+
+    return "NA";  //TODO CGOLDM-2218
+  }
+
+  //Below only applicable to Cut Chit with Partial sign and not Final Signoff or Crit Data Change
+  // 27. Cut Date = Date when Cut Chit is performed by Mobile.Format needed is dd / MM / yy
+  getCutDate() {
+    const currentDate = new Date();
+    const convertedDate = convertToERSMainFrameFormat(currentDate, "CUT_CHIT");
+    console.log(`Cut Date: ${convertedDate}`)
+    return convertedDate;  //TODO CGOLDM-2218
+  }
+
+
+
+
 }

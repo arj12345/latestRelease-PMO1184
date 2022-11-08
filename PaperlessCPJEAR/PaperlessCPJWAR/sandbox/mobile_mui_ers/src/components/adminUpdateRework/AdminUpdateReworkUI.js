@@ -91,6 +91,7 @@ const AdminUpdateReworkUI = ({
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
   const [validated, setValidate] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const [signatures, setSignatures] = React.useState(null);
 
   const processDropDownList =
     "1 - DESIGN, 2 - PLANNING, 3 - MATERIAL, 4 - MACHINING, 5 - WELD, 6 - RECORD ENTRY ERROR, 7 - FABRICATION ERROR, 8 - INSTALLATION ERROR, 9 - OTHER";
@@ -468,6 +469,8 @@ const AdminUpdateReworkUI = ({
                   bayDesignReqs={bayDesignReqs}
                   leadTrade={info.leadTrade}
                   jointType={info.jointType}
+                  signatures={signatures}
+                  isJointButtWeld={allJSONData.isJointButtWeld}
                 />
                 <Button
                   onClick={handleClose}
@@ -510,6 +513,8 @@ const AdminUpdateReworkUI = ({
                     previousSeqSummary={previousSeqSummary}
                     highestWeldID={highestWeldID}
                     setHighestWeldID={setHighestWeldID}
+                    signatures={signatures}
+                    setSignatures={setSignatures}
                   />
                 </Grid>
               </Grid>

@@ -21,7 +21,7 @@ import axios from "axios";
 import React from "react";
 import {
     CREDS_ERS, CREDS_LOCAL, DO_NOT_CLEAR, EBDT_BASE, KICK_TO_GRADE_A, KICK_TO_WELD_ROOT, MOBILE_ERS_BASE,
-    P1_RT_KICK, P1_WELD_ENG_REQ_OQE,
+    P1_RT_KICK_CORRECTED, P1_WELD_ENG_REQ_OQE,
     P2_BUDDYCHECK, P2_FINAL_NDT, P2_FIT, P2_GRADE_A, P2_ROOT_NDT, P2_TACK, P2_WELDINT_OR_FINAL,
     NORMAL_OQE, BUDDY_CHECK_REQUIRED,
 } from "../../../Constants";
@@ -47,6 +47,7 @@ import {
 import { notBuddyCheckSpecialCase } from "../specialConditions/BuddyCheck";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "../specialConditions/KickChecks";
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault} from "../additionalRequirements/oqeAdditionalRequirements";
+import { doesNotHaveWeldEngOverride } from "../../overridesManagement/OverrideChecker";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -171,14 +172,16 @@ export default function SignatureContentP1({
   leadTrade,
   workOrder,
   pendingSign,
-  requiredValidations
+  requiredValidations,
+  specialConditions,
+  overrides,
 }) {
   const classes = useStyles();
 
   const correctiveSign = pendingSign.length > 0 ? true : false;
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
-  const [overrides, setOverrides] = React.useState([]);
+  // const [overrides, setOverrides] = React.useState(overrides);
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
   const signRadioChoices = ["SAT", "Partial", "Kick"];
@@ -311,10 +314,11 @@ export default function SignatureContentP1({
       for (i of cpjRequiredOQEs) {
         if (disabledFields.current.includes(i.oqe)) {
           //console.log("WE HAVE A DISABLED FIELD" + i.oqe)
-          checkForDefault(i, true,  defaultValues, setDefaultValues, parentOQEsWithJSON, setParentOQEsDefaults, parentOQEsValues)
+          
+          checkForDefault(i, true,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
         }
         else {
-          checkForDefault(i, false,  defaultValues, setDefaultValues, parentOQEsWithJSON, setParentOQEsDefaults, parentOQEsValues)
+          checkForDefault(i, false,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
         }
       }
     }
@@ -462,6 +466,7 @@ export default function SignatureContentP1({
   };
 
   const getOQESignForm = (infoCPJDetails) => {
+
     //If Kick is selected by user show only the kick OQEs
     if (signatureType === "Kick") {
       return (
@@ -690,6 +695,9 @@ export default function SignatureContentP1({
 
   const oqeFieldMap = (oqeRecord, index) => {
 
+    // specialConditions.currentStates()  //TODO: CGOLDM-2103 Debug Check on Special Conditions for P1
+    // debugger
+
     const previousOQEValue = pendingSign.length > 0 ? getOQEPendingPreviousValues(oqeRecord.oqe) : null;
 
     //previousOQEValue works for all cases except for Fillers Collection.  
@@ -826,6 +834,7 @@ export default function SignatureContentP1({
           additionalRequirements={oqeRecord.additionalRequirements}
           oqesRequiringComment={oqesRequiringComment}
           setOqesRequiringComment={setOqesRequiringComment}
+          specialConditions={specialConditions}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -852,6 +861,7 @@ export default function SignatureContentP1({
           additionalRequirements={oqeRecord.additionalRequirements}
           oqesRequiringComment={oqesRequiringComment}
           setOqesRequiringComment={setOqesRequiringComment}
+          specialConditions={specialConditions}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -1340,13 +1350,15 @@ export default function SignatureContentP1({
     and if so whether a Welding Engineering override exists.
     */
 
-    if(currentRouting === P1_RT_KICK){
-      if(cpjRequiredOQEs.find(oqe => oqe.name === P1_WELD_ENG_REQ_OQE).value === "YES"){
+    if(currentRouting === P1_RT_KICK_CORRECTED){
+      if(oqeCollections.find(oqe => oqe.name === P1_WELD_ENG_REQ_OQE).value === "YES"){
         //Engineering override required
-        if(overrides.find(override => override.id.validationType) === undefined){
+        debugger
+        // if(overrides.find(override => override.id.validationType) === undefined){
+        if(doesNotHaveWeldEngOverride(userInfo.badge, currentRouting, overrides)){
           //No Welding Engineering authorization exists
-          errorMessages.current.push("No Welding Engineering authorization found");
-          setSuperuserStop(true);  
+          errorMessages.current.push("A Welding Engineering authorization override is required");
+          setSuperuserStop(true);
         }
       }
     }

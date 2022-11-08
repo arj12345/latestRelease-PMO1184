@@ -347,6 +347,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   setOpenValidationReport={setOpenValidationReport}
                   overrides={propsData.overrides}
                   requiredValidations={propsData.requiredValidations}
+                  specialConditions={propsData.specialConditions}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}
@@ -410,6 +411,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
             bayDesignReqs={propsData.bayDesignReqs}
             overrides={propsData.overrides}
             updateOverrides={updateOverrides}
+            specialConditions={propsData.specialConditions}
           />
         }
         

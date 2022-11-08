@@ -76,7 +76,8 @@ const AdminSpeedDial = ({
   stopLightStatus,
   bayDesignReqs,
   overrides,
-  updateOverrides
+  updateOverrides,
+  specialConditions,
 }) => {
 
 
@@ -89,7 +90,9 @@ const AdminSpeedDial = ({
     userInfo,
     handleSubmit,
     info,
-    ebGatherAllData
+    ebGatherAllData,
+    specialConditions,
+    info,
   );
 
   const polyOrLeadXREF = new PolyLeadXREF(
@@ -102,7 +105,8 @@ const AdminSpeedDial = ({
     handleSubmit,
     info,
     bayDesignReqs,
-    ebGatherAllData
+    ebGatherAllData,
+    specialConditions,
   );
 
   const classes = useStyles();
@@ -289,6 +293,7 @@ const AdminSpeedDial = ({
                 ebGatherAllData ? ebGatherAllData.overallData : null
               }
               bayDesignReqs={bayDesignReqs}
+              specialConditions={specialConditions}
             />
           ),
           name: "Cut Chit",

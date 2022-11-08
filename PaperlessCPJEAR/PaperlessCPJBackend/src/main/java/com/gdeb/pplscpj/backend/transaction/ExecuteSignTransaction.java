@@ -187,7 +187,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 					routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting,
-					routingSignatureJpa.getDateTime(), signType);
+					routingSignatureJpa.getDateTime(), routingSignatureJpa.getRoutingType(), signType);
 
 			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
 					routingType, nextRouting, routingSignatureJpa.getSignType());
@@ -412,7 +412,7 @@ public class ExecuteSignTransaction extends Transaction {
 	}
 
 	private void insertOrUpdateOverallSeqDataTable(String xref, String sequence, String username, String processType,
-			String jointNumber, String hull, String nextRouting, Timestamp dateTime, String signType) {
+			String jointNumber, String hull, String nextRouting, Timestamp dateTime, String routingType, String signType) {
 		Query queryForXref = em
 				.createQuery("select a from OverallXrefSeqData a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2");
 
@@ -427,10 +427,21 @@ public class ExecuteSignTransaction extends Transaction {
 
 		OverallXrefSeqDataPK overallSeqDataPK = new OverallXrefSeqDataPK();
 
+		// If we get COMPLETE back from the state transition table, that means we have
+		// signed off on FINAL NDT, in that case
+		// we want to set the routing to stay at FINAL NDT, but have the status set to
+		// signed
+		if (determineIfXrefComplete(nextRouting)) {
+			overallSeqDataJpa.setStatus("S");
+			overallSeqDataJpa.setCurrentRouting(routingType);
+		}
+		else {
+			overallSeqDataJpa.setStatus("O");
+			overallSeqDataJpa.setCurrentRouting(nextRouting);
+		}
 		overallSeqDataPK.setXrefId(xref);
 		overallSeqDataPK.setXrefSeq(sequence);
 		overallSeqDataJpa.setId(overallSeqDataPK);
-		overallSeqDataJpa.setCurrentRouting(nextRouting);
 		overallSeqDataJpa.setDeficiencyCode(null);
 		overallSeqDataJpa.setDeficiencyDescription(null);
 		overallSeqDataJpa.setEventType(signType);
@@ -442,7 +453,7 @@ public class ExecuteSignTransaction extends Transaction {
 		overallSeqDataJpa.setProcessCode(null);
 		overallSeqDataJpa.setProcessDescription(null);
 		overallSeqDataJpa.setProcessType(processType);
-		overallSeqDataJpa.setStatus("O");
+		
 
 		// if the xref already exists in the table, we need to update the record
 		if (overallDataList.size() > 0) {
@@ -485,7 +496,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 					routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting,
-					routingSignatureJpa.getDateTime(), "S"); // pretty sure S is the only possibility here, need to
+					routingSignatureJpa.getDateTime(), routingSignatureJpa.getRoutingType(), "S"); // pretty sure S is the only possibility here, need to
 																// double check
 
 			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
@@ -524,7 +535,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 			insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
 					routingSignatureJpa.getUsername(), processType, jointNumber, hull, nextRouting,
-					routingSignatureJpa.getDateTime(), "S"); // pretty sure S is the only possibility here, need to
+					routingSignatureJpa.getDateTime(), routingSignatureJpa.getRoutingType(), "S"); // pretty sure S is the only possibility here, need to
 																// double check
 
 			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
@@ -577,7 +588,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(),
 								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
-								jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(),
+								jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(), routingSignatureJpa.getRoutingType(),
 								record.getSignType());
 
 						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
@@ -655,7 +666,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(),
 								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
-								jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(),
+								jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(), routingSignatureJpa.getRoutingType(),
 								record.getSignType());
 
 						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),
@@ -787,7 +798,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 						insertOrUpdateOverallSeqDataTable(routingSignatureJpa.getXrefId(),
 								routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(), processType,
-								jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(),
+								jointNumber, hull, nextRouting, routingSignatureJpa.getDateTime(), routingSignatureJpa.getRoutingType(),
 								record.getSignType());
 
 						updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(),

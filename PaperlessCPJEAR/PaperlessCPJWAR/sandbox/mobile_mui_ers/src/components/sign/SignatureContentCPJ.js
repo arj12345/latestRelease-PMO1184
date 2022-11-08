@@ -45,7 +45,7 @@ import {
 import { notBuddyCheckSpecialCase } from "./specialConditions/BuddyCheck";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "./specialConditions/KickChecks";
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault } from "./additionalRequirements/oqeAdditionalRequirements";
-
+import { hideFinalLayer, doesWelderCountMatch } from "../helpers/WeldLayerLogic";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -204,7 +204,7 @@ export default function SignatureContentCPJ({
     isJointButtWeld
       ? []
       : ["INSERT_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
-  ); //If this is a butt weld then we need to hide or filter out these routings for P2
+  ); //If this is not a butt weld then we need to hide or filter out these oqes for P2, if it is WB we need to show them
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
@@ -214,6 +214,7 @@ export default function SignatureContentCPJ({
   const [parentOQEsValues, setParentOQEsValues] = React.useState(new Map());
   const [defaultValues, setDefaultValues] = React.useState(new Map());
   const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
+  const [currentWeldCountValue, setCurrentWeldCountValue] = React.useState("")
   const disabledFields = React.useRef([]);
 
 
@@ -513,7 +514,7 @@ export default function SignatureContentCPJ({
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                notBuddyCheckSpecialCase(oqe, leadTrade) && !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+                !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, "") && notBuddyCheckSpecialCase(oqe, leadTrade) && !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
                     isJointButtWeld) ? (
                     <Grid key={index} item xs={12}>
@@ -782,6 +783,7 @@ export default function SignatureContentCPJ({
           parentOQEsDefaults={parentOQEsDefaults}
           setParentOQEsDefaults={setParentOQEsDefaults}
           originalID={oqeRecord.oqe}
+          setCurrentWeldCountValue={setCurrentWeldCountValue}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN") {
@@ -960,11 +962,11 @@ export default function SignatureContentCPJ({
   const executeSign = () => {
     setDisableButton(true)
     if (signatureType === "SAT" || signatureType === "Partial") {
-      if (currentRouting === P2_WELDINT_OR_FINAL) {
-        executeWeldSign();
-      } else {
+      // if (currentRouting === P2_WELDINT_OR_FINAL) {
+      //   executeWeldSign();
+      // } else {
         executeRegularSign();
-      }
+      //}
     } else if (signatureType === "Kick") {    //Special P2 Kick scenarios need to be handled differently.  
       if (currentRouting === P2_WELDINT_OR_FINAL) {
         executeKickSign(DO_NOT_CLEAR);
@@ -976,7 +978,7 @@ export default function SignatureContentCPJ({
     }
   };
 
-  const executeRegularSign = finalLayer => {
+  const executeRegularSign = () => {
     const oqeCollections = [];
     const cpjSignFillerData = [];
 
@@ -990,7 +992,7 @@ export default function SignatureContentCPJ({
       const name = oqe.oqe;
 
       if (
-        notBuddyCheckSpecialCase(oqe, leadTrade) && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+        !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, "") && notBuddyCheckSpecialCase(oqe, leadTrade) && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
         ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
       ) {
         let value = "";
@@ -1194,27 +1196,25 @@ export default function SignatureContentCPJ({
 
       oqeCollections.push(weldLayerOqeRecord);
 
-      if (!finalLayer) {
+
+      let finalLayerValue = ""
+      let oqe
+      for (oqe of oqeCollections) {
+        if (oqe.name === "FINAL_LAYER") {
+          finalLayerValue = oqe.value;
+        }
+      }
+
+      if (finalLayerValue) {
+        if(finalLayerValue === "YES"){
+          specialCondition = "FINAL_LAYER_YES";
+        }
+        else if (finalLayerValue === "NO"){
+          specialCondition = "FINAL_LAYER_NO";
+        }
+      } 
+      else {
         specialCondition = "FINAL_LAYER_NO";
-      } else {
-
-        const finalLayerOqeRecord = {
-          id: {
-            signatureId: 0,
-            counter1: oqeCollections.length + 1,
-            xrefSeq: xrefSequence,
-            xrefId: xref,
-          },
-          collectionName: currentRouting,
-          displayName: `Weld Layer ${currentLayer}`,
-          name: "FINAL_LAYER",
-          value: "YES",
-          oqeType: NORMAL_OQE
-        };
-
-        oqeCollections.push(finalLayerOqeRecord);
-
-        specialCondition = finalLayer;
       }
     }
     if (currentRouting === P2_FINAL_NDT) {
@@ -1405,6 +1405,8 @@ export default function SignatureContentCPJ({
         let materialType;
 
         if (currentRouting === P2_WELDINT_OR_FINAL) {
+          let welderCount
+
           for (oqe of oqeCollections) {
             if (oqe.name === "FILLER_MIC") {
               if (oqe.value.trim().length > 0) {
@@ -1418,6 +1420,29 @@ export default function SignatureContentCPJ({
                 console.log("got material type " + materialType)
               }
             }
+            else if(oqe.name === "WELDER_COUNT"){
+              if (oqe.value.trim().length > 0) {
+                welderCount = oqe.value;
+                console.log("got welder count " + welderCount)
+              }
+            }
+          }
+
+          //validate welder count (used to be done on the backend but we have brought this logic to the front end)
+          const number = Number(welderCount)
+          if (number === 0) {
+            errorMessages.current.push("Welder Count can not be 0.")
+            setSuperuserStop(true)
+          }
+          //welderCount can only be an interger
+          else if (!Number.isInteger(number)) {
+            errorMessages.current.push("Welder Count must be an integer.")
+            setSuperuserStop(true)
+          }
+          else if(!doesWelderCountMatch(cpjSignatures, currentLayer, welderCount)){
+            //if count does not match up, add error
+            errorMessages.current.push("The welder count entered does not match up to the other signatures for this layer.")
+            setSuperuserStop(true)
           }
         }
         else if (currentRouting === "FIT") {

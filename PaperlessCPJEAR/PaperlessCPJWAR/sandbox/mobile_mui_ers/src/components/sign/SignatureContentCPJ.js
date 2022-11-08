@@ -216,6 +216,7 @@ export default function SignatureContentCPJ({
   const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
   const disabledFields = React.useRef([]);
 
+
   //AUE
   const getAllPendingPrevs = () => {
 
@@ -308,10 +309,10 @@ export default function SignatureContentCPJ({
       for (i of cpjRequiredOQEs) {
         if (disabledFields.current.includes(i.oqe)) {
           //console.log("WE HAVE A DISABLED FIELD" + i.oqe)
-          checkForDefault(i, true,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
+          checkForDefault(i, true,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
         }
         else {
-          checkForDefault(i, false,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
+          checkForDefault(i, false,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
         }
       }
     }

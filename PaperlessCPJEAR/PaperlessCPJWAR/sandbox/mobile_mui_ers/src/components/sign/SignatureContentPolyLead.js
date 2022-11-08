@@ -266,10 +266,10 @@ export default function SignatureContentPolyLead({
       for (i of cpjRequiredOQEs) {
         if (disabledFields.current.includes(i.oqe)) {
           //console.log("WE HAVE A DISABLED FIELD" + i.oqe)
-          checkForDefault(i, true,  defaultValues, setDefaultValues, parentOQEsWithJSON, setParentOQEsDefaults, parentOQEsValues)
+          checkForDefault(i, true,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
         }
         else {
-          checkForDefault(i, false,  defaultValues, setDefaultValues, parentOQEsWithJSON, setParentOQEsDefaults, parentOQEsValues)
+          checkForDefault(i, false,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
         }
       }
     }

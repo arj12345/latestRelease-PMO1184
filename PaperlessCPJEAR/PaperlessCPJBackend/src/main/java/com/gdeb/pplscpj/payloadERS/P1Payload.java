@@ -14,6 +14,8 @@ public class P1Payload extends ERSPayload {
 	
 	//For P2 this was FINAL NDT, different for P1 and no longer the final routing because of RT routings.  OQE data for this routing still needs to be sent.
 	final String FINAL_TYPE_ROUTING = "FINAL LAYER VT";  
+	final String RT_SHOOTER = "RT SHOOTER";  
+	final String RT_VIEWER = "RT VIEWER";  
 
 	public P1Payload(EntityManager em, List<RoutingSignature> signatureRecords, String jointType, String currentNextJobRouting, String signType) {
 		super(em, signatureRecords, jointType, currentNextJobRouting, signType);
@@ -51,6 +53,21 @@ public class P1Payload extends ERSPayload {
 	// Other from selection for P2 scenarios.
 	// GT 6 – if the distinct welders is more than 6, then the value must be Y
 	// otherwise N.
+	
+	//New Rules that were previously blank for P2
+	// 17.  MV Badge = 6 digit badge from new CONSUMBLE INSERT routing if available.  If not Butt Weld XREF then this will not apply and return blank
+	// 18. RT Deg Act = RT SHOOTER -> RT_DEGREE oqe -> Dropdown 60 or 360 allowed
+	// 19. RT Disp = RT VIEWER ->  FINAL_DISPOSITION OQE -> Dropdown A, R, V, B allowed
+	// 20. Viewer = RT VIEWER routing 6 digit badge signoff, last valid sign based on chronological order
+	// 21 Shooter = RT SHOOTER routing 6 digit badge signoff, last valid sign based on chronological order
+	// 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5).  5 defects sent over from 5 different Mobile Defect OQEs
+	// 23  Kick Reason = RECORDS REVIEW -> Only from KICK sign and KICK REASON 1 oqe.  last valid kick sign based on chronological order.  Do not worry about “DOC” special condition for now.  If over 10 chars Kick Reason 1 selected truncate to 10 before sending over.
+	// 24. Kick Dept 1  = RECORDS REVIEW -> Only from KICK sign and new KICK DEPT 1 oqe will be added along with kick reasons.  last valid kick sign based on chronological order
+	// 25. Kick Dept 2 = RECORDS REVIEW -> Only from KICK sign and new KICK DEPT 2  oqe will be added along with kick reasons.  last last valid kick sign based on chronological order
+
+	// //Below only applicable to Cut Chit with Partial sign and not Final Signoff or Crit Data Change
+	// 26. Cut Reason = 2 letter/number from Cut for Process Code + Deficiency Code.  Max allowed is 4 chars (e.g.  9 – OTHER, O – OTHER we would send “9O” to Cut Reason)
+	// 27. Cut Date = Date when Cut Chit is performed by Mobile.  Format needed is dd/MM/yy
 	public CriticalChangeOqeFieldListJson getOQEs() {
 
 		CriticalChangeOqeFieldListJson oqeList = new CriticalChangeOqeFieldListJson();
@@ -63,7 +80,7 @@ public class P1Payload extends ERSPayload {
 			addOQE(oqes, new CriticalChangeOqeFieldItemJson("MQS ID 1", "MQS ID 1", "T", "", "22", "3"));
 			addOQE(oqes, new CriticalChangeOqeFieldItemJson("MQS ID 2", "MQS ID 2", "T", "", "22", "4"));
 			addOQE(oqes, getFitterBadge(signatureRecords));
-			addOQE(oqes, new CriticalChangeOqeFieldItemJson("MV Badge", "MV Badge", "T", "", "9", "6"));
+			addOQE(oqes, getMVBadge(signatureRecords));
 			addOQE(oqes, new CriticalChangeOqeFieldItemJson("PT RPR", "PT RPR", "T", "", "1", "7"));
 			addOQE(oqes, getCompletionLocation(signatureRecords));
 			addOQE(oqes, getFillerMaterial1(signatureRecords));
@@ -82,17 +99,17 @@ public class P1Payload extends ERSPayload {
 			addOQE(oqes, getFinalIdOk(signatureRecords));
 			addOQE(oqes, new CriticalChangeOqeFieldItemJson("GTA", "GTA", "T", "", "1", "23"));
 			addOQE(oqes, getFinalNDTDispositionDate(signatureRecords));
-			addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Deg Act", "RT Deg Act", "T", "", "3", "25"));
+			addOQE(oqes, getRTDegrees(signatureRecords));
 			addOQE(oqes, getSoldDate(signatureRecords));
-			addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Disp", "RT Disp", "T", "", "1", "27"));
+			addOQE(oqes, getRTDisposition(signatureRecords));
 			addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Disp Date", "RT Disp Date", "T", "", "10", "28"));
-			addOQE(oqes, new CriticalChangeOqeFieldItemJson("Viewer", "Viewer", "T", "", "9", "29"));
-			addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 1", "RT Defect 1", "T", "", "4", "30"));
-			addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 2", "RT Defect 2", "T", "", "4", "31"));
-			addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 3", "RT Defect 3", "T", "", "4", "32"));
-			addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 4", "RT Defect 4", "T", "", "4", "33"));
-			addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 5", "RT Defect 5", "T", "", "4", "34"));
-			addOQE(oqes, new CriticalChangeOqeFieldItemJson("Shooter", "Shooter", "T", "", "9", "35"));
+			addOQE(oqes, getRTViewerBadge(signatureRecords));
+			addOQE(oqes, getDefect1(signatureRecords));
+			addOQE(oqes, getDefect2(signatureRecords));
+			addOQE(oqes, getDefect3(signatureRecords));
+			addOQE(oqes, getDefect4(signatureRecords));
+			addOQE(oqes, getDefect5(signatureRecords));
+			addOQE(oqes, getRTShooterBadge(signatureRecords));
 			addOQE(oqes, new CriticalChangeOqeFieldItemJson("Shot 1", "Shot 1", "T", "", "2", "36"));
 			addOQE(oqes, new CriticalChangeOqeFieldItemJson("Shot 2", "Shot 2", "T", "", "2", "37"));
 			addOQE(oqes, new CriticalChangeOqeFieldItemJson("Shot 3", "Shot 3", "T", "", "2", "38"));
@@ -122,7 +139,28 @@ public class P1Payload extends ERSPayload {
 
 		return oqeList;
 	}
-	
+
+	// 17. MV Badge = 6 digit badge from new CONSUMBLE INSERT routing if available.
+	// If not Butt Weld XREF then this will not apply and return blank
+	protected CriticalChangeOqeFieldItemJson getMVBadge(List<RoutingSignature> signatureRecords) {
+
+		CriticalChangeOqeFieldItemJson ersOQE = null;
+
+		for (RoutingSignature signature : signatureRecords) {
+
+			String signType = signature.getSignType();
+			String kickFlag = signature.getKicked();
+
+			if (signature.getRoutingType().equals("CONSUMABLE INSERT") && (signType.equals("S") || signType.equals("P"))
+					&& kickFlag == null) {
+
+				ersOQE = new CriticalChangeOqeFieldItemJson("MV Badge", "MV Badge", "T", signature.getBadge(), "9",
+						"6");
+			}
+		}
+
+		return ersOQE;
+	}
 
 	protected CriticalChangeOqeFieldItemJson getRootNDT(List<RoutingSignature> signatureRecords) {
 
@@ -139,7 +177,15 @@ public class P1Payload extends ERSPayload {
 			if (signature.getRoutingType().equals("ROOT NDT") && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 
-				ersOQE = new CriticalChangeOqeFieldItemJson("Root NDT", "Root NDT", "T", "5X", "2", "17");
+				List<SignatureOQES> oqes = signature.getOQEs(em);
+
+				for (SignatureOQES oqe : oqes) {
+					if (oqe.getName().equals("NDT_TYPE")) {
+
+						String value = oqe.getValue();
+						ersOQE = new CriticalChangeOqeFieldItemJson("Root NDT", "Root NDT", "T", value, "2", "17");
+					}
+				}
 			}
 		}
 
@@ -161,7 +207,8 @@ public class P1Payload extends ERSPayload {
 			if (signature.getRoutingType().equals(FINAL_TYPE_ROUTING) && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 
-				ersOQE = new CriticalChangeOqeFieldItemJson(FINAL_TYPE_ROUTING, FINAL_TYPE_ROUTING, "T", "VT", "2", "18");
+				ersOQE = new CriticalChangeOqeFieldItemJson(FINAL_TYPE_ROUTING, FINAL_TYPE_ROUTING, "T", "VT", "2",
+						"18");
 			}
 		}
 
@@ -277,7 +324,7 @@ public class P1Payload extends ERSPayload {
 
 		return ersOQE;
 	}
-	
+
 	protected CriticalChangeOqeFieldItemJson getFinalNDTDispositionDate(List<RoutingSignature> signatureRecords) {
 
 		CriticalChangeOqeFieldItemJson ersOQE = null;
@@ -302,6 +349,291 @@ public class P1Payload extends ERSPayload {
 
 					}
 				}
+			}
+		}
+
+		return ersOQE;
+	}
+
+	// 18. RT Deg Act = RT SHOOTER -> RT_DEGREE oqe -> Dropdown 60 or 360 allowed
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Deg Act", "RT Deg Act", "T", "", "3", "25"));
+	protected CriticalChangeOqeFieldItemJson getRTDegrees(List<RoutingSignature> signatureRecords) {
+
+		CriticalChangeOqeFieldItemJson ersOQE = null;
+
+		for (RoutingSignature signature : signatureRecords) {
+
+			String routingType = signature.getRoutingType();
+			String signType = signature.getSignType();
+			String kickFlag = signature.getKicked();
+
+			if (signature.getRoutingType().equals("RT SHOOTER") && (signType.equals("S") || signType.equals("P"))
+					&& kickFlag == null) {
+				List<SignatureOQES> oqes = signature.getOQEs(em);
+
+				for (SignatureOQES oqe : oqes) {
+					if (oqe.getName().equals("RT_DEGREE")) {
+
+						String value = oqe.getValue();
+						ersOQE = new CriticalChangeOqeFieldItemJson("RT Deg Act", "RT Deg Act", "T", value, "3", "25");
+
+					}
+				}
+			}
+		}
+
+		return ersOQE;
+	}
+
+	// 20. Viewer = RT VIEWER routing 6 digit badge signoff, last valid sign based
+	// on chronological order
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("Viewer", "Viewer", "T", "", "9", "29"));
+	private CriticalChangeOqeFieldItemJson getRTViewerBadge(List<RoutingSignature> signatureRecords) {
+
+		CriticalChangeOqeFieldItemJson ersOQE = null;
+
+		for (RoutingSignature signature : signatureRecords) {
+
+			String signType = signature.getSignType();
+			String kickFlag = signature.getKicked();
+
+			if (signature.getRoutingType().equals(RT_VIEWER) && (signType.equals("S") || signType.equals("P"))
+					&& kickFlag == null) {
+
+				ersOQE = new CriticalChangeOqeFieldItemJson("Viewer", "Viewer", "T", signature.getBadge(), "9", "29");
+			}
+		}
+
+		return ersOQE;
+	}
+
+	// 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5). 5 defects sent
+	// over from 5 different Mobile Defect OQEs
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 1", "RT Defect 1", "T", "", "4", "30"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 2", "RT Defect 2", "T", "", "4", "31"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 3", "RT Defect 3", "T", "", "4", "32"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 4", "RT Defect 4", "T", "", "4", "33"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 5", "RT Defect 5", "T", "", "4", "34"));
+	protected CriticalChangeOqeFieldItemJson getDefect1(List<RoutingSignature> signatureRecords) {
+
+		CriticalChangeOqeFieldItemJson ersOQE = null;
+
+		for (RoutingSignature signature : signatureRecords) {
+
+			String routingType = signature.getRoutingType();
+			String signType = signature.getSignType();
+			String kickFlag = signature.getKicked();
+
+			if (signature.getRoutingType().equals(RT_VIEWER) && (signType.equals("S") || signType.equals("P"))
+					&& kickFlag == null) {
+				List<SignatureOQES> oqes = signature.getOQEs(em);
+
+				for (SignatureOQES oqe : oqes) {
+					if (oqe.getName().equals("DEFECT_CODE_1")) {
+
+						String value = oqe.getValue();
+						ersOQE = new CriticalChangeOqeFieldItemJson("RT Defect 1", "RT Defect 1", "T", value, "4",
+								"30");
+
+					}
+				}
+			}
+		}
+
+		return ersOQE;
+	}
+
+	// 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5). 5 defects sent
+	// over from 5 different Mobile Defect OQEs
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 1", "RT Defect 1", "T", "", "4", "30"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 2", "RT Defect 2", "T", "", "4", "31"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 3", "RT Defect 3", "T", "", "4", "32"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 4", "RT Defect 4", "T", "", "4", "33"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 5", "RT Defect 5", "T", "", "4", "34"));
+	protected CriticalChangeOqeFieldItemJson getDefect2(List<RoutingSignature> signatureRecords) {
+
+		CriticalChangeOqeFieldItemJson ersOQE = null;
+
+		for (RoutingSignature signature : signatureRecords) {
+
+			String routingType = signature.getRoutingType();
+			String signType = signature.getSignType();
+			String kickFlag = signature.getKicked();
+
+			if (signature.getRoutingType().equals(RT_VIEWER) && (signType.equals("S") || signType.equals("P"))
+					&& kickFlag == null) {
+				List<SignatureOQES> oqes = signature.getOQEs(em);
+
+				for (SignatureOQES oqe : oqes) {
+					if (oqe.getName().equals("DEFECT_CODE_2")) {
+
+						String value = oqe.getValue();
+						ersOQE = new CriticalChangeOqeFieldItemJson("RT Defect 2", "RT Defect 2", "T", value, "4",
+								"31");
+
+					}
+				}
+			}
+		}
+
+		return ersOQE;
+	}
+
+	// 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5). 5 defects sent
+	// over from 5 different Mobile Defect OQEs
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 1", "RT Defect 1", "T", "", "4", "30"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 2", "RT Defect 2", "T", "", "4", "31"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 3", "RT Defect 3", "T", "", "4", "32"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 4", "RT Defect 4", "T", "", "4", "33"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 5", "RT Defect 5", "T", "", "4", "34"));
+	protected CriticalChangeOqeFieldItemJson getDefect3(List<RoutingSignature> signatureRecords) {
+
+		CriticalChangeOqeFieldItemJson ersOQE = null;
+
+		for (RoutingSignature signature : signatureRecords) {
+
+			String routingType = signature.getRoutingType();
+			String signType = signature.getSignType();
+			String kickFlag = signature.getKicked();
+
+			if (signature.getRoutingType().equals(RT_VIEWER) && (signType.equals("S") || signType.equals("P"))
+					&& kickFlag == null) {
+				List<SignatureOQES> oqes = signature.getOQEs(em);
+
+				for (SignatureOQES oqe : oqes) {
+					if (oqe.getName().equals("DEFECT_CODE_3")) {
+
+						String value = oqe.getValue();
+						ersOQE = new CriticalChangeOqeFieldItemJson("RT Defect 3", "RT Defect 3", "T", value, "4",
+								"32");
+
+					}
+				}
+			}
+		}
+
+		return ersOQE;
+	}
+
+	// 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5). 5 defects sent
+	// over from 5 different Mobile Defect OQEs
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 1", "RT Defect 1", "T", "", "4", "30"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 2", "RT Defect 2", "T", "", "4", "31"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 3", "RT Defect 3", "T", "", "4", "32"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 4", "RT Defect 4", "T", "", "4", "33"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 5", "RT Defect 5", "T", "", "4", "34"));
+	protected CriticalChangeOqeFieldItemJson getDefect4(List<RoutingSignature> signatureRecords) {
+
+		CriticalChangeOqeFieldItemJson ersOQE = null;
+
+		for (RoutingSignature signature : signatureRecords) {
+
+			String routingType = signature.getRoutingType();
+			String signType = signature.getSignType();
+			String kickFlag = signature.getKicked();
+
+			if (signature.getRoutingType().equals(RT_VIEWER) && (signType.equals("S") || signType.equals("P"))
+					&& kickFlag == null) {
+				List<SignatureOQES> oqes = signature.getOQEs(em);
+
+				for (SignatureOQES oqe : oqes) {
+					if (oqe.getName().equals("DEFECT_CODE_4")) {
+
+						String value = oqe.getValue();
+						ersOQE = new CriticalChangeOqeFieldItemJson("RT Defect 4", "RT Defect 4", "T", value, "4",
+								"33");
+
+					}
+				}
+			}
+		}
+
+		return ersOQE;
+	}
+
+	// 22 RT Defect (1 – 5) = RT VIEWER -> DEFECT_CODE_ ( 1 – 5). 5 defects sent
+	// over from 5 different Mobile Defect OQEs
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 1", "RT Defect 1", "T", "", "4", "30"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 2", "RT Defect 2", "T", "", "4", "31"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 3", "RT Defect 3", "T", "", "4", "32"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 4", "RT Defect 4", "T", "", "4", "33"));
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Defect 5", "RT Defect 5", "T", "", "4", "34"));
+	protected CriticalChangeOqeFieldItemJson getDefect5(List<RoutingSignature> signatureRecords) {
+
+		CriticalChangeOqeFieldItemJson ersOQE = null;
+
+		for (RoutingSignature signature : signatureRecords) {
+
+			String routingType = signature.getRoutingType();
+			String signType = signature.getSignType();
+			String kickFlag = signature.getKicked();
+
+			if (signature.getRoutingType().equals(RT_VIEWER) && (signType.equals("S") || signType.equals("P"))
+					&& kickFlag == null) {
+				List<SignatureOQES> oqes = signature.getOQEs(em);
+
+				for (SignatureOQES oqe : oqes) {
+					if (oqe.getName().equals("DEFECT_CODE_5")) {
+
+						String value = oqe.getValue();
+						ersOQE = new CriticalChangeOqeFieldItemJson("RT Defect 5", "RT Defect 5", "T", value, "4",
+								"34");
+
+					}
+				}
+			}
+		}
+
+		return ersOQE;
+	}
+
+	// 19. RT Disp = RT VIEWER -> FINAL_DISPOSITION OQE -> Dropdown A, R, V, B
+	// allowed
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("RT Disp", "RT Disp", "T", "", "1", "27"));
+	protected CriticalChangeOqeFieldItemJson getRTDisposition(List<RoutingSignature> signatureRecords) {
+
+		CriticalChangeOqeFieldItemJson ersOQE = null;
+
+		for (RoutingSignature signature : signatureRecords) {
+
+			String routingType = signature.getRoutingType();
+			String signType = signature.getSignType();
+			String kickFlag = signature.getKicked();
+
+			if (signature.getRoutingType().equals(RT_VIEWER) && (signType.equals("S") || signType.equals("P"))
+					&& kickFlag == null) {
+				List<SignatureOQES> oqes = signature.getOQEs(em);
+
+				for (SignatureOQES oqe : oqes) {
+					if (oqe.getName().equals("FINAL_DISPOSITION")) {
+
+						String value = oqe.getValue();
+						ersOQE = new CriticalChangeOqeFieldItemJson("RT Disp", "RT Disp", "T", value, "1", "27");
+
+					}
+				}
+			}
+		}
+
+		return ersOQE;
+	}
+
+	// 21 Shooter = RT SHOOTER routing 6 digit badge signoff, last valid sign based
+	// on chronological order
+//	addOQE(oqes, new CriticalChangeOqeFieldItemJson("Shooter", "Shooter", "T", "", "9", "35"));
+	private CriticalChangeOqeFieldItemJson getRTShooterBadge(List<RoutingSignature> signatureRecords) {
+
+		CriticalChangeOqeFieldItemJson ersOQE = null;
+
+		for (RoutingSignature signature : signatureRecords) {
+
+			String signType = signature.getSignType();
+			String kickFlag = signature.getKicked();
+
+			if (signature.getRoutingType().equals(RT_SHOOTER) && (signType.equals("S") || signType.equals("P"))
+					&& kickFlag == null) {
+
+				ersOQE = new CriticalChangeOqeFieldItemJson("Shooter", "Shooter", "T", signature.getBadge(), "9", "35");
 			}
 		}
 

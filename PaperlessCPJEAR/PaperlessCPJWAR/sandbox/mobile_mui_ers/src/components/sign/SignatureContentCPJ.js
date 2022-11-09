@@ -294,16 +294,6 @@ export default function SignatureContentCPJ({
     booleanSingleEntry[componentID] = null;
   };
 
-  const setAnswerYes = () => {
-    setOpenFinalLayer(false);
-    executeRegularSign("FINAL_LAYER_YES");
-  };
-
-  const setAnswerNo = () => {
-    setOpenFinalLayer(false);
-    executeRegularSign();
-  };
-
   React.useEffect(() => {
     let i
     if (cpjRequiredOQEs) {
@@ -2193,24 +2183,6 @@ export default function SignatureContentCPJ({
         }
 
       </Container>
-      {openFinalLayer === true ? (
-        <Dialog
-          open={openFinalLayer}
-          //onClose={handleClose}
-          disableBackdropClick={true}
-          aria-labelledby="form-dialog-title"
-        >
-          <DialogTitle id="form-dialog-title">
-            Is this the final weld layer?
-          </DialogTitle>
-          <DialogContent className={classes.root}>
-            <CustomButton text="YES" onClick={() => setAnswerYes()} />
-
-            <CustomButton text="NO" onClick={() => setAnswerNo()} />
-          </DialogContent>
-          <DialogActions></DialogActions>
-        </Dialog>
-      ) : null}
 
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} />) : null}
 

@@ -288,16 +288,6 @@ export default function SignatureContentP1({
     booleanSingleEntry[componentID] = null;
   };
 
-  const setAnswerYes = () => {
-    setOpenFinalLayer(false);
-    executeRegularSign("FINAL_LAYER_YES");
-  };
-
-  const setAnswerNo = () => {
-    setOpenFinalLayer(false);
-    executeRegularSign();
-  };
-
   // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     getRequiredOQEs();
@@ -2228,24 +2218,6 @@ export default function SignatureContentP1({
 
         {getOQESignForm(infoCPJDetails)}
       </Container>
-      {openFinalLayer === true ? (
-        <Dialog
-          open={openFinalLayer}
-          //onClose={handleClose}
-          disableBackdropClick={true}
-          aria-labelledby="form-dialog-title"
-        >
-          <DialogTitle id="form-dialog-title">
-            Is this the final weld layer?
-          </DialogTitle>
-          <DialogContent className={classes.root}>
-            <CustomButton text="YES" onClick={() => setAnswerYes()} />
-
-            <CustomButton text="NO" onClick={() => setAnswerNo()} />
-          </DialogContent>
-          <DialogActions></DialogActions>
-        </Dialog>
-      ) : null}
 
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} />) : null}
 

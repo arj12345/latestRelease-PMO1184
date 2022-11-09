@@ -10,9 +10,8 @@ allprojects {
 
 	group 'gdeb.seg'
 
-	version '0.0.0'
-
 }
+
 
 // In order to properly assess the 'project(":AwesomeWAR").war' property we need to let gradle know that
 // we are dependent on our children being evaluated first

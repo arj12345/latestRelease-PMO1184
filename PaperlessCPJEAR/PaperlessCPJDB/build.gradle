@@ -2,6 +2,7 @@ plugins {
     id 'seg.java-project-plugin' version '1.0.0'
 }
 
+
 dependencies {
 	compile group: 'org.eclipse.persistence', name: 'eclipselink', version: '2.7.4'
     compile group: 'gdeb.seg', name: 'Chason', version: '3.0-SNAPSHOT'

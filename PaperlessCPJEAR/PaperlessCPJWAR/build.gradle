@@ -4,9 +4,9 @@ plugins {
 
 version '0.0.0'
 
-//segArtifact {
-//    showVersion = false
-//}
+segArtifact {
+    showVersion = true
+}
 
 war {
 }

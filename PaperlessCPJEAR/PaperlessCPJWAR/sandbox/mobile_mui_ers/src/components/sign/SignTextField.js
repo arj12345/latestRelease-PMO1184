@@ -22,7 +22,8 @@ export default function SignTextField({
   parentOQEsDefaults,
   setParentOQEsDefaults,
   collectionCount,
-  originalID
+  originalID,
+  setCurrentWeldCountValue
 }) {
 
   if (!defaultValues) {
@@ -73,6 +74,10 @@ export default function SignTextField({
     const { name, value } = event.target;
 
     setTextFieldValue(value);
+
+    if(id === "WELDER_COUNT"){
+      setCurrentWeldCountValue(value)
+    }
 
     if (parentOQEsWithJSON) {
       if (parentOQEsWithJSON.current.size > 0) {

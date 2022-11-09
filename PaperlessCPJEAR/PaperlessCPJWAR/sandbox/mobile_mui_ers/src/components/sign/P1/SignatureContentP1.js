@@ -47,7 +47,7 @@ import {
 import { notBuddyCheckSpecialCase } from "../specialConditions/BuddyCheck";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "../specialConditions/KickChecks";
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault} from "../additionalRequirements/oqeAdditionalRequirements";
-import { doesNotHaveWeldEngOverride } from "../../overridesManagement/OverrideChecker";
+import { checkForWeldEngOverride } from "../../overridesManagement/OverrideChecker";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -181,7 +181,6 @@ export default function SignatureContentP1({
   const correctiveSign = pendingSign.length > 0 ? true : false;
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
   const [currentRouting, setCurrentRouting] = React.useState("?");
-  // const [overrides, setOverrides] = React.useState(overrides);
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
   const signRadioChoices = ["SAT", "Partial", "Kick"];
@@ -1353,9 +1352,7 @@ export default function SignatureContentP1({
     if(currentRouting === P1_RT_KICK_CORRECTED){
       if(oqeCollections.find(oqe => oqe.name === P1_WELD_ENG_REQ_OQE).value === "YES"){
         //Engineering override required
-        debugger
-        // if(overrides.find(override => override.id.validationType) === undefined){
-        if(doesNotHaveWeldEngOverride(userInfo.badge, currentRouting, overrides)){
+        if(!checkForWeldEngOverride(userInfo.badge, currentRouting, overrides)){
           //No Welding Engineering authorization exists
           errorMessages.current.push("A Welding Engineering authorization override is required");
           setSuperuserStop(true);

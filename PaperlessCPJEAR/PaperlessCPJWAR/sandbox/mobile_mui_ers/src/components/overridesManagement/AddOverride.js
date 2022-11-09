@@ -171,7 +171,7 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
     overrideTypes.push(
       {
         name: "WELDING ENGINEERING",
-        value: "WELD_ENG"
+        value: "WELDING ENGINEERING"
       }
     );
     

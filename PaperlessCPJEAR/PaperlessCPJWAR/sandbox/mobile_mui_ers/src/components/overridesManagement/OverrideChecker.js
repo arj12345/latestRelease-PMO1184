@@ -22,16 +22,15 @@ export const checkForEditorialOverride = (badge, routingType, overrides) => {
     return false
 }
 
-export const doesNotHaveWeldEngOverride = (badge, routingType, overrides) => {
+export const checkForWeldEngOverride = (badge, routingType, overrides) => {
 
-    let check = true;
-    //Check override table records for Active WELD_ENG base on badge and routingType
-    overrides && overrides.map(o => {
-        if (o.active === "Y" && o.id.badge === badge && o.id.routingType === routingType && o.id.validationType === "WELD_ENG") {
+    let i
+    for (i of overrides) {
+        if (i.active === "Y" && i.id.badge === badge && i.id.routingType === routingType && i.id.validationType === "WELDING ENGINEERING") {
             console.log("Weld Eng Override Found.")
-            check = false;
+            return true
         }
-    })
+    }
 
-    return check
+    return false
 }

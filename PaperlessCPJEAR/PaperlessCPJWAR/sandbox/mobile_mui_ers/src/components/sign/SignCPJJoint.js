@@ -623,7 +623,7 @@ export default class SignCPJJoint {
                   nextJob = "COMPLM";
                 }
                 else {
-                  cpjStatus = convertRouting2ERS(currentRouting);
+                  cpjStatus = convertRoutingNameToDesktop(currentRouting, this.processType);
                   nextJob = convertRoutingNameToDesktop(currentRouting, this.processType)
                 }
 

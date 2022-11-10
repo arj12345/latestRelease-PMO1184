@@ -213,7 +213,7 @@ export default class AdminUpdateReworkSignAllJoints {
 
     // need to trim off the layer part of the string here so we can convert it accordingly
     if (this.openDisplayRecord.startsWith("WELD INT OR FINAL")) {
-      cpjStatus = convertRouting2ERS("WELD INT OR FINAL");
+      cpjStatus = convertRoutingNameToDesktop("WELD INT OR FINAL", this.processType);
       nextJob = convertRoutingNameToDesktop("WELD INT OR FINAL", this.processType);
     }
     // need to trim off the layer part of the string
@@ -234,7 +234,7 @@ export default class AdminUpdateReworkSignAllJoints {
         nextJob = "RTFILE"
     }
     else {
-      cpjStatus = convertRouting2ERS(this.openDisplayRecord);
+      cpjStatus = convertRoutingNameToDesktop(this.openDisplayRecord, this.processType);
       nextJob = convertRoutingNameToDesktop(this.openDisplayRecord, this.processType);
     }
 

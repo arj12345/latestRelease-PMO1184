@@ -695,7 +695,7 @@ export default class SignPolyLeadJoint {
                   cpjStatus = "SOLD";
                 }
                 else {
-                  cpjStatus = convertRouting2ERS(currentRouting);
+                  cpjStatus = convertRoutingNameToDesktop(currentRouting, this.processType);
                 }
 
                 nextJob = convertRoutingNameToDesktop(currentRouting, this.processType)

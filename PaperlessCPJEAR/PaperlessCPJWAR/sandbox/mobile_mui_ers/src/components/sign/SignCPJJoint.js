@@ -282,10 +282,11 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
           checkForErrorsAndExecute(signCPJ)
         }
       }
-      // if we did not find any sign validations, check for warning/errors and executeSign
-      if(signValidationFound === false){
-        checkForErrorsAndExecute(signCPJ)
-      }
+    }
+    // if we did not find any sign validations, check for warning/errors and executeSign
+    // 11/14/22 moved this code out of the for loop above, this was the intended spot for this if statment. was causing bug when routing had more than one validation type ("PQS", "CORNERSTONE") where sign was happening before warning/error dialog
+    if(signValidationFound === false){
+      checkForErrorsAndExecute(signCPJ)
     }
   } // if there are no validations at all on this routing, check for warning/errors and executeSign
   else{
@@ -295,6 +296,7 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
 }
 
 function checkForErrorsAndExecute(signCPJ){
+
   if (signCPJ.warningMessages.current.length > 0 || signCPJ.errorMessages.current.length > 0) {
     signCPJ.setOpenOverride(true)
   }

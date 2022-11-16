@@ -368,7 +368,11 @@ export default class CutChitSignService {
     const deficiencyCode = this.deficiency.substring(0, 1).trim()
     const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
 
-    const lastModified = this.overallData[0].lastModified;
+    let lastModified = ""
+    
+    if(this.overallData[0]){
+      lastModified = this.overallData[0].lastModified;
+    }
 
     const payloadCPJ = initPrevAndKickRecordsPayload(
       this.xref,

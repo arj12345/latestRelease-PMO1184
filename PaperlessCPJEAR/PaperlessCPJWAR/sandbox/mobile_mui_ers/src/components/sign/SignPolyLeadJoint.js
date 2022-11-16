@@ -73,7 +73,7 @@ const getSpecialConditions = (cpjSignatures, signatureType, stopLightStatus, rou
       const matchingPolyLayerSignature = cpjSignatures.filter(
         s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === POLY_LAYER && s.signature.subRoute == polyLayerI)
       );
-      let lastLayerOQE = matchingPolyLayerSignature[0] ? matchingPolyLayerSignature[0].oqes.find(oqe => oqe.name.trim() === "LAST_LAYER") : "";
+      let lastLayerOQE = matchingPolyLayerSignature[0] ? matchingPolyLayerSignature[0].oqesCollection.find(oqe => oqe.name.trim() === "LAST_LAYER") : "";
       console.log("Last Layer " + lastLayerOQE ? lastLayerOQE.value : "")
 
       if (lastLayerOQE) {
@@ -182,9 +182,9 @@ const validateMultipleSigns = (polyLeadSign ,xref, xrefSequence, processType, cu
                   for(goodSig of goodSignsOnly){
                     console.log(goodSig)
                     if(goodSig.signature.routingType === "ROASSIGN"){
-                      if(goodSig.oqes){
+                      if(goodSig.oqesCollection){
                         let oqe
-                        for(oqe of goodSig.oqes){
+                        for(oqe of goodSig.oqesCollection){
                           if(oqe.name === "PROCEDURE"){
                             if(oqe.value && oqe.value.trim()){
                               //const techSheetArray = oqe.value.split(" ");
@@ -370,9 +370,9 @@ const pqsUpdateService = (badge, inspectorTechSheet, signatures) =>{
     for(goodSig of goodSignsOnly){
       console.log(goodSig)
       if(goodSig.signature.routingType === "ROASSIGN"){
-        if(goodSig.oqes){
+        if(goodSig.oqesCollection){
           let oqe
-          for(oqe of goodSig.oqes){
+          for(oqe of goodSig.oqesCollection){
             if(oqe.name === "PROCEDURE"){
               if(oqe.value && oqe.value.trim()){
                 const techSheetArray = oqe.value.split(" ");

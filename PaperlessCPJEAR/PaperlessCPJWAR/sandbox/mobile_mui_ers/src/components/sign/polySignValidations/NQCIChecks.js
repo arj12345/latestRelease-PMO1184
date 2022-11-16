@@ -10,7 +10,7 @@ export default function nqciChecks(signatures, oqeCollections, errors, warnings)
         for (let i = 0; i < signatures.length; i++) {
             const signature = signatures[i].signature
             if (signature.signType === "S" && signature.kicked !== "K" && signature.routingType === POLY_LAYER) {
-                const oqes = signatures[i].oqes
+                const oqes = signatures[i].oqesCollection
                 for (let j = 0; j < oqes.length; j++) {
                     if (oqes[j].name === "POLY_TYPE") {
                         switch (oqes[j].value) {

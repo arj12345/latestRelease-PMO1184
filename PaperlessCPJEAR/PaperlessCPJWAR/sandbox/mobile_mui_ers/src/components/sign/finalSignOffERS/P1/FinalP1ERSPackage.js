@@ -1,21 +1,22 @@
 
 
 import {
-  P1_FIT,
-  P1_CONSUMABLE_INSERT,
-  P1_TACK,
-  P1_WELDROOT,
-  P1_WELDINT_OR_FINAL,
-  P1_POSTTACK,
-  P1_ROOT_NDT,
-  P1_FINAL_LAYER_VT,
-  P1_RT_SHOOTER,
-  P1_RT_VIEWER,
-  P1_RECORDS_REVIEW,
-  FIT_SHIP_SHOP,
-  FIT_SHIP_WELD_OQE,
-  FIT_SHOP_WELD_OQE,
-} from "../../../../Constants"
+    P1_FIT,
+    P1_CONSUMABLE_INSERT,
+    P1_TACK,
+    P1_WELDROOT,
+    P1_WELDINT_OR_FINAL,
+    P1_POSTTACK,
+    P1_ROOT_NDT,
+    P1_FINAL_LAYER_VT,
+    P1_RT_SHOOTER,
+    P1_RT_VIEWER,
+    P1_RECORDS_REVIEW,
+    FIT_SHIP_SHOP,
+    FIT_SHIP_WELD_OQE,
+    FIT_SHOP_WELD_OQE,
+    P1_FINAL_PT_MT_INSP
+} from '../../../../Constants';
 
 import { convertToERSMainFrameFormat } from "../../../helpers/cpjUtils";
 import FinalERSPackage from "../FinalERSPackage";
@@ -142,6 +143,35 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
     return this.signOrPartial === "Sign" ? "VT" : "";
   }
 
+  //PT RPR = number of kick signatures for current xref seq on FINAL PT MT INSP routings, send 0 if no signatures found
+  getPT_RPR() {
+    let count = 0
+    const signatures = this.allCPJSignatures.filter(
+      s => (s.signature.signType === "K" && s.signature.routingType === P1_FINAL_PT_MT_INSP)
+    );
+
+    if(signatures && signatures.length > 0){
+      count = signatures.length
+    }
+
+    return count
+  }
+
+  //MQS ID 1 = FIT routing sign or prev, part 1 MIC OQE
+  getMQSID1 () {
+    return getOQEValue(P1_FIT, "PART_1_MIC", this.allCPJSignatures);
+  }
+
+  //MQS ID 2 = FIT routing sign or prev, part 2 MIC OQE
+  getMQSID2 () {
+    return getOQEValue(P1_FIT, "PART_2_MIC", this.allCPJSignatures);
+  }
+
+  //Shot 1 = number of stations oqe from RT SHOOTER sign or prev
+  getShot1 () {
+    return getOQEValue(P1_RT_SHOOTER, "NUM_STATIONS", this.allCPJSignatures);
+  }
+
   // NDT Disposition – if Final NDT then use “A”.  But if prior to Cut Chit then “R” if current routing step is Final NDT.  For any other routing use blank.  Note, prior to Cut Chit, need to do a Partial Sign to ERS.  Note Cut Chit results in that other status field as being DEPROGRESSED
   getNDTDisp(currentRouting) {
     let ndtDisposition = "";
@@ -189,15 +219,28 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
   //NDT Disposition Date – Add new OQE to enter the date when NDT was performed.  Write back that date to ERS.   Final NDT.  (Entered 02/19/2021 but saved as 02/19/21 in Desktop.)
   getFinalNDTDispositionDate() {
-    const signature = this.allCPJSignatures.filter(
-      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
+    let signature
+
+    const PTsignature = this.allCPJSignatures.filter(
+      s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_PT_MT_INSP)
     );
 
-    let finalDispositionDate = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
+    // if we have a final PT MT insp sign, this date takes priority over the final layer vt
+    if(PTsignature && PTsignature.length > 0){
+      signature = PTsignature
+    }
+    // else grab the final layer VT sign and get the date from when that signature was performed
+    else{
+      signature = this.allCPJSignatures.filter(
+        s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P1_FINAL_LAYER_VT)
+      );
+    }
 
-    console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate.value) : "Final NDT Disposition Date: ")
+    let finalDispositionDate = signature[0] ? signature[0].signature.dateTime : "" //.find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
 
-    return finalDispositionDate ? convertToERSMainFrameFormat(finalDispositionDate.value, "NDT_DISPOSITION_DATE") : "";
+    console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate) : "Final NDT Disposition Date: ")
+
+    return finalDispositionDate ? convertToERSMainFrameFormat(finalDispositionDate) : "" //, "NDT_DISPOSITION_DATE") : ""; // dont need to pass in NDT DISPOSITION DATE field here anymore if we are getting sign date instead of oqe
   }
 
   getSoldDate() {

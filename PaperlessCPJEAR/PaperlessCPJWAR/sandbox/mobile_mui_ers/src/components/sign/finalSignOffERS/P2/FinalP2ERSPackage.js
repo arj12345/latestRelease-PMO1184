@@ -152,11 +152,13 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
       s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FINAL_NDT)
     );
 
-    let finalDispositionDate = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
+    let finalDispositionDate = signature[0] ? signature[0].signature.dateTime : "" 
 
-    console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate.value) : "")
+//    let finalDispositionDate = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
 
-    return finalDispositionDate ? convertToERSMainFrameFormat(finalDispositionDate.value, "NDT_DISPOSITION_DATE") : "";
+    console.log(finalDispositionDate ? ("Final NDT Disposition Date: " + finalDispositionDate) : "")
+
+    return finalDispositionDate ? convertToERSMainFrameFormat(finalDispositionDate) : ""  //, "NDT_DISPOSITION_DATE") : "";
   }
 
   getSoldDate() {

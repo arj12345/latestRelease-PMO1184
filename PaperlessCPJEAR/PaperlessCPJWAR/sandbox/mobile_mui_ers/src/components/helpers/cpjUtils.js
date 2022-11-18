@@ -394,3 +394,69 @@ export const isN811InspectionRouting = (routingType) =>{
   return inspRouting;
 }
 
+export const getSpecialRoutingName = (routingName, signature) => {
+
+  let specialRoutingName = routingName;
+
+  if (routingName === P1_WELDINT_OR_FINAL ) {  //P1 and P2 have the same routing name
+    specialRoutingName = specialRoutingName + getWeldLayer(signature);
+  }
+  else if (routingName === P1_INT_LAYER_INSPECTION || routingName === P1_INT_KICK_CORRECTED ) {
+    specialRoutingName = `${getSubRouteLayer(signature, true)}  ${specialRoutingName}`
+  }
+  else if (routingName === "PLY LAYER" || routingName === "PLY CHECK") {
+    specialRoutingName = specialRoutingName + getSubRouteLayer(signature);
+  }
+
+  return specialRoutingName;
+}
+
+
+export const getWeldLayer = (signature) => {
+  let weldLayerName = "";
+
+  const weldLayerCount = signature.oqesCollection && signature.oqesCollection .filter(oqe => oqe.name === "WELD_LAYER");
+
+  weldLayerCount[0] && (weldLayerName = ` - Layer ${weldLayerCount[0].value}`);
+
+  return weldLayerName;
+};
+
+export const getSubRouteLayer = (signature, indent) => {
+  let layerName = "";
+
+  //CGOLDM-2028 P1 Special grouping display for WELD INT OR FINAL, INT LAYER INSPECTION, and INT KICK CORRECTED
+  // const dashesDisplayed = showLongDashes ? " ------ " : " - ";
+  const preFixDisplay = indent ? "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0" : " - "; //Force spaces in table display to mimic children indent records.
+  const layerCount = signature.signature.subRoute
+
+  layerName = `${preFixDisplay} Layer ${layerCount}`
+
+  return layerName;
+};
+
+//Old Methods 
+// const getWeldLayer = signature => {
+//   let weldLayerName = "";
+
+//   const weldLayerCount = signature.oqesCollection
+//     ? signature.oqesCollection.filter(oqe => oqe.name === "WELD_LAYER")
+//     : null;
+
+//   weldLayerCount[0]
+//     ? (weldLayerName = ` - Layer ${weldLayerCount[0].value}`)
+//     : null;
+
+//   return weldLayerName;
+// };
+
+// const getPlyLayer = signature => {
+//   let layerName = "";
+
+//   const layerCount = signature.signature.subRoute
+
+//   layerName = ` - Layer ${layerCount}`
+
+//   return layerName;
+// };
+

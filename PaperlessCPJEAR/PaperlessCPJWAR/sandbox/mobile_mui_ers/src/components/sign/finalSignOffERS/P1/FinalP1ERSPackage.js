@@ -24,8 +24,11 @@ import FinalERSPackage from "../FinalERSPackage";
 const getBadge = (routing, allCPJSignatures) => {
   const signature = allCPJSignatures.filter(s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === routing));
 
+  //If there are multiple valid signs or prev signatures criteria is to get badge value from last good sign
+  const numberOfValidSigns = signature && signature.length
+
   //If a signature is found on routing then return badge # else return empty string as part of 52 required oqes
-  const badge = signature[0] ? signature[0].signature.badge : ""
+  const badge = numberOfValidSigns && signature[numberOfValidSigns-1] ? signature[numberOfValidSigns-1].signature.badge : ""
 
   console.log(`${routing} Badge: ${badge}`)
 
@@ -37,7 +40,10 @@ const getBadge = (routing, allCPJSignatures) => {
 const getOQEValue = (routing, oqeID, allCPJSignatures) => {
   const signature = allCPJSignatures.filter(s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === routing));
 
-  let oqeValue = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === oqeID)
+  //If there are multiple valid signs or prev signatures criteria is to get OQE value from last good sign
+  const numberOfValidSigns = signature && signature.length
+  
+  let oqeValue = numberOfValidSigns && signature[numberOfValidSigns-1] && signature[numberOfValidSigns-1].oqesCollection.find(oqe => oqe.name.trim() === oqeID)
 
   oqeValue = oqeValue ? oqeValue.value : "";
 

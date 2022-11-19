@@ -25,6 +25,7 @@ export default class CPJFinalSignoff {
 
   getOqeFieldListForProcessType = (allCPJSignatures) =>{
     if(this.processType==="P1"){
+      debugger
       const finalP1Package = new FinalP1ERSPackage(allCPJSignatures, this.isJointButtWeld, this.signType);
       return ({
           oqeField: [
@@ -74,8 +75,8 @@ export default class CPJFinalSignoff {
             { labelName: "Grinder Badge", legacyName: "Grinder Badge", required: "T", value: "", length: "9", sequence: "44" },
             { labelName: "Grinder Req", legacyName: "Grinder Req", required: "T", value: "", length: "1", sequence: "45" },
             { labelName: "CC Num", legacyName: "CC Num", required: "T", value: "", length: "6", sequence: "46" },
-            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: finalP1Package.getCutReason(), length: "4", sequence: "47" },
-            { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: finalP1Package.getCutDate(), length: "10", sequence: "48" },
+            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? finalP1Package.getCutReason(): "", length: "4", sequence: "47" }, //Only get on Partial for CC
+            { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? finalP1Package.getCutDate() : "", length: "10", sequence: "48" },  //Only get on Partial for CC
             { labelName: "Kick Reason", legacyName: "Kick Reason", required: "T", value: finalP1Package.getKickReason(), length: "10", sequence: "49" },
             { labelName: "Kick Dept 1", legacyName: "Kick Dept 1", required: "T", value: finalP1Package.getKickDept1(), length: "3", sequence: "50" },
             { labelName: "Kick Dept 2", legacyName: "Kick Dept 2", required: "T", value: finalP1Package.getKickDept2(), length: "3", sequence: "51" },

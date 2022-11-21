@@ -413,7 +413,9 @@ public class ExecuteCutChitTransaction extends Transaction {
 		}
 
 		if (nextRouting != null && nextRouting.equals("NOT ISSUED")) {
-			existingRecord = overallDataList.get(0);
+			if(overallDataList != null && overallDataList.size()>0) {
+				existingRecord = overallDataList.get(0);
+			}
 
 			if (existingRecord != null) {
 				existingRecord.setDeficiencyCode(deficiencyCode);

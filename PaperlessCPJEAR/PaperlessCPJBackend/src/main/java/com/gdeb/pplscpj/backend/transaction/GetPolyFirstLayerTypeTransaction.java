@@ -44,7 +44,7 @@ public class GetPolyFirstLayerTypeTransaction extends Transaction{
 			// Create query to find all the matching signature OQE records using this
 			// foreign key id
 			Query signatureOQEQuery = em
-					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.counter");
+					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
 			signatureOQEQuery.setParameter("arg1", signatureId);
 
 			

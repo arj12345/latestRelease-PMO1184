@@ -6,8 +6,9 @@ import Check from "@material-ui/icons/Check";
 import Spellcheck from "@material-ui/icons/Spellcheck";
 import Adjust from "@material-ui/icons/Adjust";
 import SignRecordDetails from "./SignRecordDetails";
-import { convertUTCDateToLocalDate } from "../helpers/cpjUtils";
+import { convertUTCDateToLocalDate, getSpecialRoutingName } from "../helpers/cpjUtils";
 import {showOQEDetails} from "../helpers/UI/signatureUI";
+import {P1_WELDINT_OR_FINAL, P1_INT_LAYER_INSPECTION, P1_INT_KICK_CORRECTED } from "../../Constants";
 
 const propTypes = {};
 const defaultProps = {};
@@ -62,29 +63,32 @@ const isWasherLayer = oqes => {
   return washerLayer;
 };
 
-const getWeldLayer = signature => {
-  let weldLayerName = "";
+// const getWeldLayer = signature => {
+//   let weldLayerName = "";
 
-  const weldLayerCount = signature.oqesCollection 
-    ? signature.oqesCollection .filter(oqe => oqe.name === "WELD_LAYER")
-    : null;
+//   const weldLayerCount = signature.oqesCollection 
+//     ? signature.oqesCollection .filter(oqe => oqe.name === "WELD_LAYER")
+//     : null;
 
-  weldLayerCount[0]
-    ? (weldLayerName = ` - Layer ${weldLayerCount[0].value}`)
-    : null;
+//   weldLayerCount[0]
+//     ? (weldLayerName = ` - Layer ${weldLayerCount[0].value}`)
+//     : null;
 
-  return weldLayerName;
-};
+//   return weldLayerName;
+// };
 
-const getPlyLayer = signature => {
-  let layerName = "";
+// const getSubRouteLayer = (signature, indent) => {
+//   let layerName = "";
 
-  const layerCount = signature.signature.subRoute
+//   //CGOLDM-2028 P1 Special grouping display for WELD INT OR FINAL, INT LAYER INSPECTION, and INT KICK CORRECTED
+//   // const dashesDisplayed = showLongDashes ? " ------ " : " - ";
+//   const preFixDisplay = indent ? "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0" : " - "; //Force spaces in table display to mimic children indent records.
+//   const layerCount = signature.signature.subRoute
 
-  layerName = ` - Layer ${layerCount}`
+//   layerName = `${preFixDisplay} Layer ${layerCount}`
 
-  return layerName;
-};
+//   return layerName;
+// };
 
 const prepareRows = signaturesMap => {
   let signatureRows = [];
@@ -96,12 +100,9 @@ const prepareRows = signaturesMap => {
 
     let routingName = signature.signature.routingType; //Default, next check if it's in WELD INT OR FINAL routing and if so append with Layer count".
 
-    if (routingName === "WELD INT OR FINAL") {
-      routingName = routingName + getWeldLayer(signature);
-    }
-    else if (routingName === "PLY LAYER" || routingName === "PLY CHECK") {
-      routingName = routingName + getPlyLayer(signature);
-    }
+    //CGOLDM-2028 P1 Special grouping display for WELD INT OR FINAL, INT LAYER INSPECTION, and INT KICK CORRECTED
+    //Consolidated to common cpjUtil function to handle all special cases that need Layer numbers added to name.
+    routingName = getSpecialRoutingName(routingName, signature)
 
     //Format the date coming from the server from GMT to easier to read local time.
     const formattedDate = signature.signature.dateTime

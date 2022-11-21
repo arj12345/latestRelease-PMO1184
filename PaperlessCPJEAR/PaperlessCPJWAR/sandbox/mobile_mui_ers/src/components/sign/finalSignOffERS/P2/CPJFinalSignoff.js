@@ -25,16 +25,17 @@ export default class CPJFinalSignoff {
 
   getOqeFieldListForProcessType = (allCPJSignatures) =>{
     if(this.processType==="P1"){
+      debugger
       const finalP1Package = new FinalP1ERSPackage(allCPJSignatures, this.isJointButtWeld, this.signType);
       return ({
           oqeField: [
            { labelName: "Rev Used", legacyName: "Rev Used", required: "T", value: "", length: "3", sequence: "1" },
             { labelName: "Weld Proc Rev", legacyName: "Weld Proc Rev", required: "T", value: finalP1Package.getMotherHoodRev(), length: "2", sequence: "2" },
-            { labelName: "MQS ID 1", legacyName: "MQS ID 1", required: "T", value: "", length: "22", sequence: "3" },
-            { labelName: "MQS ID 2", legacyName: "MQS ID 2", required: "T", value: "", length: "22", sequence: "4" },
+            { labelName: "MQS ID 1", legacyName: "MQS ID 1", required: "T", value: finalP1Package.getMQSID1(), length: "22", sequence: "3" },
+            { labelName: "MQS ID 2", legacyName: "MQS ID 2", required: "T", value: finalP1Package.getMQSID2(), length: "22", sequence: "4" },
             { labelName: "Fitter Badge", legacyName: "Fitter Badge", required: "T", value: finalP1Package.getFitterBadge(), length: "9", sequence: "5" },
             { labelName: "MV Badge", legacyName: "MV Badge", required: "T", value: finalP1Package.getMVBadge(), length: "9", sequence: "6" },
-            { labelName: "PT RPR", legacyName: "PT RPR", required: "T", value: "", length: "1", sequence: "7" },
+            { labelName: "PT RPR", legacyName: "PT RPR", required: "T", value: finalP1Package.getPT_RPR(), length: "1", sequence: "7" },
             { labelName: "Compl Loc", legacyName: "Compl Loc", required: "T", value: finalP1Package.getCompletionLocation(), length: "1", sequence: "8" },
             { labelName: "Filler Material 1", legacyName: "Filler Material 1", required: "T", value: finalP1Package.getFillerMaterial1(), length: "22", sequence: "9" },
             { labelName: "Welder 1", legacyName: "Welder 1", required: "T", value: finalP1Package.getWelderBadge1(), length: "9", sequence: "10" },
@@ -63,7 +64,7 @@ export default class CPJFinalSignoff {
             { labelName: "RT Defect 4", legacyName: "RT Defect 4", required: "T", value: finalP1Package.getDefect4(), length: "4", sequence: "33" },
             { labelName: "RT Defect 5", legacyName: "RT Defect 5", required: "T", value: finalP1Package.getDefect5(), length: "4", sequence: "34" },
             { labelName: "Shooter", legacyName: "Shooter", required: "T", value: finalP1Package.getRTShooterBadge(), length: "9", sequence: "35" },
-            { labelName: "Shot 1", legacyName: "Shot 1", required: "T", value: "", length: "2", sequence: "36" },
+            { labelName: "Shot 1", legacyName: "Shot 1", required: "T", value: finalP1Package.getShot1(), length: "2", sequence: "36" },
             { labelName: "Shot 2", legacyName: "Shot 2", required: "T", value: "", length: "2", sequence: "37" },
             { labelName: "Shot 3", legacyName: "Shot 3", required: "T", value: "", length: "2", sequence: "38" },
             { labelName: "Reshoot Badge 1", legacyName: "Reshoot Badge 1", required: "T", value: "", length: "9", sequence: "39" },
@@ -74,8 +75,8 @@ export default class CPJFinalSignoff {
             { labelName: "Grinder Badge", legacyName: "Grinder Badge", required: "T", value: "", length: "9", sequence: "44" },
             { labelName: "Grinder Req", legacyName: "Grinder Req", required: "T", value: "", length: "1", sequence: "45" },
             { labelName: "CC Num", legacyName: "CC Num", required: "T", value: "", length: "6", sequence: "46" },
-            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: finalP1Package.getCutReason(), length: "4", sequence: "47" },
-            { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: finalP1Package.getCutDate(), length: "10", sequence: "48" },
+            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? finalP1Package.getCutReason(): "", length: "4", sequence: "47" }, //Only get on Partial for CC
+            { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? finalP1Package.getCutDate() : "", length: "10", sequence: "48" },  //Only get on Partial for CC
             { labelName: "Kick Reason", legacyName: "Kick Reason", required: "T", value: finalP1Package.getKickReason(), length: "10", sequence: "49" },
             { labelName: "Kick Dept 1", legacyName: "Kick Dept 1", required: "T", value: finalP1Package.getKickDept1(), length: "3", sequence: "50" },
             { labelName: "Kick Dept 2", legacyName: "Kick Dept 2", required: "T", value: finalP1Package.getKickDept2(), length: "3", sequence: "51" },

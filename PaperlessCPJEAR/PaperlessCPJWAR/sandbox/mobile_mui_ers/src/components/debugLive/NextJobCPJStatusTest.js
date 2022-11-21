@@ -26,7 +26,7 @@ const setNextJob = async (xref, sequence, cpjStatus, nextJob, processType) => {
   const bodyPayLoad = {
     xref: xref,
     seq: sequence,
-    cpj_status: convertRouting2ERS(cpjStatus),
+    cpj_status: convertRoutingNameToDesktop(cpjStatus, processType),
     next_job: convertRoutingNameToDesktop(nextJob, processType)
   };
 

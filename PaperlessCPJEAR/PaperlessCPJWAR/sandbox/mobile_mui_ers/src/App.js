@@ -26,7 +26,9 @@ import {
   LEADP1,
   LEADL3,
   LEADC4,
-  LEADF4
+  LEADF4,
+  P1_INT_LAYER_INSPECTION,
+  P1_INT_KICK_CORRECTED
 } from "./Constants";
 import HomeOrDashboard from "./pages/HomeOrDashboard";
 import injectSheet from "react-jss";
@@ -352,7 +354,8 @@ class App extends React.Component {
         //Get all overrides for the xref, sequence, and processType
         this.getOverrides(this.state.xref, this.state.sequence, this.state.processType)
 
-        if (this.state.currentRouting === P2_WELDINT_OR_FINAL || this.state.currentRouting === "PLY LAYER" || this.state.currentRouting === "PLY CHECK") {
+        if (this.state.currentRouting === P2_WELDINT_OR_FINAL || this.state.currentRouting === P1_INT_LAYER_INSPECTION || this.state.currentRouting === P1_INT_KICK_CORRECTED
+          || this.state.currentRouting === "PLY LAYER" || this.state.currentRouting === "PLY CHECK") {
           this.getCurrentLayer();
         } else {
           this.setState({ currentLayer: null });

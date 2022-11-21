@@ -195,6 +195,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                     processType={propsData.processType}
                     stopLightStatus={propsData.stopLightStatus}
                     bayDesignReqs={propsData.bayDesignReqs}
+                    currentLayer={propsData.currentLayer}
                   />
                 </Grid>
                 <Grid item xs={9}>

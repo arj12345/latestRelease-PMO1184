@@ -191,11 +191,24 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		//  If one of the OQE records is FINAL_LAYER = YES then we go to FINAL NDT.  Else if there is no FINAL LAYER OQE record then the condition should 
 		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by the state transition table.
 		else if(routingType.equalsIgnoreCase("WELD INT OR FINAL")) {
-			conditionName = "FINAL_LAYER_NO";
 			for(SignatureOQESJson oqe : oqes) {
-				if(oqe.getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating that it can only be YES.
-					conditionName = "FINAL_LAYER_YES";
+				// if there is an intermediate inspection oqe, we grab it here and break out of the loop
+				if(oqe.getName().equals("INT_INSPECTION")) { 
+					if(oqe.getValue() != null && oqe.getValue().equals("YES")) {
+						conditionName = "INSPECTION_REQUIRED";
+						break; //break here because if we have inspection required, that is the condition that matters, and we dont want to keep looping through and find a FINAL_LAYER condition
+					}
 				}
+				
+				if(oqe.getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating final layer question was answered
+					if(oqe.getValue() != null && oqe.getValue().equals("YES")) {
+						conditionName = "FINAL_LAYER_YES";
+					}
+					else if(oqe.getValue() != null && oqe.getValue().equals("NO")) {
+						conditionName = "FINAL_LAYER_NO";
+					}
+				}
+				
 			}
 		}
 		else if(routingType.equalsIgnoreCase("PLY LAYER")) {
@@ -273,7 +286,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		System.out.println("CONDITION VALUE IS: " + conditionValue);
 		System.out.println("CONDITION NAME IS: " + conditionName);
 		
-		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")
+		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO") || conditionName.equalsIgnoreCase("INSPECTION_REQUIRED")
 				|| conditionName.equalsIgnoreCase("FINAL_LAYER=YES") || conditionName.equalsIgnoreCase("FINAL_LAYER=NO") || conditionName.equalsIgnoreCase("RED")
 				|| conditionName.equalsIgnoreCase("YELLOW")
 				|| conditionName.equalsIgnoreCase("GREEN")

@@ -1,7 +1,11 @@
 import Grid from "@material-ui/core/Grid";
 import React from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import { P2_BUDDYCHECK, P2_PRETACK, P2_POSTTACK, P2_ROOT_UNSAT_CORRECTED, P2_UNSAT_CORRECTED, P2_WELDINT_OR_FINAL, LEADP1, SHEET_FAB_RTI_F1, SHEET_FAB_VT_INSP_F1, QA_NQC_REVIEW_F1, LEADF1, PIP_SCRIBE_LINE_INSP_P1, ROASSIGN_P1, PIP_TRADE_RTI_P1, PIP_VT_INSP_P1, PIP_UT_IV_INSP_P1, LEADL3, SHT_LAND_RTI_L3, SHT_LAND_VT_INSP_L3, QA_NQC_REVIEW_L3, LEADC4, CAULK_JS_NQI_FA_C4, ROASSIGN_C4, CAULK_JS_RTI_C4, CAULK_JS_VT_INSP_C4, QA_NQC_REVIEW_C4, LEADF4, CAULK_JS_VT_INSP_F4, QA_NQC_REVIEW_F4, LEADL6, FINAL_DMG_RTI_L6, FINAL_DMG_VT_INSP_L6, QA_NQC_REVIEW_L6, P2, LEADB4, ROASSIGN_B4, BURN_JS_TFA_B4, BURN_JS_RTI_B4, BURN_JS_VT_UT_INSP_B4, QA_NQC_REVIEW_B4 } from "../../Constants";
+import { P2_BUDDYCHECK, P2_PRETACK, P2_POSTTACK, P2_ROOT_UNSAT_CORRECTED, P2_UNSAT_CORRECTED, P2_WELDINT_OR_FINAL, LEADP1, SHEET_FAB_RTI_F1, SHEET_FAB_VT_INSP_F1, QA_NQC_REVIEW_F1,
+   LEADF1, PIP_SCRIBE_LINE_INSP_P1, ROASSIGN_P1, PIP_TRADE_RTI_P1, PIP_VT_INSP_P1, PIP_UT_IV_INSP_P1, LEADL3, SHT_LAND_RTI_L3, SHT_LAND_VT_INSP_L3, QA_NQC_REVIEW_L3, LEADC4, CAULK_JS_NQI_FA_C4, ROASSIGN_C4, CAULK_JS_RTI_C4, CAULK_JS_VT_INSP_C4, QA_NQC_REVIEW_C4, LEADF4,
+    CAULK_JS_VT_INSP_F4, QA_NQC_REVIEW_F4, LEADL6, FINAL_DMG_RTI_L6, FINAL_DMG_VT_INSP_L6, QA_NQC_REVIEW_L6, P2, LEADB4, ROASSIGN_B4, BURN_JS_TFA_B4, BURN_JS_RTI_B4, BURN_JS_VT_UT_INSP_B4, QA_NQC_REVIEW_B4,
+    P1, P1_REFIT, P1_FIT, P1_CONSUMABLE_INSERT, P1_PRETACK, P1_GRADE_A, P1_TACK, P1_POSTTACK, P1_BUDDYCHECK, P1_WELDROOT, P1_ROOT_NDT, P1_ROOT_KICK_CORRECTED, P1_WELDINT_OR_FINAL, P1_INT_LAYER_INSPECTION, P1_INT_KICK_CORRECTED, P1_FINAL_LAYER_VT, P1_FVT_KICK_CORRECTED, P1_RT_SHOOTER, P1_RT_VIEWER, P1_RT_KICK_CORRECTED, P1_RT_KICK_5XVT, P1_FINAL_PT_MT_INSP, P1_PT_MT_KICK_CORRECTED, P1_RECORDS_REVIEW, P1_FILE_RT_FILM_PACKS
+  } from "../../Constants";
 
 // Here is a revised list of the CPJ Status and Next Job values to be used by Paperless CPJ app.  
 //The 9 characters on the right column is what is written to ERS in the CPJ Status and Next Job.  Paperless CPJ will always use the full string on the left column.  
@@ -196,6 +200,60 @@ export const convertRoutingNameToDesktop = (routingName, processType) => {
           break
       }
       break
+    case P1:
+      switch (routingName) {
+        case P1_CONSUMABLE_INSERT:
+          nineCharacterRoutingName = `CONS INS`
+          break
+        case P1_PRETACK:
+          nineCharacterRoutingName = `PRE TK I`
+          break
+        case P1_POSTTACK:
+          nineCharacterRoutingName = `POST TK I`
+          break
+        case P1_BUDDYCHECK:
+          nineCharacterRoutingName = `BUDDY CHK`
+          break
+        case P1_ROOT_KICK_CORRECTED:
+          nineCharacterRoutingName = `ROOT FIX`
+          break
+        case P1_WELDINT_OR_FINAL:
+          nineCharacterRoutingName = `WELD I/F`
+          break
+        case P1_INT_LAYER_INSPECTION:
+          nineCharacterRoutingName = `I/F INSP`
+          break
+        case P1_INT_KICK_CORRECTED:
+          nineCharacterRoutingName = `I/F INSPK`
+          break
+        case P1_FINAL_LAYER_VT:
+          nineCharacterRoutingName = `FINAL VT`
+          break
+        case P1_FVT_KICK_CORRECTED:
+          nineCharacterRoutingName = `FINAL FIX`
+          break
+        case P1_RT_SHOOTER:
+          nineCharacterRoutingName = `RT SHOOT`
+          break
+        case P1_RT_KICK_CORRECTED:
+          nineCharacterRoutingName = `RT KICK`
+          break
+        case P1_RT_KICK_5XVT:
+          nineCharacterRoutingName = `RT 5XVT`
+          break
+        case P1_FINAL_PT_MT_INSP:
+          nineCharacterRoutingName = `FIN INSP`
+          break
+        case P1_PT_MT_KICK_CORRECTED:
+          nineCharacterRoutingName = `PTMT KICK`
+          break
+        case P1_RECORDS_REVIEW:
+          nineCharacterRoutingName = `RECORDS`
+          break
+        case P1_FILE_RT_FILM_PACKS:
+          nineCharacterRoutingName = `FILE RT`
+          break
+      }
     default:
 
   }
@@ -335,4 +393,70 @@ export const isN811InspectionRouting = (routingType) =>{
   
   return inspRouting;
 }
+
+export const getSpecialRoutingName = (routingName, signature) => {
+
+  let specialRoutingName = routingName;
+
+  if (routingName === P1_WELDINT_OR_FINAL ) {  //P1 and P2 have the same routing name
+    specialRoutingName = specialRoutingName + getWeldLayer(signature);
+  }
+  else if (routingName === P1_INT_LAYER_INSPECTION || routingName === P1_INT_KICK_CORRECTED ) {
+    specialRoutingName = `${getSubRouteLayer(signature, true)}  ${specialRoutingName}`
+  }
+  else if (routingName === "PLY LAYER" || routingName === "PLY CHECK") {
+    specialRoutingName = specialRoutingName + getSubRouteLayer(signature);
+  }
+
+  return specialRoutingName;
+}
+
+
+export const getWeldLayer = (signature) => {
+  let weldLayerName = "";
+
+  const weldLayerCount = signature.oqesCollection && signature.oqesCollection .filter(oqe => oqe.name === "WELD_LAYER");
+
+  weldLayerCount[0] && (weldLayerName = ` - Layer ${weldLayerCount[0].value}`);
+
+  return weldLayerName;
+};
+
+export const getSubRouteLayer = (signature, indent) => {
+  let layerName = "";
+
+  //CGOLDM-2028 P1 Special grouping display for WELD INT OR FINAL, INT LAYER INSPECTION, and INT KICK CORRECTED
+  // const dashesDisplayed = showLongDashes ? " ------ " : " - ";
+  const preFixDisplay = indent ? "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0" : " - "; //Force spaces in table display to mimic children indent records.
+  const layerCount = signature.signature.subRoute
+
+  layerName = `${preFixDisplay} Layer ${layerCount}`
+
+  return layerName;
+};
+
+//Old Methods 
+// const getWeldLayer = signature => {
+//   let weldLayerName = "";
+
+//   const weldLayerCount = signature.oqesCollection
+//     ? signature.oqesCollection.filter(oqe => oqe.name === "WELD_LAYER")
+//     : null;
+
+//   weldLayerCount[0]
+//     ? (weldLayerName = ` - Layer ${weldLayerCount[0].value}`)
+//     : null;
+
+//   return weldLayerName;
+// };
+
+// const getPlyLayer = signature => {
+//   let layerName = "";
+
+//   const layerCount = signature.signature.subRoute
+
+//   layerName = ` - Layer ${layerCount}`
+
+//   return layerName;
+// };
 

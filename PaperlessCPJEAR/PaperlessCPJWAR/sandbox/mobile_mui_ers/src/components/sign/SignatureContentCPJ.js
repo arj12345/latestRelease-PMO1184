@@ -880,6 +880,7 @@ export default function SignatureContentCPJ({
           setFillersArray={setFillersArray}
           previousFillers={previousFillers}
           isJointButtWeld={isJointButtWeld}
+          processType={processType}
         />
       );
     }
@@ -1463,9 +1464,9 @@ export default function SignatureContentCPJ({
         }
       }
       else if (welderQualValidationRequired(requiredValidations)) { //if its TACK or WELD ROOT we need to do weld qual check
-        console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
+        console.log("FILLER DATA LENGTH: " + fillersArray.length)
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
-        if (cpjSignFillerData.length > 0 && (cpjSignFillerData[0].fillerMic && cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)) {
+        if (fillersArray.length > 0 && (fillersArray[0].FillerMic && fillersArray[0].FillerMatType && fillersArray[0].FillerMatSize)) {
           // loop through filler oqes
           let fillerData;
           let micNumber;
@@ -1475,11 +1476,14 @@ export default function SignatureContentCPJ({
           let micNumberMaterialMap = new Map();
 
           // Need to verify for each in the list
-          for (fillerData of cpjSignFillerData) {
-            micNumber = fillerData.fillerMic;
-            materialType = fillerData.fillerMatType;
-            micNumberMaterialMap.set(micNumber, materialType);
-            micNumbers.push(micNumber);
+          for (fillerData of fillersArray) {
+            micNumber = fillerData.FillerMic;
+            materialType = fillerData.FillerMatType;
+
+            if(micNumber){
+              micNumberMaterialMap.set(micNumber, materialType);
+              micNumbers.push(micNumber);
+            }
           }
 
           // Verify all mics, if they all pass, then move on to welder quals

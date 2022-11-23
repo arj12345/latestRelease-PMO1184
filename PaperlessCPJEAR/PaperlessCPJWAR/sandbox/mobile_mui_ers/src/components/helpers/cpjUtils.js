@@ -435,6 +435,28 @@ export const getSubRouteLayer = (signature, indent) => {
   return layerName;
 };
 
+// function for P1 FIT routing, hide Part 1 or Part 2 Mic and associated oqes based on material level 1 and material level 2 values
+export const hideBasedOnMatLevel = (oqe, currentRouting, materialLevel1, materialLevel2) => {
+  let hideMe = true
+
+  // if material level 1 = 1, show the part 1 oqes, if material level 2 = 1, show the part 2 oqes
+  if(currentRouting === "FIT" && (oqe.oqe === "PART_1_MIC" || oqe.oqe === "PART_1_RMR_NUM" || oqe.oqe === "PART_1_NOT_RECORDED_MQS")){
+    if(materialLevel1 && materialLevel1 == "1"){
+      hideMe = false
+    }
+  }
+  else if(currentRouting === "FIT" && (oqe.oqe === "PART_2_MIC" || oqe.oqe === "PART_2_RMR_NUM" || oqe.oqe === "PART_2_NOT_RECORDED_MQS")){
+    if(materialLevel2 && materialLevel2 == "1"){
+      hideMe = false
+    }
+  }
+  else{
+      hideMe = false
+  }
+
+  return hideMe
+}
+
 //Old Methods 
 // const getWeldLayer = signature => {
 //   let weldLayerName = "";

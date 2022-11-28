@@ -21,7 +21,7 @@ import axios from "axios";
 import React from "react";
 import {
     CREDS_ERS, CREDS_LOCAL, DO_NOT_CLEAR, EBDT_BASE, KICK_TO_GRADE_A, KICK_TO_WELD_ROOT, MOBILE_ERS_BASE,
-    P1_RT_KICK_CORRECTED, P1_WELD_ENG_REQ_OQE,
+    P1_RT_KICK_CORRECTED, P1_WELD_ENG_REQ_OQE, P1_TACK, P1_WELDROOT, P1_IS_CONSUMABLE_INSERT_COMPATIBLE,
     P2_BUDDYCHECK, P2_FINAL_NDT, P2_FIT, P2_GRADE_A, P2_ROOT_NDT, P2_TACK, P2_WELDINT_OR_FINAL,
     NORMAL_OQE, BUDDY_CHECK_REQUIRED,
 } from "../../../Constants";
@@ -41,7 +41,7 @@ import SignFillers from "../SignFillers";
 import {
   welderQualValidationRequired,
   weldQualsForAllSelectedTechniqueSheets,
-  selectedTechSheetQualifiedRootCorrected,
+  selectableTechSheetQualifiedRootCorrected,
   selectedTechSheetQualifiedRefit,
 } from "../../validation/WeldProcedureChecks";
 import { notBuddyCheckSpecialCase } from "../specialConditions/BuddyCheck";
@@ -49,6 +49,8 @@ import { emptyCommentOnOtherKickReason, checkKickReason } from "../specialCondit
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault} from "../additionalRequirements/oqeAdditionalRequirements";
 import { checkForWeldEngOverride } from "../../overridesManagement/OverrideChecker";
 import { hideFinalLayer, doesWelderCountMatch } from "../../helpers/WeldLayerLogic";
+import { isOQEDisabled } from "../sharedUtils/CheckOQEDisabled";
+import { buildCommentRequiredMessage } from "../sharedUtils/BuildCommentRequiredMessage";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -563,7 +565,7 @@ export default function SignatureContentP1({
           inputProps={{ style: { textTransform: "uppercase" }, maxLength: 255 }}
           margin="dense"
           id={"Comment"}
-          label={"NDT Procedure OTHER requires a comment."}
+          label={buildCommentRequiredMessage(cpjRequiredOQEs, oqesRequiringComment)}
           defaultValue={""}
           fullWidth
           variant="outlined"
@@ -685,6 +687,29 @@ export default function SignatureContentP1({
   };
 
   const oqeFieldMap = (oqeRecord, index) => {
+    
+    //Define any conditions for which to disable an OQE here. Functions must have no inputs
+    //and return a boolean for whether or not the condition is met (True = disable the OQE)
+    const disableOQEChecks = [
+      //Check for additional reqs
+      () => {
+        return disableBasedOnAdditionalReqs(
+          oqeRecord, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues);
+      },
+      
+      //Check for corrective sign
+      () => {
+        return (correctiveSign && checkForCorrectiveSignAdditionalReqs(oqeRecord));
+      },
+
+      //Check for compatible consumable insert for butt welds
+      () => {
+        const isRightRouting = (currentRouting === P1_TACK || currentRouting === P1_WELDROOT);
+        const isRightOQE = (oqeRecord.oqe === P1_IS_CONSUMABLE_INSERT_COMPATIBLE);
+        const isConditionFulfilled = !isJointButtWeld;
+        return isRightRouting && isRightOQE && isConditionFulfilled;
+      }
+    ];
 
     // specialConditions.currentStates()  //TODO: CGOLDM-2103 Debug Check on Special Conditions for P1
     // debugger
@@ -704,26 +729,14 @@ export default function SignatureContentP1({
     //  5.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
     //  6.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
 
-    let requiredTextFieldRed = false
-
     let displayOQE = null;
 
-    const disableBasedOnAdditionalReqsBoolean = disableBasedOnAdditionalReqs(oqeRecord, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues)
+    let disableComponent = isOQEDisabled(disableOQEChecks);
+    let oqeRequiredString = disableComponent ? false : oqeRecord.oqeRequired;
+    let oqeRequiredBool = (oqeRequiredString === "Y");
 
-    let disableForCorrectiveSign = false;
-
-    if (correctiveSign === true) {
-      disableForCorrectiveSign = checkForCorrectiveSignAdditionalReqs(oqeRecord)
-    }
-
-    let label
-    if (oqeRecord.oqeRequired === "Y" && disableBasedOnAdditionalReqsBoolean === false) { // if the field is required and not disabled
-      label = oqeRecord.oqeDisplayname + " *"
-      requiredTextFieldRed = true;
-    }
-    else {
-      label = oqeRecord.oqeDisplayname
-    }
+    let label = oqeRecord.oqeDisplayname;
+    if(oqeRequiredBool) label += " *";
 
     //Handle special case currently only seen on FINAL NDT Disposition Date where TEXTFIELD needs to be date formatted MM/DD/YYYY
     let specialDisplayType;
@@ -765,11 +778,11 @@ export default function SignatureContentP1({
           oqeRecordValue={oqeRecord.value}
           specialDisplayType={specialDisplayType}
           defaultTodaysDate={defaultTodaysDate}
-          requiredTextFieldRed={requiredTextFieldRed}
+          requiredTextFieldRed={oqeRequiredBool}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false} //if disable for additional reqs or disable for corrective sign are true then pass in true, else, pass in false
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -784,16 +797,15 @@ export default function SignatureContentP1({
           radioButtons={["YES", "NO"]}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
-          required={oqeRecord.oqeRequired}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
+          oqeRequired={oqeRequiredString}
           oqeMaxSize={oqeRecord.maxLength}
           previousOQEValue={previousOQEValue}
           processType={processType}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -804,12 +816,12 @@ export default function SignatureContentP1({
     } else if (oqeRecord.displayType === "DROPDOWN") {
       displayOQE = (
         <SignDropDownInput
-          requiredTextFieldRed={requiredTextFieldRed}
+          requiredTextFieldRed={oqeRequiredBool}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired} 
+          oqeRequired={oqeRequiredString} 
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setCheckForKickReasonOther={setCheckForKickReasonOther}
@@ -818,7 +830,7 @@ export default function SignatureContentP1({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -832,12 +844,12 @@ export default function SignatureContentP1({
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
       displayOQE = (
         <SignDropDownInput
-          requiredTextFieldRed={requiredTextFieldRed}
+          requiredTextFieldRed={oqeRequiredBool}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
+          oqeRequired={oqeRequiredString}
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={false}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
@@ -845,7 +857,7 @@ export default function SignatureContentP1({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -857,13 +869,6 @@ export default function SignatureContentP1({
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
-      let label
-      if (oqeRecord.oqeRequired === "Y") {
-        label = oqeRecord.oqeDisplayname + " *"
-      }
-      else {
-        label = oqeRecord.oqeDisplayname
-      }
       displayOQE = (
         <SignBooleanSingleEntryHideShow
           radioButtons={["YES", "NO"]}
@@ -1229,12 +1234,10 @@ export default function SignatureContentP1({
         specialCondition = "FINAL_LAYER_NO";
       }
     }
-    if (currentRouting === P2_FINAL_NDT) {
-      if (oqesRequiringComment.length > 0 && comment.trim() === "") {
-        // for now this error message is specific to NDT Procedure OTHER, since it is the only case for P2 where we have this
-        errorMessages.current.push("A comment is required for NDT Procedure OTHER")
-        setSuperuserStop(true)
-      }
+    
+    if (oqesRequiringComment.length > 0 && comment.trim() === "") {
+      errorMessages.current.push(buildCommentRequiredMessage(cpjRequiredOQEs, oqesRequiringComment))
+      setSuperuserStop(true)
     }
 
     if (currentRouting === "REFIT") {
@@ -1548,7 +1551,7 @@ export default function SignatureContentP1({
 
       verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
     }
-    else if (selectedTechSheetQualifiedRootCorrected(requiredValidations)) {
+    else if (selectableTechSheetQualifiedRootCorrected(requiredValidations)) {
 
       let moreWeldingRequired = "";
       let excavation = "";
@@ -1574,6 +1577,9 @@ export default function SignatureContentP1({
         }
       }
       else if (moreWeldingRequired === "NO" && excavation === "YES") {
+        //Note: We're using the ADDITIONAL_REQUIREMENTS approach to disable the excavation OQE with a
+        //default value of NO when the more welding required OQE is set to NO, so we should never
+        //hit this case. But it doesn't hurt anything, so I'm leaving it in place
         errorMessages.current.push("5XVT Excavation can only be selected as 'Yes' if more welding is required")
         joint.executeSign();
       }

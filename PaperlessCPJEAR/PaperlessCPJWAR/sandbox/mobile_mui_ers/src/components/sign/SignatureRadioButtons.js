@@ -8,7 +8,6 @@ export default function SignatureRadioButtons({
   radioButtons,
   id,
   title,
-  required,
   oqeDetails,
   oqeRequired,
   oqeMaxSize,
@@ -51,7 +50,7 @@ export default function SignatureRadioButtons({
     }
   }, [defaultValues.size]);
 
-  const updatedTitle = (required === "Y") ? title + " *" : title;
+  const updatedTitle = (oqeRequired === "Y") ? title + " *" : title;
 
   const checkForSpecialConditions = () =>{
     if(processType === "P2"){

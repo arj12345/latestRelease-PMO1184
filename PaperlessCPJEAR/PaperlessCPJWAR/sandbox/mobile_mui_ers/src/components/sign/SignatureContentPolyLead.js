@@ -51,6 +51,8 @@ import {
 } from "./leadSignValidations/CollectionsLeadUtil";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "./specialConditions/KickChecks";
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForDefault, checkForCorrectiveSignAdditionalReqs} from "./additionalRequirements/oqeAdditionalRequirements";
+import { isOQEDisabled } from "./sharedUtils/CheckOQEDisabled";
+
 
 const theme = createTheme({});
 theme.overrides = {
@@ -922,6 +924,22 @@ export default function SignatureContentPolyLead({
   //For LEAD childMember and collectionCount are added for parent/child collection relationships defined in JSON Additional Requirements field
   const oqeFieldMap = (oqeRecord, index, childMember, collectionCount) => {
 
+    //Define any conditions for which to disable an OQE here. Functions must have no inputs
+    //and return a boolean for whether or not the condition is met (True = disable the OQE)
+    const disableOQEChecks = [
+      //Check for additional reqs
+      () => {
+        return childMember ?
+          collectionDisableBasedOnAddReqs(oqeRecord, childMember, collectionCount) :
+            disableBasedOnAdditionalReqs(oqeRecord, childMember, collectionCount, disabledFields, parentOQEsWithJSON, parentOQEsValues);
+      },
+
+      //Check for corrective sign
+      () => {
+        return (correctiveSign && checkForCorrectiveSignAdditionalReqs(oqeRecord));
+      }
+    ];
+
     // console.log(oqeRecord);
     let previousOQEValue
     if (correctiveSign === true) {
@@ -944,30 +962,19 @@ export default function SignatureContentPolyLead({
     //  6.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
     //  7.  COLLECTION - Added Nov 2021 as part of Shielding LEAD requirements.  If a COLLECTION type is seen then child member list will be gathered and displayed based on same patter in table for OQE definitions.
 
-    let requiredTextFieldRed = false
-
     let displayOQE = null;
 
-    const disableBasedOnAdditionalReqsBoolean = childMember ? collectionDisableBasedOnAddReqs(oqeRecord, childMember, collectionCount) : disableBasedOnAdditionalReqs(oqeRecord, childMember, collectionCount, disabledFields, parentOQEsWithJSON, parentOQEsValues)
-    
-    let disableForCorrectiveSign = false;
+    let disableComponent = isOQEDisabled(disableOQEChecks);
+    let oqeRequiredString = disableComponent ? false : oqeRecord.oqeRequired;
+    let oqeRequiredBool = (oqeRequiredString === "Y");
 
-    if (correctiveSign === true) {
-      disableForCorrectiveSign = checkForCorrectiveSignAdditionalReqs(oqeRecord)
-    }
+    let oqeRequiredStringForPrevShim = oqeRequiredString;
+    if(!disableComponent && requiredShimBasedPreviousRouting(oqeRecord)) oqeRequiredStringForPrevShim = "Y";
 
-    if (requiredShimBasedPreviousRouting(oqeRecord)) {
-      requiredTextFieldRed = true;
-    }
+    let requiredTextFieldRed = (oqeRequiredBool || requiredShimBasedPreviousRouting(oqeRecord));
 
-    let label
-    if (oqeRecord.oqeRequired === "Y" && disableBasedOnAdditionalReqsBoolean === false) { // if the field is required and not disabled
-      label = oqeRecord.oqeDisplayname + " *"
-      requiredTextFieldRed = true;
-    }
-    else {
-      label = oqeRecord.oqeDisplayname
-    }
+    let label = oqeRecord.oqeDisplayname;
+    if(oqeRequiredBool) label += " *";
 
     //Handle special case currently only seen on FINAL NDT Disposition Date where TEXTFIELD needs to be date formatted MM/DD/YYYY
     let specialDisplayType;
@@ -1019,7 +1026,7 @@ export default function SignatureContentPolyLead({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false} //if disable for additional reqs or disable for corrective sign are true then pass in true, else, pass in false
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -1043,7 +1050,7 @@ export default function SignatureContentPolyLead({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -1061,16 +1068,15 @@ export default function SignatureContentPolyLead({
           radioButtons={["YES", "NO"]}
           id={uniqueOQEName}
           title={oqeRecord.oqeDisplayname}
-          required={oqeRecord.oqeRequired}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
+          oqeRequired={oqeRequiredString}
           oqeMaxSize={oqeRecord.maxLength}
           previousOQEValue={previousOQEValue}
           processType={processType}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -1088,7 +1094,7 @@ export default function SignatureContentPolyLead({
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : requiredShimBasedPreviousRouting(oqeRecord) ? "Y" : oqeRecord.oqeRequired} //required shim function is for INSP_OF_SHIM, it should only be required if shim is YES on previous routing
+          oqeRequired={oqeRequiredStringForPrevShim} //required shim function is for INSP_OF_SHIM, it should only be required if shim is YES on previous routing
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setCheckForKickReasonOther={setCheckForKickReasonOther}
@@ -1097,7 +1103,7 @@ export default function SignatureContentPolyLead({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -1115,7 +1121,7 @@ export default function SignatureContentPolyLead({
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
+          oqeRequired={oqeRequiredString}
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={false}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
@@ -1123,7 +1129,7 @@ export default function SignatureContentPolyLead({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -1134,13 +1140,6 @@ export default function SignatureContentPolyLead({
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
-      let label
-      if (oqeRecord.oqeRequired === "Y") {
-        label = oqeRecord.oqeDisplayname + " *"
-      }
-      else {
-        label = oqeRecord.oqeDisplayname
-      }
       displayOQE = (
         <SignBooleanSingleEntryHideShow
           radioButtons={["YES", "NO"]}

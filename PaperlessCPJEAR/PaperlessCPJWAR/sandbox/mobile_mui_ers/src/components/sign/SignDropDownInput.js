@@ -286,11 +286,14 @@ export default function SignDropDownInput({
         selectionCheck = true
       }
 
-      // A selection was made that requires a comment, add this oqe name to the oqesRequiringComment array
+      //A selection was made that requires a comment. Add this oqe name to the oqesRequiringComment
+      //array if it's not already there
       if(selectionCheck){
-        const oqesRequiringCommentCopy = [ ...oqesRequiringComment,  id];
+        if((oqesRequiringComment.indexOf(id) == -1)){
+          const oqesRequiringCommentCopy = [ ...oqesRequiringComment,  id];
 
-        setOqesRequiringComment(oqesRequiringCommentCopy);
+          setOqesRequiringComment(oqesRequiringCommentCopy);
+        }
       }
       else{
         const oqesRequiringCommentCopy = [ ...oqesRequiringComment];

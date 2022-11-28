@@ -12,7 +12,7 @@
 export const WELDER_QUALIFIED = 'WELDER_QUALIFIED';   //TACK and WELD ROOT
 export const REFIT_SELECTED_TECH_SHEET_QUALIFIED = 'REFIT_TECH_SHEET_QUALIFIED';  //REFIT
 export const SELECTED_TECH_SHEET_QUALIFIED = 'SELECTED_TECH_SHEET_QUALIFIED';  //ROOT NDT
-export const ROOT_CORRECTED_SELECTED_TECH_SHEET_QUALIFIED = 'ROOT_CORRECTED_TECH_SHEET_QUALIFIED';  //ROOT UNSAT CORRECTED and ROOT KICK CORRECTED
+export const ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED = 'ROOT_CORRECTED_TECH_SHEET_QUALIFIED';  //ROOT UNSAT CORRECTED and ROOT KICK CORRECTED
 
 export const welderQualValidationRequired = (requiredValidations) => {
 
@@ -74,7 +74,7 @@ export const weldQualsForAllSelectedTechniqueSheets = (requiredValidations) => {
 };
 
 //Check currently needed on routings ROOT UNSAT CORRECTED and ROOT KICK CORRECTED 
-export const selectedTechSheetQualifiedRootCorrected = (requiredValidations) => {
+export const selectableTechSheetQualifiedRootCorrected = (requiredValidations) => {
 
   let welderQualificationRequired = false;
 
@@ -84,7 +84,7 @@ export const selectedTechSheetQualifiedRootCorrected = (requiredValidations) => 
 
     validationsList && validationsList.map(vdl => {
       console.log(vdl)
-      if (vdl === ROOT_CORRECTED_SELECTED_TECH_SHEET_QUALIFIED) {
+      if (vdl === ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED) {
         welderQualificationRequired = true
       }
     })

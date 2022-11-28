@@ -39,13 +39,15 @@ import SignFillers from "./SignFillers";
 import {
   welderQualValidationRequired,
   weldQualsForAllSelectedTechniqueSheets,
-  selectedTechSheetQualifiedRootCorrected,
+  selectableTechSheetQualifiedRootCorrected,
   selectedTechSheetQualifiedRefit,
 } from "../validation/WeldProcedureChecks";
 import { notBuddyCheckSpecialCase } from "./specialConditions/BuddyCheck";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "./specialConditions/KickChecks";
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault } from "./additionalRequirements/oqeAdditionalRequirements";
 import { hideFinalLayer, doesWelderCountMatch } from "../helpers/WeldLayerLogic";
+import { isOQEDisabled } from "./sharedUtils/CheckOQEDisabled";
+
 
 const theme = createTheme({});
 theme.overrides = {
@@ -686,6 +688,21 @@ export default function SignatureContentCPJ({
 
   const oqeFieldMap = (oqeRecord, index) => {
 
+    //Define any conditions for which to disable an OQE here. Functions must have no inputs
+    //and return a boolean for whether or not the condition is met (True = disable the OQE)
+    const disableOQEChecks = [
+      //Check for additional reqs
+      () => {
+        return disableBasedOnAdditionalReqs(
+          oqeRecord, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues);
+      },
+      
+      //Check for corrective sign
+      () => {
+        return (correctiveSign && checkForCorrectiveSignAdditionalReqs(oqeRecord));
+      }
+    ];
+
     const previousOQEValue = pendingSign.length > 0 ? getOQEPendingPreviousValues(oqeRecord.oqe) : null;
 
     //previousOQEValue works for all cases except for Fillers Collection.  
@@ -701,27 +718,14 @@ export default function SignatureContentCPJ({
     //  5.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
     //  6.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
 
-    let requiredTextFieldRed = false
-
     let displayOQE = null;
 
-    const disableBasedOnAdditionalReqsBoolean = disableBasedOnAdditionalReqs(oqeRecord, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues)
+    let disableComponent = isOQEDisabled(disableOQEChecks);
+    let oqeRequiredString = disableComponent ? false : oqeRecord.oqeRequired;
+    let oqeRequiredBool = (oqeRequiredString === "Y");
 
-    let disableForCorrectiveSign = false;
-
-    if (correctiveSign === true) {
-      disableForCorrectiveSign = checkForCorrectiveSignAdditionalReqs(oqeRecord)
-    }
-
-
-    let label
-    if (oqeRecord.oqeRequired === "Y" && disableBasedOnAdditionalReqsBoolean === false) { // if the field is required and not disabled
-      label = oqeRecord.oqeDisplayname + " *"
-      requiredTextFieldRed = true;
-    }
-    else {
-      label = oqeRecord.oqeDisplayname
-    }
+    let label = oqeRecord.oqeDisplayname;
+    if(oqeRequiredBool) label += " *";
 
     //Handle special case currently only seen on FINAL NDT Disposition Date where TEXTFIELD needs to be date formatted MM/DD/YYYY
     let specialDisplayType;
@@ -763,11 +767,11 @@ export default function SignatureContentCPJ({
           oqeRecordValue={oqeRecord.value}
           specialDisplayType={specialDisplayType}
           defaultTodaysDate={defaultTodaysDate}
-          requiredTextFieldRed={requiredTextFieldRed}
+          requiredTextFieldRed={oqeRequiredBool}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false} //if disable for additional reqs or disable for corrective sign are true then pass in true, else, pass in false
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -782,16 +786,15 @@ export default function SignatureContentCPJ({
           radioButtons={["YES", "NO"]}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
-          required={oqeRecord.oqeRequired}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
+          oqeRequired={oqeRequiredString}
           oqeMaxSize={oqeRecord.maxLength}
           previousOQEValue={previousOQEValue}
           processType={processType}
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -802,12 +805,12 @@ export default function SignatureContentCPJ({
     } else if (oqeRecord.displayType === "DROPDOWN") {
       displayOQE = (
         <SignDropDownInput
-          requiredTextFieldRed={requiredTextFieldRed}
+          requiredTextFieldRed={oqeRequiredBool}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired} 
+          oqeRequired={oqeRequiredString} 
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setCheckForKickReasonOther={setCheckForKickReasonOther}
@@ -816,7 +819,7 @@ export default function SignatureContentCPJ({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -829,12 +832,12 @@ export default function SignatureContentCPJ({
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
       displayOQE = (
         <SignDropDownInput
-          requiredTextFieldRed={requiredTextFieldRed}
+          requiredTextFieldRed={oqeRequiredBool}
           id={oqeRecord.oqe}
           title={oqeRecord.oqeDisplayname}
           dropdownList={oqeRecord.dropdownList}
           oqeDetails={oqeRecord.oqeDetails}
-          oqeRequired={disableBasedOnAdditionalReqsBoolean ? false : oqeRecord.oqeRequired}
+          oqeRequired={oqeRequiredString}
           oqeMaxSize={oqeRecord.maxLength}
           disableTextField={false}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
@@ -842,7 +845,7 @@ export default function SignatureContentCPJ({
           parentOQEsValues={parentOQEsValues}
           setParentOQEsValues={setParentOQEsValues}
           parentOQEsWithJSON={parentOQEsWithJSON}
-          disableComponent={disableBasedOnAdditionalReqsBoolean ? true : disableForCorrectiveSign ? true : false}
+          disableComponent={disableComponent}
           defaultValues={defaultValues}
           setDefaultValues={setDefaultValues}
           parentOQEsDefaults={parentOQEsDefaults}
@@ -853,13 +856,6 @@ export default function SignatureContentCPJ({
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
-      let label
-      if (oqeRecord.oqeRequired === "Y") {
-        label = oqeRecord.oqeDisplayname + " *"
-      }
-      else {
-        label = oqeRecord.oqeDisplayname
-      }
       displayOQE = (
         <SignBooleanSingleEntryHideShow
           radioButtons={["YES", "NO"]}
@@ -1503,7 +1499,7 @@ export default function SignatureContentCPJ({
     else if (weldQualsForAllSelectedTechniqueSheets(requiredValidations)) {
       verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
     }
-    else if (selectedTechSheetQualifiedRootCorrected(requiredValidations)) {
+    else if (selectableTechSheetQualifiedRootCorrected(requiredValidations)) {
 
       let moreWeldingRequired = "";
       let excavation = "";

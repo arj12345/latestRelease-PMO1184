@@ -447,7 +447,8 @@ export default class SignCPJJoint {
     if (this.cpjFillerData.length > 0) {
       //check filler list
       for (let i = 0; i < this.cpjFillerData.length; i++) {
-        const fillerMaterial = this.cpjFillerData[i].fillerMatType
+        const fillerMaterial = this.cpjFillerData[i].FillerMatType
+
         validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterial, "", 0, false, i + 1, this.errorMessages)
       }
     }
@@ -539,7 +540,7 @@ export default class SignCPJJoint {
     }
     const payload = {
       processType: this.processType,
-      action: this.action,
+      //action: this.action,
       condition: this.condition,
       jointNumber: this.jointNumber,
       hull: this.hull,
@@ -555,17 +556,19 @@ export default class SignCPJJoint {
         dateTime: null,
         id: null
       },
-      routingOqeList: this.cpjSignOQEData,
+      //routingOqeList: this.cpjSignOQEData,
       oqeCollections: this.oqeCollections,
       attachmentOQEs: this.attachmentOQEs,
-      fillerOqeList: this.cpjFillerData,
+      //fillerOqeList: this.cpjFillerData,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
       signDetails: this.signDetails,
       foremanCode: this.foremanCode,
       leadTrade: this.leadTrade,
       workOrder: this.workOrder,
       deptNumber: this.deptNumber,
+      stopLightStatus: null, // this field only applies to POLY/LEAD
       correctiveSign: this.correctiveSign,
+      exclusionInspection: null,  // this field only applies to POLY/LEAD
       lastModified: lastModified
     };
 

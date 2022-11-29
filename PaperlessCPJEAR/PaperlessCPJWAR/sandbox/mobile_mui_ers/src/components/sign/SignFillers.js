@@ -3,8 +3,12 @@ import InputLabel from "@material-ui/core/InputLabel";
 import Select from "@material-ui/core/Select";
 import MenuItem from "@material-ui/core/MenuItem";
 import React from "react";
+import DetailedOQEInformation from './DetailedOQEInformation';
 import Button from "@material-ui/core/Button";
 import TextField from "@material-ui/core/TextField";
+import FormControlLabel from "@material-ui/core/FormControlLabel";
+import Radio from "@material-ui/core/Radio";
+import RadioGroup from "@material-ui/core/RadioGroup";
 
 import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 import { alpha, makeStyles } from "@material-ui/core/styles";
@@ -27,9 +31,9 @@ theme.overrides = {
   }
 };
 
-export default function SignFillers({fillersArray, setFillersArray, previousFillers, isJointButtWeld}) {
+export default function SignFillers({fillersArray, setFillersArray, previousFillers, isJointButtWeld, processType}) {
 
-  console.log(fillersArray)
+  //console.log(fillersArray)
   //This useEffect loading is only done on corrective signs.  Needed to load any original filler oqe data.  
   // On a regular sign previousFillers will be undefined and thus not try to load anything.  Initial fillersArray
   // List will still be set to default Counter 1 with empty data.
@@ -40,7 +44,15 @@ export default function SignFillers({fillersArray, setFillersArray, previousFill
   const handleChangeFillers = event => {
     //console.log(fillersArray)
     const fillersArrayCopy = [ ...fillersArray ];
-    fillersArrayCopy[event.target.name][event.target.id] = event.target.value.toUpperCase();
+
+    if(event.target.id){ //change was made to a textfield
+      fillersArrayCopy[event.target.name][event.target.id] = event.target.value.toUpperCase();
+    }
+    else{ // P1 only: change was made to the FillerNotRecordedMQS radiobutton, radiobutton does not have event.target.id as an option, hard code FillerNotRecordedMQS
+      fillersArrayCopy[event.target.name]["FillerNotRecordedMQS"] = event.target.value.toUpperCase();
+    }
+    
+    
     // console.log(event.target.name)
     // console.log(event.target.value)
     // console.log("TEST")
@@ -51,7 +63,12 @@ export default function SignFillers({fillersArray, setFillersArray, previousFill
 
   const handleAdd = () => {
     const fillersArrayCopy = [...fillersArray];
-    fillersArrayCopy.push({FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: fillersArray.length + 1});
+    if(processType === "P1"){ //for P1 we have extra fields, so we need to account for that here
+      fillersArrayCopy.push({FillerMic: "", FillerMatType: "", FillerMatSize: "", FillerRmrNum: "", FillerNotRecordedMQS: "NO", Counter: fillersArray.length + 1});
+    }
+    else{
+      fillersArrayCopy.push({FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: fillersArray.length + 1});
+    }
     setFillersArray(fillersArrayCopy);
    // console.log(fillerCounter);
     //console.log(fillersArray);
@@ -72,7 +89,10 @@ export default function SignFillers({fillersArray, setFillersArray, previousFill
   const fillerOqes = (index) =>{
       //console.log(index)
     return(
+
         <div>
+           {processType === "P1" ? (
+             <div>
         <TextField
             inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
             margin="dense"
@@ -109,13 +129,96 @@ export default function SignFillers({fillersArray, setFillersArray, previousFill
             onChange={handleChangeFillers}
             // disabled={data.readOnly==='Y' ? true : false}
         />
+        <TextField
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
+            margin="dense"
+            id={"FillerRmrNum"}
+            label={"Record RMR # (If Part is on Hold)"}
+            name={index.toString()}
+            value={fillersArray[index]["FillerRmrNum"]}
+            fullWidth
+            variant="outlined"
+            onChange={handleChangeFillers}
+            // disabled={data.readOnly==='Y' ? true : false}
+        />
+        {"Is this GFE/Navy Supply/MIL Strip/Vendor Material not recorded in MQS?"}
+      <RadioGroup
+        id={"FillerNotRecordedMQS"}
+        //label={title}
+        name={index.toString()}
+        row={true}
+        defaultValue="NO"
+        value={fillersArray[index]["FillerNotRecordedMQS"]}
+        onChange={handleChangeFillers}
+      >
+          <FormControlLabel
+            id={"FillerNotRecordedMQS"}
+            control={<Radio color="primary" />}
+            value={"YES"}
+            label={"YES"}
+          />
+          <FormControlLabel
+            id={"FillerNotRecordedMQS"}
+            control={<Radio color="primary" />}
+            value={"NO"}
+            label={"NO"}
+          />
+        
+        <DetailedOQEInformation oqeID={"FILLER_NOT_RECORDED_MQS"} oqeDetails={"Is this GFE/Navy Supply/MIL Strip/Vendor Material not recorded in MQS?"} oqeRequired={false} />
+      </RadioGroup>
         </div>
+           )
+           :
+           (
+             <div>
+            <TextField
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
+            margin="dense"
+            id={"FillerMic"}
+            label={"Filler MIC"}
+            name={index.toString()}
+            value={fillersArray[index]["FillerMic"]}
+            fullWidth
+            variant="outlined"
+            onChange={handleChangeFillers}
+            // disabled={data.readOnly==='Y' ? true : false}
+        />
+        <TextField
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
+            margin="dense"
+            id={"FillerMatType"}
+            label={"Filler Material Type"}
+            name={index.toString()}
+            value={fillersArray[index]["FillerMatType"]}
+            fullWidth
+            variant="outlined"
+            onChange={handleChangeFillers}
+            // disabled={data.readOnly==='Y' ? true : false}
+        />
+        <TextField
+            inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
+            margin="dense"
+            id={"FillerMatSize"}
+            label={"Filler Material Size"}
+            name={index.toString()}
+            value={fillersArray[index]["FillerMatSize"]}
+            fullWidth
+            variant="outlined"
+            onChange={handleChangeFillers}
+            // disabled={data.readOnly==='Y' ? true : false}
+        />
+          </div>
+           )}
+        </div>
+
     );
 }
 
 const firstFillerOqes = (index) =>{
   //console.log(index)
 return(
+    <div>
+      {processType === "P1" ? (
     <div>
     <TextField
         inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
@@ -156,6 +259,91 @@ return(
         onChange={handleChangeFillers}
         // disabled={data.readOnly==='Y' ? true : false}
     />
+      <TextField
+        inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
+        margin="dense"
+        id={"FillerRmrNum"}
+        label={"Record RMR # (If Part is on Hold)"}
+        name={index.toString()}
+        value={fillersArray[index]["FillerRmrNum"]}
+        fullWidth
+        variant="outlined"
+        onChange={handleChangeFillers}
+        // disabled={data.readOnly==='Y' ? true : false}
+        />
+         {"Is this GFE/Navy Supply/MIL Strip/Vendor Material not recorded in MQS?"}
+      <RadioGroup
+        id={"FillerNotRecordedMQS"}
+        //label={title}
+        name={index.toString()}
+        row={true}
+        defaultValue="NO"
+        value={fillersArray[index]["FillerNotRecordedMQS"]}
+        onChange={handleChangeFillers}
+      >
+          <FormControlLabel
+            id={"FillerNotRecordedMQS"}
+            control={<Radio color="primary" />}
+            value={"YES"}
+            label={"YES"}
+          />
+          <FormControlLabel
+            id={"FillerNotRecordedMQS"}
+            control={<Radio color="primary" />}
+            value={"NO"}
+            label={"NO"}
+          />
+        
+        <DetailedOQEInformation oqeID={"FILLER_NOT_RECORDED_MQS"} oqeDetails={"Is this GFE/Navy Supply/MIL Strip/Vendor Material not recorded in MQS?"} oqeRequired={false} />
+      </RadioGroup>
+    </div>
+      ) 
+      :
+      (
+    <div>
+    <TextField
+        inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
+        error={true}
+        margin="dense"
+        id={"FillerMic"}
+        label={"Filler MIC *"}
+        name={index.toString()}
+        value={fillersArray[index]["FillerMic"]}
+        fullWidth
+        variant="outlined"
+        onChange={handleChangeFillers}
+        // disabled={data.readOnly==='Y' ? true : false}
+    />
+    <TextField
+        inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
+        error={true}
+        margin="dense"
+        id={"FillerMatType"}
+        label={"Filler Material Type *"}
+        name={index.toString()}
+        value={fillersArray[index]["FillerMatType"]}
+        fullWidth
+        variant="outlined"
+        onChange={handleChangeFillers}
+        // disabled={data.readOnly==='Y' ? true : false}
+    />
+    <TextField
+        inputProps={{style: { textTransform: "uppercase" }, maxLength: 15 }}
+        error={true}
+        margin="dense"
+        id={"FillerMatSize"}
+        label={"Filler Material Size *"}
+        name={index.toString()}
+        value={fillersArray[index]["FillerMatSize"]}
+        fullWidth
+        variant="outlined"
+        onChange={handleChangeFillers}
+        // disabled={data.readOnly==='Y' ? true : false}
+    />
+    </div>
+
+
+      )}
     </div>
 );
 }

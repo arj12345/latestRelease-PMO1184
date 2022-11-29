@@ -617,7 +617,7 @@ export default class SignPolyLeadJoint {
 
     const payload = {
       processType: this.processType,
-      action: this.action,
+      //action: this.action,
       condition: updatedCondition,
       jointNumber: this.jointNumber,
       hull: this.hull,
@@ -633,10 +633,10 @@ export default class SignPolyLeadJoint {
         dateTime: null,
         id: null
       },
-      routingOqeList: [],  //Previously array data for old signature oqe table but replaced with new table.  Remove eventually once service updated.
+      //routingOqeList: [],  //Previously array data for old signature oqe table but replaced with new table.  Remove eventually once service updated.
       oqeCollections: this.oqeCollections,
       attachmentOQEs: this.attachmentOQEs,
-      fillerOqeList: null,
+      //fillerOqeList: null,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
       signDetails: this.signDetails,
       foremanCode: this.foremanCode,

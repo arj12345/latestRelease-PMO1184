@@ -49,6 +49,7 @@ import { emptyCommentOnOtherKickReason, checkKickReason } from "../specialCondit
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault} from "../additionalRequirements/oqeAdditionalRequirements";
 import { checkForWeldEngOverride } from "../../overridesManagement/OverrideChecker";
 import { hideFinalLayer, doesWelderCountMatch } from "../../helpers/WeldLayerLogic";
+import { hideBasedOnMatLevel } from '../../helpers/cpjUtils';
 import { isOQEDisabled } from "../sharedUtils/CheckOQEDisabled";
 import { buildCommentRequiredMessage } from "../sharedUtils/BuildCommentRequiredMessage";
 
@@ -190,7 +191,7 @@ export default function SignatureContentP1({
   const [signatureType, setSignatureType] = React.useState("SAT");
 
   const [fillersArray, setFillersArray] = React.useState([
-    { FillerMic: "", FillerMatType: "", FillerMatSize: "", Counter: 1 }
+    { FillerMic: "", FillerMatType: "", FillerMatSize: "", FillerRmrNum: "", FillerNotRecordedMQS: "NO", Counter: 1 }
   ]);
 
   const [superuserStop, setSuperuserStop] = React.useState(false)
@@ -207,8 +208,9 @@ export default function SignatureContentP1({
   const [hideOQEsList, setHideOQEsList] = React.useState(
     isJointButtWeld
       ? []
-      : ["INSERT_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE"]
+      : ["INSERT_MIC", "INSERT_MATERIAL_TYPE", "INSERT_SIZE", "RMR_NUM", "NOT_RECORDED_MQS", "CONS_INS_COMPATIBLE"]
   );  //If this is not a butt weld then we need to hide or filter out these oqes for P2, if it is WB we need to show them
+  // since we moved MIC, TYPE, and SIZE to consumable insert for P1, potentially the only value we need to hide here is CONS_INS_COMPATIBLE that shows up on TACK
 
   //State used just for regular CPJ kick scenarios where the user chooses code 06 - Other.  A comment is then required.
   const [checkForKickReasonOther, setCheckForKickReasonOther] = React.useState();
@@ -486,7 +488,7 @@ export default function SignatureContentP1({
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) && notBuddyCheckSpecialCase(oqe, leadTrade) && !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+                !hideBasedOnMatLevel(oqe, currentRouting, infoCPJDetails.matlLevel1, infoCPJDetails.matlLevel2) && !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) && notBuddyCheckSpecialCase(oqe, leadTrade) && !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
                     isJointButtWeld) ? (
                     <Grid key={index} item xs={12}>
@@ -679,8 +681,18 @@ export default function SignatureContentP1({
       const prevMIC = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MIC");
       const prevMaterialType = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MAT_TYPE");
       const prevMatSize = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MAT_SIZE");
+      const prevRmrNum = singleFillerCollection.filter(oqe => oqe.name === "FILLER_RMR_NUM");
+      const prevFillerNotRecordedMQS = singleFillerCollection.filter(oqe => oqe.name === "FILLER_NOT_RECORDED_MQS");
 
-      previousFillersArray.push({ FillerMic: prevMIC[0] && prevMIC[0].value, FillerMatType: prevMaterialType[0] && prevMaterialType[0].value, FillerMatSize: prevMatSize[0] && prevMatSize[0].value, Counter: collection })
+      let rmrString = ""
+      //rmr is the only value here that is completely optional and could be null, if that is the case we want to set it to blank
+      if(prevRmrNum){
+        if(prevRmrNum[0] && prevRmrNum[0].value){
+          rmrString = prevRmrNum[0].value
+        }
+      }
+
+      previousFillersArray.push({ FillerMic: prevMIC[0] && prevMIC[0].value, FillerMatType: prevMaterialType[0] && prevMaterialType[0].value, FillerMatSize: prevMatSize[0] && prevMatSize[0].value, FillerRmrNum: rmrString, FillerNotRecordedMQS: prevFillerNotRecordedMQS[0] && prevFillerNotRecordedMQS[0].value, Counter: collection })
     })
 
     return previousFillersArray;
@@ -889,6 +901,7 @@ export default function SignatureContentP1({
           setFillersArray={setFillersArray}
           previousFillers={previousFillers}
           isJointButtWeld={isJointButtWeld}
+          processType={processType}
         />
       );
     }
@@ -979,7 +992,7 @@ export default function SignatureContentP1({
 
   const executeRegularSign = () => {
     const oqeCollections = [];
-    const cpjSignFillerData = [];
+    //const cpjSignFillerData = [];
 
     let specialCondition = "NONE";
     let signDetails = "Regular"
@@ -991,7 +1004,7 @@ export default function SignatureContentP1({
       const name = oqe.oqe;
 
       if (
-        !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) && notBuddyCheckSpecialCase(oqe, leadTrade) && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+        !hideBasedOnMatLevel(oqe, currentRouting, infoCPJDetails.matlLevel1, infoCPJDetails.matlLevel2) && !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) && notBuddyCheckSpecialCase(oqe, leadTrade) && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
         ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
       ) {
         let value = "";
@@ -1136,6 +1149,47 @@ export default function SignatureContentP1({
               };
 
               oqeCollections.push(fillerMatSizeRecord);
+
+
+              let fillerRmrValue = " "
+
+              if(filler.FillerRmrNum){ //if we have an RMR num, set it here, else leave it as a space, cannot insert null into the DB
+                fillerRmrValue = filler.FillerRmrNum
+              }
+
+              const fillerRmrNumRecord = {
+                id: {
+                  signatureId: 0,
+                  counter1: filler.Counter,
+                  counter2: 4,
+                  xrefSeq: xrefSequence,
+                  xrefId: xref,
+                },
+                collectionName: "FILLERS_COLLECTION",
+                displayName: `Filler RMR Number ${filler.Counter}`,
+                name: "FILLER_RMR_NUM",
+                value: fillerRmrValue
+              };
+
+              oqeCollections.push(fillerRmrNumRecord);
+              
+              
+
+              const fillerNotRecordedMQSRecord = {
+                id: {
+                  signatureId: 0,
+                  counter1: filler.Counter,
+                  counter2: 5,
+                  xrefSeq: xrefSequence,
+                  xrefId: xref,
+                },
+                collectionName: "FILLERS_COLLECTION",
+                displayName: `Filler Not Recorded MQS ${filler.Counter}`,
+                name: "FILLER_NOT_RECORDED_MQS",
+                value: filler.FillerNotRecordedMQS
+              };
+
+              oqeCollections.push(fillerNotRecordedMQSRecord);
 
             }
             else {
@@ -1394,7 +1448,7 @@ export default function SignatureContentP1({
       userInfo,
       isCPJSuperUser,
       [], //cpjSignOQEData,
-      cpjSignFillerData,
+      fillersArray, //cpjSignFillerData, 11/28/22 changed this to fillersArray after switching of OQE to OQEs table
       allAdminUpdatePendingRecords,
       // [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
@@ -1429,9 +1483,8 @@ export default function SignatureContentP1({
     setJoint(joint);
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
-    if (currentRouting === "CONSUMABLE INSERT" || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
+    if (currentRouting === "FIT" || currentRouting === "CONSUMABLE INSERT" || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
 
-      console.log(cpjSignFillerData)
 
       // If we are on fit, than only one set of MIC #s and materials will exist, for
       // other routings, it will be a list
@@ -1442,6 +1495,8 @@ export default function SignatureContentP1({
         let oqe;
         let micNumber;
         let materialType;
+        let rmrNum;
+        let gfeNavyValue;
         
         if (currentRouting === P2_WELDINT_OR_FINAL) {
           let welderCount;
@@ -1464,7 +1519,20 @@ export default function SignatureContentP1({
                 console.log("got welder count " + welderCount)
               }
             }
+            else if(oqe.name === "FILLER_RMR_NUM"){
+              if (oqe.value.trim().length > 0) {
+                rmrNum = oqe.value;
+                console.log("got rmr # " + rmrNum)
+              }
+            }
+            else if(oqe.name === "FILLER_NOT_RECORDED_MQS"){
+              if (oqe.value.trim().length > 0) {
+                gfeNavyValue = oqe.value;
+                console.log("got gfe or navy or mil or vendor value " + gfeNavyValue)
+              }
+            }
           }
+          
           
           //validate welder count (used to be done on the backend but we have brought this logic to the front end)
           const number = Number(welderCount)
@@ -1497,11 +1565,23 @@ export default function SignatureContentP1({
                 console.log("got material type " + materialType)
               }
             }
+            else if(oqe.name === "RMR_NUM"){
+              if (oqe.value.trim().length > 0) {
+                rmrNum = oqe.value;
+                console.log("got rmr # " + rmrNum)
+              }
+            }
+            else if(oqe.name === "NOT_RECORDED_MQS"){
+              if (oqe.value.trim().length > 0) {
+                gfeNavyValue = oqe.value;
+                console.log("got gfe or navy or mil or vendor value " + gfeNavyValue)
+              }
+            }
           }
         }
 
         if (micNumber && materialType) {
-          micService(micNumber, materialType, joint, currentRouting, userInfo, oqeCollections);
+          micService(micNumber, materialType, joint, currentRouting, userInfo, oqeCollections, rmrNum, gfeNavyValue, "", "", "");
         }
         else if (currentRouting === P2_WELDINT_OR_FINAL) {
           verifyWeldQuals(userInfo, oqeCollections, joint);
@@ -1510,24 +1590,99 @@ export default function SignatureContentP1({
           joint.executeSign();
         }
       }
+      else if (currentRouting === "FIT") {
+        let oqe;
+        let micNumber1;
+        let micNumber2;
+        //let materialType; // material type not needed for P1 FIT
+        let rmrNum1;
+        let rmrNum2;
+        let gfeNavyValue1;
+        let gfeNavyValue2;
+
+        for (oqe of oqeCollections) {
+          if (oqe.name === "PART_1_MIC") {
+            if (oqe.value.trim().length > 0) {
+              micNumber1 = oqe.value;
+              console.log("got mic #1 " + micNumber1)
+            }
+          }
+          else if (oqe.name === "PART_2_MIC") {
+            if (oqe.value.trim().length > 0) {
+              micNumber2 = oqe.value;
+              console.log("got mic #2 " + micNumber2)
+            }
+          }
+          else if(oqe.name === "PART_1_RMR_NUM"){
+            if (oqe.value.trim().length > 0) {
+              rmrNum1 = oqe.value;
+              console.log("got rmr # " + rmrNum1)
+            }
+          }
+          else if(oqe.name === "PART_2_RMR_NUM"){
+            if (oqe.value.trim().length > 0) {
+              rmrNum2 = oqe.value;
+              console.log("got rmr # " + rmrNum2)
+            }
+          }
+          else if(oqe.name === "PART_1_NOT_RECORDED_MQS"){
+            if (oqe.value.trim().length > 0) {
+              gfeNavyValue1 = oqe.value;
+              console.log("got part 1 not recorded in mqs value " + gfeNavyValue1)
+            }
+          }
+          else if(oqe.name === "PART_2_NOT_RECORDED_MQS"){
+            if (oqe.value.trim().length > 0) {
+              gfeNavyValue2 = oqe.value;
+              console.log("got part 2 not recorded in mqs value " + gfeNavyValue2)
+            }
+          }
+        }
+
+        // material type is not needed for P1 FIT, so we are passing in ""
+        // if we have only mic #1
+        if(micNumber1 && !micNumber2){
+          micService(micNumber1, "", joint, currentRouting, userInfo, oqeCollections, rmrNum1, gfeNavyValue1, "", "", "");
+        }
+        // if we have only mic #2
+        else if(micNumber2 && !micNumber1){
+          micService(micNumber2, "", joint, currentRouting, userInfo, oqeCollections, rmrNum2, gfeNavyValue2, "", "", "");
+        }
+        // if we have mic#1 and mic#2
+        else if (micNumber1 && micNumber2){
+          micService(micNumber1, "", joint, currentRouting, userInfo, oqeCollections, rmrNum1, gfeNavyValue1, micNumber2, rmrNum2, gfeNavyValue2);
+        }
+
+      }
       else if (welderQualValidationRequired(requiredValidations)) { //if its TACK or WELD ROOT we need to do weld qual check
-        console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
+        console.log("FILLER DATA LENGTH: " + fillersArray.length)
+
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
-        if (cpjSignFillerData.length > 0 && (cpjSignFillerData[0].fillerMic && cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)) {
+        if (fillersArray.length > 0 && (fillersArray[0].FillerMic && fillersArray[0].FillerMatType && fillersArray[0].FillerMatSize)) {
           // loop through filler oqes
           let fillerData;
           let micNumber;
           let materialType;
-
+          let rmrNum;
+          let gfeNavyValue;
+        
           const micNumbers = []
           let micNumberMaterialMap = new Map();
 
           // Need to verify for each in the list
-          for (fillerData of cpjSignFillerData) {
-            micNumber = fillerData.fillerMic;
-            materialType = fillerData.fillerMatType;
-            micNumberMaterialMap.set(micNumber, materialType);
-            micNumbers.push(micNumber);
+          for (fillerData of fillersArray) {
+            micNumber = fillerData.FillerMic;
+            materialType = fillerData.FillerMatType;
+            rmrNum = fillerData.FillerRmrNum
+            gfeNavyValue = fillerData.FillerNotRecordedMQS
+            
+            // we need to associate multiple values with the micNumber key, so put them in an array
+            const valueArray = [materialType, rmrNum, gfeNavyValue]
+
+            if(micNumber){
+              micNumberMaterialMap.set(micNumber, valueArray);
+              micNumbers.push(micNumber);
+            }
           }
 
           // Verify all mics, if they all pass, then move on to welder quals
@@ -1662,16 +1817,39 @@ export default function SignatureContentP1({
 
   const checkForError = (response, micNumber, micNumberMaterialMap) => {
 
+    const arrayOfValues = micNumberMaterialMap.get(micNumber);
+
+    const materialType = arrayOfValues[0]
+    const rmrNum = arrayOfValues[1]
+    const gfeNavyValue = arrayOfValues[2]
+
     //console.log(response.data.status.status);
     if (response.data.status.status === "Success") {
       // Get the material for the mic number
-      const materialType = micNumberMaterialMap.get(micNumber);
 
       const materialDesign = response.data.materialnamedata.materialdesign;
       //console.log("GOT MAT DESIGN FROM RESPONSE " + materialDesign);
       const specification = response.data.materialnamedata.specification;
       //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
       const remarks = response.data.materialnamedata.remarks;
+
+      const holdStatus = response.data.materialnamedata.holdStatus;
+
+      // if the hold status is H and there is no RMR number
+      if(holdStatus && holdStatus.trim() === "H" && !rmrNum){
+        errorMessages.current.push("The hold status is H for the mic " + micNumber + ". You must enter an RMR number to continue")
+        setSuperuserStop(true)
+      }
+      // if there is no hold status, OR the hold status is not H and the user entered an RMR Num
+      else if((!holdStatus || (holdStatus && holdStatus.trim() !== "H")) && rmrNum){
+        errorMessages.current.push("The mic " + micNumber + " is not on hold. Please remove the RMR number to continue")
+        setSuperuserStop(true)
+      }
+
+      if(gfeNavyValue && gfeNavyValue === "YES"){
+        errorMessages.current.push( "The MIC Number: " + micNumber + " exists in MQS, you cannot proceed with the GFE/NAVY/MIL/VENDOR oqe set to YES")
+        setSuperuserStop(true)
+      }
 
       if (
         materialType &&
@@ -1691,7 +1869,23 @@ export default function SignatureContentP1({
         return Promise.resolve();
       }
     } else if (response.data.status.status === "Failed") {
-      warningMessages.current.push("The MIC Number: " + micNumber + " does not exist in MQS");
+      if(gfeNavyValue && gfeNavyValue === "NO"){
+        errorMessages.current.push( "The MIC Number: " + micNumber + " does not exist in MQS, you cannot proceed unless the GFE/NAVY/MIL/VENDOR oqe is YES")
+        setSuperuserStop(true)
+      }
+      else{
+      // ADD WARNING MESSAGE THAT MIC NUMBER DOES NOT EXIST
+      warningMessages.current.push(
+        "The MIC Number: " + micNumber + " does not exist in MQS"
+      );
+      }
+
+      // if the mic was not found and the user entered an RMR Num
+      if(rmrNum){
+        errorMessages.current.push("The mic " + micNumber + " is not found and therefore not on hold. Please remove the RMR number to continue")
+        setSuperuserStop(true)
+      }
+
       return Promise.resolve();
     }
   };
@@ -1858,7 +2052,12 @@ export default function SignatureContentP1({
     joint,
     currentRouting,
     userInfo,
-    oqeCollections
+    oqeCollections,
+    rmrNum,
+    gfeNavyValue,
+    micNumber2, //this would be passed in on a FIT scenario where 2 parts were entered, all other scenarios these 3 params should be blank ("")
+    rmrNum2,
+    gfeNavyValue2
   ) => {
     const axios = require("axios");
 
@@ -1878,7 +2077,35 @@ export default function SignatureContentP1({
           //console.log("GOT SPECIFICATION FROM RESPONSE " + specification);
           const remarks = res.data.materialnamedata.remarks;
 
-          if (
+          const holdStatus = res.data.materialnamedata.holdStatus;
+
+          // if the hold status is H and there is no RMR number
+          if(holdStatus && holdStatus.trim() === "H" && !rmrNum){
+            errorMessages.current.push("The hold status is H for the mic " + micNumber + ". You must enter an RMR number to continue")
+            setSuperuserStop(true)
+          }
+          // if there is no hold status, OR the hold status is not H and the user entered an RMR Num
+          else if((!holdStatus || (holdStatus && holdStatus.trim() !== "H")) && rmrNum){
+            errorMessages.current.push("The mic " + micNumber + " is not on hold. Please remove the RMR number to continue")
+            setSuperuserStop(true)
+          }
+
+          if(gfeNavyValue && gfeNavyValue === "YES"){
+            errorMessages.current.push( "The MIC Number: " + micNumber + " exists in MQS, you cannot proceed with the GFE/NAVY/MIL/VENDOR oqe set to YES")
+            setSuperuserStop(true)
+          }
+
+          // for now on P1 FIT we do not have a material, skip over material check, we only want to check to see if mic exists / is on hold
+          if(currentRouting === "FIT"){
+            //in the case where we are on fit and we have a second MIC#, we need to run the mic service again on that one
+            if(micNumber2){
+              micService(micNumber2, materialType, joint, currentRouting, userInfo, oqeCollections, rmrNum2, gfeNavyValue2, "", "", "");
+            }
+            else{
+            joint.executeSign();
+            }
+          }
+          else if (
             materialType &&
             currentRouting === P2_WELDINT_OR_FINAL &&
             (specification.includes(materialType.trim()) ||
@@ -1889,7 +2116,6 @@ export default function SignatureContentP1({
           }
           else if (
             materialType &&
-            currentRouting === "CONSUMABLE INSERT" &&
             (materialType.trim() === specification ||
               materialType.trim() === materialDesign ||
               materialType.trim() === remarks)) {
@@ -1904,22 +2130,48 @@ export default function SignatureContentP1({
               micNumber +
               " does not match the material in MQS"
             );
-            if (currentRouting === "CONSUMABLE INSERT") {
-              joint.executeSign();
-            } else if (currentRouting === P2_WELDINT_OR_FINAL) {
+            if (currentRouting === P2_WELDINT_OR_FINAL) {
               verifyWeldQuals(userInfo, oqeCollections, joint);
+            }
+            else{
+              joint.executeSign();
             }
           }
         } else if (res.data.status.status === "Failed") {
+          if(gfeNavyValue && gfeNavyValue === "NO"){
+            errorMessages.current.push( "The MIC Number: " + micNumber + " does not exist in MQS, you cannot proceed unless the GFE/NAVY/MIL/VENDOR oqe is YES")
+            setSuperuserStop(true)
+          }
+          else{
           // ADD WARNING MESSAGE THAT MIC NUMBER DOES NOT EXIST
           warningMessages.current.push(
             "The MIC Number: " + micNumber + " does not exist in MQS"
           );
-          if (currentRouting === "CONSUMABLE INSERT") {
+          }
+
+          // if the mic was not found and the user entered an RMR Num
+          if(rmrNum){
+            errorMessages.current.push("The mic " + micNumber + " is not found and therefore not on hold. Please remove the RMR number to continue")
+            setSuperuserStop(true)
+          }
+          
+          
+          // for now on P1 FIT we do not have a material, skip over material check, we only want to check to see if mic exists / is on hold
+          if(currentRouting === "FIT"){
+            //in the case where we are on fit and we have a second MIC#, we need to run the mic service again on that one
+            if(micNumber2){
+              micService(micNumber2, materialType, joint, currentRouting, userInfo, oqeCollections, rmrNum2, gfeNavyValue2, "", "", "");
+            }
+            else{
             joint.executeSign();
-          } else if (currentRouting === P2_WELDINT_OR_FINAL) {
+            }
+          }
+          else if (currentRouting === P2_WELDINT_OR_FINAL) {
             verifyWeldQuals(userInfo, oqeCollections, joint);
           }
+          else {
+            joint.executeSign();
+          } 
         }
       })
       .catch(e => {
@@ -2034,7 +2286,7 @@ export default function SignatureContentP1({
 
   const executeKickSign = condition => {
     const oqeCollections = [];
-    const cpjSignFillerData = [];
+    //const cpjSignFillerData = [];
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
 
@@ -2157,7 +2409,7 @@ export default function SignatureContentP1({
       userInfo,
       isCPJSuperUser,
       [], //cpjSignOQEData,
-      cpjSignFillerData,
+      [], //cpjSignFillerData,
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,

@@ -1,7 +1,7 @@
 plugins {
-	id 'seg.project-plugin'
-    id 'seg.java-project-plugin' version '0.1.13'
+    id 'seg.java-project-plugin' version '1.0.0'
 }
+
 
 dependencies {
 	compile group: 'org.eclipse.persistence', name: 'eclipselink', version: '2.7.4'

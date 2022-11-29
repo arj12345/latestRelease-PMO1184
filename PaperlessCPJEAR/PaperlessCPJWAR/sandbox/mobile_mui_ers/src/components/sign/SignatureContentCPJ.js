@@ -876,6 +876,7 @@ export default function SignatureContentCPJ({
           setFillersArray={setFillersArray}
           previousFillers={previousFillers}
           isJointButtWeld={isJointButtWeld}
+          processType={processType}
         />
       );
     }
@@ -966,7 +967,7 @@ export default function SignatureContentCPJ({
 
   const executeRegularSign = () => {
     const oqeCollections = [];
-    const cpjSignFillerData = [];
+    //const cpjSignFillerData = [];
 
     let specialCondition = "NONE";
     let signDetails = "Regular"
@@ -1342,7 +1343,7 @@ export default function SignatureContentCPJ({
       userInfo,
       isCPJSuperUser,
       [], //cpjSignOQEData,
-      cpjSignFillerData,
+      fillersArray, //cpjSignFillerData, 11/28/22 changed this to fillersArray after switching of OQE to OQEs table
       allAdminUpdatePendingRecords,
       // [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
@@ -1377,7 +1378,7 @@ export default function SignatureContentCPJ({
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
     if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
-      console.log(cpjSignFillerData)
+      //console.log(cpjSignFillerData)
       console.log(requiredValidations)
 
       // If we are on fit, than only one set of MIC #s and materials will exist, for
@@ -1459,9 +1460,9 @@ export default function SignatureContentCPJ({
         }
       }
       else if (welderQualValidationRequired(requiredValidations)) { //if its TACK or WELD ROOT we need to do weld qual check
-        console.log("FILLER DATA LENGTH: " + cpjSignFillerData.length)
+        console.log("FILLER DATA LENGTH: " + fillersArray.length)
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
-        if (cpjSignFillerData.length > 0 && (cpjSignFillerData[0].fillerMic && cpjSignFillerData[0].fillerMatType && cpjSignFillerData[0].fillerMatSize)) {
+        if (fillersArray.length > 0 && (fillersArray[0].FillerMic && fillersArray[0].FillerMatType && fillersArray[0].FillerMatSize)) {
           // loop through filler oqes
           let fillerData;
           let micNumber;
@@ -1471,11 +1472,14 @@ export default function SignatureContentCPJ({
           let micNumberMaterialMap = new Map();
 
           // Need to verify for each in the list
-          for (fillerData of cpjSignFillerData) {
-            micNumber = fillerData.fillerMic;
-            materialType = fillerData.fillerMatType;
-            micNumberMaterialMap.set(micNumber, materialType);
-            micNumbers.push(micNumber);
+          for (fillerData of fillersArray) {
+            micNumber = fillerData.FillerMic;
+            materialType = fillerData.FillerMatType;
+
+            if(micNumber){
+              micNumberMaterialMap.set(micNumber, materialType);
+              micNumbers.push(micNumber);
+            }
           }
 
           // Verify all mics, if they all pass, then move on to welder quals
@@ -1981,7 +1985,7 @@ export default function SignatureContentCPJ({
 
   const executeKickSign = condition => {
     const oqeCollections = [];
-    const cpjSignFillerData = [];
+    //const cpjSignFillerData = [];
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
 
@@ -2103,7 +2107,7 @@ export default function SignatureContentCPJ({
       userInfo,
       isCPJSuperUser,
       [], //cpjSignOQEData,
-      cpjSignFillerData,
+      [], //cpjSignFillerData,
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,

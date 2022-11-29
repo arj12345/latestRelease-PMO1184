@@ -190,7 +190,7 @@ public class RoutingsSummaryJson {
 
 
 	/**
-	 * @param hullNumber the hullNumber to set
+	 * @param hull the hullNumber to set
 	 */
 	public void setHull(String hull) {
 		this.hull = hull;
@@ -206,7 +206,7 @@ public class RoutingsSummaryJson {
 
 
 	/**
-	 * @param hide the hide to set
+	 * @param activated the hide to set
 	 */
 	public void setActivated(String activated) {
 		this.activated = activated;

@@ -987,7 +987,7 @@ export default function SignatureContentP1({
 
   const executeRegularSign = () => {
     const oqeCollections = [];
-    const cpjSignFillerData = [];
+    //const cpjSignFillerData = [];
 
     let specialCondition = "NONE";
     let signDetails = "Regular"
@@ -1445,7 +1445,7 @@ export default function SignatureContentP1({
       userInfo,
       isCPJSuperUser,
       [], //cpjSignOQEData,
-      cpjSignFillerData,
+      fillersArray, //cpjSignFillerData, 11/28/22 changed this to fillersArray after switching of OQE to OQEs table
       allAdminUpdatePendingRecords,
       // [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
@@ -2280,7 +2280,7 @@ export default function SignatureContentP1({
 
   const executeKickSign = condition => {
     const oqeCollections = [];
-    const cpjSignFillerData = [];
+    //const cpjSignFillerData = [];
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
 
@@ -2403,7 +2403,7 @@ export default function SignatureContentP1({
       userInfo,
       isCPJSuperUser,
       [], //cpjSignOQEData,
-      cpjSignFillerData,
+      [], //cpjSignFillerData,
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,

@@ -971,7 +971,7 @@ export default function SignatureContentCPJ({
 
   const executeRegularSign = () => {
     const oqeCollections = [];
-    const cpjSignFillerData = [];
+    //const cpjSignFillerData = [];
 
     let specialCondition = "NONE";
     let signDetails = "Regular"
@@ -1347,7 +1347,7 @@ export default function SignatureContentCPJ({
       userInfo,
       isCPJSuperUser,
       [], //cpjSignOQEData,
-      cpjSignFillerData,
+      fillersArray, //cpjSignFillerData, 11/28/22 changed this to fillersArray after switching of OQE to OQEs table
       allAdminUpdatePendingRecords,
       // [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
@@ -1382,7 +1382,7 @@ export default function SignatureContentCPJ({
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
     if ((currentRouting === "FIT" && isJointButtWeld) || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
-      console.log(cpjSignFillerData)
+      //console.log(cpjSignFillerData)
       console.log(requiredValidations)
 
       // If we are on fit, than only one set of MIC #s and materials will exist, for
@@ -1989,7 +1989,7 @@ export default function SignatureContentCPJ({
 
   const executeKickSign = condition => {
     const oqeCollections = [];
-    const cpjSignFillerData = [];
+    //const cpjSignFillerData = [];
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
 
@@ -2111,7 +2111,7 @@ export default function SignatureContentCPJ({
       userInfo,
       isCPJSuperUser,
       [], //cpjSignOQEData,
-      cpjSignFillerData,
+      [], //cpjSignFillerData,
       [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
       openCloseSignDrawer,

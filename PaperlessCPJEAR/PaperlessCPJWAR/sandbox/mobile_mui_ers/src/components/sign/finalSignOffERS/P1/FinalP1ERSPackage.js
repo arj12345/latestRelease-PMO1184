@@ -406,15 +406,10 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
   //Below only applicable to Cut Chit with Partial sign and not Final Signoff or Crit Data Change
   // 26. Cut Reason = 2 letter/number from Cut for Process Code + Deficiency Code.  Max allowed is 4 chars (e.g.  9 – OTHER, O – OTHER we would send “9O” to Cut Reason)
-  getCutReason() {
-    // const signature = this.allCPJSignatures.filter(s => (s.signature.kicked === "K") && s.signature.routingType === P1_RECORDS_REVIEW);
-
-    // let oqeValue = signature[0] && signature[0].oqesCollection.find(oqe => oqe.name.trim() === "KICK_DEPT_2")
-
-    // oqeValue = oqeValue ? oqeValue.value : "";
-
-
-    return "NA";  //TODO CGOLDM-2218
+  getCutReason(reason_and_cause) {
+    const process_defiency_codes = reason_and_cause ? reason_and_cause.substring(0, 2).trim() : "";
+    
+    return process_defiency_codes;  //TODO CGOLDM-2218
   }
 
   //Below only applicable to Cut Chit with Partial sign and not Final Signoff or Crit Data Change

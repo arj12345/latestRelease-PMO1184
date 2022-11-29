@@ -27,17 +27,17 @@ export const TURN_ON_SIGN_DRAWER_STOPS = true;  // Should always be true and onl
 
 export const TURN_ON_KAFKA_NOTIFY_DETAILS = false;  // Should always be false in PROD to run kafka posts silently in background jobs.
 
-export const CREDS_LOCAL = null;
-export const CREDS_ERS = null;
+// export const CREDS_LOCAL = null;
+// export const CREDS_ERS = null;
 
-// export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
-// export const CREDS_ERS = EQACPJSIGN
+export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
+export const CREDS_ERS = EQACPJSIGN
 
 
   // `withCredentials` indicates whether or not cross-site Access-Control requests
   // should be made using credentials
-// export const PMI_CONFIG = EQACPJSIGN
-export const PMI_CONFIG = {withCredentials: true  } 
+export const PMI_CONFIG = EQACPJSIGN
+// export const PMI_CONFIG = {withCredentials: true  } 
 
 export const DEACTIVATE_ROUTINGS_SUMMARY = false;
 export const DEACTIVATE_ROUTINGS_TIMELINE = false;

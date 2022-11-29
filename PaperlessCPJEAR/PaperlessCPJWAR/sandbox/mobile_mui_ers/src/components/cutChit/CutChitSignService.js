@@ -433,7 +433,7 @@ export default class CutChitSignService {
 
   //Step 2
   partialOQESignoff_DXCS() {
-    const partialCCSignoff = new CPJFinalSignoff(this.xref, this.seq, "Partial", this.comment, this.isJointButtWeld, this.currentRouting, this.processType);
+    const partialCCSignoff = new CPJFinalSignoff(this.xref, this.seq, "Partial", this.comment, this.isJointButtWeld, this.currentRouting, this.processType, this.reason_and_cause );
     partialCCSignoff.sign().then(() => {
 
       // DXC OQEs were added as part of partial signoff for current routing.  Now do DXC side Cut Chit to depropgress joint.
@@ -451,10 +451,10 @@ export default class CutChitSignService {
     let finalSignOff;
 
     if(this.processType === "P1"){
-      finalSignOff = new CPJFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile P1 Records Review Signoff", this.isJointButtWeld, routingFromCC, this.processType);
+      finalSignOff = new CPJFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile P1 Records Review Signoff", this.isJointButtWeld, routingFromCC, this.processType, null);
     }
     else if(this.processType === "P2"){
-      finalSignOff = new CPJFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, routingFromCC, this.processType);
+      finalSignOff = new CPJFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, routingFromCC, this.processType, null);
     }
     else if(allLEADTypes(this.processType)){
       finalSignOff = new LeadFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile LEAD Final Signoff", false, routingFromCC);

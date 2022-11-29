@@ -71,7 +71,7 @@ const FinalSignTesting = props => {
     const commentInput = document.getElementById(USER_COMMENT_KEY).value;
     // notify(`${xrefInput} - ${signTypeInput} - ${commentInput}`)
 
-    const finalERSSignOff = new CPJFinalSignoff(xrefInput, sequenceInput, signType, commentInput, true, routingID, processType);
+    const finalERSSignOff = new CPJFinalSignoff(xrefInput, sequenceInput, signType, commentInput, true, routingID, processType, null);
     finalERSSignOff.sign().then((response) => {
       // notify("ERS Final Signoff Completed");
       notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);

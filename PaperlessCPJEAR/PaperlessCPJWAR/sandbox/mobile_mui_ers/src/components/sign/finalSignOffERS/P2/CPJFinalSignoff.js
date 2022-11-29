@@ -12,7 +12,8 @@ export default class CPJFinalSignoff {
     comment,
     isJointButtWeld,
     currentRouting, //Used along with Partial Cut Chit to determine if NDT Disposition oqe should be "R" or blank. On P2 Final Sign it should be COMPLETE and oqe will be set to "A"
-    processType
+    processType,
+    reason_and_cause,
     ) {
     this.xref = xref;
     this.sequence = sequence;
@@ -20,12 +21,12 @@ export default class CPJFinalSignoff {
     this.comment = comment;
     this.isJointButtWeld = isJointButtWeld;
     this.currentRouting = currentRouting;
-    this.processType = processType
+    this.processType = processType;
+    this.reason_and_cause = reason_and_cause;
   }
 
   getOqeFieldListForProcessType = (allCPJSignatures) =>{
     if(this.processType==="P1"){
-      debugger
       const finalP1Package = new FinalP1ERSPackage(allCPJSignatures, this.isJointButtWeld, this.signType);
       return ({
           oqeField: [
@@ -75,7 +76,7 @@ export default class CPJFinalSignoff {
             { labelName: "Grinder Badge", legacyName: "Grinder Badge", required: "T", value: "", length: "9", sequence: "44" },
             { labelName: "Grinder Req", legacyName: "Grinder Req", required: "T", value: "", length: "1", sequence: "45" },
             { labelName: "CC Num", legacyName: "CC Num", required: "T", value: "", length: "6", sequence: "46" },
-            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? finalP1Package.getCutReason(): "", length: "4", sequence: "47" }, //Only get on Partial for CC
+            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? finalP1Package.getCutReason(this.reason_and_cause): "", length: "4", sequence: "47" }, //Only get on Partial for CC
             { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? finalP1Package.getCutDate() : "", length: "10", sequence: "48" },  //Only get on Partial for CC
             { labelName: "Kick Reason", legacyName: "Kick Reason", required: "T", value: finalP1Package.getKickReason(), length: "10", sequence: "49" },
             { labelName: "Kick Dept 1", legacyName: "Kick Dept 1", required: "T", value: finalP1Package.getKickDept1(), length: "3", sequence: "50" },

@@ -601,7 +601,7 @@ export default class SignCPJJoint {
                   finalSignComment = "Mobile P1 Records Review Signoff"
                 }
                 
-                const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", finalSignComment, this.isJointButtWeld, currentRouting, this.processType);
+                const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", finalSignComment, this.isJointButtWeld, currentRouting, this.processType, null);
 
                 finalERSSignOff.sign().then((response) => {
                   this.openCloseSignDrawer();

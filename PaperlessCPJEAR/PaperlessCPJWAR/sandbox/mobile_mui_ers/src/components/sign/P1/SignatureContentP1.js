@@ -1010,7 +1010,7 @@ export default function SignatureContentP1({
 
   const executeRegularSign = () => {
     const oqeCollections = [];
-    //const cpjSignFillerData = [];
+    let fillersCollection = [];
 
     let specialCondition = "NONE";
     let signDetails = "Regular"
@@ -1026,7 +1026,7 @@ export default function SignatureContentP1({
         ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
       ) {
         let value = "";
-        let fillersCollection = [];
+        //let fillersCollection = [];
 
         //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
         if (oqe.displayType === "BOOLEAN") {
@@ -1466,7 +1466,7 @@ export default function SignatureContentP1({
       userInfo,
       isCPJSuperUser,
       [], //cpjSignOQEData,
-      fillersArray, //cpjSignFillerData, 11/28/22 changed this to fillersArray after switching of OQE to OQEs table
+      fillersCollection, //cpjSignFillerData, 11/28/22 changed this to fillersArray after switching of OQE to OQEs table
       allAdminUpdatePendingRecords,
       // [], //Regular Sign, pass in empty array of admin update prevs/kicks
       handleSubmit,
@@ -1670,13 +1670,16 @@ export default function SignatureContentP1({
         else if (micNumber1 && micNumber2){
           micService(micNumber1, "", joint, currentRouting, userInfo, oqeCollections, rmrNum1, gfeNavyValue1, micNumber2, rmrNum2, gfeNavyValue2);
         }
+        else{
+          joint.executeSign();
+        }
 
       }
       else if (welderQualValidationRequired(requiredValidations)) { //if its TACK or WELD ROOT we need to do weld qual check
-        console.log("FILLER DATA LENGTH: " + fillersArray.length)
+        console.log("FILLER DATA LENGTH: " + fillersCollection.length)
 
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO DO A MIC VALIDATION
-        if (fillersArray.length > 0 && (fillersArray[0].FillerMic && fillersArray[0].FillerMatType && fillersArray[0].FillerMatSize)) {
+        if (fillersCollection.length > 0 && (fillersCollection[0].FillerMic && fillersCollection[0].FillerMatType && fillersCollection[0].FillerMatSize)) {
           // loop through filler oqes
           let fillerData;
           let micNumber;
@@ -1688,7 +1691,7 @@ export default function SignatureContentP1({
           let micNumberMaterialMap = new Map();
 
           // Need to verify for each in the list
-          for (fillerData of fillersArray) {
+          for (fillerData of fillersCollection) {
             micNumber = fillerData.FillerMic;
             materialType = fillerData.FillerMatType;
             rmrNum = fillerData.FillerRmrNum
@@ -2334,7 +2337,7 @@ export default function SignatureContentP1({
 
       if (name.startsWith("KICKREASON")) {
         let value = "";
-        let fillersCollection = [];
+        //let fillersCollection = [];
 
         //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
         if (oqe.displayType === "BOOLEAN") {

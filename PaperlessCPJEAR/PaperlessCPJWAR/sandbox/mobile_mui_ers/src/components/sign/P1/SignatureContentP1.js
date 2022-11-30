@@ -20,11 +20,29 @@ import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
 import {
-    CREDS_ERS, CREDS_LOCAL, DO_NOT_CLEAR, EBDT_BASE, KICK_TO_GRADE_A, KICK_TO_WELD_ROOT, MOBILE_ERS_BASE,
-    P1_RT_KICK_CORRECTED, P1_WELD_ENG_REQ_OQE, P1_TACK, P1_WELDROOT, P1_IS_CONSUMABLE_INSERT_COMPATIBLE,
-    P2_BUDDYCHECK, P2_FINAL_NDT, P2_FIT, P2_GRADE_A, P2_ROOT_NDT, P2_TACK, P2_WELDINT_OR_FINAL,
-    NORMAL_OQE, BUDDY_CHECK_REQUIRED,
-} from "../../../Constants";
+    CREDS_ERS,
+    CREDS_LOCAL,
+    DO_NOT_CLEAR,
+    EBDT_BASE,
+    KICK_TO_GRADE_A,
+    KICK_TO_WELD_ROOT,
+    MOBILE_ERS_BASE,
+    P1_RT_KICK_CORRECTED,
+    P1_WELD_ENG_REQ_OQE,
+    P1_TACK,
+    P1_WELDROOT,
+    P1_IS_CONSUMABLE_INSERT_COMPATIBLE,
+    P2_BUDDYCHECK,
+    P2_FINAL_NDT,
+    P2_FIT,
+    P2_GRADE_A,
+    P2_ROOT_NDT,
+    P2_TACK,
+    P2_WELDINT_OR_FINAL,
+    NORMAL_OQE,
+    BUDDY_CHECK_REQUIRED,
+    P1_RECORDS_REVIEW
+} from '../../../Constants';
 import notify, { ERROR } from "../../alerts/notifier";
 import SignProgressIndicator from "../../alerts/SignProgressIndicator";
 import WarningOverride from "../../alerts/WarningOverride";
@@ -2452,6 +2470,39 @@ export default function SignatureContentP1({
     }
   };
 
+  const rmrOqesExist = () => {
+    let sig
+    
+    const goodSignatures = cpjSignatures.filter(
+      s =>
+        (s.signature.signType === "S" || s.signature.signType === "P") &&
+        s.signature.kicked !== "K"
+    );
+    
+    for(sig of goodSignatures){
+      const oqes = sig.oqesCollection
+      let oqe
+      for(oqe of oqes){
+        if(oqe.name && (oqe.name === "PART_1_RMR_NUM" || oqe.name === "PART_2_RMR_NUM" || oqe.name === "RMR_NUM" || oqe.name === "FILLER_RMR_NUM")){
+          if(oqe.value && oqe.value.trim() !== ""){
+            return true
+          }
+        }
+      }
+    }
+    return false
+  };
+
+  const checkForRmrOqes = () => {
+    if (currentRouting === P1_RECORDS_REVIEW && rmrOqesExist()) {
+      return (
+        <Typography variant="body1" className={classes.correctiveSignHeader}>
+          {"PLEASE VERIFY ALL RMR NUMBERS ENTERED ON PREVIOUS ROUTE STEPS"}
+        </Typography>
+      );
+    }
+  };
+
   return (
     <div className={classes.root}>
       <AppBar className={classes.appBar}>
@@ -2471,6 +2522,8 @@ export default function SignatureContentP1({
         {getSignRadioOptions()}
 
         {getSignDrawerTitle()}
+
+        {checkForRmrOqes()}
 
         {checkForLayerRouting()}
 

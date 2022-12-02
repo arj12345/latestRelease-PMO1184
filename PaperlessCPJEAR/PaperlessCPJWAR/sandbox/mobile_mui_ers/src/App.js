@@ -38,6 +38,7 @@ import { paperlessProcessType, poly, allLEADTypes } from "./components/helpers/p
 import { JFP1, JFP2,COMPLM } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
 import { specialConditions } from "./components/helpers/specialStates";
+import AssignmentsServices from "./components/services/dxc/AssignmentsServices";
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -118,6 +119,7 @@ class App extends React.Component {
 
       //P1 NN
       specialConditions: null,
+      heatNumbers: [],  //HeatNumber 1 - 4 stored here
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -238,6 +240,19 @@ class App extends React.Component {
         console.error(error);
       });
   };
+
+  //CGOLDM-1998  The assignments service call provides more than just heatNumbers.  For this JIRA req we only care about getting all distinct heatNumbers 
+  //available for FILLER MIC OQE dropdown list.
+  getAssignments = (xref) => {
+    const assignmentsService = new AssignmentsServices(xref);
+
+    assignmentsService.getDistinctHeatNumbers().then((response) => {
+
+      response && this.setState({heatNumbers : response});
+    }).catch(error => {
+      console.error(error)
+    })
+  }
 
   gatherAllDataService = () => {
     const url = "gatherAllData/" + this.state.xref + "/" + this.state.sequence + "/" + this.state.processType;
@@ -502,6 +517,8 @@ class App extends React.Component {
 
     //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
     this.getCPJSuperUser(jointType);
+
+    this.getAssignments(json.xref);
 
     json.Info ? this.setState({ Info: json.Info }) : null;
 

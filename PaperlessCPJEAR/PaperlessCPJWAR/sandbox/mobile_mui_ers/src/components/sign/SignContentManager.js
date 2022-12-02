@@ -56,7 +56,8 @@ const SignContentManager = ({
   setOpenValidationReport,
   overrides,
   requiredValidations,
-  specialConditions
+  specialConditions,
+  heatNumbers,
 }) => {
 
   React.useEffect(() => {
@@ -167,6 +168,7 @@ const SignContentManager = ({
           requiredValidations={requiredValidations}
           specialConditions={specialConditions}
           overrides={overrides}
+          heatNumbers={heatNumbers}
         />
       case P2:
         return <SignatureContentCPJ

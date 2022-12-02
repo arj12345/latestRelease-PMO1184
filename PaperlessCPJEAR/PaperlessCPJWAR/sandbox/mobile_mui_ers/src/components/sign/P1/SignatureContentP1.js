@@ -197,6 +197,7 @@ export default function SignatureContentP1({
   requiredValidations,
   specialConditions,
   overrides,
+  heatNumbers,
 }) {
   const classes = useStyles();
 
@@ -920,6 +921,7 @@ export default function SignatureContentP1({
           previousFillers={previousFillers}
           isJointButtWeld={isJointButtWeld}
           processType={processType}
+          heatNumbers={heatNumbers.toString()}
         />
       );
     }

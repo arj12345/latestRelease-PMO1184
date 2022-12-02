@@ -349,6 +349,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   overrides={propsData.overrides}
                   requiredValidations={propsData.requiredValidations}
                   specialConditions={propsData.specialConditions}
+                  heatNumbers={propsData.heatNumbers}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}

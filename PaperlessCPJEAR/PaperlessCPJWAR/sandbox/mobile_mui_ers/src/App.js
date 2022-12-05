@@ -243,8 +243,8 @@ class App extends React.Component {
 
   //CGOLDM-1998  The assignments service call provides more than just heatNumbers.  For this JIRA req we only care about getting all distinct heatNumbers 
   //available for FILLER MIC OQE dropdown list.
-  getAssignments = (xref) => {
-    const assignmentsService = new AssignmentsServices(xref);
+  getAssignments = (xref, sequence) => {
+    const assignmentsService = new AssignmentsServices(xref, sequence);
 
     assignmentsService.getDistinctHeatNumbers().then((response) => {
 
@@ -518,7 +518,7 @@ class App extends React.Component {
     //As soon as the user opens up the homepage determine if they are a super user to allow overrides of warnings/errors
     this.getCPJSuperUser(jointType);
 
-    this.getAssignments(json.xref);
+    this.getAssignments(json.xref, json.sequence);
 
     json.Info ? this.setState({ Info: json.Info }) : null;
 

@@ -54,8 +54,16 @@ export default function FillersMICDropDown({
   };
 
   const setTextfieldValue = selectedValueFromList => {
-    setFieldValue(selectedValueFromList);
-    updateMICDropDownSelection(micIndex, selectedValueFromList)
+
+    //Current String dropdown list format comes from AssignmentsService e.g.       const specialDisplay1 = heatN1 + " Badge " + badge + " Seq " + xrefSeq;
+    //The entire string is for UI informative purposes only, We need to record and store only the heatNumber into OQE entry
+    //Split the string by "Badge" delimitter and we only care about the heat Number part.
+    const dropDownEntrySplit = selectedValueFromList && selectedValueFromList.split("Badge");
+
+    const heatNumberString = dropDownEntrySplit[0] && dropDownEntrySplit[0].trim();
+
+    setFieldValue(heatNumberString);
+    updateMICDropDownSelection(micIndex, heatNumberString)
   };
 
   return (

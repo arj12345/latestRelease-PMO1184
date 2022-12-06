@@ -70,6 +70,7 @@ import { hideFinalLayer, doesWelderCountMatch } from "../../helpers/WeldLayerLog
 import { hideBasedOnMatLevel } from '../../helpers/cpjUtils';
 import { isOQEDisabled } from "../sharedUtils/CheckOQEDisabled";
 import { buildCommentRequiredMessage } from "../sharedUtils/BuildCommentRequiredMessage";
+import FillersMICDropDown from "../../customShared/FillersMICDropDown";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -759,6 +760,7 @@ export default function SignatureContentP1({
     //  4.  DROPDOWN_ENTRY        - display question with list of dropdown choices that come from this record.  Entry can come from dropdown list or user entry.
     //  5.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
     //  6.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
+    //  7.  HEATNUMBERS_DROPDOWN - CGOLDM-1998 Added to suppurt special dropdown list from heatNumbers service along with editable OQE entry.
 
     let displayOQE = null;
 
@@ -923,6 +925,19 @@ export default function SignatureContentP1({
           processType={processType}
           heatNumbers={heatNumbers.toString()}
         />
+      );
+    } else if (oqeRecord.displayType === "HEATNUMBERS_DROPDOWN") {
+      displayOQE = (
+        <FillersMICDropDown
+        id={"FILLER_MIC"}
+        micIndex={0}
+        title={"Filler MIC"}
+        dropdownList={heatNumbers.toString()}
+        maxNumberCharacters="75"
+        textFieldRows={1}
+        disableTextField={false} //false will ENABLE the user entry for textfield. Entry can come from dropdown list or user entered textfield.
+        requiredTextFieldRed={oqeRequiredBool}
+      />
       );
     }
 
@@ -2483,7 +2498,7 @@ export default function SignatureContentP1({
         (s.signature.signType === "S" || s.signature.signType === "P") &&
         s.signature.kicked !== "K"
     );
-    
+
     for(sig of goodSignatures){
       const oqes = sig.oqesCollection
       let oqe

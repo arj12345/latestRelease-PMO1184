@@ -34,7 +34,8 @@ export default function FillersMICDropDown({
   disableTextField,
   textFieldRows,
   previousValue,
-  updateMICDropDownSelection
+  updateMICDropDownSelection,  //Function only used on FILLERS COLLECTION, can be undefined where it will be ignored.
+  requiredTextFieldRed,
 }) {
   const classes = useStyles();
 
@@ -50,7 +51,7 @@ export default function FillersMICDropDown({
     // console.log(` Selected Option is: ${value}`);
 
     setFieldValue(value);
-    updateMICDropDownSelection(micIndex, value)
+    updateMICDropDownSelection&&updateMICDropDownSelection(micIndex, value)
   };
 
   const setTextfieldValue = selectedValueFromList => {
@@ -63,13 +64,14 @@ export default function FillersMICDropDown({
     const heatNumberString = dropDownEntrySplit[0] && dropDownEntrySplit[0].trim();
 
     setFieldValue(heatNumberString);
-    updateMICDropDownSelection(micIndex, heatNumberString)
+    updateMICDropDownSelection&&updateMICDropDownSelection(micIndex, heatNumberString)
   };
 
   return (
     <>
       <Paper component="form" className={classes.root}>
         <TextField
+          error={requiredTextFieldRed}
           disabled={disableTextField}
           variant="outlined"
           inputProps={{ style: { textTransform: "uppercase" }, maxLength: maxCharacters }}

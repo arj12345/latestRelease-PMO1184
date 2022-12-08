@@ -71,6 +71,7 @@ import { hideBasedOnMatLevel } from '../../helpers/cpjUtils';
 import { isOQEDisabled } from "../sharedUtils/CheckOQEDisabled";
 import { buildCommentRequiredMessage } from "../sharedUtils/BuildCommentRequiredMessage";
 import FillersMICDropDown from "../../customShared/FillersMICDropDown";
+import {determineFinalVTTransition} from "../../helpers/FinalLayerVtTransitionLogic";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -199,6 +200,7 @@ export default function SignatureContentP1({
   specialConditions,
   overrides,
   heatNumbers,
+  allSeqSignatures
 }) {
   const classes = useStyles();
 
@@ -242,6 +244,13 @@ export default function SignatureContentP1({
   const [parentOQEsDefaults, setParentOQEsDefaults] = React.useState(new Map());
   const disabledFields = React.useRef([]);
   const [currentWeldCountValue, setCurrentWeldCountValue] = React.useState("")
+  
+  const [disablePtCondition, setDisablePtCondition] = React.useState(true) // used to determine whether or not we enable disable ACCESSIBLE_FOR_PT on final layer vt
+  const [disableRtRepairCondition, setDisableRtRepairCondition] = React.useState(true) // used to determine whether or not we enable disable RT_REPAIR_20_MIN on final layer vt
+  const [transitionForFinalLayerVT, setTransitionForFinalLayerVT] = React.useState("") 
+
+  console.log("testing final layer vt transition")
+  console.log(transitionForFinalLayerVT)
 
   //AUE
   const getAllPendingPrevs = () => {
@@ -336,6 +345,11 @@ export default function SignatureContentP1({
           checkForDefault(i, false,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
         }
       }
+    }
+
+    // if we are on final layer vt, and the value of ACCESSIBLE_FOR_PT has changed, then we want to re-run the checks to determine where to transition to
+    if(currentRouting === "FINAL LAYER VT"){
+      determineFinalVTTransition(cpjSignatures, allSeqSignatures, specialConditions, setTransitionForFinalLayerVT, setDisablePtCondition, setDisableRtRepairCondition, parentOQEsValues, xrefSequence)
     }
   }, [parentOQEsValues]);
 
@@ -764,7 +778,24 @@ export default function SignatureContentP1({
 
     let displayOQE = null;
 
-    let disableComponent = isOQEDisabled(disableOQEChecks);
+    let disableComponent
+
+    if(currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "ACCESSIBLE_FOR_PT"){
+      disableComponent = disablePtCondition
+    }
+    else if(currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "RT_REPAIR_20_MIN"){
+      if(disableRtRepairCondition === true){ // if we are disabling it because of the previous checks, then use that value
+        disableComponent = disableRtRepairCondition
+      }
+      else{ // if the previous checks say it should be enabled, we then want it to go through the regular addt requirements checks
+        // to see if ACCESSIBLE_FOR_PT is set to "YES", because in that case, this oqe will get disabled and set back to default value
+        disableComponent = isOQEDisabled(disableOQEChecks);
+      }
+    }
+    else{
+      disableComponent = isOQEDisabled(disableOQEChecks);
+    }
+
     let oqeRequiredString = disableComponent ? false : oqeRecord.oqeRequired;
     let oqeRequiredBool = (oqeRequiredString === "Y");
 
@@ -1440,6 +1471,26 @@ export default function SignatureContentP1({
     if(currentRouting === "FIT" && isJointButtWeld){
       specialCondition = "WB";
     }
+
+    if(currentRouting === "FINAL LAYER VT"){
+      // if we still need to check on the value of RT_REPAIR_20_MIN to determine transitioning
+      if(transitionForFinalLayerVT === "CHECK_RT_REPAIR_OQES"){
+        const rtRepairOqe = oqeCollections.find(oqe => oqe.name === "RT_REPAIR_20_MIN")
+
+        if(rtRepairOqe.value === "YES"){
+          specialCondition = "FINAL_PT_MT"
+        }
+        else if(rtRepairOqe.value === "NO"){
+          specialCondition = "RT_SHOOTER"
+        }
+      }
+      // if RT_REPAIR_20_MIN value does not matter (oqe was disabled) and we have already determined the transition state
+      else{
+        specialCondition = transitionForFinalLayerVT
+      }
+    }
+
+    console.log("SPECIAL CONDITION IS: " + specialCondition)
 
     /*
     --------------------------------------------------------------------------------------

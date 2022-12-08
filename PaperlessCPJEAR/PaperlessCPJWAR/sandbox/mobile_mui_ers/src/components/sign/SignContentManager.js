@@ -58,6 +58,7 @@ const SignContentManager = ({
   requiredValidations,
   specialConditions,
   heatNumbers,
+  allSeqSignatures
 }) => {
 
   React.useEffect(() => {
@@ -169,6 +170,7 @@ const SignContentManager = ({
           specialConditions={specialConditions}
           overrides={overrides}
           heatNumbers={heatNumbers}
+          allSeqSignatures={allSeqSignatures}
         />
       case P2:
         return <SignatureContentCPJ

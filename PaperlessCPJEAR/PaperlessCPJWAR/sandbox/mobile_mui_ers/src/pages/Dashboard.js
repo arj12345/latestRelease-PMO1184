@@ -97,7 +97,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
     
    console.group(`Sign Details`);
   //  console.log(console);
-   console.clear();
+   //console.clear();
    console.log(`%cProcess Type is ${propsData.processType}`, 'color: #fff; background: #1e90ff; padding: 4px')
    console.table(propsData)
    console.groupEnd()
@@ -350,6 +350,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   requiredValidations={propsData.requiredValidations}
                   specialConditions={propsData.specialConditions}
                   heatNumbers={propsData.heatNumbers}
+                  allSeqSignatures={propsData.allSeqSignatures}
                 />
               }
               openCloseSignDrawer={openCloseSignDrawer}

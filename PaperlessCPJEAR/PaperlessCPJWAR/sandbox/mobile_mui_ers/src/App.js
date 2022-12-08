@@ -97,6 +97,7 @@ class App extends React.Component {
       responseCode: "Unknown",
       processType: null,
       cpjSignatures: [],
+      allSeqSignatures: [],
       stopLightStatus: "",
       thicknessSummaryData: null,
       leadThickness: null,
@@ -143,13 +144,17 @@ class App extends React.Component {
   }
 
   getSignatures = () => {
-    const url = `${MOBILE_ERS_BASE}/getSignatures/${this.state.xref}/${this.state.sequence}`;
+    const url = `${MOBILE_ERS_BASE}/getSignatures/${this.state.xref}` //${this.state.sequence}`;
 
     axios
       .get(url, CREDS_LOCAL)
       .then(response => {
         const res = response.data.data;
-        this.setState({ cpjSignatures: res });
+
+        const currentSequenceSigs = res.filter(s => (s.signature.xrefSeq === this.state.sequence))
+
+        this.setState({ cpjSignatures: currentSequenceSigs });
+        this.setState({ allSeqSignatures: res})
       })
       .catch(function (error) {
         console.error(error);

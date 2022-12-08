@@ -449,7 +449,9 @@ export default class SignCPJJoint {
       for (let i = 0; i < this.cpjFillerData.length; i++) {
         const fillerMaterial = this.cpjFillerData[i].FillerMatType
 
-        validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterial, "", 0, false, i + 1, this.errorMessages)
+        if(fillerMaterial){
+          validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterial, "", 0, false, i + 1, this.errorMessages)
+        }
       }
     }
 

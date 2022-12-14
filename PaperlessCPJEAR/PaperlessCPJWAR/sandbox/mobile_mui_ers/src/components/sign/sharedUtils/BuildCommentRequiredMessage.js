@@ -19,8 +19,6 @@ export function buildCommentRequiredMessage(oqes, oqeRequiringCommentStrings){
 
         let messageBody = "";
 
-        debugger;
-
         for(let i = 0; i < numOQEs; ++i){
             if(i > 0){
                 if(numOQEs > 2) messageBody += ", ";

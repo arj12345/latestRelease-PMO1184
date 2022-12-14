@@ -1739,7 +1739,14 @@ export default function SignatureContentP1({
         }
 
         if (micNumber && materialType) {
-          micService(micNumber, materialType, joint, currentRouting, userInfo, oqeCollections, rmrNum, gfeNavyValue, "", "", "");
+          let partData = {
+            dypn: "", //Not needed for non-FIT micService calls
+            micNumber: micNumber,
+            rmrNumber: rmrNum,
+            gfeNavyValue: gfeNavyValue
+          };
+
+          micService(partData, null, materialType, joint, currentRouting, userInfo, oqeCollections);
         }
         else if (currentRouting === P2_WELDINT_OR_FINAL) {
           verifyWeldQuals(userInfo, oqeCollections, joint);
@@ -1750,70 +1757,69 @@ export default function SignatureContentP1({
       }
       else if (currentRouting === "FIT") {
         let oqe;
-        let micNumber1;
-        let micNumber2;
-        //let materialType; // material type not needed for P1 FIT
-        let rmrNum1;
-        let rmrNum2;
-        let gfeNavyValue1;
-        let gfeNavyValue2;
+
+        let part1Data = {
+          dypn: "",
+          micNumber: "",
+          rmrNumber: "",
+          gfeNavyValue: ""
+        };
+
+        let part2Data = Object.assign({}, part1Data);
+
+        part1Data.dypn = infoCPJDetails.part1;
+        part2Data.dypn = infoCPJDetails.part2;
 
         for (oqe of oqeCollections) {
           if (oqe.name === "PART_1_MIC") {
             if (oqe.value.trim().length > 0) {
-              micNumber1 = oqe.value;
-              console.log("got mic #1 " + micNumber1)
+              part1Data.micNumber = oqe.value;
+              console.log("got mic #1 " + part1Data.micNumber)
             }
           }
           else if (oqe.name === "PART_2_MIC") {
             if (oqe.value.trim().length > 0) {
-              micNumber2 = oqe.value;
-              console.log("got mic #2 " + micNumber2)
+              part2Data.micNumber = oqe.value;
+              console.log("got mic #2 " + part2Data.micNumber)
             }
           }
           else if(oqe.name === "PART_1_RMR_NUM"){
             if (oqe.value.trim().length > 0) {
-              rmrNum1 = oqe.value;
-              console.log("got rmr # " + rmrNum1)
+              part1Data.rmrNumber = oqe.value;
+              console.log("got rmr # " + part1Data.rmrNumber)
             }
           }
           else if(oqe.name === "PART_2_RMR_NUM"){
             if (oqe.value.trim().length > 0) {
-              rmrNum2 = oqe.value;
-              console.log("got rmr # " + rmrNum2)
+              part2Data.rmrNumber = oqe.value;
+              console.log("got rmr # " + part2Data.rmrNumber)
             }
           }
           else if(oqe.name === "PART_1_NOT_RECORDED_MQS"){
             if (oqe.value.trim().length > 0) {
-              gfeNavyValue1 = oqe.value;
-              console.log("got part 1 not recorded in mqs value " + gfeNavyValue1)
+              part1Data.gfeNavyValue = oqe.value;
+              console.log("got part 1 not recorded in mqs value " + part1Data.gfeNavyValue)
             }
           }
           else if(oqe.name === "PART_2_NOT_RECORDED_MQS"){
             if (oqe.value.trim().length > 0) {
-              gfeNavyValue2 = oqe.value;
-              console.log("got part 2 not recorded in mqs value " + gfeNavyValue2)
+              part2Data.gfeNavyValue = oqe.value;
+              console.log("got part 2 not recorded in mqs value " + part2Data.gfeNavyValue)
             }
           }
         }
 
-        // material type is not needed for P1 FIT, so we are passing in ""
-        // if we have only mic #1
-        if(micNumber1 && !micNumber2){
-          micService(micNumber1, "", joint, currentRouting, userInfo, oqeCollections, rmrNum1, gfeNavyValue1, "", "", "");
-        }
-        // if we have only mic #2
-        else if(micNumber2 && !micNumber1){
-          micService(micNumber2, "", joint, currentRouting, userInfo, oqeCollections, rmrNum2, gfeNavyValue2, "", "", "");
-        }
-        // if we have mic#1 and mic#2
-        else if (micNumber1 && micNumber2){
-          micService(micNumber1, "", joint, currentRouting, userInfo, oqeCollections, rmrNum1, gfeNavyValue1, micNumber2, rmrNum2, gfeNavyValue2);
-        }
-        else{
+        if(!part1Data.micNumber && !part2Data.micNumber){
           joint.executeSign();
         }
+        else{
+          if(!part1Data.micNumber){
+            //part2Data must be populated, so swap the empty MIC data with the populated one
+            [part1Data, part2Data] = [part2Data, part1Data];
+          }
 
+          micService(part1Data, part2Data, "", joint, currentRouting, userInfo, oqeCollections);
+        }
       }
       else if (welderQualValidationRequired(requiredValidations)) { //if its TACK or WELD ROOT we need to do weld qual check
         console.log("FILLER DATA LENGTH: " + fillersCollection.length)
@@ -2207,29 +2213,36 @@ export default function SignatureContentP1({
     //setErrorMessages(errors)
   };
 
+  //Expected properties for part1Data and part2Data are dypn, micNumber, rmrNumber,
+  //and gfeNavyValue. dypn is only required for calls in the FIT step.
+  //part2Data would be passed in on a FIT scenario where 2 parts were entered.
+  //All other scenarios it should be null or have an empty micNumber property
   const micService = (
-    micNumber,
+    part1Data,
+    part2Data, 
     materialType,
     joint,
     currentRouting,
     userInfo,
-    oqeCollections,
-    rmrNum,
-    gfeNavyValue,
-    micNumber2, //this would be passed in on a FIT scenario where 2 parts were entered, all other scenarios these 3 params should be blank ("")
-    rmrNum2,
-    gfeNavyValue2
+    oqeCollections
   ) => {
+    const mqsServiceUrl = EBDT_BASE + "/rest/cpj/md/" + part1Data.micNumber;
+    const mfnnServiceURL = EBDT_BASE + "/rest/cpj/mfnn/" + hull;
+
     const axios = require("axios");
 
+    let micNumber = part1Data.micNumber;
+    let rmrNum = part1Data.rmrNumber;
+    let gfeNavyValue = part1Data.gfeNavyValue;
 
-
-    const url = EBDT_BASE + "/rest/cpj/md/" + micNumber;
+    //If in the FIT routing, initiate MFNN service call immediately
+    let mfnnResponse = (currentRouting === "FIT") ?
+      axios.post(mfnnServiceURL, {dypn: part1Data.dypn}, CREDS_ERS) : null;
 
     return axios
-      .get(url, CREDS_ERS)
+      .get(mqsServiceUrl, CREDS_ERS)
       .then(res => {
-        if (res.data.status.status === "Success") {
+          if (res.data.status.status === "Success") {
           //check material type matches and that mic # exists
           //if fit also executeSign and close sign drawer, if any other routing proceed to weld qual check
           const materialDesign = res.data.materialnamedata.materialdesign;
@@ -2256,15 +2269,44 @@ export default function SignatureContentP1({
             setSuperuserStop(true)
           }
 
-          // for now on P1 FIT we do not have a material, skip over material check, we only want to check to see if mic exists / is on hold
+          // for now on P1 FIT we do not have a material, skip over material check, we only want to check to see if mic exists / is on hold and validate MQS and MFNN data
           if(currentRouting === "FIT"){
-            //in the case where we are on fit and we have a second MIC#, we need to run the mic service again on that one
-            if(micNumber2){
-              micService(micNumber2, materialType, joint, currentRouting, userInfo, oqeCollections, rmrNum2, gfeNavyValue2, "", "", "");
-            }
-            else{
-            joint.executeSign();
-            }
+            mfnnResponse.then(
+              response => {
+                if(response.status === "Success"){
+                  //MFNN service call succeeded and returned expected MFNN data
+                  const makeFromPartNum = response.data.nounnamedata.part.toUpperCase();
+                  const mqsPartNum = res.data.materialnamedata.partnumber.toUpperCase();
+          
+                  if(makeFromPartNum !== mqsPartNum){
+                    return "MQS part number " + mqsPartNum + " does not match Make From part number " + makeFromPartNum;
+                  }
+                }
+                else{
+                  //MFNN service call succeeded, but did not return a "Success" status
+                  return "MIC Number validation with MQS and DYPN Make From failed for part " + part1Data.dypn + " with the following error: " + response.description;
+                }
+              },
+              reason => {
+                //MFNN service call failed
+                return "MIC Number validation with MQS and DYPN Make From failed for part " + part1Data.dypn + " with network or server error: " + reason;
+              }
+            ).then(
+              response => {
+                if(response){
+                  //Previous then method returned an error message
+                  errorMessages.current.push(response);
+                }
+
+                //in the case where we are on fit and we have a second MIC#, we need to run the mic service again on that one
+                if(part2Data && part2Data.micNumber){
+                  micService(part2Data, null, materialType, joint, currentRouting, userInfo, oqeCollections);
+                }
+                else{
+                  joint.executeSign();
+                }
+              }
+            );
           }
           else if (
             materialType &&
@@ -2298,16 +2340,16 @@ export default function SignatureContentP1({
               joint.executeSign();
             }
           }
-        } else if (res.data.status.status === "Failed") {
+        }
+        else if (res.data.status.status === "Failed") {
           if(gfeNavyValue && gfeNavyValue === "NO"){
             errorMessages.current.push( "The MIC Number: " + micNumber + " does not exist in MQS, you cannot proceed unless the GFE/NAVY/MIL/VENDOR oqe is YES")
             setSuperuserStop(true)
           }
           else{
-          // ADD WARNING MESSAGE THAT MIC NUMBER DOES NOT EXIST
-          warningMessages.current.push(
-            "The MIC Number: " + micNumber + " does not exist in MQS"
-          );
+            // ADD WARNING MESSAGE THAT MIC NUMBER DOES NOT EXIST
+            warningMessages.current.push(
+              "The MIC Number: " + micNumber + " does not exist in MQS");
           }
 
           // if the mic was not found and the user entered an RMR Num
@@ -2316,15 +2358,14 @@ export default function SignatureContentP1({
             setSuperuserStop(true)
           }
           
-          
           // for now on P1 FIT we do not have a material, skip over material check, we only want to check to see if mic exists / is on hold
           if(currentRouting === "FIT"){
             //in the case where we are on fit and we have a second MIC#, we need to run the mic service again on that one
-            if(micNumber2){
-              micService(micNumber2, materialType, joint, currentRouting, userInfo, oqeCollections, rmrNum2, gfeNavyValue2, "", "", "");
+            if(part2Data && part2Data.micNumber){
+              micService(part2Data, null, materialType, joint, currentRouting, userInfo, oqeCollections);
             }
             else{
-            joint.executeSign();
+              joint.executeSign();
             }
           }
           else if (currentRouting === P2_WELDINT_OR_FINAL) {

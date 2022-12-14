@@ -130,9 +130,30 @@ export default function SignDropDownInput({
 
   const handleChange = event => {
     const { value } = event.target;
-    // console.log(` Selected Option is: ${value}`);
-    setFieldValue(value);
+     
+    let upperCaseValue = "" 
 
+    if(value){
+      upperCaseValue = value.toUpperCase();
+    }
+
+    console.log(` Selected Option is: ${upperCaseValue}`);
+
+    setFieldValue(upperCaseValue);
+
+    if (parentOQEsWithJSON) {
+      if (parentOQEsWithJSON.current.size > 0) {
+        const keys = parentOQEsWithJSON.current.keys()
+        let i
+        for (i of keys) {
+          if (i === id) { //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
+            setParentOQEsValues(new Map(parentOQEsValues.set(id, upperCaseValue)))
+            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, upperCaseValue)))
+          }
+        }
+      }
+    }
+    
   };
 
   if (id === "LOCATION") {
@@ -335,7 +356,7 @@ export default function SignDropDownInput({
             label={updatedTitle}
             fullWidth
             onChange={handleChange}
-            onClick={disableComponent ? null : openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield
+            onClick={disableComponent ? null : disableTextField ? openSmartMenuListItems : null}  //Used to open up dropdown menu when user clicks anywhere in textfield, if disableTextfield is True, allow user to click for drop down, if disableTextfield is false (textfield enabled) dont allow user to click for dropdown
             value={fieldValue}
             multiline
             minRows={textFieldRows}
@@ -376,7 +397,7 @@ export default function SignDropDownInput({
               //label=""
               fullWidth
               onChange={handleChange}
-              onClick={disableComponent ? null : openSmartMenuListItems} //Used to open up dropdown menu when user clicks anywhere in textfield
+              onClick={disableComponent ? null : disableTextField ? openSmartMenuListItems : null}  //Used to open up dropdown menu when user clicks anywhere in textfield, if disableTextfield is True, allow user to click for drop down, if disableTextfield is false (textfield enabled) dont allow user to click for dropdown
               value={fieldValue}
               // defaultValue={previousOQEValue}
               multiline

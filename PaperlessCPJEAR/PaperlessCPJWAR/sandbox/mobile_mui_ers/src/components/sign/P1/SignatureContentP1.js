@@ -1036,6 +1036,37 @@ export default function SignatureContentP1({
     }
   };
 
+  const validateWeldProcessAgainstSelectedProcs = (weldProcess) => {
+    let proc
+    let matchFound = false
+    let selectedWeldProcFound = false
+
+    for(proc of weldProcedures){
+      
+      const selectedValue = proc.wp_selected
+
+      
+      if(selectedValue === "M" || selectedValue === "S"){
+        selectedWeldProcFound = true
+        const procedureValue = proc.wp_proc
+
+        if(procedureValue){
+          if(weldProcess.trim() === procedureValue.trim()){
+            matchFound = true
+            break
+          }
+        }
+      }
+    }
+
+    if(!selectedWeldProcFound){
+      errorMessages.current.push("No Weld Procedures to validate Weld Process " + weldProcess + " against. Check to see if one was selected (ACT = 'S' or 'M')")
+    }
+    else if(!matchFound){
+      errorMessages.current.push("The Weld Process " + weldProcess + " does not match up with any of the selected Weld Procedures.")
+    }
+  }
+
   const executeWeldSign = () => {
     const welderCount = getWelderCount();
 
@@ -1597,6 +1628,17 @@ export default function SignatureContentP1({
 
 
     setJoint(joint);
+
+    // weld process checks here, put them at the top + seperate because I did not want to break any other existing checks
+
+    if(currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL){
+      const weldProcessOqe = oqeCollections.find(oqe => oqe.name === "WELD_PROCESS")
+
+      if(weldProcessOqe){
+        validateWeldProcessAgainstSelectedProcs(weldProcessOqe.value)
+      }
+    }
+
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
     if (currentRouting === "FIT" || currentRouting === "CONSUMABLE INSERT" || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {

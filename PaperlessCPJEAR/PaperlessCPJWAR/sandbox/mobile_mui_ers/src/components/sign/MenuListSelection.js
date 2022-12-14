@@ -77,6 +77,7 @@ export default function MenuListSelection({ dropdownList, setTextfieldValue }) {
         }}
         getContentAnchorEl={null}
         anchorEl={anchorEl}
+        disableScrollLock={true}
         keepMounted
         open={open}
         onClose={handleClose}

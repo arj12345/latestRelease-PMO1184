@@ -26,6 +26,7 @@ const StyledMenu = withStyles({
   <Menu
     elevation={0}
     getContentAnchorEl={null}
+    disableScrollLock={true}
     anchorOrigin={{
       vertical: "bottom",
       horizontal: "center"

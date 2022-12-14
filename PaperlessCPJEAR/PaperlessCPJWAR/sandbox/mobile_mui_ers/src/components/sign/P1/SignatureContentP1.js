@@ -48,7 +48,7 @@ import SignProgressIndicator from "../../alerts/SignProgressIndicator";
 import WarningOverride from "../../alerts/WarningOverride";
 import AttachmentsSignDrawer from "../../attachments/AttachmentsSignDrawer";
 import CustomButton from "../../customShared/CustomButton";
-import { checkForUnderWeldedKickReasons, hideOQEs } from "../../helpers/cpjOQEValidator";
+import { checkForUnderWeldedKickReasons, hideOQEs, validKickOQE, validSignOQE } from "../../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../../helpers/cpjServices";
 import SignatureRadioButtons from "../SignatureRadioButtons";
 import SignBooleanSingleEntryHideShow from "../SignBooleanSingleEntryHideShow";
@@ -494,17 +494,39 @@ export default function SignatureContentP1({
     );
   };
 
+  const verifyValidOQE = (signatureType, oqe) => {
+    let valid = false;
+    if (signatureType === "Kick" ) {
+      if(validKickOQE(oqe)){
+        valid = true;
+      }
+    }
+    else { //Regular Sign or Partial do not show any Kick OQEs
+      if (
+        validSignOQE(oqe) &&
+        !hideBasedOnMatLevel(oqe, currentRouting, infoCPJDetails.matlLevel1, infoCPJDetails.matlLevel2) &&
+        !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) &&
+        notBuddyCheckSpecialCase(oqe, leadTrade) &&
+        (!hideOQEs(oqe, infoCPJDetails)) &&
+        ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)) {
+        valid = true;
+      }
+    }
+
+    return valid;
+  }
+
   const getOQESignForm = (infoCPJDetails) => {
 
     //If Kick is selected by user show only the kick OQEs
-    if (signatureType === "Kick") {
+    // if (signatureType === "Kick") {
       return (
         <>
           <Grid item xs={12}>
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                oqe.oqe.startsWith("KICKREASON") && (
+                (verifyValidOQE(signatureType, oqe)) && (
                   <Grid key={index} item xs={12}>
                     {oqeFieldMap(oqe, index)}
                   </Grid>
@@ -514,26 +536,30 @@ export default function SignatureContentP1({
           </Grid>
         </>
       );
-    } //Regular Sign, do not show any Kick OQEs
-    else
-      return (
-        <>
-          <Grid item xs={12}>
-            <Grid container item xs={12} spacing={1}>
-              {getCommentField(signatureType)}
-              {cpjRequiredOQEs.map((oqe, index) =>
-                !hideBasedOnMatLevel(oqe, currentRouting, infoCPJDetails.matlLevel1, infoCPJDetails.matlLevel2) && !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) && notBuddyCheckSpecialCase(oqe, leadTrade) && !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
-                  ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
-                    isJointButtWeld) ? (
-                    <Grid key={index} item xs={12}>
-                      {oqeFieldMap(oqe, index)}
-                    </Grid>
-                  ) : null
-              )}
-            </Grid>
-          </Grid>
-        </>
-      );
+    // } //Regular Sign, do not show any Kick OQEs
+    // else
+    //   return (
+    //     <>
+    //       <Grid item xs={12}>
+    //         <Grid container item xs={12} spacing={1}>
+    //           {getCommentField(signatureType)}
+    //           {cpjRequiredOQEs.map((oqe, index) =>
+    //             !hideBasedOnMatLevel(oqe, currentRouting, infoCPJDetails.matlLevel1, infoCPJDetails.matlLevel2) &&
+    //              !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) && 
+    //              notBuddyCheckSpecialCase(oqe, leadTrade) && 
+    //              validSignOQE(oqe) && 
+    //              (!hideOQEs(oqe, infoCPJDetails)) &&
+    //               ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
+    //                 isJointButtWeld) ? (
+    //                 <Grid key={index} item xs={12}>
+    //                   {oqeFieldMap(oqe, index)}
+    //                 </Grid>
+    //               ) : null
+    //           )}
+    //         </Grid>
+    //       </Grid>
+    //     </>
+    //   );
   };
 
   //AUE Corrective Sign
@@ -1069,10 +1095,14 @@ export default function SignatureContentP1({
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
 
-      if (
-        !hideBasedOnMatLevel(oqe, currentRouting, infoCPJDetails.matlLevel1, infoCPJDetails.matlLevel2) && !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) && notBuddyCheckSpecialCase(oqe, leadTrade) && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
-        ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
-      ) {
+      if
+        (verifyValidOQE(signatureType, oqe))
+
+        // if (
+        //   !hideBasedOnMatLevel(oqe, currentRouting, infoCPJDetails.matlLevel1, infoCPJDetails.matlLevel2) && !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) && notBuddyCheckSpecialCase(oqe, leadTrade) && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+        //   ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
+        // ) 
+      {
         let value = "";
         //let fillersCollection = [];
 
@@ -2403,7 +2433,7 @@ export default function SignatureContentP1({
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
 
-      if (name.startsWith("KICKREASON")) {
+      if (validKickOQE(oqe)) {
         let value = "";
         //let fillersCollection = [];
 
@@ -2428,7 +2458,7 @@ export default function SignatureContentP1({
         value ? value : (value = " "); //Value cannot be null when inserted into the table.
         console.log(`Signing ${name}=${value}`);
 
-        if (oqe.oqeRequired === "Y") {
+        if (oqe.oqeRequired === "Y" && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {
           if (value === "" || value.trim().length === 0) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")

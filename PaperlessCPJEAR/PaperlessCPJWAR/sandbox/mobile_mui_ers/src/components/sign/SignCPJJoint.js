@@ -400,8 +400,8 @@ export default class SignCPJJoint {
   }
 
   executeSign() {
-
-    if(this.routingType === "RECORDS REVIEW" && this.processType === "P1"){
+    
+    if(this.routingType === "RECORDS REVIEW" && this.processType === "P1" && this.action === "S"){  //These conditions do not exist in state trans for Partials or Kicks
       if(checkForRTPerformed(this.cpjSignatures)){
         this.condition = "RT_YES"
       }

@@ -157,8 +157,8 @@ export default class CPJJoint {
     };
 
     const initJointCPJService = await axios
-    .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload, CREDS_LOCAL).catch(e => { throw new Error(e.response.data.message) });  //Important to catch the correct message from 500 error that will get thrown from service side code.
-    
+      .post(`${MOBILE_ERS_BASE}/initializeJoint`, initializeJointPayload, CREDS_LOCAL).catch(e => { throw new Error(e.response.data.message) });  //Important to catch the correct message from 500 error that will get thrown from service side code.
+
     console.log("Step 1: Initialize Joint CPJ Side")
     console.log(initJointCPJService);
 
@@ -172,23 +172,18 @@ export default class CPJJoint {
       // action: "W"  //W action will ONLY update weld procedures
       // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
     };
-    
-    let printCPJCardResponse ;
 
-    if (this.info.ic1 !== P1) {   //TODO CGOLD-2005  prevent the 622 on action "A" error.  Once DXC service is ready this will be added back in to printCPJ card on P1 xrefs.
-      printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload)
-      console.log("Step 2: PrintCPJCard DXC Service Completed")
-      console.log(printCPJCardResponse);
+    let printCPJCardResponse;
 
-      //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
-      if (printCPJCardResponse.data.status.status !== "Success") {
-        throw new Error(printCPJCardResponse.data.status.description);
-      }
+    printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload)
+    console.log("Step 2: PrintCPJCard DXC Service Completed")
+    console.log(printCPJCardResponse);
+
+    //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
+    if (printCPJCardResponse.data.status.status !== "Success") {
+      throw new Error(printCPJCardResponse.data.status.description);
     }
-    else {
-      printCPJCardResponse  = " - Skipped over PrintCPJ DXC Service (CGOLD-2005)"
-      // alert(this.info)
-    }
+
 
     const urlAndPayload = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRoutingNameToDesktop(cpjStatusAndNextJob, this.processType), convertRoutingNameToDesktop(cpjStatusAndNextJob, this.processType))
     const url = urlAndPayload.url

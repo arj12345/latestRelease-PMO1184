@@ -40,7 +40,7 @@ export const PMI_CONFIG = EQACPJSIGN
 // export const PMI_CONFIG = {withCredentials: true  } 
 
 export const DEACTIVATE_ROUTINGS_SUMMARY = false;
-export const DEACTIVATE_ROUTINGS_TIMELINE = false;
+export const DEACTIVATE_ROUTINGS_TIMELINE = true;
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 

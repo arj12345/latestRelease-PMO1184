@@ -32,16 +32,14 @@ import {
     P1_TACK,
     P1_WELDROOT,
     P1_IS_CONSUMABLE_INSERT_COMPATIBLE,
-    P2_BUDDYCHECK,
-    P2_FINAL_NDT,
-    P2_FIT,
-    P2_GRADE_A,
-    P2_ROOT_NDT,
-    P2_TACK,
-    P2_WELDINT_OR_FINAL,
+    P1_BUDDYCHECK,
+    P1_FIT,
+    P1_GRADE_A,
+    P1_ROOT_NDT,
+    P1_WELDINT_OR_FINAL,
+    P1_RECORDS_REVIEW,
     NORMAL_OQE,
     BUDDY_CHECK_REQUIRED,
-    P1_RECORDS_REVIEW
 } from '../../../Constants';
 import notify, { ERROR } from "../../alerts/notifier";
 import SignProgressIndicator from "../../alerts/SignProgressIndicator";
@@ -209,7 +207,9 @@ export default function SignatureContentP1({
   const [currentRouting, setCurrentRouting] = React.useState("?");
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
-  const signRadioChoices = ["SAT", "Partial", "Kick"];
+  // const auditSign = currentRouting === "RECORD REVIEW" && "Audit"
+
+  const signRadioChoices = (currentRouting === P1_RECORDS_REVIEW) ? ["SAT", "Partial", "Kick", "Audit"] : ["SAT", "Partial", "Kick"]
   const [signatureType, setSignatureType] = React.useState("SAT");
 
   const [fillersArray, setFillersArray] = React.useState([
@@ -581,7 +581,7 @@ export default function SignatureContentP1({
 
     let label
 
-    if (signatureType === "Partial") {
+    if (signatureType === "Partial" || signatureType === "Audit") {
       label = "Comment *"
     }
     else {
@@ -670,7 +670,7 @@ export default function SignatureContentP1({
     if (!kickReason.includes("06") && !kickReason.includes("Other") && otherKickReasonsNotOther(kickOQE, kickReason)) {
 
       if (kickReason.includes("20") || kickReason.includes("21")) {
-        if (currentRouting === P2_ROOT_NDT) {
+        if (currentRouting === P1_ROOT_NDT) {
           notify(`Under Welded Kick Reason selected.  Next Routing will be WELD ROOT`)
         }
       }
@@ -1021,7 +1021,7 @@ export default function SignatureContentP1({
 
     const validGradeASign = cpjSignatures.filter(
       s =>
-        s.routingType === P2_GRADE_A &&
+        s.routingType === P1_GRADE_A &&
         (s.signType === "S" || s.signType === "P") &&
         s.kicked !== "K"
     );
@@ -1096,16 +1096,12 @@ export default function SignatureContentP1({
 
   const executeSign = () => {
     setDisableButton(true)
-    if (signatureType === "SAT" || signatureType === "Partial") {
-      // if (currentRouting === P2_WELDINT_OR_FINAL) {
-      //   executeWeldSign();
-      // } else {
+    if (signatureType === "SAT" || signatureType === "Partial" || signatureType === "Audit") {
         executeRegularSign();
-      //}
     } else if (signatureType === "Kick") {    //Special P2 Kick scenarios need to be handled differently.  
-      if (currentRouting === P2_WELDINT_OR_FINAL) {
+      if (currentRouting === P1_WELDINT_OR_FINAL) {
         executeKickSign(DO_NOT_CLEAR);
-      } else if (currentRouting === P2_TACK && gradeARequired()) {
+      } else if (currentRouting === P1_TACK && gradeARequired()) {
         executeKickSign(KICK_TO_GRADE_A);
       } else {
         executeKickSign();
@@ -1360,7 +1356,7 @@ export default function SignatureContentP1({
     });
 
     // If we are on WELD INT OR FINAL, we need to add the weld layer to the oqes
-    if (currentRouting === P2_WELDINT_OR_FINAL) {
+    if (currentRouting === P1_WELDINT_OR_FINAL) {
       const weldLayerOqeRecord = {
         id: {
           signatureId: 0,
@@ -1515,11 +1511,11 @@ export default function SignatureContentP1({
       }
     }
 
-    if (currentRouting === P2_BUDDYCHECK) {
+    if (currentRouting === P1_BUDDYCHECK) {
 
       const currentBadge = userInfo.badge
       for (let i = 0; i < cpjSignatures.length; i++) {
-        if (cpjSignatures[i].signature.routingType === P2_FIT) {
+        if (cpjSignatures[i].signature.routingType === P1_FIT) {
           const firstBadge = cpjSignatures[i].signature.badge
           if (currentBadge === firstBadge) {
             errorMessages.current.push("Buddy Check cannot be signed by the same person who signed for the FIT routing")
@@ -1572,7 +1568,7 @@ export default function SignatureContentP1({
       }
     }
     
-    if (signatureType === "Partial" && comment.trim() === "") {
+    if ((signatureType === "Partial" || signatureType === "Audit") && comment.trim() === "") {
       errorMessages.current.push("A comment is required for partial signs")
       setSuperuserStop(true)
     }
@@ -1631,7 +1627,7 @@ export default function SignatureContentP1({
 
     // weld process checks here, put them at the top + seperate because I did not want to break any other existing checks
 
-    if(currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL){
+    if(currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P1_WELDINT_OR_FINAL){
       const weldProcessOqe = oqeCollections.find(oqe => oqe.name === "WELD_PROCESS")
 
       if(weldProcessOqe){
@@ -1641,7 +1637,7 @@ export default function SignatureContentP1({
 
 
     //On a FIT routing we ONLY do MIC check if the joint is butt weld.
-    if (currentRouting === "FIT" || currentRouting === "CONSUMABLE INSERT" || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P2_WELDINT_OR_FINAL) {
+    if (currentRouting === "FIT" || currentRouting === "CONSUMABLE INSERT" || currentRouting === "TACK" || currentRouting === "WELD ROOT" || currentRouting === P1_WELDINT_OR_FINAL) {
 
 
       // If we are on fit, than only one set of MIC #s and materials will exist, for
@@ -1649,14 +1645,14 @@ export default function SignatureContentP1({
       //TEST CASE
       //MIC # GN160001-XX
       //material MDSGX or TESTSPECS
-      if (currentRouting === "CONSUMABLE INSERT" || currentRouting === P2_WELDINT_OR_FINAL) {
+      if (currentRouting === "CONSUMABLE INSERT" || currentRouting === P1_WELDINT_OR_FINAL) {
         let oqe;
         let micNumber;
         let materialType;
         let rmrNum;
         let gfeNavyValue;
         
-        if (currentRouting === P2_WELDINT_OR_FINAL) {
+        if (currentRouting === P1_WELDINT_OR_FINAL) {
           let welderCount;
           for (oqe of oqeCollections) {
             if (oqe.name === "FILLER_MIC") {
@@ -1748,7 +1744,7 @@ export default function SignatureContentP1({
 
           micService(partData, null, materialType, joint, currentRouting, userInfo, oqeCollections);
         }
-        else if (currentRouting === P2_WELDINT_OR_FINAL) {
+        else if (currentRouting === P1_WELDINT_OR_FINAL) {
           verifyWeldQuals(userInfo, oqeCollections, joint);
         } else if (currentRouting === "CONSUMABLE INSERT") {
           console.log("Mic Number and/or material type left empty")
@@ -2310,7 +2306,7 @@ export default function SignatureContentP1({
           }
           else if (
             materialType &&
-            currentRouting === P2_WELDINT_OR_FINAL &&
+            currentRouting === P1_WELDINT_OR_FINAL &&
             (specification.includes(materialType.trim()) ||
               materialDesign.includes(materialType.trim()) ||
               remarks.includes(materialType.trim()))
@@ -2333,7 +2329,7 @@ export default function SignatureContentP1({
               micNumber +
               " does not match the material in MQS"
             );
-            if (currentRouting === P2_WELDINT_OR_FINAL) {
+            if (currentRouting === P1_WELDINT_OR_FINAL) {
               verifyWeldQuals(userInfo, oqeCollections, joint);
             }
             else{
@@ -2368,7 +2364,7 @@ export default function SignatureContentP1({
               joint.executeSign();
             }
           }
-          else if (currentRouting === P2_WELDINT_OR_FINAL) {
+          else if (currentRouting === P1_WELDINT_OR_FINAL) {
             verifyWeldQuals(userInfo, oqeCollections, joint);
           }
           else {
@@ -2493,7 +2489,7 @@ export default function SignatureContentP1({
     let signDetails = "Regular"
 
     // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
-    if (currentRouting === P2_WELDINT_OR_FINAL) {
+    if (currentRouting === P1_WELDINT_OR_FINAL) {
 
       //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
       const weldLayerOqeRecord = {
@@ -2583,7 +2579,7 @@ export default function SignatureContentP1({
 
     //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
     //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons. 
-    if (currentRouting === P2_ROOT_NDT && checkForUnderWeldedKickReasons(oqeCollections)) {
+    if (currentRouting === P1_ROOT_NDT && checkForUnderWeldedKickReasons(oqeCollections)) {
       specialCondition = KICK_TO_WELD_ROOT;
     }
 
@@ -2645,7 +2641,7 @@ export default function SignatureContentP1({
   };
 
   const checkForLayerRouting = () => {
-    if (currentRouting === P2_WELDINT_OR_FINAL) {
+    if (currentRouting === P1_WELDINT_OR_FINAL) {
       return (
         <Typography variant="body1" className={classes.signHeader}>
           {"CURRENT WELD LAYER: " + currentLayer}

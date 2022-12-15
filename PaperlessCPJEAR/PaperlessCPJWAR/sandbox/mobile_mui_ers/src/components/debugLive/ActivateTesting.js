@@ -11,7 +11,8 @@ import Typography from "@material-ui/core/Typography";
 import axios from "axios";
 import React, { useState } from "react";
 import { useHistory } from "react-router-dom";
-import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, ENABLE_DEBUG_LIVE_MODE, MOBILE_ERS_BASE } from "../../Constants";
+import { ENABLE_DEBUG_LIVE_MODE } from "../../Configs";
+import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
 import ERSAlerts from "../alerts/ERSAlerts";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import CustomButtonDebugLive from "./CustomButtonDebugLive";
@@ -484,22 +485,22 @@ const ActivateTesting = () => {
     notify(JSON.stringify(response.data));
   };
 
-  const testCornerstoneTrainingService = () =>{
+  const testCornerstoneTrainingService = () => {
     const badge = "153226" //"107885"// WAS HARDCODED FOR TESTING IN DEV
 
     const url = `${MOBILE_ERS_BASE}/getCornerstoneExpired/${badge}`
 
     axios
-        .get(url, CREDS_LOCAL)
-        .then(response => {
-        if(response.data.data){
+      .get(url, CREDS_LOCAL)
+      .then(response => {
+        if (response.data.data) {
           notify("Successfully Hit Web Service, F12 and check response to see details", SUCCESS);
         }
-        })
-        .catch(e => {
+      })
+      .catch(e => {
         console.log(e);
         notify(e.toString(), ERROR);
-        });
+      });
   }
 
   const testCriticalDataChangeService = () => {

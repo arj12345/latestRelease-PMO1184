@@ -10,7 +10,7 @@ import Close from "@material-ui/icons/Close";
 import HelpOutline from "@material-ui/icons/HelpOutline";
 import React, { useState } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import { BUILD_VERSION } from "../../Constants";
+import { BUILD_VERSION } from "../../Configs";
 
 const useStyles = makeStyles(theme => ({
   root: {

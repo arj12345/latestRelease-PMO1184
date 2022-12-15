@@ -6,7 +6,8 @@ import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import TrafficIcon from '@material-ui/icons/Traffic';
 import React from "react";
-import { DEACTIVATE_ROUTINGS_SUMMARY, POLY } from "../../Constants";
+import { DEACTIVATE_ROUTINGS_SUMMARY } from "../../Configs";
+import { POLY } from "../../Constants";
 import PrepAndShowRoutingsSummaryTable from "./PrepAndShowRoutingsSummaryTable";
 
 const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus, bayDesignReqs, currentLayer }) => {

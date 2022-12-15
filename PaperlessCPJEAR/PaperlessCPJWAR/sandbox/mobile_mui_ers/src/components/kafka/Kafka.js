@@ -1,5 +1,6 @@
 import axios from "axios";
-import { CREDS_LOCAL, MOBILE_ERS_BASE, TURN_ON_KAFKA_NOTIFY_DETAILS} from "../../Constants";
+import { TURN_ON_KAFKA_NOTIFY_DETAILS} from "../../Configs";
+import { CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
 import notify, { ERROR } from "../alerts/notifier";
 import stopWatch from "../debugLive/stopWatch";
 

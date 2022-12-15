@@ -13,7 +13,7 @@ import {
   GDEB_ERROR_MESSAGE,
   SHIPYARD_SP_22_01_URL,
   MOBILE_ERS_TRAINING_GUIDE
-} from "../Constants";
+} from "../Configs";
 import BuildVersion from "./customShared/BuildVersion";
 import Tooltip from "@material-ui/core/Tooltip";
 

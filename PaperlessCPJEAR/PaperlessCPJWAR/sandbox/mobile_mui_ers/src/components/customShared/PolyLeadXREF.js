@@ -1,5 +1,6 @@
 import axios from "axios";
-import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE, TURN_ON_SIGN_DRAWER_STOPS} from "../../Constants";
+import { TURN_ON_SIGN_DRAWER_STOPS } from "../../Configs";
+import { CREDS_ERS, CREDS_LOCAL, EBDT_BASE, MOBILE_ERS_BASE } from "../../Constants";
 import { INIT_ALLOWED_BAY_STATUS } from "../../constants/PolyConstants";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";

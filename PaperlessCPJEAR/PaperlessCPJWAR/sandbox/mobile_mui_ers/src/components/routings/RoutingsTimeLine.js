@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { Box, Stepper, Step, StepLabel, Typography, makeStyles } from "@material-ui/core/";
-import { DEACTIVATE_ROUTINGS_TIMELINE } from "../../Constants";
+import { DEACTIVATE_ROUTINGS_TIMELINE } from "../../Configs";
 
 // activated: "Y"
 // creationDate: "2022-02-22T14:19:02Z"

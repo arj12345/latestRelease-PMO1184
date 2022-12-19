@@ -186,8 +186,10 @@ export const P3 = 'P3'   //P3 Brazed
 export const MECHANICAL = 'Mechanical'
 export const NAVS = 'NAVS'
 
-export const OTHER = "Other"   //Currently representative of Structural XREFs.  Anything not considered CPJ (P1, P2), POLY or LEAD.
+//Validations
+export const PQS = "PQS";
 
+export const OTHER = "Other"   //Currently representative of Structural XREFs.  Anything not considered CPJ (P1, P2), POLY or LEAD.
 
 export const JFP1 = "JFP1"
 export const JFP2 = "JFP2"

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT, PQS } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
@@ -176,11 +176,20 @@ function getPlugOQEValue(cpjSignatures) {
 }
 
 const pqsWebServiceCall = (badge, pqsQualList, signCPJ) =>{
+  let qualidlist = [];
+
+  pqsQualList.forEach(element => {
+    qualidlist.push({
+      qualid: element.qualid,
+      attribute: element.attribute
+    });
+  });
+
   //TODO make sure we have the right quals being checked here
   const payloadPQS = {
     badge: badge,
     leadtrade: "000",
-    qualidlist: pqsQualList
+    qualidlist: qualidlist
   };
 
   const url = EBDT_BASE + "/rest/cpj/validwa";
@@ -188,14 +197,19 @@ const pqsWebServiceCall = (badge, pqsQualList, signCPJ) =>{
   return axios
     .post(url, payloadPQS)
     .then(response => {
+      debugger
       console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
       console.log(response.data);
       // Will have to take response here and determine if installer is qualified or not
       // if not, add an errorMessage and super user stop
       if(response.data.status.status === "Success"){
-        if(response.data.isqualifiedoutput.isqualifiedlist[0].isqualified == false){
-          signCPJ.errorMessages.current.push("Badge " + badge + " is not qualified for procedure MDD-01464 in PQS.")
+
+        for(let i = 0; i < pqsQualList.length; ++i){
+          if(!response.data.isqualifiedoutput.isqualifiedlist[i].qualified){
+            signCPJ.errorMessages.current.push("Badge " + badge + " is not qualified for procedure " + pqsQualList[i].procName + " in PQS.")
+          }
         }
+
       }
       else if (response.data.status.status === "Failed"){
         //polyLeadSign.errorMessages.current.push("Error validating badge " + badge + ": " + response.data.status.description);
@@ -217,82 +231,83 @@ const pqsWebServiceCall = (badge, pqsQualList, signCPJ) =>{
 }
 
 function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData, userBadge, signCPJ){
-  let validationsRequired = []
-  let oqeDependencies = []
-  let pqsQualList
+  let validations;
+  let oqeDependencies;
+  let pqsQualList;
+  let pqsDynamicOQEList;
   //signCPJ.errorMessages.current.push("TEST STOP")
 
   if(requiredValidations){
-  let i
-  for(i of requiredValidations){
-    if(i.id.signType === signType && i.validationChecks){
-      
-      const json = JSON.parse(i.validationChecks)
-      validationsRequired = json.validations
-      oqeDependencies = json.oqeDependencies
-      pqsQualList = json.pqsQualList
-      // const validationsRaw = json.validations
-      // validationsRequired = validationsRaw.split(",")
+    for(let i of requiredValidations){
+      if(i.id.signType === signType && i.validationChecks){
+        const json = JSON.parse(i.validationChecks);
+        validations = json.validations;
+        oqeDependencies = json.oqeDependencies;
+        pqsQualList = json.pqsQualList;
+        pqsDynamicOQEList = json.pqsDynamicOqeList;
+        // const validationsRaw = json.validations
+        // validations = validationsRaw.split(",")
+      }
     }
   }
-  }
+
+  debugger;
 
   // if validations required, perform them
-  if(validationsRequired.length > 0){
-    let signValidationFound = false
-    let i
-    for(i of validationsRequired){
-      if(i.trim() === "PQS"){
-        signValidationFound = true
-        let oqeDependencyFound = false
-        let oqeMatchFound = false
-      if(oqeDependencies){
-        //check for oqe dependencies
-        if(oqeDependencies.length>0){
-          let j
-          for(j of oqeDependencies){
-           //console.log(j)
-            if(j.validation === i.trim()){ //if this validation matches the current one we are checking (PQS)
-              oqeDependencyFound = true
-              const oqeName = j.oqeName
-              const oqeValue = j.oqeValue
-              let k
-              for(k of oqeData){
-                //loop through the oqe data to find a match on the name, then check the value to see if it matches our value
-                //if it does, then run the qual check
-                if(oqeName === k.name && oqeValue === k.value){
-                  oqeMatchFound = true
-                  pqsWebServiceCall(userBadge, pqsQualList, signCPJ)
-                  break;
-                }
-                // else we do not need to run the check
-              }
-            }
+  let pqsValidationRequired = false;
+
+  if(validations){
+    for(let val of validations){
+      if(val.trim() === PQS){
+        pqsValidationRequired = true;
+        break;
+      }
+    }
+  }
+  
+  if(pqsValidationRequired){
+    let dependenciesFulfilled = true;
+
+    if(oqeDependencies){
+      let pqsOqeDependencies = [];
+
+      oqeDependencies.forEach(element => {
+        if(element.validation === PQS){
+          pqsOqeDependencies.push(element);
+        }
+      });
+
+      for(dependency of pqsOqeDependencies){
+        let match = false;
+
+        //loop through the oqe data to find a match on the required name and value
+        for(let oqeDataItem of oqeData){
+          if(dependency.oqeName === oqeDataItem.name && dependency.oqeValue === oqeDataItem.value){
+            match = true;
+            break;
           }
         }
+
+        if(!match){
+          dependenciesFulfilled = false;
+          break;
+        }
       }
 
-        //if none exist, run the qual check
-        if(oqeDependencyFound === false){
-          //pqs qual check
-          pqsWebServiceCall(userBadge, pqsQualList, signCPJ)
-        }
-        // else if we found an oqe dependency but did not have the value to trigger the check, just sign off as normal
-        else if(oqeDependencyFound === true && oqeMatchFound === false){
-          checkForErrorsAndExecute(signCPJ)
-        }
+      if(dependenciesFulfilled){
+        //This covers both the case of no OQE dependencies and the case of fulfilled OQE depencies
+        pqsWebServiceCall(userBadge, pqsQualList, signCPJ);
+      }
+      else{
+        //This occurs if there are OQE dependencies that are not fulsilled
+        checkForErrorsAndExecute(signCPJ);
       }
     }
-    // if we did not find any sign validations, check for warning/errors and executeSign
-    // 11/14/22 moved this code out of the for loop above, this was the intended spot for this if statment. was causing bug when routing had more than one validation type ("PQS", "CORNERSTONE") where sign was happening before warning/error dialog
-    if(signValidationFound === false){
-      checkForErrorsAndExecute(signCPJ)
-    }
-  } // if there are no validations at all on this routing, check for warning/errors and executeSign
+  }
   else{
+    //If there are no validations on this routing, check for warning/errors and executeSign
     checkForErrorsAndExecute(signCPJ)
   }
-
 }
 
 function checkForErrorsAndExecute(signCPJ){

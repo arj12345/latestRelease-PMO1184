@@ -7,6 +7,7 @@ import {
   Route,
   Switch
 } from "react-router-dom";
+import { SERVERDOMAIN } from "./Configs";
 import {
   EBDT_BASE,
   MOBILE_ERS_BASE,
@@ -21,7 +22,6 @@ import {
   BUTT_WELD,
   CREDS_ERS,
   CREDS_LOCAL,
-  SERVERDOMAIN,
   LEADF1,
   LEADP1,
   LEADL3,

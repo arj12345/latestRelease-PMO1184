@@ -30,6 +30,8 @@ const getSignAction = signatureType => {
     return "Z";
   } else if (signatureType === "Kick") {
     return "K";
+  } else if (signatureType === "Audit") {
+    return "A";
   } else {
     return "?"; //Should never get here, unless signatureTypes are defined incorrectly.
   }

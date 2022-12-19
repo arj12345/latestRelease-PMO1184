@@ -1,4 +1,4 @@
-
+import {getServer, getPMIServer} from "./Configs";
 import {
   PLANNER,
   EQACPJ,
@@ -17,89 +17,24 @@ import {
 } from "./TestAccounts";
 
 
-//*************** SERVER AND CM BUSECTION *****************************/
-
-export const BUILD_VERSION = "Q4B3412022v8.4.0";
-
-export const ENABLE_DEBUG_LIVE_MODE = true;  // Should always be false and turned off prior to build for prod.
-
-export const TURN_ON_SIGN_DRAWER_STOPS = true;  // Should always be true and only set to false to help in dev/stage testing
-
-export const TURN_ON_KAFKA_NOTIFY_DETAILS = false;  // Should always be false in PROD to run kafka posts silently in background jobs.
-
 // export const CREDS_LOCAL = null;
 // export const CREDS_ERS = null;
 
 export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
 export const CREDS_ERS = EQACPJSIGN
 
-
   // `withCredentials` indicates whether or not cross-site Access-Control requests
   // should be made using credentials
 export const PMI_CONFIG = EQACPJSIGN
 // export const PMI_CONFIG = {withCredentials: true  } 
 
-export const DEACTIVATE_ROUTINGS_SUMMARY = false;
-export const DEACTIVATE_ROUTINGS_TIMELINE = false;
-
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
-
-export const SERVERDOMAIN = window.location.hostname.split('.')[0]
-// const isDev = SERVERDOMAIN === 'localhost' || SERVERDOMAIN.indexOf('-dev') == (SERVERDOMAIN.length - 4)
-// const isStage = SERVERDOMAIN.indexOf('-stg') == (SERVERDOMAIN.length - 4);
-
-// export const EBDT_BASE = 'https://ebdtw-dev.ebnet.gdeb.com'        //DEV
-// export const EBDT_BASE = 'https://ebdtw-stg.ebnet.gdeb.com'        //STAGE
-// export const EBDT_BASE = 'https://ebdtw-prd.ebnet.gdeb.com'        //PROD
-const getServer = () => {
-
-  let serverURL = '';  //LOCAL Testing
-
-  if (SERVERDOMAIN.includes("-prd")) {  //PROD
-    serverURL = 'https://ebdtw-prd.ebnet.gdeb.com';
-  }
-  else if (SERVERDOMAIN.includes("-stg")) {   //STAGE
-    serverURL = 'https://ebdtw-stg.ebnet.gdeb.com'
-  }
-  else if (SERVERDOMAIN.includes("-dev")) {  //DEV
-    serverURL = 'https://ebdtw-dev.ebnet.gdeb.com'
-  }
-
-  return serverURL;
-}
-
-const getPMIServer = () => {
-
-  let serverURL = '';  //LOCAL Testing
-
-  if (SERVERDOMAIN.includes("-stg")) {   //STAGE
-    serverURL = 'https://pmi-searchlight-stg.ipde.gdeb.com:7111'
-  }
-  else if (SERVERDOMAIN.includes("-dev")) {  //DEV
-    serverURL = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111'
-  }
-  else if (SERVERDOMAIN.includes("localhost")) {  //Localhost
-  }
-  else{  //PROD
-    serverURL = 'https://pmi-searchlight.ipde.gdeb.com:7111';
-  }
-
-  return serverURL;
-}
-
-const getMediaQuery = () => {
-  
-}
 
 export const EBDT_BASE = getServer();
 
 export const PMI_BASE = getPMIServer();
 
 //*************** SHARED STRUCTURAL, CPJ, POLY SECTION *****************************/
-
-export const GDEB_ERROR_MESSAGE = "GDEB Security has prevented this document from opening.  Try Internet Explorer if using Google Chrome."
-export const SHIPYARD_SP_22_01_URL = "https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_081816.pdf?form_id=10003426885338&access_id=11290426920850&application_id=10101202541506"
-export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electronic_Desktop_Help\\Mobile ERS Web App Training Guide.pdf"
 
 //Important States in defining Transition Routing
 export const INITIAL_CPJ_ROUTING = "NOT ISSUED";

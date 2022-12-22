@@ -61,10 +61,17 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
   const [open, setOpen] = useState(false);
   const [routingType, setRoutingType] = useState("")
   const [overrideType, setOverrideType] = useState("")
-  const [fieldsMissing, setFieldsMissing] = useState(false);
+  const overrideErrors = React.useRef([])
+
+  
+  const removeErrors = () => {
+    while (overrideErrors.current.length > 0) {
+      overrideErrors.current.pop();
+    }
+}
 
   const handleClickOpen = () => {
-    setFieldsMissing(false)
+    removeErrors()
     setRoutingType("")
     setOverrideType("")
     setOpen(true);
@@ -83,15 +90,22 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
   }
 
   const handleAddOverride = () => {
+    removeErrors()
+
     let badge = document.getElementById("OVERRIDE_BADGE").value.toUpperCase()
     let overrideComment = document.getElementById("OVERRIDE_COMMENT").value.toUpperCase()
 
     // error checking here
     if(!(routingType && overrideType && badge && overrideComment)){
-        setFieldsMissing(true)
+        overrideErrors.current.push("All fields must be filled in to add an override.")
+    }
+    else if(routingType === "CUT CHIT" && overrideType !== "SUPER INTENDENT"){
+      overrideErrors.current.push("For CUT CHIT, the SUPER INTENDENT override is the only valid option.")
+    }
+    else if(routingType !== "CUT CHIT" && overrideType === "SUPER INTENDENT"){
+      overrideErrors.current.push("For the SUPER INTENDENT override, CUT CHIT is the only valid routing type option.")
     }
     else{
-        setFieldsMissing(false)
 
         const bodyPayloadOverride = {
             id: {
@@ -174,6 +188,14 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
         value: "WELDING ENGINEERING"
       }
     );
+
+    // If a user selects "Other" for a cut chit reason, this override is required for them to execute the cut chit
+    overrideTypes.push(
+      {
+        name: "SUPER INTENDENT",
+        value: "SUPER INTENDENT"
+      }
+    );
     
   }
 
@@ -193,9 +215,14 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
         >
         <DialogTitle>Add Override</DialogTitle>
         <DialogContent>
-        {fieldsMissing ? (
-            <DialogContentText className={classes.errorText}>All fields must be filled in to add an override.</DialogContentText>
+        {overrideErrors.current.length > 0 ? (
 
+          overrideErrors.current.map((error) => {
+            return (
+              <DialogContentText className={classes.errorText}>{error}</DialogContentText>
+            );
+          })
+          
         )
         :
             null
@@ -209,11 +236,18 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
             onChange={changeRoutingType}
             
         >
+          {processType === P1 ? 
+          <MenuItem value={"CUT CHIT"}>CUT CHIT</MenuItem> 
+          :
+          null
+          }
+          
             {routings.map((routing, index) => {
                 return (
                 <MenuItem key={index} value={routing}>{routing}</MenuItem>
                 );
             })}
+            
         </Select>
         
         </FormControl>

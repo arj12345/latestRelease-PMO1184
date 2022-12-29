@@ -130,7 +130,7 @@ const checkSigsForRepairWelding = (signatures) => {
       if(determine60Degree){
         console.log("DETERMINING IF 60 DEGREE/NOTE 4042")
         // if it is 60 degree rt
-        if(specialConditions.note4042()){
+        if(specialConditions.getRTType() === "RT4042"){ //if(specialConditions.note4042()){ changed 12/21/22 to check on RT Type to be more specific than just note 4042. This checks on Rt, Rt Deg, and Jsi remarks
           console.log("60 DEGREE/NOTE 4042 YES")
           setDisablePtCondition(false)
   

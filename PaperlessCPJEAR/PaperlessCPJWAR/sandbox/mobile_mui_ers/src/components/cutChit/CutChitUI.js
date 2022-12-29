@@ -59,6 +59,7 @@ const CutChitUI = ({
   overallData,
   bayDesignReqs,
   specialConditions,
+  overrides
 }) => {
 
   const classes = useStyles();
@@ -378,6 +379,7 @@ const CutChitUI = ({
                   jointType={info.jointType}
                   info={info}
                   specialConditions={specialConditions}
+                  overrides={overrides}
                 />
                 <Button
                   onClick={handleClose}

@@ -294,6 +294,7 @@ const AdminSpeedDial = ({
               }
               bayDesignReqs={bayDesignReqs}
               specialConditions={specialConditions}
+              overrides={overrides}
             />
           ),
           name: "Cut Chit",

@@ -34,3 +34,16 @@ export const checkForWeldEngOverride = (badge, routingType, overrides) => {
 
     return false
 }
+
+export const checkForSuperIntendentOverride = (badge, overrides) => {
+
+    let i
+    for (i of overrides) {
+        if (i.active === "Y" && i.id.badge === badge && i.id.routingType === "CUT CHIT" && i.id.validationType === "SUPER INTENDENT") {
+            return true
+        }
+    }
+
+    return false
+}
+

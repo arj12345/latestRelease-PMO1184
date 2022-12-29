@@ -15,6 +15,7 @@ import axios from "axios";
 import { RepeatOneSharp } from "@material-ui/icons";
 import notify, { ERROR, SUCCESS} from "../../components/alerts/notifier";
 import { checkForRTPerformed } from '../helpers/rtChecker';
+import { checkForSuperIntendentOverride } from '../overridesManagement/OverrideChecker';
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -58,6 +59,7 @@ const ReviewAndSubmitCutChit = ({
   jointType,
   info,
   specialConditions,
+  overrides
 }) => {
   const classes = useStyles();
 
@@ -289,6 +291,20 @@ const ReviewAndSubmitCutChit = ({
     setOpen(false);
   };
 
+  const otherSelectedWithoutOverride = () =>{
+
+    if(changeReason && changeReason.trim() === "OTHER"){
+      if(checkForSuperIntendentOverride(userInfo.badge, overrides)){
+        return false
+      }
+      else{
+        return true // if no override found return true
+      }
+    }
+
+    return false
+  }
+
   const showExecuteButton = () => {
     let disableExecuteButton = false;
 
@@ -300,7 +316,10 @@ const ReviewAndSubmitCutChit = ({
       disableExecuteButton = true;
     } else if (invalidOpenPrevOrdering()) {
       disableExecuteButton = true;
-    } else {
+    } else if(processType === "P1" && otherSelectedWithoutOverride()){
+      disableExecuteButton = true;
+    }  
+    else {
       disableExecuteButton = false;
     }
 
@@ -395,6 +414,19 @@ const ReviewAndSubmitCutChit = ({
     );
   };
 
+  const showMissingOverrideMessage = () => {
+    return (
+      <>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          You cannot select "Other" as a reason for change without a super intendent override.
+        </Typography>
+      </>
+    );
+  };
+
   const showSummary = () => {
 
     if (
@@ -405,7 +437,10 @@ const ReviewAndSubmitCutChit = ({
       return showMissingInputErrorMessage();
     } else if (invalidOpenPrevOrdering()) {
       return showOutOfOrderErrorMessage();
-    } else {
+    } 
+    else if(processType === "P1" && otherSelectedWithoutOverride()){
+      return showMissingOverrideMessage()
+    }  else {
       return showDetails();
     }
   };

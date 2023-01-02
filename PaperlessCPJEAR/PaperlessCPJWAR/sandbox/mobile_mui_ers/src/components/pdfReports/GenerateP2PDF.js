@@ -93,15 +93,24 @@ function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSig
     createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData)
     addDateAndPageHeader(documentProperties, today, userInfo)
 
-    appendAttachmentPDFS(doc, allAttachments, xref).then(
-        pdfBlob => {
-            console.log("PDF generated successfully")
-            window.open(URL.createObjectURL(pdfBlob));  // will open a new tab
-        },
-        reason => {
-            console.log("PDF generation failed")
-        }
-    );
+    //NOTE: Disabling the below code that appends the contents of attachments to the output PDF.
+    //This is because of heap overflow errors when retrieving attachments with web service. This
+    //appears to be related to trying to use JSON to pass large files by stringifying their contents.
+    //This can probably be fixed this by using a better transfer protocol for the attachment files,
+    //but for now we're going to disable the feature.
+
+    // appendAttachmentPDFS(doc, allAttachments, xref).then(
+    //     pdfBlob => {
+    //         console.log("PDF generated successfully")
+    //         window.open(URL.createObjectURL(pdfBlob));  // will open a new tab
+    //     },
+    //     reason => {
+    //         console.log("PDF generation failed")
+    //     }
+    // );
+
+    console.log("Opening output PDF in new window");
+    doc.output("dataurlnewwindow", { filename: xref + "_report.pdf" });
 };
 
 export default GenerateP2PDF

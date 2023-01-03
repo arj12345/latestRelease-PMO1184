@@ -159,6 +159,7 @@ const AdminSpeedDial = ({
             notify(`Initialize Joint (PrintCPJ Card) Completed - ${responseMessage}`, SUCCESS)
             : notify(`Initialize Joint (PrintCPJ Card) Completed - ${responseMessage}`, WARNING)
         }).catch(error => {
+          handleSubmit(xref);
           notify(error.toString(), ERROR);
         })
       }

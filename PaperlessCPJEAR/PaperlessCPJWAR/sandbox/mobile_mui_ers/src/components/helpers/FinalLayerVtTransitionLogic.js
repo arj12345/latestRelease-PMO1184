@@ -62,7 +62,7 @@ const checkSigsForRepairWelding = (signatures) => {
   
   const gtaUsedOnAllLayers = (cpjSignatures) => {
   
-    let gtaUsedOnAll = false
+    let gtaUsedOnAll = true
   
     const goodWeldIFSignatures = cpjSignatures.filter(
       s =>
@@ -73,22 +73,24 @@ const checkSigsForRepairWelding = (signatures) => {
     let sig
   
     for(sig of goodWeldIFSignatures){
+      const nonGtaFound = false
       const oqes = sig.oqesCollection
         let oqe
         for(oqe of oqes){
           if(oqe.name && oqe.name === "WELD_PROCESS"){
-            // if we find gta on a weld process for a weld int of final sign, set the flag to true
-            if(oqe.value && oqe.value.toUpperCase().includes("GTA")){ // set it to UpperCase because .includes is case sensitive
-              gtaUsedOnAll = true
-            }
-            // if we have ANY weld int or final signs without gta we set the flag to false, and step out of the loop
-            else{
-              gtaUsedOnAll = false
+            // if we find a non gta value on a weld process for a weld int of final sign, set the flag to true
+            if(oqe.value && !oqe.value.toUpperCase().includes("GTA")){ // set it to UpperCase because .includes is case sensitive
+              nonGtaFound = true
               break
             }
           }
         }
+        if(nonGtaFound){
+          gtaUsedOnAll = false
+          break
+        }
     }
+
     return gtaUsedOnAll
   }
   
@@ -98,70 +100,70 @@ const checkSigsForRepairWelding = (signatures) => {
   
       //DETERMINE: Is GTA Used for all layers? (Check to see if the ‘Procedure’ on the Technique Sheets selected for ALL welding 
       //done prior to this point contains ‘GTA’. If Yes for all layers, then Yes to this question.) 
-      console.log("DETERMINING IF GTA USED ON ALL LAYERS")
+      //console.log("DETERMINING IF GTA USED ON ALL LAYERS")
       if(gtaUsedOnAllLayers(cpjSignatures)){
-        console.log("GTA USED ALL LAYERS YES")
+        //console.log("GTA USED ALL LAYERS YES")
         //if Y: is note 4016 invoked?
         if(specialConditions.note4016()){
-          console.log("NOTE 4016 YES")
+         // console.log("NOTE 4016 YES")
           //if Y: is this opto joint?
           if(specialConditions.opto()){
             //if Y: Determine 60 degree RT ID
-            console.log("OPTO YES")
+            //console.log("OPTO YES")
             determine60Degree = true
           }
           else{
-            console.log("OPTO NO")
+           //console.log("OPTO NO")
             // Nothing else is required, a Sign will close/sat this record completly
             setTransitionForFinalLayerVT("RECORDS_REVIEW")
           }
         }
         else{ //if N: Determine 60 degree RT ID
-          console.log("NOTE 4016 NO")
+         // console.log("NOTE 4016 NO")
           determine60Degree = true
         }
       }
       else{ //if N: Determine 60 degree RT ID
-        console.log("GTA USED ALL LAYERS NO")
+        //console.log("GTA USED ALL LAYERS NO")
         determine60Degree = true
       }
   
       
       if(determine60Degree){
-        console.log("DETERMINING IF 60 DEGREE/NOTE 4042")
+        //console.log("DETERMINING IF 60 DEGREE/NOTE 4042")
         // if it is 60 degree rt
         if(specialConditions.getRTType() === "RT4042"){ //if(specialConditions.note4042()){ changed 12/21/22 to check on RT Type to be more specific than just note 4042. This checks on Rt, Rt Deg, and Jsi remarks
-          console.log("60 DEGREE/NOTE 4042 YES")
+          //console.log("60 DEGREE/NOTE 4042 YES")
           setDisablePtCondition(false)
   
           const ptValue = parentOQEsValues.get("ACCESSIBLE_FOR_PT")
           if(ptValue === "YES"){
-            console.log("PT VALUE IS YES")
+            //console.log("PT VALUE IS YES")
             
             setTransitionForFinalLayerVT("FINAL_PT_MT")
           }
           else if(ptValue === "NO"){
-            console.log("PT VALUE IS NO")
+            //console.log("PT VALUE IS NO")
             determineRepairWelding = true
           }
         }
         else{
-          console.log("60 DEGREE/NOTE 4042 NO")
+         // console.log("60 DEGREE/NOTE 4042 NO")
           determineRepairWelding = true
         }
       }
   
       
       if(determineRepairWelding){
-        console.log("DETERMINING IF REPAIR WELDING WAS PERFORMED")
+       // console.log("DETERMINING IF REPAIR WELDING WAS PERFORMED")
         if(rtKickRepairWelding(cpjSignatures, allSeqSignatures, xrefSequence)){
-          console.log("REPAIR WELDING PERFORMED YES")
+          //console.log("REPAIR WELDING PERFORMED YES")
           // IF WE DETERMINE THAT THE YES/NO RT QUESTION IS GOING TO DETERMINE OUR TRANSITIONING, SET TRANSITION TO "CHECK_RT_REPAIR_OQES" AND WE WILL CHECK LATER IN EXECUTESIGN
           setDisableRtRepairCondition(false)
           setTransitionForFinalLayerVT("CHECK_RT_REPAIR_OQES")
         }
         else{
-          console.log("REPAIR WELDING PERFORMED NO")
+          //console.log("REPAIR WELDING PERFORMED NO")
           setTransitionForFinalLayerVT("RT_SHOOTER")
         }
       }

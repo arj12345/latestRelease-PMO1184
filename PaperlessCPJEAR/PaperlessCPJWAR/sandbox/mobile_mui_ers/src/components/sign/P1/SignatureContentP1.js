@@ -72,6 +72,7 @@ import { buildCommentRequiredMessage } from "../sharedUtils/BuildCommentRequired
 import FillersMICDropDown from "../../customShared/FillersMICDropDown";
 import { determineFinalVTTransition } from "../../helpers/FinalLayerVtTransitionLogic";
 import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType} from "./CollectionsContent";
+import { determineRtViewerTransition } from '../../helpers/RtViewerTransitionLogic';
 
 const theme = createTheme({});
 theme.overrides = {
@@ -1694,8 +1695,13 @@ export default function SignatureContentP1({
       }
     }
 
+    if(currentRouting === "RT VIEWER"){
+      specialCondition = determineRtViewerTransition(cpjSignatures, userInfo, specialConditions, infoCPJDetails)
+    }
+
     console.log("SPECIAL CONDITION IS: " + specialCondition)
 
+    debugger
     /*
     --------------------------------------------------------------------------------------
     Added for CGOLDM-2100 - New RT Kick Validation Override Needed If Welding Eng Required

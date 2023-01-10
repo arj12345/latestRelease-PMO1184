@@ -3,6 +3,8 @@ import { makeStyles } from "@material-ui/core/styles";
 import Typography from "@material-ui/core/Typography";
 import React from "react";
 import { P1_RT_SHOOTER, P1_RT_VIEWER } from "./../../../Constants";
+import { validKickOQE } from "../../helpers/cpjOQEValidator";
+
 
 // CGOLDM-2127 get collection type title
 export const getCollectionType = (currentRouting) => {
@@ -36,7 +38,7 @@ export const getNumberOfStations = (signatures) => {
 
   //If there are more than one valid RT Shooter routings we only want to get the value of the last good sign per criteria rules
   const lastValidSignIndex = validRTShooterSigns && (validRTShooterSigns.length > 0) ? (validRTShooterSigns.length - 1) : 0;
- 
+
   const oqes = validRTShooterSigns && (validRTShooterSigns.length > 0) && validRTShooterSigns[validRTShooterSigns.length - 1].oqesCollection
 
   const numberOfStationsOQE = oqes && oqes.filter(o => o.name === "NUM_STATIONS");
@@ -79,6 +81,7 @@ export const oqeIsChildOfCollection = (oqe) => {
 }
 
 const CollectionsContent = ({
+  signatureType,
   cpjRequiredOQEs,
   groupOQECollections,
   oqeFieldMap,
@@ -141,13 +144,13 @@ const CollectionsContent = ({
   }
 
   //Get and Show all Collection members in Sign Drawer
-  const getAndShowCollectionMembers = (cpjRequiredOQEs, groupOQECollections, oqeFieldMap) => {
+  const getAndShowCollectionMembers = (signatureType, cpjRequiredOQEs, groupOQECollections, oqeFieldMap) => {
 
     const collectionDisplay = []
-    
+
     cpjRequiredOQEs.map((oqe, index) => {
 
-      if (oqe.displayType === "COLLECTION") {
+      if (oqe.displayType === "COLLECTION" && (signatureType === "Kick" && validKickOQE(oqe) || !(signatureType === "Kick"))) {
         const oqeCollectionMembers = getCollectionMembers(oqe.additionalRequirements);
 
         //If the DB additionalRequirements field have any members map through each child member of the collection and display it correctly.
@@ -198,7 +201,7 @@ const CollectionsContent = ({
 
   return (
     <>
-      {getAndShowCollectionMembers(cpjRequiredOQEs, groupOQECollections, oqeFieldMap)}
+      {getAndShowCollectionMembers(signatureType, cpjRequiredOQEs, groupOQECollections, oqeFieldMap)}
     </>
   );
 };

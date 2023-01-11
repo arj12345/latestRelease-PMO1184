@@ -160,6 +160,7 @@ export const P1_FILE_RT_FILM_PACKS = "FILE RT FILM PACKS";
 //P1 Special OQE checks
 export const P1_WELD_ENG_REQ_OQE = "WELDING_ENGINEERING_REQUIRED";
 export const P1_IS_CONSUMABLE_INSERT_COMPATIBLE = "CONS_INS_COMPATIBLE";
+export const P1_NDT_PROCEDURE = "NDT_PROCEDURE";
 
 //P2 Joints currently contains one routing where SSP Work Activity PQS validation is needed.  FINAL NDT
 //13 P2 routings as defined in the CPJ Routings Table.  4 are optional, REFIT only occurs on sequence > 1

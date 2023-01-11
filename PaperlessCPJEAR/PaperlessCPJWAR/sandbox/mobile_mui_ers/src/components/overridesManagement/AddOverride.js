@@ -197,6 +197,14 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
       }
     );
     
+    //Added for CGOLDM-2112. Required to allow a non-standard NDT Procedure
+    //to be used for any route step that has an NDT Procedure OQE
+    overrideTypes.push(
+      {
+        name: "SUPERVISOR",
+        value: "SUPERVISOR"
+      }
+    );
   }
 
   return (

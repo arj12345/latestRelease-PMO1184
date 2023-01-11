@@ -202,6 +202,7 @@ const SignContentManager = ({
           isTrainingOutOfDate={isTrainingOutOfDate}
           setOpenValidationReport={setOpenValidationReport}
           requiredValidations={requiredValidations}
+          overrides={overrides}
         />
       case POLY:
       case LEAD:

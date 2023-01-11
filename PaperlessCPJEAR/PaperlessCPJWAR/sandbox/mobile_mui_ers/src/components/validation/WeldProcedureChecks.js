@@ -75,7 +75,6 @@ export const weldQualsForAllSelectedTechniqueSheets = (requiredValidations) => {
 
 //Check currently needed on routings ROOT UNSAT CORRECTED and ROOT KICK CORRECTED 
 export const selectableTechSheetQualifiedRootCorrected = (requiredValidations) => {
-  debugger
   let welderQualificationRequired = false;
 
   requiredValidations && requiredValidations.map(rv => {

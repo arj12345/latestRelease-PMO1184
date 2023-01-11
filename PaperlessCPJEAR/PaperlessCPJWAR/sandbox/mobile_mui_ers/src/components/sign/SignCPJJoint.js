@@ -1,11 +1,13 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT, PQS } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT, P1_NDT_PROCEDURE, PQS } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 import Kafka from "../kafka/Kafka";
 import {checkForBuddyCheckTransition} from "./specialConditions/BuddyCheck";
 import { checkForRTPerformed } from '../helpers/rtChecker';
+import { checkForCorrectiveSignAdditionalReqs } from "./additionalRequirements/oqeAdditionalRequirements";
+import { checkForSupervisorOverride } from "../overridesManagement/OverrideChecker";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -199,7 +201,6 @@ const pqsWebServiceCall = (badge, pqsQualList, signCPJ) =>{
   return axios
     .post(url, payloadPQS)
     .then(response => {
-      debugger
       console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
       console.log(response.data);
       // Will have to take response here and determine if installer is qualified or not
@@ -232,7 +233,7 @@ const pqsWebServiceCall = (badge, pqsQualList, signCPJ) =>{
     });
 }
 
-function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData, userBadge, signCPJ){
+function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData, userBadge, overrides, signCPJ){
   let validations;
   let oqeDependencies;
   let pqsQualList;
@@ -246,15 +247,13 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
         validations = json.validations;
         oqeDependencies = json.oqeDependencies;
         pqsQualList = json.pqsQualList;
-        pqsDynamicOQEList = json.pqsDynamicOqeList;
+        pqsDynamicOQEList = json.pqsDynamicOqes;
         // const validationsRaw = json.validations
         // validations = validationsRaw.split(",")
       }
     }
   }
-
-  debugger;
-
+  
   // if validations required, perform them
   let pqsValidationRequired = false;
 
@@ -266,7 +265,7 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
       }
     }
   }
-  
+
   if(pqsValidationRequired){
     let dependenciesFulfilled = true;
 
@@ -295,15 +294,174 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
           break;
         }
       }
+    }
 
-      if(dependenciesFulfilled){
-        //This covers both the case of no OQE dependencies and the case of fulfilled OQE depencies
+    if(dependenciesFulfilled){
+      //This covers both the case of all OQE depencies (including 0) being fulfilled
+      
+      //We want to call the web service, so construct the final PQS qual list
+      if(!pqsQualList) pqsQualList = [];
+
+      if(pqsDynamicOQEList){
+
+        //Encapsulated here to make route step-specific logic easier to implement
+        let getOQEPQSData = ((oqe, procName) => {
+          let addlReqs;
+          let addlDataItemMatch = null;
+          if(oqe.additionalReqs){
+            //Read in list item Additional Data
+            try{
+              addlReqs = JSON.parse(oqe.additionalReqs);
+            }
+            catch(e){
+              throw "Could not parse OQE PQS config data";
+            }
+
+            //Find the matching Additional Data object
+            if(addlReqs.listItemsAdditionalData){
+              for(const data of addlReqs.listItemsAdditionalData){
+                if(data.name === procName){
+                  addlDataItemMatch = data;                  
+                  break;
+                }
+              }
+            }
+          }
+
+          let retVal = {
+            configFound: false,
+            pqsValidation: null,
+            qualID: null
+          };
+
+          if(addlDataItemMatch){
+            if(typeof addlDataItemMatch.pqsValidation !== 'undefined'){
+              retVal.pqsValidation = addlDataItemMatch.pqsValidation;
+              retVal.configFound = true;
+            }
+
+            if(typeof addlDataItemMatch.qualid !== 'undefined'){
+              retVal.qualID = addlDataItemMatch.qualid;
+              retVal.configFound = true;
+            }
+          }
+
+          return retVal;
+        });
+
+        pqsDynamicOQEList.forEach(element => {
+          try{
+            let oqeMatch;
+            let procName;
+
+            //Find the OQE with the matching name
+            for(let oqeDataItem of oqeData){
+              if(element === oqeDataItem.name){
+                oqeMatch = oqeDataItem;
+                break;
+              }
+            }
+
+            if(!oqeMatch){
+              throw "Could not find OQE PQS config data";
+            }
+
+            //Get the procedure name from the OQE
+            procName = oqeMatch.value;
+            
+            if(!procName){
+              throw "OQE PQS config data missing name";
+            }
+
+            let pqsData = getOQEPQSData(oqeMatch, procName);
+
+            //This is the correct value for NDT Procedure checks, but may
+            //need to be updated if other types of PQS checks are needed
+            let attribute = "D";
+
+            if(pqsData.configFound){
+              //Found PQS config data. We should have either:
+              //(pqsValidation = true, qualid = <Some Value>)
+              //OR
+              //(pqsValidation = false)
+
+              if(pqsData.pqsValidation === null){
+                //PQS settings for this OQE are misconfigured
+                throw "OQE PQS config data missing validation parameter"
+              }
+              else if(pqsData.pqsValidation){
+                //PQS test should occur
+
+                if(pqsData.qualID === null){
+                  //PQS settings for this OQE are misconfigured
+                  throw "OQE PQS config data missing validation parameter"
+                }
+                else{
+                  //Success! Add a test to the list
+                  pqsQualList.push({
+                    qualid: pqsData.qualID,
+                    attribute: attribute,
+                    procName: procName
+                  });
+                }
+              } 
+              else{
+                //No PQS validation required. Do not add a test to the list
+              }
+            }
+            else{
+              //No PQS config data found
+
+              if(oqeMatch.name === P1_NDT_PROCEDURE){
+                //Default behavior for NDT Procedure - check for supervisor override
+                //If there is one, no PQS validation required. Otherwise throw an error
+
+                if(!checkForSupervisorOverride(userBadge, oqeMatch.collectionName, overrides)){
+                  throw{
+                    type: "override",
+                    msg: "No matching PQS information for " + oqeMatch.displayName +
+                    " " + oqeMatch.value + ". Supervisor override required."
+                  }
+                }
+              }
+              else{
+                //Standard default behavior - reject sign due to PQS validation failure
+                throw "OQE PQS config data missing Qual ID";
+              }
+            }
+          }
+          catch(e){
+            let msg;
+            let superUserStop;
+
+            if(e.type === "override"){
+              msg = e.msg;
+              superUserStop = false;
+            }
+            else{
+              msg = "Problem encountered with PQS configuration: " + e +
+                ". Contact IT for support."
+              superUserStop = true;
+            }
+
+            signCPJ.errorMessages.current.push(msg);
+            if(superUserStop){
+              signCPJ.setSuperuserStop(true);
+            }
+          }
+        });
+      }
+
+      if(pqsQualList.length > 0){
         pqsWebServiceCall(userBadge, pqsQualList, signCPJ);
       }
       else{
-        //This occurs if there are OQE dependencies that are not fulsilled
         checkForErrorsAndExecute(signCPJ);
       }
+    }
+    else{
+      //This occurs if there are OQE dependencies that are not fulfilled
+      checkForErrorsAndExecute(signCPJ);
     }
   }
   else{
@@ -365,7 +523,8 @@ export default class SignCPJJoint {
     info,
     correctiveSign,
     attachmentOQEs,
-    requiredValidations
+    requiredValidations,
+    overrides
   ) {
     // console.log(cpjSignOQEData);
 
@@ -414,6 +573,7 @@ export default class SignCPJJoint {
     this.correctiveSign = correctiveSign
     this.attachmentOQEs = attachmentOQEs
     this.requiredValidations = requiredValidations
+    this.overrides = overrides;
   }
 
   executeSign() {
@@ -534,7 +694,7 @@ export default class SignCPJJoint {
       } else {
         //Valid P2 Butt Weld Joint but the routing does not have any INSERT MATERIAL TYPE OR SIZE OQES to validate against.
         // Still need to sign this routing.
-        runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this)
+        runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this.overrides, this)
       }
     }
     else {
@@ -542,7 +702,7 @@ export default class SignCPJJoint {
       console.log("ERRORS CURRENT " + this.errorMessages.current.length)
       console.log("WARNINGS CURRENT " + this.warningMessages.current.length)
 
-      runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this)
+      runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this.overrides, this)
     }
   }
 
@@ -924,7 +1084,7 @@ export default class SignCPJJoint {
               )
             }
 
-            runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this)
+            runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this.overrides, this)
           }
           )
           .catch(e => {
@@ -932,7 +1092,7 @@ export default class SignCPJJoint {
           });
       } else {
         this.errorMessages.current.push("No Weld Procedures to validate Consumable Insert Material Type and Insert Size. Check to see if one was selected (ACT = 'S' or 'M')")
-        runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this)
+        runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this.overrides, this)
       }
     }
   }

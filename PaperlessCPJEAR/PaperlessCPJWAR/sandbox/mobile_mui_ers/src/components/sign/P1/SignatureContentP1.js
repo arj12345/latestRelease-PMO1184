@@ -1478,7 +1478,9 @@ export default function SignatureContentP1({
             displayName: oqe.oqeDisplayname,
             name: name,
             value: value,
-            oqeType: NORMAL_OQE
+            oqeType: NORMAL_OQE,
+            listItems: oqe.dropdownList,
+            additionalReqs: oqe.additionalRequirements
           };
 
             oqeCollections.push(oqeRecord);
@@ -1762,7 +1764,8 @@ export default function SignatureContentP1({
       infoCPJDetails,
       correctiveSign,
       attachmentOQEs,
-      requiredValidations
+      requiredValidations,
+      overrides
     );
 
 
@@ -2817,7 +2820,9 @@ export default function SignatureContentP1({
           displayName: oqe.oqeDisplayname,
           name: name,
           value: value,
-          oqeType: NORMAL_OQE
+          oqeType: NORMAL_OQE,
+          listItems: oqe.dropdownList,
+          additionalReqs: oqe.additionalRequirements
         };
 
         oqeCollections.push(oqeRecord);
@@ -2887,7 +2892,8 @@ export default function SignatureContentP1({
       infoCPJDetails,
       false, //passing in false for corrective sign
       attachmentOQEs,
-      requiredValidations
+      requiredValidations,
+      overrides
     );
 
 

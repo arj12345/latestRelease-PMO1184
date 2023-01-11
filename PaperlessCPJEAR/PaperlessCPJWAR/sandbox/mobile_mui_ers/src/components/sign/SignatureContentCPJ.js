@@ -175,6 +175,7 @@ export default function SignatureContentCPJ({
   isTrainingOutOfDate,
   setOpenValidationReport,
   requiredValidations,
+  overrides
 }) {
   const classes = useStyles();
 
@@ -1370,6 +1371,8 @@ export default function SignatureContentCPJ({
       infoCPJDetails,
       correctiveSign,
       attachmentOQEs,
+      requiredValidations,
+      overrides
     );
 
 
@@ -2133,6 +2136,8 @@ export default function SignatureContentCPJ({
       infoCPJDetails,
       false, //passing in false for corrective sign,
       attachmentOQEs,
+      requiredValidations,
+      overrides
     );
 
 

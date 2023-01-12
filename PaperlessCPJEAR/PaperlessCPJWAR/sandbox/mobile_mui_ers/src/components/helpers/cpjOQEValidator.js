@@ -5,6 +5,19 @@ const KICK_ONLY = "KICKONLY";
 const ALL_SIGN_TYPES = "SIGN_PARTIAL_KICK";
 
 
+export const validKickDisplayType2 = (oqeDisplayType2) => {
+
+  let valid = false;
+
+  if (oqeDisplayType2) {
+    if (oqeDisplayType2 === KICK_ONLY || oqeDisplayType2 === ALL_SIGN_TYPES) {
+      valid = true;
+    }
+  }
+
+  return valid;
+}
+
 export const validKickOQE = (oqe) => {
 
   let valid = false;

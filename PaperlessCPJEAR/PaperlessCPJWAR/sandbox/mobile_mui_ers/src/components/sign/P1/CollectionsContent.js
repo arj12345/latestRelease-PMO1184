@@ -2,7 +2,7 @@ import Grid from "@material-ui/core/Grid";
 import { makeStyles } from "@material-ui/core/styles";
 import Typography from "@material-ui/core/Typography";
 import React from "react";
-import { P1_RT_SHOOTER, P1_RT_VIEWER } from "./../../../Constants";
+import { P1_RT_SHOOTER, P1_RT_VIEWER, P1_RT_KICK_CORRECTED } from "./../../../Constants";
 import { validKickOQE } from "../../helpers/cpjOQEValidator";
 
 
@@ -11,7 +11,7 @@ export const getCollectionType = (currentRouting) => {
 
   let collectionTitle = "N/A"
 
-  if (currentRouting === P1_RT_VIEWER) {
+  if (currentRouting === P1_RT_VIEWER || currentRouting === P1_RT_KICK_CORRECTED) {
     collectionTitle = "STATION"
   }
 
@@ -23,7 +23,7 @@ export const getNumberOfMembers = (signatures, currentRouting) => {
 
   let numberOfMembers = 0;
 
-  if (currentRouting === P1_RT_VIEWER) {  //On RT VIEWER get Number of Stations OQE from RT SHOOTER
+  if (currentRouting === P1_RT_VIEWER || currentRouting === P1_RT_KICK_CORRECTED) {  //On RT VIEWER get Number of Stations OQE from RT SHOOTER
     numberOfMembers = getNumberOfStations(signatures);
   }
 
@@ -149,40 +149,42 @@ const CollectionsContent = ({
     const collectionDisplay = []
 
     cpjRequiredOQEs.map((oqe, index) => {
+      if ((signatureType === "Kick" && validKickOQE(oqe)) || (signatureType === "SAT" || signatureType === "Partial")) {
 
-      if (oqe.displayType === "COLLECTION" && (signatureType === "Kick" && validKickOQE(oqe) || !(signatureType === "Kick"))) {
-        const oqeCollectionMembers = getCollectionMembers(oqe.additionalRequirements);
+        if (oqe.displayType === "COLLECTION") {
+          const oqeCollectionMembers = getCollectionMembers(oqe.additionalRequirements);
 
-        //If the DB additionalRequirements field have any members map through each child member of the collection and display it correctly.
-        console.log(oqe.oqe + " collection  contains " + oqeCollectionMembers.length + " oqes per collection.")
+          //If the DB additionalRequirements field have any members map through each child member of the collection and display it correctly.
+          console.log(oqe.oqe + " collection  contains " + oqeCollectionMembers.length + " oqes per collection.")
 
-        const members = getMembers(numberOfMembers, collectionType);
+          const members = getMembers(numberOfMembers, collectionType);
 
-        groupOQECollections.current = { "name": oqe.oqe, "oqeMembers": oqeCollectionMembers, "members": members, "type": collectionType };
+          groupOQECollections.current = { "name": oqe.oqe, "oqeMembers": oqeCollectionMembers, "members": members, "type": collectionType, "displayType2": oqe.displayType2};
 
-        members.map((member, memberIndex) => {
-          memberIndex++ //Start at one
-          collectionDisplay.push(
+          members.map((member, memberIndex) => {
+            memberIndex++ //Start at one
+            collectionDisplay.push(
 
-            <Typography key={memberIndex} variant="h6" >
-              {member + ".  " + oqe.oqeDisplayname}
-            </Typography>
-          )
+              <Typography key={memberIndex} variant="h6" >
+                {member + ".  " + oqe.oqeDisplayname}
+              </Typography>
+            )
 
-          //For Each member get the oqe DB record definition and display accordingly.
-          oqeCollectionMembers.map((member, index) => {
-            // console.log("Child OQE within Parent: " + member);
-            const oqeTableRecord = cpjRequiredOQEs.filter(o => (o.oqe === member));
+            //For Each member get the oqe DB record definition and display accordingly.
+            oqeCollectionMembers.map((member, index) => {
+              // console.log("Child OQE within Parent: " + member);
+              const oqeTableRecord = cpjRequiredOQEs.filter(o => (o.oqe === member));
 
-            if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
-              collectionDisplay.push(
-                <Grid key={member + memberIndex} item xs={12}>
-                  {oqeFieldMap(oqeTableRecord[0], index, memberIndex)}
-                </Grid>
-              )
-            }
+              if (oqeTableRecord[0]) {  //Important to check this since if the DB collectionMembers list is not setup correctly with the children then could cause a crash!!
+                collectionDisplay.push(
+                  <Grid key={member + memberIndex} item xs={12}>
+                    {oqeFieldMap(oqeTableRecord[0], index, memberIndex)}
+                  </Grid>
+                )
+              }
+            })
           })
-        })
+        }
       }
     }
     )

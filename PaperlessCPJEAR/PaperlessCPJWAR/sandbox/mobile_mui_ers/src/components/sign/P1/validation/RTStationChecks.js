@@ -1,6 +1,6 @@
 import { P1, P1_RT_VIEWER } from "../../../../Constants";
 
-export const validateFinalDisposition = (processType, routingType, oqeCollections, errorMessages, setSuperuserStop) => {
+export const validateFinalDisposition = (signatureType, processType, routingType, oqeCollections, errorMessages, setSuperuserStop) => {
   let allowProgression = true;
 
   if (oqeCollections && processType === P1 && routingType === P1_RT_VIEWER) { //Only run this check on P1 RT VIEWER
@@ -39,12 +39,18 @@ export const validateFinalDisposition = (processType, routingType, oqeCollection
         })
 
         if (showErrorMessage) {
-          errorMessages.current.push(`Not All Stations are Approved.  You Entered ${allStationDispositions}`)
+          // errorMessages.current.push(`Not All Stations are Approved.  You Entered ${allStationDispositions}`)
+          errorMessages.current.push(`Not All Stations are Approved.`)
           setSuperuserStop(true);
         }
 
       }
-      else if (finalDispValue !== "A") {
+      else if (finalDispValue !== "A" && signatureType === "SAT") {
+          errorMessages.current.push(`A Kick sign must be done if Final Disposition is not A.`)
+          allowProgression = false;
+          setSuperuserStop(true);
+      }
+      else if (finalDispValue !== "A"  && signatureType == "Kick") {
 
         const defectCode1Record = oqeCollections.filter(oqe => oqe.name === "DEFECT_CODE_1");
         const defectCode1Value = defectCode1Record && defectCode1Record[0].value && defectCode1Record[0].value.trim()

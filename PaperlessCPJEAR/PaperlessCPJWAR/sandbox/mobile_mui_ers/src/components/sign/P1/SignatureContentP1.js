@@ -47,13 +47,14 @@ import SignProgressIndicator from "../../alerts/SignProgressIndicator";
 import WarningOverride from "../../alerts/WarningOverride";
 import AttachmentsSignDrawer from "../../attachments/AttachmentsSignDrawer";
 import CustomButton from "../../customShared/CustomButton";
-import { checkForUnderWeldedKickReasons, hideOQEs, validKickOQE, validSignOQE } from "../../helpers/cpjOQEValidator";
+import { checkForUnderWeldedKickReasons, hideOQEs, validKickOQE, validSignOQE, validKickDisplayType2 } from "../../helpers/cpjOQEValidator";
 import { postKafkaEvent } from "../../helpers/cpjServices";
 import SignatureRadioButtons from "../SignatureRadioButtons";
 import SignBooleanSingleEntryHideShow from "../SignBooleanSingleEntryHideShow";
 import SignCPJJoint from "../SignCPJJoint";
 import SignDropDownInput from "../SignDropDownInput";
 import SignTextField from "../SignTextField";
+import SignNumberField from "../SignNumberField";
 import SignFillers from "../SignFillers";
 import {
   welderQualValidationRequired,
@@ -253,6 +254,10 @@ export default function SignatureContentP1({
 
   const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
   // const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
+
+    //  CGOLDM-1872  - added to support keeping track of user oqe events on collection items.  e.g VIS_UNBD_1 vs VIS_UNBD_2.  Since the oqe ids in the tables are not generic (VIS_UNBD) we need 
+  //  to keep track of what parent collection record was last changed in order to update the correct child collection records.  
+  const lastEventTriggered = React.useRef({ "collectionCount": null, "eventObject": null });
 
   console.log("testing final layer vt transition")
   console.log(transitionForFinalLayerVT)
@@ -537,7 +542,7 @@ export default function SignatureContentP1({
               )
             )}
             <CollectionsContent
-            signatureType={signatureType}
+              signatureType={signatureType}
               cpjRequiredOQEs={cpjRequiredOQEs}
               groupOQECollections={groupOQECollections}
               oqeFieldMap={oqeFieldMap}
@@ -560,39 +565,42 @@ export default function SignatureContentP1({
     return collectionParent;
   }
 
-
   const createCollectionParentRecords = (oqeCollections) => {
 
     const collectionData = groupOQECollections.current;
     const oqeMembers = JSON.stringify(collectionData.oqeMembers);
     const collectionName = collectionData.name;
+    const parentDisplayType2 = collectionData.displayType2
 
-    collectionData.members && collectionData.members.map((member, memberIndex) => {
-      const collectionCount = memberIndex + 1;
+    //Allow for Signs and Partials but must need to check for validity on Kicks base on parent COLLECTION displayType2 value.  e.g.  RT KICK CORRECTED
+    if ((signatureType === "Kick" && validKickDisplayType2(parentDisplayType2)) || (signatureType === "SAT" || signatureType === "Partial")) {
 
-      const memberName = member.joint ? member.joint : member;
+      collectionData.members && collectionData.members.map((member, memberIndex) => {
+        const collectionCount = memberIndex + 1;
 
-      console.log(groupOQECollections);
-      //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
-      const oqeCollectionRecord = {
-        id: {
-          signatureId: 0,
-          counter2: collectionCount,
-          xrefSeq: xrefSequence,
-          xrefId: xref,
-        },
-        // collectionName: member+"-"+collectionName,
-        collectionName: collectionName,
-        displayName: memberName,
-        name: "ID " + collectionCount,
-        value: memberName,
-        oqeType: collectionName
-      };
+        const memberName = member.joint ? member.joint : member;
 
+        console.log(groupOQECollections);
+        //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
+        const oqeCollectionRecord = {
+          id: {
+            signatureId: 0,
+            counter2: collectionCount,
+            xrefSeq: xrefSequence,
+            xrefId: xref,
+          },
+          // collectionName: member+"-"+collectionName,
+          collectionName: collectionName,
+          displayName: memberName,
+          name: "ID " + collectionCount,
+          value: memberName,
+          oqeType: collectionName
+        };
 
-      oqeCollections.push(oqeCollectionRecord)
+        oqeCollections.push(oqeCollectionRecord)
 
-    })
+      })
+    }
   }
 
   //AUE Corrective Sign
@@ -916,6 +924,33 @@ export default function SignatureContentP1({
           setCurrentWeldCountValue={setCurrentWeldCountValue}
         />
       );
+    } else if (oqeRecord.displayType === "NUMBER") {
+      displayOQE = (
+        <SignNumberField
+          id={uniqueOQEName}
+          label={label}
+          oqeMaxSize={oqeRecord.maxLength}
+          correctiveSign={correctiveSign}
+          previousOQEValue={previousOQEValue}
+          oqeRecordValue={oqeRecord.value}
+          specialDisplayType={specialDisplayType}
+          defaultTodaysDate={defaultTodaysDate}
+          requiredTextFieldRed={oqeRequiredBool}
+          parentOQEsValues={parentOQEsValues}
+          setParentOQEsValues={setParentOQEsValues}
+          parentOQEsWithJSON={parentOQEsWithJSON}
+          disableComponent={disableComponent}
+          defaultValues={defaultValues}
+          setDefaultValues={setDefaultValues}
+          parentOQEsDefaults={parentOQEsDefaults}
+          setParentOQEsDefaults={setParentOQEsDefaults}
+          displayType2={oqeRecord.displayType2}
+          additionalRequirements={oqeRecord.additionalRequirements}
+          collectionCount={collectionCount}
+          originalID={oqeRecord.oqe}
+          lastEventTriggered={lastEventTriggered}
+        />
+      );      
     } else if (oqeRecord.displayType === "BOOLEAN") {
       displayOQE = (
         <SignatureRadioButtons
@@ -1145,7 +1180,7 @@ export default function SignatureContentP1({
   };
 
   const checkForRegularSignErrors = (oqeCollections) =>{
-    validateFinalDisposition(processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
+    validateFinalDisposition(signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
   }
 
   const executeRegularSign = () => {
@@ -1157,6 +1192,9 @@ export default function SignatureContentP1({
     let refitWeldQualValidationsNeeded = false;
     let comment = document.getElementById("Comment").value.toUpperCase()
 
+    //CGOLDM-2127 Station Collection Parent OQE records
+    createCollectionParentRecords(oqeCollections);
+
     cpjRequiredOQEs.map((oqe, index) => {
 
       let name = oqe.oqe; //Default oqe name/id.  This needs to be unique for the DB entries. Normally this is good but with the introduction of LEAD Child Member OQEs we need to append a layer/collection count # to make it unique.
@@ -1164,101 +1202,7 @@ export default function SignatureContentP1({
       console.log(groupOQECollections.current);
 
       if (oqeIsChildOfCollection(oqe)) {
-      const childsParent = getChildsParent(oqe.additionalRequirements);
-
-        const collectionData = groupOQECollections.current;
-
-        collectionData.members && collectionData.members.map((member, memberIndex) => {
-
-          const memberName = member.joint ? member.joint : member;
-
-          const countCollection = memberIndex + 1;
-          name = oqe.oqe + "_" + countCollection;
-
-
-          if (!name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideOQEsList.includes(name))) {
-            let value = "";
-
-            //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
-            if (oqe.displayType === "BOOLEAN") {
-
-              value = document.querySelector(`input[name="${name}"]:checked`) && document.querySelector(`input[name="${name}"]:checked`).value
-
-              console.log("***** Signing RadioButton " + name + " Value =" + value);
-
-              if (value) {
-                console.log("Radio Button (BOOLEAN) value was set to " + value);
-              } else {
-                console.log("A valid yes/no was not set properly, default No");
-                value = "NO";
-              }
-            } else if (
-              booleanSingleEntry[name] &&
-              oqe.displayType === "BOOLEAN_SINGLE_ENTRY"
-            ) {
-              // alert(booleanSingleEntry[name]);
-              value = booleanSingleEntry[name];
-            } else {
-              value = document.getElementById(name)
-                ? document.getElementById(name).value
-                : "";
-
-              value && (value = value.toUpperCase())  //If value is valid then uppercase it
-            }
-
-            if (oqe.oqeRequired === "Y") {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
-              if (value === "" || (value && value.trim().length === 0)) {
-                //the required oqe value is empty. Create an error
-                errorMessages.current.push(name + " is a required field. It cannot be left blank.")
-                setSuperuserStop(true)
-              }
-            }
-
-            //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
-            // For this case we check that the user selected YES in radio option, if so then set condition.
-            if (oqe.condition !== null && oqe.condition !== "NONE") {
-              console.log(
-                `Special Condition Found for this routing. Special Condition=${oqe.condition}`
-              );
-              console.log(value);
-              if (value === "YES") {
-                specialCondition = oqe.condition;
-              }
-            }
-            //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
-            const oqeCollectionRecord = {
-              id: {
-                signatureId: 0,
-                counter1: countCollection,
-                counter2: index,
-                xrefSeq: xrefSequence,
-                xrefId: xref,
-              },
-              collectionName: childsParent + "=)" + memberName,
-              displayName: oqe.oqeDisplayname,
-              name: name,
-              value: value,
-              oqeType: CHILD_OQE
-            };
-
-            !name.includes("_COLLECTION") && oqeCollections.push(oqeCollectionRecord);
-
-            // oqeCollections.push(oqeCollectionRecord)
-
-            if (oqe.additionalRequirements) {
-              const json = JSON.parse(oqe.additionalRequirements)
-              const allowNo = json.allowNo
-              const allowOverride = json.superUserOverride
-              if (allowNo === false && value === "NO" && signatureType !== "Partial") {
-                errorMessages.current.push(oqe.oqeDisplayname + " cannot be NO.")
-                if (allowOverride === false) {
-                  setSuperuserStop(true)
-                }
-              }
-            }
-
-          }
-        })
+        generateCollectionOQERecords(oqe, oqeCollections, index);
       } else {
         if (verifyValidOQE(signatureType, oqe)) {
           let value = "";
@@ -1342,17 +1286,6 @@ export default function SignatureContentP1({
             let fillerMic = filler.FillerMic
 
             if (fillerMatSize && fillerMatType && fillerMic) {
-              // const fillerOqeRecord = {
-              //   id: {
-              //     counter: filler.Counter,
-              //     signatureId: 0
-              //   },
-              //   fillerMatSize: filler.FillerMatSize,
-              //   fillerMatType: filler.FillerMatType,
-              //   fillerMic: filler.FillerMic
-              // };
-
-              // cpjSignFillerData.push(fillerOqeRecord);
 
               //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
               const fillerMICRecord = {
@@ -1483,16 +1416,13 @@ export default function SignatureContentP1({
             additionalReqs: oqe.additionalRequirements
           };
 
-            oqeCollections.push(oqeRecord);
+          !name.includes("_COLLECTION") && oqeCollections.push(oqeRecord);
           }
         }
       }
     });
 
-
-
-    //Create the collection joint/layer signature oqes records if neeeded
-    createCollectionParentRecords(oqeCollections);
+    // createCollectionParentRecords(oqeCollections);
 
     // If we are on WELD INT OR FINAL, we need to add the weld layer to the oqes
     if (currentRouting === P1_WELDINT_OR_FINAL) {
@@ -2630,12 +2560,11 @@ export default function SignatureContentP1({
   };
 
   const checkForKickSignErrors = (oqeCollections) =>{
-    validateFinalDisposition(processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
+    validateFinalDisposition(signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
   }
 
   const executeKickSign = condition => {
     const oqeCollections = [];
-    //const cpjSignFillerData = [];
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
 
@@ -2660,112 +2589,18 @@ export default function SignatureContentP1({
       oqeCollections.push(weldLayerOqeRecord);
     }
 
+    //CGOLDM-2127 Station Collection Parent OQE records
+    createCollectionParentRecords(oqeCollections);
+
     cpjRequiredOQEs.map((oqe, index) => {
       let name = oqe.oqe; //Default oqe name/id.  This needs to be unique for the DB entries. Normally this is good but with the introduction of LEAD Child Member OQEs we need to append a layer/collection count # to make it unique.
       
       if (oqeIsChildOfCollection(oqe)) {
-        const childsParent = getChildsParent(oqe.additionalRequirements);
-          // console.log(JSON.parse(jointCollection.current));
-  
-          const collectionData = groupOQECollections.current;
-          // for (let collectionCount = 1; collectionCount <= collectionsGenerated.current; collectionCount++) {
-          collectionData.members && collectionData.members.map((member, memberIndex) => {
-  
-            const memberName = member.joint ? member.joint : member;
-  
-            const countCollection = memberIndex + 1;
-            name = oqe.oqe + "_" + countCollection;
-  
-  
-            if (!name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideOQEsList.includes(name))) {
-              let value = "";
-  
-              //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
-              if (oqe.displayType === "BOOLEAN") {
-  
-                value = document.querySelector(`input[name="${name}"]:checked`) && document.querySelector(`input[name="${name}"]:checked`).value
-  
-                console.log("***** Signing RadioButton " + name + " Value =" + value);
-  
-                if (value) {
-                  console.log("Radio Button (BOOLEAN) value was set to " + value);
-                } else {
-                  console.log("A valid yes/no was not set properly, default No");
-                  value = "NO";
-                }
-              } else if (
-                booleanSingleEntry[name] &&
-                oqe.displayType === "BOOLEAN_SINGLE_ENTRY"
-              ) {
-                // alert(booleanSingleEntry[name]);
-                value = booleanSingleEntry[name];
-              } else {
-                value = document.getElementById(name)
-                  ? document.getElementById(name).value
-                  : "";
-  
-                value && (value = value.toUpperCase())  //If value is valid then uppercase it
-              }
-  
-              if (oqe.oqeRequired === "Y") {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
-                if (value === "" || (value && value.trim().length === 0)) {
-                  //the required oqe value is empty. Create an error
-                  errorMessages.current.push(name + " is a required field. It cannot be left blank.")
-                  setSuperuserStop(true)
-                }
-              }
-  
-              //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
-              // For this case we check that the user selected YES in radio option, if so then set condition.
-              if (oqe.condition !== null && oqe.condition !== "NONE") {
-                console.log(
-                  `Special Condition Found for this routing. Special Condition=${oqe.condition}`
-                );
-                console.log(value);
-                if (value === "YES") {
-                  specialCondition = oqe.condition;
-                }
-              }
-              //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
-              const oqeCollectionRecord = {
-                id: {
-                  signatureId: 0,
-                  counter1: countCollection,
-                  counter2: index,
-                  xrefSeq: xrefSequence,
-                  xrefId: xref,
-                },
-                collectionName: childsParent + "=)" + memberName,
-                displayName: oqe.oqeDisplayname,
-                name: name,
-                value: value,
-                oqeType: CHILD_OQE
-              };
-  
-              !name.includes("_COLLECTION") && oqeCollections.push(oqeCollectionRecord);
-  
-              // oqeCollections.push(oqeCollectionRecord)
-  
-              if (oqe.additionalRequirements) {
-                const json = JSON.parse(oqe.additionalRequirements)
-                const allowNo = json.allowNo
-                const allowOverride = json.superUserOverride
-                if (allowNo === false && value === "NO" && signatureType !== "Partial") {
-                  errorMessages.current.push(oqe.oqeDisplayname + " cannot be NO.")
-                  if (allowOverride === false) {
-                    setSuperuserStop(true)
-                  }
-                }
-              }
-  
-            }
-          })
-        }
+        generateCollectionOQERecords(oqe, oqeCollections, index);
+      }
       else{
       if (validKickOQE(oqe)) {
         let value = "";
-        //let fillersCollection = [];
-
         //This is a boolean radio button option.  It should yes or no.  If we get here check for empty and set value to No if so.
         if (oqe.displayType === "BOOLEAN") {
           value = document.querySelector(`input[name="${name}"]:checked`).value
@@ -2825,13 +2660,12 @@ export default function SignatureContentP1({
           additionalReqs: oqe.additionalRequirements
         };
 
-        oqeCollections.push(oqeRecord);
+        !name.includes("_COLLECTION") && oqeCollections.push(oqeRecord);
       }
     }
     });
 
-        //Create the collection joint/layer signature oqes records if neeeded
-        createCollectionParentRecords(oqeCollections);
+    // createCollectionParentRecords(oqeCollections);
 
     //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
     //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons. 
@@ -2942,6 +2776,102 @@ export default function SignatureContentP1({
       );
     }
   };
+
+  const generateCollectionOQERecords = (oqe, oqeCollections, index) => {
+
+    const childsParent = getChildsParent(oqe.additionalRequirements);
+    const collectionData = groupOQECollections.current;
+
+    collectionData.members && collectionData.members.map((member, memberIndex) => {
+
+      const memberName = member.joint ? member.joint : member;
+      const countCollection = memberIndex + 1;
+      const name = oqe.oqe + "_" + countCollection;
+      const userFriendlyName = `${oqe.oqeDisplayname} ${countCollection}`
+      
+
+      if (!name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideOQEsList.includes(name))) {
+        let value = "";
+
+        if (oqe.displayType === "BOOLEAN") {
+          value = document.querySelector(`input[name="${name}"]:checked`) && document.querySelector(`input[name="${name}"]:checked`).value
+          console.log("***** Signing RadioButton " + name + " Value =" + value);
+
+          if (value) {
+            console.log("Radio Button (BOOLEAN) value was set to " + value);
+          } else {
+            console.log("A valid yes/no was not set properly, default No");
+            value = "NO";
+          }
+        } else if (
+          booleanSingleEntry[name] &&
+          oqe.displayType === "BOOLEAN_SINGLE_ENTRY"
+        ) {
+          // alert(booleanSingleEntry[name]);
+          value = booleanSingleEntry[name];
+        } else {
+          value = document.getElementById(name)
+            ? document.getElementById(name).value
+            : "";
+
+          value && (value = value.toUpperCase())  //If value is valid then uppercase it
+        }
+        if ((signatureType === "Kick" && validKickOQE(oqe)) || (signatureType === "SAT" || signatureType === "Partial")){  
+          if (oqe.oqeRequired === "Y") { 
+            if (value === "" || (value && value.trim().length === 0)) {
+              //the required oqe value is empty. Create an error
+              errorMessages.current.push(userFriendlyName + " is a required field. It cannot be left blank.")
+              setSuperuserStop(true)
+            }
+          }
+        }
+
+        //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
+        // For this case we check that the user selected YES in radio option, if so then set condition.
+        if (oqe.condition !== null && oqe.condition !== "NONE") {
+          console.log(
+            `Special Condition Found for this routing. Special Condition=${oqe.condition}`
+          );
+          console.log(value);
+          if (value === "YES") {
+            specialCondition = oqe.condition;
+          }
+        }
+        //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
+        const oqeCollectionRecord = {
+          id: {
+            signatureId: 0,
+            counter1: countCollection,
+            counter2: index,
+            xrefSeq: xrefSequence,
+            xrefId: xref,
+          },
+          collectionName: childsParent + "=)" + memberName,
+          displayName: oqe.oqeDisplayname,
+          name: name,
+          value: value,
+          oqeType: CHILD_OQE
+        };
+
+        if ((signatureType === "Kick" && validKickOQE(oqe)) || (signatureType === "SAT" || signatureType === "Partial")) {
+          !name.includes("_COLLECTION") && oqeCollections.push(oqeCollectionRecord);
+        }
+
+        // if (oqe.additionalRequirements) {
+        //   const json = JSON.parse(oqe.additionalRequirements)
+        //   const allowNo = json.allowNo
+        //   const allowOverride = json.superUserOverride
+        //   if (allowNo === false && value === "NO" && signatureType !== "Partial") {
+        //     errorMessages.current.push(oqe.oqeDisplayname + " cannot be NO.")
+        //     if (allowOverride === false) {
+        //       setSuperuserStop(true)
+        //     }
+        //   }
+        // }
+
+      }
+    })
+  }
 
   return (
     <div className={classes.root}>

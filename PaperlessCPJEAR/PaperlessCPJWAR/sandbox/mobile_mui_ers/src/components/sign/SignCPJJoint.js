@@ -278,7 +278,7 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
         }
       });
 
-      for(dependency of pqsOqeDependencies){
+      for(let dependency of pqsOqeDependencies){
         let match = false;
 
         //loop through the oqe data to find a match on the required name and value

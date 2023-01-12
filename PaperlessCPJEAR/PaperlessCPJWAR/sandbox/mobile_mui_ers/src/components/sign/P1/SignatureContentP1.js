@@ -1011,7 +1011,7 @@ export default function SignatureContentP1({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRequiredString}
           oqeMaxSize={oqeRecord.maxLength}
-          disableTextField={false}
+          disableTextField={disableComponent}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           previousOQEValue={previousOQEValue}
           parentOQEsValues={parentOQEsValues}

@@ -13,12 +13,51 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import { WARNING } from "./notifier"
 import { POLY, P2, P1 } from "../../Constants"
 import { allCPJ, polyOrLead } from "../helpers/processTypeCheck"
+import Alert from '@material-ui/lab/Alert';
+import AlertTitle from '@material-ui/lab/AlertTitle';
+import { Divider } from "@material-ui/core/";
 
+const showInfoMessages = (messages) => {
+    const numberOfMessages = messages && messages.length
+    const alertTitle = `INFORMATION (${numberOfMessages})`
+    return showMessages(messages, "info", alertTitle)
+}
+
+const showSuccessMessages = (messages) => {
+    const numberOfMessages = messages && messages.length
+    const alertTitle = `SUCCESS (${numberOfMessages})`
+    return showMessages(messages, "success", alertTitle)
+}
+
+const showErrorMessages = (messages) => {
+    const numberOfMessages = messages && messages.length
+    const alertTitle = `ERRORS (${numberOfMessages})`
+    return showMessages(messages, "error", alertTitle)
+}
+
+const showWarningMessages = (messages) => {
+    const numberOfMessages = messages && messages.length
+    const alertTitle = `WARNINGS (${numberOfMessages})`
+    return showMessages(messages, "warning", alertTitle)
+}
+
+const showMessages = (messages, severityLevel, alertTitle) => {
+    let formatedMessages = []
+
+    formatedMessages.push(<Alert severity={severityLevel} style={{ paddingBottom: "0px", paddingTop: "0px" }}><AlertTitle style={{ paddingBottom: "0px", paddingTop: "0px" }}>{alertTitle}</AlertTitle></Alert>)
+    // formatedMessages.push(<Divider />)
+
+    messages && messages.map(mess => {
+        formatedMessages.push(<Alert severity={severityLevel} style={{ paddingBottom: "0px", paddingTop: "0px" }}>{mess}</Alert>)
+    })
+
+    return formatedMessages
+}
 
 function formatMessages(messages) {
     let formatedMessages = []
     for (let i = 0; i < messages.length; i++) {
-        formatedMessages.push(<Typography variant="body1">{messages[i]}</Typography>)
+        formatedMessages.push(<Alert severity="warning">{messages[i]}</Alert>)
     }
     return (
         <>
@@ -27,31 +66,12 @@ function formatMessages(messages) {
     )
 }
 
-function formatWarningsAndErrors(errorMessages, warningMessages) {
-    const getWarningHeader = () => {
-        if (warningMessages.length > 0) {
-            return <Typography variant="h5">WARNINGS:</Typography>
-        }
-        else {
-            return <></>
-        }
-    }
-    const getErrorHeader = () => {
-        if (errorMessages.length > 0) {
-            return <Typography variant="h5">ERRORS:</Typography>
-        }
-        else {
-            return <></>
-        }
-    }
-
+const showWarningsAndErrors = (errorMessages, warningMessages) => {
 
     return (
         <>
-            {getErrorHeader()}
-            {formatMessages(errorMessages)}
-            {getWarningHeader()}
-            {formatMessages(warningMessages)}
+            {showErrorMessages(errorMessages)}
+            {showWarningMessages(warningMessages)}
         </>
     )
 }
@@ -78,7 +98,7 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
             joint.executeSignValidated()
             setOpenOverride(false)
         }
-        else if(polyOrLead(processType)){
+        else if (polyOrLead(processType)) {
             setOpenOverride(false)
             setOpenConfirmSign(true)
         }
@@ -133,23 +153,23 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
     }
 
     return (
-        <div>
+        <>
             <Dialog
                 open={openOverride}
                 onClose={handleNo}
-                aria-labelledby="alert-dialog-title"
-                aria-describedby="alert-dialog-description"
+                maxWidth="xl"
             >
-                <DialogTitle id="alert-dialog-title">Validation Checks</DialogTitle>
+                {/* <DialogTitle id="alert-dialog-title">Validation Checks</DialogTitle> */}
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
-                        {formatWarningsAndErrors(errorMessages.current, warningMessages.current)}
+                        {showWarningsAndErrors(errorMessages.current, warningMessages.current)}
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>
                     {buttonsForUser()}
                 </DialogActions>
             </Dialog>
-        </div>
+        </>
     );
 }
+

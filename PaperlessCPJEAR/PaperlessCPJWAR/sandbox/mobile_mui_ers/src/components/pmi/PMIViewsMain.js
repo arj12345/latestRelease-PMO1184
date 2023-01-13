@@ -13,9 +13,6 @@ import PropTypes from 'prop-types';
 import React from "react";
 import PMITabView from "../pmi/PMITabView";
 
-
-
-
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
 
@@ -66,7 +63,9 @@ const PMIViewsMain = ({
   stopLightStatus
 }) => {
 
-  const [tabIndex, setTabIndex] = React.useState(0);   //INitial Information default to first tab
+  const [tabIndex, setTabIndex] = React.useState(0);   //Initial Information default to first tab
+  const [pmiViewsLabel, setPMIViewsLabel] = React.useState(`PMI Views`);    //PMI Views Tab Label
+  const [pmiViewsListLabel, setPMIViewsListLabel] = React.useState(`PMI Views List`);    //PMI Views List Tab Label
 
   const handleChange = (event, tabIndex) => {
     setTabIndex(tabIndex);
@@ -102,8 +101,8 @@ const PMIViewsMain = ({
                   scrollButtons="auto"
                   aria-label="scrollable auto tabs example"
                 >
-                  <Tab style={{ fontSize: "16px" }} label="PMI Views" {...a11yProps(0)} />
-                  <Tab style={{ fontSize: "16px" }} label="PMI Views List" {...a11yProps(1)} />
+                  <Tab style={{ fontSize: "16px" }} label={pmiViewsLabel} {...a11yProps(0)} />
+                  <Tab style={{ fontSize: "16px" }} label={pmiViewsListLabel} {...a11yProps(1)} />
                 </Tabs>
 
               }
@@ -112,13 +111,12 @@ const PMIViewsMain = ({
           </AccordionSummary>
 
           <Box p={1.5}>
-
             <TabPanel value={tabIndex} index={0}>
-              <PMITabView xref={xref} tab={0} />
+              <PMITabView xref={xref} tab={0} setPMIViewsLabel={setPMIViewsLabel} setPMIViewsListLabel={setPMIViewsListLabel} />
             </TabPanel>
 
             <TabPanel value={tabIndex} index={1}>
-              <PMITabView xref={xref} tab={1} />
+              <PMITabView xref={xref} tab={1} setPMIViewsLabel={setPMIViewsLabel} setPMIViewsListLabel={setPMIViewsListLabel} />
             </TabPanel>
           </Box>
         </Accordion>

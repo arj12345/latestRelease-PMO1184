@@ -6,6 +6,16 @@ import { P1_RT_SHOOTER, P1_RT_VIEWER, P1_RT_KICK_CORRECTED } from "./../../../Co
 import { validKickOQE } from "../../helpers/cpjOQEValidator";
 
 
+// CGOLDM-2127 Requirement to prefill all Collection Station Names with value.  e.g. STATION 1
+export const getPrefillOQEValue = (collectionCount, uniqueOQEName) => {
+
+  let preFillOQEValue;
+
+  preFillOQEValue = collectionCount && (uniqueOQEName.includes("STATION_NAME")) && `STATION ${collectionCount}`
+
+  return preFillOQEValue;
+}
+
 // CGOLDM-2127 get collection type title
 export const getCollectionType = (currentRouting) => {
 

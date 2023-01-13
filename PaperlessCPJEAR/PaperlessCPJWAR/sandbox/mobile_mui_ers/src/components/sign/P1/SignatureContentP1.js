@@ -72,7 +72,7 @@ import { isOQEDisabled } from "../sharedUtils/CheckOQEDisabled";
 import { buildCommentRequiredMessage } from "../sharedUtils/BuildCommentRequiredMessage";
 import FillersMICDropDown from "../../customShared/FillersMICDropDown";
 import { determineFinalVTTransition } from "../../helpers/FinalLayerVtTransitionLogic";
-import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType} from "./CollectionsContent";
+import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType, getPrefillOQEValue} from "./CollectionsContent";
 import { validateFinalDisposition } from "./validation/RTStationChecks";
 import { determineRtViewerTransition } from '../../helpers/RtViewerTransitionLogic';
 
@@ -829,6 +829,7 @@ export default function SignatureContentP1({
 
     const previousOQEValue = pendingSign.length > 0 ? getOQEPendingPreviousValues(oqeRecord.oqe) : null;
 
+
     //previousOQEValue works for all cases except for Fillers Collection.  
     //With Fillers Collection we have to drill down one more level to fillers table and 
     // initialize previous fillers data oqe correctly to be passed on to SignFillers display component.
@@ -879,7 +880,10 @@ export default function SignatureContentP1({
 
     const uniqueOQEName = collectionCount ? (oqeRecord.oqe + "_" + collectionCount) : oqeRecord.oqe; //If this is a childMember OQE then the UI component needs to be tagged with count/layer to make it unique.
 
-     if (oqeRecord.displayType === "ATTACHMENT") {
+    const preFillOQEValue = getPrefillOQEValue(collectionCount, uniqueOQEName)
+    // const preFillOQEValue = collectionCount && (uniqueOQEName.includes("STATION_NAME")) && `STATION ${collectionCount}`
+
+    if (oqeRecord.displayType === "ATTACHMENT") {
       displayOQE = (
         <AttachmentsSignDrawer
           componentTitle={oqeRecord.oqeDisplayname}
@@ -922,6 +926,7 @@ export default function SignatureContentP1({
           setParentOQEsDefaults={setParentOQEsDefaults}
           originalID={uniqueOQEName}
           setCurrentWeldCountValue={setCurrentWeldCountValue}
+          preFillOQEValue={preFillOQEValue}
         />
       );
     } else if (oqeRecord.displayType === "NUMBER") {

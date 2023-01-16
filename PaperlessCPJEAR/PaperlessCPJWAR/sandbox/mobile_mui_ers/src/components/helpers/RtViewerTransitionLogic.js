@@ -15,7 +15,7 @@ const gtaUsedOnAllSteps = (cpjSignatures) => {
     let sig
   
     for(sig of goodWeldProcessSignatures){
-      const nonGtaFound = false
+      let nonGtaFound = false
       const oqes = sig.oqesCollection
         let oqe
         for(oqe of oqes){

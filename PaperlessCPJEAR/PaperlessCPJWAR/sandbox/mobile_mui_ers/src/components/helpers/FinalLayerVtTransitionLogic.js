@@ -73,7 +73,7 @@ const checkSigsForRepairWelding = (signatures) => {
     let sig
   
     for(sig of goodWeldIFSignatures){
-      const nonGtaFound = false
+      let nonGtaFound = false
       const oqes = sig.oqesCollection
         let oqe
         for(oqe of oqes){

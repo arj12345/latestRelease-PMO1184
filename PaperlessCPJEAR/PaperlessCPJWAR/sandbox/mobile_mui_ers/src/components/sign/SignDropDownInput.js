@@ -178,8 +178,12 @@ export default function SignDropDownInput({
         return false;
       },
 
-      RootNDT_NDTProcedure_Opto: () => {
+      RootNDT_NDTType_Opto: () => {
         return specialConditions.opto();
+      },
+
+      All_NDTProcedure_HasNDTType: () => {
+        return parentOQEsValues.has("NDT_TYPE");
       }
     }
 
@@ -194,6 +198,30 @@ export default function SignDropDownInput({
         values.shift();
         values.pop();
         return values;
+      },
+
+      All_NDTProcedure_FilterByNDTType: (values) => {
+        let filteredValues = [];
+        let ndtType = parentOQEsValues.get("NDT_TYPE").trim();
+
+        if(ndtType && additionalReqsObj && additionalReqsObj.listItemsAdditionalData){
+
+          values.forEach(val => {
+            val = val.trim();
+
+            for(let itemData of additionalReqsObj.listItemsAdditionalData){
+              if(val === itemData.name.trim()){
+                if(ndtType === itemData.ndtType.trim()){
+                  filteredValues.push(val);
+                }
+
+                break;
+              }
+            }
+          });
+        }
+
+        return filteredValues;
       }
     }
 
@@ -340,7 +368,7 @@ export default function SignDropDownInput({
     //Set value in order for kick sign page to know to show/hide the Comments field for regular CPJ kicks.
     setCheckForKickReasonOther ? setCheckForKickReasonOther(`{"oqe": "${id}","reason": "${selectedValueFromList}"}`) : null;
   };
-
+  
   return (
     <div>
       {updatedTitle.length < 30 ? (

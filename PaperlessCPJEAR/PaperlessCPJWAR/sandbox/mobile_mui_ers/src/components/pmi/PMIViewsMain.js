@@ -60,7 +60,9 @@ const PMIViewsMain = ({
   Info,
   InfoExtra,
   bayDesignReqs,
-  stopLightStatus
+  stopLightStatus,
+  toggleWarningAlert,
+  setToggleWarningAlert,
 }) => {
 
   const [tabIndex, setTabIndex] = React.useState(0);   //Initial Information default to first tab
@@ -112,11 +114,11 @@ const PMIViewsMain = ({
 
           <Box p={1.5}>
             <TabPanel value={tabIndex} index={0}>
-              <PMITabView xref={xref} tab={0} setPMIViewsLabel={setPMIViewsLabel} setPMIViewsListLabel={setPMIViewsListLabel} />
+              <PMITabView xref={xref} tab={0} setPMIViewsLabel={setPMIViewsLabel} setPMIViewsListLabel={setPMIViewsListLabel} toggleWarningAlert={toggleWarningAlert} setToggleWarningAlert={setToggleWarningAlert}/>
             </TabPanel>
 
             <TabPanel value={tabIndex} index={1}>
-              <PMITabView xref={xref} tab={1} setPMIViewsLabel={setPMIViewsLabel} setPMIViewsListLabel={setPMIViewsListLabel} />
+              <PMITabView xref={xref} tab={1} setPMIViewsLabel={setPMIViewsLabel} setPMIViewsListLabel={setPMIViewsListLabel} toggleWarningAlert={toggleWarningAlert} setToggleWarningAlert={setToggleWarningAlert} />
             </TabPanel>
           </Box>
         </Accordion>

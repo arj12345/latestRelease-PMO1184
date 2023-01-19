@@ -51,11 +51,10 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   const [drawerState, setOpenSignDrawer] = useState(false); //Signature Drawer initialize to false when Dashboard first opens.
   const [isTrainingOutOfDate, setIsTrainingOutOfDate] = useState(false) //Put this state variable here so at the signFAB level we can determine if trainings are out of date and pass that into the sign drawer components
   const [openValidationReport, setOpenValidationReport] = React.useState(false)
-  // const [xrefReload, setXREFReload] = useState(propsData.xref); //Signature Drawer initialize to false when Dashboard first opens.
 
+  const [toggleWarningAlert, setToggleWarningAlert] = useState(); //Default is to not hide this warning.  Alert will be dismissive.
 
   if (!xref && !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails && propsData.bayDesignReqs) {
-    // alert("XREF Reload: " + xrefReload)
     history.push("/Mobile_ERS/");
   }
 
@@ -257,6 +256,8 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
                   InfoExtra={propsData.extraDetails}
                   bayDesignReqs={propsData.bayDesignReqs}
                   stopLightStatus={propsData.stopLightStatus}
+                  toggleWarningAlert={toggleWarningAlert}
+                  setToggleWarningAlert={setToggleWarningAlert}
                 />
               </>
               <div ref={routingsRef}>

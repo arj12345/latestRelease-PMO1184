@@ -7,15 +7,14 @@ import PMIListViews from "../pmi/PMIListViews";
 import PMIServices from "../pmi/PMIServices";
 import PMIViewsDisplay from "../pmi/PMIViewsDisplay";
 
-const PMITabView = ({ xref, tab, setPMIViewsLabel, setPMIViewsListLabel }) => {
+const PMITabView = ({ xref, tab, setPMIViewsLabel, setPMIViewsListLabel, toggleWarningAlert, setToggleWarningAlert}) => {
 
   const [pmis, setPMIS] = useState([]);
   const [showAllPMIs, setShowAllPMIs] = useState(false);
   const [switchLabel, setSwitchLabel] = useState("Work Order Views");
-  const [toggleWarningAlert, setToggleWarningAlert] = useState(true);
 
   const handleWarningAlertOnOff = () => {
-    setToggleWarningAlert(!toggleWarningAlert)
+    setToggleWarningAlert(true)
   }
 
   const handleSwitchToggle = () => {
@@ -86,7 +85,7 @@ const PMITabView = ({ xref, tab, setPMIViewsLabel, setPMIViewsListLabel }) => {
 
   return (
     <div style={{ marginTop: "0px", paddingTop: "0px" }}>
-      {toggleWarningAlert && <Alert severity="warning" onClose={() => { handleWarningAlertOnOff() }}>Only data that was successfully captured is displayed. Additional views may exist.</Alert>}
+      {!toggleWarningAlert && <Alert severity="warning" onClose={() => { handleWarningAlertOnOff() }}>Only data that was successfully captured is displayed. Additional views may exist.</Alert>}
       <FormControlLabel
         control={
           <Switch

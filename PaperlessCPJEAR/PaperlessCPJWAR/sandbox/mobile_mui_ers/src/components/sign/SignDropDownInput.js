@@ -26,6 +26,9 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
+const COMMENT_REQ_TYPE_ENTRY = "ENTRY";
+const COMMENT_REQ_TYPE_SELECT = "SELECT";
+
 const CONDITION_TYPE_REPLACE = "REPLACE";
 const CONDITION_TYPE_APPEND = "APPEND";
 const CONDITION_TYPE_FILTER = "FILTER";
@@ -63,7 +66,7 @@ export default function SignDropDownInput({
   oqeDetails,
   oqeRequired,
   oqeMaxSize,
-  disableTextField,
+  allowUserEntry,
   previousOQEValue,
   setCheckForKickReasonOther,
   infoCPJDetails,
@@ -117,15 +120,69 @@ export default function SignDropDownInput({
     if (defaultValues.has(id)) {
       setFieldValue(defaultValues.get(id))
 
+      handleCommentRequired(defaultValues.get(id))
+
       const map = new Map(defaultValues)
       map.delete(id)
       setDefaultValues(new Map(map))
-
     }
   }, [defaultValues.size]);
 
   const openSmartMenuListItems = () => {
     setAnchorEl(document.getElementById(id))
+  }
+
+  const handleCommentRequired = (newVal) => {
+    if(additionalReqsObj){
+      let commentRequired = false;
+
+      if(additionalReqsObj.commentReqs){
+        let type = additionalReqsObj.commentReqs.type.trim();
+        let selectedVal = newVal.trim();
+
+        if(type === COMMENT_REQ_TYPE_ENTRY){
+          //Comment required for any no-empty value other than the set list vals
+          if(selectedVal){
+            commentRequired = true;
+            let listValues = modifiableDropDownList.split(LIST_ITEM_DELIMITER);
+
+            for(let listVal of listValues){
+              if(listVal.trim() == selectedVal){
+                commentRequired = false;
+                break;
+              }
+            }
+          }
+        }
+        else if(type === COMMENT_REQ_TYPE_SELECT){
+          //Comment required if configured list of vals contains selected val
+
+          for(let value of additionalReqsObj.commentReqs.values){
+            if(value.trim() == selectedVal){
+              commentRequired = true;
+              break;
+            }
+          }
+        }
+      }
+
+      if(commentRequired){
+        //Comment required. Add oqe to the oqesRequiringComment array if it's not already there
+        if(oqesRequiringComment.indexOf(id) == -1){
+          setOqesRequiringComment([...oqesRequiringComment, id]);
+        }
+      }
+      else{
+        //Comment not required. Remove oqe from the oqesRequiringComment array if it's already there
+        let indexToRemove = oqesRequiringComment.indexOf(id);
+
+        if(indexToRemove != -1){
+          setOqesRequiringComment(oqesRequiringComment.filter((value, index) => {
+            return index != indexToRemove;
+          }));
+        }
+      }
+    }
   }
 
   const handleChange = event => {
@@ -154,6 +211,7 @@ export default function SignDropDownInput({
       }
     }
     
+    handleCommentRequired(value);
   };
 
   if (id === "LOCATION") {
@@ -316,54 +374,7 @@ export default function SignDropDownInput({
       }
     }
 
-    if (additionalReqsObj) {
-      let doesSelectionRequireComment = false
-      let requiredCommentSelectionString = ""
-      if (additionalReqsObj.selectionRequiresComment) {
-        doesSelectionRequireComment = additionalReqsObj.selectionRequiresComment
-        if (doesSelectionRequireComment && additionalReqsObj.requiredCommentSelectionString) {
-          requiredCommentSelectionString = additionalReqsObj.requiredCommentSelectionString
-        }
-      }
-
-      // console.log("REQUIRED COMMENT SELECTION STRING IS " + requiredCommentSelectionString)
-      // console.log("SELECTION REQUIRED IS " + doesSelectionRequireComment)
-      // console.log("SELECTED VALUE FROM LIST IS " + selectedValueFromList)
-
-      let selectionCheck = false
-      if (doesSelectionRequireComment && selectedValueFromList && selectedValueFromList.trim() === requiredCommentSelectionString) {
-        selectionCheck = true
-      }
-
-      //A selection was made that requires a comment. Add this oqe name to the oqesRequiringComment
-      //array if it's not already there
-      if(selectionCheck){
-        if((oqesRequiringComment.indexOf(id) == -1)){
-          const oqesRequiringCommentCopy = [ ...oqesRequiringComment,  id];
-
-          setOqesRequiringComment(oqesRequiringCommentCopy);
-        }
-      }
-      else{
-        const oqesRequiringCommentCopy = [ ...oqesRequiringComment];
-
-        let indexToRemove = -1
-
-        // get the index of the oqe we want to remove from the comments required array
-        indexToRemove = oqesRequiringCommentCopy.indexOf(id)
-        
-        if(indexToRemove != -1){
-
-        oqesRequiringCommentCopy.splice(indexToRemove,1)
-        }
-
-        setOqesRequiringComment(oqesRequiringCommentCopy)
-      }
-
-      
-    }
-
-
+    handleCommentRequired(selectedValueFromList);
 
     //Set value in order for kick sign page to know to show/hide the Comments field for regular CPJ kicks.
     setCheckForKickReasonOther ? setCheckForKickReasonOther(`{"oqe": "${id}","reason": "${selectedValueFromList}"}`) : null;
@@ -375,7 +386,7 @@ export default function SignDropDownInput({
         <Paper component="form" className={classes.root}>
           <TextField
             error={requiredTextFieldRed}
-            disabled={disableTextField}
+            disabled={disableComponent || !allowUserEntry}
             variant="outlined"
             inputProps={{ style: { textTransform: "uppercase" }, maxLength: maxCharacters }}
             margin="dense"
@@ -384,7 +395,7 @@ export default function SignDropDownInput({
             label={updatedTitle}
             fullWidth
             onChange={handleChange}
-            onClick={disableComponent ? null : disableTextField ? openSmartMenuListItems : null}  //Used to open up dropdown menu when user clicks anywhere in textfield, if disableTextfield is True, allow user to click for drop down, if disableTextfield is false (textfield enabled) dont allow user to click for dropdown
+            onClick={disableComponent ? null : allowUserEntry ? null : openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield, if allowUserEntry is false, allow user to click for drop down, if allowUserEntry is true (textfield enabled) dont allow user to click for dropdown
             value={fieldValue}
             multiline
             minRows={textFieldRows}
@@ -416,7 +427,7 @@ export default function SignDropDownInput({
           <Paper component="form" className={classes.root}>
             <TextField
               error={requiredTextFieldRed}
-              disabled={disableTextField}
+              disabled={disableComponent || !allowUserEntry}
               variant="outlined"
               inputProps={{ style: { textTransform: "uppercase" }, maxLength: maxCharacters }}
               margin="dense"
@@ -425,7 +436,7 @@ export default function SignDropDownInput({
               //label=""
               fullWidth
               onChange={handleChange}
-              onClick={disableComponent ? null : disableTextField ? openSmartMenuListItems : null}  //Used to open up dropdown menu when user clicks anywhere in textfield, if disableTextfield is True, allow user to click for drop down, if disableTextfield is false (textfield enabled) dont allow user to click for dropdown
+              onClick={disableComponent ? null : allowUserEntry ? null : openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield, if allowUserEntry is false, allow user to click for drop down, if allowUserEntry is true (textfield enabled) dont allow user to click for dropdown
               value={fieldValue}
               // defaultValue={previousOQEValue}
               multiline

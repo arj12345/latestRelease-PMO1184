@@ -1096,7 +1096,7 @@ export default function SignatureContentPolyLead({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRequiredStringForPrevShim} //required shim function is for INSP_OF_SHIM, it should only be required if shim is YES on previous routing
           oqeMaxSize={oqeRecord.maxLength}
-          disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+          allowUserEntry={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           infoCPJDetails={infoCPJDetails}
           previousOQEValue={previousOQEValue}
@@ -1123,7 +1123,7 @@ export default function SignatureContentPolyLead({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRequiredString}
           oqeMaxSize={oqeRecord.maxLength}
-          disableTextField={disableComponent}
+          allowUserEntry={true}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           previousOQEValue={previousOQEValue}
           parentOQEsValues={parentOQEsValues}

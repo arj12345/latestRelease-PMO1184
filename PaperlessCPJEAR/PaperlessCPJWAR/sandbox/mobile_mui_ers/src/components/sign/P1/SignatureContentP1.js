@@ -988,7 +988,7 @@ export default function SignatureContentP1({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRequiredString} 
           oqeMaxSize={oqeRecord.maxLength}
-          disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+          allowUserEntry={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           infoCPJDetails={infoCPJDetails}
           previousOQEValue={previousOQEValue}
@@ -1016,7 +1016,7 @@ export default function SignatureContentP1({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRequiredString}
           oqeMaxSize={oqeRecord.maxLength}
-          disableTextField={disableComponent}
+          allowUserEntry={true}
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           previousOQEValue={previousOQEValue}
           parentOQEsValues={parentOQEsValues}
@@ -1700,10 +1700,10 @@ export default function SignatureContentP1({
       correctiveSign,
       attachmentOQEs,
       requiredValidations,
-      overrides
+      overrides,
+      oqesRequiringComment,
+      setOqesRequiringComment
     );
-
-
 
     setJoint(joint);
 
@@ -2732,7 +2732,9 @@ export default function SignatureContentP1({
       false, //passing in false for corrective sign
       attachmentOQEs,
       requiredValidations,
-      overrides
+      overrides,
+      oqesRequiringComment,
+      setOqesRequiringComment
     );
 
 

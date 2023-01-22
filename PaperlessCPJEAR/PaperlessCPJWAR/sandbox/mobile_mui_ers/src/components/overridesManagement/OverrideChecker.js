@@ -47,15 +47,17 @@ export const checkForSuperIntendentOverride = (badge, overrides) => {
     return false
 }
 
-export const checkForSupervisorOverride = (badge, routingType, overrides) => {
+//Disabled for CGOLDM-2183. Customer has stated that this feature
+//is no longer required.
+// export const checkForSupervisorOverride = (badge, routingType, overrides) => {
 
-    let i
-    for (i of overrides) {
-        if (i.active === "Y" && i.id.badge === badge && i.id.routingType === routingType && i.id.validationType === "SUPERVISOR") {
-            console.log("Supervisor Override Found.")
-            return true
-        }
-    }
+//     let i
+//     for (i of overrides) {
+//         if (i.active === "Y" && i.id.badge === badge && i.id.routingType === routingType && i.id.validationType === "SUPERVISOR") {
+//             console.log("Supervisor Override Found.")
+//             return true
+//         }
+//     }
 
-    return false
-}
+//     return false
+// }

@@ -7,7 +7,10 @@ import Kafka from "../kafka/Kafka";
 import {checkForBuddyCheckTransition} from "./specialConditions/BuddyCheck";
 import { checkForRTPerformed } from '../helpers/rtChecker';
 import { checkForCorrectiveSignAdditionalReqs } from "./additionalRequirements/oqeAdditionalRequirements";
-import { checkForSupervisorOverride } from "../overridesManagement/OverrideChecker";
+
+//Disabled for CGOLDM-2183. Customer has stated that this feature
+//is no longer required.
+//import { checkForSupervisorOverride } from "../overridesManagement/OverrideChecker";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -413,16 +416,21 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
               //No PQS config data found
 
               if(oqeMatch.name === P1_NDT_PROCEDURE){
+                //Disabled for CGOLDM-2183. Customer has stated that this feature
+                //is no longer required. Default behavior is now to require a
+                //sinature comment in this case, which is implemented through
+                //OQE configuration
+
                 //Default behavior for NDT Procedure - check for supervisor override
                 //If there is one, no PQS validation required. Otherwise throw an error
 
-                if(!checkForSupervisorOverride(userBadge, oqeMatch.collectionName, overrides)){
-                  throw{
-                    type: "override",
-                    msg: "No matching PQS information for " + oqeMatch.displayName +
-                    " " + oqeMatch.value + ". Supervisor override required."
-                  }
-                }
+                // if(!checkForSupervisorOverride(userBadge, oqeMatch.collectionName, overrides)){
+                //   throw{
+                //     type: "override",
+                //     msg: "No matching PQS information for " + oqeMatch.displayName +
+                //     " " + oqeMatch.value + ". Supervisor override required."
+                //   }
+                // }
               }
               else{
                 //Standard default behavior - reject sign due to PQS validation failure
@@ -434,15 +442,17 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
             let msg;
             let superUserStop;
 
-            if(e.type === "override"){
-              msg = e.msg;
-              superUserStop = false;
-            }
-            else{
-              msg = "Problem encountered with PQS configuration: " + e +
-                ". Contact IT for support."
-              superUserStop = true;
-            }
+            //Disabled for CGOLDM-2183. Customer has stated that this feature
+            //is no longer required.
+            // if(e.type === "override"){
+            //   msg = e.msg;
+            //   superUserStop = false;
+            // }
+            // else{
+            msg = "Problem encountered with PQS configuration: " + e +
+              ". Contact IT for support."
+            superUserStop = true;
+            //}
 
             signCPJ.errorMessages.current.push(msg);
             if(superUserStop){
@@ -524,7 +534,9 @@ export default class SignCPJJoint {
     correctiveSign,
     attachmentOQEs,
     requiredValidations,
-    overrides
+    overrides,
+    oqesRequiringComment,
+    setOqesRequiringComment
   ) {
     // console.log(cpjSignOQEData);
 

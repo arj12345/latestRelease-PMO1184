@@ -67,14 +67,13 @@ import { emptyCommentOnOtherKickReason, checkKickReason } from "../specialCondit
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault} from "../additionalRequirements/oqeAdditionalRequirements";
 import { checkForWeldEngOverride } from "../../overridesManagement/OverrideChecker";
 import { hideFinalLayer, doesWelderCountMatch } from "../../helpers/WeldLayerLogic";
-import { hideBasedOnMatLevel } from '../../helpers/cpjUtils';
+import { hideBasedOnMatLevel, hideBasedOnFinalDisp } from '../../helpers/cpjUtils';
 import { isOQEDisabled } from "../sharedUtils/CheckOQEDisabled";
 import { buildCommentRequiredMessage } from "../sharedUtils/BuildCommentRequiredMessage";
 import FillersMICDropDown from "../../customShared/FillersMICDropDown";
-import { determineFinalVTTransition } from "../../helpers/FinalLayerVtTransitionLogic";
-import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType, getPrefillOQEValue} from "./CollectionsContent";
+import { determineFinalVTTransition, determineRtViewerTransition, determineRtKickCorrectedTransition  } from "../../helpers/P1StateTransitionLogic";
+import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType, getPrefillOQEValue, getRTViewerStationName} from "./CollectionsContent";
 import { validateFinalDisposition } from "./validation/RTStationChecks";
-import { determineRtViewerTransition } from '../../helpers/RtViewerTransitionLogic';
 
 const theme = createTheme({});
 theme.overrides = {
@@ -259,9 +258,6 @@ export default function SignatureContentP1({
   //  to keep track of what parent collection record was last changed in order to update the correct child collection records.  
   const lastEventTriggered = React.useRef({ "collectionCount": null, "eventObject": null });
 
-  console.log("testing final layer vt transition")
-  console.log(transitionForFinalLayerVT)
-
   //AUE
   const getAllPendingPrevs = () => {
 
@@ -347,8 +343,6 @@ export default function SignatureContentP1({
     if (cpjRequiredOQEs) {
       for (i of cpjRequiredOQEs) {
         if (disabledFields.current.includes(i.oqe)) {
-          //console.log("WE HAVE A DISABLED FIELD" + i.oqe)
-          
           checkForDefault(i, true,  defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues)
         }
         else {
@@ -515,6 +509,7 @@ export default function SignatureContentP1({
       if (
         !oqeIsChildOfCollection(oqe) &&
         validSignOQE(oqe) &&
+        !hideBasedOnFinalDisp(oqe, currentRouting, cpjSignatures) &&
         !hideBasedOnMatLevel(oqe, currentRouting, infoCPJDetails.matlLevel1, infoCPJDetails.matlLevel2) &&
         !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) &&
         notBuddyCheckSpecialCase(oqe, leadTrade) &&
@@ -815,6 +810,11 @@ export default function SignatureContentP1({
         return (correctiveSign && checkForCorrectiveSignAdditionalReqs(oqeRecord));
       },
 
+      //Check for rt kick corrected station name
+      () => {
+        return (oqeRecord.oqe === "STATION_NAME" && currentRouting === "RT KICK CORRECTED");
+      },
+
       //Check for compatible consumable insert for butt welds
       () => {
         const isRightRouting = (currentRouting === P1_TACK || currentRouting === P1_WELDROOT);
@@ -834,6 +834,12 @@ export default function SignatureContentP1({
     //With Fillers Collection we have to drill down one more level to fillers table and 
     // initialize previous fillers data oqe correctly to be passed on to SignFillers display component.
     const previousFillers = (oqeRecord.oqe === "FILLERS_COLLECTION" && pendingSign.length) ? getFillersCollection() : null;
+
+    let stationNameValue = ""
+    // if we are on RT KICK CORRECTED and the oqe is STATION name we need to get the value from the rt viewer routing
+    if(oqeRecord.oqe === "STATION_NAME" && currentRouting === P1_RT_KICK_CORRECTED){
+      stationNameValue = getRTViewerStationName(cpjSignatures, collectionCount)
+    }
 
     //Check the oqe displayType and display accordingly. 5 types currently defined in CPJ
     //  1.  TEXTFIELD (default)
@@ -869,7 +875,7 @@ export default function SignatureContentP1({
 
     let label = oqeRecord.oqeDisplayname;
     if(oqeRequiredBool) label += " *";
-
+ 
     //Handle special case currently only seen on FINAL NDT Disposition Date where TEXTFIELD needs to be date formatted MM/DD/YYYY
     let specialDisplayType;
     let defaultTodaysDate;
@@ -926,7 +932,7 @@ export default function SignatureContentP1({
           setParentOQEsDefaults={setParentOQEsDefaults}
           originalID={uniqueOQEName}
           setCurrentWeldCountValue={setCurrentWeldCountValue}
-          preFillOQEValue={preFillOQEValue}
+          preFillOQEValue={stationNameValue ? stationNameValue : preFillOQEValue}
         />
       );
     } else if (oqeRecord.displayType === "NUMBER") {
@@ -988,7 +994,7 @@ export default function SignatureContentP1({
           oqeDetails={oqeRecord.oqeDetails}
           oqeRequired={oqeRequiredString} 
           oqeMaxSize={oqeRecord.maxLength}
-          allowUserEntry={false} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+          allowUserEntry={false}  //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
           setCheckForKickReasonOther={setCheckForKickReasonOther}
           infoCPJDetails={infoCPJDetails}
           previousOQEValue={previousOQEValue}
@@ -1625,8 +1631,17 @@ export default function SignatureContentP1({
       specialCondition = determineRtViewerTransition(cpjSignatures, userInfo, specialConditions, infoCPJDetails)
     }
 
+    if(currentRouting === "RT KICK CORRECTED"){
+      specialCondition = determineRtKickCorrectedTransition(cpjSignatures, oqeCollections)
+
+      if(specialCondition === "ERROR_BLEND_COMPLETE_NO"){
+        errorMessages.current.push("If blend is required, you cannot sign off until blend is complete.")
+      }
+    }
+
     console.log("SPECIAL CONDITION IS: " + specialCondition)
 
+ 
     /*
     --------------------------------------------------------------------------------------
     Added for CGOLDM-2100 - New RT Kick Validation Override Needed If Welding Eng Required
@@ -1636,7 +1651,8 @@ export default function SignatureContentP1({
     */
 
     if(currentRouting === P1_RT_KICK_CORRECTED){
-      if(oqeCollections.find(oqe => oqe.name === P1_WELD_ENG_REQ_OQE).value === "YES"){
+      const weldEngOqe = oqeCollections.find(oqe => oqe.name === P1_WELD_ENG_REQ_OQE)
+      if(weldEngOqe && weldEngOqe.value === "YES"){
         //Engineering override required
         if(!checkForWeldEngOverride(userInfo.badge, currentRouting, overrides)){
           //No Welding Engineering authorization exists
@@ -1704,6 +1720,8 @@ export default function SignatureContentP1({
       oqesRequiringComment,
       setOqesRequiringComment
     );
+
+
 
     setJoint(joint);
 

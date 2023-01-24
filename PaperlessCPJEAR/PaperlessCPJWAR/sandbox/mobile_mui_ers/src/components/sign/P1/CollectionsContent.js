@@ -40,6 +40,25 @@ export const getNumberOfMembers = (signatures, currentRouting) => {
   return numberOfMembers;
 }
 
+export const getRTViewerStationName = (signatures, collectionCount) => {
+
+  let stationNameValue = ""
+
+  const validRTViewerSigns = signatures.filter(s => s.signature.routingType === P1_RT_VIEWER && s.signature.signType === "K");
+
+  //If there are more than one valid RT Shooter routings we only want to get the value of the last good sign per criteria rules 
+  const oqes = validRTViewerSigns && (validRTViewerSigns.length > 0) && validRTViewerSigns[validRTViewerSigns.length - 1].oqesCollection
+
+  const stationNameOqe = oqes.filter(oqe => oqe.collectionName.includes("RT_STATIONS_COLLECTION") && oqe.id.counter1 === collectionCount && oqe.name.includes("STATION_NAME"));
+
+  if(stationNameOqe && stationNameOqe[0]){
+      stationNameValue = stationNameOqe[0].value
+  }
+ 
+  return stationNameValue
+}
+
+
 // CGOLDM-2127 get number of Stations for P1 NN from RT SHOOTER routing.  Use for RT Viewer collections oqe processing.
 export const getNumberOfStations = (signatures) => {
   let numberOfStations = 0

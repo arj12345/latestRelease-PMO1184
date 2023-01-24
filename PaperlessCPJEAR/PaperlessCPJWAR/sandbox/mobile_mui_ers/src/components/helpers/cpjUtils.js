@@ -457,6 +457,56 @@ export const hideBasedOnMatLevel = (oqe, currentRouting, materialLevel1, materia
   return hideMe
 }
 
+export const getFinalDispRtViewer = (cpjSignatures) =>{
+  let finalDispOqeValue = ""
+
+  const validRTViewerSigns = cpjSignatures.filter(s => s.signature.routingType === P1_RT_VIEWER && s.signature.signType === "K");
+
+  const oqes = validRTViewerSigns && (validRTViewerSigns.length > 0) && validRTViewerSigns[validRTViewerSigns.length - 1].oqesCollection
+
+  const finalDispOqe = oqes.filter(oqe => oqe.name.includes("FINAL_DISPOSITION"));
+
+  if(finalDispOqe && finalDispOqe[0]){
+    finalDispOqeValue = finalDispOqe[0].value
+  }
+
+  return finalDispOqeValue
+}
+
+export const hideBasedOnFinalDisp = (oqe, currentRouting, cpjSignatures) => {
+  let hideMe = true
+
+  if(currentRouting === "RT KICK CORRECTED"){
+    const finalDispOqeValue = getFinalDispRtViewer(cpjSignatures)
+
+    if(finalDispOqeValue){
+
+      if(finalDispOqeValue === "V"){
+        if(oqe.oqe === "BLEND_REQUIRED" || oqe.oqe === "BLEND_COMPLETE"){
+          hideMe = false;
+        }
+      }
+      else if(finalDispOqeValue === "B"){
+        if(oqe.oqe === "BASE_MAT_INDICATION_NOT_FOUND" || oqe.oqe === "BASE_MAT_INDICATION_WZ" ||
+        oqe.oqe === "ALLOWABLE_INDICATION_SAT" || oqe.oqe === "DEPTH_OF_EXCAVATION_DISP_B" || oqe.oqe === "REPAIR_WELDING_REQ_DISP_B"){
+          hideMe = false;
+        }
+      }
+      else if(finalDispOqeValue === "R"){
+        if(oqe.oqe === "WELDING_ENGINEERING_REQUIRED" || oqe.oqe === "BLEND_REQUIRED" || oqe.oqe === "BLEND_COMPLETE" ||
+        oqe.oqe === "REMOVE_INDICATIONS" || oqe.oqe === "DEPTH_OF_EXCAVATION" || oqe.oqe === "REPAIR_WELDING_REQ" || oqe.oqe === "ADDT_WELDING_REQ"){
+          hideMe = false;
+        }
+      }
+    }
+  }
+  else{
+    hideMe = false
+  }
+
+  return hideMe
+}
+
 //Old Methods 
 // const getWeldLayer = signature => {
 //   let weldLayerName = "";

@@ -346,10 +346,6 @@ export const determineRtKickCorrectedTransition = (cpjSignatures, oqeCollections
     if(blendRequiredOqe && blendRequiredOqe.value === "YES" && blendCompleteOqe && blendCompleteOqe.value === "YES"){
       stateTransitionValue = "FINAL_LAYER_VT"
     }
-    // In this case if blend complete is NO, then we cannot allow a signoff, returning the string ERROR_BLEND_COMPLETE_NO so that in SignatureContentP1 we can add an error message
-    else if(blendRequiredOqe && blendRequiredOqe.value === "YES" && blendCompleteOqe && blendCompleteOqe.value === "NO"){
-      stateTransitionValue = "ERROR_BLEND_COMPLETE_NO"
-    }
     else if(blendRequiredOqe && blendRequiredOqe.value === "NO"){
       if(removeIndicationsOqe && removeIndicationsOqe.value === "YES"){
         if(repairWeldingRequiredOqe && repairWeldingRequiredOqe.value === "YES"){

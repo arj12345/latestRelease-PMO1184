@@ -67,7 +67,7 @@ import { emptyCommentOnOtherKickReason, checkKickReason } from "../specialCondit
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault} from "../additionalRequirements/oqeAdditionalRequirements";
 import { checkForWeldEngOverride } from "../../overridesManagement/OverrideChecker";
 import { hideFinalLayer, doesWelderCountMatch } from "../../helpers/WeldLayerLogic";
-import { hideBasedOnMatLevel, hideBasedOnFinalDisp } from '../../helpers/cpjUtils';
+import { hideBasedOnMatLevel, hideBasedOnFinalDispAndOqes } from '../../helpers/cpjUtils';
 import { isOQEDisabled } from "../sharedUtils/CheckOQEDisabled";
 import { buildCommentRequiredMessage } from "../sharedUtils/BuildCommentRequiredMessage";
 import FillersMICDropDown from "../../customShared/FillersMICDropDown";
@@ -251,6 +251,7 @@ export default function SignatureContentP1({
   const [disablePtCondition, setDisablePtCondition] = React.useState(true) // used to determine whether or not we enable disable ACCESSIBLE_FOR_PT on final layer vt
   const [disableRtRepairCondition, setDisableRtRepairCondition] = React.useState(true) // used to determine whether or not we enable disable RT_REPAIR_20_MIN on final layer vt
   const [transitionForFinalLayerVT, setTransitionForFinalLayerVT] = React.useState("")
+  const [rtKickCorrectedOqeValues, setRtKickCorrectedOqeValues] = React.useState(new Map([["BLEND_REQUIRED", "NO"], ["BASE_MAT_INDICATION_NOT_FOUND", "NO"]]));
 
   const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
   // const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
@@ -510,7 +511,7 @@ export default function SignatureContentP1({
       if (
         !oqeIsChildOfCollection(oqe) &&
         validSignOQE(oqe) &&
-        !hideBasedOnFinalDisp(oqe, currentRouting, cpjSignatures) &&
+        !hideBasedOnFinalDispAndOqes(oqe, currentRouting, cpjSignatures, rtKickCorrectedOqeValues) &&
         !hideBasedOnMatLevel(oqe, currentRouting, infoCPJDetails.matlLevel1, infoCPJDetails.matlLevel2) &&
         !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) &&
         notBuddyCheckSpecialCase(oqe, leadTrade) &&
@@ -983,6 +984,7 @@ export default function SignatureContentP1({
           parentOQEsDefaults={parentOQEsDefaults}
           setParentOQEsDefaults={setParentOQEsDefaults}
           originalID={uniqueOQEName}
+          setRtKickCorrectedOqeValues={setRtKickCorrectedOqeValues}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -1633,10 +1635,6 @@ export default function SignatureContentP1({
 
     if(currentRouting === "RT KICK CORRECTED"){
       specialCondition = determineRtKickCorrectedTransition(cpjSignatures, oqeCollections)
-
-      if(specialCondition === "ERROR_BLEND_COMPLETE_NO"){
-        errorMessages.current.push("If blend is required, you cannot sign off until blend is complete.")
-      }
     }
 
     console.log("SPECIAL CONDITION IS: " + specialCondition)

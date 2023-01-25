@@ -473,7 +473,7 @@ export const getFinalDispRtViewer = (cpjSignatures) =>{
   return finalDispOqeValue
 }
 
-export const hideBasedOnFinalDisp = (oqe, currentRouting, cpjSignatures) => {
+export const hideBasedOnFinalDispAndOqes = (oqe, currentRouting, cpjSignatures, rtKickCorrectedOqes) => {
   let hideMe = true
 
   if(currentRouting === "RT KICK CORRECTED"){
@@ -487,15 +487,24 @@ export const hideBasedOnFinalDisp = (oqe, currentRouting, cpjSignatures) => {
         }
       }
       else if(finalDispOqeValue === "B"){
-        if(oqe.oqe === "BASE_MAT_INDICATION_NOT_FOUND" || oqe.oqe === "BASE_MAT_INDICATION_WZ" ||
-        oqe.oqe === "ALLOWABLE_INDICATION_SAT" || oqe.oqe === "DEPTH_OF_EXCAVATION_DISP_B" || oqe.oqe === "REPAIR_WELDING_REQ_DISP_B"){
+        if(oqe.oqe === "BASE_MAT_INDICATION_NOT_FOUND"){
           hideMe = false;
         }
+        else if(oqe.oqe === "BASE_MAT_INDICATION_WZ" ||
+          oqe.oqe === "ALLOWABLE_INDICATION_SAT" || oqe.oqe === "DEPTH_OF_EXCAVATION_DISP_B" || oqe.oqe === "REPAIR_WELDING_REQ_DISP_B"){
+            if(rtKickCorrectedOqes.get("BASE_MAT_INDICATION_NOT_FOUND") === "YES"){
+              hideMe = false
+            }
+          }
       }
       else if(finalDispOqeValue === "R"){
-        if(oqe.oqe === "WELDING_ENGINEERING_REQUIRED" || oqe.oqe === "BLEND_REQUIRED" || oqe.oqe === "BLEND_COMPLETE" ||
-        oqe.oqe === "REMOVE_INDICATIONS" || oqe.oqe === "DEPTH_OF_EXCAVATION" || oqe.oqe === "REPAIR_WELDING_REQ" || oqe.oqe === "ADDT_WELDING_REQ"){
+        if(oqe.oqe === "WELDING_ENGINEERING_REQUIRED" || oqe.oqe === "BLEND_REQUIRED" || oqe.oqe === "BLEND_COMPLETE"){
           hideMe = false;
+        }
+        else if(oqe.oqe === "REMOVE_INDICATIONS" || oqe.oqe === "DEPTH_OF_EXCAVATION" || oqe.oqe === "REPAIR_WELDING_REQ" || oqe.oqe === "ADDT_WELDING_REQ"){
+          if(rtKickCorrectedOqes.get("BLEND_REQUIRED") === "NO"){
+            hideMe = false
+          }
         }
       }
     }
@@ -506,6 +515,7 @@ export const hideBasedOnFinalDisp = (oqe, currentRouting, cpjSignatures) => {
 
   return hideMe
 }
+
 
 //Old Methods 
 // const getWeldLayer = signature => {

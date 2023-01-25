@@ -23,7 +23,8 @@ export default function SignatureRadioButtons({
   setParentOQEsDefaults,
   collectionCount,
   originalID,
-  lastEventTriggered
+  lastEventTriggered,
+  setRtKickCorrectedOqeValues
 }) {
   
   if(!defaultValues){
@@ -93,6 +94,11 @@ export default function SignatureRadioButtons({
           }
         }
       }
+    }
+
+    // We need to do hide/showing based on values for rt kick corrected radio buttons, set those values here
+    if(id === "BLEND_REQUIRED" || id === "BASE_MAT_INDICATION_NOT_FOUND"){
+      setRtKickCorrectedOqeValues(new Map(parentOQEsValues.set(id, value)))
     }
   };
 

@@ -74,6 +74,7 @@ import FillersMICDropDown from "../../customShared/FillersMICDropDown";
 import { determineFinalVTTransition, determineRtViewerTransition, determineRtKickCorrectedTransition  } from "../../helpers/P1StateTransitionLogic";
 import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType, getPrefillOQEValue, getRTViewerStationName} from "./CollectionsContent";
 import { validateFinalDisposition } from "./validation/RTStationChecks";
+import { validateRTDegrees } from "./validation/RTDegreesCheck";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -1191,6 +1192,7 @@ export default function SignatureContentP1({
   };
 
   const checkForRegularSignErrors = (oqeCollections) =>{
+    validateRTDegrees(infoCPJDetails, signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
     validateFinalDisposition(signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
   }
 
@@ -1208,9 +1210,7 @@ export default function SignatureContentP1({
 
     cpjRequiredOQEs.map((oqe, index) => {
 
-      let name = oqe.oqe; //Default oqe name/id.  This needs to be unique for the DB entries. Normally this is good but with the introduction of LEAD Child Member OQEs we need to append a layer/collection count # to make it unique.
-
-      console.log(groupOQECollections.current);
+      let name = oqe.oqe; //Default oqe name/id.  
 
       if (oqeIsChildOfCollection(oqe)) {
         generateCollectionOQERecords(oqe, oqeCollections, index);

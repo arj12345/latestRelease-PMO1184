@@ -137,8 +137,9 @@ export default function SignDropDownInput({
       let commentRequired = false;
 
       if(additionalReqsObj.commentReqs){
+        debugger
         let type = additionalReqsObj.commentReqs.type.trim();
-        let selectedVal = newVal.trim();
+        let selectedVal = newVal && newVal.trim();
 
         if(type === COMMENT_REQ_TYPE_ENTRY){
           //Comment required for any no-empty value other than the set list vals

@@ -201,7 +201,9 @@ const getSignStatus = (signatureRecord, oqes) => {
 const PrepAndShowSignaturesTable = ({ signatures, setTableCount }) => {
   const rows = prepareRows(signatures);
 
-  setTableCount(rows.length);
+  React.useEffect(() => {
+    setTableCount(rows.length);
+  }, [signatures]);
 
   return (
     <>

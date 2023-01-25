@@ -1,14 +1,11 @@
-import { Checkbox, Box, Grid, Typography } from "@material-ui/core";
+import { Checkbox, Typography } from "@material-ui/core";
 import Accordion from "@material-ui/core/Accordion";
 import AccordionSummary from "@material-ui/core/AccordionSummary";
 import Tooltip from "@material-ui/core/Tooltip";
-import CallSplitIcon from "@material-ui/icons/CallSplit";
 import AssignmentOutlinedIcon from '@material-ui/icons/AssignmentOutlined';
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowSignaturesTable from "./PrepAndShowSignaturesTable";
-
-
 
 const Signatures = ({
   processType,
@@ -44,15 +41,14 @@ const Signatures = ({
 
     setSignaturesShown(signaturesKicksFiltered);
   }
-  // console.log("Signatures: " + cpjSignatures);
 
   if (signaturesShown) {
-    // signatures = ebGatherAllData.signatures;
-    // console.log(cpjSignatures);
     signatureCount = signaturesShown ? signaturesShown.length : 0;
   }
+
   const title = `${processType} Signatures (${tableCount})  \u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0`;
   const titleRouting = `Current Routing: ${currentRouting}`
+
   return (
     <>
       <Accordion defaultExpanded style={{ marginTop: "10px" }}>
@@ -61,7 +57,7 @@ const Signatures = ({
             <ExpandMoreIcon />
           </Tooltip>
         }>
-          <AssignmentOutlinedIcon style={{ marginRight: "10px" }}/>
+          <AssignmentOutlinedIcon style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {title}</Typography><Typography variant="h6" style={{ fontSize: "1rem", color: "#7F8C8D", textAlign: "center", verticalAlign: 'center' }}>{titleRouting}</Typography>
         </AccordionSummary>
         <Tooltip title={checked ? "Show All" : "Hide Kicks"} placement="bottom">
@@ -71,9 +67,7 @@ const Signatures = ({
             color="default"
           />
         </Tooltip>
-        {signaturesShown ? (
-          <PrepAndShowSignaturesTable signatures={signaturesShown} setTableCount={setTableCount} />
-        ) : null}
+        {signaturesShown && <PrepAndShowSignaturesTable signatures={signaturesShown} setTableCount={setTableCount} />}
       </Accordion>
     </>
   );

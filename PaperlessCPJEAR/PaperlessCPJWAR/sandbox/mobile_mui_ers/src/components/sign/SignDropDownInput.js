@@ -133,55 +133,52 @@ export default function SignDropDownInput({
   }
 
   const handleCommentRequired = (newVal) => {
-    if(newVal && additionalReqsObj){
-      let commentRequired = false;
+    let commentRequired = false;
 
-      if(additionalReqsObj.commentReqs){
-        debugger
-        let type = additionalReqsObj.commentReqs.type.trim();
-        let selectedVal = newVal.trim();
+    if(newVal && additionalReqsObj && additionalReqsObj.commentReqs){
+      let type = additionalReqsObj.commentReqs.type.trim();
+      let selectedVal = newVal.trim();
 
-        if(type === COMMENT_REQ_TYPE_ENTRY){
-          //Comment required for any no-empty value other than the set list vals
-          if(selectedVal){
-            commentRequired = true;
-            let listValues = modifiableDropDownList.split(LIST_ITEM_DELIMITER);
+      if(type === COMMENT_REQ_TYPE_ENTRY){
+        //Comment required for any no-empty value other than the set list vals
+        if(selectedVal){
+          commentRequired = true;
+          let listValues = modifiableDropDownList.split(LIST_ITEM_DELIMITER);
 
-            for(let listVal of listValues){
-              if(listVal.trim() == selectedVal){
-                commentRequired = false;
-                break;
-              }
-            }
-          }
-        }
-        else if(type === COMMENT_REQ_TYPE_SELECT){
-          //Comment required if configured list of vals contains selected val
-
-          for(let value of additionalReqsObj.commentReqs.values){
-            if(value.trim() == selectedVal){
-              commentRequired = true;
+          for(let listVal of listValues){
+            if(listVal.trim() == selectedVal){
+              commentRequired = false;
               break;
             }
           }
         }
       }
+      else if(type === COMMENT_REQ_TYPE_SELECT){
+        //Comment required if configured list of vals contains selected val
 
-      if(commentRequired){
-        //Comment required. Add oqe to the oqesRequiringComment array if it's not already there
-        if(oqesRequiringComment.indexOf(id) == -1){
-          setOqesRequiringComment([...oqesRequiringComment, id]);
+        for(let value of additionalReqsObj.commentReqs.values){
+          if(value.trim() == selectedVal){
+            commentRequired = true;
+            break;
+          }
         }
       }
-      else{
-        //Comment not required. Remove oqe from the oqesRequiringComment array if it's already there
-        let indexToRemove = oqesRequiringComment.indexOf(id);
+    }
 
-        if(indexToRemove != -1){
-          setOqesRequiringComment(oqesRequiringComment.filter((value, index) => {
-            return index != indexToRemove;
-          }));
-        }
+    if(commentRequired){
+      //Comment required. Add oqe to the oqesRequiringComment array if it's not already there
+      if(oqesRequiringComment.indexOf(id) == -1){
+        setOqesRequiringComment([...oqesRequiringComment, id]);
+      }
+    }
+    else{
+      //Comment not required. Remove oqe from the oqesRequiringComment array if it's already there
+      let indexToRemove = oqesRequiringComment.indexOf(id);
+
+      if(indexToRemove != -1){
+        setOqesRequiringComment(oqesRequiringComment.filter((value, index) => {
+          return index != indexToRemove;
+        }));
       }
     }
   }

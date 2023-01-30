@@ -1634,7 +1634,7 @@ export default function SignatureContentP1({
     }
 
     if(currentRouting === "RT KICK CORRECTED"){
-      specialCondition = determineRtKickCorrectedTransition(cpjSignatures, oqeCollections)
+      specialCondition = determineRtKickCorrectedTransition(cpjSignatures, oqeCollections, errorMessages)
     }
 
     console.log("SPECIAL CONDITION IS: " + specialCondition)

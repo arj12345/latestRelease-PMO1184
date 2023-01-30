@@ -298,7 +298,7 @@ export const determineRtViewerTransition = (cpjSignatures, userInfo, specialCond
   return condition
 }
   
-export const determineRtKickCorrectedTransition = (cpjSignatures, oqeCollections) =>{
+export const determineRtKickCorrectedTransition = (cpjSignatures, oqeCollections, errorMessages) =>{
   const finalDispOqeValue = getFinalDispRtViewer(cpjSignatures)
 
   let stateTransitionValue = ""
@@ -315,7 +315,7 @@ export const determineRtKickCorrectedTransition = (cpjSignatures, oqeCollections
     }
     // In this case if blend complete is NO, then we cannot allow a signoff, returning the string ERROR_BLEND_COMPLETE_NO so that in SignatureContentP1 we can add an error message
     else if(blendRequiredOqe && blendRequiredOqe.value === "YES" && blendCompleteOqe && blendCompleteOqe.value === "NO"){
-      stateTransitionValue = "ERROR_BLEND_COMPLETE_NO"
+      errorMessages.current.push("If blend is required, you cannot sign off until blend is complete.")
     }
   }
   else if(finalDispOqeValue === "B"){
@@ -345,6 +345,10 @@ export const determineRtKickCorrectedTransition = (cpjSignatures, oqeCollections
 
     if(blendRequiredOqe && blendRequiredOqe.value === "YES" && blendCompleteOqe && blendCompleteOqe.value === "YES"){
       stateTransitionValue = "FINAL_LAYER_VT"
+    }
+    // In this case if blend complete is NO, then we cannot allow a signoff, returning the string ERROR_BLEND_COMPLETE_NO so that in SignatureContentP1 we can add an error message
+    else if(blendRequiredOqe && blendRequiredOqe.value === "YES" && blendCompleteOqe && blendCompleteOqe.value === "NO"){
+      errorMessages.current.push("If blend is required, you cannot sign off until blend is complete.")
     }
     else if(blendRequiredOqe && blendRequiredOqe.value === "NO"){
       if(removeIndicationsOqe && removeIndicationsOqe.value === "YES"){

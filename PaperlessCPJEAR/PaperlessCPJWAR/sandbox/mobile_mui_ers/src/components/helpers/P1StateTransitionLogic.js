@@ -96,7 +96,7 @@ const checkSigsForRepairWelding = (signatures) => {
     return gtaUsedOnAll
   }
   
-  export const determineFinalVTTransition = (cpjSignatures, allSeqSignatures, specialConditions, setTransitionForFinalLayerVT, setDisablePtCondition, setDisableRtRepairCondition, parentOQEsValues, xrefSequence) => {
+  export const determineFinalVTTransition = (cpjSignatures, allSeqSignatures, specialConditions, setTransitionForFinalLayerVT, setDisablePtCondition, setDisableRtRepairCondition, parentOQEsValues, xrefSequence, oqes) => {
       let determine60Degree = false
       let determineRepairWelding = false
   
@@ -136,18 +136,31 @@ const checkSigsForRepairWelding = (signatures) => {
         // if it is 60 degree rt
         if(specialConditions.getRTType() === "RT4042"){ //if(specialConditions.note4042()){ changed 12/21/22 to check on RT Type to be more specific than just note 4042. This checks on Rt, Rt Deg, and Jsi remarks
           //console.log("60 DEGREE/NOTE 4042 YES")
-          setDisablePtCondition(false)
+          if(!oqes){  // when this function is called from SignatureContentP1 no oqes will be passed in
+            setDisablePtCondition(false)
   
-          const ptValue = parentOQEsValues.get("ACCESSIBLE_FOR_PT")
-          if(ptValue === "YES"){
-            //console.log("PT VALUE IS YES")
-            
-            setTransitionForFinalLayerVT("FINAL_PT_MT")
+            const ptValue = parentOQEsValues.get("ACCESSIBLE_FOR_PT")
+            if(ptValue === "YES"){
+              //console.log("PT VALUE IS YES")
+              
+              setTransitionForFinalLayerVT("FINAL_PT_MT")
+            }
+            else if(ptValue === "NO"){
+              //console.log("PT VALUE IS NO")
+              determineRepairWelding = true
+            }
           }
-          else if(ptValue === "NO"){
-            //console.log("PT VALUE IS NO")
-            determineRepairWelding = true
+          else if(oqes){ // in the case of Cut Chit and AUR the oqes will be passed in
+            const ptOqe = oqes.find(oqe => oqe.name === "ACCESSIBLE_FOR_PT")
+
+            if(ptOqe && ptOqe.value === "YES"){
+              setTransitionForFinalLayerVT("FINAL_PT_MT")
+            }
+            else if(ptOqe && ptOqe.value === "NO"){
+              determineRepairWelding = true
+            }
           }
+          
         }
         else{
          // console.log("60 DEGREE/NOTE 4042 NO")
@@ -161,8 +174,21 @@ const checkSigsForRepairWelding = (signatures) => {
         if(rtKickRepairWelding(cpjSignatures, allSeqSignatures, xrefSequence)){
           //console.log("REPAIR WELDING PERFORMED YES")
           // IF WE DETERMINE THAT THE YES/NO RT QUESTION IS GOING TO DETERMINE OUR TRANSITIONING, SET TRANSITION TO "CHECK_RT_REPAIR_OQES" AND WE WILL CHECK LATER IN EXECUTESIGN
-          setDisableRtRepairCondition(false)
-          setTransitionForFinalLayerVT("CHECK_RT_REPAIR_OQES")
+          
+          if(!oqes){ // when this function is called from SignatureContentP1 no oqes will be passed in
+            setDisableRtRepairCondition(false)
+            setTransitionForFinalLayerVT("CHECK_RT_REPAIR_OQES")
+          }
+          else if(oqes){ // in the case of Cut Chit and AUR the oqes will be passed in
+            const rtRepairOqe = oqes.find(oqe => oqe.name === "RT_REPAIR_20_MIN")
+
+            if(rtRepairOqe && rtRepairOqe.value === "YES"){
+              setTransitionForFinalLayerVT("FINAL_PT_MT")
+            }
+            else if(rtRepairOqe && rtRepairOqe.value === "NO"){
+              setTransitionForFinalLayerVT("RT_SHOOTER")
+            }
+          }
         }
         else{
           //console.log("REPAIR WELDING PERFORMED NO")
@@ -171,6 +197,8 @@ const checkSigsForRepairWelding = (signatures) => {
       }
         
     }
+
+    
 
     
 

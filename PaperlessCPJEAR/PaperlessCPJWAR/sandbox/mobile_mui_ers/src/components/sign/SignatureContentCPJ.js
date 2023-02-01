@@ -39,6 +39,7 @@ import SignFillers from "./SignFillers";
 import {
   welderQualValidationRequired,
   weldQualsForAllSelectedTechniqueSheets,
+  weldQualsForAllSelectableTechniqueSheets,
   selectableTechSheetQualifiedRootCorrected,
   selectedTechSheetQualifiedRefit,
 } from "../validation/WeldProcedureChecks";
@@ -1504,9 +1505,11 @@ export default function SignatureContentCPJ({
         joint.executeSign();
       }
     }
-    // else if (currentRouting === "ROOT NDT" || currentRouting === "REFIT" || currentRouting === "ROOT UNSAT CORRECTED") {
     else if (weldQualsForAllSelectedTechniqueSheets(requiredValidations)) {
-      verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+      verifyWeldQualsForTechSheets(userInfo, weldProcedures, joint, true)
+    }
+    else if (weldQualsForAllSelectableTechniqueSheets(requiredValidations)) {
+      verifyWeldQualsForTechSheets(userInfo, weldProcedures, joint, false)
     }
     else if (selectableTechSheetQualifiedRootCorrected(requiredValidations)) {
 
@@ -1526,7 +1529,7 @@ export default function SignatureContentCPJ({
 
       if (moreWeldingRequired === "YES") {
         if (excavation === "YES") {
-          verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+          verifyWeldQualsForTechSheets(userInfo, weldProcedures, joint, false)
         }
         else if (excavation === "NO") {
           errorMessages.current.push("If more welding is required, 5XVT Excavation must be performed")
@@ -1544,7 +1547,7 @@ export default function SignatureContentCPJ({
     else if (selectedTechSheetQualifiedRefit(requiredValidations)) {
 
       if (refitWeldQualValidationsNeeded === true) {
-        verifyWeldQualsForAllSelectableTechSheets(userInfo, weldProcedures, joint)
+        verifyWeldQualsForTechSheets(userInfo, weldProcedures, joint, false)
       }
       else {
         joint.executeSign();
@@ -1698,7 +1701,7 @@ export default function SignatureContentCPJ({
     return bodyPayLoadWelder
   }
 
-  const verifyWeldQualsForAllSelectableTechSheets = (userInfo, weldProcs, joint) => {
+  const verifyWeldQualsForTechSheets = (userInfo, weldProcs, joint, selectedOnly) => {
 
     console.log("WELD PROCS")
     console.log(weldProcs)
@@ -1709,24 +1712,27 @@ export default function SignatureContentCPJ({
     console.log(weldProcsArray)
 
     if (weldProcsArray.length > 0) {
-      const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcsArray, false)
+      const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcsArray, selectedOnly)
       // 
-      welderQualWebService(bodyPayLoadWelder, joint)
-
+      if(selectedOnly){
+        welderQualWebService(bodyPayLoadWelder, joint, "SELECTED")
+      }
+      else if(!selectedOnly){
+        welderQualWebService(bodyPayLoadWelder, joint, "SELECTABLE")
+      }
       /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
-  
+      
       Promise.all(isQualifiedArray).then(
         isQualifiedArray => checkWeldQualArray(isQualifiedArray).then(
           () => joint.executeSign()
-        )
-      )*/
+          )
+          )*/
 
     }
     else {
       errorMessages.current.push("There are no valid weld procedures, please manually add a weld procedure to continue.")
       joint.executeSign()
     }
-
   }
 
   const checkForNoProc = (weldProc) => {
@@ -1801,7 +1807,8 @@ export default function SignatureContentCPJ({
       ]
     };
 
-    welderQualWebService(bodyPayLoadWelder, joint);
+    // passing in oqe string so that we can have better error message reporting in the welderQualWebService, need to differentiate between when this is an oqe entry vs selectable/selected weld tech sheets
+    welderQualWebService(bodyPayLoadWelder, joint, "OQE");
 
     //setErrorMessages(errors)
   };
@@ -1946,32 +1953,48 @@ export default function SignatureContentCPJ({
       });
   }*/
 
-  const welderQualWebService = (payload, joint) => {
+  const welderQualWebService = (payload, joint, validationType) => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
+
     return axios
       .post(url, payload, CREDS_ERS)
       .then(res => {
         if (res.data.status.status === "Success") {
-
           console.log("weld qual service came back successfully")
           let anyQualified = false
           // 
-          for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
-            const qualified = res.data.weldqualoutputlist[i].isqualified;
-            if (qualified === true) {
-              console.log("welder was qualified")
-              joint.executeSign();
-              anyQualified = true
-              break
+          if(res.data.weldqualoutputlist){
+            for (let i = 0; i < res.data.weldqualoutputlist.length; i++) {
+              const qualified = res.data.weldqualoutputlist[i].isqualified;
+              if (qualified === true) {
+                console.log("welder was qualified")
+                joint.executeSign();
+                anyQualified = true
+                break
+              }
             }
           }
 
           if (anyQualified === false) {
-            errorMessages.current.push(
-              "The welder signing for this xref is not qualified for the recorded technique sheet"
-            );
+
+            if(validationType === "OQE"){
+              errorMessages.current.push(
+                "The welder signing for this xref is not qualified for the recorded technique sheet"
+              );
+            }
+            else if(validationType === "SELECTED"){
+              errorMessages.current.push(
+                "The welder signing is not qualified for any of the selected technique sheets on this xref"
+              );
+            }
+            else if(validationType === "SELECTABLE"){
+              errorMessages.current.push(
+                "The welder signing is not qualified for the any of the technique sheets on this xref"
+              );
+            }
+
             postKafkaEvent(xref, xrefSequence, currentRouting, userInfo, infoCPJDetails, foremanCode);
             joint.executeSign();
           }

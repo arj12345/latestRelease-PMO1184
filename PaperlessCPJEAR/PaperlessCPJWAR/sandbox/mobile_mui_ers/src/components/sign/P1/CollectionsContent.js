@@ -49,12 +49,12 @@ export const getRTViewerStationName = (signatures, collectionCount) => {
   //If there are more than one valid RT Shooter routings we only want to get the value of the last good sign per criteria rules 
   const oqes = validRTViewerSigns && (validRTViewerSigns.length > 0) && validRTViewerSigns[validRTViewerSigns.length - 1].oqesCollection
 
-  const stationNameOqe = oqes.filter(oqe => oqe.collectionName.includes("RT_STATIONS_COLLECTION") && oqe.id.counter1 === collectionCount && oqe.name.includes("STATION_NAME"));
+  const stationNameOqe = oqes && oqes.filter(oqe => oqe.collectionName.includes("RT_STATIONS_COLLECTION") && oqe.id.counter1 === collectionCount && oqe.name.includes("STATION_NAME"));
 
-  if(stationNameOqe && stationNameOqe[0]){
-      stationNameValue = stationNameOqe[0].value
+  if (stationNameOqe && stationNameOqe[0]) {
+    stationNameValue = stationNameOqe[0].value
   }
- 
+
   return stationNameValue
 }
 
@@ -188,7 +188,7 @@ const CollectionsContent = ({
 
           const members = getMembers(numberOfMembers, collectionType);
 
-          groupOQECollections.current = { "name": oqe.oqe, "oqeMembers": oqeCollectionMembers, "members": members, "type": collectionType, "displayType2": oqe.displayType2};
+          groupOQECollections.current = { "name": oqe.oqe, "oqeMembers": oqeCollectionMembers, "members": members, "type": collectionType, "displayType2": oqe.displayType2 };
 
           members.map((member, memberIndex) => {
             memberIndex++ //Start at one

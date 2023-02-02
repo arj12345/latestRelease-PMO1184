@@ -3,6 +3,9 @@ import { P1, P1_RT_VIEWER } from "../../../../Constants";
 export const validateFinalDisposition = (signatureType, processType, routingType, oqeCollections, errorMessages, setSuperuserStop) => {
   let allowProgression = true;
 
+  const STANDARD_KICK = "Kick";
+  const STANDARD_SIGN = "SAT";
+
   if (oqeCollections && processType === P1 && routingType === P1_RT_VIEWER) { //Only run this check on P1 RT VIEWER
 
     const finalDispositionRecord = oqeCollections.filter(oqe => oqe.name === "FINAL_DISPOSITION");
@@ -13,7 +16,7 @@ export const validateFinalDisposition = (signatureType, processType, routingType
     //  Rule 1:   Final Disposition not equal to A then Defect Code 1 Must be filled out.
     //  Rule 2:   Final Disposition = A then all underlying station disposition values needs to be also "A".  If false then show error message "Not All Stations are Approved"
     if (finalDispValue !== "") {  //Because this OQE is optional depending on RT Shot quality OQE we ignore if blank string.
-      if (finalDispValue === "A") {
+      if (finalDispValue === "A" && signatureType !== STANDARD_KICK) {
 
         const stationParentRecords = oqeCollections.filter(oqe => oqe.collectionName === "RT_STATIONS_COLLECTION");
 
@@ -45,12 +48,17 @@ export const validateFinalDisposition = (signatureType, processType, routingType
         }
 
       }
-      else if (finalDispValue !== "A" && signatureType === "SAT") {
+      else if (finalDispValue !== "A" && signatureType === STANDARD_SIGN) {
           errorMessages.current.push(`A Kick sign must be done if Final Disposition is not A.`)
           allowProgression = false;
           setSuperuserStop(true);
       }
-      else if (finalDispValue !== "A"  && signatureType == "Kick") {
+      else if (finalDispValue === "A" && signatureType === STANDARD_KICK) {
+          errorMessages.current.push(`A Kick sign cannot have Final Disposition A.`)
+          allowProgression = false;
+          setSuperuserStop(true);
+      }
+      else if (finalDispValue !== "A"  && signatureType == STANDARD_KICK) {
 
         const defectCode1Record = oqeCollections.filter(oqe => oqe.name === "DEFECT_CODE_1");
         const defectCode1Value = defectCode1Record && defectCode1Record[0].value && defectCode1Record[0].value.trim()

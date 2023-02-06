@@ -412,7 +412,6 @@ const ReviewAndSubmitCutChit = ({
   //Web Service call code goes here to execute kick and prev signs
   const executeCutChit = () => {
     setLoadingAction(true);
-
     const cutChit = new CutChitSignService(
       xref,
       xrefSequence,

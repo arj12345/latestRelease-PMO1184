@@ -1,4 +1,6 @@
-import { Box, Divider, Grid, Typography, Container } from "@material-ui/core/";
+import { Box, Container, Divider, Grid, Typography } from "@material-ui/core/";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import Button from "@material-ui/core/Button";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
@@ -6,23 +8,20 @@ import DialogContent from "@material-ui/core/DialogContent";
 import DialogContentText from "@material-ui/core/DialogContentText";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import { makeStyles } from "@material-ui/core/styles";
+import Tooltip from "@material-ui/core/Tooltip";
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import SupervisorAccount from "@material-ui/icons/SupervisorAccount";
 import ToggleButton from "@material-ui/lab/ToggleButton";
 import ToggleButtonGroup from "@material-ui/lab/ToggleButtonGroup";
 import React, { useState } from "react";
-import RoutingsOQERow from "../routings/RoutingsOQERow";
-import AdminUpdateSignatures from "./AdminUpdateSignatures";
-import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitPrevsAndKicks";
-import Accordion from "@material-ui/core/Accordion";
-import AccordionSummary from "@material-ui/core/AccordionSummary";
-import ClosedCaption from "@material-ui/icons/ClosedCaption";
-import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
-import AUEditorialHelp from "./AUEditorialHelp";
-import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
-import InformationBySeq from "../xrefHistory/InformationBySeq";
 import CommentsSimple from "../comments/CommentsSimple";
+import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
 import HistoryPreviousSequencesLight from "../xrefHistory/HistoryPreviousSequencesLight";
-import Tooltip from "@material-ui/core/Tooltip";
+import InformationBySeq from "../xrefHistory/InformationBySeq";
+import AdminUpdateSignatures from "./AdminUpdateSignatures";
+import AUEditorialHelp from "./AUEditorialHelp";
+import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitPrevsAndKicks";
+import AdminPageHeader from "../adminShared/AdminPageHeader";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -162,15 +161,7 @@ const AdminUpdateUI = ({
           style={{ font: "18px", color: "#6D80B6" }}
           id="form-dialog-title"
         >
-          <Typography variant="h5" align="center">
-            Welcome {userInfo.givenname} to ADMIN UPDATE EDITORIAL
-          </Typography>
-          <Typography variant="h6" align="center">
-            {xref} Sequence {xrefSequence}
-          </Typography>
-          <Typography variant="h6" align="center">
-            Current Routing: {currentRouting ? currentRouting : nextJob}
-          </Typography>
+          <AdminPageHeader pageTitle={"Admin Update Editorial"}/>
 
           <Accordion defaultExpanded style={{ marginTop: "5px" }}>
             <AccordionSummary

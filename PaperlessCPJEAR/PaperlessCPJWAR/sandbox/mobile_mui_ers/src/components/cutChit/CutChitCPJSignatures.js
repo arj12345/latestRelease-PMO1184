@@ -12,9 +12,7 @@ import Tooltip from "@material-ui/core/Tooltip";
 const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToPrev, clearUnnecessaryRecords, signatures, setSignatures, setFullListOfRecords }) => {
   CutChitCPJSignatures
   let signatureCount = 0;
-  // const [signatures, setSignatures] = React.useState(null);
 
-  // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     setSignatures
     getSignatures();
@@ -22,8 +20,6 @@ const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToP
 
   const getSignatures = () => {
     const url = `getSignatures/${xref}/${xrefSequence}`;
-    // const url = `getSignatures/9BPQU/01`;
-
     loadWebServiceCall(url);
   };
 
@@ -43,14 +39,6 @@ const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToP
       });
   };
 
-
-  // if (signatures) {
-  //   // signatures = ebGatherAllData.signatures;
-  //   // console.log(signatures);
-  //   signatureCount = signatures ? signatures.length : 0;
-  // }
-  // const title = `${processType} Signatures (${signatureCount})`;
-
   const title = `${processType} Signatures`;
 
   return (
@@ -61,12 +49,9 @@ const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToP
             <ExpandMoreIcon />
           </Tooltip>
         }>
-          {/* <CallSplitIcon style={{ marginRight: "10px" }} /> */}
           <Typography variant="h6"> {title}</Typography>
         </AccordionSummary>
-        {signatures ? (
-          <PrepAndShowCutChitCPJSignaturesTable signatures={signatures} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords} setFullListOfRecords={setFullListOfRecords} />
-        ) : null}
+        {signatures && <PrepAndShowCutChitCPJSignaturesTable signatures={signatures} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords} setFullListOfRecords={setFullListOfRecords} />}
       </Accordion>
     </>
   );

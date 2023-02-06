@@ -26,6 +26,7 @@ import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 import CommentsSimple from "../comments/CommentsSimple";
 import HistoryPreviousSequencesLight from "../xrefHistory/HistoryPreviousSequencesLight";
 import Tooltip from "@material-ui/core/Tooltip";
+import AdminPageHeader from "../adminShared/AdminPageHeader";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -361,15 +362,7 @@ const AdminUpdateReworkUI = ({
               style={{ font: "18px", color: "#6D80B6" }}
               id="form-dialog-title"
             >
-              <Typography variant="h5" align="center">
-                Welcome {userInfo.givenname} to ADMIN UPDATE REWORK
-            </Typography>
-              <Typography variant="h6" align="center">
-                {xref} Sequence {xrefSequence}
-              </Typography>
-              <Typography variant="h6" align="center">
-                Current Routing: {currentRouting ? currentRouting : nextJob}
-              </Typography>
+              <AdminPageHeader pageTitle={"Admin Update Rework"}/>
 
               <Accordion defaultExpanded style={{ marginTop: "5px" }}>
                 <AccordionSummary expandIcon={

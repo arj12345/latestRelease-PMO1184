@@ -11,7 +11,7 @@ import OverridesPage from "../overridesManagement/OverridesPage";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
 import notify, { ERROR, SUCCESS, WARNING } from "../alerts/notifier";
 import CutChitUI from "../cutChit/CutChitUI";
-import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
+import {paperlessProcessType, allCPJ, polyOrLead } from "../helpers/processTypeCheck";
 import ConvertPPLSToDesktop from "./ConvertPPLSToDesktop";
 import CPJJoint from "./CPJJoint";
 import PolyLeadXREF from "./PolyLeadXREF";
@@ -170,11 +170,6 @@ const AdminSpeedDial = ({
     } else if (operation == UPDATE_WELD_PROC_KEY) {
       joint.updateWeldProcedures_DXCS("W");
     }
-    else if (operation == JFP1 || operation == JFP2 || operation == "Desktop") {
-      if (openPopUp === false) {
-        openDialog()
-      }
-    }
     setOpen(!open); // to close the speed dial, remove this line if not needed.
   }
 
@@ -202,13 +197,6 @@ const AdminSpeedDial = ({
     return nextJobDefined.trim()
   }
 
-  function openDialog() {
-    setOpenPopUp(true)
-  }
-  function closeDialog() {
-    setOpenPopUp(false)
-  }
-
   function lengthCheck(data) {
 
     let length = 0
@@ -234,8 +222,6 @@ const AdminSpeedDial = ({
             <ConvertPPLSToDesktop
               xref={xref}
               xrefSequence={xrefSequence}
-              openDialog={openPopUp}
-              closeDialog={closeDialog}
               handleSubmit={handleSubmit}
               processType={processType}
               ebGatherAllData={ebGatherAllData}
@@ -251,8 +237,6 @@ const AdminSpeedDial = ({
             <ConvertPPLSToDesktop
               xref={xref}
               xrefSequence={xrefSequence}
-              openDialog={openPopUp}
-              closeDialog={closeDialog}
               handleSubmit={handleSubmit}
               processType={processType}
               ebGatherAllData={ebGatherAllData}
@@ -267,39 +251,13 @@ const AdminSpeedDial = ({
   }
 
   function getCutChit() {
-    if (processType === P1 || processType === P2 || processType === "Other" || processType === "Unknown") {
-      if (nextJobDefined === JFP1 || nextJobDefined === JFP2 ||
-        cpjStatus !== INITIAL_CPJ_ROUTING) {
+    if (paperlessProcessType(processType) || processType === "Other" || processType === "Unknown") {
+      if (nextJobDefined === JFP1 || nextJobDefined === JFP2 || cpjStatus !== INITIAL_CPJ_ROUTING) {
         return ({
           icon: (
             < CutChitUI
-              allJSONData={allJSONData}
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRouting}
-              nextJob={nextJob}
-              routings={routings}
-              userInfo={userInfo}
               handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
-              weldProcedures={weldProcedures}
               joint={joint}
-              routingsSummary={
-                ebGatherAllData ? ebGatherAllData.routingsSummary : null
-              }
-              jointNumber={jointNumber}
-              hull={hull}
-              isJointButtWeld={isJointButtWeld}
-              stopLightStatus={stopLightStatus}
-              overallData={
-                ebGatherAllData ? ebGatherAllData.overallData : null
-              }
-              bayDesignReqs={bayDesignReqs}
-              specialConditions={specialConditions}
-              overrides={overrides}
             />
           ),
           name: "Cut Chit",
@@ -307,82 +265,6 @@ const AdminSpeedDial = ({
         })
       }
     }
-    else if (processType === POLY) {
-      if (currentRouting !== INITIAL_CPJ_ROUTING) {
-        return ({
-          icon: (
-            < CutChitUI
-              allJSONData={allJSONData}
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRouting}
-              nextJob={nextJob}
-              routings={routings}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
-              weldProcedures={weldProcedures}
-              joint={joint}
-              routingsSummary={
-                ebGatherAllData ? ebGatherAllData.routingsSummary : null
-              }
-              jointNumber={jointNumber}
-              hull={hull}
-              isJointButtWeld={isJointButtWeld}
-              stopLightStatus={stopLightStatus}
-              overallData={
-                ebGatherAllData ? ebGatherAllData.overallData : null
-              }
-              bayDesignReqs={bayDesignReqs}
-            />
-          ),
-          name: "Cut Chit",
-          operation: "CC"
-        })
-      }
-    }
-    else if (processType === "LEADF1" || processType === "LEADP1" || processType === "LEADL3"
-      || processType === "LEADF4" || processType === "LEADC4" || processType === "LEADB4" || processType === "LEADL6") {
-      if (currentRouting !== INITIAL_CPJ_ROUTING) {
-        return ({
-          icon: (
-            < CutChitUI
-              allJSONData={allJSONData}
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRouting}
-              nextJob={nextJob}
-              routings={routings}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
-              weldProcedures={weldProcedures}
-              joint={joint}
-              routingsSummary={
-                ebGatherAllData ? ebGatherAllData.routingsSummary : null
-              }
-              jointNumber={jointNumber}
-              hull={hull}
-              isJointButtWeld={isJointButtWeld}
-              stopLightStatus={stopLightStatus}
-              overallData={
-                ebGatherAllData ? ebGatherAllData.overallData : null
-              }
-              bayDesignReqs={bayDesignReqs}
-            />
-          ),
-          name: "Cut Chit",
-          operation: "CC"
-        })
-      }
-    }
-
   }
 
   function getAdminUpdateRework() {

@@ -11,6 +11,7 @@ import getURLAndPayload from "../helpers/GetURLAndPayload"
 import { allLEADTypes, poly, cpjP2, allCPJ} from "../helpers/processTypeCheck";
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import DesktopWindowsIcon from '@material-ui/icons/DesktopWindows';
 
 function setNextJob(xref, sequence, processType) {
     const axios = require("axios");
@@ -82,10 +83,19 @@ function convertServiceForLead(xref) {
     return axios.post(`${EBDT_BASE}/rest/shielding/lead/convert`, payload, CREDS_ERS)
 }
 
-function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, handleSubmit, processType, ebGatherAllData }) {
+function ConvertPPLSToDesktop({ xref, xrefSequence, handleSubmit, processType, ebGatherAllData }) {
+
+    const [open, setOpen] = useState(false);
+
+    console.log("Conver to Dktop")
+
+    const handleClickOpen = () => {
+        setOpen(true);
+      };
+
 
     const handleClose = () => {
-        closeDialog()
+        setOpen(false)
     }
 
     function handleYes() {
@@ -99,11 +109,11 @@ function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, han
 
         checkForXrefUpToDate(xref, xrefSequence, processType, lastModified)
 
-        closeDialog()
+        setOpen(false)
     }
 
     const handleNo = () => {
-        closeDialog()
+        setOpen(false)
     }
 
     async function handleConvertServices(xref, xrefSequence, processType) {
@@ -210,8 +220,9 @@ function ConvertPPLSToDesktop({ xref, xrefSequence, openDialog, closeDialog, han
 
     return (
         <div>
+            <DesktopWindowsIcon onClick={handleClickOpen} />
             <Dialog
-                open={openDialog}
+                open={open}
                 onClose={handleClose}
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"

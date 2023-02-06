@@ -80,7 +80,6 @@ const AdminSpeedDial = ({
   specialConditions,
 }) => {
 
-
   const joint = new CPJJoint(
     xref,
     xrefSequence,
@@ -114,10 +113,15 @@ const AdminSpeedDial = ({
   const [open, setOpen] = React.useState(false);
   const [openPopUp, setOpenPopUp] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
-  let actions = [];
+  const [actions, setActions] = React.useState([]);
   const cpjStatus = getCPJStatus()
   const nextJobDefined = getNextJob()
   const ersStatus = getERSStatus()
+
+  // Similar to componentDidMount and componentDidUpdate:
+  React.useEffect(() => {
+    setActions(determineActions());
+  }, [cpjSignatures]);
 
   const handleVisibility = () => {
     setHidden(prevHidden => !prevHidden);
@@ -155,7 +159,7 @@ const AdminSpeedDial = ({
           const responseMessage = response.data ? response.data.status.description : response;
 
           handleSubmit(xref);
-          response.data ? 
+          response.data ?
             notify(`Initialize Joint (PrintCPJ Card) Completed - ${responseMessage}`, SUCCESS)
             : notify(`Initialize Joint (PrintCPJ Card) Completed - ${responseMessage}`, WARNING)
         }).catch(error => {
@@ -417,6 +421,7 @@ const AdminSpeedDial = ({
                 ebGatherAllData ? ebGatherAllData.overallData : null
               }
               bayDesignReqs={bayDesignReqs}
+
             />
           ),
           name: "Admin Update Rework",
@@ -469,25 +474,25 @@ const AdminSpeedDial = ({
   }
 
   function getOverridesManagement() {
-      return (
-        {
-          icon: (
-            <OverridesPage
-              allJSONData={allJSONData}
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              overrides={overrides}
-              updateOverrides={updateOverrides}
-            />
-          ),
+    return (
+      {
+        icon: (
+          <OverridesPage
+            allJSONData={allJSONData}
+            xref={xref}
+            xrefSequence={xrefSequence}
+            processType={processType}
+            userInfo={userInfo}
+            handleSubmit={handleSubmit}
+            overrides={overrides}
+            updateOverrides={updateOverrides}
+          />
+        ),
 
-          name: "Manage Overrides",
-          operation: OVERRIDES_MANAGEMENT_KEY
-        }
-      )
+        name: "Manage Overrides",
+        operation: OVERRIDES_MANAGEMENT_KEY
+      }
+    )
   }
 
   function getInitializeJoint() {
@@ -531,27 +536,26 @@ const AdminSpeedDial = ({
       getUpdateWeldProcedures(),
       getConvertToDesktop()
     ]
+
     const newActions = []
+
     for (let i = 0; i < totalActions.length; i++) {
       if (totalActions[i] !== undefined) {
         newActions.push(totalActions[i])
       }
     }
-    actions = newActions
-
+    return newActions
   };
 
   return (
-    // <div className={classes.speedDial}>
-    <div>
-      {determineActions()}
+    <>
       <SpeedDial
         ariaLabel="CPJ SpeedDial Administrator Functions"
         className={classes.speedDial}
         hidden={hidden}
         // direction="left"
         icon={<SpeedDialIcon openIcon={<EditIcon />} />}
-        onBlur={handleClose}
+        // onBlur={handleClose}
         onClick={handleClick}
         onClose={handleClose}
         onFocus={handleOpen}
@@ -574,7 +578,7 @@ const AdminSpeedDial = ({
           />
         ))}
       </SpeedDial>
-    </div>
+    </>
   );
 };
 

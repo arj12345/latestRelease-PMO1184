@@ -36,6 +36,8 @@ import RelatedXREFs from "../components/sign/finalSignOffERS/POLY/RelatedXREFs";
 import InformationMainTabs from "../components/importantInfo/InformationMainTabs";
 import PMIViewsMain from "../components/pmi/PMIViewsMain";
 import AttachmentsMain from "../components/attachments/AttachmentsMain";
+import XREFContextProvider from "../components/contextStore/xref-context"
+
 
 export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQE, updateOverrides }) {
 
@@ -63,44 +65,15 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
     handleSubmit(xref);
   }, []);
 
-
-  // const workActivitySignAuthorized = () => {
-  //   let isQualified = false;
-  //   //For P2 this validation is only needed for FINAL NDT routing
-  //   if (propsData.currentRouting === P2_FINAL_NDT) {
-  //     if (propsData.workActivityQuals) {
-  //       const waq = propsData.workActivityQuals;
-  //       //First check if this user does not exist in the PQS DB.
-  //       const badge = waq.isqualifiedoutput ? waq.isqualifiedoutput.inputbadge : null;
-
-  //       if (badge !== null) {
-  //         waq.isqualifiedoutput && waq.isqualifiedoutput.isqualifiedlist && waq.isqualifiedoutput.isqualifiedlist.map(isQual => {
-
-  //           // console.log("PQS Qual ID: " + isQual.qualid)
-  //           // console.log("PQS isQualified: " + isQual.isqualified)
-
-  //           //If either of the 2 checks VTP and SSP311 pass for this user then allow authorization.
-  //           if (isQual.isqualified) {
-  //             isQualified = true;
-  //           }
-  //         })
-
-  //       }
-  //     }
-  //   }
-
-  //   return isQualified;
-  // };
-
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
-    
-   console.group(`Sign Details`);
-  //  console.log(console);
-   //console.clear();
-   console.log(`%cProcess Type is ${propsData.processType}`, 'color: #fff; background: #1e90ff; padding: 4px')
-   console.table(propsData)
-   console.groupEnd()
+
+    console.group(`Sign Details`);
+    //  console.log(console);
+    //console.clear();
+    console.log(`%cProcess Type is ${propsData.processType}`, 'color: #fff; background: #1e90ff; padding: 4px')
+    console.table(propsData)
+    console.groupEnd()
 
 
     let listOfUnSats = [];  //Default is empty,  This will only get populated if processType is POLY and related XREFS are lower level and "U" or unsat.  
@@ -113,7 +86,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
     // if (!workActivitySignAuthorized() && !propsData.isCPJSuperUser && propsData.currentRouting === P2_FINAL_NDT && TURN_ON_SIGN_DRAWER_STOPS) {
     //   notify("You are not qualified IAW MDD-01464 to perform FVT", ERROR);
     // }
-    if(poly(propsData.processType) && propsData.bayDesignReqs && propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.polyInstallReq.bayStatus !== INIT_ALLOWED_BAY_STATUS && TURN_ON_SIGN_DRAWER_STOPS) {
+    if (poly(propsData.processType) && propsData.bayDesignReqs && propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.polyInstallReq.bayStatus !== INIT_ALLOWED_BAY_STATUS && TURN_ON_SIGN_DRAWER_STOPS) {
       notify(`Bay Status needs to be at ${INIT_ALLOWED_BAY_STATUS} to proceed`, ERROR)
     }
     else if (poly(propsData.processType) && propsData.bayDesignReqs && !propsData.bayDesignReqs.polyInstallReq && propsData.bayDesignReqs.includes("ERROR:") && TURN_ON_SIGN_DRAWER_STOPS) {
@@ -156,234 +129,227 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
     // May need to revisit. Created a background grey that is the full size, and also one that expands with the components
     <div style={{ backgroundColor: "#ecf0f1", height: "100vh" }}>
       <div style={{ backgroundColor: "#ecf0f1" }}>
-        <Toolbar>
-          <SideNav
-            xref={propsData.xref}
-            seq={propsData.sequence}
-            jointNum={propsData.jointNum}
-            hull={propsData.hull}
-            drawing={propsData.drawing}
-            rev={propsData.rev}
-            nextJob={propsData.nextJob}
-            commentsRef={commentsRef}
-            infoRef={infoRef}
-            routingsRef={routingsRef}
-            weldProceduresRef={weldProceduresRef}
-            thicknessSummaryRef={thicknessSummaryRef}
-            mechJointRef={mechJointRef}
-            mechJoint={propsData.mechJoint}
-            currentRouting={propsData.currentRouting}
-            currentLayer={propsData.currentLayer}
-            processType={propsData.processType}
-            info={propsData.Info}
-          />
-          {!propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails && propsData.bayDesignReqs ? (
-
-            // console.table(propsData),
-
-            //Sign and action item button is 56pixels, make right margin wide enough to help avoid cropping issue with material ui tables.
-            <Container
-              display="flex"
-              maxWidth={false}
-              style={{ marginRight: "40px" }}
-            >
-              <Grid container spacing={1}>
-
-                <Grid item xs={3}>
-                  <RoutingsSummary
-                    routingsSummary={propsData && propsData.ebGatherAllData && propsData.ebGatherAllData.routingsSummary}
-                    processType={propsData.processType}
-                    stopLightStatus={propsData.stopLightStatus}
-                    bayDesignReqs={propsData.bayDesignReqs}
-                    currentLayer={propsData.currentLayer}
-                  />
-                </Grid>
-                <Grid item xs={9}>
-                  <>
-                    {paperlessProcessType(propsData.processType) &&
-                      <Signatures
-                        xref={propsData.xref}
-                        xrefSequence={propsData.sequence}
-                        processType={propsData.processType}
-                        currentRouting={propsData.currentRouting}
-                        cpjSignatures={propsData.cpjSignatures}
-                      />
-                    }
-                  </>
-                </Grid>
-              </Grid>
-              <RoutingsTimeLine
-                routingsSummary={propsData && propsData.ebGatherAllData && propsData.ebGatherAllData.routingsSummary}
-                processType={propsData.processType}
-                currentRouting={propsData.currentRouting}
-                stopLightStatus={propsData.stopLightStatus}
-
-              />
-              <div ref={infoRef}>
-                <InformationMainTabs
-                  xref={propsData.xref}
-                  processType={propsData.processType}
-                  Info={propsData.Info}
-                  InfoExtra={propsData.extraDetails}
-                  bayDesignReqs={propsData.bayDesignReqs}
-                  stopLightStatus={propsData.stopLightStatus}
-                />
-              </div>
-              <>
-              {propsData.attachments &&
-                <AttachmentsMain
-                  xref={propsData.xref}
-                  sequence={propsData.sequence}
-                  processType={propsData.processType}
-                  routingType={propsData.currentRouting}
-                  Info={propsData.Info}
-                  InfoExtra={propsData.extraDetails}
-                  bayDesignReqs={propsData.bayDesignReqs}
-                  stopLightStatus={propsData.stopLightStatus}
-                  userInfo={propsData.userInfo}
-                  handleSubmit={handleSubmit}
-                  isAuthorizedForAttDelete={propsData.isAuthorizedForAttDelete}
-                  isAuthorizedForAttAdd={propsData.isAuthorizedForAttAdd}
-                  attachments={propsData.attachments}
-                />
-              }
-              </>
-              <>
-                <PMIViewsMain
-                  xref={propsData.xref}
-                  processType={propsData.processType}
-                  Info={propsData.Info}
-                  InfoExtra={propsData.extraDetails}
-                  bayDesignReqs={propsData.bayDesignReqs}
-                  stopLightStatus={propsData.stopLightStatus}
-                  toggleWarningAlert={toggleWarningAlert}
-                  setToggleWarningAlert={setToggleWarningAlert}
-                />
-              </>
-              <div ref={routingsRef}>
-                <Routings routings={propsData.routings} />
-              </div>
-              <div ref={commentsRef}>
-                <Comments
-                  comments={propsData.comments}
-                  userInfo={propsData.userInfo}
-                  ebGatherAllData={propsData.ebGatherAllData}
-                  xref={propsData.xref}
-                  xrefSequence={propsData.sequence}
-                  handleSubmit={handleSubmit}
-                  commentsRef={commentsRef}
-                  jointType={propsData.processType}
-                  setOpenSignDrawer={setOpenSignDrawer}
-                />
-              </div>
-              {poly(propsData.processType) &&
-                (
-                  <div ref={thicknessSummaryRef}>
-                    <ThicknessSummary
-                      thicknessSummaryData={propsData.thicknessSummaryData}
-                    />
-                  </div>
-                )
-              }
-              {!polyOrLead(propsData.processType) &&
-                (
-                  <div ref={weldProceduresRef}>
-                    <WeldProcedures
-                      weldProcedures={propsData.weldProcedures}
-                      xref={propsData.xref}
-                      handleSubmit={handleSubmit}
-                      setOpenSignDrawer={setOpenSignDrawer}
-                    />
-                  </div>
-                )
-              }
-              <div ref={mechJointRef}>
-                <MechBCI mechJoint={propsData.mechJoint} />
-              </div>
-            </Container>
-          ) : (
-              <Container>
-                <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
-                  <CircularProgress style={{ color: "#3498db" }} />
-                </Box>
-                <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
-                  Loading....
-              </Box>
-              </Container>
-            )}{" "}
-          {drawerState && (
-            <SignatureDrawer
-              content={
-                <SignContentManager
-                  oqeData={propsData.oqeData}
-                  userInfo={propsData.userInfo}
-                  ebGatherAllData={propsData.ebGatherAllData}
-                  xref={propsData.xref}
-                  xrefSequence={propsData.sequence}
-                  processType={propsData.processType}
-                  hull={propsData.hull}
-                  jointNumber={propsData.jointNum}
-                  drawingRev={propsData.rev}
-                  handleSubmit={handleSubmit}
-                  nextJob={propsData.nextJob}
-                  Info={propsData.Info}
-                  infoCPJDetails={propsData.extraDetails}
-                  weldProcedures={propsData.weldProcedures}
-                  openCloseSignDrawer={openCloseSignDrawer}
-                  currentLayer={propsData.currentLayer}
-                  currentRouting={propsData.currentRouting}
-                  ersRoutings={propsData.routings}
-                  cpjSignatures={propsData.cpjSignatures}
-                  isJointButtWeld={propsData.isJointButtWeld}
-                  isCPJSuperUser={propsData.isCPJSuperUser}
-                  dxcNextJob={propsData.dxcNextJob}
-                  dxcCPJStatus={propsData.dxcCPJStatus}
-                  oqeLoading={propsData.oqeLoading}
-                  foremanCode={propsData.extraDetails ? propsData.extraDetails.foremanCode : ""}
-                  leadTrade={propsData.extraDetails ? propsData.extraDetails.leadTrade : ""}
-                  workOrder={propsData.extraDetails ? propsData.extraDetails.order : ""}
-                  stopLightStatus={propsData.stopLightStatus}
-                  thicknessSummaryData={propsData.thicknessSummaryData}
-                  bayDesignReqs={propsData.bayDesignReqs}
-                  relatedXREFS={propsData.relatedXREFS}
-                  isTrainingOutOfDate={isTrainingOutOfDate}
-                  setOpenValidationReport={setOpenValidationReport}
-                  overrides={propsData.overrides}
-                  requiredValidations={propsData.requiredValidations}
-                  specialConditions={propsData.specialConditions}
-                  heatNumbers={propsData.heatNumbers}
-                  allSeqSignatures={propsData.allSeqSignatures}
-                />
-              }
-              openCloseSignDrawer={openCloseSignDrawer}
+        <XREFContextProvider xref={xref} propsData={propsData}>
+          <Toolbar>
+            <SideNav
+              xref={propsData.xref}
+              seq={propsData.sequence}
+              jointNum={propsData.jointNum}
+              hull={propsData.hull}
+              drawing={propsData.drawing}
+              rev={propsData.rev}
+              nextJob={propsData.nextJob}
+              commentsRef={commentsRef}
+              infoRef={infoRef}
+              routingsRef={routingsRef}
+              weldProceduresRef={weldProceduresRef}
+              thicknessSummaryRef={thicknessSummaryRef}
+              mechJointRef={mechJointRef}
+              mechJoint={propsData.mechJoint}
+              currentRouting={propsData.currentRouting}
+              currentLayer={propsData.currentLayer}
+              processType={propsData.processType}
+              info={propsData.Info}
             />
-          )}
-        </Toolbar>
+            {!propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails && propsData.bayDesignReqs ? (
+
+              <Container
+                display="flex"
+                maxWidth={false}
+                style={{ marginRight: "40px" }}
+              >
+                <Grid container spacing={1}>
+
+                  <Grid item xs={3}>
+                    <RoutingsSummary />
+                  </Grid>
+                  <Grid item xs={9}>
+                    <>
+                      {paperlessProcessType(propsData.processType) &&
+                        <Signatures
+                          xref={propsData.xref}
+                          xrefSequence={propsData.sequence}
+                          processType={propsData.processType}
+                          currentRouting={propsData.currentRouting}
+                          cpjSignatures={propsData.cpjSignatures}
+                        />
+                      }
+                    </>
+                  </Grid>
+                </Grid>
+                <RoutingsTimeLine
+                  routingsSummary={propsData && propsData.ebGatherAllData && propsData.ebGatherAllData.routingsSummary}
+                  processType={propsData.processType}
+                  currentRouting={propsData.currentRouting}
+                  stopLightStatus={propsData.stopLightStatus}
+
+                />
+                <div ref={infoRef}>
+                  <InformationMainTabs
+                    xref={propsData.xref}
+                    processType={propsData.processType}
+                    Info={propsData.Info}
+                    InfoExtra={propsData.extraDetails}
+                    bayDesignReqs={propsData.bayDesignReqs}
+                    stopLightStatus={propsData.stopLightStatus}
+                  />
+                </div>
+                <>
+                  {propsData.attachments &&
+                    <AttachmentsMain
+                      xref={propsData.xref}
+                      sequence={propsData.sequence}
+                      processType={propsData.processType}
+                      routingType={propsData.currentRouting}
+                      Info={propsData.Info}
+                      InfoExtra={propsData.extraDetails}
+                      bayDesignReqs={propsData.bayDesignReqs}
+                      stopLightStatus={propsData.stopLightStatus}
+                      userInfo={propsData.userInfo}
+                      handleSubmit={handleSubmit}
+                      isAuthorizedForAttDelete={propsData.isAuthorizedForAttDelete}
+                      isAuthorizedForAttAdd={propsData.isAuthorizedForAttAdd}
+                      attachments={propsData.attachments}
+                    />
+                  }
+                </>
+                <>
+                  <PMIViewsMain
+                    xref={propsData.xref}
+                    processType={propsData.processType}
+                    Info={propsData.Info}
+                    InfoExtra={propsData.extraDetails}
+                    bayDesignReqs={propsData.bayDesignReqs}
+                    stopLightStatus={propsData.stopLightStatus}
+                    toggleWarningAlert={toggleWarningAlert}
+                    setToggleWarningAlert={setToggleWarningAlert}
+                  />
+                </>
+                <div ref={routingsRef}>
+                  <Routings routings={propsData.routings} />
+                </div>
+                <div ref={commentsRef}>
+                  <Comments
+                    comments={propsData.comments}
+                    userInfo={propsData.userInfo}
+                    ebGatherAllData={propsData.ebGatherAllData}
+                    xref={propsData.xref}
+                    xrefSequence={propsData.sequence}
+                    handleSubmit={handleSubmit}
+                    commentsRef={commentsRef}
+                    jointType={propsData.processType}
+                    setOpenSignDrawer={setOpenSignDrawer}
+                  />
+                </div>
+                {poly(propsData.processType) &&
+                  (
+                    <div ref={thicknessSummaryRef}>
+                      <ThicknessSummary
+                        thicknessSummaryData={propsData.thicknessSummaryData}
+                      />
+                    </div>
+                  )
+                }
+                {!polyOrLead(propsData.processType) &&
+                  (
+                    <div ref={weldProceduresRef}>
+                      <WeldProcedures
+                        weldProcedures={propsData.weldProcedures}
+                        xref={propsData.xref}
+                        handleSubmit={handleSubmit}
+                        setOpenSignDrawer={setOpenSignDrawer}
+                      />
+                    </div>
+                  )
+                }
+                <div ref={mechJointRef}>
+                  <MechBCI mechJoint={propsData.mechJoint} />
+                </div>
+              </Container>
+            ) : (
+                <Container>
+                  <Box style={{ marginTop: "10%", marginLeft: "50%" }}>
+                    <CircularProgress style={{ color: "#3498db" }} />
+                  </Box>
+                  <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
+                    Loading....
+              </Box>
+                </Container>
+              )}{" "}
+            {drawerState && (
+              <SignatureDrawer
+                content={
+                  <SignContentManager
+                    oqeData={propsData.oqeData}
+                    userInfo={propsData.userInfo}
+                    ebGatherAllData={propsData.ebGatherAllData}
+                    xref={propsData.xref}
+                    xrefSequence={propsData.sequence}
+                    processType={propsData.processType}
+                    hull={propsData.hull}
+                    jointNumber={propsData.jointNum}
+                    drawingRev={propsData.rev}
+                    handleSubmit={handleSubmit}
+                    nextJob={propsData.nextJob}
+                    Info={propsData.Info}
+                    infoCPJDetails={propsData.extraDetails}
+                    weldProcedures={propsData.weldProcedures}
+                    openCloseSignDrawer={openCloseSignDrawer}
+                    currentLayer={propsData.currentLayer}
+                    currentRouting={propsData.currentRouting}
+                    ersRoutings={propsData.routings}
+                    cpjSignatures={propsData.cpjSignatures}
+                    isJointButtWeld={propsData.isJointButtWeld}
+                    isCPJSuperUser={propsData.isCPJSuperUser}
+                    dxcNextJob={propsData.dxcNextJob}
+                    dxcCPJStatus={propsData.dxcCPJStatus}
+                    oqeLoading={propsData.oqeLoading}
+                    foremanCode={propsData.extraDetails ? propsData.extraDetails.foremanCode : ""}
+                    leadTrade={propsData.extraDetails ? propsData.extraDetails.leadTrade : ""}
+                    workOrder={propsData.extraDetails ? propsData.extraDetails.order : ""}
+                    stopLightStatus={propsData.stopLightStatus}
+                    thicknessSummaryData={propsData.thicknessSummaryData}
+                    bayDesignReqs={propsData.bayDesignReqs}
+                    relatedXREFS={propsData.relatedXREFS}
+                    isTrainingOutOfDate={isTrainingOutOfDate}
+                    setOpenValidationReport={setOpenValidationReport}
+                    overrides={propsData.overrides}
+                    requiredValidations={propsData.requiredValidations}
+                    specialConditions={propsData.specialConditions}
+                    heatNumbers={propsData.heatNumbers}
+                    allSeqSignatures={propsData.allSeqSignatures}
+                  />
+                }
+                openCloseSignDrawer={openCloseSignDrawer}
+              />
+            )}
+          </Toolbar>
+        </XREFContextProvider>
+
 
         {
-          !propsData.xrefLoading && !propsData.pplsLoading
-            && propsData.extraDetails
-            ? (
-              <SignFAB
-                openCloseSignDrawer={openCloseSignDrawer}
-                currentRouting={propsData.currentRouting}
-                ersStatus={propsData.extraDetails.openStatus}
-                cpjStatus={propsData.extraDetails.cpjStatus}
-                nextJob={propsData.nextJob}
-                requiredValidations={propsData.requiredValidations}
-                userInfo={propsData.userInfo}
-                setIsTrainingOutOfDate={setIsTrainingOutOfDate}
-                setOpenValidationReport={setOpenValidationReport}
-                openValidationReport={openValidationReport}
-                drawerState={drawerState}
-                overrides={propsData.overrides}
-                isCPJSuperUser={propsData.isCPJSuperUser}
-              />
-            ) : null}
+          !propsData.xrefLoading && !propsData.pplsLoading && propsData.extraDetails
+          && (
+            <SignFAB
+              openCloseSignDrawer={openCloseSignDrawer}
+              currentRouting={propsData.currentRouting}
+              ersStatus={propsData.extraDetails.openStatus}
+              cpjStatus={propsData.extraDetails.cpjStatus}
+              nextJob={propsData.nextJob}
+              requiredValidations={propsData.requiredValidations}
+              userInfo={propsData.userInfo}
+              setIsTrainingOutOfDate={setIsTrainingOutOfDate}
+              setOpenValidationReport={setOpenValidationReport}
+              openValidationReport={openValidationReport}
+              drawerState={drawerState}
+              overrides={propsData.overrides}
+              isCPJSuperUser={propsData.isCPJSuperUser}
+            />
+          )}
 
         {!propsData.xrefLoading && propsData.extraDetails && (paperlessProcessType(propsData.processType)) && (!jfpTypes(propsData.nextJob)) && <PrintPDFReport allJSONData={propsData} />}
 
-        {!propsData.xrefLoading && propsData.extraDetails && (paperlessProcessType(propsData.processType)) && (!jfpTypes(propsData.nextJob)) &&  <HistoryPreviousSequences allJSONData={propsData} />}
+        {!propsData.xrefLoading && propsData.extraDetails && (paperlessProcessType(propsData.processType)) && (!jfpTypes(propsData.nextJob)) && <HistoryPreviousSequences allJSONData={propsData} />}
 
         {
           !propsData.xrefLoading &&
@@ -391,37 +357,36 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
           propsData.extraDetails &&
           propsData.bayDesignReqs &&
           (paperlessProcessType(propsData.processType)) &&
-          <AdminSpeedDial
-            allJSONData={propsData}
-            xref={propsData.xref}
-            xrefSequence={propsData.sequence}
-            processType={propsData.processType}
-            hull={propsData.hull}
-            jointNumber={propsData.jointNum}
-            nextJob={propsData.nextJob}
-            routings={propsData.routings}
-            userInfo={propsData.userInfo}
-            handleSubmit={handleSubmit}
-            currentRouting={propsData.currentRouting}
-            info={propsData.extraDetails}
-            comments={propsData.comments}
-            weldProcedures={propsData.weldProcedures}
-            ebGatherAllData={propsData.ebGatherAllData}
-            isCPJSuperUser={propsData.isCPJSuperUser}
-            cpjSignatures={propsData.cpjSignatures}
-            isJointButtWeld={propsData.isJointButtWeld}
-            dxcNextJob={propsData.dxcNextJob}
-            dxcCPJStatus={propsData.dxcCPJStatus}
-            stopLightStatus={propsData.stopLightStatus}
-            bayDesignReqs={propsData.bayDesignReqs}
-            overrides={propsData.overrides}
-            updateOverrides={updateOverrides}
-            specialConditions={propsData.specialConditions}
-          />
+          <XREFContextProvider xref={xref} propsData={propsData}>
+            <AdminSpeedDial
+              allJSONData={propsData}
+              xref={propsData.xref}
+              xrefSequence={propsData.sequence}
+              processType={propsData.processType}
+              hull={propsData.hull}
+              jointNumber={propsData.jointNum}
+              nextJob={propsData.nextJob}
+              routings={propsData.routings}
+              userInfo={propsData.userInfo}
+              handleSubmit={handleSubmit}
+              currentRouting={propsData.currentRouting}
+              info={propsData.extraDetails}
+              comments={propsData.comments}
+              weldProcedures={propsData.weldProcedures}
+              ebGatherAllData={propsData.ebGatherAllData}
+              isCPJSuperUser={propsData.isCPJSuperUser}
+              cpjSignatures={propsData.cpjSignatures}
+              isJointButtWeld={propsData.isJointButtWeld}
+              dxcNextJob={propsData.dxcNextJob}
+              dxcCPJStatus={propsData.dxcCPJStatus}
+              stopLightStatus={propsData.stopLightStatus}
+              bayDesignReqs={propsData.bayDesignReqs}
+              overrides={propsData.overrides}
+              updateOverrides={updateOverrides}
+              specialConditions={propsData.specialConditions}
+            />
+          </XREFContextProvider>
         }
-        
-        {/* {propsData.Info && !propsData.pplsLoading && propsData.extraDetails && propsData.bayDesignReqs  && (console.clear(), console.log(`%cProcess Type is ${propsData.processType}`, 'color: #fff; background: #1e90ff; padding: 4px'), console.table(propsData))} */}
-
         <ERSAlerts />
       </div>
     </div>

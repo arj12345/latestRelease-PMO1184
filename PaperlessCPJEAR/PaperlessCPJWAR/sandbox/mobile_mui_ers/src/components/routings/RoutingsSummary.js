@@ -9,8 +9,13 @@ import React from "react";
 import { DEACTIVATE_ROUTINGS_SUMMARY } from "../../Configs";
 import { POLY } from "../../Constants";
 import PrepAndShowRoutingsSummaryTable from "./PrepAndShowRoutingsSummaryTable";
+import { XREFContext } from "../contextStore/xref-context";
 
-const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus, bayDesignReqs, currentLayer }) => {
+const RoutingsSummary = () => {
+
+  const ctx = React.useContext(XREFContext)
+  const thisXREF = ctx.thisXREF;
+  const routingsSummary = thisXREF && thisXREF.ebGatherAllData && thisXREF.ebGatherAllData.routingsSummary
 
   if (DEACTIVATE_ROUTINGS_SUMMARY || !routingsSummary) {
     return null;
@@ -21,7 +26,7 @@ const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus, bayDes
 
   let stopLightIconColor = "gray";
 
-  switch (stopLightStatus) {
+  switch (thisXREF.stopLightStatus) {
     case "GREEN":
       stopLightIconColor = `green`;
       break;
@@ -40,8 +45,8 @@ const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus, bayDes
 
   let filteredSummary
   // if there is no exclusion inspection, we want to hide the IV routing since it wont be applicable
-  if (processType === "LEADP1" || processType === "LEADB4") {
-    const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+  if (thisXREF.processType === "LEADP1" || thisXREF.processType === "LEADB4") {
+    const exclusionValue = thisXREF.bayDesignReqs.leadInstallReq.exclusionInspPanelSide
     if (!exclusionValue) {
       filteredSummary = routingsSummary.filter(record => !(record.routingType === "BURN JS IV INSP") && !(record.routingType === "PIP IV INSP"));
     }
@@ -53,7 +58,6 @@ const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus, bayDes
 
   return (
     <>
-      {/* <Grid item xs={3}> */}
       <Accordion defaultExpanded style={{ marginTop: "10px" }}>
         <AccordionSummary
           expandIcon={
@@ -64,15 +68,14 @@ const RoutingsSummary = ({ routingsSummary, processType, stopLightStatus, bayDes
         >
           <CallSplitIcon style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {title}</Typography>
-          {(processType === POLY) && (
+          {(thisXREF.processType === POLY) && (
             <Tooltip title="Stop Light Status" placement="bottom">
               <TrafficIcon style={{ marginLeft: "7px", color: stopLightIconColor }} />
             </Tooltip>
           )}
         </AccordionSummary>
-        {routingsSummary && <PrepAndShowRoutingsSummaryTable summaryData={routingsSummary} currentLayer={currentLayer} />}
+        {routingsSummary && <PrepAndShowRoutingsSummaryTable summaryData={routingsSummary} currentLayer={thisXREF.currentLayer} />}
       </Accordion>
-      {/* </Grid> */}
     </>
   );
 };

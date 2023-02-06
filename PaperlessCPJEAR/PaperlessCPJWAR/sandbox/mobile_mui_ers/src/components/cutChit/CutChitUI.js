@@ -22,6 +22,8 @@ import CutChitCPJSignatures from "./CutChitCPJSignatures";
 import CutChitHelp from "./CutChitHelp";
 import ReviewAndSubmitCutChit from "./ReviewAndSubmitCutChit";
 import Tooltip from "@material-ui/core/Tooltip";
+import notify, { ERROR, SUCCESS, WARNING } from "../alerts/notifier";
+import ProgressIndicator from "../helpers/UI/ProgressIndicator";
 
 
 const useStyles = makeStyles(theme => ({
@@ -72,8 +74,19 @@ const CutChitUI = ({
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
   const [validated, setValidate] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const [errors, setErrors] = React.useState(false);
 
   const [signatures, setSignatures] = React.useState(null);
+
+  // React.useEffect(() => {
+  //   if (!routings) {
+  //     notify("EROR on CC", ERROR)
+  //     setErrors(true);
+  //     // setLoading(false);
+  //     // handleClose()
+  //     // setOpen(false);
+  //   }
+  // }, []);
 
 
   const processDropDownList =
@@ -149,6 +162,12 @@ const CutChitUI = ({
   const handleClickOpen = () => {
     setLoading(true);
 
+    if(!routings){
+      notify("This XREF currently has no ERS routings.  Cut Chit Cannot be performed.", ERROR)
+      // handleClose()
+      setErrors(true);
+    }
+
     //Cut Chit is only allowed to proceed if there are no pending AU kicked signatures.
     joint.getPendingSignatures(
       setPendingSignatures,
@@ -156,14 +175,6 @@ const CutChitUI = ({
       setLoading,
       setOpen
     );
-
-    // if (pendingSignatures) {
-    //   //Number of pending signatures
-    //   const pendingSignLength = pendingSignatures.length;
-    //   console.log("Length " + pendingSignLength);
-
-    //   pendingSignLength > 0 ? setOpen(false) : setOpen(true);
-    // }
   };
 
   const handleClose = () => {
@@ -174,69 +185,22 @@ const CutChitUI = ({
     setOpen(false);
   };
 
-
-  if (validated && !loading && !routings) {  //If this XREF has no ERS routings for any reason we cannot cut chit properly.  Let the user know.  
-    return (<>
-      <Dialog
-        fullScreen
-        fullWidth={true}
-        maxWidth="xl"
-        open={open}
-        onClose={handleClose}
-        aria-labelledby="form-dialog-title"
-      >
-        <DialogTitle
-          style={{ font: "18px", color: "#6D80B6" }}
-          id="form-dialog-title"
-        >
-          <Typography variant="h5" align="center">
-            Welcome {userInfo.givenname} to CUT CHIT
-            </Typography>
-          <Typography variant="h6" align="center">
-            {xref} Sequence {xrefSequence}
-          </Typography>
-          <Typography variant="h6" align="center">
-            Current Routing: {currentRouting ? currentRouting : nextJob}
-          </Typography>
-          <Typography variant="h4" align="center" style={{ color: "red" }} >
-            This XREF currently has no ERS routings.  Cut Chit Cannot be performed.
-              </Typography>
-
-          <DialogActions>
-            <Button
-              onClick={handleClose}
-              classes={{ root: classes.buttonColor }}
-            >
-              Exit
-              </Button>
-          </DialogActions>
-
-          <Divider style={{ font: "18px", color: "#6D80B6" }} />
-        </DialogTitle>
-        <Divider style={{ font: "18px", color: "#6D80B6" }} />
-
-      </Dialog>
-    </>)
-  }
-
   return (
     <>
       <ClosedCaption onClick={handleClickOpen} />
       {!validated && loading ? (
-        <Dialog
-          // fullScreen
-          // fullWidth={true}
-          maxWidth="xl"
-          open={true}
-          onClose={handleClose}
-          aria-labelledby="form-dialog-title"
-        >
-          <DialogContent>
-            <LinearProgress />
-            Validating Cut Chit Access.... {pendingSignatures.length}
-          </DialogContent>
-        </Dialog>
-      ) : (
+        null
+
+        // <Dialog
+        //   maxWidth="xl"
+        //   open={true}
+        //   onClose={handleClose}
+        // >
+        //   <DialogContent>
+        //     <ProgressIndicator message={"Verifying Access"} color={"blue"} />
+        //   </DialogContent>
+        // </Dialog>
+      ) : !errors && (
           <Dialog
             fullScreen
             fullWidth={true}
@@ -251,13 +215,13 @@ const CutChitUI = ({
               style={{ font: "18px", color: "#6D80B6" }}
               id="form-dialog-title"
             >
-              <Typography variant="h5" align="center">
+              <Typography style={{fontSize: "1.2rem"}} align="center">
                 Welcome {userInfo.givenname} to CUT CHIT
             </Typography>
-              <Typography variant="h6" align="center">
+            <Typography style={{fontSize: "1.2rem"}} align="center">
                 {xref} Sequence {xrefSequence}
               </Typography>
-              <Typography variant="h6" align="center">
+              <Typography style={{fontSize: "1.2rem"}} align="center">
                 Current Routing: {currentRouting ? currentRouting : nextJob}
               </Typography>
 
@@ -281,7 +245,7 @@ const CutChitUI = ({
                     borderStyle: "dotted"
                   }}
                 >
-                  <Typography variant="h6" align="center">
+                  <Typography component={'span'} align="center">
                     <ToggleButtonGroup
                       value={section}
                       onChange={handleFormat}
@@ -380,6 +344,7 @@ const CutChitUI = ({
                   info={info}
                   specialConditions={specialConditions}
                   overrides={overrides}
+                  allSeqSignatures={allJSONData.allSeqSignatures}
                 />
                 <Button
                   onClick={handleClose}

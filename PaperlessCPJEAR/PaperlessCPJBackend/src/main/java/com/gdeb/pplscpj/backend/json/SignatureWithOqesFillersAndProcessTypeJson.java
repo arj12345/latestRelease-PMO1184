@@ -8,15 +8,15 @@ import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 public class SignatureWithOqesFillersAndProcessTypeJson {
 
 	private RoutingSignatureJson signature;
-	private List<SignatureOQESJson> oqes;
+	private List<SignatureOQESJson> oqesCollection;
 	private String processType;
 	private BigDecimal routingNumber;
 	private BigDecimal secondaryRoutingNumber;
-	
-	public SignatureWithOqesFillersAndProcessTypeJson(RoutingSignatureJson signature, List<SignatureOQESJson> oqes, String processType, BigDecimal routingNumber, BigDecimal secondaryRoutingNumber) {
+
+	public SignatureWithOqesFillersAndProcessTypeJson(RoutingSignatureJson signature, List<SignatureOQESJson> oqesCollection, String processType, BigDecimal routingNumber, BigDecimal secondaryRoutingNumber) {
 
 		this.setSignature(signature);
-		this.setOqes(oqes);
+		this.setOqes(oqesCollection);
 		this.setProcessType(processType);
 		this.setRoutingNumber(routingNumber);
 		this.setSecondaryRoutingNumber(secondaryRoutingNumber);
@@ -40,14 +40,14 @@ public class SignatureWithOqesFillersAndProcessTypeJson {
 	 * @return the oqes
 	 */
 	public List<SignatureOQESJson> getOqes() {
-		return oqes;
+		return oqesCollection;
 	}
 
 	/**
-	 * @param oqes the oqes to set
+	 * @param oqesCollection the oqesCollection to set
 	 */
-	public void setOqes(List<SignatureOQESJson> oqes) {
-		this.oqes = oqes;
+	public void setOqes(List<SignatureOQESJson> oqesCollection) {
+		this.oqesCollection = oqesCollection;
 	}
 
 	public String getProcessType() {
@@ -75,5 +75,5 @@ public class SignatureWithOqesFillersAndProcessTypeJson {
 	}
 
 
-	
+
 }

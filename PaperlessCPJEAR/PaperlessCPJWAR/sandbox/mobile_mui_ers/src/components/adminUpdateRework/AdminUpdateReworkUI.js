@@ -74,8 +74,10 @@ const AdminUpdateReworkUI = ({
   dxcCPJStatus,
   stopLightStatus,
   overallData,
-  bayDesignReqs
+  bayDesignReqs,
+  specialConditions,
 }) => {
+
   const classes = useStyles();
   const [open, setOpen] = useState(false);
   const [fullListOfRecords, setFullListOfRecords] = React.useState([]);
@@ -471,6 +473,9 @@ const AdminUpdateReworkUI = ({
                   jointType={info.jointType}
                   signatures={signatures}
                   isJointButtWeld={allJSONData.isJointButtWeld}
+                  info={info}
+                  specialConditions={specialConditions}
+                  allSeqSignatures={allJSONData.allSeqSignatures}
                 />
                 <Button
                   onClick={handleClose}

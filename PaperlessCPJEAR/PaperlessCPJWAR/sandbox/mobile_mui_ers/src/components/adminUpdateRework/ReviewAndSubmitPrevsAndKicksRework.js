@@ -14,6 +14,7 @@ import AdminUpdateReworkSignAllJoints from "./AdminUpdateReworkSignAllJoints";
 import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants"
 import axios from "axios";
 import { checkForRTPerformed } from '../helpers/rtChecker';
+import { getNextRoutingFromPrev} from '../helpers/P1StateTransitionLogic';
 
 
 const useStyles = makeStyles(theme => ({
@@ -61,7 +62,10 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   leadTrade,
   jointType,
   signatures,
-  isJointButtWeld
+  isJointButtWeld,
+  info,
+  specialConditions,
+  allSeqSignatures,
 }) => {
   const classes = useStyles();
 
@@ -73,100 +77,105 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   const [changeReason, setChangeReason] = useState("");
   const [lastPrevRouting, setLastPrevRouting] = useState("")
 
-  function getNextRoutingFromPrev() {
-    const allRecords = []
-    let rtCondition = ""
+  // function getNextRoutingFromPrev() {
+  //   const allRecords = []
+  //   let rtCondition = ""
 
-    console.log("TESTTTTT")
-    console.log(prevRecords)
+  //   console.log("TESTTTTT")
+  //   console.log(prevRecords)
 
-    const lastPrev = prevRecords[prevRecords.length - 1]
-    setLastPrevRouting(lastPrev.routingTypeRaw)
+  //   const lastPrev = prevRecords[prevRecords.length - 1]
+  //   setLastPrevRouting(lastPrev.routingTypeRaw)
 
-    console.log(lastPrev)
+  //   console.log(lastPrev)
 
-    prevRecords.map((prevRecord, index) => {
-      allRecords.push(oneSignatureRecord(prevRecord));
-    });
+  //   prevRecords.map((prevRecord, index) => {
+  //     allRecords.push(oneSignatureRecord(prevRecord));
+  //   });
 
-    let exclusionInspection = false;
+  //   let exclusionInspection = false;
 
-    if (processType === "LEADP1") {
-      const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
-      if (exclusionValue) {
-        exclusionInspection = true
-      }
-    }
+  //   if (processType === "LEADP1") {
+  //     const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+  //     if (exclusionValue) {
+  //       exclusionInspection = true
+  //     }
+  //   }
 
-    if(lastPrev.routingTypeRaw === "RECORDS REVIEW" && processType === "P1"){
-      if(checkForRTPerformed(signatures)){
-        rtCondition = "RT_YES"
-      }
-      else{
-        rtCondition = "RT_NO"
-      }
-    }
+  //   if(lastPrev.routingTypeRaw === "RECORDS REVIEW" && processType === "P1"){
+  //     if(checkForRTPerformed(signatures)){
+  //       rtCondition = "RT_YES"
+  //     }
+  //     else{
+  //       rtCondition = "RT_NO"
+  //     }
+  //   }
 
-    const payload = {
-      listOfSignatures: allRecords,
-      stopLightStatus: stopLightStatus,
-      exclusionInspection: exclusionInspection,
-      action: "REWORK",
-      leadTrade: leadTrade,
-      jointType: jointType,
-      rtCondition: rtCondition
-    }
+  //   const payload = {
+  //     listOfSignatures: allRecords,
+  //     stopLightStatus: stopLightStatus,
+  //     exclusionInspection: exclusionInspection,
+  //     action: "REWORK",
+  //     leadTrade: leadTrade,
+  //     jointType: jointType,
+  //     rtCondition: rtCondition
+  //   }
 
-    //console.log("LAST PREV IS " + lastPrev)
-    const wsURL = `${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`;
+  //   //console.log("LAST PREV IS " + lastPrev)
+  //   const wsURL = `${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`;
 
-    axios
-      .post(wsURL, payload, CREDS_LOCAL)
-      .then(
-        response => {
-          setOpenDisplayRecord(response.data.data)
-        })
-      .catch(error => {
-        console.log(error);
-      })
-  };
-  const oneSignatureRecord = (record) => {
-    return {
-      signature: {
-        xrefId: record.xrefId,
-        xrefSeq: record.xrefSeq,
-        signType: "S",
-        username: record.username,
-        badge: record.badge,
-        routingType: record.routingTypeRaw,
-        subRoute: record.subRoute,
-        comments: record.comments,
-        dateTime: record.rawDate,
-        changeNumber: record.changeNumber,
-        id: record.signatureID
-      },
-      oqes: record.oqesCollection,
-      processType: processType
-    };
+  //   axios
+  //     .post(wsURL, payload, CREDS_LOCAL)
+  //     .then(
+  //       response => {
+  //         debugger
+  //         setOpenDisplayRecord(response.data.data)
+  //       })
+  //     .catch(error => {
+  //       console.log(error);
+  //     })
+  // };
+  // const oneSignatureRecord = (record) => {
+  //   return {
+  //     signature: {
+  //       xrefId: record.xrefId,
+  //       xrefSeq: record.xrefSeq,
+  //       signType: "S",
+  //       username: record.username,
+  //       badge: record.badge,
+  //       routingType: record.routingTypeRaw,
+  //       subRoute: record.subRoute,
+  //       comments: record.comments,
+  //       dateTime: record.rawDate,
+  //       changeNumber: record.changeNumber,
+  //       id: record.signatureID
+  //     },
+  //     oqes: record.oqesCollection,
+  //     processType: processType
+  //   };
 
-  }
+  // }
 
 
-  // console.log(process)
-  // console.log(deficiency)
-  console.log(currentRouting)
-  const handleClickOpen = () => {
+  const handleClickOpen = async () => {
     setPreviewOn(true);
 
     let prevsContainWeldIntOrFinal = false;
 
     if (prevRecords.length > 0) {
-      console.log("TEST")
       console.log(prevRecords[prevRecords.length - 1])
       //
       prevsContainWeldIntOrFinal = checkForWeldIntOrFinal()
       //const lastPrev = prevRecords[prevRecords.length - 1]
-      getNextRoutingFromPrev()
+      // getNextRoutingFromPrev()
+      const response = await getNextRoutingFromPrev("REWORK", allSeqSignatures, processType, xrefSequence, prevRecords, setLastPrevRouting, bayDesignReqs, userInfo, info, specialConditions, stopLightStatus, leadTrade, jointType)
+      const resData = await response.data
+      // openRouting = await response.data.data
+
+       //Set the nextRouting data if correct
+       setOpenDisplayRecord(resData.data)
+
+      // resData.success ? setCutChitRouting(resData.data) : (failureMessage = resData.message)
 
     }
 

@@ -89,7 +89,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			LeadType lead = new LeadType(em, signatures, signature, oqes, exclusionInspection, action);
 			condition = lead.getSpecialConditon();
 		}
-		else if(routingType.equalsIgnoreCase("RECORDS REVIEW") && processType.equals("P1")) {
+		else if(processType.equals("P1") && rtCondition != null) {
 			condition = rtCondition;
 		}
 		else {

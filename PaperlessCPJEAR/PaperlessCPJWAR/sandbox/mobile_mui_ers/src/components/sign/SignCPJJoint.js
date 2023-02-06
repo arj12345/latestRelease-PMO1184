@@ -480,7 +480,7 @@ function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData
   }
 }
 
-function checkForErrorsAndExecute(signCPJ){
+function checkForErrorsAndExecute(signCPJ) {
 
   if (signCPJ.warningMessages.current.length > 0 || signCPJ.errorMessages.current.length > 0) {
     signCPJ.setOpenOverride(true)
@@ -716,6 +716,9 @@ export default class SignCPJJoint {
 
       runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this.overrides, this)
     }
+
+    // alert(this.condition)  //Debug to see the condition that is being passed through
+
   }
 
 
@@ -723,7 +726,6 @@ export default class SignCPJJoint {
   executeSignValidated() {
 
     this.setOpenSignProgressIndicator(true)
-    // alert(this.condition)  //Debug to see the condition that is being passed through
 
     let lastModified = ""
     if (this.ebGatherAllData) {

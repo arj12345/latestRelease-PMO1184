@@ -11,11 +11,11 @@ import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
 import CutChitSignService from "./CutChitSignService";
 import { MOBILE_ERS_BASE, CREDS_LOCAL, POLY } from "../../Constants"
-import axios from "axios";
 import { RepeatOneSharp } from "@material-ui/icons";
 import notify, { ERROR, SUCCESS} from "../../components/alerts/notifier";
 import { checkForRTPerformed } from '../helpers/rtChecker';
 import { checkForSuperIntendentOverride } from '../overridesManagement/OverrideChecker';
+import { determineRtViewerTransition, getNextRoutingFromPrev } from '../helpers/P1StateTransitionLogic';
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -59,7 +59,8 @@ const ReviewAndSubmitCutChit = ({
   jointType,
   info,
   specialConditions,
-  overrides
+  overrides,
+  allSeqSignatures,
 }) => {
   const classes = useStyles();
 
@@ -179,73 +180,6 @@ const ReviewAndSubmitCutChit = ({
   };
 
 
-  function getNextRoutingFromPrev() {
-    const allRecords = []
-    let rtCondition = ""
-
-    const lastPrev = prevRecords[prevRecords.length - 1][0].record
-    setLastPrevRouting(lastPrev.routingTypeRaw)
-
-    prevRecords.map((prevRecord, index) => {
-      allRecords.push(oneSignatureRecord(prevRecord[0].record));
-    });
-
-    let exclusionInspection = false;
-
-    if (processType === "LEADP1") {
-      const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
-      if (exclusionValue) {
-        exclusionInspection = true
-      }
-    }
-
-    if(lastPrev.routingTypeRaw === "RECORDS REVIEW" && processType === "P1"){
-      if(checkForRTPerformed(signatures)){
-        rtCondition = "RT_YES"
-      }
-      else{
-        rtCondition = "RT_NO"
-      }
-    }
-
-    const payload = {
-      listOfSignatures: allRecords,
-      stopLightStatus: stopLightStatus,
-      exclusionInspection: exclusionInspection,
-      action: "CUT_CHIT",
-      leadTrade: leadTrade,
-      jointType: jointType,
-      rtCondition: rtCondition
-    }
-
-    return axios.post(`${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`, payload, CREDS_LOCAL)
-  };
-
-
-  const oneSignatureRecord = (record) => {
-
-    return {
-      signature: {
-        xrefId: record.xrefId,
-        xrefSeq: record.xrefSeq,
-        signType: "S",
-        username: record.username,
-        badge: record.badge,
-        routingType: record.routingTypeRaw,
-        subRoute: record.subRoute,
-        comments: record.comments,
-        dateTime: record.rawDate,
-        changeNumber: record.changeNumber,
-        id: null
-      },
-      oqes: record.oqesCollection,
-      processType: processType
-    };
-
-  }
-
-
-  // const getCPJOverallDataRecord = async (nextRouting, xref, allAdminUpdatePendingRecords) => {
 
   const handleClickOpen = async () => {
     setPreviewOn(true);
@@ -256,17 +190,14 @@ const ReviewAndSubmitCutChit = ({
       setCutChitRouting("NOT ISSUED");
     }
     else if (numberOfPrevRecords > 0) {
-      console.log(prevRecords)
-      console.log(prevRecords[prevRecords.length - 1])
-      console.log(prevRecords[prevRecords.length - 1][0])
-      //const lastPrev = prevRecords[prevRecords.length - 1][0].record
-      const response = await getNextRoutingFromPrev()
-      const resData = await response.data
-      // openRouting = await response.data.data
+      // console.log(prevRecords)
+      // console.log(prevRecords[prevRecords.length - 1])
+      // console.log(prevRecords[prevRecords.length - 1][0])
 
-       //Set the nextRouting data if correct
+      const response = await getNextRoutingFromPrev("CUT_CHIT", allSeqSignatures, processType, xrefSequence, prevRecords, setLastPrevRouting, bayDesignReqs, userInfo, info, specialConditions, stopLightStatus, leadTrade, jointType)
+      const resData = await response.data
+
       resData.success ? setCutChitRouting(resData.data) : (failureMessage = resData.message)
-      
     }
     
     //const openRouting = getFirstOpenRouting();
@@ -274,8 +205,6 @@ const ReviewAndSubmitCutChit = ({
       notify(failureMessage, ERROR);
     }
     else{
-      
-      console.log("THIS IS THE ROUTING TO OPEN TO " + cutChitRouting)
       
       //Below element ids MUST match up with dropdown selection IDs in order to get user values.
       setProcess(document.getElementById("CC_PROCESS_DD").value.toUpperCase());
@@ -454,6 +383,7 @@ const ReviewAndSubmitCutChit = ({
 
     previewPrevDetails.push(
       <DialogContentText
+        key={numberOfPrevRecords}
         style={{
           paddingTop: "15px",
           paddingBottom: "0px",
@@ -467,7 +397,7 @@ const ReviewAndSubmitCutChit = ({
     prevRecords.map((prevRecord, index) => {
       previewPrevDetails.push(
         <Typography
-          key={prevRecord}
+          key={index}
           variant="body2"
           style={{ paddingLeft: "20px" }}
         >
@@ -538,8 +468,8 @@ const ReviewAndSubmitCutChit = ({
             aria-labelledby="form-dialog-title"
           >
             <DialogContent>
-              {previewOn ? showSummary() : null}
-              {previewOn ? showPrevDetails() : null}
+              {previewOn && showSummary()}
+              {previewOn && showPrevDetails()}
             </DialogContent>
             <DialogActions>
               <Button onClick={handleCloseReviewSubmitPage} color="primary">

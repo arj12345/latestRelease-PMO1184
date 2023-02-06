@@ -65,9 +65,9 @@ export default function CustomCPJDropDrown({
           fullWidth
           onChange={handleChange}
           value={fieldValue}
-          defaultValue={"Default"}
+          // defaultValue={"Default"}
           multiline
-          rows={tfr}
+          minRows={tfr}
         />
         <MenuListSelection
           dropdownList={dropdownList}

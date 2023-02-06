@@ -421,7 +421,7 @@ const AdminSpeedDial = ({
                 ebGatherAllData ? ebGatherAllData.overallData : null
               }
               bayDesignReqs={bayDesignReqs}
-
+              specialConditions={specialConditions}
             />
           ),
           name: "Admin Update Rework",

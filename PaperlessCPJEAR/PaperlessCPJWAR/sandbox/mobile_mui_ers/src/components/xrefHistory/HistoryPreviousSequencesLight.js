@@ -175,7 +175,8 @@ export default function HistoryPreviousSequencesLight({ allJSONData }) {
                     <NavigateBeforeIcon />
                   </Tooltip>
                 </IconButton>
-                <Typography variant="h6">
+                {/* <Typography variant="h6"> */}
+                <Typography >
                   {allJSONData.xref} Sequence {xrefSequenceDisplay} of{" "}
                   {defaultSequence}
                 </Typography>

@@ -58,6 +58,7 @@ import com.gdeb.pplscpj.backend.transaction.GetRequiredValidationsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForAdminUpdateReworkTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetSignaturesForCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetStopLightStatus;
@@ -340,6 +341,12 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	public Response getSignaturesForRework(String xref, String sequence, String processType) {
 		GetSignaturesForAdminUpdateReworkTransaction transaction = new GetSignaturesForAdminUpdateReworkTransaction(em,sc, xref, sequence, processType);
 		
+		return executeTransaction(transaction);
+	}
+	@Override
+	public Response getSignaturesForCutChit(String xref, String sequence, String processType) {
+		GetSignaturesForCutChitTransaction transaction = new GetSignaturesForCutChitTransaction(em,sc, xref, sequence, processType);
+
 		return executeTransaction(transaction);
 	}
 	

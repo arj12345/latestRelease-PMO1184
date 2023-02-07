@@ -447,10 +447,15 @@ const ReviewAndSubmitCutChit = ({
 
       {loadingAction ? (
         <Dialog
-          disableBackdropClick
+          // disableBackdropClick
           disableEscapeKeyDown
           open={open}
           onClose={handleCloseReviewSubmitPage}
+          // onClose={(event, reason) => {
+          //   if (reason !== 'backdropClick') {
+          //       onClose(event, reason)
+          //   }
+          // }}
           aria-labelledby="form-dialog-title"
         >
           <DialogTitle id="form-dialog-title">

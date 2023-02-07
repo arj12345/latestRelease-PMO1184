@@ -36,6 +36,7 @@ const showErrorMessages = (messages) => {
 }
 
 const showWarningMessages = (messages) => {
+
     const numberOfMessages = messages && messages.length
     const alertTitle = `WARNINGS (${numberOfMessages})`
     return showMessages(messages, "warning", alertTitle)
@@ -44,11 +45,11 @@ const showWarningMessages = (messages) => {
 const showMessages = (messages, severityLevel, alertTitle) => {
     let formatedMessages = []
 
-    formatedMessages.push(<Alert severity={severityLevel} style={{ paddingBottom: "0px", paddingTop: "0px" }}><AlertTitle style={{ paddingBottom: "0px", paddingTop: "0px" }}>{alertTitle}</AlertTitle></Alert>)
+    formatedMessages.push(<Alert key={alertTitle} severity={severityLevel} style={{ paddingBottom: "0px", paddingTop: "0px" }}><AlertTitle style={{ paddingBottom: "0px", paddingTop: "0px" }}>{alertTitle}</AlertTitle></Alert>)
     // formatedMessages.push(<Divider />)
 
     messages && messages.map(mess => {
-        formatedMessages.push(<Alert severity={severityLevel} style={{ paddingBottom: "0px", paddingTop: "0px" }}>{mess}</Alert>)
+        formatedMessages.push(<Alert  key={mess} severity={severityLevel} style={{ paddingBottom: "0px", paddingTop: "0px" }}>{mess}</Alert>)
     })
 
     return formatedMessages
@@ -57,7 +58,7 @@ const showMessages = (messages, severityLevel, alertTitle) => {
 function formatMessages(messages) {
     let formatedMessages = []
     for (let i = 0; i < messages.length; i++) {
-        formatedMessages.push(<Alert severity="warning">{messages[i]}</Alert>)
+        formatedMessages.push(<Alert  severity="warning">{messages[i]}</Alert>)
     }
     return (
         <>
@@ -161,7 +162,7 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
             >
                 {/* <DialogTitle id="alert-dialog-title">Validation Checks</DialogTitle> */}
                 <DialogContent>
-                    <DialogContentText id="alert-dialog-description">
+                    <DialogContentText component={'span'} id="alert-dialog-description">
                         {showWarningsAndErrors(errorMessages.current, warningMessages.current)}
                     </DialogContentText>
                 </DialogContent>

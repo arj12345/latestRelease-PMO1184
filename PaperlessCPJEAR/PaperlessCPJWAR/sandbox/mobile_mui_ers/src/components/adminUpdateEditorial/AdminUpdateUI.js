@@ -22,6 +22,7 @@ import AdminUpdateSignatures from "./AdminUpdateSignatures";
 import AUEditorialHelp from "./AUEditorialHelp";
 import ReviewAndSubmitPrevsAndKicks from "./ReviewAndSubmitPrevsAndKicks";
 import AdminPageHeader from "../adminShared/AdminPageHeader";
+import AdminXREFInfoToolbar from "../adminShared/AdminXREFInfoToolbar";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -181,44 +182,6 @@ const AdminUpdateUI = ({
                 borderStyle: "dotted"
               }}
             >
-              <Typography variant="h6" align="center">
-                <ToggleButtonGroup
-                  value={section}
-                  onChange={handleFormat}
-                  aria-label="text formatting"
-                  style={{
-                    // backgroundColor: "#dfe6e9",  //City Lights
-                    // borderStyle: "dotted"
-                    padding: "10px",
-                    marginBottom: "10px"
-                  }}
-                >
-                  <ToggleButton
-                    value="information"
-                    aria-label="information"
-                    style={{ padding: "5px" }}
-                  >
-                    Information
-                  </ToggleButton>
-                  <ToggleButton
-                    value="comments"
-                    aria-label="comments"
-                    style={{ padding: "5px" }}
-                  >
-                    Comments
-                  </ToggleButton>
-                  <ToggleButton
-                    value="weldProcedures"
-                    aria-label="weldProcedures"
-                    style={{ padding: "5px" }}
-                  >
-                    Weld Procedures
-                  </ToggleButton>
-                  <HistoryPreviousSequencesLight allJSONData={allJSONData} />
-
-                  <AUEditorialHelp />
-                </ToggleButtonGroup>
-              </Typography>
 
               <Grid container spacing={3}>
                 <Grid item xs={6}>
@@ -254,6 +217,7 @@ const AdminUpdateUI = ({
           </Accordion>
 
           <DialogActions>
+            <AdminXREFInfoToolbar section={section} handleFormat={handleFormat} />
             <ReviewAndSubmitPrevsAndKicks
               xref={xref}
               xrefSequence={xrefSequence}

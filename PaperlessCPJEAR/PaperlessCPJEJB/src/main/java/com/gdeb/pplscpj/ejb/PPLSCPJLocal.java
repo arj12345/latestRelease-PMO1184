@@ -59,7 +59,9 @@ public interface PPLSCPJLocal {
 	Response getOQEForFinalLayer(String xref, String sequence, String weldLayer);
 	
 	Response getSignaturesForRework(String xref, String sequence, String processType);
-	
+
+	Response getSignaturesForCutChit(String xref, String sequence, String processType);
+
 	Response getPreviousSequenceStatus(String xref, String sequence);
 	
 	Response adminUpdateRework(byte[] body);

@@ -19,7 +19,7 @@ const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToP
   }, []);
 
   const getSignatures = () => {
-    const url = `getSignatures/${xref}/${xrefSequence}`;
+    const url = `getSignaturesForCutChit/${xref}/${xrefSequence}/${processType}`;
     loadWebServiceCall(url);
   };
 

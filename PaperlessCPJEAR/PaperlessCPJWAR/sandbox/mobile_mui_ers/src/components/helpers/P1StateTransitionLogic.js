@@ -371,7 +371,7 @@ const isEbWeld = (infoCPJDetails) => {
 }
 
 
-export const determineRtViewerTransition = (cpjSignatures, userInfo, specialConditions, infoCPJDetails, warningMessages) => {
+export const determineRtViewerTransition = (cpjSignatures, userInfo, specialConditions, infoCPJDetails) => {
   let condition = "FINAL PT MT"
   
   // CONDITIONS FOR QAR transition
@@ -393,8 +393,6 @@ export const determineRtViewerTransition = (cpjSignatures, userInfo, specialCond
   if(gtaUsedOnAllSteps(cpjSignatures) && !heatTreatedOrCryogenicMat(cpjSignatures) && isEbWelder(userInfo) && isEbWeld(infoCPJDetails) && !specialConditions.opto()){
     condition = "RECORDS REVIEW"
   }
-
-  warningMessages&&warningMessages.current.push(`Next Condition Transition: ${condition}`)
 
   return condition
 }
@@ -527,7 +525,7 @@ export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processTyp
   }
 
   if (lastPrev.routingTypeRaw === "RECORDS REVIEW" && processType === "P1") {
-    if (checkForRTPerformed(signatures)) {
+    if (checkForRTPerformed(allRecords)) {
       rtCondition = "RT_YES"
     }
     else {

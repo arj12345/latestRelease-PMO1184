@@ -3,7 +3,7 @@ import { makeStyles } from "@material-ui/core/styles";
 import MuiAlert from "@material-ui/lab/Alert";
 import React, { useState } from "react";
 import Check from "@material-ui/icons/Check";
-import { Typography } from "@material-ui/core";
+import { Grid, Typography } from "@material-ui/core";
 import Button from '@material-ui/core/Button';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
@@ -16,6 +16,8 @@ import { allCPJ, polyOrLead } from "../helpers/processTypeCheck"
 import Alert from '@material-ui/lab/Alert';
 import AlertTitle from '@material-ui/lab/AlertTitle';
 import { Divider } from "@material-ui/core/";
+import SpecialTransitionDetails from "../sign/specialConditions/SpecialTransitionDetails";
+import { XREFContext } from "../contextStore/xref-context";
 
 const showInfoMessages = (messages) => {
     const numberOfMessages = messages && messages.length
@@ -35,21 +37,20 @@ const showErrorMessages = (messages) => {
     return showMessages(messages, "error", alertTitle)
 }
 
-const showWarningMessages = (messages) => {
+const showWarningMessages = (messages, ctx) => {
 
     const numberOfMessages = messages && messages.length
     const alertTitle = `WARNINGS (${numberOfMessages})`
-    return showMessages(messages, "warning", alertTitle)
+    return showMessages(messages, "warning", alertTitle, ctx)
 }
 
-const showMessages = (messages, severityLevel, alertTitle) => {
+const showMessages = (messages, severityLevel, alertTitle, ctx) => {
     let formatedMessages = []
 
     formatedMessages.push(<Alert key={alertTitle} severity={severityLevel} style={{ paddingBottom: "0px", paddingTop: "0px" }}><AlertTitle style={{ paddingBottom: "0px", paddingTop: "0px" }}>{alertTitle}</AlertTitle></Alert>)
     // formatedMessages.push(<Divider />)
-
     messages && messages.map(mess => {
-        formatedMessages.push(<Alert  key={mess} severity={severityLevel} style={{ paddingBottom: "0px", paddingTop: "0px" }}>{mess}</Alert>)
+        formatedMessages.push(<Alert key={mess} severity={severityLevel} style={{ paddingBottom: "0px", paddingTop: "0px" }}  action={<SpecialTransitionDetails message={mess} severityLevel={severityLevel} ctx={ctx}/>}>{mess}</Alert>);
     })
 
     return formatedMessages
@@ -67,12 +68,11 @@ function formatMessages(messages) {
     )
 }
 
-const showWarningsAndErrors = (errorMessages, warningMessages) => {
-
+const showWarningsAndErrors = (errorMessages, warningMessages, ctx) => {
     return (
         <>
             {showErrorMessages(errorMessages)}
-            {showWarningMessages(warningMessages)}
+            {showWarningMessages(warningMessages, ctx)}
         </>
     )
 }
@@ -89,6 +89,8 @@ function removeMessages(warningMessages, errorMessages) {
 
 
 export default function WarningOverride({ errorMessages, warningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint, setDisableButton, processType, setOpenConfirmSign }) {
+
+    const ctx = React.useContext(XREFContext);
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign
@@ -163,7 +165,7 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
                 {/* <DialogTitle id="alert-dialog-title">Validation Checks</DialogTitle> */}
                 <DialogContent>
                     <DialogContentText component={'span'} id="alert-dialog-description">
-                        {showWarningsAndErrors(errorMessages.current, warningMessages.current)}
+                        {showWarningsAndErrors(errorMessages.current, warningMessages.current, ctx)}
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>

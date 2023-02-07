@@ -24,6 +24,29 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
+//Note that special conditions other than "NONE" could also be calculated in SignaturesContent area specific to CPJ rules, e.g. P1 vs P2
+const getSpecialConditions = (condition, signatureType, processType, routingType, cpjSignatures, leadTrade, warningMessages) => {
+
+  let sCondition = condition;
+
+  //CGOLDM-2003  If leadTrade 904 for certain scenario we auto transition and open up Buddy Check Routing. 
+  sCondition = checkForBuddyCheckTransition(processType, routingType, condition, leadTrade)
+
+  if (routingType === "RECORDS REVIEW" && processType === "P1" && signatureType === "SAT") {  //These conditions do not exist in state trans for Partials or Kicks
+    if (checkForRTPerformed(cpjSignatures)) {
+      sCondition = "RT_YES"
+    }
+    else {
+      sCondition = "RT_NO"
+    }
+  }
+
+  if (sCondition !== "NONE") {
+    warningMessages.current.push(`Next Condition Transition: ${sCondition}`)
+  }
+  return sCondition;
+};
+
 const getSignAction = signatureType => {
   // "Sign", "Partial", "Kick"
 
@@ -546,7 +569,7 @@ export default class SignCPJJoint {
     this.action = getSignAction(signatureType);
     this.routingType = routingType;
     this.processType = processType;
-    this.condition = condition;
+    this.condition = getSpecialConditions(condition, signatureType, processType, routingType, cpjSignatures, leadTrade, warningMessages);
     this.hull = hull;
     this.jointNumber = jointNumber;
     this.drawingRev = drawingRev ? drawingRev.trim() : "";
@@ -590,18 +613,6 @@ export default class SignCPJJoint {
 
   executeSign() {
     
-    if(this.routingType === "RECORDS REVIEW" && this.processType === "P1" && this.action === "S"){  //These conditions do not exist in state trans for Partials or Kicks
-      if(checkForRTPerformed(this.cpjSignatures)){
-        this.condition = "RT_YES"
-      }
-      else{
-        this.condition = "RT_NO"
-      }
-    }
-
-    //CGOLDM-2003  If leadTrade 904 for certain scenario we auto transition and open up Buddy Check Routing. 
-    this.condition = checkForBuddyCheckTransition(this.processType, this.routingType, this.condition, this.leadTrade)
-
     //if tech sheet required
     let techSheetValue = undefined
     let techSheetRevValue = undefined

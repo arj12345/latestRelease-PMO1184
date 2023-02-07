@@ -47,7 +47,7 @@ export const checkForRTPerformed = (signatures) =>{
   let i
   for(i of signatures){
     // if there is a good (not kicked) Sign or Prev for RTVIEWER, then we know RT has been performed
-    if(i.signature.routingType === "RT VIEWER" && (i.signature.signType === "S" || i.signature.signType === "P") && i.signature.kicked === null){
+    if(i.signature.routingType === "RT VIEWER" && (i.signature.signType === "S" || i.signature.signType === "P") && (i.signature.kicked === null || !i.signature.kicked )){
       rtFound = true
     }
   }

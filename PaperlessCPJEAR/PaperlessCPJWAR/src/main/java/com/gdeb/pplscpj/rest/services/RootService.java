@@ -46,6 +46,7 @@ public class RootService {
     public static final String EXECUTE_CUTCHIT = "/cutChit";
     public static final String GET_OQE_FOR_FINAL_LAYER = "/getOQEForFinalLayer/{xref}/{sequence}/{weldLayer}";
     public static final String GET_SIGNATURES_FOR_REWORK = "/getSignaturesForRework/{xref}/{sequence}/{processType}";
+    public static final String GET_SIGNATURES_FOR_CUTCHIT = "/getSignaturesForCutChit/{xref}/{sequence}/{processType}";
     public static final String GET_PREVIOUS_SEQUENCE_STATUS = "/getPreviousSeqStatus/{xref}/{sequence}";
     public static final String ADMIN_UPDATE_REWORK = "/adminUpdateRework";
     public static final String GET_KAFKA_CODE_FOR_EVENT = "/getKafkaCodeForEvent";
@@ -301,7 +302,14 @@ public class RootService {
 	public Response getSignaturesForRework(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
 		return resource.getSignaturesForRework(xref, sequence, processType);
 	}
-	
+
+	@GET
+	@Path(GET_SIGNATURES_FOR_CUTCHIT)
+	@Produces("application/json")
+	public Response getSignaturesForCutChit(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
+		return resource.getSignaturesForCutChit(xref, sequence, processType);
+	}
+
 	@GET
 	@Path(GET_STOP_LIGHT_STATUS)
 	@Produces("application/json")

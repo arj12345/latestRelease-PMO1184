@@ -497,7 +497,7 @@ const oneSignatureRecord = (record, processType) => {
 
 export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processType, xrefSequence, prevRecords, setLastPrevRouting, bayDesignReqs, userInfo, info, specialConditions, stopLightStatus, leadTrade, jointType) => {
   const allRecords = []
-  let rtCondition
+  let specialCondition
   let lastPrev
 
   if (adminAction === "REWORK") {
@@ -526,19 +526,19 @@ export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processTyp
 
   if (lastPrev.routingTypeRaw === "RECORDS REVIEW" && processType === "P1") {
     if (checkForRTPerformed(allRecords)) {
-      rtCondition = "RT_YES"
+      specialCondition = "RT_YES"
     }
     else {
-      rtCondition = "RT_NO"
+      specialCondition = "RT_NO"
     }
   }
   else if (lastPrev.routingTypeRaw === "RT VIEWER" && processType === "P1") {
-    rtCondition = determineRtViewerTransition(allRecords, userInfo, specialConditions, info)
+    specialCondition = determineRtViewerTransition(allRecords, userInfo, specialConditions, info)
   }
   else if (lastPrev.routingTypeRaw === "RT KICK CORRECTED" && processType === "P1") {
 
     const oqes = lastPrev.oqesCollection;
-    rtCondition = determineRtKickCorrectedTransition(allSeqSignatures, oqes)
+    specialCondition = determineRtKickCorrectedTransition(allSeqSignatures, oqes)
   }
   else if (lastPrev.routingTypeRaw === "FINAL LAYER VT" && processType === "P1") {
 
@@ -546,7 +546,7 @@ export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processTyp
 
     // export const determineFinalVTTransition = (cpjSignatures, allSeqSignatures, specialConditions, setTransitionForFinalLayerVT, setDisablePtCondition, setDisableRtRepairCondition, parentOQEsValues, xrefSequence, oqes) => {
 
-    rtCondition = determineFinalVTTransitionAURandCC(allRecords, allSeqSignatures, specialConditions, xrefSequence, oqes)
+    specialCondition = determineFinalVTTransitionAURandCC(allRecords, allSeqSignatures, specialConditions, xrefSequence, oqes)
   }
 
   const payload = {
@@ -556,7 +556,7 @@ export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processTyp
     action: adminAction, //"CUT_CHIT" or REWORK
     leadTrade: leadTrade,
     jointType: jointType,
-    rtCondition: rtCondition
+    specialCondition: specialCondition
   }
 
   return axios.post(`${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`, payload, CREDS_LOCAL)

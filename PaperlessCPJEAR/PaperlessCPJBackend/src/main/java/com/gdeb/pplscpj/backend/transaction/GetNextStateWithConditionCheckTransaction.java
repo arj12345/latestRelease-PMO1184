@@ -56,7 +56,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		String action = json.getAction();
 		String jointType = json.getJointType();
 		String leadTrade = json.getLeadTrade();
-		String rtCondition = json.getRtCondition();
+		String specialCondition = json.getSpecialCondition();
 		
 		SignatureWithOqesFillersAndProcessTypeJson lastPrev = getLastPrevFromSortedList(signatures);
 		
@@ -89,8 +89,8 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			LeadType lead = new LeadType(em, signatures, signature, oqes, exclusionInspection, action);
 			condition = lead.getSpecialConditon();
 		}
-		else if(processType.equals("P1") && rtCondition != null) {
-			condition = rtCondition;
+		else if(processType.equals("P1") && specialCondition != null) {
+			condition = specialCondition;
 		}
 		else {
 		    condition = checkForConditions(signature, oqes, stopLightStatus, jointType, leadTrade, processType, routingType);

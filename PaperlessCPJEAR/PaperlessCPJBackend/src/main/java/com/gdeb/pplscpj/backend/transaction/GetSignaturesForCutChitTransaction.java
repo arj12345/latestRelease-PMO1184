@@ -32,7 +32,6 @@ public class GetSignaturesForCutChitTransaction extends Transaction {
     @Override
     public void execute() {
         Integer xrefSeqInt = Integer.parseInt(xrefSeq);
-        System.out.println("GETtting Cut Chit Signatures for Prev'ing!");
 
         if (xrefSeq != null) {
             List<SignatureWithOqesAndFillersJson> signsWithOQEsFillersList = Lists.newArrayList();

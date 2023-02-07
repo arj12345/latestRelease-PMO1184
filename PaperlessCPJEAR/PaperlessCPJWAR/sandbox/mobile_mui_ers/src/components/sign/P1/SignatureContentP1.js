@@ -1719,9 +1719,6 @@ export default function SignatureContentP1({
       oqesRequiringComment,
       setOqesRequiringComment
     );
-
-
-
     setJoint(joint);
 
     // weld process checks here, put them at the top + seperate because I did not want to break any other existing checks
@@ -2778,7 +2775,7 @@ export default function SignatureContentP1({
       oqesRequiringComment,
       setOqesRequiringComment
     );
-
+    setJoint(joint);
 
     joint.executeSign();
   };

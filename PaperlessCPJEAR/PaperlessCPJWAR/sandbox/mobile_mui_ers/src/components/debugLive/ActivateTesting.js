@@ -279,6 +279,23 @@ const ActivateTesting = () => {
       });
   };
 
+  
+
+  const testTemperatureService = () => {
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/temperatures/ND0A01/0";
+
+    return axios
+      .get(url, CREDS_ERS)
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
   const bodyPayloadKafka = {
     action: "FIT",
     signType: "S",
@@ -655,6 +672,10 @@ const ActivateTesting = () => {
                 <CustomButtonDebugLive
                   text="Critical Data Change Partial"
                   onClick={() => testCriticalDataChangeService()}
+                />
+                <CustomButtonDebugLive
+                  text="DXC Temperature Service"
+                  onClick={() => testTemperatureService()}
                 />
                 <Grid item xs={2}>
 

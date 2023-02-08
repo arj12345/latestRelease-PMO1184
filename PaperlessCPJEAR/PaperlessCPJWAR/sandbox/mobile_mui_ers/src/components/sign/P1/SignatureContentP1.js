@@ -76,6 +76,8 @@ import { determineFinalVTTransition, determineRtViewerTransition, determineRtKic
 import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType, getPrefillOQEValue, getRTViewerStationName} from "./CollectionsContent";
 import { validateFinalDisposition } from "./validation/RTStationChecks";
 import { validateRTDegrees } from "./validation/RTDegreesCheck";
+import { validatePreHeatAndInterpassTemps } from './validation/PreHeatTemperatureCheck';
+import validateNumber from '../polySignValidations/ValidateNumber';
 
 const theme = createTheme({});
 theme.overrides = {
@@ -260,6 +262,8 @@ export default function SignatureContentP1({
     //  CGOLDM-1872  - added to support keeping track of user oqe events on collection items.  e.g VIS_UNBD_1 vs VIS_UNBD_2.  Since the oqe ids in the tables are not generic (VIS_UNBD) we need 
   //  to keep track of what parent collection record was last changed in order to update the correct child collection records.  
   const lastEventTriggered = React.useRef({ "collectionCount": null, "eventObject": null });
+
+  const hiddenOQEIndex = React.useRef(100);
 
   //AUE
   const getAllPendingPrevs = () => {
@@ -1197,6 +1201,7 @@ export default function SignatureContentP1({
   const checkForRegularSignErrors = (oqeCollections) =>{
     validateRTDegrees(infoCPJDetails, signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
     validateFinalDisposition(signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
+    validatePreHeatAndInterpassTemps(currentRouting, oqeCollections, infoCPJDetails, warningMessages)
   }
 
   const executeRegularSign = () => {
@@ -1285,6 +1290,19 @@ export default function SignatureContentP1({
 
         value ? value : (value = " "); //Value cannot be null when inserted into the table.
         console.log(`Signing ${name}=${value}`);
+
+        if (oqe.displayType === "NUMBER") {
+          if (value === undefined || value === null || value.trim() === "") {
+            if (oqe.oqeRequired === "Y") {
+              //Note that this function can possibly create some hidden OQEs as well as validating.
+              validateNumber(xref, xrefSequence, currentRouting, name, value, oqe.displayType2, oqe.additionalRequirements, errorMessages, oqeCollections, hiddenOQEIndex)
+            }
+          }
+          else {
+            //Note that this function can possibly create some hidden OQEs as well as validating.
+            validateNumber(xref, xrefSequence, currentRouting, name, value, oqe.displayType2, oqe.additionalRequirements, errorMessages, oqeCollections, hiddenOQEIndex)
+          }
+        }
 
         // BY DEFAULT THE FILLERS COLLECTION IS OF SIZE 1 WITH ALL BLANK VALUES, IF THE USER DOES NOT INPUT ANYTHING, WE DO NOT WANT TO PUT NULLS INTO THE DATABASE
         if (

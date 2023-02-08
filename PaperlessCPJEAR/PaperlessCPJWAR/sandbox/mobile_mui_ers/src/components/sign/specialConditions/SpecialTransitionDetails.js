@@ -1,17 +1,15 @@
-import { CircularProgress, Typography } from "@material-ui/core/";
+import { Typography } from "@material-ui/core/";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import Grid from "@material-ui/core/Grid";
+import IconButton from "@material-ui/core/IconButton";
 import Paper from "@material-ui/core/Paper";
 import { makeStyles } from "@material-ui/core/styles";
 import Close from "@material-ui/icons/Close";
-import InfoIcon from "@material-ui/icons/Info";
-import RoutingsOQERow from "../../routings/RoutingsOQERow";
-import IconButton from "@material-ui/core/IconButton";
+import HelpOutlineIcon from '@material-ui/icons/HelpOutline';
 import React from "react";
-import { P1_FINAL_LAYER_VT, P1_RT_VIEWER, P1_RT_KICK_CORRECTED, P1_RECORDS_REVIEW } from "../../../Constants";
+import { P1_FINAL_LAYER_VT, P1_RECORDS_REVIEW, P1_RT_KICK_CORRECTED, P1_RT_VIEWER } from "../../../Constants";
+import P1FinalLayerVT from "/src/images/P1FinalLayerVT.png";
+import P1RTViewer from "/src/images/P1RTViewer.png";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -69,6 +67,28 @@ const SpecialTransitionDetails = ({
     </>
   }
 
+  const P1FinalLayerVTFlowChartImage = () => {
+    return (
+      <img
+        src={P1FinalLayerVT}
+        width="125%"
+        height="150%"
+      //  style={{ marginLeft: "2.5%", width: "150px", height: "5.5rem" }}
+      />
+    )
+  }
+
+  const P1RTViewerFlowChartImage = () => {
+    return (
+      <img
+        src={P1RTViewer}
+        width="125%"
+        height="150%"
+      //  style={{ marginLeft: "2.5%", width: "150px", height: "5.5rem" }}
+      />
+    )
+  }
+
   const showRules = () => {
 
     let routingRules = [];
@@ -88,6 +108,7 @@ const SpecialTransitionDetails = ({
         <Typography variant="h6">
           A Standard Kick will transition to FVT KICK CORRECTED.
     </Typography>,
+        P1FinalLayerVTFlowChartImage()
       )
     }
     else if (routing === P1_RT_VIEWER) {
@@ -123,6 +144,8 @@ const SpecialTransitionDetails = ({
         <Typography variant="body1">
           RT SHOOTER = Shot quality not SAT.
       </Typography>,
+        P1RTViewerFlowChartImage()
+
       )
     }
     else if (routing === P1_RT_KICK_CORRECTED) {
@@ -179,11 +202,12 @@ const SpecialTransitionDetails = ({
   return (
     <>
       <IconButton component="span" onClick={handleClickOpen}>
-        <InfoIcon style={{ color: "#2d3436" /*City Lights*/ }} />
+        <HelpOutlineIcon />
       </IconButton>
 
       <Dialog
         maxWidth="xl"
+        fullWidth={true}
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"

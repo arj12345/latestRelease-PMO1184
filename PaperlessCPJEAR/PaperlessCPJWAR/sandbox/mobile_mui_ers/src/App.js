@@ -39,6 +39,7 @@ import { JFP1, JFP2,COMPLM } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
 import { specialConditions } from "./components/helpers/specialStates";
 import AssignmentsServices from "./components/services/dxc/AssignmentsServices";
+import InformationServices from "./components/services/dxc/InformationServices";
 
 //For Testing progress indicator delay
 // const Home = React.lazy(
@@ -592,25 +593,25 @@ class App extends React.Component {
     this.setState({ ebGatherAllData: null });
   };
 
-  getXREFInformation(xref) {
-    this.clearState();
+  // getXREFInformation(xref) {
+  //   this.clearState();
 
-    const url = EBDT_BASE + "/rest/ersso/" + xref;
+  //   const url = EBDT_BASE + "/rest/ersso/" + xref;
 
-    axios
-      .get(url, CREDS_ERS)
-      .then(response => {
-        this.setXREFData(response.data);
-        this.setState({ responseCode: response.status });
-        this.setState({ errorOnXREFSearch: false });
-        this.setState({ xrefLoading: false });
-      })
-      .catch(error => {
-        this.setState({ responseCode: error });
-        this.setState({ errorOnXREFSearch: true });
-        this.setState({ xrefLoading: false });
-      });
-  }
+  //   axios
+  //     .get(url, CREDS_ERS)
+  //     .then(response => {
+  //       this.setXREFData(response.data);
+  //       this.setState({ responseCode: response.status });
+  //       this.setState({ errorOnXREFSearch: false });
+  //       this.setState({ xrefLoading: false });
+  //     })
+  //     .catch(error => {
+  //       this.setState({ responseCode: error });
+  //       this.setState({ errorOnXREFSearch: true });
+  //       this.setState({ xrefLoading: false });
+  //     });
+  // }
 
   getXREFExtraDetails(xref) {
 
@@ -722,14 +723,27 @@ class App extends React.Component {
   }
 
   handleSubmit(xref) {
+    this.clearState()
+    const xrefDXCService = new InformationServices(xref);
 
-    this.getCPJSequences(xref);
+    xrefDXCService.getAll().then((response) => {
+      this.setXREFData(response.data);
+      this.setState({ responseCode: response.status });
+      this.setState({ errorOnXREFSearch: false });
+      this.setState({ xrefLoading: false });
 
-    this.getXREFInformation(xref);
+      //Once we have xref data from main DXC service then proceed to other service calls.
+      // this.getXREFInformation(xref);
+      this.getCPJSequences(xref);
 
-    this.getXREFExtraDetails(xref);
+      this.getXREFExtraDetails(xref);
 
-    //this.fetchMyInfoOQE(xref);
+    }).catch(error => {
+      this.setState({ responseCode: error });
+      this.setState({ errorOnXREFSearch: true });
+      this.setState({ xrefLoading: false });
+      console.error(error)
+    })
   }
 
   render() {

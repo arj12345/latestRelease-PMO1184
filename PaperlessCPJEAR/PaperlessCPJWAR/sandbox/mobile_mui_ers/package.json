@@ -6,7 +6,10 @@
   "scripts": {
     "start": "webpack-dev-server --config ./webpack.config.js --mode development --host localhost",
     "dist": "webpack --mode production",
-    "test": "jest --detectOpenHandles"
+    "test": "jest --detectOpenHandles",
+    "cleanDist": "rm ./dist/*.js && rm ./dist/*.html && rm ../../src/main/webapp/*.js && rm ../../src/main/webapp/*.html",
+    "copyToWar": "cp ./dist/* ../../src/main/webapp/",
+    "distNew" : "rm ./dist/*.js && rm ./dist/*.html && rm ../../src/main/webapp/*.js && rm ../../src/main/webapp/*.html && webpack --mode production && cp ./dist/* ../../src/main/webapp/"
   },
   "author": "nla",
   "license": "UNLICENSED",

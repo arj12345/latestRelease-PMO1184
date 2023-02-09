@@ -14,7 +14,7 @@ export const validatePreHeatAndInterpassTemps = (currentRouting, oqes, info, war
             thickness2 = 0
         }
 
-        if(techSheet){
+        if(techSheet && techSheet.value.trim()){
             //web service call on tech sheet and thick2
             temperatureWebService(techSheet, thickness2, oqes, warningMessages)
         }

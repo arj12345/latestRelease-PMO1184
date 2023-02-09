@@ -321,7 +321,7 @@ export default function SignatureContentCPJ({
 
   React.useEffect(() => {
     //CGOLDM-2063 - Moved to here and has to be called here vs in execute Kick Sign function in order to check on each time the user makes a kick reason selection.  Or changes their minds.
-    checkForKickReasonOther && checkKickReason(checkForKickReasonOther, currentRouting)
+    checkForKickReasonOther && checkKickReason(checkForKickReasonOther, currentRouting, signatureType)
   }, [checkForKickReasonOther]); //Only rerun check if Kick Reason changes
 
   const getRequiredOQEs = () => {

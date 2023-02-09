@@ -24,9 +24,9 @@ export const emptyCommentOnOtherKickReason = (comment) => {
 //Check for special kick reason selections.
 // 1.  On ROOT NDT check if user selected reasons 20 or 21 and notify message that special routing to WELD ROOT will happen.
 //Originally used to Check on any kick reasons other (06)  and the kick reason other comments field was blank
-export const checkKickReason = (selectedKickReason, currentRouting) => {
-  if (selectedKickReason) {
-
+export const checkKickReason = (selectedKickReason, currentRouting, signatureType) => {
+  if (selectedKickReason && signatureType==="Kick") {
+    
     const kickJSON = JSON.parse(selectedKickReason)
     const kickReason = kickJSON.reason;
     const kickOQE = kickJSON.oqe;

@@ -277,11 +277,6 @@ export default function SignatureContentPolyLead({
     }
   }, [parentOQEsValues]);
 
-  React.useEffect(() => {
-    //CGOLDM-2063 - Moved to here and has to be called here vs in execute Kick Sign function in order to check on each time the user makes a kick reason selection.  Or changes their minds.
-    checkForKickReasonOther && checkKickReason(checkForKickReasonOther, currentRouting)
-  }, [checkForKickReasonOther]); //Only rerun check if Kick Reason changes
-
   const determineOqesToHideFromDesignData = () => {
     const exclusionValue = bayDesignReqs.leadInstallReq.exclusionInspPanelSide
     console.log("Exclusion VALUE is: " + exclusionValue)

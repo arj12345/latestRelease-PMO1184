@@ -829,11 +829,11 @@ export default function SignatureContentP1({
         return isRightRouting && isRightOQE && isConditionFulfilled;
       },
       () => {
-        return (currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "ACCESSIBLE_FOR_PT" && disablePtCondition)
+        return (currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "ACCESSIBLE_FOR_PT" && disablePtCondition)
       },
 
       () => {
-        return (currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "RT_REPAIR_20_MIN" && disableRtRepairCondition)
+        return (currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "RT_REPAIR_20_MIN" && disableRtRepairCondition)
       },
     ];
 

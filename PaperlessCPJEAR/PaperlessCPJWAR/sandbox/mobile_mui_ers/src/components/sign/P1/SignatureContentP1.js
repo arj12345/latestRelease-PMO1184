@@ -810,7 +810,7 @@ export default function SignatureContentP1({
         return disableBasedOnAdditionalReqs(
           oqeRecord, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues);
       },
-      
+
       //Check for corrective sign
       () => {
         return (correctiveSign && checkForCorrectiveSignAdditionalReqs(oqeRecord));
@@ -827,7 +827,14 @@ export default function SignatureContentP1({
         const isRightOQE = (oqeRecord.oqe === P1_IS_CONSUMABLE_INSERT_COMPATIBLE);
         const isConditionFulfilled = !isJointButtWeld;
         return isRightRouting && isRightOQE && isConditionFulfilled;
-      }
+      },
+      () => {
+        return (currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "ACCESSIBLE_FOR_PT" && disablePtCondition)
+      },
+
+      () => {
+        return (currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "RT_REPAIR_20_MIN" && disableRtRepairCondition)
+      },
     ];
 
     // specialConditions.currentStates()  //TODO: CGOLDM-2103 Debug Check on Special Conditions for P1
@@ -858,23 +865,7 @@ export default function SignatureContentP1({
 
     let displayOQE = null;
 
-    let disableComponent
-
-    if(currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "ACCESSIBLE_FOR_PT"){
-      disableComponent = disablePtCondition
-    }
-    else if(currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "RT_REPAIR_20_MIN"){
-      if(disableRtRepairCondition === true){ // if we are disabling it because of the previous checks, then use that value
-        disableComponent = disableRtRepairCondition
-      }
-      else{ // if the previous checks say it should be enabled, we then want it to go through the regular addt requirements checks
-        // to see if ACCESSIBLE_FOR_PT is set to "YES", because in that case, this oqe will get disabled and set back to default value
-        disableComponent = isOQEDisabled(disableOQEChecks);
-      }
-    }
-    else{
-      disableComponent = isOQEDisabled(disableOQEChecks);
-    }
+    const disableComponent = isOQEDisabled(disableOQEChecks);
 
     let oqeRequiredString = disableComponent ? false : oqeRecord.oqeRequired;
     let oqeRequiredBool = (oqeRequiredString === "Y");

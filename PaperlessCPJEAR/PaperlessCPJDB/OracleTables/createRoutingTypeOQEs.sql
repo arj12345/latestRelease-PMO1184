@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Tuesday-January-24-2023   
+--  File created - Tuesday-February-14-2023   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table ROUTING_TYPE_OQES
@@ -1281,24 +1281,18 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',4,'HEAT_TREATED','Y','Heat Treated/Stress relieved?','N',null,'Heat Treated/Stress relieved?','BOOLEAN',null,'NONE',null,null);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',5,'CRYOGENIC_MATERIAL','Y','Cryogenic Material?','N',null,'Cryogenic Material?','BOOLEAN',null,'NONE',null,null);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',6,'ACCESSIBLE_FOR_PT','N','Is this accessible for PT?','N','{
-
+  "disableForCorrective": true,
   "attributeGroups": [
-
     {
-
       "values": ["NO"],
-
       "action": "ENABLE",
-
       "childOQES": ["RT_REPAIR_20_MIN"]
-
     }
-
   ]
 ,
   "defaultValue": "NO"
-
-}','Is this accessible for PT?','BOOLEAN',null,'NONE',null,null);
+}
+','Is this accessible for PT?','BOOLEAN',null,'NONE',null,null);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',7,'RT_REPAIR_20_MIN','N','Is this an RT repair < 3/16” excavation depth, or 20% Min Allowable Thickness?','N','{
 
   "parentOQE": "ACCESSIBLE_FOR_PT"
@@ -1786,6 +1780,32 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','RT KICK CORRECTED',101,'KICKREASON1','Y','Kick Reason One','N',null,'Kick Reason 1','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 34 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','RT KICK CORRECTED',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 34 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','RT KICK CORRECTED',103,'KICKREASON3','N','Kick Reason Three','N',null,'Kick Reason 3','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 34 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,105);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','PT MT KICK CORRECTED',1,'WELDING_REQUIRED','Y','Welding Required Question','N','{
+
+ "attributeGroups": [
+
+    {
+      "values": ["YES"],
+      "action": "ENABLE",
+      "childOQES": ["DEPTH_OF_EXCAVATION"]
+    }
+  ]
+,
+  "defaultValue": "NO"
+
+}','Is more welding required?','BOOLEAN','{
+ "attributeGroups": [
+    {
+      "values": ["YES"],
+      "action": "ENABLE",
+      "childOQES": ["5XVT_EXCAVATION"]
+    }
+  ]
+}','WELDING_REQUIRED',null,5);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','PT MT KICK CORRECTED',8,'DEPTH_OF_EXCAVATION','N','Depth of Excavation ','N','{
+  "parentOQE": "WELDING_REQUIRED",
+  "defaultValue": ""
+}','Depth of Excavation ','TEXTFIELD',null,'NONE',null,75);
 --------------------------------------------------------
 --  DDL for Index ROUTING_TYPE_OQES_PK
 --------------------------------------------------------
@@ -1799,13 +1819,13 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 --  Constraints for Table ROUTING_TYPE_OQES
 --------------------------------------------------------
 
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_ORDER" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("ROUTING_TYPE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_VALIDATION_REQUIRED" NOT NULL ENABLE);
   ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" ADD CONSTRAINT "ROUTING_TYPE_OQES_PK" PRIMARY KEY ("ROUTING_TYPE", "PROCESS_TYPE", "OQE")
   USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM"  ENABLE;
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_VALIDATION_REQUIRED" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("ROUTING_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_ORDER" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE" NOT NULL ENABLE);

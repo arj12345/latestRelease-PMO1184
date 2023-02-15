@@ -77,6 +77,7 @@ import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getColle
 import { validateFinalDisposition } from "./validation/RTStationChecks";
 import { validateRTDegrees } from "./validation/RTDegreesCheck";
 import { validatePreHeatAndInterpassTemps } from './validation/PreHeatTemperatureCheck';
+import { validateExcavationDepth } from './validation/RTExcavationDepthCheck';
 import validateNumber from '../polySignValidations/ValidateNumber';
 
 const theme = createTheme({});
@@ -1192,6 +1193,7 @@ export default function SignatureContentP1({
     validateRTDegrees(infoCPJDetails, signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
     validateFinalDisposition(signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
     validatePreHeatAndInterpassTemps(currentRouting, oqeCollections, infoCPJDetails, warningMessages)
+    validateExcavationDepth(specialConditions, signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
   }
 
   const executeRegularSign = () => {

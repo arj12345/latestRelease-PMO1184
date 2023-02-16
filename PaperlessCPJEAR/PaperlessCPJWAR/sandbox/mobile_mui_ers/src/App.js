@@ -35,22 +35,11 @@ import injectSheet from "react-jss";
 import notify, { ERROR } from "./components/alerts/notifier";
 import getProcessType from "./components/helpers/CheckForJointType"
 import { paperlessProcessType, poly, allLEADTypes } from "./components/helpers/processTypeCheck"
-import { JFP1, JFP2,COMPLM } from "./Constants";
+import { JFP1, JFP2, COMPLM } from "./Constants";
 import { initializeCPJPropertiesFile } from "./components/helpers/cpjServices";
 import { specialConditions } from "./components/helpers/specialStates";
 import AssignmentsServices from "./components/services/dxc/AssignmentsServices";
 import InformationServices from "./components/services/dxc/InformationServices";
-
-//For Testing progress indicator delay
-// const Home = React.lazy(
-//   () =>
-//     new Promise((resolve, reject) =>
-//       setTimeout(() => resolve(import("./pages/Home")), 2000)
-//     )
-// );
-
-// const Home = lazy(() => import("./pages/Home"));
-// const Dashboard = lazy(() => import("./pages/Dashboard"));
 
 const styles = {
   "@global": {
@@ -70,7 +59,7 @@ class App extends React.Component {
       firstName: null,
       lastName: null,
       jobTitle: null,
-      
+
       xref: null,
       sequence: null,
       hull: null,
@@ -78,7 +67,7 @@ class App extends React.Component {
       rev: null,
       jointNum: null,
       nextJob: null,
-      
+
       Info: null,
       extraDetails: null,
       routings: null,
@@ -88,9 +77,9 @@ class App extends React.Component {
       oqeData: null,
       dxcNextJob: null,
       dxcCPJStatus: null,
-      
+
       userInfo: null,
-      
+
       xrefLoading: false,
       oqeLoading: false,
       pplsLoading: false,
@@ -110,8 +99,8 @@ class App extends React.Component {
       overrides: [],
 
       isJointButtWeld: false, // Check response data for "WB" joint.  Right now we only have Joint Design = "PN-1A" and "PN-1B"
-      overallCPJSequenceData: null,
-      cpjSequences: null,
+      // overallCPJSequenceData: null,
+      // cpjSequences: null,
       //DXC Services
       workActivityQuals: null,
 
@@ -155,7 +144,7 @@ class App extends React.Component {
         const currentSequenceSigs = res.filter(s => (s.signature.xrefSeq === this.state.sequence))
 
         this.setState({ cpjSignatures: currentSequenceSigs });
-        this.setState({ allSeqSignatures: res})
+        this.setState({ allSeqSignatures: res })
       })
       .catch(function (error) {
         console.error(error);
@@ -205,28 +194,41 @@ class App extends React.Component {
       });
   };
 
-  createCPJSequenceArray = (data) => {
+  // createCPJSequenceArray = (data) => {
+  //   const sequences = []
+  //   for (let i = 0; i < data.length; i++) {
+  //     sequences.push(data[i].xrefSeq)
+  //   }
+  //   this.setState({ cpjSequences: sequences })
+  // }
+
+  // getCPJSequences = (xref) => {
+  //   const wsURL = MOBILE_ERS_BASE + "/getOverallSeqData/" + xref.toUpperCase();
+
+  //   axios
+  //     .get(wsURL, CREDS_LOCAL)
+  //     .then(response => {
+  //       this.setState({ overallCPJSequenceData: response.data.data })
+  //       this.createCPJSequenceArray(response.data.data)
+  //       response.data && console.table(response.data.data)
+  //     })
+  //     .catch(function (error) {
+  //       // notify(error.toString(), ERROR);
+  //       console.error(error);
+  //     });
+  // }
+
+  //2/16/23 Replaces getCPJSequences and createCPJSequenceArray functions and need for cpjSequences and overallCPJSequenceData states
+  async getOverallSeqTableSequences(jsonXREF) {
     const sequences = []
-    for (let i = 0; i < data.length; i++) {
-      sequences.push(data[i].xrefSeq)
-    }
-    this.setState({ cpjSequences: sequences })
-  }
-
-  getCPJSequences = (xref) => {
-    const wsURL = MOBILE_ERS_BASE + "/getOverallSeqData/" + xref.toUpperCase();
-
-    axios
-      .get(wsURL, CREDS_LOCAL)
-      .then(response => {
-        this.setState({ overallCPJSequenceData: response.data.data })
-        this.createCPJSequenceArray(response.data.data)
-        response.data&&console.table(response.data.data)
+    await axios.get(`${MOBILE_ERS_BASE}/getOverallSeqData/${jsonXREF && jsonXREF.toUpperCase()}`, CREDS_LOCAL).then(res => {
+      const overallSeqDataRecords = res.data.data;
+      overallSeqDataRecords && overallSeqDataRecords.map(r => {
+        sequences.push(r.xrefSeq);
       })
-      .catch(function (error) {
-        // notify(error.toString(), ERROR);
-        console.error(error);
-      });
+    })
+
+    return await sequences;
   }
 
   getCPJSuperUser = (processType) => {
@@ -254,7 +256,7 @@ class App extends React.Component {
 
     assignmentsService.getDistinctHeatNumbers().then((response) => {
 
-      response && this.setState({heatNumbers : response});
+      response && this.setState({ heatNumbers: response });
     }).catch(error => {
       console.error(error)
     })
@@ -273,7 +275,7 @@ class App extends React.Component {
     this.loadWebServiceCallLayer(url);
   };
 
-  updateOverrides = (updatedList) =>{
+  updateOverrides = (updatedList) => {
     this.setState({ overrides: updatedList })
   }
 
@@ -296,45 +298,45 @@ class App extends React.Component {
         });
   };
 
-  
+
   getAttachments = (xref, processType) => {
 
     const url = `${MOBILE_ERS_BASE}/getAttachments/${xref}/${processType}`
 
     axios
-        .get(url, CREDS_LOCAL)
-        .then(response => {
+      .get(url, CREDS_LOCAL)
+      .then(response => {
         //console.log(response.data.data[0])
         //console.log(response.data.data[0].attachment)
-        if(response.data.data){
-            this.setState({ attachments: response.data.data })
+        if (response.data.data) {
+          this.setState({ attachments: response.data.data })
         }
 
 
-        })
-        .catch(e => {
+      })
+      .catch(e => {
         console.log(e);
-        });
-    }
+      });
+  }
 
-  getRequiredValidations = (processType, routingType) =>{
+  getRequiredValidations = (processType, routingType) => {
     const url = `${MOBILE_ERS_BASE}/getRequiredValidations/${processType}/${routingType}`
 
     axios
-        .get(url, CREDS_LOCAL)
-        .then(response => {
-        if(response.data.data){
+      .get(url, CREDS_LOCAL)
+      .then(response => {
+        if (response.data.data) {
           console.log("REQUIRED VALIDATIONS TEST")
           console.log(response.data.data)
-            this.setState({ requiredValidations: response.data.data })
+          this.setState({ requiredValidations: response.data.data })
         }
 
-        })
-        .catch(e => {
+      })
+      .catch(e => {
         console.log(e);
-        });
-    }
-  
+      });
+  }
+
 
   loadWebServiceCall = webServiceURL => {
     this.setState({ pplsLoading: true });
@@ -413,7 +415,7 @@ class App extends React.Component {
       axios
         .get(userInformation, CREDS_ERS)
         .then(response => {
-          response.data&&console.table(response.data);
+          response.data && console.table(response.data);
           this.setState({ firstName: response.data.givenname });
           this.setState({ lastName: response.data.surname });
           this.setState({ jobTitle: response.data.title });
@@ -456,57 +458,62 @@ class App extends React.Component {
   };
 
   setCurrentCPJRouting = gatherAllDataResponse => {
-    const overallData = gatherAllDataResponse.overallData
-      ? gatherAllDataResponse.overallData
-      : null;
 
-    const overallDataFirstElement = overallData ? overallData[0] : null;
+    //In the case a Critical Data Change is done the overallData xref record could be behind Desktop.  Check on xref Sequence to determin if NOT ISSUED is needed.
+    const latestXREFSeq = this.state.sequence;
+    const xrefNextJob = this.state.nextJob;
 
-    let currentRouting = overallDataFirstElement
-      ? overallDataFirstElement.currentRouting
-      : INITIAL_CPJ_ROUTING;
+    const overallData = gatherAllDataResponse && gatherAllDataResponse.overallData;
+    const overallDataFirstElement = overallData && overallData.filter(r => (r.currentXrefSeq === latestXREFSeq))
 
-    const status = overallDataFirstElement
-      ? overallDataFirstElement.status
-      : "";
+    let currentRouting = overallDataFirstElement[0] ? overallDataFirstElement[0].currentRouting : INITIAL_CPJ_ROUTING
 
-    // if ((currentRouting === P2_FINAL_NDT || currentRouting === NQCE) && status === "S") { //11/4/22 changing this code to check on COMPLM so that it is generic for all routings
-    //   currentRouting = FINAL_CPJ_ROUTING;
-    // }
-    if (this.state.nextJob.startsWith(COMPLM)) {
+    if (xrefNextJob.startsWith(COMPLM)) {
       currentRouting = FINAL_CPJ_ROUTING
     }
-    // else if (currentRouting === P2_FINAL_NDT && status === "O") {
-    //   //If FINAL NDT for P2 joints then check on user's PQS work activity qualification using DXC service
-    //   this.getWorkActivityValidation();
-    // }
-    if (this.state.nextJob.startsWith(JFP2)) {
-      this.setState({ currentRouting: JFP2 });
+    else if (xrefNextJob.startsWith(JFP2)) {
+      currentRouting = JFP2
     }
-    else if (this.state.nextJob.startsWith(JFP1)) {
-      this.setState({ currentRouting: JFP1 });
+    else if (xrefNextJob.startsWith(JFP1)) {
+      currentRouting = JFP1
     }
-    else {
-      this.setState({ currentRouting: currentRouting });
-    }
+
+    this.setState({ currentRouting: currentRouting });
   };
 
-  filterComments = (jsonComments) => {
+  filterComments = (jsonComments, jsonXREF) => {
     const filteredComments = []
-    if (this.state.cpjSequences !== null) {
-      if (jsonComments !== null && jsonComments !== undefined) {
-        for (let i = 0; i < jsonComments.length; i++) {
-          const commentSequence = jsonComments[i].sequence
-          if (!this.state.cpjSequences.includes(commentSequence)) {
-            filteredComments.push(jsonComments[i])
+
+    this.getOverallSeqTableSequences(jsonXREF).then(allXREFMobileSeqs => {
+      if (allXREFMobileSeqs) {
+        if (jsonComments !== null && jsonComments !== undefined) {
+          for (let i = 0; i < jsonComments.length; i++) {
+            const commentSequence = jsonComments[i].sequence
+            if (!allXREFMobileSeqs.includes(commentSequence)) {
+              filteredComments.push(jsonComments[i])
+            }
           }
         }
       }
+      this.setState({ comments: filteredComments })
     }
-    this.setState({ comments: filteredComments })
+    )
   }
 
+  hsubmitCleanup = () => {
 
+    this.state.sequence && (this.state.processType !== POLY) ? this.setState({ bayDesignReqs: [] }) : null;
+    // this.setState({ pplsLoading: false })
+    this.setState({ xrefLoading: false });
+  }
+
+  setExtraInfoData = json => {
+    (json.jointType === BUTT_WELD) && this.setState({ isJointButtWeld: true })
+    this.setState({ extraDetails: json })
+    this.setState({ dxcNextJob: json.nextJob })
+    this.setState({ dxcCPJStatus: json.cpjStatus })
+    this.setState({ specialConditions: specialConditions(json) })
+  }
 
   setXREFData = json => {
     this.setState({ xref: json.xref });
@@ -533,7 +540,7 @@ class App extends React.Component {
 
     //Comments
     //CGOLDM-1990 - If Other type of xref currently meaning Structural then do not try to filter out duplicates and just set comments given from DXC Service.
-    (jointType !== "Other") ? this.filterComments(json.comments) : this.setState({ comments: json.comments });
+    (jointType !== "Other") ? this.filterComments(json.comments, json.xref) : this.setState({ comments: json.comments });
 
     //Weld Procures
     json.weldProcs ? this.setState({ weldProcedures: json.weldProcs }) : [];
@@ -541,14 +548,14 @@ class App extends React.Component {
     //Mech-BCI
     json.mechJoint ? this.setState({ mechJoint: json.mechJoint }) : null;
 
-    //Once Sequence is set, get EB gatherAllData Service
-    //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
-    //based XREF_ID and XREF_SEQ.
-    this.state.sequence && (paperlessProcessType(this.state.processType))
-      ? this.gatherAllDataService()
-      : this.setState({ pplsLoading: false });
+    // //Once Sequence is set, get EB gatherAllData Service
+    // //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
+    // //based XREF_ID and XREF_SEQ.
+    // this.state.sequence && (paperlessProcessType(this.state.processType))
+    //   ? this.gatherAllDataService()
+    //   : this.setState({ pplsLoading: false });
 
-    this.state.sequence && (this.state.processType !== POLY) ? this.setState({ bayDesignReqs: [] }) : null;
+    // this.state.sequence && (this.state.processType !== POLY) ? this.setState({ bayDesignReqs: [] }) : null;
 
   };
 
@@ -591,53 +598,12 @@ class App extends React.Component {
     this.setState({ processType: null });
 
     this.setState({ ebGatherAllData: null });
-  };
-
-  // getXREFInformation(xref) {
-  //   this.clearState();
-
-  //   const url = EBDT_BASE + "/rest/ersso/" + xref;
-
-  //   axios
-  //     .get(url, CREDS_ERS)
-  //     .then(response => {
-  //       this.setXREFData(response.data);
-  //       this.setState({ responseCode: response.status });
-  //       this.setState({ errorOnXREFSearch: false });
-  //       this.setState({ xrefLoading: false });
-  //     })
-  //     .catch(error => {
-  //       this.setState({ responseCode: error });
-  //       this.setState({ errorOnXREFSearch: true });
-  //       this.setState({ xrefLoading: false });
-  //     });
-  // }
-
-  getXREFExtraDetails(xref) {
 
     this.setState({ extraDetails: null });
     this.setState({ isJointButtWeld: false });
     this.setState({ dxcNextJob: null });
     this.setState({ dxcCPJStatus: null });
-
-    const url = EBDT_BASE + "/rest/ersso/info/" + xref;
-
-    axios
-      .get(url, CREDS_ERS)
-      .then(response => {
-        //Set flag to mark joint as Butt Weld for Consumable Insert Validation.
-        (response.data.jointType === BUTT_WELD) ? this.setState({ isJointButtWeld: true }) : null;
-        this.setState({ extraDetails: response.data })
-        this.setState({ dxcNextJob: response.data.nextJob })
-        this.setState({ dxcCPJStatus: response.data.cpjStatus })
-        this.setState({ specialConditions: specialConditions(response.data) })
-
-
-      })
-      .catch(error => {
-        console.error(error);
-      });
-  }
+  };
 
   getPolyBayDesignRequirements(xref) {
 
@@ -646,7 +612,7 @@ class App extends React.Component {
     axios
       .get(`${EBDT_BASE}/rest/shielding/poly/${xref}/requirements`, CREDS_ERS)
       .then(response => {
-        if ((!response.data.polyInstallReq && response.request.status !== 200) || response.data.polyInstallReq === null ) {  
+        if ((!response.data.polyInstallReq && response.request.status !== 200) || response.data.polyInstallReq === null) {
           this.setState({ bayDesignReqs: "ERROR: Bay design data does not exist or access failed." })
         }
         else {
@@ -665,7 +631,7 @@ class App extends React.Component {
     axios
       .get(`${EBDT_BASE}/rest/shielding/lead/${xref}/requirements`, CREDS_ERS)
       .then(response => {
-        if ((!response.data.leadInstallReq && response.request.status !== 200) || response.data.leadInstallReq === null ) {  
+        if ((!response.data.leadInstallReq && response.request.status !== 200) || response.data.leadInstallReq === null) {
           this.setState({ bayDesignReqs: "ERROR: Bay design data does not exist or access failed." })
         }
         else {
@@ -713,37 +679,40 @@ class App extends React.Component {
 
   }
 
-  // setLoadingState(loading) {
-  //   this.setState({ xrefLoading: loading });
-  // }
-
   handleChange(event) {
     this.setState({ xref: event.target.value });
     // console.log(event.target.value);
   }
 
-  handleSubmit(xref) {
+  async handleSubmit(xref) {
     this.clearState()
-    const xrefDXCService = new InformationServices(xref);
 
-    xrefDXCService.getAll().then((response) => {
-      this.setXREFData(response.data);
-      this.setState({ responseCode: response.status });
-      this.setState({ errorOnXREFSearch: false });
-      this.setState({ xrefLoading: false });
+    try {
+      const erssoMainResponse = await axios.get(`${EBDT_BASE}/rest/ersso/${xref}`, CREDS_ERS);
+      console.log("Step 1 DXC Main Service Called");
 
-      //Once we have xref data from main DXC service then proceed to other service calls.
-      // this.getXREFInformation(xref);
-      this.getCPJSequences(xref);
+      const erssoInfoResponse = await axios.get(`${EBDT_BASE}/rest/ersso/info/${xref}`, CREDS_ERS);
+      console.log("Step 2 DXC Extra Info Service Called");
 
-      this.getXREFExtraDetails(xref);
+      erssoInfoResponse.data && this.setExtraInfoData(erssoInfoResponse.data);
+      erssoMainResponse.data && this.setXREFData(erssoMainResponse.data);
 
-    }).catch(error => {
-      this.setState({ responseCode: error });
+      //Once Sequence is set, get EB gatherAllData Service
+      //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
+      this.state.sequence && (paperlessProcessType(this.state.processType)) ? this.gatherAllDataService() : this.setState({ pplsLoading: false });
+
+      //TODO Deprecated or should be moved somewhere else.  Purpose: Gets and creates an array of all XREF sequences base on xref/seq table.  
+      // Uses this sequence array to filter out comments? 
+      // cpjSequences state is only used in filterComments and overallCPJSequenceData state is not used anywhere
+      // this.getCPJSequences(xref);
+
+      this.hsubmitCleanup();
+    } catch (e) {
+      // this.setState({ responseCode: error });
       this.setState({ errorOnXREFSearch: true });
       this.setState({ xrefLoading: false });
-      console.error(error)
-    })
+      console.error(e)
+    }
   }
 
   render() {

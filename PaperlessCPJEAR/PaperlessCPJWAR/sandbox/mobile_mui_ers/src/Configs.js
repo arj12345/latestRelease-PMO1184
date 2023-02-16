@@ -7,7 +7,7 @@
 */
 
 
-export const BUILD_VERSION = "Q4B3412022v8.4.0";
+export const BUILD_VERSION = "Q1B3432023v8.4.1";
 
 export const ENABLE_DEBUG_LIVE_MODE = true;  // Should always be false and turned off prior to build for prod.
 

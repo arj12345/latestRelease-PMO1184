@@ -113,13 +113,20 @@ const getAllStopLightStatus = (xref, sequence, setAllStopLightStatus) => {
 //Async function to get Information as well as Weld Procedures for all xref sequences.  Puts the data into JSON ready arrays which the 
 //  PDF Report then can use.  There is currently no individual service to get All data for all sequences.  Drop 2 or in the future this should be
 //  revisited.  Potential LDAP issues if we spam the server with too many service calls at the same time.  e.g.  6 Sequences would require 6 separate ERS service calls to piece the data together!
-const getDataForReport = async (xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData, allSeqBayData, setAllSeqBayData, setAllStopLightStatus) => {
+const getDataForReport = async (xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData, allSeqBayData, setAllSeqBayData, setAllStopLightStatus, setPMIViews) => {
 
   setAllSeqERSInfo([]);
   setAllSeqWeldProcs([]);
   setAllThicknessSummaryData([])
   setAllSeqBayData([])
   setAllStopLightStatus([])
+
+  const pmiServ = new PMIServices(xref);  
+
+  pmiServ.getViews().then((response) => {response && setPMIViews(response);}).catch(error => {
+    console.log("Unable to get PMI Views for PDF Report. " + error)
+    setPMIViews([]) //Service returns 400 if failed so need to set to empty array
+  })
 
   const joint = new CPJJoint(xref);
 
@@ -156,7 +163,6 @@ const handleClickOpen = (
   sequence,
   processType,
   extraDetails,
-  allCPJSignatures,
   allCPJRoutingsSummary,
   allSequences,
   allSeqERSInfo,
@@ -168,22 +174,19 @@ const handleClickOpen = (
   allSeqBayData,
   setAllSeqBayData,
   setAllStopLightStatus,
-  pmiViews,
+  setPMIViews,
 ) => {
 
 
-  getDataForReport(xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData, allSeqBayData, setAllSeqBayData, setAllStopLightStatus).then((response) => {
+  getDataForReport(xref, sequence, processType, allSequences, allSeqERSInfo, setAllSeqERSInfo, allSeqWeldProcs, setAllSeqWeldProcs, setAllThicknessSummaryData, allSeqBayData, setAllSeqBayData, setAllStopLightStatus, setPMIViews).then((response) => {
 
     if (response === "Success") {
 
-      if (!allCPJSignatures || !allCPJRoutingsSummary) {
-        notify("The CPJ Signatures and CPJ Routings Summary Data is not ready.", ERROR);
+      if (!allCPJRoutingsSummary) {
+        notify("The CPJ Routings Summary Data is not ready.", ERROR);
       }
       else if (!extraDetails) {
         notify("Error with Extra Details", ERROR)
-      }
-      else if (!pmiViews) {
-        notify("PMI Views not ready.", ERROR);
       }
       else {
         setOpenPDFDialog(true);
@@ -217,7 +220,6 @@ const generateAllXREFSequenceArray = (defaultSequence) => {
 export default function PrintPDFReport({ allJSONData }) {
   const classes = useStyles();
 
-  const [allCPJSignatures, setAllCPJSignatures] = React.useState();
   const [allCPJRoutingsSummary, setAllCPJRoutingsSummary] = React.useState();
   const [allSequences, setAllSequences] = React.useState(allJSONData ? generateAllXREFSequenceArray(allJSONData.sequence) : []);   //This will store array of all sequence numbers
   const [allSeqERSInfo, setAllSeqERSInfo] = React.useState([]);
@@ -232,22 +234,19 @@ export default function PrintPDFReport({ allJSONData }) {
   //On Component Mount load all the CPJ Signatures as well as all CPJ Routing Summary Records.
   const joint = new CPJJoint(allJSONData.xref);
 
-  React.useEffect(() => {
-    joint.getAllCPJSignatures(setAllCPJSignatures);
-  }, []);
 
   React.useEffect(() => {
     joint.getAllCPJRoutingsSummary(setAllCPJRoutingsSummary);
   }, []);
 
-  React.useEffect(() => {
-    const pmiServ = new PMIServices(allJSONData.xref);  //TODO hardcode to get data
-    // const pmiServ = new PMIServices("9ZU43");
-    pmiServ.getViews().then((response) => {response && setPMIViews(response);}).catch(error => {
-      console.log("Unable to get PMI Views for PDF Report. " + error)
-      setPMIViews([]) //Service returns 400 if failed so need to set to empty array
-    })
-  }, []);
+  // React.useEffect(() => {
+  //   const pmiServ = new PMIServices(allJSONData.xref);  //TODO hardcode to get data
+  //   // const pmiServ = new PMIServices("9ZU43");
+  //   pmiServ.getViews().then((response) => {response && setPMIViews(response);}).catch(error => {
+  //     console.log("Unable to get PMI Views for PDF Report. " + error)
+  //     setPMIViews([]) //Service returns 400 if failed so need to set to empty array
+  //   })
+  // }, []);
 
 
   // CGOLDM-2006 Update and cleaned up to work with P1 JFP1 as well.  function is in nextJobChecks component and called in Dashboard
@@ -268,7 +267,6 @@ export default function PrintPDFReport({ allJSONData }) {
               allJSONData.sequence,
               allJSONData.processType,
               allJSONData.extraDetails,
-              allCPJSignatures,
               allCPJRoutingsSummary,
               allSequences,
               allSeqERSInfo,
@@ -280,7 +278,7 @@ export default function PrintPDFReport({ allJSONData }) {
               allSeqBayData,
               setAllSeqBayData,
               setAllStopLightStatus,
-              pmiViews
+              setPMIViews,
             )
           }
         >
@@ -292,7 +290,6 @@ export default function PrintPDFReport({ allJSONData }) {
         openPDFDialog={openPDFDialog}
         setOpenPDFDialog={setOpenPDFDialog}
         allJSONData={allJSONData}
-        allCPJSignatures={allCPJSignatures}
         allCPJRoutingsSummary={allCPJRoutingsSummary}
         allSeqERSInfo={allSeqERSInfo}
         allSeqWeldProcs={allSeqWeldProcs}

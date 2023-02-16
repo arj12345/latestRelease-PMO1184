@@ -17,7 +17,6 @@ export default function ConfirmOpenPDF(
         openPDFDialog,
         setOpenPDFDialog,
         allJSONData,
-        allCPJSignatures,
         allCPJRoutingsSummary,
         allSeqERSInfo,
         allSeqWeldProcs,
@@ -28,12 +27,12 @@ export default function ConfirmOpenPDF(
         pmiViews
     }) {
 
-    const handleClose = () => {
-        setOpenPDFDialog(false)
-    }
-
-    const handleYes = () => {
-
+        const handleClose = () => {
+            setOpenPDFDialog(false)
+        }
+        
+        const handleYes = () => {
+            
         handleClose()
         
         //web service call to get all oqes sorted in alphabetical order for OQES DEFINITION PAGE
@@ -62,7 +61,7 @@ export default function ConfirmOpenPDF(
                             allJSONData.xref,
                             allJSONData.nextJob,
                             allJSONData.extraDetails,
-                            allCPJSignatures,
+                            allJSONData.allSeqSignatures,
                             allCPJRoutingsSummary,
                             allSeqERSInfo,
                             allSeqWeldProcs,
@@ -88,7 +87,7 @@ export default function ConfirmOpenPDF(
                             allJSONData.xref,
                             allJSONData.nextJob,
                             allJSONData.extraDetails,
-                            allCPJSignatures,
+                            allJSONData.allSeqSignatures,
                             allCPJRoutingsSummary,
                             allSeqERSInfo,
                             allThicknessSummaryData,
@@ -121,7 +120,7 @@ export default function ConfirmOpenPDF(
                             allJSONData.xref,
                             allJSONData.nextJob,
                             allJSONData.extraDetails,
-                            allCPJSignatures,
+                            allJSONData.allSeqSignatures,
                             allCPJRoutingsSummary,
                             allSeqERSInfo,
                             allSeqBayData,

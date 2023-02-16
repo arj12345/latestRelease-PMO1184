@@ -14,4 +14,9 @@ export default class InformationServices {
     return await response;
   };
 
+  async getExtraInfo() {
+    const response = await axios.get(`${EBDT_BASE}/rest/ersso/info/${this.xref}`, CREDS_ERS);
+    return await response;
+  };
+
 }

@@ -118,7 +118,6 @@ export const exceptionBasedOnOQE = (processType, currentRouting, oqeCollections,
   let checkPassed = true;
 
   if (oqeCollections && processType === P1 && currentRouting === P1_PT_MT_KICK_CORRECTED) { //Only run this check on P1_PT_MT_KICK_CORRECTED
-    debugger
     const weldingRequiredRecord = oqeCollections.filter(oqe => oqe.name === "WELDING_REQUIRED");
     const weldingRequiredValue = weldingRequiredRecord && weldingRequiredRecord[0].value && weldingRequiredRecord[0].value.trim()
 

@@ -62,6 +62,7 @@ import {
   weldQualsForAllSelectableTechniqueSheets,
   selectableTechSheetQualifiedRootCorrected,
   selectedTechSheetQualifiedRefit,
+  exceptionBasedOnOQE,
 } from "../../validation/WeldProcedureChecks";
 import { notBuddyCheckSpecialCase } from "../specialConditions/BuddyCheck";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "../specialConditions/KickChecks";
@@ -1974,7 +1975,7 @@ export default function SignatureContentP1({
     else if (weldQualsForAllSelectedTechniqueSheets(requiredValidations)) {
       verifyWeldQualsForTechSheets(userInfo, weldProcedures, joint, true)
     }
-    else if (weldQualsForAllSelectableTechniqueSheets(requiredValidations)) {
+    else if (weldQualsForAllSelectableTechniqueSheets(requiredValidations) && exceptionBasedOnOQE(processType, currentRouting, oqeCollections)) {
       verifyWeldQualsForTechSheets(userInfo, weldProcedures, joint, false)
     }
     else if (selectableTechSheetQualifiedRootCorrected(requiredValidations)) {

@@ -9,6 +9,8 @@
 //    "validations": ["CORNERSTONE",  "WELDER_QUALIFIED"]
 //   }
 
+import { P1, P1_PT_MT_KICK_CORRECTED } from "./../../Constants";
+
 export const WELDER_QUALIFIED = 'WELDER_QUALIFIED';   //TACK and WELD ROOT
 export const REFIT_SELECTED_TECH_SHEET_QUALIFIED = 'REFIT_TECH_SHEET_QUALIFIED';  //REFIT
 export const SELECTED_TECH_SHEET_QUALIFIED = 'SELECTED_TECH_SHEET_QUALIFIED';  //ROOT NDT
@@ -109,5 +111,22 @@ export const selectableTechSheetQualifiedRootCorrected = (requiredValidations) =
     })
   })
   return welderQualificationRequired;
+};
+
+//CGOLDM-2114 Weld Qual Check on all selectable Tech Sheets needs exception for PT MT KICK CORRECTED ROUTING for is more welding required OQE
+export const exceptionBasedOnOQE = (processType, currentRouting, oqeCollections, ) => {
+  let checkPassed = true;
+
+  if (oqeCollections && processType === P1 && currentRouting === P1_PT_MT_KICK_CORRECTED) { //Only run this check on P1_PT_MT_KICK_CORRECTED
+    debugger
+    const weldingRequiredRecord = oqeCollections.filter(oqe => oqe.name === "WELDING_REQUIRED");
+    const weldingRequiredValue = weldingRequiredRecord && weldingRequiredRecord[0].value && weldingRequiredRecord[0].value.trim()
+
+    if (weldingRequiredValue === "NO") {
+      checkPassed = false;
+    }
+
+  }
+  return checkPassed;
 };
 

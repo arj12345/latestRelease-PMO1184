@@ -4,8 +4,8 @@ import axios from 'axios';
 
 // This class has the functions for the validation of pre heat and interpass temperatures
 
-export const validatePreHeatAndInterpassTemps = (currentRouting, oqes, info, warningMessages) => {
-    if(currentRouting === "TACK"){
+export const validatePreHeatAndInterpassTemps = (currentRouting, oqes, info, warningMessages, joint) => {
+    if(currentRouting === "TACK" || currentRouting === "WELD INT OR FINAL" || currentRouting === "WELD ROOT"){
         const thickness2 = info.thickness2
         const techSheet = oqes.find(oqe => oqe.name === "TECH_SHEET")
 
@@ -16,12 +16,15 @@ export const validatePreHeatAndInterpassTemps = (currentRouting, oqes, info, war
 
         if(techSheet && techSheet.value.trim()){
             //web service call on tech sheet and thick2
-            temperatureWebService(techSheet, thickness2, oqes, warningMessages)
+            temperatureWebService(techSheet, thickness2, oqes, warningMessages, joint)
+        }
+        else{
+            joint.executeSign()
         }
     }
 }
 
-const temperatureWebService = (techSheet, thickness2, oqes, warningMessages) => {
+const temperatureWebService = (techSheet, thickness2, oqes, warningMessages, joint) => {
     const wsURL = `${EBDT_BASE}/rest/cpj/temperatures/${techSheet.value}/${thickness2}/`;
 
     axios
@@ -62,6 +65,10 @@ const temperatureWebService = (techSheet, thickness2, oqes, warningMessages) => 
                         warningMessages.current.push("Preheat 1 and Interpass 1 are not valid values for the recorded tech sheet.")
                     }
                 }
+                // if only one of the two values is filled out, present a warning
+                else if((preHeat1 && preHeat1.value.trim() && !(interpass1 && interpass1.value.trim())) || (!(preHeat1 && preHeat1.value.trim()) && interpass1 && interpass1.value.trim())){
+                    warningMessages.current.push("Cannot validate Preheat 1 and Interpass 1 oqes. Both oqes need to be filled out or both need to be left blank.")
+                }
 
                 if(preHeat2 && preHeat2.value.trim() && interpass2 && interpass2.value.trim()){
                     let matchFound = false
@@ -101,9 +108,33 @@ const temperatureWebService = (techSheet, thickness2, oqes, warningMessages) => 
         else if(response.data.status.status === "Failed"){
             warningMessages.current.push("There was an error attempting to retrieve valid preheat/interpass temperature values for the recorded tech sheet.")
         }
+
+        joint.executeSign()
       })
       .catch(function (error) {
         notify(error.toString(), ERROR);
         console.log(error);
       });
   };
+
+  export const checkIfTempOqeRequired = (oqe, ufMaterialType1, ufMaterialType2) => {
+    let oqeRequired = false
+
+    //both start with hy, set 1 of pre heat and interpass is required
+    if(ufMaterialType1 && ufMaterialType1.startsWith("HY") && ufMaterialType2 && ufMaterialType2.startsWith("HY")){
+        if(oqe === "PRE_HEAT_1" || oqe === "INTERPASS_1"){
+            oqeRequired = true
+        }
+    }
+    //only mat type 1 is hy, set 1 or 2 of pre heat and interpass are required
+    else if(ufMaterialType1 && ufMaterialType1.startsWith("HY") && !(ufMaterialType2 && ufMaterialType2.startsWith("HY"))){
+        oqeRequired = true
+    }
+    //only mat type 2 is hy, set 1 or 2 of pre heat and interpass are required
+    else if(!(ufMaterialType1 && ufMaterialType1.startsWith("HY")) && ufMaterialType2 && ufMaterialType2.startsWith("HY")){
+        oqeRequired = true
+    }
+    // neither are hy, neither set 1 or 2 of pre heat and interpass are required
+    
+    return oqeRequired
+  }

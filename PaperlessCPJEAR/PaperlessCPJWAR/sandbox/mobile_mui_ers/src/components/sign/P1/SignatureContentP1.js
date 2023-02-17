@@ -77,7 +77,7 @@ import { determineFinalVTTransition, determineRtViewerTransition, determineRtKic
 import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType, getPrefillOQEValue, getRTViewerStationName} from "./CollectionsContent";
 import { validateFinalDisposition } from "./validation/RTStationChecks";
 import { validateRTDegrees } from "./validation/RTDegreesCheck";
-import { validatePreHeatAndInterpassTemps } from './validation/PreHeatTemperatureCheck';
+import { validatePreHeatAndInterpassTemps, checkIfTempOqeRequired } from './validation/PreHeatTemperatureCheck';
 import { validateExcavationDepth } from './validation/RTExcavationDepthCheck';
 import validateNumber from '../polySignValidations/ValidateNumber';
 
@@ -856,6 +856,13 @@ export default function SignatureContentP1({
       stationNameValue = getRTViewerStationName(cpjSignatures, collectionCount)
     }
 
+    let isTempOqeRequired = false
+
+    if(oqeRecord.oqe === "PRE_HEAT_1" || oqeRecord.oqe === "PRE_HEAT_2" || oqeRecord.oqe === "INTERPASS_1" || oqeRecord.oqe === "INTERPASS_2"){
+      isTempOqeRequired = checkIfTempOqeRequired(oqeRecord.oqe, infoCPJDetails.ufMatlType1, infoCPJDetails.ufMatlType2)
+    }
+    
+
     //Check the oqe displayType and display accordingly. 5 types currently defined in CPJ
     //  1.  TEXTFIELD (default)
     //  2.  BOOLEAN   - display radio button question with yes/no options.
@@ -869,7 +876,7 @@ export default function SignatureContentP1({
 
     const disableComponent = isOQEDisabled(disableOQEChecks);
 
-    let oqeRequiredString = disableComponent ? false : oqeRecord.oqeRequired;
+    let oqeRequiredString = disableComponent ? false : isTempOqeRequired ? "Y" : oqeRecord.oqeRequired;
     let oqeRequiredBool = (oqeRequiredString === "Y");
 
     let label = oqeRecord.oqeDisplayname;
@@ -1193,7 +1200,6 @@ export default function SignatureContentP1({
   const checkForRegularSignErrors = (oqeCollections) =>{
     validateRTDegrees(infoCPJDetails, signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
     validateFinalDisposition(signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
-    validatePreHeatAndInterpassTemps(currentRouting, oqeCollections, infoCPJDetails, warningMessages)
     validateExcavationDepth(specialConditions, signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
   }
 
@@ -1256,6 +1262,17 @@ export default function SignatureContentP1({
             setSuperuserStop(true)
           }
 
+        }
+        // these oqe fields are set to required based on the ufMaterial1 and ufMaterial2 values, so even though they are set to "N" required in the table, they may actually be required
+        else if(oqe.oqe === "PRE_HEAT_1" || oqe.oqe === "PRE_HEAT_2" || oqe.oqe === "INTERPASS_1" || oqe.oqe === "INTERPASS_2"){
+          const isTempOqeRequired = checkIfTempOqeRequired(oqe.oqe, infoCPJDetails.ufMatlType1, infoCPJDetails.ufMatlType2)
+          if(isTempOqeRequired){
+            if (value === "" || (value && value.trim().length === 0)) {
+              //the required oqe value is empty. Create an error
+              errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
+              setSuperuserStop(true)
+            }
+          }
         }
 
         //Empty OQE Check for fillers if not butt weld
@@ -2225,10 +2242,10 @@ export default function SignatureContentP1({
       const bodyPayLoadWelder = assembleWeldQualPayload(userInfo, weldProcsArray, selectedOnly)
       // 
       if(selectedOnly){
-        welderQualWebService(bodyPayLoadWelder, joint, "SELECTED")
+        welderQualWebService(bodyPayLoadWelder, joint, "SELECTED", null)
       }
       else if(!selectedOnly){
-        welderQualWebService(bodyPayLoadWelder, joint, "SELECTABLE")
+        welderQualWebService(bodyPayLoadWelder, joint, "SELECTABLE", null)
       }
       /*const isQualifiedArray = weldProcsArray.map(weldProc => checkTechSheetWelderQual(userInfo, weldProc));
       
@@ -2320,7 +2337,7 @@ export default function SignatureContentP1({
     };
 
     // passing in oqe string so that we can have better error message reporting in the welderQualWebService, need to differentiate between when this is an oqe entry vs selectable/selected weld tech sheets
-    welderQualWebService(bodyPayLoadWelder, joint, "OQE");
+    welderQualWebService(bodyPayLoadWelder, joint, "OQE", oqeCollections);
 
     //setErrorMessages(errors)
   };
@@ -2558,7 +2575,7 @@ export default function SignatureContentP1({
       });
   }*/
 
-  const welderQualWebService = (payload, joint, validationType) => {
+  const welderQualWebService = (payload, joint, validationType, oqeCollections) => {
     const axios = require("axios");
 
     const url = EBDT_BASE + "/rest/cpj/weldqual";
@@ -2575,7 +2592,13 @@ export default function SignatureContentP1({
               const qualified = res.data.weldqualoutputlist[i].isqualified;
               if (qualified === true) {
                 console.log("welder was qualified")
-                joint.executeSign();
+                // if we are on any of these routings we still need to perform a temperature check
+                if(currentRouting === P1_WELDINT_OR_FINAL || currentRouting === P1_TACK || currentRouting === P1_WELDROOT){
+                  validatePreHeatAndInterpassTemps(currentRouting, oqeCollections, infoCPJDetails, warningMessages, joint)
+                }
+                else{
+                  joint.executeSign();
+                }
                 anyQualified = true
                 break
               }
@@ -2601,11 +2624,23 @@ export default function SignatureContentP1({
             }
 
             postKafkaEvent(xref, xrefSequence, currentRouting, userInfo, infoCPJDetails, foremanCode);
-            joint.executeSign();
+
+            // if we are on any of these routings we still need to perform a temperature check
+            if(currentRouting === P1_WELDINT_OR_FINAL || currentRouting === P1_TACK || currentRouting === P1_WELDROOT){
+              validatePreHeatAndInterpassTemps(currentRouting, oqeCollections, infoCPJDetails, warningMessages, joint)
+            }
+            else{
+              joint.executeSign();
+            }
           }
         } else if (res.data.status.status === "Failed") {
           errorMessages.current.push(res.data.status.description);
-          joint.executeSign();
+          if(currentRouting === P1_WELDINT_OR_FINAL || currentRouting === P1_TACK || currentRouting === P1_WELDROOT){
+            validatePreHeatAndInterpassTemps(currentRouting, oqeCollections, infoCPJDetails, warningMessages, joint)
+          }
+          else{
+            joint.executeSign();
+          }
         }
       })
       .catch(e => {

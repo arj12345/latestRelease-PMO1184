@@ -31,9 +31,9 @@ export default class AssignmentsServices {
     // Dev examples 89sXK  = has assignment data with only heatNumber1
 
 
-    // const response = await axios.get(`${EBDT_BASE}/rest/cpj/assignments/?xref=${this.xref}`, CREDS_ERS);  //TODO Keep this when good test data is available
+    const response = await axios.get(`${EBDT_BASE}/rest/cpj/assignments/?xref=${this.xref}`, CREDS_ERS);  //TODO Keep this when good test data is available
 
-    const response = await axios.get(`${EBDT_BASE}/rest/cpj/assignments/?xref=YHHQL`, CREDS_ERS);  //TODO TEST ONLY CODE
+    // const response = await axios.get(`${EBDT_BASE}/rest/cpj/assignments/?xref=YHHQL`, CREDS_ERS);  //TODO TEST ONLY CODE
     // const response = await axios.get(`${EBDT_BASE}/rest/cpj/assignments/?xref=YM3LG`, CREDS_ERS);  //TODO TEST ONLY CODE
     // const response = await axios.get(`${EBDT_BASE}/rest/cpj/assignments/?xref=89SXK`, CREDS_ERS);  //TODO TEST ONLY CODE
 

@@ -67,11 +67,10 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
 
   //Function to pass down to children comp to handle open and close of signatures.
   const openCloseSignDrawer = () => {
-
     console.group(`Sign Details`);
     //  console.log(console);
-    //console.clear();
-    console.log(`%cProcess Type is ${propsData.processType}`, 'color: #fff; background: #1e90ff; padding: 4px')
+    console.clear();
+    console.log(`%cProcess Type is ${propsData.processType} RT Type: ${propsData.specialConditions.rtType}`, 'color: #fff; background: #1e90ff; padding: 4px')
     console.table(propsData)
     console.groupEnd()
 

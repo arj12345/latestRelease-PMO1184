@@ -398,7 +398,7 @@ export default class CutChitSignService {
     );
 
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
-    console.log("CPJ Cut Chit Payload Stringify" + JSON.stringify(payloadCPJ));
+    // console.log("CPJ Cut Chit Payload Stringify" + JSON.stringify(payloadCPJ));
 
     const url = `${MOBILE_ERS_BASE}/cutChit`;
     axios

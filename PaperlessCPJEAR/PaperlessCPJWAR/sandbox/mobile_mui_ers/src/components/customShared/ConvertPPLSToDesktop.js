@@ -87,8 +87,6 @@ function ConvertPPLSToDesktop({ xref, xrefSequence, handleSubmit, processType, e
 
     const [open, setOpen] = useState(false);
 
-    console.log("Conver to Dktop")
-
     const handleClickOpen = () => {
         setOpen(true);
       };

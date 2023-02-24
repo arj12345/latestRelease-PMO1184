@@ -840,7 +840,6 @@ export default function SignatureContentP1({
     ];
 
     // specialConditions.currentStates()  //TODO: CGOLDM-2103 Debug Check on Special Conditions for P1
-    // debugger
 
     const previousOQEValue = pendingSign.length > 0 ? getOQEPendingPreviousValues(oqeRecord.oqe) : null;
 
@@ -1690,7 +1689,7 @@ export default function SignatureContentP1({
     }
     
     if ((signatureType === "Partial" || signatureType === "Audit") && comment.trim() === "") {
-      errorMessages.current.push("A comment is required for partial signs")
+      errorMessages.current.push(`A comment is required for ${signatureType} signs`)
       setSuperuserStop(true)
     }
 

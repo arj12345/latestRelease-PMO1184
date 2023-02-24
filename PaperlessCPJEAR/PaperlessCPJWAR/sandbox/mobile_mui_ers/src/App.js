@@ -547,16 +547,6 @@ class App extends React.Component {
 
     //Mech-BCI
     json.mechJoint ? this.setState({ mechJoint: json.mechJoint }) : null;
-
-    // //Once Sequence is set, get EB gatherAllData Service
-    // //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
-    // //based XREF_ID and XREF_SEQ.
-    // this.state.sequence && (paperlessProcessType(this.state.processType))
-    //   ? this.gatherAllDataService()
-    //   : this.setState({ pplsLoading: false });
-
-    // this.state.sequence && (this.state.processType !== POLY) ? this.setState({ bayDesignReqs: [] }) : null;
-
   };
 
   setOQEData = json => {
@@ -689,10 +679,7 @@ class App extends React.Component {
 
     try {
       const erssoMainResponse = await axios.get(`${EBDT_BASE}/rest/ersso/${xref}`, CREDS_ERS);
-      console.log("Step 1 DXC Main Service Called");
-
       const erssoInfoResponse = await axios.get(`${EBDT_BASE}/rest/ersso/info/${xref}`, CREDS_ERS);
-      console.log("Step 2 DXC Extra Info Service Called");
 
       erssoInfoResponse.data && this.setExtraInfoData(erssoInfoResponse.data);
       erssoMainResponse.data && this.setXREFData(erssoMainResponse.data);
@@ -701,12 +688,8 @@ class App extends React.Component {
       //If the XREF entered was successful and a valid current XREF sequence was returned from DXC's webservice.  Can proceed to EB service to gatherAllData
       this.state.sequence && (paperlessProcessType(this.state.processType)) ? this.gatherAllDataService() : this.setState({ pplsLoading: false });
 
-      //TODO Deprecated or should be moved somewhere else.  Purpose: Gets and creates an array of all XREF sequences base on xref/seq table.  
-      // Uses this sequence array to filter out comments? 
-      // cpjSequences state is only used in filterComments and overallCPJSequenceData state is not used anywhere
-      // this.getCPJSequences(xref);
-
       this.hsubmitCleanup();
+
     } catch (e) {
       // this.setState({ responseCode: error });
       this.setState({ errorOnXREFSearch: true });

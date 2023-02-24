@@ -42,7 +42,7 @@ const getSpecialConditions = (condition, signatureType, processType, routingType
   }
 
   if (sCondition !== "NONE") {
-    warningMessages.current.push(`Next Condition Transition: ${sCondition}`)
+    warningMessages.current.push(`Special Condition: ${sCondition}`)
   }
   return sCondition;
 };

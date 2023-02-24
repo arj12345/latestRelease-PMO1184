@@ -234,7 +234,7 @@ const pqsWebServiceCall = (badge, pqsQualList, signCPJ) =>{
       if(response.data.status.status === "Success"){
 
         for(let i = 0; i < pqsQualList.length; ++i){
-          if(!response.data.isqualifiedoutput.isqualifiedlist[i].qualified){
+          if(!response.data.isqualifiedoutput.isqualifiedlist[i].isqualified){
             signCPJ.errorMessages.current.push("Badge " + badge + " is not qualified for procedure " + pqsQualList[i].procName + " in PQS.")
           }
         }

@@ -857,7 +857,7 @@ export default function SignatureContentP1({
 
     let isTempOqeRequired = false
 
-    if(oqeRecord.oqe === "PRE_HEAT_1" || oqeRecord.oqe === "PRE_HEAT_2" || oqeRecord.oqe === "INTERPASS_1" || oqeRecord.oqe === "INTERPASS_2"){
+    if(oqeRecord.oqe === "PRE_HEAT_2" || oqeRecord.oqe === "INTERPASS_2"){
       isTempOqeRequired = checkIfTempOqeRequired(oqeRecord.oqe, infoCPJDetails.ufMatlType1, infoCPJDetails.ufMatlType2)
     }
     
@@ -1263,7 +1263,7 @@ export default function SignatureContentP1({
 
         }
         // these oqe fields are set to required based on the ufMaterial1 and ufMaterial2 values, so even though they are set to "N" required in the table, they may actually be required
-        else if(oqe.oqe === "PRE_HEAT_1" || oqe.oqe === "PRE_HEAT_2" || oqe.oqe === "INTERPASS_1" || oqe.oqe === "INTERPASS_2"){
+        else if(oqe.oqe === "PRE_HEAT_2" || oqe.oqe === "INTERPASS_2"){
           const isTempOqeRequired = checkIfTempOqeRequired(oqe.oqe, infoCPJDetails.ufMatlType1, infoCPJDetails.ufMatlType2)
           if(isTempOqeRequired){
             if (value === "" || (value && value.trim().length === 0)) {

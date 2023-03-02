@@ -120,21 +120,27 @@ const temperatureWebService = (techSheet, thickness2, oqes, warningMessages, joi
   export const checkIfTempOqeRequired = (oqe, ufMaterialType1, ufMaterialType2) => {
     let oqeRequired = false
 
-    //both start with hy, set 1 of pre heat and interpass is required
-    if(ufMaterialType1 && ufMaterialType1.startsWith("HY") && ufMaterialType2 && ufMaterialType2.startsWith("HY")){
-        if(oqe === "PRE_HEAT_1" || oqe === "INTERPASS_1"){
-            oqeRequired = true
-        }
-    }
-    //only mat type 1 is hy, set 1 or 2 of pre heat and interpass are required
-    else if(ufMaterialType1 && ufMaterialType1.startsWith("HY") && !(ufMaterialType2 && ufMaterialType2.startsWith("HY"))){
-        oqeRequired = true
-    }
-    //only mat type 2 is hy, set 1 or 2 of pre heat and interpass are required
-    else if(!(ufMaterialType1 && ufMaterialType1.startsWith("HY")) && ufMaterialType2 && ufMaterialType2.startsWith("HY")){
-        oqeRequired = true
-    }
-    // neither are hy, neither set 1 or 2 of pre heat and interpass are required
+    // this commented out block is the old logic, leaving incase we need to switch back. changed 3/2/23
+    // //both start with hy, set 1 of pre heat and interpass is required
+    // if(ufMaterialType1 && ufMaterialType1.startsWith("HY") && ufMaterialType2 && ufMaterialType2.startsWith("HY")){
+    //     if(oqe === "PRE_HEAT_1" || oqe === "INTERPASS_1"){
+    //         oqeRequired = true
+    //     }
+    // }
+    // //only mat type 1 is hy, set 1 or 2 of pre heat and interpass are required
+    // else if(ufMaterialType1 && ufMaterialType1.startsWith("HY") && !(ufMaterialType2 && ufMaterialType2.startsWith("HY"))){
+    //     oqeRequired = true
+    // }
+    // //only mat type 2 is hy, set 1 or 2 of pre heat and interpass are required
+    // else if(!(ufMaterialType1 && ufMaterialType1.startsWith("HY")) && ufMaterialType2 && ufMaterialType2.startsWith("HY")){
+    //     oqeRequired = true
+    // }
+    // // neither are hy, neither set 1 or 2 of pre heat and interpass are required
     
+    //either start with hy, pre heat 2 and interpass 2 are required
+    if((ufMaterialType1 && ufMaterialType1.startsWith("HY")) || (ufMaterialType2 && ufMaterialType2.startsWith("HY"))){
+        oqeRequired = true
+    }
+
     return oqeRequired
   }

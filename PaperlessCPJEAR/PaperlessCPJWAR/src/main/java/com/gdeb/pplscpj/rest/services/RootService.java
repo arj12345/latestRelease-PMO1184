@@ -80,6 +80,7 @@ public class RootService {
 	public static final String GET_REQUIRED_VALIDATIONS = "/getRequiredValidations/{processType}/{routingType}";
 	public static final String CRITICAL_DATA_CHANGE = "/criticalDataChange/{xref}";
 	public static final String GET_ATTACHMENT_BLOBS = "/getAttachmentBlobs";
+    public static final String GET_STATE_TRANSITION = "/getStateTransition/{processType}/{routingType}";
 
 
 
@@ -257,6 +258,13 @@ public class RootService {
 	public Response getNextState(@PathParam("processType") String processType, @PathParam("routingType") String routingType, @PathParam("action") String action, @PathParam("condition") String condition ){
 		
 		return resource.getNextState(processType, routingType, action, condition);
+	}
+	@GET
+	@Path(GET_STATE_TRANSITION)
+	@Produces("application/json")
+	public Response getStateTransition(@PathParam("processType") String processType, @PathParam("routingType") String routingType){
+
+		return resource.getStateTransition(processType, routingType);
 	}
 	
 	@GET

@@ -44,6 +44,7 @@ import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetKafkaConsumerData;
 import com.gdeb.pplscpj.backend.transaction.GetLeadThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetStateTransitionTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateWithConditionCheckTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNumberOfLeadLayersTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeForProcessTypeTransaction;
@@ -298,6 +299,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		GetNextStateTransaction transaction = new GetNextStateTransaction(em,sc, processType, routingType, action, condition);
 		
+		return executeTransaction(transaction);
+	}
+
+	@Override
+	public Response getStateTransition(String processType, String routingType) {
+
+		GetStateTransitionTransaction transaction = new GetStateTransitionTransaction(em,sc, processType, routingType);
+
 		return executeTransaction(transaction);
 	}
 	

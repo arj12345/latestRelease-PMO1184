@@ -1,10 +1,10 @@
-import { P1, P1_RT_SHOOTER } from "../../../../Constants";
+import { P1, P1_RT_VIEWER } from "../../../../Constants";
 
-//CGOLDM-2184  RT Shooter Degrees OQE should be validated
+//CGOLDM-2184  RT Viewer Degrees OQE should be validated
 export const validateRTDegrees = (infoCPJDetails, signatureType, processType, routingType, oqeCollections, errorMessages, setSuperuserStop) => {
   let allowProgression = true;
 
-  if (oqeCollections && processType === P1 && routingType === P1_RT_SHOOTER) { //Only run this check on P1 RT SHOOTER
+  if (oqeCollections && processType === P1 && routingType === P1_RT_VIEWER) { //Only run this check on P1 RT VIEWER
 
     const infoRTDegreeValue = infoCPJDetails && infoCPJDetails.rtdeg
     const infoRTDegreeInt = infoRTDegreeValue && parseInt(infoRTDegreeValue);
@@ -15,7 +15,7 @@ export const validateRTDegrees = (infoCPJDetails, signatureType, processType, ro
 
 
     // Error messages will be a hard stop. Super user cannot sign.
-    // The RT Shooter has RT Deg OQE that should be validated against XREF Info RT_Degree.  Value of RT_Degree in Info of 100 or 360 must match the value in the OQE.  If 60 in Info, then OQE must be 60 or 360.
+    // The RT Viewer has RT Deg OQE that should be validated against XREF Info RT_Degree.  Value of RT_Degree in Info of 100 or 360 must match the value in the OQE.  If 60 in Info, then OQE must be 60 or 360.
     if (rtOQEInt !== "") {  //ignore in case OQE is blank string.
       if (rtOQEInt !== infoRTDegreeInt) {
 

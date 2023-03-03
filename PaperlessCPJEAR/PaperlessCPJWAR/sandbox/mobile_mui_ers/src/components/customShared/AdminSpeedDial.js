@@ -386,7 +386,7 @@ const AdminSpeedDial = ({
   }
 
   function getUpdateWeldProcedures() {
-    if (processType === P2) {
+    if (allCPJ(processType)) {
       if (
         nextJobDefined !== JFP1
         && nextJobDefined !== JFP2

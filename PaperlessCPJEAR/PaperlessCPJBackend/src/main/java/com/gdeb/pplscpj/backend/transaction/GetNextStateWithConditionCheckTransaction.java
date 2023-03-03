@@ -276,12 +276,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 				conditionName = "WB";
 			}
 		}
-		else if(routingType.equalsIgnoreCase("POST TACK INSP")) {
-			if(leadTrade !=null && leadTrade.equals("904")) {
-				conditionName = "BUDDY_CHECK_REQUIRED";
-			}
-		}
-		
+
 		System.out.println("ROUTING TYPE IS: " + routingType);
 		System.out.println("CONDITION VALUE IS: " + conditionValue);
 		System.out.println("CONDITION NAME IS: " + conditionName);

@@ -4,7 +4,7 @@ import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
 import Kafka from "../kafka/Kafka";
-import {checkForBuddyCheckTransition} from "./specialConditions/BuddyCheck";
+// import {checkForBuddyCheckTransition} from "./specialConditions/BuddyCheck";
 import { checkForRTPerformed } from '../helpers/rtChecker';
 import { checkForCorrectiveSignAdditionalReqs } from "./additionalRequirements/oqeAdditionalRequirements";
 
@@ -30,7 +30,7 @@ const getSpecialConditions = (condition, signatureType, processType, routingType
   let sCondition = condition;
 
   //CGOLDM-2003  If leadTrade 904 for certain scenario we auto transition and open up Buddy Check Routing. 
-  sCondition = checkForBuddyCheckTransition(processType, routingType, condition, leadTrade)
+  // sCondition = checkForBuddyCheckTransition(processType, routingType, condition, leadTrade)
 
   if (routingType === "RECORDS REVIEW" && processType === "P1" && signatureType === "SAT") {  //These conditions do not exist in state trans for Partials or Kicks
     if (checkForRTPerformed(cpjSignatures)) {
@@ -41,9 +41,9 @@ const getSpecialConditions = (condition, signatureType, processType, routingType
     }
   }
 
-  if (sCondition !== "NONE") {
-    warningMessages.current.push(`Special Condition: ${sCondition}`)
-  }
+  // if (sCondition !== "NONE") {
+  //   warningMessages.current.push(`Special Condition: ${sCondition}`)
+  // }
   return sCondition;
 };
 

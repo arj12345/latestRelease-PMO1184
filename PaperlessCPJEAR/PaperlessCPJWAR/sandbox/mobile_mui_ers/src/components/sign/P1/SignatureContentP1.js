@@ -64,7 +64,7 @@ import {
   selectedTechSheetQualifiedRefit,
   exceptionBasedOnOQE,
 } from "../../validation/WeldProcedureChecks";
-import { notBuddyCheckSpecialCase } from "../specialConditions/BuddyCheck";
+import { hideBuddyCheckOQE } from "../specialConditions/BuddyCheck";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "../specialConditions/KickChecks";
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault} from "../additionalRequirements/oqeAdditionalRequirements";
 import { checkForWeldEngOverride } from "../../overridesManagement/OverrideChecker";
@@ -521,7 +521,7 @@ export default function SignatureContentP1({
         !hideBasedOnFinalDispAndOqes(oqe, currentRouting, cpjSignatures, rtKickCorrectedOqeValues) &&
         !hideBasedOnMatLevel(oqe, currentRouting, infoCPJDetails.matlLevel1, infoCPJDetails.matlLevel2) &&
         !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, infoCPJDetails.intermediate) &&
-        notBuddyCheckSpecialCase(oqe, leadTrade) &&
+        !hideBuddyCheckOQE(oqe, cpjSignatures) &&
         (!hideOQEs(oqe, infoCPJDetails)) &&
         ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)) {
         valid = true;
@@ -1254,7 +1254,7 @@ export default function SignatureContentP1({
           value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && notBuddyCheckSpecialCase(oqe, leadTrade) && !hideOQEs(oqe, infoCPJDetails)  && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && !hideBuddyCheckOQE(oqe, cpjSignatures) && !hideOQEs(oqe, infoCPJDetails)  && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || (value && value.trim().length === 0)) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")
@@ -2649,6 +2649,7 @@ export default function SignatureContentP1({
   };
 
   const checkForKickSignErrors = (oqeCollections) =>{
+    validateRTDegrees(infoCPJDetails, signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
     validateFinalDisposition(signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
   }
 

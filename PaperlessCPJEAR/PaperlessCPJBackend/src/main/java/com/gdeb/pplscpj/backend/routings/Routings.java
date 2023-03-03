@@ -135,12 +135,13 @@ public class Routings {
 					// P1 BUDDY CHECK and CONSUMABLE INSERT Optional routings are special cases that
 					// depend on leadTrade and butt weld criterias
 
-					if (routing.equals(OptionalP1.BUDDY_CHECK.getRoutingName()) && leadTrade != null
-							&& leadTrade.toString().contains("904")) {
-						// Must use contains since jsonelement includes double quotes in string.
-						System.out.println(routing + " 904 LT case, leave activated.");
-
-					} else if (routing.equals(OptionalP1.CONSUMABLE_INSERT.getRoutingName()) && jointType != null
+//					if (routing.equals(OptionalP1.BUDDY_CHECK.getRoutingName()) && leadTrade != null
+//							&& leadTrade.toString().contains("904")) {
+//						// Must use contains since jsonelement includes double quotes in string.
+//						System.out.println(routing + " 904 LT case, leave activated.");
+//
+//					} else
+					if (routing.equals(OptionalP1.CONSUMABLE_INSERT.getRoutingName()) && jointType != null
 							&& jointType.toString().contains("WB")) {
 						System.out.println(routing + " Butt Weld (WB) case, leave activated.");
 					} else {

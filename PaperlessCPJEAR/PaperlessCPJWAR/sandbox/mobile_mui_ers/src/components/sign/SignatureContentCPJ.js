@@ -43,7 +43,6 @@ import {
   selectableTechSheetQualifiedRootCorrected,
   selectedTechSheetQualifiedRefit,
 } from "../validation/WeldProcedureChecks";
-import { notBuddyCheckSpecialCase } from "./specialConditions/BuddyCheck";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "./specialConditions/KickChecks";
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault } from "./additionalRequirements/oqeAdditionalRequirements";
 import { hideFinalLayer, doesWelderCountMatch } from "../helpers/WeldLayerLogic";
@@ -508,7 +507,7 @@ export default function SignatureContentCPJ({
             <Grid container item xs={12} spacing={1}>
               {getCommentField(signatureType)}
               {cpjRequiredOQEs.map((oqe, index) =>
-                !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, "") && notBuddyCheckSpecialCase(oqe, leadTrade) && !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+                !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, "") && !oqe.oqe.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
                   ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) ||
                     isJointButtWeld) ? (
                     <Grid key={index} item xs={12}>
@@ -981,7 +980,7 @@ export default function SignatureContentCPJ({
       const name = oqe.oqe;
 
       if (
-        !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, "") && notBuddyCheckSpecialCase(oqe, leadTrade) && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
+        !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, "") && !name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) &&
         ((!isJointButtWeld && !hideOQEsList.includes(name)) || isJointButtWeld)
       ) {
         let value = "";
@@ -1016,7 +1015,7 @@ export default function SignatureContentCPJ({
           value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
 
-        if (oqe.oqeRequired === "Y" && notBuddyCheckSpecialCase(oqe, leadTrade) && !hideOQEs(oqe, infoCPJDetails)  && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
+        if (oqe.oqeRequired === "Y" && !hideOQEs(oqe, infoCPJDetails)  && disableBasedOnAdditionalReqs(oqe, null, null, disabledFields, parentOQEsWithJSON, parentOQEsValues) === false) {  //Pass Special Case Check needed to skip this error message when needed for special cases like FRAME_COMP_LVL_CLOCK
           if (value === "" || (value && value.trim().length === 0)) {
             //the required oqe value is empty. Create an error
             errorMessages.current.push(oqe.oqeDisplayname + " is a required field. It cannot be left blank.")

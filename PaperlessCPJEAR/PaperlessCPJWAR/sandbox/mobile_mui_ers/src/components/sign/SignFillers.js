@@ -144,7 +144,7 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
               inputProps={{ style: { textTransform: "uppercase" }, maxLength: 15 }}
               margin="dense"
               id={"FillerRmrNum"}
-              label={"Record RMR # (If Part is on Hold)"}
+              label={"Record RMR # (If Part is on Hold or Rejected)"}
               name={index.toString()}
               value={fillersArray[index]["FillerRmrNum"]}
               fullWidth
@@ -273,7 +273,7 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
               inputProps={{ style: { textTransform: "uppercase" }, maxLength: 15 }}
               margin="dense"
               id={"FillerRmrNum"}
-              label={"Record RMR # (If Part is on Hold)"}
+              label={"Record RMR # (If Part is on Hold or Rejected)"}
               name={index.toString()}
               value={fillersArray[index]["FillerRmrNum"]}
               fullWidth

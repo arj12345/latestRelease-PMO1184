@@ -74,7 +74,7 @@ import { isOQEDisabled } from "../sharedUtils/CheckOQEDisabled";
 import { buildCommentRequiredMessage } from "../sharedUtils/BuildCommentRequiredMessage";
 import FillersMICDropDown from "../../customShared/FillersMICDropDown";
 import { determineFinalVTTransition, determineRtViewerTransition, determineRtKickCorrectedTransition  } from "../../helpers/P1StateTransitionLogic";
-import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType, getPrefillOQEValue, getRTViewerStationName} from "./CollectionsContent";
+import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType, getPrefillOQEValue} from "./CollectionsContent";
 import { validateFinalDisposition } from "./validation/RTStationChecks";
 import { validateRTDegrees } from "./validation/RTDegreesCheck";
 import { validatePreHeatAndInterpassTemps, checkIfTempOqeRequired } from './validation/PreHeatTemperatureCheck';
@@ -818,10 +818,11 @@ export default function SignatureContentP1({
         return (correctiveSign && checkForCorrectiveSignAdditionalReqs(oqeRecord));
       },
 
-      //Check for rt kick corrected station name
-      () => {
-        return (oqeRecord.oqe === "STATION_NAME" && currentRouting === "RT KICK CORRECTED");
-      },
+      //commented out 3/7/23
+      // //Check for rt kick corrected station name
+      // () => {
+      //   return (oqeRecord.oqe === "STATION_NAME" && currentRouting === "RT KICK CORRECTED");
+      // },
 
       //Check for compatible consumable insert for butt welds
       () => {
@@ -849,11 +850,12 @@ export default function SignatureContentP1({
     // initialize previous fillers data oqe correctly to be passed on to SignFillers display component.
     const previousFillers = (oqeRecord.oqe === "FILLERS_COLLECTION" && pendingSign.length) ? getFillersCollection() : null;
 
-    let stationNameValue = ""
+    //commented out 3/7/23
+    //let stationNameValue = ""
     // if we are on RT KICK CORRECTED and the oqe is STATION name we need to get the value from the rt viewer routing
-    if(oqeRecord.oqe === "STATION_NAME" && currentRouting === P1_RT_KICK_CORRECTED){
-      stationNameValue = getRTViewerStationName(cpjSignatures, collectionCount)
-    }
+    // if(oqeRecord.oqe === "STATION_NAME" && currentRouting === P1_RT_KICK_CORRECTED){
+    //   stationNameValue = getRTViewerStationName(cpjSignatures, collectionCount)
+    // }
 
     let isTempOqeRequired = false
 
@@ -937,7 +939,7 @@ export default function SignatureContentP1({
           setParentOQEsDefaults={setParentOQEsDefaults}
           originalID={uniqueOQEName}
           setCurrentWeldCountValue={setCurrentWeldCountValue}
-          preFillOQEValue={stationNameValue ? stationNameValue : preFillOQEValue}
+          preFillOQEValue={preFillOQEValue}
         />
       );
     } else if (oqeRecord.displayType === "NUMBER") {
@@ -2123,19 +2125,25 @@ export default function SignatureContentP1({
 
       const holdStatus = response.data.materialnamedata.holdStatus;
 
-      // if the hold status is H and there is no RMR number
-      if(holdStatus && holdStatus.trim() === "H" && !rmrNum){
-        errorMessages.current.push("The hold status is H for the mic " + micNumber + ". You must enter an RMR number to continue")
-        setSuperuserStop(true)
+      // if the hold status is H or R and there is no RMR number
+      if(((holdStatus && holdStatus.trim() === "H") || (holdStatus && holdStatus.trim() === "R")) && !rmrNum){
+      if(holdStatus && holdStatus.trim() === "H"){
+        errorMessages.current.push("The mic " + micNumber + " has the status ON HOLD. You must enter an RMR number to continue.")
+      }
+      else if(holdStatus && holdStatus.trim() === "R"){
+        errorMessages.current.push("The mic " + micNumber + " has the status REJECTED. You must enter an RMR number to continue.")
+      }
+      
+      setSuperuserStop(true)
       }
       // if there is no hold status, OR the hold status is not H and the user entered an RMR Num
-      else if((!holdStatus || (holdStatus && holdStatus.trim() !== "H")) && rmrNum){
-        errorMessages.current.push("The mic " + micNumber + " is not on hold. Please remove the RMR number to continue")
+      else if((!holdStatus || (holdStatus && holdStatus.trim() !== "H") || (holdStatus && holdStatus.trim() !== "R")) && rmrNum){
+        errorMessages.current.push("The mic " + micNumber + " is not on hold or rejected. Please remove the RMR number to continue.")
         setSuperuserStop(true)
       }
 
       if(gfeNavyValue && gfeNavyValue === "YES"){
-        errorMessages.current.push( "The MIC Number: " + micNumber + " exists in MQS, you cannot proceed with the GFE/NAVY/MIL/VENDOR oqe set to YES")
+        errorMessages.current.push( "The MIC Number: " + micNumber + " exists in MQS, you cannot proceed with the GFE/NAVY/MIL/VENDOR oqe set to YES.")
         setSuperuserStop(true)
       }
 
@@ -2152,25 +2160,25 @@ export default function SignatureContentP1({
           materialType +
           " for the MIC Number: " +
           micNumber +
-          " does not match the material in MQS",
+          " does not match the material in MQS.",
         );
         return Promise.resolve();
       }
     } else if (response.data.status.status === "Failed") {
       if(gfeNavyValue && gfeNavyValue === "NO"){
-        errorMessages.current.push( "The MIC Number: " + micNumber + " does not exist in MQS, you cannot proceed unless the GFE/NAVY/MIL/VENDOR oqe is YES")
+        errorMessages.current.push( "The MIC Number: " + micNumber + " does not exist in MQS, you cannot proceed unless the GFE/NAVY/MIL/VENDOR oqe is YES.")
         setSuperuserStop(true)
       }
       else{
       // ADD WARNING MESSAGE THAT MIC NUMBER DOES NOT EXIST
       warningMessages.current.push(
-        "The MIC Number: " + micNumber + " does not exist in MQS"
+        "The MIC Number: " + micNumber + " does not exist in MQS."
       );
       }
 
       // if the mic was not found and the user entered an RMR Num
       if(rmrNum){
-        errorMessages.current.push("The mic " + micNumber + " is not found and therefore not on hold. Please remove the RMR number to continue")
+        errorMessages.current.push("The mic " + micNumber + " is not found and therefore not on hold or rejected. Please remove the RMR number to continue.")
         setSuperuserStop(true)
       }
 
@@ -2381,19 +2389,25 @@ export default function SignatureContentP1({
 
           const holdStatus = res.data.materialnamedata.holdStatus;
 
-          // if the hold status is H and there is no RMR number
-          if(holdStatus && holdStatus.trim() === "H" && !rmrNum){
-            errorMessages.current.push("The hold status is H for the mic " + micNumber + ". You must enter an RMR number to continue")
+          // if the hold status is H or R and there is no RMR number
+          if(((holdStatus && holdStatus.trim() === "H") || (holdStatus && holdStatus.trim() === "R")) && !rmrNum){
+            if(holdStatus && holdStatus.trim() === "H"){
+              errorMessages.current.push("The mic " + micNumber + " has the status ON HOLD. You must enter an RMR number to continue.")
+            }
+            else if(holdStatus && holdStatus.trim() === "R"){
+              errorMessages.current.push("The mic " + micNumber + " has the status REJECTED. You must enter an RMR number to continue.")
+            }
+            
             setSuperuserStop(true)
           }
           // if there is no hold status, OR the hold status is not H and the user entered an RMR Num
-          else if((!holdStatus || (holdStatus && holdStatus.trim() !== "H")) && rmrNum){
-            errorMessages.current.push("The mic " + micNumber + " is not on hold. Please remove the RMR number to continue")
+          else if((!holdStatus || (holdStatus && holdStatus.trim() !== "H") || (holdStatus && holdStatus.trim() !== "R")) && rmrNum){
+            errorMessages.current.push("The mic " + micNumber + " is not on hold or rejected. Please remove the RMR number to continue.")
             setSuperuserStop(true)
           }
 
           if(gfeNavyValue && gfeNavyValue === "YES"){
-            errorMessages.current.push( "The MIC Number: " + micNumber + " exists in MQS, you cannot proceed with the GFE/NAVY/MIL/VENDOR oqe set to YES")
+            errorMessages.current.push( "The MIC Number: " + micNumber + " exists in MQS, you cannot proceed with the GFE/NAVY/MIL/VENDOR oqe set to YES.")
             setSuperuserStop(true)
           }
 
@@ -2459,7 +2473,7 @@ export default function SignatureContentP1({
               materialType +
               " for the MIC Number: " +
               micNumber +
-              " does not match the material in MQS"
+              " does not match the material in MQS."
             );
             if (currentRouting === P1_WELDINT_OR_FINAL) {
               verifyWeldQuals(userInfo, oqeCollections, joint);
@@ -2471,18 +2485,18 @@ export default function SignatureContentP1({
         }
         else if (res.data.status.status === "Failed") {
           if(gfeNavyValue && gfeNavyValue === "NO"){
-            errorMessages.current.push( "The MIC Number: " + micNumber + " does not exist in MQS, you cannot proceed unless the GFE/NAVY/MIL/VENDOR oqe is YES")
+            errorMessages.current.push( "The MIC Number: " + micNumber + " does not exist in MQS, you cannot proceed unless the GFE/NAVY/MIL/VENDOR oqe is YES.")
             setSuperuserStop(true)
           }
           else{
             // ADD WARNING MESSAGE THAT MIC NUMBER DOES NOT EXIST
             warningMessages.current.push(
-              "The MIC Number: " + micNumber + " does not exist in MQS");
+              "The MIC Number: " + micNumber + " does not exist in MQS.");
           }
 
           // if the mic was not found and the user entered an RMR Num
           if(rmrNum){
-            errorMessages.current.push("The mic " + micNumber + " is not found and therefore not on hold. Please remove the RMR number to continue")
+            errorMessages.current.push("The mic " + micNumber + " is not found and therefore not on hold or rejected. Please remove the RMR number to continue.")
             setSuperuserStop(true)
           }
           
@@ -2509,7 +2523,7 @@ export default function SignatureContentP1({
         notify(
           "An error occured while attempting to verify the MIC number: " +
           micNumber +
-          " in MQS",
+          " in MQS.",
           ERROR
         );
         setDisableButton(false)

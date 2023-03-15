@@ -769,7 +769,9 @@ export default function SignatureContentPolyLead({
   //Function to handle setting any previous oqe value for BOOLEAN_SINGLE_ENTRY.  Only needed for AUE and not regular signs.
   const handleBSE_AUE_PreviousValue = (id, previousOQEValue) => {
     const booleanSingleEntryCopy = { ...booleanSingleEntry };
-    booleanSingleEntryCopy[id] = previousOQEValue;
+    if(previousOQEValue && previousOQEValue.trim()){ //if there is no value or the value is just a space, dont add it to the array list, caused a bug on FINAL_ID_ACCESSIBILE for P1 corectives
+      booleanSingleEntryCopy[id] = previousOQEValue;
+    }
     setBooleanSingleEntry(booleanSingleEntryCopy);
   };
 

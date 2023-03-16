@@ -28,7 +28,7 @@ const checkSigsForRepairWelding = (signatures) => {
   
       const rtKickCurrentSeq = cpjSignatures.filter(
         s =>
-          s.signature.routingType === "RT KICK CORRECTED" && (s.signature.signType === "S" || s.signature.signType === "P") &&
+          s.signature.routingType === "RT KICK CORRECTION" && (s.signature.signType === "S" || s.signature.signType === "P") &&
           s.signature.kicked !== "K"
       );
   
@@ -54,7 +54,7 @@ const checkSigsForRepairWelding = (signatures) => {
   
         const rtKickPastSeq = allSeqSignatures.filter(
           s =>
-            s.signature.xrefSeq === pastSeq && s.signature.routingType === "RT KICK CORRECTED" && (s.signature.signType === "S" || s.signature.signType === "P") &&
+            s.signature.xrefSeq === pastSeq && s.signature.routingType === "RT KICK CORRECTION" && (s.signature.signType === "S" || s.signature.signType === "P") &&
             s.signature.kicked !== "K"
         );
   
@@ -464,7 +464,7 @@ export const determineRtKickCorrectedTransition = (cpjSignatures, oqeCollections
         }
         // In this scenario, we stay on this routing because the user has to sign and then must perform a CUT CHIT
         else if(additionalWeldingOqe && additionalWeldingOqe.value === "NO"){
-          stateTransitionValue = "RT_KICK_CORRECTED"
+          stateTransitionValue = "RT_KICK_CORRECTION"
         }
       }
     }
@@ -535,7 +535,7 @@ export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processTyp
   else if (lastPrev.routingTypeRaw === "RT VIEWER" && processType === "P1") {
     specialCondition = determineRtViewerTransition(allRecords, userInfo, specialConditions, info)
   }
-  else if (lastPrev.routingTypeRaw === "RT KICK CORRECTED" && processType === "P1") {
+  else if (lastPrev.routingTypeRaw === "RT KICK CORRECTION" && processType === "P1") {
 
     const oqes = lastPrev.oqesCollection;
     specialCondition = determineRtKickCorrectedTransition(allSeqSignatures, oqes)

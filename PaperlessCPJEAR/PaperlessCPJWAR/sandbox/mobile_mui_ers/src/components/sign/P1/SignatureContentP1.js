@@ -1665,7 +1665,7 @@ export default function SignatureContentP1({
       specialCondition = determineRtViewerTransition(cpjSignatures, userInfo, specialConditions, infoCPJDetails)
     }
 
-    if(currentRouting === "RT KICK CORRECTED"){
+    if(currentRouting === "RT KICK CORRECTION"){
       specialCondition = determineRtKickCorrectedTransition(cpjSignatures, oqeCollections, errorMessages)
     }
 

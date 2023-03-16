@@ -47,7 +47,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 	//CGOLDM-2028 Special P1 NN case where this routing cannot be marked as Kick.  Part of WELD INT OR FINAL grouping for P1 with a
 	//kick forward combo from INT LAYER INSPECTION routing.
-	private static final String INT_KICK_CORRECTED = "INT KICK CORRECTED";
+	private static final String INT_KICK_CORRECTION = "INT KICK CORRECTION";
 
 
 	public ExecuteSignTransaction(EntityManager em, SessionContext sc, byte[] content) {
@@ -206,8 +206,8 @@ public class ExecuteSignTransaction extends Transaction {
 		// with Kick flag. For P2 joints a special case is required during WELD INT OR
 		// FINAL kicked signatures where we leave everything alone using the
 		// DO_NOT_CLEAR condition flag.
-		//CGOLDM-2028 Updated to not mark INT KICK CORRECTED routing as kick.
-		if (signType.equals("K") && !condition.equals(DO_NOT_CLEAR) && !nextRouting.equals(INT_KICK_CORRECTED)) {
+		//CGOLDM-2028 Updated to not mark INT KICK CORRECTION routing as kick.
+		if (signType.equals("K") && !condition.equals(DO_NOT_CLEAR) && !nextRouting.equals(INT_KICK_CORRECTION)) {
 			setSignaturesToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
 		} else if (condition.equals(DO_NOT_CLEAR)) {
 			setLastLayerSignatureToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);

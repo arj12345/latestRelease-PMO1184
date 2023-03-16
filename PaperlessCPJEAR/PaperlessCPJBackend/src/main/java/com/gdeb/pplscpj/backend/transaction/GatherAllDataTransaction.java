@@ -46,7 +46,7 @@ public class GatherAllDataTransaction extends Transaction {
 		
 		/*
 		 * CGOLDM-2028 P1 Special grouping for WELD INT OR FINAL, INT LAYER INSPECTION,
-		 * and INT KICK CORRECTED. Routings Summary table does not have more than one
+		 * and INT KICK CORRECTION. Routings Summary table does not have more than one
 		 * displyOrder field so we need to join with Routing table to get the 1st and
 		 * 2nd (subroute) ordering
 		 */

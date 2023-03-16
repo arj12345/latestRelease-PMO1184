@@ -23,7 +23,7 @@ public class GetCurrentLayerTransaction extends Transaction {
 	private final String AUE_PENDING_KICKS_QUERY_PLY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and (a.routingType = 'PLY LAYER' or a.routingType = 'PLY CHECK') and a.signType = 'K' and a.pending = 'P' and a.kicked is NULL order by a.id desc";
 
 	private static final String INT_LAYER_INSPECTION = "INT LAYER INSPECTION";
-	private static final String INT_KICK_CORRECTION = "INT KICK CORRECTION";
+	private static final String INT_KICK_REWORK = "INT KICK REWORK";
 	
 	private String output;
 	private String xrefId;
@@ -46,7 +46,7 @@ public class GetCurrentLayerTransaction extends Transaction {
 				
 		if(processType.equals("P2") || processType.equals("P1")) {
 			// CGOLDM-2028 Updated for P1 NN.  These 2 routings for P1 are grouped with Weld Int or Final and layer logic needs to be different.  
-			if(currentRouting.equals(INT_LAYER_INSPECTION) || currentRouting.equals(INT_KICK_CORRECTION)) {
+			if(currentRouting.equals(INT_LAYER_INSPECTION) || currentRouting.equals(INT_KICK_REWORK)) {
 				layer = calculateInspOrKickLayer();
 			}
 			else {

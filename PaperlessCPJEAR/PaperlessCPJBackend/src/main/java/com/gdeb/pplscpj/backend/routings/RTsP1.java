@@ -6,7 +6,7 @@ public enum RTsP1{
     RTSHOOTER("RT SHOOTER"),
     RTVIEWER("RT VIEWER"),
     RTFILMPACKS("FILE RT FILM PACKS");
-//    RTKICKCORRECTION("RT KICK CORRECTION"),
+//    RTKICKREWORK("RT KICK REWORK"),
 //    RTKICK5XVT("RT KICK 5XVT");
 
     private final String routingName;

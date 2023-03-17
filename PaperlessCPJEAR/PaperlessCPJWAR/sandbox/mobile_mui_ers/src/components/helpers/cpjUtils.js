@@ -469,24 +469,24 @@ export const getFinalDispRtViewer = (cpjSignatures) =>{
   if(finalDispOqe && finalDispOqe[0]){
     finalDispOqeValue = finalDispOqe[0].value
   }
-
+debugger
   return finalDispOqeValue
 }
 
 export const hideBasedOnFinalDispAndOqes = (oqe, currentRouting, cpjSignatures, rtKickCorrectedOqes) => {
   let hideMe = true
-
-  if(currentRouting === "RT KICK CORRECTED"){
+debugger
+  if(currentRouting === "RT KICK REWORK"){
     const finalDispOqeValue = getFinalDispRtViewer(cpjSignatures)
 
     if(finalDispOqeValue){
 
-      if(finalDispOqeValue === "V"){
-        if(oqe.oqe === "BLEND_REQUIRED" || oqe.oqe === "BLEND_COMPLETE"){
-          hideMe = false;
-        }
-      }
-      else if(finalDispOqeValue === "B"){
+      // if(finalDispOqeValue === "V"){
+      //   if(oqe.oqe === "BLEND_REQUIRED" || oqe.oqe === "BLEND_COMPLETE"){
+      //     hideMe = false;
+      //   }
+      // }
+      if(finalDispOqeValue === "B"){
         if(oqe.oqe === "BASE_MAT_INDICATION_NOT_FOUND"){
           hideMe = false;
         }
@@ -497,7 +497,7 @@ export const hideBasedOnFinalDispAndOqes = (oqe, currentRouting, cpjSignatures, 
             }
           }
       }
-      else if(finalDispOqeValue === "R"){
+      else if(finalDispOqeValue === "R" || finalDispOqeValue === "V"){
         if(oqe.oqe === "WELDING_ENGINEERING_REQUIRED" || oqe.oqe === "BLEND_REQUIRED" || oqe.oqe === "BLEND_COMPLETE"){
           hideMe = false;
         }

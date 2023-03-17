@@ -823,7 +823,7 @@ export default function SignatureContentP1({
       //commented out 3/7/23
       // //Check for rt kick corrected station name
       // () => {
-      //   return (oqeRecord.oqe === "STATION_NAME" && currentRouting === "RT KICK CORRECTED");
+      //   return (oqeRecord.oqe === "STATION_NAME" && currentRouting === "RT KICK REWORK");
       // },
 
       //Check for compatible consumable insert for butt welds

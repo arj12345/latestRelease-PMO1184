@@ -457,27 +457,32 @@ export const hideBasedOnMatLevel = (oqe, currentRouting, materialLevel1, materia
   return hideMe
 }
 
-export const getFinalDispRtViewer = (cpjSignatures) =>{
+export const getFinalDispKickedRtViewer = (cpjSignatures) =>{
   let finalDispOqeValue = ""
 
   const validRTViewerSigns = cpjSignatures.filter(s => s.signature.routingType === P1_RT_VIEWER && s.signature.signType === "K");
 
   const oqes = validRTViewerSigns && (validRTViewerSigns.length > 0) && validRTViewerSigns[validRTViewerSigns.length - 1].oqesCollection
 
-  const finalDispOqe = oqes.filter(oqe => oqe.name.includes("FINAL_DISPOSITION"));
+
+  let finalDispOqe
+
+  if(oqes){
+    finalDispOqe = oqes.filter(oqe => oqe.name.includes("FINAL_DISPOSITION"));
+  }
 
   if(finalDispOqe && finalDispOqe[0]){
     finalDispOqeValue = finalDispOqe[0].value
   }
-debugger
+
   return finalDispOqeValue
 }
 
 export const hideBasedOnFinalDispAndOqes = (oqe, currentRouting, cpjSignatures, rtKickCorrectedOqes) => {
   let hideMe = true
-debugger
+
   if(currentRouting === "RT KICK REWORK"){
-    const finalDispOqeValue = getFinalDispRtViewer(cpjSignatures)
+    const finalDispOqeValue = getFinalDispKickedRtViewer(cpjSignatures)
 
     if(finalDispOqeValue){
 

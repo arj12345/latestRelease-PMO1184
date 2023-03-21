@@ -69,7 +69,7 @@ import { emptyCommentOnOtherKickReason, checkKickReason } from "../specialCondit
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault} from "../additionalRequirements/oqeAdditionalRequirements";
 import { checkForWeldEngOverride } from "../../overridesManagement/OverrideChecker";
 import { hideFinalLayer, doesWelderCountMatch } from "../../helpers/WeldLayerLogic";
-import { hideBasedOnMatLevel, hideBasedOnFinalDispAndOqes } from '../../helpers/cpjUtils';
+import { hideBasedOnMatLevel, hideBasedOnFinalDispAndOqes, getFinalDispKickedRtViewer } from '../../helpers/cpjUtils';
 import { isOQEDisabled } from "../sharedUtils/CheckOQEDisabled";
 import { buildCommentRequiredMessage } from "../sharedUtils/BuildCommentRequiredMessage";
 import FillersMICDropDown from "../../customShared/FillersMICDropDown";
@@ -1652,7 +1652,14 @@ export default function SignatureContentP1({
           specialCondition = "FINAL_PT_MT"
         }
         else if(rtRepairOqe && rtRepairOqe.value === "NO"){
-          specialCondition = "RT_SHOOTER"
+          const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+          if(finalDispValue && finalDispValue === "B"){
+            specialCondition = "RT_VIEWER"
+          }
+          else{
+            specialCondition = "RT_SHOOTER"
+          }
         }
       }
       // if RT_REPAIR_20_MIN value does not matter (oqe was disabled) and we have already determined the transition state

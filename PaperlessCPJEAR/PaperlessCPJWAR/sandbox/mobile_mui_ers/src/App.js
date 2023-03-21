@@ -143,8 +143,9 @@ class App extends React.Component {
 
         const currentSequenceSigs = res.filter(s => (s.signature.xrefSeq === this.state.sequence))
 
+        this.setState({ allSeqSignatures: res }) // SET allSeqSignatures FIRST because certain useEffects are called when cpjSignatures changes (ex. AdminSpeedDial useEffect)
         this.setState({ cpjSignatures: currentSequenceSigs });
-        this.setState({ allSeqSignatures: res })
+        
       })
       .catch(function (error) {
         console.error(error);

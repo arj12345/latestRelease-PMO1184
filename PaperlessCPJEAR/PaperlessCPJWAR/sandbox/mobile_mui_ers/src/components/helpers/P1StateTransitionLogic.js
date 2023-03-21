@@ -1,4 +1,4 @@
-import { getFinalDispRtViewer } from './cpjUtils';
+import { getFinalDispKickedRtViewer } from './cpjUtils';
 import { checkForRTPerformed } from '../helpers/rtChecker';
 import axios from "axios";
 import { MOBILE_ERS_BASE, CREDS_LOCAL, POLY } from "../../Constants"
@@ -12,7 +12,7 @@ const checkSigsForRepairWelding = (signatures) => {
       const oqes = sig.oqesCollection
         let oqe
         for(oqe of oqes){
-          if(oqe.name && oqe.name === "REPAIR_WELDING_REQ"){
+          if(oqe.name && (oqe.name === "REPAIR_WELDING_REQ" || oqe.name === "REPAIR_WELDING_REQ_DISP_B")){
             if(oqe.value && oqe.value === "YES"){
               repairWeldFound = true
             }
@@ -173,7 +173,17 @@ export const determineFinalVTTransition = (cpjSignatures, allSeqSignatures, spec
     }
     else {
       //console.log("REPAIR WELDING PERFORMED NO")
-      setTransitionForFinalLayerVT("RT_SHOOTER")
+
+      //new req as of 3/16/23 check on RT VIEWER final disp, if B, skip to RT VIEWER, if not go to RT SHOOTER
+
+      const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+      if(finalDispValue && finalDispValue === "B"){
+        setTransitionForFinalLayerVT("RT_VIEWER")
+      }
+      else{
+        setTransitionForFinalLayerVT("RT_SHOOTER")
+      }
     }
   }
 
@@ -194,7 +204,7 @@ export const determineFinalVTTransitionAURandCC = (cpjSignatures, allSeqSignatur
     //console.log("GTA USED ALL LAYERS YES")
     //if Y: is note 4016 invoked?
     if (specialConditions.note4016()) {
-      // console.log("NOTE 4016 YES")
+       //console.log("NOTE 4016 YES")
       //if Y: is this opto joint?
       if (specialConditions.opto()) {
         //if Y: Determine 60 degree RT ID
@@ -208,7 +218,7 @@ export const determineFinalVTTransitionAURandCC = (cpjSignatures, allSeqSignatur
       }
     }
     else { //if N: Determine 60 degree RT ID
-      // console.log("NOTE 4016 NO")
+      //console.log("NOTE 4016 NO")
       determine60Degree = true
     }
   }
@@ -238,14 +248,14 @@ export const determineFinalVTTransitionAURandCC = (cpjSignatures, allSeqSignatur
 
     }
     else {
-      // console.log("60 DEGREE/NOTE 4042 NO")
+       //console.log("60 DEGREE/NOTE 4042 NO")
       determineRepairWelding = true
     }
   }
 
 
   if (determineRepairWelding) {
-    // console.log("DETERMINING IF REPAIR WELDING WAS PERFORMED")
+     //console.log("DETERMINING IF REPAIR WELDING WAS PERFORMED")
     if (rtKickRepairWelding(cpjSignatures, allSeqSignatures, xrefSequence)) {
       //console.log("REPAIR WELDING PERFORMED YES")
       // IF WE DETERMINE THAT THE YES/NO RT QUESTION IS GOING TO DETERMINE OUR TRANSITIONING, SET TRANSITION TO "CHECK_RT_REPAIR_OQES" AND WE WILL CHECK LATER IN EXECUTESIGN
@@ -258,15 +268,31 @@ export const determineFinalVTTransitionAURandCC = (cpjSignatures, allSeqSignatur
 
         }
         else if (rtRepairOqe && rtRepairOqe.value === "NO") {
-          specialCondition = "RT_SHOOTER";
 
+          const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+          if(finalDispValue && finalDispValue === "B"){
+            specialCondition = "RT_VIEWER";
+          }
+          else{
+            specialCondition = "RT_SHOOTER";
+          }
         }
       }
     }
     else {
       //console.log("REPAIR WELDING PERFORMED NO")
-      specialCondition = "RT_SHOOTER";
 
+      const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+      
+      //console.log("FINAL DISP VALUE " + finalDispValue)
+
+      if(finalDispValue && finalDispValue === "B"){
+        specialCondition = "RT_VIEWER";
+      }
+      else{
+        specialCondition = "RT_SHOOTER";
+      }
     }
   }
 
@@ -398,7 +424,7 @@ export const determineRtViewerTransition = (cpjSignatures, userInfo, specialCond
 }
   
 export const determineRtKickCorrectedTransition = (cpjSignatures, oqeCollections, errorMessages) =>{
-  const finalDispOqeValue = getFinalDispRtViewer(cpjSignatures)
+  const finalDispOqeValue = getFinalDispKickedRtViewer(cpjSignatures)
  
   let stateTransitionValue = ""
 
@@ -496,20 +522,29 @@ const oneSignatureRecord = (record, processType) => {
 }
 
 export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processType, xrefSequence, prevRecords, setLastPrevRouting, bayDesignReqs, userInfo, info, specialConditions, stopLightStatus, leadTrade, jointType) => {
+  //allRecords is the list of all of the prevs, this will be passed into the service and used for figuring out transitions on P2, Poly, and Lead
   const allRecords = []
   let specialCondition
   let lastPrev
+
+  //currentSeqSigs will be a combination of the existing signatures for the current sequence + the prev'd signatures, this will be used on P1 transition logic
+  const currentSeqSigs = allSeqSignatures.filter(
+    s =>
+      s.signature.xrefSeq === xrefSequence
+  );
 
   if (adminAction === "REWORK") {
     lastPrev = prevRecords[prevRecords.length - 1]
     prevRecords.map((prevRecord, index) => {
       allRecords.push(oneSignatureRecord(prevRecord, processType));
+      currentSeqSigs.push(oneSignatureRecord(prevRecord, processType));
     });
 
   } else if (adminAction === "CUT_CHIT") {
     lastPrev = prevRecords[prevRecords.length - 1][0].record
     prevRecords.map((prevRecord, index) => {
       allRecords.push(oneSignatureRecord(prevRecord[0].record, processType));
+      currentSeqSigs.push(oneSignatureRecord(prevRecord, processType));
     });
   }
 
@@ -525,7 +560,7 @@ export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processTyp
   }
 
   if (lastPrev.routingTypeRaw === "RECORDS REVIEW" && processType === "P1") {
-    if (checkForRTPerformed(allRecords)) {
+    if (checkForRTPerformed(currentSeqSigs)) {
       specialCondition = "RT_YES"
     }
     else {
@@ -533,7 +568,7 @@ export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processTyp
     }
   }
   else if (lastPrev.routingTypeRaw === "RT VIEWER" && processType === "P1") {
-    specialCondition = determineRtViewerTransition(allRecords, userInfo, specialConditions, info)
+    specialCondition = determineRtViewerTransition(currentSeqSigs, userInfo, specialConditions, info)
   }
   else if (lastPrev.routingTypeRaw === "RT KICK REWORK" && processType === "P1") {
 
@@ -546,7 +581,7 @@ export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processTyp
 
     // export const determineFinalVTTransition = (cpjSignatures, allSeqSignatures, specialConditions, setTransitionForFinalLayerVT, setDisablePtCondition, setDisableRtRepairCondition, parentOQEsValues, xrefSequence, oqes) => {
 
-    specialCondition = determineFinalVTTransitionAURandCC(allRecords, allSeqSignatures, specialConditions, xrefSequence, oqes)
+    specialCondition = determineFinalVTTransitionAURandCC(currentSeqSigs, allSeqSignatures, specialConditions, xrefSequence, oqes)
   }
 
   const payload = {

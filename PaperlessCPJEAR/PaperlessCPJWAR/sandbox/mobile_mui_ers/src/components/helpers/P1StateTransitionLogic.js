@@ -428,22 +428,7 @@ export const determineRtKickCorrectedTransition = (cpjSignatures, oqeCollections
  
   let stateTransitionValue = ""
 
-  if(finalDispOqeValue === "V"){
-    const blendRequiredOqe = oqeCollections.find(oqe => oqe.name === "BLEND_REQUIRED")
-    const blendCompleteOqe = oqeCollections.find(oqe => oqe.name === "BLEND_COMPLETE")
-
-    if(blendRequiredOqe && blendRequiredOqe.value === "NO"){
-      stateTransitionValue = "FINAL_LAYER_VT"
-    }
-    else if(blendRequiredOqe && blendRequiredOqe.value === "YES" && blendCompleteOqe && blendCompleteOqe.value === "YES"){
-      stateTransitionValue = "FINAL_LAYER_VT"
-    }
-    // In this case if blend complete is NO, then we cannot allow a signoff, returning the string ERROR_BLEND_COMPLETE_NO so that in SignatureContentP1 we can add an error message
-    else if(blendRequiredOqe && blendRequiredOqe.value === "YES" && blendCompleteOqe && blendCompleteOqe.value === "NO"){
-      errorMessages.current.push("If blend is required, you cannot sign off until blend is complete.")
-    }
-  }
-  else if(finalDispOqeValue === "B"){
+  if(finalDispOqeValue === "B"){
     const baseMatIndicationNFOqe = oqeCollections.find(oqe => oqe.name === "BASE_MAT_INDICATION_NOT_FOUND")
     const allowableIndicationSatOqe = oqeCollections.find(oqe => oqe.name === "ALLOWABLE_INDICATION_SAT")
     const dispBRepairWeldingRequiredOqe = oqeCollections.find(oqe => oqe.name === "REPAIR_WELDING_REQ_DISP_B")
@@ -461,7 +446,7 @@ export const determineRtKickCorrectedTransition = (cpjSignatures, oqeCollections
       stateTransitionValue = "FINAL_LAYER_VT"
     }
   }
-  else if(finalDispOqeValue === "R"){
+  else if(finalDispOqeValue === "R" || finalDispOqeValue === "V"){
     const blendRequiredOqe = oqeCollections.find(oqe => oqe.name === "BLEND_REQUIRED")
     const blendCompleteOqe = oqeCollections.find(oqe => oqe.name === "BLEND_COMPLETE")
     const removeIndicationsOqe = oqeCollections.find(oqe => oqe.name === "REMOVE_INDICATIONS")

@@ -1,7 +1,7 @@
 import { getFinalDispKickedRtViewer } from './cpjUtils';
 import { checkForRTPerformed } from '../helpers/rtChecker';
 import axios from "axios";
-import { MOBILE_ERS_BASE, CREDS_LOCAL, POLY } from "../../Constants"
+import { MOBILE_ERS_BASE, CREDS_LOCAL, POLY, P1_RT_VIEWER } from "../../Constants"
 
 
 const checkSigsForRepairWelding = (signatures) => {
@@ -511,14 +511,16 @@ export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processTyp
   const allRecords = []
   let specialCondition
   let lastPrev
+  let currentSeqSigs
 
-  //currentSeqSigs will be a combination of the existing signatures for the current sequence + the prev'd signatures, this will be used on P1 transition logic
-  const currentSeqSigs = allSeqSignatures.filter(
-    s =>
-      s.signature.xrefSeq === xrefSequence
-  );
 
   if (adminAction === "REWORK") {
+    //currentSeqSigs will be a combination of the existing signatures for the current sequence + the prev'd signatures, this will be used on P1 transition logic
+    currentSeqSigs = allSeqSignatures.filter(
+      s =>
+        s.signature.xrefSeq === xrefSequence
+    );
+
     lastPrev = prevRecords[prevRecords.length - 1]
     prevRecords.map((prevRecord, index) => {
       allRecords.push(oneSignatureRecord(prevRecord, processType));
@@ -526,6 +528,10 @@ export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processTyp
     });
 
   } else if (adminAction === "CUT_CHIT") {
+    // for cut chit, we will be preving everything from the start up until the routing we want to stop at, we only need
+    // to grab the kicked RT VIEWER signs for a special case when the lastPrev is FINAL LAYER VT and we need to check final disp
+    currentSeqSigs = allSeqSignatures.filter(s => s.signature.xrefSeq === xrefSequence && s.signature.routingType === P1_RT_VIEWER && s.signature.signType === "K");
+
     lastPrev = prevRecords[prevRecords.length - 1][0].record
     prevRecords.map((prevRecord, index) => {
       allRecords.push(oneSignatureRecord(prevRecord[0].record, processType));

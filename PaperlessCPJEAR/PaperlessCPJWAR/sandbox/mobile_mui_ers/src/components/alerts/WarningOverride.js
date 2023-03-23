@@ -88,7 +88,7 @@ function removeMessages(warningMessages, errorMessages) {
 
 
 
-export default function WarningOverride({ errorMessages, warningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint, setDisableButton, processType, setOpenConfirmSign }) {
+export default function WarningOverride({ errorMessages, warningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint, setDisableButton, processType, setOpenConfirmSign, signatureType }) {
 
     const ctx = React.useContext(XREFContext);
 
@@ -97,13 +97,20 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
         setContinueWithErrors(true)
         removeMessages(warningMessages, errorMessages)
         setSuperuserStop(false)
-        if (allCPJ(processType)) {
+        if (processType === P2) {
             joint.executeSignValidated()
             setOpenOverride(false)
         }
-        else if (polyOrLead(processType)) {
-            setOpenOverride(false)
-            setOpenConfirmSign(true)
+        else if (polyOrLead(processType) || processType === P1) {
+            // we only want to proceed to opening the confirm sign popup on "SAT"/"S" signatures
+            if(signatureType === "SAT"){
+                setOpenOverride(false)
+                setOpenConfirmSign(true)
+            }
+            else{
+                joint.executeSignValidated()
+                setOpenOverride(false)
+            }
         }
     }
 

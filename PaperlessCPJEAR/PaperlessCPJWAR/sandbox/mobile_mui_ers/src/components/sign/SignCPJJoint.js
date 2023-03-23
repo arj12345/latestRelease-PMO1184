@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT, P1_NDT_PROCEDURE, PQS } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT, P1_NDT_PROCEDURE, PQS, P1, P2 } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
@@ -509,7 +509,16 @@ function checkForErrorsAndExecute(signCPJ) {
     signCPJ.setOpenOverride(true)
   }
   else {
-    signCPJ.executeSignValidated();
+    if(signCPJ.processType === P2){
+      signCPJ.executeSignValidated();
+    }
+    else if (signCPJ.processType === P1)
+     if(signCPJ.action === "S"){
+      signCPJ.setOpenConfirmSign(true)
+     }
+     else{
+      signCPJ.executeSignValidated();
+     }
   }
 }
 
@@ -559,7 +568,9 @@ export default class SignCPJJoint {
     requiredValidations,
     overrides,
     oqesRequiringComment,
-    setOqesRequiringComment
+    setOqesRequiringComment,
+    openConfirmSign,
+    setOpenConfirmSign
   ) {
     // console.log(cpjSignOQEData);
 
@@ -609,6 +620,8 @@ export default class SignCPJJoint {
     this.attachmentOQEs = attachmentOQEs
     this.requiredValidations = requiredValidations
     this.overrides = overrides;
+    this.openConfirmSign = openConfirmSign
+    this.setOpenConfirmSign = setOpenConfirmSign
   }
 
   executeSign() {

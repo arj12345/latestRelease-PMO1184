@@ -11,7 +11,7 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import { WARNING } from "./notifier"
-import { P2, POLY, LEAD, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4 } from "../../Constants"
+import { P1, P2, POLY, LEAD, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4 } from "../../Constants"
 import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
 
 
@@ -37,7 +37,7 @@ function getConfirmUserMessage(username) {
 function getProcessConfirmationMessage(processType, username) {
     let message = ""
 
-    if (polyOrLead(processType)) {
+    if (polyOrLead(processType) || processType === P1) {
         message = getCertificationSignatureStatement(username)
     }
     else {

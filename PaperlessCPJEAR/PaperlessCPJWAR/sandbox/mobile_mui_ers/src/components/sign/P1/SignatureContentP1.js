@@ -80,6 +80,7 @@ import { validateRTDegrees } from "./validation/RTDegreesCheck";
 import { validatePreHeatAndInterpassTemps, checkIfTempOqeRequired } from './validation/PreHeatTemperatureCheck';
 import { validateExcavationDepth } from './validation/RTExcavationDepthCheck';
 import validateNumber from '../polySignValidations/ValidateNumber';
+import ConfirmSignPopUp from '../../alerts/ConfirmSignPopUp';
 
 const theme = createTheme({});
 theme.overrides = {
@@ -224,6 +225,7 @@ export default function SignatureContentP1({
     { FillerMic: "", FillerMatType: "", FillerMatSize: "", FillerRmrNum: "", FillerNotRecordedMQS: "NO", Counter: 1 }
   ]);
 
+  const [openConfirmSign, setOpenConfirmSign] = React.useState(false)
   const [superuserStop, setSuperuserStop] = React.useState(false)
   const [openFinalLayer, setOpenFinalLayer] = React.useState(false);
   const errorMessages = React.useRef([])
@@ -1755,7 +1757,9 @@ export default function SignatureContentP1({
       requiredValidations,
       overrides,
       oqesRequiringComment,
-      setOqesRequiringComment
+      setOqesRequiringComment,
+      openConfirmSign,
+      setOpenConfirmSign
     );
     setJoint(joint);
 
@@ -2842,7 +2846,9 @@ export default function SignatureContentP1({
       requiredValidations,
       overrides,
       oqesRequiringComment,
-      setOqesRequiringComment
+      setOqesRequiringComment,
+      openConfirmSign,
+      setOpenConfirmSign
     );
     setJoint(joint);
 
@@ -3015,7 +3021,17 @@ export default function SignatureContentP1({
         {getOQESignForm(infoCPJDetails)}
       </Container>
 
-      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} />) : null}
+      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} signatureType={signatureType}/>) : null}
+
+      {openConfirmSign ? (<ConfirmSignPopUp
+        processType={processType}
+        userInfo={userInfo}
+        openConfirmSign={openConfirmSign}
+        setOpenConfirmSign={setOpenConfirmSign}
+        joint={joint}
+        setDisableButton={setDisableButton}
+        multipleBadgeCondition={null}
+        manuallyEnteredBadgePQS={null} />) : null}
 
       {openSignProgressIndicator ? (<SignProgressIndicator
         processType={processType}

@@ -209,7 +209,9 @@ export default function SignatureContentP1({
   specialConditions,
   overrides,
   heatNumbers,
-  allSeqSignatures
+  allSeqSignatures,
+  isTrainingOutOfDate,
+  setOpenValidationReport
 }) {
   const classes = useStyles();
 
@@ -233,7 +235,7 @@ export default function SignatureContentP1({
   const [openOverride, setOpenOverride] = React.useState(false)
   const [openSignProgressIndicator, setOpenSignProgressIndicator] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
-  const [disableButton, setDisableButton] = React.useState(false)
+  const [disableButton, setDisableButton] = React.useState((isTrainingOutOfDate && signatureType === "SAT") ? true : false)
   const [joint, setJoint] = React.useState()
   const [attachmentOQEs, setAttachmentOQEs] = React.useState([])
 
@@ -334,6 +336,13 @@ export default function SignatureContentP1({
     // alert(`Name ${name} Value: ${value}`);
 
     setSignatureType(value);
+
+    if (isTrainingOutOfDate && value === "SAT") {
+      setDisableButton(true)
+    }
+    else {
+      setDisableButton(false)
+    }
   };
 
   const clearTextField = componentID => {
@@ -495,6 +504,18 @@ export default function SignatureContentP1({
     );
     // }
   };
+
+  const showOutOfDateMessage = () => {
+
+    return (
+      <>
+        <Typography variant="h6" className={classes.correctiveSignHeader}>
+          You cannot sign off on this routing with out of date training
+        </Typography>
+        <CustomButton noMargin={true} text="Open Cornerstone Report" onClick={() => setOpenValidationReport(true)} />
+      </>
+    );
+  }
 
   //Show Routing title in Sign Drawer.  switch between regular and AUE corrective sign styles.
   const getSignDrawerTitle = () => {
@@ -3018,7 +3039,17 @@ export default function SignatureContentP1({
 
         {checkForLayerRouting()}
 
-        {getOQESignForm(infoCPJDetails)}
+        {(isTrainingOutOfDate && signatureType === "SAT") ?
+          <div>
+            {showOutOfDateMessage()}
+          </div>
+          :
+          (
+            <div>
+              {getOQESignForm(infoCPJDetails)}
+            </div>
+          )
+        }
       </Container>
 
       {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} signatureType={signatureType}/>) : null}

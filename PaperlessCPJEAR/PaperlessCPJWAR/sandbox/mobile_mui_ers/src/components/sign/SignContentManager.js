@@ -171,6 +171,8 @@ const SignContentManager = ({
           overrides={overrides}
           heatNumbers={heatNumbers}
           allSeqSignatures={allSeqSignatures}
+          isTrainingOutOfDate={isTrainingOutOfDate}
+          setOpenValidationReport={setOpenValidationReport}
         />
       case P2:
         return <SignatureContentCPJ

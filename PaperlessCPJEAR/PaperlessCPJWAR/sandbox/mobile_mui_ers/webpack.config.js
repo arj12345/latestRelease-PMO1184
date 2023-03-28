@@ -10,7 +10,7 @@ var HtmlWebpackPlugin = require('html-webpack-plugin')
  //hostname path for PMI Searchlight services
  const PMI_SEARCHLIGHT = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111'          //DEV
 //  const PMI_SEARCHLIGHT = 'https://pmi-searchlight-stg.ipde.gdeb.com:7111'          //STAGE
-//  const PMI_SEARCHLIGHT = 'https://pmi-searchlight-prd.ipde.gdeb.com:7111'          //DEV
+//  const PMI_SEARCHLIGHT = 'https://pmi-searchlight.ipde.gdeb.com:7111'          //PROD
  
 //hostname for CPJ local testing
 const WYNN_BASE = 'http://EB10008364:7001/'

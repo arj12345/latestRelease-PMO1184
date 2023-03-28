@@ -13,7 +13,7 @@ var HtmlWebpackPlugin = require('html-webpack-plugin')
 //  const PMI_SEARCHLIGHT = 'https://pmi-searchlight-prd.ipde.gdeb.com:7111'          //DEV
  
 //hostname for CPJ local testing
-const WYNN_BASE = 'http://ah886223eb:7001/'
+const WYNN_BASE = 'http://EB10008364:7001/'
 const CALLHANSBASE = 'http://ah935529eb:7001/'
 const JORDAN_BASE = 'http://ah944057eb:7001/'
 const TIM_BASE = 'http://ah900070eb:7001/'
@@ -146,8 +146,8 @@ module.exports = {
         }
       },
       '/Mobile_ERS/rest': {
-        target:TIM_BASE,
-        // target:WYNN_BASE,
+        // target:TIM_BASE,
+        target:WYNN_BASE,
         // target:CALLHAN_BASE,
         // target:JORDAN_BASE,
         secure: false,

@@ -29,6 +29,7 @@ public class GetStateTransitionTransaction extends Transaction{
     @Override
     public void execute() {
 
+//        Query query = em.createQuery("select A from StateTransition A where A.id.currentRoutingType = :arg1 and A.id.processType = :arg2");//        Query query = em.createQuery("select a from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2");
         Query query = em.createQuery("select A from StateTransition A where A.id.currentRoutingType = :arg1 and A.id.processType = :arg2");//        Query query = em.createQuery("select a from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2");
 
         query.setParameter("arg1", routingType);

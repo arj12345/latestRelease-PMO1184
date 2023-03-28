@@ -561,7 +561,7 @@ public class AdminUpdateEditorialTransaction extends Transaction{
 		
 		Query queryId = em.createQuery(
 				"select a.id.nextRoutingType from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2"
-						+ " and a.action = :arg3 and a.condition = :arg4");
+						+ " and a.id.action = :arg3 and a.id.condition = :arg4");
 		
 		queryId.setParameter("arg1", routingType);
 		queryId.setParameter("arg2", processType);

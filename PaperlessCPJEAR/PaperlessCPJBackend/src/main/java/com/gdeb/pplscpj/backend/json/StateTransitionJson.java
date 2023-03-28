@@ -17,8 +17,8 @@ public class StateTransitionJson {
 		this.currentRoutingType = pk.getCurrentRoutingType();
 		this.nextRoutingType = pk.getNextRoutingType();
 
-		this.action = jpa.getAction();
-		this.condition = jpa.getCondition();
+		this.action = pk.getAction();
+		this.condition = pk.getCondition();
 		this.kickReason = jpa.getKickReason();
 	}
 

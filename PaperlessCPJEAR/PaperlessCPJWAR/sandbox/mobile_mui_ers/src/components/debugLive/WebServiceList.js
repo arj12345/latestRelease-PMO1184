@@ -48,6 +48,8 @@ const webServicesList = [
   "getStopLightStatus/9ZUVM/09",
   "getAllStopLightStatuses/9ZUVM",
   "getPolyFirstLayerType/9ZUVM/09",
+  "getStateTransition/P1/PRE-TACK INSP",
+  "getStateTransition/P1/WELD INT OR FINAL",
 ];
 
 // public static final String GET_NEXT_WITH_CONDITION_CHECK = "/getNextStateWithConditionCheck";

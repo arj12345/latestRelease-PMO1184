@@ -343,9 +343,9 @@ public class InitializeJointTransaction extends Transaction {
 //				System.out.println(st.toString());
 
 				if (st.getId().getProcessType().equals(this.processType)
-						&& st.getCondition().contains(tableConditionPlusXREFSeq)) {
+						&& st.getId().getCondition().contains(tableConditionPlusXREFSeq)) {
 					initialRoutingType = st.getId().getNextRoutingType();
-				} else if (st.getId().getProcessType().equals(this.processType) && st.getCondition().contains("NONE")) {
+				} else if (st.getId().getProcessType().equals(this.processType) && st.getId().getCondition().contains("NONE")) {
 					initialRoutingType = st.getId().getNextRoutingType();
 				}
 			}

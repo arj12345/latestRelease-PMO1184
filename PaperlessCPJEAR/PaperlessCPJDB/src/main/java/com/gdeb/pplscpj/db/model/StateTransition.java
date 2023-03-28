@@ -17,10 +17,10 @@ public class StateTransition implements Serializable {
 	@EmbeddedId
 	private StateTransitionPK id;
 
-	@Column(name="\"ACTION\"")
-	private String action;
+	// @Column(name="\"ACTION\"")
+	// private String action;
 
-	private String condition;
+	// private String condition;
 
 	@Column(name="KICK_REASON")
 	private String kickReason;
@@ -36,21 +36,21 @@ public class StateTransition implements Serializable {
 		this.id = id;
 	}
 
-	public String getAction() {
-		return this.action;
-	}
+	// public String getAction() {
+	// 	return this.action;
+	// }
 
-	public void setAction(String action) {
-		this.action = action;
-	}
+	// public void setAction(String action) {
+	// 	this.action = action;
+	// }
 
-	public String getCondition() {
-		return this.condition;
-	}
+	// public String getCondition() {
+	// 	return this.condition;
+	// }
 
-	public void setCondition(String condition) {
-		this.condition = condition;
-	}
+	// public void setCondition(String condition) {
+	// 	this.condition = condition;
+	// }
 
 	public String getKickReason() {
 		return this.kickReason;
@@ -62,7 +62,7 @@ public class StateTransition implements Serializable {
 
 	@Override
 	public String toString() {
-		return "StateTransition [id=" + id.toString() + ", action=" + action + ", condition=" + condition + ", kickReason="
+		return "StateTransition [id=" + id.toString()  + ", kickReason="
 				+ kickReason + "]";
 	}
 

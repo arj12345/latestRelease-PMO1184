@@ -21,6 +21,12 @@ public class StateTransitionPK implements Serializable {
 	@Column(name="NEXT_ROUTING_TYPE")
 	private String nextRoutingType;
 
+	@Column(name="\"ACTION\"")
+	private String action;
+
+	@Column(name="CONDITION")
+	private String condition;
+
 	public StateTransitionPK() {
 	}
 	public String getProcessType() {
@@ -42,6 +48,22 @@ public class StateTransitionPK implements Serializable {
 		this.nextRoutingType = nextRoutingType;
 	}
 
+	public String getAction() {
+		return this.action;
+	}
+
+	public void setAction(String action) {
+		this.action = action;
+	}
+
+	public String getCondition() {
+		return this.condition;
+	}
+
+	public void setCondition(String condition) {
+		this.condition = condition;
+	}
+
 	public boolean equals(Object other) {
 		if (this == other) {
 			return true;
@@ -53,7 +75,9 @@ public class StateTransitionPK implements Serializable {
 		return 
 			this.processType.equals(castOther.processType)
 			&& this.currentRoutingType.equals(castOther.currentRoutingType)
-			&& this.nextRoutingType.equals(castOther.nextRoutingType);
+			&& this.nextRoutingType.equals(castOther.nextRoutingType)
+			&& this.action.equals(castOther.action)
+			&& this.condition.equals(castOther.condition);
 	}
 
 	public int hashCode() {
@@ -62,6 +86,8 @@ public class StateTransitionPK implements Serializable {
 		hash = hash * prime + this.processType.hashCode();
 		hash = hash * prime + this.currentRoutingType.hashCode();
 		hash = hash * prime + this.nextRoutingType.hashCode();
+		hash = hash * prime + this.action.hashCode();
+		hash = hash * prime + this.condition.hashCode();
 		
 		return hash;
 	}

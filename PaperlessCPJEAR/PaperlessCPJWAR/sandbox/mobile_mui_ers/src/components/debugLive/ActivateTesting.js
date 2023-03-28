@@ -35,6 +35,7 @@ import WebServiceList from "./WebServiceList";
 import TestNumberInput from "./TestNumberInput";
 import PMI_Services_Test from "./PMI_Services_Test";
 import Attachments_Test from "./Attachments_Test";
+import StateTransTest from "./StateTransTest";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -597,6 +598,9 @@ const ActivateTesting = () => {
                 </Grid>
                 <Grid item xs={'auto'}>
                   <Attachments_Test />
+                </Grid>
+                <Grid item xs={'auto'}>
+                  <StateTransTest />
                 </Grid>
               </Grid>
 

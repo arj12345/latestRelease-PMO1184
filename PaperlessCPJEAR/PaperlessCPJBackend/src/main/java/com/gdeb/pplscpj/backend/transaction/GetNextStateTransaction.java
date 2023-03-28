@@ -32,7 +32,7 @@ import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 		public void execute() {
 
 			Query query = em.createQuery("select a.id.nextRoutingType from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2"
-					+ " and a.action = :arg3 and a.condition = :arg4");
+					+ " and a.id.action = :arg3 and a.id.condition = :arg4");
 
 			query.setParameter("arg1", routingType);
 			query.setParameter("arg2", processType);

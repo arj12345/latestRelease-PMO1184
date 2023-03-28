@@ -69,7 +69,7 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
   const openCloseSignDrawer = () => {
     console.group(`Sign Details`);
     //  console.log(console);
-    console.clear();
+    // console.clear();
     console.log(`%cProcess Type is ${propsData.processType} RT Type: ${propsData.specialConditions.rtType}`, 'color: #fff; background: #1e90ff; padding: 4px')
     console.table(propsData)
     console.groupEnd()

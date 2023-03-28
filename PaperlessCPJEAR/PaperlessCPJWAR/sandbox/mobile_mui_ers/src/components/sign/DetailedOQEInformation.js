@@ -3,16 +3,20 @@ import Popover from "@material-ui/core/Popover";
 import { makeStyles } from "@material-ui/core/styles";
 import Tooltip from "@material-ui/core/Tooltip";
 import Typography from "@material-ui/core/Typography";
+import { BlockRounded } from "@material-ui/icons";
 import HelpSharp from "@material-ui/icons/HelpSharp";
 import React from "react";
 
 const useStyles = makeStyles(theme => ({
   typography: {
     padding: theme.spacing(1),
-    fontFamily: "Times New Roman",
+    // fontFamily: "Times New Roman",
+    fontFamily: "Roboto",
     fontSize: "16px",
     width: "100%",
-    maxWidth: 750
+    fontWeight: "bold",
+    // color: "black",
+    maxWidth: 500
   }
 }));
 
@@ -60,7 +64,7 @@ export default function DetailedOQEInformation({
         </Tooltip>
       </IconButton>
       <Popover
-        style={{ maxHeight: ITEM_HEIGHT * 4.5 }}
+        style={{ maxHeight: ITEM_HEIGHT * 4.5, backGroundColor: "orange"}}
         id={id}
         open={open}
         anchorEl={anchorEl}

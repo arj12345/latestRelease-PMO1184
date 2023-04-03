@@ -343,6 +343,11 @@ export default function Dashboard({ xref, propsData, handleSubmit, fetchMyInfoOQ
               drawerState={drawerState}
               overrides={propsData.overrides}
               isCPJSuperUser={propsData.isCPJSuperUser}
+              weldProcedures={propsData.weldProcedures}
+              xref={propsData.xref}
+              sequence={propsData.sequence}
+              processType={propsData.processType}
+              handleSubmit={handleSubmit}
             />
           )}
 

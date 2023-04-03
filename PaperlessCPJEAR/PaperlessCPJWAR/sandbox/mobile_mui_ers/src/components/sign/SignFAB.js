@@ -10,7 +10,8 @@ import {
     JFP2,
     MOBILE_ERS_BASE,
     CREDS_LOCAL,
-    EBDT_BASE
+    EBDT_BASE,
+    CREDS_ERS
 } from '../../Constants';
 import axios from 'axios';
 import Tooltip from "@material-ui/core/Tooltip";
@@ -18,7 +19,9 @@ import CornerstoneValidationReport from './cornerstoneValidations/CornerstoneVal
 import { checkForCornerstoneOverride } from '../overridesManagement/OverrideChecker';
 import notify, { ERROR } from "../../components/alerts/notifier";
 import ERSAlerts from "../../components/alerts/ERSAlerts";
-
+import WeldProcsOutOfDate from '../customShared/WeldProcsOutOfDate';
+import { allCPJ } from '../helpers/processTypeCheck';
+import { verifyWeldProcsUpToDate } from '../validation/WeldProcedureChecks';
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -57,7 +60,12 @@ export default function SignFAB({
   openValidationReport,
   drawerState,
   overrides,
-  isCPJSuperUser
+  isCPJSuperUser,
+  weldProcedures,
+  xref,
+  sequence,
+  processType,
+  handleSubmit
 }) {
   const classes = useStyles();
   // console.log("(SignFAB Component) current Routing=" + currentRouting);
@@ -65,6 +73,7 @@ export default function SignFAB({
   const cpjStatusTrimmed = returnTrimmedString(cpjStatus)
   const nextJobTrimmed = returnTrimmedString(nextJob)
   const [expiredTrainings, setExpiredTrainings] = React.useState([])
+  const [openWeldProcs, setOpenWeldProcs] = React.useState(false)
 
   const checkCornerstoneTraining = () =>{
     const badge = userInfo.badge //"107885"// WAS HARDCODED FOR TESTING IN DEV
@@ -135,7 +144,79 @@ export default function SignFAB({
         }
       })
       .catch(e => {
-        signCPJ.errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+        notify("There was an error validating against badge " + badge + " in PQS.")
+        console.log(e);
+      });
+  }
+
+  const updateWeldProcs = () => {
+
+    const url = EBDT_BASE + "/rest/cpj/weldproc";
+
+    const payload = {
+      xref: xref,
+      seq: sequence,
+      action: "W"
+      //action: "A"   //A action will do All or everything. equivalent of a ERS PrintCPJ card action?
+      // action: "W"  //W action will ONLY update weld procedures
+      // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
+    };
+
+    return axios
+      .put(url, payload, CREDS_ERS)
+      .then(res => {
+        const responseStatus = res.data.status.status;
+
+        if (responseStatus === "Failed") {
+          notify(res.data.status.description, ERROR);
+        } else {
+          checkWeldProceduresUpToDate()
+        }
+      })
+      .catch(e => {
+        notify(e.toString(), ERROR);
+        console.log(e);
+      });
+
+  }
+
+  const actionsBasedOnProcessType = () => {
+
+     //COMMENTED OUT UNTIL FIX IS IN FOR WELD PROC SERVICE, for now P1 and P2 will skip the updating of weld procs
+    // // if we are on P1 or P2, update weld procs and check for any changes
+    // if(allCPJ(processType)){
+    //   updateWeldProcs()
+    // }// any other routing type check for other validations as usual (Cornerstone, etc..)
+    // else{
+    //   checkForValidations()
+    // }
+
+    checkForValidations()
+
+  }
+
+  const checkWeldProceduresUpToDate = () =>{
+
+    const erssoUrl = `${EBDT_BASE}/rest/ersso/weldprocedure/${xref}?seq=${sequence}`;
+  
+    return axios
+      .get(erssoUrl, CREDS_ERS)
+      .then(response => {
+        const allData = response.data
+        if(allData){
+          const newWeldProcs = allData.weldProcedure
+
+          // if the weld procs in the ui are not up to date with the latest from the service, bring up dialog and refresh ui
+          if(!verifyWeldProcsUpToDate(weldProcedures, newWeldProcs)){
+            setOpenWeldProcs(true)
+          }
+          else{
+            checkForValidations()
+          }
+
+        }
+      })
+      .catch(e => {
         console.log(e);
       });
   }
@@ -246,12 +327,18 @@ export default function SignFAB({
         null
       }
 
+      {openWeldProcs ?
+        <WeldProcsOutOfDate openWeldProcs={openWeldProcs} handleSubmit={handleSubmit} xref={xref}/>
+      :
+        null
+      }
+
     <div className={classes.spacing}>
       <Tooltip title="Sign Record" placement="left">
         <Fab
           className={classes.fab}
           aria-label="Sign"
-          onClick={checkForValidations}
+          onClick={actionsBasedOnProcessType}
         >
           <EditOutlinedIcon className={classes.icon} />
         </Fab>

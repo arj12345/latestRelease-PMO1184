@@ -129,3 +129,57 @@ export const exceptionBasedOnOQE = (processType, currentRouting, oqeCollections,
   return checkPassed;
 };
 
+export const verifyWeldProcsUpToDate = (oldWeldProcs, newWeldProcs) => {
+
+  // if the weld procs list are not of the same length, return false
+  if(oldWeldProcs.length != newWeldProcs.length){
+    return false
+  }
+  else{
+    // if they are of the same length, compare the values
+    for (let i = 0; i < oldWeldProcs.length; i++) {
+      if(oldWeldProcs[i].sql_org_valu.trim() != newWeldProcs[i].sql_org_valu.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_consum.trim() != newWeldProcs[i].wp_consum.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_pos1.trim() != newWeldProcs[i].wp_pos1.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_pos2.trim() != newWeldProcs[i].wp_pos2.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_pos3.trim() != newWeldProcs[i].wp_pos3.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_pos4.trim() != newWeldProcs[i].wp_pos4.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_pos5.trim() != newWeldProcs[i].wp_pos5.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_pos6.trim() != newWeldProcs[i].wp_pos6.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_prev_sel.trim() != newWeldProcs[i].wp_prev_sel.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_proc.trim() != newWeldProcs[i].wp_proc.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_revision.trim() != newWeldProcs[i].wp_revision.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_selected.trim() != newWeldProcs[i].wp_selected.trim()){
+        return false
+      }
+      else if(oldWeldProcs[i].wp_tech_sht.trim() != newWeldProcs[i].wp_tech_sht.trim()){
+        return false
+      }
+    }
+  }
+
+  return true
+}
+

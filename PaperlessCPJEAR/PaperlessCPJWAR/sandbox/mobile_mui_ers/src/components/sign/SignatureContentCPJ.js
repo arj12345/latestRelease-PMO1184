@@ -1996,7 +1996,7 @@ export default function SignatureContentCPJ({
               );
             }
 
-            postKafkaEvent(xref, xrefSequence, currentRouting, userInfo, infoCPJDetails, foremanCode);
+            postKafkaEvent(xref, xrefSequence, currentRouting, userInfo, infoCPJDetails, foremanCode, processType);
             joint.executeSign();
           }
         } else if (res.data.status.status === "Failed") {

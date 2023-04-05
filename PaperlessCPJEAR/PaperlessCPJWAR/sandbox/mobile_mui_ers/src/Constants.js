@@ -162,6 +162,16 @@ export const P1_WELD_ENG_REQ_OQE = "WELDING_ENGINEERING_REQUIRED";
 export const P1_IS_CONSUMABLE_INSERT_COMPATIBLE = "CONS_INS_COMPATIBLE";
 export const P1_NDT_PROCEDURE = "NDT_PROCEDURE";
 
+//P1 Kafka Event Codes from KAFKA_CODES DB table
+export const P1_REFIT_EVENT_CODE = "P1_REFIT_NOT_QUAL";
+export const P1_FIT_EVENT_CODE = "P1_FIT_NOT_QUAL";
+export const P1_PRETACK_EVENT_CODE = "P1_PRE_TACK_NOT_QUAL";
+export const P1_TACK_EVENT_CODE = "P1_TACK_NOT_QUAL";
+export const P1_POSTTACK_EVENT_CODE = "P1_POST_TACK_NOT_QUAL";
+export const P1_WELDROOT_EVENT_CODE = "P1_WELD_ROOT_NOT_QUAL";
+export const P1_ROOTNDT_EVENT_CODE = "P1_ROOT_NDT_NOT_QUAL";
+export const P1_ROOT_KICK_CORRECTED_EVENT_CODE = "P1_ROOT_KICK_REWORK_NOT_QUAL";
+
 //P2 Joints currently contains one routing where SSP Work Activity PQS validation is needed.  FINAL NDT
 //13 P2 routings as defined in the CPJ Routings Table.  4 are optional, REFIT only occurs on sequence > 1
 export const P2_REFIT = "REFIT";

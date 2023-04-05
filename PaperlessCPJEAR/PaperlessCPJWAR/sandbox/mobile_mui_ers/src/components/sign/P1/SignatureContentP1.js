@@ -2670,7 +2670,7 @@ export default function SignatureContentP1({
               );
             }
 
-            postKafkaEvent(xref, xrefSequence, currentRouting, userInfo, infoCPJDetails, foremanCode);
+            postKafkaEvent(xref, xrefSequence, currentRouting, userInfo, infoCPJDetails, foremanCode, processType);
 
             // if we are on any of these routings we still need to perform a temperature check
             if(currentRouting === P1_WELDINT_OR_FINAL || currentRouting === P1_TACK || currentRouting === P1_WELDROOT){

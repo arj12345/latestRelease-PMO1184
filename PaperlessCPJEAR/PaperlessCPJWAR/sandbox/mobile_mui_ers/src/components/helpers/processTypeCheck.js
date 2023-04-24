@@ -124,6 +124,21 @@ export const polyOrLead = (processType) => {
   return correctProcess;
 }
 
+export const cpjP1NN = (processType) => {
+
+  let correctProcess = false;
+
+  switch (processType) {
+    case P1:
+      correctProcess = true;
+      break;
+    default:
+      break;
+  }
+
+  return correctProcess;
+}
+
 export const cpjP2 = (processType) => {
 
   let correctProcess = false;

@@ -10,29 +10,34 @@ import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
 import CutChitSignService from "./CutChitSignService";
-import { MOBILE_ERS_BASE, CREDS_LOCAL, POLY } from "../../Constants"
+import { MOBILE_ERS_BASE, CREDS_LOCAL, POLY } from "../../Constants";
 import { RepeatOneSharp } from "@material-ui/icons";
-import notify, { ERROR, SUCCESS} from "../../components/alerts/notifier";
-import { checkForRTPerformed } from '../helpers/rtChecker';
-import { checkForSuperIntendentOverride } from '../overridesManagement/OverrideChecker';
-import { determineRtViewerTransition, getNextRoutingFromPrev } from '../helpers/P1StateTransitionLogic';
+import notify, { ERROR, SUCCESS } from "../../components/alerts/notifier";
+import { checkForRTPerformed } from "../helpers/rtChecker";
+import { checkForSuperIntendentOverride } from "../overridesManagement/OverrideChecker";
+import { allCPJ, cpjP2, cpjP1NN } from "../helpers/processTypeCheck";
 
-const useStyles = makeStyles(theme => ({
+import {
+  determineRtViewerTransition,
+  getNextRoutingFromPrev,
+} from "../helpers/P1StateTransitionLogic";
+
+const useStyles = makeStyles((theme) => ({
   cssOutlinedInput: {
     "&$cssFocused $notchedOutline": {
-      borderColor: "#3498db !important"
-    }
+      borderColor: "#3498db !important",
+    },
   },
   cssFocused: {},
   notchedOutline: {
-    borderWidth: "1px"
+    borderWidth: "1px",
   },
   cssLabel: {
-    "&$cssFocused": { color: "#3498db !important" }
+    "&$cssFocused": { color: "#3498db !important" },
   },
   buttonColor: {
-    color: "#3498db !important"
-  }
+    color: "#3498db !important",
+  },
 }));
 
 const ReviewAndSubmitCutChit = ({
@@ -71,6 +76,11 @@ const ReviewAndSubmitCutChit = ({
   const [deficiency, setDeficiency] = useState("");
   const [changeReason, setChangeReason] = useState("");
 
+  const [ccNumber, setCCNumber] = useState("");
+  const [ccReason, setCCReason] = useState("");
+  const [ccDate, setCCDate] = useState("");
+  const [ccRemarks, setCCRemarks] = useState("");
+
   const [cutChitRouting, setCutChitRouting] = useState("");
   const [lastPrevRouting, setLastPrevRouting] = useState("");
 
@@ -80,7 +90,6 @@ const ReviewAndSubmitCutChit = ({
   const PREV = "PREV";
 
   const invalidOpenPrevOrdering = () => {
-
     if (numberOfPrevRecords === 0) {
       //Nothing was PREVd and everything is left open. OK
       return false;
@@ -88,7 +97,6 @@ const ReviewAndSubmitCutChit = ({
       //Everything was PREVd. OK
       return false;
     } else {
-      
       let invalidConditionFound = false;
 
       let firstOpenFound = false;
@@ -96,7 +104,6 @@ const ReviewAndSubmitCutChit = ({
       let lastAction = "";
 
       for (const signature of fullListOfRecords) {
-        
         //console.log(fullListOfRecords)
         //console.log(signature)
         //console.log(signature.routingTypeRaw)
@@ -107,10 +114,10 @@ const ReviewAndSubmitCutChit = ({
             firstPrevFound = true;
           }
         }
-        
+
         if (firstOpenFound && firstPrevFound) {
           //If both have been found then we need to make sure that the next routing Type will always match the last.
-          
+
           if (isRoutingOpen(processType, signature)) {
             if (lastAction !== OPEN) {
               invalidConditionFound = true;
@@ -142,14 +149,20 @@ const ReviewAndSubmitCutChit = ({
     let routingIsPrevd = false;
 
     prevRecords.map((prevRecord, index) => {
-      const currentSignatureRouting = (processType === POLY) ? signature.routingTypeDisplay : signature.routingTypeRaw;
-      const prevRoutingType = (processType === POLY) ? prevRecord[0].record.routingTypeDisplay : prevRecord[0].record.routingTypeRaw;
-      
+      const currentSignatureRouting =
+        processType === POLY
+          ? signature.routingTypeDisplay
+          : signature.routingTypeRaw;
+      const prevRoutingType =
+        processType === POLY
+          ? prevRecord[0].record.routingTypeDisplay
+          : prevRecord[0].record.routingTypeRaw;
+
       if (prevRoutingType === currentSignatureRouting) {
         routingIsPrevd = true;
       }
     });
-    
+
     if (routingIsPrevd) {
       return false;
     } else {
@@ -168,7 +181,7 @@ const ReviewAndSubmitCutChit = ({
       let openRoutingType = currentRouting;
 
       for (const signature of fullListOfRecords) {
-        console.log(fullListOfRecords)
+        console.log(fullListOfRecords);
         if (isRoutingOpen(processType, signature)) {
           openRoutingType = signature.routingTypeRaw;
           break;
@@ -179,8 +192,6 @@ const ReviewAndSubmitCutChit = ({
     }
   };
 
-
-
   const handleClickOpen = async () => {
     setPreviewOn(true);
 
@@ -188,67 +199,81 @@ const ReviewAndSubmitCutChit = ({
 
     if (numberOfPrevRecords === 0) {
       setCutChitRouting("NOT ISSUED");
-    }
-    else if (numberOfPrevRecords > 0) {
+    } else if (numberOfPrevRecords > 0) {
       // console.log(prevRecords)
       // console.log(prevRecords[prevRecords.length - 1])
       // console.log(prevRecords[prevRecords.length - 1][0])
 
-      const response = await getNextRoutingFromPrev("CUT_CHIT", allSeqSignatures, processType, xrefSequence, prevRecords, setLastPrevRouting, bayDesignReqs, userInfo, info, specialConditions, stopLightStatus, leadTrade, jointType)
-      const resData = await response.data
+      const response = await getNextRoutingFromPrev(
+        "CUT_CHIT",
+        allSeqSignatures,
+        processType,
+        xrefSequence,
+        prevRecords,
+        setLastPrevRouting,
+        bayDesignReqs,
+        userInfo,
+        info,
+        specialConditions,
+        stopLightStatus,
+        leadTrade,
+        jointType
+      );
+      const resData = await response.data;
 
-      resData.success ? setCutChitRouting(resData.data) : (failureMessage = resData.message)
+      resData.success
+        ? setCutChitRouting(resData.data)
+        : (failureMessage = resData.message);
     }
-    
+
     //const openRouting = getFirstOpenRouting();
-    if(failureMessage){
+    if (failureMessage) {
       notify(failureMessage, ERROR);
-    }
-    else{
-      
+    } else {
       //Below element ids MUST match up with dropdown selection IDs in order to get user values.
       setProcess(document.getElementById("CC_PROCESS_DD").value.toUpperCase());
-      setDeficiency(document.getElementById("CC_DEFICIENCY_DD").value.toUpperCase());
-      setChangeReason(document.getElementById("CC_CHANGEREASON_DD").value.toUpperCase());
-      
-      setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
+      setDeficiency(
+        document.getElementById("CC_DEFICIENCY_DD").value.toUpperCase()
+      );
+      setChangeReason(
+        document.getElementById("CC_CHANGEREASON_DD").value.toUpperCase()
+      );
 
+      setCCNumber(document.getElementById("CC_NUMBER").value.toUpperCase());
+      setCCReason(document.getElementById("CC_REASON").value.toUpperCase());
+      setCCDate(document.getElementById("CC_DATE").value.toUpperCase());
+      setCCRemarks(document.getElementById("CC_REMARKS").value.toUpperCase());
+
+      setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
     }
-  }
+  };
 
   const handleCloseReviewSubmitPage = () => {
     setOpen(false);
   };
 
-  const otherSelectedWithoutOverride = () =>{
-
-    if(changeReason && changeReason.trim() === "OTHER"){
-      if(checkForSuperIntendentOverride(userInfo.badge, overrides)){
-        return false
-      }
-      else{
-        return true // if no override found return true
+  const otherSelectedWithoutOverride = () => {
+    if (changeReason && changeReason.trim() === "OTHER") {
+      if (checkForSuperIntendentOverride(userInfo.badge, overrides)) {
+        return false;
+      } else {
+        return true; // if no override found return true
       }
     }
 
-    return false
-  }
+    return false;
+  };
 
   const showExecuteButton = () => {
     let disableExecuteButton = false;
 
-    if (
-      process.length === 0 ||
-      deficiency.length === 0 ||
-      changeReason.length === 0
-    ) {
+    if (missingRequiredFields()) {
       disableExecuteButton = true;
     } else if (invalidOpenPrevOrdering()) {
       disableExecuteButton = true;
-    } else if(processType === "P1" && otherSelectedWithoutOverride()){
+    } else if (processType === "P1" && otherSelectedWithoutOverride()) {
       disableExecuteButton = true;
-    }  
-    else {
+    } else {
       disableExecuteButton = false;
     }
 
@@ -274,22 +299,21 @@ const ReviewAndSubmitCutChit = ({
         >
           {xref} sequence {xrefSequence} will be deprogressed.
         </Typography>
-        {cutChitRouting === "COMPLETE" 
-        ? 
-        <Typography
-        variant="h6"
-        style={{ paddingLeft: "10px", paddingBottom: "7px" }}
-      >
-        New Sequence will be created and the xref will be set to COMPLETE
-      </Typography>
-        :
-        <Typography
-        variant="h6"
-        style={{ paddingLeft: "10px", paddingBottom: "7px" }}
-      >
-        New Sequence will open to {cutChitRouting}
-      </Typography>
-        }
+        {cutChitRouting === "COMPLETE" ? (
+          <Typography
+            variant="h6"
+            style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+          >
+            New Sequence will be created and the xref will be set to COMPLETE
+          </Typography>
+        ) : (
+          <Typography
+            variant="h6"
+            style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+          >
+            New Sequence will open to {cutChitRouting}
+          </Typography>
+        )}
         <Typography variant="body2" style={{ paddingLeft: "10px" }}>
           Process: {process}
         </Typography>
@@ -323,21 +347,53 @@ const ReviewAndSubmitCutChit = ({
           variant="body2"
           style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
         >
-          {process.length === 0 ? "*Process field cannot be empty." : null}
+          {process.length === 0 && "*Process field cannot be empty."}
         </Typography>
         <Typography
           variant="body2"
           style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
         >
-          {deficiency.length === 0 ? "*Deficiency field cannot be empty" : null}
+          {deficiency.length === 0 && "*Deficiency field cannot be empty"}
         </Typography>
         <Typography
           variant="body2"
           style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
         >
-          {changeReason.length === 0
-            ? "*Change Reason field cannot be empty"
-            : null}
+          {changeReason.length === 0 && "*Change Reason field cannot be empty"}
+        </Typography>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {cpjP1NN(processType) &&
+            ccNumber.length === 0 &&
+            "*CC Number field cannot be empty"}
+        </Typography>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {cpjP1NN(processType) &&
+            ccReason.length === 0 &&
+            "*CC Reason Code field cannot be empty"}
+        </Typography>
+
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {cpjP1NN(processType) &&
+            ccDate.length === 0 &&
+            "*CC Date field cannot be empty"}
+        </Typography>
+
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {cpjP1NN(processType) &&
+            ccRemarks.length === 0 &&
+            "*CC Remarks field cannot be empty"}
         </Typography>
       </>
     );
@@ -350,26 +406,46 @@ const ReviewAndSubmitCutChit = ({
           variant="body2"
           style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
         >
-          You cannot select "Other" as a reason for change without a super intendent override.
+          You cannot select "Other" as a reason for change without a super
+          intendent override.
         </Typography>
       </>
     );
   };
 
-  const showSummary = () => {
+  const missingRequiredFields = () => {
+    let check = false;
 
     if (
+      cpjP1NN(processType) &&
+      (process.length === 0 ||
+        deficiency.length === 0 ||
+        changeReason.length === 0 ||
+        ccNumber.length === 0 ||
+        ccReason.length === 0 ||
+        ccDate.length === 0 ||
+        ccRemarks.length === 0)
+    ) {
+      check = true;
+    } else if (
       process.length === 0 ||
       deficiency.length === 0 ||
       changeReason.length === 0
     ) {
+      check = true;
+    }
+
+    return check;
+  };
+
+  const showSummary = () => {
+    if (missingRequiredFields()) {
       return showMissingInputErrorMessage();
     } else if (invalidOpenPrevOrdering()) {
       return showOutOfOrderErrorMessage();
-    } 
-    else if(processType === "P1" && otherSelectedWithoutOverride()){
-      return showMissingOverrideMessage()
-    }  else {
+    } else if (processType === "P1" && otherSelectedWithoutOverride()) {
+      return showMissingOverrideMessage();
+    } else {
       return showDetails();
     }
   };
@@ -387,7 +463,7 @@ const ReviewAndSubmitCutChit = ({
         style={{
           paddingTop: "15px",
           paddingBottom: "0px",
-          marginBottom: "0px"
+          marginBottom: "0px",
         }}
       >
         {numberOfPrevRecords} PREVS
@@ -396,11 +472,7 @@ const ReviewAndSubmitCutChit = ({
 
     prevRecords.map((prevRecord, index) => {
       previewPrevDetails.push(
-        <Typography
-          key={index}
-          variant="body2"
-          style={{ paddingLeft: "20px" }}
-        >
+        <Typography key={index} variant="body2" style={{ paddingLeft: "20px" }}>
           {prevRecord[0].record.routingTypeRaw}
         </Typography>
       );
@@ -422,6 +494,10 @@ const ReviewAndSubmitCutChit = ({
       deficiency,
       process,
       changeReason,
+      ccNumber,
+      ccReason,
+      ccDate,
+      ccRemarks,
       prevRecords,
       openRecords,
       handleClose,
@@ -435,7 +511,7 @@ const ReviewAndSubmitCutChit = ({
       overallData,
       lastPrevRouting,
       info,
-      specialConditions,
+      specialConditions
     );
 
     cutChit.execute();
@@ -466,23 +542,23 @@ const ReviewAndSubmitCutChit = ({
           </DialogContent>
         </Dialog>
       ) : (
-          <Dialog
-            open={open}
-            onClose={handleCloseReviewSubmitPage}
-            aria-labelledby="form-dialog-title"
-          >
-            <DialogContent>
-              {previewOn && showSummary()}
-              {previewOn && showPrevDetails()}
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={handleCloseReviewSubmitPage} color="primary">
-                Cancel
+        <Dialog
+          open={open}
+          onClose={handleCloseReviewSubmitPage}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogContent>
+            {previewOn && showSummary()}
+            {previewOn && showPrevDetails()}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleCloseReviewSubmitPage} color="primary">
+              Cancel
             </Button>
-              {showExecuteButton()}
-            </DialogActions>
-          </Dialog>
-        )}
+            {showExecuteButton()}
+          </DialogActions>
+        </Dialog>
+      )}
     </>
   );
 };

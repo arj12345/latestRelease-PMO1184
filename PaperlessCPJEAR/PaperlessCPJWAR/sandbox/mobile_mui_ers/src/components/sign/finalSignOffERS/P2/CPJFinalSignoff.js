@@ -14,6 +14,10 @@ export default class CPJFinalSignoff {
     currentRouting, //Used along with Partial Cut Chit to determine if NDT Disposition oqe should be "R" or blank. On P2 Final Sign it should be COMPLETE and oqe will be set to "A"
     processType,
     reason_and_cause,
+    ccNumber,
+    ccReason,
+    ccDate,
+    ccRemarks,
     ) {
     this.xref = xref;
     this.sequence = sequence;
@@ -23,6 +27,10 @@ export default class CPJFinalSignoff {
     this.currentRouting = currentRouting;
     this.processType = processType;
     this.reason_and_cause = reason_and_cause;
+    this.ccNumber = ccNumber;
+    this.ccReason = ccReason;
+    this.ccDate = ccDate;
+    this.ccRemarks = ccRemarks;
   }
 
   getOqeFieldListForProcessType = (allCPJSignatures) =>{
@@ -75,13 +83,13 @@ export default class CPJFinalSignoff {
             { labelName: "GT 2 Reshoots", legacyName: "GT 2 Reshoots", required: "T", value: "", length: "1", sequence: "43" },
             { labelName: "Grinder Badge", legacyName: "Grinder Badge", required: "T", value: "", length: "9", sequence: "44" },
             { labelName: "Grinder Req", legacyName: "Grinder Req", required: "T", value: "", length: "1", sequence: "45" },
-            { labelName: "CC Num", legacyName: "CC Num", required: "T", value: "", length: "6", sequence: "46" },
-            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? finalP1Package.getCutReason(this.reason_and_cause): "", length: "4", sequence: "47" }, //Only get on Partial for CC
-            { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? finalP1Package.getCutDate() : "", length: "10", sequence: "48" },  //Only get on Partial for CC
+            { labelName: "CC Num", legacyName: "CC Num", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? this.ccNumber: "", length: "6", sequence: "46" },
+            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? this.ccReason: "", length: "4", sequence: "47" }, //Only get on Partial for CC
+            { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? this.ccDate: "", length: "10", sequence: "48" },  //Only get on Partial for CC
             { labelName: "Kick Reason", legacyName: "Kick Reason", required: "T", value: finalP1Package.getKickReason(), length: "10", sequence: "49" },
             { labelName: "Kick Dept 1", legacyName: "Kick Dept 1", required: "T", value: finalP1Package.getKickDept1(), length: "3", sequence: "50" },
             { labelName: "Kick Dept 2", legacyName: "Kick Dept 2", required: "T", value: finalP1Package.getKickDept2(), length: "3", sequence: "51" },
-            { labelName: "Additional Information", legacyName: "UserDefinedElem", required: "F", value: "", length: "200", sequence: "52" },
+            { labelName: "Additional Information", legacyName: "INFO", required: "F", value: (this.signType.toUpperCase() === "PARTIAL") ? this.ccRemarks: "", length: "200", sequence: "52" },
             { labelName: "Reject Document", legacyName: "UserDefinedElem", required: "F", value: "", length: "20", sequence: "53" },
           ]
       });
@@ -135,13 +143,13 @@ export default class CPJFinalSignoff {
             { labelName: "GT 2 Reshoots", legacyName: "GT 2 Reshoots", required: "T", value: "", length: "1", sequence: "43" },
             { labelName: "Grinder Badge", legacyName: "Grinder Badge", required: "T", value: "", length: "9", sequence: "44" },
             { labelName: "Grinder Req", legacyName: "Grinder Req", required: "T", value: "", length: "1", sequence: "45" },
-            { labelName: "CC Num", legacyName: "CC Num", required: "T", value: "", length: "6", sequence: "46" },
-            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: "", length: "4", sequence: "47" },
-            { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: "", length: "10", sequence: "48" },
+            { labelName: "CC Num", legacyName: "CC Num", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? this.ccNumber: "", length: "6", sequence: "46" },
+            { labelName: "Cut Reason", legacyName: "Cut Reason", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? this.ccReason: "", length: "4", sequence: "47" }, //Only get on Partial for CC
+            { labelName: "Cut Date", legacyName: "Cut Date", required: "T", value: (this.signType.toUpperCase() === "PARTIAL") ? this.ccDate: "", length: "10", sequence: "48" },  //Only get on Partial for CC
             { labelName: "Kick Reason", legacyName: "Kick Reason", required: "T", value: "", length: "10", sequence: "49" },
             { labelName: "Kick Dept 1", legacyName: "Kick Dept 1", required: "T", value: "", length: "3", sequence: "50" },
             { labelName: "Kick Dept 2", legacyName: "Kick Dept 2", required: "T", value: "", length: "3", sequence: "51" },
-            { labelName: "Additional Information", legacyName: "UserDefinedElem", required: "F", value: "", length: "200", sequence: "52" },
+            { labelName: "Additional Information", legacyName: "INFO", required: "F", value: (this.signType.toUpperCase() === "PARTIAL") ? this.ccRemarks: "", length: "200", sequence: "52" },
             { labelName: "Reject Document", legacyName: "UserDefinedElem", required: "F", value: "", length: "20", sequence: "53" },
           ]
       });

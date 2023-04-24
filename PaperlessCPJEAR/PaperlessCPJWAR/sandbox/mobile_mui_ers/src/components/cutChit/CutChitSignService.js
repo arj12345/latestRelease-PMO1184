@@ -23,55 +23,51 @@ import {
   B4_INITIAL,
   C4_INITIAL,
   F4_INITIAL,
-  L6_INITIAL
-
+  L6_INITIAL,
 } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
+import {
+  convertRouting2ERS,
+  convertRoutingNameToDesktop,
+} from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
-import { allCPJ, polyOrLead, allLEADTypes, poly } from "../helpers/processTypeCheck";
-import PolyFinalSignoff from '../sign/finalSignOffERS/POLY/PolyFinalSignoff';
-import LeadFinalSignoff from '../sign/finalSignOffERS/LEAD/LeadFinalSignoff';
+import {
+  allCPJ,
+  polyOrLead,
+  allLEADTypes,
+  poly,
+} from "../helpers/processTypeCheck";
+import PolyFinalSignoff from "../sign/finalSignOffERS/POLY/PolyFinalSignoff";
+import LeadFinalSignoff from "../sign/finalSignOffERS/LEAD/LeadFinalSignoff";
 
-const displaySuccessfulResults = response => {
-  console.log("Code: " + response.status);
-  console.log("Status: " + response.statusText);
-  console.log("Response===" + response);
+const consoleLogReport = (messageTitle, response) => {
+  console.log(`************  BEGIN LOG: ${messageTitle} ****************`);
+  console.log(`Status: ${response.statusText} Code: ${response.status}`);
   console.log(response.data);
+  console.log(`***************  END LOG *********************`);
 };
 
-const signSuccessResultsCPJFormatted = (messageTitle, response) => {
-  console.log(``);
-  console.log(`******* Log BEGIN: ${messageTitle} ****************`);
-  console.log("Code: " + response.status);
-  console.log("Status: " + response.statusText);
-  console.log(response.data);
-  console.log(`******* Log END: ${messageTitle} ****************`);
-};
-
-const showResultsERSFormatted = (messageTitle, response) => {
-  console.log(``);
-  console.log(`******* Log BEGIN: ${messageTitle} ****************`);
-  console.log("Show results from service call");
-  console.log(response.data);
-  console.log(`******* Log END: ${messageTitle} ****************`);
-};
-
-const displayErrors = error => {
-  const code = error && error.response && error.response.status ? error.response.status : "?"
-  const status = error && error.response && error.response.statusText ? error.response.statusText : "?"
-  const data = error && error.response && error.response.data ? error.response.data : "?"
+const displayErrors = (error) => {
+  const code =
+    error && error.response && error.response.status
+      ? error.response.status
+      : "?";
+  const status =
+    error && error.response && error.response.statusText
+      ? error.response.statusText
+      : "?";
+  const data =
+    error && error.response && error.response.data ? error.response.data : "?";
   console.log("Code: " + code);
   console.log("Status: " + status);
   console.log(data);
 };
 
-const getCollectionOQEsFormattedList = collectionOQEs => {
+const getCollectionOQEsFormattedList = (collectionOQEs) => {
   const collectionOQEsData = [];
 
   collectionOQEs.map((oqes, index) => {
-
     const oqeCollectionRecord = {
       id: {
         signatureId: oqes.id.signatureId,
@@ -85,14 +81,14 @@ const getCollectionOQEsFormattedList = collectionOQEs => {
       displayName: oqes.displayName,
       name: oqes.name,
       value: oqes.value,
-      oqeType: oqes.oqeType
+      oqeType: oqes.oqeType,
     };
 
-    collectionOQEsData.push(oqeCollectionRecord)
-  })
+    collectionOQEsData.push(oqeCollectionRecord);
+  });
 
-  return collectionOQEsData
-}
+  return collectionOQEsData;
+};
 
 const oneAURecord = (
   index,
@@ -130,10 +126,10 @@ const oneAURecord = (
       subRoute: record.subRoute,
       comments: prevKickComment,
       dateTime: null,
-      id: null
+      id: null,
     },
-    routingOqeList:[],
-    oqeCollections: getCollectionOQEsFormattedList(record.oqesCollection)
+    routingOqeList: [],
+    oqeCollections: getCollectionOQEsFormattedList(record.oqesCollection),
   };
 };
 
@@ -149,6 +145,10 @@ const initPrevAndKickRecordsPayload = (
   processDescription,
   deficiencyCode,
   deficiencyDescription,
+  ccNumber,
+  ccReason,
+  ccDate,
+  ccRemarks,
   userDept,
   jointNumber,
   hull,
@@ -157,9 +157,8 @@ const initPrevAndKickRecordsPayload = (
   lastPrevRouting,
   info,
   specialConditions,
-  rtType,
+  rtType
 ) => {
-
   const allRecords = [];
 
   console.log("Init PREV REcords: " + prevRecords);
@@ -206,6 +205,10 @@ const initPrevAndKickRecordsPayload = (
     processDescription: processDescription,
     deficiencyCode: deficiencyCode,
     deficiencyDescription: deficiencyDescription,
+    ccNumber: ccNumber,
+    ccReason: ccReason,
+    ccDate: ccDate,
+    ccRemarks: ccRemarks,
     userDept: userDept,
     userId: userID,
     userBadge: userBadge,
@@ -213,44 +216,43 @@ const initPrevAndKickRecordsPayload = (
     lastModified: lastModified,
     lastPrev: lastPrevRouting,
     rtType: rtType,
-    info: JSON.stringify(info)
+    info: JSON.stringify(info),
   };
 };
 
-const getFirstCharacterCode = completeString => {
+const getFirstCharacterCode = (completeString) => {
   return completeString ? completeString.substring(0, 1).trim() : "";
 };
 
 const combineReasonAndCause = (process, deficiency) => {
-
   //Both process and deficiency codes and descriptions are broken out by "-", split and trim using this as delimitter.
   //Codes and Descriptions should never be null or empty if dropdown list is properly formatted.
   const processSplit = process.split("-");
   const deficiencySplit = deficiency.split("-");
 
-  return `${processSplit[0].trim()}${deficiencySplit[0].trim()} ${processSplit[1].trim()} ${deficiencySplit[1].trim()}`
+  return `${processSplit[0].trim()}${deficiencySplit[0].trim()} ${processSplit[1].trim()} ${deficiencySplit[1].trim()}`;
 };
 
 //The DXC CC Service requires ERS routings and status to be passed in.  For CPJ joints there is only ONE routing in ERS. (e.g.  P2 -> Joint Finish - P2)
 //We will always call open on the passed in ERS routing in order to deprogress correctly and reopen this routing.  The PREV'ing of the CPJ Signatures will be
 //handled as a separate EB Cut Chit Service.
-const initERSRoutings = ersRoutings => {
+const initERSRoutings = (ersRoutings) => {
   const ccRoutingsArray = [];
 
   ersRoutings
-    ? ersRoutings.map(ersRouting => {
-      console.log("All: " + JSON.stringify(ersRoutings));
-      console.log("Operation: " + ersRoutings[0].operation);
+    ? ersRoutings.map((ersRouting) => {
+        console.log("All: " + JSON.stringify(ersRoutings));
+        console.log("Operation: " + ersRoutings[0].operation);
 
-      const operation = ersRoutings[0].operation;
+        const operation = ersRoutings[0].operation;
 
-      const record = {
-        operation: operation,
-        status: "OPEN"
-      };
+        const record = {
+          operation: operation,
+          status: "OPEN",
+        };
 
-      ccRoutingsArray.push(record);
-    })
+        ccRoutingsArray.push(record);
+      })
     : null;
 
   return ccRoutingsArray;
@@ -264,7 +266,7 @@ const initRoutingsArray = (openRecords, prevRecords, kickedRecords) => {
 
     const record = {
       operation: operation,
-      status: "OPEN"
+      status: "OPEN",
     };
 
     ccRoutingsArray.push(record);
@@ -278,7 +280,7 @@ const initRoutingsArray = (openRecords, prevRecords, kickedRecords) => {
 
     const record = {
       operation: operation,
-      status: "PREV"
+      status: "PREV",
     };
 
     ccRoutingsArray.push(record);
@@ -298,6 +300,10 @@ export default class CutChitSignService {
     deficiency,
     process,
     changeReason,
+    ccNumber,
+    ccReason,
+    ccDate,
+    ccRemarks,
     prevRecords,
     openRecords,
     handleClose,
@@ -311,7 +317,7 @@ export default class CutChitSignService {
     overallData,
     lastPrevRouting,
     info,
-    specialConditions,
+    specialConditions
   ) {
     this.xref = xref;
     this.seq = seq;
@@ -334,43 +340,49 @@ export default class CutChitSignService {
     this.process = process;
     this.deficiency = deficiency;
     this.comment = changeReason;
+    this.ccNumber = ccNumber;
+    this.ccReason = ccReason;
+    this.ccDate = ccDate;
+    this.ccRemarks = ccRemarks;
     // this.routingsArray = initRoutingsArray(openRecords, prevRecords, kickedRecords);
     this.routingsArray = initERSRoutings(ersRoutings);
     this.jointNumber = jointNumber;
     this.hull = hull;
     this.isJointButtWeld = isJointButtWeld;
     this.nextJob = nextJob;
-    this.processType = processType
-    this.overallData = overallData
-    this.lastPrevRouting = lastPrevRouting
+    this.processType = processType;
+    this.overallData = overallData;
+    this.lastPrevRouting = lastPrevRouting;
     this.info = info;
     this.specialConditions = specialConditions;
     this.rtType = specialConditions ? specialConditions.getRTType() : ""; //RT currently only applies to P1 NN
   }
 
-  //Real Step 1 called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Service Step 1. 
-  // Go directly to Step 3 call to ERS Cut Chit and set next job.  Alos no need to Partial Sign OQE values since there should be zero.
+  //Step 1 called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Service Step 1.
+  // Go directly to Step 3 call to ERS Cut Chit and set next job.  No need to Partial Sign OQE values since there should be zero.
   execute() {
     if (this.currentRouting === INITIAL_CPJ_ROUTING) {
       this.executeERSCutChit_DXCS();
-    }
-    else {
+    } else {
       this.executeCPJCutChit();
     }
   }
 
   //Step 1
   executeCPJCutChit() {
+    const processCode = this.process.substring(0, 1).trim();
+    const processDescription = this.process
+      .substring(3, this.process.length)
+      .trim();
 
-    const processCode = this.process.substring(0, 1).trim()
-    const processDescription = this.process.substring(3, this.process.length).trim()
+    const deficiencyCode = this.deficiency.substring(0, 1).trim();
+    const deficiencyDescription = this.deficiency
+      .substring(3, this.deficiency.length)
+      .trim();
 
-    const deficiencyCode = this.deficiency.substring(0, 1).trim()
-    const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
+    let lastModified = "";
 
-    let lastModified = ""
-    
-    if(this.overallData[0]){
+    if (this.overallData[0]) {
       lastModified = this.overallData[0].lastModified;
     }
 
@@ -386,6 +398,10 @@ export default class CutChitSignService {
       processDescription,
       deficiencyCode,
       deficiencyDescription,
+      this.ccNumber,
+      this.ccReason,
+      this.ccDate,
+      this.ccRemarks,
       this.userDept,
       this.jointNumber,
       this.hull,
@@ -394,7 +410,7 @@ export default class CutChitSignService {
       this.lastPrevRouting,
       this.info,
       this.specialConditions,
-      this.rtType,
+      this.rtType
     );
 
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
@@ -403,22 +419,25 @@ export default class CutChitSignService {
     const url = `${MOBILE_ERS_BASE}/cutChit`;
     axios
       .post(url, payloadCPJ, CREDS_LOCAL)
-      .then(
-        response => {
-          if (response.data.success) {
-            signSuccessResultsCPJFormatted("Execute CPJ CC Step 1: ", response);
-            // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.  
-            // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
-            // 10/14/21 updated for POLY - DO NOT Attempt this on a POLY XREF.  Partial Sign to ERS is not needed for POLY
-            // 11/1/21 updated for P1 - Do not attempt a partial if nextJob is RTFILE, the xref is already SOLD at this point.
-            if (!this.nextJob.startsWith("COMPL") && !this.nextJob.startsWith("RTFILE") && allCPJ(this.processType)) {
-              this.partialOQESignoff_DXCS();
-            } else {
-              this.executeERSCutChit_DXCS();
-            }
+      .then((response) => {
+        if (response.data.success) {
+          consoleLogReport("Execute CPJ CC Step 1: ", response);
+          // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.
+          // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
+          // 10/14/21 updated for POLY - DO NOT Attempt this on a POLY XREF.  Partial Sign to ERS is not needed for POLY
+          // 11/1/21 updated for P1 - Do not attempt a partial if nextJob is RTFILE, the xref is already SOLD at this point.
+          if (
+            !this.nextJob.startsWith("COMPL") &&
+            !this.nextJob.startsWith("RTFILE") &&
+            allCPJ(this.processType)
+          ) {
+            this.partialOQESignoff_DXCS();
+          } else {
+            this.executeERSCutChit_DXCS();
           }
-        })
-      .catch(error => {
+        }
+      })
+      .catch((error) => {
         displayErrors(error);
         if (error.response.data.message) {
           notify(error.response.data.message, ERROR);
@@ -428,58 +447,105 @@ export default class CutChitSignService {
         //this.handleClose();
         //this.handleSubmit(this.xref);
         this.setLoadingAction(false);
-      })
+      });
   }
 
   //Step 2
   partialOQESignoff_DXCS() {
-    const partialCCSignoff = new CPJFinalSignoff(this.xref, this.seq, "Partial", this.comment, this.isJointButtWeld, this.currentRouting, this.processType, this.reason_and_cause );
-    partialCCSignoff.sign().then(() => {
+    const partialCCSignoff = new CPJFinalSignoff(
+      this.xref,
+      this.seq,
+      "Partial",
+      this.comment,
+      this.isJointButtWeld,
+      this.currentRouting,
+      this.processType,
+      this.reason_and_cause,
+      this.ccNumber,
+      this.ccReason,
+      this.ccDate,
+      this.ccRemarks
+    );
+    partialCCSignoff
+      .sign()
+      .then(() => {
+        // DXC OQEs were added as part of partial signoff for current routing.  Now do DXC side Cut Chit to depropgress joint.
+        this.executeERSCutChit_DXCS();
 
-      // DXC OQEs were added as part of partial signoff for current routing.  Now do DXC side Cut Chit to depropgress joint.
-      this.executeERSCutChit_DXCS();
-
-      console.log("Partial Cut Chit OQE Signoff Completed.")
-    }).catch(error => {
-      console.log("Partial Cut Chit OQE Signoff Failed.")
-      notify("Partial Cut Chit OQE Signoff Failed.", ERROR);
-      this.handleSubmit(this.xref);
-    })
+        console.log("Partial Cut Chit OQE Signoff Completed.");
+      })
+      .catch((error) => {
+        console.log("Partial Cut Chit OQE Signoff Failed.");
+        notify("Partial Cut Chit OQE Signoff Failed.", ERROR);
+        this.handleSubmit(this.xref);
+      });
   }
 
   finalOQESignoff_DXCS(updatedSequence, routingFromCC) {
     let finalSignOff;
 
-    if(this.processType === "P1"){
-      finalSignOff = new CPJFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile P1 Records Review Signoff", this.isJointButtWeld, routingFromCC, this.processType, null);
-    }
-    else if(this.processType === "P2"){
-      finalSignOff = new CPJFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, routingFromCC, this.processType, null);
-    }
-    else if(allLEADTypes(this.processType)){
-      finalSignOff = new LeadFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile LEAD Final Signoff", false, routingFromCC);
-    }
-    else if(poly(this.processType)){
-      finalSignOff = new PolyFinalSignoff(this.xref, updatedSequence, "Sign", "Mobile POLY Final Signoff", false, routingFromCC);
+    if (this.processType === "P1") {
+      finalSignOff = new CPJFinalSignoff(
+        this.xref,
+        updatedSequence,
+        "Sign",
+        "Mobile P1 Records Review Signoff",
+        this.isJointButtWeld,
+        routingFromCC,
+        this.processType,
+        null
+      );
+    } else if (this.processType === "P2") {
+      finalSignOff = new CPJFinalSignoff(
+        this.xref,
+        updatedSequence,
+        "Sign",
+        "Mobile P2 Final NDT Signoff",
+        this.isJointButtWeld,
+        routingFromCC,
+        this.processType,
+        null
+      );
+    } else if (allLEADTypes(this.processType)) {
+      finalSignOff = new LeadFinalSignoff(
+        this.xref,
+        updatedSequence,
+        "Sign",
+        "Mobile LEAD Final Signoff",
+        false,
+        routingFromCC
+      );
+    } else if (poly(this.processType)) {
+      finalSignOff = new PolyFinalSignoff(
+        this.xref,
+        updatedSequence,
+        "Sign",
+        "Mobile POLY Final Signoff",
+        false,
+        routingFromCC
+      );
     }
 
-    finalSignOff&&finalSignOff.sign().then(() => {
-      console.log("Final OQE Signoff Completed.")
-      this.setLoadingAction(false);
-      this.handleClose();
-      this.handleSubmit(this.xref);
-    }).catch(error => {
-      console.log("Final OQE Signoff Failed.")
-      notify("Final OQE Signoff Failed.", ERROR);
-      this.setLoadingAction(false);
-      this.handleClose();
-      this.handleSubmit(this.xref);
-    })
+    finalSignOff &&
+      finalSignOff
+        .sign()
+        .then(() => {
+          console.log("Final OQE Signoff Completed.");
+          this.setLoadingAction(false);
+          this.handleClose();
+          this.handleSubmit(this.xref);
+        })
+        .catch((error) => {
+          console.log("Final OQE Signoff Failed.");
+          notify("Final OQE Signoff Failed.", ERROR);
+          this.setLoadingAction(false);
+          this.handleClose();
+          this.handleSubmit(this.xref);
+        });
   }
 
   //Step 4
-  statusNextJob_DXCS(xref, sequence, routingFromCC) {
-
+  statusNextJob_DXCS(xref, sequence, routingFromCC, prevRecords) {
     //Since for CC we actually need to set the cpj status and nextJob on the next Sequence number we increment the INT form.
     const nextSequence = parseInt(sequence) + 1;
 
@@ -515,68 +581,92 @@ export default class CutChitSignService {
         break;
       case LEADB4:
         notIssuedRouting = B4_INITIAL;
-        break
+        break;
       case LEADL6:
         notIssuedRouting = L6_INITIAL;
         break;
     }
 
     //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to appropiate initial process type else set it to routingFromCC.
-    const notIssuedOrNewRouting = routingFromCC === INITIAL_CPJ_ROUTING ? notIssuedRouting : routingFromCC;
+    const notIssuedOrNewRouting =
+      routingFromCC === INITIAL_CPJ_ROUTING ? notIssuedRouting : routingFromCC;
 
-    let cpjStatus = ""
-    let nextJob = ""
+    let cpjStatus = "";
+    let nextJob = "";
 
-    if(notIssuedOrNewRouting === "COMPLETE"){
-        cpjStatus = "SOLD"
-        nextJob = "COMPLM"
-    }
-    else if(notIssuedOrNewRouting === "FILE RT FILM PACKS"){
+    if (notIssuedOrNewRouting === "COMPLETE") {
+      cpjStatus = "SOLD";
+      nextJob = "COMPLM";
+    } else if (notIssuedOrNewRouting === "FILE RT FILM PACKS") {
       // in this case, we have preved up to RECORDS REVIEW with RT, we will transition to FILE RT FILM PACKS and set cpj status to SOLD
-        cpjStatus = "SOLD"
-        nextJob = "RTFILE"
-    }
-    else{
-      cpjStatus = convertRoutingNameToDesktop(routingFromCC, this.processType)
-      nextJob = convertRoutingNameToDesktop(notIssuedOrNewRouting, this.processType)
+      cpjStatus = "SOLD";
+      nextJob = "RTFILE";
+    } else {
+      cpjStatus = convertRoutingNameToDesktop(routingFromCC, this.processType);
+      nextJob = convertRoutingNameToDesktop(
+        notIssuedOrNewRouting,
+        this.processType
+      );
     }
 
-    const urlAndPayload = getURLAndPayload(this.processType, xref, updatedSequence, cpjStatus, nextJob)
-   
+    const urlAndPayload = getURLAndPayload(
+      this.processType,
+      xref,
+      updatedSequence,
+      cpjStatus,
+      nextJob
+    );
 
     const url = urlAndPayload.url;
-    const payload = urlAndPayload.payload
+    const payload = urlAndPayload.payload;
 
-    return axios
-      .post(url, payload, CREDS_ERS)
-      .then(response => {
+    return axios.post(url, payload, CREDS_ERS).then((response) => {
+      if (response.data.status.status === "Success") {
+        notify(response.data.status.description, SUCCESS, 100000);
+        consoleLogReport("Step 4. Set CPJ Status and nextJob", response);
 
-        if (response.data.status.status === "Success") {
-          notify(response.data.status.description, SUCCESS, 100000);
-          signSuccessResultsCPJFormatted("Final CC Step to set cpj status and nextJob", response);
+        if (this.prevRecords.length > 0) {
+          const payload = {
+            xref: xref,
+            seq: updatedSequence,
+            action: "W", //W action will ONLY update weld procedures
+          };
 
-          // if the user prev'd everything to the point where we are setting the xref to sold, do the final signoff on the new sequence
-          if(cpjStatus === "SOLD"){
-            this.finalOQESignoff_DXCS(updatedSequence, routingFromCC)
-          }
-          else{
-            this.setLoadingAction(false);
-            this.handleClose();
-            this.handleSubmit(this.xref);
-          }
+          axios
+            .put(`${EBDT_BASE}/rest/cpj/weldproc`, payload, CREDS_ERS)
+            .then((res) => {
+              if (res.data.status.status === "Success") {
+                consoleLogReport(
+                  "Step 5. Update Weld Procedures for Cut Chit",
+                  response
+                );
+              } else {
+                notify(res.data.status.description, SUCCESS);
+              }
+            });
+        }
 
-          //this.getKafkaCode()
+        // if the user prev'd everything to the point where we are setting the xref to sold, do the final signoff on the new sequence
+        if (cpjStatus === "SOLD") {
+          this.finalOQESignoff_DXCS(updatedSequence, routingFromCC);
         } else {
-          console.log(response);
-          notify(response.data.status.description, ERROR, 20000);
           this.setLoadingAction(false);
           this.handleClose();
           this.handleSubmit(this.xref);
         }
-      })
+
+        //this.getKafkaCode()
+      } else {
+        console.log(response);
+        notify(response.data.status.description, ERROR, 20000);
+        this.setLoadingAction(false);
+        this.handleClose();
+        this.handleSubmit(this.xref);
+      }
+    });
   }
 
-  // Step 3.  
+  // Step 3.
   executeERSCutChit_DXCS() {
     const payloadERS = {
       xref: this.xref,
@@ -586,29 +676,36 @@ export default class CutChitSignService {
       reason_code: this.reason_code, //Process
       reason_and_cause: this.reason_and_cause,
       change_reason: this.change_reason,
-      routing: this.routingsArray
+      routing: this.routingsArray,
     };
-
     console.log(JSON.stringify(payloadERS));
 
     const url = EBDT_BASE + "/rest/cpj/routing";
 
-    axios.put(url, payloadERS).then(
-      response => {
+    axios
+      .put(url, payloadERS)
+      .then((response) => {
         console.log(response);
         if (response.data.status.status === "Success") {
           //Main ERS Cut Chit execution went through successfully now update  nextJob in ERS
-          this.statusNextJob_DXCS(this.xref, this.seq, this.cutChitRouting);
+          this.statusNextJob_DXCS(
+            this.xref,
+            this.seq,
+            this.cutChitRouting,
+            this.prevRecords
+          );
 
-          signSuccessResultsCPJFormatted("Step 3.  Execute Cut Chit Service ERS Side ", response);
-
+          consoleLogReport(
+            "Step 3.  Execute Cut Chit Service ERS Side ",
+            response
+          );
         } else {
           notify("Error trying to Cut Chit DXC", ERROR);
           this.handleClose();
           this.setLoadingAction(false);
         }
       })
-      .catch(error => {
+      .catch((error) => {
         displayErrors(error);
         notify(error.toString(), ERROR);
         this.handleClose();

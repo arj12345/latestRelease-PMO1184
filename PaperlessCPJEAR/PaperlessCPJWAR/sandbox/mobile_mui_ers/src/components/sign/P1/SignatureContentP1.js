@@ -1302,7 +1302,8 @@ export default function SignatureContentP1({
         }
 
         //Empty OQE Check for fillers if not butt weld
-        if (name === "FILLERS_COLLECTION" && !isJointButtWeld && fillersCollection.length > 0 &&
+        //Req updates 4/27/23.  First set of Fillers is ALWAYS required and does not depend on butt weld for P1 NN
+        if (name === "FILLERS_COLLECTION" && fillersCollection.length > 0 &&
           !(fillersCollection[0].FillerMic &&
             fillersCollection[0].FillerMatType &&
             fillersCollection[0].FillerMatSize)) {

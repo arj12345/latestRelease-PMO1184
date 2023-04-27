@@ -1,18 +1,14 @@
-import FormControl from "@material-ui/core/FormControl";
-import InputLabel from "@material-ui/core/InputLabel";
-import Select from "@material-ui/core/Select";
-import MenuItem from "@material-ui/core/MenuItem";
-import React from "react";
-import DetailedOQEInformation from './DetailedOQEInformation';
 import Button from "@material-ui/core/Button";
-import TextField from "@material-ui/core/TextField";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Radio from "@material-ui/core/Radio";
 import RadioGroup from "@material-ui/core/RadioGroup";
+import TextField from "@material-ui/core/TextField";
+import React from "react";
 import FillersMICDropDown from "../customShared/FillersMICDropDown";
+import DetailedOQEInformation from './DetailedOQEInformation';
 
 import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
-import { alpha, makeStyles } from "@material-ui/core/styles";
+import { P1, P2 } from "../../Constants";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -74,7 +70,7 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
 
   const handleAdd = () => {
     const fillersArrayCopy = [...fillersArray];
-    if (processType === "P1") { //for P1 we have extra fields, so we need to account for that here
+    if (processType === P1) { //for P1 we have extra fields, so we need to account for that here
       fillersArrayCopy.push({ FillerMic: "", FillerMatType: "", FillerMatSize: "", FillerRmrNum: "", FillerNotRecordedMQS: "NO", Counter: fillersArray.length + 1 });
     }
     else {
@@ -102,7 +98,7 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
     return (
 
       <div>
-        {processType === "P1" ? (
+        {processType === P1 ? (
           <div>
             <FillersMICDropDown
               id={"FillerMic"}
@@ -229,7 +225,7 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
     //console.log(index)
     return (
       <div>
-        {processType === "P1" ? (
+        {processType === P1 ? (
           <div>
             <FillersMICDropDown
               id={"FillerMic"}
@@ -242,6 +238,7 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
               disableTextField={false} //false will ENABLE the user entry for textfield. Entry can come from dropdown list or user entered textfield.
               previousValue={fillersArray[index]["FillerMic"]}
               updateMICDropDownSelection={updateMICDropDownSelection}
+              requiredTextFieldRed={true}
             />
             <TextField
               inputProps={{ style: { textTransform: "uppercase" }, maxLength: 15 }}
@@ -356,16 +353,14 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
       </div>
     );
   }
-
-
   return (
     <>
       <MuiThemeProvider theme={theme}>
-        <Button type="button" onClick={() => handleAdd()}>+ Add Filler Layer</Button>
+        <Button type="button" variant="contained" size="medium" style={{color: "#16a085", width: "200px"}} onClick={() => handleAdd()}>+ Add Filler Layer</Button>
         {fillersArray.map((filler, index) => (
           <div key={index}>
-            <Button type="button" onClick={() => handleRemove(index)}>Remove Filler</Button>
-            {index === 0 && !isJointButtWeld ? (
+            <Button type="button" variant="contained"  size="medium" style={{color: "#d35400", width: "200px"}} onClick={() => handleRemove(index)}>Remove Below Filler</Button>
+            {index === 0 && (processType === P1 || (processType === P2 && !isJointButtWeld)) ? (
               firstFillerOqes(index)
             ) : fillerOqes(index)}
           </div>

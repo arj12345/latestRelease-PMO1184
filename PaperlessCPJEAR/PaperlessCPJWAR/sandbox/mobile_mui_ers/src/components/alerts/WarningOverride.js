@@ -88,9 +88,11 @@ function removeMessages(warningMessages, errorMessages) {
 
 
 
-export default function WarningOverride({ errorMessages, warningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint, setDisableButton, processType, setOpenConfirmSign, signatureType }) {
+export default function WarningOverride({ errorMessages, warningMessages, isSuperuser, superuserStop, setSuperuserStop, openOverride, setOpenOverride, setContinueWithErrors, joint, setDisableButton, processType, setOpenConfirmSign, signatureType, setOpenValidatingIndicator}) {
 
     const ctx = React.useContext(XREFContext);
+
+    setOpenValidatingIndicator(false);
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign

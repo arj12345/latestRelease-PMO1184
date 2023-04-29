@@ -44,6 +44,7 @@ import {
 } from '../../../Constants';
 import notify, { ERROR } from "../../alerts/notifier";
 import SignProgressIndicator from "../../alerts/SignProgressIndicator";
+import ValidatingIndicator from "../../alerts/ValidatingIndicator";
 import WarningOverride from "../../alerts/WarningOverride";
 import AttachmentsSignDrawer from "../../attachments/AttachmentsSignDrawer";
 import CustomButton from "../../customShared/CustomButton";
@@ -234,6 +235,7 @@ export default function SignatureContentP1({
   const warningMessages = React.useRef([])
   const [openOverride, setOpenOverride] = React.useState(false)
   const [openSignProgressIndicator, setOpenSignProgressIndicator] = React.useState(false)
+  const [openValidatingIndicator, setOpenValidatingIndicator] = React.useState(false)
   const [continueWithErrors, setContinueWithErrors] = React.useState(false)
   const [disableButton, setDisableButton] = React.useState((isTrainingOutOfDate && signatureType === "SAT") ? true : false)
   const [joint, setJoint] = React.useState()
@@ -1210,6 +1212,7 @@ export default function SignatureContentP1({
 
   const executeSign = () => {
     setDisableButton(true)
+    setOpenValidatingIndicator(true)
     if (signatureType === "SAT" || signatureType === "Partial" || signatureType === "Audit") {
         executeRegularSign();
     } else if (signatureType === "Kick") {    //Special P2 Kick scenarios need to be handled differently.  
@@ -3020,7 +3023,11 @@ export default function SignatureContentP1({
     <div className={classes.root}>
       <AppBar className={classes.appBar}>
         <Toolbar>
-          <Button className={classes.signButton} onClick={executeSign} disabled={disableButton}>
+          <Button
+            className={classes.signButton}
+            onClick={executeSign}
+            disabled={disableButton}
+          >
             <EditOutlinedIcon /> EXECUTE SIGN
           </Button>
           <Tooltip title="Hide">
@@ -3040,37 +3047,62 @@ export default function SignatureContentP1({
 
         {checkForLayerRouting()}
 
-        {(isTrainingOutOfDate && signatureType === "SAT") ?
-          <div>
-            {showOutOfDateMessage()}
-          </div>
-          :
-          (
-            <div>
-              {getOQESignForm(infoCPJDetails)}
-            </div>
-          )
-        }
+        {isTrainingOutOfDate && signatureType === "SAT" ? (
+          <div>{showOutOfDateMessage()}</div>
+        ) : (
+          <div>{getOQESignForm(infoCPJDetails)}</div>
+        )}
       </Container>
 
-      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} setOpenConfirmSign={setOpenConfirmSign} signatureType={signatureType}/>) : null}
+      {openValidatingIndicator && (
+        <ValidatingIndicator
+          userInfo={userInfo}
+          openValidatingIndicator={openValidatingIndicator}
+          loadingMessage={"Validating OQEs"}
+        />
+      )}
 
-      {openConfirmSign ? (<ConfirmSignPopUp
-        processType={processType}
-        userInfo={userInfo}
-        openConfirmSign={openConfirmSign}
-        setOpenConfirmSign={setOpenConfirmSign}
-        joint={joint}
-        setDisableButton={setDisableButton}
-        multipleBadgeCondition={null}
-        manuallyEnteredBadgePQS={null} />) : null}
+      {openOverride && (
+        <WarningOverride
+          errorMessages={errorMessages}
+          warningMessages={warningMessages}
+          isSuperuser={isCPJSuperUser}
+          superuserStop={superuserStop}
+          setSuperuserStop={setSuperuserStop}
+          openOverride={openOverride}
+          setOpenOverride={setOpenOverride}
+          setContinueWithErrors={setContinueWithErrors}
+          joint={joint}
+          setDisableButton={setDisableButton}
+          processType={processType}
+          setOpenConfirmSign={setOpenConfirmSign}
+          signatureType={signatureType}
+          setOpenValidatingIndicator={setOpenValidatingIndicator}
+        />
+      )}
 
-      {openSignProgressIndicator ? (<SignProgressIndicator
-        processType={processType}
-        userInfo={userInfo}
-        openSignProgressIndicator={openSignProgressIndicator}
-        setOpenSignProgressIndicator={setOpenSignProgressIndicator}
-      />) : null}
+      {openConfirmSign && (
+        <ConfirmSignPopUp
+          processType={processType}
+          userInfo={userInfo}
+          openConfirmSign={openConfirmSign}
+          setOpenConfirmSign={setOpenConfirmSign}
+          joint={joint}
+          setDisableButton={setDisableButton}
+          multipleBadgeCondition={null}
+          manuallyEnteredBadgePQS={null}
+          setOpenValidatingIndicator={setOpenValidatingIndicator}
+        />
+      )}
+
+      {openSignProgressIndicator && (
+        <SignProgressIndicator
+          processType={processType}
+          userInfo={userInfo}
+          openSignProgressIndicator={openSignProgressIndicator}
+          setOpenSignProgressIndicator={setOpenSignProgressIndicator}
+        />
+      )}
     </div>
   );
 }

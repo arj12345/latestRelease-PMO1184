@@ -359,7 +359,7 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
         <Button type="button" variant="contained" size="medium" style={{color: "#16a085", width: "200px"}} onClick={() => handleAdd()}>+ Add Filler Layer</Button>
         {fillersArray.map((filler, index) => (
           <div key={index}>
-            <Button type="button" variant="contained"  size="medium" style={{color: "#d35400", width: "200px"}} onClick={() => handleRemove(index)}>Remove Below Filler</Button>
+            {(processType !== P1 || (processType === P1 && index !== 0)) && <Button type="button" variant="contained"  size="medium" style={{color: "#d35400", width: "200px"}} onClick={() => handleRemove(index)}>Remove Below Filler</Button>}
             {index === 0 && (processType === P1 || (processType === P2 && !isJointButtWeld)) ? (
               firstFillerOqes(index)
             ) : fillerOqes(index)}

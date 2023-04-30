@@ -74,7 +74,7 @@ export const getNumberOfStations = (signatures) => {
 
   numberOfStations = numberOfStationsOQE && numberOfStationsOQE[0].value
 
-  console.log("Number of Stations: " + numberOfStations)
+  // console.log("Number of Stations: " + numberOfStations)
 
   return numberOfStations;
 }
@@ -116,7 +116,12 @@ const CollectionsContent = ({
   oqeFieldMap,
   numberOfMembers,
   collectionType,
+  disableCollections,
 }) => {
+
+if(disableCollections){
+  return null;
+}
 
   const getChildsParent = (additionalRequirements) => {
 

@@ -92,7 +92,9 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
 
     const ctx = React.useContext(XREFContext);
 
-    setOpenValidatingIndicator(false);
+    React.useEffect(() => {
+        setOpenValidatingIndicator(false);
+      }, []);
 
     const handleYes = () => {
         //set a variable that lets the user proceed with sign

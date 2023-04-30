@@ -51,8 +51,10 @@ function getProcessConfirmationMessage(processType, username) {
 export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSign, setOpenConfirmSign, joint, setDisableButton, multipleBadgeCondition, createSignoffPayload, oqeListPL, manuallyEnteredBadgePQS, setOpenValidatingIndicator}) {
     const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
 
-    setOpenValidatingIndicator(false);
-
+    React.useEffect(() => {
+        setOpenValidatingIndicator(false);
+      }, []);
+      
     const handleYes = () => {
         if (multipleBadgeCondition) {
             joint.executeSignValidated(multipleBadgeCondition, manuallyEnteredBadgePQS)

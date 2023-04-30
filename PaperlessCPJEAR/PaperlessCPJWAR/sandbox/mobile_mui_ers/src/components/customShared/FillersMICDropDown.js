@@ -83,7 +83,7 @@ export default function FillersMICDropDown({
           onChange={handleChange}
           value={fieldValue}
           multiline
-          rows={tfr}
+          minRows={tfr}
         />
         {dropdownList && <MenuListSelection
           dropdownList={dropdownList}

@@ -16,7 +16,7 @@ export default function ValidatingIndicator({
 
   return (
     <>
-      <Dialog minWidth="lg" open={openValidatingIndicator}>
+      <Dialog open={openValidatingIndicator}>
         <DialogContent>
           <Container>
             <CircularProgress color="primary" />

@@ -3,6 +3,7 @@ import Radio from "@material-ui/core/Radio";
 import RadioGroup from "@material-ui/core/RadioGroup";
 import React from "react";
 import DetailedOQEInformation from "./DetailedOQEInformation";
+import {P1} from "../../Constants"
 
 export default function SignatureRadioButtons({
   radioButtons,
@@ -24,7 +25,8 @@ export default function SignatureRadioButtons({
   collectionCount,
   originalID,
   lastEventTriggered,
-  setRtKickCorrectedOqeValues
+  setRtKickCorrectedOqeValues,
+  setDisableCollections,
 }) {
   
   if(!defaultValues){
@@ -76,6 +78,17 @@ export default function SignatureRadioButtons({
 
     const { name, value } = event.target;
     // alert(`Name ${name} Value: ${value}`);
+debugger
+    if(processType === P1 && name === "SHOT_QUAL_SAT"){
+      if(value === "YES"){
+        console.log("Activating RT Viewer Stations");
+        setDisableCollections(false);
+      }
+      else{
+        console.log("Deactivati RT Viewer Stations");
+        setDisableCollections(true);
+      }
+    }
 
     if(lastEventTriggered){
       lastEventTriggered.current = name && {"collectionCount" : collectionCount, "eventObject" : event.target};

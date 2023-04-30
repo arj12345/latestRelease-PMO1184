@@ -81,7 +81,8 @@ export default function SignDropDownInput({
   additionalRequirements,
   oqesRequiringComment,
   setOqesRequiringComment,
-  specialConditions
+  specialConditions,
+  lastOQETriggered,
 }) {
 
   if (!defaultValues) {
@@ -103,7 +104,7 @@ export default function SignDropDownInput({
   const additionalReqsObj = (additionalRequirements) ? JSON.parse(additionalRequirements) : null;
 
   let modifiableDropDownList = JSON.parse(JSON.stringify(dropdownList))
-  
+
   //Below anchor open values used to pass to SmartMenuListSelection in order to open Dropdown list when user clicks anywhwere on TextField area.
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
@@ -117,14 +118,33 @@ export default function SignDropDownInput({
   //console.log(defaultValue)
 
   React.useEffect(() => {
-    if (defaultValues.has(id)) {
-      setFieldValue(defaultValues.get(id))
+    if (lastOQETriggered&&lastOQETriggered.current && defaultValues.has(id)) {
+      lastOQETriggered.current.children.map((childOfLastOQEEvent) => {
+        if (childOfLastOQEEvent === id) {
+          console.log(
+            `Setting default values on ${id} ` + JSON.stringify(defaultValues)
+          );
+          setFieldValue(defaultValues.get(id));
 
-      handleCommentRequired(defaultValues.get(id))
+          handleCommentRequired(defaultValues.get(id));
 
-      const map = new Map(defaultValues)
-      map.delete(id)
-      setDefaultValues(new Map(map))
+          const map = new Map(defaultValues);
+          map.delete(id);
+          setDefaultValues(new Map(map));
+        }
+      });
+    } else if (defaultValues.has(id)) {
+      console.log(
+        `Setting default values on ${id} ` + JSON.stringify(defaultValues)
+      );
+
+      setFieldValue(defaultValues.get(id));
+
+      handleCommentRequired(defaultValues.get(id));
+
+      const map = new Map(defaultValues);
+      map.delete(id);
+      setDefaultValues(new Map(map));
     }
   }, [defaultValues.size]);
 
@@ -177,7 +197,7 @@ export default function SignDropDownInput({
 
       if(indexToRemove != -1){
         setOqesRequiringComment(oqesRequiringComment.filter((value, index) => {
-          return index != indexToRemove;
+            return index != indexToRemove;
         }));
       }
     }
@@ -185,7 +205,7 @@ export default function SignDropDownInput({
 
   const handleChange = event => {
     const { value } = event.target;
-     
+
     let upperCaseValue = "" 
 
     if(value){
@@ -208,7 +228,7 @@ export default function SignDropDownInput({
         }
       }
     }
-    
+
     handleCommentRequired(value);
   };
 
@@ -308,7 +328,7 @@ export default function SignDropDownInput({
               let origValues = modifiableDropDownList.trim();
               let appendValues = condition.values.join(LIST_ITEM_DELIMITER).trim();
               let addComma = (origValues.length > 0 && appendValues.length > 0);
-              
+
               modifiableDropDownList = origValues + (addComma ? "," : "") + appendValues;
 
               console.log(title + " list values appended");
@@ -320,7 +340,7 @@ export default function SignDropDownInput({
 
           else if(conditionType === CONDITION_TYPE_FILTER){
             if(!condition.filter) throw "no filter function specified";
-            
+
             //This is the function that does the filtering of the default values list
             let filterFunction = filterFunctions[condition.filter];
             if(!filterFunction) throw "no filter logic found";
@@ -353,8 +373,35 @@ export default function SignDropDownInput({
     });
   }
 
-  const setTextfieldValue = selectedValueFromList => {
-    // console.log(selectedValueFromList)
+  const getChildOQE = () => {
+    // console.log("RUnning Use EFFECT " + id );
+
+    let childOQEs = [];
+
+    const attGroups = additionalReqsObj && additionalReqsObj.attributeGroups;
+    attGroups &&
+      attGroups.map((ag) => {
+        if (ag.childOQES) {
+          ag.childOQES.map((childOQE) => {
+            childOQEs.push(childOQE);
+          });
+        }
+      });
+    return childOQEs;
+  };
+
+  const setTextfieldValue = (selectedValueFromList) => {
+
+    if (lastOQETriggered) {
+      const childOQEs = getChildOQE();
+
+      lastOQETriggered.current = {
+        id: id,
+        displayType: "DROPDOWN",
+        selection: selectedValueFromList,
+        children: childOQEs,
+      };
+    }
 
     //Set the actual value for this OQE
     setFieldValue(selectedValueFromList)
@@ -377,7 +424,7 @@ export default function SignDropDownInput({
     //Set value in order for kick sign page to know to show/hide the Comments field for regular CPJ kicks.
     setCheckForKickReasonOther ? setCheckForKickReasonOther(`{"oqe": "${id}","reason": "${selectedValueFromList}"}`) : null;
   };
-  
+
   return (
     <div>
       {updatedTitle.length < 30 ? (

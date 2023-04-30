@@ -224,7 +224,8 @@ export default function SignNumberField({
                 //key={index}
                 type="text"
                 multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
-                rows={label.length > 42 && 2}
+                // minRows ={label.length > 42 && 2}
+                // minRows ={2}
                 error={disableComponent ? false : requiredTextFieldRed}
                 inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeMaxSize }}
                 margin="dense"

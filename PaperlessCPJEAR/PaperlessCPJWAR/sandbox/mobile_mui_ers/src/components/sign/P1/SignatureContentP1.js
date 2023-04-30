@@ -78,6 +78,7 @@ import { determineFinalVTTransition, determineRtViewerTransition, determineRtKic
 import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType, getPrefillOQEValue} from "./CollectionsContent";
 import { validateFinalDisposition } from "./validation/RTStationChecks";
 import { validateRTDegrees } from "./validation/RTDegreesCheck";
+import { validateShotQualitySAT } from "./validation/RTViewerChecks";
 import { validatePreHeatAndInterpassTemps, checkIfTempOqeRequired } from './validation/PreHeatTemperatureCheck';
 import { validateExcavationDepth } from './validation/RTExcavationDepthCheck';
 import validateNumber from '../polySignValidations/ValidateNumber';
@@ -264,12 +265,18 @@ export default function SignatureContentP1({
   const [transitionForFinalLayerVT, setTransitionForFinalLayerVT] = React.useState("")
   const [rtKickCorrectedOqeValues, setRtKickCorrectedOqeValues] = React.useState(new Map([["BLEND_REQUIRED", "NO"], ["BASE_MAT_INDICATION_NOT_FOUND", "NO"]]));
 
+  //4/30/23 Added per new reqs for P1 RT ViEWER activation of RT Station Collections based on RT Shot Qual answer.  Defaults to NO.
+  const [disableCollections, setDisableCollections] = React.useState(true);
+
   const groupOQECollections = React.useRef([]); //Represents the number of collections that needs populating.  default to 0.
   // const collectionsGenerated = React.useRef(0); //Represents the number of collections that needs populating.  default to 0.
 
     //  CGOLDM-1872  - added to support keeping track of user oqe events on collection items.  e.g VIS_UNBD_1 vs VIS_UNBD_2.  Since the oqe ids in the tables are not generic (VIS_UNBD) we need 
   //  to keep track of what parent collection record was last changed in order to update the correct child collection records.  
   const lastEventTriggered = React.useRef({ "collectionCount": null, "eventObject": null });
+
+  // UAT-2320 - Added to address an issue with useEffect in child components resetting defaultValues on children when parent OQE was not changed.
+  const lastOQETriggered = React.useRef();
 
   const hiddenOQEIndex = React.useRef(100);
 
@@ -578,7 +585,8 @@ export default function SignatureContentP1({
               groupOQECollections={groupOQECollections}
               oqeFieldMap={oqeFieldMap}
               numberOfMembers={getNumberOfMembers(cpjSignatures, currentRouting)}
-              collectionType={getCollectionType(currentRouting)} />
+              collectionType={getCollectionType(currentRouting)}
+              disableCollections={disableCollections} />
           </Grid>
         </Grid>
       </>
@@ -967,6 +975,7 @@ export default function SignatureContentP1({
           originalID={uniqueOQEName}
           setCurrentWeldCountValue={setCurrentWeldCountValue}
           preFillOQEValue={preFillOQEValue}
+          lastOQETriggered={lastOQETriggered}
         />
       );
     } else if (oqeRecord.displayType === "NUMBER") {
@@ -1017,6 +1026,7 @@ export default function SignatureContentP1({
           setParentOQEsDefaults={setParentOQEsDefaults}
           originalID={uniqueOQEName}
           setRtKickCorrectedOqeValues={setRtKickCorrectedOqeValues}
+          setDisableCollections={setDisableCollections}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {
@@ -1045,6 +1055,7 @@ export default function SignatureContentP1({
           oqesRequiringComment={oqesRequiringComment}
           setOqesRequiringComment={setOqesRequiringComment}
           specialConditions={specialConditions}
+          lastOQETriggered={lastOQETriggered}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN_ENTRY") {
@@ -1072,6 +1083,7 @@ export default function SignatureContentP1({
           oqesRequiringComment={oqesRequiringComment}
           setOqesRequiringComment={setOqesRequiringComment}
           specialConditions={specialConditions}
+          lastOQETriggered={lastOQETriggered}
         />
       );
     } else if (oqeRecord.displayType === "BOOLEAN_SINGLE_ENTRY") {
@@ -1227,6 +1239,7 @@ export default function SignatureContentP1({
   };
 
   const checkForRegularSignErrors = (oqeCollections) =>{
+    validateShotQualitySAT(signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
     validateRTDegrees(infoCPJDetails, signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
     validateFinalDisposition(signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
     validateExcavationDepth(specialConditions, signatureType, processType, currentRouting, oqeCollections, errorMessages, setSuperuserStop)
@@ -1249,7 +1262,7 @@ export default function SignatureContentP1({
       let name = oqe.oqe; //Default oqe name/id.  
 
       if (oqeIsChildOfCollection(oqe)) {
-        generateCollectionOQERecords(oqe, oqeCollections, index);
+        !disableCollections && generateCollectionOQERecords(oqe, oqeCollections, index);
       } else {
         if (verifyValidOQE(signatureType, oqe)) {
           let value = "";
@@ -2738,7 +2751,7 @@ export default function SignatureContentP1({
       let name = oqe.oqe; //Default oqe name/id.  This needs to be unique for the DB entries. Normally this is good but with the introduction of LEAD Child Member OQEs we need to append a layer/collection count # to make it unique.
       
       if (oqeIsChildOfCollection(oqe)) {
-        generateCollectionOQERecords(oqe, oqeCollections, index);
+        !disableCollections && generateCollectionOQERecords(oqe, oqeCollections, index);
       }
       else{
       if (validKickOQE(oqe)) {

@@ -24,7 +24,8 @@ export default function SignTextField({
   collectionCount,
   originalID,
   setCurrentWeldCountValue,
-  preFillOQEValue
+  preFillOQEValue,
+  lastOQETriggered,
 }) {
 
   if (!defaultValues) {
@@ -42,13 +43,28 @@ export default function SignTextField({
   const [textFieldValue, setTextFieldValue] = React.useState(textFieldInitialState);
 
   React.useEffect(() => {
-    if (defaultValues.has(id)) {
-      setTextFieldValue(defaultValues.get(id))
+    if (lastOQETriggered && lastOQETriggered.current && defaultValues.has(id)) {
+      lastOQETriggered.current.children.map((childOfLastOQEEvent) => {
+        if (childOfLastOQEEvent === id) {
+          // console.log(
+          //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
+          // );
+          setTextFieldValue(defaultValues.get(id));
 
-      const map = new Map(defaultValues)
-      map.delete(id)
-      setDefaultValues(new Map(map))
+          const map = new Map(defaultValues);
+          map.delete(id);
+          setDefaultValues(new Map(map));
+        }
+      });
+    } else if (defaultValues.has(id)) {
+      // console.log(
+      //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
+      // );
+      setTextFieldValue(defaultValues.get(id));
 
+      const map = new Map(defaultValues);
+      map.delete(id);
+      setDefaultValues(new Map(map));
     }
   }, [defaultValues.size]);
 

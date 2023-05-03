@@ -855,11 +855,11 @@ export default function SignatureContentPolyLead({
 
               const value = parentOQEsValues.get(parentOQENameWithCollectionCount)
 
-              console.log("parentOQEName: " + parentOQENameWithCollectionCount)
-              console.log(parentOQEsWithJSON.current)
-              console.log("OQE: " + oqe.oqe)
-              console.log("ChildMember: " + childMember)
-              console.log("CollectionCount: " + collectionCount)
+              // console.log("parentOQEName: " + parentOQENameWithCollectionCount)
+              // console.log(parentOQEsWithJSON.current)
+              // console.log("OQE: " + oqe.oqe)
+              // console.log("ChildMember: " + childMember)
+              // console.log("CollectionCount: " + collectionCount)
               //console.log("valid value / value")
               //console.log(k + " / " + value)
 
@@ -1247,6 +1247,21 @@ export default function SignatureContentPolyLead({
     })
   }
 
+  const getCounterForCollectionOqe = (oqeCollections, memberIndex) => {
+    let collectionsCounter = 1
+
+    let oqe
+
+    for(oqe of oqeCollections){
+      // if a child oqe already exists for the memberIndex, increment its number in that collection
+      if(oqe.oqeType === "CHILD" && oqe.name.at(-1) == memberIndex){
+        collectionsCounter++
+      }
+    }
+
+    return collectionsCounter
+  }
+
   const executeRegularSign = () => {
     const oqeCollections = [];
 
@@ -1256,6 +1271,9 @@ export default function SignatureContentPolyLead({
     let thicknessIndex = 0
 
     let exclusionInspection = false
+
+    let oqeCounter = 1
+    //let collectionsCounter = 1
 
     cpjRequiredOQEs.map((oqe, index) => {
 
@@ -1270,17 +1288,24 @@ export default function SignatureContentPolyLead({
       console.log(groupOQECollections.current);
 
       if (isChildMemberOQE) {
-
+        
         // console.log(JSON.parse(jointCollection.current));
 
         const collectionData = groupOQECollections.current;
         // for (let collectionCount = 1; collectionCount <= collectionsGenerated.current; collectionCount++) {
+
+        //let collectionsCounter = 1
         collectionData.members && collectionData.members.map((member, memberIndex) => {
+        
 
           const memberName = member.joint ? member.joint : member;
 
           const countCollection = memberIndex + 1;
           name = oqe.oqe + "_" + countCollection;
+
+          // checks the oqeCollections for existing records for the current Collection we are on and increments the counter depending on how many are there
+          // example (we are on collection 4 and we already have 2 oqes for that collection, this counter would be 3)
+          const collectionsCounter = getCounterForCollectionOqe(oqeCollections, countCollection)
 
           const hideSpecialLeadCase = getHideSpecialLeadCase(member, oqe, specialJointF4Scenario);
 
@@ -1339,7 +1364,7 @@ export default function SignatureContentPolyLead({
               id: {
                 signatureId: 0,
                 counter1: countCollection,
-                counter2: index,
+                counter2: collectionsCounter,
                 xrefSeq: xrefSequence,
                 xrefId: xref,
               },
@@ -1464,7 +1489,7 @@ export default function SignatureContentPolyLead({
           const oqeCollectionRecord = {
             id: {
               signatureId: 0,
-              counter1: index,
+              counter1: oqeCounter,
               xrefSeq: xrefSequence,
               xrefId: xref,
             },
@@ -1475,7 +1500,7 @@ export default function SignatureContentPolyLead({
             oqeType: NORMAL_OQE
           };
 
-          !name.includes("_COLLECTION") && oqeCollections.push(oqeCollectionRecord);
+          !name.includes("_COLLECTION") && oqeCollections.push(oqeCollectionRecord) && oqeCounter++;
 
           thicknessIndex++
         }
@@ -1702,6 +1727,8 @@ export default function SignatureContentPolyLead({
 
     let exclusionInspection = false
 
+    let oqeCounter = 1
+    
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
 
@@ -1753,7 +1780,7 @@ export default function SignatureContentPolyLead({
         const oqeCollectionRecord = {
           id: {
             signatureId: 0,
-            counter1: index,
+            counter1: oqeCounter,
             xrefSeq: xrefSequence,
             xrefId: xref,
           },
@@ -1764,7 +1791,8 @@ export default function SignatureContentPolyLead({
           oqeType: NORMAL_OQE
         };
 
-        oqeCollections.push(oqeCollectionRecord)
+        !name.includes("_COLLECTION") && oqeCollections.push(oqeCollectionRecord) && oqeCounter++;
+
       }
     });
 

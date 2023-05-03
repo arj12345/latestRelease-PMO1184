@@ -78,7 +78,7 @@ export default function SignatureRadioButtons({
 
     const { name, value } = event.target;
     // alert(`Name ${name} Value: ${value}`);
-debugger
+
     if(processType === P1 && name === "SHOT_QUAL_SAT"){
       if(value === "YES"){
         console.log("Activating RT Viewer Stations");

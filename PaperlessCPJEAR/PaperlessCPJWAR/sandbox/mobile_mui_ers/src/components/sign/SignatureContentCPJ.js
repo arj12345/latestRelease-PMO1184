@@ -980,6 +980,8 @@ export default function SignatureContentCPJ({
     let refitWeldQualValidationsNeeded = false;
     let comment = document.getElementById("Comment").value.toUpperCase()
 
+    let oqeCounter = 1
+    
     //Show textfield values entered?
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
@@ -1155,7 +1157,7 @@ export default function SignatureContentCPJ({
           const oqeRecord = {
             id: {
               signatureId: 0,
-              counter1: index,
+              counter1: oqeCounter,
               xrefSeq: xrefSequence,
               xrefId: xref,
             },
@@ -1167,6 +1169,7 @@ export default function SignatureContentCPJ({
           };
 
           oqeCollections.push(oqeRecord);
+          oqeCounter++
         }
       }
     });
@@ -2021,26 +2024,7 @@ export default function SignatureContentCPJ({
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
 
-    // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
-    if (currentRouting === P2_WELDINT_OR_FINAL) {
-
-      //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
-      const weldLayerOqeRecord = {
-        id: {
-          signatureId: 0,
-          counter1: oqeCollections.length + 1,
-          xrefSeq: xrefSequence,
-          xrefId: xref,
-        },
-        collectionName: currentRouting,
-        displayName: "WELD_LAYER",
-        name: "WELD_LAYER",
-        value: currentLayer,
-        oqeType: NORMAL_OQE
-      };
-
-      oqeCollections.push(weldLayerOqeRecord);
-    }
+    let oqeCounter = 1
 
     cpjRequiredOQEs.map((oqe, index) => {
       const name = oqe.oqe;
@@ -2094,7 +2078,7 @@ export default function SignatureContentCPJ({
         const oqeRecord = {
           id: {
             signatureId: 0,
-            counter1: index,
+            counter1: oqeCounter,
             xrefSeq: xrefSequence,
             xrefId: xref,
           },
@@ -2105,9 +2089,31 @@ export default function SignatureContentCPJ({
           oqeType: NORMAL_OQE
         };
 
-        oqeCollections.push(oqeRecord);
+        oqeCollections.push(oqeRecord)
+        oqeCounter++;
       }
     });
+
+    // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
+    if (currentRouting === P2_WELDINT_OR_FINAL) {
+
+      //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
+      const weldLayerOqeRecord = {
+        id: {
+          signatureId: 0,
+          counter1: oqeCollections.length + 1,
+          xrefSeq: xrefSequence,
+          xrefId: xref,
+        },
+        collectionName: currentRouting,
+        displayName: "WELD_LAYER",
+        name: "WELD_LAYER",
+        value: currentLayer,
+        oqeType: NORMAL_OQE
+      };
+
+      oqeCollections.push(weldLayerOqeRecord);
+    }
 
     //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
     //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons. 

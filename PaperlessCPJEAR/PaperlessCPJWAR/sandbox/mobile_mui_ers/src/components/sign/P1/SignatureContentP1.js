@@ -1257,12 +1257,16 @@ export default function SignatureContentP1({
     //CGOLDM-2127 Station Collection Parent OQE records
     createCollectionParentRecords(oqeCollections);
 
+    let oqeCounter = 1
+    
     cpjRequiredOQEs.map((oqe, index) => {
-
+      
       let name = oqe.oqe; //Default oqe name/id.  
 
       if (oqeIsChildOfCollection(oqe)) {
-        !disableCollections && generateCollectionOQERecords(oqe, oqeCollections, index);
+  
+        !disableCollections && generateCollectionOQERecords(oqe, oqeCollections);
+
       } else {
         if (verifyValidOQE(signatureType, oqe)) {
           let value = "";
@@ -1488,7 +1492,7 @@ export default function SignatureContentP1({
           const oqeRecord = {
             id: {
               signatureId: 0,
-              counter1: index,
+              counter1: oqeCounter,
               xrefSeq: xrefSequence,
               xrefId: xref,
             },
@@ -1501,7 +1505,7 @@ export default function SignatureContentP1({
             additionalReqs: oqe.additionalRequirements
           };
 
-          !name.includes("_COLLECTION") && oqeCollections.push(oqeRecord);
+          !name.includes("_COLLECTION") && oqeCollections.push(oqeRecord) && oqeCounter++;
           }
         }
       }
@@ -2723,26 +2727,7 @@ export default function SignatureContentP1({
     let specialCondition = condition ? condition : "NONE";
     let signDetails = "Regular"
 
-    // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
-    if (currentRouting === P1_WELDINT_OR_FINAL) {
-
-      //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
-      const weldLayerOqeRecord = {
-        id: {
-          signatureId: 0,
-          counter1: oqeCollections.length + 1,
-          xrefSeq: xrefSequence,
-          xrefId: xref,
-        },
-        collectionName: currentRouting,
-        displayName: "WELD_LAYER",
-        name: "WELD_LAYER",
-        value: currentLayer,
-        oqeType: NORMAL_OQE
-      };
-
-      oqeCollections.push(weldLayerOqeRecord);
-    }
+    let oqeCounter = 1
 
     //CGOLDM-2127 Station Collection Parent OQE records
     createCollectionParentRecords(oqeCollections);
@@ -2751,7 +2736,7 @@ export default function SignatureContentP1({
       let name = oqe.oqe; //Default oqe name/id.  This needs to be unique for the DB entries. Normally this is good but with the introduction of LEAD Child Member OQEs we need to append a layer/collection count # to make it unique.
       
       if (oqeIsChildOfCollection(oqe)) {
-        !disableCollections && generateCollectionOQERecords(oqe, oqeCollections, index);
+        !disableCollections && generateCollectionOQERecords(oqe, oqeCollections);
       }
       else{
       if (validKickOQE(oqe)) {
@@ -2802,7 +2787,7 @@ export default function SignatureContentP1({
         const oqeRecord = {
           id: {
             signatureId: 0,
-            counter1: index,
+            counter1: oqeCounter,
             xrefSeq: xrefSequence,
             xrefId: xref,
           },
@@ -2815,10 +2800,31 @@ export default function SignatureContentP1({
           additionalReqs: oqe.additionalRequirements
         };
 
-        !name.includes("_COLLECTION") && oqeCollections.push(oqeRecord);
+        !name.includes("_COLLECTION") && oqeCollections.push(oqeRecord) && oqeCounter++;
       }
     }
     });
+
+    // If we are on WELD INT OR FINAL for P2, we need to add the weld layer to the oqes for a regular Kick
+    if (currentRouting === P1_WELDINT_OR_FINAL) {
+
+      //**** Each unique COLLECTION OQE record Payload setup below and pushed to array to be sent to ExecuteSign Service */
+      const weldLayerOqeRecord = {
+        id: {
+          signatureId: 0,
+          counter1: oqeCollections.length + 1,
+          xrefSeq: xrefSequence,
+          xrefId: xref,
+        },
+        collectionName: currentRouting,
+        displayName: "WELD_LAYER",
+        name: "WELD_LAYER",
+        value: currentLayer,
+        oqeType: NORMAL_OQE
+      };
+
+      oqeCollections.push(weldLayerOqeRecord);
+    }
 
     // createCollectionParentRecords(oqeCollections);
 
@@ -2936,7 +2942,22 @@ export default function SignatureContentP1({
     }
   };
 
-  const generateCollectionOQERecords = (oqe, oqeCollections, index) => {
+  const getCounterForCollectionOqe = (oqeCollections, memberIndex) => {
+    let collectionsCounter = 1
+
+    let oqe
+
+    for(oqe of oqeCollections){
+      // if a child oqe already exists for the memberIndex, increment its number in that collection
+      if(oqe.oqeType === "CHILD" && oqe.name.at(-1) == memberIndex){
+        collectionsCounter++
+      }
+    }
+
+    return collectionsCounter
+  }
+
+  const generateCollectionOQERecords = (oqe, oqeCollections) => {
 
     const childsParent = getChildsParent(oqe.additionalRequirements);
     const collectionData = groupOQECollections.current;
@@ -2948,6 +2969,9 @@ export default function SignatureContentP1({
       const name = oqe.oqe + "_" + countCollection;
       const userFriendlyName = `${oqe.oqeDisplayname} ${countCollection}`
       
+      // checks the oqeCollections for existing records for the current Collection we are on and increments the counter depending on how many are there
+      // example (we are on collection 4 and we already have 2 oqes for that collection, this counter would be 3)
+      const collectionsCounter = getCounterForCollectionOqe(oqeCollections, countCollection)
 
       if (!name.startsWith("KICKREASON") && (!hideOQEs(oqe, infoCPJDetails)) && (!hideOQEsList.includes(name))) {
         let value = "";
@@ -3001,7 +3025,7 @@ export default function SignatureContentP1({
           id: {
             signatureId: 0,
             counter1: countCollection,
-            counter2: index,
+            counter2: collectionsCounter,
             xrefSeq: xrefSequence,
             xrefId: xref,
           },

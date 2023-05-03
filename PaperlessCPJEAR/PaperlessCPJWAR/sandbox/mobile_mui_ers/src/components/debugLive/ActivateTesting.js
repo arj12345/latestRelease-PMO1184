@@ -219,6 +219,15 @@ const ActivateTesting = () => {
         ship: "071",
         joint: "SG-JHTEST2"
       },
+      //Below example verifies that this service can take a really long time to complete
+      //example run in Stage seems to take at least 10 seconds to finish, maybe up to 30 seconds?!
+      {
+        welderbadge: "136911",
+        weldtechniquesheet: "S08A18",
+        weldrevision: "F",
+        ship: "032",
+        joint: "SWIS-30295"
+      },
       /*{
         welderbadge: "070508",
         weldtechniquesheet: "S42E05",

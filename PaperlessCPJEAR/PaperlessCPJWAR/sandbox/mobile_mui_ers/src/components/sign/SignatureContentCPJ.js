@@ -47,7 +47,7 @@ import { emptyCommentOnOtherKickReason, checkKickReason } from "./specialConditi
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault } from "./additionalRequirements/oqeAdditionalRequirements";
 import { hideFinalLayer, doesWelderCountMatch } from "../helpers/WeldLayerLogic";
 import { isOQEDisabled } from "./sharedUtils/CheckOQEDisabled";
-
+import ValidatingIndicator from "../alerts/ValidatingIndicator";
 
 const theme = createTheme({});
 theme.overrides = {
@@ -220,6 +220,7 @@ export default function SignatureContentCPJ({
   const [currentWeldCountValue, setCurrentWeldCountValue] = React.useState("")
   const disabledFields = React.useRef([]);
 
+  const [openValidatingIndicator, setOpenValidatingIndicator] = React.useState(false)
 
   //AUE
   const getAllPendingPrevs = () => {
@@ -951,6 +952,8 @@ export default function SignatureContentCPJ({
 
   const executeSign = () => {
     setDisableButton(true)
+    setOpenValidatingIndicator(true)
+
     if (signatureType === "SAT" || signatureType === "Partial") {
       // if (currentRouting === P2_WELDINT_OR_FINAL) {
       //   executeWeldSign();
@@ -2217,14 +2220,34 @@ export default function SignatureContentCPJ({
 
       </Container>
 
-      {openOverride ? (<WarningOverride errorMessages={errorMessages} warningMessages={warningMessages} isSuperuser={isCPJSuperUser} superuserStop={superuserStop} setSuperuserStop={setSuperuserStop} openOverride={openOverride} setOpenOverride={setOpenOverride} setContinueWithErrors={setContinueWithErrors} joint={joint} setDisableButton={setDisableButton} processType={processType} />) : null}
+      {openValidatingIndicator && (
+        <ValidatingIndicator
+          userInfo={userInfo}
+          openValidatingIndicator={openValidatingIndicator}
+          loadingMessage={"Please Wait .... Validating OQEs"}
+        />
+      )}
 
-      {openSignProgressIndicator ? (<SignProgressIndicator
+      {openOverride && (<WarningOverride
+        errorMessages={errorMessages}
+        warningMessages={warningMessages}
+        isSuperuser={isCPJSuperUser}
+        superuserStop={superuserStop}
+        setSuperuserStop={setSuperuserStop}
+        openOverride={openOverride}
+        setOpenOverride={setOpenOverride}
+        setContinueWithErrors={setContinueWithErrors}
+        joint={joint} setDisableButton={setDisableButton}
+        processType={processType}
+        setOpenValidatingIndicator={setOpenValidatingIndicator}
+      />)}
+
+      {openSignProgressIndicator && (<SignProgressIndicator
         processType={processType}
         userInfo={userInfo}
         openSignProgressIndicator={openSignProgressIndicator}
         setOpenSignProgressIndicator={setOpenSignProgressIndicator}
-      />) : null}
+      />)}
     </div>
   );
 }

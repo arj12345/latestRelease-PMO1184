@@ -93,7 +93,7 @@ export default function WarningOverride({ errorMessages, warningMessages, isSupe
     const ctx = React.useContext(XREFContext);
 
     React.useEffect(() => {
-        setOpenValidatingIndicator(false);
+        setOpenValidatingIndicator&&setOpenValidatingIndicator(false);
       }, []);
 
     const handleYes = () => {

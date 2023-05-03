@@ -24,7 +24,7 @@ export default function ValidatingIndicator({
               variant="h6"
               style={{ font: "serif", color: "#5F5F5F" }}
             >
-              Please Wait .... {message}
+              {message}
             </Typography>
           </Container>
         </DialogContent>

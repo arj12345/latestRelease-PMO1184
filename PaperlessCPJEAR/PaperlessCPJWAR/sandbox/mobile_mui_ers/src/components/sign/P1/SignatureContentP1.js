@@ -3071,7 +3071,7 @@ export default function SignatureContentP1({
         <ValidatingIndicator
           userInfo={userInfo}
           openValidatingIndicator={openValidatingIndicator}
-          loadingMessage={"Validating OQEs"}
+          loadingMessage={"Please Wait .... Validating OQEs"}
         />
       )}
 

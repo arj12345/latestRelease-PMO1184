@@ -52,7 +52,7 @@ export default function ConfirmSignPopUp({ processType, userInfo, openConfirmSig
     const username = userInfo ? userInfo.givenname + " " + userInfo.surname : ""
 
     React.useEffect(() => {
-        setOpenValidatingIndicator(false);
+        setOpenValidatingIndicator&&setOpenValidatingIndicator(false);
       }, []);
       
     const handleYes = () => {

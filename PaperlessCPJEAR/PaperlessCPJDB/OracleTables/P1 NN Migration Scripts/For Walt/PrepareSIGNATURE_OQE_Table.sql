@@ -18,3 +18,5 @@ WHERE signature_id in (412, 413, 508,528,557,559,567,577) and name = 'OverallTot
 UPDATE PPLSCPJ.SIGNATURE_OQE
 SET COUNTER = 99
 WHERE signature_id in (623) and name = 'TOTAL_THICKNESS';
+
+commit;

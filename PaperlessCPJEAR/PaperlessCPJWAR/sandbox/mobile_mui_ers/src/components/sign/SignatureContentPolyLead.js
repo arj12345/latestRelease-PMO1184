@@ -429,7 +429,8 @@ export default function SignatureContentPolyLead({
   };
 
   const addPolyTotalsAsOQEs = (totals, name, index, oqeCollections) => {
-
+    
+    index++
     const oqeRecord1 = {
       id: {
         signatureId: 0,
@@ -446,8 +447,8 @@ export default function SignatureContentPolyLead({
 
     oqeCollections.push(oqeRecord1);
 
+    
     index++
-
     const oqeRecord2 = {
       id: {
         signatureId: 0,
@@ -464,8 +465,8 @@ export default function SignatureContentPolyLead({
 
     oqeCollections.push(oqeRecord2);
 
-    index++
 
+    index++
     const oqeRecord3 = {
       id: {
         signatureId: 0,
@@ -482,7 +483,6 @@ export default function SignatureContentPolyLead({
 
     oqeCollections.push(oqeRecord3);
 
-    index++
 
     return index
   }

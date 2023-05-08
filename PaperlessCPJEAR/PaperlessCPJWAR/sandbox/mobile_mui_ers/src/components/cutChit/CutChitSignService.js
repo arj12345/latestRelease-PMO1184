@@ -41,29 +41,6 @@ import {
 import PolyFinalSignoff from "../sign/finalSignOffERS/POLY/PolyFinalSignoff";
 import LeadFinalSignoff from "../sign/finalSignOffERS/LEAD/LeadFinalSignoff";
 
-const consoleLogReport = (messageTitle, response) => {
-  console.log(`************  BEGIN LOG: ${messageTitle} ****************`);
-  console.log(`Status: ${response.statusText} Code: ${response.status}`);
-  console.log(response.data);
-  console.log(`***************  END LOG *********************`);
-};
-
-const displayErrors = (error) => {
-  const code =
-    error && error.response && error.response.status
-      ? error.response.status
-      : "?";
-  const status =
-    error && error.response && error.response.statusText
-      ? error.response.statusText
-      : "?";
-  const data =
-    error && error.response && error.response.data ? error.response.data : "?";
-  console.log("Code: " + code);
-  console.log("Status: " + status);
-  console.log(data);
-};
-
 const getCollectionOQEsFormattedList = (collectionOQEs) => {
   const collectionOQEsData = [];
 
@@ -161,21 +138,6 @@ const initPrevAndKickRecordsPayload = (
 ) => {
   const allRecords = [];
 
-  console.log("Init PREV REcords: " + prevRecords);
-  // console.log("Init PREV REcords Stringify: " + JSON.stringify(prevRecords));
-
-  // kickedRecords.map((kickRecord, index) => {
-  //   allRecords.push(
-  //     oneAURecord(
-  //       kickRecord[0].record,
-  //       kickRecord[0].cm,
-  //       userID,
-  //       userBadge,
-  //       "K"
-  //     )
-  //   );
-  // });
-
   prevRecords.map((prevRecord, index) => {
     // console.log(
     //   ` ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingType}, ${prevRecord.dateTime} ${prevRecord.oqes}`
@@ -241,53 +203,92 @@ const initERSRoutings = (ersRoutings) => {
 
   ersRoutings
     ? ersRoutings.map((ersRouting) => {
-        console.log("All: " + JSON.stringify(ersRoutings));
-        console.log("Operation: " + ersRoutings[0].operation);
+      console.log("All: " + JSON.stringify(ersRoutings));
+      console.log("Operation: " + ersRoutings[0].operation);
 
-        const operation = ersRoutings[0].operation;
+      const operation = ersRoutings[0].operation;
 
-        const record = {
-          operation: operation,
-          status: "OPEN",
-        };
+      const record = {
+        operation: operation,
+        status: "OPEN",
+      };
 
-        ccRoutingsArray.push(record);
-      })
+      ccRoutingsArray.push(record);
+    })
     : null;
 
   return ccRoutingsArray;
 };
 
-const initRoutingsArray = (openRecords, prevRecords, kickedRecords) => {
-  const ccRoutingsArray = [];
+const getNotIssuedOrNewRouting = (processType, cutChitRouting) => {
 
-  openRecords.map((openRecord, index) => {
-    const operation = openRecord[0].record.operation;
+  let notIssuedRouting = "";
 
-    const record = {
-      operation: operation,
-      status: "OPEN",
-    };
+  switch (processType) {
+    case P1:
+    case P2:
+      notIssuedRouting = P2_REFIT;
+      break;
+    case POLY:
+      notIssuedRouting = POLY_PRE;
+      break;
+    case LEADF1:
+      notIssuedRouting = F1_INITIAL;
+      break;
+    case LEADP1:
+      notIssuedRouting = P1_INITIAL;
+      break;
+    case LEADL3:
+      notIssuedRouting = L3_INITIAL;
+      break;
+    case LEADC4:
+      notIssuedRouting = C4_INITIAL;
+      break;
+    case LEADF4:
+      notIssuedRouting = F4_INITIAL;
+      break;
+    case LEADB4:
+      notIssuedRouting = B4_INITIAL;
+      break;
+    case LEADL6:
+      notIssuedRouting = L6_INITIAL;
+      break;
+  }
 
-    ccRoutingsArray.push(record);
-  });
+  //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to appropiate initial process type else set it to routingFromCC.
+  const notIssuedOrNewRouting = cutChitRouting === INITIAL_CPJ_ROUTING ? notIssuedRouting : cutChitRouting;
 
-  prevRecords.map((prevRecord, index) => {
-    const operation = prevRecord[0].record.operation;
+  return notIssuedOrNewRouting;
+}
 
-    // console.log("Operation: " + JSON.stringify(prevRecord))
-    // console.log("Operation: " + operation)
+const getUpdatedSequence = (seq) => {
 
-    const record = {
-      operation: operation,
-      status: "PREV",
-    };
+  const nextSequenceI = parseInt(seq) + 1;
 
-    ccRoutingsArray.push(record);
-  });
+  const updatedSeq = nextSequenceI < 10 ? `0${nextSequenceI.toString()}` : nextSequenceI.toString();
 
-  return ccRoutingsArray;
-};
+  return updatedSeq;
+}
+
+const getPartialSignNeeded = (nextJob, processType) => {
+  let needed = false;
+
+  if (allCPJ(processType) && !nextJob.startsWith("COMPL") && !nextJob.startsWith("RTFILE")) {
+    needed = true
+  }
+  return needed;
+}
+
+const getEBCutServicesNeeded = (currentRouting) => {
+  let needed = true;
+
+  if (currentRouting === INITIAL_CPJ_ROUTING) {
+    needed = false
+  }
+  return needed;
+}
+
+const DO_NOT_RUN = "Do Not Run";  //Used to indicate that EB Cut service was skipped.
 
 export default class CutChitSignService {
   constructor(
@@ -356,20 +357,35 @@ export default class CutChitSignService {
     this.info = info;
     this.specialConditions = specialConditions;
     this.rtType = specialConditions ? specialConditions.getRTType() : ""; //RT currently only applies to P1 NN
+    this.nextSequence = parseInt(seq) + 1;
+    this.updatedSequence = getUpdatedSequence(seq)      //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
+    this.notIssuedOrNewRouting = getNotIssuedOrNewRouting(processType, cutChitRouting);
+    this.partialSignNeeded = getPartialSignNeeded(nextJob, processType);
+    this.ebCutServicesNeeded = getEBCutServicesNeeded(currentRouting);
   }
 
-  //Step 1 called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Service Step 1.
-  // Go directly to Step 3 call to ERS Cut Chit and set next job.  No need to Partial Sign OQE values since there should be zero.
+  // Called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Services
+  // Go directly to ERS Cut Chit and set next job.  No need to Partial Sign OQE values since there will be zero CPJ signatures.
   execute() {
-    if (this.currentRouting === INITIAL_CPJ_ROUTING) {
-      this.executeERSCutChit_DXCS();
+    // If needed, attempt to Partial Sign OQE values to the current Sequence of the XREF.
+    // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
+    // 10/14/21 updated for POLY - DO NOT Attempt this on a POLY XREF.  Partial Sign to ERS is not needed for POLY
+    // 11/1/21 updated for P1 - Do not attempt a partial if nextJob is RTFILE, the xref is already SOLD at this point.
+    if (this.partialSignNeeded) {
+      this.runWithPartialSign();
     } else {
-      this.executeCPJCutChit();
+      this.runCutServices();
     }
   }
 
-  //Step 1
   executeCPJCutChit() {
+
+    if (!this.ebCutServicesNeeded) { //If EB Cut Service is not needed show message and return
+      console.log("4." + DO_NOT_RUN + " EB Cut Service");
+      // notify("4." + DO_NOT_RUN + " EB Cut Service");
+      return DO_NOT_RUN;
+    }
+
     const processCode = this.process.substring(0, 1).trim();
     const processDescription = this.process
       .substring(3, this.process.length)
@@ -412,46 +428,22 @@ export default class CutChitSignService {
       this.specialConditions,
       this.rtType
     );
-
     // console.log("CPJ Cut Chit Payload " + payloadCPJ);
     // console.log("CPJ Cut Chit Payload Stringify" + JSON.stringify(payloadCPJ));
-
-    const url = `${MOBILE_ERS_BASE}/cutChit`;
-    axios
-      .post(url, payloadCPJ, CREDS_LOCAL)
-      .then((response) => {
-        if (response.data.success) {
-          consoleLogReport("Execute CPJ CC Step 1: ", response);
-          // CPJ Cut Chit execution went through successfully now attempt to Partial Sign OQE values to the current Sequence of the XREF.
-          // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
-          // 10/14/21 updated for POLY - DO NOT Attempt this on a POLY XREF.  Partial Sign to ERS is not needed for POLY
-          // 11/1/21 updated for P1 - Do not attempt a partial if nextJob is RTFILE, the xref is already SOLD at this point.
-          if (
-            !this.nextJob.startsWith("COMPL") &&
-            !this.nextJob.startsWith("RTFILE") &&
-            allCPJ(this.processType)
-          ) {
-            this.partialOQESignoff_DXCS();
-          } else {
-            this.executeERSCutChit_DXCS();
-          }
-        }
-      })
-      .catch((error) => {
-        displayErrors(error);
-        if (error.response.data.message) {
-          notify(error.response.data.message, ERROR);
-        } else {
-          notify("Cut Chit CPJ Service Failed | " + error.toString(), ERROR);
-        }
-        //this.handleClose();
-        //this.handleSubmit(this.xref);
-        this.setLoadingAction(false);
-      });
+    return axios.post(`${MOBILE_ERS_BASE}/cutChit`, payloadCPJ, CREDS_LOCAL).then(response => {
+      if (!response.data.success) {
+        throw new Error(response.data.success);
+      }
+      else {
+        console.log("3. EB Cut Services ran successfully", response)
+        // notify("3. EB Cut Services ran successfully")
+      }
+    }).catch(error => {
+      throw new Error(error);
+    })
   }
 
-  //Step 2
-  partialOQESignoff_DXCS() {
+  runWithPartialSign() {
     const partialCCSignoff = new CPJFinalSignoff(
       this.xref,
       this.seq,
@@ -469,10 +461,9 @@ export default class CutChitSignService {
     partialCCSignoff
       .sign()
       .then(() => {
-        // DXC OQEs were added as part of partial signoff for current routing.  Now do DXC side Cut Chit to depropgress joint.
-        this.executeERSCutChit_DXCS();
-
         console.log("Partial Cut Chit OQE Signoff Completed.");
+        // DXC OQEs were added as part of partial signoff for current routing.  Now do DXC side Cut Chit to depropgress joint.
+        this.runCutServices();
       })
       .catch((error) => {
         console.log("Partial Cut Chit OQE Signoff Failed.");
@@ -544,130 +535,8 @@ export default class CutChitSignService {
         });
   }
 
-  //Step 4
-  statusNextJob_DXCS(xref, sequence, routingFromCC, prevRecords) {
-    //Since for CC we actually need to set the cpj status and nextJob on the next Sequence number we increment the INT form.
-    const nextSequence = parseInt(sequence) + 1;
+  runCutDXCService = () => {
 
-    //Since the xref sequence might be less than 10 we should check and prefix wit 0 if needed.
-    const updatedSequence =
-      nextSequence < 10
-        ? `0${nextSequence.toString()}`
-        : nextSequence.toString();
-    let notIssuedRouting = "";
-
-    switch (this.processType) {
-      case P1:
-      case P2:
-        notIssuedRouting = P2_REFIT;
-        break;
-      case POLY:
-        notIssuedRouting = POLY_PRE;
-        break;
-      case LEADF1:
-        notIssuedRouting = F1_INITIAL;
-        break;
-      case LEADP1:
-        notIssuedRouting = P1_INITIAL;
-        break;
-      case LEADL3:
-        notIssuedRouting = L3_INITIAL;
-        break;
-      case LEADC4:
-        notIssuedRouting = C4_INITIAL;
-        break;
-      case LEADF4:
-        notIssuedRouting = F4_INITIAL;
-        break;
-      case LEADB4:
-        notIssuedRouting = B4_INITIAL;
-        break;
-      case LEADL6:
-        notIssuedRouting = L6_INITIAL;
-        break;
-    }
-
-    //On a CC from Mobile side we will set the nextJob for NOT ISSUED scenario to appropiate initial process type else set it to routingFromCC.
-    const notIssuedOrNewRouting =
-      routingFromCC === INITIAL_CPJ_ROUTING ? notIssuedRouting : routingFromCC;
-
-    let cpjStatus = "";
-    let nextJob = "";
-
-    if (notIssuedOrNewRouting === "COMPLETE") {
-      cpjStatus = "SOLD";
-      nextJob = "COMPLM";
-    } else if (notIssuedOrNewRouting === "FILE RT FILM PACKS") {
-      // in this case, we have preved up to RECORDS REVIEW with RT, we will transition to FILE RT FILM PACKS and set cpj status to SOLD
-      cpjStatus = "SOLD";
-      nextJob = "RTFILE";
-    } else {
-      cpjStatus = convertRoutingNameToDesktop(routingFromCC, this.processType);
-      nextJob = convertRoutingNameToDesktop(
-        notIssuedOrNewRouting,
-        this.processType
-      );
-    }
-
-    const urlAndPayload = getURLAndPayload(
-      this.processType,
-      xref,
-      updatedSequence,
-      cpjStatus,
-      nextJob
-    );
-
-    const url = urlAndPayload.url;
-    const payload = urlAndPayload.payload;
-
-    return axios.post(url, payload, CREDS_ERS).then((response) => {
-      if (response.data.status.status === "Success") {
-        notify(response.data.status.description, SUCCESS, 100000);
-        consoleLogReport("Step 4. Set CPJ Status and nextJob", response);
-
-        if (this.prevRecords.length > 0) {
-          const payload = {
-            xref: xref,
-            seq: updatedSequence,
-            action: "W", //W action will ONLY update weld procedures
-          };
-
-          axios
-            .put(`${EBDT_BASE}/rest/cpj/weldproc`, payload, CREDS_ERS)
-            .then((res) => {
-              if (res.data.status.status === "Success") {
-                consoleLogReport(
-                  "Step 5. Update Weld Procedures for Cut Chit",
-                  response
-                );
-              } else {
-                notify(res.data.status.description, SUCCESS);
-              }
-            });
-        }
-
-        // if the user prev'd everything to the point where we are setting the xref to sold, do the final signoff on the new sequence
-        if (cpjStatus === "SOLD") {
-          this.finalOQESignoff_DXCS(updatedSequence, routingFromCC);
-        } else {
-          this.setLoadingAction(false);
-          this.handleClose();
-          this.handleSubmit(this.xref);
-        }
-
-        //this.getKafkaCode()
-      } else {
-        console.log(response);
-        notify(response.data.status.description, ERROR, 20000);
-        this.setLoadingAction(false);
-        this.handleClose();
-        this.handleSubmit(this.xref);
-      }
-    });
-  }
-
-  // Step 3.
-  executeERSCutChit_DXCS() {
     const payloadERS = {
       xref: this.xref,
       seq: this.seq,
@@ -678,38 +547,120 @@ export default class CutChitSignService {
       change_reason: this.change_reason,
       routing: this.routingsArray,
     };
-    console.log(JSON.stringify(payloadERS));
 
-    const url = EBDT_BASE + "/rest/cpj/routing";
+    return axios.put(`${EBDT_BASE}/rest/cpj/routing`, payloadERS).then(response => {
+      if (response.data.status.status !== "Success") {
+        throw new Error(response.data.status.description);
+      }
+      else {
+        console.log("1. DXC Cut Service ran Successfully")
+        // notify("1. DXC Cut Service ran Successfully")
+      }
+    }).catch(error => {
+      throw new Error(error);
+    })
+  }
 
-    axios
-      .put(url, payloadERS)
-      .then((response) => {
-        console.log(response);
-        if (response.data.status.status === "Success") {
-          //Main ERS Cut Chit execution went through successfully now update  nextJob in ERS
-          this.statusNextJob_DXCS(
-            this.xref,
-            this.seq,
-            this.cutChitRouting,
-            this.prevRecords
-          );
+  runNextJobCPJStatusDXCService = () => {
 
-          consoleLogReport(
-            "Step 3.  Execute Cut Chit Service ERS Side ",
-            response
-          );
-        } else {
-          notify("Error trying to Cut Chit DXC", ERROR);
-          this.handleClose();
-          this.setLoadingAction(false);
-        }
-      })
-      .catch((error) => {
-        displayErrors(error);
-        notify(error.toString(), ERROR);
-        this.handleClose();
-        this.setLoadingAction(false);
-      });
+    let cpjStatus = "";
+    let nextJob = "";
+    if (this.notIssuedOrNewRouting === "COMPLETE") {
+      cpjStatus = "SOLD";
+      nextJob = "COMPLM";
+    } else if (this.notIssuedOrNewRouting === "FILE RT FILM PACKS") {
+      // in this case, we have preved up to RECORDS REVIEW with RT, we will transition to FILE RT FILM PACKS and set cpj status to SOLD
+      cpjStatus = "SOLD";
+      nextJob = "RTFILE";
+    } else {
+      cpjStatus = convertRoutingNameToDesktop(this.cutChitRouting, this.processType);
+      nextJob = convertRoutingNameToDesktop(
+        this.notIssuedOrNewRouting,
+        this.processType
+      );
+    }
+    const urlAndPayload = getURLAndPayload(
+      this.processType,
+      this.xref,
+      this.updatedSequence,
+      cpjStatus,
+      nextJob
+    );
+
+    const url1 = urlAndPayload.url;
+    const payload1 = urlAndPayload.payload;
+
+    return axios.post(url1, payload1, CREDS_ERS).then(response => {
+      if (response.data.status.status !== "Success") {
+        throw new Error(response.data.status.description);
+      }
+      else {
+        console.log("2. NextJob CPJStatus Service ran Successfully")
+        // notify("2. NextJob CPJStatus Service ran Successfully")
+      }
+    }).catch(error => {
+      throw new Error(error);
+    })
+  }
+
+  runUpdateWeldProcedures = () => {
+
+    //Only run the update Weld Procedures if there are Prev'd records and XREF not preved up to COMPLETE else 622 error will occur on the service call.
+    if (this.prevRecords.length > 0 && this.notIssuedOrNewRouting !== "COMPLETE" && this.notIssuedOrNewRouting !== "FILE RT FILM PACKS") {
+      const payload = {
+        xref: this.xref,
+        seq: this.updatedSequence,
+        action: "W", //W action will ONLY update weld procedures
+      };
+
+      return axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, payload, CREDS_ERS)
+        .then((response) => {
+          if (response.data.status.status !== "Success") {
+            throw new Error(response.data.status.description);
+          }
+          else {
+            console.log("3. Update Weld Procedures for Cut Chit", response)
+            // notify("3. Update Weld Procedures for Cut Chit")
+          }
+
+        }).catch(error => {
+          throw new Error(error);
+        })
+    }
+    else {
+      console.log("3. Update Weld Procedures Skipped.  1. No Prev'd records or 2. Everything Prev'd up to COMPLETE of new sequence.");
+      return;
+    }
+  }
+
+
+  async runCutServices() {
+    try {
+      //DXC Cut Service 
+      await this.runCutDXCService();
+
+      //DXC Set nextJob and CPJStatus Service
+      await this.runNextJobCPJStatusDXCService();
+
+      //DXC Update Weld Procedures if Prev'ing signatures
+      await this.runUpdateWeldProcedures();
+
+      //EB CPJ Cut Service
+      await this.executeCPJCutChit();
+
+      // if the user prev'd everything to the point where we are setting the xref to sold, do the final signoff on the new sequence
+      if (this.notIssuedOrNewRouting === "COMPLETE" || this.notIssuedOrNewRouting === "FILE RT FILM PACKS") {
+        this.finalOQESignoff_DXCS(this.updatedSequence, this.cutChitRouting);
+      }
+    }
+    catch (thrownErrors) {
+      console.log(thrownErrors.message);
+      notify(thrownErrors.message, ERROR);
+    }
+    finally {
+      this.handleSubmit(this.xref);
+      this.handleClose();
+      this.setLoadingAction(false);
+    }
   }
 }

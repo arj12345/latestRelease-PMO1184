@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Tuesday-May-02-2023   
+--  File created - Tuesday-May-09-2023   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table ROUTING_TYPE_OQES
@@ -1210,8 +1210,8 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','PRE-TACK INSP',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 34 - Unacceptable NDT Indications Remain - Note 1, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 41 - ET Indication - MT Required, 42 - Grooming Required for NDT Acceptance - Note 2, 43 - Indications removed PTR Granted/OK To Weld Note 3, 50 - Vendor make to buy product re-inspection only - Unacceptable NDT Indications','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','GRADE A',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 34 - Unacceptable NDT Indications Remain - Note 1, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 41 - ET Indication - MT Required, 42 - Grooming Required for NDT Acceptance - Note 2, 43 - Indications removed PTR Granted/OK To Weld Note 3, 50 - Vendor make to buy product re-inspection only - Unacceptable NDT Indications','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FIT',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 34 - Unacceptable NDT Indications Remain - Note 1, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 41 - ET Indication - MT Required, 42 - Grooming Required for NDT Acceptance - Note 2, 43 - Indications removed PTR Granted/OK To Weld Note 3, 50 - Vendor make to buy product re-inspection only - Unacceptable NDT Indications','NONE',null,100);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FIT',8,'PART_1_MIC','N','Record Part 1 MIC #','N',null,'Record Part 1 MIC #','TEXTFIELD',null,'NONE',null,75);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FIT',11,'PART_2_MIC','N','Record Part 2 MIC #','N',null,'Record Part 2 MIC #','TEXTFIELD',null,'NONE',null,75);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FIT',8,'PART_1_MIC','Y','Record Part 1 MIC #','N',null,'Record Part 1 MIC #','TEXTFIELD',null,'NONE',null,75);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FIT',11,'PART_2_MIC','Y','Record Part 2 MIC #','N',null,'Record Part 2 MIC #','TEXTFIELD',null,'NONE',null,75);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FIT',14,'INTERNALS_REMOVED','N','Were Internals Removed?','N',null,'Were Internals Removed?','DROPDOWN','N/A, Y, N','NONE',null,null);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','CONSUMABLE INSERT',1,'INSERT_MIC','Y','When a consumable insert is used, enter the T/N number in the TACK row.
 ','N',null,'Insert MIC Number','TEXTFIELD',null,'NONE','1',75);
@@ -1277,24 +1277,9 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',5,'CRYOGENIC_MATERIAL','Y','Cryogenic Material?','N',null,'Cryogenic Material?','BOOLEAN',null,'NONE',null,null);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',6,'ACCESSIBLE_FOR_PT','N','Perform PT in lieu of RT?','N','{
   "disableForCorrective": true,
-  "attributeGroups": [
-    {
-      "values": ["NO"],
-      "action": "ENABLE",
-      "childOQES": ["RT_REPAIR_20_MIN"]
-    }
-  ]
-,
   "defaultValue": "NO"
 }
 ','Perform PT in lieu of RT?','BOOLEAN',null,'NONE',null,null);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',7,'RT_REPAIR_20_MIN','N','Is this an RT repair < 3/16” excavation depth, or 20% Min Allowable Thickness?','N','{
-
-  "parentOQE": "ACCESSIBLE_FOR_PT"
-,
-  "defaultValue": "NO"
-
-}','Is this an RT repair < 3/16” excavation depth, or 20% Min Allowable Thickness?','BOOLEAN',null,'NONE',null,null);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FVT KICK REWORK',1,'WELDING_REQUIRED','Y','Welding Required Question','N',null,'Is more welding required?','BOOLEAN',null,'WELDING_REQUIRED',null,5);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FVT KICK REWORK',101,'KICKREASON1','Y','Kick Reason One','N',null,'Kick Reason 1','DROPDOWN','06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 34 - Unacceptable NDT Indications Remain - Note 1, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 41 - ET Indication - MT Required, 42 - Grooming Required for NDT Acceptance - Note 2, 43 - Indications removed PTR Granted/OK To Weld Note 3, 50 - Vendor make to buy product re-inspection only - Unacceptable NDT Indications','NONE',null,100);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FVT KICK REWORK',102,'KICKREASON2','N','Kick Reason Two','N',null,'Kick Reason 2','DROPDOWN','06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 34 - Unacceptable NDT Indications Remain - Note 1, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 41 - ET Indication - MT Required, 42 - Grooming Required for NDT Acceptance - Note 2, 43 - Indications removed PTR Granted/OK To Weld Note 3, 50 - Vendor make to buy product re-inspection only - Unacceptable NDT Indications','NONE',null,100);
@@ -1544,7 +1529,8 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
         }
     ]
 ,
-    "parentOQE": "NDT_TYPE",
+    "parentOQE": "NDT_TYPE"
+,
     "defaultValue": ""
 }','NDT Procedure','DROPDOWN_ENTRY','SSP 03.25-01, MDD-02763, MDD-02281','NONE',null,30);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','INT LAYER INSPECTION',2,'NDT_PROCEDURE','Y','Record NDT Procedure.  ','N','{
@@ -1578,7 +1564,8 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
              "filter": "All_NDTProcedure_FilterByNDTType"
         }
     ],
-    "parentOQE": "NDT_TYPE",
+    "parentOQE": "NDT_TYPE"
+,
     "defaultValue": ""
 }','NDT Procedure','DROPDOWN_ENTRY','SSP 03.25-01, MDD-02763, MDD-02281','NONE',null,30);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','ROOT NDT',2,'NDT_PROCEDURE','Y','Record NDT Procedure.  ','N','{
@@ -1611,7 +1598,8 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
             "pqsValidation":false
         }
     ],
-    "parentOQE": "NDT_TYPE",
+    "parentOQE": "NDT_TYPE"
+,
     "defaultValue": ""
 }','NDT Procedure','DROPDOWN_ENTRY','SSP 03.25-01, MDD-02763, MDD-02281','NONE',null,30);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','RT VIEWER',6,'NDT_PROCEDURE','Y','Record NDT Procedure.  ','N','{
@@ -1907,7 +1895,7 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
   "parentOQE": "WORK_PERFORMED_TODAY",
   "defaultValue": ""
 }      ','If work not performed today, enter date information.','TEXTFIELD',null,'NONE',null,75);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',8,'WORK_PERFORMED_TODAY','Y','This signature requires that the user acknowledges that work was done today.  If No then date of work performed should be recorded.','N','{
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',7,'WORK_PERFORMED_TODAY','Y','This signature requires that the user acknowledges that work was done today.  If No then date of work performed should be recorded.','N','{
   "attributeGroups": [
     {
       "values": ["NO"],
@@ -1918,7 +1906,7 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 ,
   "defaultValue":""
 }','Was Work Done Today?','DROPDOWN','YES, NO','NONE',null,null);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',9,'WORK_PERFORMED_DATE','Y','Work performed date','N','{
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',8,'WORK_PERFORMED_DATE','Y','Work performed date','N','{
   "parentOQE": "WORK_PERFORMED_TODAY",
   "defaultValue": ""
 }      ','If work not performed today, enter date information.','TEXTFIELD',null,'NONE',null,75);
@@ -2356,13 +2344,13 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 --  Constraints for Table ROUTING_TYPE_OQES
 --------------------------------------------------------
 
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_ORDER" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("ROUTING_TYPE" NOT NULL ENABLE);
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_VALIDATION_REQUIRED" NOT NULL ENABLE);
   ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" ADD CONSTRAINT "ROUTING_TYPE_OQES_PK" PRIMARY KEY ("ROUTING_TYPE", "PROCESS_TYPE", "OQE")
   USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS 
   STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
   PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
   TABLESPACE "SYSTEM"  ENABLE;
-  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_VALIDATION_REQUIRED" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("PROCESS_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("ROUTING_TYPE" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE_ORDER" NOT NULL ENABLE);
+  ALTER TABLE "PPLSCPJ"."ROUTING_TYPE_OQES" MODIFY ("OQE" NOT NULL ENABLE);

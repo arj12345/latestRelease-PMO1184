@@ -15,7 +15,7 @@ const RoutingsSummary = () => {
 
   const ctx = React.useContext(XREFContext)
   const thisXREF = ctx.thisXREF;
-  const routingsSummary = thisXREF && thisXREF.ebGatherAllData && thisXREF.ebGatherAllData.routingsSummary
+  let routingsSummary = thisXREF && thisXREF.ebGatherAllData && thisXREF.ebGatherAllData.routingsSummary
 
   if (DEACTIVATE_ROUTINGS_SUMMARY || !routingsSummary) {
     return null;

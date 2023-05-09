@@ -78,7 +78,7 @@ const oneAURecord = (
   hull,
   processType
 ) => {
-  console.log(userID + " Badge:" + userBadge);
+  // console.log(userID + " Badge:" + userBadge);
 
   // console.log("One AU Record " + record.correctiveSignerBadge + " Corrective Signer=" + record.correctiveSignerId);
   return {
@@ -435,7 +435,7 @@ export default class CutChitSignService {
         throw new Error(response.data.success);
       }
       else {
-        console.log("3. EB Cut Services ran successfully", response)
+        console.log("4. EB Cut Services ran successfully", response)
         // notify("3. EB Cut Services ran successfully")
       }
     }).catch(error => {
@@ -652,15 +652,17 @@ export default class CutChitSignService {
       if (this.notIssuedOrNewRouting === "COMPLETE" || this.notIssuedOrNewRouting === "FILE RT FILM PACKS") {
         this.finalOQESignoff_DXCS(this.updatedSequence, this.cutChitRouting);
       }
+      
+      notify(this.xref + " successfully cut to sequence " + this.updatedSequence, SUCCESS);
     }
     catch (thrownErrors) {
       console.log(thrownErrors.message);
       notify(thrownErrors.message, ERROR);
     }
     finally {
-      this.handleSubmit(this.xref);
       this.handleClose();
       this.setLoadingAction(false);
+      this.handleSubmit(this.xref);
     }
   }
 }

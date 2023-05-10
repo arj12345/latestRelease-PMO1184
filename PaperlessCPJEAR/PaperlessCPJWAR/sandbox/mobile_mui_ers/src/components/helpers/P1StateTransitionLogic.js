@@ -99,40 +99,160 @@ const checkSigsForRepairWelding = (signatures) => {
 
     return gtaUsedOnAll
   }
-  
-  //CGOLDM-2204 - This needs to always be in sync with standard sign transtion logic fucntion "determineFinalVTTransitionAURandCC"
-export const determineFinalVTTransition = (cpjSignatures, allSeqSignatures, specialConditions, setTransitionForFinalLayerVT, setDisablePtCondition, setDisableRtRepairCondition, parentOQEsValues, xrefSequence) => {
-  let determine60Degree = false
-  let determineRepairWelding = false
 
-  //DETERMINE: Is GTA Used for all layers? (Check to see if the ‘Procedure’ on the Technique Sheets selected for ALL welding 
-  //done prior to this point contains ‘GTA’. If Yes for all layers, then Yes to this question.) 
-  //console.log("DETERMINING IF GTA USED ON ALL LAYERS")
-  if (gtaUsedOnAllLayers(cpjSignatures)) {
-    //console.log("GTA USED ALL LAYERS YES")
-    //if Y: is note 4016 invoked?
-    if (specialConditions.note4016()) {
-      // console.log("NOTE 4016 YES")
-      //if Y: is this opto joint?
-      if (specialConditions.opto()) {
-        //if Y: Determine 60 degree RT ID
-        //console.log("OPTO YES")
-        determine60Degree = true
+  const setTransitionBasedOnFinalDisp = (cpjSignatures) => {
+
+    //new req as of 3/16/23 check on RT VIEWER final disp, if B, skip to RT VIEWER, if not go to RT SHOOTER
+
+    const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+    if(finalDispValue && finalDispValue === "B"){
+      return "RT_VIEWER"
+    }
+    else{
+      return "RT_SHOOTER"
+    }
+  }
+  
+//   //CGOLDM-2204 - This needs to always be in sync with standard sign transtion logic fucntion "determineFinalVTTransitionAURandCC"
+// export const determineFinalVTTransitionOLD = (cpjSignatures, allSeqSignatures, specialConditions, setTransitionForFinalLayerVT, setDisablePtCondition, parentOQEsValues, xrefSequence) => {
+//   let determine60Degree = false
+//   //let determineRepairWelding = false
+//   let determineGtaUsed = false
+
+//   if(specialConditions.getRTType() === "NOTRT"){
+//     setTransitionForFinalLayerVT("FINAL_PT_MT")
+//   }
+//   else{
+//     determineGtaUsed = true
+//   }
+
+//   if(determineGtaUsed){
+//     //DETERMINE: Is GTA Used for all layers? (Check to see if the ‘Procedure’ on the Technique Sheets selected for ALL welding 
+//     //done prior to this point contains ‘GTA’. If Yes for all layers, then Yes to this question.) 
+//     //console.log("DETERMINING IF GTA USED ON ALL LAYERS")
+//     if (gtaUsedOnAllLayers(cpjSignatures)) {
+//       console.log("GTA USED ALL LAYERS YES")
+//       //if Y: is note 4016 invoked?
+//       if (specialConditions.note4016()) {
+//         // console.log("NOTE 4016 YES")
+//         //if Y: is this opto joint?
+//         if (specialConditions.opto()) {
+//           //if Y: Determine 60 degree RT ID
+//           //console.log("OPTO YES")
+//           determine60Degree = true
+//         }
+//         else {
+//           //console.log("OPTO NO")
+//           // Nothing else is required, a Sign will close/sat this record completly
+//           setTransitionForFinalLayerVT("RECORDS_REVIEW")
+//         }
+//       }
+//       else { //if N: Determine 60 degree RT ID
+//         // console.log("NOTE 4016 NO")
+//         determine60Degree = true
+//       }
+//     }
+//     else { //if N: Determine 60 degree RT ID
+//       console.log("GTA USED ALL LAYERS NO")
+//       determine60Degree = true
+//     }
+//   }
+
+//   if (determine60Degree) {
+//     console.log("DETERMINING IF 60 DEGREE/NOTE 4042")
+//     // if it is 60 degree rt
+//     if (specialConditions.getRTType() === "RT4042") { //if(specialConditions.note4042()){ changed 12/21/22 to check on RT Type to be more specific than just note 4042. This checks on Rt, Rt Deg, and Jsi remarks
+//       console.log("60 DEGREE/NOTE 4042 YES")
+//       setDisablePtCondition(false)
+
+//       const ptValue = parentOQEsValues.get("ACCESSIBLE_FOR_PT")
+//       if (ptValue === "YES") {
+//         //console.log("PT VALUE IS YES")
+
+//         setTransitionForFinalLayerVT("FINAL_PT_MT")
+//       }
+//       else if (ptValue === "NO") {
+//         setTransitionBasedOnFinalDisp(cpjSignatures, setTransitionForFinalLayerVT)
+//       }
+
+//     }
+//     else {
+//       setTransitionBasedOnFinalDisp(cpjSignatures, setTransitionForFinalLayerVT)
+//     }
+//   }
+
+//   //REPAIR WELDING SECTION REMOVED PER UPDATED REQUIREMENTS 5/8/23, see UAT-2319 in jira for reference
+//   // if (determineRepairWelding) {
+//   //   // console.log("DETERMINING IF REPAIR WELDING WAS PERFORMED")
+//   //   if (rtKickRepairWelding(cpjSignatures, allSeqSignatures, xrefSequence)) {
+//   //     //console.log("REPAIR WELDING PERFORMED YES")
+//   //     // IF WE DETERMINE THAT THE YES/NO RT QUESTION IS GOING TO DETERMINE OUR TRANSITIONING, SET TRANSITION TO "CHECK_RT_REPAIR_OQES" AND WE WILL CHECK LATER IN EXECUTESIGN
+
+//   //     setDisableRtRepairCondition(false)
+//   //     setTransitionForFinalLayerVT("CHECK_RT_REPAIR_OQES")
+//   //   }
+//   //   else {
+//   //     //console.log("REPAIR WELDING PERFORMED NO")
+
+//   //     //new req as of 3/16/23 check on RT VIEWER final disp, if B, skip to RT VIEWER, if not go to RT SHOOTER
+
+//   //     const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+//   //     if(finalDispValue && finalDispValue === "B"){
+//   //       setTransitionForFinalLayerVT("RT_VIEWER")
+//   //     }
+//   //     else{
+//   //       setTransitionForFinalLayerVT("RT_SHOOTER")
+//   //     }
+//   //   }
+//   // }
+
+// }
+
+export const enablePtOqe = (cpjSignatures, specialConditions) =>{
+
+  let determine60Degree = false
+  //let determineRepairWelding = false
+  let determineGtaUsed = false
+
+  if(specialConditions.getRTType() === "NOTRT"){
+    return false
+  }
+  else{
+    determineGtaUsed = true
+  }
+
+  if(determineGtaUsed){
+    //DETERMINE: Is GTA Used for all layers? (Check to see if the ‘Procedure’ on the Technique Sheets selected for ALL welding 
+    //done prior to this point contains ‘GTA’. If Yes for all layers, then Yes to this question.) 
+    //console.log("DETERMINING IF GTA USED ON ALL LAYERS")
+    if (gtaUsedOnAllLayers(cpjSignatures)) {
+      //console.log("GTA USED ALL LAYERS YES")
+      //if Y: is note 4016 invoked?
+      if (specialConditions.note4016()) {
+        //console.log("NOTE 4016 YES")
+        //if Y: is this opto joint?
+        if (specialConditions.opto()) {
+          //if Y: Determine 60 degree RT ID
+          //console.log("OPTO YES")
+          determine60Degree = true
+        }
+        else {
+          //console.log("OPTO NO")
+          // Nothing else is required, a Sign will close/sat this record completly
+          return false
+        }
       }
-      else {
-        //console.log("OPTO NO")
-        // Nothing else is required, a Sign will close/sat this record completly
-        setTransitionForFinalLayerVT("RECORDS_REVIEW")
+      else { //if N: Determine 60 degree RT ID
+        //console.log("NOTE 4016 NO")
+        determine60Degree = true
       }
     }
     else { //if N: Determine 60 degree RT ID
-      // console.log("NOTE 4016 NO")
+      //console.log("GTA USED ALL LAYERS NO")
       determine60Degree = true
     }
-  }
-  else { //if N: Determine 60 degree RT ID
-    //console.log("GTA USED ALL LAYERS NO")
-    determine60Degree = true
   }
 
 
@@ -141,90 +261,62 @@ export const determineFinalVTTransition = (cpjSignatures, allSeqSignatures, spec
     // if it is 60 degree rt
     if (specialConditions.getRTType() === "RT4042") { //if(specialConditions.note4042()){ changed 12/21/22 to check on RT Type to be more specific than just note 4042. This checks on Rt, Rt Deg, and Jsi remarks
       //console.log("60 DEGREE/NOTE 4042 YES")
-      setDisablePtCondition(false)
-
-      const ptValue = parentOQEsValues.get("ACCESSIBLE_FOR_PT")
-      if (ptValue === "YES") {
-        //console.log("PT VALUE IS YES")
-
-        setTransitionForFinalLayerVT("FINAL_PT_MT")
-      }
-      else if (ptValue === "NO") {
-        //console.log("PT VALUE IS NO")
-        determineRepairWelding = true
-      }
-
+      return true
     }
-    else {
-      // console.log("60 DEGREE/NOTE 4042 NO")
-      determineRepairWelding = true
+    else{
+      return false
     }
   }
 
-
-  if (determineRepairWelding) {
-    // console.log("DETERMINING IF REPAIR WELDING WAS PERFORMED")
-    if (rtKickRepairWelding(cpjSignatures, allSeqSignatures, xrefSequence)) {
-      //console.log("REPAIR WELDING PERFORMED YES")
-      // IF WE DETERMINE THAT THE YES/NO RT QUESTION IS GOING TO DETERMINE OUR TRANSITIONING, SET TRANSITION TO "CHECK_RT_REPAIR_OQES" AND WE WILL CHECK LATER IN EXECUTESIGN
-
-      setDisableRtRepairCondition(false)
-      setTransitionForFinalLayerVT("CHECK_RT_REPAIR_OQES")
-    }
-    else {
-      //console.log("REPAIR WELDING PERFORMED NO")
-
-      //new req as of 3/16/23 check on RT VIEWER final disp, if B, skip to RT VIEWER, if not go to RT SHOOTER
-
-      const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
-
-      if(finalDispValue && finalDispValue === "B"){
-        setTransitionForFinalLayerVT("RT_VIEWER")
-      }
-      else{
-        setTransitionForFinalLayerVT("RT_SHOOTER")
-      }
-    }
-  }
-
+  return false
 }
 
-    
+
 //CGOLDM-2204 - Function added for specific use in AUR and CC for P1 Final Layer VT transition logic.  This needs to always be in sync with standard sign transtion logic fucntion "determineFinalVTTransition"
-export const determineFinalVTTransitionAURandCC = (cpjSignatures, allSeqSignatures, specialConditions, xrefSequence, oqes) => {
+export const determineFinalVTTransition = (cpjSignatures, allSeqSignatures, specialConditions, xrefSequence, oqes) => {
   let determine60Degree = false
-  let determineRepairWelding = false
+  //let determineRepairWelding = false
+  let determineGtaUsed = false
 
   let specialCondition;
 
-  //DETERMINE: Is GTA Used for all layers? (Check to see if the ‘Procedure’ on the Technique Sheets selected for ALL welding 
-  //done prior to this point contains ‘GTA’. If Yes for all layers, then Yes to this question.) 
-  //console.log("DETERMINING IF GTA USED ON ALL LAYERS")
-  if (gtaUsedOnAllLayers(cpjSignatures)) {
-    //console.log("GTA USED ALL LAYERS YES")
-    //if Y: is note 4016 invoked?
-    if (specialConditions.note4016()) {
-       //console.log("NOTE 4016 YES")
-      //if Y: is this opto joint?
-      if (specialConditions.opto()) {
-        //if Y: Determine 60 degree RT ID
-        //console.log("OPTO YES")
-        determine60Degree = true
+  if(specialConditions.getRTType() === "NOTRT"){
+    specialCondition = "FINAL_PT_MT";
+  }
+  else{
+    determineGtaUsed = true
+  }
+
+  if(determineGtaUsed){
+    //DETERMINE: Is GTA Used for all layers? (Check to see if the ‘Procedure’ on the Technique Sheets selected for ALL welding 
+    //done prior to this point contains ‘GTA’. If Yes for all layers, then Yes to this question.) 
+    //console.log("DETERMINING IF GTA USED ON ALL LAYERS")
+    if (gtaUsedOnAllLayers(cpjSignatures)) {
+      //console.log("GTA USED ALL LAYERS YES")
+      //if Y: is note 4016 invoked?
+      if (specialConditions.note4016()) {
+        //console.log("NOTE 4016 YES")
+        //if Y: is this opto joint?
+        if (specialConditions.opto()) {
+          //if Y: Determine 60 degree RT ID
+          //console.log("OPTO YES")
+          determine60Degree = true
+        }
+        else {
+          //console.log("OPTO NO")
+          // Nothing else is required, a Sign will close/sat this record completly
+          specialCondition = "RECORDS_REVIEW";
+        }
       }
-      else {
-        //console.log("OPTO NO")
-        // Nothing else is required, a Sign will close/sat this record completly
-        specialCondition = "RECORDS_REVIEW";
+      else { //if N: Determine 60 degree RT ID
+        //console.log("NOTE 4016 NO")
+        determine60Degree = true
       }
     }
     else { //if N: Determine 60 degree RT ID
-      //console.log("NOTE 4016 NO")
+      //console.log("GTA USED ALL LAYERS NO")
       determine60Degree = true
     }
-  }
-  else { //if N: Determine 60 degree RT ID
-    //console.log("GTA USED ALL LAYERS NO")
-    determine60Degree = true
   }
 
 
@@ -242,59 +334,80 @@ export const determineFinalVTTransitionAURandCC = (cpjSignatures, allSeqSignatur
 
         }
         else if (ptOqe && ptOqe.value === "NO") {
-          determineRepairWelding = true
+          //new req as of 3/16/23 check on RT VIEWER final disp, if B, skip to RT VIEWER, if not go to RT SHOOTER
+
+          specialCondition = setTransitionBasedOnFinalDisp(cpjSignatures)
+
+          // const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+          // if(finalDispValue && finalDispValue === "B"){
+          //   specialCondition = "RT_VIEWER"
+          // }
+          // else{
+          //   specialCondition = "RT_SHOOTER"
+          // }
         }
       }
 
     }
     else {
-       //console.log("60 DEGREE/NOTE 4042 NO")
-      determineRepairWelding = true
+       //new req as of 3/16/23 check on RT VIEWER final disp, if B, skip to RT VIEWER, if not go to RT SHOOTER
+
+       specialCondition = setTransitionBasedOnFinalDisp(cpjSignatures)
+
+      // const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+      // if(finalDispValue && finalDispValue === "B"){
+      //   specialCondition = "RT_VIEWER"
+      // }
+      // else{
+      //   specialCondition = "RT_SHOOTER"
+      // }
     }
   }
 
+  //REPAIR WELDING SECTION REMOVED PER UPDATED REQUIREMENTS 5/8/23, see UAT-2319 in jira for reference
+  // if (determineRepairWelding) {
+  //    //console.log("DETERMINING IF REPAIR WELDING WAS PERFORMED")
+  //   if (rtKickRepairWelding(cpjSignatures, allSeqSignatures, xrefSequence)) {
+  //     //console.log("REPAIR WELDING PERFORMED YES")
+  //     // IF WE DETERMINE THAT THE YES/NO RT QUESTION IS GOING TO DETERMINE OUR TRANSITIONING, SET TRANSITION TO "CHECK_RT_REPAIR_OQES" AND WE WILL CHECK LATER IN EXECUTESIGN
 
-  if (determineRepairWelding) {
-     //console.log("DETERMINING IF REPAIR WELDING WAS PERFORMED")
-    if (rtKickRepairWelding(cpjSignatures, allSeqSignatures, xrefSequence)) {
-      //console.log("REPAIR WELDING PERFORMED YES")
-      // IF WE DETERMINE THAT THE YES/NO RT QUESTION IS GOING TO DETERMINE OUR TRANSITIONING, SET TRANSITION TO "CHECK_RT_REPAIR_OQES" AND WE WILL CHECK LATER IN EXECUTESIGN
+  //     if (oqes) { // in the case of Cut Chit and AUR the oqes will be passed in
+  //       const rtRepairOqe = oqes.find(oqe => oqe.name === "RT_REPAIR_20_MIN")
 
-      if (oqes) { // in the case of Cut Chit and AUR the oqes will be passed in
-        const rtRepairOqe = oqes.find(oqe => oqe.name === "RT_REPAIR_20_MIN")
+  //       if (rtRepairOqe && rtRepairOqe.value === "YES") {
+  //         specialCondition = "FINAL_PT_MT";
 
-        if (rtRepairOqe && rtRepairOqe.value === "YES") {
-          specialCondition = "FINAL_PT_MT";
+  //       }
+  //       else if (rtRepairOqe && rtRepairOqe.value === "NO") {
 
-        }
-        else if (rtRepairOqe && rtRepairOqe.value === "NO") {
+  //         const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
 
-          const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+  //         if(finalDispValue && finalDispValue === "B"){
+  //           specialCondition = "RT_VIEWER";
+  //         }
+  //         else{
+  //           specialCondition = "RT_SHOOTER";
+  //         }
+  //       }
+  //     }
+  //   }
+  //   else {
+  //     //console.log("REPAIR WELDING PERFORMED NO")
 
-          if(finalDispValue && finalDispValue === "B"){
-            specialCondition = "RT_VIEWER";
-          }
-          else{
-            specialCondition = "RT_SHOOTER";
-          }
-        }
-      }
-    }
-    else {
-      //console.log("REPAIR WELDING PERFORMED NO")
-
-      const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+  //     const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
       
-      //console.log("FINAL DISP VALUE " + finalDispValue)
+  //     //console.log("FINAL DISP VALUE " + finalDispValue)
 
-      if(finalDispValue && finalDispValue === "B"){
-        specialCondition = "RT_VIEWER";
-      }
-      else{
-        specialCondition = "RT_SHOOTER";
-      }
-    }
-  }
+  //     if(finalDispValue && finalDispValue === "B"){
+  //       specialCondition = "RT_VIEWER";
+  //     }
+  //     else{
+  //       specialCondition = "RT_SHOOTER";
+  //     }
+  //   }
+  // }
 
   return specialCondition;
 
@@ -572,7 +685,7 @@ export const getNextRoutingFromPrev = (adminAction, allSeqSignatures, processTyp
 
     // export const determineFinalVTTransition = (cpjSignatures, allSeqSignatures, specialConditions, setTransitionForFinalLayerVT, setDisablePtCondition, setDisableRtRepairCondition, parentOQEsValues, xrefSequence, oqes) => {
 
-    specialCondition = determineFinalVTTransitionAURandCC(currentSeqSigs, allSeqSignatures, specialConditions, xrefSequence, oqes)
+    specialCondition = determineFinalVTTransition(currentSeqSigs, allSeqSignatures, specialConditions, xrefSequence, oqes)
   }
 
   const payload = {

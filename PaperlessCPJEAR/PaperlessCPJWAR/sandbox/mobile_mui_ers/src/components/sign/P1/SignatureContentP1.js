@@ -74,7 +74,7 @@ import { hideBasedOnMatLevel, hideBasedOnFinalDispAndOqes, getFinalDispKickedRtV
 import { isOQEDisabled } from "../sharedUtils/CheckOQEDisabled";
 import { buildCommentRequiredMessage } from "../sharedUtils/BuildCommentRequiredMessage";
 import FillersMICDropDown from "../../customShared/FillersMICDropDown";
-import { determineFinalVTTransition, determineRtViewerTransition, determineRtKickCorrectedTransition  } from "../../helpers/P1StateTransitionLogic";
+import { determineFinalVTTransition, determineRtViewerTransition, determineRtKickCorrectedTransition, enablePtOqe  } from "../../helpers/P1StateTransitionLogic";
 import CollectionsContent, {oqeIsChildOfCollection, getNumberOfMembers, getCollectionType, getPrefillOQEValue} from "./CollectionsContent";
 import { validateFinalDisposition } from "./validation/RTStationChecks";
 import { validateRTDegrees } from "./validation/RTDegreesCheck";
@@ -260,9 +260,9 @@ export default function SignatureContentP1({
   const disabledFields = React.useRef([]);
   const [currentWeldCountValue, setCurrentWeldCountValue] = React.useState("")
   
-  const [disablePtCondition, setDisablePtCondition] = React.useState(true) // used to determine whether or not we enable disable ACCESSIBLE_FOR_PT on final layer vt
-  const [disableRtRepairCondition, setDisableRtRepairCondition] = React.useState(true) // used to determine whether or not we enable disable RT_REPAIR_20_MIN on final layer vt
-  const [transitionForFinalLayerVT, setTransitionForFinalLayerVT] = React.useState("")
+  const [disablePtCondition, setDisablePtCondition] = React.useState(enablePtOqe(cpjSignatures, specialConditions) ? false : true) // used to determine whether or not we enable disable ACCESSIBLE_FOR_PT on final layer vt
+  //const [disableRtRepairCondition, setDisableRtRepairCondition] = React.useState(true) // used to determine whether or not we enable disable RT_REPAIR_20_MIN on final layer vt
+  //const [transitionForFinalLayerVT, setTransitionForFinalLayerVT] = React.useState("")
   const [rtKickCorrectedOqeValues, setRtKickCorrectedOqeValues] = React.useState(new Map([["BLEND_REQUIRED", "NO"], ["BASE_MAT_INDICATION_NOT_FOUND", "NO"]]));
 
   //4/30/23 Added per new reqs for P1 RT ViEWER activation of RT Station Collections based on RT Shot Qual answer.  Defaults to NO.
@@ -382,10 +382,6 @@ export default function SignatureContentP1({
       }
     }
 
-    // if we are on final layer vt, and the value of ACCESSIBLE_FOR_PT has changed, then we want to re-run the checks to determine where to transition to
-    if(currentRouting === "FINAL LAYER VT"){
-      determineFinalVTTransition(cpjSignatures, allSeqSignatures, specialConditions, setTransitionForFinalLayerVT, setDisablePtCondition, setDisableRtRepairCondition, parentOQEsValues, xrefSequence)
-    }
   }, [parentOQEsValues]);
 
   const getRequiredOQEs = () => {
@@ -870,9 +866,9 @@ export default function SignatureContentP1({
         return (currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "ACCESSIBLE_FOR_PT" && disablePtCondition)
       },
 
-      () => {
-        return (currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "RT_REPAIR_20_MIN" && disableRtRepairCondition)
-      },
+      // () => {
+      //   return (currentRouting === "FINAL LAYER VT" && oqeRecord.oqe === "RT_REPAIR_20_MIN" && disableRtRepairCondition)
+      // },
     ];
 
     // specialConditions.currentStates()  //TODO: CGOLDM-2103 Debug Check on Special Conditions for P1
@@ -1688,28 +1684,9 @@ export default function SignatureContentP1({
     }
 
     if(currentRouting === "FINAL LAYER VT"){
-      // if we still need to check on the value of RT_REPAIR_20_MIN to determine transitioning
-      if(transitionForFinalLayerVT === "CHECK_RT_REPAIR_OQES"){
-        const rtRepairOqe = oqeCollections.find(oqe => oqe.name === "RT_REPAIR_20_MIN")
 
-        if(rtRepairOqe && rtRepairOqe.value === "YES"){
-          specialCondition = "FINAL_PT_MT"
-        }
-        else if(rtRepairOqe && rtRepairOqe.value === "NO"){
-          const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
-
-          if(finalDispValue && finalDispValue === "B"){
-            specialCondition = "RT_VIEWER"
-          }
-          else{
-            specialCondition = "RT_SHOOTER"
-          }
-        }
-      }
-      // if RT_REPAIR_20_MIN value does not matter (oqe was disabled) and we have already determined the transition state
-      else{
-        specialCondition = transitionForFinalLayerVT
-      }
+      specialCondition = determineFinalVTTransition(cpjSignatures, allSeqSignatures, specialConditions, xrefSequence, oqeCollections)    
+      
     }
 
     if(currentRouting === "RT VIEWER"){

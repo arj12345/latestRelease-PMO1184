@@ -43,23 +43,20 @@ export default function SignTextField({
   const [textFieldValue, setTextFieldValue] = React.useState(textFieldInitialState);
 
   React.useEffect(() => {
-    if (lastOQETriggered && lastOQETriggered.current && defaultValues.has(id)) {
-      lastOQETriggered.current.children.map((childOfLastOQEEvent) => {
+    if (lastOQETriggered && lastOQETriggered.current && lastOQETriggered.current.children && defaultValues.has(id)) {
+      lastOQETriggered.current.children.map((childOfLastOQEEvent, index) => {
+        // if(index === 1){console.log(`All Default Values` + JSON.stringify(defaultValues))}
         if (childOfLastOQEEvent === id) {
-          // console.log(
-          //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
-          // );
+          // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
           setTextFieldValue(defaultValues.get(id));
-
+          
           const map = new Map(defaultValues);
           map.delete(id);
           setDefaultValues(new Map(map));
         }
       });
     } else if (defaultValues.has(id)) {
-      // console.log(
-      //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
-      // );
+      // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
       setTextFieldValue(defaultValues.get(id));
 
       const map = new Map(defaultValues);

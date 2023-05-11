@@ -121,9 +121,9 @@ export default function SignDropDownInput({
     if (lastOQETriggered&&lastOQETriggered.current && defaultValues.has(id)) {
       lastOQETriggered.current.children.map((childOfLastOQEEvent) => {
         if (childOfLastOQEEvent === id) {
-          console.log(
-            `Setting default values on ${id} ` + JSON.stringify(defaultValues)
-          );
+          // console.log(
+          //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
+          // );
           setFieldValue(defaultValues.get(id));
 
           handleCommentRequired(defaultValues.get(id));
@@ -134,9 +134,9 @@ export default function SignDropDownInput({
         }
       });
     } else if (defaultValues.has(id)) {
-      console.log(
-        `Setting default values on ${id} ` + JSON.stringify(defaultValues)
-      );
+      // console.log(
+      //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
+      // );
 
       setFieldValue(defaultValues.get(id));
 

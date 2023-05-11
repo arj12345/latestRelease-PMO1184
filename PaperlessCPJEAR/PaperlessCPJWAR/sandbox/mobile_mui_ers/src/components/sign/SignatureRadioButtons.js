@@ -25,8 +25,10 @@ export default function SignatureRadioButtons({
   collectionCount,
   originalID,
   lastEventTriggered,
+  lastOQETriggered,
   setRtKickCorrectedOqeValues,
   setDisableCollections,
+  additionalRequirements,
 }) {
   
   if(!defaultValues){
@@ -39,6 +41,8 @@ export default function SignatureRadioButtons({
   //  Admin Update then we could already have a previousOQE value in which case we would want to show this value.
   //  Previous OQE value can be empty string which we will check for.
   const radioSelectionInitialState = (previousOQEValue && previousOQEValue.trim().length > 0) ? previousOQEValue : "NO";
+
+  const additionalReqsObj = (additionalRequirements) && JSON.parse(additionalRequirements);
 
   const [radioSelectionValue, setRadioSelectionValue] = React.useState(radioSelectionInitialState);
 
@@ -71,6 +75,21 @@ export default function SignatureRadioButtons({
     }
   }
 
+  const getChildOQE = () => {
+    let childOQEs = [];
+
+    const attGroups = additionalReqsObj && additionalReqsObj.attributeGroups;
+    attGroups &&
+      attGroups.map((ag) => {
+        if (ag.childOQES) {
+          ag.childOQES.map((childOQE) => {
+            childOQEs.push(childOQE);
+          });
+        }
+      });
+    return childOQEs;
+  };
+
   //Special case where the condition for transition to GRADE A and BUDDY CHECK should not be changed for a Pending Corrective Signature.
   const disableSpecialConditions = (previousOQEValue && checkForSpecialConditions()) ? true : null;
 
@@ -92,6 +111,17 @@ export default function SignatureRadioButtons({
 
     if(lastEventTriggered){
       lastEventTriggered.current = name && {"collectionCount" : collectionCount, "eventObject" : event.target};
+    }
+
+    if (lastOQETriggered) {
+      const childOQEs = getChildOQE();
+
+      lastOQETriggered.current = {
+        id: id,
+        displayType: "BOOLEAN",
+        selection: value,
+        children: childOQEs,
+      };
     }
 
     setRadioSelectionValue(value);

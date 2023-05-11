@@ -1021,8 +1021,11 @@ export default function SignatureContentP1({
           parentOQEsDefaults={parentOQEsDefaults}
           setParentOQEsDefaults={setParentOQEsDefaults}
           originalID={uniqueOQEName}
+          lastEventTriggered={lastEventTriggered}
+          lastOQETriggered={lastOQETriggered}
           setRtKickCorrectedOqeValues={setRtKickCorrectedOqeValues}
           setDisableCollections={setDisableCollections}
+          additionalRequirements={oqeRecord.additionalRequirements}
         />
       );
     } else if (oqeRecord.displayType === "DROPDOWN") {

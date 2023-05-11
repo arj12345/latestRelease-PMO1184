@@ -1950,11 +1950,11 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
   ]
 ,
   "defaultValue":""
-}','Was Work Done Today?','DROPDOWN','YES, NO','NONE',null,null);
+}','Was Work Done Today?','DROPDOWN','YES, NO','NONE','SIGN_PARTIAL_KICK',null);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','RT VIEWER',18,'WORK_PERFORMED_DATE','Y','Work performed date','N','{
   "parentOQE": "WORK_PERFORMED_TODAY",
   "defaultValue": ""
-}      ','If work not performed today, enter date information.','TEXTFIELD',null,'NONE',null,75);
+}      ','If work not performed today, enter date information.','TEXTFIELD',null,'NONE','SIGN_PARTIAL_KICK',75);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','RECORDS REVIEW',3,'WORK_PERFORMED_TODAY','Y','This signature requires that the user acknowledges that work was done today.  If No then date of work performed should be recorded.','N','{
   "attributeGroups": [
     {

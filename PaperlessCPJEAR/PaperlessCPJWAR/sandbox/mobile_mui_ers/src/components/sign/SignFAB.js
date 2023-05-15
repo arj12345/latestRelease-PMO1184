@@ -182,16 +182,13 @@ export default function SignFAB({
 
   const actionsBasedOnProcessType = () => {
 
-     //COMMENTED OUT UNTIL FIX IS IN FOR WELD PROC SERVICE, for now P1 and P2 will skip the updating of weld procs
-    // // if we are on P1 or P2, update weld procs and check for any changes
-    // if(allCPJ(processType)){
-    //   updateWeldProcs()
-    // }// any other routing type check for other validations as usual (Cornerstone, etc..)
-    // else{
-    //   checkForValidations()
-    // }
-
-    checkForValidations()
+    // if we are on P1 or P2, update weld procs and check for any changes
+    if(allCPJ(processType)){
+      updateWeldProcs()
+    }// any other routing type check for other validations as usual (Cornerstone, etc..)
+    else{
+      checkForValidations()
+    }
 
   }
 

@@ -18,6 +18,7 @@ import RoutingsSummary from "../routings/RoutingsSummary";
 import InformationBySeq from "../xrefHistory/InformationBySeq";
 import CutChitCPJSignatures from "./CutChitCPJSignatures";
 import ReviewAndSubmitCutChit from "./ReviewAndSubmitCutChit";
+import {P1} from "../../Constants";
 
 const useStyles = makeStyles((theme) => ({
   buttonColor: {
@@ -55,7 +56,7 @@ const CutChitUI = ({ handleSubmit, joint }) => {
   const deficiencyDropDownList =
     "A - ACCESS, B - OFF LOCATION, C - ORIENTATION, D - FAIRNESS/ALIGNMENT, E- CLEARANCE, F - SEQUENCE, G - DISTORTION, H - SIZE, I - TOLERANCE, J - VIOLATE SOLD NDT, K - TEST FAILURE, L - LOST, M - DAMAGED, N - VENDOR/GFE, O - OTHER";
 
-  const changeReasonList = "Deprogress Joint, Other";
+  const changeReasonList = (thisXREF.processType === P1) ? "CUT CHIT, OTHER" : "DEPROGRESS JOINT, OTHER";
 
   const handleFormat = (event, newSection) => {
     // console.log(newSection);

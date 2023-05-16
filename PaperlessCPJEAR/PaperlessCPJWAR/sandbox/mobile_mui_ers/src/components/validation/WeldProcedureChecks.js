@@ -132,7 +132,7 @@ export const exceptionBasedOnOQE = (processType, currentRouting, oqeCollections,
 export const verifyWeldProcsUpToDate = (oldWeldProcs, newWeldProcs) => {
 
   // if the weld procs list are not of the same length, return false
-  if(oldWeldProcs.length != newWeldProcs.length){
+  if((oldWeldProcs && newWeldProcs) && (oldWeldProcs.length != newWeldProcs.length)){
     return false
   }
   else{

@@ -82,16 +82,17 @@ const prepareRows = routingsMap => {
       routing.signatures.map((signature, index) => {
         const oqesList = signature.oqeFieldData ? getOQEDetails(signature.oqeFieldData) : null;
 
-        const oqeCount = signature.oqeFieldData
-          ? signature.oqeFieldData.length
-          : ''; //Zero OQEs found for this signature
+        const oqeCount = signature.oqeFieldData ? signature.oqeFieldData.length : '';  //Zero OQEs found for this signature
+
+        //CGOLDM-2289 Date Completed should be from signature record and not parent routing
+        const getDateCompleted = signature&&signature.date ? signature.date : routing.dateCompleted
 
         routingsRows.push({
           key: index,
           operation: routing.operation,
           // routing.status,
           status: signature.sigStatus,
-          dateCompleted: routing.dateCompleted,
+          dateCompleted: getDateCompleted,
           badge: signature.badge,
           name: signature.name,
           nwi: signature.nonWeldInd,

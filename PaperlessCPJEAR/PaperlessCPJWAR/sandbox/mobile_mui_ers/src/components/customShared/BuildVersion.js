@@ -67,11 +67,11 @@ const BuildVersion = ({
         <Paper className={classes.paper}>
           <Grid container wrap="nowrap" spacing={2} direction="column">
             <RoutingsOQERow label={"Build"} labelData={BUILD_VERSION} />
-            <RoutingsOQERow label={"Copyright"} labelData={"Electric Boat 2021-2023"} />
-            <RoutingsOQERow label={"Product Management"} labelData="Victor Niezrecki, Rashmi Shrestha, Sarah Johnson" />
-            <RoutingsOQERow label={"Software Engineering"} labelData={"Nguyen La, Callhan Luzzi, Jordan Hakes, Walter Mercier Sr."} />
-            <RoutingsOQERow label={"Systems Engineering"} labelData={"Joseph Saccoccia, Brandon Markiewicz"} />
-            <RoutingsOQERow label={"Quality Control Engineering"} labelData={"Keith \"QA Guru\" Gagne, Laurie Schleck, Bob Ruffo"} />
+            <RoutingsOQERow label={"Copyright"} labelData={"Electric Boat 2021-2024"} />
+            <RoutingsOQERow label={"Product Management"} labelData="Victor Niezrecki, Rashmi Shrestha, Brian Clang" />
+            <RoutingsOQERow label={"Software Engineering"} labelData={"Nguyen La, Callhan Luzzi, Jordan Hakes, Timothy Wicks, Walter Mercier Sr."} />
+            <RoutingsOQERow label={"Systems Engineering"} labelData={"Brandon Markiewicz, Joshua Dugas"} />
+            <RoutingsOQERow label={"Quality Control Engineering"} labelData={"Keith \"QA Guru\" Gagne, Jason Taylor, Christine Davies, Bob Ruffo"} />
           </Grid>
         </Paper>
       </Dialog>

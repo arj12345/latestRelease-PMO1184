@@ -7,9 +7,9 @@
 */
 
 
-export const BUILD_VERSION = "Q3B3452023v8.4.13";
+export const BUILD_VERSION = "Q3B3452023v8.4.14";
 
-export const ENABLE_DEBUG_LIVE_MODE = true;  // Should always be false and turned off prior to build for prod.
+export const ENABLE_DEBUG_LIVE_MODE = false;  // Should always be false and turned off prior to build for prod.
 
 export const TURN_ON_SIGN_DRAWER_STOPS = true;  // Should always be true and only set to false to help in dev/stage testing
 

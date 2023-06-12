@@ -19,15 +19,9 @@ import {
 
 // `withCredentials` indicates whether or not cross-site Access-Control requests should be made using credentials
 // Uncomment the below 3 creds code prior to build for deployment
-// export const PMI_CONFIG = {withCredentials: true  } 
-// export const CREDS_LOCAL = null;
-// export const CREDS_ERS = null;
-
-// Delete the below 3 creds code prior to build for deployment. Should only be used in local development
-export const PMI_CONFIG = EQACPJSIGN
-export const CREDS_LOCAL = { auth: { username: "weblogic", password: "welcome1" } };
-export const CREDS_ERS = EQACPJSIGN
-
+export const PMI_CONFIG = {withCredentials: true  } 
+export const CREDS_LOCAL = null;
+export const CREDS_ERS = null;
 
 export const MOBILE_ERS_BASE = "/Mobile_ERS/rest";
 

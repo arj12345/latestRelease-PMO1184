@@ -318,7 +318,9 @@ export default class CutChitSignService {
     overallData,
     lastPrevRouting,
     info,
-    specialConditions
+    specialConditions,
+    validWorkOrderRequired,
+    validWorkOrder
   ) {
     this.xref = xref;
     this.seq = seq;
@@ -362,6 +364,9 @@ export default class CutChitSignService {
     this.notIssuedOrNewRouting = getNotIssuedOrNewRouting(processType, cutChitRouting);
     this.partialSignNeeded = getPartialSignNeeded(nextJob, processType);
     this.ebCutServicesNeeded = getEBCutServicesNeeded(currentRouting);
+    this.validWorkOrderRequired = validWorkOrderRequired;
+    this.validWorkOrder =  validWorkOrder;
+    this.closeAndRefresh = true;
   }
 
   // Called from Review and Submit.  If current Routing is "NOT ISSUED" then there is no need to run CPJ Services
@@ -536,10 +541,10 @@ export default class CutChitSignService {
   }
 
   runCutDXCService = () => {
-
     const payloadERS = {
       xref: this.xref,
       seq: this.seq,
+      dialog_work_order: this.validWorkOrder.current,
       event_code: "CC",
       cause_code: this.cause_code, //Deficiency
       reason_code: this.reason_code, //Process
@@ -550,6 +555,12 @@ export default class CutChitSignService {
 
     return axios.put(`${EBDT_BASE}/rest/cpj/routing`, payloadERS).then(response => {
       if (response.data.status.status !== "Success") {
+
+        //CGOLDM-2292 Catch the CSWA or Closed WO error and reopen dialog and ask user for required valid WO
+        this.validWorkOrderRequired.current = true;
+
+        this.closeAndRefresh = false
+
         throw new Error(response.data.status.description);
       }
       else {
@@ -652,7 +663,9 @@ export default class CutChitSignService {
       if (this.notIssuedOrNewRouting === "COMPLETE" || this.notIssuedOrNewRouting === "FILE RT FILM PACKS") {
         this.finalOQESignoff_DXCS(this.updatedSequence, this.cutChitRouting);
       }
-      
+
+      this.closeAndRefresh = true;
+
       notify(this.xref + " successfully cut to sequence " + this.updatedSequence, SUCCESS);
     }
     catch (thrownErrors) {
@@ -660,9 +673,11 @@ export default class CutChitSignService {
       notify(thrownErrors.message, ERROR);
     }
     finally {
-      this.handleClose();
       this.setLoadingAction(false);
-      this.handleSubmit(this.xref);
+      if(this.closeAndRefresh){
+        this.handleClose();
+        this.handleSubmit(this.xref);
+      }
     }
   }
 }

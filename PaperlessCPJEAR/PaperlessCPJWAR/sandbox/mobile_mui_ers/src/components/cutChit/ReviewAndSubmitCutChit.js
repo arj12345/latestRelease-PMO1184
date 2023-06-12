@@ -1,4 +1,4 @@
-import { CircularProgress } from "@material-ui/core/";
+import { CircularProgress, TextField } from "@material-ui/core/";
 import Button from "@material-ui/core/Button";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
@@ -75,6 +75,10 @@ const ReviewAndSubmitCutChit = ({
   const [process, setProcess] = useState("");
   const [deficiency, setDeficiency] = useState("");
   const [changeReason, setChangeReason] = useState("");
+
+  const validWorkOrder = React.useRef("")
+  const validWorkOrderRequired = React.useRef(false)
+
 
   const [ccNumber, setCCNumber] = useState("");
   const [ccReason, setCCReason] = useState("");
@@ -481,8 +485,34 @@ const ReviewAndSubmitCutChit = ({
     return previewPrevDetails;
   };
 
+  const showWorkOrderRequired = () => {
+
+    if (!validWorkOrderRequired.current) {
+      return null
+    }
+
+    const content = [];
+
+    content.push(
+      <Typography variant="body2" style={{ color: "red", paddingTop: "10px", paddingLeft: "5px" }}>
+        Enter Valid Work Order
+      </Typography>,
+      <TextField id="VALID_WO" label="Work Order" inputProps={{ style: { textTransform: "uppercase" } }} />
+    );
+
+    return content;
+  };
+
   //Web Service call code goes here to execute kick and prev signs
   const executeCutChit = () => {
+
+    if (validWorkOrderRequired.current) {
+      validWorkOrder.current = document.getElementById("VALID_WO").value.toUpperCase()
+    }
+    else {
+      validWorkOrder.current = "";
+    }
+
     setLoadingAction(true);
     const cutChit = new CutChitSignService(
       xref,
@@ -511,7 +541,9 @@ const ReviewAndSubmitCutChit = ({
       overallData,
       lastPrevRouting,
       info,
-      specialConditions
+      specialConditions,
+      validWorkOrderRequired,
+      validWorkOrder,
     );
 
     cutChit.execute();
@@ -550,6 +582,7 @@ const ReviewAndSubmitCutChit = ({
           <DialogContent>
             {previewOn && showSummary()}
             {previewOn && showPrevDetails()}
+            {showWorkOrderRequired()}
           </DialogContent>
           <DialogActions>
             <Button onClick={handleCloseReviewSubmitPage} color="primary">

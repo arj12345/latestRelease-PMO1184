@@ -61,10 +61,20 @@ public class InsertOverrideTransaction extends Transaction{
 		}
 			
 		boolean isSuperUser = checkForSuperUser(processType);
-
+		
 		if (isSuperUser == false) {
 			// query authorization table and get list of appropriate user roles
-			String authValidationType = "OVERRIDE_" + validationType.toUpperCase();
+			String authValidationType = "";
+			if(validationType != null && validationType.equals("WELDING ENGINEERING")){
+				authValidationType = "OVERRIDE_WELD_ENG";
+			}
+			else if(validationType != null && validationType.equals("SUPER INTENDENT")) {
+				authValidationType = "OVERRIDE_SUP_INT";
+			}
+			else {
+				authValidationType = "OVERRIDE_" + validationType.toUpperCase();
+			}
+
 			System.out.println("Override test " + authValidationType);
 			System.out.println(processType);
 			System.out.println(sc.getCallerPrincipal().getName());

@@ -217,12 +217,14 @@ export default function SignatureContentP1({
 }) {
   const classes = useStyles();
 
+  const PARTIAL = "Partial";
+
   const correctiveSign = pendingSign.length > 0 ? true : false;
   const [cpjRequiredOQEs, setCPJRequiredOQEs] = React.useState([]);
-  const [currentRouting, setCurrentRouting] = React.useState("?");
+  const [currentRouting, setCurrentRouting] = React.useState();
   const [booleanSingleEntry, setBooleanSingleEntry] = React.useState([]);
 
-  const signRadioChoices = (currentRouting === P1_RECORDS_REVIEW) ? ["SAT", "Partial", "Kick", "Audit"] : ["SAT", "Partial", "Kick"]
+  const signRadioChoices = (currentRouting === P1_RECORDS_REVIEW) ? ["SAT", PARTIAL, "Kick", "Audit"] : ["SAT", PARTIAL, "Kick"]
   const [signatureType, setSignatureType] = React.useState("SAT");
 
   const [fillersArray, setFillersArray] = React.useState([
@@ -478,6 +480,18 @@ export default function SignatureContentP1({
       });
   };
 
+  //UAT-2495 Disable Partial Sign Radio Option for all P1 NN except for RECORDS REVIEW routing.
+  const disableRadioButton = (radioButton, currentRouting) =>{
+
+    let disableRB = false;
+
+    if(radioButton === PARTIAL && currentRouting !== P1_RECORDS_REVIEW){
+      disableRB = true;
+    }
+
+    return disableRB;
+  }
+
   const getSignRadioOptions = () => {
     return (
       <>
@@ -495,6 +509,7 @@ export default function SignatureContentP1({
             >
               {signRadioChoices.map((radioButton, index) => (
                 <FormControlLabel
+                  disabled={currentRouting&&disableRadioButton(radioButton, currentRouting)}
                   key={index}
                   id={"signRadio"}
                   control={<Radio color="primary" />}
@@ -608,7 +623,7 @@ export default function SignatureContentP1({
     const parentDisplayType2 = collectionData.displayType2
 
     //Allow for Signs and Partials but must need to check for validity on Kicks base on parent COLLECTION displayType2 value.  e.g.  RT KICK CORRECTED
-    if ((signatureType === "Kick" && validKickDisplayType2(parentDisplayType2)) || (signatureType === "SAT" || signatureType === "Partial")) {
+    if ((signatureType === "Kick" && validKickDisplayType2(parentDisplayType2)) || (signatureType === "SAT" || signatureType === PARTIAL)) {
 
       collectionData.members && collectionData.members.map((member, memberIndex) => {
         const collectionCount = memberIndex + 1;
@@ -657,7 +672,7 @@ export default function SignatureContentP1({
 
     let label
 
-    if (signatureType === "Partial" || signatureType === "Audit") {
+    if (signatureType === PARTIAL || signatureType === "Audit") {
       label = "Comment *"
     }
     else {
@@ -1224,7 +1239,7 @@ export default function SignatureContentP1({
   const executeSign = () => {
     setDisableButton(true)
     setOpenValidatingIndicator(true)
-    if (signatureType === "SAT" || signatureType === "Partial" || signatureType === "Audit") {
+    if (signatureType === "SAT" || signatureType === PARTIAL || signatureType === "Audit") {
         executeRegularSign();
     } else if (signatureType === "Kick") {    //Special P2 Kick scenarios need to be handled differently.  
       if (currentRouting === P1_WELDINT_OR_FINAL) {
@@ -1723,7 +1738,7 @@ export default function SignatureContentP1({
       }
     }
     
-    if ((signatureType === "Partial" || signatureType === "Audit") && comment.trim() === "") {
+    if ((signatureType === PARTIAL || signatureType === "Audit") && comment.trim() === "") {
       errorMessages.current.push(`A comment is required for ${signatureType} signs`)
       setSuperuserStop(true)
     }
@@ -2979,7 +2994,7 @@ export default function SignatureContentP1({
 
           value && (value = value.toUpperCase())  //If value is valid then uppercase it
         }
-        if ((signatureType === "Kick" && validKickOQE(oqe)) || (signatureType === "SAT" || signatureType === "Partial")){  
+        if ((signatureType === "Kick" && validKickOQE(oqe)) || (signatureType === "SAT" || signatureType === PARTIAL)){  
           if (oqe.oqeRequired === "Y") { 
             if (value === "" || (value && value.trim().length === 0)) {
               //the required oqe value is empty. Create an error
@@ -3016,7 +3031,7 @@ export default function SignatureContentP1({
           oqeType: CHILD_OQE
         };
 
-        if ((signatureType === "Kick" && validKickOQE(oqe)) || (signatureType === "SAT" || signatureType === "Partial")) {
+        if ((signatureType === "Kick" && validKickOQE(oqe)) || (signatureType === "SAT" || signatureType === PARTIAL)) {
           !name.includes("_COLLECTION") && oqeCollections.push(oqeCollectionRecord);
         }
 
@@ -3024,7 +3039,7 @@ export default function SignatureContentP1({
         //   const json = JSON.parse(oqe.additionalRequirements)
         //   const allowNo = json.allowNo
         //   const allowOverride = json.superUserOverride
-        //   if (allowNo === false && value === "NO" && signatureType !== "Partial") {
+        //   if (allowNo === false && value === "NO" && signatureType !== PARTIAL) {
         //     errorMessages.current.push(oqe.oqeDisplayname + " cannot be NO.")
         //     if (allowOverride === false) {
         //       setSuperuserStop(true)

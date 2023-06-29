@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Wednesday-April-05-2023   
+--  File created - Thursday-June-29-2023   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table KAFKA_CODES
@@ -180,13 +180,6 @@ Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVEN
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('CONSUMABLE INSERT','S','Regular','P1','P1_CONSUMABLE_INSERT_SIGN','P1 Consumable Insert Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('CONSUMABLE INSERT','Z','Regular','P1','P1_CONSUMABLE_INSERT_PARTIAL','P1 Consumable Insert Partial Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('CONSUMABLE INSERT','K','Regular','P1','P1_CONSUMABLE_INSERT_KICK','P1 Consumable Insert Kicked','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PRE-TACK INSP','S','Regular','P1','P1_PRE_TACK_SIGN','P1 Pre-Tack Fit Up Inspection Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PRE-TACK INSP','Z','Regular','P1','P1_PRE_TACK_PARTIAL','P1 Pre-Tack Fit Up Inspection Partial Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PRE-TACK INSP','K','Regular','P1','P1_PRE_TACK_KICK','P1 Pre-Tack Fit Up Inspection Kicked','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('PRE-TACK INSP','VAL','Validation','P1','P1_PRE_TACK_NOT_QUAL','P1 Pre-Tack Fit Up Inspection Not Qualified','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('GRADE A','S','Regular','P1','P1_GRADE_A_SIGN','P1 Grade A Final Closure Inspection Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('GRADE A','Z','Regular','P1','P1_GRADE_A_PARTIAL','P1 Grade A Final Closure Inspection Partial Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('GRADE A','K','Regular','P1','P1_GRADE_A_KICK','P1 Grade A Final Closure Inspection Kicked','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('TACK','S','Regular','P1','P1_TACK_SIGN','P1 Tack Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('TACK','VAL','Validation','P1','P1_TACK_NOT_QUAL','P1 Tack Not Qualified','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('TACK','Z','Regular','P1','P1_TACK_PARTIAL','P1 Tack Partial Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');

@@ -130,7 +130,10 @@ const OverridesPage = ({xref, xrefSequence, processType, handleSubmit, userInfo,
     const routings = gatherAllRoutings();
 
     const handleClickOpen = () => {
-      prepareRows(overrides)
+      //When the Manage Overrides is open we want to get the latest set from service call in case some new ones were added since the main page was loaded.
+      getOverrides();
+      // prepareRows(overrides)
+      
       setOpen(true);
     };
 

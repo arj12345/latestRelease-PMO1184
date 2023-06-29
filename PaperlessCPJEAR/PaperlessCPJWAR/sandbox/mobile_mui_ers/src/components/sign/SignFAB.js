@@ -201,7 +201,7 @@ export default function SignFAB({
       .then(response => {
         const allData = response.data
         if(allData){
-          const newWeldProcs = allData.weldProcedure
+          const newWeldProcs = allData.weldProcedure ? allData.weldProcedure : []
 
           // if the weld procs in the ui are not up to date with the latest from the service, bring up dialog and refresh ui
           if(!verifyWeldProcsUpToDate(weldProcedures, newWeldProcs)){

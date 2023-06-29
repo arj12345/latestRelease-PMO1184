@@ -1244,8 +1244,8 @@ export default function SignatureContentP1({
     } else if (signatureType === "Kick") {    //Special P2 Kick scenarios need to be handled differently.  
       if (currentRouting === P1_WELDINT_OR_FINAL) {
         executeKickSign(DO_NOT_CLEAR);
-      } else if (currentRouting === P1_TACK && gradeARequired()) {
-        executeKickSign(KICK_TO_GRADE_A);
+      } else if (currentRouting === P1_TACK && isJointButtWeld) {
+        executeKickSign("WB");
       } else {
         executeKickSign();
       }

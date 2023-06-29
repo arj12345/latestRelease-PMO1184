@@ -2476,7 +2476,9 @@ export default function SignatureContentP1({
                 }
                 else{
                   //MFNN service call succeeded, but did not return a "Success" status
-                  return "MIC Number validation with MQS and DYPN Make From failed for part " + part1Data.dypn + " with the following error: " + response.description;
+                  //UAT-2497 - Changed the error wording per request.  
+                  //     Original Message said: "MIC Number validation with MQS and DYPN Make From failed for part " + part1Data.dypn + " with the following error: " + response.description;
+                  return `The MIC Number: ${micNumber} for Part ${part1Data.dypn} does not exist in MQS`;
                 }
               },
               reason => {

@@ -218,7 +218,11 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 						//System.out.println("comparing " + sign.getSignature().getRoutingType().trim() + " to " + nextRouting.trim());
 						if(sign.getSignature().getRoutingType().trim().equals(nextRouting.trim())) {
 							//System.out.println("FOUND A MATCH");
-							signaturesToRemove.add(sign);
+							// For ROOT NDT (P1) if our first sign said more ROOT NDT needed, but the second sign said NO this code was filtering both signs out of the list, skipping over ROOT NDT here to avoid this scenario
+							// This does not happen for a routing like WELD INT OR FINAL because the FINAL_LAYER oqe is not a true "CONDITION" in the ROUTING_TYPE_OQES table, we derive that condition in the front end code
+							if(!(processType.equals("P1") && signature.getRoutingType().equals("ROOT NDT"))) { 
+								signaturesToRemove.add(sign);
+							}
 						}
 					}
 				}
@@ -413,7 +417,9 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			if(routing.getRoutingType().equals(previousRouting.getRoutingType()) //&& routing.getChangeNumber().equals(previousRouting.getChangeNumber()) 
 					&& subRoutesMatch(routing, previousRouting)) {
 				if(!routing.getRoutingType().equals("WELD INT OR FINAL")) {
-					if(routing.getRoutingType().equals("PIP TRADE RTI") || routing.getRoutingType().equals("BURN JS RTI") || routing.getRoutingType().equals("CAULK JS RTI")) { //special case for PIP TRADE RTI to check on change number since it is the only case (so far) that has multiple signs of the same routing name with no subroutes
+					//special case for PIP TRADE RTI to check on change number since it is the only case (so far) that has multiple signs of the same routing name with no subroutes
+					//P1 ROOT NDT also falls under this category
+					if((processType.equals("P1") && routing.getRoutingType().equals("ROOT NDT")) || routing.getRoutingType().equals("PIP TRADE RTI") || routing.getRoutingType().equals("BURN JS RTI") || routing.getRoutingType().equals("CAULK JS RTI")) { 
 						if(routing.getChangeNumber().equals(previousRouting.getChangeNumber())){
 							previousRouting = routing;
 						}

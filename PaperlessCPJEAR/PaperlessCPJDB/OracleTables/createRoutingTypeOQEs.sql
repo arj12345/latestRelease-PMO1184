@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Friday-June-30-2023   
+--  File created - Wednesday-July-19-2023   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table ROUTING_TYPE_OQES
@@ -1279,14 +1279,14 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',2,'ID_OK','Y','ID OK indicates 100% Visible.  If NOT VISIBLE then a percentage between 1-99 must be entered.','N','{
   "attributeGroups": [
     {
-      "values": ["NOT VISIBLE"],
+      "values": ["PARTIAL VIS"],
       "action": "ENABLE",
       "childOQES": ["PERCENTAGE_VISIBLE"]
     }
   ]
 ,
   "defaultValue":""
-}','Final Weld','DROPDOWN','ID OK, NOT VISIBLE','NONE',null,null);
+}','Final Weld','DROPDOWN','ID OK, PARTIAL VIS, NOT VIS','NONE',null,null);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','FINAL LAYER VT',3,'PERCENTAGE_VISIBLE','Y','Percentage Visible','N','{
   "parentOQE": "ID_OK",
   "defaultValue": ""

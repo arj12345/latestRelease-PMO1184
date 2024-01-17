@@ -36,21 +36,23 @@ export default function FillersMICDropDown({
   previousValue,
   updateMICDropDownSelection,  //Function only used on FILLERS COLLECTION, can be undefined where it will be ignored.
   requiredTextFieldRed,
+  fillersArray
 }) {
+
   const classes = useStyles();
 
   const tfr = textFieldRows ? textFieldRows : 1;  //Set Rows to show else default to one row.
 
   const maxCharacters = maxNumberCharacters ? maxNumberCharacters : 0;  //Default to 0, DB value for maxLength must be set!
 
-  const [fieldValue, setFieldValue] = React.useState(previousValue ? previousValue : ""); //Default value
+  //const [fieldValue, setFieldValue] = React.useState(previousValue ? previousValue : ""); //Default value
 
   const handleChange = event => {
     const { value } = event.target;
 
     // console.log(` Selected Option is: ${value}`);
 
-    setFieldValue(value);
+    //setFieldValue(value);
     updateMICDropDownSelection&&updateMICDropDownSelection(micIndex, value)
   };
 
@@ -63,7 +65,7 @@ export default function FillersMICDropDown({
 
     const heatNumberString = dropDownEntrySplit[0] && dropDownEntrySplit[0].trim();
 
-    setFieldValue(heatNumberString);
+    //setFieldValue(heatNumberString);
     updateMICDropDownSelection&&updateMICDropDownSelection(micIndex, heatNumberString)
   };
 
@@ -81,7 +83,7 @@ export default function FillersMICDropDown({
           label={title}
           fullWidth
           onChange={handleChange}
-          value={fieldValue}
+          value={fillersArray[micIndex]["FillerMic"]}
           multiline
           minRows={tfr}
         />

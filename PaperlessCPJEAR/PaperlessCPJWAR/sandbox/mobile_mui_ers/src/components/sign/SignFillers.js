@@ -30,7 +30,7 @@ theme.overrides = {
 
 export default function SignFillers({ fillersArray, setFillersArray, previousFillers, isJointButtWeld, processType, heatNumbers }) {
 
-  //console.log(fillersArray)
+//  console.log(fillersArray)
   //This useEffect loading is only done on corrective signs.  Needed to load any original filler oqe data.  
   // On a regular sign previousFillers will be undefined and thus not try to load anything.  Initial fillersArray
   // List will still be set to default Counter 1 with empty data.
@@ -111,6 +111,7 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
               disableTextField={false} //false will ENABLE the user entry for textfield. Entry can come from dropdown list or user entered textfield.
               previousValue={fillersArray[index]["FillerMic"]}
               updateMICDropDownSelection={updateMICDropDownSelection}
+              fillersArray={fillersArray}
             />
             <TextField
               inputProps={{ style: { textTransform: "uppercase" }, maxLength: 15 }}
@@ -189,6 +190,7 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
                 disableTextField={false} //false will ENABLE the user entry for textfield. Entry can come from dropdown list or user entered textfield.
                 previousValue={fillersArray[index]["FillerMic"]}
                 updateMICDropDownSelection={updateMICDropDownSelection}
+                fillersArray={fillersArray}
               />
               <TextField
                 inputProps={{ style: { textTransform: "uppercase" }, maxLength: 15 }}
@@ -239,6 +241,7 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
               previousValue={fillersArray[index]["FillerMic"]}
               updateMICDropDownSelection={updateMICDropDownSelection}
               requiredTextFieldRed={true}
+              fillersArray={fillersArray}
             />
             <TextField
               inputProps={{ style: { textTransform: "uppercase" }, maxLength: 15 }}
@@ -319,6 +322,7 @@ export default function SignFillers({ fillersArray, setFillersArray, previousFil
                 disableTextField={false} //false will ENABLE the user entry for textfield. Entry can come from dropdown list or user entered textfield.
                 previousValue={fillersArray[index]["FillerMic"]}
                 updateMICDropDownSelection={updateMICDropDownSelection}
+                fillersArray={fillersArray}
               />
               <TextField
                 inputProps={{ style: { textTransform: "uppercase" }, maxLength: 15 }}

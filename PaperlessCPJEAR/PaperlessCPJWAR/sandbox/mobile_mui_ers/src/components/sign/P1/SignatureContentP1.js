@@ -2176,7 +2176,7 @@ export default function SignatureContentP1({
       const holdStatus = response.data.materialnamedata.holdStatus;
 
       // if the hold status is H or R and there is no RMR number
-      if(((holdStatus && holdStatus.trim() === "H") || (holdStatus && holdStatus.trim() === "R")) && !rmrNum){
+      if(((holdStatus && holdStatus.trim() === "H") || (holdStatus && holdStatus.trim() === "R")) && !rmrNum.trim()){
       if(holdStatus && holdStatus.trim() === "H"){
         errorMessages.current.push("The mic " + micNumber + " has the status ON HOLD. You must enter an RMR number to continue.")
       }
@@ -2187,7 +2187,7 @@ export default function SignatureContentP1({
       setSuperuserStop(true)
       }
       // if there is no hold status, OR the hold status is not H and the user entered an RMR Num
-      else if((!holdStatus || (holdStatus && holdStatus.trim() !== "H") || (holdStatus && holdStatus.trim() !== "R")) && rmrNum){
+      else if((!holdStatus || (holdStatus && holdStatus.trim() !== "H") || (holdStatus && holdStatus.trim() !== "R")) && rmrNum.trim()){
         errorMessages.current.push("The mic " + micNumber + " is not on hold or rejected. Please remove the RMR number to continue.")
         setSuperuserStop(true)
       }
@@ -2227,7 +2227,7 @@ export default function SignatureContentP1({
       }
 
       // if the mic was not found and the user entered an RMR Num
-      if(rmrNum){
+      if(rmrNum.trim()){
         errorMessages.current.push("The mic " + micNumber + " is not found and therefore not on hold or rejected. Please remove the RMR number to continue.")
         setSuperuserStop(true)
       }

@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Thursday-June-29-2023   
+--  File created - Thursday-January-18-2024   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table KAFKA_CODES
@@ -184,10 +184,6 @@ Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVEN
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('TACK','VAL','Validation','P1','P1_TACK_NOT_QUAL','P1 Tack Not Qualified','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('TACK','Z','Regular','P1','P1_TACK_PARTIAL','P1 Tack Partial Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('TACK','K','Regular','P1','P1_TACK_KICK','P1 Tack Kicked','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('POST TACK INSP','K','Regular','P1','P1_POST_TACK_KICK','P1 Post Tack Dimensional Inspection Kicked','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('POST TACK INSP','VAL','Validation','P1','P1_POST_TACK_NOT_QUAL','P1 Post Tack Dimensional Inspection Not Qualified','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('POST TACK INSP','S','Regular','P1','P1_POST_TACK_SIGN','P1 Post Tack Dimensional Inspection Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
-Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('POST TACK INSP','Z','Regular','P1','P1_POST_TACK_PARTIAL','P1 Post Tack Dimensional Inspection Partial Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('BUDDY CHECK','Z','Regular','P1','P1_BUDDY_CHECK_PARTIAL','P1 Bend Data Buddy Check Partial Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('BUDDY CHECK','K','Regular','P1','P1_BUDDY_CHECK_KICK','P1 Bend Data Buddy Check Kicked','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');
 Insert into PPLSCPJ.KAFKA_CODES (ACTION,SIGN_TYPE,SIGN_DETAILS,PROCESS_TYPE,EVENT_CODE,EVENT_DETAILS,URL) values ('BUDDY CHECK','S','Regular','P1','P1_BUDDY_CHECK_SIGN','P1 Bend Data Buddy Check Signed','https://ebdtw-stg.ebnet.gdeb.com/OCIKafka_Server/cpj/produce');

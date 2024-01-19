@@ -68,7 +68,7 @@ import {
 import { hideBuddyCheckOQE } from "../specialConditions/BuddyCheck";
 import { emptyCommentOnOtherKickReason, checkKickReason } from "../specialConditions/KickChecks";
 import { getOQEsWithAdditionalReqs, disableBasedOnAdditionalReqs, checkForCorrectiveSignAdditionalReqs, checkForDefault} from "../additionalRequirements/oqeAdditionalRequirements";
-import { checkForWeldEngOverride } from "../../overridesManagement/OverrideChecker";
+import { checkForWeldEngOverride, checkForMicPart1Override, checkForMicPart2Override } from "../../overridesManagement/OverrideChecker";
 import { hideFinalLayer, doesWelderCountMatch } from "../../helpers/WeldLayerLogic";
 import { hideBasedOnMatLevel, hideBasedOnFinalDispAndOqes, getFinalDispKickedRtViewer } from '../../helpers/cpjUtils';
 import { isOQEDisabled } from "../sharedUtils/CheckOQEDisabled";
@@ -1917,7 +1917,7 @@ export default function SignatureContentP1({
             gfeNavyValue: gfeNavyValue
           };
 
-          micService(partData, null, materialType, joint, currentRouting, userInfo, oqeCollections);
+          micService(partData, null, materialType, joint, currentRouting, userInfo, oqeCollections, "");
         }
         else if (currentRouting === P1_WELDINT_OR_FINAL) {
           verifyWeldQuals(userInfo, oqeCollections, joint);
@@ -1984,12 +1984,14 @@ export default function SignatureContentP1({
           joint.executeSign();
         }
         else{
+          let partString = "PART1"
           if(!part1Data.micNumber){
             //part2Data must be populated, so swap the empty MIC data with the populated one
             [part1Data, part2Data] = [part2Data, part1Data];
+            partString = "PART2"
           }
 
-          micService(part1Data, part2Data, "", joint, currentRouting, userInfo, oqeCollections);
+          micService(part1Data, part2Data, "", joint, currentRouting, userInfo, oqeCollections, partString);
         }
       }
       else if (welderQualValidationRequired(requiredValidations)) { //if its TACK or WELD ROOT we need to do weld qual check
@@ -2410,9 +2412,26 @@ export default function SignatureContentP1({
     joint,
     currentRouting,
     userInfo,
-    oqeCollections
+    oqeCollections,
+    partString
   ) => {
-    const mqsServiceUrl = EBDT_BASE + "/rest/cpj/md/" + part1Data.micNumber;
+
+    // if we are on PART1 and there is an override, skip the validations for PART1, if there is a PART2, proceed to validations for PART2, if not, joint.executeSign()
+    if(currentRouting === "FIT" && partString === "PART1" && checkForMicPart1Override(userInfo.badge, overrides)){
+      //in the case where we are on fit and we have a second MIC#, we need to run the mic service again on that one
+      if(part2Data && part2Data.micNumber){
+        micService(part2Data, null, materialType, joint, currentRouting, userInfo, oqeCollections, "PART2");
+      }
+      else{
+        joint.executeSign();
+      }
+    }
+    // if we are looking at part2, that means either there is no PART1 or we already checked PART1. In this case, if there is an override, skip over mic validations for part2 and jump to joint.executeSign()
+    else if(currentRouting === "FIT" && partString === "PART2" && checkForMicPart2Override(userInfo.badge, overrides)){
+      joint.executeSign();
+    }
+    else{
+      const mqsServiceUrl = EBDT_BASE + "/rest/cpj/md/" + part1Data.micNumber;
     const mfnnServiceURL = EBDT_BASE + "/rest/cpj/mfnn/" + hull;
 
     const axios = require("axios");
@@ -2494,7 +2513,7 @@ export default function SignatureContentP1({
 
                 //in the case where we are on fit and we have a second MIC#, we need to run the mic service again on that one
                 if(part2Data && part2Data.micNumber){
-                  micService(part2Data, null, materialType, joint, currentRouting, userInfo, oqeCollections);
+                  micService(part2Data, null, materialType, joint, currentRouting, userInfo, oqeCollections, "PART2");
                 }
                 else{
                   joint.executeSign();
@@ -2556,7 +2575,7 @@ export default function SignatureContentP1({
           if(currentRouting === "FIT"){
             //in the case where we are on fit and we have a second MIC#, we need to run the mic service again on that one
             if(part2Data && part2Data.micNumber){
-              micService(part2Data, null, materialType, joint, currentRouting, userInfo, oqeCollections);
+              micService(part2Data, null, materialType, joint, currentRouting, userInfo, oqeCollections, "PART2");
             }
             else{
               joint.executeSign();
@@ -2581,6 +2600,8 @@ export default function SignatureContentP1({
         setDisableButton(false)
         console.log(e);
       });
+    }
+    
   };
 
   /*const checkTechSheetWelderQual = (userInfo, weldProc) => {

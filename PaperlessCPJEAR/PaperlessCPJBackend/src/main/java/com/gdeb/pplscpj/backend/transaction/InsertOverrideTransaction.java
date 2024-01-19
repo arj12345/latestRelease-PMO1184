@@ -71,6 +71,9 @@ public class InsertOverrideTransaction extends Transaction{
 			else if(validationType != null && validationType.equals("SUPER INTENDENT")) {
 				authValidationType = "OVERRIDE_SUP_INT";
 			}
+			else if(validationType != null && (validationType.equals("MIC PART 1") || validationType.equals("MIC PART 2"))) {
+				authValidationType = "OVERRIDE_MIC";
+			}
 			else {
 				authValidationType = "OVERRIDE_" + validationType.toUpperCase();
 			}

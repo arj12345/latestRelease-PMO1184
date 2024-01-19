@@ -61,17 +61,19 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
   const [open, setOpen] = useState(false);
   const [routingType, setRoutingType] = useState("")
   const [overrideType, setOverrideType] = useState("")
-  const overrideErrors = React.useRef([])
+  const [overrideErrors, setOverrideErrors] = useState([])//React.useRef([])
 
   
   const removeErrors = () => {
-    while (overrideErrors.current.length > 0) {
-      overrideErrors.current.pop();
+    while (overrideErrors.length > 0) {
+      overrideErrors.pop();
     }
 }
 
+
   const handleClickOpen = () => {
     removeErrors()
+    //setOverrideErrors([])
     setRoutingType("")
     setOverrideType("")
     setOpen(true);
@@ -91,19 +93,27 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
 
   const handleAddOverride = () => {
     removeErrors()
+    //setOverrideErrors([])
 
     let badge = document.getElementById("OVERRIDE_BADGE").value.toUpperCase()
     let overrideComment = document.getElementById("OVERRIDE_COMMENT").value.toUpperCase()
 
     // error checking here
     if(!(routingType && overrideType && badge && overrideComment)){
-        overrideErrors.current.push("All fields must be filled in to add an override.")
+       // overrideErrors.current.push("All fields must be filled in to add an override.")
+      setOverrideErrors([...overrideErrors, "All fields must be filled in to add an override."])
     }
     else if(routingType === "CUT CHIT" && overrideType !== "SUPER INTENDENT"){
-      overrideErrors.current.push("For CUT CHIT, the SUPER INTENDENT override is the only valid option.")
+      //overrideErrors.current.push("For CUT CHIT, the SUPER INTENDENT override is the only valid option.")
+      setOverrideErrors([...overrideErrors, "For CUT CHIT, the SUPER INTENDENT override is the only valid option."])
     }
     else if(routingType !== "CUT CHIT" && overrideType === "SUPER INTENDENT"){
-      overrideErrors.current.push("For the SUPER INTENDENT override, CUT CHIT is the only valid routing type option.")
+      //overrideErrors.current.push("For the SUPER INTENDENT override, CUT CHIT is the only valid routing type option.")
+      setOverrideErrors([...overrideErrors, "For the SUPER INTENDENT override, CUT CHIT is the only valid routing type option."])
+    }
+    else if(routingType !== "FIT" && (overrideType === "MIC PART 1" || overrideType === "MIC PART 2")){
+     // overrideErrors.current.push("For the MIC override, FIT is the only valid routing type option.")
+      setOverrideErrors([...overrideErrors, "For the MIC override, FIT is the only valid routing type option."])
     }
     else{
 
@@ -196,6 +206,20 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
         value: "SUPER INTENDENT"
       }
     );
+
+    overrideTypes.push(
+      {
+        name: "MIC PART 1",
+        value: "MIC PART 1"
+      }
+    );
+
+    overrideTypes.push(
+      {
+        name: "MIC PART 2",
+        value: "MIC PART 2"
+      }
+    );
     
     //Added for CGOLDM-2112. Required to allow a non-standard NDT Procedure
     //to be used for any route step that has an NDT Procedure OQE
@@ -225,9 +249,9 @@ const AddOverride = ({xref, xrefSequence, processType, userInfo, handleSubmit, r
         >
         <DialogTitle>Add Override</DialogTitle>
         <DialogContent>
-        {overrideErrors.current.length > 0 ? (
+        {overrideErrors.length > 0 ? (
 
-          overrideErrors.current.map((error) => {
+          overrideErrors.map((error) => {
             return (
               <DialogContentText className={classes.errorText}>{error}</DialogContentText>
             );

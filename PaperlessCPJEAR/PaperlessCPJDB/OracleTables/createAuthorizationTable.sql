@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Thursday-January-18-2024   
+--  File created - Friday-January-19-2024   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table AUTHORIZATION
@@ -474,6 +474,7 @@ Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,V
 Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('UNSAT CORRECTED','K','CPJWelder','Regular',null,'P2');
 Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('UNSAT CORRECTED','Z','CPJWelder','Regular',null,'P2');
 Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('OVERRIDE_SUP_INT','OVERRIDE_SUP_INT','CPJCC','Regular',null,'P1');
+Insert into PPLSCPJ.AUTHORIZATION (ACTION,SIGN_TYPE,ROLES_ALLOWED,SIGN_DETAILS,VALIDATION_CHECKS,PROCESS_TYPE) values ('OVERRIDE_MIC','OVERRIDE_MIC','CPJIssue','Regular',null,'P1');
 --------------------------------------------------------
 --  DDL for Index AUTHORIZATION_PK
 --------------------------------------------------------

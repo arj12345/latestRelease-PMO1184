@@ -1,11 +1,17 @@
-import React, {createContext, useState} from "react";
+import React, {createContext, useContext, useRef, useState} from "react";
 import {Outlet} from "react-router-dom";
-import {OriginFooterBar, PinnedDrawer, TableDetailsDrawerPinnedDrawer} from "@d604/origin-ui";
+import {OriginFooterBar, OriginPaletteMode, PinnedDrawer, TableDetailsDrawerPinnedDrawer, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../constants/Urls";
-import {Container, styled, Theme} from "@mui/material";
+import {Container, styled, Theme, useTheme} from "@mui/material";
 import {Appbar, helpPopoverProps} from "../components/appbar/Appbar";
 import {IAppContext} from "../model/AppContext";
 import {StorageKeys} from "../constants/Strings";
+import { useSelector, useDispatch } from "react-redux";
+import { selectPreferences } from "../redux/selectors";
+import { RootState } from "../redux/store";
+import { updatePreferences } from "../redux/actions";
+import axios from "axios";
+import useEffectOnce from "../custom-hooks/useEffectOnce";
 
 export const Main = styled('main', {shouldForwardProp: (prop: string) => !prop.startsWith('$')})<{
     open?: boolean;
@@ -37,13 +43,38 @@ export const AppContext = createContext<IAppContext>({
 
 export default function LayoutWrapper(): JSX.Element {
 
-    const [isStretched, setIsStretched] = useState(localStorage.getItem(StorageKeys.ORIGIN_UI_STRETCH) === 'true')
+    const isStretched = useSelector((state: RootState)=> selectPreferences(state))?.data?.isStretched || false;
+    const preferencesMode = useSelector((state:RootState) => selectPreferences(state)?.data?.mode) || 'system';
     const [rightDrawerPinned, setRightDrawerPinned] = useState<TableDetailsDrawerPinnedDrawer | undefined>(JSON.parse(localStorage.getItem(StorageKeys.DETAILS_DRAWER_PINNED) as string))
     const [leftDrawerPinned, setLeftDrawerPinned] = useState<PinnedDrawer | undefined>(JSON.parse(localStorage.getItem(StorageKeys.NAVIGATION_DRAWER_PINNED) as string))
+    const [source] = useState(axios.CancelToken.source());
+
+    const theme = useTheme();
+    const dispatch = useDispatch();
+    const colorMode = useContext(ThemeProviderContext);
+    const { mode } = theme.palette;
+
+    
+    useEffectOnce(()=>{
+        if(preferencesMode !== mode){
+            colorMode.setColorMode(preferencesMode|| 'system');
+        }
+    })
+
+
+    React.useEffect(()=>{
+        if(preferencesMode !== mode){
+            dispatch(updatePreferences({cancelTokenSource:source},{
+                mode
+            }))
+        }
+    },[mode])
+
 
     function handleOnStretch(value: boolean) {
-        setIsStretched(value)
-        localStorage.setItem(StorageKeys.ORIGIN_UI_STRETCH, String(value));
+        dispatch(updatePreferences({cancelTokenSource:source},{
+            isStretched: value
+        }))
     }
 
     const dataContext = {

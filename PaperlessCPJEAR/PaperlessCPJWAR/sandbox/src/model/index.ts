@@ -13,4 +13,4 @@ export interface ReduxCache {
 
 export * from './user/user';
 export * from './ers/ersDetails';
-
+export * from './user/preferences';

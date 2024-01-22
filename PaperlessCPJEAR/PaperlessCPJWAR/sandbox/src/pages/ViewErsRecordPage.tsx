@@ -7,11 +7,9 @@ import {Labels} from "../constants/Strings";
 
 export default function ViewErsRecordPage() {
 
-    const {xref = ""} = useParams()
-
     return (
         <>
-            <PageHeader title={Labels.VIEW_ERS_RECORD_TITLE(xref)}/>
+            <PageHeader title={Labels.VIEW_ERS_RECORD_TITLE}/>
         </>
     );
 }

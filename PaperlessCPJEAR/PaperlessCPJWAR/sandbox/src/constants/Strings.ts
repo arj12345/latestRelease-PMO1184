@@ -10,5 +10,5 @@ export const Labels = {
     MANAGE_OVERRIDES_TITLE: "Manage Overrides",
     MY_RECORDS_TITLE: "My Records",
     SEARCH_RESULTS_TITLE: "Search Results",
-    VIEW_ERS_RECORD_TITLE: (xref: string) => "View " + xref
+    VIEW_ERS_RECORD_TITLE: 'View ERS Record'
 }

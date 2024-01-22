@@ -2,7 +2,7 @@ import React from "react";
 import styled from "@emotion/styled";
 import {Route, Routes, useSearchParams} from "react-router-dom";
 import {ROUTES} from "../../constants/Urls";
-import HomePage from "../../pages/home-page/HomePage";
+import HomePage from "../../pages/HomePage";
 import MyRecordsPage from "../../pages/MyRecordsPage";
 import ManageOverridesPage from "../../pages/ManageOverridesPage";
 import {ErrorScreen} from "@d604/origin-ui";

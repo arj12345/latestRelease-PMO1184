@@ -32,7 +32,7 @@ export default function HomePage() {
         nav(xref)
     }
 
-    function handleErsItemClick(xref:string){
+    function handleErsItemClick(xref: string) {
         nav(xref)
     }
 
@@ -41,7 +41,7 @@ export default function HomePage() {
             <PageHeader title={Labels.HOME_TITLE}/>
             <WelcomeCard badge={userData?.badge} deptNum={userData?.departmentnumber} firstName={userData?.givenname}
                          lastName={userData?.surname}/>
-            <Card style={{marginTop: '1.5rem', marginBottom:'1.5rem'}}>
+            <Card style={{marginTop: '1.5rem', marginBottom: '1.5rem'}}>
                 <CardHeader
                     title={"Search for an ERS Record"}
                 />
@@ -64,12 +64,14 @@ export default function HomePage() {
                         onChange={(event, newValue) => {
                             handleXrefOnChange(newValue ?? "")
                         }}
-                        onInputChange={(event, value) => {setXrefInputValue(value)}}
+                        onInputChange={(event, value) => {
+                            setXrefInputValue(value)
+                        }}
                         renderInput={(params) => (
                             <TextField
                                 {...params}
                                 variant={"filled"}
-                                helperText = 'Example: 6F276'
+                                helperText='Example: 6F276'
                                 inputProps={{...params.inputProps, maxLength: 5}}
                                 label="XREF"
                             />
@@ -77,63 +79,81 @@ export default function HomePage() {
                     />
                     <div style={{display: "flex", marginTop: '1.5rem'}}>
                         <div style={{flex: 1}}/>
-                        <Button onClick={handleSearchOnClick} variant={"contained"} disabled={xrefInputValue.length < 5}>Search</Button>
+                        <Button onClick={handleSearchOnClick} variant={"contained"}
+                                disabled={xrefInputValue.length < 5}>Search</Button>
                     </div>
                 </CardContent>
             </Card>
             <RecentlyViewedAndFavoritesSection
-                recentlyViewedProps={
+                recentlyViewedListCardProps={
                     {
-                        list:[
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                            // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                            // {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                             {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                             {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                             {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                             {key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date('Mar 12 2012 10:00:00 AM')},
-                             {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date()},
-                             {key:'6F278', primaryText:'6F278 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', dateCreated: new Date('Mar 12 2013 10:00:00 AM')},
+                        listItems: [
+                            {
+                                key: '6F277',
+                                primaryText: '6F277 / Seq 02',
+                                secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D',
+                                dateCreated: new Date(),
+                                onFavoriteClick: () => {
+                                },
+                                onClick: handleErsItemClick,
+                                SvgIcon: <ErsRecordIcon/>
+                            },
+                            {
+                                key: '6F276',
+                                primaryText: '6F276 / Seq 02',
+                                secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D',
+                                isFavorited: true,
+                                dateCreated: new Date('Mar 12 2012 10:00:00 AM'),
+                                onFavoriteClick: () => {
+                                },
+                                onClick: handleErsItemClick,
+                                SvgIcon: <ErsRecordIcon/>
+                            },
+                            {
+                                key: '6F277',
+                                primaryText: '6F277 / Seq 02',
+                                secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D',
+                                dateCreated: new Date(),
+                                onFavoriteClick: () => {
+                                },
+                                onClick: handleErsItemClick,
+                                SvgIcon: <ErsRecordIcon/>
+                            },
+                            {
+                                key: '6F276',
+                                primaryText: '6F276 / Seq 02',
+                                secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D',
+                                isFavorited: true,
+                                dateCreated: new Date('Mar 12 2012 10:00:00 AM'),
+                                onFavoriteClick: () => {
+                                },
+                                onClick: handleErsItemClick,
+                                SvgIcon: <ErsRecordIcon/>
+                            },
+                            {
+                                key: '6F277',
+                                primaryText: '6F277 / Seq 02',
+                                secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D',
+                                dateCreated: new Date(),
+                                onFavoriteClick: () => {
+                                },
+                                onClick: handleErsItemClick,
+                                SvgIcon: <ErsRecordIcon/>
+                            },
+                            {
+                                key: '6F278',
+                                primaryText: '6F278 / Seq 02',
+                                secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D',
+                                dateCreated: new Date('Mar 12 2013 10:00:00 AM'),
+                                onFavoriteClick: () => {
+                                },
+                                onClick: handleErsItemClick,
+                                SvgIcon: <ErsRecordIcon/>
+                            },
                         ],
-                        onFavoriteClick:()=>{},
-                        onListItemClick:handleErsItemClick,
-                        SvgIcon: <ErsRecordIcon/>
                     }}
-                    
-                favoritesProps={
-                    {
-                        list:[
-                                 //{key:'6F276', primaryText:'6F276 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true,dateCreated: new Date()},
-                                // {key:'6F277', primaryText:'6F277 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date()},
-                                // {key:'6F278', primaryText:'6F278 / Seq 02', secondaryText: 'Hull: 100 - Joint: J1234 - Drawing: A000-1234 - Rev: D', isFavorited:true, dateCreated: new Date()},
-                        ],
-                        onFavoriteClick:()=>{},
-                        onListItemClick:handleErsItemClick,
-                        SvgIcon: <ErsRecordIcon/>
-                    }}/>
-
+                favoritesListCardProps={{}}
+            />
         </>
     )
 }

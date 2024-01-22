@@ -6,6 +6,7 @@ import java.io.StringWriter;
 import javax.annotation.Resource;
 import javax.annotation.Resource.AuthenticationType;
 import javax.annotation.security.DeclareRoles;
+import javax.annotation.security.RolesAllowed;
 import javax.ejb.EJBAccessException;
 import javax.ejb.Local;
 import javax.ejb.SessionContext;
@@ -18,6 +19,9 @@ import javax.ws.rs.core.Response;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.backend.preferences.DeleteUserPreferencesTransaction;
+import com.gdeb.pplscpj.backend.preferences.GetUserPreferencesTransaction;
+import com.gdeb.pplscpj.backend.preferences.SaveUserPreferencesTransaction;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
@@ -104,6 +108,32 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@PersistenceContext(unitName = "PPLSCPJ_DB")
 	protected EntityManager em;
+	
+	
+	
+	@RolesAllowed({AccessRoles.EDT_VIEWONLY})
+	@Override
+	public Response getUserPreferences() {
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getUserPreferences");
+		GetUserPreferencesTransaction transaction = new GetUserPreferencesTransaction(em, sc);
+		return executeTransaction(transaction);		
+	}
+	
+	@RolesAllowed({AccessRoles.EDT_VIEWONLY})
+	@Override
+	public Response saveUserPreferences(byte[] content) {
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling saveUserPreferences");
+		SaveUserPreferencesTransaction transaction = new SaveUserPreferencesTransaction(em, sc, content);
+		return executeTransaction(transaction);		
+	}
+
+	@RolesAllowed({AccessRoles.EDT_VIEWONLY})
+	@Override
+	public Response deleteUserPreferences() {
+		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling deleteUserPreferences");
+		DeleteUserPreferencesTransaction transaction = new DeleteUserPreferencesTransaction(em, sc);
+		return executeTransaction(transaction);		
+	}
 	
 	@Override
 	public Response getStopLightStatus(String xref, String sequence) {

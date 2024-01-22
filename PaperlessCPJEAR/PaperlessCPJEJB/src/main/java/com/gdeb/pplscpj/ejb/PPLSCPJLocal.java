@@ -129,4 +129,11 @@ public interface PPLSCPJLocal {
 	Response criticalDataChange(String xref);
 	
 	Response getAttachmentBlobs(byte[] body);
+	
+	// Preferences	
+	Response getUserPreferences();
+		
+	Response saveUserPreferences(byte[] content);
+		
+	Response deleteUserPreferences();
 }

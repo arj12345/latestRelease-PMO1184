@@ -24,11 +24,13 @@
 	   	<class>com.gdeb.pplscpj.db.model.RoutingPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.SignatureOQES</class>
 	   	<class>com.gdeb.pplscpj.db.model.SignatureOQESPK</class>
-	   	<class>com.gdeb.pplscpj.db.model.Override</class>
-	   	<class>com.gdeb.pplscpj.db.model.OverridePK</class>
+	   	<class>com.gdeb.pplscpj.db.model.Overrides</class>
+	   	<class>com.gdeb.pplscpj.db.model.OverridesPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.Attachment</class>
 	   	<class>com.gdeb.pplscpj.db.model.AttachmentPK</class>
 	   	<class>com.gdeb.pplscpj.db.model.UserTraining</class>
+	   	<class>com.gdeb.pplscpj.db.model.Preference</class>
+	   	<class>com.gdeb.pplscpj.db.model.UserTrainingPK</class>
 	   	
 
 		

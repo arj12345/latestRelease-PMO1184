@@ -68,9 +68,9 @@ export default function HomePage() {
                         renderInput={(params) => (
                             <TextField
                                 {...params}
+                                variant={"filled"}
                                 helperText = 'Example: 6F276'
                                 inputProps={{...params.inputProps, maxLength: 5}}
-                                variant="outlined"
                                 label="XREF"
                             />
                         )}

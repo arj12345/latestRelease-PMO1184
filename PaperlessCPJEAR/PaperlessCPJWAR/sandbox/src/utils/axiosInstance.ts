@@ -2,6 +2,7 @@ import axios, {AxiosRequestConfig, AxiosResponse, AxiosError, InternalAxiosReque
 import {THROTTLED_SUBDIRECTORIES} from '../constants/Urls';
 
 axios.defaults.withCredentials = true;
+// axios.defaults.headers.put['Content-Encoding'] = 'gzip, deflate, br'
 const throttleFrequency = 100;
 const cookieBlockInterval = 1000*60*25;
 

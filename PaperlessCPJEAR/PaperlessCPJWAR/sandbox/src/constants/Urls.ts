@@ -17,6 +17,7 @@ export const PMI_BASE = isLocal?'http://localhost:3000/searchlight/api/v1/view':
 export const GET_USER_INFO = `${EBDTW_EJB_BASE}/rest_ejb/was.1/user/personInfo`;
 export const VALIDATE_WA_QUALS = `${EBDTW_EJB_BASE}/rest/cpj/validwa`;
 export const GET_ERS_DETAILS = (xref: string) =>`${EBDTW_EJB_BASE}/rest/ersso/${xref}`;
+export const GET_ERS_DETAILS_BULK = `${EBDTW_EJB_BASE}/rest/ersso/ersList`;
 export const GET_ERS_INFO = (xref: string, seq: string) => {
     let url = `${EBDTW_EJB_BASE}/rest/ersso/info/${xref}`;
     if(seq) return url + `?seq=${seq}`;

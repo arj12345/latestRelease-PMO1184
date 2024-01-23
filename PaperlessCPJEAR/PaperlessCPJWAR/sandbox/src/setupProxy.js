@@ -9,7 +9,7 @@ const {createProxyMiddleware} = require('http-proxy-middleware');
 
 const stdProxyConfig = target => {
     return createProxyMiddleware({
-        // auth: `${process.env.USER}:${process.env.PASS}`,
+        auth: `${process.env.USER}:${process.env.PASS}`,
         target: target,
         secure: false,
         changeOrigin: true,

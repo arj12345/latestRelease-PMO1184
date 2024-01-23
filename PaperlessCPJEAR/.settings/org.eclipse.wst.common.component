@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project-modules id="moduleCoreId" project-version="1.5.0">
-	<wb-module deploy-name="PaperlessCPJEAR">
-		<dependent-module deploy-path="/" handle="module:/resource/PaperlessCPJBackend/PaperlessCPJBackend">
-			<dependency-type>uses</dependency-type>
-		</dependent-module>
+	<wb-module deploy-name="Mobile_ERS">
 		<dependent-module deploy-path="/" handle="module:/resource/PaperlessCPJWAR/PaperlessCPJWAR">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/resource/PaperlessCPJEJB/PaperlessCPJEJB">
+		<dependent-module deploy-path="/" handle="module:/resource/PaperlessCPJEJB/PaperlessCPJEJB">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
 		<dependent-module deploy-path="/lib" handle="module:/resource/PaperlessCPJBackend/PaperlessCPJBackend">
@@ -16,31 +13,25 @@
 		<dependent-module deploy-path="/lib" handle="module:/resource/PaperlessCPJDB/PaperlessCPJDB">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/eclipse/persistence/eclipselink/2.7.4/eclipselink-2.7.4.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/dhaydama/.gradle/caches/modules-2/files-2.1/org.eclipse.persistence/eclipselink/2.7.4/62215b01b11a3ecc3e6b261cc65d0f583d4efa13/eclipselink-2.7.4.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Snapshot-Library/Internal/Java/gdeb/seg/Chason/3.0-SNAPSHOT/Chason-3.0-20190906.205541-1.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/dhaydama/.gradle/caches/modules-2/files-2.1/gdeb.seg/Chason/3.0-SNAPSHOT/64feb2088a65045761463d9ee8dc6d228299c313/Chason-3.0-SNAPSHOT.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/eclipse/persistence/javax.persistence/2.2.1/javax.persistence-2.2.1.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/dhaydama/.m2/repository/org/eclipse/persistence/javax.persistence/2.2.1/javax.persistence-2.2.1.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/com/google/code/gson/gson/2.8.5/gson-2.8.5.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/dhaydama/.m2/repository/com/google/code/gson/gson/2.8.5/gson-2.8.5.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/apache/logging/log4j/log4j-core/2.8.2/log4j-core-2.8.2.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/dhaydama/.gradle/caches/modules-2/files-2.1/gdeb.seg/EBRestClient/2.0-SNAPSHOT/5bdeedaf93deeb18db872d5e799d23764002ddc6/EBRestClient-2.0-SNAPSHOT.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/apache/logging/log4j/log4j-api/2.8.2/log4j-api-2.8.2.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/dhaydama/.gradle/caches/modules-2/files-2.1/org.eclipse.persistence/jakarta.persistence/2.2.2/d69c13992dec6890f6ad556c3cb447c932be0e14/jakarta.persistence-2.2.2.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/eclipse/persistence/jakarta.persistence/2.2.2/jakarta.persistence-2.2.2.jar">
-			<dependency-type>uses</dependency-type>
-		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/cluzzi/.m2/repository/org/eclipse/persistence/commonj.sdo/2.1.1/commonj.sdo-2.1.1.jar">
-			<dependency-type>uses</dependency-type>
-		</dependent-module>
-		<dependent-module deploy-path="/lib" handle="module:/classpath/lib///us-ct-eb01/ebprograms/ITMaven/Snapshot-Library/Internal/Java/gdeb/seg/EBRestClient/2.0-SNAPSHOT/EBRestClient-2.0-20190508.220621-1.jar">
+		<dependent-module deploy-path="/lib" handle="module:/classpath/lib/C:/Users/dhaydama/.m2/repository/org/eclipse/persistence/commonj.sdo/2.1.1/commonj.sdo-2.1.1.jar">
 			<dependency-type>uses</dependency-type>
 		</dependent-module>
 	</wb-module>

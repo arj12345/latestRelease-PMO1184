@@ -1,8 +1,8 @@
 import {useDispatch, useSelector} from "react-redux";
-import {selectMyInfo} from "../../../redux/selectors";
+import {selectMyInfo, selectPreferences} from "../../../redux/selectors";
 import {ErrorScreen, SplashScreen} from "@d604/origin-ui";
 import {RootState} from "../../../redux/store";
-import {requestMyInfo} from "../../../redux/actions";
+import {requestMyInfo, getPreferences} from "../../../redux/actions";
 import {useEffect, useState} from "react";
 import {SplashScreenLogo} from "../../../svg/SplashScreenLogo";
 import {UserProviderProps} from "./UserProviderProps";
@@ -10,14 +10,14 @@ import {UserProviderProps} from "./UserProviderProps";
 export default function UserProvider(props: UserProviderProps) {
     const dispatch = useDispatch();
     const myInfo = useSelector((state: RootState) => selectMyInfo(state));
-    //const preferences = useSelector((state: RootState) => selectPreferences(state));
+    const preferences = useSelector((state: RootState) => selectPreferences(state));
     //const myRoles = useSelector((state: RootState) => selectMyRoles(state));
 
     const [initialRender, setInitialRender] = useState(true);
     const [debounceTimeout, setDebounceTimeout] = useState<NodeJS.Timer | undefined>(undefined);
 
     //const isLoading = myInfo.isFetching || preferences.isFetching || myRoles.isFetching;
-    const isLoading = myInfo.isFetching
+    const isLoading = myInfo.isFetching || preferences.isFetching;
     //const error = myInfo.error || preferences.error || myRoles.error
     const error = myInfo.error
 
@@ -32,7 +32,7 @@ export default function UserProvider(props: UserProviderProps) {
 
     useEffect(() => {
         dispatch(requestMyInfo({cancelTokenSource: null}));
-        //dispatch(getPreferences({cancelTokenSource:null}));
+        dispatch(getPreferences({cancelTokenSource: null}));
         //dispatch(requestMyRoles({cancelTokenSource:null}));
     }, [dispatch])
 

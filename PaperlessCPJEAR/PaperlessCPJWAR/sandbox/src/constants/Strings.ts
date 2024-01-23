@@ -1,3 +1,5 @@
+import { Preferences } from "../model";
+
 export enum StorageKeys {
     ORIGIN_UI_STRETCH = "origin-ui-stretch",
     NAVIGATION_DRAWER_PINNED = 'navigation-drawer-pinned',
@@ -12,3 +14,10 @@ export const Labels = {
     SEARCH_RESULTS_TITLE: "Search Results",
     VIEW_ERS_RECORD_TITLE: 'View ERS Record'
 }
+
+export const DEFAULT_PREFERENCES : Preferences = {
+    mode:"system",
+    isStretched: false,
+    recentlyViewedErs:[],
+    favoritesErs:[]
+  };

@@ -4,6 +4,7 @@ import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -81,6 +82,7 @@ public class RootService {
 	public static final String CRITICAL_DATA_CHANGE = "/criticalDataChange/{xref}";
 	public static final String GET_ATTACHMENT_BLOBS = "/getAttachmentBlobs";
     public static final String GET_STATE_TRANSITION = "/getStateTransition/{processType}/{routingType}";
+    public static final String PREFERENCES = "/preferences";
 
 
 
@@ -99,6 +101,28 @@ public class RootService {
 		} catch (NamingException e) {
 			e.printStackTrace();
 		}
+	}
+	
+	
+	@GET
+	@Path(PREFERENCES)
+	@Produces("application/json")
+	public Response getUserPreferences() {
+		return resource.getUserPreferences();
+	}
+	
+	@POST
+	@Path(PREFERENCES)
+	@Produces("application/json")
+	public Response saveUserPreferences(byte[] body) {
+		return resource.saveUserPreferences(body);
+	}
+	
+	@DELETE
+	@Path(PREFERENCES)
+	@Produces("application/json")
+	public Response deleteUserPreferences() {
+		return resource.deleteUserPreferences();
 	}
 	
 	@GET

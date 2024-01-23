@@ -2,10 +2,12 @@ import { combineReducers } from 'redux';
 import { ActionArgs } from '../common';
 import myInfo from './myInfo';
 import ers from './ers/ers';
+import preferences from './preferences';
 
 export default combineReducers({
     myInfo,
-    ers
+    ers,
+    preferences
 });
 
 

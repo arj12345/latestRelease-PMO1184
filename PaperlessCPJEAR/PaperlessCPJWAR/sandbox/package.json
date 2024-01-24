@@ -1,12 +1,12 @@
 {
   "name": "Mobile ERS",
   "version": "1.0.0",
-  "buildDate" : "",
+  "buildDate": "",
   "author": "dhaydama",
   "private": true,
   "homepage": "/Mobile_ERS",
   "dependencies": {
-    "@d604/origin-ui": "^2.3.0-rc.8",
+    "@d604/origin-ui": "^2.3.0-rc.9",
     "@emotion/react": "^11.11.3",
     "@emotion/styled": "^11.11.0",
     "@mui/icons-material": "^5.15.3",

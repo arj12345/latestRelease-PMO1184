@@ -132,7 +132,7 @@ export default function HomePage() {
             <RecentlyViewedAndFavoritesSection
                 recentlyViewedListCardProps={
                     {
-                        listItems: !isRecentErsLoading ? recentERS.map((ers)=>{
+                        listItems: recentERS.map((ers)=>{
                             const xref = ers.xref;
                             const ersData = recentErsData.find(ers=> ers.xref === xref);
                             return {
@@ -146,11 +146,12 @@ export default function HomePage() {
                                 isFavorited: favoriteERS.findIndex(ers=> ers.xref ===xref) !== -1
 
                             }
-                        }):[],
+                        }),
+                        isLoading: isRecentErsLoading
                     }}
                 favoritesListCardProps={
                     {
-                    listItems: !isFavoriteErsLoading ? favoriteERS.map((ers)=>{
+                    listItems: favoriteERS.map((ers)=>{
                         const xref = ers.xref;
                         const ersData = favoriteErsData.find(ers=> ers.xref === xref);
                         return {
@@ -163,7 +164,8 @@ export default function HomePage() {
                             SvgIcon: <ErsRecordIcon/>,
                             isFavorited: true
                         }
-                    }):[],
+                    }),
+                    isLoading: isFavoriteErsLoading
                 }}
             />
         </>

@@ -1,5 +1,5 @@
 
-import { RootState } from "../store";
+import { DispatchType, RootState } from "../store";
 import { MOBILE_ERS_PREFERENCES } from "../../constants/Urls";
 import { Options, createActionTypes, genericRequest, reportAndReject, selectCachedDataOnceResolved, shouldReload } from "../common";
 import { selectPreferences, selectSavingPreferences } from "../selectors";
@@ -8,7 +8,7 @@ import { Preferences } from "../../model";
 
 export const GET_PREFERENCES_ACTION_TYPES = createActionTypes('get preferences');
 export const getPreferences = (userOptions: Options) => {
-    return async (dispatch:any, getState:() => RootState) => {
+    return async (dispatch:DispatchType, getState:() => RootState) => {
         const options = {...userOptions, forceRefresh:true};
         const cache = selectPreferences(getState());
         const shouldExecute = shouldReload(cache, options);
@@ -22,7 +22,7 @@ export const getPreferences = (userOptions: Options) => {
 
 export const POST_PREFERENCES_ACTION_TYPES = createActionTypes('POST_PREFERENCES_ACTION_TYPES');
 export const updatePreferences = (userOptions: Options, prefs: Preferences) => {
-    return async (dispatch:any, getState:() => RootState) => {
+    return async (dispatch:DispatchType, getState:() => RootState) => {
         if(!prefs) return reportAndReject(dispatch, 'Cannot save unspesified Miscellaneous Task')
         const options = {...userOptions, ignoreData: true};
         const cache = selectPreferences(getState());
@@ -32,7 +32,7 @@ export const updatePreferences = (userOptions: Options, prefs: Preferences) => {
 }
 
 export const resetPreferences = (userOptions: Options) => {
-    return async (dispatch:any, getState:() => RootState) => {
+    return async (dispatch:DispatchType, getState:() => RootState) => {
         const options = {...userOptions, ignoreData: true};
         const cache = selectSavingPreferences(getState());
         const shouldExecute = shouldReload(cache, options);

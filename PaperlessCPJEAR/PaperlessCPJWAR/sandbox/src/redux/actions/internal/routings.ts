@@ -1,11 +1,11 @@
 import { GET_ALL_CPJ_ROUTINGS_SUMMARY, GET_CURRENT_ROUTING, GET_OQE } from "../../../constants/Urls";
 import { Options, createActionTypes, genericRequest, reportAndReject, selectCachedDataOnceResolved, shouldReload } from "../../common";
 import { selectCpjRoutings, selectCurrentRouting, selectRoutingOqe } from "../../selectors";
-import { RootState } from "../../store";
+import { DispatchType, RootState } from "../../store";
 
 export const GET_CURRENT_ROUTING_ACTION_TYPES = createActionTypes('GET_CURRENT_ROUTING_ACTION_TYPES');
 export const getCurrentRouting = (userOptions: Options, xref: string, seq: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         if (!xref || !seq) {
             return reportAndReject(dispatch, 'Unable to fetch current routing with unknown xref or unknown seq.');
         }
@@ -25,7 +25,7 @@ export const getCurrentRouting = (userOptions: Options, xref: string, seq: strin
 
 export const GET_CPJ_ROUTINGS_ACTION_TYPES = createActionTypes('GET_CPJ_ROUTINGS_ACTION_TYPES');
 export const getCPJRoutings = (userOptions: Options, xref: string, seq?: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         if (!xref) {
             return reportAndReject(dispatch, 'Unable to fetch CPJ Routings with unknown xref.');
         }
@@ -45,7 +45,7 @@ export const getCPJRoutings = (userOptions: Options, xref: string, seq?: string)
 
 export const GET_OQE_ACTION_TYPES = createActionTypes('GET_OQE_ACTION_TYPES');
 export const getOqe = (userOptions: Options, routing: string, processType: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectRoutingOqe(getState(), routing, processType);
         const shouldExecute = shouldReload(cache, options);

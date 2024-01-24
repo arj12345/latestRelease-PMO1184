@@ -2,11 +2,11 @@ import { GET_ALL_CPJ_SIGNATURES, GET_NEXT_STATE_WITH_CONDITION_CHECK, GET_PENDIN
 import { AdminUpdateReworkRequestParams, GetNextStateWithConditionCheckParams, SignWithOQESRequestParams } from "../../../model";
 import { Options, createActionTypes, genericRequest, reportAndReject, selectCachedDataOnceResolved, shouldReload } from "../../common";
 import { selectAdminUpdateReworkRequest, selectCPJSignatures, selectExecuteSignRequest, selectGetNextStateWithConditionCheckRequest, selectPendingSignatures, selectReworkSignatures, selectValidateMultipleSignersRequest } from "../../selectors";
-import { RootState } from "../../store";
+import { DispatchType, RootState } from "../../store";
 
 export const GET_PENDING_SIGNATURES_ACTION_TYPES = createActionTypes('GET_PENDING_SIGNATURES_ACTION_TYPES');
 export const getPendingSignatures = (userOptions: Options, xref: string, seq: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         if (!xref || !seq) {
             return reportAndReject(dispatch, 'Unable to fetch Pending Signatures with unknown xref or seq.')
         }
@@ -26,7 +26,7 @@ export const getPendingSignatures = (userOptions: Options, xref: string, seq: st
 
 export const GET_ALL_CPJ_SIGNATURES_ACTION_TYPES = createActionTypes('GET_ALL_CPJ_SIGNATURES_ACTION_TYPES');
 export const getAllCPJSignatures = (userOptions: Options, xref: string, seq?: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         if (!xref) {
             return reportAndReject(dispatch, 'Unable to fetch CPJ Signatures with unknown xref.')
         }
@@ -46,7 +46,7 @@ export const getAllCPJSignatures = (userOptions: Options, xref: string, seq?: st
 
 export const GET_SIGNATURES_FOR_REWORK_ACTION_TYPES = createActionTypes('GET_SIGNATURES_FOR_REWORK_ACTION_TYPES');
 export const getReworkSignatures = (userOptions: Options, xref: string, seq: string, processType: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         if (!xref || !seq || !processType) {
             return reportAndReject(dispatch, 'Unable to fetch Rework Signatures with unknown xref, seq, or processType.')
         }
@@ -66,7 +66,7 @@ export const getReworkSignatures = (userOptions: Options, xref: string, seq: str
 
 export const POST_EXECUTE_SIGN_ACTION_TYPES = createActionTypes('POST_EXECUTE_SIGN_ACTION_TYPES');
 export const postExecuteSign = (userOptions: Options, executeSignRequestParams: SignWithOQESRequestParams) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {jointNumber, hull} = executeSignRequestParams;
         const options = userOptions;
         const cache = selectExecuteSignRequest(getState(), jointNumber, hull);
@@ -84,7 +84,7 @@ export const postExecuteSign = (userOptions: Options, executeSignRequestParams: 
 
 export const POST_ADMIN_UPDATE_REWORK_ACTION_TYPES = createActionTypes('POST_ADMIN_UPDATE_REWORK_ACTION_TYPES');
 export const postAdminUpdateRework = (userOptions: Options, adminUpdateReworkRequestParams: AdminUpdateReworkRequestParams) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {previousSeq, processType} = adminUpdateReworkRequestParams;
         const options = userOptions;
         const cache = selectAdminUpdateReworkRequest(getState(), previousSeq, processType);
@@ -102,7 +102,7 @@ export const postAdminUpdateRework = (userOptions: Options, adminUpdateReworkReq
 
 export const GET_NEXT_STATE_WITH_CONDITION_CHECK_ACTION_TYPES = createActionTypes('GET_NEXT_STATE_WITH_CONDITION_CHECK_ACTION_TYPES');
 export const getNextStateWithConditionCheck = (userOptions: Options, getNextStateWithConditionCheckParams: GetNextStateWithConditionCheckParams) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {jointType, leadTrade} = getNextStateWithConditionCheckParams;
         const options = userOptions;
         const cache = selectGetNextStateWithConditionCheckRequest(getState(), jointType, leadTrade);
@@ -120,7 +120,7 @@ export const getNextStateWithConditionCheck = (userOptions: Options, getNextStat
 
 export const GET_VALIDATE_MULTIPLE_SIGNS_ACTION_TYPES = createActionTypes('GET_VALIDATE_MULTIPLE_SIGNS_ACTION_TYPES');
 export const getValidateMultipleSigns = (userOptions: Options, xref: string, seq: string, processType: string, currentRouting: string, userBadge: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectValidateMultipleSignersRequest(getState(), xref, seq, processType, currentRouting, userBadge);
         const shouldExecute = shouldReload(cache, options);

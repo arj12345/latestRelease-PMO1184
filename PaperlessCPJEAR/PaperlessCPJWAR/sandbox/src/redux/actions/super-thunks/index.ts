@@ -1,11 +1,11 @@
 import { Options, reportAndReject } from "../../common";
 import { selectPreferences } from "../../selectors";
-import { RootState } from "../../store";
+import { DispatchType, RootState } from "../../store";
 import { updatePreferences } from "../preferences";
 
 const MAX_LIST_SIZE = 25;
 export const updateFavoriteErslist = (userOptions: Options, xref: string ) => {
-    return async (dispatch:any, getState:() => RootState) => {
+    return async (dispatch:DispatchType, getState:() => RootState) => {
         if(!xref) return reportAndReject(dispatch, 'Cannot update favorites list without xref')
         const cache = selectPreferences(getState());
         const favoriteERS = cache.data?.favoritesErs || [];
@@ -28,7 +28,7 @@ export const updateFavoriteErslist = (userOptions: Options, xref: string ) => {
 }
 
 export const updateRecentErslist = (userOptions: Options, xref: string ) => {
-    return async (dispatch:any, getState:() => RootState) => {
+    return async (dispatch:DispatchType, getState:() => RootState) => {
         if(!xref) return reportAndReject(dispatch, 'Cannot update recent ers list without xref')
         const cache = selectPreferences(getState());
         const recentlyViewedErs = cache.data?.recentlyViewedErs || [];

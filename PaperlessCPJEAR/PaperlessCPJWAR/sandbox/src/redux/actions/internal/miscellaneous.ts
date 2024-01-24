@@ -2,11 +2,11 @@ import { ADD_COMMENT_TO_ERS_CPJ, DELETE_PPPLS_RECORDS, GET_ALL_ERS_DATA_FOR_PROC
 import { CommentParam, CutChitRequestParams, ERSUpToDateParams, GetKafkaCodeRequest, InitializeJointRequestParams, KafkaMessageRequest, UpdateAdminAuditorialParams } from "../../../model/internal/Miscellaneous";
 import { Options, createActionTypes, genericRequest, selectCachedDataOnceResolved, shouldReload } from "../../common";
 import { selectCheckWelderCountRequest, selectCurrentLayer, selectCutChitRequest, selectERSOverallData, selectERSOverallSeqData, selectFinalLayerOqeRequest, selectIsERSUpToDate, selectKafkaCodeForEvent, selectLeadThickness, selectNumberOfLeadLayers, selectPolyFirstLayerType, selectPostedKafkaEvent, selectProcessData, selectStopLightStatus, selectStopLightStatuses, selectSummaryThicknessData, selectThicknessSummarysData } from "../../selectors";
-import { RootState } from "../../store";
+import { DispatchType, RootState } from "../../store";
 
 export const GET_ERS_OVERALL_DATA_ACTION_TYPES = createActionTypes('GET_ERS_OVERALL_DATA_ACTION_TYPES');
 export const getERSOverallData = (userOptions: Options, xref: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectERSOverallData(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
@@ -23,7 +23,7 @@ export const getERSOverallData = (userOptions: Options, xref: string) => {
 
 export const GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES = createActionTypes('GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES');
 export const getERSOverallSeqData = (userOptions: Options, xref: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectERSOverallSeqData(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
@@ -40,7 +40,7 @@ export const getERSOverallSeqData = (userOptions: Options, xref: string) => {
 
 export const UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES = createActionTypes('UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES');
 export const updateAdminAuditorial = (userOptions: Options, userId: string, postBody: UpdateAdminAuditorialParams) => {
-    return async (dispatch: any) => {
+    return async (dispatch: DispatchType) => {
         return dispatch(genericRequest(UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES,
                                        userOptions,
                                        {method: 'post', url: UPDATE_ADMIN_AUDITORIAL, data: postBody},
@@ -50,7 +50,7 @@ export const updateAdminAuditorial = (userOptions: Options, userId: string, post
 
 export const DELETE_PPPLS_RECORDS_ACTION_TYPES = createActionTypes('DELETE_PPLS_RECORDS_ACTION_TYPES');
 export const deletePPLSRecords = (userOptions: Options, xref: string, seq: string, processType: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectERSOverallSeqData(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
@@ -67,7 +67,7 @@ export const deletePPLSRecords = (userOptions: Options, xref: string, seq: strin
 
 export const IS_ERS_UP_TO_DATE_ACTION_TYPES = createActionTypes('IS_ERS_UP_TO_DATE_ACTION_TYPES');
 export const isERSUpToDate = (userOptions: Options, postBody: ERSUpToDateParams) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {xref} = postBody;
         const options = userOptions;
         const cache = selectIsERSUpToDate(getState(), xref);
@@ -85,7 +85,7 @@ export const isERSUpToDate = (userOptions: Options, postBody: ERSUpToDateParams)
 
 export const GET_THICKNESS_SUMMARY_ACTION_TYPES = createActionTypes('GET_THICKNESS_SUMMARY_ACTION_TYPES');
 export const getThicknessSummary = (userOptions: Options, xref: string, seq: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectSummaryThicknessData(getState(), xref, seq);
         const shouldExecute = shouldReload(cache, options);
@@ -102,7 +102,7 @@ export const getThicknessSummary = (userOptions: Options, xref: string, seq: str
 
 export const GET_THICKNESS_SUMMARYS_ACTION_TYPES = createActionTypes('GET_THICKNESS_SUMMARYS_ACTION_TYPES');
 export const getThicknessSummarys = (userOptions: Options, xref: string, seq: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectThicknessSummarysData(getState(), xref, seq);
         const shouldExecute = shouldReload(cache, options);
@@ -119,7 +119,7 @@ export const getThicknessSummarys = (userOptions: Options, xref: string, seq: st
 
 export const GET_STOP_LIGHT_STATUS_ACTION_TYPES = createActionTypes('GET_STOP_LIGHT_STATUS_ACTION_TYPES');
 export const getStopLightStatus = (userOptions: Options, xref: string, seq: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectStopLightStatus(getState(), xref, seq);
         const shouldExecute = shouldReload(cache, options);
@@ -136,7 +136,7 @@ export const getStopLightStatus = (userOptions: Options, xref: string, seq: stri
 
 export const GET_STOP_LIGHT_STATUSES_ACTION_TYPES = createActionTypes('GET_STOP_LIGHT_STATUSES_ACTION_TYPES');
 export const getStopLightStatuses = (userOptions: Options, xref: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectStopLightStatuses(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
@@ -153,7 +153,7 @@ export const getStopLightStatuses = (userOptions: Options, xref: string) => {
 
 export const GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES = createActionTypes('GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES');
 export const getNumberOfLeadLayers = (userOptions: Options, xref: string, seq: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectNumberOfLeadLayers(getState(), xref, seq);
         const shouldExecute = shouldReload(cache, options);
@@ -170,7 +170,7 @@ export const getNumberOfLeadLayers = (userOptions: Options, xref: string, seq: s
 
 export const GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES = createActionTypes('GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES');
 export const getPolyFirstLayerType = (userOptions: Options, xref: string, seq: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectPolyFirstLayerType(getState(), xref, seq);
         const shouldExecute = shouldReload(cache, options);
@@ -187,7 +187,7 @@ export const getPolyFirstLayerType = (userOptions: Options, xref: string, seq: s
 
 export const GET_LEAD_THICKNESS_ACTION_TYPES = createActionTypes('GET_LEAD_THICKNESS_ACTION_TYPES');
 export const getLeadThickness = (userOptions: Options, xref: string, seq: string, processType: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectLeadThickness(getState(), xref, seq, processType);
         const shouldExecute = shouldReload(cache, options);
@@ -204,7 +204,7 @@ export const getLeadThickness = (userOptions: Options, xref: string, seq: string
 
 export const GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES = createActionTypes('GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES');
 export const gatherAllProcessData = (userOptions: Options, xref: string, seq: string, processType: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectProcessData(getState(), xref, seq, processType);
         const shouldExecute = shouldReload(cache, options);
@@ -221,7 +221,7 @@ export const gatherAllProcessData = (userOptions: Options, xref: string, seq: st
 
 export const GET_CURRENT_LAYER_ACTION_TYPES = createActionTypes('GET_CURRENT_LAYER_ACTION_TYPES');
 export const getCurrentLayer = (userOptions: Options, xref: string, seq: string, processType: string, currentRouting: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectCurrentLayer(getState(), xref, seq, processType, currentRouting);
         const shouldExecute = shouldReload(cache, options);
@@ -238,7 +238,7 @@ export const getCurrentLayer = (userOptions: Options, xref: string, seq: string,
 
 export const POST_KAFKA_EVENT_ACTION_TYPES = createActionTypes('POST_KAFKA_EVENT_ACTION_TYPES');
 export const postKafkaEvent = (userOptions: Options, kafkaEventParams: KafkaMessageRequest) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {xref, sequence} = kafkaEventParams;
         const options = userOptions;
         const cache = selectPostedKafkaEvent(getState(), xref, sequence);
@@ -256,7 +256,7 @@ export const postKafkaEvent = (userOptions: Options, kafkaEventParams: KafkaMess
 
 export const GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES = createActionTypes('GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES');
 export const getKafkaCodeForEvent = (userOptions: Options, kafkaEventCodeRequestParams: GetKafkaCodeRequest) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {action, processType} = kafkaEventCodeRequestParams;
         const options = userOptions;
         const cache = selectKafkaCodeForEvent(getState(), action, processType);
@@ -274,7 +274,7 @@ export const getKafkaCodeForEvent = (userOptions: Options, kafkaEventCodeRequest
 
 export const ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES = createActionTypes('ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES');
 export const addCommentToErsCpj = (userOptions: Options, commentParam: CommentParam) => {
-    return async (dispatch: any) => {
+    return async (dispatch: DispatchType) => {
         const options = userOptions;
         const {xrefId: xref, xrefSeq: seq} = commentParam;
         return dispatch(genericRequest(ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES,
@@ -286,7 +286,7 @@ export const addCommentToErsCpj = (userOptions: Options, commentParam: CommentPa
 
 export const INITIATE_CPJ_JOINT_ACTION_TYPES = createActionTypes('INITIATE_CPJ_JOINT_ACTION_TYPES');
 export const initiateCPJJoint = (userOptions: Options, initializeJointRequestParams: InitializeJointRequestParams) => {
-    return async (dispatch: any) => {
+    return async (dispatch: DispatchType) => {
         const options = userOptions;
         const {xrefId: xref, currentXrefSeq: seq} = initializeJointRequestParams.overallData;
         return dispatch(genericRequest(INITIATE_CPJ_JOINT_ACTION_TYPES,
@@ -298,7 +298,7 @@ export const initiateCPJJoint = (userOptions: Options, initializeJointRequestPar
 
 export const INITIATE_CPJ_PROPERTIES_ACTION_TYPES = createActionTypes('INITIATE_CPJ_PROPERTIES_ACTION_TYPES');
 export const initializeProperties = (userOptions: Options) => {
-    return async (dispatch: any) => {
+    return async (dispatch: DispatchType) => {
         const options = userOptions;
         return dispatch(genericRequest(INITIATE_CPJ_PROPERTIES_ACTION_TYPES,
                                        options,
@@ -308,7 +308,7 @@ export const initializeProperties = (userOptions: Options) => {
 
 export const POST_CPJ_CUT_CHIT_ACTION_TYPES = createActionTypes('POST_CPJ_CUT_CHIT_ACTION_TYPES');
 export const postCPJCutChit = (userOptions: Options, cutChitRequestParams: CutChitRequestParams) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {xrefId: xref, xrefSeq: seq} = cutChitRequestParams;
         const options = userOptions;
         const cache = selectCutChitRequest(getState(), xref, seq);
@@ -326,7 +326,7 @@ export const postCPJCutChit = (userOptions: Options, cutChitRequestParams: CutCh
 
 export const GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES = createActionTypes('GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES');
 export const checkWelderCountAndFinalSign = (userOptions: Options, xref: string, seq: string, welderCount: string, currentLayer: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectCheckWelderCountRequest(getState(), xref, seq, welderCount, currentLayer);
         const shouldExecute = shouldReload(cache, options);
@@ -343,7 +343,7 @@ export const checkWelderCountAndFinalSign = (userOptions: Options, xref: string,
 
 export const GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES = createActionTypes('GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES');
 export const getOqeForFinalLayer = (userOptions: Options, xref: string, seq: string, currentLayer: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectFinalLayerOqeRequest(getState(), xref, seq, currentLayer);
         const shouldExecute = shouldReload(cache, options);

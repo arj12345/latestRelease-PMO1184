@@ -139,8 +139,11 @@ export const GET_OQE = (processType:string, currentRouting:string) => `${MOBILE_
 export const GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN = (xref:string, xrefSequence:string, welderCount:string, currentLayer:string) => `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentLayer}`;
 export const GET_OQE_FOR_FINAL_LAYER = (xref:string, xrefSequence:string, currentLayer: string ) => `${MOBILE_ERS_BASE}/getOQEForFinalLayer/${xref}/${xrefSequence}/${currentLayer}`;
 export const GET_VALIDATE_MULTIPLE_SIGNS = (xref:string, xrefSequence:string, processType:string, currentRouting:string, userBadge:string) => `${MOBILE_ERS_BASE}/validateMultipleSigners/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;
-export const GET_VALIDATE_MULTIPLE_SIGNS = (xref:string, xrefSequence:string, processType:string, currentRouting:string, userBadge:string) => `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;
+//TODO new thunk
+export const GET_VALIDATE_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN = (xref:string, xrefSequence:string, processType:string, currentRouting:string, userBadge:string) => `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;
 export const MOBILE_ERS_PREFERENCES = `${MOBILE_ERS_BASE}/preferences`;
+export const GET_PERMISSIONS = (processType:string) => `${MOBILE_ERS_BASE}/checkForPermissions/${processType}`;  //TODO new thunk
+
 
 //PMI
 export const GET_PMI_VIEWS = (xref:string, woSpecific: boolean)=>{

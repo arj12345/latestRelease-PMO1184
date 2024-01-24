@@ -12,7 +12,7 @@ import { ErsDetails, ErsDetailsState } from '../../../model';
 
 export const GET_ERS_DETAILS_TYPES = createActionTypes('GET_ERS_DETAILS_TYPES');
 export const getERSDetails = (userOptions: Options, xref: string) => {
-    return async (dispatch:any, getState:() => RootState) => {
+    return async (dispatch:DispatchType, getState:() => RootState) => {
         if(!xref) return reportAndReject(dispatch, 'Unable to fetch ERS Details for unknown xref.');
         const options = userOptions;
         const cache = selectErsDetails(getState(), xref);
@@ -27,7 +27,7 @@ export const getERSDetails = (userOptions: Options, xref: string) => {
 
 export const GET_ERS_INFO_TYPES = createActionTypes('GET_ERS_INFO_TYPES');
 export const getERSInfo = (userOptions: Options, xref: string, seq?: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         if (!xref) { 
             return reportAndReject(dispatch, 'Unable to fetch ERS Info for unknown xref.');
         }
@@ -47,7 +47,7 @@ export const getERSInfo = (userOptions: Options, xref: string, seq?: string) => 
 
 export const GET_ERS_SHIELDING_LEAD_REQ_TYPES = createActionTypes('GET_ERS_SHIELDING_LEAD_REQ_TYPES');
 export const getERSShieldingLeadReq = (userOptions: Options, xref: string, seq?: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         if (!xref) { 
             return reportAndReject(dispatch, 'Unable to fetch Shielding Lead Reqs for unknown xref.');
         }
@@ -67,7 +67,7 @@ export const getERSShieldingLeadReq = (userOptions: Options, xref: string, seq?:
 
 export const GET_ERS_SHIELDING_POLY_REQ_TYPES = createActionTypes('GET_ERS_SHIELDING_POLY_REQ_TYPES');
 export const getERSShieldingPolyReq = (userOptions: Options, xref: string, seq?: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         if (!xref) { 
             return reportAndReject(dispatch, 'Unable to fetch Shielding Lead Reqs for unknown xref.');
         }
@@ -87,7 +87,7 @@ export const getERSShieldingPolyReq = (userOptions: Options, xref: string, seq?:
 
 export const GET_ERS_RELATED_SHIELDING_TYPES = createActionTypes('GET_ERS_RELATED_SHIELDING_TYPES');
 export const getERSRelatedShielding = (userOptions: Options, xref: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         if (!xref) { 
             return reportAndReject(dispatch, 'Unable to fetch Related Shielding for unknown xref.');
         }
@@ -107,7 +107,7 @@ export const getERSRelatedShielding = (userOptions: Options, xref: string) => {
 
 export const CONVERT_SHIELDING_LEAD_ACTION_TYPES = createActionTypes('CONVERT_SHIELDING_LEAD_ACTION_TYPES');
 export const convertShieldingLead = (userOptions: Options, convertShieldingParameters: ConvertShieldingParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {xref} = convertShieldingParameters;
         const options = userOptions;
         const cache = selectConvertShieldingLeadRequest(getState(), xref);
@@ -125,7 +125,7 @@ export const convertShieldingLead = (userOptions: Options, convertShieldingParam
 
 export const CONVERT_SHIELDING_POLY_ACTION_TYPES = createActionTypes('CONVERT_SHIELDING_POLY_ACTION_TYPES');
 export const convertShieldingPoly = (userOptions: Options, convertShieldingParameters: ConvertShieldingParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {xref} = convertShieldingParameters;
         const options = userOptions;
         const cache = selectConvertShieldingPolyRequest(getState(), xref);
@@ -143,7 +143,7 @@ export const convertShieldingPoly = (userOptions: Options, convertShieldingParam
 
 export const GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES = createActionTypes('GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES');
 export const searchErsByHullAndJoint = (userOptions: Options, hull: string, joint: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectHullAndJointSearchRequest(getState(), hull, joint);
         const shouldExecute = shouldReload(cache, options);
@@ -160,7 +160,7 @@ export const searchErsByHullAndJoint = (userOptions: Options, hull: string, join
 
 export const GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES = createActionTypes('GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES');
 export const searchErsByHullOrJoint = (userOptions: Options, hull: string, joint: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectHullOrJointSearchRequest(getState(), hull, joint);
         const shouldExecute = shouldReload(cache, options);
@@ -177,7 +177,7 @@ export const searchErsByHullOrJoint = (userOptions: Options, hull: string, joint
 
 export const POST_LEAD_SIGN_OFF_ACTION_TYPES = createActionTypes('POST_LEAD_SIGN_OFF_ACTION_TYPES');
 export const postLeadSignOff = (userOptions: Options, xref: string, postSignOffParameters: PostSignOffParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectPostLeadSignOffRequest(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
@@ -194,7 +194,7 @@ export const postLeadSignOff = (userOptions: Options, xref: string, postSignOffP
 
 export const POST_POLY_SIGN_OFF_ACTION_TYPES = createActionTypes('POST_POLY_SIGN_OFF_ACTION_TYPES');
 export const postPolySignOff = (userOptions: Options, xref: string, postSignOffParameters: PostSignOffParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectPostPolySignOffRequest(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
@@ -211,7 +211,7 @@ export const postPolySignOff = (userOptions: Options, xref: string, postSignOffP
 
 export const POST_CPJ_SIGN_OFF_ACTION_TYPES = createActionTypes('POST_CPJ_SIGN_OFF_ACTION_TYPES');
 export const postCpjSignOff = (userOptions: Options, xref: string, postSignOffParameters: PostCpjSignOffParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectPostCpjSignOffRequest(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
@@ -228,7 +228,7 @@ export const postCpjSignOff = (userOptions: Options, xref: string, postSignOffPa
 
 export const GET_MY_INFO_OQE_ACTION_TYPES = createActionTypes('GET_MY_INFO_OQE_ACTION_TYPES');
 export const getMyInfoOqe = (userOptions: Options, xref: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectGetMyInfoOqeRequest(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
@@ -245,7 +245,7 @@ export const getMyInfoOqe = (userOptions: Options, xref: string) => {
 
 export const POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES = createActionTypes('POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES');
 export const postErsSignatureSignOff = (userOptions: Options, xref: string, postSignOffParameters: PostCpjSignOffParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectErsSignOffRequest(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
@@ -262,7 +262,7 @@ export const postErsSignatureSignOff = (userOptions: Options, xref: string, post
 
 export const ADD_COMMENT_TO_ERS_ACTION_TYPES = createActionTypes('ADD_COMMENT_TO_ERS_ACTION_TYPES');
 export const addCommentToErs = (userOptions: Options, xref: string, addCommentToErsParameters: AddCommentToErsParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectAddCommentToErsRequest(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
@@ -279,7 +279,7 @@ export const addCommentToErs = (userOptions: Options, xref: string, addCommentTo
 
 export const PQS_UPDATE_ACTION_TYPES = createActionTypes('PQS_UPDATE_ACTION_TYPES');
 export const pqsUpdate = (userOptions: Options, pqsUpdateParameters: PqsUpdateParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {qualId} = pqsUpdateParameters;
         const options = userOptions;
         const cache = selectPqsUpdateRequest(getState(), qualId);
@@ -297,7 +297,7 @@ export const pqsUpdate = (userOptions: Options, pqsUpdateParameters: PqsUpdatePa
 
 export const POST_CPJ_ROUTING_ACTION_TYPES = createActionTypes('POST_CPJ_ROUTING_ACTION_TYPES');
 export const postCpjRouting = (userOptions: Options, postCpjRoutingParameters: PostCpjRoutingParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {xref, seq} = postCpjRoutingParameters;
         const options = userOptions;
         const cache = selectPostCpjRoutingRequest(getState(), xref, seq);
@@ -315,7 +315,7 @@ export const postCpjRouting = (userOptions: Options, postCpjRoutingParameters: P
 
 export const PUT_CPJ_ROUTING_ACTION_TYPES = createActionTypes('PUT_CPJ_ROUTING_ACTION_TYPES');
 export const putCpjRouting = (userOptions: Options, putCpjRoutingParameters: PutCpjRoutingParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {xref, seq} = putCpjRoutingParameters;
         const options = userOptions;
         const cache = selectPutCpjRoutingRequest(getState(), xref, seq);
@@ -333,7 +333,7 @@ export const putCpjRouting = (userOptions: Options, putCpjRoutingParameters: Put
 
 export const PRINT_CPJ_CARD_ACTION_TYPES = createActionTypes('PRINT_CPJ_CARD_ACTION_TYPES');
 export const printCpjCard = (userOptions: Options, printCpjCardParameters: PrintCpjCardParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {xref, seq} = printCpjCardParameters
         const options = userOptions;
         const cache = selectPrintCpjCardRequest(getState(), xref, seq);
@@ -351,7 +351,7 @@ export const printCpjCard = (userOptions: Options, printCpjCardParameters: Print
 
 export const UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES = createActionTypes('UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES');
 export const updateCpjWeldQual = (userOptions: Options, welderQualParameters: WelderQualParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectUpdateWelderQualRequest(getState());
         const shouldExecute = shouldReload(cache, options);
@@ -367,7 +367,7 @@ export const updateCpjWeldQual = (userOptions: Options, welderQualParameters: We
 
 export const POST_WELD_PROCEDURE_ACTION_TYPES = createActionTypes('POST_WELD_PROCEDURE_ACTION_TYPES');
 export const postWeldProcedure = (userOptions: Options, xref: string, postWeldProcedureParameters: PostWeldProcedureParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectPostWeldProcedureRequest(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
@@ -384,7 +384,7 @@ export const postWeldProcedure = (userOptions: Options, xref: string, postWeldPr
 
 export const POST_WELD_PROCEDURE_ACTION_ACTION_TYPES = createActionTypes('POST_WELD_PROCEDURE_ACTION_ACTION_TYPES');
 export const postWeldProcedureAction = (userOptions: Options, xref: string, action: string, postWeldProcedureParameters: PostWeldProcedureParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectPostWeldProcedureActionRequest(getState(), xref, action);
         const shouldExecute = shouldReload(cache, options);
@@ -401,7 +401,7 @@ export const postWeldProcedureAction = (userOptions: Options, xref: string, acti
 
 export const GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES = createActionTypes('GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES');
 export const getWeldProcedureBySequence = (userOptions: Options, xref: string, seq: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectGetWeldProcedureBySequenceRequest(getState(), xref, seq);
         const shouldExecute = shouldReload(cache, options);
@@ -418,7 +418,7 @@ export const getWeldProcedureBySequence = (userOptions: Options, xref: string, s
 
 export const GET_CPJ_MIC_ACTION_TYPES = createActionTypes('GET_CPJ_MIC_ACTION_TYPES');
 export const getCpjMic = (userOptions: Options, mic: string) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectGetCpjMicRequest(getState(), mic);
         const shouldExecute = shouldReload(cache, options);
@@ -435,7 +435,7 @@ export const getCpjMic = (userOptions: Options, mic: string) => {
 
 export const VALIDATE_CPJ_PQS_ACTION_TYPES = createActionTypes('VALIDATE_CPJ_PQS_ACTION_TYPES');
 export const validateCpjPqs = (userOptions: Options, validateCpjPqsParameters: ValidateCpjPqsParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {badge, leadtrade} = validateCpjPqsParameters
         const options = userOptions;
         const cache = selectValidateCpjPqsRequest(getState(), badge, leadtrade);
@@ -453,7 +453,7 @@ export const validateCpjPqs = (userOptions: Options, validateCpjPqsParameters: V
 
 export const UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES = createActionTypes('UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES');
 export const updateCpjTestConsumable = (userOptions: Options, updateCpjTestConsumableParameters: UpdateCpjTestConsumableParameters) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const {weldtechsheet: techSheet, weldrev: rev} = updateCpjTestConsumableParameters;
         const options = userOptions;
         const cache = selectUpdateCpjTestConsumable(getState(), techSheet, rev);

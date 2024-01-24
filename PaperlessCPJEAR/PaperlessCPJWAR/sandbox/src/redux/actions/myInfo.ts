@@ -1,11 +1,11 @@
 import { createActionTypes, Options, shouldReload, genericRequest, selectCachedDataOnceResolved} from "../common";
-import { RootState } from "../store";
+import { DispatchType, RootState } from "../store";
  import { selectMyInfo } from "../selectors";
 import { GET_USER_INFO } from "../../constants/Urls";
 
 export const MY_INFO_ACTION_TYPES = createActionTypes('my info');
 export const requestMyInfo = (userOptions: Options) => {
-    return async (dispatch:any, getState:() => RootState) => {
+    return async (dispatch:DispatchType, getState:() => RootState) => {
         const options = userOptions;
         const cache = selectMyInfo(getState());
         const shouldExecute = shouldReload(cache, options);

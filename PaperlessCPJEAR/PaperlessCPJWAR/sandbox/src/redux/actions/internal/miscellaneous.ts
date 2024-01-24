@@ -1,0 +1,359 @@
+import { ADD_COMMENT_TO_ERS_CPJ, DELETE_PPPLS_RECORDS, GET_ALL_ERS_DATA_FOR_PROCESS, GET_CURRENT_LAYER, GET_ERS_OVERALL_DATA, GET_ERS_OVERALL_SEQ_DATA, GET_LEAD_THICKNESS, GET_NUMBER_OF_LEAD_LAYERS, GET_OQE_FOR_FINAL_LAYER, GET_POLY_FIRST_LAYER_TYPE, GET_STOP_LIGHT_STATUS, GET_STOP_LIGHT_STATUSES, GET_THICKNESS_SUMMARY, GET_THICKNESS_SUMMARYS, GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN, INITIATE_CPJ_JOINT, INITIATE_CPJ_PROPERTIES, IS_ERS_UP_TO_DATE, POST_CPJ_CUT_CHIT, POST_KAFKA_EVENT, UPDATE_ADMIN_AUDITORIAL } from "../../../constants/Urls";
+import { CommentParam, CutChitRequestParams, ERSUpToDateParams, GetKafkaCodeRequest, InitializeJointRequestParams, KafkaMessageRequest, UpdateAdminAuditorialParams } from "../../../model/internal/Miscellaneous";
+import { Options, createActionTypes, genericRequest, selectCachedDataOnceResolved, shouldReload } from "../../common";
+import { selectCheckWelderCountRequest, selectCurrentLayer, selectCutChitRequest, selectERSOverallData, selectERSOverallSeqData, selectFinalLayerOqeRequest, selectIsERSUpToDate, selectKafkaCodeForEvent, selectLeadThickness, selectNumberOfLeadLayers, selectPolyFirstLayerType, selectPostedKafkaEvent, selectProcessData, selectStopLightStatus, selectStopLightStatuses, selectSummaryThicknessData, selectThicknessSummarysData } from "../../selectors";
+import { RootState } from "../../store";
+
+export const GET_ERS_OVERALL_DATA_ACTION_TYPES = createActionTypes('GET_ERS_OVERALL_DATA_ACTION_TYPES');
+export const getERSOverallData = (userOptions: Options, xref: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectERSOverallData(getState(), xref);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_ERS_OVERALL_DATA_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_ERS_OVERALL_DATA(xref)},
+                                           {xref}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES = createActionTypes('GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES');
+export const getERSOverallSeqData = (userOptions: Options, xref: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectERSOverallSeqData(getState(), xref);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_ERS_OVERALL_SEQ_DATA(xref)},
+                                           {xref}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES = createActionTypes('UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES');
+export const updateAdminAuditorial = (userOptions: Options, userId: string, postBody: UpdateAdminAuditorialParams) => {
+    return async (dispatch: any) => {
+        return dispatch(genericRequest(UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES,
+                                       userOptions,
+                                       {method: 'post', url: UPDATE_ADMIN_AUDITORIAL, data: postBody},
+                                       {userId}));
+    }
+}
+
+export const DELETE_PPPLS_RECORDS_ACTION_TYPES = createActionTypes('DELETE_PPLS_RECORDS_ACTION_TYPES');
+export const deletePPLSRecords = (userOptions: Options, xref: string, seq: string, processType: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectERSOverallSeqData(getState(), xref);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(DELETE_PPPLS_RECORDS_ACTION_TYPES,
+                                           options,
+                                           {method: 'delete', url: DELETE_PPPLS_RECORDS(xref, seq, processType)},
+                                           {xref, seq, processType}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const IS_ERS_UP_TO_DATE_ACTION_TYPES = createActionTypes('IS_ERS_UP_TO_DATE_ACTION_TYPES');
+export const isERSUpToDate = (userOptions: Options, postBody: ERSUpToDateParams) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const {xref} = postBody;
+        const options = userOptions;
+        const cache = selectIsERSUpToDate(getState(), xref);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(IS_ERS_UP_TO_DATE_ACTION_TYPES,
+                                           options,
+                                           {method: 'post', url: IS_ERS_UP_TO_DATE, data: postBody},
+                                           {xref}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_THICKNESS_SUMMARY_ACTION_TYPES = createActionTypes('GET_THICKNESS_SUMMARY_ACTION_TYPES');
+export const getThicknessSummary = (userOptions: Options, xref: string, seq: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectSummaryThicknessData(getState(), xref, seq);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_THICKNESS_SUMMARY_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_THICKNESS_SUMMARY(xref, seq)},
+                                           {xref, seq}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_THICKNESS_SUMMARYS_ACTION_TYPES = createActionTypes('GET_THICKNESS_SUMMARYS_ACTION_TYPES');
+export const getThicknessSummarys = (userOptions: Options, xref: string, seq: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectThicknessSummarysData(getState(), xref, seq);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_THICKNESS_SUMMARYS_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_THICKNESS_SUMMARYS(xref, seq)},
+                                           {xref, seq}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_STOP_LIGHT_STATUS_ACTION_TYPES = createActionTypes('GET_STOP_LIGHT_STATUS_ACTION_TYPES');
+export const getStopLightStatus = (userOptions: Options, xref: string, seq: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectStopLightStatus(getState(), xref, seq);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_STOP_LIGHT_STATUS_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_STOP_LIGHT_STATUS(xref, seq)},
+                                           {xref, seq}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_STOP_LIGHT_STATUSES_ACTION_TYPES = createActionTypes('GET_STOP_LIGHT_STATUSES_ACTION_TYPES');
+export const getStopLightStatuses = (userOptions: Options, xref: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectStopLightStatuses(getState(), xref);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_STOP_LIGHT_STATUS_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_STOP_LIGHT_STATUSES(xref)},
+                                           {xref}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES = createActionTypes('GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES');
+export const getNumberOfLeadLayers = (userOptions: Options, xref: string, seq: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectNumberOfLeadLayers(getState(), xref, seq);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_NUMBER_OF_LEAD_LAYERS(xref, seq)},
+                                           {xref, seq}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES = createActionTypes('GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES');
+export const getPolyFirstLayerType = (userOptions: Options, xref: string, seq: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectPolyFirstLayerType(getState(), xref, seq);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_POLY_FIRST_LAYER_TYPE(xref, seq)},
+                                           {xref, seq}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_LEAD_THICKNESS_ACTION_TYPES = createActionTypes('GET_LEAD_THICKNESS_ACTION_TYPES');
+export const getLeadThickness = (userOptions: Options, xref: string, seq: string, processType: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectLeadThickness(getState(), xref, seq, processType);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_LEAD_THICKNESS_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_LEAD_THICKNESS(xref, seq, processType)},
+                                           {xref, seq, processType}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES = createActionTypes('GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES');
+export const gatherAllProcessData = (userOptions: Options, xref: string, seq: string, processType: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectProcessData(getState(), xref, seq, processType);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_ALL_ERS_DATA_FOR_PROCESS(xref, seq, processType)},
+                                           {xref, seq, processType}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_CURRENT_LAYER_ACTION_TYPES = createActionTypes('GET_CURRENT_LAYER_ACTION_TYPES');
+export const getCurrentLayer = (userOptions: Options, xref: string, seq: string, processType: string, currentRouting: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectCurrentLayer(getState(), xref, seq, processType, currentRouting);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_CURRENT_LAYER_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_CURRENT_LAYER(xref, seq, processType, currentRouting)},
+                                           {xref, seq, processType, currentRouting}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const POST_KAFKA_EVENT_ACTION_TYPES = createActionTypes('POST_KAFKA_EVENT_ACTION_TYPES');
+export const postKafkaEvent = (userOptions: Options, kafkaEventParams: KafkaMessageRequest) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const {xref, sequence} = kafkaEventParams;
+        const options = userOptions;
+        const cache = selectPostedKafkaEvent(getState(), xref, sequence);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(POST_KAFKA_EVENT_ACTION_TYPES,
+                            options,
+                            {method: 'post', url: POST_KAFKA_EVENT, data: kafkaEventParams},
+                            {xref, sequence}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES = createActionTypes('GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES');
+export const getKafkaCodeForEvent = (userOptions: Options, kafkaEventCodeRequestParams: GetKafkaCodeRequest) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const {action, processType} = kafkaEventCodeRequestParams;
+        const options = userOptions;
+        const cache = selectKafkaCodeForEvent(getState(), action, processType);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES,
+                                           options,
+                                           {method: 'post', url: POST_KAFKA_EVENT, data: kafkaEventCodeRequestParams},
+                                           {action, processType}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES = createActionTypes('ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES');
+export const addCommentToErsCpj = (userOptions: Options, commentParam: CommentParam) => {
+    return async (dispatch: any) => {
+        const options = userOptions;
+        const {xrefId: xref, xrefSeq: seq} = commentParam;
+        return dispatch(genericRequest(ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES,
+                                       options,
+                                       {method: 'post', url: ADD_COMMENT_TO_ERS_CPJ(xref), data: commentParam},
+                                       {xref, seq}));
+    }
+}
+
+export const INITIATE_CPJ_JOINT_ACTION_TYPES = createActionTypes('INITIATE_CPJ_JOINT_ACTION_TYPES');
+export const initiateCPJJoint = (userOptions: Options, initializeJointRequestParams: InitializeJointRequestParams) => {
+    return async (dispatch: any) => {
+        const options = userOptions;
+        const {xrefId: xref, currentXrefSeq: seq} = initializeJointRequestParams.overallData;
+        return dispatch(genericRequest(INITIATE_CPJ_JOINT_ACTION_TYPES,
+                                       options,
+                                       {method: 'post', url: INITIATE_CPJ_JOINT, data: initializeJointRequestParams},
+                                       {xref, seq}));
+    }
+}
+
+export const INITIATE_CPJ_PROPERTIES_ACTION_TYPES = createActionTypes('INITIATE_CPJ_PROPERTIES_ACTION_TYPES');
+export const initializeProperties = (userOptions: Options) => {
+    return async (dispatch: any) => {
+        const options = userOptions;
+        return dispatch(genericRequest(INITIATE_CPJ_PROPERTIES_ACTION_TYPES,
+                                       options,
+                                       {method: 'get', url: INITIATE_CPJ_PROPERTIES}));
+    }
+}
+
+export const POST_CPJ_CUT_CHIT_ACTION_TYPES = createActionTypes('POST_CPJ_CUT_CHIT_ACTION_TYPES');
+export const postCPJCutChit = (userOptions: Options, cutChitRequestParams: CutChitRequestParams) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const {xrefId: xref, xrefSeq: seq} = cutChitRequestParams;
+        const options = userOptions;
+        const cache = selectCutChitRequest(getState(), xref, seq);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(POST_CPJ_CUT_CHIT_ACTION_TYPES,
+                                           options,
+                                           {method: 'post', url: POST_CPJ_CUT_CHIT, data: cutChitRequestParams},
+                                           {xref, seq}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES = createActionTypes('GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES');
+export const checkWelderCountAndFinalSign = (userOptions: Options, xref: string, seq: string, welderCount: string, currentLayer: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectCheckWelderCountRequest(getState(), xref, seq, welderCount, currentLayer);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN(xref, seq, welderCount, currentLayer)},
+                                           {xref, seq, welderCount, currentLayer}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES = createActionTypes('GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES');
+export const getOqeForFinalLayer = (userOptions: Options, xref: string, seq: string, currentLayer: string) => {
+    return async (dispatch: any, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectFinalLayerOqeRequest(getState(), xref, seq, currentLayer);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES,
+                                           options,
+                                           {method: 'get', url: GET_OQE_FOR_FINAL_LAYER(xref, seq, currentLayer)},
+                                           {xref, seq, currentLayer}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}

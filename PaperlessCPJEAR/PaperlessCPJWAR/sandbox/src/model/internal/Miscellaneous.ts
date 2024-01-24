@@ -1,0 +1,273 @@
+import { SimpleResponse } from "./SimpleResponse";
+import { ReduxCache } from "../../redux/common";
+import { RoutingSignature, SignatureWithOQESAndFiller } from "./Signatures";
+import { RoutingsSummary } from "./Routings";
+
+export interface ERSOverallData {
+    xrefId: string,
+    currentRouting: string,
+    hull: string,
+    jointNo: string,
+    lastModified: string,
+    lastModifiedUser: string,
+    processType: string,
+    status: string,
+    currentXrefSeq: string
+}
+
+export interface ERSOverallSeqData {
+    xrefId: string,
+    xrefSeq: string,
+    createdTime: string,
+    currentRouting: string,
+    deficiencyCode: string,
+    deficiencyDescription: string,
+    eventType: string,
+    hull: string,
+    issuedTime: string,
+    jointNo: string,
+    lastModifiedUser: string,
+    modifiedTime: string,
+    otherDescription: string,
+    processCode: string,
+    processDescription: string,
+    processType: string,
+    status: string
+}
+
+export interface UpdateAdminAuditorialParams {
+    signaturesWithOqesAndFillers: SignatureWithOQESAndFiller,
+    comment: string,
+    processCode: string,
+    processDescription: string,
+    deficiencyCode: string,
+    deficiencyDescription: string,
+    userDept: string,
+    userId: string,
+    userBadge: string,
+    lastModified: string,
+    exclusionInspection: string
+}
+
+export interface ERSUpToDateParams {
+    xref: string,
+    lastModified: string
+}
+
+export interface Layer {
+    washer: string,
+    T1: string,
+    T1Number: number,
+    T2: string,
+    T2Number: number,
+    T3: string,
+    T3Number: number,
+    kind: string,
+    type: string
+}
+
+export interface Totals {
+    T1Display: string,
+    T2Display: string,
+    T3Display: string,
+    T1Float: number,
+    T2Float: number,
+    T3Float: number
+}
+
+export interface PolySummaryThicknessData {
+    layers: Layer[],
+    overallTotal: Totals,
+    HPDETotal: Totals,
+    PPCTotal: Totals,
+    beadTotal: Totals
+}
+
+export interface StopLightStatus {
+    Sequence: string,
+    GreenYellowRedStatus: string
+}
+
+export interface Comment {
+    xrefId: string,
+    xrefSeq: string,
+    badge: string,
+    dateTime: string,
+    comments: string,
+    department: string,
+    username: string,
+    processCode: string,
+    deficiencyCode: string,
+    processDescription: string,
+    deficiencyDescription: string,
+    commentType: string
+}
+
+export interface CommentParam {
+    xrefId: string,
+    xrefSeq: string,
+    createdTime: Date
+    badge: string,
+    dateTime: string,
+    comments: string,
+    department: string,
+    username: string,
+    processCode: string,
+    deficiencyCode: string,
+    processDescription: string,
+    deficiencyDescription: string,
+    commentType: string
+}
+
+export interface GatherAllData {
+    comments: Comment[],
+    overallData: ERSOverallData[],
+    routingsSummary: RoutingsSummary[],
+    signatures: RoutingSignature[]
+}
+
+export interface KafkaMessageRequest {
+    id: string,
+    badge: string,
+    xref: string,
+    sequence: string,
+    event_category: string,
+    event_code: string,
+    event_details: string,
+    foreman_code: string,
+    department: string,
+    supervisor_badge: string,
+    lead_trade: string,
+    ship: string,
+    work_order: string,
+    item_designator_type: string,
+    item_designator: string,
+    creator: string,
+    created: string
+}
+
+export interface GetKafkaCodeRequest {
+    action: string,
+    signType: string,
+    signDetails: string,
+    processType: string
+}
+
+export interface InitializeJointRequestParams {
+    overallData: ERSOverallData,
+    lastModifiedString: string,
+    rtType: string,
+    info: string
+}
+
+export interface CutChitRequestParams {
+    signaturesWithOqesAndFillers: SignatureWithOQESAndFiller[];
+    xrefSeq: string,
+    xrefId: string,
+    cutChitRouting: string,
+    comment: string,
+    processCode: string,
+    processDescription: string,
+    deficiencyCode: string,
+    deficiencyDescription: string,
+    ccNumber: string,
+    ccReason: string,
+    ccDate: string,
+    ccRemarks: string,
+    userDept: string,
+    userId: string,
+    userBadge: string,
+    processType: string,
+    lastModified: string,
+    lastPrev: string,
+    rtType: string,
+    info: string
+}
+
+export interface ERSOverallDataState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<ERSOverallData[]> | null
+}
+
+export interface ERSOverallSeqDataState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<ERSOverallSeqData[]> | null
+}
+
+export interface UpdateAdminAuditorialState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}
+
+export interface DeletePPPLSRecordsState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}
+
+export interface IsERSUpToDateState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}
+
+export interface GetSummaryThicknessDataState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<PolySummaryThicknessData> | null
+}
+
+export interface GetAllThicknessSummarysDataState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<PolySummaryThicknessData[]> | null
+}
+
+export interface GetStopLightStatusState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}
+
+export interface GetStopLightStatusesState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<StopLightStatus[] | string> | null
+}
+
+export interface GetNumberOfLeadLayersState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<number> | null
+}
+
+export interface GetPolyFirstLayerTypeState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}
+
+export interface GetLeadThicknessState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<number> | null
+}
+
+export interface GatherAllDataState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<GatherAllData> | null
+}
+
+export interface GetCurrentLayerState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}
+
+export interface PostKafkaEventState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}
+
+export interface GetKafkaCodeForEventState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}
+
+export interface AddCommentToErsCpjState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<null> | null
+}
+
+export interface InitializeJointState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<ERSOverallData> | null
+}
+
+export interface InitializeState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}
+
+export interface CutChitState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}
+
+export interface CheckWelderCountState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}
+
+export interface GetOqeForFinalLayerState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<string> | null
+}

@@ -1,0 +1,198 @@
+import { ReduxCache } from ".."
+import { Status } from "./ErsSearch"
+
+export interface AddCommentToErsParameters {
+  sequence: string,
+  comment: string,
+  date: string,
+  name: string,
+  badge: string,
+  dept: string
+}   
+
+export interface PqsUpdateParameters {
+  leadTrade: string,
+  badge: string,
+  qualId: string,
+  position: string,
+  type: string
+}
+
+export interface PostCpjRoutingParameters {
+  xref: string,
+  seq: string,
+  cpj_status: string,
+  next_job: string
+}
+
+export interface Routing {
+  operation: string,
+  status: string
+}
+
+export interface PutCpjRoutingParameters {
+  xref: string,
+  seq: string,
+  dialog_work_order: string,
+  event_code: string,
+  cause_code: string,
+  reason_code: string,
+  reason_and_cause: string,
+  change_reason: string,
+  routing: Routing[]
+}
+
+export interface PutCutChitParameters {
+  xref: string,
+  seq: string,
+  event_code: string,
+  cause_code: string,
+  reason_code: string,
+  reason_and_cause: string,
+  change_reason: string,
+  routing: Routing[]
+}
+
+export interface PostCutChitParameters {
+  xref: string,
+  seq: string,
+  cpj_status: string,
+  next_job: string
+}
+
+export interface PrintCpjCardParameters {
+  xref: string,
+  seq: string,
+  action: string
+}
+
+export interface WelderQualInput {
+  welderbadge: string,
+  weldtechniquesheet: string,
+  weldrevision: string,
+  ship: string,
+  joint: string
+}
+
+export interface WelderQualParameters {
+  weldqualinputlist: WelderQualInput[]
+}
+
+export interface WeldProcedure {
+  wp_selected: string,
+  wp_prev_sel: string,
+  wp_tech_sht: string,
+  wp_revision: string,
+  wp_consum: string,
+  wp_proc: string,
+  wp_pos1: string,
+  wp_pos2: string,
+  wp_pos3: string,
+  wp_pos4: string,
+  wp_pos5: string,
+  wp_pos6: string,
+  sql_org_valu: string
+}
+
+export interface PostWeldProcedureParameters {
+  wp_selected: string,
+  wp_prev_sel: string,
+  wp_tech_sht: string,
+  wp_revision: string,
+  wp_consum: string,
+  wp_proc: string,
+  wp_pos1: string,
+  wp_pos2: string,
+  wp_pos3: string,
+  wp_pos4: string,
+  wp_pos5: string,
+  wp_pos6: string
+}
+
+export interface Qaulification {
+  qualid: string,
+  attribute: string
+}
+
+export interface ValidateCpjPqsParameters {
+  badge: string,
+  leadtrade: string,
+  qualidlist: Qaulification[]
+}
+
+export interface UpdateCpjTestConsumableParameters {
+  weldtechsheet: string,
+  weldrev: string
+}
+
+export interface WeldProcedureResults {
+  xref: string,
+  sequence: string,
+  hull: string,
+  drawing: string,
+  jointNum: string,
+  weldProcedure: WeldProcedure[]
+}
+
+export interface MicData {
+  materialdesign: string,
+  nounname: string,
+  mqsid: string,
+  specification: string,
+  remarks: string,
+  partNumber: string,
+  holdStatus: string
+}
+
+export interface CpjMic {
+  status: Status,
+  materialnamedata: MicData
+}
+
+export interface AddCommentToErsState extends Omit<ReduxCache, 'data'> {
+  data: any
+}
+
+export interface PqsUpdateState extends Omit<ReduxCache, 'data'> {
+  data: any
+}
+
+export interface PostCpjRoutingState extends Omit<ReduxCache, 'data'> {
+  data: any
+}
+
+export interface PutCpjRoutingState extends Omit<ReduxCache, 'data'> {
+  data: any
+}
+
+export interface PrintCpjCardState extends Omit<ReduxCache, 'data'> {
+  data: any
+}
+
+export interface UpdateCpjWelderQualState extends Omit<ReduxCache, 'data'> {
+  data: any
+}
+
+export interface PostWeldProcedureState extends Omit<ReduxCache, 'data'> {
+  data: any
+}
+
+export interface PostWeldProcedureActionState extends Omit<ReduxCache, 'data'> {
+  data: any
+}
+
+export interface GetWeldProcedureBySequenceState extends Omit<ReduxCache, 'data'> {
+  data: WeldProcedureResults | null
+}
+
+export interface GetCpjMicState extends Omit<ReduxCache, 'data'> {
+  data: CpjMic | null
+}
+
+export interface ValidateCpjPqsState extends Omit<ReduxCache, 'data'> {
+  data: any
+}
+
+export interface UpdateCpjTestConsumableState extends Omit<ReduxCache, 'data'> {
+  data: any
+}

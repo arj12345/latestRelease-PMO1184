@@ -63,6 +63,72 @@ export interface ErsDetails {
     jsiRemarks3: string
     additionalReq: string
   }
+
+  export interface ErsInfo extends Info{
+    jointShipSection: string,
+    satDate: string,
+    eruLaunch: string,
+    thickness1: string,
+    matlType1: string,
+    thickness2: string,
+    matlType2: string,
+    hullCode: string,
+    nextJob: string,
+    matlLevel1: string,
+    matlLevel2: string,
+    latestSeq: string,
+    rtdeg: string,
+    refitCount: string,
+    repairCount: string,
+    supportCount: string,
+    cpjStatus: string,
+    location: string,
+    attr1: string,
+    attr2: string,
+    attr3: string,
+    attr4: string,
+    drawing: string,
+    foremanCode: string,
+    hull: string,
+    jointNum: string,
+    swssStatus: string,
+    intermediate: string,
+    rev: string,
+    badge: string,
+    date: string,
+    name: string,
+    soStatus: string,
+    scrnNo: string,
+    oqeData: string,
+    mtNdt: string,
+    ptNdt: string,
+    rtNdt: string,
+    utNdt: string,
+    vtNdt: string,
+    mtSideNdt: string,
+    wpConsum: string,
+    wpPos1: string,
+    wpPos2: string,
+    wpPos3: string,
+    wpPos4: string,
+    wpPos5: string,
+    wpPos6: string,
+    wpProc: string,
+    wpRevision: string,
+    wpTechSht: string,
+    jointType: string,
+    jointMicLevel: string,
+    ufMatlType: string,
+    textAttr1: string,
+    textAttr2: string,
+    textAttr3: string,
+    textAttr4: string,
+    level: string,
+    openStatus: string,
+    jointRev: string,
+    wad1: string,
+    wad2: string
+  }
   
   export interface Comment {
     sequence: string
@@ -80,7 +146,7 @@ export interface ErsDetails {
     dateCompleted: any
     signatures: any
   }
-  
+
   export interface WeldProc {
     wp_selected: string
     wp_prev_sel: string
@@ -96,10 +162,12 @@ export interface ErsDetails {
     wp_pos6: string
     sql_org_valu: string
   }
-  
 
 export interface ErsDetailsState extends Omit<ReduxCache, 'data'> {
-    data: ErsDetails | null
- }
+  data: ErsDetails | null
+}
  
+export interface ErsInfoState extends Omit<ReduxCache, 'data'> {
+  data: ErsInfo | null
+} 
  

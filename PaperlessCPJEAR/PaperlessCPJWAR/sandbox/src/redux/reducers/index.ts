@@ -2,11 +2,19 @@ import { combineReducers } from 'redux';
 import { ActionArgs } from '../common';
 import myInfo from './myInfo';
 import ers from './ers/ers';
+import routingsReducer from './internal/routings';
+import signaturesReducer from './internal/signatures';
+import miscellaneousReducer from './internal/miscellaneous';
+import pmiReducer from './pmi/pmi';
 import preferences from './preferences';
 
 export default combineReducers({
     myInfo,
     ers,
+    routingsReducer,
+    signaturesReducer,
+    miscellaneousReducer,
+    pmiReducer,
     preferences
 });
 

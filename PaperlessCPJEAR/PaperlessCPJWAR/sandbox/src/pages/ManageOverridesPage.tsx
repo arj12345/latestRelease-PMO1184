@@ -1,5 +1,5 @@
 import React from "react";
-import {OriginBreadcrumbs} from "@d604/origin-ui";
+import {OriginBreadcrumbs, UnderConstructionPage} from "@d604/origin-ui";
 import {useParams} from "react-router-dom";
 import {ROUTES} from "../constants/Urls";
 import {PageHeader} from "../components/header/PageHeader";
@@ -11,6 +11,7 @@ export default function ManageOverridesPage() {
     return (
         <>
             <PageHeader title={Labels.MANAGE_OVERRIDES_TITLE}/>
+            <UnderConstructionPage/>
         </>
     );
 }

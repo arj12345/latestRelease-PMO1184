@@ -8,7 +8,7 @@ import ManageOverridesPage from "../../pages/ManageOverridesPage";
 import {ErrorScreen} from "@d604/origin-ui";
 import LayoutWrapper from "../../utils/LayoutWrapper";
 import SearchResultsPage from "../../pages/SearchResultsPage";
-import ViewErsRecordPage from "../../pages/ViewErsRecordPage";
+import ViewErsRecordPage from "../../pages/view-ers-record-page/ViewErsRecordPage";
 
 const MainDiv = styled("div")((_) => ({
     flexGrow: 1,

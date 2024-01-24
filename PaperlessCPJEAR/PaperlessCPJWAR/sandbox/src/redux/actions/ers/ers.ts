@@ -1,10 +1,9 @@
 import {genericRequest, selectCachedDataOnceResolved, reportAndReject, shouldReload, createActionTypes, Options, extractFromJson, genericChunkedRequest } from '../../common';
-import { RootState } from "../../store";
+import { DispatchType, RootState } from "../../store";
 import { GET_ERS_DETAILS, GET_ERS_DETAILS_BULK} from '../../../constants/Urls';
  import { selectErsDetails } from '../../selectors';
 import chunk from '../../../utils/chunk';
 import { ErsDetails, ErsDetailsState } from '../../../model';
-
 
 
 
@@ -32,7 +31,7 @@ interface ErsDetailsStateWithXref  {
 
 export const BULK_ERS_INFO_ACTION_TYPES = createActionTypes('GET_ERS_DETAILS_BULK_TYPES');
 export const getERSDetailsBulk = (userOptions: Options, xrefs: string[]) => {
-    return async (dispatch: any, getState: ()=>RootState) => {
+    return async (dispatch: DispatchType, getState: ()=>RootState) : Promise<any> => {
         // Data integrity check
         if(!xrefs||!xrefs.length)return reportAndReject(dispatch, 'Cannot pull unspecified ers records!');
         // Cache check

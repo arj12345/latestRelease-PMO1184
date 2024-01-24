@@ -4,8 +4,7 @@ import {enqueueSnackbar} from './actions';
 import Parser from 'fast-xml-parser';
 import React from 'react';
 import Alert from '@mui/material/Alert';
-import { RootState } from './store';
-
+import { DispatchType, RootState } from './store';
 
 const defaultOptions = {
     arrayMode: true
@@ -110,7 +109,7 @@ export const createAction = (type: string, args: object) => {
 // }
 // Where the constants are those declared above.
 export const genericRequest = (actionTypes: ActionTypes, options: Options, requestConfig: AxiosRequestConfig, passThroughArgs?: ActionArgs | object) => {
-    return async (dispatch: any, getState: () => RootState) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
         const transformResponse = axios.defaults.transformResponse  as [];
         if(!actionTypes || !actionTypes[NET_STATUS.REQUEST_TYPE]|| !actionTypes[NET_STATUS.SUCCESS_TYPE]|| !actionTypes[NET_STATUS.FAILURE_TYPE]) return reportAndReject(dispatch, 'Action Types do no include requisite keys!!!!');
         if(requestConfig&&requestConfig.transformResponse&&!Array.isArray(requestConfig.transformResponse)){requestConfig.transformResponse = [requestConfig.transformResponse, ...transformResponse]};
@@ -154,7 +153,7 @@ export const genericRequest = (actionTypes: ActionTypes, options: Options, reque
 }
 
 export const genericChunkedRequest = (actionTypes: ActionTypes, options: Options, requestConfig: AxiosRequestConfig, dataChunks: any[][], passThroughArgs: ActionArgs | object) => {
-    return (dispatch: any, getState: () => RootState) => {
+    return (dispatch: DispatchType, getState: () => RootState) => {
         if(!dataChunks || !dataChunks.length) return Promise.reject('Cannot execute chunked request without data chunks.');
         return Promise.all(dataChunks.map(chunk => dispatch(genericRequest(actionTypes, options, {...requestConfig, data: chunk}, passThroughArgs))))
         .then(chunkArray => {

@@ -17,5 +17,5 @@ export * from './ers/shieldingRequirements';
 export * from './internal/SimpleResponse';
 export * from './internal/Routings';
 export * from './internal/Signatures';
-export * from './pmi/pmi';
+export * from './pmi/Pmi';
 export * from './user/preferences';

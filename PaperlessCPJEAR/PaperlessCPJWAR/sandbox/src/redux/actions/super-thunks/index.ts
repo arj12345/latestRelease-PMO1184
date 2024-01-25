@@ -10,20 +10,23 @@ export const updateFavoriteErslist = (userOptions: Options, xref: string ) => {
         const cache = selectPreferences(getState());
         const favoriteERS = cache.data?.favoritesErs || [];
         const favoriteErsSize = favoriteERS.length;
-        const index = favoriteERS.findIndex(ers=> ers.xref === xref);
-        const newErsList = [...favoriteERS];
+        let sortedList = [...favoriteERS.sort((a, b) => {
+            return new Date(a.dateCreated).getTime() - new Date(b.dateCreated).getTime();
+        })];
+        const index = sortedList.findIndex(ers=> ers.xref === xref);
+
 
         if(index === -1){
             if(favoriteErsSize === MAX_LIST_SIZE){
-                newErsList[MAX_LIST_SIZE-1] = {xref: xref, dateCreated: new Date()};
+                sortedList[0] = {xref: xref, dateCreated: new Date()};
             }else{
-                newErsList.push({xref: xref, dateCreated: new Date()})
+                sortedList.push({xref: xref, dateCreated: new Date()})
             }
-           return dispatch(updatePreferences({cancelTokenSource:userOptions.cancelTokenSource},{favoritesErs:[...newErsList]}));
 
         }else{
-           return dispatch(updatePreferences({cancelTokenSource:userOptions.cancelTokenSource},{favoritesErs:favoriteERS.filter(ers=> ers.xref !== xref)}))
+            sortedList = sortedList.filter(ers=> ers.xref !== xref);
         }
+        return dispatch(updatePreferences({cancelTokenSource:userOptions.cancelTokenSource},{favoritesErs:[...sortedList]}));
     }
 }
 
@@ -33,21 +36,20 @@ export const updateRecentErslist = (userOptions: Options, xref: string ) => {
         const cache = selectPreferences(getState());
         const recentlyViewedErs = cache.data?.recentlyViewedErs || [];
         const recentlyViewedErsSize = recentlyViewedErs.length;
-        const index = recentlyViewedErs.findIndex(ers=> ers.xref === xref);
-        const newErsList = [...recentlyViewedErs.sort((a, b) => {
-            return new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime()
+        const sortedList = [...recentlyViewedErs.sort((a, b) => {
+            return new Date(a.dateCreated).getTime() - new Date(b.dateCreated).getTime();
         })];
+        const index = sortedList.findIndex(ers=> ers.xref === xref);
 
         if(index === -1){
             if(recentlyViewedErsSize === MAX_LIST_SIZE){
-                newErsList[MAX_LIST_SIZE-1] = {xref: xref, dateCreated: new Date()};
+                sortedList[0] = {xref: xref, dateCreated: new Date()}; //replace the oldest element in the array 
             }else{
-                newErsList.push({xref: xref, dateCreated: new Date()})
+                sortedList.push({xref: xref, dateCreated: new Date()}); 
             }
-           return dispatch(updatePreferences({cancelTokenSource:userOptions.cancelTokenSource},{recentlyViewedErs:[...newErsList]}))
         }else{
-            recentlyViewedErs[index] = {...recentlyViewedErs[index], dateCreated: new Date()}
-           return dispatch(updatePreferences({cancelTokenSource:userOptions.cancelTokenSource},{recentlyViewedErs: recentlyViewedErs}))
+            sortedList[index] = {...sortedList[index], dateCreated: new Date()}
         }
+        return dispatch(updatePreferences({cancelTokenSource:userOptions.cancelTokenSource},{recentlyViewedErs:[...sortedList]}));
     }
 }

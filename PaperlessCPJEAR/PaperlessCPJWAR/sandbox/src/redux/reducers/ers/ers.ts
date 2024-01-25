@@ -1,5 +1,4 @@
 import { NET_STATUS, ActionArgs} from '../../common';
-<<<<<<< PaperlessCPJEAR/PaperlessCPJWAR/sandbox/src/redux/reducers/ers/ers.ts
 import { ConvertShieldingLeadState, ConvertShieldingPolyState, ErsDetailsState, ErsInfoState, LeadInstallRequirementsState, PolyInstallRequirementsState, RelatedShieldingState, ErsDetails } from '../../../model';
 import { ADD_COMMENT_TO_ERS_ACTION_TYPES, CONVERT_SHIELDING_LEAD_ACTION_TYPES, CONVERT_SHIELDING_POLY_ACTION_TYPES, GET_CPJ_MIC_ACTION_TYPES, GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES, GET_ERS_DETAILS_TYPES, GET_ERS_INFO_TYPES, GET_ERS_RELATED_SHIELDING_TYPES, GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES, GET_ERS_SHIELDING_LEAD_REQ_TYPES, GET_ERS_SHIELDING_POLY_REQ_TYPES, GET_MY_INFO_OQE_ACTION_TYPES, GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES, POST_CPJ_ROUTING_ACTION_TYPES, POST_CPJ_SIGN_OFF_ACTION_TYPES, POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES, POST_LEAD_SIGN_OFF_ACTION_TYPES, POST_POLY_SIGN_OFF_ACTION_TYPES, POST_WELD_PROCEDURE_ACTION_ACTION_TYPES, POST_WELD_PROCEDURE_ACTION_TYPES, PQS_UPDATE_ACTION_TYPES, PRINT_CPJ_CARD_ACTION_TYPES, PUT_CPJ_ROUTING_ACTION_TYPES, UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES, UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES, VALIDATE_CPJ_PQS_ACTION_TYPES, BULK_ERS_INFO_ACTION_TYPES } from '../../actions';
 import {DEFAULT_SUCCESS_PROPS, DEFAULT_FAILURE_PROPS, DEFAULT_REQUEST_PROPS} from '../../reducers';
@@ -178,7 +177,6 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
         case GET_ERS_DETAILS_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_REQUEST_PROPS(action)}}} 
         case GET_ERS_DETAILS_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            console.log(action,'action', {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_SUCCESS_PROPS(action)}}})
             return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_SUCCESS_PROPS(action)}}} 
         case GET_ERS_DETAILS_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_FAILURE_PROPS(action)}}} 

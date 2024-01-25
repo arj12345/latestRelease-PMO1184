@@ -19,6 +19,6 @@ export default combineReducers({
 });
 
 
-export const DEFAULT_REQUEST_PROPS = (action: ActionArgs) => {return {isFetching: true, error: null, data: null, source: action.cancelTokenSource, axiosRequestPromise: action.axiosRequestPromise}};
-export const DEFAULT_SUCCESS_PROPS = (action: ActionArgs) => {return {isFetching: false, source: null, didInvalidate: false, data: action.data || null, error: null, lastUpdated: action.receivedAt, axiosRequestPromise: null}};
-export const DEFAULT_FAILURE_PROPS = (action: ActionArgs) => {return {isFetching: false, source: null, didInvalidate: false, data: null, error: action.error || "An error occurred.", lastUpdated: action.receivedAt, axiosRequestPromise:null}};
+export function DEFAULT_REQUEST_PROPS (action: ActionArgs) {return {isFetching: true, error: null, data: null, source: action.cancelTokenSource, axiosRequestPromise: action.axiosRequestPromise}};
+export function DEFAULT_SUCCESS_PROPS (action: ActionArgs) {return {isFetching: false, source: null, didInvalidate: false, data: action.data || null, error: null, lastUpdated: action.receivedAt, axiosRequestPromise: null}};
+export function DEFAULT_FAILURE_PROPS (action: ActionArgs) {return {isFetching: false, source: null, didInvalidate: false, data: null, error: action.error || "An error occurred.", lastUpdated: action.receivedAt, axiosRequestPromise:null}};

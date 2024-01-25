@@ -5,13 +5,16 @@ import {selectErsDetails, selectErsDetailsBulk, selectMyInfo, selectPreferences}
 import {PageHeader} from "../components/header/PageHeader";
 import {Labels, StorageKeys} from "../constants/Strings";
 import useStorage from "../custom-hooks/useStorage";
-import {Alert, Autocomplete, Button, Card, CardContent, CardHeader, Collapse, TextField} from "@mui/material";
+import {Alert, Autocomplete, Button, Card, CardContent, CardHeader, CircularProgress, Collapse, TextField} from "@mui/material";
 import {useNavigate} from "react-router-dom";
 import {RecentlyViewedAndFavoritesSection, WelcomeCard} from "@d604/origin-ui";
 import {ErsRecordIcon} from "../svg/ErsRecordIcon";
 import { getERSDetailsBulk, getERSDetails, updatePreferences, updateFavoriteErslist, updateRecentErslist } from "../redux/actions";
 import axios from "axios";
-import { ErsDetails } from "../model";
+import { ErsDetails, ErsPreference } from "../model";
+import usePrevious from "../custom-hooks/usePrevious";
+import { containSameElements } from "../utils/lists";
+import { AlertDialog } from "@d604/origin-ui";
 
 
 
@@ -26,11 +29,17 @@ export default function HomePage() {
     const [xrefInputValue, setXrefInputValue] = useState('')
     const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
     const preferencesData = useSelector((state:RootState) => selectPreferences(state)).data;
+    const [isVerifyLoading, setIsVerifyLoading] = useState(false);
+    const [showAlertDialog, setShowAlertDialog] = useState(false);
 
     const [sourceToken] = useState(axios.CancelToken.source())
 
     const recentERS = preferencesData?.recentlyViewedErs || [];
     const favoriteERS = preferencesData?.favoritesErs || [];
+
+    const previousRecentErs = usePrevious<ErsPreference[]>(recentERS||[]);
+    const previousFavoriteERS = usePrevious<ErsPreference[]>(favoriteERS||[]);
+    
 
     const recentErsState = useSelector((state: RootState)=> selectErsDetailsBulk(state, recentERS.map(ers=>ers.xref)));
     const favoriteErsState = useSelector((state: RootState)=> selectErsDetailsBulk(state, favoriteERS.map(ers=>ers.xref)));
@@ -41,22 +50,27 @@ export default function HomePage() {
     const isFavoriteErsLoading = favoriteErsState.reduce((acc, wu) => (acc||(!!wu?.isFetching)), false);
 
     const ersToFetch = [...new Set(recentERS.concat(favoriteERS).map(ers=> ers.xref))];
-    useEffect(()=>{
-            
-                if(ersToFetch.length){
 
-                    dispatch(getERSDetailsBulk({cancelTokenSource:sourceToken}, ersToFetch))
-                    .catch((error)=>{
-                        //Back up in case the bulk getter fails like in local env
-                        console.log(error);
-                        ersToFetch.map((xref)=>{
-                            dispatch(getERSDetails({cancelTokenSource:sourceToken}, xref))
+
+    useEffect(()=>{
+
+            if(ersToFetch.length){
+                //check if elements changed
+                if(!containSameElements<ErsPreference>(previousRecentErs||[], recentERS, (obj1, obj2)=>obj1.xref === obj2.xref) ||
+                    !containSameElements<ErsPreference>(previousFavoriteERS||[], favoriteERS, (obj1, obj2)=>obj1.xref === obj2.xref)){
+
+                        dispatch(getERSDetailsBulk({cancelTokenSource:sourceToken}, ersToFetch))
+                        .catch((error)=>{
+                            //Back up in case the bulk getter fails like in local env
+                            console.log(error);
+                            ersToFetch.map((xref)=>{
+                                dispatch(getERSDetails({cancelTokenSource:sourceToken}, xref))
+                            })
                         })
-                    })
-                    
                 }
-            
-  
+
+                
+            }     
     },[recentERS, favoriteERS])
 
     function handleAlertOnClose() {
@@ -67,9 +81,19 @@ export default function HomePage() {
         setXref(xref)
     }
 
-    function handleSearchOnClick() {
-        dispatch(updateRecentErslist({cancelTokenSource:null}, xrefInputValue));
-        nav(xrefInputValue)
+    async function handleSearchOnClick() {
+        setIsVerifyLoading(true);
+
+        try{
+            await dispatch(getERSDetails({cancelTokenSource:sourceToken}, xrefInputValue.toUpperCase()));
+            await dispatch(updateRecentErslist({cancelTokenSource:null}, xrefInputValue.toUpperCase()));
+            nav(xrefInputValue);
+        }catch(error){
+            setShowAlertDialog(true);
+            setIsVerifyLoading(false);
+        }
+       
+        
     }
 
     function handleErsItemClick(xref: string) {
@@ -83,6 +107,12 @@ export default function HomePage() {
 
     return (
         <>
+            <AlertDialog 
+                title="Oops, no matches found!" 
+                message="We couldn't find any records matching your entry. Please ensure that the information you entered is correct and try again."
+                open = {showAlertDialog} 
+                onClose={()=>setShowAlertDialog(false)} 
+                variant="error"/>
             <PageHeader title={Labels.HOME_TITLE}/>
             <WelcomeCard badge={userData?.badge} deptNum={userData?.departmentnumber} firstName={userData?.givenname}
                          lastName={userData?.surname}/>
@@ -99,6 +129,7 @@ export default function HomePage() {
                     </Collapse>
 
                     <Autocomplete
+                        disabled = {isVerifyLoading}
                         style={{marginTop: '1.5rem'}}
                         freeSolo //TODO remove this once we have services to pull the list of xrefs by first few characters
                         autoComplete
@@ -110,14 +141,15 @@ export default function HomePage() {
                             handleXrefOnChange(newValue ?? "")
                         }}
                         onInputChange={(event, value) => {
-                            setXrefInputValue(value)
+                            setXrefInputValue(value.toUpperCase())
                         }}
                         renderInput={(params) => (
                             <TextField
                                 {...params}
+
                                 variant={"filled"}
                                 helperText='Example: 6F276'
-                                inputProps={{...params.inputProps, maxLength: 5}}
+                                inputProps={{...params.inputProps, maxLength: 5, style:{...params.inputProps.style, textTransform:'uppercase'}}}
                                 label="XREF"
                             />
                         )}
@@ -125,7 +157,7 @@ export default function HomePage() {
                     <div style={{display: "flex", marginTop: '1.5rem'}}>
                         <div style={{flex: 1}}/>
                         <Button onClick={handleSearchOnClick} variant={"contained"}
-                                disabled={xrefInputValue.length < 5}>Search</Button>
+                                disabled={xrefInputValue.length < 5 || isVerifyLoading}>Search {isVerifyLoading?<CircularProgress sx={{marginLeft:'.25rem'}} size={25}/>:''}</Button>
                     </div>
                 </CardContent>
             </Card>

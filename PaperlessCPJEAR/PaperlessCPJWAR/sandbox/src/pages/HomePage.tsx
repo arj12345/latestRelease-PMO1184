@@ -92,8 +92,6 @@ export default function HomePage() {
             setShowAlertDialog(true);
             setIsVerifyLoading(false);
         }
-       
-        
     }
 
     function handleErsItemClick(xref: string) {

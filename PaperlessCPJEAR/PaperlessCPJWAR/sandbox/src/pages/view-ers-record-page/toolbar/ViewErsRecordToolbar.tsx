@@ -22,6 +22,10 @@ import {
     MoreVert,
     Restore
 } from "@mui/icons-material";
+import {getERSInfo, updateFavoriteErslist} from "../../../redux/actions";
+import {DispatchType, RootState} from "../../../redux/store";
+import {useDispatch, useSelector} from "react-redux";
+import {selectPreferences} from "../../../redux/selectors";
 
 
 const IconWrapper = styled(Icon)(({theme}) => ({
@@ -30,16 +34,20 @@ const IconWrapper = styled(Icon)(({theme}) => ({
 
 export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
-    const {ersDetails, isCurrentSequence} = props
+    const dispatch: DispatchType = useDispatch();
+
+    const {ersDetails, setSelectedSequence, selectedSequence, isCurrentSequence} = props
 
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
-
+    const preferencesData = useSelector((state:RootState) => selectPreferences(state)).data;
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
-    const [isFavorited, setIsFavorited] = useState(false)
+    const favoriteERS = preferencesData?.favoritesErs || [];
 
-    const selectedSequence = 0o2
+    const sequences: string[] = (() => {
+        return [...(Array(+ersDetails.sequence).keys())].map(k => (k + 1).toString().padStart(2, '0')).reverse()
+    })()
 
     const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setEllipseAnchorEl(event.currentTarget);
@@ -57,25 +65,43 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         setMenuAnchorEl(null);
     }
 
-    function handleMenuItemClose() {
+    function handleMenuItemClick(sequence: string) {
         setMenuAnchorEl(null);
+        (async () => {
+            try {
+                dispatch(getERSInfo({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
+
+            } catch (error) {
+
+            }
+        })()
+        setSelectedSequence(sequence)
     }
 
     function handleFavoriteClick() {
-        setIsFavorited(!isFavorited)
+        dispatch(updateFavoriteErslist({cancelTokenSource: null}, ersDetails.xref));
     }
 
-    const SequenceMenuItemContent = ((sequence: number) =>
-            <div style={{display: 'flex', gap: '.5rem'}}>
-                <IconWrapper children={<Restore/>}/>
-                {`Sequence ${sequence}`}
-            </div>
-    )
+    const SequenceMenuItems = (() => {
+
+        const SequenceMenuItemContent = ((sequence: string) =>
+                <div style={{display: 'flex', gap: '.5rem'}}>
+                    <IconWrapper children={<Restore/>}/>
+                    {`Sequence ${sequence}`}
+                </div>
+        )
+
+        return sequences.map((sequence: string) => {
+            return <MenuItem selected={sequence == selectedSequence} onClick={() => handleMenuItemClick(sequence)}>
+                {SequenceMenuItemContent(sequence)}
+            </MenuItem>
+        })
+    })
 
     return <div style={{display: "flex", alignItems: 'center', gap: '.5rem'}}>
         {!isMobile && <>
             <Chip
-                label="Sequence 02"
+                label={`Sequence ${selectedSequence}`}
                 onClick={handleChipClick}
                 icon={<Restore/>}
                 onDelete={handleChipClick}
@@ -96,18 +122,13 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 open={Boolean(menuAnchorEl)}
                 onClose={handleMenuClose}
             >
-                <MenuItem selected onClick={handleMenuItemClose}>
-                    {SequenceMenuItemContent(0o1)}
-                </MenuItem>
-                <MenuItem onClick={handleMenuItemClose}>
-                    {SequenceMenuItemContent(0o2)}
-                </MenuItem>
+                {SequenceMenuItems()}
             </Menu>
         </>
         }
         <Tooltip title={"Favorite"}>
             <span>
-        <Checkbox checked={isFavorited}
+        <Checkbox checked={favoriteERS.findIndex(ers=> ers.xref === ersDetails.xref) !== -1}
                   onClick={handleFavoriteClick}
                   icon={<FavoriteBorder/>}
                   color={"error"}
@@ -141,8 +162,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             }}
         >
             {isMobile && <>
-                <MenuItem selected onClick={undefined}>{SequenceMenuItemContent(0o1)}</MenuItem>
-                <MenuItem onClick={undefined}>{SequenceMenuItemContent(0o2)}</MenuItem>
+                {SequenceMenuItems()}
                 <Divider/>
             </>}
             <MenuItem onClick={undefined}>Print Report</MenuItem>

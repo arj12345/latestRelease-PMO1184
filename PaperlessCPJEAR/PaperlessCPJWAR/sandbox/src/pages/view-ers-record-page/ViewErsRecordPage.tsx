@@ -1,4 +1,4 @@
-import React, {useEffect} from "react";
+import React, {useEffect, useState} from "react";
 import {PageHeader} from "../../components/header/PageHeader";
 import {Labels} from "../../constants/Strings";
 import {
@@ -12,7 +12,7 @@ import {
     useMediaQuery,
     useTheme
 } from "@mui/material";
-import {useLocation} from "react-router-dom";
+import {useLocation, useParams} from "react-router-dom";
 import {RoutingsContent} from "./content/RoutingsContent";
 import {InformationContent} from "./content/InformationContent";
 import {ProceduresContent} from "./content/ProceduresContent";
@@ -21,8 +21,12 @@ import {AttachFileOutlined, ContentPasteOutlined, InfoOutlined, ListAltOutlined}
 import {ErsRecordDetailsCard} from "./card/ErsRecordDetailsCard";
 import {HistoricalViewAlert} from "./alert/HistoricalViewAlert";
 import {ViewErsRecordToolbar} from "./toolbar/ViewErsRecordToolbar";
-import {ErsDetails} from "../../model";
+import {ErsDetails, ErsInfo} from "../../model";
 import {ViewErsRecordSkeleton} from "./skeleton/ViewErsRecordSkeleton";
+import {DispatchType, RootState} from "../../redux/store";
+import {useDispatch, useSelector} from "react-redux";
+import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
+import {selectErsDetails, selectErsInfo} from "../../redux/selectors";
 
 
 interface TabPanelProps {
@@ -75,13 +79,40 @@ enum Anchors {
 
 export default function ViewErsRecordPage() {
 
+    const dispatch: DispatchType = useDispatch();
+
+    let { xref } = useParams();
+
     const loc = useLocation()
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
 
+    const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref || ""))
+    const ersInfoState = useSelector((state: RootState) => selectErsInfo(state, xref || ""))
+    const ersDetails: ErsDetails | null = ersDetailsState?.data
+    const ersInfo: ErsInfo | null = ersInfoState?.data
+
     const [value, setValue] = React.useState(0);
-    const ersDetails: ErsDetails | undefined = undefined
-    const isCurrentSequence = true
+    const [selectedSequence, setSelectedSequence] = useState(ersDetails?.sequence || '')
+
+
+    const isLoading: Boolean = ersDetailsState?.isFetching
+    const isCurrentSequence = ersDetails?.sequence === selectedSequence
+
+    useEffect(()=>{
+        if(ersDetails?.sequence)
+       setSelectedSequence((ersDetails?.sequence))
+    },[ersDetails])
+
+    useEffect(()=>{
+        if(xref) {
+            dispatch(loadAllErsRelatedData({cancelTokenSource: null}, xref))
+            if (ersDetails) {
+
+                dispatch(updateRecentErslist({cancelTokenSource: null}, xref));
+            }
+        }
+    },[])
 
     useEffect(() => {
         switch (loc.hash) {
@@ -122,14 +153,14 @@ export default function ViewErsRecordPage() {
         setValue(newValue);
     };
 
-    return (ersDetails ?
+    return (ersDetails && selectedSequence ?
             <>
                 <div style={{display: "flex", justifyContent: 'space-between', alignItems: 'center'}}>
                     <PageHeader title={Labels.VIEW_ERS_RECORD_TITLE}/>
-                    <ViewErsRecordToolbar ersDetails={ersDetails} isCurrentSequence/>
+                    <ViewErsRecordToolbar ersDetails={ersDetails} isCurrentSequence={isCurrentSequence} selectedSequence={selectedSequence} setSelectedSequence={setSelectedSequence}/>
                 </div>
                 <HistoricalViewAlert open={!isCurrentSequence}/>
-                <ErsRecordDetailsCard ersDetails={ersDetails} isCurrentSequence/>
+                <ErsRecordDetailsCard ersDetails={ersDetails} isCurrentSequence={isCurrentSequence}/>
                 {isMobile ? <BottomNavigationContainer elevation={3}>
                         <BottomNavigation value={value} onChange={handleChange}>
                             <BottomNavigationAction

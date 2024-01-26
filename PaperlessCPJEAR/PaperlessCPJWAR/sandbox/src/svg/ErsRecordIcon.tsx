@@ -1,4 +1,6 @@
-export const ErsRecordIcon = (() => <svg xmlns="http://www.w3.org/2000/svg" width="17.952" height="24" viewBox="0 0 17.952 24">
+import {IconProps} from "./IconProps";
+
+export const ErsRecordIcon = ((props: IconProps) => <svg xmlns="http://www.w3.org/2000/svg" style={props.style} viewBox="0 0 17.952 24">
   <g id="Group_5768" data-name="Group 5768" transform="translate(-3.024 0)">
     <path id="Path_2507" data-name="Path 2507" d="M6.15.01h8.027l6.8,7.093V20.884a3.127,3.127,0,0,1-3.126,3.126H6.15a3.127,3.127,0,0,1-3.126-3.126V3.135A3.127,3.127,0,0,1,6.15.01Z" transform="translate(0 -0.01)" fill="#36f" fillRule="evenodd"/>
     <path id="Path_2508" data-name="Path 2508" d="M14.167.01V7.042h6.809Z" transform="translate(0 -0.01)" fill="#fefeff" fillRule="evenodd" opacity="0.48"/>

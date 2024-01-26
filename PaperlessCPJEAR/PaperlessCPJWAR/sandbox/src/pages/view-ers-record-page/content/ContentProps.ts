@@ -1,3 +1,5 @@
+import {ErsDetails} from "../../../model";
+
 export interface ContentProps {
-    xref: {}
+    ersDetails: ErsDetails
 }

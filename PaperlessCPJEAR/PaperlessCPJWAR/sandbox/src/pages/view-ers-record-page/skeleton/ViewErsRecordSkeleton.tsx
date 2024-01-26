@@ -13,7 +13,7 @@ const SkeletonStyled = (props: SkeletonProps) => (
 export const ViewErsRecordSkeleton = () => (
     <>
         <Grid container spacing={3}
-              style={{justifyContent: 'space-between', alignItems: 'center', marginTop: '2.5rem'}}>
+              style={{justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem'}}>
             <Grid direction={'column'} item container spacing={1} xs={12} md={2}>
                 <Grid item>
                     <SkeletonStyled style={{height: '1.875rem'}}/>

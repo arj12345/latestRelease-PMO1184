@@ -40,6 +40,16 @@ export const selectStopLightStatuses = (state: RootState, xref: string) => {
     return state.miscellaneousReducer.stopLightStatuses[xref];
 }
 
+export const selectRequiredValidations = (state: RootState, processType: string, routing: string) => {
+    const key = `${processType}_${routing}`;
+    return state.miscellaneousReducer.requiredValidations[key];
+}
+
+export const selectOverrides = (state: RootState, xref:string, seq: string, processType: string) => {
+    const key = `${xref}_${seq}${processType}`;
+    return state.miscellaneousReducer.overrides[key];
+}
+
 export const selectNumberOfLeadLayers = (state: RootState, xref: string, seq: string) => {
     const key = `${xref}_${seq}`;
     return state.miscellaneousReducer.numberOfLeadLayers[key];

@@ -7,3 +7,4 @@ export * from './internal/miscellaneous';
 export * from './pmi/pmi';
 export * from './preferences';
 export * from './super-thunks/index';
+export * from './permissions';

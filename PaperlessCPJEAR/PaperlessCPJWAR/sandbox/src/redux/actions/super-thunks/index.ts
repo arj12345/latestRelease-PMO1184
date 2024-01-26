@@ -1,6 +1,16 @@
-import { Options, reportAndReject } from "../../common";
+import { PROCESS_TYPES } from "../../../constants/Strings";
+import { ErsDetails } from "../../../model";
+import { GatherAllData } from "../../../model/internal/Miscellaneous";
+import getProcessType, { allLEADTypes } from "../../../utils/ers";
+import { Options, executeOption, reportAndReject } from "../../common";
+import preferences from "../../reducers/preferences";
 import { selectPreferences } from "../../selectors";
 import { DispatchType, RootState } from "../../store";
+import { getCpjAssignments, getERSDetails, getERSInfo, getERSRelatedShielding, getERSShieldingLeadReq, getERSShieldingPolyReq } from "../ers/ers";
+import { gatherAllProcessData, getLeadThickness, getOverrides, getRequiredValidations, getStopLightStatus, getThicknessSummary } from "../internal/miscellaneous";
+import { getCPJRoutings } from "../internal/routings";
+import { getAllCPJSignatures } from "../internal/signatures";
+import { getPermissions } from "../permissions";
 import { updatePreferences } from "../preferences";
 
 const MAX_LIST_SIZE = 25;
@@ -51,5 +61,59 @@ export const updateRecentErslist = (userOptions: Options, xref: string ) => {
             sortedList[index] = {...sortedList[index], dateCreated: new Date()}
         }
         return dispatch(updatePreferences({cancelTokenSource:userOptions.cancelTokenSource},{recentlyViewedErs:[...sortedList]}));
+    }
+}
+
+export const loadAllErsRelatedData = (userOptions: Options, xref: string) =>{
+    return async (dispatch:DispatchType, getState:() => RootState) => {
+        if(!xref) return reportAndReject(dispatch, 'Cannot pull Ers Data for unknown xref');
+        let ersDetails;
+        let ersInfo;
+
+        try{
+            ersInfo = await Promise.all([dispatch(getERSDetails(userOptions, xref)), dispatch(getERSInfo(userOptions, xref)), dispatch(getAllCPJSignatures(userOptions, xref))]);
+            ersDetails = ersInfo?.[0] as ErsDetails;
+
+            const processType = getProcessType(ersDetails); 
+            
+            //Getting permissions based on process type
+            await dispatch(getPermissions(userOptions, processType));
+            
+            if(processType !== PROCESS_TYPES.OTHER){
+                await dispatch(getCPJRoutings(userOptions, xref));
+                await dispatch(getOverrides(userOptions, xref, ersDetails.sequence, processType));
+                //Getting all related process data for xref
+                const processData = await dispatch(gatherAllProcessData(userOptions, xref, ersDetails.sequence, processType)) as GatherAllData;
+                const currentRouting = processData?.overallData?.[0].currentRouting;
+    
+                //Getting required validations 
+                if(currentRouting){
+                    await dispatch(getRequiredValidations(userOptions, processType, currentRouting));
+                }
+            }
+
+            if(processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2){
+                await dispatch(getCpjAssignments(userOptions, xref));
+            }
+
+            if(processType === PROCESS_TYPES.POLY){
+                await dispatch(getStopLightStatus(userOptions, xref, ersDetails.sequence));
+                await dispatch(getThicknessSummary(userOptions, xref, ersDetails.sequence));
+                await dispatch(getERSShieldingPolyReq(userOptions, xref));
+            }
+            if(processType === PROCESS_TYPES.POLY || allLEADTypes(processType)){
+                await dispatch(getERSRelatedShielding(userOptions, xref));
+            }
+
+            if(allLEADTypes(processType)){
+               await dispatch(getERSShieldingLeadReq(userOptions, xref));
+               await dispatch(getLeadThickness(userOptions, xref, ersDetails.sequence, processType));
+            }
+
+
+        }catch(error){
+            executeOption('onError', userOptions, error);
+        }
+        
     }
 }

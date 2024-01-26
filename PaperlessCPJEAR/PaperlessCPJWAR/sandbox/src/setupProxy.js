@@ -12,7 +12,7 @@ const stdProxyConfig = target => {
         auth: `${process.env.USER}:${process.env.PASS}`,
         target: target,
         secure: false,
-        changeOrigin: true,
+        changeOrigin: true,
         autoRewrite: true,
         followRedirects: true,
         onProxyRes: proxyRes => {

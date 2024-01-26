@@ -1,12 +1,28 @@
 import React, {useEffect} from "react";
 import {PageHeader} from "../../components/header/PageHeader";
 import {Labels} from "../../constants/Strings";
-import {Box, Tab, Tabs} from "@mui/material";
+import {
+    BottomNavigation,
+    BottomNavigationAction,
+    Box,
+    Paper,
+    styled,
+    Tab,
+    Tabs,
+    useMediaQuery,
+    useTheme
+} from "@mui/material";
 import {useLocation} from "react-router-dom";
 import {RoutingsContent} from "./content/RoutingsContent";
-import {AdditionalInfoContent} from "./content/AdditionalInfoContent";
-import {WeldProceduresContent} from "./content/WeldProceduresContent";
+import {InformationContent} from "./content/InformationContent";
+import {ProceduresContent} from "./content/ProceduresContent";
 import {AttachmentsContent} from "./content/AttachmentsContent";
+import {AttachFileOutlined, ContentPasteOutlined, InfoOutlined, ListAltOutlined} from "@mui/icons-material";
+import {ErsRecordDetailsCard} from "./card/ErsRecordDetailsCard";
+import {HistoricalViewAlert} from "./alert/HistoricalViewAlert";
+import {ViewErsRecordToolbar} from "./toolbar/ViewErsRecordToolbar";
+import {ErsDetails} from "../../model";
+import {ViewErsRecordSkeleton} from "./skeleton/ViewErsRecordSkeleton";
 
 
 interface TabPanelProps {
@@ -14,6 +30,14 @@ interface TabPanelProps {
     index: number;
     value: number;
 }
+
+const BottomNavigationContainer = styled(Paper)(({theme}) => ({
+    position: 'fixed',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1
+})) as typeof Paper
 
 function TabPanel(props: TabPanelProps) {
     const {children, value, index, ...other} = props;
@@ -44,24 +68,27 @@ function a11yProps(index: number) {
 }
 
 enum Anchors {
-    ADDITIONAL_INFO = "#additional-info",
-    WELD_PROCEDURES = "#weld-procedure",
+    INFORMATION = "#information",
+    PROCEDURES = "#procedures",
     ATTACHMENTS = "#attachments"
 }
 
 export default function ViewErsRecordPage() {
 
     const loc = useLocation()
+    const theme = useTheme()
+    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
 
     const [value, setValue] = React.useState(0);
-    const xref = {}
+    const ersDetails: ErsDetails | undefined = undefined
+    const isCurrentSequence = true
 
     useEffect(() => {
         switch (loc.hash) {
-            case Anchors.ADDITIONAL_INFO:
+            case Anchors.INFORMATION:
                 setValue(1);
                 break;
-            case Anchors.WELD_PROCEDURES:
+            case Anchors.PROCEDURES:
                 setValue(2);
                 break;
             case Anchors.ATTACHMENTS:
@@ -76,10 +103,10 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
         switch (value) {
             case 1:
-                window.history.replaceState( "", "", loc.pathname + Anchors.ADDITIONAL_INFO)
+                window.history.replaceState("", "", loc.pathname + Anchors.INFORMATION)
                 break;
             case 2:
-                window.history.replaceState("", "",loc.pathname + Anchors.WELD_PROCEDURES)
+                window.history.replaceState("", "", loc.pathname + Anchors.PROCEDURES)
                 break;
             case 3:
                 window.history.replaceState("", "", loc.pathname + Anchors.ATTACHMENTS)
@@ -95,29 +122,66 @@ export default function ViewErsRecordPage() {
         setValue(newValue);
     };
 
-    return (
-        <>
-            <PageHeader title={Labels.VIEW_ERS_RECORD_TITLE}/>
-            <Box sx={{borderBottom: 1, borderColor: 'divider', mb: "1.5rem"}}>
-                <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
-                    <Tab label="Routings" {...a11yProps(0)} />
-                    <Tab label="Additional Info" {...a11yProps(1)} />
-                    <Tab label="Weld Procedures" {...a11yProps(2)} />
-                    <Tab label="Attachments" {...a11yProps(3)} />
-                </Tabs>
-            </Box>
-            <TabPanel value={value} index={0}>
-                <RoutingsContent xref={xref}/>
-            </TabPanel>
-            <TabPanel value={value} index={1}>
-                <AdditionalInfoContent xref={xref}/>
-            </TabPanel>
-            <TabPanel value={value} index={3}>
-                <WeldProceduresContent xref={xref}/>
-            </TabPanel>
-            <TabPanel value={value} index={4}>
-                <AttachmentsContent xref={xref}/>
-            </TabPanel>
-        </>
+    return (ersDetails ?
+            <>
+                <div style={{display: "flex", justifyContent: 'space-between', alignItems: 'center'}}>
+                    <PageHeader title={Labels.VIEW_ERS_RECORD_TITLE}/>
+                    <ViewErsRecordToolbar ersDetails={ersDetails} isCurrentSequence/>
+                </div>
+                <HistoricalViewAlert open={!isCurrentSequence}/>
+                <ErsRecordDetailsCard ersDetails={ersDetails} isCurrentSequence/>
+                {isMobile ? <BottomNavigationContainer elevation={3}>
+                        <BottomNavigation value={value} onChange={handleChange}>
+                            <BottomNavigationAction
+                                label={Labels.VIEW_ERS_RECORD_ROUTINGS}
+                                value={0}
+                                icon={<ListAltOutlined/>}
+                            />
+                            <BottomNavigationAction
+                                label={Labels.VIEW_ERS_RECORD_INFORMATION}
+                                value={1}
+                                icon={<InfoOutlined/>}
+                            />
+                            <BottomNavigationAction
+                                label={Labels.VIEW_ERS_RECORD_PROCEDURES}
+                                value={2}
+                                icon={<ContentPasteOutlined/>}
+                            />
+                            <BottomNavigationAction
+                                label={Labels.VIEW_ERS_RECORD_ATTACHMENTS}
+                                value={3}
+                                icon={<AttachFileOutlined/>}
+                            />
+                        </BottomNavigation>
+                    </BottomNavigationContainer>
+                    :
+                    <Box sx={{borderBottom: 1, borderColor: 'divider', mb: "1.5rem"}}>
+                        <Tabs value={value} onChange={handleChange}>
+                            <Tab icon={<ListAltOutlined/>} iconPosition="start"
+                                 label={Labels.VIEW_ERS_RECORD_ROUTINGS} {...a11yProps(0)} />
+                            <Tab icon={<InfoOutlined/>} iconPosition="start"
+                                 label={Labels.VIEW_ERS_RECORD_INFORMATION} {...a11yProps(1)} />
+                            <Tab icon={<ContentPasteOutlined/>} iconPosition="start"
+                                 label={Labels.VIEW_ERS_RECORD_PROCEDURES} {...a11yProps(2)} />
+                            <Tab icon={<AttachFileOutlined/>} iconPosition="start"
+                                 label={Labels.VIEW_ERS_RECORD_ATTACHMENTS} {...a11yProps(3)} />
+                        </Tabs>
+                    </Box>
+                }
+                <TabPanel value={value} index={0}>
+                    <RoutingsContent ersDetails={ersDetails}/>
+                </TabPanel>
+                <TabPanel value={value} index={1}>
+                    <InformationContent ersDetails={ersDetails}/>
+                </TabPanel>
+                <TabPanel value={value} index={2}>
+                    <ProceduresContent ersDetails={ersDetails}/>
+                </TabPanel>
+                <TabPanel value={value} index={3}>
+                    <AttachmentsContent ersDetails={ersDetails}/>
+                </TabPanel>
+            </>
+            :
+            <ViewErsRecordSkeleton/>
     );
 }

@@ -1,6 +1,6 @@
 import { createActionTypes, Options, shouldReload, genericRequest, selectCachedDataOnceResolved} from "../common";
 import { DispatchType, RootState } from "../store";
- import { selectMyInfo } from "../selectors";
+import { selectMyInfo } from "../selectors";
 import { GET_USER_INFO } from "../../constants/Urls";
 
 export const MY_INFO_ACTION_TYPES = createActionTypes('my info');

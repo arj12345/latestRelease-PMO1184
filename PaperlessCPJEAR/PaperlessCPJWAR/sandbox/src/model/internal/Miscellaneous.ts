@@ -184,6 +184,42 @@ export interface CutChitRequestParams {
     info: string
 }
 
+export interface RequiredValidations {
+    action: string
+    signType: string
+    signDetails: string
+    processType: string
+    rolesAllowed: string
+    validationChecks: string
+}
+
+
+export interface Overrides {
+    xrefId: string
+    xrefSeq: string
+    processType: string
+    routingType: string
+    validationType: string
+    badge: string
+    active: string
+    disabledBadge: string
+    disabledTime: string
+    disabledUsername: string
+    enabledBadge: string
+    enabledTime: string
+    enabledUsername: string
+    overrideComment: string
+}
+
+
+export interface OverridesState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<Overrides> | null
+}
+
+export interface RequiredValidationsState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<RequiredValidations> | null
+}
+
 export interface ERSOverallDataState extends Omit<ReduxCache, 'data'> {
     data: SimpleResponse<ERSOverallData[]> | null
 }

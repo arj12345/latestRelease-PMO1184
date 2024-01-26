@@ -149,6 +149,32 @@ export interface CpjMic {
   materialnamedata: MicData
 }
 
+export interface CpjAssignment {
+  assignmentId: string
+  person: string
+  heatNumberUsed: any
+  wireBoxNumber: any
+  issueStatus: string
+  issueLocation: string
+  shipNumber: string
+  jointId: string
+  workOrder: string
+  xref: string
+  xrefSeq: string
+  heatNumber1: string
+  heatNumber2: string
+  heatNumber3: string
+  heatNumber4: string
+  createDate: string
+  modifyDate: string
+  planDateS: string
+  planDateE: string
+}
+
+export interface CpjAssignmentState extends Omit<ReduxCache, 'data'> {
+  data: CpjAssignment[] | null
+}
+
 export interface AddCommentToErsState extends Omit<ReduxCache, 'data'> {
   data: any
 }

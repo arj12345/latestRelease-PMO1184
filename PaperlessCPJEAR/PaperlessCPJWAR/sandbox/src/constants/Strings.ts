@@ -20,4 +20,20 @@ export const DEFAULT_PREFERENCES : Preferences = {
     isStretched: false,
     recentlyViewedErs:[],
     favoritesErs:[]
-  };
+};
+
+
+export const PROCESS_TYPES = {
+    OTHER: 'Other',
+    P1:'P1',
+    P2:'P2',
+    POLY:'POLY',
+    LEAD:'LEAD',
+    LEADF1: 'LEADF1',
+    LEADP1: 'LEADP1',
+    LEADL3: 'LEADL3',
+    LEADC4: 'LEADC4',
+    LEADF4: 'LEADF4',
+    LEADB4: 'LEADB4',
+    LEADL6: 'LEADL6'
+}

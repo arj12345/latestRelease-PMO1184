@@ -2,7 +2,7 @@ import {useDispatch, useSelector} from "react-redux";
 import {selectMyInfo, selectPreferences} from "../../../redux/selectors";
 import {ErrorScreen, SplashScreen} from "@d604/origin-ui";
 import {RootState} from "../../../redux/store";
-import {requestMyInfo, getPreferences} from "../../../redux/actions";
+import {requestMyInfo, getPreferences, initializeProperties} from "../../../redux/actions";
 import {useEffect, useState} from "react";
 import {SplashScreenLogo} from "../../../svg/SplashScreenLogo";
 import {UserProviderProps} from "./UserProviderProps";
@@ -19,7 +19,7 @@ export default function UserProvider(props: UserProviderProps) {
     //const isLoading = myInfo.isFetching || preferences.isFetching || myRoles.isFetching;
     const isLoading = myInfo.isFetching || preferences.isFetching;
     //const error = myInfo.error || preferences.error || myRoles.error
-    const error = myInfo.error
+    const error = myInfo.error || preferences.error;
 
     useEffect(() => {
         if (debounceTimeout !== undefined)
@@ -33,7 +33,7 @@ export default function UserProvider(props: UserProviderProps) {
     useEffect(() => {
         dispatch(requestMyInfo({cancelTokenSource: null}));
         dispatch(getPreferences({cancelTokenSource: null}));
-        //dispatch(requestMyRoles({cancelTokenSource:null}));
+        dispatch(initializeProperties({cancelTokenSource:null}));
     }, [dispatch])
 
     return (

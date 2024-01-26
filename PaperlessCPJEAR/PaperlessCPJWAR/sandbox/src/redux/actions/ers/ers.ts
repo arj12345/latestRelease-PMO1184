@@ -1,7 +1,18 @@
 import {genericRequest, selectCachedDataOnceResolved, reportAndReject, shouldReload, createActionTypes, Options, extractFromJson, genericChunkedRequest } from '../../common';
 import { DispatchType, RootState } from "../../store";
-import { ADD_COMMENT_TO_ERS, CONVERT_SHIELDING_LEAD, CONVERT_SHIELDING_POLY, GET_CPJ_MIC, GET_ERS_BY_HULL_AND_JOINT, GET_ERS_DETAILS, GET_ERS_INFO, GET_ERS_SEARCH_HULL_OR_JOINT, GET_ERS_SHIELDING_LEAD_REQ, GET_ERS_SHIELDING_POLY_REQ, GET_ERS_SHIELDING_RELATED, GET_MY_INFO_OQE, GET_WELD_PROCEDURE_BY_SEQUENCE, POST_CPJ_ROUTING, POST_CPJ_SIGN_OFF, POST_ERS_SIGNATURE_SIGN_OFF, POST_LEAD_SIGN_OFF, POST_POLY_SIGN_OFF, POST_WELD_PROCEDURE, POST_WELD_PROCEDURE_ACTION, PQS_UPDATE, PRINT_CPJ_CARD_RESPONSE, UPDATE_CPJ_TEST_CONSUMABLE, UPDATE_CPJ_WELDER_QUAL, VALIDATE_CPJ_PQS, GET_ERS_DETAILS_BULK } from '../../../constants/Urls';
- import { selectAddCommentToErsRequest, selectConvertShieldingLeadRequest, selectConvertShieldingPolyRequest, selectErsDetails, selectErsInfo, selectErsLeadInstallRequirements, selectErsPolyInstallRequirements, selectErsRelatedShielding, selectErsSignOffRequest, selectGetCpjMicRequest, selectGetMyInfoOqeRequest, selectGetWeldProcedureBySequenceRequest, selectHullAndJointSearchRequest, selectHullOrJointSearchRequest, selectPostCpjRoutingRequest, selectPostCpjSignOffRequest, selectPostLeadSignOffRequest, selectPostPolySignOffRequest, selectPostWeldProcedureActionRequest, selectPostWeldProcedureRequest, selectPqsUpdateRequest, selectPrintCpjCardRequest, selectPutCpjRoutingRequest, selectUpdateCpjTestConsumable, selectUpdateWelderQualRequest, selectValidateCpjPqsRequest } from '../../selectors';
+import { ADD_COMMENT_TO_ERS, CONVERT_SHIELDING_LEAD, CONVERT_SHIELDING_POLY, GET_CPJ_MIC, GET_ERS_BY_HULL_AND_JOINT, 
+    GET_ERS_DETAILS, GET_ERS_INFO, GET_ERS_SEARCH_HULL_OR_JOINT, GET_ERS_SHIELDING_LEAD_REQ, GET_ERS_SHIELDING_POLY_REQ,
+    GET_ERS_SHIELDING_RELATED, GET_MY_INFO_OQE, GET_WELD_PROCEDURE_BY_SEQUENCE, POST_CPJ_ROUTING, POST_CPJ_SIGN_OFF, 
+    POST_ERS_SIGNATURE_SIGN_OFF, POST_LEAD_SIGN_OFF, POST_POLY_SIGN_OFF, POST_WELD_PROCEDURE, POST_WELD_PROCEDURE_ACTION, 
+    PQS_UPDATE, PRINT_CPJ_CARD_RESPONSE, UPDATE_CPJ_TEST_CONSUMABLE, UPDATE_CPJ_WELDER_QUAL, VALIDATE_CPJ_PQS, 
+    GET_ERS_DETAILS_BULK, GET_CPJ_ASSIGNMENTS } from '../../../constants/Urls';
+ import { selectAddCommentToErsRequest, selectConvertShieldingLeadRequest, selectConvertShieldingPolyRequest, selectErsDetails, selectErsInfo, 
+    selectErsLeadInstallRequirements, selectErsPolyInstallRequirements, selectErsRelatedShielding, selectErsSignOffRequest, selectGetCpjMicRequest, 
+    selectGetMyInfoOqeRequest, selectGetWeldProcedureBySequenceRequest, selectHullAndJointSearchRequest, selectHullOrJointSearchRequest, 
+    selectPostCpjRoutingRequest, selectPostCpjSignOffRequest, selectPostLeadSignOffRequest, selectPostPolySignOffRequest, 
+    selectPostWeldProcedureActionRequest, selectPostWeldProcedureRequest, selectPqsUpdateRequest, selectPrintCpjCardRequest, 
+    selectPutCpjRoutingRequest, selectUpdateCpjTestConsumable, selectUpdateWelderQualRequest, selectValidateCpjPqsRequest,
+    selectCpjAssignments} from '../../selectors';
 import { ConvertShieldingParameters } from '../../../model';
 import { PostCpjSignOffParameters, PostSignOffParameters } from '../../../model/ers/ErsSignoff';
 import { AddCommentToErsParameters, PostCpjRoutingParameters, PostWeldProcedureParameters, PqsUpdateParameters, PrintCpjCardParameters, PutCpjRoutingParameters, UpdateCpjTestConsumableParameters, ValidateCpjPqsParameters, WelderQualParameters } from '../../../model/ers/Ers';
@@ -43,6 +54,21 @@ export const getERSInfo = (userOptions: Options, xref: string, seq?: string) => 
             return await selectCachedDataOnceResolved(cache);
         }
     }
+}
+
+export const GET_CPJ_ASSIGNMENTS_TYPES = createActionTypes('GET_CPJ_ASSIGNMENTS_TYPES');
+export const getCpjAssignments = (userOptions: Options, xref: string) => {
+    return async (dispatch:DispatchType, getState:() => RootState) => {
+        if(!xref) return reportAndReject(dispatch, 'Unable to fetch ERS Details for unknown xref.');
+        const options = userOptions;
+        const cache = selectCpjAssignments(getState(), xref);
+        const shouldExecute = shouldReload(cache, options);
+        if(shouldExecute){
+            return dispatch(genericRequest(GET_CPJ_ASSIGNMENTS_TYPES, userOptions, {method: 'get', url: GET_CPJ_ASSIGNMENTS(xref)}, {xref}))
+        }else{
+            return await selectCachedDataOnceResolved(cache);
+        }
+    }   
 }
 
 export const GET_ERS_SHIELDING_LEAD_REQ_TYPES = createActionTypes('GET_ERS_SHIELDING_LEAD_REQ_TYPES');

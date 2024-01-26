@@ -19,3 +19,4 @@ export * from './internal/Routings';
 export * from './internal/Signatures';
 export * from './pmi/Pmi';
 export * from './user/preferences';
+export * from './user/permissions';

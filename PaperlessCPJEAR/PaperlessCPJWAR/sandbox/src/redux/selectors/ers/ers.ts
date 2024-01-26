@@ -2,6 +2,7 @@ import { ErsDetailsState } from "../../../model";
 import { RootState } from "../../store";
 export const selectErsDetails = (state: RootState, xref: string) => state.ers.ersDetails[xref];
 
+export const selectCpjAssignments = (state: RootState, xref: string) => state.ers.cpjAssignments[xref];
 export const selectErsInfo = (state: RootState, xref: string, seq?: string) => {
     const key = seq? `${xref}_${seq}` : `${xref}`;
     return state.ers.ersInfo[key];

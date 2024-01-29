@@ -7,6 +7,7 @@ import signaturesReducer from './internal/signatures';
 import miscellaneousReducer from './internal/miscellaneous';
 import pmiReducer from './pmi/pmi';
 import preferences from './preferences';
+import dialogsReducer from './dialogs/dialogs';
 import permissions from './permissions';
 
 export default combineReducers({
@@ -17,6 +18,7 @@ export default combineReducers({
     miscellaneousReducer,
     pmiReducer,
     preferences,
+    dialogsReducer,
     permissions
 });
 

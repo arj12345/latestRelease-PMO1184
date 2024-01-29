@@ -5,4 +5,5 @@ export * from './internal/signatures';
 export * from './internal/miscellaneous';
 export * from './pmi/pmi';
 export * from './preferences';
+export * from './dialogs/dialogs';
 export * from './permissions';

@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {PageHeader} from "../../components/header/PageHeader";
-import {Labels} from "../../constants/Strings";
+import {Labels, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE} from "../../constants/Strings";
 import {
     BottomNavigation,
     BottomNavigationAction,
@@ -12,7 +12,7 @@ import {
     useMediaQuery,
     useTheme
 } from "@mui/material";
-import {useLocation, useParams} from "react-router-dom";
+import {useLocation, useNavigate, useParams} from "react-router-dom";
 import {RoutingsContent} from "./content/RoutingsContent";
 import {InformationContent} from "./content/InformationContent";
 import {ProceduresContent} from "./content/ProceduresContent";
@@ -27,6 +27,9 @@ import {DispatchType, RootState} from "../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
 import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
 import {selectErsDetails, selectErsInfo} from "../../redux/selectors";
+import {getERSDetails, setAlertDialogProps} from "../../redux/actions";
+import {AlertDialogProps} from "@d604/origin-ui";
+import {ROUTES} from "../../constants/Urls";
 
 
 interface TabPanelProps {
@@ -84,19 +87,17 @@ export default function ViewErsRecordPage() {
     let { xref } = useParams();
 
     const loc = useLocation()
+    const nav = useNavigate()
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
 
     const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref || ""))
     const ersInfoState = useSelector((state: RootState) => selectErsInfo(state, xref || ""))
     const ersDetails: ErsDetails | null = ersDetailsState?.data
-    const ersInfo: ErsInfo | null = ersInfoState?.data
 
     const [value, setValue] = React.useState(0);
     const [selectedSequence, setSelectedSequence] = useState(ersDetails?.sequence || '')
 
-
-    const isLoading: Boolean = ersDetailsState?.isFetching
     const isCurrentSequence = ersDetails?.sequence === selectedSequence
 
     useEffect(()=>{
@@ -105,13 +106,25 @@ export default function ViewErsRecordPage() {
     },[ersDetails])
 
     useEffect(()=>{
-        if(xref) {
-            dispatch(loadAllErsRelatedData({cancelTokenSource: null}, xref))
-            if (ersDetails) {
-
-                dispatch(updateRecentErslist({cancelTokenSource: null}, xref));
+        (async()=> {
+            if(!ersDetails && xref) {
+                try {
+                    await dispatch(loadAllErsRelatedData({cancelTokenSource: null}, xref.toUpperCase()));
+                    await dispatch(updateRecentErslist({cancelTokenSource: null}, xref.toUpperCase()));
+                } catch (error) {
+                    const alertDialogProps: AlertDialogProps = {
+                        title: SEARCH_ERROR_ALERT_TITLE,
+                        message: SEARCH_ERROR_ALERT_MESSAGE,
+                        action: "Take me home",
+                        onAction: () => nav(ROUTES.HOME),
+                        open: true,
+                        onClose: handleCloseAlertDialog,
+                        variant: "error"
+                    };
+                    dispatch(setAlertDialogProps(alertDialogProps));
+                }
             }
-        }
+        })()
     },[])
 
     useEffect(() => {
@@ -148,6 +161,14 @@ export default function ViewErsRecordPage() {
         }
         window.scrollTo(0, 0);
     }, [value])
+
+    function handleCloseAlertDialog() {
+        const alertDialogProps: AlertDialogProps = {
+            open: false,
+            onClose: () => {}
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
+    }
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);

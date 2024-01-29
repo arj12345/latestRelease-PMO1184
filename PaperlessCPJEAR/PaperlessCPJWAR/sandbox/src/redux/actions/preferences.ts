@@ -1,10 +1,9 @@
-
 import { DispatchType, RootState } from "../store";
 import { MOBILE_ERS_PREFERENCES } from "../../constants/Urls";
 import { Options, createActionTypes, genericRequest, reportAndReject, selectCachedDataOnceResolved, shouldReload } from "../common";
 import { selectPreferences, selectSavingPreferences } from "../selectors";
-import { DEFAULT_PREFERENCES } from "../../constants/Strings";
 import { Preferences } from "../../model";
+import {DEFAULT_PREFERENCES} from "../../constants/Defaults";
 
 export const GET_PREFERENCES_ACTION_TYPES = createActionTypes('get preferences');
 export const getPreferences = (userOptions: Options) => {

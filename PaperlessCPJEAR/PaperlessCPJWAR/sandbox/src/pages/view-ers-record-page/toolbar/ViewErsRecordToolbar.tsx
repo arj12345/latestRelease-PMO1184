@@ -92,7 +92,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         )
 
         return sequences.map((sequence: string) => {
-            return <MenuItem selected={sequence == selectedSequence} onClick={() => handleMenuItemClick(sequence)}>
+            return <MenuItem key = {sequence} selected={sequence == selectedSequence} onClick={() => handleMenuItemClick(sequence)}>
                 {SequenceMenuItemContent(sequence)}
             </MenuItem>
         })
@@ -161,10 +161,10 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 horizontal: 'right',
             }}
         >
-            {isMobile && <>
+            {isMobile && <div>
                 {SequenceMenuItems()}
                 <Divider/>
-            </>}
+            </div>}
             <MenuItem onClick={undefined}>Print Report</MenuItem>
             <Divider/>
             <MenuItem onClick={undefined}>Convert to Desktop</MenuItem>

@@ -1,0 +1,184 @@
+import {ViewErsRecordToolbarProps} from "./ViewErsRecordToolbarProps";
+import {
+    Button,
+    Checkbox,
+    Chip,
+    Divider,
+    Icon,
+    IconButton,
+    Menu,
+    MenuItem,
+    styled,
+    Tooltip,
+    useMediaQuery,
+    useTheme
+} from "@mui/material";
+import {useState} from "react";
+import {
+    ArrowDropDown,
+    DriveFileRenameOutlineOutlined,
+    Favorite,
+    FavoriteBorder,
+    MoreVert,
+    Restore
+} from "@mui/icons-material";
+import {getERSInfo, updateFavoriteErslist} from "../../../redux/actions";
+import {DispatchType, RootState} from "../../../redux/store";
+import {useDispatch, useSelector} from "react-redux";
+import {selectPreferences} from "../../../redux/selectors";
+
+
+const IconWrapper = styled(Icon)(({theme}) => ({
+    color: theme.palette.text.secondary
+}))
+
+export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
+
+    const dispatch: DispatchType = useDispatch();
+
+    const {ersDetails, setSelectedSequence, selectedSequence, isCurrentSequence} = props
+
+    const theme = useTheme()
+    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
+    const preferencesData = useSelector((state:RootState) => selectPreferences(state)).data;
+    const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
+    const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const favoriteERS = preferencesData?.favoritesErs || [];
+
+    const sequences: string[] = (() => {
+        return [...(Array(+ersDetails.sequence).keys())].map(k => (k + 1).toString().padStart(2, '0')).reverse()
+    })()
+
+    const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setEllipseAnchorEl(event.currentTarget);
+    };
+
+    const handleEllipseClose = () => {
+        setEllipseAnchorEl(null);
+    };
+
+    const handleChipClick = (event: React.MouseEvent<HTMLDivElement>) => {
+        setMenuAnchorEl(event.currentTarget);
+    };
+
+    function handleMenuClose() {
+        setMenuAnchorEl(null);
+    }
+
+    function handleMenuItemClick(sequence: string) {
+        setMenuAnchorEl(null);
+        (async () => {
+            try {
+                dispatch(getERSInfo({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
+
+            } catch (error) {
+
+            }
+        })()
+        setSelectedSequence(sequence)
+    }
+
+    function handleFavoriteClick() {
+        dispatch(updateFavoriteErslist({cancelTokenSource: null}, ersDetails.xref));
+    }
+
+    const SequenceMenuItems = (() => {
+
+        const SequenceMenuItemContent = ((sequence: string) =>
+                <div style={{display: 'flex', gap: '.5rem'}}>
+                    <IconWrapper children={<Restore/>}/>
+                    {`Sequence ${sequence}`}
+                </div>
+        )
+
+        return sequences.map((sequence: string) => {
+            return <MenuItem key = {sequence} selected={sequence == selectedSequence} onClick={() => handleMenuItemClick(sequence)}>
+                {SequenceMenuItemContent(sequence)}
+            </MenuItem>
+        })
+    })
+
+    return <div style={{display: "flex", alignItems: 'center', gap: '.5rem'}}>
+        {!isMobile && <>
+            <Chip
+                label={`Sequence ${selectedSequence}`}
+                onClick={handleChipClick}
+                icon={<Restore/>}
+                onDelete={handleChipClick}
+                deleteIcon={<ArrowDropDown/>}
+                variant="outlined"
+            />
+            <Menu
+                style={{minWidth: '8.875rem'}}
+                anchorEl={menuAnchorEl}
+                anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'right',
+                }}
+                transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'right',
+                }}
+                open={Boolean(menuAnchorEl)}
+                onClose={handleMenuClose}
+            >
+                {SequenceMenuItems()}
+            </Menu>
+        </>
+        }
+        <Tooltip title={"Favorite"}>
+            <span>
+        <Checkbox checked={favoriteERS.findIndex(ers=> ers.xref === ersDetails.xref) !== -1}
+                  onClick={handleFavoriteClick}
+                  icon={<FavoriteBorder/>}
+                  color={"error"}
+                  checkedIcon={<Favorite/>}
+        />
+            </span>
+        </Tooltip>
+        <Divider orientation={'vertical'} variant={'middle'} flexItem/>
+        <Tooltip title={"More"}>
+                        <span>
+                             <IconButton onClick={handleEllipseClick}>
+                            <MoreVert/>
+                        </IconButton>
+                        </span>
+        </Tooltip>
+        <Menu
+            id={''}
+            anchorEl={ellipseAnchorEl}
+            open={Boolean(ellipseAnchorEl)}
+            onClose={handleEllipseClose}
+            MenuListProps={{
+                'aria-labelledby': 'basic-button',
+            }}
+            anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+            }}
+            transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+            }}
+        >
+            {isMobile && <div>
+                {SequenceMenuItems()}
+                <Divider/>
+            </div>}
+            <MenuItem onClick={undefined}>Print Report</MenuItem>
+            <Divider/>
+            <MenuItem onClick={undefined}>Convert to Desktop</MenuItem>
+            <MenuItem onClick={undefined}>Cut Chit...</MenuItem>
+            <Divider/>
+            <MenuItem disabled onClick={undefined}>Initialize Joint</MenuItem>
+            <MenuItem onClick={undefined}>Manage Overrides...</MenuItem>
+        </Menu>
+        <Button
+            onClick={undefined}
+            disabled={!isCurrentSequence}
+            startIcon={<DriveFileRenameOutlineOutlined/>}
+            variant={'contained'}>
+            Sign Record
+        </Button>
+    </div>
+}

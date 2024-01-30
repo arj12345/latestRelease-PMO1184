@@ -103,8 +103,6 @@ export default function HomePage() {
             dispatch(setAlertDialogProps(alertDialogProps));
             setIsVerifyLoading(false);
         }
-       
-        
     }
 
     function handleCloseAlertDialog() {

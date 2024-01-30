@@ -1,10 +1,8 @@
 import { DEFAULT_FAILURE_PROPS, DEFAULT_REQUEST_PROPS, DEFAULT_SUCCESS_PROPS } from "."
-import { DEFAULT_PREFERENCES } from "../../constants/Strings"
 import { PreferencesState } from "../../model"
 import { GET_PREFERENCES_ACTION_TYPES, POST_PREFERENCES_ACTION_TYPES } from "../actions"
 import { ActionArgs, NET_STATUS } from "../common"
-
-
+import {DEFAULT_PREFERENCES} from "../../constants/Defaults";
 
 
 const defaultState : PreferencesState = {

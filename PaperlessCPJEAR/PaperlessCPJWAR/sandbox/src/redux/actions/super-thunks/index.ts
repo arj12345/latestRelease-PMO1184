@@ -113,6 +113,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) =>{
 
         }catch(error){
             executeOption('onError', userOptions, error);
+            throw error
         }
         
     }

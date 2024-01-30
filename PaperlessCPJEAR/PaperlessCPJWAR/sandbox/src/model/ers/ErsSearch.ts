@@ -39,7 +39,7 @@ export interface OutputData {
 
 export interface HullAndJointSearchResults {
     status: Status,
-    outputData: OutputData
+    outputdata: OutputData
 }
 
 export interface HullAndJointSearchResultsState extends Omit<ReduxCache, 'data'> {

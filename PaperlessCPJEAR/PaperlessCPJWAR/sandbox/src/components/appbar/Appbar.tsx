@@ -122,7 +122,7 @@ export const helpPopoverProps: HelpPopoverProps = (() => {
 
 export function getSearchBarProps(setIsOpen: (isOpen: boolean) => void, nav: any, options: string[], setOptions: (options: string[]) => void): AppBarSearchProps<string> {
     function handleSeachInputChange(value: string) {
-        setOptions([value]);
+        setOptions([value.toUpperCase()]);
     }
 
     function handleSearchClick(option: string) {

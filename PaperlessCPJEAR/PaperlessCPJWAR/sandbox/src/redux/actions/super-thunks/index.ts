@@ -6,17 +6,26 @@ import { Options, executeOption, reportAndReject } from "../../common";
 import preferences from "../../reducers/preferences";
 import { selectPreferences } from "../../selectors";
 import { DispatchType, RootState } from "../../store";
-import { getCpjAssignments, getERSDetails, getERSInfo, getERSRelatedShielding, getERSShieldingLeadReq, getERSShieldingPolyReq } from "../ers/ers";
+import {
+    getCpjAssignments,
+    getERSDetails, getERSDetailsBulk,
+    getERSInfo,
+    getERSRelatedShielding,
+    getERSShieldingLeadReq,
+    getERSShieldingPolyReq,
+    searchErsByHullAndJoint
+} from "../ers/ers";
 import { gatherAllProcessData, getLeadThickness, getOverrides, getRequiredValidations, getStopLightStatus, getThicknessSummary } from "../internal/miscellaneous";
 import { getCPJRoutings } from "../internal/routings";
 import { getAllCPJSignatures } from "../internal/signatures";
 import { getPermissions } from "../permissions";
 import { updatePreferences } from "../preferences";
+import {Result} from "../../../model/ers/ErsSearch";
 
 const MAX_LIST_SIZE = 25;
 export const updateFavoriteErslist = (userOptions: Options, xref: string ) => {
     return async (dispatch:DispatchType, getState:() => RootState) => {
-        if(!xref) return reportAndReject(dispatch, 'Cannot update favorites list without xref')
+        if(!xref) return reportAndReject(dispatch, 'Cannot update favorites list without xref');
         const cache = selectPreferences(getState());
         const favoriteERS = cache.data?.favoritesErs || [];
         const favoriteErsSize = favoriteERS.length;
@@ -38,11 +47,11 @@ export const updateFavoriteErslist = (userOptions: Options, xref: string ) => {
         }
         return dispatch(updatePreferences({cancelTokenSource:userOptions.cancelTokenSource},{favoritesErs:[...sortedList]}));
     }
-}
+};
 
 export const updateRecentErslist = (userOptions: Options, xref: string ) => {
     return async (dispatch:DispatchType, getState:() => RootState) => {
-        if(!xref) return reportAndReject(dispatch, 'Cannot update recent ers list without xref')
+        if(!xref) return reportAndReject(dispatch, 'Cannot update recent ers list without xref');
         const cache = selectPreferences(getState());
         const recentlyViewedErs = cache.data?.recentlyViewedErs || [];
         const recentlyViewedErsSize = recentlyViewedErs.length;
@@ -62,7 +71,7 @@ export const updateRecentErslist = (userOptions: Options, xref: string ) => {
         }
         return dispatch(updatePreferences({cancelTokenSource:userOptions.cancelTokenSource},{recentlyViewedErs:[...sortedList]}));
     }
-}
+};
 
 export const loadAllErsRelatedData = (userOptions: Options, xref: string) =>{
     return async (dispatch:DispatchType, getState:() => RootState) => {
@@ -117,4 +126,23 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) =>{
         }
         
     }
-}
+};
+
+export const getErsDetailsFromJointAndHullSearch = (userOptions: Options, hull: string, joint: string) => {
+    return async (dispatch: DispatchType) => {
+        return dispatch(searchErsByHullAndJoint(userOptions, hull, joint)).then((value) => {
+            const {outputdata} = value;
+            if (outputdata && outputdata.response.length > 0) {
+                const xrefsToFetch = outputdata.response.map((result: Result) => result.xref);
+                dispatch(getERSDetailsBulk(userOptions, xrefsToFetch)).catch((_) => {
+                    xrefsToFetch.forEach((xref: string) => {
+                        dispatch(getERSDetails(userOptions, xref));
+                    });
+                });
+                return outputdata.response;
+            } else {
+                return [];
+            }
+        });
+    }
+};

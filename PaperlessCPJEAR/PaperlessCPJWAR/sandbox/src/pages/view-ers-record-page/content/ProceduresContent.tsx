@@ -293,7 +293,10 @@ export function ProceduresContent({ersDetails}: ContentProps) {
     const [addProcedureOpen, setAddProcedureOpen] = useState(false);
 
     function handleWeldProcedureClick (weldProcedure: WeldProc, action: ProcedureAction){
-        dispatch(postWeldProcedureAction({cancelTokenSource:null}, xref, action,  weldProcedure))
+        dispatch(postWeldProcedureAction({cancelTokenSource:null, forceRefresh:true}, xref, action,  weldProcedure))
+        .then(data=>{
+            dispatch(getERSDetails({cancelTokenSource:null, forceRefresh:true}, xref))
+        })
         .catch(error=>{
             console.log(error)
         })

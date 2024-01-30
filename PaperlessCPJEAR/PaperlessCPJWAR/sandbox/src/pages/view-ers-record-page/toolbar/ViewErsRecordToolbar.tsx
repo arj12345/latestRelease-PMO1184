@@ -167,10 +167,11 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             </div>}
             <MenuItem onClick={undefined}>Print Report</MenuItem>
             <Divider/>
-            <MenuItem onClick={undefined}>Convert to Desktop</MenuItem>
             <MenuItem onClick={undefined}>Cut Chit...</MenuItem>
             <Divider/>
             <MenuItem disabled onClick={undefined}>Initialize Joint</MenuItem>
+            <MenuItem onClick={undefined}>Convert to Desktop</MenuItem>
+            <Divider/>
             <MenuItem onClick={undefined}>Manage Overrides...</MenuItem>
         </Menu>
         <Button

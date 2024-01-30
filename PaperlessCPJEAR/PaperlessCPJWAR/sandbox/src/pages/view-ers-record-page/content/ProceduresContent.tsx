@@ -1,12 +1,16 @@
-import { UnderConstructionPage } from "@d604/origin-ui";
 import {ContentProps} from "./ContentProps";
 import CachedIcon from '@mui/icons-material/Cached';
 import AddIcon from '@mui/icons-material/Add';
-import { Grid, Button, styled, Card, Paper, Typography, Chip, useTheme, Dialog, DialogTitle, DialogContent, TextField, DialogActions } from "@mui/material";
+import { Grid, Button, styled, Card, Paper, Typography, Chip, useTheme, Dialog, DialogTitle, DialogContent, TextField, DialogActions, CircularProgress } from "@mui/material";
 import { WeldProc } from "../../../model";
-import { useDispatch } from "react-redux";
-import { postWeldProcedureAction } from "../../../redux/actions";
-import { DispatchType } from "../../../redux/store";
+import { useDispatch, useSelector } from "react-redux";
+import { getERSDetails, postWeldProcedure, postWeldProcedureAction } from "../../../redux/actions";
+import { DispatchType, RootState } from "../../../redux/store";
+import { ChangeEventHandler, useState } from "react";
+import { PostWeldProcedureParameters } from "../../../model/ers/Ers";
+import { selectPostWeldProcedureRequest } from "../../../redux/selectors";
+import { AlertDialog } from "@d604/origin-ui";
+import { ProceduresBlankCanvasState } from "../../../svg/ProceduresBlankCanvasState";
 
 const CachedIconWrapper = styled(CachedIcon)(({theme}) => ({
     transform:'rotate(90deg)',
@@ -51,108 +55,185 @@ interface ProcedureCardProps {
 
 interface AddProcedureDialogProps {
     open: boolean,
-    onClose: (event: {}, reason?: "backdropClick" | "escapeKeyDown") => void
+    onClose: () => void
+    xref: string
 }
 
+type Event = React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
 
-function AddProcedureDialog({open, onClose}: AddProcedureDialogProps){
-    return <Dialog fullWidth maxWidth='sm' onClose = {onClose} open={open}>
-            <DialogTitle>Add Procedure </DialogTitle>
+const DEFAULT_PROCEDURE: PostWeldProcedureParameters = {
+    wp_selected: "M",
+    wp_prev_sel:  "",
+    wp_tech_sht:  "",
+    wp_revision:  "",
+    wp_consum:  "",
+    wp_proc:  "",
+    wp_pos1:  "",
+    wp_pos2:  "",
+    wp_pos3:  "",
+    wp_pos4:  "",
+    wp_pos5:  "",
+    wp_pos6:  ""
+}
+
+function AddProcedureDialog({open, onClose, xref}: AddProcedureDialogProps){
+    const [procedure, setProcedure] = useState<PostWeldProcedureParameters>(DEFAULT_PROCEDURE);
+    const [error, setError] = useState<string>('');
+    const dispatch: DispatchType = useDispatch();
+    const postWeldProcedureState = useSelector((state:RootState)=> selectPostWeldProcedureRequest(state, xref));
+    const isLoading = !!postWeldProcedureState?.isFetching;
+    const isDisabled = !procedure.wp_consum || !procedure.wp_proc || !procedure.wp_revision || !procedure.wp_tech_sht || !procedure.wp_pos1;
+
+    function handleProcedureChange(updatedProcedure:PostWeldProcedureParameters){
+        setProcedure(updatedProcedure);
+    }
+
+    function handleCancelClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown"){
+        if(reason !== 'backdropClick'){
+            onClose();
+            setProcedure(DEFAULT_PROCEDURE);
+        }
+        }
+    function handleAddClick(){
+        dispatch(postWeldProcedure({cancelTokenSource:null, forceRefresh:true}, xref, procedure))
+        .then(data=>{
+            handleCancelClick();
+        })
+        .catch(error=>{
+            const errorMessage = error?.response?.data?.responseMsg || error?.message || "Failed to Add Procedure!";
+            setError(errorMessage);
+
+            console.log(error)
+        })
+    }
+
+
+    return <Dialog fullWidth maxWidth='sm' onClose = {handleCancelClick} open={open}>
+            <AlertDialog title="Procedure Add Error" message={error} open={!!error} onClose={()=> setError('')}/>
+            <DialogTitle>Add Procedure</DialogTitle>
             <DialogContent>
                 <Grid
                     container
-                    direction="column"
-                    justifyContent="flex-start"
+                    sx ={{marginTop:'.25rem'}}
+                    columnSpacing={2}
                     rowSpacing={2}
+                    direction="row"
+                    justifyContent="flex-start"
                     alignItems="flex-start"
                 >
-                    <Grid
-                        container
-                        item
-                        sx ={{marginTop:'.125rem'}}
-                        columnSpacing={3}
-                        direction="row"
-                        justifyContent="flex-start"
-                        alignItems="flex-start"
-                        >
-                            <Grid item xs ={6}>
-                                <TexfieldWrapper helperText = '13 character max' required label = 'Technique Sheet'/>
-                            </Grid>
-
-                            <Grid item xs ={6}>
-                                <TexfieldWrapper helperText = '2 character max' required label = 'Revision'/>
-                            </Grid>
-                    </Grid>
-                    <Grid
-                        container
-                        item
-                        columnSpacing={3}
-                        direction="row"
-                        justifyContent="flex-start"
-                        alignItems="flex-start"
-                        >
-                            <Grid item xs ={6}>
-                                <TexfieldWrapper helperText ='13 character max' required label='Electrode'/>
-                            </Grid>
-
-                            <Grid item xs ={6}>
-                                <TexfieldWrapper helperText ='2 character max' required label='Procedure'/>
-                            </Grid>
-                    </Grid>
-                    <Grid
-                        container
-                        item
-                        columnSpacing={3}
-                        direction="row"
-                        justifyContent="flex-start"
-                        alignItems="flex-start"
-                        >
-                            <Grid item xs ={6}>
-                                <TexfieldWrapper helperText ='2 character max' required label='Position 1'/>
-                            </Grid>
-
-                            <Grid item xs ={6}>
-                                <TexfieldWrapper helperText ='2 character max'  label='Position 2'/>
-                            </Grid>
-                    </Grid>
-                    <Grid
-                        container
-                        item
-                        columnSpacing={3}
-                        direction="row"
-                        justifyContent="flex-start"
-                        alignItems="flex-start"
-                        >
-                            <Grid item xs ={6}>
-                                <TexfieldWrapper helperText ='2 character max'  label='Position 3'/>
-                            </Grid>
-
-                            <Grid item xs ={6}>
-                                <TexfieldWrapper helperText ='2 character max'  label='Position 4'/>
-                            </Grid>
-                    </Grid>
-                    <Grid
-                        container
-                        item
-                        columnSpacing={3}
-                        direction="row"
-                        justifyContent="flex-start"
-                        alignItems="flex-start"
-                        >
-                            <Grid item xs ={6}>
-                                <TexfieldWrapper helperText ='2 character max'  label='Position 5'/>
-                            </Grid>
-
-                            <Grid item xs ={6}>
-                                <TexfieldWrapper helperText ='2 character max'  label='Position 6'/>
-                            </Grid>
+                    <Grid item md ={6} xs ={12}>
+                        <TexfieldWrapper
+                            variant="filled"
+                            inputProps={{ maxLength: 13 }}
+                            value={procedure.wp_tech_sht}
+                            onChange={(e: Event)=>handleProcedureChange({...procedure, wp_tech_sht: e.target.value})}
+                            helperText = '13 character max' 
+                            required 
+                            label = 'Technique Sheet'/>
                     </Grid>
 
-                    
+                    <Grid item md ={6} xs ={12}>
+                        <TexfieldWrapper 
+                            variant="filled"
+                            inputProps={{ maxLength: 2 }}
+                            value={procedure.wp_revision}
+                            onChange={(e: Event)=>handleProcedureChange({...procedure, wp_revision: e.target.value})}
+                            helperText = '2 character max' 
+                            required 
+                            label = 'Revision'/>
+                    </Grid>
+            
+            
+                    <Grid item md ={6} xs ={12}>
+                        <TexfieldWrapper 
+                            variant="filled"
+                            inputProps={{ maxLength: 5 }}
+                            value={procedure.wp_consum}
+                            onChange={(e: Event)=>handleProcedureChange({...procedure, wp_consum: e.target.value})}
+                            helperText ='5 character max' 
+                            required 
+                            label='Electrode'/>
+                    </Grid>
+
+                    <Grid item md ={6} xs ={12}>
+                        <TexfieldWrapper 
+                            variant="filled"
+                            inputProps={{ maxLength: 5 }}
+                            value={procedure.wp_proc}
+                            onChange={(e: Event)=>handleProcedureChange({...procedure, wp_proc: e.target.value})}
+                            helperText ='5 character max' 
+                            required 
+                            label='Procedure'/>
+                    </Grid>
+            
+            
+                    <Grid item md ={6} xs ={12}>
+                        <TexfieldWrapper 
+                            variant="filled"
+                            inputProps={{ maxLength: 2 }}
+                            value={procedure.wp_pos1}
+                            onChange={(e: Event)=>handleProcedureChange({...procedure, wp_pos1: e.target.value})}
+                            helperText ='2 character max' 
+                            required 
+                            label='Position 1'/>
+                    </Grid>
+
+                    <Grid item md ={6} xs ={12}>
+                        <TexfieldWrapper
+                            variant="filled" 
+                            inputProps={{ maxLength: 2 }}
+                            value={procedure.wp_pos2}
+                            onChange={(e: Event)=>handleProcedureChange({...procedure, wp_pos2: e.target.value})}
+                            helperText ='2 character max'  
+                            label='Position 2'/>
+                    </Grid>
+            
+                    <Grid item md ={6} xs ={12}>
+                        <TexfieldWrapper 
+                            variant="filled"
+                            inputProps={{ maxLength: 2 }}
+                            value={procedure.wp_pos3}
+                            onChange={(e: Event)=>handleProcedureChange({...procedure, wp_pos3: e.target.value})}
+                            helperText ='2 character max'  
+                            label='Position 3'/>
+                    </Grid>
+
+                    <Grid item md ={6} xs ={12}>
+                        <TexfieldWrapper 
+                            variant="filled"
+                            inputProps={{ maxLength: 2 }}
+                            value={procedure.wp_pos4}
+                            onChange={(e: Event)=>handleProcedureChange({...procedure, wp_pos4: e.target.value})}
+                            helperText ='2 character max' 
+                            label='Position 4'/>
+                    </Grid>
+            
+                    <Grid item md ={6} xs ={12}>
+                        <TexfieldWrapper 
+                            variant="filled"
+                            inputProps={{ maxLength: 2 }}
+                            value={procedure.wp_pos5}
+                            onChange={(e: Event)=>handleProcedureChange({...procedure, wp_pos5: e.target.value})}
+                            helperText ='2 character max'  
+                            label='Position 5'/>
+                    </Grid>
+
+                    <Grid item md ={6} xs ={12}>
+                        <TexfieldWrapper 
+                            variant="filled"
+                            inputProps={{ maxLength: 2 }}
+                            value={procedure.wp_pos6}
+                            onChange={(e: Event)=>handleProcedureChange({...procedure, wp_pos6: e.target.value})}
+                            helperText ='2 character max'  
+                            label='Position 6'/>
+                    </Grid>
                 </Grid>
             </DialogContent>
-            <DialogActions sx ={{display:'flex'}}>
-{/* TODO */}
+            <DialogActions sx ={{paddingLeft:'24px', paddingRight:'24px'}}>
+                <Typography  variant="caption" color={'textSecondary'}>* Indicates required fields</Typography>
+                <div style={{flex: '1 0 0'}} />
+                <Button onClick = {handleCancelClick} disabled = {isLoading}>Cancel</Button>
+                <Button startIcon={isLoading?<CircularProgress size ={25}/>:undefined} onClick = {handleAddClick} disabled = {isLoading ||isDisabled}>Add</Button>
             </DialogActions>
 
     </Dialog>
@@ -160,7 +241,7 @@ function AddProcedureDialog({open, onClose}: AddProcedureDialogProps){
 }
 
 function ProcedureCard({weldProcedure, onClick}: ProcedureCardProps){
-    const selected = weldProcedure.wp_selected?.trim() === 'S';
+    const selected = weldProcedure.wp_selected?.trim() === 'S' || weldProcedure.wp_selected?.trim() === 'M';
     const theme = useTheme();
 
     return <PaperWrapper sx ={selected?{border:'3px solid', borderColor:theme.palette.primary.main}:undefined} >
@@ -209,6 +290,8 @@ export function ProceduresContent({ersDetails}: ContentProps) {
 
     const dispatch: DispatchType = useDispatch();
 
+    const [addProcedureOpen, setAddProcedureOpen] = useState(false);
+
     function handleWeldProcedureClick (weldProcedure: WeldProc, action: ProcedureAction){
         dispatch(postWeldProcedureAction({cancelTokenSource:null}, xref, action,  weldProcedure))
         .catch(error=>{
@@ -216,15 +299,19 @@ export function ProceduresContent({ersDetails}: ContentProps) {
         })
     }
 
-    console.log(weldProcedures,'weldProcedures')
+    function handleUpdateListClick (){
+        dispatch(getERSDetails({cancelTokenSource:null, forceRefresh:true}, xref))
+        .catch(error=>{
+            console.log(error)
+        })
+    }
+
     return <Grid
             container
             direction="column"
             justifyContent="flex-start"
             alignItems="flex-start">
-                <AddProcedureDialog open={true} onClose={function (event: {}, reason?: "backdropClick" | "escapeKeyDown" | undefined): void {
-            throw new Error("Function not implemented.");
-        } }/>
+                <AddProcedureDialog xref = {xref} open={addProcedureOpen} onClose={()=> setAddProcedureOpen(false)}/>
                 <Grid 
                     item 
                     container
@@ -234,6 +321,7 @@ export function ProceduresContent({ersDetails}: ContentProps) {
                     alignItems="flex-start">
                         <Grid item > 
                             <Button 
+                                onClick={()=> setAddProcedureOpen(true)}
                                 variant="outlined"
                                 startIcon={<AddIcon/>}>
                                     Add Procedure
@@ -241,6 +329,7 @@ export function ProceduresContent({ersDetails}: ContentProps) {
                         </Grid>
                         <Grid item > 
                             <Button 
+                                onClick={handleUpdateListClick}
                                 variant="outlined"
                                 startIcon={<CachedIconWrapper />}>
                                     Update List
@@ -248,7 +337,7 @@ export function ProceduresContent({ersDetails}: ContentProps) {
                         </Grid>
 
                 </Grid>
-                <Grid
+                {weldProcedures.length?<Grid
                     item 
                     container
                     direction="row"    
@@ -262,6 +351,20 @@ export function ProceduresContent({ersDetails}: ContentProps) {
                                         <ProcedureCard weldProcedure={item} onClick={handleWeldProcedureClick}/>
                                 </Grid>
                         })}
-                </Grid>
-    </Grid>
+                </Grid>:
+                <Grid 
+                    sx = {{marginTop:'15rem'}}
+                    item 
+                    container
+                    textAlign={'center'}
+                    justifyContent={'center'}
+                    alignItems={'center'}
+                    direction={'column'}
+                    >
+                  <Grid item><ProceduresBlankCanvasState/></Grid>
+                  <Grid item><Typography variant="h5">No Procedures Yet! </Typography></Grid>
+                  <Grid item ><Typography color={'textSecondary'} variant="subtitle2" sx={{maxWidth:'28rem'}}>There are currently no Procedures for this record. Use the buttons in the toolbar above to start adding them. </Typography></Grid>
+
+                 </Grid>}
+            </Grid>
 }

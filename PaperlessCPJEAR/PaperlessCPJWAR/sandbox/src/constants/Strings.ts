@@ -41,4 +41,8 @@ export const PROCESS_TYPES = {
     LEADF4: 'LEADF4',
     LEADB4: 'LEADB4',
     LEADL6: 'LEADL6'
-}
+};
+
+export const SEARCH_ERROR_ALERT_TITLE = "Oops, no matches found!";
+export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching your entry. " +
+                                          "Please ensure that the information you entered is correct and try again.";

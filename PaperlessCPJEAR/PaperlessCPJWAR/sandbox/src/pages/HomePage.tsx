@@ -1,20 +1,25 @@
 import React, {useEffect, useState} from "react";
 import {useSelector, useDispatch} from "react-redux";
 import {DispatchType, RootState} from "../redux/store";
-import {selectErsDetails, selectErsDetailsBulk, selectMyInfo, selectPreferences} from "../redux/selectors";
+import {selectErsDetailsBulk, selectMyInfo, selectPreferences} from "../redux/selectors";
 import {PageHeader} from "../components/header/PageHeader";
-import {Labels, StorageKeys} from "../constants/Strings";
+import {Labels, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE, StorageKeys} from "../constants/Strings";
 import useStorage from "../custom-hooks/useStorage";
 import {Alert, Autocomplete, Button, Card, CardContent, CardHeader, CircularProgress, Collapse, TextField} from "@mui/material";
 import {useNavigate} from "react-router-dom";
-import {RecentlyViewedAndFavoritesSection, WelcomeCard} from "@d604/origin-ui";
+import {RecentlyViewedAndFavoritesSection, WelcomeCard, AlertDialogProps} from "@d604/origin-ui";
 import {ErsRecordIcon} from "../svg/ErsRecordIcon";
-import { getERSDetailsBulk, getERSDetails, updatePreferences, updateFavoriteErslist, updateRecentErslist } from "../redux/actions";
+import {
+    getERSDetailsBulk,
+    getERSDetails,
+    updateFavoriteErslist,
+    updateRecentErslist,
+    setAlertDialogProps
+} from "../redux/actions";
 import axios from "axios";
 import { ErsDetails, ErsPreference } from "../model";
 import usePrevious from "../custom-hooks/usePrevious";
 import { containSameElements } from "../utils/lists";
-import { AlertDialog } from "@d604/origin-ui";
 
 
 
@@ -25,14 +30,13 @@ export default function HomePage() {
     const dispatch: DispatchType = useDispatch();
 
     const [showAlert, setShowAlert] = useStorage(StorageKeys.HOME_ERS_RECORD_ALERT, true);
-    const [xref, setXref] = useState('')
-    const [xrefInputValue, setXrefInputValue] = useState('')
+    const [xref, setXref] = useState('');
+    const [xrefInputValue, setXrefInputValue] = useState('');
     const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
     const preferencesData = useSelector((state:RootState) => selectPreferences(state)).data;
     const [isVerifyLoading, setIsVerifyLoading] = useState(false);
-    const [showAlertDialog, setShowAlertDialog] = useState(false);
 
-    const [sourceToken] = useState(axios.CancelToken.source())
+    const [sourceToken] = useState(axios.CancelToken.source());
 
     const recentERS = preferencesData?.recentlyViewedErs || [];
     const favoriteERS = preferencesData?.favoritesErs || [];
@@ -46,8 +50,8 @@ export default function HomePage() {
     const recentErsData : ErsDetails[] = recentErsState?.map(ersState=> ersState.data)?.filter(Boolean) as ErsDetails[] || [];
     const favoriteErsData: ErsDetails[] = favoriteErsState?.map(ersState=> ersState.data)?.filter(Boolean)  as ErsDetails[] || [];
 
-    const isRecentErsLoading = recentErsState.reduce((acc, wu) => (acc||(!!wu?.isFetching)), false);
-    const isFavoriteErsLoading = favoriteErsState.reduce((acc, wu) => (acc||(!!wu?.isFetching)), false);
+    const isRecentErsLoading = recentErsState.reduce((acc, wu) => (acc || wu?.isFetching), false);
+    const isFavoriteErsLoading = favoriteErsState.reduce((acc, wu) => (acc || wu?.isFetching), false);
 
     const ersToFetch = [...new Set(recentERS.concat(favoriteERS).map(ers=> ers.xref))];
 
@@ -71,7 +75,7 @@ export default function HomePage() {
 
                 
             }     
-    },[recentERS, favoriteERS])
+    },[recentERS, favoriteERS]);
 
     function handleAlertOnClose() {
         setShowAlert(false)
@@ -89,9 +93,24 @@ export default function HomePage() {
             await dispatch(updateRecentErslist({cancelTokenSource:null}, xrefInputValue.toUpperCase()));
             nav(xrefInputValue);
         }catch(error){
-            setShowAlertDialog(true);
+            const alertDialogProps: AlertDialogProps = {
+                title: SEARCH_ERROR_ALERT_TITLE,
+                message: SEARCH_ERROR_ALERT_MESSAGE,
+                open: true,
+                onClose: handleCloseAlertDialog,
+                variant: "error"
+            };
+            dispatch(setAlertDialogProps(alertDialogProps));
             setIsVerifyLoading(false);
         }
+    }
+
+    function handleCloseAlertDialog() {
+        const alertDialogProps: AlertDialogProps = {
+            open: false,
+            onClose: () => {}
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
     }
 
     function handleErsItemClick(xref: string) {
@@ -105,12 +124,6 @@ export default function HomePage() {
 
     return (
         <>
-            <AlertDialog 
-                title="Oops, no matches found!" 
-                message="We couldn't find any records matching your entry. Please ensure that the information you entered is correct and try again."
-                open = {showAlertDialog} 
-                onClose={()=>setShowAlertDialog(false)} 
-                variant="error"/>
             <PageHeader title={Labels.HOME_TITLE}/>
             <WelcomeCard badge={userData?.badge} deptNum={userData?.departmentnumber} firstName={userData?.givenname}
                          lastName={userData?.surname}/>

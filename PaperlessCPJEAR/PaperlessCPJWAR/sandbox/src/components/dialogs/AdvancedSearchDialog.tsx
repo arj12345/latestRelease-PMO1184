@@ -16,7 +16,7 @@ import {
     TextField,
     Typography
 } from "@mui/material";
-import {searchErsByHullAndJoint, setAlertDialogProps} from "../../redux/actions";
+import {getErsDetailsFromJointAndHullSearch, searchErsByHullAndJoint, setAlertDialogProps} from "../../redux/actions";
 import useWindowSize from "../../custom-hooks/useWindowSize";
 import {DEFAULT_MOBILE_WIDTH} from "../../constants/Numbers";
 import CloseIcon from '@mui/icons-material/Close';
@@ -102,10 +102,8 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
             const options: Options = {
                 cancelTokenSource
             };
-            dispatch(searchErsByHullAndJoint(options, hull, joint)).then((value) => {
-                const {data} = value;
-                const {response} = data.outputData;
-                if (response.length === 0) {
+            dispatch(getErsDetailsFromJointAndHullSearch(options, hull, joint)).then((value) => {
+                if (value?.length === 0) {
                     const alertDialogProps: AlertDialogProps = {
                         title: SEARCH_ERROR_ALERT_TITLE,
                         message: SEARCH_ERROR_ALERT_MESSAGE,
@@ -139,7 +137,7 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
 
     function handleJointInputChange(event: React.ChangeEvent<HTMLInputElement>) {
         const newJointValue = event.target.value;
-        setJoint(newJointValue);
+        setJoint(newJointValue.toUpperCase());
         if (newJointValue.length > 0) {
             setJointError(false);
         } else {

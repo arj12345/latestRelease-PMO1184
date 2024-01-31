@@ -13,7 +13,7 @@ import {
     useMediaQuery,
     useTheme
 } from "@mui/material";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {
     ArrowDropDown,
     DriveFileRenameOutlineOutlined,
@@ -22,10 +22,13 @@ import {
     MoreVert,
     Restore
 } from "@mui/icons-material";
-import {getERSInfo, updateFavoriteErslist} from "../../../redux/actions";
+import {getERSInfo, getERSOverallData, updateFavoriteErslist} from "../../../redux/actions";
 import {DispatchType, RootState} from "../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
-import {selectPreferences} from "../../../redux/selectors";
+import {selectERSOverallData, selectPreferences} from "../../../redux/selectors";
+import {useNavigate, useParams} from "react-router-dom";
+import {ROUTES} from "../../../constants/Urls";
+import {CutChitDrawer} from "./drawer/CutChitDrawer";
 
 
 const IconWrapper = styled(Icon)(({theme}) => ({
@@ -35,19 +38,35 @@ const IconWrapper = styled(Icon)(({theme}) => ({
 export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const dispatch: DispatchType = useDispatch();
+    const nav = useNavigate()
+    let {xref} = useParams();
 
     const {ersDetails, setSelectedSequence, selectedSequence, isCurrentSequence} = props
 
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
-    const preferencesData = useSelector((state:RootState) => selectPreferences(state)).data;
+    const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
+    const {data: ersOverallData} = useSelector((state: RootState) => selectERSOverallData(state, xref || ""))
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const [isCutChitDrawerOpen, setIsCutChitDrawerOpen] = useState(false)
     const favoriteERS = preferencesData?.favoritesErs || [];
 
     const sequences: string[] = (() => {
         return [...(Array(+ersDetails.sequence).keys())].map(k => (k + 1).toString().padStart(2, '0')).reverse()
     })()
+
+    useEffect(() => {
+        (async () => {
+            if (xref) {
+                try {
+                    await dispatch(getERSOverallData({cancelTokenSource: null}, xref.toUpperCase()));
+                } catch (error) {
+
+                }
+            }
+        })()
+    }, [])
 
     const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setEllipseAnchorEl(event.currentTarget);
@@ -82,6 +101,30 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         dispatch(updateFavoriteErslist({cancelTokenSource: null}, ersDetails.xref));
     }
 
+    function handlePrintReportClick() {
+
+    }
+
+    function handleCutChitClick() {
+        setIsCutChitDrawerOpen(true)
+    }
+
+    function handleInitializeJointClick() {
+
+    }
+
+    function handleConvertToDesktopClick() {
+
+    }
+
+    function handleManageOverridesClick() {
+        nav(ROUTES.MANAGE_OVERRIDES)
+    }
+
+    function handleSignRecordClick() {
+
+    }
+
     const SequenceMenuItems = (() => {
 
         const SequenceMenuItemContent = ((sequence: string) =>
@@ -92,25 +135,73 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         )
 
         return sequences.map((sequence: string) => {
-            return <MenuItem key = {sequence} selected={sequence == selectedSequence} onClick={() => handleMenuItemClick(sequence)}>
+            return <MenuItem key={sequence} selected={sequence == selectedSequence}
+                             onClick={() => handleMenuItemClick(sequence)}>
                 {SequenceMenuItemContent(sequence)}
             </MenuItem>
         })
     })
 
-    return <div style={{display: "flex", alignItems: 'center', gap: '.5rem'}}>
-        {!isMobile && <>
-            <Chip
-                label={`Sequence ${selectedSequence}`}
-                onClick={handleChipClick}
-                icon={<Restore/>}
-                onDelete={handleChipClick}
-                deleteIcon={<ArrowDropDown/>}
-                variant="outlined"
-            />
+    return <>
+        <CutChitDrawer open={isCutChitDrawerOpen}/>
+        <div style={{display: "flex", alignItems: 'center', gap: '.5rem'}}>
+            {!isMobile && <>
+                <Chip
+                    label={`Sequence ${selectedSequence}`}
+                    onClick={handleChipClick}
+                    icon={<Restore/>}
+                    onDelete={handleChipClick}
+                    deleteIcon={<ArrowDropDown/>}
+                    variant="outlined"
+                />
+                <Menu
+                    style={{minWidth: '8.875rem'}}
+                    anchorEl={menuAnchorEl}
+                    anchorOrigin={{
+                        vertical: 'bottom',
+                        horizontal: 'right',
+                    }}
+                    transformOrigin={{
+                        vertical: 'top',
+                        horizontal: 'right',
+                    }}
+                    open={Boolean(menuAnchorEl)}
+                    onClose={handleMenuClose}
+                >
+                    {SequenceMenuItems()}
+                </Menu>
+            </>
+            }
+            <Tooltip
+                title={"Favorite"}
+            >
+            <span>
+                <Checkbox checked={favoriteERS.findIndex(ers => ers.xref === ersDetails.xref) !== -1}
+                          onClick={handleFavoriteClick}
+                          icon={<FavoriteBorder/>}
+                          color={"error"}
+                          checkedIcon={<Favorite/>}
+                />
+            </span>
+            </Tooltip>
+            <Divider orientation={'vertical'} variant={'middle'} flexItem/>
+            <Tooltip
+                title={"More"}
+            >
+            <span>
+                <IconButton onClick={handleEllipseClick}>
+                    <MoreVert/>
+                </IconButton>
+            </span>
+            </Tooltip>
             <Menu
-                style={{minWidth: '8.875rem'}}
-                anchorEl={menuAnchorEl}
+                id={''}
+                anchorEl={ellipseAnchorEl}
+                open={Boolean(ellipseAnchorEl)}
+                onClose={handleEllipseClose}
+                MenuListProps={{
+                    'aria-labelledby': 'basic-button',
+                }}
                 anchorOrigin={{
                     vertical: 'bottom',
                     horizontal: 'right',
@@ -119,67 +210,50 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     vertical: 'top',
                     horizontal: 'right',
                 }}
-                open={Boolean(menuAnchorEl)}
-                onClose={handleMenuClose}
             >
-                {SequenceMenuItems()}
-            </Menu>
-        </>
-        }
-        <Tooltip title={"Favorite"}>
-            <span>
-        <Checkbox checked={favoriteERS.findIndex(ers=> ers.xref === ersDetails.xref) !== -1}
-                  onClick={handleFavoriteClick}
-                  icon={<FavoriteBorder/>}
-                  color={"error"}
-                  checkedIcon={<Favorite/>}
-        />
-            </span>
-        </Tooltip>
-        <Divider orientation={'vertical'} variant={'middle'} flexItem/>
-        <Tooltip title={"More"}>
-                        <span>
-                             <IconButton onClick={handleEllipseClick}>
-                            <MoreVert/>
-                        </IconButton>
-                        </span>
-        </Tooltip>
-        <Menu
-            id={''}
-            anchorEl={ellipseAnchorEl}
-            open={Boolean(ellipseAnchorEl)}
-            onClose={handleEllipseClose}
-            MenuListProps={{
-                'aria-labelledby': 'basic-button',
-            }}
-            anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right',
-            }}
-            transformOrigin={{
-                vertical: 'top',
-                horizontal: 'right',
-            }}
-        >
-            {isMobile && <div>
-                {SequenceMenuItems()}
+                {isMobile && <div>
+                    {SequenceMenuItems()}
+                    <Divider/>
+                </div>}
+                <MenuItem
+                    onClick={handlePrintReportClick}
+                >
+                    Print Report
+                </MenuItem>
                 <Divider/>
-            </div>}
-            <MenuItem onClick={undefined}>Print Report</MenuItem>
-            <Divider/>
-            <MenuItem onClick={undefined}>Cut Chit...</MenuItem>
-            <Divider/>
-            <MenuItem disabled onClick={undefined}>Initialize Joint</MenuItem>
-            <MenuItem onClick={undefined}>Convert to Desktop</MenuItem>
-            <Divider/>
-            <MenuItem onClick={undefined}>Manage Overrides...</MenuItem>
-        </Menu>
-        <Button
-            onClick={undefined}
-            disabled={!isCurrentSequence}
-            startIcon={<DriveFileRenameOutlineOutlined/>}
-            variant={'contained'}>
-            Sign Record
-        </Button>
-    </div>
+                <MenuItem
+                    onClick={handleCutChitClick}
+                >
+                    Cut Chit...
+                </MenuItem>
+                <Divider/>
+                <MenuItem
+                    disabled
+                    onClick={handleInitializeJointClick}
+                >
+                    Initialize Joint
+                </MenuItem>
+                <MenuItem
+                    disabled={!isCurrentSequence}
+                    onClick={handleConvertToDesktopClick}
+                >
+                    Convert to Desktop
+                </MenuItem>
+                <Divider/>
+                <MenuItem
+                    onClick={handleManageOverridesClick}
+                >
+                    Manage Overrides...
+                </MenuItem>
+            </Menu>
+            <Button
+                onClick={handleSignRecordClick}
+                disabled={!isCurrentSequence}
+                startIcon={<DriveFileRenameOutlineOutlined/>}
+                variant={'contained'}
+            >
+                Sign Record
+            </Button>
+        </div>
+    </>
 }

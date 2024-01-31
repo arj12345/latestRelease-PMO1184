@@ -46,7 +46,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
     const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
-    const {data: ersOverallData} = useSelector((state: RootState) => selectERSOverallData(state, xref || ""))
+    const ersOverallData = useSelector((state: RootState) => selectERSOverallData(state, xref || ""))?.data
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [isCutChitDrawerOpen, setIsCutChitDrawerOpen] = useState(false)

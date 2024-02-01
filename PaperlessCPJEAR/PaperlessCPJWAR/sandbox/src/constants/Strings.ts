@@ -36,3 +36,7 @@ export const PROCESS_TYPES = {
 export const SEARCH_ERROR_ALERT_TITLE = "Oops, no matches found!";
 export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching your entry. " +
                                           "Please ensure that the information you entered is correct and try again.";
+
+
+export const NO_PROCEDURES_TITLE = "No Procedures!";
+export const NO_PROCEDURES_MESSAGE = "This record type doesn't have Procedures associated with it.";

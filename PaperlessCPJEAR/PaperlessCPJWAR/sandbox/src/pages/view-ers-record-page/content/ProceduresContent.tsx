@@ -4,9 +4,9 @@ import AddIcon from '@mui/icons-material/Add';
 import { Grid, Button, styled, Card, Paper, Typography, Chip, useTheme, Dialog, DialogTitle, DialogContent, TextField, DialogActions, CircularProgress } from "@mui/material";
 import { WeldProc } from "../../../model";
 import { useDispatch, useSelector } from "react-redux";
-import { getERSDetails, postWeldProcedure, postWeldProcedureAction } from "../../../redux/actions";
+import { getERSDetails, postWeldProcedure, postWeldProcedureAction, printCpjCard } from "../../../redux/actions";
 import { DispatchType, RootState } from "../../../redux/store";
-import { ChangeEventHandler, useState } from "react";
+import { useState } from "react";
 import { PostWeldProcedureParameters } from "../../../model/ers/Ers";
 import { selectPostWeldProcedureRequest } from "../../../redux/selectors";
 import { AlertDialog } from "@d604/origin-ui";
@@ -29,6 +29,12 @@ const DivWrapper = styled('div')(({theme}) => ({
   position:'relative',
 }));
 
+const LastDiv = styled('div')(({theme}) => ({
+    display:'flex',
+    verticalAlign:'center',
+    alignContent:'center',
+    justifyContent:'space-between',
+  }));
 
 const SelectedDiv = styled('div')(({theme}) => ({
     backgroundColor:theme.palette.primary.main,
@@ -57,6 +63,7 @@ interface AddProcedureDialogProps {
     open: boolean,
     onClose: () => void
     xref: string
+    onProcedureAddSuccess:()=>void
 }
 
 type Event = React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
@@ -76,7 +83,7 @@ const DEFAULT_PROCEDURE: PostWeldProcedureParameters = {
     wp_pos6:  ""
 }
 
-function AddProcedureDialog({open, onClose, xref}: AddProcedureDialogProps){
+function AddProcedureDialog({open, onClose, xref, onProcedureAddSuccess}: AddProcedureDialogProps){
     const [procedure, setProcedure] = useState<PostWeldProcedureParameters>(DEFAULT_PROCEDURE);
     const [error, setError] = useState<string>('');
     const dispatch: DispatchType = useDispatch();
@@ -93,10 +100,12 @@ function AddProcedureDialog({open, onClose, xref}: AddProcedureDialogProps){
             onClose();
             setProcedure(DEFAULT_PROCEDURE);
         }
-        }
+    }
+
     function handleAddClick(){
         dispatch(postWeldProcedure({cancelTokenSource:null, forceRefresh:true}, xref, procedure))
         .then(data=>{
+            onProcedureAddSuccess();
             handleCancelClick();
         })
         .catch(error=>{
@@ -249,7 +258,7 @@ function ProcedureCard({weldProcedure, onClick}: ProcedureCardProps){
         <Typography variant="body2" color={'textSecondary'}>TECHNIQUE SHEET</Typography>
         <Typography variant="h6" >{weldProcedure.wp_tech_sht.trim()} - Rev {weldProcedure.wp_revision.trim()}</Typography>
         <Typography variant="body2" color={'textSecondary'}>Electrode: {weldProcedure.wp_consum.trim()}</Typography>
-        <Chip sx={{marginTop:'1rem', marginBottom:'1rem'}} size="small" label = {"Procedure: " + weldProcedure.wp_proc?.trim()}/>
+        <Chip sx={{marginTop:'1.5rem', marginBottom:'1.5rem'}} size="small" label = {"Procedure: " + weldProcedure.wp_proc?.trim()}/>
         <DivWrapper>
             <div>
                 <Typography variant="body2" color={'textSecondary'}>POSITION 1</Typography>
@@ -279,7 +288,13 @@ function ProcedureCard({weldProcedure, onClick}: ProcedureCardProps){
             </div>
             
         </DivWrapper>
-        <Button onClick={()=>onClick(weldProcedure, selected?'D':'S')}>{selected?'Deselect':'Select'}</Button>
+        <LastDiv>
+            <Button onClick={()=>onClick(weldProcedure, selected?'D':'S')}>{selected?'Deselect':'Select'}</Button>
+            <div style={{flex: '1 0 0'}} />
+             {(weldProcedure.wp_selected.trim() === 'M')
+             ||(weldProcedure.wp_selected.trim() === 'X')? <Chip variant="filled" color="secondary" label ={'Manual'}/>: undefined}
+        </LastDiv>
+       
     </PaperWrapper>
 
 }
@@ -291,6 +306,7 @@ export function ProceduresContent({ersDetails}: ContentProps) {
     const dispatch: DispatchType = useDispatch();
 
     const [addProcedureOpen, setAddProcedureOpen] = useState(false);
+    const [procedureAddSuccessDialog, setProcedureAddSuccessDialog] = useState(false);
 
     function handleWeldProcedureClick (weldProcedure: WeldProc, action: ProcedureAction){
         dispatch(postWeldProcedureAction({cancelTokenSource:null, forceRefresh:true}, xref, action,  weldProcedure))
@@ -302,11 +318,21 @@ export function ProceduresContent({ersDetails}: ContentProps) {
         })
     }
 
-    function handleUpdateListClick (){
-        dispatch(getERSDetails({cancelTokenSource:null, forceRefresh:true}, xref))
-        .catch(error=>{
+    async function  handleUpdateListClick (){
+        try{
+            await dispatch(printCpjCard({cancelTokenSource:null, forceRefresh:true}, {xref, seq:ersDetails?.sequence, action:'W'}));
+
+            await dispatch(getERSDetails({cancelTokenSource:null, forceRefresh:true}, xref))
+           
+        }catch(error){
             console.log(error)
-        })
+        }
+        
+    }
+
+    function handleOnSuccessClose(){
+        setAddProcedureOpen(false);
+        handleUpdateListClick();
     }
 
     return <Grid
@@ -314,7 +340,13 @@ export function ProceduresContent({ersDetails}: ContentProps) {
             direction="column"
             justifyContent="flex-start"
             alignItems="flex-start">
-                <AddProcedureDialog xref = {xref} open={addProcedureOpen} onClose={()=> setAddProcedureOpen(false)}/>
+                <AlertDialog 
+                    variant="success" 
+                    title="Success!" 
+                    message="Your Weld Procedure was added successfuly."
+                    open ={procedureAddSuccessDialog} 
+                    onClose={handleOnSuccessClose} />
+                <AddProcedureDialog onProcedureAddSuccess={()=> setProcedureAddSuccessDialog(true)} xref = {xref} open={addProcedureOpen} onClose={()=> setAddProcedureOpen(false)}/>
                 <Grid 
                     item 
                     container

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {AlertDialogProps} from "@d604/origin-ui";
 import {ROUTES} from "../constants/Urls";
 import {PageHeader} from "../components/header/PageHeader";
@@ -9,10 +9,11 @@ import { RootState } from "../redux/store";
 import { selectHullOrJointSearchRequest, selectPreferences } from "../redux/selectors";
 import { searchErsByHullOrJoint, setAlertDialogProps, updateFavoriteErslist, updateRecentErslist } from "../redux/actions";
 import { useNavigate } from "react-router-dom";
-import { Checkbox, Grid, ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Skeleton, Typography, styled } from "@mui/material";
+import { Checkbox, Grid, ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Skeleton, Typography, Button, styled } from "@mui/material";
 import { HullOrJointResult } from "../model/ers/ErsSearch";
 import { Favorite, FavoriteBorder } from "@mui/icons-material";
 import { ErsRecordIcon } from "../svg/ErsRecordIcon";
+import AdvancedSearchDialog from "../components/dialogs/AdvancedSearchDialog";
 
 const ListItemButtonWrapper = styled(ListItemButton)(({theme}) => ({
     borderRadius:'1rem'
@@ -23,6 +24,7 @@ export default function SearchResultsPage() {
     const query = useQuery();
     const dispatch = useDispatch();
     const nav = useNavigate();
+    const [isOpen, setIsOpen] = useState<boolean>(false);
     const hull = query.get('hull') ||'', joint = query.get('joint') ||'';
 
     const ersRecords = useSelector((state: RootState)=> selectHullOrJointSearchRequest(state, hull, joint));
@@ -82,7 +84,13 @@ export default function SearchResultsPage() {
 
     return (
         <React.Fragment>
-            <PageHeader title={Labels.SEARCH_RESULTS_TITLE}/>
+            <AdvancedSearchDialog isOpen={isOpen} setIsOpen={setIsOpen}/>
+            <div style={{display:'flex', alignContent:'center', verticalAlign:'center', alignItems:'center'}}>
+                <PageHeader title={Labels.SEARCH_RESULTS_TITLE}/>
+                <div style={{flex:1}}/>
+                <Button variant="contained" onClick={()=> setIsOpen(true)}>Edit Criteria</Button>
+
+            </div>
             {isLoading?<Skeleton
                 style={{height:'calc(100vh - 20rem)', width:'100%'}}
                 variant="rounded"

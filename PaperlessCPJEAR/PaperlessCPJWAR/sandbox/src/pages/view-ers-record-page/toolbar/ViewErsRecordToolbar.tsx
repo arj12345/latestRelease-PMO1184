@@ -26,6 +26,7 @@ import {getERSInfo, updateFavoriteErslist} from "../../../redux/actions";
 import {DispatchType, RootState} from "../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
 import {selectPreferences} from "../../../redux/selectors";
+import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
 
 
 const IconWrapper = styled(Icon)(({theme}) => ({
@@ -36,7 +37,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const dispatch: DispatchType = useDispatch();
 
-    const {ersDetails, setSelectedSequence, selectedSequence, isCurrentSequence} = props
+    const {ersDetails, setSelectedSequence, selectedSequence, isCurrentSequence, addAlert} = props
 
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
@@ -69,13 +70,13 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         setMenuAnchorEl(null);
         (async () => {
             try {
-                dispatch(getERSInfo({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
-
+                await dispatch(getERSInfo({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
+                setSelectedSequence(sequence)
             } catch (error) {
-
+                const title = "Sequence failed to load!"
+                addAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
             }
         })()
-        setSelectedSequence(sequence)
     }
 
     function handleFavoriteClick() {

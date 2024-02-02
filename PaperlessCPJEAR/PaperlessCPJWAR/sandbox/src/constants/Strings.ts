@@ -33,6 +33,9 @@ export const PROCESS_TYPES = {
     LEADL6: 'LEADL6'
 };
 
+export const DEFAULT_ERROR_ALERT_MESSAGE = "Please try again in a few minutes. If this problem persists please contact Production" +
+    " Support at (860) 433-LUNG for assistance"
+
 export const SEARCH_ERROR_ALERT_TITLE = "Oops, no matches found!";
 export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching your entry. " +
                                           "Please ensure that the information you entered is correct and try again.";

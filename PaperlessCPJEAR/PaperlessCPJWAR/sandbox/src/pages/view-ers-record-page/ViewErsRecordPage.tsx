@@ -13,22 +13,21 @@ import {
     useTheme
 } from "@mui/material";
 import {useLocation, useNavigate, useParams} from "react-router-dom";
-import {RoutingsContent} from "./content/RoutingsContent";
+import {RoutingsContent} from "./content/RoutingsContent/RoutingsContent";
 import {InformationContent} from "./content/InformationContent";
 import {ProceduresContent} from "./content/ProceduresContent";
 import {AttachmentsContent} from "./content/AttachmentsContent";
 import {AttachFileOutlined, ContentPasteOutlined, InfoOutlined, ListAltOutlined} from "@mui/icons-material";
 import {ErsRecordDetailsCard} from "./card/ErsRecordDetailsCard";
-import {HistoricalViewAlert} from "./alert/HistoricalViewAlert";
 import {ViewErsRecordToolbar} from "./toolbar/ViewErsRecordToolbar";
-import {ErsDetails, ErsInfo} from "../../model";
+import {ErsDetails} from "../../model";
 import {ViewErsRecordSkeleton} from "./skeleton/ViewErsRecordSkeleton";
 import {DispatchType, RootState} from "../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
 import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
 import {selectErsDetails, selectErsInfo} from "../../redux/selectors";
-import {getERSDetails, setAlertDialogProps} from "../../redux/actions";
-import {AlertDialogProps} from "@d604/origin-ui";
+import {setAlertDialogProps} from "../../redux/actions";
+import {AlertDialogProps, AlertProps, AlertStack} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
 
 
@@ -84,7 +83,8 @@ export default function ViewErsRecordPage() {
 
     const dispatch: DispatchType = useDispatch();
 
-    let { xref } = useParams();
+    let {xref} = useParams();
+    xref = xref?.toUpperCase()
 
     const loc = useLocation()
     const nav = useNavigate()
@@ -94,23 +94,28 @@ export default function ViewErsRecordPage() {
     const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref || ""))
     const ersInfoState = useSelector((state: RootState) => selectErsInfo(state, xref || ""))
     const ersDetails: ErsDetails | null = ersDetailsState?.data
-
+    const [alerts, setAlerts] = useState<AlertProps[]>([])
     const [value, setValue] = React.useState(0);
     const [selectedSequence, setSelectedSequence] = useState(ersDetails?.sequence || '')
+    const [isCurrentSequence, setIsCurrentSequence] = useState(true)
 
-    const isCurrentSequence = ersDetails?.sequence === selectedSequence
+    useEffect(() => {
+        if (ersDetails?.sequence) {
+            setSelectedSequence(ersDetails?.sequence)
+        }
+    }, [ersDetails])
 
-    useEffect(()=>{
-        if(ersDetails?.sequence)
-       setSelectedSequence((ersDetails?.sequence))
-    },[ersDetails])
+    useEffect(() => {
+        if (selectedSequence) setIsCurrentSequence(ersDetails?.sequence === selectedSequence)
+    }, [selectedSequence])
 
-    useEffect(()=>{
-        (async()=> {
-            if(!ersDetails && xref) {
+    useEffect(() => {
+        (async () => {
+            if (!ersDetails && xref) {
                 try {
                     await dispatch(loadAllErsRelatedData({cancelTokenSource: null}, xref.toUpperCase()));
                     await dispatch(updateRecentErslist({cancelTokenSource: null}, xref.toUpperCase()));
+
                 } catch (error) {
                     const alertDialogProps: AlertDialogProps = {
                         title: SEARCH_ERROR_ALERT_TITLE,
@@ -125,7 +130,22 @@ export default function ViewErsRecordPage() {
                 }
             }
         })()
-    },[])
+    }, [])
+
+    useEffect(() => {
+        const title = "Historical View!"
+        if (isCurrentSequence) {
+            setAlerts(alerts.filter(alert => alert.title !== title))
+        } else {
+            handleAddAlert({
+                severity: 'info',
+                key: title,
+                title: title,
+                message: "You are viewing a previous sequence of this record. " +
+                    "Please be aware that interactions will be limited."
+            })
+        }
+    }, [isCurrentSequence])
 
     useEffect(() => {
         switch (loc.hash) {
@@ -165,9 +185,15 @@ export default function ViewErsRecordPage() {
     function handleCloseAlertDialog() {
         const alertDialogProps: AlertDialogProps = {
             open: false,
-            onClose: () => {}
+            onClose: () => {
+            }
         };
         dispatch(setAlertDialogProps(alertDialogProps));
+    }
+
+    function handleAddAlert(alert: AlertProps) {
+        const tempClosedAlerts = structuredClone(alerts)
+        setAlerts([...tempClosedAlerts, alert])
     }
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -178,9 +204,12 @@ export default function ViewErsRecordPage() {
             <>
                 <div style={{display: "flex", justifyContent: 'space-between', alignItems: 'center'}}>
                     <PageHeader title={Labels.VIEW_ERS_RECORD_TITLE}/>
-                    <ViewErsRecordToolbar ersDetails={ersDetails} isCurrentSequence={isCurrentSequence} selectedSequence={selectedSequence} setSelectedSequence={setSelectedSequence}/>
+                    <ViewErsRecordToolbar addAlert={handleAddAlert} ersDetails={ersDetails}
+                                          isCurrentSequence={isCurrentSequence}
+                                          selectedSequence={selectedSequence}
+                                          setSelectedSequence={setSelectedSequence}/>
                 </div>
-                <HistoricalViewAlert open={!isCurrentSequence}/>
+                <AlertStack style={{marginBottom: '1.5rem'}} alerts={alerts}/>
                 <ErsRecordDetailsCard ersDetails={ersDetails} isCurrentSequence={isCurrentSequence}/>
                 {isMobile ? <BottomNavigationContainer elevation={3}>
                         <BottomNavigation value={value} onChange={handleChange}>
@@ -221,16 +250,16 @@ export default function ViewErsRecordPage() {
                     </Box>
                 }
                 <TabPanel value={value} index={0}>
-                    <RoutingsContent ersDetails={ersDetails}/>
+                    <RoutingsContent addAlert={handleAddAlert} ersDetails={ersDetails}/>
                 </TabPanel>
                 <TabPanel value={value} index={1}>
-                    <InformationContent ersDetails={ersDetails}/>
+                    <InformationContent addAlert={handleAddAlert} ersDetails={ersDetails}/>
                 </TabPanel>
                 <TabPanel value={value} index={2}>
-                    <ProceduresContent ersDetails={ersDetails}/>
+                    <ProceduresContent addAlert={handleAddAlert} ersDetails={ersDetails}/>
                 </TabPanel>
                 <TabPanel value={value} index={3}>
-                    <AttachmentsContent ersDetails={ersDetails}/>
+                    <AttachmentsContent addAlert={handleAddAlert} ersDetails={ersDetails}/>
                 </TabPanel>
             </>
             :

@@ -187,6 +187,9 @@ export interface CPJSignaturesState extends Omit<ReduxCache, 'data'> {
 export interface ReworkSignaturesState extends Omit<ReduxCache, 'data'> {
     data: SignatureWithOQESAndFiller[] | null
 }
+export interface CutChitSignaturesState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<SignatureWithOQESAndFiller[]> | null
+}
 
 export interface ExecuteSignState extends Omit<ReduxCache, 'data'> {
     data: any | null

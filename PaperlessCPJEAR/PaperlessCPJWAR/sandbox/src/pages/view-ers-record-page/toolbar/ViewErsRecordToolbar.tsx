@@ -108,6 +108,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     }
 
     function handleCutChitClick() {
+        handleEllipseClose();
         setIsCutChitDrawerOpen(true)
     }
 
@@ -145,7 +146,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     })
 
     return <>
-        <CutChitDrawer open={isCutChitDrawerOpen}/>
+        <CutChitDrawer open={isCutChitDrawerOpen} ersDetails={ersDetails} setIsCutChitDrawerOpen={setIsCutChitDrawerOpen} />
         <Grid item style={{display: 'flex', gap: '.5rem', alignItems: 'center'}}>
             {!isMobile && <>
                 <Chip

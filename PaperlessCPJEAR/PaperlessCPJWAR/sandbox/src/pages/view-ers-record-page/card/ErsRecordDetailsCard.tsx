@@ -32,8 +32,8 @@ export function ErsRecordDetailsCard(props: ErsRecordDetailsCardProps) {
     const processType = getProcessType(ersDetails)
 
     const currentRouting = (() => {
-        if (processType !== PROCESS_TYPES.OTHER) {
-            if (overallData?.data.length) {
+        if(processType !== PROCESS_TYPES.OTHER){
+            if (overallData?.data?.length) {
                 return overallData.data[0].currentRouting
             }
         }

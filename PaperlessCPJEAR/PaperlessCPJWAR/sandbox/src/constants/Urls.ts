@@ -194,6 +194,7 @@ export const ROUTES = {
     HOME: process.env.PUBLIC_URL,
     VIEW_ERS_RECORD: `${process.env.PUBLIC_URL}/:xref`,
     MANAGE_OVERRIDES: `${process.env.PUBLIC_URL}/:xref/manage-overrides`,
+    MANAGE_OVERRIDES_FUNC: (xref:string) => `${process.env.PUBLIC_URL}/${xref}/manage-overrides`,
     SEARCH_RESULTS: `${process.env.PUBLIC_URL}/search-results`
 };
 

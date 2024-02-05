@@ -46,7 +46,7 @@ export const selectRequiredValidations = (state: RootState, processType: string,
 }
 
 export const selectOverrides = (state: RootState, xref:string, seq: string, processType: string) => {
-    const key = `${xref}_${seq}${processType}`;
+    const key = `${xref}_${seq}_${processType}`;
     return state.miscellaneousReducer.overrides[key];
 }
 

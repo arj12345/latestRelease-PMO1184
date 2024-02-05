@@ -36,7 +36,7 @@ export function RoutingsContent(props: ContentProps) {
 
     const currentRouting = (() => {
         if(!isStructual){
-            if (overallData?.data.length) {
+            if (overallData?.data?.length) {
                 return overallData.data[0].currentRouting
             }
         }

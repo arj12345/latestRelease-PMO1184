@@ -202,13 +202,15 @@ export default function ViewErsRecordPage() {
 
     return (ersDetails && selectedSequence ?
             <>
-                <div style={{display: "flex", justifyContent: 'space-between', alignItems: 'center'}}>
-                    <PageHeader title={Labels.VIEW_ERS_RECORD_TITLE}/>
-                    <ViewErsRecordToolbar addAlert={handleAddAlert} ersDetails={ersDetails}
-                                          isCurrentSequence={isCurrentSequence}
-                                          selectedSequence={selectedSequence}
-                                          setSelectedSequence={setSelectedSequence}/>
-                </div>
+                <PageHeader
+                    title={Labels.VIEW_ERS_RECORD_TITLE}
+                    toolbar={<ViewErsRecordToolbar
+                        addAlert={handleAddAlert}
+                        ersDetails={ersDetails}
+                        isCurrentSequence={isCurrentSequence}
+                        selectedSequence={selectedSequence}
+                        setSelectedSequence={setSelectedSequence}/>}
+                />
                 <AlertStack style={{marginBottom: '1.5rem'}} alerts={alerts}/>
                 <ErsRecordDetailsCard ersDetails={ersDetails} isCurrentSequence={isCurrentSequence}/>
                 {isMobile ? <BottomNavigationContainer elevation={3}>

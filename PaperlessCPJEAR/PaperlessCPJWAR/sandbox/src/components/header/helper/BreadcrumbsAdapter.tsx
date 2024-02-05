@@ -5,7 +5,7 @@ import {MapRoutes, ROUTES} from "../../../constants/Urls";
 export function BreadcrumbsAdapter(): Array<Crumb | NestedCrumb> {
 
     const loc = useLocation()
-    const {xref = ""} = useParams()
+    let {xref = ""} = useParams()
 
     const path = loc.pathname
 
@@ -17,11 +17,10 @@ export function BreadcrumbsAdapter(): Array<Crumb | NestedCrumb> {
     }
 
     const xrefCrumb = ((isDisabled: boolean) => ({
-        title: xref,
+        title: xref.toUpperCase(),
         path: MapRoutes.VIEW_ERS_RECORD(xref),
         isDisabled
     }))
-console.log(xref, path)
 
     if(xref) {
         switch (path) {
@@ -41,12 +40,6 @@ console.log(xref, path)
             case ROUTES.SEARCH_RESULTS:
                 breadcrumbs.push(...[homeCrumb, {
                     title: 'Search Results',
-                    isDisabled: true
-                }]);
-                break;
-            case ROUTES.MY_RECORDS:
-                breadcrumbs.push(...[homeCrumb, {
-                    title: 'My Records',
                     isDisabled: true
                 }]);
                 break;

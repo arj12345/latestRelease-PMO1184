@@ -4,6 +4,7 @@ import {
     Checkbox,
     Chip,
     Divider,
+    Grid,
     Icon,
     IconButton,
     Menu,
@@ -13,7 +14,7 @@ import {
     useMediaQuery,
     useTheme
 } from "@mui/material";
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import {
     ArrowDropDown,
     DriveFileRenameOutlineOutlined,
@@ -22,13 +23,11 @@ import {
     MoreVert,
     Restore
 } from "@mui/icons-material";
-import {getERSInfo, getERSOverallData, updateFavoriteErslist} from "../../../redux/actions";
+import {getERSInfo, updateFavoriteErslist} from "../../../redux/actions";
 import {DispatchType, RootState} from "../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
-import {selectERSOverallData, selectPreferences} from "../../../redux/selectors";
-import {useNavigate, useParams} from "react-router-dom";
-import {ROUTES} from "../../../constants/Urls";
-import {CutChitDrawer} from "./drawer/CutChitDrawer";
+import {selectPreferences} from "../../../redux/selectors";
+import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
 
 
 const IconWrapper = styled(Icon)(({theme}) => ({
@@ -38,35 +37,19 @@ const IconWrapper = styled(Icon)(({theme}) => ({
 export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const dispatch: DispatchType = useDispatch();
-    const nav = useNavigate()
-    let {xref} = useParams();
 
-    const {ersDetails, setSelectedSequence, selectedSequence, isCurrentSequence} = props
+    const {ersDetails, setSelectedSequence, selectedSequence, isCurrentSequence, addAlert} = props
 
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
     const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
-    const ersOverallData = useSelector((state: RootState) => selectERSOverallData(state, xref || ""))?.data
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
-    const [isCutChitDrawerOpen, setIsCutChitDrawerOpen] = useState(false)
     const favoriteERS = preferencesData?.favoritesErs || [];
 
     const sequences: string[] = (() => {
         return [...(Array(+ersDetails.sequence).keys())].map(k => (k + 1).toString().padStart(2, '0')).reverse()
     })()
-
-    useEffect(() => {
-        (async () => {
-            if (xref) {
-                try {
-                    await dispatch(getERSOverallData({cancelTokenSource: null}, xref.toUpperCase()));
-                } catch (error) {
-
-                }
-            }
-        })()
-    }, [])
 
     const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setEllipseAnchorEl(event.currentTarget);
@@ -88,41 +71,17 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         setMenuAnchorEl(null);
         (async () => {
             try {
-                dispatch(getERSInfo({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
-
+                await dispatch(getERSInfo({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
+                setSelectedSequence(sequence)
             } catch (error) {
-
+                const title = "Sequence failed to load!"
+                addAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
             }
         })()
-        setSelectedSequence(sequence)
     }
 
     function handleFavoriteClick() {
         dispatch(updateFavoriteErslist({cancelTokenSource: null}, ersDetails.xref));
-    }
-
-    function handlePrintReportClick() {
-
-    }
-
-    function handleCutChitClick() {
-        setIsCutChitDrawerOpen(true)
-    }
-
-    function handleInitializeJointClick() {
-
-    }
-
-    function handleConvertToDesktopClick() {
-
-    }
-
-    function handleManageOverridesClick() {
-        nav(ROUTES.MANAGE_OVERRIDES)
-    }
-
-    function handleSignRecordClick() {
-
     }
 
     const SequenceMenuItems = (() => {
@@ -143,8 +102,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     })
 
     return <>
-        <CutChitDrawer open={isCutChitDrawerOpen}/>
-        <div style={{display: "flex", alignItems: 'center', gap: '.5rem'}}>
+        <Grid item style={{display: 'flex', gap: '.5rem', alignItems: 'center'}}>
             {!isMobile && <>
                 <Chip
                     label={`Sequence ${selectedSequence}`}
@@ -172,27 +130,23 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 </Menu>
             </>
             }
-            <Tooltip
-                title={"Favorite"}
-            >
+            <Tooltip title={"Favorite"}>
             <span>
-                <Checkbox checked={favoriteERS.findIndex(ers => ers.xref === ersDetails.xref) !== -1}
-                          onClick={handleFavoriteClick}
-                          icon={<FavoriteBorder/>}
-                          color={"error"}
-                          checkedIcon={<Favorite/>}
-                />
+        <Checkbox
+            checked={favoriteERS.findIndex(ers => ers.xref === ersDetails.xref) !== -1}
+            onClick={handleFavoriteClick}
+            icon={<FavoriteBorder/>}
+            color={"error"}
+            checkedIcon={<Favorite/>}
+        />
             </span>
             </Tooltip>
-            <Divider orientation={'vertical'} variant={'middle'} flexItem/>
-            <Tooltip
-                title={"More"}
-            >
-            <span>
-                <IconButton onClick={handleEllipseClick}>
-                    <MoreVert/>
-                </IconButton>
-            </span>
+            <Tooltip title={"More"}>
+                        <span>
+                             <IconButton onClick={handleEllipseClick}>
+                            <MoreVert/>
+                        </IconButton>
+                        </span>
             </Tooltip>
             <Menu
                 id={''}
@@ -215,45 +169,27 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     {SequenceMenuItems()}
                     <Divider/>
                 </div>}
-                <MenuItem
-                    onClick={handlePrintReportClick}
-                >
-                    Print Report
-                </MenuItem>
+                <MenuItem onClick={undefined}>Print Report</MenuItem>
                 <Divider/>
-                <MenuItem
-                    onClick={handleCutChitClick}
-                >
-                    Cut Chit...
-                </MenuItem>
+                <MenuItem onClick={undefined}>Convert to Desktop</MenuItem>
+                <MenuItem onClick={undefined}>Cut Chit...</MenuItem>
                 <Divider/>
-                <MenuItem
-                    disabled
-                    onClick={handleInitializeJointClick}
-                >
-                    Initialize Joint
-                </MenuItem>
-                <MenuItem
-                    disabled={!isCurrentSequence}
-                    onClick={handleConvertToDesktopClick}
-                >
-                    Convert to Desktop
-                </MenuItem>
-                <Divider/>
-                <MenuItem
-                    onClick={handleManageOverridesClick}
-                >
-                    Manage Overrides...
-                </MenuItem>
+                <MenuItem disabled onClick={undefined}>Initialize Joint</MenuItem>
+                <MenuItem onClick={undefined}>Manage Overrides...</MenuItem>
             </Menu>
+
+        </Grid>
+        <Grid item xs={isMobile ? 12 : undefined}
+              style={{paddingLeft: isMobile ? '' : '.5rem', paddingTop: isMobile ? '1.5rem' : ''}}
+        >
             <Button
-                onClick={handleSignRecordClick}
+                style={{width: '100%'}}
+                onClick={undefined}
                 disabled={!isCurrentSequence}
                 startIcon={<DriveFileRenameOutlineOutlined/>}
-                variant={'contained'}
-            >
+                variant={'contained'}>
                 Sign Record
             </Button>
-        </div>
+        </Grid>
     </>
 }

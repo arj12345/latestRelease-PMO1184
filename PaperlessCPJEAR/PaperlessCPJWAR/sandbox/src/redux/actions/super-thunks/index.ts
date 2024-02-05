@@ -93,7 +93,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) =>{
                 await dispatch(getOverrides(userOptions, xref, ersDetails.sequence, processType));
                 //Getting all related process data for xref
                 const processData = await dispatch(gatherAllProcessData(userOptions, xref, ersDetails.sequence, processType)) as GatherAllData;
-                const currentRouting = processData?.overallData?.[0].currentRouting;
+                const currentRouting = processData?.overallData?.[0]?.currentRouting;
     
                 //Getting required validations 
                 if(currentRouting){

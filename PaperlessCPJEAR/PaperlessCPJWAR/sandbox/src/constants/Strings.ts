@@ -9,7 +9,6 @@ export enum StorageKeys {
 export const Labels = {
     HOME_TITLE: "Home",
     MANAGE_OVERRIDES_TITLE: "Manage Overrides",
-    MY_RECORDS_TITLE: "My Records",
     SEARCH_RESULTS_TITLE: "Search Results",
     VIEW_ERS_RECORD_TITLE: 'View ERS Record',
     VIEW_ERS_RECORD_ROUTINGS: 'Routings',

@@ -43,12 +43,6 @@ export function BreadcrumbsAdapter(): Array<Crumb | NestedCrumb> {
                     isDisabled: true
                 }]);
                 break;
-            case ROUTES.MY_RECORDS:
-                breadcrumbs.push(...[homeCrumb, {
-                    title: 'My Records',
-                    isDisabled: true
-                }]);
-                break;
             default: breadcrumbs.push(homeCrumb);
         }
     }

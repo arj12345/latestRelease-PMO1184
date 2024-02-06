@@ -16,12 +16,13 @@ import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Select, { SelectChangeEvent } from '@mui/material/Select';
 import { useState, useRef, useEffect } from "react";
-import { PutCpjRoutingParameters } from "../../../../model/ers/Ers";
+import { PutCpjRoutingParameters, PostCpjRoutingParameters, PrintCpjCardParameters } from "../../../../model/ers/Ers";
 import { selectErsDetails, selectErsInfo } from "../../../../redux/selectors";
 import { selectCPJSignatures, selectCutChitSignatures, selectReworkSignatures } from "../../../../redux/selectors/internal/signatures";
-import { putCpjRouting, getERSDetails, getERSInfo, getCutChitSignatures } from "../../../../redux/actions";
+import { putCpjRouting, getERSDetails, getERSInfo, getCutChitSignatures, printCpjCard, postCpjRouting } from "../../../../redux/actions";
 import { AlertDialog } from "@d604/origin-ui";
 import getProcessType from "../../../../utils/ers";
+import { executeOption, reportAndReject } from "../../../../redux/common";
 
 const TexfieldWrapper = styled(TextField)(({ theme }) => ({
   width: '100%'
@@ -54,6 +55,15 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
   const cpjSignatures = useSelector((state: RootState) => selectCPJSignatures(state, xref || ""))
   const cutChitSignatures = useSelector((state: RootState) => selectCutChitSignatures(state, xref || "", ersDetails.sequence || "", processType || ""))
 
+  const getUpdatedSequence = (seq : string) => {
+
+    const nextSequenceI = parseInt(seq) + 1;
+  
+    const updatedSeq = nextSequenceI < 10 ? `0${nextSequenceI.toString()}` : nextSequenceI.toString();
+  
+    return updatedSeq;
+  }
+
   // Example JSON: Cut Chit
   // {
   // 	"xref": "9BPWJ",
@@ -74,6 +84,19 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
 
   const openFirstRouting = ersDetails?.routings?.[0].operation || ""
 
+  const DEFAULT_CC_NEXTJOB: PostCpjRoutingParameters = {
+    xref: ersDetails.xref,
+    seq: ersDetails.sequence,
+    cpj_status: "NOT ISSUED",
+    next_job: "REFIT"
+  }
+
+  const DEFAULT_CC_UPDATE_WELD_PROCEDURES: PrintCpjCardParameters = {
+    xref: ersDetails.xref,
+    seq: getUpdatedSequence(ersDetails.sequence),
+    action: "W"
+  }
+
   const DEFAULT_CUTCHIT: PutCpjRoutingParameters = {
     xref: ersDetails.xref,
     seq: ersDetails.sequence,
@@ -87,6 +110,8 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
   }
 
   const [cutChit, setCutChit] = useState<PutCpjRoutingParameters>(DEFAULT_CUTCHIT);
+  const [nextJob, setNextJob] = useState<PostCpjRoutingParameters>(DEFAULT_CC_NEXTJOB);
+  const [updateWP, setUpdateWP] = useState<PrintCpjCardParameters>(DEFAULT_CC_UPDATE_WELD_PROCEDURES);
   const isLoading = false;
   const isDisabled = !process || !deficiency || !cutChit.change_reason;
 
@@ -102,12 +127,32 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
       if (xref) {
         try {
           await dispatch(getCutChitSignatures({ cancelTokenSource: null }, xref.toUpperCase(), sequence, processType));
+
         } catch (error) {
 
         }
       }
     })()
   }, [])
+
+  // //DXC Cut Service 
+  // await this.runCutDXCService();
+
+  // //DXC Set nextJob and CPJStatus Service
+  // await this.runNextJobCPJStatusDXCService();
+
+  // //DXC Update Weld Procedures if Prev'ing signatures
+  // await this.runUpdateWeldProcedures();
+
+  // //EB CPJ Cut Service
+  // await this.executeCPJCutChit();
+
+  // // if the user prev'd everything to the point where we are setting the xref to sold, do the final signoff on the new sequence
+  // if (this.notIssuedOrNewRouting === "COMPLETE" || this.notIssuedOrNewRouting === "FILE RT FILM PACKS") {
+  //   this.finalOQESignoff_DXCS(this.updatedSequence, this.cutChitRouting);
+  // }
+
+
 
   const getFirstCharacterCode = (completeString: string) => {
     return completeString ? completeString.substring(0, 1).trim() : "";
@@ -154,6 +199,26 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
     setCutChit({ ...cutChit, routing: desktopRoutingsCleaned })
   }
 
+  function handleCutChitChangeCB2(e: any, routings: any, routing: any, cutChitSignatures: any) {
+    debugger
+    const selectedOperation = routing.operation;
+
+    const desktopRoutingsUpdated = routings.map(({ operation, status, index }: any) => {
+
+      let newStatus = (status === "O") ? "OPEN" : status;
+
+      if (selectedOperation === operation) {
+        newStatus = e.currentTarget.checked ? "PREV" : "OPEN";
+      }
+      return JSON.parse(`{"operation": "${operation}", "status": "${newStatus}"}`)
+    })
+
+    const desktopRoutingsCleaned = desktopRoutingsUpdated.filter(Boolean)
+    const openRoutings = desktopRoutingsCleaned.filter(({ status }: any) => (status === "OPEN"))
+    cutOpenRouting.current = openRoutings[0].operation
+    setCutChit({ ...cutChit, routing: desktopRoutingsCleaned })
+  }
+
   function handleCutChitChange(updateCutChit: PutCpjRoutingParameters) {
     setCutChit(updateCutChit);
   }
@@ -170,6 +235,11 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
   }
 
   function handleCutChitSubmit() {
+    debugger
+    processType === "Other" ? handleCutChitSubmitStructural() : handleCutChitSubmitNotStructural()
+  }
+
+  function handleCutChitSubmitStructural() {
     console.log(cutChit);
     console.log(cutChitSignatures);
     // console.log(ersDetails);
@@ -193,6 +263,29 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
         setCutChitErrorMessage(errorMessage);
         console.log(error)
       })
+  }
+
+  function handleCutChitSubmitNotStructural() {
+    console.log(cutChit);
+    console.log(cutChitSignatures);
+
+    (async()=> {
+      if(xref) {
+        try {
+
+          debugger
+          await dispatch(putCpjRouting({ cancelTokenSource: null, forceRefresh: true }, cutChit))
+          await dispatch(postCpjRouting({ cancelTokenSource: null, forceRefresh: true }, nextJob))
+          await dispatch(printCpjCard({ cancelTokenSource: null, forceRefresh: true }, updateWP))
+          // console.log(ersDetails);
+          debugger
+        } catch (error) {
+          // executeOption('onError', userOptions, error);
+          throw error
+        }
+      }
+  })()
+
   }
 
   function handleOnSuccessClose() {
@@ -221,6 +314,25 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
 
         setState({ ...state, [anchor]: open });
       };
+
+  const nonDesktopRoutings = (cutChitSignatures: any) => (
+    cutChitSignatures?.data?.map((routing: any, index: number) => {
+
+      const checkBoxLabel = `${routing.signature.routingType} (${routing.signature.signType})`
+      if (routing.signature.signType === "S")
+        return <FormControlLabel control={<Checkbox onChange={(e: Event) => handleCutChitChangeCB2(e, routings, routing, cutChitSignatures)}
+
+        />} label={checkBoxLabel} />
+    })
+  )
+
+  const desktopRoutings = (routings: any) => (
+    routings?.map((routing: any, index: number) => {
+      if (routing.status === "S")
+        return <FormControlLabel control={<Checkbox onChange={(e: Event) => handleCutChitChangeCB(e, routings, routing, cutChitSignatures)}
+        />} label={routing.operation} />
+    })
+  )
 
   const list = (anchor: Anchor) => (
     <Box
@@ -315,14 +427,8 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
         <Typography variant="h5" color={'black'}>Do any of the following Signatures need to be PREV'ed?</Typography>
         <Divider />
         <FormGroup>
-
-
-          {routings?.map((routing, index: number) => {
-            if (routing.status === "S")
-              return <FormControlLabel control={<Checkbox onChange={(e: Event) => handleCutChitChangeCB(e, routings, routing, cutChitSignatures)}
-              />} label={routing.operation} />
-
-          })}
+          {desktopRoutings(routings)}
+          {nonDesktopRoutings(cutChitSignatures)}
         </FormGroup>
         <Button onClick={handleCancelClick} disabled={isLoading}>Cancel</Button>
         <Button startIcon={isLoading ? <CircularProgress size={25} /> : undefined} onClick={handleCutChitSubmit} disabled={isLoading || isDisabled}>Submit</Button>

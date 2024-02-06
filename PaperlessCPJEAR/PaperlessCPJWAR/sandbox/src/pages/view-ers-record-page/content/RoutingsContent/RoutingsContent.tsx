@@ -1,29 +1,20 @@
-import {AlertDialogProps, UnderConstructionPage} from "@d604/origin-ui";
 import {ContentProps} from "../ContentProps";
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../../../../redux/store";
 import {selectCPJSignatures, selectERSOverallData} from "../../../../redux/selectors";
 import getProcessType from "../../../../utils/ers";
-import {
-    DEFAULT_ERROR_ALERT_MESSAGE,
-    PROCESS_TYPES,
-    SEARCH_ERROR_ALERT_MESSAGE,
-    SEARCH_ERROR_ALERT_TITLE
-} from "../../../../constants/Strings";
+import {DEFAULT_ERROR_ALERT_MESSAGE, PROCESS_TYPES} from "../../../../constants/Strings";
 import React, {useEffect} from "react";
-import {loadAllErsRelatedData, updateRecentErslist} from "../../../../redux/actions/super-thunks";
-import {ROUTES} from "../../../../constants/Urls";
-import {getAllCPJSignatures, setAlertDialogProps} from "../../../../redux/actions";
+import {getAllCPJSignatures} from "../../../../redux/actions";
 import {Grid} from "@mui/material";
-import {ErsRoutingsCard} from "./card/ErsRoutingsCard";
-import {EdtRoutingsCard} from "./card/EdtRoutingsCard";
+import {RoutingsAccordion} from "./accordion/RoutingsAccordion";
 import {CommentsCard} from "./card/CommentsCard";
 
 export function RoutingsContent(props: ContentProps) {
 
     const {ersDetails, addAlert} = props
-
-    const {xref, sequence, rev, jointNum, hull, drawing} = ersDetails
+    // Routings.signatures
+    const {xref, sequence, rev, jointNum, hull, drawing, routings} = ersDetails
 
     const dispatch: DispatchType = useDispatch();
 
@@ -32,7 +23,7 @@ export function RoutingsContent(props: ContentProps) {
 
     const processType = getProcessType(ersDetails)
 
-    const isStructual = processType === PROCESS_TYPES.OTHER
+    const isStructural = processType === PROCESS_TYPES.OTHER
 
     const currentRouting = (() => {
         if(!isStructual){
@@ -45,24 +36,26 @@ export function RoutingsContent(props: ContentProps) {
 
     useEffect(()=>{
         (async()=> {
-            if(!isStructual) {
+            if(!isStructural) {
                 try {
+                    // ERS
                     await dispatch(getAllCPJSignatures({cancelTokenSource: null}, xref.toUpperCase(), sequence));
                 } catch (error) {
                     const title = "Signatures failed to load!"
                     addAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
                 }
             }
+            // If it is structural or EDT routing, you already get the data from ErsDetails
         })()
     },[])
 
-    return <Grid container spacing={3} height={"37.5rem"}>
+    return <Grid container spacing={3}>
         <Grid direction={'column'} xs={12} md={8} container item spacing={3}>
             <Grid item flex={1}>
-                <ErsRoutingsCard/>
+                <RoutingsAccordion/>
             </Grid>
             <Grid item flex={1}>
-                <EdtRoutingsCard/>
+                <RoutingsAccordion/>
             </Grid>
         </Grid>
         <Grid xs={12} md={4} item>

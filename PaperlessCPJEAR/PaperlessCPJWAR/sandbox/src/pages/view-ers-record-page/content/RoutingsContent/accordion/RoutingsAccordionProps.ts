@@ -1,5 +1,5 @@
 import {RoutingsSummary} from "../../../../../model";
 
-export interface ErsRoutingsCardProps {
+export interface RoutingsAccordionProps {
     routings?: RoutingsSummary
 }

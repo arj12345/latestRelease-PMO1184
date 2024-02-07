@@ -1,4 +1,4 @@
-import { ReduxCache, SimpleResponse } from "..";
+import { ReduxCache } from "..";
 
 export interface RoutingsSummary {
     xrefId: string,
@@ -32,13 +32,13 @@ export interface RoutingTypeOqe {
 }
 
 export interface CurrentRoutingSummaryState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<RoutingsSummary> | null
+    data: RoutingsSummary | null
 }
 
 export interface RoutingsSummaryState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<RoutingsSummary[]> | null
+    data: RoutingsSummary[] | null
 }
 
 export interface GetOqeState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<RoutingTypeOqe[]> | null
+    data: RoutingTypeOqe[] | null
 }

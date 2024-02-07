@@ -22,8 +22,6 @@ import usePrevious from "../custom-hooks/usePrevious";
 import { containSameElements } from "../utils/lists";
 
 
-
-
 export default function HomePage() {
 
     const nav = useNavigate();
@@ -185,7 +183,7 @@ export default function HomePage() {
                                 dateCreated: new Date(ers.dateCreated),
                                 onFavoriteClick: onFavoriteClick,
                                 onClick: handleErsItemClick,
-                                SvgIcon: <ErsRecordIcon/>,
+                                SvgIcon: <ErsRecordIcon style={{height: '1.5rem'}}/>,
                                 isFavorited: favoriteERS.findIndex(ers=> ers.xref ===xref) !== -1
 
                             }
@@ -204,7 +202,7 @@ export default function HomePage() {
                             dateCreated: new Date(ers.dateCreated),
                             onFavoriteClick: onFavoriteClick,
                             onClick: handleErsItemClick,
-                            SvgIcon: <ErsRecordIcon/>,
+                            SvgIcon: <ErsRecordIcon style={{height: '1.5rem'}}/>,
                             isFavorited: true
                         }
                     }),

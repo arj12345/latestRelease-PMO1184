@@ -192,7 +192,6 @@ export const MapRoutes = {
 
 export const ROUTES = {
     HOME: process.env.PUBLIC_URL,
-    MY_RECORDS: `${process.env.PUBLIC_URL}/my-records`,
     VIEW_ERS_RECORD: `${process.env.PUBLIC_URL}/:xref`,
     MANAGE_OVERRIDES: `${process.env.PUBLIC_URL}/:xref/manage-overrides`,
     SEARCH_RESULTS: `${process.env.PUBLIC_URL}/search-results`

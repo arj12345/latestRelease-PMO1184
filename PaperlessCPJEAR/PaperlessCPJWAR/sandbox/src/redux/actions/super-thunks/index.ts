@@ -1,10 +1,10 @@
 import { PROCESS_TYPES } from "../../../constants/Strings";
-import { ErsDetails } from "../../../model";
+import {ErsDetails, ModelView} from "../../../model";
 import { GatherAllData } from "../../../model/internal/Miscellaneous";
 import getProcessType, { allLEADTypes } from "../../../utils/ers";
 import { Options, executeOption, reportAndReject } from "../../common";
 import preferences from "../../reducers/preferences";
-import { selectPreferences } from "../../selectors";
+import {selectPmiViewsRequest, selectPreferences} from "../../selectors";
 import { DispatchType, RootState } from "../../store";
 import {
     getCpjAssignments,
@@ -20,6 +20,7 @@ import { getCPJRoutings } from "../internal/routings";
 import { getAllCPJSignatures } from "../internal/signatures";
 import { getPermissions } from "../permissions";
 import { updatePreferences } from "../preferences";
+import {getPmiViewImage, getPmiViews} from "..";
 import {Result} from "../../../model/ers/ErsSearch";
 
 const MAX_LIST_SIZE = 25;
@@ -128,6 +129,35 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) =>{
         }
         
     }
+}
+
+export const loadPmiViews = (userOptions: Options, xref: string, workOrderSpecific: boolean) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const cache = selectPmiViewsRequest(getState(), xref, workOrderSpecific);
+        if (cache) {
+            const modelViews: ModelView[] = cache.data;
+
+            if (Array.isArray(modelViews)) {
+                modelViews.forEach((modelView: ModelView) => {
+                    const {viewName, owningModelId, owningModelRev} = modelView;
+                    dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
+                });
+            }
+        } else {
+            dispatch(getPmiViews(userOptions, xref, workOrderSpecific)).then((response) => {
+                const modelViews: ModelView[] = Array.isArray(response) ? response :
+                    (response !== null && response !== undefined) ? response.data : [];
+
+                modelViews.forEach((modelView: ModelView) => {
+                    const {viewName, owningModelId, owningModelRev} = modelView;
+                    dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
+                });
+            }).catch((error: any) => {
+                executeOption('onError', userOptions, error);
+                throw error;
+            });
+        }
+    };
 };
 
 export const getErsDetailsFromJointAndHullSearch = (userOptions: Options, hull: string, joint: string) => {

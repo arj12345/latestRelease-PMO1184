@@ -3,7 +3,8 @@ import {useDispatch, useSelector} from "react-redux";
 import {selectHullAndJointSearchRequest} from "../../redux/selectors";
 import {DispatchType, RootState} from "../../redux/store";
 import {
-    Button, CircularProgress,
+    Button,
+    CircularProgress,
     Dialog,
     DialogActions,
     DialogContent,
@@ -118,7 +119,7 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                         search:`?joint=${joint}&hull=${hull}`
                     });
                 }
-            }).catch((_) => {
+            }).catch((_: any) => {
                 const alertDialogProps: AlertDialogProps = {
                     title: SEARCH_ERROR_ALERT_TITLE,
                     message: SEARCH_ERROR_ALERT_MESSAGE,

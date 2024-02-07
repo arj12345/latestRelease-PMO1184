@@ -1,4 +1,4 @@
-import { ReduxCache, SimpleResponse } from "..";
+import { ReduxCache } from "..";
 
 export interface RoutingSignature {
     id: number,
@@ -125,15 +125,15 @@ export interface ValidateMultipleSignersResponse {
 }
 
 export interface PendingSignaturesState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<RoutingSignature[]> | null
+    data: RoutingSignature[] | null
 }
 
 export interface CPJSignaturesState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<SignatureWithOQESAndFiller[]> | null
+    data: SignatureWithOQESAndFiller[] | null
 }
 
 export interface ReworkSignaturesState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<SignatureWithOQESAndFiller[]> | null
+    data: SignatureWithOQESAndFiller[] | null
 }
 
 export interface ExecuteSignState extends Omit<ReduxCache, 'data'> {
@@ -141,13 +141,13 @@ export interface ExecuteSignState extends Omit<ReduxCache, 'data'> {
 }
 
 export interface AdminUpdateReworkState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface GetNextStateWithConditionCheckState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface validateMultipleSignersState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<ValidateMultipleSignersResponse> | null
+    data: ValidateMultipleSignersResponse | null
 }

@@ -255,7 +255,11 @@ export default function ViewErsRecordPage() {
                     <RoutingsContent addAlert={handleAddAlert} ersDetails={ersDetails}/>
                 </TabPanel>
                 <TabPanel value={value} index={1}>
-                    <InformationContent addAlert={handleAddAlert} ersDetails={ersDetails}/>
+                    <InformationContent 
+                        addAlert={handleAddAlert} 
+                        ersDetails={ersDetails}       
+                        selectedSequence={selectedSequence}
+                    />
                 </TabPanel>
                 <TabPanel value={value} index={2}>
                     <ProceduresContent addAlert={handleAddAlert} ersDetails={ersDetails}/>

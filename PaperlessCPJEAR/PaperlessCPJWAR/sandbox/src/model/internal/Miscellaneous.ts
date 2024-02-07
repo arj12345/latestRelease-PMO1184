@@ -1,4 +1,3 @@
-import { SimpleResponse } from "./SimpleResponse";
 import { ReduxCache } from "../../redux/common";
 import { RoutingSignature, SignatureWithOQESAndFiller } from "./Signatures";
 import { RoutingsSummary } from "./Routings";
@@ -78,9 +77,9 @@ export interface Totals {
 export interface PolySummaryThicknessData {
     layers: Layer[],
     overallTotal: Totals,
-    HPDETotal: Totals,
+    HDPETotal: Totals,
     PPCTotal: Totals,
-    beadTotal: Totals
+    beadsTotal: Totals
 }
 
 export interface StopLightStatus {
@@ -213,97 +212,97 @@ export interface Overrides {
 
 
 export interface OverridesState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<Overrides> | null
+    data: Overrides | null
 }
 
 export interface RequiredValidationsState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<RequiredValidations> | null
+    data: RequiredValidations | null
 }
 
 export interface ERSOverallDataState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<ERSOverallData[]> | null
+    data: ERSOverallData[] | null
 }
 
 export interface ERSOverallSeqDataState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<ERSOverallSeqData[]> | null
+    data: ERSOverallSeqData[] | null
 }
 
 export interface UpdateAdminAuditorialState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface DeletePPPLSRecordsState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface IsERSUpToDateState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface GetSummaryThicknessDataState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<PolySummaryThicknessData> | null
+    data: PolySummaryThicknessData | null
 }
 
 export interface GetAllThicknessSummarysDataState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<PolySummaryThicknessData[]> | null
+    data: PolySummaryThicknessData[] | null
 }
 
 export interface GetStopLightStatusState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface GetStopLightStatusesState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<StopLightStatus[] | string> | null
+    data: StopLightStatus[] | string | null
 }
 
 export interface GetNumberOfLeadLayersState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<number> | null
+    data: number | null
 }
 
 export interface GetPolyFirstLayerTypeState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface GetLeadThicknessState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<number> | null
+    data: number | null
 }
 
 export interface GatherAllDataState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<GatherAllData> | null
+    data: GatherAllData | null
 }
 
 export interface GetCurrentLayerState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface PostKafkaEventState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface GetKafkaCodeForEventState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface AddCommentToErsCpjState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<null> | null
+    data: null
 }
 
 export interface InitializeJointState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<ERSOverallData> | null
+    data: ERSOverallData | null
 }
 
 export interface InitializeState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface CutChitState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface CheckWelderCountState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }
 
 export interface GetOqeForFinalLayerState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<string> | null
+    data: string | null
 }

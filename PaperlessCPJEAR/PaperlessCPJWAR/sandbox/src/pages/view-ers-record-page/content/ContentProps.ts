@@ -3,6 +3,7 @@ import {AlertProps} from "@d604/origin-ui";
 
 
 export interface ContentProps {
-    ersDetails: ErsDetails
+    ersDetails: ErsDetails,
+    selectedSequence?: string,
     addAlert: (alert: AlertProps) => void
 }

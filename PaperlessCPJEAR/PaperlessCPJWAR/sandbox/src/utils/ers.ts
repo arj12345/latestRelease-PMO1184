@@ -116,26 +116,19 @@ const getLeadType = (secondaryId: string) => {
 
     switch (statusLevel) {
         case "F1":
-            return "LEADF1"
-            break
+            return "LEADF1";
         case "P1":
-            return "LEADP1"
-            break
+            return "LEADP1";
         case "L3":
-            return "LEADL3"
-            break
+            return "LEADL3";
         case "C4":
-            return "LEADC4"
-            break
+            return "LEADC4";
         case "F4":
-            return "LEADF4"
-            break
+            return "LEADF4";
         case "B4":
-            return "LEADB4"
-            break
+            return "LEADB4";
         case "L6":
-            return "LEADL6"
-            break
+            return "LEADL6";
 
         default:
             console.error("Secondary ID Status Level could not be determined.  Return Unknown Type")

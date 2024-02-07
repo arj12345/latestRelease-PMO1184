@@ -54,6 +54,12 @@ export interface View {
     image: string
 }
 
+export interface ViewKey {
+    viewName: string,
+    owningModelId: string,
+    owningModelRev: string
+}
+
 export interface Target {
     targetId: string,
     targetRev: string,
@@ -66,4 +72,8 @@ export interface Target {
 
 export interface PmiViewsState extends Omit<ReduxCache, 'data'> {
     data: ModelView[] | null
+}
+
+export interface PmiViewImageState extends Omit<ReduxCache, 'data'> {
+    data: View | null
 }

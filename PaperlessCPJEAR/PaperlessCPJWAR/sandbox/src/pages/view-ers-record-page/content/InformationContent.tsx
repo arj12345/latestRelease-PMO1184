@@ -1,6 +1,421 @@
-import { UnderConstructionPage } from "@d604/origin-ui";
 import {ContentProps} from "./ContentProps";
+import {useDispatch, useSelector} from "react-redux";
+import React, {useEffect, useState} from "react";
+import axios from "axios";
+import {Options} from "../../../redux/common";
+import {loadPmiViews} from "../../../redux/actions/super-thunks";
+import {ErsInfoState, ModelView, PmiViewsState, View, ViewKey} from "../../../model";
+import {RootState} from "../../../redux/store";
+import {selectErsInfo, selectPmiViews, selectPmiViewsRequest} from "../../../redux/selectors";
+import {
+    Box,
+    Card,
+    CardContent,
+    CardHeader,
+    Collapse,
+    FormControlLabel,
+    Grid,
+    IconButton,
+    ImageListItem,
+    ImageListItemBar,
+    LinearProgress,
+    styled,
+    Switch,
+    Typography,
+    useMediaQuery,
+    useTheme
+} from "@mui/material";
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import {PmiViewsBlankCanvasState} from "../../../svg/PmiViewsBlankCanvasState";
+import {Lightbox} from "@d604/origin-ui";
+import getProcessType from "../../../utils/ers";
+import {PROCESS_TYPES} from "../../../constants/Strings";
+import ThicknessSummaryTable from "../../../components/thicknessSumary/ThicknessSummaryTable";
+import {getERSInfo, getThicknessSummary} from "../../../redux/actions";
+
+const ErsInfoCard = styled(Card)(({theme}) => ({
+    padding: "1.5rem",
+    backgroundColor: theme.palette.mode === 'light'? theme.palette.grey[200] : theme.palette.grey[900],
+    height: "100%"
+}));
 
 export function InformationContent(props: ContentProps) {
-    return <UnderConstructionPage/>
+    const {ersDetails, selectedSequence} = props;
+    const {xref, sequence} = ersDetails;
+    const theme = useTheme();
+    const dispatch = useDispatch();
+    const cancelToken = axios.CancelToken.source();
+    const [showWorkOrderViews, setShowWorkOrderViews] = useState<boolean>(false);
+    const [showGeneralInfo, setShowGeneralInfo] = useState<boolean>(true);
+    const [showPmiViews, setShowPmiViews] = useState<boolean>(true);
+    const [lightBoxImage, setLightBoxImage] = useState<string>("");
+    const [isLightBoxOpen, setIsLightBoxOpen] = useState<boolean>(false);
+    const [lightBoxTitle, setLightBoxTitle] = useState<string>("");
+    const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+    const processType = getProcessType(ersDetails);
+    const ersInfoRequest = useSelector<RootState, ErsInfoState>(
+        (state: RootState) => selectErsInfo(state, xref)
+    );
+    const ersInfoSelectedSequenceRequest = useSelector<RootState, ErsInfoState>(
+        (state: RootState) => selectErsInfo(state, xref, selectedSequence)
+    );
+    const ersInfo = ersInfoSelectedSequenceRequest?.data? ersInfoSelectedSequenceRequest.data : ersInfoRequest.data;
+    const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
+        (state: RootState) => selectPmiViewsRequest(state, xref, showWorkOrderViews)
+    );
+    const viewKeys: ViewKey[] = pmiViewsRequest?.data?.map((modelView: ModelView) => {
+        return {
+            viewName: modelView.viewName,
+            owningModelId: modelView.owningModelId,
+            owningModelRev: modelView.owningModelRev
+        };
+    }) || [];
+    const views = useSelector<RootState, View[]>((state: RootState) => selectPmiViews(state, viewKeys));
+
+    useEffect(() => {
+        return () => {
+            cancelToken.cancel();
+        }
+    }, []);
+
+    useEffect(() => {
+        const options: Options = {
+            cancelTokenSource: cancelToken
+        };
+
+        dispatch(loadPmiViews(options, xref, showWorkOrderViews));
+        dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence));
+        dispatch(getERSInfo(options, xref, selectedSequence));
+    }, [cancelToken, dispatch, showWorkOrderViews, xref, sequence, selectedSequence]);
+
+    function handleToggleShowWorkOrderViews() {
+        setShowWorkOrderViews(!showWorkOrderViews);
+    }
+
+    function handleToggleShowGeneralInfo() {
+        setShowGeneralInfo(!showGeneralInfo);
+    }
+
+    function handleToggleShowPmiViews() {
+        setShowPmiViews(!showPmiViews);
+    }
+
+    function handleOpenLightBox(lightBoxImage: string, lightBoxTitle: string) {
+        setIsLightBoxOpen(true);
+        setLightBoxImage(lightBoxImage);
+        setLightBoxTitle(lightBoxTitle)
+    }
+
+    function areAllViewsLoaded() {
+        let allViewsHaveLoaded: boolean = true;
+
+        if (pmiViewsRequest && !pmiViewsRequest.isFetching) {
+            viewKeys.forEach((viewKey: ViewKey) => {
+                const {viewName, owningModelId, owningModelRev} = viewKey;
+                const view = views.find((view: View) => {
+                    return view.viewName === viewName &&
+                        view.owningModelId === owningModelId &&
+                        view.owningModelRev === owningModelRev;
+                });
+
+                if (!view) {
+                    allViewsHaveLoaded = false;
+                }
+            });
+        } else {
+            allViewsHaveLoaded = false
+        }
+
+        return allViewsHaveLoaded;
+    }
+
+    function generateInformationCardRow(fieldName: string, fieldValue?: string) {
+        return (
+            <>
+                <Grid item xs={5}>
+                    <Typography variant={"body2"} color={"textSecondary"}>
+                        {fieldName}
+                    </Typography>
+                </Grid>
+                <Grid item xs={5}>
+                    <Typography variant={"body2"}>
+                        {fieldValue ? fieldValue : "--"}
+                    </Typography>
+                </Grid>
+            </>
+        );
+    }
+
+    return (
+        <>
+            <Lightbox
+                imageByteArray={lightBoxImage}
+                open={isLightBoxOpen}
+                setOpen={setIsLightBoxOpen}
+                appBarTitle={lightBoxTitle}
+            />
+            {/*General Info*/}
+            <Card>
+                <CardHeader
+                    title={"General Info"}
+                    action={
+                        <IconButton
+                            onClick={handleToggleShowGeneralInfo}
+                            sx={{
+                                rotate: showGeneralInfo ? '180deg' : '0'
+                            }}
+                        >
+                            <ExpandMoreIcon/>
+                        </IconButton>
+                    }
+                />
+                <Collapse in={showGeneralInfo} timeout={"auto"}>
+                    <CardContent>
+                        <Grid container columnSpacing={3} rowSpacing={3}>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("Lead Trade", ersInfo?.leadTrade)}
+                                        {generateInformationCardRow("Order", ersInfo?.order)}
+                                        {generateInformationCardRow("Parent Part", ersInfo?.parentPart)}
+                                        {generateInformationCardRow("System Type", ersInfo?.systemType)}
+                                        {generateInformationCardRow("Quantity", ersInfo?.quantity)}
+                                        {generateInformationCardRow("Weld Spec", ersInfo?.weldSpec)}
+                                        {generateInformationCardRow("NQC/NON", ersInfo?.nqcnon)}
+                                        {generateInformationCardRow("Joint Design", ersInfo?.jointDesignation)}
+                                        {generateInformationCardRow("Joint Type", ersInfo?.jointType)}
+                                        {generateInformationCardRow("Joint Rev", ersInfo?.jointRev)}
+                                        {generateInformationCardRow("Joint MIC Level", ersInfo?.jointMicLevel)}
+                                        {generateInformationCardRow("IC1", ersInfo?.ic1)}
+                                        {generateInformationCardRow("IC2", ersInfo?.ic2)}
+                                        {generateInformationCardRow("Subsafe", ersInfo?.subSafe)}
+                                        {generateInformationCardRow("DSS-SOC", ersInfo?.dsssoc)}
+                                        {generateInformationCardRow("FR-1", ersInfo?.fr1)}
+                                        {generateInformationCardRow("FR-2", ersInfo?.fr2)}
+                                        {generateInformationCardRow("LOC", ersInfo?.loc)}
+                                        {generateInformationCardRow("Level", ersInfo?.level)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("ER 1/LIA 1/DET DWG", ersInfo?.er1)}
+                                        {generateInformationCardRow("ER/LIA 2", ersInfo?.er2)}
+                                        {generateInformationCardRow("ER/LIA 3", ersInfo?.er3)}
+                                        {generateInformationCardRow("ER/LIA 4", ersInfo?.er4)}
+                                        {generateInformationCardRow("Secondary ID", ersInfo?.secondaryId)}
+                                        {generateInformationCardRow("Sec ID Ext", ersInfo?.secondaryIdExt)}
+                                        {generateInformationCardRow("SWSS Status", ersInfo?.swssStatus)}
+                                        {generateInformationCardRow("ERS Status", ersInfo?.soStatus)}
+                                        {generateInformationCardRow("CPJ Status", ersInfo?.cpjStatus)}
+                                        {generateInformationCardRow("Next Job", ersInfo?.nextJob)}
+                                        {generateInformationCardRow("SAT Date", ersInfo?.satDate)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("Part 1", ersInfo?.part1)}
+                                        {generateInformationCardRow("Thickness 1/Pipe Size", ersInfo?.thickness1)}
+                                        {generateInformationCardRow("Material Type 1", ersInfo?.matlType1)}
+                                        {generateInformationCardRow("UF Material Type 1", ersInfo?.ufMatlType1)}
+                                        {generateInformationCardRow("Material Level 1", ersInfo?.matlLevel1)}
+                                        {generateInformationCardRow("Part 2", ersInfo?.part2)}
+                                        {generateInformationCardRow("Thickness 2/Wall Dmt", ersInfo?.thickness2)}
+                                        {generateInformationCardRow("Material Type 2", ersInfo?.matlType2)}
+                                        {generateInformationCardRow("UF Material Type 2", ersInfo?.ufMatlType2)}
+                                        {generateInformationCardRow("Material Level 2", ersInfo?.matlLevel2)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("VT", ersInfo?.vtNdt)}
+                                        {generateInformationCardRow("VT Root", ersInfo?.vtroot)}
+                                        {generateInformationCardRow("VT Final", ersInfo?.vtfinal)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("MT", ersInfo?.mtNdt)}
+                                        {generateInformationCardRow("MT Root", ersInfo?.mtroot)}
+                                        {generateInformationCardRow("MT Final", ersInfo?.mtfinal)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("PT", ersInfo?.ptNdt)}
+                                        {generateInformationCardRow("PT Root", ersInfo?.ptroot)}
+                                        {generateInformationCardRow("PT Final", ersInfo?.ptfinal)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("UT", ersInfo?.ut)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("RT", ersInfo?.rt)}
+                                        {generateInformationCardRow("RT Deg", ersInfo?.rtdeg)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("5X Root", ersInfo?.fiveXroot)}
+                                        {generateInformationCardRow("5X Final Intermediate", ersInfo?.fiveXfinal)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("JSI Remarks 1", ersInfo?.jsiRemarks1)}
+                                        {generateInformationCardRow("JSI Remarks 2", ersInfo?.jsiRemarks2)}
+                                        {generateInformationCardRow("JSI Remarks 3", ersInfo?.jsiRemarks3)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("Special Attribute 1", ersInfo?.attr1)}
+                                        {generateInformationCardRow("Special Attribute 2", ersInfo?.attr2)}
+                                        {generateInformationCardRow("Special Attribute 3", ersInfo?.attr3)}
+                                        {generateInformationCardRow("Special Attribute 4", ersInfo?.attr4)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("Additional Requirements", ersInfo?.additionalReq)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                        </Grid>
+                    </CardContent>
+                </Collapse>
+            </Card>
+            {/*PMI Views*/}
+            <Card sx={{marginTop: "1.5rem"}}>
+                <CardHeader
+                    title={"PMI Views"}
+                    action={
+                        <span>
+                            {!isMobile &&
+                            <FormControlLabel
+                                sx={{
+                                    alignSelf: "flex-end",
+                                    justifySelf: "flex-end"
+                                }}
+                                control={
+                                    <Switch
+                                        sx={{
+                                            marginLeft: "1rem"
+                                        }}
+                                        checked={showWorkOrderViews}
+                                        onChange={handleToggleShowWorkOrderViews}
+                                    />
+                                }
+                                label={"Show WO Views"}
+                                labelPlacement={"start"}
+                            />
+                            }
+                            <IconButton
+                                onClick={handleToggleShowPmiViews}
+                                sx={{
+                                    marginLeft: "2rem",
+                                    rotate: showPmiViews ? '180deg' : '0'
+                                }}
+                            >
+                                <ExpandMoreIcon/>
+                            </IconButton>
+                        </span>
+                    }
+                />
+                <Collapse in={showPmiViews} timeout={"auto"}>
+                    <CardContent>
+                        {pmiViewsRequest && !pmiViewsRequest.isFetching && views.length === 0 &&
+                            <Grid
+                                container
+                                marginTop={"15rem"}
+                                marginBottom={"10rem"}
+                                textAlign={"center"}
+                                justifyContent={"center"}
+                                alignItems={"center"}
+                                direction={"column"}
+                            >
+                                <Grid item>
+                                    <PmiViewsBlankCanvasState/>
+                                </Grid>
+                                <Grid item>
+                                    <Typography variant={"h5"}>
+                                        No PMI Views!
+                                    </Typography>
+                                </Grid>
+                                <Grid item>
+                                    <Typography variant={"subtitle2"} color={"textSecondary"}>
+                                        There are no PMI Views associated with this record.
+                                    </Typography>
+                                </Grid>
+                            </Grid>
+                        }
+                        {pmiViewsRequest && !pmiViewsRequest.isFetching && views.length > 0 &&
+                            <Grid container columnSpacing={2} rowSpacing={2}>
+                                {views.map((view: View) => {
+                                    const {viewName, image} = view;
+                                    return (
+                                        <Grid item sm={12} md={4} lg={3}>
+                                            <ImageListItem>
+                                                <img
+                                                    onClick={() => handleOpenLightBox(image, viewName)}
+                                                    style={{height: "10rem", borderRadius: "1rem", cursor: "pointer"}}
+                                                    src={image}
+                                                    alt={viewName}
+                                                />
+                                                <ImageListItemBar
+                                                    title={viewName}
+                                                    position={"below"}
+                                                />
+                                            </ImageListItem>
+                                        </Grid>
+                                    );
+                                })}
+                            </Grid>
+                        }
+                        {pmiViewsRequest?.isFetching && !areAllViewsLoaded() &&
+                            <Grid
+                                container
+                                marginTop={"15rem"}
+                                marginBottom={"10rem"}
+                                alignItems={"center"}
+                                justifyContent={"center"}
+                                direction={"column"}
+                            >
+                                <Box sx={{width: "6.25rem"}}>
+                                    <LinearProgress/>
+                                </Box>
+                            </Grid>
+                        }
+                    </CardContent>
+                </Collapse>
+            </Card>
+
+            {processType === PROCESS_TYPES.POLY && <ThicknessSummaryTable ersDetails={ersDetails}/>}
+        </>
+    );
 }

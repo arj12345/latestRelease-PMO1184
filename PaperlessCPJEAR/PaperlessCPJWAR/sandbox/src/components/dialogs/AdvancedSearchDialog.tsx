@@ -3,7 +3,8 @@ import {useDispatch, useSelector} from "react-redux";
 import {selectHullAndJointSearchRequest} from "../../redux/selectors";
 import {DispatchType, RootState} from "../../redux/store";
 import {
-    Button, CircularProgress,
+    Button,
+    CircularProgress,
     Dialog,
     DialogActions,
     DialogContent,
@@ -16,7 +17,7 @@ import {
     TextField,
     Typography
 } from "@mui/material";
-import {getErsDetailsFromJointAndHullSearch, searchErsByHullAndJoint, setAlertDialogProps} from "../../redux/actions";
+import {getErsDetailsFromJointAndHullSearch, setAlertDialogProps} from "../../redux/actions";
 import useWindowSize from "../../custom-hooks/useWindowSize";
 import {DEFAULT_MOBILE_WIDTH} from "../../constants/Numbers";
 import CloseIcon from '@mui/icons-material/Close';
@@ -102,7 +103,7 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
             const options: Options = {
                 cancelTokenSource
             };
-            dispatch(getErsDetailsFromJointAndHullSearch(options, hull, joint)).then((value) => {
+            dispatch(getErsDetailsFromJointAndHullSearch(options, hull, joint)).then((value: any) => {
                 if (value?.length === 0) {
                     const alertDialogProps: AlertDialogProps = {
                         title: SEARCH_ERROR_ALERT_TITLE,
@@ -115,7 +116,7 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                 } else {
                     nav(ROUTES.SEARCH_RESULTS);
                 }
-            }).catch((_) => {
+            }).catch((_: any) => {
                 const alertDialogProps: AlertDialogProps = {
                     title: SEARCH_ERROR_ALERT_TITLE,
                     message: SEARCH_ERROR_ALERT_MESSAGE,

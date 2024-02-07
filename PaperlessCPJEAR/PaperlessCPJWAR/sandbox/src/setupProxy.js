@@ -49,5 +49,5 @@ module.exports = function(app) {
     app.use('/Mobile_ERS/rest', stdProxyConfig(MOBILE_ERS_DMYTRO));
     // app.use('/rest_ejb', stdProxyConfig(EBDT_STG));
     // app.use('/rest', stdProxyConfig(EBDT_STG));
-    app.use('/searchlight/api/v1/view', stdProxyConfig(PMI_STAGE));
+    app.use('/searchlight/api/v1/view', stdProxyConfig(PMI_PROD));
 }

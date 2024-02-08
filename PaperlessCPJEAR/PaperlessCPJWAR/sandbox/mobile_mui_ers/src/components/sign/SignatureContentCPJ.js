@@ -20,8 +20,22 @@ import EditOutlinedIcon from "@material-ui/icons/EditOutlined";
 import axios from "axios";
 import React from "react";
 import {
-  CREDS_ERS, CREDS_LOCAL, DO_NOT_CLEAR, EBDT_BASE, KICK_TO_GRADE_A, KICK_TO_WELD_ROOT, MOBILE_ERS_BASE, P2_BUDDYCHECK, P2_FINAL_NDT, P2_FIT, P2_GRADE_A,
-  P2_ROOT_NDT, P2_TACK, P2_WELDINT_OR_FINAL, NORMAL_OQE
+  CREDS_ERS,
+  CREDS_LOCAL,
+  DO_NOT_CLEAR,
+  EBDT_BASE,
+  KICK_TO_GRADE_A,
+  KICK_TO_WELD_ROOT,
+  MOBILE_ERS_BASE,
+  P2_BUDDYCHECK,
+  P2_FINAL_NDT,
+  P2_FIT,
+  P2_GRADE_A,
+  P2_ROOT_NDT,
+  P2_TACK,
+  P2_WELDINT_OR_FINAL,
+  NORMAL_OQE,
+  P1_RECORDS_REVIEW
 } from "../../Constants";
 import notify, { ERROR } from "../alerts/notifier";
 import SignProgressIndicator from "../alerts/SignProgressIndicator";
@@ -423,6 +437,18 @@ export default function SignatureContentCPJ({
       });
   };
 
+  // Disable button for AUE Kick
+  const disableRadioButton = (radioButton) =>{
+
+    let disableRB = false;
+
+    if((radioButton === "Kick" || radioButton === "Partial") && correctiveSign){
+      disableRB = true;
+    }
+
+    return disableRB;
+  }
+
   const getSignRadioOptions = () => {
     return (
       <>
@@ -440,6 +466,7 @@ export default function SignatureContentCPJ({
             >
               {signRadioChoices.map((radioButton, index) => (
                 <FormControlLabel
+                    disabled={disableRadioButton(radioButton)}
                   key={index}
                   id={"signRadio"}
                   control={<Radio color="primary" />}

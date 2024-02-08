@@ -480,12 +480,12 @@ export default function SignatureContentP1({
       });
   };
 
-  //UAT-2495 Disable Partial Sign Radio Option for all P1 NN except for RECORDS REVIEW routing.
+  //UAT-2495 Disable Partial Sign Radio Option for all P1 NN except for RECORDS REVIEW routing. Also disable for AUE Kick and Partial
   const disableRadioButton = (radioButton, currentRouting) =>{
 
     let disableRB = false;
 
-    if(radioButton === PARTIAL && currentRouting !== P1_RECORDS_REVIEW){
+    if((radioButton === PARTIAL && currentRouting !== P1_RECORDS_REVIEW) || ((radioButton === "Kick" ||  radioButton === PARTIAL) && correctiveSign)){
       disableRB = true;
     }
 

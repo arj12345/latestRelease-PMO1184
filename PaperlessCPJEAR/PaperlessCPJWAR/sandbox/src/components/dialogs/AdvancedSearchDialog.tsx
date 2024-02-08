@@ -249,7 +249,7 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                             fullWidth
                         />
                     </Grid>
-                </Grid>     
+                </Grid>    
             </DialogContent>
             {!isMobile &&
                 <Actions>
@@ -264,7 +264,7 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                         <Button onClick={handleClose}>
                             Cancel
                         </Button>
-                        <Button disabled={jointHullSearchRequest?.isFetching || false} onClick={handleSearch}>
+                        <Button disabled={jointHullSearchRequest?.isFetching || !joint || !hull} onClick={handleSearch}>
                             Search {jointHullSearchRequest?.isFetching? <CircularProgress sx={{marginLeft:'.25rem'}} size={25}/>:""}
                         </Button>
                     </div>   

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import {AlertDialogProps} from "@d604/origin-ui";
+import {AlertDialogProps, HeadCell, Row} from "@d604/origin-ui";
 import {ROUTES} from "../constants/Urls";
 import {PageHeader} from "../components/header/PageHeader";
 import {Labels, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE} from "../constants/Strings";
@@ -9,15 +9,25 @@ import { RootState } from "../redux/store";
 import { selectHullOrJointSearchRequest, selectPreferences } from "../redux/selectors";
 import { searchErsByHullOrJoint, setAlertDialogProps, updateFavoriteErslist, updateRecentErslist } from "../redux/actions";
 import { useNavigate } from "react-router-dom";
-import { Checkbox, Grid, ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Skeleton, Typography, Button, styled } from "@mui/material";
+import { Checkbox, Skeleton, Typography } from "@mui/material";
 import { HullOrJointResult } from "../model/ers/ErsSearch";
 import { Favorite, FavoriteBorder } from "@mui/icons-material";
 import { ErsRecordIcon } from "../svg/ErsRecordIcon";
-import AdvancedSearchDialog from "../components/dialogs/AdvancedSearchDialog";
+import { OriginTable } from "@d604/origin-ui";
+import ersDataAdapter from "../utils/ersDataAdapter";
 
-const ListItemButtonWrapper = styled(ListItemButton)(({theme}) => ({
-    borderRadius:'1rem'
-}));
+
+
+const COLUMN_ITEMS: HeadCell[] =  [
+    {id: 'actions', label: 'Favorite', variant: "action"},
+    {id: 'xref', label: 'Xref', variant: "data"},
+    {id: 'hull', label: 'Hull Serial', variant: "data", },
+    {id: 'jointNum', label: 'Joint Number', variant: "data"},
+    {id: 'drawing', label: 'Drawing', variant: "data"},
+    {id: 'swssStatus', label: 'SWSS Status', variant: "data"},
+    {id: 'cpjStatus', label: 'CPJ Status', variant: "data"}
+]
+
 
 
 export default function SearchResultsPage() {
@@ -25,6 +35,8 @@ export default function SearchResultsPage() {
     const dispatch = useDispatch();
     const nav = useNavigate();
     const [isOpen, setIsOpen] = useState<boolean>(false);
+    const [columns, setColumns] = useState(COLUMN_ITEMS);
+    
     const hull = query.get('hull') ||'', joint = query.get('joint') ||'';
 
     const ersRecords = useSelector((state: RootState)=> selectHullOrJointSearchRequest(state, hull, joint));
@@ -35,6 +47,7 @@ export default function SearchResultsPage() {
     const preferencesData = useSelector((state:RootState) => selectPreferences(state))?.data;
     const favoriteERS = preferencesData?.favoritesErs || [];
 
+
     function handleCloseAlertDialog() {
         const alertDialogProps: AlertDialogProps = {
             open: false,
@@ -42,6 +55,33 @@ export default function SearchResultsPage() {
         };
         dispatch(setAlertDialogProps(alertDialogProps));
     }
+
+    function displayFavoriteCell(ers: HullOrJointResult): JSX.Element{
+        const isFavorited = favoriteERS.findIndex(fav=> fav.xref === ers.xref) !== -1;
+        return <Checkbox checked={!!isFavorited}
+            onClick={() => onFavoriteClick(ers.xref)}
+            icon={
+            <FavoriteBorder/>}
+            color={"error"}
+            checkedIcon={
+                <Favorite/>
+            }/>
+    }
+
+    function displayXrefCell(ers: HullOrJointResult): JSX.Element{
+        return  <div style={{display:'flex', justifyItems:'center', alignItems:'center', gap:'1rem'}}>
+        <ErsRecordIcon style ={{width: 24, height: 24}}/>
+        <div >
+            <Typography variant="subtitle2">{ers.xref}</Typography>
+            <Typography variant='caption' color='textSecondary'>Lorem ipsum</Typography>
+        </div>
+    </div>
+    }
+
+    function uniqueRowKeyMapper(datum: Row): string {
+        return datum.xref.value;
+    }
+
 
     const alertDialogProps: AlertDialogProps = {
         title: SEARCH_ERROR_ALERT_TITLE,
@@ -71,7 +111,6 @@ export default function SearchResultsPage() {
 
     },[ersRecords])
 
-
     function handleErsItemClick(xref: string) {
         dispatch(updateRecentErslist({cancelTokenSource:null}, xref));
         nav(`/Mobile_ERS/${xref}`);
@@ -80,79 +119,41 @@ export default function SearchResultsPage() {
     function onFavoriteClick(xref: string){
         dispatch(updateFavoriteErslist({cancelTokenSource:null}, xref));
     }
-   
+
 
     return (
         <React.Fragment>
-            <AdvancedSearchDialog isOpen={isOpen} setIsOpen={setIsOpen}/>
-            <div style={{display:'flex', alignContent:'center', verticalAlign:'center', alignItems:'center'}}>
-                <PageHeader title={Labels.SEARCH_RESULTS_TITLE}/>
-                <div style={{flex:1}}/>
-                <Button variant="contained" onClick={()=> setIsOpen(true)}>Edit Criteria</Button>
-
-            </div>
+            <PageHeader title={Labels.SEARCH_RESULTS_TITLE}/>
             {isLoading?<Skeleton
                 style={{height:'calc(100vh - 20rem)', width:'100%'}}
                 variant="rounded"
                 animation={"wave"}
                 />:
-            <div>
+            <div >
                 <Typography 
                     style={{display:'flex', marginBottom:'1.5rem'}} 
                     component={'div'}>
                         We found&nbsp;
-                        <Typography style={{fontWeight:'bold'}} color ={'primary'}>{ersRecordsQuantity}</Typography>
+                        <Typography style={{fontWeight:'bold'}}>{ersRecordsQuantity}</Typography>
                         &nbsp;matching results!
                 </Typography>
-                <Grid
-                    rowGap={1}
-                    container
-                    direction="column"
-                    justifyContent="flex-start"
-                    alignItems="stretch"
-                    >
-                    {ersRecordsData.map((ers)=>{
-                        return <Grid item key ={ers.xref}>
-                            <ErsListItem 
-                                ers={ers} 
-                                isFavorited={favoriteERS.findIndex(fav=> fav.xref === ers.xref) !== -1} 
-                                onFavoriteClick={onFavoriteClick} 
-                                onClick={handleErsItemClick}/>
-                        </Grid>
-                    })}
-
-                </Grid>
-
+                <OriginTable
+                        id={"SearchERSRecords"}
+                        responsiveProps={{
+                            isEnabled: true,
+                        }}
+                        paginationProps={{
+                            rowsPerPage: 15,
+                            rowsPerPageOptions: [5, 10, 15, 20, 30, 50],
+                        }}
+                        dataTitle={"ERS Records"}
+                        columns={columns}
+                        setColumns={setColumns}
+                        onRowClick={(row)=> handleErsItemClick(row['xref'].value)}
+                        rows={ersDataAdapter(ersRecordsData, displayFavoriteCell, displayXrefCell)} 
+                        uniqueKeyMapper={uniqueRowKeyMapper}                       
+                    />
             </div>}
         </React.Fragment>
     );
-}
-
-interface ErsItemProps {
-    ers: HullOrJointResult,
-    isFavorited: boolean
-    onFavoriteClick: (xref: string) => void
-    onClick: Function
-}
-function ErsListItem ({ers, isFavorited, onFavoriteClick, onClick}: ErsItemProps){
-    return <Paper>
-            <ListItem disablePadding secondaryAction={
-                                <Checkbox checked={!!isFavorited}
-                                          onClick={() => onFavoriteClick(ers.xref)}
-                                          icon={
-                                            <FavoriteBorder/>}
-                                          color={"error"}
-                                          checkedIcon={
-                                              <Favorite/>}
-                                />}>
-                                <ListItemButtonWrapper onClick={() => onClick(ers.xref)}>
-                                    <ListItemIcon>
-                                        <ErsRecordIcon style ={{width: 24, height: 24}}/>
-                                    </ListItemIcon>
-                                    <ListItemText 
-                                        primary={ers.xref} 
-                                        secondary={`Hull: ${ers?.hull} • Joint: ${ers?.jointNum} • Drawing: ${ers?.drawing} `}/>
-                                </ListItemButtonWrapper>
-            </ListItem>
-    </Paper>
 }

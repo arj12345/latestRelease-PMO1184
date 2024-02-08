@@ -60,10 +60,14 @@ export interface PostCutChitParameters {
   next_job: string
 }
 
+
+//action: "A"   //A action will do All or everything. equivalent of a ERS PrintCPJ card action?
+// action: "W"  //W action will ONLY update weld procedures
+// action: "R"  //R action input does NOT update weld procedures.  It will return a report? 
 export interface PrintCpjCardParameters {
   xref: string,
   seq: string,
-  action: string
+  action: 'A' | 'W' | 'R'
 }
 
 export interface WelderQualInput {

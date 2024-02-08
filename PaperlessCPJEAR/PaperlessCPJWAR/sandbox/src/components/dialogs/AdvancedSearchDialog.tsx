@@ -17,7 +17,7 @@ import {
     TextField,
     Typography
 } from "@mui/material";
-import {getErsDetailsFromJointAndHullSearch, setAlertDialogProps} from "../../redux/actions";
+import {searchErsByHullOrJoint, setAlertDialogProps} from "../../redux/actions";
 import useWindowSize from "../../custom-hooks/useWindowSize";
 import {DEFAULT_MOBILE_WIDTH} from "../../constants/Numbers";
 import CloseIcon from '@mui/icons-material/Close';
@@ -103,8 +103,8 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
             const options: Options = {
                 cancelTokenSource
             };
-            dispatch(getErsDetailsFromJointAndHullSearch(options, hull, joint)).then((value: any) => {
-                if (value?.length === 0) {
+            dispatch(searchErsByHullOrJoint(options, hull, joint)).then(({result}) => {            
+                if (result?.length === 0) {
                     const alertDialogProps: AlertDialogProps = {
                         title: SEARCH_ERROR_ALERT_TITLE,
                         message: SEARCH_ERROR_ALERT_MESSAGE,
@@ -114,7 +114,10 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                     };
                     dispatch(setAlertDialogProps(alertDialogProps));
                 } else {
-                    nav(ROUTES.SEARCH_RESULTS);
+                    nav({
+                        pathname: ROUTES.SEARCH_RESULTS,
+                        search:`?joint=${joint}&hull=${hull}`
+                    });
                 }
             }).catch((_: any) => {
                 const alertDialogProps: AlertDialogProps = {

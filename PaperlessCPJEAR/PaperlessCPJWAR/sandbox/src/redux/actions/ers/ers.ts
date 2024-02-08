@@ -367,7 +367,7 @@ export const printCpjCard = (userOptions: Options, printCpjCardParameters: Print
         if (shouldExecute) {
             return (dispatch(genericRequest(PRINT_CPJ_CARD_ACTION_TYPES,
                                             options,
-                                            {method: 'post', url: PRINT_CPJ_CARD_RESPONSE, data: printCpjCardParameters},
+                                            {method: 'put', url: PRINT_CPJ_CARD_RESPONSE, data: printCpjCardParameters},
                                             {xref, seq})));
         } else {
             return selectCachedDataOnceResolved(cache);

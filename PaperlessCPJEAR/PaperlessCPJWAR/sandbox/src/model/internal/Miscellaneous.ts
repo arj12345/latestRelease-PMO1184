@@ -14,6 +14,20 @@ export interface ERSOverallData {
     currentXrefSeq: string
 }
 
+export type  FileType = '.pdf' | '.png' | '.jpg' | '.xls'
+export interface AttachmentMetaData {
+    id: string
+    name: string
+    description: string
+    uploadedDate: Date
+    fileType: FileType
+    contentId: string
+    xref: string,
+    uploadedUser: string
+    kicked: boolean,
+    signed: boolean
+}
+
 export interface ERSOverallSeqData {
     xrefId: string,
     xrefSeq: string,

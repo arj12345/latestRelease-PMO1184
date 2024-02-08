@@ -120,6 +120,8 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) =>{
                await dispatch(getLeadThickness(userOptions, xref, ersDetails.sequence, processType));
             }
 
+            return ersDetails;
+
 
         }catch(error){
             executeOption('onError', userOptions, error);

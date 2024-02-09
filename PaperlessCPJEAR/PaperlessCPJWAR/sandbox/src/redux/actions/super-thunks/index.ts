@@ -144,7 +144,7 @@ export const loadPmiViews = (userOptions: Options, xref: string, workOrderSpecif
                 });
             }
         } else {
-            dispatch(getPmiViews(userOptions, xref, workOrderSpecific)).then((response) => {
+            return dispatch(getPmiViews(userOptions, xref, workOrderSpecific)).then((response) => {
                 const modelViews: ModelView[] = Array.isArray(response) ? response :
                     (response !== null && response !== undefined) ? response.data : [];
 

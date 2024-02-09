@@ -5,7 +5,7 @@ import axios from "axios";
 import {Options} from "../../../redux/common";
 import {loadPmiViews} from "../../../redux/actions/super-thunks";
 import {ErsInfoState, ModelView, PmiViewsState, View, ViewKey} from "../../../model";
-import {RootState} from "../../../redux/store";
+import {DispatchType, RootState} from "../../../redux/store";
 import {selectErsInfo, selectPmiViews, selectPmiViewsRequest} from "../../../redux/selectors";
 import {
     Box,
@@ -32,6 +32,7 @@ import getProcessType from "../../../utils/ers";
 import {PROCESS_TYPES} from "../../../constants/Strings";
 import ThicknessSummaryTable from "../../../components/thicknessSumary/ThicknessSummaryTable";
 import {getERSInfo, getThicknessSummary} from "../../../redux/actions";
+import {AlertProps} from "@d604/origin-ui/dist/components/stack/AlertStackProps";
 
 const ErsInfoCard = styled(Card)(({theme}) => ({
     padding: "1.5rem",
@@ -40,7 +41,7 @@ const ErsInfoCard = styled(Card)(({theme}) => ({
 }));
 
 export function InformationContent(props: ContentProps) {
-    const {ersDetails, selectedSequence} = props;
+    const {ersDetails, selectedSequence, addAlert} = props;
     const {xref, sequence} = ersDetails;
     const theme = useTheme();
     const dispatch = useDispatch();
@@ -53,13 +54,13 @@ export function InformationContent(props: ContentProps) {
     const [lightBoxTitle, setLightBoxTitle] = useState<string>("");
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
     const processType = getProcessType(ersDetails);
-    const ersInfoRequest = useSelector<RootState, ErsInfoState>(
+    const ersInfoRequest = useSelector<RootState, ErsInfoState | undefined>(
         (state: RootState) => selectErsInfo(state, xref)
     );
-    const ersInfoSelectedSequenceRequest = useSelector<RootState, ErsInfoState>(
+    const ersInfoSelectedSequenceRequest = useSelector<RootState, ErsInfoState | undefined>(
         (state: RootState) => selectErsInfo(state, xref, selectedSequence)
     );
-    const ersInfo = ersInfoSelectedSequenceRequest?.data? ersInfoSelectedSequenceRequest.data : ersInfoRequest.data;
+    const ersInfo = ersInfoSelectedSequenceRequest?.data? ersInfoSelectedSequenceRequest.data : ersInfoRequest?.data;
     const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
         (state: RootState) => selectPmiViewsRequest(state, xref, showWorkOrderViews)
     );
@@ -83,7 +84,21 @@ export function InformationContent(props: ContentProps) {
             cancelTokenSource: cancelToken
         };
 
-        dispatch(loadPmiViews(options, xref, showWorkOrderViews));
+        (async () => {
+           try {
+               await dispatch(loadPmiViews(options, xref, showWorkOrderViews));
+           } catch (error) {
+               const alertProps: AlertProps = {
+                   key: "PMI_ERROR",
+                   severity: "error",
+                   title: "PMI Views failed to load!",
+                   message: "Please try again in a few minutes. If this problem persists please contact " +
+                       "Production Support at (860) 433-LUNG for assistance."
+               };
+               addAlert(alertProps);
+           }
+        })();
+
         dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence));
         dispatch(getERSInfo(options, xref, selectedSequence));
     }, [cancelToken, dispatch, showWorkOrderViews, xref, sequence, selectedSequence]);

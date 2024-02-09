@@ -100,7 +100,7 @@ export default function ViewErsRecordPage() {
     const [selectedSequence, setSelectedSequence] = useState(ersDetails?.sequence || '')
     const [isCurrentSequence, setIsCurrentSequence] = useState(true)
     
-    const ersInfoState = useSelector((state: RootState) => selectErsInfo(state, xref || "", selectedSequence)|| selectErsInfo(state, xref || ""));
+    const ersInfoState = useSelector((state: RootState) => isCurrentSequence? selectErsInfo(state, xref || "") :  selectErsInfo(state, xref || "", selectedSequence));
     const ersInfoData = ersInfoState?.data;
 
 

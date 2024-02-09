@@ -20,16 +20,15 @@ const TextContainer = styled('div')(({theme}) => ({
 
 export function ErsRecordDetailsCard(props: ErsRecordDetailsCardProps) {
 
-    const {ersDetails, isCurrentSequence} = props
+    const {ersInfoData, isCurrentSequence, seq, processType} = props
 
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
 
-    const {xref, sequence, rev, jointNum, hull, drawing} = ersDetails
+    const {xref, rev, jointNum, hull, drawing, nextJob} = ersInfoData
 
     const overallData = useSelector((state: RootState) => selectERSOverallData(state, xref))?.data
 
-    const processType = getProcessType(ersDetails)
 
     const currentRouting = (() => {
         if(processType !== PROCESS_TYPES.OTHER){
@@ -37,7 +36,7 @@ export function ErsRecordDetailsCard(props: ErsRecordDetailsCardProps) {
                 return overallData[0].currentRouting
             }
         }
-        return ersDetails.nextJob
+        return nextJob
     })()
 
     return <PaperStyled
@@ -63,7 +62,7 @@ export function ErsRecordDetailsCard(props: ErsRecordDetailsCardProps) {
             <Grid item>
                 <TextContainer>
                     <Typography variant={'h6'} color={isCurrentSequence ? 'primary.darker' : 'text.primary'}>
-                        {`XREF ${xref} / Seq ${sequence}`}
+                        {`XREF ${xref} / Seq ${seq}`}
                     </Typography>
                     <Typography variant={'body2'} color={isCurrentSequence ? 'primary.dark' : 'text.secondary'}>
                         {`Hull: ${hull} • Joint: ${jointNum} • Drawing: ${drawing} • Rev: ${rev}`}

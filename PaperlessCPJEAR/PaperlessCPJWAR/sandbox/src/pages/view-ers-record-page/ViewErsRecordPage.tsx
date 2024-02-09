@@ -93,13 +93,15 @@ export default function ViewErsRecordPage() {
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
 
     const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref || ""))
-    const ersInfoState = useSelector((state: RootState) => selectErsInfo(state, xref || ""))
     const ersDetails: ErsDetails | null = ersDetailsState?.data
     const processType = ersDetails ? getProcessType(ersDetails): '';
     const [alerts, setAlerts] = useState<AlertProps[]>([])
     const [value, setValue] = React.useState(0);
     const [selectedSequence, setSelectedSequence] = useState(ersDetails?.sequence || '')
     const [isCurrentSequence, setIsCurrentSequence] = useState(true)
+    
+    const ersInfoState = useSelector((state: RootState) => isCurrentSequence? selectErsInfo(state, xref || "") :  selectErsInfo(state, xref || "", selectedSequence));
+    const ersInfoData = ersInfoState?.data;
 
 
     const LIST_OF_TABS = {
@@ -241,7 +243,7 @@ export default function ViewErsRecordPage() {
         setValue(newValue);
     };
 
-    return (ersDetails && selectedSequence ?
+    return (ersDetails && ersInfoData && selectedSequence ?
             <>
                 <PageHeader
                     title={Labels.VIEW_ERS_RECORD_TITLE}
@@ -253,7 +255,7 @@ export default function ViewErsRecordPage() {
                         setSelectedSequence={setSelectedSequence}/>}
                 />
                 <AlertStack style={{marginBottom: '1.5rem'}} alerts={alerts}/>
-                <ErsRecordDetailsCard ersDetails={ersDetails} isCurrentSequence={isCurrentSequence}/>
+                <ErsRecordDetailsCard processType ={processType} seq ={selectedSequence} ersInfoData={ersInfoData} isCurrentSequence={isCurrentSequence}/>
                 {isMobile ? <BottomNavigationContainer elevation={3}>
                         <BottomNavigation value={value} onChange={handleChange}>
                             <BottomNavigationAction

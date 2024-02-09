@@ -1,6 +1,8 @@
-import {ErsDetails} from "../../../model";
+import {ErsInfo} from "../../../model";
 
 export interface ErsRecordDetailsCardProps {
-    ersDetails: ErsDetails
+    ersInfoData: ErsInfo
+    seq:string | undefined
     isCurrentSequence: boolean
+    processType: string
 }

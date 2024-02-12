@@ -116,21 +116,19 @@ export function AttachmentsContent({ersDetails, processType = "", addAlert, sele
             container
             columnSpacing={3}
         >
-            <Grid
-                direction="column"
-                container item xs={12} md={12} lg={8} xl={8}>
+            <Grid item xs={12} md={12} lg={8} xl={8}>
                 <TypographyWithMargin children={`Current Sequence(${currentSeqAttachments.length})`}
                                       variant="subtitle1"/>
                 <div style={{display: 'flex', flexDirection: 'column', gap: '.5rem'}}>
-                                      {currentSeqAttachments.length ? currentSeqAttachments.map((att) => (<AttachmentListItem
-                    attachmentMetaData={att} onAttachmentDelete={() => {
-                    //TODO
-                }}
-                    onAttachmentKick={() => {
+                    {currentSeqAttachments.length ? currentSeqAttachments.map((att) => (<AttachmentListItem
+                        key={att.id.attachmentId} attachmentMetaData={att} onAttachmentDelete={() => {
                         //TODO
-                    }} onAttachmentDownload={() => {
-                    //TO DO
-                }}/>)) : <BlankCanvas>No Attachments yet!</BlankCanvas>}
+                    }}
+                        onAttachmentKick={() => {
+                            //TODO
+                        }} onAttachmentDownload={() => {
+                        //TO DO
+                    }}/>)) : <BlankCanvas>No Attachments yet!</BlankCanvas>}
                 </div>
 
                 <TypographyWithMargin style={{marginTop: '1.5rem'}} children={`All Attachments(${attachments.length})`}
@@ -292,7 +290,8 @@ function AddAttachmentCard({onAttachmentAdd}: AddAttachmentCardProps) {
                                 style={{fontWeight: 'bold', cursor: 'pointer', pointerEvents: 'fill'}}
                                 color={'primary'}>browse</Link>
                         </Typography>
-                        <Typography style={{pointerEvents: 'none'}} variant="body2" color={'textSecondary'}>Supports PDF</Typography>
+                        <Typography style={{pointerEvents: 'none'}} variant="body2" color={'textSecondary'}>Supports
+                            PDF</Typography>
                     </DropContainer>
                 </Grid>
                 {file ? <Grid item> <AlertWrapper

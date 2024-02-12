@@ -40,14 +40,16 @@ const PMI_DEV = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111';
 const PMI_PROD =  'https://pmi-searchlight.ipde.gdeb.com:7111';
 
 const MOBILE_ERS_DMYTRO = 'http://eb10008355:7001'
+const MOBILE_ERS_CALLHAN = 'http://ah935529eb:7001'
+
 
 
 module.exports = function(app) {
-    // app.use('/rest', stdProxyConfig(DMYTRO_DEV));
-    app.use('/rest', stdProxyConfig(EBDTW_PROD));
-    app.use('/rest_ejb', stdProxyConfig(EBDTW_PROD));
-    app.use('/Mobile_ERS/rest', stdProxyConfig(MOBILE_ERS_DMYTRO));
-    // app.use('/rest_ejb', stdProxyConfig(EBDT_STG));
+    app.use('/rest', stdProxyConfig(EBDTW_STG));
+    //app.use('/rest', stdProxyConfig(EBDTW_PROD));
+    app.use('/rest_ejb', stdProxyConfig(EBDTW_STG));
+    app.use('/Mobile_ERS/rest', stdProxyConfig(MOBILE_ERS_CALLHAN));
+    //app.use('/rest_ejb', stdProxyConfig(EBDT_STG));
     // app.use('/rest', stdProxyConfig(EBDT_STG));
     app.use('/searchlight/api/v1/view', stdProxyConfig(PMI_PROD));
 }

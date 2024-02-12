@@ -1,5 +1,6 @@
-import {RoutingsSummary} from "../../../../../model";
+import {Routing, RoutingSignature, RoutingsSummary, SignatureWithOQESAndFiller} from "../../../../../model";
 
 export interface RoutingsAccordionProps {
-    routings?: RoutingsSummary
+    routings?: RoutingsSummary[]
+    cpjSignatures: SignatureWithOQESAndFiller[]
 }

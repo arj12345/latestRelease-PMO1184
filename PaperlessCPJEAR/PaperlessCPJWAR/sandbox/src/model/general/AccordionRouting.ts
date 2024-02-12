@@ -1,0 +1,35 @@
+import {SignatureOqe} from "..";
+import {AttachmentMetaData} from "../internal/Miscellaneous";
+
+
+export interface AccordionRouting {
+    xrefId: string,
+    xrefSeq: string,
+    processType: string,
+    routingType: string,
+    status: string,
+    currentRouting: string,
+    displayOrder: number,
+    details?: string,
+    creationDate: string,
+    hull: string,
+    activated: string
+    signatures?: {
+        id: number,
+        badge: string,
+        comments?: string,
+        dateTime: string,
+        signType: string,
+        username: string,
+        changeNumber: number,
+        modifiedTime: string,
+        adminSignType?: string,
+        pending?: string,
+        correctiveSignerId?: string,
+        correctiveSignerBadge?: string,
+        kicked?: string,
+        subRoute?: number
+        oqes?: SignatureOqe[]
+        attachments?: AttachmentMetaData[]
+    }[]
+}

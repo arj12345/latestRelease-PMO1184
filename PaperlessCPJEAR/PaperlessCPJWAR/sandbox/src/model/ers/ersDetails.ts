@@ -144,8 +144,23 @@ export interface ErsDetails {
     screenNum: any
     operation: string
     status: string
-    dateCompleted: any
-    signatures: any
+    dateCompleted: string // No timestamp
+    signatures: DesktopSignature[]
+  }
+
+  export interface DesktopSignature {
+    sigStatus: string
+    date: string
+    name: string
+    badge: string
+    additionalInfo: string
+    oqeFieldData: DesktopOqe[]
+  }
+  
+  export interface DesktopOqe {
+    labelName: string
+    legacyName: string
+    value: string
   }
 
   export interface WeldProc {

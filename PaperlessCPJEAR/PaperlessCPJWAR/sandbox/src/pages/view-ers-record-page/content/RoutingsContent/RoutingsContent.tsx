@@ -1,7 +1,7 @@
 import {ContentProps} from "../ContentProps";
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../../../../redux/store";
-import {selectCPJSignatures, selectERSOverallData} from "../../../../redux/selectors";
+import {selectCPJSignatures, selectERSOverallData, selectProcessData} from "../../../../redux/selectors";
 import getProcessType from "../../../../utils/ers";
 import {DEFAULT_ERROR_ALERT_MESSAGE, PROCESS_TYPES} from "../../../../constants/Strings";
 import React, {useEffect} from "react";
@@ -9,30 +9,21 @@ import {getAllCPJSignatures} from "../../../../redux/actions";
 import {Grid} from "@mui/material";
 import {RoutingsAccordion} from "./accordion/RoutingsAccordion";
 import {CommentsCard} from "./card/CommentsCard";
+import {ERSOverallData, GatherAllData} from "../../../../model/internal/Miscellaneous";
+import {SignatureWithOQESAndFiller} from "../../../../model";
 
 export function RoutingsContent(props: ContentProps) {
 
-    const {ersDetails, addAlert} = props
+    const {ersDetails, addAlert, isCurrentSequence} = props
     // Routings.signatures
     const {xref, sequence, rev, jointNum, hull, drawing, routings} = ersDetails
 
     const dispatch: DispatchType = useDispatch();
-
-    const overallData = useSelector((state: RootState) => selectERSOverallData(state, xref))?.data
-    const cpjSignatures = useSelector((state: RootState) => selectCPJSignatures(state, xref))?.data
-
     const processType = getProcessType(ersDetails)
 
     const isStructural = processType === PROCESS_TYPES.OTHER
-
-    const currentRouting = (() => {
-        if(!isStructual){
-            if (overallData?.length) {
-                return overallData[0].currentRouting
-            }
-        }
-        return ersDetails.nextJob
-    })()
+    const gatherAllData: GatherAllData = useSelector((state: RootState) => selectProcessData(state, xref, sequence, processType))?.data || []
+    const cpjSignatures: SignatureWithOQESAndFiller[] | null = useSelector((state: RootState) => selectCPJSignatures(state, xref))?.data || []
 
     useEffect(()=>{
         (async()=> {
@@ -52,14 +43,22 @@ export function RoutingsContent(props: ContentProps) {
     return <Grid container spacing={3}>
         <Grid direction={'column'} xs={12} md={8} container item spacing={3}>
             <Grid item flex={1}>
-                <RoutingsAccordion/>
+                <RoutingsAccordion
+                    routings={gatherAllData.routingsSummary}
+                    cpjSignatures={cpjSignatures}
+                />
             </Grid>
             <Grid item flex={1}>
-                <RoutingsAccordion/>
+                {/*<RoutingsAccordion/>*/}
             </Grid>
         </Grid>
         <Grid xs={12} md={4} item>
-            <CommentsCard/>
+            <CommentsCard
+                isStructural={isStructural}
+                ersDetails={ersDetails}
+                addAlert={addAlert}
+                isCurrentSequence={isCurrentSequence}
+            />
         </Grid>
     </Grid>
 }

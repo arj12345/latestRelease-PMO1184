@@ -29,7 +29,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {PmiViewsBlankCanvasState} from "../../../svg/PmiViewsBlankCanvasState";
 import {Lightbox} from "@d604/origin-ui";
 import getProcessType from "../../../utils/ers";
-import {PROCESS_TYPES} from "../../../constants/Strings";
+import {DEFAULT_ERROR_ALERT_MESSAGE, PROCESS_TYPES} from "../../../constants/Strings";
 import ThicknessSummaryTable from "../../../components/thicknessSumary/ThicknessSummaryTable";
 import {getERSInfo, getThicknessSummary} from "../../../redux/actions";
 import {AlertProps} from "@d604/origin-ui/dist/components/stack/AlertStackProps";
@@ -92,8 +92,7 @@ export function InformationContent(props: ContentProps) {
                    key: "PMI_ERROR",
                    severity: "error",
                    title: "PMI Views failed to load!",
-                   message: "Please try again in a few minutes. If this problem persists please contact " +
-                       "Production Support at (860) 433-LUNG for assistance."
+                   message: DEFAULT_ERROR_ALERT_MESSAGE
                };
                addAlert(alertProps);
            }

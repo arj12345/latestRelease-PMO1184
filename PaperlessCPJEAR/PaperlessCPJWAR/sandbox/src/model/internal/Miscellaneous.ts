@@ -14,18 +14,25 @@ export interface ERSOverallData {
     currentXrefSeq: string
 }
 
-export type  FileType = '.pdf' | '.png' | '.jpg' | '.xls'
 export interface AttachmentMetaData {
-    id: string
-    name: string
-    description: string
-    uploadedDate: Date
-    fileType: FileType
-    contentId: string
-    xref: string,
-    uploadedUser: string
-    kicked: boolean,
-    signed: boolean
+    id: {
+        xref: string,
+        attachmentId: number
+    },
+    attachmentComment: string
+    attachmentTitle: string
+    attachmentType?: string
+    badge: string
+    createdTime: string
+    modifiedBadge?: string
+    modifiedComment?: string
+    modifiedTime?: string
+    processType: string,
+    routingType?: string
+    securityType?: string
+    status: string
+    username?: string
+    xrefSeq: string
 }
 
 export interface ERSOverallSeqData {
@@ -224,6 +231,10 @@ export interface Overrides {
     overrideComment: string
 }
 
+
+export interface AttachmentsState extends Omit<ReduxCache, 'data'> {
+    data: AttachmentMetaData[] | null
+}
 
 export interface OverridesState extends Omit<ReduxCache, 'data'> {
     data: Overrides | null

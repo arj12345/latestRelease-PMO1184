@@ -1,24 +1,47 @@
 import {
     Accordion,
-    AccordionActions,
     AccordionDetails,
     AccordionSummary,
-    Button,
-    Card,
-    CardHeader,
-    Paper
+    Avatar,
+    IconButton,
+    Menu,
+    MenuItem,
+    Tooltip,
+    Typography
 } from "@mui/material";
 import {RoutingsAccordionProps} from "./RoutingsAccordionProps";
 import React, {useState} from "react";
-import {ExpandMore} from "@mui/icons-material";
+import {ArrowCircleLeftOutlined, BuildCircleOutlined, CheckCircleOutlined, MoreVert} from "@mui/icons-material";
 import {ReworkDrawer} from "./drawer/ReworkDrawer";
 import {EditorialDrawer} from "./drawer/EditorialDrawer";
+import {RoutingsSummary} from "../../../../../model";
 
 
 export function RoutingsAccordion(props: RoutingsAccordionProps) {
 
+    const {routings} = props
+
     const [openReworkDrawer, setOpenReworkDrawer] = useState(false)
     const [openEditorialDrawer, setOpenEditorialDrawer] = useState(false)
+    const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
+    const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
+
+
+    const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setEllipseAnchorEl(event.currentTarget);
+    };
+
+    const handleEllipseClose = () => {
+        setEllipseAnchorEl(null);
+    };
+
+    function handleReworkDrawerMenuItemClick() {
+        setOpenReworkDrawer(true)
+    }
+
+    function handleEditorialDrawerMenuItemClick() {
+        setOpenEditorialDrawer(true)
+    }
 
     function handleReworkDrawerClose() {
         setOpenReworkDrawer(false)
@@ -28,54 +51,66 @@ export function RoutingsAccordion(props: RoutingsAccordionProps) {
         setOpenEditorialDrawer(false)
     }
 
+    const MoreMenuButton = ((routing: RoutingsSummary) =>
+            <Tooltip title={"More"}>
+                <span>
+                    <IconButton onClick={handleEllipseClick}>
+                        <MoreVert/>
+                    </IconButton>
+                </span>
+            </Tooltip>
+    )
+
+    const StatusIcon = ((routing: RoutingsSummary, index: number) => {
+
+        if(routing.currentRouting === "Y") {
+            return <BuildCircleOutlined/>
+        }
+
+        switch(routing.status){
+            case ("S" || "P" || "Z"): return <CheckCircleOutlined/>
+            case "K": return <ArrowCircleLeftOutlined/>
+            default: return <Avatar>{index}</Avatar>
+        }
+    })
+
     return <>
         <ReworkDrawer open={openReworkDrawer} onClose={handleReworkDrawerClose} record={{}}/>
         <EditorialDrawer open={openEditorialDrawer} onClose={handleEditorialDrawerClose} record={{}}/>
-        <Accordion>
-        <AccordionSummary
-            expandIcon={<ExpandMore/>}
-            aria-controls="panel1-content"
-            id="panel1-header"
+        <Menu
+            anchorEl={ellipseAnchorEl}
+            open={Boolean(ellipseAnchorEl)}
+            onClose={handleEllipseClose}
+            anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+            }}
+            transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+            }}
         >
-            <Button onClick={() => setOpenReworkDrawer(true)}>
-                Rework...
-            </Button>
-            <Button onClick={() => setOpenEditorialDrawer(true)}>
-                Editorial...
-            </Button>
-        </AccordionSummary>
-        <AccordionDetails>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
-            malesuada lacus ex, sit amet blandit leo lobortis eget.
-        </AccordionDetails>
-    </Accordion><Accordion>
-        <AccordionSummary
-            expandIcon={<ExpandMore/>}
-            aria-controls="panel2-content"
-            id="panel2-header"
-        >
-            Accordion 2
-        </AccordionSummary>
-        <AccordionDetails>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
-            malesuada lacus ex, sit amet blandit leo lobortis eget.
-        </AccordionDetails>
-    </Accordion><Accordion defaultExpanded>
-        <AccordionSummary
-            expandIcon={<ExpandMore/>}
-            aria-controls="panel3-content"
-            id="panel3-header"
-        >
-            Accordion Actions
-        </AccordionSummary>
-        <AccordionDetails>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
-            malesuada lacus ex, sit amet blandit leo lobortis eget.
-        </AccordionDetails>
-        <AccordionActions>
-            <Button>Cancel</Button>
-            <Button>Agree</Button>
-        </AccordionActions>
-    </Accordion>
+            <MenuItem onClick={handleReworkDrawerMenuItemClick}> Rework...</MenuItem>
+            <MenuItem onClick={handleEditorialDrawerMenuItemClick}> Editorial...</MenuItem>
+        </Menu>
+        {routings?.map((routing, i) => <Accordion>
+                <AccordionSummary>
+                    {StatusIcon(routing, i)}
+                        <>
+                            <Typography>
+                                {routing.routingType}
+                            </Typography>
+                            <Typography>
+                                {`Created`}
+                            </Typography>
+                        </>
+                    {MoreMenuButton(routing)}
+                </AccordionSummary>
+                <AccordionDetails>
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+                    malesuada lacus ex, sit amet blandit leo lobortis eget.
+                </AccordionDetails>
+            </Accordion>
+        )}
     </>
 }

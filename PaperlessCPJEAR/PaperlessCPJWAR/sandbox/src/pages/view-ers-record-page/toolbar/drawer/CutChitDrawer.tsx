@@ -121,8 +121,8 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
   const DEFAULT_CC_NEXTJOB: PostCpjRoutingParameters = {
     xref: ersDetails.xref,
     seq: nextSequence,
-    cpj_status: "TACK",
-    next_job: "TACK"
+    cpj_status: "NOT ISSUED",
+    next_job: "REFIT"
   }
 
   const DEFAULT_CC_UPDATE_WELD_PROCEDURES: PrintCpjCardParameters = {
@@ -343,31 +343,31 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
   }
 
   function handleCutChitSubmitNotStructural() {
-    console.log(cutChit);
-    console.log(cutChitSignatures);
-    console.log(cutChitCPJ);
+    // console.log(cutChit);
+    // console.log(cutChitSignatures);
+    // console.log(cutChitCPJ);
 
     (async () => {
       if (xref) {
         try {
 
-          debugger
-          // await dispatch(putCpjRouting({ cancelTokenSource: null }, cutChit))
-          // await dispatch(postCpjRouting({ cancelTokenSource: null }, nextJob))
+          await dispatch(putCpjRouting({ cancelTokenSource: null }, cutChit))
+          await dispatch(postCpjRouting({ cancelTokenSource: null }, nextJob))
 
+            setCutChitSuccessMessage(
+              `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${cutOpenRouting.current}.`)
+            handleCancelClick();
 
           //Only run the update Weld Procedures if there are Prev'd records and XREF not preved up to COMPLETE else 622 error will occur on the service call.
           // if (this.prevRecords.length > 0 && this.notIssuedOrNewRouting !== "COMPLETE" && this.notIssuedOrNewRouting !== "FILE RT FILM PACKS") {
           // await dispatch(printCpjCard({ cancelTokenSource: null }, updateWP))
           // }
 
-          await dispatch(postCPJCutChit({ cancelTokenSource: null, forceRefresh: true }, cutChitCPJ))
+          // await dispatch(postCPJCutChit({ cancelTokenSource: null, forceRefresh: true }, cutChitCPJ))
           // console.log(ersDetails);
         } catch (error) {
-          debugger
           // const errorMessage = error?.response?.data?.responseMsg || error?.message || "Failed to Cut Chit!";
-          // setCutChitErrorMessage(error.toString());
-          // executeOption('onError', userOptions, error);
+          setCutChitErrorMessage("ERROR");
           throw error
         }
       }
@@ -424,7 +424,7 @@ export function CutChitDrawer({ ersDetails, open, setIsCutChitDrawerOpen }: Draw
 
         if (routing.signature.signType === "S" || routing.signature.signType === "P")
           return (
-            <Paper elevation={0} style={{ padding: "1rem", backgroundColor: theme.palette.grey[greyColor] }}>
+            <Paper key={index} elevation={0} style={{ padding: "1rem", backgroundColor: theme.palette.grey[greyColor] }}>
               <FormControlLabel control={<Checkbox sx={{ pt: 3, pb: 3, pl: 3, m: 0 }} onChange={(e: Event) => handleCutChitChangeCPJ(e, routings, routing, cutChitSignatures)}
               />} label={getRoutingsLabel(routing)} />
             </Paper>

@@ -31,6 +31,8 @@ import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
 import {useNavigate, useParams} from "react-router-dom";
 import {ROUTES} from "../../../constants/Urls";
 import {CutChitDrawer} from "./drawer/CutChitDrawer";
+import { InitializeXREF } from "./adminActions/InitializeXREF";
+import { ConvertToDesktop } from "./adminActions/ConvertToDesktop";
 
 
 const IconWrapper = styled(Icon)(({theme}) => ({
@@ -52,6 +54,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [isCutChitDrawerOpen, setIsCutChitDrawerOpen] = useState(false)
+    const [initializeXREF, setInitializeXREF] = useState(false)
+    const [convertToDesktop, setConvertToDesktop] = useState(false)
     const favoriteERS = preferencesData?.favoritesErs || [];
 
     const sequences: string[] = (() => {
@@ -113,11 +117,13 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     }
 
     function handleInitializeJointClick() {
-
+        handleEllipseClose();
+        setInitializeXREF(true);
     }
 
     function handleConvertToDesktopClick() {
-
+        handleEllipseClose();
+        setConvertToDesktop(true);
     }
 
     function handleManageOverridesClick() {
@@ -147,6 +153,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     return <>
         <CutChitDrawer open={isCutChitDrawerOpen} ersDetails={ersDetails} setIsCutChitDrawerOpen={setIsCutChitDrawerOpen} />
+        <InitializeXREF runServices={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF} />
+        <ConvertToDesktop runServices={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop} />
         <Grid item style={{display: 'flex', gap: '.5rem', alignItems: 'center'}}>
             {!isMobile && <>
                 <Chip
@@ -231,7 +239,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 </MenuItem>
                 <Divider/>
                 <MenuItem
-                    disabled
+                    disabled={!isCurrentSequence}
                     onClick={handleInitializeJointClick}
                 >
                     Initialize Joint

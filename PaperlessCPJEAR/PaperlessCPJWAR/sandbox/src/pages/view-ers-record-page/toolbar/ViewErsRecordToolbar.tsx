@@ -28,6 +28,7 @@ import {DispatchType, RootState} from "../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
 import {selectPreferences} from "../../../redux/selectors";
 import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
+import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
 
 
 const IconWrapper = styled(Icon)(({theme}) => ({
@@ -103,6 +104,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     return <>
         <Grid item style={{display: 'flex', gap: '.5rem', alignItems: 'center'}}>
+            <SignRoutingStepDrawer/>
             {!isMobile && <>
                 <Chip
                     label={`Sequence ${selectedSequence}`}

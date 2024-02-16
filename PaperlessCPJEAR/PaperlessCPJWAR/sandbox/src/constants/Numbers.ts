@@ -1,2 +1,3 @@
 export const DEFAULT_MOBILE_WIDTH = 420;
 export const DEFAULT_LARGE_LAPTOP_WIDTH = 1440;
+export const DEFAULT_OQE_LENGTH = 75;

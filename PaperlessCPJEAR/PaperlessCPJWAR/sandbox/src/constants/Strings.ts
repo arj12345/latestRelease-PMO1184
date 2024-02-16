@@ -42,3 +42,33 @@ export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching
 
 export const NO_PROCEDURES_TITLE = "No Procedures!";
 export const NO_PROCEDURES_MESSAGE = "This record type doesn't have Procedures associated with it.";
+
+
+   //  1.  TEXTFIELD (default)
+    //  2.  BOOLEAN   - display radio button question with yes/no options.
+    //  3.  DROPDOWN              - display question with list of dropdown choices that come from this record.  Entry must come from dropdown list.
+    //  4.  DROPDOWN_ENTRY        - display question with list of dropdown choices that come from this record.  Entry can come from dropdown list or user entry.
+    //  5.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
+    //  6.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
+
+export const NON_STRUCTURAL_OQE_TYPES = {
+    ATTACHMENT:'ATTACHMENT',
+    BOOLEAN:'BOOLEAN',
+    BOOLEAN_SINGLE_ENTRY:'BOOLEAN_SINGLE_ENTRY',
+    COLLECTION:'COLLECTION',
+    DISPLAY:'DISPLAY',
+    DROPDOWN:'DROPDOWN',
+    DROPDOWN_ENTRY:'DROPDOWN_ENTRY',
+    NUMBER:'NUMBER',
+    TEXTFIELD:'TEXTFIELD'
+}
+
+
+
+export const OQE_COLLECTIONS = {
+    FILLERS_COLLECTION: "FILLERS_COLLECTION",
+    RT_STATIONS_COLLECTION: "RT_STATIONS_COLLECTION",
+    SHT_LAND_VT_COLLECTION: "SHT_LAND_VT_COLLECTION",
+    FINAL_DMG_VT_COLLECTION: "SHT_LAND_VT_COLLECTION",
+    SHEET_FAB_VT_INSP_COLLECTION: "SHT_LAND_VT_COLLECTION"
+}

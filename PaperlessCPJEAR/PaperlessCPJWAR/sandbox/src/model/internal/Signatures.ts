@@ -27,10 +27,17 @@ export interface SignatureOqe {
     value: string
 }
 
+export interface SignatureOQESID{
+	signatureId: number
+    counter1: number
+    counter2: number
+    xrefSeq:string
+    xrefId: string
+    attachmentId: number
+}
+
 export interface SignaturesOQES {
-    signatureId: number,
-    counter1: number,
-    counter2: number,
+    id: SignatureOQESID
     collectionName: string,
     displayName: string,
     name: string,
@@ -117,6 +124,91 @@ export interface GetNextStateWithConditionCheckParams {
     action: string
 }
 
+export interface ExecuteSignPayload {
+    processType: string
+    condition: string
+    jointNumber: string
+    hull: string
+    routingSignatureRecord: RoutingSignatureRecord
+    oqeCollections: OqeCollection[]
+    attachmentOQEs: AttachmentOQE[]
+    adminUpdatePrevsList: AdminUpdatePrevsList[]
+    signDetails: string
+    foremanCode: string
+    leadTrade: string
+    workOrder: string
+    deptNumber: string
+    stopLightStatus: string | null
+    correctiveSign: boolean
+    exclusionInspection: null | boolean
+    lastModified: string
+  }
+
+  export interface AttachmentOQEId {
+    xrefId: string
+    attachmentId: number
+  }
+  export interface AttachmentOQE {
+        id: AttachmentOQEId
+        xrefSeq: string
+        routingType: string
+        processType: string
+        attachmentTitle: string
+        attachmentFilename: string
+        attachment: null,
+        attachmentBlob: string
+        attachmentType: string
+        badge: string
+        createdTime: string
+        securityType: string
+        attachmentComment:string
+        username: string
+        status: string
+        modifiedBadge: string
+        modifiedComment: string
+        modifiedTime: string | null
+    };
+
+
+  
+  export interface RoutingSignatureRecord {
+    xrefId: string
+    xrefSeq: string
+    signType: string
+    username: string
+    badge: string
+    routingType: string
+    subRoute: any
+    comments: string
+    dateTime: any
+    id: any
+  }
+  
+  export interface OqeCollection {
+    id: Id
+    collectionName: string
+    displayName: string
+    name: string
+    value: string
+    oqeType: string
+    listItems?: string
+    additionalReqs?: string
+  }
+  
+  export interface Id {
+    signatureId: number
+    counter1: number
+    xrefSeq: string
+    xrefId: string
+  }
+  
+  export interface AdminUpdatePrevsList {
+    id: number
+    signType: string
+    routingType: string
+    condition: string
+  }
+
 export interface ValidateMultipleSignersResponse {
     condition: string,
     remainingSignCount: string,
@@ -137,7 +229,7 @@ export interface ReworkSignaturesState extends Omit<ReduxCache, 'data'> {
 }
 
 export interface ExecuteSignState extends Omit<ReduxCache, 'data'> {
-    data: any | null
+    data: ExecuteSignPayload | null
 }
 
 export interface AdminUpdateReworkState extends Omit<ReduxCache, 'data'> {

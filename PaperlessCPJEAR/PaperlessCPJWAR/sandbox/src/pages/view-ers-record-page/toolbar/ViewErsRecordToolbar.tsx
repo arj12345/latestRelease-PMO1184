@@ -154,7 +154,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     return <>
         <CutChitDrawer open={isCutChitDrawerOpen} ersDetails={ersDetails} setIsCutChitDrawerOpen={setIsCutChitDrawerOpen} />
         <InitializeXREF runServices={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF} />
-        <ConvertToDesktop runServices={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop} />
+        <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop} />
         <Grid item style={{display: 'flex', gap: '.5rem', alignItems: 'center'}}>
             {!isMobile && <>
                 <Chip

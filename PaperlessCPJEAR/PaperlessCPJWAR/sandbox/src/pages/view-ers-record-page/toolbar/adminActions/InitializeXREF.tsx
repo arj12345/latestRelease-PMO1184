@@ -10,12 +10,16 @@ import { selectCPJSignatures } from "../../../../redux/selectors/internal/signat
 import { DispatchType, RootState } from "../../../../redux/store";
 import getProcessType from "../../../../utils/ers";
 import { ERSOverallData, InitializeJointRequestParams } from "../../../../model/internal/Miscellaneous";
+import axios from "axios";
+import { Options } from "../../../../redux/common";
 
 export function InitializeXREF({ ersDetails, runServices, setInitializeXREF }: any) {
 
   const dispatch: DispatchType = useDispatch();
 
   let { xref } = useParams();
+  const cancelTokenSource = axios.CancelToken.source();
+
   const processType = getProcessType(ersDetails);
   const [issueJointSuccessMessage, setIssueJointSuccessMessage] = useState<string>('');
   const [issueJointErrorMessage, setIssueJointErrorMessage] = useState<string>('');
@@ -63,7 +67,7 @@ export function InitializeXREF({ ersDetails, runServices, setInitializeXREF }: a
   //   info: JSON.stringify(this.info)
   // };
 
-  const DEFAULT_RECORD :  ERSOverallData = {
+  const DEFAULT_RECORD: ERSOverallData = {
     xrefId: ersDetails.xref,
     currentRouting: null,
     hull: ersDetails.hull,
@@ -73,7 +77,7 @@ export function InitializeXREF({ ersDetails, runServices, setInitializeXREF }: a
     processType: processType,
     status: "O",
     currentXrefSeq: ersDetails.sequence
-}
+  }
 
   const DEFAULT_CPJ_INITIALIZE: InitializeJointRequestParams = {
     overallData: DEFAULT_RECORD,
@@ -89,29 +93,47 @@ export function InitializeXREF({ ersDetails, runServices, setInitializeXREF }: a
   const [printCard] = useState<PrintCpjCardParameters>(PRINT_CPJ_CARD);
 
   useEffect(() => {
+    return () => {
+      cancelTokenSource.cancel();
+    }
+  }, []);
+
+  useEffect(() => {
     (async () => {
       try {
         if (runServices) {
-          
+
+          const options: Options = {
+            cancelTokenSource: cancelTokenSource,
+            forceRefresh: true
+          };
+
           console.log(ersDetails);
-          
-          const initCPJSideResponse = await dispatch(initiateCPJJoint({ cancelTokenSource: null }, cpjInitialize))
-          
+
           //If the nextJob is JFP2 or JFP1, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
           if (ersDetails?.nextJob?.trim() === "JFP1" || ersDetails?.nextJob?.trim() === "JFP2") {
-            const forceToFitResponse = await dispatch(postCpjRouting({ cancelTokenSource: null }, forceToFit))
+            const forceToFITResponse = await dispatch(postCpjRouting(options, forceToFit))
+
+            //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
+            if (forceToFITResponse.status.status !== "Success") {
+              throw new Error(forceToFITResponse.data.description);
+            }
+
           }
 
-          const printCPJResponse = await dispatch(printCpjCard({ cancelTokenSource: null }, printCard))
+          const initCPJSideResponse = await dispatch(initiateCPJJoint(options, cpjInitialize))
+
+
+          const printCPJResponse = await dispatch(printCpjCard(options, printCard))
 
           if (printCPJResponse.status.status === "Failed") {
             setIssueJointErrorMessage(printCPJResponse.status.description)
             return
           }
 
-          const postNextJob = await dispatch(postCpjRouting({ cancelTokenSource: null }, nextJob))
+          const postNextJob = await dispatch(postCpjRouting(options, nextJob))
 
-          setIssueJointSuccessMessage(`${xref} Initialized Successfully`)
+          setIssueJointSuccessMessage(`Initialize Joint (PrintCPJ Card) Completed for ${xref}`)
         }
       } catch (error) {
         setIssueJointErrorMessage("Initialized Failed")

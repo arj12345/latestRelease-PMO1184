@@ -48,8 +48,13 @@ module.exports = function(app) {
     app.use('/rest', stdProxyConfig(EBDTW_STG));
     //app.use('/rest', stdProxyConfig(EBDTW_PROD));
     app.use('/rest_ejb', stdProxyConfig(EBDTW_STG));
-    app.use('/Mobile_ERS/rest', stdProxyConfig(MOBILE_ERS_CALLHAN));
+    //app.use('/rest_ejb', stdProxyConfig(EBDTW_PROD));
+    //app.use('/Mobile_ERS/rest', stdProxyConfig(MOBILE_ERS_CALLHAN));
+    //app.use('/Mobile_ERS/rest', stdProxyConfig(MOBILE_ERS_DMYTRO));
+    app.use('/Mobile_ERS/rest', stdProxyConfig(EBDTW_STG));
     //app.use('/rest_ejb', stdProxyConfig(EBDT_STG));
     // app.use('/rest', stdProxyConfig(EBDT_STG));
-    app.use('/searchlight/api/v1/view', stdProxyConfig(PMI_PROD));
+    //app.use('/searchlight/api/v1/view', stdProxyConfig(PMI_PROD));
+    app.use('/searchlight/api/v1/view', stdProxyConfig(PMI_STAGE));
+
 }

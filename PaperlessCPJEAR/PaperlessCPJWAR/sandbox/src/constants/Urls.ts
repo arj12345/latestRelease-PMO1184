@@ -158,7 +158,7 @@ export const GET_PERMISSIONS = (processType:string) => `${MOBILE_ERS_BASE}/check
 //PMI
 export const GET_PMI_VIEWS = (xref:string, woSpecific: boolean)=>{
     let url =`${PMI_BASE}/xref/${xref}`; 
-    if(woSpecific) return url + `?work-order-specific=true`;
+    if(!woSpecific) return url + `?work-order-specific=false`;
     return url;
 }
 

@@ -10,7 +10,7 @@ export interface ErsDetails {
     jointNum: string
     Info: Info
     nextJob: string
-    comments: Comment[] | null
+    comments: DesktopComment[] | null
     routings: Routing[] | null
     weldProcs: WeldProc[] | null
     mechJoint: any
@@ -131,7 +131,7 @@ export interface ErsDetails {
     wad2: string
   }
   
-  export interface Comment {
+  export interface DesktopComment {
     sequence: string
     comment: string
     date: string

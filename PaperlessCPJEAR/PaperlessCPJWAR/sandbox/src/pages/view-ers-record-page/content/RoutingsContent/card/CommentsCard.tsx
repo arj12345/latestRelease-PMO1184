@@ -4,11 +4,10 @@ import {CommentsBlankCanvasIcon} from "../../../../../svg/CommentsBlankCanvasIco
 import React, {useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../../../../../redux/store";
-import {HullAndJointSearchResultsState} from "../../../../../model/ers/ErsSearch";
-import {selectHullAndJointSearchRequest, selectMyInfo} from "../../../../../redux/selectors";
-import {addCommentToErs, addCommentToErsCpj} from "../../../../../redux/actions";
-import {User} from "../../../../../model";
+import {selectMyInfo} from "../../../../../redux/selectors";
+import {addCommentToErs, addCommentToErsCpj, gatherAllProcessData, getERSDetails} from "../../../../../redux/actions";
 import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../../../constants/Strings";
+import {CommentsList} from "./list/CommentsList";
 
 
 const BlankCanvasContainer = styled('div')({
@@ -25,15 +24,13 @@ export function CommentsCard(props: CommentsCardProps) {
 
     const dispatch: DispatchType = useDispatch()
 
-    const {isStructural, comments = [], ersDetails, isCurrentSequence, addAlert} = props
+    const {isStructural, comments = [], ersDetails, isCurrentSequence, addAlert, processType} = props
 
     const {xref, sequence} = ersDetails
 
     const [inputValue, setInputValue] = useState('')
     const [isCommentUploading, setIsCommentUploading] = useState(false)
     const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data;
-
-
 
     function handleButtonClick() {
         setIsCommentUploading(true);
@@ -48,24 +45,25 @@ export function CommentsCard(props: CommentsCardProps) {
                             name: "",
                             badge: userInfo?.badge || "",
                             dept: userInfo?.departmentnumber || "",
-                        }));
+                        })).then(await dispatch(getERSDetails({
+                        cancelTokenSource: null,
+                        forceRefresh: true
+                    }, xref)));
                 } else {
                     await dispatch(addCommentToErsCpj({cancelTokenSource: null, forceRefresh: true},
                         {
-                            xrefId: xref,
-                            xrefSeq: sequence,
-                            createdTime: "",
+                            id: {
+                                xrefId: xref,
+                                xrefSeq: sequence,
+                            },
                             badge: userInfo?.badge || "",
-                            dateTime: "",
                             comments: inputValue,
                             department: userInfo?.departmentnumber || "",
-                            username: userInfo?.surname,
-                            processCode: "",
-                            deficiencyCode: "",
-                            processDescription: "",
-                            deficiencyDescription: "",
-                            commentType: ""
-                        }));
+                            username: userInfo?.surname || "",
+                        })).then(await dispatch(gatherAllProcessData({cancelTokenSource: null, forceRefresh: true},
+                        xref,
+                        sequence,
+                        processType)));
                 }
 
             } catch (err) {
@@ -73,6 +71,7 @@ export function CommentsCard(props: CommentsCardProps) {
                 addAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
             } finally {
                 setIsCommentUploading(false)
+                setInputValue("")
             }
         })()
     }
@@ -80,8 +79,25 @@ export function CommentsCard(props: CommentsCardProps) {
     return <Card>
         <CardHeader title={'Comments'}/>
         <CardContent>
+            <TextField
+                style={{width: '100%'}}
+                variant={"filled"}
+                onChange={(s) => setInputValue(s.target.value)}
+                label="Write a comment..."
+                inputProps={{maxLength: MAX_LENGTH,}}
+                helperText={`${inputValue.length}/${MAX_LENGTH}`}
+                multiline
+            />
+            <div style={{display: 'flex', justifyContent: 'flex-end'}}>
+                <Button disabled={!inputValue.length || !isCurrentSequence} variant='contained'
+                        onClick={handleButtonClick}>
+                    Post Comment {isCommentUploading ? <CircularProgress sx={{marginLeft: '.25rem'}} size={25}/> : ""}
+                </Button>
+            </div>
             {comments.length ?
-                <></>
+                <CommentsList
+                    comments={comments.sort((a, b) => new Date(b.createdTime).getTime() - new Date(a.createdTime).getTime())}
+                />
                 :
                 <BlankCanvasContainer>
                     <CommentsBlankCanvasIcon/>
@@ -93,20 +109,6 @@ export function CommentsCard(props: CommentsCardProps) {
                     </Typography>
                 </BlankCanvasContainer>
             }
-            <TextField
-                style={{width: '100%'}}
-                variant={"filled"}
-                onChange={(s) => setInputValue(s.target.value)}
-                label="Write a comment..."
-                inputProps={{maxLength: MAX_LENGTH,}}
-                helperText={`${inputValue.length}/${MAX_LENGTH}`}
-                multiline
-            />
-            <div style={{display: 'flex', justifyContent: 'flex-end'}}>
-                <Button disabled={!inputValue.length || !isCurrentSequence} variant='contained' onClick={handleButtonClick}>
-                    Post Comment {isCommentUploading ? <CircularProgress sx={{marginLeft: '.25rem'}} size={25}/> : ""}
-                </Button>
-            </div>
         </CardContent>
     </Card>
 

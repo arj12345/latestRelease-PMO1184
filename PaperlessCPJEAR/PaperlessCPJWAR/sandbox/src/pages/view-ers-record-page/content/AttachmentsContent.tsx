@@ -34,6 +34,7 @@ import {RootState} from "../../../redux/store";
 import {selectAttachments} from "../../../redux/selectors";
 import {getAttachments} from "../../../redux/actions";
 import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
+import {D604DateFormat} from "../../../utils/DateFormatter";
 
 const AvatarRed = styled(Avatar)(({theme}) => ({
     backgroundColor: theme.palette.error.main
@@ -367,8 +368,6 @@ function AttachmentListItem({attachmentMetaData, onAttachmentDelete, onAttachmen
         setAnchorEl(null);
     };
 
-    const currentTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
     function handleDelete(event: React.MouseEvent<HTMLElement>) {
         //TODO
         onAttachmentDelete(attachmentMetaData.id.attachmentId);
@@ -413,10 +412,7 @@ function AttachmentListItem({attachmentMetaData, onAttachmentDelete, onAttachmen
                   alignItems="center">
                 <Typography variant="caption" color='textSecondary'
                             style={{alignSelf: 'center', marginLeft: isMobile ? '2.25rem' : undefined}}>
-                    {`Uploaded ${new Date(attachmentMetaData.createdTime).toLocaleString('en-US', {
-                        timeZone: currentTimeZone,
-                        timeZoneName: 'short'
-                    })} by ${attachmentMetaData.username}`}
+                    {`Uploaded ${D604DateFormat(attachmentMetaData.createdTime)} by ${attachmentMetaData.username}`}
                 </Typography>
 
             </Grid>

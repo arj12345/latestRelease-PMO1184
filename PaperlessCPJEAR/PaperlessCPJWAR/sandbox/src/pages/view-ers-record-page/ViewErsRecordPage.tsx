@@ -75,7 +75,7 @@ function a11yProps(index: number) {
 }
 
 enum Anchors {
-    INFORMATION = "#information",
+    ROUTINGS = "#routings",
     PROCEDURES = "#procedures",
     ATTACHMENTS = "#attachments"
 }
@@ -105,8 +105,8 @@ export default function ViewErsRecordPage() {
 
 
     const LIST_OF_TABS = {
-        ROUTINGS: 0,
-        INFORMATION: 1,
+        INFORMATION: 0,
+        ROUTINGS: 1,
         PROCEDURES: processType === PROCESS_TYPES.POLY ? 0 : 2,
         ATTACHMENTS: processType === PROCESS_TYPES.POLY ? 2: 3
     }
@@ -184,8 +184,8 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
         if(ersDetails){
             switch (loc.hash) {
-                case Anchors.INFORMATION:
-                    setValue(LIST_OF_TABS.INFORMATION);
+                case Anchors.ROUTINGS:
+                    setValue(LIST_OF_TABS.ROUTINGS);
                     break;
                 case Anchors.PROCEDURES:
                     setValue(LIST_OF_TABS.PROCEDURES)
@@ -204,7 +204,7 @@ export default function ViewErsRecordPage() {
         if(ersDetails){
             switch (value) {
                 case 1:
-                    window.history.replaceState("", "", loc.pathname + Anchors.INFORMATION)
+                    window.history.replaceState("", "", loc.pathname + Anchors.ROUTINGS)
                     break;
                 case 2:
                     if(processType === PROCESS_TYPES.POLY){
@@ -259,14 +259,14 @@ export default function ViewErsRecordPage() {
                 {isMobile ? <BottomNavigationContainer elevation={3}>
                         <BottomNavigation value={value} onChange={handleChange}>
                             <BottomNavigationAction
-                                label={Labels.VIEW_ERS_RECORD_ROUTINGS}
+                                label={Labels.VIEW_ERS_RECORD_INFORMATION}
                                 value={0}
-                                icon={<ListAltOutlined/>}
+                                icon={<InfoOutlined/>}
                             />
                             <BottomNavigationAction
-                                label={Labels.VIEW_ERS_RECORD_INFORMATION}
+                                label={Labels.VIEW_ERS_RECORD_ROUTINGS}
                                 value={1}
-                                icon={<InfoOutlined/>}
+                                icon={<ListAltOutlined/>}
                             />
                             <BottomNavigationAction
                                 label={Labels.VIEW_ERS_RECORD_PROCEDURES}
@@ -283,10 +283,10 @@ export default function ViewErsRecordPage() {
                     :
                     <Box sx={{borderBottom: 1, borderColor: 'divider', mb: "1.5rem"}}>
                         <Tabs value={value} onChange={handleChange}>
-                            <Tab icon={<ListAltOutlined/>} iconPosition="start"
-                                 label={Labels.VIEW_ERS_RECORD_ROUTINGS} {...a11yProps(0)} />
                             <Tab icon={<InfoOutlined/>} iconPosition="start"
-                                 label={Labels.VIEW_ERS_RECORD_INFORMATION} {...a11yProps(1)} />
+                                 label={Labels.VIEW_ERS_RECORD_INFORMATION} {...a11yProps(0)} />
+                            <Tab icon={<ListAltOutlined/>} iconPosition="start"
+                                 label={Labels.VIEW_ERS_RECORD_ROUTINGS} {...a11yProps(1)} />
                             {processType !== PROCESS_TYPES.POLY?<Tab icon={<ContentPasteOutlined/>} iconPosition="start"
                                  label={Labels.VIEW_ERS_RECORD_PROCEDURES} {...a11yProps(2)} />: undefined}
                             <Tab icon={<AttachFileOutlined/>} iconPosition="start"
@@ -295,14 +295,14 @@ export default function ViewErsRecordPage() {
                     </Box>
                 }
                 <TabPanel value={value} index={0}>
-                    <RoutingsContent addAlert={handleAddAlert} ersDetails={ersDetails} isCurrentSequence={isCurrentSequence}/>
-                </TabPanel>
-                <TabPanel value={value} index={1}>
-                    <InformationContent 
-                        addAlert={handleAddAlert} 
-                        ersDetails={ersDetails}       
+                    <InformationContent
+                        addAlert={handleAddAlert}
+                        ersDetails={ersDetails}
                         selectedSequence={selectedSequence}
                     />
+                </TabPanel>
+                <TabPanel value={value} index={1}>
+                    <RoutingsContent addAlert={handleAddAlert} ersDetails={ersDetails} isCurrentSequence={isCurrentSequence}/>
                 </TabPanel>
                 <TabPanel value={value} index={2}>
                 {processType === PROCESS_TYPES.POLY?

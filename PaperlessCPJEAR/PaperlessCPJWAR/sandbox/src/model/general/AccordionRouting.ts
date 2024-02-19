@@ -14,7 +14,7 @@ export interface AccordionRouting {
     creationDate: string,
     hull: string,
     activated: string
-    signatures?: {
+    signatures: {
         id: number,
         badge: string,
         comments?: string,

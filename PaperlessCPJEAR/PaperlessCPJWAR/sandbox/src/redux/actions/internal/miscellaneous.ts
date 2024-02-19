@@ -40,6 +40,7 @@ import {
     selectAttachments
 } from "../../selectors";
 import { DispatchType, RootState } from "../../store";
+import {AddCommentToErsCpjParameters} from "../../../model/ers/Ers";
 
 export const GET_ATTACHMENTS_ACTION_TYPES = createActionTypes('GET_ATTACHMENT_ACTION_TYPES');
 export const getAttachments = (userOptions: Options, xref: string, processType:string) => {
@@ -361,13 +362,13 @@ export const getKafkaCodeForEvent = (userOptions: Options, kafkaEventCodeRequest
 }
 
 export const ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES = createActionTypes('ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES');
-export const addCommentToErsCpj = (userOptions: Options, commentParam: { dateTime: string; comments: string; deficiencyDescription: string; deficiencyCode: string; xrefId: string; badge: string; processCode: string; xrefSeq: string; processDescription: string; commentType: string; createdTime: string; department: string; username: any }) => {
+export const addCommentToErsCpj = (userOptions: Options, addCommentToErsCpjParameters: AddCommentToErsCpjParameters) => {
     return async (dispatch: DispatchType) => {
         const options = userOptions;
-        const {xrefId: xref, xrefSeq: seq} = commentParam;
+        const {id: {xrefId: xref, xrefSeq: seq}} = addCommentToErsCpjParameters;
         return dispatch(genericRequest(ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES,
                                        options,
-                                       {method: 'post', url: ADD_COMMENT_TO_ERS_CPJ(xref), data: commentParam},
+                                       {method: 'post', url: ADD_COMMENT_TO_ERS_CPJ(xref), data: addCommentToErsCpjParameters},
                                        {xref, seq}));
     }
 }

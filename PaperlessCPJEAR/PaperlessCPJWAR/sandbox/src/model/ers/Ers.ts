@@ -8,7 +8,18 @@ export interface AddCommentToErsParameters {
   name: string,
   badge: string,
   dept: string
-}   
+}
+
+export interface AddCommentToErsCpjParameters {
+  id: {
+    xrefId: string,
+    xrefSeq: string,
+  },
+  badge: string,
+  comments: string,
+  department: string,
+  username: string
+}
 
 export interface PqsUpdateParameters {
   leadTrade: string,

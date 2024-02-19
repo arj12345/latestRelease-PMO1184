@@ -108,6 +108,10 @@ export interface StopLightStatus {
     GreenYellowRedStatus: string
 }
 
+export function isComment(datum: any): datum is Comment {
+    return datum.xrefId && datum.comments
+}
+
 export interface Comment {
     xrefId: string,
     xrefSeq: string,

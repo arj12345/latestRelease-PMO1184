@@ -1,8 +1,9 @@
 import {Comment, isComment} from "../../../../../../model/internal/Miscellaneous";
 import {DesktopComment} from "../../../../../../model";
+import {CardComment} from "../../../../../../model/general/CardComment";
 
 
-export function CardCommentAdapter(comments?: DesktopComment[] | Comment[] | null) {
+export function CardCommentAdapter(comments?: DesktopComment[] | Comment[] | null): CardComment[] {
     if (comments?.length) {
         return comments.map((comment) => {
             if (isComment(comment)) {
@@ -25,7 +26,6 @@ export function CardCommentAdapter(comments?: DesktopComment[] | Comment[] | nul
                 badge: comment.badge,
                 dept: comment.dept,
             }
-
         })
     }
     return []

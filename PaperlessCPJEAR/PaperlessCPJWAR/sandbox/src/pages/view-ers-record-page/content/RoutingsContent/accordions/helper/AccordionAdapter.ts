@@ -1,14 +1,17 @@
 import {AccordionRouting} from "../../../../../../model/general/AccordionRouting";
 import {RoutingsSummary, SignatureWithOQESAndFiller} from "../../../../../../model";
+import {AttachmentMetaData} from "../../../../../../model/internal/Miscellaneous";
+
 
 export interface AccordionAdapterProps {
     routingsSummary: RoutingsSummary[],
     cpjSignatures: SignatureWithOQESAndFiller[]
+    attachments?: AttachmentMetaData[]
 }
 
 export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting[] {
 
-    const {routingsSummary = [], cpjSignatures = []} = props
+    const {routingsSummary = [], cpjSignatures = [], attachments = []} = props
 
     const routings: AccordionRouting[] = []
 
@@ -28,9 +31,10 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
                         creationDate: routing.creationDate,
                         hull: routing.hull,
                         activated: routing.activated,
-                        signatures: cpjSignatures.map(({signature, oqes}) => ({
+                        signatures: cpjSignatures.map(({signature, oqesCollection}) => ({
                             id: signature.id,
                             badge: signature.badge,
+                            routingType: signature.routingType,
                             comments: signature.comments,
                             dateTime: signature.dateTime,
                             signType: signature.signType,
@@ -43,12 +47,14 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
                             correctiveSignerBadge: signature.correctiveSignerBadge,
                             kicked: signature.kicked,
                             subRoute: signature.subRoute,
-                            oqes: oqes,
-                            attachments: []
-                        })),
+                            oqesCollection: oqesCollection,
+                            attachments: attachments.filter((attachment) => {
+                                return oqesCollection.some((oqe) => oqe.collectionName === "ATTACHMENT_COLLECTION" &&
+                                    +oqe.value === attachment.id.attachmentId && attachment.routingType === routing.routingType)
+                            })
+                        })).filter(signature => routing.routingType === signature.routingType),
                     })
                 }
-
             })
         } else {
             routings.push({

@@ -1,7 +1,23 @@
 import React, {useState} from "react";
-import {Accordion, AccordionDetails, AccordionSummary, Avatar, IconButton, Tooltip, Typography} from "@mui/material";
+import {
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
+    Avatar,
+    Icon,
+    IconButton,
+    Tooltip,
+    Typography
+} from "@mui/material";
 import {RoutingAccordionProps} from "./RoutingAccordionProps";
-import {ArrowCircleLeft, BuildCircle, CheckCircle, MoreVert} from "@mui/icons-material";
+import {
+    ArrowCircleLeft,
+    AttachFileOutlined,
+    BuildCircle,
+    CheckCircle,
+    CommentOutlined,
+    MoreVert
+} from "@mui/icons-material";
 import {AccordionRouting} from "../../../../../../model/general/AccordionRouting";
 import {D604DateFormat} from "../../../../../../utils/DateFormatter";
 
@@ -16,7 +32,22 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         setIsExpanded(expanded)
     }
 
-    const MoreMenuButton = ((routing: AccordionRouting) =>
+    const Toolbar = ((routing: AccordionRouting) => <div style={{display: 'flex', alignItems: 'center', gap: '.5rem'}}>
+            {routing.signatures.some(signature => signature.attachments?.length) &&
+            <Tooltip title={"Has Attachment(s)"}>
+                <span>
+                    <Icon sx={{color: 'text.disabled'}}>
+                        <AttachFileOutlined/>
+                    </Icon>
+                </span>
+            </Tooltip>}
+            {routing.signatures.some(signature => signature.comments) && <Tooltip title={"Has Comment(s)"}>
+                <span>
+                    <Icon sx={{color: 'text.disabled'}}>
+                        <CommentOutlined/>
+                    </Icon>
+                </span>
+            </Tooltip>}
             <Tooltip title={"More"} onClickCapture={() => {
             }}>
                 <span>
@@ -25,6 +56,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </IconButton>
                 </span>
             </Tooltip>
+        </div>
     )
 
     const StatusIcon = ((routing: AccordionRouting, index: number) => {
@@ -47,7 +79,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                         fontWeight: 'bold'
                     }}
                 >
-                    {index+1}
+                    {index + 1}
                 </Avatar>
         }
     })
@@ -124,7 +156,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                         </Typography>
                     </div>
                 </div>
-                {MoreMenuButton(routing)}
+                {Toolbar(routing)}
             </div>
         </AccordionSummary>
         <AccordionDetails>

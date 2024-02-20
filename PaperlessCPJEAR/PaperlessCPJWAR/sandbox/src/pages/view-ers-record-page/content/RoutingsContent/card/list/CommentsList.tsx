@@ -49,7 +49,7 @@ export function CommentsList(props: CommentsListProps) {
                         {`
                                 ${comment.routingType ? "Routing: " + comment.routingType + " • " : ""}
                                 ${"Seq: " + comment.seq}
-                                ${" • Dept: " + comment.dept}
+                                ${comment.dept ? " • Dept: " + comment.dept : ""}
                                 ${comment.processCode ? " • Process Code: " + comment.processCode : ""}
                                 ${comment.processDescription ? " • Process Description: " + comment.processDescription : ""}
                                 ${comment.deficiencyCode ? " • Deficiency Code: " + comment.deficiencyCode : ""}
@@ -61,7 +61,7 @@ export function CommentsList(props: CommentsListProps) {
         </ListItem>
     ))
 
-    return <List>
+    return <List style={{maxHeight: '40rem', overflow: "auto"}}>
         {comments.map((comment, i) => CommentListItem(comment, i === comments.length - 1))}
     </List>
 }

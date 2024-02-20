@@ -7,6 +7,6 @@ export interface CardComment {
     seq: string
     comment: string
     badge: string
-    dept: string
+    dept?: string
     routingType?: string
 }

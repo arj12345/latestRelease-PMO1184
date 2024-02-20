@@ -17,6 +17,7 @@ export interface AccordionRouting {
     signatures: {
         id: number,
         badge: string,
+        routingType: string,
         comments?: string,
         dateTime: string,
         signType: string,

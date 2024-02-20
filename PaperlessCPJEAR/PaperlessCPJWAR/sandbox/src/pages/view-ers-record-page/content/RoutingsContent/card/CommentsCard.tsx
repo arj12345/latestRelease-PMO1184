@@ -76,24 +76,13 @@ export function CommentsCard(props: CommentsCardProps) {
         })()
     }
 
-    return <Card>
-        <CardHeader title={'Comments'}/>
+    return <Card sx={{
+                "&.MuiCardContent-root": {
+                    overflow: "auto",
+                }
+            }}>
+        <CardHeader title={`Comments (${comments.length})`}/>
         <CardContent>
-            <TextField
-                style={{width: '100%'}}
-                variant={"filled"}
-                onChange={(s) => setInputValue(s.target.value)}
-                label="Write a comment..."
-                inputProps={{maxLength: MAX_LENGTH,}}
-                helperText={`${inputValue.length}/${MAX_LENGTH}`}
-                multiline
-            />
-            <div style={{display: 'flex', justifyContent: 'flex-end'}}>
-                <Button disabled={!inputValue.length || !isCurrentSequence} variant='contained'
-                        onClick={handleButtonClick}>
-                    Post Comment {isCommentUploading ? <CircularProgress sx={{marginLeft: '.25rem'}} size={25}/> : ""}
-                </Button>
-            </div>
             {comments.length ?
                 <CommentsList
                     comments={comments.sort((a, b) => new Date(b.createdTime).getTime() - new Date(a.createdTime).getTime())}
@@ -109,6 +98,22 @@ export function CommentsCard(props: CommentsCardProps) {
                     </Typography>
                 </BlankCanvasContainer>
             }
+            <TextField
+                style={{width: '100%', marginTop: '1.5rem'}}
+                variant={"filled"}
+                value={inputValue}
+                onChange={(s) => setInputValue(s.target.value)}
+                label="Write a comment..."
+                inputProps={{maxLength: MAX_LENGTH,}}
+                helperText={`${inputValue.length}/${MAX_LENGTH}`}
+                multiline
+            />
+            <div style={{display: 'flex', justifyContent: 'flex-end'}}>
+                <Button disabled={!inputValue.length || !isCurrentSequence} variant='contained'
+                        onClick={handleButtonClick}>
+                    Post Comment {isCommentUploading ? <CircularProgress sx={{marginLeft: '.25rem'}} size={25}/> : ""}
+                </Button>
+            </div>
         </CardContent>
     </Card>
 

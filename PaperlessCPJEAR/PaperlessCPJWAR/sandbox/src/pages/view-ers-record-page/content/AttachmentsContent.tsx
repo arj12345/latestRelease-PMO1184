@@ -92,24 +92,6 @@ export function AttachmentsContent({ersDetails, processType = "", addAlert, sele
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
     const attachments: AttachmentMetaData[] = useSelector((state: RootState) => selectAttachments(state, xref, processType))?.data || []
 
-    useEffect(() => {
-        (async () => {
-
-            try {
-                await dispatch(getAttachments({cancelTokenSource: null}, xref.toUpperCase(), processType));
-            } catch (error) {
-
-                const title = "Attachments failed to load!"
-                addAlert({
-                    key: title,
-                    severity: "error",
-                    title: title,
-                    message: DEFAULT_ERROR_ALERT_MESSAGE
-                })
-            }
-        })()
-    }, [])
-
     const currentSeqAttachments = attachments.filter((att) => att.xrefSeq === selectedSequence)
 
     return <React.Fragment>

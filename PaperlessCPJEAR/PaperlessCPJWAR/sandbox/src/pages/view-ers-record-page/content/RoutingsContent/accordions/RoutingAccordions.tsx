@@ -23,6 +23,7 @@ import {EditorialDrawer} from "./accordion/drawer/EditorialDrawer";
 import {RoutingsSummary} from "../../../../../model";
 import { RoutingAccordion } from "./accordion/RoutingAccordion";
 import {isBoolean} from "util";
+import {AccordionRouting} from "../../../../../model/general/AccordionRouting";
 
 
 export function RoutingAccordions(props: RoutingAccordionsProps) {
@@ -34,6 +35,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [hideCompleted, setHideCompleted] = useState(false)
     const [isExpanded, setIsExpanded] = useState(false)
+    const [clickedRouting, setClickedRouting] = useState<AccordionRouting | undefined>(undefined)
 
     const filteredRoutings = useMemo(() => {
         return hideCompleted ?
@@ -45,9 +47,10 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         setIsExpanded(expanded)
     }
 
-    const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>, routing: AccordionRouting) => {
         event.stopPropagation()
         setEllipseAnchorEl(event.currentTarget);
+        setClickedRouting(routing)
     };
 
     const handleEllipseClose = () => {
@@ -76,8 +79,8 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     }
 
     return <>
-        <ReworkDrawer open={openReworkDrawer} onClose={handleReworkDrawerClose} record={{}}/>
-        <EditorialDrawer open={openEditorialDrawer} onClose={handleEditorialDrawerClose} record={{}}/>
+        <ReworkDrawer open={openReworkDrawer} onClose={handleReworkDrawerClose} routing={clickedRouting}/>
+        <EditorialDrawer open={openEditorialDrawer} onClose={handleEditorialDrawerClose} routing={clickedRouting}/>
         <Menu
             anchorEl={ellipseAnchorEl}
             open={Boolean(ellipseAnchorEl)}

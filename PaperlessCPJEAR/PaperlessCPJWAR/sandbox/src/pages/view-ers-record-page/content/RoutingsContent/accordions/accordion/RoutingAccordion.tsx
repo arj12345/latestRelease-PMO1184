@@ -51,7 +51,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             <Tooltip title={"More"} onClickCapture={() => {
             }}>
                 <span>
-                    <IconButton onClick={onEllipseClick}>
+                    <IconButton onClick={(e) => onEllipseClick(e, routing)}>
                         <MoreVert/>
                     </IconButton>
                 </span>

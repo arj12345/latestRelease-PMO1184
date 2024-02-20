@@ -11,7 +11,9 @@ export interface Preferences {
     mode?: OriginPaletteMode,
     isStretched?: boolean,
     recentlyViewedErs?: ErsPreference[],
-    favoritesErs?: ErsPreference[]
+    favoritesErs?: ErsPreference[],
+    editorialDrawerPinned?: boolean,
+    reworkDrawerPinned?: boolean
 }
 
 export interface PreferencesStateType extends Omit<ReduxCache, 'data'>{

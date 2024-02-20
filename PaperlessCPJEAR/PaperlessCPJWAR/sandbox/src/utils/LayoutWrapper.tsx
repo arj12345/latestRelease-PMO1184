@@ -1,15 +1,20 @@
-import React, {createContext, useContext, useRef, useState} from "react";
+import React, {createContext, useContext, useState} from "react";
 import {Outlet} from "react-router-dom";
-import {OriginFooterBar, OriginPaletteMode, PinnedDrawer, TableDetailsDrawerPinnedDrawer, ThemeProviderContext} from "@d604/origin-ui";
+import {OriginFooterBar, PinnedDrawer, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../constants/Urls";
-import {Container, styled, Theme, useTheme} from "@mui/material";
+import {Alert, AlertProps, Container, Snackbar, styled, Theme, useTheme} from "@mui/material";
 import {Appbar, helpPopoverProps} from "../components/appbar/Appbar";
 import {IAppContext} from "../model/AppContext";
 import {StorageKeys} from "../constants/Strings";
 import { useSelector, useDispatch } from "react-redux";
-import { selectPreferences } from "../redux/selectors";
+import {
+    selectAlertDialogProps,
+    selectPreferences, selectSnackbarAlertMessage,
+    selectSnackbarAlertProps,
+    selectSnackbarIsOpen
+} from "../redux/selectors";
 import { RootState } from "../redux/store";
-import { updatePreferences } from "../redux/actions";
+import {closeAlertSnackbar, updatePreferences} from "../redux/actions";
 import axios from "axios";
 import useEffectOnce from "../custom-hooks/useEffectOnce";
 
@@ -45,10 +50,12 @@ export default function LayoutWrapper(): JSX.Element {
 
     const isStretched = useSelector((state: RootState)=> selectPreferences(state))?.data?.isStretched || false;
     const preferencesMode = useSelector((state:RootState) => selectPreferences(state)?.data?.mode) || 'system';
-    const [rightDrawerPinned, setRightDrawerPinned] = useState<TableDetailsDrawerPinnedDrawer | undefined>(JSON.parse(localStorage.getItem(StorageKeys.DETAILS_DRAWER_PINNED) as string))
-    const [leftDrawerPinned, setLeftDrawerPinned] = useState<PinnedDrawer | undefined>(JSON.parse(localStorage.getItem(StorageKeys.NAVIGATION_DRAWER_PINNED) as string))
+    const [rightDrawerPinned, setRightDrawerPinned] = useState<PinnedDrawer | undefined>(JSON.parse(localStorage.getItem(StorageKeys.DETAILS_DRAWER_PINNED) as string));
+    const [leftDrawerPinned, setLeftDrawerPinned] = useState<PinnedDrawer | undefined>(JSON.parse(localStorage.getItem(StorageKeys.NAVIGATION_DRAWER_PINNED) as string));
     const [source] = useState(axios.CancelToken.source());
-
+    const snackbarOpen = useSelector<RootState, boolean>((state: RootState) => selectSnackbarIsOpen(state));
+    const alertProps = useSelector<RootState, AlertProps>((state: RootState) => selectSnackbarAlertProps(state));
+    const alertMessage = useSelector<RootState, string>((state: RootState) => selectSnackbarAlertMessage(state));
     const theme = useTheme();
     const dispatch = useDispatch();
     const colorMode = useContext(ThemeProviderContext);
@@ -59,7 +66,7 @@ export default function LayoutWrapper(): JSX.Element {
         if(preferencesMode !== mode){
             colorMode.setColorMode(preferencesMode|| 'system');
         }
-    })
+    });
 
 
     React.useEffect(()=>{
@@ -68,7 +75,7 @@ export default function LayoutWrapper(): JSX.Element {
                 mode
             }))
         }
-    },[mode])
+    },[mode]);
 
 
     function handleOnStretch(value: boolean) {
@@ -84,7 +91,7 @@ export default function LayoutWrapper(): JSX.Element {
         setRightDrawerPinned,
         leftDrawerPinned,
         setLeftDrawerPinned
-    }
+    };
 
     return (
         <div
@@ -105,6 +112,19 @@ export default function LayoutWrapper(): JSX.Element {
                 >
                     <Container maxWidth={isStretched ? false : 'xl'}>
                         <Outlet/>
+                        <Snackbar
+                            open={snackbarOpen}
+                            onClose={() => dispatch(closeAlertSnackbar())}
+                            autoHideDuration={6000}
+                            anchorOrigin={{
+                                vertical: "bottom",
+                                horizontal: "right"
+                            }}
+                        >
+                            <Alert {...alertProps} onClose={() => dispatch(closeAlertSnackbar())}>
+                                {alertMessage}
+                            </Alert>
+                        </Snackbar>
                     </Container>
                 </Main>
                 <OriginFooterBar

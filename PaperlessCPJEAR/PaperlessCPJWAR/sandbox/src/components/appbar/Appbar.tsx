@@ -25,7 +25,6 @@ const OfflineIcon = styled(WifiOffOutlinedIcon)(({theme}) => ({
 
 export const Appbar = ((props: AppbarProps) => {
     const nav = useNavigate();
-
     const {data: userData} = useSelector((state: RootState) => selectMyInfo(state));
     const alertDialogProps = useSelector((state: RootState) => selectAlertDialogProps(state));
 

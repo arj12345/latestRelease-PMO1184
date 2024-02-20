@@ -5,7 +5,7 @@ import axios from "axios";
 import {Options} from "../../../redux/common";
 import {loadPmiViews} from "../../../redux/actions/super-thunks";
 import {ErsInfoState, ModelView, PmiViewsState, View, ViewKey} from "../../../model";
-import {DispatchType, RootState} from "../../../redux/store";
+import {RootState} from "../../../redux/store";
 import {selectErsInfo, selectPmiViews, selectPmiViewsRequest} from "../../../redux/selectors";
 import {
     Box,
@@ -87,14 +87,16 @@ export function InformationContent(props: ContentProps) {
         (async () => {
            try {
                await dispatch(loadPmiViews(options, xref, showWorkOrderViews));
-           } catch (error) {
-               const alertProps: AlertProps = {
-                   key: "PMI_ERROR",
-                   severity: "error",
-                   title: "PMI Views failed to load!",
-                   message: DEFAULT_ERROR_ALERT_MESSAGE
-               };
-               addAlert(alertProps);
+           } catch (error: any) {
+               if (error.response.status !== 400) {
+                   const alertProps: AlertProps = {
+                       key: "PMI_ERROR",
+                       severity: "error",
+                       title: "PMI Views failed to load!",
+                       message: DEFAULT_ERROR_ALERT_MESSAGE
+                   };
+                   addAlert(alertProps);
+               }
            }
         })();
 

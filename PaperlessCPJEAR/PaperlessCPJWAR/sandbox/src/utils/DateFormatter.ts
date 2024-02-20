@@ -1,11 +1,15 @@
 function isIsoFormat(dateString: string): boolean {
-    const isoRegex = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/
+    const isoRegex = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
     return isoRegex.test(dateString)
 }
 
-export function D604DateFormat(dateString: string): string {
+export function D604DateFormat(dateString?: string | null): string {
 
-    let tempDate = new Date(dateString)
+    if (!dateString) {
+        return "";
+    }
+
+    let tempDate = new Date(dateString);
 
     const date = (() => {
 
@@ -24,7 +28,7 @@ export function D604DateFormat(dateString: string): string {
         }
 
         return new Date(dateString)
-    })()
+    })();
 
     const options: Intl.DateTimeFormatOptions = {
         month: '2-digit',
@@ -35,9 +39,9 @@ export function D604DateFormat(dateString: string): string {
         second: '2-digit',
         hour12: true,
         timeZoneName: 'short',
-    }
+    };
 
-    const formattedDateTime: string = new Intl.DateTimeFormat('en-US', options).format(date)
+    const formattedDateTime: string = new Intl.DateTimeFormat('en-US', options).format(date);
     // TODO: Existing logic has bug where it does not show accurate time for different timezones.
     // Must fix Chason library in backend, OR update DB to ISO timestamps. - GDHV
     return formattedDateTime.replace(',', '')

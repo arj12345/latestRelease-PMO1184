@@ -32,7 +32,7 @@ export interface RoutingTypeOqe {
 }
 
 export interface CurrentRoutingSummaryState extends Omit<ReduxCache, 'data'> {
-    data: RoutingsSummary | null
+    data: RoutingsSummary[] | null
 }
 
 export interface RoutingsSummaryState extends Omit<ReduxCache, 'data'> {

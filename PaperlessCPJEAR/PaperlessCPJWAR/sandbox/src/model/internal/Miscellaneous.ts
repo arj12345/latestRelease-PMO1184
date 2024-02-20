@@ -1,5 +1,5 @@
 import { ReduxCache } from "../../redux/common";
-import { RoutingSignature, SignatureWithOQESAndFiller } from "./Signatures";
+import {RoutingSignature, SignatureWithOQESAndFiller, SignWithOQESRequestParams} from "./Signatures";
 import { RoutingsSummary } from "./Routings";
 
 export interface ERSOverallData {
@@ -56,7 +56,7 @@ export interface ERSOverallSeqData {
 }
 
 export interface UpdateAdminAuditorialParams {
-    signaturesWithOqesAndFillers: SignatureWithOQESAndFiller,
+    signaturesWithOqesAndFillers: SignWithOQESRequestParams[],
     comment: string,
     processCode: string,
     processDescription: string,
@@ -66,7 +66,8 @@ export interface UpdateAdminAuditorialParams {
     userId: string,
     userBadge: string,
     lastModified: string,
-    exclusionInspection: string
+    exclusionInspection: boolean,
+    currentRouting: string
 }
 
 export interface ERSUpToDateParams {

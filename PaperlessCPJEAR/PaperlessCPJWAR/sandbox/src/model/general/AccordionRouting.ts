@@ -1,4 +1,4 @@
-import {SignatureOqe} from "..";
+import {SignatureOqe, SignaturesOQES} from "..";
 import {AttachmentMetaData} from "../internal/Miscellaneous";
 
 
@@ -14,23 +14,27 @@ export interface AccordionRouting {
     creationDate: string,
     hull: string,
     activated: string
-    signatures: {
-        id: number,
-        badge: string,
-        routingType: string,
-        comments?: string,
-        dateTime: string,
-        signType: string,
-        username: string,
-        changeNumber: number,
-        modifiedTime: string,
-        adminSignType?: string,
-        pending?: string,
-        correctiveSignerId?: string,
-        correctiveSignerBadge?: string,
-        kicked?: string,
-        subRoute?: number
-        oqes?: SignatureOqe[]
-        attachments?: AttachmentMetaData[]
-    }[]
+    signatures: AccordionRoutingSignature[]
+}
+
+export interface AccordionRoutingSignature {
+    xrefId: string,
+    xrefSeq: string,
+    id: number,
+    badge: string,
+    routingType: string,
+    comments?: string,
+    dateTime: string,
+    signType: string,
+    username: string,
+    changeNumber: number,
+    modifiedTime: string,
+    adminSignType?: string,
+    pending?: string,
+    correctiveSignerId?: string,
+    correctiveSignerBadge?: string,
+    kicked?: string,
+    subRoute?: number
+    attachments?: AttachmentMetaData[],
+    oqesCollection: SignaturesOQES[]
 }

@@ -4,8 +4,8 @@ import {Dispatch, SetStateAction} from "react";
 export interface IAppContext {
     handleOnStretch: (value: boolean) => void
     isStretched: boolean
-    rightDrawerPinned?: TableDetailsDrawerPinnedDrawer
+    rightDrawerPinned?: PinnedDrawer
     leftDrawerPinned?: PinnedDrawer
-    setRightDrawerPinned: Dispatch<SetStateAction<TableDetailsDrawerPinnedDrawer | undefined>>
+    setRightDrawerPinned: Dispatch<SetStateAction<PinnedDrawer | undefined>>
     setLeftDrawerPinned: Dispatch<SetStateAction<PinnedDrawer | undefined>>
 }

@@ -32,8 +32,44 @@ export const PROCESS_TYPES = {
     LEADL6: 'LEADL6'
 };
 
+export enum AdminActions {
+    REWORK = "REWORK",
+    EDITORIAL = "EDITORIAL",
+    CUT_CHIT = "CUT_CHIT"
+}
+
+export const PROCESS_DROP_DOWN_VALUES = [
+    "1 - DESIGN",
+    "2 - PLANNING",
+    "3 - MATERIAL",
+    "4 - MACHINING",
+    "5 - WELD",
+    "6 - RECORD ENTRY ERROR",
+    "7 - FABRICATION ERROR",
+    "8 - INSTALLATION ERROR",
+    "9 - OTHER"
+];
+
+export const DEFICIENCY_DROP_DOWN_VALUES = [
+    "A - ACCESS",
+    "B - OFF LOCATION",
+    "C - ORIENTATION",
+    "D - FAIRNESS/ALIGNMENT",
+    "E - CLEARANCE",
+    "F - SEQUENCE",
+    "G - DISTORTION",
+    "H - SIZE",
+    "I - TOLERANCE",
+    "J - VIOLATE SOLD NDT",
+    "K - TEST FAILURE",
+    "L - LOST",
+    "M - DAMAGED",
+    "N - VENDOR/GFE",
+    "O - OTHER"
+];
+
 export const DEFAULT_ERROR_ALERT_MESSAGE = "Please try again in a few minutes. If this problem persists please contact Production" +
-    " Support at (860) 433-LUNG for assistance"
+    " Support at (860) 433-LUNG for assistance";
 
 export const SEARCH_ERROR_ALERT_TITLE = "Oops, no matches found!";
 export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching your entry. " +
@@ -42,3 +78,13 @@ export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching
 
 export const NO_PROCEDURES_TITLE = "No Procedures!";
 export const NO_PROCEDURES_MESSAGE = "This record type doesn't have Procedures associated with it.";
+
+export const GENERIC_ERROR_ALERT_TILE = "Oops, something went wrong!";
+export const GENERIC_ERROR_ALERT_MESSAGE = "An error occurred while processing your request. " +
+                                           "Please wait a few minutes and try again. " +
+                                           "If this problem persists please contact Production Support " +
+                                           "at (860) 433-LUNG for assistance.";
+
+export const DISCARD_CHANGES_TITLE = "Discard Changes?";
+export const DISCARD_CHANGES_MESSAGE = "You have made changes that will be lost if you navigate away from this page. " +
+                                       "Are you sure you want to discard these changes?";

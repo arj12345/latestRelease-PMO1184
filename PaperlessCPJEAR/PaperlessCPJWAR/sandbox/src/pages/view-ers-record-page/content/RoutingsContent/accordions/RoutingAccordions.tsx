@@ -2,53 +2,57 @@ import {
     Accordion,
     AccordionDetails,
     AccordionSummary,
-    Avatar, FormControlLabel,
-    IconButton,
+    FormControlLabel,
     Menu,
-    MenuItem, Switch,
-    Tooltip,
+    MenuItem,
+    Switch,
     Typography
 } from "@mui/material";
 import {RoutingAccordionsProps} from "./RoutingAccordionsProps";
-import React, {useCallback, useMemo, useState} from "react";
-import {
-    ArrowCircleLeftOutlined,
-    BuildCircleOutlined,
-    CheckCircleOutlined,
-    ExpandMore,
-    MoreVert
-} from "@mui/icons-material";
+import React, {useMemo, useState} from "react";
+import {ExpandMore} from "@mui/icons-material";
 import {ReworkDrawer} from "./accordion/drawer/ReworkDrawer";
 import {EditorialDrawer} from "./accordion/drawer/EditorialDrawer";
-import {RoutingsSummary} from "../../../../../model";
-import { RoutingAccordion } from "./accordion/RoutingAccordion";
-import {isBoolean} from "util";
+import {RoutingAccordion} from "./accordion/RoutingAccordion";
 import {AccordionRouting} from "../../../../../model/general/AccordionRouting";
 
+const defaultRouting: AccordionRouting = {
+    activated: "",
+    creationDate: "",
+    currentRouting: "",
+    displayOrder: 0,
+    hull: "",
+    processType: "",
+    routingType: "",
+    signatures: [],
+    status: "",
+    xrefId: "",
+    xrefSeq: ""
+};
 
 export function RoutingAccordions(props: RoutingAccordionsProps) {
 
-    const {routings, title} = props
+    const {routings, title} = props;
 
-    const [openReworkDrawer, setOpenReworkDrawer] = useState(false)
-    const [openEditorialDrawer, setOpenEditorialDrawer] = useState(false)
+    const [openReworkDrawer, setOpenReworkDrawer] = useState(false);
+    const [openEditorialDrawer, setOpenEditorialDrawer] = useState(false);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
-    const [hideCompleted, setHideCompleted] = useState(false)
-    const [isExpanded, setIsExpanded] = useState(false)
-    const [clickedRouting, setClickedRouting] = useState<AccordionRouting | undefined>(undefined)
+    const [hideCompleted, setHideCompleted] = useState(false);
+    const [isExpanded, setIsExpanded] = useState(false);
+    const [clickedRouting, setClickedRouting] = useState<AccordionRouting>(defaultRouting);
 
     const filteredRoutings = useMemo(() => {
         return hideCompleted ?
             routings?.filter((routing) => routing.status !== "S" && routing.status !== "P" && routing.status !== "Z")
             : routings
-    }, [routings, hideCompleted])
+    }, [routings, hideCompleted]);
 
     function handleAccordionHeaderClick(_: any, expanded: boolean) {
         setIsExpanded(expanded)
     }
 
     const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>, routing: AccordionRouting) => {
-        event.stopPropagation()
+        event.stopPropagation();
         setEllipseAnchorEl(event.currentTarget);
         setClickedRouting(routing)
     };
@@ -58,11 +62,13 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     };
 
     function handleReworkDrawerMenuItemClick() {
-        setOpenReworkDrawer(true)
+        setOpenReworkDrawer(true);
+        setEllipseAnchorEl(null);
     }
 
     function handleEditorialDrawerMenuItemClick() {
-        setOpenEditorialDrawer(true)
+        setOpenEditorialDrawer(true);
+        setEllipseAnchorEl(null);
     }
 
     function handleReworkDrawerClose() {
@@ -74,13 +80,18 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     }
 
     function handleHideCompletedClick(e:  React.SyntheticEvent<Element, Event>) {
-        e.stopPropagation()
+        e.stopPropagation();
         setHideCompleted((e as React.ChangeEvent<HTMLInputElement>).target.checked)
     }
 
     return <>
-        <ReworkDrawer open={openReworkDrawer} onClose={handleReworkDrawerClose} routing={clickedRouting}/>
-        <EditorialDrawer open={openEditorialDrawer} onClose={handleEditorialDrawerClose} routing={clickedRouting}/>
+        <ReworkDrawer
+            open={openReworkDrawer}
+            onClose={handleReworkDrawerClose}
+            selectedRouting={clickedRouting}
+            routings={filteredRoutings || []}
+        />
+        <EditorialDrawer open={openEditorialDrawer} onClose={handleEditorialDrawerClose} selectedRouting={clickedRouting}/>
         <Menu
             anchorEl={ellipseAnchorEl}
             open={Boolean(ellipseAnchorEl)}

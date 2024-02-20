@@ -5,15 +5,16 @@ import {AttachmentMetaData} from "../../../../../../model/internal/Miscellaneous
 
 export interface AccordionAdapterProps {
     routingsSummary: RoutingsSummary[],
-    cpjSignatures: SignatureWithOQESAndFiller[]
-    attachments?: AttachmentMetaData[]
+    cpjSignatures: SignatureWithOQESAndFiller[],
+    attachments?: AttachmentMetaData[],
+
 }
 
 export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting[] {
 
-    const {routingsSummary = [], cpjSignatures = [], attachments = []} = props
+    const {routingsSummary = [], cpjSignatures = [], attachments = []} = props;
 
-    const routings: AccordionRouting[] = []
+    const routings: AccordionRouting[] = [];
 
     routingsSummary.forEach((routing) => {
         if (cpjSignatures.length) {
@@ -32,21 +33,23 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
                         hull: routing.hull,
                         activated: routing.activated,
                         signatures: cpjSignatures.map(({signature, oqesCollection}) => ({
-                            id: signature.id,
+                            xrefId: signature.xrefId,
+                            xrefSeq: signature.xrefSeq,
+                            id: signature.id || 0,
                             badge: signature.badge,
                             routingType: signature.routingType,
-                            comments: signature.comments,
-                            dateTime: signature.dateTime,
+                            comments: signature.comments || "",
+                            dateTime: signature.dateTime || "",
                             signType: signature.signType,
                             username: signature.username,
-                            changeNumber: signature.changeNumber,
-                            modifiedTime: signature.modifiedTime,
-                            adminSignType: signature.adminSignType,
-                            pending: signature.pending,
-                            correctiveSignerId: signature.correctiveSignerId,
-                            correctiveSignerBadge: signature.correctiveSignerBadge,
-                            kicked: signature.kicked,
-                            subRoute: signature.subRoute,
+                            changeNumber: signature.changeNumber || 0,
+                            modifiedTime: signature.modifiedTime || "",
+                            adminSignType: signature.adminSignType || "",
+                            pending: signature.pending || undefined,
+                            correctiveSignerId: signature.correctiveSignerId || undefined,
+                            correctiveSignerBadge: signature.correctiveSignerBadge || undefined,
+                            kicked: signature.kicked || "",
+                            subRoute: signature.subRoute || undefined,
                             oqesCollection: oqesCollection,
                             attachments: attachments.filter((attachment) => {
                                 return oqesCollection.some((oqe) => oqe.collectionName === "ATTACHMENT_COLLECTION" &&
@@ -72,7 +75,7 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
                 signatures: [],
             })
         }
-    })
+    });
 
     // Filters out duplicate routings with the same routingType (all signatures are now in each routingType)
     return routings.filter((routing, i, s) =>

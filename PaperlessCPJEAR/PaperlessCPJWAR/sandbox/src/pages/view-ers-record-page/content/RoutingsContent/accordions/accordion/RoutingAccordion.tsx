@@ -168,7 +168,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 padding: '.5rem 1.5rem 1.5rem',
             }}
         >
-            {routing.routingType === "K" && <Alert}
+            {/*{routing.routingType === "K" && <Alert}*/}
             <Typography style={{marginBottom: '.5rem'}} variant={"subtitle1"}>
                 Current Signature
             </Typography>

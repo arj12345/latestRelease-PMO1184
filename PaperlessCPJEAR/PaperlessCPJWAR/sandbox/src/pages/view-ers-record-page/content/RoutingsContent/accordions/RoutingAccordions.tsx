@@ -23,7 +23,7 @@ const defaultRouting: AccordionRouting = {
     displayOrder: 0,
     hull: "",
     processType: "",
-    routingType: "",
+    routingType: "S",
     signatures: [],
     status: "",
     xrefId: "",

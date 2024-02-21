@@ -1,10 +1,11 @@
-import {Routing, RoutingsSummary, SignatureWithOQESAndFiller} from "../../../../../../model";
+import {ErsDetails, Routing, RoutingsSummary, SignatureWithOQESAndFiller} from "../../../../../../model";
 import {AccordionAdapterProps} from "./AccordionAdapter";
 
 
-export function CpjAdapter(desktopRoutings: Routing[]): AccordionAdapterProps {
+export function CpjAdapter(ersDetails: ErsDetails, desktopRoutings: Routing[], processType: string): AccordionAdapterProps {
     const newSigs: SignatureWithOQESAndFiller[] = [];
     const newRoutings: RoutingsSummary[] = [];
+    const {xref, sequence} = ersDetails;
     // Business Logic, 1st open is current routing for desktop
     let foundOpenStatus = false;
     let trackingStatus = false;
@@ -24,10 +25,10 @@ export function CpjAdapter(desktopRoutings: Routing[]): AccordionAdapterProps {
                     comments: signature.additionalInfo,
                     dateTime: signature.date,
                     routingType: desktopRouting.operation,
-                    xrefSeq: "",
+                    xrefSeq: sequence,
                     signType: signature.sigStatus,
                     username: "",
-                    xrefId: "",
+                    xrefId: xref,
                     changeNumber: 0,
                     modifiedTime: "",
                     adminSignType: "",
@@ -39,8 +40,8 @@ export function CpjAdapter(desktopRoutings: Routing[]): AccordionAdapterProps {
                 },
                 oqesCollection: signature.oqeFieldData?.map((oqe) => ({
                     id: {
-                        xrefId: "",
-                        xrefSeq: "",
+                        xrefId: xref,
+                        xrefSeq: sequence,
                         signatureId: 0,
                         counter1: 0,
                         counter2: 0,
@@ -55,9 +56,9 @@ export function CpjAdapter(desktopRoutings: Routing[]): AccordionAdapterProps {
                 }))
             }));
             newRoutings.push({
-                xrefId: "",
-                xrefSeq: "",
-                processType: "",
+                xrefId: xref,
+                xrefSeq: sequence,
+                processType: processType,
                 routingType: desktopRouting.operation,
                 status: desktopRouting.status,
                 currentRouting: (desktopRoutings.length === 1) || (isFirstOpen) ? "Y" : "N",
@@ -72,6 +73,7 @@ export function CpjAdapter(desktopRoutings: Routing[]): AccordionAdapterProps {
     }
     return {
         routingsSummary: newRoutings,
-        cpjSignatures: newSigs
+        cpjSignatures: newSigs,
+        processType: processType
     }
 }

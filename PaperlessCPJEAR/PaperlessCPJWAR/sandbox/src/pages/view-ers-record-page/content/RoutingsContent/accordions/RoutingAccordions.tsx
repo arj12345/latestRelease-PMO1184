@@ -89,7 +89,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             open={openReworkDrawer}
             onClose={handleReworkDrawerClose}
             selectedRouting={clickedRouting}
-            routings={filteredRoutings || []}
+            routings={routings || []}
         />
         <EditorialDrawer open={openEditorialDrawer} onClose={handleEditorialDrawerClose} selectedRouting={clickedRouting}/>
         <Menu

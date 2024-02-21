@@ -157,7 +157,7 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
     });
     const canPrevAtAll = reworkSignatures? reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller) => {
         return reworkSignature.signature.xrefSeq === xrefSeq && reworkSignature.signature.signType !== "K";
-    }).length === 0 : false;
+    }).length === 0 && !isStructural: false;
     const routingName = formatRoutingName(routingType);
     const confirmationDialogMessage: JSX.Element = (
         <Typography variant={"body2"}>
@@ -278,20 +278,18 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
     }
 
     function handleSubmitClick() {
-        if (reworkSignatures) {
-            const alertDialogProps: AlertDialogProps = {
-                open: true,
-                onClose: handleCancelClick,
-                title: "Submit Rework?",
-                message: confirmationDialogMessage,
-                variant: "warning",
-                action: "Cancel",
-                secondaryAction: "Submit",
-                onAction: handleCancelClick,
-                onSecondaryAction: handleAlertDialogSubmitClick
-            };
-            dispatch(setAlertDialogProps(alertDialogProps));
-        }
+        const alertDialogProps: AlertDialogProps = {
+            open: true,
+            onClose: handleCancelClick,
+            title: "Submit Rework?",
+            message: confirmationDialogMessage,
+            variant: "warning",
+            action: "Cancel",
+            secondaryAction: "Submit",
+            onAction: handleCancelClick,
+            onSecondaryAction: handleAlertDialogSubmitClick
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
     }
 
     function handleCpjSubmit() {
@@ -700,7 +698,7 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
                         deficiency.length === 0 ||
                         reworkReason.length === 0 ||
                         signaturesToPrev.length === 0 && canPrevAtAll ||
-                        reworkSignatures?.length === 0
+                        (!isStructural && reworkSignatures?.length === 0)
                     }
                     onClick={handleSubmitClick}
                     sx={{

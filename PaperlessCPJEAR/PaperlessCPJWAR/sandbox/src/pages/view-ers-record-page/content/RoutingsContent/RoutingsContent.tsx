@@ -26,7 +26,6 @@ export function RoutingsContent(props: ContentProps) {
 
     const dispatch: DispatchType = useDispatch();
     const processType = getProcessType(ersDetails)
-
     const isStructural = processType === PROCESS_TYPES.OTHER
     const gatherAllData: GatherAllData = useSelector((state: RootState) => selectProcessData(state, xref, sequence, processType))?.data || []
     const cpjSignatures: SignatureWithOQESAndFiller[] | null = useSelector((state: RootState) => selectCPJSignatures(state, xref))?.data || []
@@ -34,9 +33,9 @@ export function RoutingsContent(props: ContentProps) {
     const cpjRoutings: AccordionRouting[] = AccordionAdapter({
         routingsSummary: gatherAllData.routingsSummary,
         cpjSignatures: cpjSignatures,
-        attachments: attachments
+        attachments: attachments,
     })
-    const desktopRoutings: AccordionRouting[] = AccordionAdapter(CpjAdapter(routings || []))
+    const desktopRoutings: AccordionRouting[] = AccordionAdapter(CpjAdapter(ersDetails, routings || []))
 
     const comments = useMemo(() => {
 

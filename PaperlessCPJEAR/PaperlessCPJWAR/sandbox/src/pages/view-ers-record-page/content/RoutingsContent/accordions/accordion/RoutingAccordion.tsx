@@ -20,6 +20,7 @@ import {
 } from "@mui/icons-material";
 import {AccordionRouting} from "../../../../../../model/general/AccordionRouting";
 import {D604DateFormat} from "../../../../../../utils/DateFormatter";
+import {SignatureCard} from "./card/SignatureCard";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
@@ -27,6 +28,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const {index, onEllipseClick, routing} = props
 
     const [isExpanded, setIsExpanded] = useState(false)
+
+    const signaturesSorted = routing.signatures.sort((a, b) =>
+        new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime())
 
     function handleChange(_: any, expanded: boolean) {
         setIsExpanded(expanded)
@@ -159,9 +163,25 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 {Toolbar(routing)}
             </div>
         </AccordionSummary>
-        <AccordionDetails>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
-            malesuada lacus ex, sit amet blandit leo lobortis eget.
+        <AccordionDetails
+            sx={{
+                padding: '.5rem 1.5rem 1.5rem',
+            }}
+        >
+            {routing.routingType === "K" && <Alert}
+            <Typography style={{marginBottom: '.5rem'}} variant={"subtitle1"}>
+                Current Signature
+            </Typography>
+            <SignatureCard signature={signaturesSorted[0]}/>
+            <Typography style={{margin: '1rem 0 .5rem 0'}} variant={"subtitle1"}>
+                {`Previous Signatures (${(signaturesSorted.length - 1) > 0 ? signaturesSorted.length - 1 : 0})`}
+            </Typography>
+            {signaturesSorted.length ?
+                signaturesSorted.map((signature, i) => i ? <div style={{marginTop: ".5rem"}}>
+                    <SignatureCard signature={signaturesSorted[i]}/>
+                </div> : <></>) :
+                <SignatureCard/>
+            }
         </AccordionDetails>
     </Accordion>
 }

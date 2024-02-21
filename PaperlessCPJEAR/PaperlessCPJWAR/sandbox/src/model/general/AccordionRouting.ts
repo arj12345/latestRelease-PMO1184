@@ -1,12 +1,14 @@
-import {SignatureOqe, SignaturesOQES} from "..";
+import {SignaturesOQES} from "..";
 import {AttachmentMetaData} from "../internal/Miscellaneous";
 
+
+type RoutingType = "K" | "O" | "Z" | "S"
 
 export interface AccordionRouting {
     xrefId: string,
     xrefSeq: string,
     processType: string,
-    routingType: string,
+    routingType: RoutingType,
     status: string,
     currentRouting: string,
     displayOrder: number,
@@ -22,14 +24,14 @@ export interface AccordionRoutingSignature {
     xrefSeq: string,
     id: number,
     badge: string,
-    routingType: string,
+    routingType: RoutingType,
     comments?: string,
     dateTime: string,
-    signType: string,
+    signType: "K" | "A" | "Z" | "S",
     username: string,
     changeNumber: number,
     modifiedTime: string,
-    adminSignType?: string,
+    adminSignType?: "Rework" | "Editorial" | "CutChit",
     pending?: string,
     correctiveSignerId?: string,
     correctiveSignerBadge?: string,

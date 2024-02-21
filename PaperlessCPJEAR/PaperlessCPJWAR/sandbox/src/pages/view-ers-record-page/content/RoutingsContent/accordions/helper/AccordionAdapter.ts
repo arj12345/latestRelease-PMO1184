@@ -23,7 +23,7 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
                     routings.push({
                         xrefId: routing.xrefId,
                         xrefSeq: routing.xrefSeq,
-                        processType: routing.xrefSeq,
+                        processType: routing.processType,
                         routingType: routing.routingType,
                         status: routing.status,
                         currentRouting: routing.currentRouting,

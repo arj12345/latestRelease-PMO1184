@@ -1,25 +1,28 @@
 import { AlertDialog } from "@d604/origin-ui";
+import { CircularProgress, Dialog, DialogContent, DialogTitle, Grid } from "@mui/material";
+import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import { Options } from "../../../../redux/common";
 import { useParams } from "react-router-dom";
+import { ConvertShieldingParameters } from "../../../../model";
 import { PostCpjRoutingParameters } from "../../../../model/ers/Ers";
-import { deletePPLSRecords, getERSDetails, getERSInfo, postCpjRouting } from "../../../../redux/actions";
+import { convertShieldingPoly, deletePPLSRecords, gatherAllProcessData, getERSDetails, getERSInfo, postCpjRouting } from "../../../../redux/actions";
+import { Options } from "../../../../redux/common";
 import { DispatchType } from "../../../../redux/store";
 import getProcessType from "../../../../utils/ers";
-import axios from "axios";
 
-const getProcessTypeNextJob = (ersDetails: any) => {
+const getProcessTypeNextJob = (processType: string) => {
 
-  let nextJob;
-
-  if (ersDetails.Info.ic1 === "P1") {
-    nextJob = "JFP1"
+  switch (processType) {
+    case "P1":
+      return "JFP1"
+    case "P2":
+      return "JFP2"
+    case "POLY":
+      return "NONWELD"
+    default:
+      return "Unknown"
   }
-  else if (ersDetails.Info.ic1 === "P2") {
-    nextJob = "JFP2"
-  }
-  return nextJob;
 }
 
 export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: any) {
@@ -32,7 +35,9 @@ export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: any)
   const processType = getProcessType(ersDetails);
   const [successMessage, setSuccessMessage] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string>('');
-  const processTypeNextJob = getProcessTypeNextJob(ersDetails) || "";
+  const [isConverting, setIsConverting] = useState<boolean>(false);
+  const processTypeNextJob = getProcessTypeNextJob(processType) || "";
+
 
   const SET_INITIALIZE_NEXTJOB: PostCpjRoutingParameters = {
     xref: ersDetails.xref,
@@ -41,7 +46,13 @@ export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: any)
     next_job: processTypeNextJob
   }
 
+  const CONVERT_POLY: ConvertShieldingParameters = {
+    xref: ersDetails.xref,
+    revert: true
+  }
+
   const [nextJob] = useState<PostCpjRoutingParameters>(SET_INITIALIZE_NEXTJOB);
+  const [convertPoly] = useState<ConvertShieldingParameters>(CONVERT_POLY);
 
   useEffect(() => {
     return () => {
@@ -51,19 +62,30 @@ export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: any)
 
 
   const executeConvertToDesktop = async () => {
+    setIsConverting(true);
     const options: Options = {
       cancelTokenSource: cancelTokenSource,
       forceRefresh: true
     };
 
     try {
+      // if (processType === "P1" || processType === "P2") {
+      // }
+
+      if (processType === "POLY") {
+        await dispatch(convertShieldingPoly(options, convertPoly))
+      }
+
       await dispatch(postCpjRouting(options, nextJob))
       await dispatch(deletePPLSRecords(options, xref || "", ersDetails.sequence, processType))
-      setSuccessMessage(`${xref} has been converted back to Desktop`)
+      setIsConverting(false);
+      setSuccessMessage(`${xref} (${processType}) has been converted back to Desktop`)
     } catch (error) {
-      setErrorMessage(`${xref} Desktop Converted back to NOT ISSUED, JFP2`)
+      setIsConverting(false);
+      setErrorMessage(`${xref} (${processType}) convert Desktop failed.`)
     }
 
+    setIsConverting(false);
     setConvertToDesktop(false)
   }
 
@@ -79,20 +101,32 @@ export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: any)
     try {
       dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
       dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
+      dispatch(gatherAllProcessData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", ersDetails.sequence || "", processType || ""));
     } catch (error) {
     }
   }
 
   return (
     <>
+      <Dialog open={isConverting}>
+        <Grid container>
+          <Grid item>
+            <DialogContent><CircularProgress color="primary" /></DialogContent>
+          </Grid>
+          <Grid item>
+            <DialogTitle>Converting record...</DialogTitle>
+            <DialogContent>This may take a few minutes.</DialogContent>
+          </Grid>
+        </Grid>
+      </Dialog>
       <AlertDialog
         variant="warning"
-        title="Convert To Desktop"
+        title="Convert to Desktop?"
         message={`This will change the Next Job to ${processTypeNextJob} and the status to NOT ISSUED`}
         open={open}
         onClose={() => setErrorMessage('')}
         action="Cancel"
-        secondaryAction="Submit"
+        secondaryAction="Convert"
         onAction={handleCancelClick}
         onSecondaryAction={executeConvertToDesktop}
       />

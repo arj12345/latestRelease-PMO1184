@@ -26,13 +26,15 @@ import {
 import {getERSInfo, getERSOverallData, updateFavoriteErslist} from "../../../redux/actions";
 import {DispatchType, RootState} from "../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
-import {selectERSOverallData, selectPreferences} from "../../../redux/selectors";
+import {selectErsInfo, selectERSOverallData, selectPreferences} from "../../../redux/selectors";
 import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
 import {useNavigate, useParams} from "react-router-dom";
 import {ROUTES} from "../../../constants/Urls";
 import {CutChitDrawer} from "./drawer/CutChitDrawer";
-import { InitializeXREF } from "./adminActions/InitializeXREF";
-import { ConvertToDesktop } from "./adminActions/ConvertToDesktop";
+import {InitializeXREF} from "./adminActions/InitializeXREF";
+import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
+import getProcessType from "../../../utils/ers";
+import {paperlessProcessType} from "../../../utils/processTypeChecks";
 
 
 const IconWrapper = styled(Icon)(({theme}) => ({
@@ -46,10 +48,12 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     let {xref} = useParams();
 
     const {ersDetails, setSelectedSequence, selectedSequence, isCurrentSequence, addAlert} = props
+    const processType = getProcessType(ersDetails);
 
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
     const {data: ersOverallData} = useSelector((state: RootState) => selectERSOverallData(state, xref || ""))
+    const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data
     const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
@@ -151,9 +155,36 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         })
     })
 
+    const disableInitializeXREF = () => {
+
+        const cpjStatusT = ersInfo?.cpjStatus.trim();
+        const nextJob = ersInfo?.nextJob.trim();
+
+        if(nextJob !== "NONWELD" && (cpjStatusT !== "NOT ISSUED" || !isCurrentSequence)){
+            return true;
+        }
+
+        return false;
+    }
+
+    const disableConvertToDesktop = () => {
+
+        if(!paperlessProcessType(processType)){
+            return true
+        }
+
+        const nextJobT = ersDetails?.nextJob?.trim();
+
+        if(nextJobT === "JFP1" || nextJobT === "JFP2" || nextJobT === "NONWELD" || !isCurrentSequence){
+           return true
+        }
+
+        return false;
+    }
+
     return <>
         <CutChitDrawer open={isCutChitDrawerOpen} ersDetails={ersDetails} setIsCutChitDrawerOpen={setIsCutChitDrawerOpen} />
-        <InitializeXREF runServices={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF} />
+        <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF} />
         <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop} />
         <Grid item style={{display: 'flex', gap: '.5rem', alignItems: 'center'}}>
             {!isMobile && <>
@@ -239,13 +270,13 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 </MenuItem>
                 <Divider/>
                 <MenuItem
-                    disabled={!isCurrentSequence}
+                    disabled={disableInitializeXREF()}
                     onClick={handleInitializeJointClick}
                 >
                     Initialize Joint
                 </MenuItem>
                 <MenuItem
-                    disabled={!isCurrentSequence}
+                    disabled={disableConvertToDesktop()}
                     onClick={handleConvertToDesktopClick}
                 >
                     Convert to Desktop

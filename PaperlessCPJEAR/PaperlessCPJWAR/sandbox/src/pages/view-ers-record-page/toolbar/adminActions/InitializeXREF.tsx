@@ -1,19 +1,33 @@
 import { AlertDialog } from "@d604/origin-ui";
-import { useTheme } from "@mui/material";
+import { CircularProgress, Dialog, DialogContent, DialogTitle, Grid } from "@mui/material";
+import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
+import { ConvertShieldingParameters } from "../../../../model";
 import { PostCpjRoutingParameters, PrintCpjCardParameters } from "../../../../model/ers/Ers";
-import { getERSDetails, getERSInfo, initiateCPJJoint, postCpjRouting, printCpjCard } from "../../../../redux/actions";
-import { selectERSOverallData, selectErsDetails, selectMyInfo } from "../../../../redux/selectors";
-import { selectCPJSignatures } from "../../../../redux/selectors/internal/signatures";
+import { ERSOverallData, InitializeJointRequestParams } from "../../../../model/internal/Miscellaneous";
+import { convertShieldingPoly, gatherAllProcessData, getERSDetails, getERSInfo, initiateCPJJoint, postCpjRouting, printCpjCard } from "../../../../redux/actions";
+import { Options } from "../../../../redux/common";
+import { selectMyInfo, selectProcessData } from "../../../../redux/selectors";
 import { DispatchType, RootState } from "../../../../redux/store";
 import getProcessType from "../../../../utils/ers";
-import { ERSOverallData, InitializeJointRequestParams } from "../../../../model/internal/Miscellaneous";
-import axios from "axios";
-import { Options } from "../../../../redux/common";
 
-export function InitializeXREF({ ersDetails, runServices, setInitializeXREF }: any) {
+export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }: any) {
+
+  const getProcessTypeNextJob = (processType: string) => {
+
+    switch (processType) {
+      case "P1":
+        return "REFIT"
+      case "P2":
+        return "REFIT"
+      case "POLY":
+        return "PLY PRE"
+      default:
+        return "Unknown"
+    }
+  }
 
   const dispatch: DispatchType = useDispatch();
 
@@ -23,12 +37,9 @@ export function InitializeXREF({ ersDetails, runServices, setInitializeXREF }: a
   const processType = getProcessType(ersDetails);
   const [issueJointSuccessMessage, setIssueJointSuccessMessage] = useState<string>('');
   const [issueJointErrorMessage, setIssueJointErrorMessage] = useState<string>('');
-  const [error, setError] = useState<string>('');
-
   const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
-
-  const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref || ""))
-  const cpjSignatures = useSelector((state: RootState) => selectCPJSignatures(state, xref || ""))
+  const overallData = useSelector((state: RootState) => selectProcessData(state, xref || "", ersDetails.sequence || "", processType || ""))?.data
+  const processTypeNextJob = getProcessTypeNextJob(processType) || "";
 
   const FORCE_TO_FIT: PostCpjRoutingParameters = {
     xref: ersDetails.xref,
@@ -40,8 +51,8 @@ export function InitializeXREF({ ersDetails, runServices, setInitializeXREF }: a
   const SET_INITIALIZE_NEXTJOB: PostCpjRoutingParameters = {
     xref: ersDetails.xref,
     seq: ersDetails.sequence,
-    cpj_status: "REFIT",
-    next_job: "REFIT"
+    cpj_status: processTypeNextJob,
+    next_job: processTypeNextJob
   }
 
   const PRINT_CPJ_CARD: PrintCpjCardParameters = {
@@ -49,23 +60,6 @@ export function InitializeXREF({ ersDetails, runServices, setInitializeXREF }: a
     seq: ersDetails.sequence,
     action: "A"  //PrintCPJ Card
   }
-
-  // const initializeJointPayload = {
-  //   overallData: {
-  //     xrefId: this.xrefId,
-  //     currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
-  //     hull: this.hull,
-  //     jointNo: this.jointNumber,
-  //     lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
-  //     lastModifiedUser: this.userID,
-  //     processType: this.processType,
-  //     status: "O", //Initial Joint Record inserted should always be Open = "O"
-  //     currentXrefSeq: this.currentXrefSeq
-  //   },
-  //   lastModifiedString: lastModifiedString,
-  //   rtType: this.specialConditions.getRTType(),
-  //   info: JSON.stringify(this.info)
-  // };
 
   const DEFAULT_RECORD: ERSOverallData = {
     xrefId: ersDetails.xref,
@@ -81,11 +75,17 @@ export function InitializeXREF({ ersDetails, runServices, setInitializeXREF }: a
 
   const DEFAULT_CPJ_INITIALIZE: InitializeJointRequestParams = {
     overallData: DEFAULT_RECORD,
-    lastModifiedString: "",
-    // rtType: "NOTRT",
+    lastModifiedString: overallData?.overallData?.[0]?.lastModified,
     rtType: "",
     info: JSON.stringify(ersDetails.Info),
   }
+
+  const CONVERT_POLY: ConvertShieldingParameters = {
+    xref: ersDetails.xref,
+    revert: false
+  }
+
+  const [convertPoly] = useState<ConvertShieldingParameters>(CONVERT_POLY);
 
   const [forceToFit] = useState<PostCpjRoutingParameters>(FORCE_TO_FIT);
   const [cpjInitialize] = useState<InitializeJointRequestParams>(DEFAULT_CPJ_INITIALIZE);
@@ -101,14 +101,14 @@ export function InitializeXREF({ ersDetails, runServices, setInitializeXREF }: a
   useEffect(() => {
     (async () => {
       try {
-        if (runServices) {
+        if (initializeXREF) {
+
+          let successMessage = `Initialize completed for ${xref} (${processType})`
 
           const options: Options = {
             cancelTokenSource: cancelTokenSource,
             forceRefresh: true
           };
-
-          console.log(ersDetails);
 
           //If the nextJob is JFP2 or JFP1, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
           if (ersDetails?.nextJob?.trim() === "JFP1" || ersDetails?.nextJob?.trim() === "JFP2") {
@@ -118,49 +118,62 @@ export function InitializeXREF({ ersDetails, runServices, setInitializeXREF }: a
             if (forceToFITResponse.status.status !== "Success") {
               throw new Error(forceToFITResponse.data.description);
             }
-
           }
 
-          const initCPJSideResponse = await dispatch(initiateCPJJoint(options, cpjInitialize))
+          await dispatch(initiateCPJJoint(options, cpjInitialize))
 
+          if (processType === "POLY") {
+            await dispatch(convertShieldingPoly(options, convertPoly))
+          }
+          else if (processType === "P1" || processType === "P2") {
 
-          const printCPJResponse = await dispatch(printCpjCard(options, printCard))
+            successMessage = `Initialize joint (PrintCPJ Card) completed for ${xref} (${processType})`
 
-          if (printCPJResponse.status.status === "Failed") {
-            setIssueJointErrorMessage(printCPJResponse.status.description)
-            return
+            const printCPJResponse = await dispatch(printCpjCard(options, printCard))
+
+            if (printCPJResponse.status.status === "Failed") {
+              setIssueJointErrorMessage(printCPJResponse.status.description)
+              return
+            }
           }
 
-          const postNextJob = await dispatch(postCpjRouting(options, nextJob))
-
-          setIssueJointSuccessMessage(`Initialize Joint (PrintCPJ Card) Completed for ${xref}`)
+          await dispatch(postCpjRouting(options, nextJob))
+          setIssueJointSuccessMessage(successMessage)
         }
       } catch (error) {
-        setIssueJointErrorMessage("Initialized Failed")
+        setIssueJointErrorMessage(`Initialized failed for ${xref} (${processType})`)
+        setInitializeXREF(false)
       }
     })()
 
-    setInitializeXREF(false)
-  }, [runServices])
-
-
-  function handleCancelClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
-    if (reason !== 'backdropClick') {
-    }
-  }
+    // setInitializeXREF(false)
+  }, [initializeXREF])
 
   function handleOnSuccessClose() {
     setIssueJointSuccessMessage('')
+    setInitializeXREF(false)
 
     try {
       dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
       dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
+      dispatch(gatherAllProcessData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", ersDetails.sequence || "", processType || ""));
     } catch (error) {
     }
   }
 
   return (
     <>
+      <Dialog open={initializeXREF}>
+        <Grid container>
+          <Grid item>
+            <DialogContent><CircularProgress color="primary" /></DialogContent>
+          </Grid>
+          <Grid item>
+            <DialogTitle>Initializing record...</DialogTitle>
+            <DialogContent>This may take a few minutes.</DialogContent>
+          </Grid>
+        </Grid>
+      </Dialog>
       <AlertDialog
         variant="error"
         title="Error!"

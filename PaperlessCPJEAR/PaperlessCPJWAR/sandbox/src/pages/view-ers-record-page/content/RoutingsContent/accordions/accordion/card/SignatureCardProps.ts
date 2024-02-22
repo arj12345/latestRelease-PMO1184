@@ -2,4 +2,6 @@ import {AccordionRoutingSignature} from "../../../../../../../model/general/Acco
 
 export interface SignatureCardProps {
     signature?: AccordionRoutingSignature
+    onExpand?: (id: number, expanded: boolean) => void
+    isExpanded?: boolean
 }

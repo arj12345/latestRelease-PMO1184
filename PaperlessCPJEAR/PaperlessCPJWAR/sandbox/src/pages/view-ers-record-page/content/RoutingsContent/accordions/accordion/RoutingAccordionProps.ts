@@ -5,4 +5,6 @@ export interface RoutingAccordionProps {
     routing: AccordionRouting
     index: number
     onEllipseClick: (event: React.MouseEvent<HTMLButtonElement>, routing: AccordionRouting) => void
+    onExpand: (index: number, expanded: boolean) => void
+    borderRadius: string
 }

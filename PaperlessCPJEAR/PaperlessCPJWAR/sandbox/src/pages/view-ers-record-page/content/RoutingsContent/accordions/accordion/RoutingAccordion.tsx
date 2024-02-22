@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useMemo, useState} from "react";
 import {
     Accordion,
     AccordionDetails,
@@ -25,15 +25,24 @@ import {SignatureCard} from "./card/SignatureCard";
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
 
-    const {index, onEllipseClick, routing} = props
+    const {index, onEllipseClick, routing, onExpand, borderRadius} = props
 
-    const [isExpanded, setIsExpanded] = useState(false)
+    const [signaturesExpanded, setSignaturesExpanded] = useState<number[]>([])
 
     const signaturesSorted = routing.signatures.sort((a, b) =>
         new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime())
 
     function handleChange(_: any, expanded: boolean) {
-        setIsExpanded(expanded)
+        onExpand(index, expanded)
+    }
+
+    function handleSignatureExpand(id: number, expanded: boolean) {
+        if (expanded) {
+            setSignaturesExpanded([...signaturesExpanded, id])
+
+        } else {
+            setSignaturesExpanded(signaturesExpanded.filter((sigId: number) => sigId !== id))
+        }
     }
 
     const Toolbar = ((routing: AccordionRouting) => <div style={{display: 'flex', alignItems: 'center', gap: '.5rem'}}>
@@ -133,11 +142,14 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     return <Accordion
         onChange={handleChange}
         sx={{
-            borderRadius: isExpanded ? '1rem' : '',
+            '::before': {
+                backgroundColor: 'transparent'
+            },
             '&.Mui-disabled': {
                 backgroundColor: 'grey.100'
             }
         }}
+        style={{borderRadius: borderRadius}}
         key={routing.routingType + routing.creationDate}
         disabled={isDisabled(routing)}
     >
@@ -172,13 +184,21 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             <Typography style={{marginBottom: '.5rem'}} variant={"subtitle1"}>
                 Current Signature
             </Typography>
-            <SignatureCard signature={signaturesSorted[0]}/>
+            <SignatureCard
+                onExpand={handleSignatureExpand}
+                signature={signaturesSorted[0]}
+                isExpanded={!!signaturesExpanded.find(x => signaturesSorted[0].id === x)}
+            />
             <Typography style={{margin: '1rem 0 .5rem 0'}} variant={"subtitle1"}>
                 {`Previous Signatures (${(signaturesSorted.length - 1) > 0 ? signaturesSorted.length - 1 : 0})`}
             </Typography>
             {signaturesSorted.length ?
                 signaturesSorted.map((signature, i) => i ? <div style={{marginTop: ".5rem"}}>
-                    <SignatureCard signature={signaturesSorted[i]}/>
+                    <SignatureCard
+                        onExpand={handleSignatureExpand}
+                        isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
+                        signature={signaturesSorted[i]}
+                    />
                 </div> : <></>) :
                 <SignatureCard/>
             }

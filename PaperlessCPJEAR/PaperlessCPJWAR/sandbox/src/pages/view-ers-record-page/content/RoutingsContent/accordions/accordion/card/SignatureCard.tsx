@@ -7,14 +7,17 @@ import {
     Button,
     Chip,
     Grid,
+    Icon,
     Paper,
     styled,
+    Tooltip,
     Typography,
     TypographyProps,
 } from "@mui/material";
-import {ExpandMore, Launch, PersonOutlineOutlined} from "@mui/icons-material";
+import {AttachFileOutlined, CommentOutlined, ExpandMore, Launch, PersonOutlineOutlined} from "@mui/icons-material";
 import React from "react";
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
+import {AttachmentMetaData} from "../../../../../../../model/internal/Miscellaneous";
 
 
 const HeaderText = ((props: TypographyProps) => (
@@ -57,8 +60,20 @@ export function SignatureCard(props: SignatureCardProps) {
 
         const {
             badge, dateTime, signType, adminSignType, modifiedTime, kicked,
-            oqesCollection, comments, attachments
+            oqesCollection, comments, attachments, id
         } = props.signature
+
+        function handleExpand(_: any, expanded: boolean) {
+            props.onExpand?.(id, expanded)
+        }
+
+        function handleDownload(attachment: AttachmentMetaData) {
+            //TODO - DOWNLOAD
+            const link = document.createElement('a')
+            link.download = attachment.attachmentTitle
+            //link.href = URL.createObjectURL(attachment.) // method creates a string containing a URL representing the object
+            link.click()
+        }
 
         const statusString = (() => {
             switch (signType) {
@@ -127,8 +142,37 @@ export function SignatureCard(props: SignatureCardProps) {
                         borderBottomRightRadius: '1rem'
                     }
                 }}
+                onChange={handleExpand}
             >
-                <AccordionSummary expandIcon={<ExpandMore/>}/>
+                <AccordionSummary
+                    expandIcon={<ExpandMore/>}
+                >
+                    {!props?.isExpanded &&
+                    <div
+                        style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%'}}>
+                        <div style={{display: 'flex', alignItems: 'center'}}>
+                            {comments && <>
+                                <Tooltip title={"Has Comment(s)"}>
+                                    <span>
+                                        <Icon sx={{color: 'text.disabled', marginRight: '.5rem'}}>
+                                            <CommentOutlined/>
+                                        </Icon>
+                                    </span>
+                                </Tooltip>
+                                {comments}
+                            </>}
+                        </div>
+                        <div style={{display: 'flex', alignItems: 'center'}}>
+                            {!!attachments?.length && <Chip
+                                icon={<AttachFileOutlined/>}
+                                variant={'outlined'}
+                                label={"Attachment(s)"}
+                                style={{marginRight: '.5rem'}}
+                            />
+                            }
+                        </div>
+                    </div>}
+                </AccordionSummary>
                 <AccordionDetails
                     sx={{
                         padding: '.5rem 1.5rem 1.5rem',
@@ -181,15 +225,15 @@ export function SignatureCard(props: SignatureCardProps) {
                                 </HeaderText>
                                 {oqesCollection.length ?
                                     oqesCollection.map((oqe) => (
-                                    oqe.name ? <KeyValueContainer>
-                                        <BodyKeyText>
-                                            {oqe.name.replaceAll('_', ' ')}
-                                        </BodyKeyText>
-                                        <BodyValueText>
-                                            {oqe.value === "NA" ? "N/A" : oqe.value === "NO" ? "No" : oqe.value === "YES" ? "Yes" : oqe.value === " " ? "--" : oqe.value}
-                                        </BodyValueText>
-                                    </KeyValueContainer> : <></>
-                                )) :
+                                        oqe.name ? <KeyValueContainer>
+                                            <BodyKeyText>
+                                                {oqe.name.replaceAll('_', ' ')}
+                                            </BodyKeyText>
+                                            <BodyValueText>
+                                                {oqe.value === "NA" ? "N/A" : oqe.value === "NO" ? "No" : oqe.value === "YES" ? "Yes" : oqe.value === " " ? "--" : oqe.value}
+                                            </BodyValueText>
+                                        </KeyValueContainer> : <></>
+                                    )) :
                                     <BodyKeyText fontStyle={"italic"}>
                                         There is no OQE for this Signature Type.
                                     </BodyKeyText>
@@ -208,11 +252,26 @@ export function SignatureCard(props: SignatureCardProps) {
                                 <HeaderText>
                                     Attachments
                                 </HeaderText>
-                                {attachments?.length ? <></> :
-                                    <BodyKeyText fontStyle={"italic"}>
-                                        This signature doesn't have any attachments.
-                                    </BodyKeyText>
-                                }
+                                <div style={{display: 'flex', flexDirection: 'column', gap: '.5rem'}}>
+                                    {attachments?.length ? attachments.map((attachment) => (
+                                        <Tooltip key={attachment.id.attachmentId} title={"Download"}>
+                                            <span>
+                                                <Chip
+                                                    style={{cursor: "pointer"}}
+                                                    onClick={_ => handleDownload(attachment)}
+                                                    icon={<AttachFileOutlined/>}
+                                                    variant={'outlined'}
+                                                    label={attachment.attachmentTitle}
+                                                />
+                                            </span>
+                                        </Tooltip>
+
+                                        )) :
+                                        <BodyKeyText fontStyle={"italic"}>
+                                            This signature doesn't have any attachments.
+                                        </BodyKeyText>
+                                    }
+                                </div>
                             </SectionContainer>
                         </Grid>
                     </Grid>

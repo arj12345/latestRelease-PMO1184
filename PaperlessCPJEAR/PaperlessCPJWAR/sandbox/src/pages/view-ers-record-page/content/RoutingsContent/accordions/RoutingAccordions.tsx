@@ -9,7 +9,7 @@ import {
     Typography
 } from "@mui/material";
 import {RoutingAccordionsProps} from "./RoutingAccordionsProps";
-import React, {useMemo, useState} from "react";
+import React, {useEffect, useMemo, useState} from "react";
 import {ExpandMore} from "@mui/icons-material";
 import {ReworkDrawer} from "./accordion/drawer/ReworkDrawer";
 import {EditorialDrawer} from "./accordion/drawer/EditorialDrawer";
@@ -23,7 +23,7 @@ const defaultRouting: AccordionRouting = {
     displayOrder: 0,
     hull: "",
     processType: "",
-    routingType: "S",
+    routingType: "",
     signatures: [],
     status: "",
     xrefId: "",
@@ -38,17 +38,37 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const [openEditorialDrawer, setOpenEditorialDrawer] = useState(false);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [hideCompleted, setHideCompleted] = useState(false);
-    const [isExpanded, setIsExpanded] = useState(false);
+    const [isExpanded, setIsExpanded] = useState(!!routings?.length);
+    const [routingsExpanded, setRoutingsExpanded] = useState<(number)[]>([])
     const [clickedRouting, setClickedRouting] = useState<AccordionRouting>(defaultRouting);
 
     const filteredRoutings = useMemo(() => {
         return hideCompleted ?
             routings?.filter((routing) => routing.status !== "S" && routing.status !== "P" && routing.status !== "Z")
             : routings
-    }, [routings, hideCompleted]);
+    }, [routings, hideCompleted, routingsExpanded]);
+
+    useEffect(() => {
+        if(routings?.length) {
+            setRoutingsExpanded(new Array(routings?.length).fill(-1))
+            setIsExpanded(true)
+        }
+    },[routings?.length])
 
     function handleAccordionHeaderClick(_: any, expanded: boolean) {
         setIsExpanded(expanded)
+    }
+
+    function handleAccordionExpand(index: number, expanded: boolean){
+
+        let temp = structuredClone(routingsExpanded)
+        if(expanded) {
+            temp[index] = index
+
+        } else {
+            temp[index] = -1
+        }
+        setRoutingsExpanded(temp)
     }
 
     const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>, routing: AccordionRouting) => {
@@ -83,6 +103,42 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         e.stopPropagation();
         setHideCompleted((e as React.ChangeEvent<HTMLInputElement>).target.checked)
     }
+
+    const borderRadius = ((index: number, lastRouting?: boolean) => {
+
+        const isExpanded = routingsExpanded.find(x => index === x) !== undefined
+
+        if (index === 0) {
+
+            if(lastRouting) {
+                return "0 0 1rem 1rem"
+            }
+
+            return isExpanded ? '0 0 1rem 1rem' : ''
+        }
+
+        if(lastRouting) {
+            return isExpanded ? '1rem' : "0 0 1rem 1rem"
+        }
+
+        if (routingsExpanded[index + 1] === (index + 1)) {
+
+            if (routingsExpanded[index - 1] === (index - 1)) {
+                return '1rem'
+            }
+            return '0 0 1rem 1rem'
+        }
+
+        if (routingsExpanded[index - 1] === (index - 1)) {
+
+            if (routingsExpanded[index + 1] === (index + 1)) {
+                return '1rem'
+            }
+            return isExpanded ? '1rem' : '1rem 1rem 0 0'
+        }
+
+        return isExpanded ? '1rem' : ''
+    })
 
     return <>
         <ReworkDrawer
@@ -158,6 +214,8 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                     onEllipseClick={handleEllipseClick}
                     routing={routing}
                     index={i}
+                    onExpand={handleAccordionExpand}
+                    borderRadius={borderRadius(i,routings ? i === routings.length - 1 : false)}
                 />)}
             </AccordionDetails>
         </Accordion>

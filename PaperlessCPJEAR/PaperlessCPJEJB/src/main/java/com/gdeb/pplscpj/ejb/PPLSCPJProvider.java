@@ -11,6 +11,7 @@ import javax.ejb.EJBAccessException;
 import javax.ejb.Local;
 import javax.ejb.SessionContext;
 import javax.ejb.Stateless;
+import javax.inject.Inject;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.ws.rs.BadRequestException;
@@ -19,72 +20,13 @@ import javax.ws.rs.core.Response;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.backend.ldap.ActiveDirectoryConnection;
+import com.gdeb.pplscpj.backend.ldap.TopLevelException;
 import com.gdeb.pplscpj.backend.preferences.DeleteUserPreferencesTransaction;
 import com.gdeb.pplscpj.backend.preferences.GetUserPreferencesTransaction;
 import com.gdeb.pplscpj.backend.preferences.SaveUserPreferencesTransaction;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
-import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
-import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
-import com.gdeb.pplscpj.backend.transaction.CheckForPermissionsTransaction;
-import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
-import com.gdeb.pplscpj.backend.transaction.CriticalDataChangeTransaction;
-import com.gdeb.pplscpj.backend.transaction.DeactivateAttachmentTransaction;
-import com.gdeb.pplscpj.backend.transaction.DeleteAttachmentTransaction;
-import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
-import com.gdeb.pplscpj.backend.transaction.DisableOverrideTransaction;
-import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
-import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
-import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetAllKafkaCodsTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
-import com.gdeb.pplscpj.backend.transaction.GetAllStopLightStatus;
-import com.gdeb.pplscpj.backend.transaction.GetAllSummaryThicknessTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetAttachmentBlobsTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetAttachmentsTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetCornerstoneExpiredTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetCurrentLayerTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetKafkaConsumerData;
-import com.gdeb.pplscpj.backend.transaction.GetLeadThicknessTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetStateTransitionTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetNextStateWithConditionCheckTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetNumberOfLeadLayersTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetOqeForProcessTypeTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetOverallSeqDataForXrefTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetOverridesTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetPendingSignsTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetPolyFirstLayerTypeTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetPreviousSequenceStatusTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetRequiredValidationsTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
-import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
-import com.gdeb.pplscpj.backend.transaction.GetSignaturesForAdminUpdateReworkTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetSignaturesForCutChitTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetStopLightStatus;
-import com.gdeb.pplscpj.backend.transaction.GetSummaryThicknessTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoByJointHullTransaction;
-import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
-import com.gdeb.pplscpj.backend.transaction.InitializeCPJ;
-import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
-import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction;
-import com.gdeb.pplscpj.backend.transaction.InsertAttachmentTransaction;
-import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
-import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransaction;
-import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransactionMethod2;
-import com.gdeb.pplscpj.backend.transaction.InsertOverrideTransaction;
-import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
-import com.gdeb.pplscpj.backend.transaction.IsXrefUpToDateTransaction;
-import com.gdeb.pplscpj.backend.transaction.PostKafkaEventCode;
-import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
-import com.gdeb.pplscpj.backend.transaction.Transaction;
-import com.gdeb.pplscpj.backend.transaction.ValidateMultipleSignersTransaction;
-import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
+import com.gdeb.pplscpj.backend.transaction.*;
 import com.gdeb.pplscpj.util.AlreadyExistsException;
 import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.UserAuthException;
@@ -108,9 +50,10 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@PersistenceContext(unitName = "PPLSCPJ_DB")
 	protected EntityManager em;
-	
-	
-	
+
+	@Inject
+	ActiveDirectoryConnection ad;
+
 	@RolesAllowed({AccessRoles.EDT_VIEWONLY})
 	@Override
 	public Response getUserPreferences() {
@@ -617,6 +560,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		return executeTransaction(transaction);
 	}
+
+	//LDAP
+	@Override
+	public Response getUserProfileByBadge(String badge) {
+		GetUserProfileByBadgeTransaction transaction = new GetUserProfileByBadgeTransaction(em, sc, ad, badge);
+		return executeTransaction(transaction);
+	}
+
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());
@@ -646,6 +597,9 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		}catch(AlreadyExistsException e){
 			transaction.setRollback();
 			return Response.status(500).entity(getAlreadyExists(e)).build();
+		}catch(TopLevelException e) {
+			transaction.setRollback();
+			return Response.status(500).entity(getTopLevelException(e)).build();
 		}
 		catch (Throwable e){
 			transaction.setRollback();
@@ -676,6 +630,10 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	}
 
 	private String getBadRequest(BadRequestException e) {
+		return Chason.toString(new SimpleResponse(false, e.getMessage(), null).generateJson());
+	}
+
+	private String getTopLevelException(TopLevelException e) {
 		return Chason.toString(new SimpleResponse(false, e.getMessage(), null).generateJson());
 	}
 

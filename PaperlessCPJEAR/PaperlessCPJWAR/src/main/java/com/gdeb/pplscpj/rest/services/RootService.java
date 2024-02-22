@@ -83,7 +83,7 @@ public class RootService {
 	public static final String GET_ATTACHMENT_BLOBS = "/getAttachmentBlobs";
     public static final String GET_STATE_TRANSITION = "/getStateTransition/{processType}/{routingType}";
     public static final String PREFERENCES = "/preferences";
-
+	public static final String USER_PROFILE = "/userProfile/{badge}";
 
 
 	@EJB
@@ -575,6 +575,13 @@ public class RootService {
 	public Response getAttachmentBlobs(byte[] body){
 		
 		return resource.getAttachmentBlobs(body);
+	}
+
+	@GET
+	@Path(USER_PROFILE)
+	@Produces("application/json")
+	public Response getUserProfileByBadge(@PathParam("badge") String badge) {
+		return resource.getUserProfileByBadge(badge);
 	}
 }
 

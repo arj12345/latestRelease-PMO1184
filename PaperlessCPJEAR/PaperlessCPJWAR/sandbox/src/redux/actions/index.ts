@@ -9,3 +9,4 @@ export * from './preferences';
 export * from './super-thunks/index';
 export * from './dialogs/dialogs';
 export * from './permissions';
+export * from './userProfiles';

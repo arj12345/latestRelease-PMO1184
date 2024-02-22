@@ -9,6 +9,7 @@ import pmiReducer from './pmi/pmi';
 import preferences from './preferences';
 import dialogsReducer from './dialogs/dialogs';
 import permissions from './permissions';
+import userProfilesReducer from "./userProfiles";
 
 export default combineReducers({
     myInfo,
@@ -19,7 +20,8 @@ export default combineReducers({
     pmiReducer,
     preferences,
     dialogsReducer,
-    permissions
+    permissions,
+    userProfilesReducer
 });
 
 

@@ -71,6 +71,7 @@ export const POST_WELD_PROCEDURE_ACTION =  (xref: string, action: string) => `${
 
 //Mobile ERS
 export const GET_ATTACHMENTS = (xref: string, processType: string) => `${MOBILE_ERS_BASE}/getAttachments/${xref}/${processType}`
+export const GET_ATTACHMENT_BLOB = `${MOBILE_ERS_BASE}/getAttachmentBlobs`
 export const GET_CURRENT_ROUTING = (xref:string, xrefSequence:string) => `${MOBILE_ERS_BASE}/getCurrentRouting/${xref}/${xrefSequence}`; //getPendingSignatures
 export const GET_PENDING_SIGNATURES = (xref:string, xrefSequence:string) => `${MOBILE_ERS_BASE}/getPendingSignatures/${xref}/${xrefSequence}`; 
 export const GET_ERS_OVERALL_DATA = (xref:string) => `${MOBILE_ERS_BASE}/getOverallData/${xref}`; 

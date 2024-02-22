@@ -18,6 +18,9 @@ import {AttachFileOutlined, CommentOutlined, ExpandMore, Launch, PersonOutlineOu
 import React from "react";
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {AttachmentMetaData} from "../../../../../../../model/internal/Miscellaneous";
+import {GET_ATTACHMENT_BLOB} from "../../../../../../../constants/Urls";
+import axios from "axios";
+import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../../../../../constants/Strings";
 
 
 const HeaderText = ((props: TypographyProps) => (
@@ -68,11 +71,36 @@ export function SignatureCard(props: SignatureCardProps) {
         }
 
         function handleDownload(attachment: AttachmentMetaData) {
-            //TODO - DOWNLOAD
-            const link = document.createElement('a')
-            link.download = attachment.attachmentTitle
-            //link.href = URL.createObjectURL(attachment.) // method creates a string containing a URL representing the object
-            link.click()
+            (async () => {
+                try {
+                    const payload = {
+                        xrefId: attachment.id.xrefId,
+                        attachmentIds: [attachment.id.attachmentId],
+                    };
+
+                    const responseData = (await axios.post(GET_ATTACHMENT_BLOB, payload)).data.data
+
+                    const binaryString = Array.from(new Uint8Array(responseData.blobAndInfoList[0].attachment), byte =>
+                        String.fromCharCode(byte)).join("");
+
+                    // replace spaces with underscores for download
+                    const formattedFileName = attachment.attachmentTitle.replace(/ /g, "_"); 
+
+                    const a = document.createElement("a"); //Create <a>
+                    a.href = binaryString; //Base64 Goes here
+                    a.download = formattedFileName; //File name Here
+                    a.click();
+
+                } catch (error) {
+                    const title = "Attachment failed to load!"
+                    props.addAlert?.({
+                        key: title,
+                        severity: "error",
+                        title: title,
+                        message: DEFAULT_ERROR_ALERT_MESSAGE
+                    })
+                }
+            })()
         }
 
         const statusString = (() => {
@@ -226,9 +254,13 @@ export function SignatureCard(props: SignatureCardProps) {
                                 {oqesCollection.length ?
                                     oqesCollection.map((oqe) => (
                                         oqe.name ? <KeyValueContainer>
-                                            <BodyKeyText>
-                                                {oqe.name.replaceAll('_', ' ')}
-                                            </BodyKeyText>
+                                            <Tooltip title={oqe.displayName}>
+                                                <span style={{width: '50%'}}>
+                                                    <Typography sx={{color: 'text.secondary'}} variant={'body2'}>
+                                                        {oqe.name.replaceAll('_', ' ')}
+                                                    </Typography>
+                                                </span>
+                                            </Tooltip>
                                             <BodyValueText>
                                                 {oqe.value === "NA" ? "N/A" : oqe.value === "NO" ? "No" : oqe.value === "YES" ? "Yes" : oqe.value === " " ? "--" : oqe.value}
                                             </BodyValueText>
@@ -254,17 +286,17 @@ export function SignatureCard(props: SignatureCardProps) {
                                 </HeaderText>
                                 <div style={{display: 'flex', flexDirection: 'column', gap: '.5rem'}}>
                                     {attachments?.length ? attachments.map((attachment) => (
-                                        <Tooltip key={attachment.id.attachmentId} title={"Download"}>
-                                            <span>
-                                                <Chip
-                                                    style={{cursor: "pointer"}}
-                                                    onClick={_ => handleDownload(attachment)}
-                                                    icon={<AttachFileOutlined/>}
-                                                    variant={'outlined'}
-                                                    label={attachment.attachmentTitle}
-                                                />
-                                            </span>
-                                        </Tooltip>
+                                            <Tooltip key={attachment.id.attachmentId} title={"Download"}>
+                                                <span>
+                                                    <Chip
+                                                        style={{cursor: "pointer"}}
+                                                        onClick={_ => handleDownload(attachment)}
+                                                        icon={<AttachFileOutlined/>}
+                                                        variant={'outlined'}
+                                                        label={attachment.attachmentTitle}
+                                                    />
+                                                </span>
+                                            </Tooltip>
 
                                         )) :
                                         <BodyKeyText fontStyle={"italic"}>

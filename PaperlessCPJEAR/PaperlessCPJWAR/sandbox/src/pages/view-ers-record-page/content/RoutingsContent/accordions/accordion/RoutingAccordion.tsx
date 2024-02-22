@@ -28,7 +28,7 @@ import axios from "axios";
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
 
-    const {index, onEllipseClick, routing, onExpand, borderRadius, isExpanded} = props
+    const {index, onEllipseClick, routing, onExpand, borderRadius, isExpanded, addAlert} = props
 
     const {signatures, xrefSeq, xrefId, currentRouting, processType} = routing
 
@@ -224,6 +224,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 onExpand={handleSignatureExpand}
                 signature={signatures[0]}
                 isExpanded={!!signaturesExpanded.find(x => signatures[0].id === x)}
+                addAlert={addAlert}
             />
         }
     })()
@@ -247,6 +248,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                             onExpand={handleSignatureExpand}
                             isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
                             signature={signatures[i]}
+                            addAlert={addAlert}
                         />
                     </div>
                     // For every iteration, map expects a return, returning empty fragment

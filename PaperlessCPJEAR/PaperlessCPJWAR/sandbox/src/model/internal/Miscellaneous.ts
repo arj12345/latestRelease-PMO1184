@@ -16,7 +16,7 @@ export interface ERSOverallData {
 
 export interface AttachmentMetaData {
     id: {
-        xref: string,
+        xrefId: string,
         attachmentId: number
     },
     attachmentComment: string

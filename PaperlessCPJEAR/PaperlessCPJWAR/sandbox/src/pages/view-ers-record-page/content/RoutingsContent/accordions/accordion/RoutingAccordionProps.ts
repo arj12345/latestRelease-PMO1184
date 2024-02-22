@@ -1,5 +1,7 @@
 import React from "react";
 import {AccordionRouting} from "../../../../../../model/general/AccordionRouting";
+import {AlertProps} from "@d604/origin-ui";
+
 
 export interface RoutingAccordionProps {
     routing: AccordionRouting
@@ -8,4 +10,5 @@ export interface RoutingAccordionProps {
     onExpand: (index: number, expanded: boolean) => void
     borderRadius: string
     isExpanded: boolean
+    addAlert: (alert: AlertProps) => void
 }

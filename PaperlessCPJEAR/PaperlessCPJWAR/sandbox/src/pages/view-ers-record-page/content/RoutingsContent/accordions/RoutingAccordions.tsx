@@ -32,7 +32,7 @@ const defaultRouting: AccordionRouting = {
 
 export function RoutingAccordions(props: RoutingAccordionsProps) {
 
-    const {routings, title} = props;
+    const {routings, title, addAlert} = props;
 
     const [openReworkDrawer, setOpenReworkDrawer] = useState(false);
     const [openEditorialDrawer, setOpenEditorialDrawer] = useState(false);
@@ -234,6 +234,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                     onExpand={handleAccordionExpand}
                     borderRadius={borderRadius(i,routings ? i === routings.length - 1 : false)}
                     isExpanded={isExpanded}
+                    addAlert={addAlert}
                 />)}
             </AccordionDetails>
         </Accordion>

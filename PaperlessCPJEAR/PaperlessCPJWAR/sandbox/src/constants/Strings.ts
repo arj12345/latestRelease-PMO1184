@@ -33,7 +33,7 @@ export const PROCESS_TYPES = {
 };
 
 export const DEFAULT_ERROR_ALERT_MESSAGE = "Please try again in a few minutes. If this problem persists please contact Production" +
-    " Support at (860) 433-LUNG for assistance"
+    " Support at (860) 433-LUNG for assistance";
 
 export const SEARCH_ERROR_ALERT_TITLE = "Oops, no matches found!";
 export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching your entry. " +

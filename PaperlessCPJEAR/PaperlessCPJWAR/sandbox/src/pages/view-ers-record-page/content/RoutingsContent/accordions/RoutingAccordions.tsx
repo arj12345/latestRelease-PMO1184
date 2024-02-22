@@ -233,6 +233,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                     index={i}
                     onExpand={handleAccordionExpand}
                     borderRadius={borderRadius(i,routings ? i === routings.length - 1 : false)}
+                    isExpanded={isExpanded}
                 />)}
             </AccordionDetails>
         </Accordion>

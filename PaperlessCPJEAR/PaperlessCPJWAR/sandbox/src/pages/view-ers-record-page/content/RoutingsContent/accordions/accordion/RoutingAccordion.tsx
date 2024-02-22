@@ -19,7 +19,7 @@ import {
     LayersOutlined,
     MoreVert
 } from "@mui/icons-material";
-import {AccordionRouting} from "../../../../../../model/general/AccordionRouting";
+import {AccordionRouting, AccordionRoutingSignature} from "../../../../../../model/general/AccordionRouting";
 import {D604DateFormat} from "../../../../../../utils/DateFormatter";
 import {SignatureCard} from "./card/SignatureCard";
 import {GET_CURRENT_LAYER} from "../../../../../../constants/Urls";
@@ -28,7 +28,7 @@ import axios from "axios";
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
 
-    const {index, onEllipseClick, routing, onExpand, borderRadius} = props
+    const {index, onEllipseClick, routing, onExpand, borderRadius, isExpanded} = props
 
     const {signatures, xrefSeq, xrefId, currentRouting, processType} = routing
 
@@ -46,7 +46,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 }
             })
         }
-        return [...new Set(temp)]
+        return [...new Set(temp)].sort().reverse()
     })()
 
     const layeredCurrentSignatures = signatures.filter(x => x.subRoute && !x.kicked)
@@ -189,6 +189,75 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         }
     }
 
+    const layeredSignaturesElement = ((signatures: AccordionRoutingSignature[]) => (
+        <div style={{display: 'flex', flexDirection: 'column', gap: '1.5rem'}}>
+            {/*For every layer, print title of layer*/}
+            {layers.map((layer) => (
+                <div>
+                    {signatures.some((x) => x.subRoute === layer) &&
+                    <Typography style={{display: 'flex', alignItems: 'center', gap: '.5rem'}} variant={'subtitle2'}
+                                color={'text.disabled'}>
+                        <LayersOutlined/>
+                        {`Layer ` + layer}
+                    </Typography>}
+                    {/*Underneath generate the signatures that match that layer*/}
+                    {signatures.map((signature, i) => signature?.subRoute === layer ?
+                        <div style={{marginTop: ".5rem"}}>
+                            <SignatureCard
+                                onExpand={handleSignatureExpand}
+                                isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
+                                signature={signatures[i]}
+                            />
+                        </div> : <></>)}
+                </div>
+            ))}
+        </div>
+    ))
+
+    const CurrentSignatures = (() => {
+        // Are their any current layered signatures
+        if (layeredCurrentSignatures.length) {
+            return layeredSignaturesElement(layeredCurrentSignatures)
+            // Else display first signature as current
+        } else {
+            return <SignatureCard
+                onExpand={handleSignatureExpand}
+                signature={signatures[0]}
+                isExpanded={!!signaturesExpanded.find(x => signatures[0].id === x)}
+            />
+        }
+    })()
+
+    const PreviousSignatures = (() => {
+        // Does routing have layers
+        if (currentLayer) {
+            // Are their any previous layered signatures
+            if (layeredPreviousSignatures.length) {
+                return layeredSignaturesElement(layeredPreviousSignatures)
+                // Else show empty canvas
+            } else {
+                return <SignatureCard/>
+            }
+            // Else display normal, unlayered, signatures
+        } else {
+            // Are there any normal, unlayered, signatures
+            if (signatures.length && signatures.length - 1) {
+                return signatures.map((signature, i) => i ? <div style={{marginTop: ".5rem"}}>
+                        <SignatureCard
+                            onExpand={handleSignatureExpand}
+                            isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
+                            signature={signatures[i]}
+                        />
+                    </div>
+                    // For every iteration, map expects a return, returning empty fragment
+                    : <></>)
+            } else {
+                // Else show empty canvas
+                return <SignatureCard/>
+            }
+        }
+    })()
+
     return <Accordion
         onChange={handleChange}
         sx={{
@@ -218,9 +287,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                             {`${routing.routingType} ${routing.currentRouting === "Y" ? "(Current Routing)" : ""}`}
                             {currentLayer && " • Layer " + currentLayer}
                         </Typography>
-                        <Typography variant={"caption"} color={'text.secondary'}>
+                        {isExpanded && <Typography variant={"caption"} color={'text.secondary'}>
                             {StatusSubheader(routing)}
-                        </Typography>
+                        </Typography>}
                     </div>
                 </div>
                 {Toolbar(routing)}
@@ -239,31 +308,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     `Current Signature`
                 }
             </Typography>
-            {layeredCurrentSignatures.length ? <div style={{display: 'flex', flexDirection: 'column', gap: '1.5rem'}}>
-                    {layers.map((layer) => (
-                        <div>
-                            <Typography style={{display: 'flex', alignItems: 'center', gap: '.5rem'}} variant={'subtitle2'}
-                                        color={'text.disabled'}>
-                                <LayersOutlined/>
-                                {`Layer ` + layer}
-                            </Typography>
-                            {layeredCurrentSignatures.map((signature, i) => signature?.subRoute === layer ?
-                                <div style={{marginTop: ".5rem"}}>
-                                    <SignatureCard
-                                        onExpand={handleSignatureExpand}
-                                        isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
-                                        signature={signatures[i]}
-                                    />
-                                </div> : <></>)}
-                        </div>
-                    ))}
-                </div> :
-                <SignatureCard
-                    onExpand={handleSignatureExpand}
-                    signature={signatures[0]}
-                    isExpanded={!!signaturesExpanded.find(x => signatures[0].id === x)}
-                />
-            }
+            {CurrentSignatures}
             <Typography style={{margin: '1rem 0 .5rem 0'}} variant={"subtitle1"}>
                 {currentLayer ?
                     `Previous Signatures (${layeredPreviousSignatures.length})`
@@ -271,40 +316,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     `Previous Signatures (${(signatures.length - 1) > 0 ? signatures.length - 1 : 0})`
                 }
             </Typography>
-            {currentLayer ?
-                layeredPreviousSignatures.length ?
-                    layers.map((layer) => (
-                        <div>
-                            <Typography variant={'subtitle2'} color={'text.disabled'}>
-                                <LayersOutlined/>
-                                {`Layer ` + layer}
-                            </Typography>
-                            {layeredPreviousSignatures.map((signature, i) => signature?.subRoute === layer ?
-                                <div style={{marginTop: ".5rem"}}>
-                                    <SignatureCard
-                                        onExpand={handleSignatureExpand}
-                                        isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
-                                        signature={signatures[i]}
-                                    />
-                                </div>
-                                : <></>)}
-                        </div>
-                    ))
-                    :
-                    <SignatureCard/>
-                :
-                (signatures.length && signatures.length - 1) ?
-                    signatures.map((signature, i) => i ? <div style={{marginTop: ".5rem"}}>
-                            <SignatureCard
-                                onExpand={handleSignatureExpand}
-                                isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
-                                signature={signatures[i]}
-                            />
-                        </div>
-                        : <></>)
-                    :
-                    <SignatureCard/>
-            }
+            {PreviousSignatures}
         </AccordionDetails>
     </Accordion>
 }

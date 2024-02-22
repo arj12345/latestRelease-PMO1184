@@ -12,7 +12,7 @@ export function CpjAdapter(ersDetails: ErsDetails, desktopRoutings: Routing[]): 
 
     if (desktopRoutings.length) {
         desktopRoutings.forEach((desktopRouting) => {
-            if (desktopRouting.status === "O" && !foundOpenStatus) {
+            if ((desktopRouting.status === "O" || desktopRouting.status === "K") && !foundOpenStatus) {
                 foundOpenStatus = true;
                 trackingStatus = true
             }

@@ -16,7 +16,7 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
     const routings: AccordionRouting[] = [];
 
     routingsSummary.forEach((routing) => {
-        if (cpjSignatures.length) {
+        if (cpjSignatures.some(sig => sig.signature.routingType === routing.routingType)) {
             cpjSignatures.forEach((cpjSignature) => {
                 if (cpjSignature.signature.routingType == routing.routingType) {
                     routings.push({
@@ -54,7 +54,8 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
                                 return oqesCollection.some((oqe) => oqe.collectionName === "ATTACHMENT_COLLECTION" &&
                                     +oqe.value === attachment.id.attachmentId && attachment.routingType === routing.routingType)
                             })
-                        })).filter(signature => routing.routingType === signature.routingType),
+                        })).filter(signature => routing.routingType === signature.routingType).sort((a, b) =>
+                            new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime()),
                     })
                 }
             })

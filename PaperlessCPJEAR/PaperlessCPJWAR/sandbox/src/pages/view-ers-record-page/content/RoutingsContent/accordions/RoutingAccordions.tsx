@@ -106,20 +106,24 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
 
     const borderRadius = ((index: number, lastRouting?: boolean) => {
 
-        const isExpanded = routingsExpanded.find(x => index === x) !== undefined
+        if(hideCompleted) {
 
-        if (index === 0) {
+            if (index === 0) {
+
+                if(lastRouting) {
+                    return "0 0 1rem 1rem"
+                }
+
+                return ''
+            }
 
             if(lastRouting) {
                 return "0 0 1rem 1rem"
             }
-
-            return isExpanded ? '0 0 1rem 1rem' : ''
+            return ''
         }
 
-        if(lastRouting) {
-            return isExpanded ? '1rem' : "0 0 1rem 1rem"
-        }
+        const isExpanded = routingsExpanded.find(x => index === x) !== undefined
 
         if (routingsExpanded[index + 1] === (index + 1)) {
 
@@ -135,6 +139,19 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 return '1rem'
             }
             return isExpanded ? '1rem' : '1rem 1rem 0 0'
+        }
+
+        if (index === 0) {
+
+            if(lastRouting) {
+                return "0 0 1rem 1rem"
+            }
+
+            return isExpanded ? '0 0 1rem 1rem' : ''
+        }
+
+        if(lastRouting) {
+            return isExpanded ? '1rem' : "0 0 1rem 1rem"
         }
 
         return isExpanded ? '1rem' : ''

@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from "react";
+import React, {useState} from "react";
 import {
     Accordion,
     AccordionDetails,
@@ -11,10 +11,10 @@ import {
 } from "@mui/material";
 import {RoutingAccordionProps} from "./RoutingAccordionProps";
 import {
-    ArrowCircleLeft,
+    ArrowCircleLeftOutlined,
     AttachFileOutlined,
-    BuildCircle,
-    CheckCircle,
+    BuildCircleOutlined,
+    CheckCircleOutlined,
     CommentOutlined,
     MoreVert
 } from "@mui/icons-material";
@@ -27,10 +27,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
 
     const {index, onEllipseClick, routing, onExpand, borderRadius} = props
 
-    const [signaturesExpanded, setSignaturesExpanded] = useState<number[]>([])
+    const {signatures} = routing
 
-    const signaturesSorted = routing.signatures.sort((a, b) =>
-        new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime())
+    const [signaturesExpanded, setSignaturesExpanded] = useState<number[]>([])
 
     function handleChange(_: any, expanded: boolean) {
         onExpand(index, expanded)
@@ -74,53 +73,69 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
 
     const StatusIcon = ((routing: AccordionRouting, index: number) => {
 
-        if (routing.currentRouting === "Y") {
-            return <BuildCircle sx={{color: 'warning.main'}}/>
-        }
+        const openAvatar = <Avatar
+            sx={{
+                width: '1.5rem',
+                height: '1.5rem',
+                fontSize: '.75rem',
+                fontWeight: 'bold'
+            }}
+        >
+            {index + 1}
+        </Avatar>
 
-        switch (routing.status) {
-            case ("S" || "P" || "Z"):
-                return <CheckCircle sx={{color: 'success.main'}}/>
-            case "K":
-                return <ArrowCircleLeft sx={{color: 'error.main'}}/>
-            default:
-                return <Avatar
-                    sx={{
-                        width: '1.5rem',
-                        height: '1.5rem',
-                        fontSize: '.75rem',
-                        fontWeight: 'bold'
-                    }}
-                >
-                    {index + 1}
-                </Avatar>
+        if (routing.signatures.length) {
+            if (routing.currentRouting === "Y") {
+
+                return <BuildCircleOutlined sx={{color: 'warning.main'}}/>
+            }
+
+            switch (routing.signatures[0].adminSignType) {
+                case ("Editorial" || "CutChit" || "Rework"):
+                    return <ArrowCircleLeftOutlined sx={{color: 'error.main'}}/>
+            }
+
+            switch (routing.status) {
+                case ("S" || "P" || "Z"):
+                    return <CheckCircleOutlined sx={{color: 'success.main'}}/>
+                case "K":
+                    return <ArrowCircleLeftOutlined sx={{color: 'error.main'}}/>
+                default:
+                    return openAvatar
+            }
         }
+        return routing.currentRouting === "Y" ? <BuildCircleOutlined sx={{color: 'warning.main'}}/> : openAvatar
     })
 
     const StatusSubheader = ((routing: AccordionRouting) => {
-        const i = routing.signatures.length - 1
-        if (i > -1) {
+
+        if (routing.signatures.length) {
             const subheader = <>
-                <b>{D604DateFormat(routing.signatures[i].modifiedTime)}</b> by <b>{routing?.signatures[i].badge} ({routing?.signatures[i].badge})</b>
+                <b>{D604DateFormat(routing.signatures[0].dateTime)}</b> by <b>{routing?.signatures[0].badge} ({routing?.signatures[0].badge})</b>
             </>
 
             if (routing.currentRouting === "Y") {
-                return <>Kicked for Rework {subheader}</>
+
+                switch (routing.signatures[0].adminSignType) {
+                    case "Editorial":
+                        return <>Kick for Editorial {subheader}</>
+                    case "CutChit":
+                        return <>Kicked for Cut Chit {subheader}</>
+                    case "Rework":
+                        return <>Kicked for Rework {subheader}</>
+                    default:
+                        return routing.status === "K" ? <>Kicked {subheader}</> : <i>In Progress</i>
+                }
             }
 
             switch (routing.status) {
                 case ("S" || "P" || "Z"):
                     return <>Signed {subheader}</>
                 case "K":
-                    if (i) {
-                        return <>Kicked {subheader}</>
-                    }
-                    break;
-                default:
-                    return <i>Not Started</i>
+                    return <>Kicked {subheader}</>
             }
         }
-        return ""
+        return <i>{routing.currentRouting === "Y" ? "In Progress" : "Not Started"}</i>
     })
 
     function isDisabled(routing: AccordionRouting): boolean {
@@ -186,18 +201,18 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             </Typography>
             <SignatureCard
                 onExpand={handleSignatureExpand}
-                signature={signaturesSorted[0]}
-                isExpanded={!!signaturesExpanded.find(x => signaturesSorted[0].id === x)}
+                signature={signatures[0]}
+                isExpanded={!!signaturesExpanded.find(x => signatures[0].id === x)}
             />
             <Typography style={{margin: '1rem 0 .5rem 0'}} variant={"subtitle1"}>
-                {`Previous Signatures (${(signaturesSorted.length - 1) > 0 ? signaturesSorted.length - 1 : 0})`}
+                {`Previous Signatures (${(signatures.length - 1) > 0 ? signatures.length - 1 : 0})`}
             </Typography>
-            {signaturesSorted.length ?
-                signaturesSorted.map((signature, i) => i ? <div style={{marginTop: ".5rem"}}>
+            {signatures.length ?
+                signatures.map((signature, i) => i ? <div style={{marginTop: ".5rem"}}>
                     <SignatureCard
                         onExpand={handleSignatureExpand}
                         isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
-                        signature={signaturesSorted[i]}
+                        signature={signatures[i]}
                     />
                 </div> : <></>) :
                 <SignatureCard/>

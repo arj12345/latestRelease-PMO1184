@@ -10,10 +10,10 @@ export const getUserProfile = (userOptions: Options, badge: string) => {
         const cache = selectUserProfileRequest(getState(), badge);
         const shouldExecute = shouldReload(cache, options);
         if (shouldExecute) {
-            return genericRequest(USER_PROFILE_ACTION_TYPES,
+            return dispatch(genericRequest(USER_PROFILE_ACTION_TYPES,
                                   options,
                     {method: "get", url: GET_USER_PROFILE(badge)},
-                 {badge});
+                 {badge}));
         } else {
             return await selectCachedDataOnceResolved(cache);
         }

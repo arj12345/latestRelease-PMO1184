@@ -23,7 +23,6 @@ export default combineReducers({
     dialogsReducer,
     permissions,
     snackbarsReducer,
-    permissions,
     userProfilesReducer
 });
 

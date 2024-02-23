@@ -7,6 +7,7 @@ export function CardCommentAdapter(comments?: DesktopComment[] | Comment[] | nul
     if (comments?.length) {
         return comments.map((comment) => {
             if (isComment(comment)) {
+
                 return {
                     createdTime: comment.dateTime,
                     processCode: comment.processCode,
@@ -19,6 +20,7 @@ export function CardCommentAdapter(comments?: DesktopComment[] | Comment[] | nul
                     dept: comment.department,
                 }
             }
+
             return {
                 createdTime: comment.date,
                 seq: comment.sequence,

@@ -6,6 +6,7 @@ import {
     Avatar,
     Icon,
     IconButton,
+    Skeleton,
     Tooltip,
     Typography
 } from "@mui/material";
@@ -24,6 +25,12 @@ import {D604DateFormat} from "../../../../../../utils/DateFormatter";
 import {SignatureCard} from "./card/SignatureCard";
 import {GET_CURRENT_LAYER} from "../../../../../../constants/Urls";
 import axios from "axios";
+import {DispatchType, RootState} from "../../../../../../redux/store";
+import {useDispatch, useSelector} from "react-redux";
+import {selectUserProfileRequest} from "../../../../../../redux/selectors";
+import {UserProfile} from "../../../../../../model";
+import {getUserProfile} from "../../../../../../redux/actions";
+import { EmptySignatureCard } from "./card/EmptySignatureCard";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
@@ -146,35 +153,45 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         return routing.currentRouting === "Y" ? <BuildCircleOutlined sx={{color: 'warning.main'}}/> : openAvatar
     })
 
-    const StatusSubheader = ((routing: AccordionRouting) => {
+    const StatusSubheader = ((signature: AccordionRoutingSignature) => {
 
-        if (routing.signatures.length) {
-            const subheader = <>
-                <b>{D604DateFormat(routing.signatures[0].dateTime)}</b> by <b>{routing?.signatures[0].badge} ({routing?.signatures[0].badge})</b>
-            </>
+        const dispatch: DispatchType = useDispatch()
+        const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, signature.badge))
+        const userInfo: UserProfile | null = useSelector((state: RootState) => selectUserProfileRequest(state, signature.badge))?.data
 
-            if (routing.currentRouting === "Y") {
+        useEffect(() => {
+            dispatch(getUserProfile({cancelTokenSource: axios.CancelToken.source()}, signature.badge))
+                .then()
+                .catch(Error)
+        }, [signature.badge])
 
-                switch (routing.signatures[0].adminSignType) {
-                    case "Editorial":
-                        return <>Kick for Editorial {subheader}</>
-                    case "CutChit":
-                        return <>Kicked for Cut Chit {subheader}</>
-                    case "Rework":
-                        return <>Kicked for Rework {subheader}</>
-                    default:
-                        return routing.status === "K" ? <>Kicked {subheader}</> : <i>In Progress</i>
-                }
-            }
+        const subheader = <>
+            <b>{D604DateFormat(signature.dateTime)}</b> by <b>
+            {userInfoResponse?.isFetching ? <Skeleton/> : userInfo ? userInfo.fullName : "User Not Found"}
+            {` (${signature.badge})`}
+        </b>
+        </>
 
-            switch (routing.status) {
-                case ("S" || "P" || "Z"):
-                    return <>Signed {subheader}</>
-                case "K":
-                    return <>Kicked {subheader}</>
+        if (routing.currentRouting === "Y") {
+
+            switch (signature.adminSignType) {
+                case "Editorial":
+                    return <>Kick for Editorial {subheader}</>
+                case "CutChit":
+                    return <>Kicked for Cut Chit {subheader}</>
+                case "Rework":
+                    return <>Kicked for Rework {subheader}</>
+                default:
+                    return routing.status === "K" ? <>Kicked {subheader}</> : <i>In Progress</i>
             }
         }
-        return <i>{routing.currentRouting === "Y" ? "In Progress" : "Not Started"}</i>
+
+        switch (routing.status) {
+            case ("S" || "P" || "Z"):
+                return <>Signed {subheader}</>
+            case "K":
+                return <>Kicked {subheader}</>
+        }
     })
 
     function isDisabled(routing: AccordionRouting): boolean {
@@ -203,12 +220,12 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                         {`Layer ` + layer}
                     </Typography>}
                     {/*Underneath generate the signatures that match that layer*/}
-                    {signatures.map((signature, i) => signature?.subRoute === layer ?
+                    {signatures.map((signature) => signature?.subRoute === layer ?
                         <div style={{marginTop: ".5rem"}}>
                             <SignatureCard
                                 onExpand={handleSignatureExpand}
                                 isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
-                                signature={signatures[i]}
+                                signature={signature}
                             />
                         </div> : <></>)}
                 </div>
@@ -222,11 +239,14 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             return layeredSignaturesElement(layeredCurrentSignatures)
             // Else display first signature as current
         } else {
-            return <SignatureCard
-                onExpand={handleSignatureExpand}
-                signature={signatures[0]}
-                isExpanded={!!signaturesExpanded.find(x => signatures[0].id === x)}
-            />
+            if(signatures[0]) {
+                return <SignatureCard
+                    onExpand={handleSignatureExpand}
+                    signature={signatures[0]}
+                    isExpanded={!!signaturesExpanded.find(x => signatures[0].id === x)}
+                />
+            }
+            return <EmptySignatureCard/>
         }
     })()
 
@@ -238,7 +258,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 return layeredSignaturesElement(layeredPreviousSignatures)
                 // Else show empty canvas
             } else {
-                return <SignatureCard/>
+                return <EmptySignatureCard/>
             }
             // Else display normal, unlayered, signatures
         } else {
@@ -248,14 +268,14 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                         <SignatureCard
                             onExpand={handleSignatureExpand}
                             isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
-                            signature={signatures[i]}
+                            signature={signature}
                         />
                     </div>
                     // For every iteration, map expects a return, returning empty fragment
                     : <></>)
             } else {
                 // Else show empty canvas
-                return <SignatureCard/>
+                return <EmptySignatureCard/>
             }
         }
     })()
@@ -290,7 +310,10 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                             {currentLayer && " • Layer " + currentLayer}
                         </Typography>
                         {!isExpanded && <Typography variant={"caption"} color={'text.secondary'}>
-                            {StatusSubheader(routing)}
+                            {routing.signatures.length ?
+                                StatusSubheader(routing.signatures[0]) :
+                                <i>{routing.currentRouting === "Y" ? "In Progress" : "Not Started"}</i>
+                            }
                         </Typography>}
                     </div>
                 </div>

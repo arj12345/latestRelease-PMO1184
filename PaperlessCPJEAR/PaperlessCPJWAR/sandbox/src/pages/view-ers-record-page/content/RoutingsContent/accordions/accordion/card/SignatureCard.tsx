@@ -10,21 +10,25 @@ import {
     Grid,
     Icon,
     Paper,
+    Skeleton,
     styled,
     Tooltip,
     Typography,
     TypographyProps,
 } from "@mui/material";
 import {AttachFileOutlined, CommentOutlined, ExpandMore, Launch, PersonOutlineOutlined} from "@mui/icons-material";
-import React from "react";
+import React, {useEffect} from "react";
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {AttachmentMetaData} from "../../../../../../../model/internal/Miscellaneous";
 import {GET_ATTACHMENT_BLOB} from "../../../../../../../constants/Urls";
 import axios from "axios";
 import {GENERIC_ERROR_ALERT_MESSAGE, GENERIC_ERROR_ALERT_TITLE} from "../../../../../../../constants/Strings";
 import {AlertDialogProps} from "@d604/origin-ui";
-import {setAlertDialogProps} from "../../../../../../../redux/actions";
-import {useDispatch} from "react-redux";
+import {getUserProfile, setAlertDialogProps} from "../../../../../../../redux/actions";
+import {useDispatch, useSelector} from "react-redux";
+import {DispatchType, RootState} from "../../../../../../../redux/store";
+import {selectUserProfileRequest} from "../../../../../../../redux/selectors";
+import {UserProfile} from "../../../../../../../model";
 
 
 const HeaderText = ((props: TypographyProps) => (
@@ -63,268 +67,267 @@ const KeyValueContainer = styled("div")({
 
 export function SignatureCard(props: SignatureCardProps) {
 
-    const dispatch = useDispatch()
+    const {
+        badge, dateTime, signType, adminSignType, modifiedTime, kicked,
+        oqesCollection, comments, attachments, id
+    } = props.signature
 
-    if (props.signature) {
+    const dispatch: DispatchType = useDispatch()
+    const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, badge))
+    const userInfo: UserProfile | null = useSelector((state: RootState) => selectUserProfileRequest(state, badge))?.data
 
-        const {
-            badge, dateTime, signType, adminSignType, modifiedTime, kicked,
-            oqesCollection, comments, attachments, id
-        } = props.signature
+    useEffect(() => {
+        dispatch(getUserProfile({cancelTokenSource: axios.CancelToken.source()}, badge))
+            .then()
+            .catch(Error)
+    }, [badge])
 
-        function handleExpand(_: any, expanded: boolean) {
-            props.onExpand?.(id, expanded)
-        }
 
-        function handleDownload(attachment: AttachmentMetaData) {
-            (async () => {
-                try {
-                    const payload = {
-                        xrefId: attachment.id.xrefId,
-                        attachmentIds: [attachment.id.attachmentId],
-                    };
+    function handleExpand(_: any, expanded: boolean) {
+        props.onExpand?.(id, expanded)
+    }
 
-                    const responseData = (await axios.post(GET_ATTACHMENT_BLOB, payload)).data.data
+    function handleDownload(attachment: AttachmentMetaData) {
+        (async () => {
+            try {
+                const payload = {
+                    xrefId: attachment.id.xrefId,
+                    attachmentIds: [attachment.id.attachmentId],
+                };
 
-                    const binaryString = Array.from(new Uint8Array(responseData.blobAndInfoList[0].attachment), byte =>
-                        String.fromCharCode(byte)).join("");
+                const responseData = (await axios.post(GET_ATTACHMENT_BLOB, payload)).data.data
 
-                    // replace spaces with underscores for download
-                    const formattedFileName = attachment.attachmentTitle.replace(/ /g, "_");
+                const binaryString = Array.from(new Uint8Array(responseData.blobAndInfoList[0].attachment), byte =>
+                    String.fromCharCode(byte)).join("");
 
-                    const a = document.createElement("a"); //Create <a>
-                    a.href = binaryString; //Base64 Goes here
-                    a.download = formattedFileName; //File name Here
-                    a.click();
+                // replace spaces with underscores for download
+                const formattedFileName = attachment.attachmentTitle.replace(/ /g, "_");
 
-                } catch (error) {
+                const a = document.createElement("a"); //Create <a>
+                a.href = binaryString; //Base64 Goes here
+                a.download = formattedFileName; //File name Here
+                a.click();
 
-                    function handleCloseAlertDialog() {
-                        const alertDialogProps: AlertDialogProps = {
-                            open: false,
-                            onClose: () => {
-                            }
-                        };
-                        dispatch(setAlertDialogProps(alertDialogProps));
-                    }
+            } catch (error) {
 
+                function handleCloseAlertDialog() {
                     const alertDialogProps: AlertDialogProps = {
-                        title: GENERIC_ERROR_ALERT_TITLE,
-                        message: GENERIC_ERROR_ALERT_MESSAGE,
-                        open: true,
-                        onClose: handleCloseAlertDialog,
-                        variant: "error",
-                        action: "Close"
+                        open: false,
+                        onClose: () => {
+                        }
                     };
                     dispatch(setAlertDialogProps(alertDialogProps));
                 }
-            })()
-        }
 
-        const statusString = (() => {
-            switch (signType) {
-                case("Z"):
-                    return "PARTIAL";
-
-                case("K"):
-                    return "KICK";
-
-                case("A"):
-                    return "AUDIT";
-
-                default:
-                    return "SAT";
-
+                const alertDialogProps: AlertDialogProps = {
+                    title: GENERIC_ERROR_ALERT_TITLE,
+                    message: GENERIC_ERROR_ALERT_MESSAGE,
+                    open: true,
+                    onClose: handleCloseAlertDialog,
+                    variant: "error",
+                    action: "Close"
+                };
+                dispatch(setAlertDialogProps(alertDialogProps));
             }
         })()
+    }
 
-        const StatusChip = (() => {
-            switch (signType) {
-                case("Z"):
-                    return <Chip color={'warning'} variant={"ghost"} label={statusString}/>;
-                case("K"):
-                    return <Chip color={'error'} variant={"ghost"} label={statusString}/>;
-                case("A"):
-                    return <Chip color={'secondary'} variant={"ghost"} label={statusString}/>;
-                default:
-                    return <Chip color={"success"} variant={"ghost"} label={statusString}/>;
-            }
-        })
+    const statusString = (() => {
+        switch (signType) {
+            case("Z"):
+                return "PARTIAL";
 
-        return <Paper sx={{backgroundColor: 'grey.200', boxShadow: "none"}}>
-            <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                width: '100%',
-                padding: '1rem'
-            }}>
-                <div style={{display: "flex", alignItems: 'center'}}>
-                    <Avatar>
-                        <PersonOutlineOutlined/>
-                    </Avatar>
-                    <div style={{display: 'flex', flexDirection: 'column', marginLeft: '1rem'}}>
-                        <Typography variant={'subtitle1'}>
-                            {`${badge} (${badge})`}
-                        </Typography>
-                        <Typography variant={"caption"} color={'text.secondary'}>
-                            {D604DateFormat(dateTime)}
-                        </Typography>
-                    </div>
+            case("K"):
+                return "KICK";
+
+            case("A"):
+                return "AUDIT";
+
+            default:
+                return "SAT";
+
+        }
+    })()
+
+    const StatusChip = (() => {
+        switch (signType) {
+            case("Z"):
+                return <Chip color={'warning'} variant={"ghost"} label={statusString}/>;
+            case("K"):
+                return <Chip color={'error'} variant={"ghost"} label={statusString}/>;
+            case("A"):
+                return <Chip color={'secondary'} variant={"ghost"} label={statusString}/>;
+            default:
+                return <Chip color={"success"} variant={"ghost"} label={statusString}/>;
+        }
+    })
+
+    return <Paper sx={{backgroundColor: 'grey.200', boxShadow: "none"}}>
+        <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            width: '100%',
+            padding: '1rem'
+        }}>
+            <div style={{display: "flex", alignItems: 'center'}}>
+                <Avatar>
+                    <PersonOutlineOutlined/>
+                </Avatar>
+                <div style={{display: 'flex', flexDirection: 'column', marginLeft: '1rem'}}>
+                    <Typography variant={'subtitle1'}>
+                        {userInfoResponse?.isFetching ?
+                            <Skeleton/> : userInfo ? userInfo.fullName : "User Not Found"}
+                        {` (${badge})`}
+                    </Typography>
+                    <Typography variant={"caption"} color={'text.secondary'}>
+                        {D604DateFormat(dateTime)}
+                    </Typography>
                 </div>
-                <StatusChip/>
-                <Button startIcon={<Launch/>} target="_blank" href="https://ebdtw-prd.ebnet.gdeb.com/OWL/Phonebook"
-                        variant={"outlined"}>
-                    OWL PhoneBook
-                </Button>
             </div>
-            <Accordion
+            <StatusChip/>
+            <Button startIcon={<Launch/>} target="_blank" href="https://ebdtw-prd.ebnet.gdeb.com/OWL/Phonebook"
+                    variant={"outlined"}>
+                OWL PhoneBook
+            </Button>
+        </div>
+        <Accordion
+            sx={{
+                backgroundColor: 'grey.200',
+                borderRadius: '1rem',
+                boxShadow: "none",
+                '&.MuiPaper-root': {
+                    borderBottomLeftRadius: '1rem',
+                    borderBottomRightRadius: '1rem'
+                }
+            }}
+            onChange={handleExpand}
+        >
+            <AccordionSummary
+                expandIcon={<ExpandMore/>}
+            >
+                {!props?.isExpanded &&
+                <div
+                    style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%'}}>
+                    <div style={{display: 'flex', alignItems: 'center'}}>
+                        {comments && <>
+                            <Icon sx={{color: 'text.disabled', marginRight: '.5rem'}}>
+                                <CommentOutlined/>
+                            </Icon>
+                            {comments}
+                        </>}
+                    </div>
+                    <div style={{display: 'flex', alignItems: 'center'}}>
+                        {!!attachments?.length &&
+                        <Box sx={{display: "flex", gap: '.25rem', marginRight: '.5rem', color: 'text.secondary'}}>
+                            <AttachFileOutlined/>
+                            <Typography>
+                                {attachments.length}
+                            </Typography>
+                        </Box>}
+                    </div>
+                </div>}
+            </AccordionSummary>
+            <AccordionDetails
                 sx={{
-                    backgroundColor: 'grey.200',
-                    borderRadius: '1rem',
-                    boxShadow: "none",
-                    '&.MuiPaper-root': {
+                    padding: '.5rem 1.5rem 1.5rem',
+                    '& .MuiPaper-root': {
                         borderBottomLeftRadius: '1rem',
                         borderBottomRightRadius: '1rem'
                     }
-                }}
-                onChange={handleExpand}
-            >
-                <AccordionSummary
-                    expandIcon={<ExpandMore/>}
-                >
-                    {!props?.isExpanded &&
-                    <div
-                        style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%'}}>
-                        <div style={{display: 'flex', alignItems: 'center'}}>
-                            {comments && <>
-                                <Icon sx={{color: 'text.disabled', marginRight: '.5rem'}}>
-                                    <CommentOutlined/>
-                                </Icon>
-                                {comments}
-                            </>}
-                        </div>
-                        <div style={{display: 'flex', alignItems: 'center'}}>
-                            {!!attachments?.length &&
-                            <Box sx={{display: "flex", gap: '.25rem', marginRight: '.5rem', color: 'text.secondary'}}>
-                                <AttachFileOutlined/>
-                                <Typography>
-                                    {attachments.length}
-                                </Typography>
-                            </Box>}
-                        </div>
-                    </div>}
-                </AccordionSummary>
-                <AccordionDetails
-                    sx={{
-                        padding: '.5rem 1.5rem 1.5rem',
-                        '& .MuiPaper-root': {
-                            borderBottomLeftRadius: '1rem',
-                            borderBottomRightRadius: '1rem'
-                        }
-                    }}>
-                    <Grid container spacing={3}>
-                        <Grid item direction={"column"} xs>
-                            <SectionContainer>
-                                <HeaderText>
-                                    Addition Signature Details
-                                </HeaderText>
-                                <KeyValueContainer>
-                                    <BodyKeyText>
-                                        Signature Type
-                                    </BodyKeyText>
-                                    <BodyValueText>
-                                        {`${statusString} (${signType})`}
-                                    </BodyValueText>
-                                </KeyValueContainer>
-                                <KeyValueContainer>
-                                    <BodyKeyText>
-                                        Admin Signed
-                                    </BodyKeyText>
-                                    <BodyValueText>
-                                        {adminSignType || "--"}
-                                    </BodyValueText>
-                                </KeyValueContainer>
-                                <KeyValueContainer>
-                                    <BodyKeyText>
-                                        Modified Date
-                                    </BodyKeyText>
-                                    <BodyValueText>
-                                        {D604DateFormat(modifiedTime) || "--"}
-                                    </BodyValueText>
-                                </KeyValueContainer>
-                                <KeyValueContainer>
-                                    <BodyKeyText>
-                                        Kicked
-                                    </BodyKeyText>
-                                    <BodyValueText>
-                                        {kicked || "--"}
-                                    </BodyValueText>
-                                </KeyValueContainer>
-                                <div style={{height: '1rem'}}/>
-                                <HeaderText>
-                                    Objective Quality Evidence (OQE)
-                                </HeaderText>
-                                {oqesCollection.length ?
-                                    oqesCollection.map((oqe) => (
-                                        oqe.name ? <KeyValueContainer>
-                                            <BodyKeyText>
-                                                {oqe.displayName}
-                                            </BodyKeyText>
-                                            <BodyValueText>
-                                                {oqe.value === "NA" ? "N/A" : oqe.value === "NO" ? "No" : oqe.value === "YES" ? "Yes" : oqe.value === " " ? "--" : oqe.value}
-                                            </BodyValueText>
-                                        </KeyValueContainer> : <></>
+                }}>
+                <Grid container spacing={3}>
+                    <Grid item direction={"column"} xs>
+                        <SectionContainer>
+                            <HeaderText>
+                                Addition Signature Details
+                            </HeaderText>
+                            <KeyValueContainer>
+                                <BodyKeyText>
+                                    Signature Type
+                                </BodyKeyText>
+                                <BodyValueText>
+                                    {`${statusString} (${signType})`}
+                                </BodyValueText>
+                            </KeyValueContainer>
+                            <KeyValueContainer>
+                                <BodyKeyText>
+                                    Admin Signed
+                                </BodyKeyText>
+                                <BodyValueText>
+                                    {adminSignType || "--"}
+                                </BodyValueText>
+                            </KeyValueContainer>
+                            <KeyValueContainer>
+                                <BodyKeyText>
+                                    Modified Date
+                                </BodyKeyText>
+                                <BodyValueText>
+                                    {D604DateFormat(modifiedTime) || "--"}
+                                </BodyValueText>
+                            </KeyValueContainer>
+                            <KeyValueContainer>
+                                <BodyKeyText>
+                                    Kicked
+                                </BodyKeyText>
+                                <BodyValueText>
+                                    {kicked || "--"}
+                                </BodyValueText>
+                            </KeyValueContainer>
+                            <div style={{height: '1rem'}}/>
+                            <HeaderText>
+                                Objective Quality Evidence (OQE)
+                            </HeaderText>
+                            {oqesCollection.length ?
+                                oqesCollection.map((oqe) => (
+                                    oqe.name ? <KeyValueContainer>
+                                        <BodyKeyText>
+                                            {oqe.displayName}
+                                        </BodyKeyText>
+                                        <BodyValueText>
+                                            {oqe.value === "NA" ? "N/A" : oqe.value === "NO" ? "No" : oqe.value === "YES" ? "Yes" : oqe.value === " " ? "--" : oqe.value}
+                                        </BodyValueText>
+                                    </KeyValueContainer> : <></>
+                                )) :
+                                <BodyKeyText fontStyle={"italic"}>
+                                    There is no OQE for this Signature Type.
+                                </BodyKeyText>}
+                        </SectionContainer>
+                    </Grid>
+                    <Grid item xs>
+                        <SectionContainer>
+                            <HeaderText>
+                                Comments
+                            </HeaderText>
+                            <BodyValueText>
+                                {comments || "--"}
+                            </BodyValueText>
+                            <div style={{height: '1rem'}}/>
+                            <HeaderText>
+                                Attachments
+                            </HeaderText>
+                            <div style={{display: 'flex', flexDirection: 'column', gap: '.5rem'}}>
+                                {attachments?.length ? attachments.map((attachment) => (
+                                        <Tooltip key={attachment.id.attachmentId} title={"Download"}>
+                                            <span>
+                                                <Chip
+                                                    style={{cursor: "pointer"}}
+                                                    onClick={_ => handleDownload(attachment)}
+                                                    icon={<AttachFileOutlined/>}
+                                                    variant={'outlined'}
+                                                    label={attachment.attachmentTitle}/>
+                                            </span>
+                                        </Tooltip>
+
                                     )) :
                                     <BodyKeyText fontStyle={"italic"}>
-                                        There is no OQE for this Signature Type.
-                                    </BodyKeyText>
-                                }
-                            </SectionContainer>
-                        </Grid>
-                        <Grid item xs>
-                            <SectionContainer>
-                                <HeaderText>
-                                    Comments
-                                </HeaderText>
-                                <BodyValueText>
-                                    {comments || "--"}
-                                </BodyValueText>
-                                <div style={{height: '1rem'}}/>
-                                <HeaderText>
-                                    Attachments
-                                </HeaderText>
-                                <div style={{display: 'flex', flexDirection: 'column', gap: '.5rem'}}>
-                                    {attachments?.length ? attachments.map((attachment) => (
-                                            <Tooltip key={attachment.id.attachmentId} title={"Download"}>
-                                                <span>
-                                                    <Chip
-                                                        style={{cursor: "pointer"}}
-                                                        onClick={_ => handleDownload(attachment)}
-                                                        icon={<AttachFileOutlined/>}
-                                                        variant={'outlined'}
-                                                        label={attachment.attachmentTitle}
-                                                    />
-                                                </span>
-                                            </Tooltip>
-
-                                        )) :
-                                        <BodyKeyText fontStyle={"italic"}>
-                                            This signature doesn't have any attachments.
-                                        </BodyKeyText>
-                                    }
-                                </div>
-                            </SectionContainer>
-                        </Grid>
+                                        This signature doesn't have any attachments.
+                                    </BodyKeyText>}
+                            </div>
+                        </SectionContainer>
                     </Grid>
-                </AccordionDetails>
-            </Accordion>
-        </Paper>
-    }
-    return <Paper
-        variant="outlined"
-        style={{display: "flex", alignItems: "center", justifyContent: 'center', height: '10rem'}}
-    >
-        No Previous Signatures yet!
+                </Grid>
+            </AccordionDetails>
+        </Accordion>
     </Paper>
 }

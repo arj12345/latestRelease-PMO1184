@@ -32,29 +32,30 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
                         hull: routing.hull,
                         activated: routing.activated,
                         signatures: cpjSignatures.map(({signature, oqesCollection}) => ({
-                            xrefId: signature.xrefId,
-                            xrefSeq: signature.xrefSeq,
-                            id: signature.id || 0,
-                            badge: signature.badge,
-                            routingType: signature.routingType,
-                            comments: signature.comments || "",
-                            dateTime: signature.dateTime || "",
-                            signType: signature.signType,
-                            username: signature.username,
-                            changeNumber: signature.changeNumber || 0,
-                            modifiedTime: signature.modifiedTime || "",
-                            adminSignType: signature.adminSignType || "",
-                            pending: signature.pending || undefined,
-                            correctiveSignerId: signature.correctiveSignerId || undefined,
-                            correctiveSignerBadge: signature.correctiveSignerBadge || undefined,
-                            kicked: signature.kicked || "",
-                            subRoute: signature.subRoute || undefined,
-                            oqesCollection: oqesCollection,
-                            attachments: attachments.filter((attachment) => {
-                                return oqesCollection.some((oqe) => oqe.collectionName === "ATTACHMENT_COLLECTION" &&
-                                    +oqe.value === attachment.id.attachmentId && attachment.routingType === routing.routingType)
-                            })
-                        })).filter(signature => routing.routingType === signature.routingType).sort((a, b) =>
+                                xrefId: signature.xrefId,
+                                xrefSeq: signature.xrefSeq,
+                                id: signature.id || 0,
+                                badge: signature.badge,
+                                username: signature.username,
+                                routingType: signature.routingType,
+                                comments: signature.comments || "",
+                                dateTime: signature.dateTime || "",
+                                signType: signature.signType,
+                                changeNumber: signature.changeNumber || 0,
+                                modifiedTime: signature.modifiedTime || "",
+                                adminSignType: signature.adminSignType || "",
+                                pending: signature.pending || undefined,
+                                correctiveSignerId: signature.correctiveSignerId || undefined,
+                                correctiveSignerBadge: signature.correctiveSignerBadge || undefined,
+                                kicked: signature.kicked || "",
+                                subRoute: signature.subRoute || undefined,
+                                oqesCollection: oqesCollection,
+                                attachments: attachments.filter((attachment) => {
+                                    return oqesCollection.some((oqe) => oqe.collectionName === "ATTACHMENT_COLLECTION" &&
+                                        +oqe.value === attachment.id.attachmentId && attachment.routingType === routing.routingType)
+                                })
+                            }
+                        )).filter(signature => routing.routingType === signature.routingType).sort((a, b) =>
                             new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime()),
                     })
                 }

@@ -144,7 +144,7 @@ export default function ViewErsRecordPage() {
                         onAction: () => nav(ROUTES.HOME),
                         open: true,
                         onClose: handleCloseAlertDialog,
-                        variant: "error"
+                        variant: "error",
                     };
                     dispatch(setAlertDialogProps(alertDialogProps));
                 }
@@ -197,7 +197,7 @@ export default function ViewErsRecordPage() {
                 const alertDialogProps: AlertDialogProps = {
                     title: NO_PROCEDURES_TITLE,
                     message: NO_PROCEDURES_MESSAGE,
-                    action: "OK",
+                    action: "Close",
                     onAction: () => {
                         window.history.replaceState("", "", loc.pathname);
                         setValue(0)

@@ -62,7 +62,7 @@ import {
     AdminActions,
     DEFICIENCY_DROP_DOWN_VALUES, DISCARD_CHANGES_MESSAGE, DISCARD_CHANGES_TITLE,
     GENERIC_ERROR_ALERT_MESSAGE,
-    GENERIC_ERROR_ALERT_TILE,
+    GENERIC_ERROR_ALERT_TITLE,
     PROCESS_DROP_DOWN_VALUES,
     PROCESS_TYPES
 } from "../../../../../../../constants/Strings";
@@ -351,8 +351,9 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
                     open: true,
                     onClose: handleCancelClick,
                     variant: "error",
-                    title: GENERIC_ERROR_ALERT_TILE,
-                    message: GENERIC_ERROR_ALERT_MESSAGE
+                    title: GENERIC_ERROR_ALERT_TITLE,
+                    message: GENERIC_ERROR_ALERT_MESSAGE,
+                    action: 'Close'
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));
             });
@@ -404,8 +405,9 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
                         open: true,
                         onClose: handleCancelClick,
                         variant: "error",
-                        title: GENERIC_ERROR_ALERT_TILE,
-                        message: GENERIC_ERROR_ALERT_MESSAGE
+                        title: GENERIC_ERROR_ALERT_TITLE,
+                        message: GENERIC_ERROR_ALERT_MESSAGE,
+                        action: 'Close'
                     };
                     dispatch(setAlertDialogProps(alertDialogProps));
                 }

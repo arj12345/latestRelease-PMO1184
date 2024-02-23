@@ -79,7 +79,7 @@ export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching
 export const NO_PROCEDURES_TITLE = "No Procedures!";
 export const NO_PROCEDURES_MESSAGE = "This record type doesn't have Procedures associated with it.";
 
-export const GENERIC_ERROR_ALERT_TILE = "Oops, something went wrong!";
+export const GENERIC_ERROR_ALERT_TITLE = "Oops, something went wrong!";
 export const GENERIC_ERROR_ALERT_MESSAGE = "An error occurred while processing your request. " +
                                            "Please wait a few minutes and try again. " +
                                            "If this problem persists please contact Production Support " +

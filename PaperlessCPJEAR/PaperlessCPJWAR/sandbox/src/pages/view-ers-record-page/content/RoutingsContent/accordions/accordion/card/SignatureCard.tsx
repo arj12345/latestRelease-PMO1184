@@ -20,7 +20,15 @@ import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {AttachmentMetaData} from "../../../../../../../model/internal/Miscellaneous";
 import {GET_ATTACHMENT_BLOB} from "../../../../../../../constants/Urls";
 import axios from "axios";
-import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../../../../../constants/Strings";
+import {
+    DEFAULT_ERROR_ALERT_MESSAGE, GENERIC_ERROR_ALERT_MESSAGE,
+    GENERIC_ERROR_ALERT_TITLE,
+    SEARCH_ERROR_ALERT_MESSAGE,
+    SEARCH_ERROR_ALERT_TITLE
+} from "../../../../../../../constants/Strings";
+import {AlertDialogProps} from "@d604/origin-ui";
+import {setAlertDialogProps} from "../../../../../../../redux/actions";
+import {useDispatch} from "react-redux";
 
 
 const HeaderText = ((props: TypographyProps) => (
@@ -59,6 +67,8 @@ const KeyValueContainer = styled("div")({
 
 export function SignatureCard(props: SignatureCardProps) {
 
+    const dispatch = useDispatch()
+
     if (props.signature) {
 
         const {
@@ -84,7 +94,7 @@ export function SignatureCard(props: SignatureCardProps) {
                         String.fromCharCode(byte)).join("");
 
                     // replace spaces with underscores for download
-                    const formattedFileName = attachment.attachmentTitle.replace(/ /g, "_"); 
+                    const formattedFileName = attachment.attachmentTitle.replace(/ /g, "_");
 
                     const a = document.createElement("a"); //Create <a>
                     a.href = binaryString; //Base64 Goes here
@@ -92,13 +102,24 @@ export function SignatureCard(props: SignatureCardProps) {
                     a.click();
 
                 } catch (error) {
-                    const title = "Attachment failed to load!"
-                    props.addAlert?.({
-                        key: title,
-                        severity: "error",
-                        title: title,
-                        message: DEFAULT_ERROR_ALERT_MESSAGE
-                    })
+
+                    function handleCloseAlertDialog() {
+                        const alertDialogProps: AlertDialogProps = {
+                            open: false,
+                            onClose: () => {}
+                        };
+                        dispatch(setAlertDialogProps(alertDialogProps));
+                    }
+
+                    const alertDialogProps: AlertDialogProps = {
+                        title: GENERIC_ERROR_ALERT_TITLE,
+                        message: GENERIC_ERROR_ALERT_MESSAGE,
+                        open: true,
+                        onClose: handleCloseAlertDialog,
+                        variant: "error",
+                        action: "Close"
+                    };
+                    dispatch(setAlertDialogProps(alertDialogProps));
                 }
             })()
         }
@@ -254,13 +275,9 @@ export function SignatureCard(props: SignatureCardProps) {
                                 {oqesCollection.length ?
                                     oqesCollection.map((oqe) => (
                                         oqe.name ? <KeyValueContainer>
-                                            <Tooltip title={oqe.displayName}>
-                                                <span style={{width: '50%'}}>
-                                                    <Typography sx={{color: 'text.secondary'}} variant={'body2'}>
-                                                        {oqe.name.replaceAll('_', ' ')}
-                                                    </Typography>
-                                                </span>
-                                            </Tooltip>
+                                            <BodyKeyText>
+                                                {oqe.displayName}
+                                            </BodyKeyText>
                                             <BodyValueText>
                                                 {oqe.value === "NA" ? "N/A" : oqe.value === "NO" ? "No" : oqe.value === "YES" ? "Yes" : oqe.value === " " ? "--" : oqe.value}
                                             </BodyValueText>

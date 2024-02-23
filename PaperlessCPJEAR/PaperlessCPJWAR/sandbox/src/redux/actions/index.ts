@@ -10,3 +10,4 @@ export * from './super-thunks/index';
 export * from './dialogs/dialogs';
 export * from './permissions';
 export * from './snackbars/snackbars';
+export * from './userProfiles';

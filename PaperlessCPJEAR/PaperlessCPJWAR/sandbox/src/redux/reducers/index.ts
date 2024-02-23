@@ -10,6 +10,7 @@ import preferences from './preferences';
 import dialogsReducer from './dialogs/dialogs';
 import permissions from './permissions';
 import snackbarsReducer from "./snackbars/snackbars";
+import userProfilesReducer from "./userProfiles";
 
 export default combineReducers({
     myInfo,
@@ -21,7 +22,9 @@ export default combineReducers({
     preferences,
     dialogsReducer,
     permissions,
-    snackbarsReducer
+    snackbarsReducer,
+    permissions,
+    userProfilesReducer
 });
 
 

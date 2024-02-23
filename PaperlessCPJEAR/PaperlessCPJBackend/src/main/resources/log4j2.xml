@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="ALL">
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout
+                    pattern="[%d{yyyy-MM-dd}][%d{hh:mm:ss.SSS a}] [%-5level] [%logger{36}]: %msg%n" />
+        </Console>
+
+        <RollingFile name="LogFile" filename="./ERS/logs/ERS-log.log"
+                     filePattern="./ERS/logs/archive/$${date:yyyy-MM}/app-%d{yyyy-MM-dd}-%i.log.zip">
+            <PatternLayout
+                    pattern="[%d{yyyy-MM-dd}][%d{hh:mm:ss.SSS a}] [%-5level] [%logger{36}]: %msg%n" />
+            <Policies>
+                <CronTriggeringPolicy schedule="0 0 0 * * ?" />
+                <SizeBasedTriggeringPolicy size="50 MB" />
+            </Policies>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <Root level="TRACE">
+            <AppenderRef ref="Console" />
+            <AppenderRef ref="LogFile" />
+        </Root>
+    </Loggers>
+
+</Configuration>

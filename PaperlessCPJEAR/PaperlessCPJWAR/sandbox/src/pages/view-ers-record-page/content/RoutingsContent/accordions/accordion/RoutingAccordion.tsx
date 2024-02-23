@@ -28,12 +28,13 @@ import axios from "axios";
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
 
-    const {index, onEllipseClick, routing, onExpand, borderRadius, isExpanded} = props
+    const {index, onEllipseClick, routing, onExpand, borderRadius} = props
 
     const {signatures, xrefSeq, xrefId, currentRouting, processType} = routing
 
     const [signaturesExpanded, setSignaturesExpanded] = useState<number[]>([])
     const [currentLayer, setCurrentLayer] = useState('')
+    const [isExpanded, setIsExpanded] = useState(false)
 
     const layers: number[] = (() => {
 
@@ -70,6 +71,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
 
     function handleChange(_: any, expanded: boolean) {
         onExpand(index, expanded)
+        setIsExpanded(expanded)
     }
 
     function handleSignatureExpand(id: number, expanded: boolean) {
@@ -287,7 +289,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                             {`${routing.routingType} ${routing.currentRouting === "Y" ? "(Current Routing)" : ""}`}
                             {currentLayer && " • Layer " + currentLayer}
                         </Typography>
-                        {isExpanded && <Typography variant={"caption"} color={'text.secondary'}>
+                        {!isExpanded && <Typography variant={"caption"} color={'text.secondary'}>
                             {StatusSubheader(routing)}
                         </Typography>}
                     </div>

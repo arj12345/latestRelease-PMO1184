@@ -4,6 +4,7 @@ import {
     AccordionDetails,
     AccordionSummary,
     Avatar,
+    Box,
     Button,
     Chip,
     Grid,
@@ -20,12 +21,7 @@ import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {AttachmentMetaData} from "../../../../../../../model/internal/Miscellaneous";
 import {GET_ATTACHMENT_BLOB} from "../../../../../../../constants/Urls";
 import axios from "axios";
-import {
-    DEFAULT_ERROR_ALERT_MESSAGE, GENERIC_ERROR_ALERT_MESSAGE,
-    GENERIC_ERROR_ALERT_TITLE,
-    SEARCH_ERROR_ALERT_MESSAGE,
-    SEARCH_ERROR_ALERT_TITLE
-} from "../../../../../../../constants/Strings";
+import {GENERIC_ERROR_ALERT_MESSAGE, GENERIC_ERROR_ALERT_TITLE} from "../../../../../../../constants/Strings";
 import {AlertDialogProps} from "@d604/origin-ui";
 import {setAlertDialogProps} from "../../../../../../../redux/actions";
 import {useDispatch} from "react-redux";
@@ -106,7 +102,8 @@ export function SignatureCard(props: SignatureCardProps) {
                     function handleCloseAlertDialog() {
                         const alertDialogProps: AlertDialogProps = {
                             open: false,
-                            onClose: () => {}
+                            onClose: () => {
+                            }
                         };
                         dispatch(setAlertDialogProps(alertDialogProps));
                     }
@@ -201,24 +198,20 @@ export function SignatureCard(props: SignatureCardProps) {
                         style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%'}}>
                         <div style={{display: 'flex', alignItems: 'center'}}>
                             {comments && <>
-                                <Tooltip title={"Has Comment(s)"}>
-                                    <span>
-                                        <Icon sx={{color: 'text.disabled', marginRight: '.5rem'}}>
-                                            <CommentOutlined/>
-                                        </Icon>
-                                    </span>
-                                </Tooltip>
+                                <Icon sx={{color: 'text.disabled', marginRight: '.5rem'}}>
+                                    <CommentOutlined/>
+                                </Icon>
                                 {comments}
                             </>}
                         </div>
                         <div style={{display: 'flex', alignItems: 'center'}}>
-                            {!!attachments?.length && <Chip
-                                icon={<AttachFileOutlined/>}
-                                variant={'outlined'}
-                                label={"Attachment(s)"}
-                                style={{marginRight: '.5rem'}}
-                            />
-                            }
+                            {!!attachments?.length &&
+                            <Box sx={{display: "flex", gap: '.25rem', marginRight: '.5rem', color: 'text.secondary'}}>
+                                <AttachFileOutlined/>
+                                <Typography>
+                                    {attachments.length}
+                                </Typography>
+                            </Box>}
                         </div>
                     </div>}
                 </AccordionSummary>

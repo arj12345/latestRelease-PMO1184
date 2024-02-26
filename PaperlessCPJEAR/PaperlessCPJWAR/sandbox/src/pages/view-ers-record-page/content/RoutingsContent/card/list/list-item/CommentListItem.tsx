@@ -46,7 +46,7 @@ export const CommentListItem: (props: CommentListItemProps) => JSX.Element = (({
                 </Avatar>
                 <div>
                     <Typography variant={'subtitle1'}>
-                        {userInfoResponse?.isFetching ? <Skeleton/> : userInfo ? userInfo.fullName : "User Not Found"}
+                        {userInfoResponse?.isFetching ? <Skeleton animation="pulse"/> : userInfo ? userInfo.fullName : "User Not Found"}
                         {` (${comment.badge})`}</Typography>
                     <Typography variant={"body2"} color={'text.secondary'}>
                         {D604DateFormat(comment.createdTime)}

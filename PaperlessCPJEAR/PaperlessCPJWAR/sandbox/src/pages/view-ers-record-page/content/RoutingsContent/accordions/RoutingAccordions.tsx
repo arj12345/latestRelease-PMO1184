@@ -42,6 +42,8 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const [routingsExpanded, setRoutingsExpanded] = useState<(number)[]>([])
     const [clickedRouting, setClickedRouting] = useState<AccordionRouting>(defaultRouting);
 
+    const isFirstAccordionExpanded = routingsExpanded.find(x => 0 === x) !== undefined
+
     const filteredRoutings = useMemo(() => {
         return hideCompleted ?
             routings?.filter((routing) => routing.status !== "S" && routing.status !== "P" && routing.status !== "Z")
@@ -126,6 +128,22 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
 
         const isExpanded = routingsExpanded.find(x => index === x) !== undefined
 
+        if (index === 0) {
+
+            if(lastRouting) {
+                return "0 0 1rem 1rem"
+            }
+
+            return isExpanded ? '1rem' : ''
+        }
+
+        if(lastRouting) {
+            if (routingsExpanded[index - 1] === (index - 1)) {
+                return '1rem'
+            }
+            return isExpanded ? '1rem' : "0 0 1rem 1rem"
+        }
+
         if (routingsExpanded[index + 1] === (index + 1)) {
 
             if (routingsExpanded[index - 1] === (index - 1)) {
@@ -140,19 +158,6 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 return '1rem'
             }
             return isExpanded ? '1rem' : '1rem 1rem 0 0'
-        }
-
-        if (index === 0) {
-
-            if(lastRouting) {
-                return "0 0 1rem 1rem"
-            }
-
-            return isExpanded ? '0 0 1rem 1rem' : ''
-        }
-
-        if(lastRouting) {
-            return isExpanded ? '1rem' : "0 0 1rem 1rem"
         }
 
         return isExpanded ? '1rem' : ''
@@ -196,13 +201,14 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             }}
         >
             <AccordionSummary
-                sx={{
+                sx={(theme) => ({
                     padding: '0 1.5rem',
                     alignItems: 'center',
                     height: '4.5rem',
-                    borderRadius: isExpanded ? '1rem 1rem 0 0' : '1rem',
-                    backgroundColor: 'background.paper'
-                }}
+                    borderRadius: !isExpanded || isFirstAccordionExpanded ? "1rem" : '1rem 1rem 0 0',
+                    backgroundColor: 'background.paper',
+                    boxShadow: !isExpanded || isFirstAccordionExpanded ? theme.shadows[1] : ''
+                })}
                 expandIcon={<ExpandMore/>}
             >
                 <div

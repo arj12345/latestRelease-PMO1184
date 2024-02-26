@@ -5,10 +5,10 @@ import {
     AccordionSummary,
     Avatar,
     Box,
-    Button,
     Chip,
     Grid,
     Icon,
+    IconButton,
     Paper,
     Skeleton,
     styled,
@@ -16,7 +16,13 @@ import {
     Typography,
     TypographyProps,
 } from "@mui/material";
-import {AttachFileOutlined, CommentOutlined, ExpandMore, Launch, PersonOutlineOutlined} from "@mui/icons-material";
+import {
+    AttachFileOutlined,
+    CommentOutlined,
+    ExpandMore,
+    ImportContactsOutlined,
+    PersonOutlineOutlined
+} from "@mui/icons-material";
 import React, {useEffect} from "react";
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {AttachmentMetaData} from "../../../../../../../model/internal/Miscellaneous";
@@ -162,7 +168,8 @@ export function SignatureCard(props: SignatureCardProps) {
         }
     })
 
-    return <Paper sx={{backgroundColor: 'grey.200', boxShadow: "none"}}>
+    return <Paper
+        sx={({palette}) => ({backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.200', boxShadow: "none"})}>
         <div style={{
             display: 'flex',
             justifyContent: 'space-between',
@@ -186,21 +193,24 @@ export function SignatureCard(props: SignatureCardProps) {
                 </div>
             </div>
             <StatusChip/>
-            <Button startIcon={<Launch/>} target="_blank" href="https://ebdtw-prd.ebnet.gdeb.com/OWL/Phonebook"
-                    variant={"outlined"}>
-                OWL PhoneBook
-            </Button>
+            <Tooltip title={"OWL Phonebook"}>
+                <span>
+                    <IconButton target="_blank" href="https://ebdtw-prd.ebnet.gdeb.com/OWL/Phonebook">
+                        <ImportContactsOutlined/>
+                    </IconButton>
+                </span>
+            </Tooltip>
         </div>
         <Accordion
-            sx={{
-                backgroundColor: 'grey.200',
+            sx={({palette}) => ({
+                backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.200',
                 borderRadius: '1rem',
                 boxShadow: "none",
                 '&.MuiPaper-root': {
                     borderBottomLeftRadius: '1rem',
                     borderBottomRightRadius: '1rem'
                 }
-            }}
+            })}
             onChange={handleExpand}
         >
             <AccordionSummary
@@ -214,7 +224,9 @@ export function SignatureCard(props: SignatureCardProps) {
                             <Icon sx={{color: 'text.disabled', marginRight: '.5rem'}}>
                                 <CommentOutlined/>
                             </Icon>
-                            {comments}
+                            <Typography variant={'body2'}>
+                                {comments}
+                            </Typography>
                         </>}
                     </div>
                     <div style={{display: 'flex', alignItems: 'center'}}>

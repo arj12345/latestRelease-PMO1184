@@ -3,6 +3,7 @@ import {
     Accordion,
     AccordionDetails,
     AccordionSummary,
+    alpha,
     Avatar,
     Icon,
     IconButton,
@@ -30,12 +31,12 @@ import {useDispatch, useSelector} from "react-redux";
 import {selectUserProfileRequest} from "../../../../../../redux/selectors";
 import {UserProfile} from "../../../../../../model";
 import {getUserProfile} from "../../../../../../redux/actions";
-import { EmptySignatureCard } from "./card/EmptySignatureCard";
+import {EmptySignatureCard} from "./card/EmptySignatureCard";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
 
-    const {index, onEllipseClick, routing, onExpand, borderRadius} = props
+    const {index, onEllipseClick, routing, onExpand, borderRadius, hideCompleted} = props
 
     const {signatures, xrefSeq, xrefId, currentRouting, processType} = routing
 
@@ -153,7 +154,31 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         return routing.currentRouting === "Y" ? <BuildCircleOutlined sx={{color: 'warning.main'}}/> : openAvatar
     })
 
-    const StatusSubheader = ((signature: AccordionRoutingSignature) => {
+    const StatusAlert = (() => {
+
+        // if (routing.currentRouting === "Y") {
+        //
+        //     switch (signature.adminSignType) {
+        //         case "Editorial":
+        //             return <>Kick for Editorial {subheader}</>
+        //         case "CutChit":
+        //             return <>Kicked for Cut Chit {subheader}</>
+        //         case "Rework":
+        //             return <>Kicked for Rework {subheader}</>
+        //         default:
+        //             return routing.status === "K" ? <>Kicked {subheader}</> : <i>In Progress</i>
+        //     }
+        // }
+        //
+        // switch (routing.status) {
+        //     case ("S" || "P" || "Z"):
+        //         return <>Signed {subheader}</>
+        //     case "K":
+        //         return <>Kicked {subheader}</>
+        // }
+    })
+
+    const StatusSubheader = ((signature: AccordionRoutingSignature, expanded: boolean) => {
 
         const dispatch: DispatchType = useDispatch()
         const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, signature.badge))
@@ -165,9 +190,15 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 .catch(Error)
         }, [signature.badge])
 
+        if (expanded) return
+
+        if (userInfoResponse?.isFetching) {
+            return <Skeleton animation={'pulse'} style={{width: '12.5rem'}}/>
+        }
+
         const subheader = <>
             <b>{D604DateFormat(signature.dateTime)}</b> by <b>
-            {userInfoResponse?.isFetching ? <Skeleton/> : userInfo ? userInfo.fullName : "User Not Found"}
+            {userInfo ? userInfo.fullName : "User Not Found"}
             {` (${signature.badge})`}
         </b>
         </>
@@ -239,7 +270,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             return layeredSignaturesElement(layeredCurrentSignatures)
             // Else display first signature as current
         } else {
-            if(signatures[0]) {
+            if (signatures[0]) {
                 return <SignatureCard
                     onExpand={handleSignatureExpand}
                     signature={signatures[0]}
@@ -282,15 +313,20 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
 
     return <Accordion
         onChange={handleChange}
-        sx={{
+        sx={({palette}) => ({
             '::before': {
                 backgroundColor: 'transparent'
             },
             '&.Mui-disabled': {
-                backgroundColor: 'grey.100'
-            }
+                backgroundColor: palette.mode === 'dark' ? alpha(palette.grey[100], .04): 'grey.100'
+            },
+        })}
+        style={{
+            display: hideCompleted &&  routing.status === "S" || routing.status === "P" || routing.status === "Z" ?
+            'none' : '',
+            borderRadius: borderRadius,
+            marginTop: index === 0 && isExpanded ? '1rem' : ''
         }}
-        style={{borderRadius: borderRadius}}
         key={routing.routingType + routing.creationDate}
         disabled={isDisabled(routing)}
     >
@@ -309,12 +345,12 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                             {`${routing.routingType} ${routing.currentRouting === "Y" ? "(Current Routing)" : ""}`}
                             {currentLayer && " • Layer " + currentLayer}
                         </Typography>
-                        {!isExpanded && <Typography variant={"caption"} color={'text.secondary'}>
+                        <Typography variant={"caption"} color={'text.secondary'}>
                             {routing.signatures.length ?
-                                StatusSubheader(routing.signatures[0]) :
+                                StatusSubheader(routing.signatures[0], isExpanded) :
                                 <i>{routing.currentRouting === "Y" ? "In Progress" : "Not Started"}</i>
                             }
-                        </Typography>}
+                        </Typography>
                     </div>
                 </div>
                 {Toolbar(routing)}
@@ -325,7 +361,11 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 padding: '.5rem 1.5rem 1.5rem',
             }}
         >
-            {/*{routing.routingType === "K" && <Alert}*/}
+            {/*{currentLayer ?*/}
+            {/*    <StatusAlert/>*/}
+            {/*    :*/}
+            {/*    <Alert/>*/}
+            {/*}*/}
             <Typography style={{marginBottom: '.5rem'}} variant={"subtitle1"}>
                 {currentLayer ?
                     `Current Signatures (${layeredCurrentSignatures.length})`

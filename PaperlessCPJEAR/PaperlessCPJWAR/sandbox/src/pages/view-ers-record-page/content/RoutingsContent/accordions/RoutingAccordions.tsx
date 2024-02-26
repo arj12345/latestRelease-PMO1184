@@ -44,12 +44,6 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
 
     const isFirstAccordionExpanded = routingsExpanded.find(x => 0 === x) !== undefined
 
-    const filteredRoutings = useMemo(() => {
-        return hideCompleted ?
-            routings?.filter((routing) => routing.status !== "S" && routing.status !== "P" && routing.status !== "Z")
-            : routings
-    }, [routings, hideCompleted, routingsExpanded]);
-
     useEffect(() => {
         if(routings?.length) {
             setRoutingsExpanded(new Array(routings?.length).fill(-1))
@@ -234,11 +228,12 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 </div>
             </AccordionSummary>
             <AccordionDetails sx={{padding: 0, backgroundColor: 'none'}}>
-                {filteredRoutings?.map((routing, i) => <RoutingAccordion
+                {routings?.map((routing, i) => <RoutingAccordion
                     onEllipseClick={handleEllipseClick}
                     routing={routing}
                     index={i}
                     onExpand={handleAccordionExpand}
+                    hideCompleted={hideCompleted}
                     borderRadius={borderRadius(i,routings ? i === routings.length - 1 : false)}
                 />)}
             </AccordionDetails>

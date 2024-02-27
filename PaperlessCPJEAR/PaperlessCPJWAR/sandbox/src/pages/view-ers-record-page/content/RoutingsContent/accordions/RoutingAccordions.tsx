@@ -62,6 +62,9 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         setIsExpanded(expanded)
     }
 
+    //TODO ASK SEAN IF WE CAN JUST RESET OPENED
+    // STATES ON HIDE COMPLETE SWITCH!!!!!!!!!!!!!!!!!!!!!!!!!!
+
     function handleAccordionExpand(index: number, expanded: boolean){
 
         let temp = structuredClone(routingsExpanded)

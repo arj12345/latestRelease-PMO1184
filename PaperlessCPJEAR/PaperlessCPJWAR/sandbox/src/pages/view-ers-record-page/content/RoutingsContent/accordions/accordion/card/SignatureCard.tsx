@@ -138,6 +138,20 @@ export function SignatureCard(props: SignatureCardProps) {
         })()
     }
 
+    const avatar = (() => {
+
+        if (userInfo?.firstName) {
+
+            const firstLetter = userInfo.firstName.charAt(0)
+            const secondLetter = userInfo.lastName.charAt(0)
+
+            return firstLetter + secondLetter
+
+        } else {
+            return <PersonOutlineOutlined/>
+        }
+    })();
+
     const statusString = (() => {
         switch (signType) {
             case("Z"):
@@ -179,7 +193,7 @@ export function SignatureCard(props: SignatureCardProps) {
         }}>
             <div style={{display: "flex", alignItems: 'center'}}>
                 <Avatar>
-                    <PersonOutlineOutlined/>
+                    {avatar}
                 </Avatar>
                 <div style={{display: 'flex', flexDirection: 'column', marginLeft: '1rem'}}>
                     <Typography variant={'subtitle1'}>

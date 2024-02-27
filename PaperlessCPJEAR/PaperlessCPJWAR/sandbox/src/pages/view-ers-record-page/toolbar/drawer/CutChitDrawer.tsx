@@ -612,7 +612,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                     <MenuItem value={"B - OFF LOCATION"}>B - OFF LOCATION</MenuItem>
                     <MenuItem value={"C - ORIENTATION"}>C - ORIENTATION</MenuItem>
                     <MenuItem value={"D - FAIRNESS/ALIGNMENT"}>D - FAIRNESS/ALIGNMENT</MenuItem>
-                    <MenuItem value={"E- CLEARANCE"}>E- CLEARANCE</MenuItem>
+                    <MenuItem value={"E - CLEARANCE"}>E- CLEARANCE</MenuItem>
                     <MenuItem value={"F - SEQUENCE"}>F - SEQUENCE</MenuItem>
                     <MenuItem value={"G - DISTORTION"}>G - DISTORTION</MenuItem>
                     <MenuItem value={"H - SIZE"}>H - SIZE</MenuItem>

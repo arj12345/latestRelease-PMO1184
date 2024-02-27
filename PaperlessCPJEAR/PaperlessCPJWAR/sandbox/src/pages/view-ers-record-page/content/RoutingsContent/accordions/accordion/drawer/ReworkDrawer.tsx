@@ -74,6 +74,7 @@ import {oneAURecord} from "../../../../../../../utils/adminCERUtils";
 import {AppContext} from "../../../../../../../utils/LayoutWrapper";
 import {ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRouting} from "../../../../../../../model/general/AccordionRouting";
+import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -452,14 +453,6 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
         return userPreferences?.reworkDrawerPinned? "permanent" : "temporary"
     }
 
-    function formatDateTimeForDisplay(dateTime: string) {
-        const [realDateTime] = dateTime.split("Z");
-        const [date, time] = realDateTime.split("T");
-        const [year, month, day] = date.split("-");
-        const [hour, minute, second] = time.split(":");
-        return `${month}/${day}/${year}, ${hour}:${minute}:${second} EDT`;
-    }
-
     function formatRoutingName(routing: string) {
         const firstCharacter = routing.slice(0, 1);
         const rest = routing.slice(1);
@@ -683,7 +676,7 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
                                                         </Typography>
                                                     </SignatureUserInfoContainer>
                                                     <Typography variant={"body2"} color={"textSecondary"}>
-                                                        {dateTime && formatDateTimeForDisplay(dateTime)}
+                                                        {dateTime && D604DateFormat(dateTime)}
                                                     </Typography>
                                                 </Grid>
                                             </Grid>

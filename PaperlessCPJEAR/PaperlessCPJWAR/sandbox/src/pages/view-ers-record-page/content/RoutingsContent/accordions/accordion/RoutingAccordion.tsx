@@ -3,6 +3,7 @@ import {
     Accordion,
     AccordionDetails,
     AccordionSummary,
+    Alert,
     alpha,
     Avatar,
     Icon,
@@ -154,28 +155,39 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         return routing.currentRouting === "Y" ? <BuildCircleOutlined sx={{color: 'warning.main'}}/> : openAvatar
     })
 
-    const StatusAlert = (() => {
+    const StatusAlert = ((signature: AccordionRoutingSignature) => {
 
-        // if (routing.currentRouting === "Y") {
-        //
-        //     switch (signature.adminSignType) {
-        //         case "Editorial":
-        //             return <>Kick for Editorial {subheader}</>
-        //         case "CutChit":
-        //             return <>Kicked for Cut Chit {subheader}</>
-        //         case "Rework":
-        //             return <>Kicked for Rework {subheader}</>
-        //         default:
-        //             return routing.status === "K" ? <>Kicked {subheader}</> : <i>In Progress</i>
-        //     }
-        // }
-        //
-        // switch (routing.status) {
-        //     case ("S" || "P" || "Z"):
-        //         return <>Signed {subheader}</>
-        //     case "K":
-        //         return <>Kicked {subheader}</>
-        // }
+        let show = false
+
+        if (routing.currentRouting === "Y") {
+
+            switch (signature?.adminSignType) {
+                case "Editorial":
+                    show = true;
+                    break;
+                case "CutChit":
+                    show = true;
+                    break;
+                case "Rework":
+                    show = true;
+                    break;
+                default:
+                    show = routing.status === "K"
+            }
+        }
+
+        switch (routing.status) {
+            case ("S" || "P" || "Z"):
+                show = false;
+                break;
+            case "K":
+                show = true;
+        }
+
+        return show ? <Alert severity={"warning"} style={{marginBottom: '1.5rem'}}>
+            This Routing has been Kicked. The Signature that initiated the Kick will remain the "Current Signature"
+            until the record is signed again, at which point, we will move it to "Previous Signatures."
+        </Alert> : <></>
     })
 
     const StatusSubheader = ((signature: AccordionRoutingSignature, expanded: boolean) => {
@@ -318,12 +330,12 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 backgroundColor: 'transparent'
             },
             '&.Mui-disabled': {
-                backgroundColor: palette.mode === 'dark' ? alpha(palette.grey[100], .04): 'grey.100'
+                backgroundColor: palette.mode === 'dark' ? alpha(palette.grey[100], .04) : 'grey.100'
             },
         })}
         style={{
-            display: hideCompleted &&  routing.status === "S" || routing.status === "P" || routing.status === "Z" ?
-            'none' : '',
+            display: hideCompleted && routing.status === "S" || routing.status === "P" || routing.status === "Z" ?
+                'none' : '',
             borderRadius: borderRadius,
             marginTop: index === 0 && isExpanded ? '1rem' : ''
         }}
@@ -341,7 +353,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 <div style={{display: "flex", alignItems: 'center'}}>
                     {StatusIcon(routing, index)}
                     <div style={{display: 'flex', flexDirection: 'column', marginLeft: '1rem'}}>
-                        <Typography variant={'subtitle1'}>
+                        <Typography variant={isExpanded ? 'h5' : 'subtitle1'}>
                             {`${routing.routingType} ${routing.currentRouting === "Y" ? "(Current Routing)" : ""}`}
                             {currentLayer && " • Layer " + currentLayer}
                         </Typography>
@@ -361,11 +373,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 padding: '.5rem 1.5rem 1.5rem',
             }}
         >
-            {/*{currentLayer ?*/}
-            {/*    <StatusAlert/>*/}
-            {/*    :*/}
-            {/*    <Alert/>*/}
-            {/*}*/}
+            {StatusAlert(routing.signatures[0])}
             <Typography style={{marginBottom: '.5rem'}} variant={"subtitle1"}>
                 {currentLayer ?
                     `Current Signatures (${layeredCurrentSignatures.length})`
@@ -374,7 +382,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 }
             </Typography>
             {CurrentSignatures}
-            <Typography style={{margin: '1rem 0 .5rem 0'}} variant={"subtitle1"}>
+            <Typography style={{margin: '1.5rem 0 .5rem 0'}} variant={"subtitle1"}>
                 {currentLayer ?
                     `Previous Signatures (${layeredPreviousSignatures.length})`
                     :

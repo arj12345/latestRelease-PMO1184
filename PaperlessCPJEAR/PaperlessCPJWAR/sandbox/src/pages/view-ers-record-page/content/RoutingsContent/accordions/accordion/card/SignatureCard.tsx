@@ -169,7 +169,7 @@ export function SignatureCard(props: SignatureCardProps) {
     })
 
     return <Paper
-        sx={({palette}) => ({backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.200', boxShadow: "none"})}>
+        sx={({palette}) => ({backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.100', boxShadow: "none"})}>
         <div style={{
             display: 'flex',
             justifyContent: 'space-between',
@@ -203,7 +203,7 @@ export function SignatureCard(props: SignatureCardProps) {
         </div>
         <Accordion
             sx={({palette}) => ({
-                backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.200',
+                backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.100',
                 borderRadius: '1rem',
                 boxShadow: "none",
                 '&.MuiPaper-root': {

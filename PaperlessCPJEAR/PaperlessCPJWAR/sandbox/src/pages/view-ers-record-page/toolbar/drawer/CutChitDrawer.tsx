@@ -238,30 +238,6 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
         }
     }, [ersInfo, processType, prevRoutingsCPJ.current, cutChitCPJ]);
 
-    //Function to help convert DB timestamp to a more user friendly UI date and time.  This applies to CPJ DB records only and not ERS timestamps.
-    const convertUTCDateToLocalDate = (date: Date) => {
-        const localDate = new Date(
-            date.getTime() + date.getTimezoneOffset() * 60 * 1000
-        );
-
-        const offset = date.getTimezoneOffset() / 60;
-        const hours = date.getHours();
-
-        localDate.setHours(hours + offset);
-        const intlDateTime = new Intl.DateTimeFormat('en-US', {
-            weekday: 'short',
-            month: '2-digit',
-            day: '2-digit',
-            year: 'numeric',
-            hour12: false,
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            timeZoneName: 'short'
-        }).format(localDate)
-        return intlDateTime;
-    };
-
     const getFirstCharacterCode = (completeString: string) => {
         return completeString ? completeString.substring(0, 1).trim() : "";
     };

@@ -52,7 +52,6 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
-    const {data: ersOverallData} = useSelector((state: RootState) => selectERSOverallData(state, xref || ""))
     const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data
     const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);

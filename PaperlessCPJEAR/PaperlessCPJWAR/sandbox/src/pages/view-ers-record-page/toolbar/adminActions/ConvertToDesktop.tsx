@@ -1,5 +1,4 @@
 import { AlertDialog } from "@d604/origin-ui";
-import { CircularProgress, Dialog, DialogContent, DialogTitle, Grid } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
@@ -9,6 +8,7 @@ import { PostCpjRoutingParameters } from "../../../../model/ers/Ers";
 import { convertShieldingPoly, deletePPLSRecords, gatherAllProcessData, getERSDetails, getERSInfo, postCpjRouting } from "../../../../redux/actions";
 import { Options } from "../../../../redux/common";
 import { DispatchType } from "../../../../redux/store";
+import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
 import getProcessType from "../../../../utils/ers";
 
 const getProcessTypeNextJob = (processType: string) => {
@@ -108,17 +108,7 @@ export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: any)
 
   return (
     <>
-      <Dialog open={isConverting}>
-        <Grid container>
-          <Grid item>
-            <DialogContent><CircularProgress color="primary" /></DialogContent>
-          </Grid>
-          <Grid item>
-            <DialogTitle>Converting record...</DialogTitle>
-            <DialogContent>This may take a few minutes.</DialogContent>
-          </Grid>
-        </Grid>
-      </Dialog>
+      <ThisMayTakeFewMinutes open={isConverting} message={"Converting record..."} />
       <AlertDialog
         variant="warning"
         title="Convert to Desktop?"

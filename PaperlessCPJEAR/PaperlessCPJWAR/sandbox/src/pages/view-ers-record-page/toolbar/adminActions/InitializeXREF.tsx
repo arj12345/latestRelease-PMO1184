@@ -1,5 +1,5 @@
 import { AlertDialog } from "@d604/origin-ui";
-import { CircularProgress, Dialog, DialogContent, DialogTitle, Grid } from "@mui/material";
+import { CircularProgress, Dialog, DialogContent, Typography } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -11,6 +11,7 @@ import { convertShieldingPoly, gatherAllProcessData, getERSDetails, getERSInfo, 
 import { Options } from "../../../../redux/common";
 import { selectMyInfo, selectProcessData } from "../../../../redux/selectors";
 import { DispatchType, RootState } from "../../../../redux/store";
+import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
 import getProcessType from "../../../../utils/ers";
 
 export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }: any) {
@@ -114,7 +115,7 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
           if (ersDetails?.nextJob?.trim() === "JFP1" || ersDetails?.nextJob?.trim() === "JFP2") {
             const forceToFITResponse = await dispatch(postCpjRouting(options, forceToFit))
 
-            //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
+            //A Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
             if (forceToFITResponse.status.status !== "Success") {
               throw new Error(forceToFITResponse.data.description);
             }
@@ -163,17 +164,7 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
 
   return (
     <>
-      <Dialog open={initializeXREF}>
-        <Grid container>
-          <Grid item>
-            <DialogContent><CircularProgress color="primary" /></DialogContent>
-          </Grid>
-          <Grid item>
-            <DialogTitle>Initializing record...</DialogTitle>
-            <DialogContent>This may take a few minutes.</DialogContent>
-          </Grid>
-        </Grid>
-      </Dialog>
+      <ThisMayTakeFewMinutes open={initializeXREF} message={"Initializing record..."} />
       <AlertDialog
         variant="error"
         title="Error!"

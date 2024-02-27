@@ -146,7 +146,7 @@ export const deletePPLSRecords = (userOptions: Options, xref: string, seq: strin
         if (shouldExecute) {
             return dispatch(genericRequest(DELETE_PPPLS_RECORDS_ACTION_TYPES,
                                            options,
-                                           {method: 'delete', url: DELETE_PPPLS_RECORDS(xref, seq, processType)},
+                                           {method: 'get', url: DELETE_PPPLS_RECORDS(xref, seq, processType)},
                                            {xref, seq, processType}));
         } else {
             return selectCachedDataOnceResolved(cache);

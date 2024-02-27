@@ -271,7 +271,7 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
                 userDept: departmentnumber,
                 userBadge: badge,
                 userId: userid,
-                lastModified: overallData[0].lastModified,
+                lastModified: overallData[0].lastModified ?? "",
                 exclusionInspection: false,
                 currentRouting: currentRouting
             };

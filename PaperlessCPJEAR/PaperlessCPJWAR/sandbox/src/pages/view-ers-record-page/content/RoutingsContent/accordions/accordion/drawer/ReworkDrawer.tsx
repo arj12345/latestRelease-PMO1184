@@ -328,7 +328,7 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
                 previousSeq: previousSeq,
                 processType: processType,
                 openRecordForPrevs: signaturesToPrev.length > 0? nextState ?? "" : routingType,
-                lastModified: overallData[0].lastModified,
+                lastModified: overallData[0].lastModified ?? "",
                 lastPrev: getLastPrev(),
             };
             dispatch(postAdminUpdateRework(options, postBody)).then((_: any) => {

@@ -132,6 +132,12 @@ export const GET_SIGNATURES_FOR_REWORK = (xref:string, seq: string, processType:
     let url =  `${MOBILE_ERS_BASE}/getSignaturesForRework/${xref}/${seq}/${processType}`; 
     return url;
 }
+
+export const GET_SIGNATURES_FOR_CUT_CHIT = (xref:string, seq: string, processType: string) => {
+    let url =  `${MOBILE_ERS_BASE}/getSignaturesForCutChit/${xref}/${seq}/${processType}`; 
+    return url;
+}
+
 export const GET_CURRENT_LAYER = (xref:string, seq: string, processType: string, currentRouting:string) => {
     let url =  `${MOBILE_ERS_BASE}/getCurrentLayer/${xref}/${seq}/${processType}/${currentRouting}`; 
     return url;

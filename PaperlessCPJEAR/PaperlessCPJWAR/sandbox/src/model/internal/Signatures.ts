@@ -1,4 +1,4 @@
-import {ErsInfo, ReduxCache} from "..";
+import {ErsInfo, ReduxCache, SimpleResponse} from "..";
 
 export interface RoutingSignature {
     id: number | null,
@@ -185,6 +185,10 @@ export interface CPJSignaturesState extends Omit<ReduxCache, 'data'> {
 }
 
 export interface ReworkSignaturesState extends Omit<ReduxCache, 'data'> {
+    data: SignatureWithOQESAndFiller[] | null
+}
+
+export interface CutChitSignaturesState extends Omit<ReduxCache, 'data'> {
     data: SignatureWithOQESAndFiller[] | null
 }
 

@@ -4,10 +4,10 @@ import { RoutingsSummary } from "./Routings";
 
 export interface ERSOverallData {
     xrefId: string,
-    currentRouting: string,
+    currentRouting: string | null,
     hull: string,
     jointNo: string,
-    lastModified: string,
+    lastModified: string | null,
     lastModifiedUser: string,
     processType: string,
     status: string,

@@ -1,7 +1,7 @@
-import { GET_ALL_CPJ_SIGNATURES, GET_NEXT_STATE_WITH_CONDITION_CHECK, GET_PENDING_SIGNATURES, GET_SIGNATURES_FOR_REWORK, GET_VALIDATE_MULTIPLE_SIGNS, POST_ADMIN_UPDATE_REWORK, POST_EXECUTE_SIGN } from "../../../constants/Urls";
+import { GET_ALL_CPJ_SIGNATURES, GET_NEXT_STATE_WITH_CONDITION_CHECK, GET_PENDING_SIGNATURES, GET_SIGNATURES_FOR_CUT_CHIT, GET_SIGNATURES_FOR_REWORK, GET_VALIDATE_MULTIPLE_SIGNS, POST_ADMIN_UPDATE_REWORK, POST_EXECUTE_SIGN } from "../../../constants/Urls";
 import { AdminUpdateReworkRequestParams, GetNextStateWithConditionCheckParams, SignWithOQESRequestParams } from "../../../model";
 import { Options, createActionTypes, genericRequest, reportAndReject, selectCachedDataOnceResolved, shouldReload } from "../../common";
-import { selectAdminUpdateReworkRequest, selectCPJSignatures, selectExecuteSignRequest, selectGetNextStateWithConditionCheckRequest, selectPendingSignatures, selectReworkSignatures, selectValidateMultipleSignersRequest } from "../../selectors";
+import { selectAdminUpdateReworkRequest, selectCPJSignatures, selectCutChitSignatures, selectExecuteSignRequest, selectGetNextStateWithConditionCheckRequest, selectPendingSignatures, selectReworkSignatures, selectValidateMultipleSignersRequest } from "../../selectors";
 import { DispatchType, RootState } from "../../store";
 
 export const GET_PENDING_SIGNATURES_ACTION_TYPES = createActionTypes('GET_PENDING_SIGNATURES_ACTION_TYPES');
@@ -57,6 +57,26 @@ export const getReworkSignatures = (userOptions: Options, xref: string, seq: str
             return dispatch(genericRequest(GET_SIGNATURES_FOR_REWORK_ACTION_TYPES,
                             options,
                             {method: 'get', url: GET_SIGNATURES_FOR_REWORK(xref, seq, processType)},
+                            {xref, seq, processType}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const GET_SIGNATURES_FOR_CUT_CHIT_ACTION_TYPES = createActionTypes('GET_SIGNATURES_FOR_CUT_CHIT_ACTION_TYPES');
+export const getCutChitSignatures = (userOptions: Options, xref: string, seq: string, processType: string) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        if (!xref || !seq || !processType) {
+            return reportAndReject(dispatch, 'Unable to fetch Rework Signatures with unknown xref, seq, or processType.')
+        }
+        const options = userOptions;
+        const cache = selectCutChitSignatures(getState(), xref, seq, processType);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_SIGNATURES_FOR_CUT_CHIT_ACTION_TYPES,
+                            options,
+                            {method: 'get', url: GET_SIGNATURES_FOR_CUT_CHIT(xref, seq, processType)},
                             {xref, seq, processType}));
         } else {
             return selectCachedDataOnceResolved(cache);

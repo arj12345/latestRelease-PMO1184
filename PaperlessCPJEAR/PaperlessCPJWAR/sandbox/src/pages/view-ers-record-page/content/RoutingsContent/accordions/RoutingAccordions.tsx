@@ -9,7 +9,7 @@ import {
     Typography
 } from "@mui/material";
 import {RoutingAccordionsProps} from "./RoutingAccordionsProps";
-import React, {useEffect, useMemo, useState} from "react";
+import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {ExpandMore} from "@mui/icons-material";
 import {ReworkDrawer} from "./accordion/drawer/ReworkDrawer";
 import {EditorialDrawer} from "./accordion/drawer/EditorialDrawer";
@@ -43,6 +43,12 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const [clickedRouting, setClickedRouting] = useState<AccordionRouting>(defaultRouting);
 
     const isFirstAccordionExpanded = routingsExpanded.find(x => 0 === x) !== undefined
+
+    const filteredRoutings = useMemo(() => {
+        return hideCompleted ?
+            routings?.filter((routing) => routing.status !== "S" && routing.status !== "P" && routing.status !== "Z")
+            : routings
+    }, [routings, hideCompleted]);
 
     useEffect(() => {
         if(routings?.length) {
@@ -101,33 +107,19 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         setHideCompleted((e as React.ChangeEvent<HTMLInputElement>).target.checked)
     }
 
-    const borderRadius = ((index: number, lastRouting?: boolean) => {
-
-        if(hideCompleted) {
-
-            if (index === 0) {
-
-                if(lastRouting) {
-                    return "0 0 1rem 1rem"
-                }
-
-                return ''
-            }
-
-            if(lastRouting) {
-                return "0 0 1rem 1rem"
-            }
-            return ''
-        }
+    const borderRadius = useCallback((index: number, lastRouting?: boolean) => {
 
         const isExpanded = routingsExpanded.find(x => index === x) !== undefined
 
         if (index === 0) {
 
             if(lastRouting) {
-                return "0 0 1rem 1rem"
+                return isExpanded ? '1rem' : '0 0 1rem 1rem'
             }
 
+            if (routingsExpanded[index + 1] === (index + 1)) {
+                return '0 0 1rem 1rem'
+            }
             return isExpanded ? '1rem' : ''
         }
 
@@ -153,9 +145,19 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             }
             return isExpanded ? '1rem' : '1rem 1rem 0 0'
         }
-
         return isExpanded ? '1rem' : ''
-    })
+    }, [hideCompleted, isExpanded, routingsExpanded])
+
+    const GetCurrentIndex = useCallback((index: number) => {
+
+        let i = index
+
+        if(hideCompleted && filteredRoutings && routings) {
+
+            i = filteredRoutings.findIndex(x=> x.routingType === routings[index].routingType)
+        }
+        return i
+    }, [hideCompleted, filteredRoutings])
 
     return <>
         <ReworkDrawer
@@ -231,10 +233,10 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 {routings?.map((routing, i) => <RoutingAccordion
                     onEllipseClick={handleEllipseClick}
                     routing={routing}
-                    index={i}
+                    index={GetCurrentIndex(i)}
                     onExpand={handleAccordionExpand}
                     hideCompleted={hideCompleted}
-                    borderRadius={borderRadius(i,routings ? i === routings.length - 1 : false)}
+                    borderRadius={borderRadius(GetCurrentIndex(i),filteredRoutings ? GetCurrentIndex(i) === filteredRoutings.length - 1 : false)}
                 />)}
             </AccordionDetails>
         </Accordion>

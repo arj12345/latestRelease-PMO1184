@@ -7,9 +7,11 @@ interface NumberOQEProps {
   fieldObj: RoutingTypeOqe;
   oqes: RoutingTypeOqe[];
   onChange: (key: string, value: any) => void;
+  disableComponent: boolean;
+  oqeRequiredBool: boolean;
 }
 
-export default function NumberOQE({ fieldObj, oqes, onChange }: NumberOQEProps) {
+export default function NumberOQE({ fieldObj, oqes, onChange, disableComponent, oqeRequiredBool }: NumberOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
 
@@ -30,6 +32,9 @@ export default function NumberOQE({ fieldObj, oqes, onChange }: NumberOQEProps) 
 
   return (
     <TextField
+      autoComplete='off'
+      helperText=' '
+      fullWidth
       variant='filled'
       value={fieldObj.value || ''}
       key={fieldObj.oqe}

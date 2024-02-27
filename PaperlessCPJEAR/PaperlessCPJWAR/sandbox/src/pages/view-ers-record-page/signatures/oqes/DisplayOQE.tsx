@@ -9,6 +9,8 @@ interface DisplayOQEProps {
 export default function DisplayOQE({ fieldObj }: DisplayOQEProps) {
   return (
     <TextField
+      autoComplete='off'
+      helperText=' '
       variant='filled'
       value={'//TODO Make sure to add the logic for default values'}
       key={fieldObj.oqe}

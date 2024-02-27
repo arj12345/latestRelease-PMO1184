@@ -1,0 +1,140 @@
+import { RoutingTypeOqe } from '../../../../model';
+
+export type JSONValue = string | number | boolean | JSONObject | JSONArray;
+
+export interface JSONObject {
+  [x: string]: JSONValue;
+}
+
+export interface JSONArray extends Array<JSONValue> {}
+
+export const checkForDefault = (
+  oqe: RoutingTypeOqe,
+  isDisabled: boolean,
+  defaultValues: Map<string, string>,
+  setDefaultValues: (map: Map<string, string>) => void,
+  parentOQEsWithJSON: React.MutableRefObject<Map<string, JSONObject>>,
+  parentOQEsDefaults: Map<string, string>,
+  setParentOQEsDefaults: (map: Map<string, string>) => void,
+  parentOQEsValues: Map<string, string>
+) => {
+  if (isDisabled) {
+    if (oqe.additionalRequirements) {
+      const json = JSON.parse(oqe.additionalRequirements);
+      const defaultValue = json.defaultValue;
+      setDefaultValues(new Map(defaultValues.set(oqe.oqe, defaultValue)));
+    }
+  } else {
+    if (oqe.additionalRequirements) {
+      const json = JSON.parse(oqe.additionalRequirements) as JSONObject;
+      const parentOQEName = json?.parentOQE as string;
+      if (parentOQEName) {
+        //console.log("parentOQEName: " + parentOQEName)
+        //console.log(parentOQEsDefaults)
+        if (parentOQEsDefaults.has(parentOQEName)) {
+          const parentJson = parentOQEsWithJSON.current.get(parentOQEName);
+
+          const attributeGroups = parentJson?.attributeGroups ? parentJson.attributeGroups : null;
+
+          if (attributeGroups) {
+            let attribute;
+            for (attribute of attributeGroups as JSONArray) {
+              let validValues;
+              const i = attribute as JSONObject;
+              const action = i?.action;
+              const childDefault = i.childDefault;
+
+              if (action === 'DEFAULT') {
+                const childOQEs = i.childOQES;
+                //console.log("CHILD OQES")
+                //console.log(i)
+                //console.log(childOQEs)
+                let j;
+                for (j of childOQEs as JSONArray) {
+                  if (j === oqe.oqe) {
+                    validValues = i.values;
+                  }
+                }
+              }
+              if (validValues) {
+                let k;
+                for (k of validValues as JSONArray) {
+                  const value = parentOQEsValues.get(parentOQEName);
+
+                  //console.log("valid value / value")
+                  //console.log(k + " / " + value)
+
+                  if (k === value) {
+                    //console.log("found a valid value")
+                    //console.log("child default is " + childDefault)
+                    //console.log("BEFOREEE PARENTOQES")
+                    //console.log(parentOQEsDefaults)
+                    // enable field
+                    setDefaultValues(new Map(defaultValues.set(oqe.oqe, childDefault as string)));
+                    //defaultValues.current.set(oqe.oqe, childDefault)
+                    const map = new Map(parentOQEsDefaults);
+                    map.delete(parentOQEName);
+                    //console.log(map)
+                    setParentOQEsDefaults(new Map(map));
+                    //parentOQEsDefaults.delete(parentOQEName)
+                    //console.log("AFTERRR PARENTOQES")
+                    //console.log(parentOQEsDefaults)
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+export const getOQEsWithAdditionalReqs = (
+    oqes: RoutingTypeOqe[], 
+    parentOQEsWithJSON: React.MutableRefObject<Map<string, JSONObject>>, 
+    parentOQEsValues: Map<string, string>, 
+    setParentOQEsValues: (map: Map<string, string>) => void, 
+    defaultValues: Map<string, string>, 
+    setDefaultValues: (map: Map<string, string>) => void) => {
+  {
+    oqes &&
+      oqes.map((oqe, index) => {
+        if (oqe.additionalRequirements) {
+          let json = JSON.parse(oqe.additionalRequirements);
+          const oqeName = oqe.oqe;
+
+          if (json.attributeGroups) {
+            //If json contains attributeGroups, we know it is a parent OQE
+            // We need to capture this parent oqe value right from the start, since some components like radio buttons
+            // are defaulted to "NO" we also need to see if any child oqe defaulting depends on that component
+            if (json.defaultValue) {
+              setParentOQEsValues(new Map(parentOQEsValues.set(oqeName, json.defaultValue)));
+              setDefaultValues(new Map(defaultValues.set(oqeName, json.defaultValue)));
+              let i;
+              for (i of json.attributeGroups) {
+                if (i.action === 'DEFAULT') {
+                  let j;
+                  for (j of i.values) {
+                    if (json.defaultValue === j) {
+                      let k;
+                      for (k of i.childOQES) {
+                        setDefaultValues(new Map(defaultValues.set(k, i.childDefault)));
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            parentOQEsWithJSON && parentOQEsWithJSON.current.set(oqeName, json); // set JSON or attribute groups? to map with oqe name
+          } else {
+            if (json.defaultValue) {
+              // if this is just a child default value, then set it
+              setDefaultValues(new Map(defaultValues.set(oqeName, json.defaultValue)));
+            }
+          }
+        }
+      });
+  }
+  return Promise.resolve();
+};

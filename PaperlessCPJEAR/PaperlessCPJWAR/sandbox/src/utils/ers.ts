@@ -1,5 +1,6 @@
 import { ErsDetails, Info } from "../model";
 import { PROCESS_TYPES } from "../constants/Strings";
+import { GatherAllData } from "../model/internal/Miscellaneous";
 
 export  const isNewportNews = (leadTrade: string) => {
 
@@ -210,3 +211,12 @@ export default function getProcessType(ersDetails: ErsDetails) {
 
     return jointType;
 }
+
+  export function getCurrentRouting(processType:string, overallData:GatherAllData, ersDetails: ErsDetails){
+    if (processType !== PROCESS_TYPES.OTHER) {
+        if (overallData?.overallData?.length) {
+          return overallData?.overallData[0].currentRouting;
+        }
+      }
+      return ersDetails?.nextJob;
+  }

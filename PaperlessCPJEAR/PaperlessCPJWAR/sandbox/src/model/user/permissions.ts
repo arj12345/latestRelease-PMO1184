@@ -1,10 +1,11 @@
 import { ReduxCache } from "../../redux/common"
 
 
+type PermissionOption = 'Y' | 'N'
 export interface Permissions {
-    isSuperUser: string
-    isAuthorizedForAttDelete: string
-    isAuthorizedForAttAdd: string
+    isSuperUser: PermissionOption
+    isAuthorizedForAttDelete: PermissionOption
+    isAuthorizedForAttAdd: PermissionOption
 }
 
 export interface PermissionsState extends Omit<ReduxCache, 'data'> {

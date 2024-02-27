@@ -9,7 +9,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   signRoutingStepDrawerPinned: false,
 };
 
-export const DEFAULT_FILLERS_COLLECTION_STATE = (processType: string) => {
+export const DEFAULT_FILLERS_COLLECTION_STATE = (processType: string, counter:number = 1) => {
   if (processType === PROCESS_TYPES.P1) {
     return { FillerMic: '', FillerMatType: '', FillerMatSize: '', FillerRmrNum: '', FillerNotRecordedMQS: 'NO', Counter: 1 };
   }
@@ -17,7 +17,7 @@ export const DEFAULT_FILLERS_COLLECTION_STATE = (processType: string) => {
     FillerMic: '',
     FillerMatType: '',
     FillerMatSize: '',
-    Counter: 1,
+    Counter: counter,
   };
 };
 

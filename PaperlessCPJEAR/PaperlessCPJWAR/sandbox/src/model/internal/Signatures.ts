@@ -20,6 +20,20 @@ export interface RoutingSignature {
     subRoute: number
 }
 
+
+export interface RoutingSignatureOQESign {
+    id?: number | null,
+    badge: string,
+    comments: string,
+    dateTime?: string | null,
+    routingType: string,
+    xrefSeq: string,
+    signType: string,
+    username: string,
+    xrefId: string,
+    subRoute?: number |null
+}
+
 export interface SignatureOqe {
     name: string,
     signatureId: number,
@@ -29,11 +43,11 @@ export interface SignatureOqe {
 
 export interface SignatureOQESID{
 	signatureId: number
-    counter1: number
-    counter2: number
+    counter1?: number
+    counter2?: number
     xrefSeq:string
     xrefId: string
-    attachmentId: number
+    attachmentId?: number
 }
 
 export interface SignaturesOQES {
@@ -69,24 +83,23 @@ export interface AdminUpdateRecord {
 
 export interface SignWithOQESRequestParams {
     processType: string,
-    originalSignatureId: number,
+    originalSignatureId?: number,
     condition: string,
     jointNumber: string,
     hull: string,
-    routingSignatureRecord: RoutingSignature,
-    routingOqeList: SignatureOqe[],
+    routingSignatureRecord: RoutingSignatureOQESign,
     oqeCollections: SignaturesOQES[],
-    fillerOqeList: FillerOqe[],
-    adminUpdatePrevsList: AdminUpdateRecord[],
+    adminUpdatePrevsList?: AdminUpdateRecord[],
     signDetails: string,
     foremanCode: string,
     leadTrade: string,
     workOrder: string,
     deptNumber: string,
-    stopLightStatus: string,
+    stopLightStatus?: string | null,
     correctiveSign: boolean,
-    exclusionInspection: boolean,
+    exclusionInspection?: boolean | null,
     lastModified: string
+    attachmentOQEs: []
 }
 
 export interface AdminUpdateReworkRequestParams {

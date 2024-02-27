@@ -2,7 +2,7 @@ import {AlertDialog, AppBarSearchProps, HelpPopoverProps, OriginAppBar} from "@d
 import {AppBarLogo} from "../../svg/AppBarLogo";
 import {HelpPopoverLogo} from "../../svg/HelpPopoverLogo";
 import packageJson from "../../../package.json";
-import React, {useState} from "react";
+import React, {useContext, useState} from "react";
 import {styled} from "@mui/material";
 import {useSelector} from "react-redux";
 import {RootState} from "../../redux/store";
@@ -14,6 +14,7 @@ import WifiOffOutlinedIcon from '@mui/icons-material/WifiOffOutlined';
 import useOnlineStatus from "../../custom-hooks/useOnlineStatus";
 import {useNavigate} from "react-router-dom";
 import AdvancedSearchDialog from "../dialogs/AdvancedSearchDialog";
+import { AppContext } from "../../utils/LayoutWrapper";
 
 const OnlineIcon = styled(WifiIcon)(({theme}) => ({
     color:theme.palette.success.main
@@ -25,7 +26,10 @@ const OfflineIcon = styled(WifiOffOutlinedIcon)(({theme}) => ({
 
 export const Appbar = ((props: AppbarProps) => {
     const nav = useNavigate();
-
+    const dataContext = useContext(AppContext);
+    const {rightDrawerPinned} = dataContext;
+    const width = rightDrawerPinned?.width;
+    const isRightDrawerPinned = rightDrawerPinned?.isPinned ?? false;
     const {data: userData} = useSelector((state: RootState) => selectMyInfo(state));
     const alertDialogProps = useSelector((state: RootState) => selectAlertDialogProps(state));
 
@@ -53,6 +57,10 @@ export const Appbar = ((props: AppbarProps) => {
             <AdvancedSearchDialog isOpen={isOpen} setIsOpen={setIsOpen}/>
             {alertDialogProps.open &&  <AlertDialog {...alertDialogProps}/>}
             <OriginAppBar
+                 style={{
+                    marginRight: isRightDrawerPinned? width : "0",
+                    width: isRightDrawerPinned? `calc(100% - ${width})` : "100%"
+                }}
                 SvgIcon={<AppBarLogo/>}
                 path={ROUTES.HOME}
                 title={"Mobile ERS"}

@@ -1,180 +1,188 @@
-import { PROCESS_TYPES } from "../../../constants/Strings";
-import {ErsDetails, ModelView} from "../../../model";
-import { GatherAllData } from "../../../model/internal/Miscellaneous";
-import getProcessType, { allLEADTypes } from "../../../utils/ers";
-import { Options, executeOption, reportAndReject } from "../../common";
-import preferences from "../../reducers/preferences";
-import {selectPmiViewsRequest, selectPreferences} from "../../selectors";
-import { DispatchType, RootState } from "../../store";
-import {
-    getCpjAssignments,
-    getERSDetails, getERSDetailsBulk,
-    getERSInfo,
-    getERSRelatedShielding,
-    getERSShieldingLeadReq,
-    getERSShieldingPolyReq,
-    searchErsByHullAndJoint
-} from "../ers/ers";
-import { gatherAllProcessData, getLeadThickness, getOverrides, getRequiredValidations, getStopLightStatus, getThicknessSummary } from "../internal/miscellaneous";
-import { getCPJRoutings } from "../internal/routings";
-import { getAllCPJSignatures } from "../internal/signatures";
-import { getPermissions } from "../permissions";
-import { updatePreferences } from "../preferences";
-import {getPmiViewImage, getPmiViews} from "..";
-import {Result} from "../../../model/ers/ErsSearch";
+import { P1_INT_KICK_CORRECTED, P1_INT_LAYER_INSPECTION, P2_WELDINT_OR_FINAL, PROCESS_TYPES } from '../../../constants/Strings';
+import { ErsDetails, ModelView } from '../../../model';
+import { GatherAllData } from '../../../model/internal/Miscellaneous';
+import getProcessType, { allLEADTypes } from '../../../utils/ers';
+import { Options, executeOption, reportAndReject } from '../../common';
+import preferences from '../../reducers/preferences';
+import { selectPmiViewsRequest, selectPreferences } from '../../selectors';
+import { DispatchType, RootState } from '../../store';
+import { getCpjAssignments, getERSDetails, getERSDetailsBulk, getERSInfo, getERSRelatedShielding, getERSShieldingLeadReq, getERSShieldingPolyReq, searchErsByHullAndJoint } from '../ers/ers';
+import { gatherAllProcessData, getCurrentLayer, getLeadThickness, getOverrides, getPolyFirstLayerType, getRequiredValidations, getStopLightStatus, getThicknessSummary } from '../internal/miscellaneous';
+import { getCPJRoutings } from '../internal/routings';
+import { getAllCPJSignatures } from '../internal/signatures';
+import { getPermissions } from '../permissions';
+import { updatePreferences } from '../preferences';
+import { getPmiViewImage, getPmiViews } from '..';
+import { Result } from '../../../model/ers/ErsSearch';
 
 const MAX_LIST_SIZE = 25;
-export const updateFavoriteErslist = (userOptions: Options, xref: string ) => {
-    return async (dispatch:DispatchType, getState:() => RootState) => {
-        if(!xref) return reportAndReject(dispatch, 'Cannot update favorites list without xref');
-        const cache = selectPreferences(getState());
-        const favoriteERS = cache.data?.favoritesErs || [];
-        const favoriteErsSize = favoriteERS.length;
-        let sortedList = [...favoriteERS.sort((a, b) => {
-            return new Date(a.dateCreated).getTime() - new Date(b.dateCreated).getTime();
-        })];
-        const index = sortedList.findIndex(ers=> ers.xref === xref);
+export const updateFavoriteErslist = (userOptions: Options, xref: string) => {
+  return async (dispatch: DispatchType, getState: () => RootState) => {
+    if (!xref) return reportAndReject(dispatch, 'Cannot update favorites list without xref');
+    const cache = selectPreferences(getState());
+    const favoriteERS = cache.data?.favoritesErs || [];
+    const favoriteErsSize = favoriteERS.length;
+    let sortedList = [
+      ...favoriteERS.sort((a, b) => {
+        return new Date(a.dateCreated).getTime() - new Date(b.dateCreated).getTime();
+      }),
+    ];
+    const index = sortedList.findIndex((ers) => ers.xref === xref);
 
-
-        if(index === -1){
-            if(favoriteErsSize === MAX_LIST_SIZE){
-                sortedList[0] = {xref: xref, dateCreated: new Date()};
-            }else{
-                sortedList.push({xref: xref, dateCreated: new Date()})
-            }
-
-        }else{
-            sortedList = sortedList.filter(ers=> ers.xref !== xref);
-        }
-        return dispatch(updatePreferences({cancelTokenSource:userOptions.cancelTokenSource},{favoritesErs:[...sortedList]}));
+    if (index === -1) {
+      if (favoriteErsSize === MAX_LIST_SIZE) {
+        sortedList[0] = { xref: xref, dateCreated: new Date() };
+      } else {
+        sortedList.push({ xref: xref, dateCreated: new Date() });
+      }
+    } else {
+      sortedList = sortedList.filter((ers) => ers.xref !== xref);
     }
+    return dispatch(updatePreferences({ cancelTokenSource: userOptions.cancelTokenSource }, { favoritesErs: [...sortedList] }));
+  };
 };
 
-export const updateRecentErslist = (userOptions: Options, xref: string ) => {
-    return async (dispatch:DispatchType, getState:() => RootState) => {
-        if(!xref) return reportAndReject(dispatch, 'Cannot update recent ers list without xref');
-        const cache = selectPreferences(getState());
-        const recentlyViewedErs = cache.data?.recentlyViewedErs || [];
-        const recentlyViewedErsSize = recentlyViewedErs.length;
-        const sortedList = [...recentlyViewedErs.sort((a, b) => {
-            return new Date(a.dateCreated).getTime() - new Date(b.dateCreated).getTime();
-        })];
-        const index = sortedList.findIndex(ers=> ers.xref === xref);
+export const updateRecentErslist = (userOptions: Options, xref: string) => {
+  return async (dispatch: DispatchType, getState: () => RootState) => {
+    if (!xref) return reportAndReject(dispatch, 'Cannot update recent ers list without xref');
+    const cache = selectPreferences(getState());
+    const recentlyViewedErs = cache.data?.recentlyViewedErs || [];
+    const recentlyViewedErsSize = recentlyViewedErs.length;
+    const sortedList = [
+      ...recentlyViewedErs.sort((a, b) => {
+        return new Date(a.dateCreated).getTime() - new Date(b.dateCreated).getTime();
+      }),
+    ];
+    const index = sortedList.findIndex((ers) => ers.xref === xref);
 
-        if(index === -1){
-            if(recentlyViewedErsSize === MAX_LIST_SIZE){
-                sortedList[0] = {xref: xref, dateCreated: new Date()}; //replace the oldest element in the array 
-            }else{
-                sortedList.push({xref: xref, dateCreated: new Date()}); 
-            }
-        }else{
-            sortedList[index] = {...sortedList[index], dateCreated: new Date()}
-        }
-        return dispatch(updatePreferences({cancelTokenSource:userOptions.cancelTokenSource},{recentlyViewedErs:[...sortedList]}));
+    if (index === -1) {
+      if (recentlyViewedErsSize === MAX_LIST_SIZE) {
+        sortedList[0] = { xref: xref, dateCreated: new Date() }; //replace the oldest element in the array
+      } else {
+        sortedList.push({ xref: xref, dateCreated: new Date() });
+      }
+    } else {
+      sortedList[index] = { ...sortedList[index], dateCreated: new Date() };
     }
+    return dispatch(updatePreferences({ cancelTokenSource: userOptions.cancelTokenSource }, { recentlyViewedErs: [...sortedList] }));
+  };
 };
 
-export const loadAllErsRelatedData = (userOptions: Options, xref: string) =>{
-    return async (dispatch:DispatchType, getState:() => RootState) => {
-        if(!xref) return reportAndReject(dispatch, 'Cannot pull Ers Data for unknown xref');
-        let ersDetails;
-        let ersInfo;
+export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
+  return async (dispatch: DispatchType, getState: () => RootState) => {
+    if (!xref) return reportAndReject(dispatch, 'Cannot pull Ers Data for unknown xref');
+    let ersDetails;
+    let ersInfo;
 
-        try{
-            ersInfo = await Promise.all([dispatch(getERSDetails(userOptions, xref)), dispatch(getERSInfo(userOptions, xref)), dispatch(getAllCPJSignatures(userOptions, xref))]);
-            ersDetails = ersInfo?.[0] as ErsDetails;
+    try {
+      ersInfo = await Promise.all([dispatch(getERSDetails(userOptions, xref)), dispatch(getERSInfo(userOptions, xref)), dispatch(getAllCPJSignatures(userOptions, xref))]);
+      ersDetails = ersInfo?.[0] as ErsDetails;
 
-            const processType = getProcessType(ersDetails); 
-            
-            //Getting permissions based on process type
-            await dispatch(getPermissions(userOptions, processType));
-            
-            if(processType !== PROCESS_TYPES.OTHER){
-                await dispatch(getCPJRoutings(userOptions, xref));
-                await dispatch(getOverrides(userOptions, xref, ersDetails.sequence, processType));
-                //Getting all related process data for xref
-                const processData = await dispatch(gatherAllProcessData(userOptions, xref, ersDetails.sequence, processType)) as GatherAllData;
-                const currentRouting = processData?.overallData?.[0]?.currentRouting;
-    
-                //Getting required validations 
-                if(currentRouting){
-                    await dispatch(getRequiredValidations(userOptions, processType, currentRouting));
-                }
-            }
+      const processType = getProcessType(ersDetails);
 
-            if(processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2){
-                await dispatch(getCpjAssignments(userOptions, xref));
-            }
+      //Getting permissions based on process type
+      await dispatch(getPermissions(userOptions, processType));
 
-            if(processType === PROCESS_TYPES.POLY){
-                await dispatch(getStopLightStatus(userOptions, xref, ersDetails.sequence));
-                await dispatch(getThicknessSummary(userOptions, xref, ersDetails.sequence));
-                await dispatch(getERSShieldingPolyReq(userOptions, xref));
-            }
-            if(processType === PROCESS_TYPES.POLY || allLEADTypes(processType)){
-                await dispatch(getERSRelatedShielding(userOptions, xref));
-            }
+      if (processType !== PROCESS_TYPES.OTHER) {
+        await dispatch(getCPJRoutings(userOptions, xref));
+        await dispatch(getOverrides(userOptions, xref, ersDetails.sequence, processType));
+        //Getting all related process data for xref
+        const processData = (await dispatch(gatherAllProcessData(userOptions, xref, ersDetails.sequence, processType))) as GatherAllData;
+        const currentRouting = processData?.overallData?.[0]?.currentRouting;
 
-            if(allLEADTypes(processType)){
-               await dispatch(getERSShieldingLeadReq(userOptions, xref));
-               await dispatch(getLeadThickness(userOptions, xref, ersDetails.sequence, processType));
-            }
+        //Getting required validations
+        if (currentRouting) {
+            await dispatch(getRequiredValidations(userOptions, processType, currentRouting));
 
-            return ersDetails;
+          if (
+            currentRouting === P2_WELDINT_OR_FINAL ||
+            currentRouting === P1_INT_LAYER_INSPECTION ||
+            currentRouting === P1_INT_KICK_CORRECTED ||
+            currentRouting === 'PLY LAYER' ||
+            currentRouting === 'PLY CHECK'
+          ) {
+            await dispatch(getCurrentLayer(userOptions, xref, ersDetails.sequence, processType, currentRouting));
+          }
+
+          if(currentRouting ==="NQCI" || currentRouting === "NQCE"){
+            await dispatch(getPolyFirstLayerType(userOptions, xref, ersDetails.sequence))
+          }
 
 
-        }catch(error){
-            executeOption('onError', userOptions, error);
-            throw error
         }
-        
+      }
+
+      if (processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
+        await dispatch(getCpjAssignments(userOptions, xref));
+      }
+
+      if (processType === PROCESS_TYPES.POLY) {
+        await dispatch(getStopLightStatus(userOptions, xref, ersDetails.sequence));
+        await dispatch(getThicknessSummary(userOptions, xref, ersDetails.sequence));
+        await dispatch(getERSShieldingPolyReq(userOptions, xref));
+      }
+      if (processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) {
+        await dispatch(getERSRelatedShielding(userOptions, xref));
+      }
+
+      if (allLEADTypes(processType)) {
+        await dispatch(getERSShieldingLeadReq(userOptions, xref));
+        await dispatch(getLeadThickness(userOptions, xref, ersDetails.sequence, processType));
+      }
+
+      return ersDetails;
+    } catch (error) {
+      executeOption('onError', userOptions, error);
+      throw error;
     }
-}
+  };
+};
 
 export const loadPmiViews = (userOptions: Options, xref: string, workOrderSpecific: boolean) => {
-    return async (dispatch: DispatchType, getState: () => RootState) => {
-        const cache = selectPmiViewsRequest(getState(), xref, workOrderSpecific);
-        if (cache) {
-            const modelViews: ModelView[] = cache.data;
+  return async (dispatch: DispatchType, getState: () => RootState) => {
+    const cache = selectPmiViewsRequest(getState(), xref, workOrderSpecific);
+    if (cache) {
+      const modelViews: ModelView[] = cache.data;
 
-            if (Array.isArray(modelViews)) {
-                modelViews.forEach((modelView: ModelView) => {
-                    const {viewName, owningModelId, owningModelRev} = modelView;
-                    dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
-                });
-            }
-        } else {
-            dispatch(getPmiViews(userOptions, xref, workOrderSpecific)).then((response) => {
-                const modelViews: ModelView[] = Array.isArray(response) ? response :
-                    (response !== null && response !== undefined) ? response.data : [];
+      if (Array.isArray(modelViews)) {
+        modelViews.forEach((modelView: ModelView) => {
+          const { viewName, owningModelId, owningModelRev } = modelView;
+          dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
+        });
+      }
+    } else {
+      dispatch(getPmiViews(userOptions, xref, workOrderSpecific))
+        .then((response) => {
+          const modelViews: ModelView[] = Array.isArray(response) ? response : response !== null && response !== undefined ? response.data : [];
 
-                modelViews.forEach((modelView: ModelView) => {
-                    const {viewName, owningModelId, owningModelRev} = modelView;
-                    dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
-                });
-            }).catch((error: any) => {
-                executeOption('onError', userOptions, error);
-                throw error;
-            });
-        }
-    };
+          modelViews.forEach((modelView: ModelView) => {
+            const { viewName, owningModelId, owningModelRev } = modelView;
+            dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
+          });
+        })
+        .catch((error: any) => {
+          executeOption('onError', userOptions, error);
+          throw error;
+        });
+    }
+  };
 };
 
 export const getErsDetailsFromJointAndHullSearch = (userOptions: Options, hull: string, joint: string) => {
-    return async (dispatch: DispatchType) => {
-        return dispatch(searchErsByHullAndJoint(userOptions, hull, joint)).then((value) => {
-            const {outputdata} = value;
-            if (outputdata && outputdata.response.length > 0) {
-                const xrefsToFetch = outputdata.response.map((result: Result) => result.xref);
-                dispatch(getERSDetailsBulk(userOptions, xrefsToFetch)).catch((_) => {
-                    xrefsToFetch.forEach((xref: string) => {
-                        dispatch(getERSDetails(userOptions, xref));
-                    });
-                });
-                return outputdata.response;
-            } else {
-                return [];
-            }
+  return async (dispatch: DispatchType) => {
+    return dispatch(searchErsByHullAndJoint(userOptions, hull, joint)).then((value) => {
+      const { outputdata } = value;
+      if (outputdata && outputdata.response.length > 0) {
+        const xrefsToFetch = outputdata.response.map((result: Result) => result.xref);
+        dispatch(getERSDetailsBulk(userOptions, xrefsToFetch)).catch((_) => {
+          xrefsToFetch.forEach((xref: string) => {
+            dispatch(getERSDetails(userOptions, xref));
+          });
         });
-    }
+        return outputdata.response;
+      } else {
+        return [];
+      }
+    });
+  };
 };

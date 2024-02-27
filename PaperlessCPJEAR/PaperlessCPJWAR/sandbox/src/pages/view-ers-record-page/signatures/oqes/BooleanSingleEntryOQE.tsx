@@ -1,6 +1,6 @@
 import React from 'react';
 import { RoutingTypeOqe } from '../../../../model';
-import { FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, TextField } from '@mui/material';
+import { FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
 import { DEFAULT_OQE_LENGTH } from '../../../../constants/Numbers';
 
@@ -27,7 +27,9 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange }: Bool
   return (
     <>
       <FormControl disabled={isDisabled}>
-        <FormLabel>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</FormLabel>
+        <FormLabel component={'div'}>
+          <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
+        </FormLabel>
         <RadioGroup value={radio} onChange={(e) => setRadio(e.target.value as RadioButtonString)}>
           <FormControlLabel value='YES' control={<Radio />} label='YES' />
           <FormControlLabel value='NO' control={<Radio />} label='NO' />
@@ -35,6 +37,9 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange }: Bool
       </FormControl>
       {radio === 'YES' ? (
         <TextField
+          autoComplete='off'
+          helperText=' '
+          fullWidth
           variant='filled'
           value={fieldObj.value || ''}
           key={fieldObj.oqe}

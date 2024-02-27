@@ -11,7 +11,7 @@ interface DropDownStructuralOQEProps {
 
 export default function DropDownStructuralOQE({ fieldObj, oqes, onChange }: DropDownStructuralOQEProps) {
   const isDisabled = React.useMemo(() => isStructuralOqeDisabledBasedOnOtherOqes(oqes, fieldObj.legacyName) || fieldObj.readOnly === 'Y', [oqes]);
-  const optionsList = fieldObj?.dropDown?.map((obj) => obj.oqeOption);
+  const optionsList = fieldObj?.dropDown?.map((obj) => obj.oqeOption).filter(Boolean);
   const isRequired = fieldObj.required === 'T';
 
   if (!isRequired) optionsList?.unshift('');
@@ -32,6 +32,8 @@ export default function DropDownStructuralOQE({ fieldObj, oqes, onChange }: Drop
       }}
       renderInput={(params) => (
         <TextField
+          autoComplete='off'
+          helperText=' '
           variant='filled'
           {...params}
           required={fieldObj.required === 'T'}

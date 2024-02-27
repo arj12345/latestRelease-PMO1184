@@ -136,7 +136,10 @@ export const getThicknessSummary = (userOptions: Options, xref: string, seq: str
             return dispatch(genericRequest(GET_THICKNESS_SUMMARY_ACTION_TYPES,
                                            options,
                                            {method: 'get', url: GET_THICKNESS_SUMMARY(xref, seq)},
-                                           {xref, seq}));
+                                           {xref, seq}))
+                                           .catch((error)=>{
+                                            console.log(error)
+                                           })
         } else {
             return selectCachedDataOnceResolved(cache);
         }

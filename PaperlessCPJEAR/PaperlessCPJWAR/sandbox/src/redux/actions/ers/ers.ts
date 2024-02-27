@@ -1,4 +1,4 @@
-import {genericRequest, selectCachedDataOnceResolved, reportAndReject, shouldReload, createActionTypes, Options, extractFromJson, genericChunkedRequest } from '../../common';
+import {genericRequest, selectCachedDataOnceResolved, reportAndReject, shouldReload, createActionTypes, Options, extractFromJson, genericChunkedRequest, jankServiceAdapter } from '../../common';
 import { DispatchType, RootState } from "../../store";
 import { ADD_COMMENT_TO_ERS, CONVERT_SHIELDING_LEAD, CONVERT_SHIELDING_POLY, GET_CPJ_MIC, GET_ERS_BY_HULL_AND_JOINT, 
     GET_ERS_DETAILS, GET_ERS_INFO, GET_ERS_SEARCH_HULL_OR_JOINT, GET_ERS_SHIELDING_LEAD_REQ, GET_ERS_SHIELDING_POLY_REQ,
@@ -278,7 +278,16 @@ export const postErsSignatureSignOff = (userOptions: Options, xref: string, post
         if (shouldExecute) {
             return (dispatch(genericRequest(POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES,
                                             options,
-                                            {method: 'post', url: POST_ERS_SIGNATURE_SIGN_OFF(xref), data: postSignOffParameters},
+                                            {method: 'post', 
+                                            url: POST_ERS_SIGNATURE_SIGN_OFF(xref), 
+                                            data: postSignOffParameters,
+                                            adapter: jankServiceAdapter({
+                                                200: {
+                                                    isCase: (response: any) => response?.data?.status === 'Failed',
+                                                    actualCode: 400,
+                                                    extractValue: (response: any) => response?.data?.responseMsg || 'An unknown error occurred'
+                                                }
+                                            })},
                                             {xref})));
         } else {
             return selectCachedDataOnceResolved(cache);

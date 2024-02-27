@@ -10,16 +10,16 @@ interface StringOQEProps {
 }
 
 export default React.memo(function StringOQE({ fieldObj, onChange, oqes }: StringOQEProps) {
-  const isNumber = fieldObj.type.toUpperCase() === 'NUMBER';
+  const isNumber = fieldObj.type.toUpperCase() === 'NUMBER' ||  fieldObj.correctionFactor === 'T' || parseInt(fieldObj.precision) > 0 || fieldObj.roundValue === 'T';
   const isDisabled = React.useMemo(() => isStructuralOqeDisabledBasedOnOtherOqes(oqes, fieldObj.legacyName) || fieldObj.readOnly === 'Y', [oqes]);
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     if (isNumber) {
-      const reg = /^-?[0-9]\d*(\.\d+)?$/;
+      const percision = fieldObj.precision 
+      const reg = new RegExp("^-?\\d*(\\.\\d{0," + percision + "})?$");
+
       if (!reg.test(e.target.value) && !(e.target.value.length === 0)) {
-        if (!(e.target.value === '-')) {
           return;
-        }
       }
     }
     onChange(fieldObj.labelName, e.target.value);
@@ -27,6 +27,8 @@ export default React.memo(function StringOQE({ fieldObj, onChange, oqes }: Strin
 
   return (
     <TextField
+      autoComplete='off'
+      helperText=' '
       variant='filled'
       value={fieldObj.value}
       key={fieldObj.sequence}

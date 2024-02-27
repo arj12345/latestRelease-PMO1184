@@ -1,5 +1,9 @@
-import { RoutingTypeOqe } from '../../../model';
+import { getChildsParent, getCollectionType, getRTType } from './helpers';
+import { ErsInfo, RoutingSignature, RoutingTypeOqe, SignatureWithOQESAndFiller, User, UserState, Permissions, ErsDetails, SignWithOQESRequestParams, SignaturesOQES } from '../../../model';
 import { OqeField, OqeFieldList } from '../../../model/ers/ErsSignoff';
+import { BUTT_WELD } from '../../../constants/Strings';
+import { JSONArray, JSONObject } from './oqes/additionalRequirements';
+import { ERSOverallData, Overrides } from '../../../model/internal/Miscellaneous';
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -31,7 +35,6 @@ export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: st
 
   return false;
 }
-
 
 export function isStructuralOqeDisabledBasedOnOtherOqes(objOqes: OqeField[], oqe: string) {
   if (oqe.endsWith('1') || !/\d$/.test(oqe)) return false;
@@ -80,4 +83,700 @@ export function generateCollectionLabel(oqeName: string) {
 
   label = words.join(' ');
   return label;
+}
+
+const getOpto = (info: ErsInfo): boolean => {
+  const ic2 = info.ic2 && info.ic2.trim();
+  const jointNumber = info.jointNum && info.jointNum.trim();
+  const finalJointNumChar = jointNumber.charAt(jointNumber.length - 1);
+
+  if (ic2 === 'OPTO' || finalJointNumChar.toUpperCase() === 'E') {
+    return true;
+  } else {
+    return false;
+  }
+};
+
+const jsiNoteInvoked = (info: ErsInfo, note: string): boolean => {
+  const jsi1 = info.jsiRemarks1;
+  const jsi2 = info.jsiRemarks2;
+  const jsi3 = info.jsiRemarks3;
+  const allJSIRemarks = jsi1 + jsi2 + jsi3;
+
+  if (allJSIRemarks.includes(note)) {
+    return true;
+  } else {
+    return false;
+  }
+};
+
+export class SpecialConditionsP1 {
+  info: ErsInfo;
+  rtType: string;
+  opto_: boolean;
+  note4016_: boolean;
+  note4042_: boolean;
+
+  constructor(infoObject: ErsInfo) {
+    this.info = infoObject;
+    this.rtType = getRTType(infoObject);
+    this.opto_ = getOpto(infoObject);
+    this.note4016_ = jsiNoteInvoked(infoObject, '4016');
+    this.note4042_ = jsiNoteInvoked(infoObject, '4042');
+  }
+
+  getRTType() {
+    return this.rtType;
+  }
+
+  getLeadTrade() {
+    return this.info && this.info.leadTrade;
+  }
+
+  buttWeld() {
+    return getIsJointButtWeld(this.info);
+  }
+
+  opto() {
+    return this.opto_;
+  }
+
+  note4016() {
+    return this.note4016_;
+  }
+
+  note4042() {
+    return this.note4042_;
+  }
+
+  getJointNum() {
+    return this.info ? this.info.jointNum : '';
+  }
+
+  getSecondaryID() {
+    return this.info ? this.info.secondaryId : '';
+  }
+
+  getSecondaryIDExtension() {
+    return this.info ? this.info.secondaryIdExt : '';
+  }
+
+  currentStates() {
+    console.log(`%cSpecial Condition States`, 'color: yellow; background: black; padding: 4px');
+    console.log(`RT Type: ${this.rtType}`);
+    console.log(`OPTO: ${this.opto_}`);
+    console.log(`Joint Num: ${this.getJointNum()}`);
+    console.log(`Lead Trade: ${this.getLeadTrade()}`);
+    console.log(`Butt Weld (WB): ${this.buttWeld()}`);
+    console.log(`4016 Invoked: ${this.note4016_}`);
+    console.log(`4042 Invoked: ${this.note4042_}`);
+  }
+}
+
+export type SpecialConditionsP1Type = InstanceType<typeof SpecialConditionsP1>;
+
+export const getSpecialConditions = (info: ErsInfo): SpecialConditionsP1Type => {
+  const sc = new SpecialConditionsP1(info);
+
+  return sc;
+};
+
+export function getIsJointButtWeld(info: ErsInfo) {
+  return info.jointType === BUTT_WELD ? true : false;
+}
+
+const removeFieldFromArray = (array: string[], value: string) => {
+  const index = array && array.indexOf(value);
+  if (index > -1) {
+    array.splice(index, 1);
+  }
+};
+
+export const disableBasedOnAdditionalReqs = (
+  { oqe, additionalRequirements }: RoutingTypeOqe,
+  disabledFields: React.MutableRefObject<string[]>,
+  parentOQEsWithJSON: React.MutableRefObject<Map<string, JSONObject>>,
+  parentOQEsValues: Map<string, string>
+) => {
+  if (additionalRequirements) {
+    const json = JSON.parse(additionalRequirements);
+    const parentOQEName = json.parentOQE;
+
+    if (parentOQEName) {
+      const parentJson = parentOQEsWithJSON?.current.get(parentOQEName);
+      const attributeGroups = (parentJson?.attributeGroups as JSONArray) || undefined;
+
+      if (attributeGroups) {
+        let enableFound = false;
+        let attribute;
+        let validValues;
+        for (attribute of attributeGroups) {
+          const i = attribute as JSONObject;
+          const action = i.action as string;
+
+          if (action === 'ENABLE') {
+            enableFound = true;
+            const childOQEs = i.childOQES as string[];
+            //console.log("CHILD OQES")
+            //console.log(i)
+            //console.log(childOQEs)
+            let j;
+            for (j of childOQEs) {
+              if (j === oqe) {
+                validValues = i.values as string[];
+              }
+            }
+          }
+        }
+
+        if (enableFound === true) {
+          let k;
+          if (validValues) {
+            for (k of validValues) {
+              const value = parentOQEsValues.get(parentOQEName);
+              //console.log("valid value / value")
+              //console.log(k + " / " + value)
+
+              if (k === value) {
+                //console.log("found a valid value")
+                // enable field
+
+                removeFieldFromArray(disabledFields.current, oqe);
+                return false;
+              }
+            }
+          }
+          // disable the field, no valid values
+          // also return the field to default
+
+          disabledFields.current.push(oqe);
+          return true;
+        } else {
+          //in this case the parent has attribute groups, but none of them are the enable/disable type
+
+          removeFieldFromArray(disabledFields.current, oqe);
+          return false;
+        }
+      }
+    }
+  }
+  // keep field enabled, this oqe doesnt need to look at enable/disable logic since it has no additional requirements
+  removeFieldFromArray(disabledFields?.current, oqe);
+  return false;
+};
+
+export const checkForCorrectiveSignAdditionalReqs = ({ additionalRequirements }: RoutingTypeOqe): boolean => {
+  let disableOQE = false;
+
+  if (additionalRequirements) {
+    const json = JSON.parse(additionalRequirements);
+    if (json.disableForCorrective) {
+      if (json.disableForCorrective == true) {
+        disableOQE = true;
+      }
+    }
+  }
+
+  return disableOQE;
+};
+
+export const findPendingSigns = (cpjSignatures: SignatureWithOQESAndFiller[], currentRouting: string) => {
+  // console.log("Current Routing: " + currentRouting)
+
+  //Filter out based on the current routing and if it is a Pending.
+  const routingPendingSign = cpjSignatures.filter((signature) => signature.signature.routingType === currentRouting && signature.signature.pending === 'P');
+
+  //If there is a pending there should only be one at most for each routing.  Flag error notify if more than one Pending is returned?
+  //notify(ERROR multiple Pendings for this routing)
+
+  return routingPendingSign;
+};
+
+export function isSuperUser(permissions: Permissions) {
+  return permissions.isSuperUser === 'Y';
+}
+
+export function getPendingNoMatch(cpjSignatures: SignatureWithOQESAndFiller[], currentRouting: string, userInfo: User, isCPJSuperUser: boolean): boolean {
+  //List of all signatures for this xref/seq.  If we find a Pending "P" sign for this routing then we know this is a administrative update
+  // Editoral, Rework or Cut Chit scenario.
+  const pendingSigns = findPendingSigns(cpjSignatures, currentRouting);
+  if (pendingSigns.length > 0) {
+    if (pendingSigns[0].signature.correctiveSignerBadge !== userInfo.badge && !isCPJSuperUser) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function getEditorialOverrideFound(cpjSignatures: SignatureWithOQESAndFiller[], currentRouting: string, userInfo: User, isCPJSuperUser: boolean, overrides: Overrides[]): boolean {
+  //List of all signatures for this xref/seq.  If we find a Pending "P" sign for this routing then we know this is a administrative update
+  // Editoral, Rework or Cut Chit scenario.
+  const pendingSigns = findPendingSigns(cpjSignatures, currentRouting);
+  if (pendingSigns.length > 0) {
+    if (pendingSigns[0].signature.correctiveSignerBadge !== userInfo.badge && !isCPJSuperUser) {
+      const foundEditorial = checkForEditorialOverride(userInfo.badge, currentRouting, overrides);
+
+      return foundEditorial;
+    }
+  }
+  return false;
+}
+
+export function checkForEditorialOverride(badge: string, routingType: string, overrides: Overrides[]) {
+  let i;
+  for (i of overrides) {
+    if (i.active === 'Y' && i.id.badge === badge && i.id.routingType === routingType && i.id.validationType === 'EDITORIAL') {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+//Takes in an array of functions that check a "disable OQE" condition and return a boolean (true = disabled),
+//and executes them, returning true as soon as one is met or false if none of them apply
+export function isOQEDisabled(checks: (() => boolean)[]) {
+  for (let i = 0; i < checks.length; ++i) {
+    if (checks[i]()) return true;
+  }
+
+  return false;
+}
+
+export const checkIfTempOqeRequired = (ufMaterialType1: string, ufMaterialType2: string) => {
+  let oqeRequired = false;
+
+  // this commented out block is the old logic, leaving incase we need to switch back. changed 3/2/23
+  // //both start with hy, set 1 of pre heat and interpass is required
+  // if(ufMaterialType1 && ufMaterialType1.startsWith("HY") && ufMaterialType2 && ufMaterialType2.startsWith("HY")){
+  //     if(oqe === "PRE_HEAT_1" || oqe === "INTERPASS_1"){
+  //         oqeRequired = true
+  //     }
+  // }
+  // //only mat type 1 is hy, set 1 or 2 of pre heat and interpass are required
+  // else if(ufMaterialType1 && ufMaterialType1.startsWith("HY") && !(ufMaterialType2 && ufMaterialType2.startsWith("HY"))){
+  //     oqeRequired = true
+  // }
+  // //only mat type 2 is hy, set 1 or 2 of pre heat and interpass are required
+  // else if(!(ufMaterialType1 && ufMaterialType1.startsWith("HY")) && ufMaterialType2 && ufMaterialType2.startsWith("HY")){
+  //     oqeRequired = true
+  // }
+  // // neither are hy, neither set 1 or 2 of pre heat and interpass are required
+
+  //either start with hy, pre heat 2 and interpass 2 are required
+  if ((ufMaterialType1 && ufMaterialType1.startsWith('HY')) || (ufMaterialType2 && ufMaterialType2.startsWith('HY'))) {
+    oqeRequired = true;
+  }
+
+  return oqeRequired;
+};
+
+const checkPrecision = (precision: string, value: string, length: string) => {
+  let valueSplit = value.toString().split('.');
+
+  if (valueSplit.length > 2) {
+    return false;
+  } else if (valueSplit.length > 1 && valueSplit[1].length === 0) {
+    return false;
+  } else if (valueSplit.length > 1 && valueSplit[1].length > 0) {
+    //if the number has a decimal point with digits after it
+    const userPrecision = String(valueSplit[1].length); //length of digits after the decimal
+
+    if (userPrecision <= precision) {
+      //If user precision is less than or equal to precision
+      return true;
+    } else {
+      return false;
+    }
+  } else {
+    //whole integer no decimal
+
+    const trueLength = parseInt(length) - parseInt(precision);
+
+    if (value.length <= trueLength) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+};
+
+export const checkOnLengthAndRounding = (oqe: OqeField) => {
+  //Second parameter oqeValue is used only for Correction Factor rounding
+  let value = oqe.value; //since we want to use its live updated value rather than the original oqe value
+
+  let oqeLengthForNumbers: number;
+
+  if (parseInt(oqe.precision) > 0) {
+    oqeLengthForNumbers = parseInt(oqe.length) + 1;
+  } else {
+    oqeLengthForNumbers = parseInt(oqe.length);
+  }
+
+  if (oqe.roundValue === 'T') {
+    return Math.round(parseFloat(value)).toString();
+  }
+  //if whole number with no decimal need to see if the whole number + room for precision would fit
+  else if (oqe.type === 'NUMBER' && parseFloat(value) % 1 === 0 && !value.includes('.')) {
+    const precision = oqe.precision;
+
+    let lengthWithPrecision = 0;
+
+    console.log('step');
+    if (parseInt(precision) === 0) {
+      lengthWithPrecision = value.length;
+    } else if (parseInt(precision) > 0) {
+      lengthWithPrecision = value.length + parseInt(precision) + 1; // precision is how many after the decimal, need to add 1 to account for decimal
+    }
+
+    if (lengthWithPrecision > oqeLengthForNumbers) {
+      return '';
+    } else {
+      return value;
+    }
+  } else if (oqe.type === 'NUMBER' && (value.length > oqeLengthForNumbers || !checkPrecision(oqe.precision, value, oqe.length))) {
+    const precision = oqe.precision;
+
+    let num = Number(value);
+
+    let factor = Math.pow(10, parseFloat(precision));
+
+    const rounded = Math.round(num * factor) / factor;
+
+    const roundedString = String(rounded); //to check whole numbers w/out a decimal
+
+    let roundedLength = String(rounded).length;
+
+    if (rounded % 1 == 0 && !roundedString.includes('.')) {
+      //whole number without a decimal
+      if (parseInt(precision) === 0) {
+        console.log(roundedLength);
+
+        roundedLength = roundedLength; //if precision is 0 we do not need to make sure precision + a decimal can fit.
+      } else if (parseInt(precision) > 0) {
+        roundedLength = roundedLength + parseInt(precision) + 1; //need to make sure the whole integer would fit + room for decimal and precision
+      }
+    }
+
+    if (roundedLength > oqeLengthForNumbers) {
+      return '';
+    }
+
+    return Number(rounded).toString();
+  } else if (oqe.type === 'STRING' && value.length > parseInt(oqe.length)) {
+    let precision;
+
+    const length = parseInt(oqe.length);
+
+    let valueSplit = value.toString().split('.');
+
+    if (valueSplit.length > 1) {
+      //if the number has a decimal point with digits after it (and therefore we can format it to fit)
+      const beforeDec = String(valueSplit[0]);
+      precision = Number(length - beforeDec.length - 1); // subtract 1 here to account for the decimal
+    } else {
+      //this was a whole number that was too long for the field, leave blank to allow for user input
+      return '';
+    }
+
+    let num = Number(value);
+
+    let factor = Math.pow(10, precision);
+
+    const rounded = Math.round(num * factor) / factor;
+
+    if (String(rounded).length > length) {
+      return '';
+    }
+
+    return String(rounded).toString();
+  } else {
+    return value;
+  }
+};
+
+function getFillersDisplyName(key: string, collectionIndex: number) {
+  if (key === 'FillerMatSize') {
+    return `Filler Material Size ${collectionIndex}`;
+  }
+  if (key === 'FillerMatType') {
+    return `Filler Material Type ${collectionIndex}`;
+  }
+
+  if (key === 'FillerMic') {
+    return `Filler MIC ${collectionIndex}`;
+  }
+
+  if (key === 'FillerRmrNum') {
+    return `Filler RMR Number ${collectionIndex}`;
+  }
+
+  if (key === 'FillerNotRecordedMQS') {
+    return `Filler Not Recorded MQS ${collectionIndex}`;
+  }
+  return '';
+}
+
+function getFillersName(key: string) {
+  if (key === 'FillerMatSize') {
+    return 'FILLER_MAT_TYPE';
+  }
+  if (key === 'FillerMatType') {
+    return 'FILLER_MAT_SIZE';
+  }
+
+  if (key === 'FillerMic') {
+    return 'FILLER_MIC';
+  }
+
+  if (key === 'FillerRmrNum') {
+    return 'FILLER_RMR_NUM';
+  }
+
+  if (key === 'FillerNotRecordedMQS') {
+    return 'FILLER_NOT_RECORDED_MQS';
+  }
+  return '';
+}
+
+function generateOqesCollectionsForPayload(
+  signatureNonStructuralForm: RoutingTypeOqe[],
+  signatureNonStructuralFormCollections: RoutingTypeOqe[],
+  currentRouting: string,
+  ersDetails: ErsDetails,
+  numberOfLayers: number,
+  signatureType: string
+) {
+  const payloadObj: { [key: string]: SignaturesOQES } = {};
+  let index = 0;
+  let collectionIndex = 0;
+  let nonCollelectionIndex = 0;
+
+  console.log(signatureNonStructuralForm, 'INSIDE PAYLOAD');
+
+  signatureNonStructuralForm.forEach((oqe) => {
+    if (oqe.oqe === 'FILLERS_COLLECTION') {
+      console.log(oqe, 'oqeFILLERS');
+      const value = oqe.value;
+      if (value) {
+        Object.entries(value).forEach(([key, oqeCollection]) => {
+          const fillerOqes = oqeCollection as any;
+
+          const Counter = fillerOqes?.Counter || 1;
+
+          let fillerCounter = 1;
+
+          Object.entries(fillerOqes).forEach(([key, value]) => {
+            if (key !== 'Counter') {
+              const fillerValue = value as string;
+              const displayName = getFillersDisplyName(key, Counter);
+              const name = getFillersName(key);
+
+              payloadObj[index] = {
+                id: {
+                  signatureId: 0,
+                  counter1: Counter,
+                  counter2: fillerCounter,
+                  xrefSeq: ersDetails.sequence,
+                  xrefId: ersDetails.xref,
+                },
+                collectionName: 'FILLERS_COLLECTION',
+                displayName: displayName,
+                name: name,
+                value: fillerValue || ' ',
+                oqeType: '',
+              };
+              fillerCounter++;
+              index++;
+            }
+          });
+        });
+      }
+
+      return;
+    }
+
+    if ((signatureType === 'Partial' || signatureType === 'Sign') && oqe.oqe.startsWith('KICKREASON')) return;
+
+    if (signatureType === 'Kick' && !oqe.oqe.startsWith('KICKREASON')) return;
+
+    if (!(oqe.displayType === 'ATTACHMENT')) {
+      const oqeDisplayType = oqe.displayType2 === 'DATE';
+
+      const value = oqeDisplayType ? (oqe.value ? oqe?.value?.toDate().toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10)) : oqe.value;
+      payloadObj[index] = {
+        id: {
+          signatureId: 0,
+          counter1: nonCollelectionIndex + 1,
+          xrefSeq: ersDetails.sequence,
+          xrefId: ersDetails.xref,
+        },
+        collectionName: currentRouting,
+        displayName: oqe.oqeDisplayname,
+        name: oqe.oqe,
+        value: value ? value : ' ',
+        oqeType: 'NORMAL',
+      };
+      index++;
+      nonCollelectionIndex++;
+    }
+  });
+
+  signatureNonStructuralFormCollections.forEach((oqe) => {
+    if (oqe.displayType === 'COLLECTION' && oqe.oqe !== 'FILLERS_COLLECTION') {
+      const collectionType = getCollectionType(oqe?.additionalRequirements || '');
+
+      for (let nonFilersCollectionCounter = 1; nonFilersCollectionCounter <= numberOfLayers; nonFilersCollectionCounter++) {
+        const displayName: string = collectionType.length === 0 ? `Layer ${nonFilersCollectionCounter}` : `STATION ${nonFilersCollectionCounter}`; //TODO determine LEAD joint collections
+        payloadObj[index] = {
+          id: {
+            signatureId: 0,
+            counter1: 0,
+            counter2: nonFilersCollectionCounter,
+            xrefSeq: ersDetails.sequence,
+            xrefId: ersDetails.xref,
+          },
+          collectionName: oqe.oqe,
+          displayName: displayName,
+          name: 'ID ' + nonFilersCollectionCounter,
+          value: displayName,
+          oqeType: oqe.oqe,
+        };
+      }
+    }
+
+    //Children collection oqes
+    if (!(oqe.displayType === 'COLLECTION')) {
+      const parentOqeName = getChildsParent(oqe.additionalRequirements) || ''; //TODO ask Wynn
+      console.log(parentOqeName, 'parentOqeName');
+      const counter1 = parseInt(oqe.oqe.at(-1) || '1') || 1;
+      const parentOQEObj = signatureNonStructuralFormCollections.find((oqe) => oqe.oqe === parentOqeName);
+      console.log(parentOQEObj, 'parentOQEObj');
+      const collectionType = getCollectionType(parentOQEObj?.additionalRequirements || '');
+      const collectionName = collectionType.length === 0 ? parentOqeName + '=)' + 'Layer ' + counter1 : parentOqeName + 'STATION ' + counter1; //TODO determine LEAD joint collections
+
+      payloadObj[index] = {
+        id: {
+          signatureId: 0,
+          counter1: counter1,
+          counter2: collectionIndex + 1,
+          xrefSeq: ersDetails.sequence,
+          xrefId: ersDetails.xref,
+        },
+        collectionName: collectionName,
+        displayName: oqe.oqeDisplayname,
+        name: oqe.oqe,
+        value: oqe.value,
+        oqeType: 'CHILD',
+      };
+      index++;
+      collectionIndex++;
+      return;
+    }
+  });
+
+  return Object.values(payloadObj) as SignaturesOQES[];
+}
+
+function getSignType(sign: string) {
+  if (sign === 'Sign') return 'S';
+  if (sign === 'Kick') return 'K';
+  if (sign === 'Partial') return 'Z';
+
+  console.log(sign,'sss')
+  return '';
+}
+
+export function generateNonStructuralOQEsPayload(
+  signatureNonStructuralForm: RoutingTypeOqe[],
+  signatureNonStructuralFormCollections: RoutingTypeOqe[],
+  comment: string,
+  ersDetails: ErsDetails,
+  ersInfo: ErsInfo,
+  userInfo: User,
+  signatureType: string,
+  signDetails: string,
+  correctiveSign: boolean,
+  overallData: ERSOverallData[],
+  numberOfLayers: number,
+  stopLightStatus?: string | null,
+  currentLayer?: string | null,
+  exclusionInspection?: boolean | null,
+  pendingSignatures?: RoutingSignature[] | null,
+  allSignatures?: SignatureWithOQESAndFiller[] | null
+) {
+  let adminUpdatePrevsList: any = [];
+  if (pendingSignatures && pendingSignatures.length > 0) {
+    const pendingSignChangeNumber = pendingSignatures ? pendingSignatures[0].changeNumber : 0;
+
+    console.log('Pending Sign Change Number: ' + pendingSignChangeNumber); //Filter out based on the current routing and if it is a Pending.
+
+    const allPendingPrevs = allSignatures?.filter(
+      (signature) =>
+        (((signature.signature.signType === 'P' || signature.signature.signType === 'K') && signature.signature.pending === 'P') ||
+          ((signature.signature.signType === 'S' || signature.signature.signType === 'P') && signature.signature.kicked !== 'K')) &&
+        signature.signature.changeNumber > pendingSignChangeNumber
+    );
+
+    if (allPendingPrevs) {
+      allPendingPrevs.forEach((auRecord) => {
+        adminUpdatePrevsList.push({
+          id: auRecord.signature.id,
+          signType: auRecord.signature.signType,
+          routingType: auRecord.signature.routingType,
+          condition: 'NONE',
+        });
+      });
+    }
+  }
+
+  let specialCondition = 'NONE';
+
+  signatureNonStructuralForm.concat(signatureNonStructuralFormCollections).forEach((oqe) => {
+    //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
+    // For this case we check that the user selected YES in radio option, if so then set condition.
+    if (oqe.condition !== null && oqe.condition !== 'NONE') {
+      console.log(`Special Condition Found for this routing. Special Condition=${oqe.condition}`);
+      console.log(oqe.value);
+      if (oqe.value === 'YES') {
+        specialCondition = oqe.condition;
+      }
+    }
+  });
+
+  const processType = signatureNonStructuralForm.concat(signatureNonStructuralFormCollections)[0].processType;
+  const routingType = signatureNonStructuralForm.concat(signatureNonStructuralFormCollections)[0].routingType;
+
+  let payload: SignWithOQESRequestParams = {
+    processType: processType,
+    condition: specialCondition, //P2 might need to add extra logic for other process types
+    jointNumber: ersDetails.jointNum,
+    hull: ersDetails.hull,
+    routingSignatureRecord: {
+      xrefId: ersDetails.xref,
+      xrefSeq: ersDetails.sequence,
+      signType: getSignType(signatureType),
+      username: userInfo.userid,
+      badge: userInfo.badge,
+      routingType: routingType,
+      subRoute: currentLayer ? parseInt(currentLayer) : null,
+      comments: comment,
+      dateTime: null,
+      id: null,
+    },
+    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingType, ersDetails, numberOfLayers, signatureType), //TODO
+    attachmentOQEs: [], //TODO
+    adminUpdatePrevsList: adminUpdatePrevsList,
+    signDetails: signDetails,
+    foremanCode: ersInfo.foremanCode,
+    leadTrade: ersInfo.leadTrade,
+    workOrder: ersDetails.Info.order,
+    deptNumber: userInfo.departmentnumber,
+    stopLightStatus: stopLightStatus, // this field only applies to POLY/LEAD
+    correctiveSign: correctiveSign,
+    exclusionInspection: exclusionInspection,
+    lastModified: overallData?.[0]?.lastModified || '',
+  };
+
+  return payload;
 }

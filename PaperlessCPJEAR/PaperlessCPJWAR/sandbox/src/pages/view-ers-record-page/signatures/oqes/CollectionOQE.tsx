@@ -19,6 +19,7 @@ import { DEFAULT_FILLERS_COLLECTION_LABELS, DEFAULT_FILLERS_COLLECTION_STATE } f
 import { DEFAULT_OQE_LENGTH } from '../../../../constants/Numbers';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import { getCollectionMembers, getCollectionType } from '../helpers';
 
 interface CollectionOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -27,8 +28,8 @@ interface CollectionOQEProps {
   processType: string;
 }
 
-function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: string) {
-  if (fieldObj.oqe === OQE_COLLECTIONS.FILLERS_COLLECTION) return DEFAULT_FILLERS_COLLECTION_STATE(processType);
+function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: string, counter?: number) {
+  if (fieldObj.oqe === OQE_COLLECTIONS.FILLERS_COLLECTION) return DEFAULT_FILLERS_COLLECTION_STATE(processType, counter);
 
   return DEFAULT_FILLERS_COLLECTION_STATE(processType);
 }
@@ -55,7 +56,7 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType }:
 
     setCollectionMap((prev) => ({
       ...prev,
-      [key]: defaultState,
+      [key]: getCollectionArrayDefaultState(fieldObj, processType, keys.length+1 ),
     }));
   }
 
@@ -79,6 +80,10 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType }:
 
   const label = generateCollectionLabel(fieldObj.oqe);
 
+
+
+
+
   //TODO make sure to utilize new wireframes from Sean
 
   //TODO Ask Sean about the lable for each collection
@@ -86,24 +91,28 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType }:
   if (fieldObj.oqe === OQE_COLLECTIONS.FILLERS_COLLECTION) {
     return (
       <>
-        <Divider style={{ margin: '0 -1rem' }} />
-        <Typography variant='h6'>{label}</Typography>
+      
+        <Typography variant='subtitle1'>{label}</Typography>
         {Object.entries(collectionMap).map(([key, oqe]) => {
+          const deleteDisabled = (parseInt(key)+1) !== Object.keys(collectionMap).length || (parseInt(key) === 0);
           return (
             <Paper
-              elevation={6}
-              style={{ border: '2px solid lightgrey', padding: '1rem', gap: '1.5rem', display: 'flex', flexDirection: 'column', width: '100%' }}
+              variant='outlined'
+              elevation={0}
+              style={{ padding: '1rem', gap: '.5rem', display: 'flex', flexDirection: 'column', width: '100%', marginTop:'1.5rem' }}
               key={key}
             >
               <div style={{ display: 'flex', alignContent: 'center', alignItems: 'center', verticalAlign: 'center', textAlign: 'center' }}>
                 <Typography style={{ flex: 1, textAlign: 'left' }} variant='subtitle2'>
                   {label.substring(0, label.length - 1)} {parseInt(key) + 1}
                 </Typography>
-                <IconButton disabled={parseInt(key) === 0} onClick={() => handleRemoveOQEItem(key)}>
-                  <CancelOutlinedIcon color={parseInt(key) === 0 ? 'disabled' : 'error'} />
+                <IconButton disabled={deleteDisabled} onClick={() => handleRemoveOQEItem(key)}>
+                  <CancelOutlinedIcon color={deleteDisabled ? 'disabled' : 'error'} />
                 </IconButton>
               </div>
               <TextField
+                autoComplete='off'
+                helperText=' '
                 variant='filled'
                 value={oqe.FillerMic || ''}
                 disabled={isDisabled}
@@ -116,6 +125,8 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType }:
                 label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMic}
               />
               <TextField
+                autoComplete='off'
+                helperText=' '
                 variant='filled'
                 fullWidth
                 value={oqe.FillerMatType || ''}
@@ -128,6 +139,8 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType }:
                 label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMatType}
               />
               <TextField
+                autoComplete='off'
+                helperText=' '
                 variant='filled'
                 fullWidth
                 value={oqe.FillerMatSize || ''}
@@ -141,6 +154,8 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType }:
               />
               {PROCESS_TYPES.P1 !== processType ? undefined : (
                 <TextField
+                  autoComplete='off'
+                  helperText=' '
                   fullWidth
                   variant='filled'
                   value={oqe.FillerRmrNum || ''}
@@ -170,13 +185,15 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType }:
           );
         })}
 
-        <Button variant='outlined' onClick={handleAddOQEItem}>
+        <Button fullWidth variant='outlined' style={{margin:'1.5rem 0rem'}} onClick={handleAddOQEItem}>
           <AddOutlinedIcon style={{ marginRight: '.5rem' }} /> Additional {label.substring(0, label.length - 1)}
         </Button>
-        <Divider style={{ margin: '0 -1rem' }} />
+      
       </>
     );
   }
 
-  return <></>;
+  return null;
+
+
 }

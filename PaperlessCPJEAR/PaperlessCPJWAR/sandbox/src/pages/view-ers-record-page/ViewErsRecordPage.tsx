@@ -124,7 +124,7 @@ export default function ViewErsRecordPage() {
 
     useEffect(() => {
         (async () => {
-            if (!ersDetails && xref) {
+            if (xref) {
                 try {
                     await dispatch(loadAllErsRelatedData({cancelTokenSource: null}, xref.toUpperCase()));
                     await dispatch(updateRecentErslist({cancelTokenSource: null}, xref.toUpperCase()));

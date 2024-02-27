@@ -16,7 +16,7 @@ import {
     searchErsByHullAndJoint
 } from "../ers/ers";
 import { gatherAllProcessData, getLeadThickness, getOverrides, getRequiredValidations, getStopLightStatus, getThicknessSummary } from "../internal/miscellaneous";
-import { getCPJRoutings } from "../internal/routings";
+import {getCPJRoutings, getCurrentRouting} from "../internal/routings";
 import { getAllCPJSignatures } from "../internal/signatures";
 import { getPermissions } from "../permissions";
 import { updatePreferences } from "../preferences";
@@ -120,6 +120,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) =>{
                await dispatch(getLeadThickness(userOptions, xref, ersDetails.sequence, processType));
             }
 
+            await dispatch(getCurrentRouting(userOptions, xref, ersDetails.sequence));
             return ersDetails;
 
 

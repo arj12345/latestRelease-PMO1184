@@ -1,72 +1,89 @@
-import {AlertDialogProps, UnderConstructionPage} from "@d604/origin-ui";
 import {ContentProps} from "../ContentProps";
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../../../../redux/store";
-import {selectCPJSignatures, selectERSOverallData} from "../../../../redux/selectors";
+import {selectAttachments, selectCPJSignatures, selectProcessData} from "../../../../redux/selectors";
 import getProcessType from "../../../../utils/ers";
-import {
-    DEFAULT_ERROR_ALERT_MESSAGE,
-    PROCESS_TYPES,
-    SEARCH_ERROR_ALERT_MESSAGE,
-    SEARCH_ERROR_ALERT_TITLE
-} from "../../../../constants/Strings";
-import React, {useEffect} from "react";
-import {loadAllErsRelatedData, updateRecentErslist} from "../../../../redux/actions/super-thunks";
-import {ROUTES} from "../../../../constants/Urls";
-import {getAllCPJSignatures, setAlertDialogProps} from "../../../../redux/actions";
+import {DEFAULT_ERROR_ALERT_MESSAGE, PROCESS_TYPES} from "../../../../constants/Strings";
+import React, {useEffect, useMemo} from "react";
+import {getAllCPJSignatures} from "../../../../redux/actions";
 import {Grid} from "@mui/material";
-import {ErsRoutingsCard} from "./card/ErsRoutingsCard";
-import {EdtRoutingsCard} from "./card/EdtRoutingsCard";
+import {RoutingAccordions} from "./accordions/RoutingAccordions";
 import {CommentsCard} from "./card/CommentsCard";
+import {AttachmentMetaData, GatherAllData} from "../../../../model/internal/Miscellaneous";
+import {SignatureWithOQESAndFiller} from "../../../../model";
+import {AccordionAdapter} from "./accordions/helper/AccordionAdapter";
+import {CpjAdapter} from "./accordions/helper/CpjAdapter";
+import {AccordionRouting} from "../../../../model/general/AccordionRouting";
+import {CardCommentAdapter} from "./card/helper/CardCommentAdapter";
+import {AccordionRoutingToCardCommentAdapter} from "./card/helper/AccordionRoutingToCardCommentAdapter";
+
 
 export function RoutingsContent(props: ContentProps) {
 
-    const {ersDetails, addAlert} = props
-
-    const {xref, sequence, rev, jointNum, hull, drawing} = ersDetails
+    const {ersDetails, addAlert, isCurrentSequence} = props
+    // Routings.signatures
+    const {xref, sequence, rev, jointNum, hull, drawing, routings} = ersDetails
 
     const dispatch: DispatchType = useDispatch();
-
-    const overallData = useSelector((state: RootState) => selectERSOverallData(state, xref))?.data
-    const cpjSignatures = useSelector((state: RootState) => selectCPJSignatures(state, xref))?.data
-
     const processType = getProcessType(ersDetails)
+    const isStructural = processType === PROCESS_TYPES.OTHER
+    const gatherAllData: GatherAllData = useSelector((state: RootState) => selectProcessData(state, xref, sequence, processType))?.data || []
+    const cpjSignatures: SignatureWithOQESAndFiller[] | null = useSelector((state: RootState) => selectCPJSignatures(state, xref))?.data || []
+    const attachments: AttachmentMetaData[] = useSelector((state: RootState) => selectAttachments(state, xref, processType))?.data || []
+    const cpjRoutings: AccordionRouting[] = AccordionAdapter({
+        routingsSummary: gatherAllData.routingsSummary,
+        cpjSignatures: cpjSignatures,
+        attachments: attachments,
+    })
+    const desktopRoutings: AccordionRouting[] = AccordionAdapter(CpjAdapter(ersDetails, routings || []))
 
-    const isStructual = processType === PROCESS_TYPES.OTHER
+    const comments = useMemo(() => {
 
-    const currentRouting = (() => {
-        if(!isStructual){
-            if (overallData?.length) {
-                return overallData[0].currentRouting
-            }
-        }
-        return ersDetails.nextJob
-    })()
+        return [
+            ...CardCommentAdapter(ersDetails.comments),
+            ...CardCommentAdapter(gatherAllData.comments),
+            ...AccordionRoutingToCardCommentAdapter(cpjRoutings),
+            ...AccordionRoutingToCardCommentAdapter(desktopRoutings),
+        ]
+    }, [ersDetails.comments, gatherAllData.comments, routings, cpjSignatures])
 
-    useEffect(()=>{
-        (async()=> {
-            if(!isStructual) {
+    useEffect(() => {
+        (async () => {
+            if (!isStructural) {
                 try {
+                    // ERS
                     await dispatch(getAllCPJSignatures({cancelTokenSource: null}, xref.toUpperCase(), sequence));
                 } catch (error) {
                     const title = "Signatures failed to load!"
                     addAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
                 }
             }
+            // If it is structural or EDT routing, you already get the data from ErsDetails
         })()
-    },[])
+    }, [])
 
-    return <Grid container spacing={3} height={"37.5rem"}>
-        <Grid direction={'column'} xs={12} md={8} container item spacing={3}>
-            <Grid item flex={1}>
-                <ErsRoutingsCard/>
-            </Grid>
-            <Grid item flex={1}>
-                <EdtRoutingsCard/>
-            </Grid>
+    return <Grid container spacing={3}>
+        <Grid xs={12} md={8} item>
+            <div style={{gap: '1.5rem', display: 'flex', flexDirection: "column"}}>
+                <RoutingAccordions
+                    routings={cpjRoutings}
+                    title={`${processType} (${cpjRoutings.length})`}
+                />
+                {routings && <RoutingAccordions
+                    routings={desktopRoutings}
+                    title={`Electronic Desktop (${desktopRoutings.length})`}
+                />}
+            </div>
         </Grid>
         <Grid xs={12} md={4} item>
-            <CommentsCard/>
+            <CommentsCard
+                comments={comments}
+                isStructural={isStructural}
+                ersDetails={ersDetails}
+                addAlert={addAlert}
+                isCurrentSequence={isCurrentSequence}
+                processType={processType}
+            />
         </Grid>
     </Grid>
 }

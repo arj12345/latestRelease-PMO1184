@@ -70,6 +70,8 @@ export const POST_WELD_PROCEDURE_ACTION =  (xref: string, action: string) => `${
 
 
 //Mobile ERS
+export const GET_ATTACHMENTS = (xref: string, processType: string) => `${MOBILE_ERS_BASE}/getAttachments/${xref}/${processType}`
+export const GET_ATTACHMENT_BLOB = `${MOBILE_ERS_BASE}/getAttachmentBlobs`
 export const GET_CURRENT_ROUTING = (xref:string, xrefSequence:string) => `${MOBILE_ERS_BASE}/getCurrentRouting/${xref}/${xrefSequence}`; //getPendingSignatures
 export const GET_PENDING_SIGNATURES = (xref:string, xrefSequence:string) => `${MOBILE_ERS_BASE}/getPendingSignatures/${xref}/${xrefSequence}`; 
 export const GET_ERS_OVERALL_DATA = (xref:string) => `${MOBILE_ERS_BASE}/getOverallData/${xref}`; 
@@ -157,7 +159,7 @@ export const GET_USER_PROFILE = (badge: string) => `${MOBILE_ERS_BASE}/userProfi
 //PMI
 export const GET_PMI_VIEWS = (xref:string, woSpecific: boolean)=>{
     let url =`${PMI_BASE}/xref/${xref}`; 
-    if(woSpecific) return url + `?work-order-specific=true`;
+    if(!woSpecific) return url + `?work-order-specific=false`;
     return url;
 }
 

@@ -10,7 +10,7 @@ export interface ErsDetails {
     jointNum: string
     Info: Info
     nextJob: string
-    comments: Comment[] | null
+    comments: DesktopComment[] | null
     routings: Routing[] | null
     weldProcs: WeldProc[] | null
     mechJoint: any
@@ -131,7 +131,7 @@ export interface ErsDetails {
     wad2: string
   }
   
-  export interface Comment {
+  export interface DesktopComment {
     sequence: string
     comment: string
     date: string
@@ -144,8 +144,23 @@ export interface ErsDetails {
     screenNum: any
     operation: string
     status: string
-    dateCompleted: any
-    signatures: any
+    dateCompleted: string // No timestamp
+    signatures: DesktopSignature[]
+  }
+
+  export interface DesktopSignature {
+    sigStatus: string
+    date: string
+    name: string
+    badge: string
+    additionalInfo: string
+    oqeFieldData: DesktopOqe[]
+  }
+  
+  export interface DesktopOqe {
+    labelName: string
+    legacyName: string
+    value: string
   }
 
   export interface WeldProc {

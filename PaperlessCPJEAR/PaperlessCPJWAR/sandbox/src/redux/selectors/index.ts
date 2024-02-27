@@ -7,4 +7,5 @@ export * from './pmi/pmi';
 export * from './preferences';
 export * from './dialogs/dialogs';
 export * from './permissions';
+export * from './snackbars/snackbars';
 export * from './userProfiles';

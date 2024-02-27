@@ -1,5 +1,5 @@
 import { ReduxCache } from "../../redux/common";
-import { RoutingSignature, SignatureWithOQESAndFiller } from "./Signatures";
+import {RoutingSignature, SignatureWithOQESAndFiller, SignWithOQESRequestParams} from "./Signatures";
 import { RoutingsSummary } from "./Routings";
 
 export interface ERSOverallData {
@@ -14,18 +14,25 @@ export interface ERSOverallData {
     currentXrefSeq: string
 }
 
-export type  FileType = '.pdf' | '.png' | '.jpg' | '.xls'
 export interface AttachmentMetaData {
-    id: string
-    name: string
-    description: string
-    uploadedDate: Date
-    fileType: FileType
-    contentId: string
-    xref: string,
-    uploadedUser: string
-    kicked: boolean,
-    signed: boolean
+    id: {
+        xrefId: string,
+        attachmentId: number
+    },
+    attachmentComment: string
+    attachmentTitle: string
+    attachmentType?: string
+    badge: string
+    createdTime: string
+    modifiedBadge?: string
+    modifiedComment?: string
+    modifiedTime?: string
+    processType: string,
+    routingType?: string
+    securityType?: string
+    status: string
+    username?: string
+    xrefSeq: string
 }
 
 export interface ERSOverallSeqData {
@@ -49,7 +56,7 @@ export interface ERSOverallSeqData {
 }
 
 export interface UpdateAdminAuditorialParams {
-    signaturesWithOqesAndFillers: SignatureWithOQESAndFiller,
+    signaturesWithOqesAndFillers: SignWithOQESRequestParams[],
     comment: string,
     processCode: string,
     processDescription: string,
@@ -59,7 +66,8 @@ export interface UpdateAdminAuditorialParams {
     userId: string,
     userBadge: string,
     lastModified: string,
-    exclusionInspection: string
+    exclusionInspection: boolean,
+    currentRouting: string
 }
 
 export interface ERSUpToDateParams {
@@ -99,6 +107,10 @@ export interface PolySummaryThicknessData {
 export interface StopLightStatus {
     Sequence: string,
     GreenYellowRedStatus: string
+}
+
+export function isComment(datum: any): datum is Comment {
+    return datum.xrefId && datum.comments
 }
 
 export interface Comment {
@@ -224,6 +236,10 @@ export interface Overrides {
     overrideComment: string
 }
 
+
+export interface AttachmentsState extends Omit<ReduxCache, 'data'> {
+    data: AttachmentMetaData[] | null
+}
 
 export interface OverridesState extends Omit<ReduxCache, 'data'> {
     data: Overrides | null

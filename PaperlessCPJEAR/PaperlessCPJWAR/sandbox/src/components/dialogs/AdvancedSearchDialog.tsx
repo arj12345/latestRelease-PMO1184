@@ -110,7 +110,8 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                         message: SEARCH_ERROR_ALERT_MESSAGE,
                         open: true,
                         onClose: handleCloseAlertDialog,
-                        variant: "error"
+                        variant: "error",
+                        action: 'Close'
                     };
                     dispatch(setAlertDialogProps(alertDialogProps));
                 } else {
@@ -125,7 +126,8 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                     message: SEARCH_ERROR_ALERT_MESSAGE,
                     open: true,
                     onClose: handleCloseAlertDialog,
-                    variant: "error"
+                    variant: "error",
+                    action: 'Close'
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));
             }).finally(() => {

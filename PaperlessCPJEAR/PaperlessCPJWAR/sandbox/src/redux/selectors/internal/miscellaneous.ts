@@ -1,5 +1,10 @@
 import { RootState } from "../../store"
 
+export const selectAttachments = (state: RootState, xref: string, processType: string) => {
+    const key = `${xref}_${processType}`
+    return state.miscellaneousReducer.attachments[key];
+}
+
 export const selectERSOverallData = (state: RootState, xref: string) => {
     return state.miscellaneousReducer.ersOverallData[xref];
 }

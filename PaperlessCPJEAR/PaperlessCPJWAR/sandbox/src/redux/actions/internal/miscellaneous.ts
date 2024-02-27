@@ -1,17 +1,63 @@
-import { ADD_COMMENT_TO_ERS_CPJ, DELETE_PPPLS_RECORDS, GET_ALL_ERS_DATA_FOR_PROCESS, GET_CURRENT_LAYER, 
-        GET_ERS_OVERALL_DATA, GET_ERS_OVERALL_SEQ_DATA, GET_LEAD_THICKNESS, GET_NUMBER_OF_LEAD_LAYERS, 
-        GET_OQE_FOR_FINAL_LAYER, GET_POLY_FIRST_LAYER_TYPE, GET_STOP_LIGHT_STATUS, GET_STOP_LIGHT_STATUSES,
-        GET_THICKNESS_SUMMARY, GET_THICKNESS_SUMMARYS, GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN, INITIATE_CPJ_JOINT,
-        INITIATE_CPJ_PROPERTIES, IS_ERS_UP_TO_DATE, POST_CPJ_CUT_CHIT, POST_KAFKA_EVENT, UPDATE_ADMIN_AUDITORIAL,
-        GET_REQUIRED_VALIDATIONS, GET_OVERRIDES } from "../../../constants/Urls";
-import { CommentParam, CutChitRequestParams, ERSUpToDateParams, GetKafkaCodeRequest, InitializeJointRequestParams, KafkaMessageRequest, UpdateAdminAuditorialParams } from "../../../model/internal/Miscellaneous";
+import {
+    ADD_COMMENT_TO_ERS_CPJ, DELETE_PPPLS_RECORDS, GET_ALL_ERS_DATA_FOR_PROCESS, GET_CURRENT_LAYER,
+    GET_ERS_OVERALL_DATA, GET_ERS_OVERALL_SEQ_DATA, GET_LEAD_THICKNESS, GET_NUMBER_OF_LEAD_LAYERS,
+    GET_OQE_FOR_FINAL_LAYER, GET_POLY_FIRST_LAYER_TYPE, GET_STOP_LIGHT_STATUS, GET_STOP_LIGHT_STATUSES,
+    GET_THICKNESS_SUMMARY, GET_THICKNESS_SUMMARYS, GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN, INITIATE_CPJ_JOINT,
+    INITIATE_CPJ_PROPERTIES, IS_ERS_UP_TO_DATE, POST_CPJ_CUT_CHIT, POST_KAFKA_EVENT, UPDATE_ADMIN_AUDITORIAL,
+    GET_REQUIRED_VALIDATIONS, GET_OVERRIDES, GET_ATTACHMENTS
+} from "../../../constants/Urls";
+import {
+    AttachmentMetaData,
+    CommentParam,
+    CutChitRequestParams,
+    ERSUpToDateParams,
+    GetKafkaCodeRequest,
+    InitializeJointRequestParams,
+    KafkaMessageRequest,
+    UpdateAdminAuditorialParams
+} from "../../../model/internal/Miscellaneous";
 import { Options, createActionTypes, genericRequest, selectCachedDataOnceResolved, shouldReload } from "../../common";
-import { selectCheckWelderCountRequest, selectCurrentLayer, selectCutChitRequest, selectERSOverallData, 
-        selectERSOverallSeqData, selectFinalLayerOqeRequest, selectIsERSUpToDate, selectKafkaCodeForEvent, 
-        selectLeadThickness, selectNumberOfLeadLayers, selectPolyFirstLayerType, selectPostedKafkaEvent, 
-        selectProcessData, selectStopLightStatus, selectStopLightStatuses, selectSummaryThicknessData, selectThicknessSummarysData,
-        selectRequiredValidations, selectOverrides } from "../../selectors";
+import {
+    selectCheckWelderCountRequest,
+    selectCurrentLayer,
+    selectCutChitRequest,
+    selectERSOverallData,
+    selectERSOverallSeqData,
+    selectFinalLayerOqeRequest,
+    selectIsERSUpToDate,
+    selectKafkaCodeForEvent,
+    selectLeadThickness,
+    selectNumberOfLeadLayers,
+    selectPolyFirstLayerType,
+    selectPostedKafkaEvent,
+    selectProcessData,
+    selectStopLightStatus,
+    selectStopLightStatuses,
+    selectSummaryThicknessData,
+    selectThicknessSummarysData,
+    selectRequiredValidations,
+    selectOverrides,
+    selectAttachments
+} from "../../selectors";
 import { DispatchType, RootState } from "../../store";
+import {AddCommentToErsCpjParameters} from "../../../model/ers/Ers";
+
+export const GET_ATTACHMENTS_ACTION_TYPES = createActionTypes('GET_ATTACHMENT_ACTION_TYPES');
+export const getAttachments = (userOptions: Options, xref: string, processType:string) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectAttachments(getState(), xref, processType);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_ATTACHMENTS_ACTION_TYPES,
+                options,
+                {method: 'get', url: GET_ATTACHMENTS(xref, processType)},
+                {xref, processType}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
 
 export const GET_OVERRIDES_TYPES = createActionTypes('GET_OVERRIDES_TYPES');
 export const getOverrides = (userOptions: Options, xref: string, seq: string, processType:string) => {
@@ -316,13 +362,13 @@ export const getKafkaCodeForEvent = (userOptions: Options, kafkaEventCodeRequest
 }
 
 export const ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES = createActionTypes('ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES');
-export const addCommentToErsCpj = (userOptions: Options, commentParam: CommentParam) => {
+export const addCommentToErsCpj = (userOptions: Options, addCommentToErsCpjParameters: AddCommentToErsCpjParameters) => {
     return async (dispatch: DispatchType) => {
         const options = userOptions;
-        const {xrefId: xref, xrefSeq: seq} = commentParam;
+        const {id: {xrefId: xref, xrefSeq: seq}} = addCommentToErsCpjParameters;
         return dispatch(genericRequest(ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES,
                                        options,
-                                       {method: 'post', url: ADD_COMMENT_TO_ERS_CPJ(xref), data: commentParam},
+                                       {method: 'post', url: ADD_COMMENT_TO_ERS_CPJ(xref), data: addCommentToErsCpjParameters},
                                        {xref, seq}));
     }
 }

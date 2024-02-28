@@ -171,7 +171,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const processType = (ersDetails && getProcessType(ersDetails)) || PROCESS_TYPES.OTHER;
   const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
   const overallData = overallDataResponse?.data as GatherAllData;
-  const currentRouting = getCurrentRouting(processType, overallData, ersDetails);
+  const currentRouting = getCurrentRouting(processType, overallData, ersDetails) || '';
   const oqeStructuralResponse = useSelector((state: RootState) => selectGetMyInfoOqeRequest(state, xref || ''));
   const oqeNonStructuralResponse = useSelector((state: RootState) => selectRoutingOqe(state, currentRouting || '', processType));
   const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref));

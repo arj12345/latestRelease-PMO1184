@@ -15,6 +15,11 @@ export const selectReworkSignatures = (state: RootState, xref: string, seq: stri
     return state.signaturesReducer.reworkSignatures[key];
 }
 
+export const selectCutChitSignatures = (state: RootState, xref: string, seq: string, processType: string) => {
+    const key = `${xref}_${seq}_${processType}`;
+    return state.signaturesReducer.cutChitSignatures[key];
+}
+
 export const selectExecuteSignRequest = (state: RootState, jointNumber: string, hull: string) => {
     const key = `${jointNumber}_${hull}`;
     return state.signaturesReducer.executeSignRequests[key];

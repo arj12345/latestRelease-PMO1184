@@ -12,7 +12,9 @@ export interface Preferences {
     isStretched?: boolean,
     recentlyViewedErs?: ErsPreference[],
     favoritesErs?: ErsPreference[],
-    signRoutingStepDrawerPinned?: boolean
+    signRoutingStepDrawerPinned?: boolean,
+    editorialDrawerPinned?: boolean,
+    reworkDrawerPinned?: boolean
 }
 
 export interface PreferencesStateType extends Omit<ReduxCache, 'data'>{

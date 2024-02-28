@@ -7,6 +7,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   recentlyViewedErs: [],
   favoritesErs: [],
   signRoutingStepDrawerPinned: false,
+  editorialDrawerPinned: false,
+  reworkDrawerPinned: false
 };
 
 export const DEFAULT_FILLERS_COLLECTION_STATE = (processType: string, counter:number = 1) => {

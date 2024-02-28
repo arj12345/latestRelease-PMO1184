@@ -9,6 +9,8 @@ import pmiReducer from './pmi/pmi';
 import preferences from './preferences';
 import dialogsReducer from './dialogs/dialogs';
 import permissions from './permissions';
+import snackbarsReducer from "./snackbars/snackbars";
+import userProfilesReducer from "./userProfiles";
 import signDrawerReducer from './ui/';
 
 export default combineReducers({
@@ -21,6 +23,8 @@ export default combineReducers({
     preferences,
     dialogsReducer,
     permissions,
+    snackbarsReducer,
+    userProfilesReducer,
     signDrawerReducer
 });
 

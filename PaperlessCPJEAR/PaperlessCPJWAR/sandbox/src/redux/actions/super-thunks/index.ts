@@ -8,7 +8,7 @@ import { selectPmiViewsRequest, selectPreferences } from '../../selectors';
 import { DispatchType, RootState } from '../../store';
 import { getCpjAssignments, getERSDetails, getERSDetailsBulk, getERSInfo, getERSRelatedShielding, getERSShieldingLeadReq, getERSShieldingPolyReq, searchErsByHullAndJoint } from '../ers/ers';
 import { gatherAllProcessData, getCurrentLayer, getLeadThickness, getOverrides, getPolyFirstLayerType, getRequiredValidations, getStopLightStatus, getThicknessSummary } from '../internal/miscellaneous';
-import { getCPJRoutings } from '../internal/routings';
+import {getCPJRoutings, getCurrentRouting} from '../internal/routings';
 import { getAllCPJSignatures } from '../internal/signatures';
 import { getPermissions } from '../permissions';
 import { updatePreferences } from '../preferences';
@@ -130,12 +130,16 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
         await dispatch(getLeadThickness(userOptions, xref, ersDetails.sequence, processType));
       }
 
-      return ersDetails;
-    } catch (error) {
-      executeOption('onError', userOptions, error);
-      throw error;
+            await dispatch(getCurrentRouting(userOptions, xref, ersDetails.sequence));
+            return ersDetails;
+
+
+        }catch(error){
+            executeOption('onError', userOptions, error);
+            throw error
+        }
+        
     }
-  };
 };
 
 export const loadPmiViews = (userOptions: Options, xref: string, workOrderSpecific: boolean) => {
@@ -144,16 +148,16 @@ export const loadPmiViews = (userOptions: Options, xref: string, workOrderSpecif
     if (cache) {
       const modelViews: ModelView[] = cache.data;
 
-      if (Array.isArray(modelViews)) {
-        modelViews.forEach((modelView: ModelView) => {
-          const { viewName, owningModelId, owningModelRev } = modelView;
-          dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
-        });
-      }
-    } else {
-      dispatch(getPmiViews(userOptions, xref, workOrderSpecific))
-        .then((response) => {
-          const modelViews: ModelView[] = Array.isArray(response) ? response : response !== null && response !== undefined ? response.data : [];
+            if (Array.isArray(modelViews)) {
+                modelViews.forEach((modelView: ModelView) => {
+                    const {viewName, owningModelId, owningModelRev} = modelView;
+                    dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
+                });
+            }
+        } else {
+            return dispatch(getPmiViews(userOptions, xref, workOrderSpecific)).then((response) => {
+                const modelViews: ModelView[] = Array.isArray(response) ? response :
+                    (response !== null && response !== undefined) ? response.data : [];
 
           modelViews.forEach((modelView: ModelView) => {
             const { viewName, owningModelId, owningModelRev } = modelView;

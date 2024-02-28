@@ -8,7 +8,18 @@ export interface AddCommentToErsParameters {
   name: string,
   badge: string,
   dept: string
-}   
+}
+
+export interface AddCommentToErsCpjParameters {
+  id: {
+    xrefId: string,
+    xrefSeq: string,
+  },
+  badge: string,
+  comments: string,
+  department: string,
+  username: string
+}
 
 export interface PqsUpdateParameters {
   leadTrade: string,
@@ -25,7 +36,7 @@ export interface PostCpjRoutingParameters {
   next_job: string
 }
 
-export interface Routing {
+export interface CpjRouting {
   operation: string,
   status: string
 }
@@ -39,7 +50,7 @@ export interface PutCpjRoutingParameters {
   reason_code: string,
   reason_and_cause: string,
   change_reason: string,
-  routing: Routing[]
+  routing: CpjRouting[]
 }
 
 export interface PutCutChitParameters {
@@ -50,7 +61,7 @@ export interface PutCutChitParameters {
   reason_code: string,
   reason_and_cause: string,
   change_reason: string,
-  routing: Routing[]
+  routing: CpjRouting[]
 }
 
 export interface PostCutChitParameters {

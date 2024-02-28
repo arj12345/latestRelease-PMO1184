@@ -683,7 +683,7 @@ function getSignType(sign: string) {
   if (sign === 'Kick') return 'K';
   if (sign === 'Partial') return 'Z';
 
-  console.log(sign,'sss')
+  console.log(sign, 'sss');
   return '';
 }
 
@@ -707,7 +707,7 @@ export function generateNonStructuralOQEsPayload(
 ) {
   let adminUpdatePrevsList: any = [];
   if (pendingSignatures && pendingSignatures.length > 0) {
-    const pendingSignChangeNumber = pendingSignatures ? pendingSignatures[0].changeNumber : 0;
+    const pendingSignChangeNumber = pendingSignatures ? pendingSignatures[0].changeNumber || 0 : 0;
 
     console.log('Pending Sign Change Number: ' + pendingSignChangeNumber); //Filter out based on the current routing and if it is a Pending.
 
@@ -715,7 +715,7 @@ export function generateNonStructuralOQEsPayload(
       (signature) =>
         (((signature.signature.signType === 'P' || signature.signature.signType === 'K') && signature.signature.pending === 'P') ||
           ((signature.signature.signType === 'S' || signature.signature.signType === 'P') && signature.signature.kicked !== 'K')) &&
-        signature.signature.changeNumber > pendingSignChangeNumber
+        (signature?.signature?.changeNumber || 0) > pendingSignChangeNumber
     );
 
     if (allPendingPrevs) {

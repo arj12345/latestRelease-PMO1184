@@ -1,23 +1,23 @@
-import { ReduxCache } from "..";
+import {ErsInfo, ReduxCache, SimpleResponse} from "..";
 
 export interface RoutingSignature {
-    id: number,
+    id: number | null,
     badge: string,
-    comments: string,
-    dateTime: string,
+    comments: string | null,
+    dateTime: string | null,
     routingType: string,
     xrefSeq: string,
     signType: string,
     username: string,
     xrefId: string,
-    changeNumber: number,
-    modifiedTime: string,
-    adminSignType: string,
-    pending: string,
-    correctiveSignerId: string,
-    correctiveSignerBadge: string,
-    kicked: string,
-    subRoute: number
+    changeNumber: number | null,
+    modifiedTime: string | null,
+    adminSignType: string | null,
+    pending: string | null,
+    correctiveSignerId: string | null,
+    correctiveSignerBadge: string | null,
+    kicked: string | null,
+    subRoute: number | null
 }
 
 
@@ -31,12 +31,25 @@ export interface RoutingSignatureOQESign {
     signType: string,
     username: string,
     xrefId: string,
+    correctiveSignerId?:string
+    correctiveSignerBadge?:string
     subRoute?: number |null
+    changeNumber?:number
+}
+
+export interface SignatureOqeId {
+    name: string,
+    signatureId: number,
+    _persistence_fetchGroup: string | null
+}
+
+export interface SignatureComment {
+    id: number,
+    comments: string
 }
 
 export interface SignatureOqe {
-    name: string,
-    signatureId: number,
+    id: SignatureOqeId,
     counter: number,
     value: string
 }
@@ -50,13 +63,22 @@ export interface SignatureOQESID{
     attachmentId?: number
 }
 
+export interface SignatureOQESId {
+    signatureId: number
+    counter1: number,
+    counter2?: number,
+    xrefSeq: string,
+    xrefId: string,
+    attachmentId?: number,
+    _persistence_fetchGroup?: string | null
+}
 export interface SignaturesOQES {
-    id: SignatureOQESID
+    id: SignatureOQESId,
     collectionName: string,
     displayName: string,
     name: string,
     value: string,
-    oqeType: string
+    oqeType: string | null
 }
 
 export interface FillerOqe {
@@ -69,9 +91,11 @@ export interface FillerOqe {
 
 export interface SignatureWithOQESAndFiller {
     signature: RoutingSignature,
-    oqes: SignatureOqe[],
-    oqesCollection: SignaturesOQES[],
-    fillers: FillerOqe[]
+    oqesCollection: SignaturesOQES[]
+}
+
+export function isSignatureWithOQESAndFiller(signature: any): signature is SignatureWithOQESAndFiller {
+    return signature.signature && signature.oqesCollection;
 }
 
 export interface AdminUpdateRecord {
@@ -81,9 +105,35 @@ export interface AdminUpdateRecord {
     condition: string
 }
 
+export interface AttachmentID {
+    xrefId: string,
+    attachmentId: number
+    attachment: Blob,
+    attachmentBlob: string,
+    attachmentType: string,
+    badge: string,
+    createdTime: string,
+    securityType: string,
+    username: string,
+    xrefSeq: string,
+    routingType: string,
+    processType: string,
+    attachmentTitle: string,
+    attachmentComment: string,
+    attachmentFilename: string,
+    status: string,
+    modifiedBadge: string,
+    modifiedComment: string,
+    modifiedTime: string
+}
+
+export interface Attachment {
+    id: AttachmentID
+}
+
 export interface SignWithOQESRequestParams {
     processType: string,
-    originalSignatureId?: number,
+    originalSignatureId?: number | null,
     condition: string,
     jointNumber: string,
     hull: string,
@@ -102,8 +152,24 @@ export interface SignWithOQESRequestParams {
     attachmentOQEs: []
 }
 
+export interface SpecialConditions {
+    info: ErsInfo,
+    rtType: string,
+    opto: boolean,
+    note4016: boolean,
+    note4042: boolean
+}
+
+export interface SpecialConditions {
+    info: ErsInfo,
+    rtType: string,
+    opto: boolean,
+    note4016: boolean,
+    note4042: boolean
+}
+
 export interface AdminUpdateReworkRequestParams {
-    signaturesWithOqesAndFillers: SignatureWithOQESAndFiller[],
+    signaturesWithOqesAndFillers: SignWithOQESRequestParams[],
     comment: string,
     processCode: string,
     processDescription: string,
@@ -123,8 +189,8 @@ export interface SignatureWithOQESFillersAndProcessType {
     signature: RoutingSignature,
     oqesCollection: SignaturesOQES[],
     processType: string,
-    routingNumber: number,
-    secondaryRoutingNumber: number
+    routingNumber?: number,
+    secondaryRoutingNumber?: number
 }
 
 export interface GetNextStateWithConditionCheckParams {
@@ -238,6 +304,10 @@ export interface CPJSignaturesState extends Omit<ReduxCache, 'data'> {
 }
 
 export interface ReworkSignaturesState extends Omit<ReduxCache, 'data'> {
+    data: SignatureWithOQESAndFiller[] | null
+}
+
+export interface CutChitSignaturesState extends Omit<ReduxCache, 'data'> {
     data: SignatureWithOQESAndFiller[] | null
 }
 

@@ -2,6 +2,7 @@ import {DEFAULT_FAILURE_PROPS, DEFAULT_REQUEST_PROPS, DEFAULT_SUCCESS_PROPS} fro
 import {
     AdminUpdateReworkState,
     CPJSignaturesState,
+    CutChitSignaturesState,
     ExecuteSignState,
     GetNextStateWithConditionCheckState,
     PendingSignaturesState,
@@ -12,6 +13,7 @@ import {
     GET_ALL_CPJ_SIGNATURES_ACTION_TYPES,
     GET_NEXT_STATE_WITH_CONDITION_CHECK_ACTION_TYPES,
     GET_PENDING_SIGNATURES_ACTION_TYPES,
+    GET_SIGNATURES_FOR_CUT_CHIT_ACTION_TYPES,
     GET_SIGNATURES_FOR_REWORK_ACTION_TYPES,
     GET_VALIDATE_MULTIPLE_SIGNS_ACTION_TYPES,
     POST_ADMIN_UPDATE_REWORK_ACTION_TYPES,
@@ -29,6 +31,9 @@ interface CPJSignaturesByXrefSeqState {
 
 interface ReworkSignaturesByXrefSeqProcType {
     [key: string]: ReworkSignaturesState
+}
+interface CutChitSignaturesByXrefSeqProcType {
+    [key: string]: CutChitSignaturesState
 }
 
 interface ExecuteSignJointHullState {
@@ -51,6 +56,7 @@ interface IDefaultState {
     pendingSignatures: PendingSignaturesByXrefSeqState,
     cpjSignatures: CPJSignaturesByXrefSeqState,
     reworkSignatures: ReworkSignaturesByXrefSeqProcType,
+    cutChitSignatures: CutChitSignaturesByXrefSeqProcType,
     executeSignRequests: ExecuteSignJointHullState,
     adminUpdateReworkRequests: AdminUpdateReworkBySeqPTState,
     getNextStateWithConditionCheckRequests: GetNextStateWithConditionCheckByJTLTState,
@@ -61,6 +67,7 @@ const defaultState: IDefaultState = {
     pendingSignatures: {},
     cpjSignatures: {},
     reworkSignatures: {},
+    cutChitSignatures: {},
     executeSignRequests: {},
     adminUpdateReworkRequests: {},
     getNextStateWithConditionCheckRequests: {},
@@ -71,6 +78,7 @@ export default function signaturesReducer(state: IDefaultState = defaultState, a
     const xrefSeqKey = `${action?.xref}_${action?.seq}`;
     const cpjKey = action?.seq ? xrefSeqKey : action?.xref;
     const reworkKey = `${action?.xref}_${action?.seq}_${action?.processType}`;
+    const cutChitKey = `${action?.xref}_${action?.seq}_${action?.processType}`;
     const jointHullKey = `${action?.jointNumber}_${action?.hull}`;
     const seqPTKey = `${action?.previousSeq}_${action?.processType}`;
     const jtLTKey = `${action?.jointType}_${action?.leadTrade}`;
@@ -116,6 +124,14 @@ export default function signaturesReducer(state: IDefaultState = defaultState, a
                 ...state,
                 reworkSignatures: {...state.reworkSignatures, [reworkKey]: {...DEFAULT_FAILURE_PROPS(action)}}
             };
+
+        case GET_SIGNATURES_FOR_CUT_CHIT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, cutChitSignatures: {...state.cutChitSignatures, [cutChitKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+        case GET_SIGNATURES_FOR_CUT_CHIT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, cutChitSignatures: {...state.cutChitSignatures, [cutChitKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+        case GET_SIGNATURES_FOR_CUT_CHIT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, cutChitSignatures: {...state.cutChitSignatures, [cutChitKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+
 
         case POST_EXECUTE_SIGN_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {

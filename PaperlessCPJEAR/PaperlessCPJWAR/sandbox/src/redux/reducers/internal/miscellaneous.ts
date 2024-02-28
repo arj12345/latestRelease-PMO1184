@@ -1,15 +1,45 @@
 import { DEFAULT_FAILURE_PROPS, DEFAULT_REQUEST_PROPS, DEFAULT_SUCCESS_PROPS } from "..";
-import { AddCommentToErsCpjState, CheckWelderCountState, CutChitState, DeletePPPLSRecordsState, ERSOverallDataState, ERSOverallSeqDataState, GatherAllDataState, GetAllThicknessSummarysDataState, GetCurrentLayerState, GetKafkaCodeForEventState, GetLeadThicknessState, GetNumberOfLeadLayersState, GetOqeForFinalLayerState, GetPolyFirstLayerTypeState, GetStopLightStatusState, GetStopLightStatusesState, GetSummaryThicknessDataState, InitializeJointState, InitializeState, IsERSUpToDateState, OverridesState, PostKafkaEventState, RequiredValidationsState, UpdateAdminAuditorialState } from "../../../model/internal/Miscellaneous";
+import {
+    AddCommentToErsCpjState,
+    CheckWelderCountState,
+    CutChitState,
+    DeletePPPLSRecordsState,
+    ERSOverallDataState,
+    ERSOverallSeqDataState,
+    GatherAllDataState,
+    GetAllThicknessSummarysDataState,
+    GetCurrentLayerState,
+    GetKafkaCodeForEventState,
+    GetLeadThicknessState,
+    GetNumberOfLeadLayersState,
+    GetOqeForFinalLayerState,
+    GetPolyFirstLayerTypeState,
+    GetStopLightStatusState,
+    GetStopLightStatusesState,
+    GetSummaryThicknessDataState,
+    InitializeJointState,
+    InitializeState,
+    IsERSUpToDateState,
+    OverridesState,
+    PostKafkaEventState,
+    RequiredValidationsState,
+    UpdateAdminAuditorialState,
+    AttachmentsState
+} from "../../../model/internal/Miscellaneous";
 import { ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES, GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES, GET_CURRENT_LAYER_ACTION_TYPES, 
         GET_ERS_OVERALL_DATA_ACTION_TYPES, GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES, GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES, 
         GET_LEAD_THICKNESS_ACTION_TYPES, GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES, GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES, 
         GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES, GET_STOP_LIGHT_STATUSES_ACTION_TYPES, GET_STOP_LIGHT_STATUS_ACTION_TYPES, 
         GET_THICKNESS_SUMMARYS_ACTION_TYPES, GET_THICKNESS_SUMMARY_ACTION_TYPES, GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES, 
         INITIATE_CPJ_JOINT_ACTION_TYPES, INITIATE_CPJ_PROPERTIES_ACTION_TYPES, IS_ERS_UP_TO_DATE_ACTION_TYPES, POST_CPJ_CUT_CHIT_ACTION_TYPES, 
-        POST_KAFKA_EVENT_ACTION_TYPES, UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES, GET_REQUIRED_VALIDATIONS_TYPES, GET_OVERRIDES_TYPES } from "../../actions";
+        POST_KAFKA_EVENT_ACTION_TYPES, UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES, GET_REQUIRED_VALIDATIONS_TYPES, GET_OVERRIDES_TYPES, GET_ATTACHMENTS_ACTION_TYPES } from "../../actions";
 import { NET_STATUS } from "../../common";
+import {GET_ATTACHMENTS} from "../../../constants/Urls";
 
 
+interface AttachmentsByXrefAndProcessTypeState{
+    [key: string]: AttachmentsState
+}
 interface OverridesByXrefState{
     [key: string]: OverridesState
 }
@@ -101,6 +131,7 @@ interface GetOqeForFinalLayerByXrefSeqLayerState {
 }
 
 interface IDefaultState {
+    attachments: AttachmentsByXrefAndProcessTypeState,
     ersOverallData: ERSOverallDataByXrefState
     ersOverallSeqData: ERSOverallSeqDataByXrefState,
     updateAdminAuditorial: UpdateAdminAuditorialByUserState,
@@ -128,6 +159,7 @@ interface IDefaultState {
 }
 
 const defaultState: IDefaultState = {
+    attachments: {},
     ersOverallData: {},
     ersOverallSeqData: {},
     updateAdminAuditorial: {},
@@ -156,6 +188,7 @@ const defaultState: IDefaultState = {
 
 export default function miscellaneousReducer(state: IDefaultState = defaultState, action: any) {
     const xrefSeqKey = `${action?.xref}_${action?.seq}`;
+    const xrefProcessTypeKey = `${action?.xref}_${action?.processType}`;
     const xrefSeqPTKey = `${action?.xref}_${action?.seq}_${action?.processType}`;
     const xrefSeqPTCurrentRTKey = `${action?.xref}_${action?.seq}_${action?.processType}_${action?.currentRouting}`;
     const actionPTKey = `${action?.action}_${action?.processType}`;
@@ -164,13 +197,20 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
     const processTypeRouting = `${action?.processType}_${action?.routing}`;
 
     switch(action.type) {
+        case GET_ATTACHMENTS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, attachments: {...state.attachments, [xrefProcessTypeKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+        case GET_ATTACHMENTS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, attachments: {...state.attachments, [xrefProcessTypeKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+        case GET_ATTACHMENTS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, attachments: {...state.attachments, [xrefProcessTypeKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+        
         case GET_ERS_OVERALL_DATA_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, ersOverallData: {...state.ersOverallData, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
         case GET_ERS_OVERALL_DATA_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
             return {...state, ersOverallData: {...state.ersOverallData, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
         case GET_ERS_OVERALL_DATA_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, ersOverallData: {...state.ersOverallData, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
-        
+
         case GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, ersOverallSeqData: {...state.ersOverallSeqData, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
         case GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:

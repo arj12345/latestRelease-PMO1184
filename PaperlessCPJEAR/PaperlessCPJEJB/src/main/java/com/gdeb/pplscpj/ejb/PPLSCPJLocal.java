@@ -129,6 +129,9 @@ public interface PPLSCPJLocal {
 	Response criticalDataChange(String xref);
 	
 	Response getAttachmentBlobs(byte[] body);
+
+	//LDAP
+	Response getUserProfileByBadge(String badge);
 	
 	// Preferences	
 	Response getUserPreferences();

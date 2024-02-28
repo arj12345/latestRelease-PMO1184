@@ -1,6 +1,14 @@
 import React, {useEffect, useState} from "react";
 import {PageHeader} from "../../components/header/PageHeader";
-import {Labels, NO_PROCEDURES_MESSAGE, NO_PROCEDURES_TITLE, PROCESS_TYPES, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE} from "../../constants/Strings";
+import {
+    DEFAULT_ERROR_ALERT_MESSAGE,
+    Labels,
+    NO_PROCEDURES_MESSAGE,
+    NO_PROCEDURES_TITLE,
+    PROCESS_TYPES,
+    SEARCH_ERROR_ALERT_MESSAGE,
+    SEARCH_ERROR_ALERT_TITLE
+} from "../../constants/Strings";
 import {
     BottomNavigation,
     BottomNavigationAction,
@@ -20,16 +28,17 @@ import {AttachmentsContent} from "./content/AttachmentsContent";
 import {AttachFileOutlined, ContentPasteOutlined, InfoOutlined, ListAltOutlined} from "@mui/icons-material";
 import {ErsRecordDetailsCard} from "./card/ErsRecordDetailsCard";
 import {ViewErsRecordToolbar} from "./toolbar/ViewErsRecordToolbar";
-import {ErsDetails} from "../../model";
+import {ErsDetails, SignatureWithOQESAndFiller} from "../../model";
 import {ViewErsRecordSkeleton} from "./skeleton/ViewErsRecordSkeleton";
 import {DispatchType, RootState} from "../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
 import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
-import {selectErsDetails, selectErsInfo} from "../../redux/selectors";
-import {setAlertDialogProps} from "../../redux/actions";
+import {selectCPJSignatures, selectErsDetails, selectErsInfo} from "../../redux/selectors";
+import {getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
 import {AlertDialogProps, AlertProps, AlertStack} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
 import getProcessType from "../../utils/ers";
+import {AxiosError} from "axios";
 
 
 interface TabPanelProps {
@@ -75,7 +84,7 @@ function a11yProps(index: number) {
 }
 
 enum Anchors {
-    INFORMATION = "#information",
+    ROUTINGS = "#routings",
     PROCEDURES = "#procedures",
     ATTACHMENTS = "#attachments"
 }
@@ -94,21 +103,20 @@ export default function ViewErsRecordPage() {
 
     const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref || ""))
     const ersDetails: ErsDetails | null = ersDetailsState?.data
-    const processType = ersDetails ? getProcessType(ersDetails): '';
+    const processType = ersDetails ? getProcessType(ersDetails) : '';
     const [alerts, setAlerts] = useState<AlertProps[]>([])
     const [value, setValue] = React.useState(0);
     const [selectedSequence, setSelectedSequence] = useState(ersDetails?.sequence || '')
     const [isCurrentSequence, setIsCurrentSequence] = useState(true)
-    
-    const ersInfoState = useSelector((state: RootState) => isCurrentSequence? selectErsInfo(state, xref || "") :  selectErsInfo(state, xref || "", selectedSequence));
+    const cpjSignaturesState = useSelector((state: RootState) => selectCPJSignatures(state, xref || ""))
+    const ersInfoState = useSelector((state: RootState) => isCurrentSequence ? selectErsInfo(state, xref || "") : selectErsInfo(state, xref || "", selectedSequence));
     const ersInfoData = ersInfoState?.data;
 
-
     const LIST_OF_TABS = {
-        ROUTINGS: 0,
-        INFORMATION: 1,
+        INFORMATION: 0,
+        ROUTINGS: 1,
         PROCEDURES: processType === PROCESS_TYPES.POLY ? 0 : 2,
-        ATTACHMENTS: processType === PROCESS_TYPES.POLY ? 2: 3
+        ATTACHMENTS: processType === PROCESS_TYPES.POLY ? 2 : 3
     }
 
     useEffect(() => {
@@ -116,7 +124,6 @@ export default function ViewErsRecordPage() {
             setSelectedSequence(ersDetails?.sequence)
         }
     }, [ersDetails])
-
 
     useEffect(() => {
         if (selectedSequence) setIsCurrentSequence(ersDetails?.sequence === selectedSequence)
@@ -137,13 +144,50 @@ export default function ViewErsRecordPage() {
                         onAction: () => nav(ROUTES.HOME),
                         open: true,
                         onClose: handleCloseAlertDialog,
-                        variant: "error"
+                        variant: "error",
                     };
                     dispatch(setAlertDialogProps(alertDialogProps));
                 }
             }
         })()
     }, [])
+
+    useEffect(() => {
+        (async () => {
+            const isStructural = processType === PROCESS_TYPES.OTHER
+            if (!isStructural && ersDetails?.sequence && xref) {
+                try {
+                    // ERS
+                    await dispatch(getAllCPJSignatures({cancelTokenSource: null}, xref.toUpperCase(), ersDetails.sequence));
+                } catch (error) {
+                    const title = "Signatures failed to load!"
+                    handleAddAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
+                }
+            }
+            // If it is structural or EDT routing, you already get the data from ErsDetails
+        })()
+    }, [ersDetails])
+
+    useEffect(() => {
+        (async () => {
+            if (processType && xref) {
+                try {
+                    await dispatch(getAttachments({cancelTokenSource: null}, xref.toUpperCase(), processType));
+                } catch (error: any) {
+
+                    if (error.response.status !== 404) {
+                        const title = "Attachments failed to load!"
+                        handleAddAlert({
+                            key: title,
+                            severity: "error",
+                            title: title,
+                            message: DEFAULT_ERROR_ALERT_MESSAGE
+                        })
+                    }
+                }
+            }
+        })()
+    }, [processType])
 
     useEffect(() => {
         const title = "Historical View!"
@@ -160,32 +204,11 @@ export default function ViewErsRecordPage() {
         }
     }, [isCurrentSequence])
 
-
-    useEffect(()=>{
-        if(ersDetails){
-            const processType = getProcessType(ersDetails);
-
-            if(loc.hash === Anchors.PROCEDURES && processType === PROCESS_TYPES.POLY){
-                const alertDialogProps: AlertDialogProps = {
-                    title: NO_PROCEDURES_TITLE,
-                    message: NO_PROCEDURES_MESSAGE,
-                    action: "OK",
-                    onAction: () =>  {window.history.replaceState("", "", loc.pathname); setValue(0)},
-                    open: true,
-                    onClose: handleCloseAlertDialog,
-                    variant: "error"
-                };
-                dispatch(setAlertDialogProps(alertDialogProps));
-            }
-    }
-
-    },[ersDetails])
-
     useEffect(() => {
-        if(ersDetails){
+        if (ersDetails) {
             switch (loc.hash) {
-                case Anchors.INFORMATION:
-                    setValue(LIST_OF_TABS.INFORMATION);
+                case Anchors.ROUTINGS:
+                    setValue(LIST_OF_TABS.ROUTINGS);
                     break;
                 case Anchors.PROCEDURES:
                     setValue(LIST_OF_TABS.PROCEDURES)
@@ -197,20 +220,38 @@ export default function ViewErsRecordPage() {
                     setValue(0);
                     break;
             }
+
+            const processType = getProcessType(ersDetails);
+
+            if (loc.hash === Anchors.PROCEDURES && processType === PROCESS_TYPES.POLY) {
+                const alertDialogProps: AlertDialogProps = {
+                    title: NO_PROCEDURES_TITLE,
+                    message: NO_PROCEDURES_MESSAGE,
+                    action: "Close",
+                    onAction: () => {
+                        window.history.replaceState("", "", loc.pathname);
+                        setValue(0)
+                    },
+                    open: true,
+                    onClose: handleCloseAlertDialog,
+                    variant: "error"
+                };
+                dispatch(setAlertDialogProps(alertDialogProps));
+            }
         }
     }, [loc, ersDetails])
 
     useEffect(() => {
-        if(ersDetails){
+        if (ersDetails) {
             switch (value) {
                 case 1:
-                    window.history.replaceState("", "", loc.pathname + Anchors.INFORMATION)
+                    window.history.replaceState("", "", loc.pathname + Anchors.ROUTINGS)
                     break;
                 case 2:
-                    if(processType === PROCESS_TYPES.POLY){
-    
+                    if (processType === PROCESS_TYPES.POLY) {
+
                         window.history.replaceState("", "", loc.pathname + Anchors.ATTACHMENTS)
-                    }else{
+                    } else {
                         window.history.replaceState("", "", loc.pathname + Anchors.PROCEDURES)
                     }
                     break;
@@ -243,7 +284,7 @@ export default function ViewErsRecordPage() {
         setValue(newValue);
     };
 
-    return (ersDetails && ersInfoData && selectedSequence ?
+    return (ersDetails && ersInfoData && selectedSequence && cpjSignaturesState?.data ?
             <>
                 <PageHeader
                     title={Labels.VIEW_ERS_RECORD_TITLE}
@@ -255,18 +296,19 @@ export default function ViewErsRecordPage() {
                         setSelectedSequence={setSelectedSequence}/>}
                 />
                 <AlertStack style={{marginBottom: '1.5rem'}} alerts={alerts}/>
-                <ErsRecordDetailsCard processType ={processType} seq ={selectedSequence} ersInfoData={ersInfoData} isCurrentSequence={isCurrentSequence}/>
+                <ErsRecordDetailsCard processType={processType} seq={selectedSequence} ersInfoData={ersInfoData}
+                                      isCurrentSequence={isCurrentSequence}/>
                 {isMobile ? <BottomNavigationContainer elevation={3}>
                         <BottomNavigation value={value} onChange={handleChange}>
                             <BottomNavigationAction
-                                label={Labels.VIEW_ERS_RECORD_ROUTINGS}
+                                label={Labels.VIEW_ERS_RECORD_INFORMATION}
                                 value={0}
-                                icon={<ListAltOutlined/>}
+                                icon={<InfoOutlined/>}
                             />
                             <BottomNavigationAction
-                                label={Labels.VIEW_ERS_RECORD_INFORMATION}
+                                label={Labels.VIEW_ERS_RECORD_ROUTINGS}
                                 value={1}
-                                icon={<InfoOutlined/>}
+                                icon={<ListAltOutlined/>}
                             />
                             <BottomNavigationAction
                                 label={Labels.VIEW_ERS_RECORD_PROCEDURES}
@@ -283,34 +325,37 @@ export default function ViewErsRecordPage() {
                     :
                     <Box sx={{borderBottom: 1, borderColor: 'divider', mb: "1.5rem"}}>
                         <Tabs value={value} onChange={handleChange}>
-                            <Tab icon={<ListAltOutlined/>} iconPosition="start"
-                                 label={Labels.VIEW_ERS_RECORD_ROUTINGS} {...a11yProps(0)} />
                             <Tab icon={<InfoOutlined/>} iconPosition="start"
-                                 label={Labels.VIEW_ERS_RECORD_INFORMATION} {...a11yProps(1)} />
-                            {processType !== PROCESS_TYPES.POLY?<Tab icon={<ContentPasteOutlined/>} iconPosition="start"
-                                 label={Labels.VIEW_ERS_RECORD_PROCEDURES} {...a11yProps(2)} />: undefined}
+                                 label={Labels.VIEW_ERS_RECORD_INFORMATION} {...a11yProps(0)} />
+                            <Tab icon={<ListAltOutlined/>} iconPosition="start"
+                                 label={Labels.VIEW_ERS_RECORD_ROUTINGS} {...a11yProps(1)} />
+                            {processType !== PROCESS_TYPES.POLY ?
+                                <Tab icon={<ContentPasteOutlined/>} iconPosition="start"
+                                     label={Labels.VIEW_ERS_RECORD_PROCEDURES} {...a11yProps(2)} /> : undefined}
                             <Tab icon={<AttachFileOutlined/>} iconPosition="start"
                                  label={Labels.VIEW_ERS_RECORD_ATTACHMENTS} {...a11yProps(3)} />
                         </Tabs>
                     </Box>
                 }
                 <TabPanel value={value} index={0}>
-                    <RoutingsContent addAlert={handleAddAlert} ersDetails={ersDetails}/>
-                </TabPanel>
-                <TabPanel value={value} index={1}>
-                    <InformationContent 
-                        addAlert={handleAddAlert} 
-                        ersDetails={ersDetails}       
+                    <InformationContent
+                        addAlert={handleAddAlert}
+                        ersDetails={ersDetails}
                         selectedSequence={selectedSequence}
                     />
                 </TabPanel>
+                <TabPanel value={value} index={1}>
+                    <RoutingsContent addAlert={handleAddAlert} ersDetails={ersDetails}
+                                     isCurrentSequence={isCurrentSequence}/>
+                </TabPanel>
                 <TabPanel value={value} index={2}>
-                {processType === PROCESS_TYPES.POLY?
-                    <AttachmentsContent addAlert={handleAddAlert} ersDetails={ersDetails}/>:
-                    <ProceduresContent addAlert={handleAddAlert} ersDetails={ersDetails}/>}
+                    {processType === PROCESS_TYPES.POLY ?
+                        <AttachmentsContent addAlert={handleAddAlert} ersDetails={ersDetails}/> :
+                        <ProceduresContent addAlert={handleAddAlert} ersDetails={ersDetails}/>}
                 </TabPanel>
                 <TabPanel value={value} index={3}>
-                    <AttachmentsContent addAlert={handleAddAlert} ersDetails={ersDetails}/>
+                    <AttachmentsContent selectedSequence={selectedSequence} processType={processType}
+                                        addAlert={handleAddAlert} ersDetails={ersDetails}/>
                 </TabPanel>
             </>
             :

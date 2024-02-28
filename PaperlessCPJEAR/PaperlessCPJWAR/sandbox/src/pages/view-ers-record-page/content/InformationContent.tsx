@@ -29,9 +29,10 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {PmiViewsBlankCanvasState} from "../../../svg/PmiViewsBlankCanvasState";
 import {Lightbox} from "@d604/origin-ui";
 import getProcessType from "../../../utils/ers";
-import {PROCESS_TYPES} from "../../../constants/Strings";
+import {DEFAULT_ERROR_ALERT_MESSAGE, PROCESS_TYPES} from "../../../constants/Strings";
 import ThicknessSummaryTable from "../../../components/thicknessSumary/ThicknessSummaryTable";
 import {getERSInfo, getThicknessSummary} from "../../../redux/actions";
+import {AlertProps} from "@d604/origin-ui/dist/components/stack/AlertStackProps";
 
 const ErsInfoCard = styled(Card)(({theme}) => ({
     padding: "1.5rem",
@@ -40,7 +41,7 @@ const ErsInfoCard = styled(Card)(({theme}) => ({
 }));
 
 export function InformationContent(props: ContentProps) {
-    const {ersDetails, selectedSequence} = props;
+    const {ersDetails, selectedSequence, addAlert} = props;
     const {xref, sequence} = ersDetails;
     const theme = useTheme();
     const dispatch: DispatchType = useDispatch();
@@ -53,13 +54,13 @@ export function InformationContent(props: ContentProps) {
     const [lightBoxTitle, setLightBoxTitle] = useState<string>("");
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
     const processType = getProcessType(ersDetails);
-    const ersInfoRequest = useSelector<RootState, ErsInfoState>(
+    const ersInfoRequest = useSelector<RootState, ErsInfoState | undefined>(
         (state: RootState) => selectErsInfo(state, xref)
     );
-    const ersInfoSelectedSequenceRequest = useSelector<RootState, ErsInfoState>(
+    const ersInfoSelectedSequenceRequest = useSelector<RootState, ErsInfoState | undefined>(
         (state: RootState) => selectErsInfo(state, xref, selectedSequence)
     );
-    const ersInfo = ersInfoSelectedSequenceRequest?.data? ersInfoSelectedSequenceRequest.data : ersInfoRequest.data;
+    const ersInfo = ersInfoSelectedSequenceRequest?.data? ersInfoSelectedSequenceRequest.data : ersInfoRequest?.data;
     const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
         (state: RootState) => selectPmiViewsRequest(state, xref, showWorkOrderViews)
     );
@@ -83,10 +84,26 @@ export function InformationContent(props: ContentProps) {
             cancelTokenSource: cancelToken
         };
 
-        dispatch(loadPmiViews(options, xref, showWorkOrderViews));
+        (async () => {
+           try {
+               await dispatch(loadPmiViews(options, xref, showWorkOrderViews));
+           } catch (error: any) {
+               if (error.response.status !== 400) {
+                   const alertProps: AlertProps = {
+                       key: "PMI_ERROR",
+                       severity: "error",
+                       title: "PMI Views failed to load!",
+                       message: DEFAULT_ERROR_ALERT_MESSAGE
+                   };
+                   addAlert(alertProps);
+               }
+           }
+        })();
+
         dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence))
         .catch(error=>{
-            console.log(error)
+            //TODO display Dialog
+            console.log(error) 
         })
         dispatch(getERSInfo(options, xref, selectedSequence));
     }, [cancelToken, dispatch, showWorkOrderViews, xref, sequence, selectedSequence]);

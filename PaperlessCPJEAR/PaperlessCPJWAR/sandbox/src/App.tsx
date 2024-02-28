@@ -12,15 +12,15 @@ function App() {
     return (
         <div className="App">
             <Provider store={store}>
-                    <BrowserRouter>
-                        <OriginThemeProvider>
-                            <ErrorBoundary>
-                                <UserProvider>
-                                    <Navigation/>
-                                </UserProvider>
-                            </ErrorBoundary>
-                        </OriginThemeProvider>
-                    </BrowserRouter>
+                <BrowserRouter>
+                    <OriginThemeProvider>
+                        <ErrorBoundary>
+                            <UserProvider>
+                                <Navigation/>
+                            </UserProvider>
+                        </ErrorBoundary>
+                    </OriginThemeProvider>
+                </BrowserRouter>
             </Provider>
         </div>
     );

@@ -70,6 +70,8 @@ export const POST_WELD_PROCEDURE_ACTION =  (xref: string, action: string) => `${
 
 
 //Mobile ERS
+export const GET_ATTACHMENTS = (xref: string, processType: string) => `${MOBILE_ERS_BASE}/getAttachments/${xref}/${processType}`
+export const GET_ATTACHMENT_BLOB = `${MOBILE_ERS_BASE}/getAttachmentBlobs`
 export const GET_CURRENT_ROUTING = (xref:string, xrefSequence:string) => `${MOBILE_ERS_BASE}/getCurrentRouting/${xref}/${xrefSequence}`; //getPendingSignatures
 export const GET_PENDING_SIGNATURES = (xref:string, xrefSequence:string) => `${MOBILE_ERS_BASE}/getPendingSignatures/${xref}/${xrefSequence}`; 
 export const GET_ERS_OVERALL_DATA = (xref:string) => `${MOBILE_ERS_BASE}/getOverallData/${xref}`; 
@@ -130,6 +132,12 @@ export const GET_SIGNATURES_FOR_REWORK = (xref:string, seq: string, processType:
     let url =  `${MOBILE_ERS_BASE}/getSignaturesForRework/${xref}/${seq}/${processType}`; 
     return url;
 }
+
+export const GET_SIGNATURES_FOR_CUT_CHIT = (xref:string, seq: string, processType: string) => {
+    let url =  `${MOBILE_ERS_BASE}/getSignaturesForCutChit/${xref}/${seq}/${processType}`; 
+    return url;
+}
+
 export const GET_CURRENT_LAYER = (xref:string, seq: string, processType: string, currentRouting:string) => {
     let url =  `${MOBILE_ERS_BASE}/getCurrentLayer/${xref}/${seq}/${processType}/${currentRouting}`; 
     return url;
@@ -152,12 +160,12 @@ export const GET_VALIDATE_MULTIPLE_SIGNS = (xref:string, xrefSequence:string, pr
 export const GET_VALIDATE_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN = (xref:string, xrefSequence:string, processType:string, currentRouting:string, userBadge:string) => `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;
 export const MOBILE_ERS_PREFERENCES = `${MOBILE_ERS_BASE}/preferences`;
 export const GET_PERMISSIONS = (processType:string) => `${MOBILE_ERS_BASE}/checkForPermissions/${processType}`;  //TODO new thunk
-
+export const GET_USER_PROFILE = (badge: string) => `${MOBILE_ERS_BASE}/userProfile/${badge}`;
 
 //PMI
 export const GET_PMI_VIEWS = (xref:string, woSpecific: boolean)=>{
     let url =`${PMI_BASE}/xref/${xref}`; 
-    if(woSpecific) return url + `?work-order-specific=true`;
+    if(!woSpecific) return url + `?work-order-specific=false`;
     return url;
 }
 

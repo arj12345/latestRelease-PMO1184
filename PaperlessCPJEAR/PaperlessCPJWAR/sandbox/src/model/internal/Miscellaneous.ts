@@ -195,29 +195,46 @@ export interface RequiredValidations {
 
 
 export interface Overrides {
-    id: OverridesPK
+    id: {
+        counter: number
+        xrefId: string
+        xrefSeq: string
+        processType: string
+        routingType: string
+        validationType: string
+        badge: string
+    }
     active: string
-    disabledBadge: string
-    disabledTime: string
-    disabledUsername: string
+    disabledBadge: string | null
+    disabledTime: string | null
+    disabledUsername: string | null
     enabledBadge: string
-    enabledTime: string
+    enabledTime: string | null
     enabledUsername: string
     overrideComment: string
 }
 
-export interface OverridesPK {
-    counter: number
+export interface DisableOverride {
     xrefId: string
     xrefSeq: string
+    badge: string
     processType: string
     routingType: string
     validationType: string
-    badge: string
+    disabledBadge: string
+    disabledUsername: string
 }
 
 export interface OverridesState extends Omit<ReduxCache, 'data'> {
     data: SimpleResponse<Overrides[]> | null
+}
+
+export interface PostOverrideState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<null> | null
+}
+
+export interface PostDisableOverrideState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<null> | null
 }
 
 export interface RequiredValidationsState extends Omit<ReduxCache, 'data'> {

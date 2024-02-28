@@ -217,3 +217,90 @@ export default function getProcessType(ersDetails: ErsDetails) {
 
     return jointType;
 }
+
+//Function to help convert DB timestamp to a more user friendly UI date and time.  This applies to CPJ DB records only and not ERS timestamps.
+export const convertUTCDateToLocalDate = (dateString: string) => {
+    const date = new Date(dateString)
+
+    const localDate = new Date(
+        date.getTime() + date.getTimezoneOffset() * 60 * 1000
+    );
+
+    const offset = date.getTimezoneOffset() / 60;
+    const hours = date.getHours();
+
+    localDate.setHours(hours + offset);
+    const intlDateTime = new Intl.DateTimeFormat('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }).format(localDate)
+    // console.log(intlDateTime)
+
+    return intlDateTime;
+};
+
+export const getOverrideTypesForProcessType = (processType: string) => {
+
+    //Override types. Name is what's displayed in the UI. Value must match
+    //value appended to OVERRIDE in the corresponding permission ACTION value.
+    //E.g. the Cornerstone override permission's ACTION value is OVERRIDE_CORNERSTONE,
+    //so the Cornerstone Override must have value: "CORNERSTONE"
+
+    //Universal override types.
+    const overrideTypes = [
+        {
+            name: "CORNERSTONE",
+            value: "CORNERSTONE"
+        },
+        {
+            name: "EDITORIAL",
+            value: "EDITORIAL"
+        }
+    ];
+
+    //P1-specific override types
+    if(processType === PROCESS_TYPES.P1){
+
+        //For CGOLDM-2100 - New RT Kick Validation Override Needed If Welding Eng Required
+        overrideTypes.push(
+            {
+                name: "WELDING ENGINEERING",
+                value: "WELDING ENGINEERING"
+            }
+        );
+
+        // If a user selects "Other" for a cut chit reason, this override is required for them to execute the cut chit
+        overrideTypes.push(
+            {
+                name: "SUPER INTENDENT",
+                value: "SUPER INTENDENT"
+            }
+        );
+
+        overrideTypes.push(
+            {
+                name: "MIC PART 1",
+                value: "MIC PART 1"
+            }
+        );
+
+        overrideTypes.push(
+            {
+                name: "MIC PART 2",
+                value: "MIC PART 2"
+            }
+        );
+
+        //Added for CGOLDM-2112. Required to allow a non-standard NDT Procedure
+        //to be used for any route step that has an NDT Procedure OQE
+        //Disabled for CGOLDM-2183. Customer has stated that this feature
+        //is no longer required.
+        // overrideTypes.push(
+        //   {
+        //     name: "SUPERVISOR",
+        //     value: "SUPERVISOR"
+        //   }
+        // );
+    }
+
+
+
+    return overrideTypes
+}

@@ -32,6 +32,7 @@ export const PROCESS_TYPES = {
     LEADL6: 'LEADL6'
 };
 
+export const DEFAULT_ERROR_TITLE = "Oops, something went wrong!"
 export const DEFAULT_ERROR_ALERT_MESSAGE = "Please try again in a few minutes. If this problem persists please contact Production" +
     " Support at (860) 433-LUNG for assistance"
 

@@ -50,6 +50,14 @@ export const selectOverrides = (state: RootState, xref:string, seq: string, proc
     return state.miscellaneousReducer.overrides[key];
 }
 
+export const selectInsertOverride = (state: RootState, xref:string) => {
+    return state.miscellaneousReducer.insertOverrides[xref];
+}
+
+export const selectDisableOverride = (state: RootState, xref:string) => {
+    return state.miscellaneousReducer.disableOverrides[xref];
+}
+
 export const selectNumberOfLeadLayers = (state: RootState, xref: string, seq: string) => {
     const key = `${xref}_${seq}`;
     return state.miscellaneousReducer.numberOfLeadLayers[key];

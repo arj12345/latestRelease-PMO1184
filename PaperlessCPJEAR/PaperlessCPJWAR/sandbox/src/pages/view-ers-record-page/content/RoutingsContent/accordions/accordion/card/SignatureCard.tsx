@@ -186,12 +186,11 @@ export function SignatureCard(props: SignatureCardProps) {
         sx={({palette}) => ({backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.100', boxShadow: "none"})}>
         <div style={{
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
             width: '100%',
+            alignItems: 'center',
             padding: '1rem'
         }}>
-            <div style={{display: "flex", alignItems: 'center'}}>
+            <div style={{display: "flex", alignItems: 'center', width: '100%'}}>
                 <Avatar>
                     {avatar}
                 </Avatar>
@@ -207,13 +206,15 @@ export function SignatureCard(props: SignatureCardProps) {
                 </div>
             </div>
             <StatusChip/>
-            <Tooltip title={"OWL Phonebook"}>
-                <span>
-                    <IconButton target="_blank" href="https://ebdtw-prd.ebnet.gdeb.com/OWL/Phonebook">
-                        <ImportContactsOutlined/>
-                    </IconButton>
-                </span>
-            </Tooltip>
+            <div style={{width: '100%', justifyContent: 'flex-end', display: 'flex'}}>
+                <Tooltip title={"OWL Phonebook"}>
+                    <span>
+                        <IconButton target="_blank" href="https://ebdtw-prd.ebnet.gdeb.com/OWL/Phonebook">
+                            <ImportContactsOutlined/>
+                        </IconButton>
+                    </span>
+                </Tooltip>
+            </div>
         </div>
         <Accordion
             sx={({palette}) => ({

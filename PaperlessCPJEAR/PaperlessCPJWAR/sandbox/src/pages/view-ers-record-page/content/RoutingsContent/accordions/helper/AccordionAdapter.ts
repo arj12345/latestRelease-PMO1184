@@ -55,8 +55,13 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
                                         +oqe.value === attachment.id.attachmentId && attachment.routingType === routing.routingType)
                                 })
                             }
-                        )).filter(signature => routing.routingType === signature.routingType).sort((a, b) =>
-                            new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime()),
+                        )).filter(signature => routing.routingType === signature.routingType).sort((a, b) => {
+                            // Only sort by Date if not Structural
+                            if (routing.processType !== 'Other') {
+                                return new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime()
+                            }
+                            return -1
+                        }),
                     })
                 }
             })

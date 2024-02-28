@@ -23,7 +23,7 @@ import {
     MoreVert,
     Restore
 } from "@mui/icons-material";
-import {getERSInfo, updateFavoriteErslist} from "../../../redux/actions";
+import {getERSInfo, setSignDrawerOpen, updateFavoriteErslist} from "../../../redux/actions";
 import {DispatchType, RootState} from "../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
 import {selectPreferences} from "../../../redux/selectors";
@@ -186,7 +186,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         >
             <Button
                 style={{width: '100%'}}
-                onClick={undefined}
+                onClick={()=> dispatch(setSignDrawerOpen(true))}
                 disabled={!isCurrentSequence}
                 startIcon={<DriveFileRenameOutlineOutlined/>}
                 variant={'contained'}>

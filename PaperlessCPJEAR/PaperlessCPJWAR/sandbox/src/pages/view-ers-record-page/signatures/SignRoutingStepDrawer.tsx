@@ -26,7 +26,6 @@ import {
 import React from 'react';
 import CloseIcon from '@mui/icons-material/Close';
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
-import PushPinIcon from '@mui/icons-material/PushPin';
 import { useDispatch, useSelector } from 'react-redux';
 import { ErsDetails, ErsInfo, GetOqeState, LeadInstallRequirements, RelatedXref, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from '../../../model';
 import {
@@ -44,6 +43,7 @@ import {
   selectPreferences,
   selectProcessData,
   selectRoutingOqe,
+  selectSignDrawerState,
 } from '../../../redux/selectors';
 import { DispatchType, RootState } from '../../../redux/store';
 import { useParams } from 'react-router-dom';
@@ -60,6 +60,7 @@ import {
   postErsSignatureSignOff,
   postExecuteSign,
   setAlertDialogProps,
+  setSignDrawerOpen,
   updatePreferences,
 } from '../../../redux/actions';
 import { AppContext } from '../../../utils/LayoutWrapper';
@@ -88,10 +89,10 @@ import {
   getIsJointButtWeld,
   getSpecialConditions,
   isOQEDisabled,
+  isOqeRequired,
 } from './utils';
 import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE } from './helpers';
 import { AlertDialogProps } from '@d604/origin-ui';
-import { error } from 'console';
 import { GatherAllData } from '../../../model/internal/Miscellaneous';
 
 interface DrawerStyles {
@@ -144,7 +145,10 @@ export interface LastEventTriggeredType {
 }
 
 export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
-  const [open, setOpen] = React.useState(true);
+  const dispatch: DispatchType = useDispatch();
+  const open = useSelector((state: RootState) => selectSignDrawerState(state)) as boolean;
+  const setOpen = (open: boolean) => dispatch(setSignDrawerOpen(open));
+
   const [signatureType, setSignatureType] = React.useState<SignType>('Sign');
   const [signatureStructuralForm, setSignatureStructuralForm] = React.useState<PostCpjSignOffParameters>({
     signoffOption: 'Sign',
@@ -158,7 +162,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const [signatureNonStructuralFormCollections, setSignatureNonStructuralFormCollections] = React.useState<RoutingTypeOqe[]>([]);
   const [nonStructuralComment, setNonStructuralComment] = React.useState('');
   const cancelTokenSource = axios.CancelToken.source();
-  const dispatch: DispatchType = useDispatch();
 
   let { xref = '' } = useParams();
   xref = xref?.toUpperCase();
@@ -173,7 +176,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const oqeNonStructuralResponse = useSelector((state: RootState) => selectRoutingOqe(state, currentRouting || '', processType));
   const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref));
   const ersInfo = ersInfoResponse?.data as ErsInfo;
-  const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref, ersDetails.sequence));
+  const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
 
   const signatures = signaturesResponse?.data as SignatureWithOQESAndFiller[];
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
@@ -202,7 +205,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const [correctionFactor, setCorrectionFactor] = React.useState<number>(0);
   const [selectCfOpen, setSelectCfOpen] = React.useState(false);
 
-  console.log(signatureNonStructuralFormCollections, 'signatureNonStructuralFormCollections', overallData);
+  console.log(signatureNonStructuralFormCollections, 'signatureNonStructuralFormCollections');
 
   //4/30/23 Added per new reqs for P1 RT ViEWER activation of RT Station Collections based on RT Shot Qual answer.  Defaults to NO.
   const [disableCollections, setDisableCollections] = React.useState(true);
@@ -212,7 +215,10 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
   const lastEventTriggered = React.useRef<LastEventTriggeredType>({ collectionCount: 0, eventObject: null });
 
-  const isSubmitDisabled = PROCESS_TYPES.OTHER === processType ? isStructuralSubmitDisabled(signatureStructuralForm, signatureType) : false;
+  const isSubmitDisabled =
+    PROCESS_TYPES.OTHER === processType
+      ? isStructuralSubmitDisabled(signatureStructuralForm, signatureType)
+      : isNonStructuralSubmitDisabled(signatureNonStructuralForm, signatureNonStructuralFormCollections, signatureType, nonStructuralComment);
 
   const currentLayerResponse = useSelector((state: RootState) => selectCurrentLayer(state, xref, ersDetails?.sequence, processType, currentRouting));
   const currentLayerData = currentLayerResponse?.data || '';
@@ -231,27 +237,30 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const pendingSignaturesResponse = useSelector((state: RootState) => selectPendingSignatures(state, xref, ersDetails.sequence));
   const pendingSignatures = pendingSignaturesResponse?.data;
 
+  const generalLoader = !!ersInfoResponse?.isFetching || !ersInfoResponse || !!ersDetailsResponse?.isFetching || !ersDetailsResponse;
   const isLoading =
-    processType === PROCESS_TYPES.OTHER
-      ? oqeStructuralResponse?.isFetching
+    (processType === PROCESS_TYPES.OTHER
+      ? !!oqeStructuralResponse?.isFetching || !oqeStructuralResponse
       : !!oqeNonStructuralResponse?.isFetching ||
+        !oqeNonStructuralResponse ||
         !!signaturesResponse?.isFetching ||
+        !signaturesResponse ||
         !!overallDataResponse?.isFetching ||
+        !overallDataResponse ||
         !!currentLayerResponse?.isFetching ||
         !!polyFirstLayerReponse?.isFetching ||
-        !!ersInfoResponse?.isFetching ||
-        !!ersDetailsResponse?.isFetching ||
         !!numberOfLayersResponse?.isFetching ||
         !!relatedXrefsReponse?.isFetching ||
         !!pendingSignaturesResponse?.isFetching ||
-        !!leadInstallRequirementsResponse?.isFetching;
+        !pendingSignaturesResponse ||
+        !!leadInstallRequirementsResponse?.isFetching) || generalLoader;
 
   const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'));
   const theme = useTheme();
 
   const { setRightDrawerPinned, rightDrawerPinned } = React.useContext(AppContext);
 
-  console.log(oqeNonStructuralResponse, 'oqeNonStructuralResponse');
+  console.log(signaturesResponse, 'signaturesResponse');
 
   //Handling number of layers
   React.useEffect(() => {
@@ -295,7 +304,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     if (numberOfLayers !== 0) {
       if (oqeNonStructuralData) {
         const collectionParents = oqeNonStructuralData.filter((oqe) => oqe.displayType === NON_STRUCTURAL_OQE_TYPES.COLLECTION && oqe.oqe !== OQE_COLLECTIONS.FILLERS_COLLECTION);
-        // console.log(oqeNonStructuralData, 'oqeNonStructuralData');
 
         let collectionChildren: RoutingTypeOqe[] = [];
         let allChildrenLayers: RoutingTypeOqe[] = [];
@@ -305,25 +313,19 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           const childrenOqes = oqeCollectionMembers.map((oqeName) => oqeNonStructuralData.find((oqeObj) => oqeObj.oqe === oqeName)).filter(Boolean) as RoutingTypeOqe[];
 
           for (let i = 0; i < numberOfLayers; i++) {
-            // console.log('HERE')
             const mappedOqes = childrenOqes.map((oqeObj) => {
               return {
                 ...oqeObj,
                 oqe: oqeObj.oqe + `_${i + 1}`,
               };
             });
-            // console.log(mappedOqes, 'mappedOqes')
 
             allChildrenLayers = [...allChildrenLayers, ...mappedOqes];
           }
           collectionChildren = childrenOqes;
         });
 
-        // console.log([...allChildrenLayers, ...collectionParents])
-
         setSignatureNonStructuralFormCollections([...allChildrenLayers, ...collectionParents]);
-
-        // console.log(signatureNonStructuralFormCollections, "signatureNonStructuralFormCollections")
       }
     }
   }, [numberOfLayers, oqeNonStructuralData]);
@@ -333,7 +335,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     if (signatureNonStructuralForm) {
       for (i of signatureNonStructuralForm) {
         if (disabledFields.current.includes(i.oqe)) {
-          //console.log("WE HAVE A DISABLED FIELD" + i.oqe)
           checkForDefault(i, true, defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues);
         } else {
           checkForDefault(i, false, defaultValues, setDefaultValues, parentOQEsWithJSON, parentOQEsDefaults, setParentOQEsDefaults, parentOQEsValues);
@@ -391,6 +392,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
   function handleClose() {
     setOpen(false);
+    setRightDrawerPinned({ isPinned: false, width: '0' });
   }
 
   function handleSignTypeChange(event: React.MouseEvent, value: SignType) {
@@ -405,22 +407,21 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   }
 
   function handlePin() {
-    const currentValue = userPreferencesData?.signRoutingStepDrawerPinned ?? false;
+    const currentValue = rightDrawerPinned?.isPinned ?? false;
 
     setRightDrawerPinned({ isPinned: !currentValue, width: !currentValue ? '20rem' : '0' });
 
-    dispatch(
-      updatePreferences(
-        { cancelTokenSource: cancelTokenSource },
-        {
-          signRoutingStepDrawerPinned: !currentValue,
-        }
-      )
-    );
+    // dispatch(
+    //   updatePreferences(
+    //     { cancelTokenSource: cancelTokenSource },
+    //     {
+    //       signRoutingStepDrawerPinned: !currentValue,
+    //     }
+    //   )
+    // );
   }
 
   function generateStructuralTypeSatFields(list: OqeField[]) {
-    // console.log([...new Set(list.map((obj) => obj.type))], list);
     return list.map((field) => {
       //CGOLDM-2058 Mobile ERS - Comment vs. Comments Odd Behavior
       if (field.labelName === 'Comments' && signatureType === 'Partial') {
@@ -460,7 +461,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           leadInstallRequirements
         )
       ) {
-        console.log('HIDDEN OQE', field.oqe);
         return;
       }
       //TODO make sure to handle collection
@@ -763,7 +763,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           } else {
             alertDialogProps.title = 'OQE Error';
             alertDialogProps.message = `Not enough space was left for precision for the oqe ${oqe.labelName}. Please leave ${parseInt(oqe.precision) + 1} spaces after the whole number for precision.`;
-            console.log('not valid');
             valid = valid && false;
           }
         }
@@ -804,7 +803,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             console.log(error, 'error');
           });
       } else {
-        console.log('invalid');
       }
     }
   }
@@ -825,8 +823,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       const members = getCollectionMembers(parentOqe.additionalRequirements);
       if (oqe.oqe.includes(members?.[0])) {
         let title = 'Layer ' + oqe.oqe.slice(-1) + '. ' + generateCollectionLabel(parentOqe.oqe).toUpperCase();
-
-        // console.log(title,'title')
         return <Typography variant='h5'>{title}</Typography>;
       }
     }
@@ -836,7 +832,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   function handleSignNonStructuralRouting() {
     dispatch(
       postExecuteSign(
-        { cancelTokenSource: null, forceRefresh:true },
+        { cancelTokenSource: null, forceRefresh: true },
         generateNonStructuralOQEsPayload(
           signatureNonStructuralForm,
           signatureNonStructuralFormCollections,
@@ -861,39 +857,15 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
         dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
         handleClose();
-        console.log(data);
       })
       .catch((error) => {
-        const errorMessage = error?.response?.data?.message
+        const errorMessage = error?.response?.data?.message;
         alertDialogProps.title = 'OQE Sign Error';
         alertDialogProps.message = errorMessage || error.message || 'Unknown Error!';
         dispatch(setAlertDialogProps(alertDialogProps));
         console.log(error, 'error');
       });
-
-    console.log(
-      generateNonStructuralOQEsPayload(
-        signatureNonStructuralForm,
-        signatureNonStructuralFormCollections,
-        nonStructuralComment,
-        ersDetails,
-        ersInfo,
-        userInfo,
-        signatureType,
-        'Regular',
-        false,
-        overallData.overallData,
-        numberOfLayers,
-        null,
-        currentLayerData,
-        false,
-        pendingSignatures,
-        signatures
-      )
-    );
   }
-
-  // console.log(defaultValues, 'defaultValues');
 
   React.useEffect(() => {
     if (processType === PROCESS_TYPES.OTHER) {
@@ -925,8 +897,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         dispatch(getOqe({ cancelTokenSource: cancelTokenSource, forceRefresh: true }, currentRouting || '', processType))
           .then((data) => {
             const copy = [...data] as RoutingTypeOqe[];
-
-            console.log(copy, 'copy');
             const oqes = copy.filter((oqe) => {
               const childsHasParent = getChildsParent(oqe.additionalRequirements);
               if (childsHasParent.length > 0) return false;
@@ -948,11 +918,11 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     };
   }, [processType, overallDataResponse]);
 
-  React.useEffect(() => {
-    if (userPreferencesData?.signRoutingStepDrawerPinned && !rightDrawerPinned) {
-      setRightDrawerPinned({ isPinned: true, width: '20rem' });
-    }
-  }, [userPreferencesData?.signRoutingStepDrawerPinned]);
+  // React.useEffect(() => {
+  //   if (userPreferencesData?.signRoutingStepDrawerPinned && !rightDrawerPinned) {
+  //     setRightDrawerPinned({ isPinned: true, width: '20rem' });
+  //   }
+  // }, [userPreferencesData?.signRoutingStepDrawerPinned]);
 
   function handleOnCfClose(reason: string) {
     if (reason === 'backdropClick') return;
@@ -1022,8 +992,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             Sign Record
           </Typography>
           {!isMobile && (
-            <Tooltip title={userPreferencesData?.signRoutingStepDrawerPinned ? 'Unpin' : 'Pin'}>
-              <IconButton color={userPreferencesData?.signRoutingStepDrawerPinned ? 'primary' : 'default'} onClick={handlePin}>
+            <Tooltip title={rightDrawerPinned?.isPinned ? 'Unpin' : 'Pin'}>
+              <IconButton color={rightDrawerPinned?.isPinned ? 'primary' : 'default'} onClick={handlePin}>
                 <PushPinOutlinedIcon />
               </IconButton>
             </Tooltip>
@@ -1138,8 +1108,16 @@ function isStructuralSubmitDisabled(payload: PostCpjSignOffParameters, signature
   return false;
 }
 
-function isNonStructuralSubmitDisabled(signatureNonStructuralForm: RoutingTypeOqe[], signatureNonStructuralFormCollections: RoutingTypeOqe[], signatureType: SignType) {
-  if (signatureType === 'Partial') return true;
+function isNonStructuralSubmitDisabled(signatureNonStructuralForm: RoutingTypeOqe[], signatureNonStructuralFormCollections: RoutingTypeOqe[], signatureType: SignType, nonStructuralComment: string) {
+  if (signatureType === 'Partial' && !nonStructuralComment) return true;
+
+  // if(signatureType === 'Kick'){
+  //   if (signatureNonStructuralForm.filter(oqe=>oqe.oqe?.startsWith("KICKREASON")).some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) return true;
+  // }
+
+  // if (signatureNonStructuralForm.filter(oqe=>!oqe.oqe?.startsWith("KICKREASON")).some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) return true;
+
+  // if (signatureNonStructuralFormCollections.some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) return true;
 
   return false;
 }

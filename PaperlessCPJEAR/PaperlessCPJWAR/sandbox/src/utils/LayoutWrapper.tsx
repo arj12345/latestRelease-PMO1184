@@ -42,7 +42,7 @@ export const AppContext = createContext<IAppContext>({
 });
 
 export default function LayoutWrapper(): JSX.Element {
-
+    const preferencesResponse = useSelector((state: RootState)=> selectPreferences(state));
     const isStretched = useSelector((state: RootState)=> selectPreferences(state))?.data?.isStretched || false;
     const preferencesMode = useSelector((state:RootState) => selectPreferences(state)?.data?.mode) || 'system';
     const [rightDrawerPinned, setRightDrawerPinned] = useState<TableDetailsDrawerPinnedDrawer | undefined>(JSON.parse(localStorage.getItem(StorageKeys.DETAILS_DRAWER_PINNED) as string))
@@ -63,10 +63,12 @@ export default function LayoutWrapper(): JSX.Element {
 
 
     React.useEffect(()=>{
-        if(preferencesMode !== mode){
-            dispatch(updatePreferences({cancelTokenSource:source},{
-                mode
-            }))
+        if(preferencesResponse && !preferencesResponse?.isFetching){
+            if(preferencesMode !== mode){
+                dispatch(updatePreferences({cancelTokenSource:source},{
+                    mode
+                }))
+            }
         }
     },[mode])
 

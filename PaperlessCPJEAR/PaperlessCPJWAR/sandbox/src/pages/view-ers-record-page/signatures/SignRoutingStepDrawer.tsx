@@ -51,6 +51,9 @@ import axios from 'axios';
 import { CORRECTION_FACTOR_VALUES, NON_STRUCTURAL_OQE_TYPES, OQE_COLLECTIONS, P1_IS_CONSUMABLE_INSERT_COMPATIBLE, P1_TACK, P1_WELDROOT, PROCESS_TYPES } from '../../../constants/Strings';
 import getProcessType, { getCurrentRouting } from '../../../utils/ers';
 import {
+  gatherAllProcessData,
+  getAllCPJSignatures,
+  getCurrentLayer,
   getERSDetails,
   getERSInfo,
   getMyInfoOqe,
@@ -856,8 +859,11 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       )
     )
       .then((data) => {
+        dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence,processType));
         dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
         dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
+        dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, currentRouting));
+        dispatch(getAllCPJSignatures({forceRefresh: true, cancelTokenSource: null}, xref.toUpperCase(), ersDetails.sequence));
         handleClose();
       })
       .catch((error) => {

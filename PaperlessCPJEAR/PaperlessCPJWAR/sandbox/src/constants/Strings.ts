@@ -188,7 +188,7 @@ export const P2_ROOT_UNSAT_CORRECTED = "ROOT UNSAT CORRECTED"  //Formerly REMOVE
 export const P2_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P2_FINAL_NDT = "FINAL NDT";
 export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
-
+export const NORMAL_OQE = "NORMAL";  
 
 // Used for P2 Special Regular Kick scenarios.
 export const KICK_TO_GRADE_A = "KICK_TO_GRADE_A";  //Special condition field for P2 TACK routing only where we state transition to GRADE A if valid. Must match condition in State Transition table.

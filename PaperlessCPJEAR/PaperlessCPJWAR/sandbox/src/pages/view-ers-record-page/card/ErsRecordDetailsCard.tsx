@@ -2,11 +2,12 @@ import {ErsRecordDetailsCardProps} from "./ErsRecordDetailsCardProps";
 import {Grid, Paper, styled, Typography, useMediaQuery, useTheme} from "@mui/material";
 import {ErsRecordIcon} from "../../../svg/ErsRecordIcon";
 import {ErsRecordIconDisabled} from "../../../svg/ErsRecordIconDisabled";
-import getProcessType from "../../../utils/ers";
+import getProcessType, { getCurrentRouting } from "../../../utils/ers";
 import {useSelector} from "react-redux";
 import {RootState} from "../../../redux/store";
-import {selectERSOverallData} from "../../../redux/selectors";
+import {selectERSOverallData, selectProcessData} from "../../../redux/selectors";
 import {PROCESS_TYPES} from "../../../constants/Strings";
+import { GatherAllData } from "../../../model/internal/Miscellaneous";
 
 
 const PaperStyled = styled(Paper)(({theme}) => ({
@@ -20,24 +21,17 @@ const TextContainer = styled('div')(({theme}) => ({
 
 export function ErsRecordDetailsCard(props: ErsRecordDetailsCardProps) {
 
-    const {ersInfoData, isCurrentSequence, seq, processType} = props
+    const {ersInfoData, isCurrentSequence, seq, processType, ersDetails} = props
 
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
 
     const {xref, rev, jointNum, hull, drawing, nextJob} = ersInfoData
+    const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
+    const overallData = overallDataResponse?.data as GatherAllData;
 
-    const overallData = useSelector((state: RootState) => selectERSOverallData(state, xref))?.data
 
-
-    const currentRouting = (() => {
-        if(processType !== PROCESS_TYPES.OTHER){
-            if (overallData?.length) {
-                return overallData[0].currentRouting
-            }
-        }
-        return nextJob
-    })()
+    const currentRouting = overallData? getCurrentRouting(processType, overallData, ersDetails) || '': nextJob;
 
     return <PaperStyled
         sx={(theme) => ({

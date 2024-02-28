@@ -260,7 +260,7 @@ export function checkForExistingSignsOnLayer(signatures: SignatureWithOQESAndFil
   const weldIntOrFinalLayerSignatures = signatures.filter(
     (sig) => sig.signature.subRoute === parseInt(currentLayer) && (sig.signature.signType == 'P' || sig.signature.signType == 'S') && sig.signature.kicked == null
   );
-
+console.log(signatures, currentLayer)
   console.log('WELD INT OR FINAL SIGNS LENGTH = ' + weldIntOrFinalLayerSignatures.length);
 
   if (weldIntOrFinalLayerSignatures && weldIntOrFinalLayerSignatures.length > 0) {
@@ -324,6 +324,7 @@ export const hideFinalLayer = (
 ) => {
   let hideMe = true;
 
+  console.log(currentWeldCountValue,'currentWeldCountValue', currentLayer)
   if (currentRouting === 'WELD INT OR FINAL' && oqe.oqe === 'FINAL_LAYER') {
     if (checkForExistingSignsOnLayer(signatures, currentLayer)) {
       if (determineFinalSignForLayer(signatures, currentLayer)) {

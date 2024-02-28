@@ -1,7 +1,7 @@
 import { getChildsParent, getCollectionType, getRTType } from './helpers';
 import { ErsInfo, RoutingSignature, RoutingTypeOqe, SignatureWithOQESAndFiller, User, UserState, Permissions, ErsDetails, SignWithOQESRequestParams, SignaturesOQES } from '../../../model';
 import { OqeField, OqeFieldList } from '../../../model/ers/ErsSignoff';
-import { BUTT_WELD } from '../../../constants/Strings';
+import { BUTT_WELD, NORMAL_OQE, P2_WELDINT_OR_FINAL } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import { ERSOverallData, Overrides } from '../../../model/internal/Miscellaneous';
 
@@ -545,7 +545,8 @@ function generateOqesCollectionsForPayload(
   currentRouting: string,
   ersDetails: ErsDetails,
   numberOfLayers: number,
-  signatureType: string
+  signatureType: string,
+  currentLayer:string
 ) {
   const payloadObj: { [key: string]: SignaturesOQES } = {};
   let index = 0;
@@ -675,6 +676,24 @@ function generateOqesCollectionsForPayload(
     }
   });
 
+  if (currentRouting === P2_WELDINT_OR_FINAL) {
+   
+      payloadObj[index] = {
+        id: {
+          signatureId: 0,
+          counter1: index+1,
+          xrefSeq: ersDetails.sequence,
+          xrefId: ersDetails.xref,
+        },
+        collectionName: currentRouting,
+        displayName: `Weld Layer ${currentLayer}`,
+        name: 'WELD_LAYER',
+        value: currentLayer,
+        oqeType: NORMAL_OQE,
+      };
+    
+  }
+
   return Object.values(payloadObj) as SignaturesOQES[];
 }
 
@@ -705,7 +724,7 @@ export function generateNonStructuralOQEsPayload(
   currentLayer?: string | null,
   exclusionInspection?: boolean | null,
   pendingSignatures?: RoutingSignature[] | null,
-  allSignatures?: SignatureWithOQESAndFiller[] | null,
+  allSignatures?: SignatureWithOQESAndFiller[] | null
 ) {
   let adminUpdatePrevsList: any = [];
   if (pendingSignatures && pendingSignatures.length > 0) {
@@ -732,7 +751,18 @@ export function generateNonStructuralOQEsPayload(
     }
   }
 
+  const currentRouting = overallData?.[0].currentRouting || '';
+
   let specialCondition = 'NONE';
+  if (currentRouting === 'WELD INT OR FINAL') {
+    const finalOqe = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'FINAL_LAYER');
+    if (finalOqe && finalOqe?.value === 'YES') {
+      specialCondition = 'FINAL_LAYER_YES';
+    }
+    if (!finalOqe || finalOqe?.value === 'NO' || !finalOqe?.value) {
+      specialCondition = 'FINAL_LAYER_NO';
+    }
+  }
 
   signatureNonStructuralForm.concat(signatureNonStructuralFormCollections).forEach((oqe) => {
     //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
@@ -760,13 +790,13 @@ export function generateNonStructuralOQEsPayload(
       signType: getSignType(signatureType),
       username: userInfo.userid,
       badge: userInfo.badge,
-      routingType: routingTypeT ||'',
+      routingType: routingTypeT || '',
       subRoute: currentLayer ? parseInt(currentLayer) : null,
       comments: comment,
       dateTime: null,
       id: null,
     },
-    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType), //TODO
+    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer||''), //TODO
     attachmentOQEs: [], //TODO
     adminUpdatePrevsList: adminUpdatePrevsList,
     signDetails: signDetails,

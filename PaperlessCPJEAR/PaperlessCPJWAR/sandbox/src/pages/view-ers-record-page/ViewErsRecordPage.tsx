@@ -296,8 +296,8 @@ export default function ViewErsRecordPage() {
                         setSelectedSequence={setSelectedSequence}/>}
                 />
                 <AlertStack style={{marginBottom: '1.5rem'}} alerts={alerts}/>
-                <ErsRecordDetailsCard processType={processType} seq={selectedSequence} ersInfoData={ersInfoData}
-                                      isCurrentSequence={isCurrentSequence}/>
+                {ersDetails?<ErsRecordDetailsCard processType={processType} seq={selectedSequence} ersInfoData={ersInfoData}
+                                      isCurrentSequence={isCurrentSequence} ersDetails={ersDetails}/>:null}
                 {isMobile ? <BottomNavigationContainer elevation={3}>
                         <BottomNavigation value={value} onChange={handleChange}>
                             <BottomNavigationAction

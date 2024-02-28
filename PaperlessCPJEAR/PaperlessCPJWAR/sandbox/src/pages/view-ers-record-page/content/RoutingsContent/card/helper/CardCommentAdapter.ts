@@ -22,7 +22,7 @@ export function CardCommentAdapter(comments?: DesktopComment[] | Comment[] | nul
             }
 
             return {
-                createdTime: comment.date,
+                createdTime: comment.date.replace(' ', 'T')+"Z",
                 seq: comment.sequence,
                 comment: comment.comment,
                 badge: comment.badge,

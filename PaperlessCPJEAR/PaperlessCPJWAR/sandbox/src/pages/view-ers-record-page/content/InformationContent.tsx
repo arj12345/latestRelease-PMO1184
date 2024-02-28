@@ -74,12 +74,6 @@ export function InformationContent(props: ContentProps) {
     const views = useSelector<RootState, View[]>((state: RootState) => selectPmiViews(state, viewKeys));
 
     useEffect(() => {
-        return () => {
-            cancelToken.cancel();
-        }
-    }, []);
-
-    useEffect(() => {
         const options: Options = {
             cancelTokenSource: cancelToken
         };

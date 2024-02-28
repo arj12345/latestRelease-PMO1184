@@ -699,11 +699,13 @@ export function generateNonStructuralOQEsPayload(
   correctiveSign: boolean,
   overallData: ERSOverallData[],
   numberOfLayers: number,
+  processType: string,
+  routingType: string,
   stopLightStatus?: string | null,
   currentLayer?: string | null,
   exclusionInspection?: boolean | null,
   pendingSignatures?: RoutingSignature[] | null,
-  allSignatures?: SignatureWithOQESAndFiller[] | null
+  allSignatures?: SignatureWithOQESAndFiller[] | null,
 ) {
   let adminUpdatePrevsList: any = [];
   if (pendingSignatures && pendingSignatures.length > 0) {
@@ -744,12 +746,12 @@ export function generateNonStructuralOQEsPayload(
     }
   });
 
-  const processType = signatureNonStructuralForm.concat(signatureNonStructuralFormCollections)[0].processType;
-  const routingType = signatureNonStructuralForm.concat(signatureNonStructuralFormCollections)[0].routingType;
+  const processTypeT = signatureNonStructuralForm.concat(signatureNonStructuralFormCollections)?.[0]?.processType || processType;
+  const routingTypeT = signatureNonStructuralForm.concat(signatureNonStructuralFormCollections)?.[0]?.routingType || routingType;
 
   let payload: SignWithOQESRequestParams = {
-    processType: processType,
-    condition: specialCondition, //P2 might need to add extra logic for other process types
+    processType: processTypeT || '',
+    condition: specialCondition || '', //P2 might need to add extra logic for other process types
     jointNumber: ersDetails.jointNum,
     hull: ersDetails.hull,
     routingSignatureRecord: {
@@ -758,13 +760,13 @@ export function generateNonStructuralOQEsPayload(
       signType: getSignType(signatureType),
       username: userInfo.userid,
       badge: userInfo.badge,
-      routingType: routingType,
+      routingType: routingTypeT ||'',
       subRoute: currentLayer ? parseInt(currentLayer) : null,
       comments: comment,
       dateTime: null,
       id: null,
     },
-    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingType, ersDetails, numberOfLayers, signatureType), //TODO
+    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType), //TODO
     attachmentOQEs: [], //TODO
     adminUpdatePrevsList: adminUpdatePrevsList,
     signDetails: signDetails,

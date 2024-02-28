@@ -845,6 +845,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           false,
           overallData.overallData,
           numberOfLayers,
+          processType,
+          currentRouting,
           null,
           currentLayerData,
           false,

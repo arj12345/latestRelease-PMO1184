@@ -183,6 +183,7 @@ export function SignatureCard(props: SignatureCardProps) {
     })
 
     return <Paper
+        variant={'outlined'}
         sx={({palette}) => ({backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.100', boxShadow: "none"})}>
         <div style={{
             display: 'flex',
@@ -191,7 +192,7 @@ export function SignatureCard(props: SignatureCardProps) {
             padding: '1rem'
         }}>
             <div style={{display: "flex", alignItems: 'center', width: '100%'}}>
-                <Avatar>
+                <Avatar sx={{backgroundColor: 'grey.600'}}>
                     {avatar}
                 </Avatar>
                 <div style={{display: 'flex', flexDirection: 'column', marginLeft: '1rem'}}>

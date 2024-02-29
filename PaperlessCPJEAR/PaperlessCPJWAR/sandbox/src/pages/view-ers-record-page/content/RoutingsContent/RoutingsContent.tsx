@@ -49,14 +49,14 @@ export function RoutingsContent(props: ContentProps) {
     return <Grid container spacing={3}>
         <Grid xs={12} md={8} item>
             <div style={{gap: '1.5rem', display: 'flex', flexDirection: "column"}}>
-                <RoutingAccordions
+                {cpjRoutings.length ? <RoutingAccordions
                     routings={cpjRoutings}
                     title={`${processType} (${cpjRoutings.length})`}
-                />
-                {routings && <RoutingAccordions
+                /> : <></>}
+                <RoutingAccordions
                     routings={desktopRoutings}
                     title={`Electronic Desktop (${desktopRoutings.length})`}
-                />}
+                />
             </div>
         </Grid>
         <Grid xs={12} md={4} item>

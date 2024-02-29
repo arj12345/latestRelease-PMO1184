@@ -41,7 +41,7 @@ export const CommentListItem: (props: CommentListItemProps) => JSX.Element = (({
         <ListItem key={comment.badge + comment.comment + comment.createdTime} disableGutters
                   style={{flexDirection: 'column', padding: 0}}>
             <div style={{display: "flex", alignItems: 'center', width: '100%'}}>
-                <Avatar style={{marginRight: '1rem'}}>
+                <Avatar sx={{marginRight: '1rem', backgroundColor: 'grey.600'}}>
                     {avatar}
                 </Avatar>
                 <div>

@@ -218,24 +218,6 @@ export default function getProcessType(ersDetails: ErsDetails) {
     return jointType;
 }
 
-//Function to help convert DB timestamp to a more user friendly UI date and time.  This applies to CPJ DB records only and not ERS timestamps.
-export const convertUTCDateToLocalDate = (dateString: string) => {
-    const date = new Date(dateString)
-
-    const localDate = new Date(
-        date.getTime() + date.getTimezoneOffset() * 60 * 1000
-    );
-
-    const offset = date.getTimezoneOffset() / 60;
-    const hours = date.getHours();
-
-    localDate.setHours(hours + offset);
-    const intlDateTime = new Intl.DateTimeFormat('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }).format(localDate)
-    // console.log(intlDateTime)
-
-    return intlDateTime;
-};
-
 export const getOverrideTypesForProcessType = (processType: string) => {
 
     //Override types. Name is what's displayed in the UI. Value must match

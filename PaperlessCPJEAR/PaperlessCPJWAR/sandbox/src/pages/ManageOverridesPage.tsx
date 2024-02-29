@@ -30,7 +30,7 @@ import {selectErsDetails, selectMyInfo, selectOverrides, selectProcessData} from
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../redux/store";
 import AddIcon from '@mui/icons-material/Add';
-import getProcessType, {convertUTCDateToLocalDate} from "../utils/ers";
+import getProcessType from "../utils/ers";
 import {ErsDetails} from "../model/ers/ersDetails";
 import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined';
 import CategoryIcon from '@mui/icons-material/Category';

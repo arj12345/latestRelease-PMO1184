@@ -28,7 +28,7 @@ import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {AttachmentMetaData} from "../../../../../../../model/internal/Miscellaneous";
 import {GET_ATTACHMENT_BLOB} from "../../../../../../../constants/Urls";
 import axios from "axios";
-import {GENERIC_ERROR_ALERT_MESSAGE, GENERIC_ERROR_ALERT_TITLE} from "../../../../../../../constants/Strings";
+import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE} from "../../../../../../../constants/Strings";
 import {AlertDialogProps} from "@d604/origin-ui";
 import {getUserProfile, setAlertDialogProps} from "../../../../../../../redux/actions";
 import {useDispatch, useSelector} from "react-redux";
@@ -126,8 +126,8 @@ export function SignatureCard(props: SignatureCardProps) {
                 }
 
                 const alertDialogProps: AlertDialogProps = {
-                    title: GENERIC_ERROR_ALERT_TITLE,
-                    message: GENERIC_ERROR_ALERT_MESSAGE,
+                    title: DEFAULT_ERROR_ALERT_TITLE,
+                    message: DEFAULT_ERROR_ALERT_MESSAGE,
                     open: true,
                     onClose: handleCloseAlertDialog,
                     variant: "error",

@@ -71,8 +71,6 @@ export const DEFICIENCY_DROP_DOWN_VALUES = [
     "O - OTHER"
 ];
 
-export const DEFAULT_ERROR_ALERT_MESSAGE = "Please try again in a few minutes. If this problem persists please contact Production" +
-    " Support at (860) 433-LUNG for assistance";
 
 export const SEARCH_ERROR_ALERT_TITLE = "Oops, no matches found!";
 export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching your entry. " +
@@ -230,8 +228,8 @@ export const CORRECTION_FACTOR_VALUES = [
     {label:"0.65", value:0.65}
 ]
 
-export const GENERIC_ERROR_ALERT_TITLE = "Oops, something went wrong!";
-export const GENERIC_ERROR_ALERT_MESSAGE = "An error occurred while processing your request. " +
+export const DEFAULT_ERROR_ALERT_TITLE = "Oops, something went wrong!";
+export const DEFAULT_ERROR_ALERT_MESSAGE = "An error occurred while processing your request. " +
                                            "Please wait a few minutes and try again. " +
                                            "If this problem persists please contact Production Support " +
                                            "at (860) 433-LUNG for assistance.";

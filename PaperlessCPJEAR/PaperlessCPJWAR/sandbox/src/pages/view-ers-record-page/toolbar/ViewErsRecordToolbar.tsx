@@ -26,10 +26,10 @@ import {
 import {getERSInfo, getERSOverallData, setSignDrawerOpen, updateFavoriteErslist} from "../../../redux/actions";
 import {DispatchType, RootState} from "../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
-import {selectErsInfo, selectERSOverallData, selectPreferences} from "../../../redux/selectors";
-import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
+import {selectErsInfo, selectPreferences} from "../../../redux/selectors";
 import {useNavigate, useParams} from "react-router-dom";
 import {ROUTES} from "../../../constants/Urls";
+import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
 import {CutChitDrawer} from "./drawer/CutChitDrawer";
 import {InitializeXREF} from "./adminActions/InitializeXREF";
 import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
@@ -131,7 +131,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     }
 
     function handleManageOverridesClick() {
-        nav(ROUTES.MANAGE_OVERRIDES)
+        xref && nav(ROUTES.MANAGE_OVERRIDES_FUNC(xref))
     }
 
     function handleSignRecordClick() {
@@ -284,6 +284,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 </MenuItem>
                 <Divider/>
                 <MenuItem
+                    //TODO: DO NOT SHOW IF NOT ADMIN?
                     onClick={handleManageOverridesClick}
                 >
                     Manage Overrides...

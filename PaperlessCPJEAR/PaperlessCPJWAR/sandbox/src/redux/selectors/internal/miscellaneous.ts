@@ -51,8 +51,16 @@ export const selectRequiredValidations = (state: RootState, processType: string,
 }
 
 export const selectOverrides = (state: RootState, xref:string, seq: string, processType: string) => {
-    const key = `${xref}_${seq}${processType}`;
+    const key = `${xref}_${seq}_${processType}`;
     return state.miscellaneousReducer.overrides[key];
+}
+
+export const selectInsertOverride = (state: RootState, xref:string) => {
+    return state.miscellaneousReducer.insertOverrides[xref];
+}
+
+export const selectDisableOverride = (state: RootState, xref:string) => {
+    return state.miscellaneousReducer.disableOverrides[xref];
 }
 
 export const selectNumberOfLeadLayers = (state: RootState, xref: string, seq: string) => {

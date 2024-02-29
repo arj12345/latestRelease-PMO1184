@@ -1,6 +1,7 @@
-import { DEFAULT_FAILURE_PROPS, DEFAULT_REQUEST_PROPS, DEFAULT_SUCCESS_PROPS } from "..";
+import {DEFAULT_FAILURE_PROPS, DEFAULT_REQUEST_PROPS, DEFAULT_SUCCESS_PROPS} from "..";
 import {
     AddCommentToErsCpjState,
+    AttachmentsState,
     CheckWelderCountState,
     CutChitState,
     DeletePPPLSRecordsState,
@@ -14,27 +15,48 @@ import {
     GetNumberOfLeadLayersState,
     GetOqeForFinalLayerState,
     GetPolyFirstLayerTypeState,
-    GetStopLightStatusState,
     GetStopLightStatusesState,
+    GetStopLightStatusState,
     GetSummaryThicknessDataState,
     InitializeJointState,
     InitializeState,
     IsERSUpToDateState,
     OverridesState,
+    PostDisableOverrideState,
     PostKafkaEventState,
+    PostOverrideState,
     RequiredValidationsState,
-    UpdateAdminAuditorialState,
-    AttachmentsState
+    UpdateAdminAuditorialState
 } from "../../../model/internal/Miscellaneous";
-import { ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES, GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES, GET_CURRENT_LAYER_ACTION_TYPES, 
-        GET_ERS_OVERALL_DATA_ACTION_TYPES, GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES, GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES, 
-        GET_LEAD_THICKNESS_ACTION_TYPES, GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES, GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES, 
-        GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES, GET_STOP_LIGHT_STATUSES_ACTION_TYPES, GET_STOP_LIGHT_STATUS_ACTION_TYPES, 
-        GET_THICKNESS_SUMMARYS_ACTION_TYPES, GET_THICKNESS_SUMMARY_ACTION_TYPES, GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES, 
-        INITIATE_CPJ_JOINT_ACTION_TYPES, INITIATE_CPJ_PROPERTIES_ACTION_TYPES, IS_ERS_UP_TO_DATE_ACTION_TYPES, POST_CPJ_CUT_CHIT_ACTION_TYPES, 
-        POST_KAFKA_EVENT_ACTION_TYPES, UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES, GET_REQUIRED_VALIDATIONS_TYPES, GET_OVERRIDES_TYPES, GET_ATTACHMENTS_ACTION_TYPES } from "../../actions";
-import { NET_STATUS } from "../../common";
-import {GET_ATTACHMENTS} from "../../../constants/Urls";
+import {
+    ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES,
+    DISABLE_OVERRIDE_TYPES,
+    GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES,
+    GET_ATTACHMENTS_ACTION_TYPES,
+    GET_CURRENT_LAYER_ACTION_TYPES,
+    GET_ERS_OVERALL_DATA_ACTION_TYPES,
+    GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES,
+    GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES,
+    GET_LEAD_THICKNESS_ACTION_TYPES,
+    GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES,
+    GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES,
+    GET_OVERRIDES_TYPES,
+    GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES,
+    GET_REQUIRED_VALIDATIONS_TYPES,
+    GET_STOP_LIGHT_STATUS_ACTION_TYPES,
+    GET_STOP_LIGHT_STATUSES_ACTION_TYPES,
+    GET_THICKNESS_SUMMARY_ACTION_TYPES,
+    GET_THICKNESS_SUMMARYS_ACTION_TYPES,
+    GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES,
+    INITIATE_CPJ_JOINT_ACTION_TYPES,
+    INITIATE_CPJ_PROPERTIES_ACTION_TYPES,
+    INSERT_OVERRIDE_TYPES,
+    IS_ERS_UP_TO_DATE_ACTION_TYPES,
+    POST_CPJ_CUT_CHIT_ACTION_TYPES,
+    POST_KAFKA_EVENT_ACTION_TYPES,
+    UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES
+} from "../../actions";
+import {NET_STATUS} from "../../common";
 
 
 interface AttachmentsByXrefAndProcessTypeState{
@@ -42,6 +64,12 @@ interface AttachmentsByXrefAndProcessTypeState{
 }
 interface OverridesByXrefState{
     [key: string]: OverridesState
+}
+interface InsertOverrideState{
+    [key: string]: PostOverrideState
+}
+interface DisableOverrideState{
+    [key: string]: PostDisableOverrideState
 }
 interface RequiredValidationsByProcessTypeState {
     [key:string]: RequiredValidationsState
@@ -156,6 +184,8 @@ interface IDefaultState {
     finalLayerOqeRequests: GetOqeForFinalLayerByXrefSeqLayerState,
     requiredValidations: RequiredValidationsByProcessTypeState,
     overrides: OverridesByXrefState
+    insertOverrides: InsertOverrideState
+    disableOverrides: DisableOverrideState
 }
 
 const defaultState: IDefaultState = {
@@ -183,7 +213,9 @@ const defaultState: IDefaultState = {
     checkWelderCountRequests: {},
     finalLayerOqeRequests: {},
     requiredValidations:{},
-    overrides:{}
+    overrides:{},
+    insertOverrides: {},
+    disableOverrides: {}
 }
 
 export default function miscellaneousReducer(state: IDefaultState = defaultState, action: any) {
@@ -203,7 +235,7 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
             return {...state, attachments: {...state.attachments, [xrefProcessTypeKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
         case GET_ATTACHMENTS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, attachments: {...state.attachments, [xrefProcessTypeKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
-        
+
         case GET_ERS_OVERALL_DATA_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, ersOverallData: {...state.ersOverallData, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
         case GET_ERS_OVERALL_DATA_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
@@ -364,6 +396,20 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
             return {...state, overrides: {...state.overrides, [xrefSeqPTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}    
         case GET_OVERRIDES_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, overrides: {...state.overrides, [xrefSeqPTKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+
+        case INSERT_OVERRIDE_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, insertOverrides: {...state.insertOverrides, [action.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+        case INSERT_OVERRIDE_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, insertOverrides: {...state.insertOverrides, [action.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+        case INSERT_OVERRIDE_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, insertOverrides: {...state.insertOverrides, [action.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
+
+        case DISABLE_OVERRIDE_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, disableOverrides: {...state.disableOverrides, [action.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+        case DISABLE_OVERRIDE_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, disableOverrides: {...state.disableOverrides, [action.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+        case DISABLE_OVERRIDE_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, disableOverrides: {...state.disableOverrides, [action.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
 
         default:
             return state;

@@ -240,6 +240,16 @@ export interface Overrides {
     overrideComment: string
 }
 
+export interface DisableOverride {
+    xrefId: string
+    xrefSeq: string
+    badge: string
+    processType: string
+    routingType: string
+    validationType: string
+    disabledBadge: string
+    disabledUsername: string
+}
 
 export interface AttachmentsState extends Omit<ReduxCache, 'data'> {
     data: AttachmentMetaData[] | null
@@ -247,6 +257,14 @@ export interface AttachmentsState extends Omit<ReduxCache, 'data'> {
 
 export interface OverridesState extends Omit<ReduxCache, 'data'> {
     data: SimpleResponse<Overrides[]> | null
+}
+
+export interface PostOverrideState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<null> | null
+}
+
+export interface PostDisableOverrideState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<null> | null
 }
 
 export interface RequiredValidationsState extends Omit<ReduxCache, 'data'> {

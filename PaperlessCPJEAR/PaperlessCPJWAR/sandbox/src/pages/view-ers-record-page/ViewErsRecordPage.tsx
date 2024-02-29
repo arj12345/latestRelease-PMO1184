@@ -28,7 +28,7 @@ import {AttachmentsContent} from "./content/AttachmentsContent";
 import {AttachFileOutlined, ContentPasteOutlined, InfoOutlined, ListAltOutlined} from "@mui/icons-material";
 import {ErsRecordDetailsCard} from "./card/ErsRecordDetailsCard";
 import {ViewErsRecordToolbar} from "./toolbar/ViewErsRecordToolbar";
-import {ErsDetails, SignatureWithOQESAndFiller} from "../../model";
+import {ErsDetails} from "../../model";
 import {ViewErsRecordSkeleton} from "./skeleton/ViewErsRecordSkeleton";
 import {DispatchType, RootState} from "../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
@@ -38,7 +38,6 @@ import {getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../re
 import {AlertDialogProps, AlertProps, AlertStack} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
 import getProcessType from "../../utils/ers";
-import {AxiosError} from "axios";
 
 
 interface TabPanelProps {

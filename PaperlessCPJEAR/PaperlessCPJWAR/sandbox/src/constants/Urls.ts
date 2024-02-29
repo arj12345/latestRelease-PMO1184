@@ -78,7 +78,10 @@ export const GET_ERS_OVERALL_DATA = (xref:string) => `${MOBILE_ERS_BASE}/getOver
 export const GET_ERS_OVERALL_SEQ_DATA = (xref:string) => `${MOBILE_ERS_BASE}/getOverallSeqData/${xref}`; 
 export const UPDATE_ADMIN_AUDITORIAL = `${MOBILE_ERS_BASE}/adminUpdateEditorial`; 
 export const DELETE_PPPLS_RECORDS = (xref:string, sequence:string, processType:string)=> `${MOBILE_ERS_BASE}/deleteForJFP2/${xref}/${sequence}/${processType}`;
-export const IS_ERS_UP_TO_DATE = `${MOBILE_ERS_BASE}/isXrefUpToDate`; 
+export const IS_ERS_UP_TO_DATE = `${MOBILE_ERS_BASE}/isXrefUpToDate`;
+export const INSERT_OVERRIDE = `${MOBILE_ERS_BASE}/insertOverride`;
+export const DISABLE_OVERRIDE = `${MOBILE_ERS_BASE}/disableOverride`;
+
 export const GET_ALL_CPJ_SIGNATURES = (xref:string, seq?: string) => {
     let url = `${MOBILE_ERS_BASE}/getSignatures/${xref}`; 
     if(seq) return url + `/${seq}`;
@@ -97,6 +100,7 @@ export const GET_OVERRIDES = (xref:string, seq: string, processType: string) => 
     let url =  `${MOBILE_ERS_BASE}/getOverrides/${xref}/${seq}/${processType}`; 
     return url;
 }
+
 export const GET_THICKNESS_SUMMARY = (xref:string, seq: string) => {
     let url =  `${MOBILE_ERS_BASE}/getThicknessSummary/${xref}/${seq}`;
     return url;
@@ -202,6 +206,7 @@ export const ROUTES = {
     HOME: process.env.PUBLIC_URL,
     VIEW_ERS_RECORD: `${process.env.PUBLIC_URL}/:xref`,
     MANAGE_OVERRIDES: `${process.env.PUBLIC_URL}/:xref/manage-overrides`,
+    MANAGE_OVERRIDES_FUNC: (xref:string) => `${process.env.PUBLIC_URL}/${xref}/manage-overrides`,
     SEARCH_RESULTS: `${process.env.PUBLIC_URL}/search-results`
 };
 

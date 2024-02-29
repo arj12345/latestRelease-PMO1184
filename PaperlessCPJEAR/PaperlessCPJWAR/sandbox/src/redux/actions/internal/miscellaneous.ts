@@ -1,46 +1,68 @@
 import {
-    ADD_COMMENT_TO_ERS_CPJ, DELETE_PPPLS_RECORDS, GET_ALL_ERS_DATA_FOR_PROCESS, GET_CURRENT_LAYER,
-    GET_ERS_OVERALL_DATA, GET_ERS_OVERALL_SEQ_DATA, GET_LEAD_THICKNESS, GET_NUMBER_OF_LEAD_LAYERS,
-    GET_OQE_FOR_FINAL_LAYER, GET_POLY_FIRST_LAYER_TYPE, GET_STOP_LIGHT_STATUS, GET_STOP_LIGHT_STATUSES,
-    GET_THICKNESS_SUMMARY, GET_THICKNESS_SUMMARYS, GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN, INITIATE_CPJ_JOINT,
-    INITIATE_CPJ_PROPERTIES, IS_ERS_UP_TO_DATE, POST_CPJ_CUT_CHIT, POST_KAFKA_EVENT, UPDATE_ADMIN_AUDITORIAL,
-    GET_REQUIRED_VALIDATIONS, GET_OVERRIDES, GET_ATTACHMENTS
+    ADD_COMMENT_TO_ERS_CPJ,
+    DELETE_PPPLS_RECORDS,
+    DISABLE_OVERRIDE,
+    GET_ALL_ERS_DATA_FOR_PROCESS, GET_ATTACHMENTS,
+    GET_CURRENT_LAYER,
+    GET_ERS_OVERALL_DATA,
+    GET_ERS_OVERALL_SEQ_DATA,
+    GET_LEAD_THICKNESS,
+    GET_NUMBER_OF_LEAD_LAYERS,
+    GET_OQE_FOR_FINAL_LAYER,
+    GET_OVERRIDES,
+    GET_POLY_FIRST_LAYER_TYPE,
+    GET_REQUIRED_VALIDATIONS,
+    GET_STOP_LIGHT_STATUS,
+    GET_STOP_LIGHT_STATUSES,
+    GET_THICKNESS_SUMMARY,
+    GET_THICKNESS_SUMMARYS,
+    GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN,
+    INITIATE_CPJ_JOINT,
+    INITIATE_CPJ_PROPERTIES,
+    INSERT_OVERRIDE,
+    IS_ERS_UP_TO_DATE,
+    POST_CPJ_CUT_CHIT,
+    POST_KAFKA_EVENT,
+    UPDATE_ADMIN_AUDITORIAL
 } from "../../../constants/Urls";
 import {
-    AttachmentMetaData,
-    CommentParam,
     CutChitRequestParams,
+    DisableOverride,
     ERSUpToDateParams,
     GetKafkaCodeRequest,
     InitializeJointRequestParams,
     KafkaMessageRequest,
+    Overrides,
     UpdateAdminAuditorialParams
 } from "../../../model/internal/Miscellaneous";
-import { Options, createActionTypes, genericRequest, selectCachedDataOnceResolved, shouldReload } from "../../common";
+import {createActionTypes, genericRequest, Options, selectCachedDataOnceResolved, shouldReload} from "../../common";
 import {
+    selectAttachments,
     selectCheckWelderCountRequest,
     selectCurrentLayer,
     selectCutChitRequest,
+    selectDisableOverride,
     selectERSOverallData,
     selectERSOverallSeqData,
     selectFinalLayerOqeRequest,
+    selectInsertOverride,
     selectIsERSUpToDate,
     selectKafkaCodeForEvent,
     selectLeadThickness,
     selectNumberOfLeadLayers,
+    selectOverrides,
     selectPolyFirstLayerType,
     selectPostedKafkaEvent,
     selectProcessData,
+    selectRequiredValidations,
     selectStopLightStatus,
     selectStopLightStatuses,
     selectSummaryThicknessData,
-    selectThicknessSummarysData,
-    selectRequiredValidations,
-    selectOverrides,
-    selectAttachments
+    selectThicknessSummarysData
 } from "../../selectors";
-import { DispatchType, RootState } from "../../store";
+import {DispatchType, RootState} from "../../store";
 import {AddCommentToErsCpjParameters} from "../../../model/ers/Ers";
+
 
 export const GET_ATTACHMENTS_ACTION_TYPES = createActionTypes('GET_ATTACHMENT_ACTION_TYPES');
 export const getAttachments = (userOptions: Options, xref: string, processType:string) => {
@@ -71,6 +93,40 @@ export const getOverrides = (userOptions: Options, xref: string, seq: string, pr
                                            {method: 'get', url: GET_OVERRIDES(xref, seq, processType)},
                                            {xref, seq, processType}));
         } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const INSERT_OVERRIDE_TYPES = createActionTypes('INSERT_OVERRIDE_TYPES');
+export const insertOverride = (userOptions: Options, insertOverrideParams: Overrides, xref: string) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectInsertOverride(getState(), xref);
+        const shouldExecute = shouldReload(cache, options);
+        if(shouldExecute) {
+            return dispatch(genericRequest(INSERT_OVERRIDE_TYPES,
+                options,
+                {method: 'post', url: INSERT_OVERRIDE, data: insertOverrideParams}, {xref}));
+        }
+        else{
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const DISABLE_OVERRIDE_TYPES = createActionTypes('DISABLE_OVERRIDE_TYPES');
+export const disableOverride = (userOptions: Options, disableOverrideParams: DisableOverride, xref: string) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectDisableOverride(getState(), xref);
+        const shouldExecute = shouldReload(cache, options);
+        if(shouldExecute) {
+            return dispatch(genericRequest(DISABLE_OVERRIDE_TYPES,
+                options,
+                {method: 'post', url: DISABLE_OVERRIDE, data: disableOverrideParams}, {xref}));
+        }
+        else{
             return selectCachedDataOnceResolved(cache);
         }
     }

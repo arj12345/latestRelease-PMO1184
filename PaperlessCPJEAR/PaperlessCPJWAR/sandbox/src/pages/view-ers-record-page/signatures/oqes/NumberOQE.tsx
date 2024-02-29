@@ -2,6 +2,7 @@ import React, { ChangeEvent } from 'react';
 import { RoutingTypeOqe } from '../../../../model';
 import { TextField } from '@mui/material';
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
+import {isNumber} from "../../../../utils/Strings";
 
 interface NumberOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -16,13 +17,7 @@ export default function NumberOQE({ fieldObj, oqes, onChange, disableComponent, 
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    const reg = /^-?[0-9]\d*(\.\d+)?$/;
-    if (!reg.test(e.target.value) && !(e.target.value.length === 0)) {
-      if (!(e.target.value === '-')) {
-        return;
-      }
-    }
-    onChange(fieldObj.oqe, e.target.value);
+    isNumber(e.target.value) && onChange(fieldObj.oqe, e.target.value);
   }
 
   if (fieldObj.displayType2 === 'DECIMAL') {

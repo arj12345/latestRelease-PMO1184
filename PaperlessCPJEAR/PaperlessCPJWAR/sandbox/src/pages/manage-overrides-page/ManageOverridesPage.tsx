@@ -10,31 +10,13 @@ import {
     SEARCH_ERROR_ALERT_MESSAGE,
     SEARCH_ERROR_ALERT_TITLE
 } from "../../constants/Strings";
-import {
-    Alert,
-    Button,
-    Card,
-    CardContent,
-    CardHeader,
-    Divider,
-    Grid,
-    IconButton,
-    Skeleton,
-    Snackbar,
-    Tabs,
-    Tooltip,
-    Typography,
-    useMediaQuery,
-    useTheme
-} from "@mui/material";
+import {Alert, Button, Grid, Snackbar, Tabs, Typography, useMediaQuery, useTheme} from "@mui/material";
 import {selectErsDetails, selectMyInfo, selectOverrides, selectProcessData} from "../../redux/selectors";
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../../redux/store";
 import AddIcon from '@mui/icons-material/Add';
 import getProcessType from "../../utils/ers";
 import {ErsDetails} from "../../model/ers/ersDetails";
-import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined';
-import CategoryIcon from '@mui/icons-material/Category';
 
 import {DisableOverride, GatherAllData, Override} from "../../model/internal/Miscellaneous";
 import AddOverridesDialog from "../../components/dialogs/AddOverridesDialog";
@@ -44,9 +26,9 @@ import {disableOverride, getOverrides, setAlertDialogProps} from "../../redux/ac
 import {User} from "../../model";
 import {Options} from "../../redux/common";
 import axios from "../../utils/axiosInstance";
-import {D604DateFormat} from "../../utils/DateFormatter";
 import {OverridesBlankCanvasState} from "../../svg/OverridesBlankCanvasState";
 import {OverrideCard} from "./card/OverrideCard";
+import {ManageOverridesSkeleton} from "./skeleton/ManageOverridesSkeleton";
 
 export default function ManageOverridesPage() {
 
@@ -306,11 +288,9 @@ export default function ManageOverridesPage() {
 
                         </Grid>
                     }
-
-
                 </>
                 :
-                <Skeleton width={"100%"} height={"80vh"}/>}
+                <ManageOverridesSkeleton/>}
         </>
     );
 }

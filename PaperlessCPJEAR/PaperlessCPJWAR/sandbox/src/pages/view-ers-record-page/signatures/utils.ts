@@ -3,7 +3,7 @@ import { ErsInfo, RoutingSignature, RoutingTypeOqe, SignatureWithOQESAndFiller, 
 import { OqeField, OqeFieldList } from '../../../model/ers/ErsSignoff';
 import { BUTT_WELD, NORMAL_OQE, P2_WELDINT_OR_FINAL } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
-import { ERSOverallData, Overrides } from '../../../model/internal/Miscellaneous';
+import { ERSOverallData, Override } from '../../../model/internal/Miscellaneous';
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -308,7 +308,7 @@ export function getPendingNoMatch(cpjSignatures: SignatureWithOQESAndFiller[], c
   return false;
 }
 
-export function getEditorialOverrideFound(cpjSignatures: SignatureWithOQESAndFiller[], currentRouting: string, userInfo: User, isCPJSuperUser: boolean, overrides: Overrides[]): boolean {
+export function getEditorialOverrideFound(cpjSignatures: SignatureWithOQESAndFiller[], currentRouting: string, userInfo: User, isCPJSuperUser: boolean, overrides: Override[]): boolean {
   //List of all signatures for this xref/seq.  If we find a Pending "P" sign for this routing then we know this is a administrative update
   // Editoral, Rework or Cut Chit scenario.
   const pendingSigns = findPendingSigns(cpjSignatures, currentRouting);
@@ -322,7 +322,7 @@ export function getEditorialOverrideFound(cpjSignatures: SignatureWithOQESAndFil
   return false;
 }
 
-export function checkForEditorialOverride(badge: string, routingType: string, overrides: Overrides[]) {
+export function checkForEditorialOverride(badge: string, routingType: string, overrides: Override[]) {
   let i;
   for (i of overrides) {
     if (i.active === 'Y' && i.id.badge === badge && i.id.routingType === routingType && i.id.validationType === 'EDITORIAL') {

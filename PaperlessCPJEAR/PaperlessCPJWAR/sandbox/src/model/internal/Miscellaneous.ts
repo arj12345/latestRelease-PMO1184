@@ -220,7 +220,7 @@ export interface RequiredValidations {
 }
 
 
-export interface Overrides {
+export interface Override {
     id: {
         counter: number
         xrefId: string
@@ -256,7 +256,7 @@ export interface AttachmentsState extends Omit<ReduxCache, 'data'> {
 }
 
 export interface OverridesState extends Omit<ReduxCache, 'data'> {
-    data: SimpleResponse<Overrides[]> | null
+    data: SimpleResponse<Override[]> | null
 }
 
 export interface PostOverrideState extends Omit<ReduxCache, 'data'> {

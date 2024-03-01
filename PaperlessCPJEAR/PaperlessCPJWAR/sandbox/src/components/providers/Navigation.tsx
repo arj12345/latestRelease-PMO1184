@@ -3,7 +3,7 @@ import styled from "@emotion/styled";
 import {Route, Routes} from "react-router-dom";
 import {ROUTES} from "../../constants/Urls";
 import HomePage from "../../pages/HomePage";
-import ManageOverridesPage from "../../pages/ManageOverridesPage";
+import ManageOverridesPage from "../../pages/manage-overrides-page/ManageOverridesPage";
 import {ErrorScreen} from "@d604/origin-ui";
 import LayoutWrapper from "../../utils/LayoutWrapper";
 import SearchResultsPage from "../../pages/SearchResultsPage";

@@ -91,12 +91,13 @@ export const checkForDefault = (
 };
 
 export const getOQEsWithAdditionalReqs = (
-    oqes: RoutingTypeOqe[], 
-    parentOQEsWithJSON: React.MutableRefObject<Map<string, JSONObject>>, 
-    parentOQEsValues: Map<string, string>, 
-    setParentOQEsValues: (map: Map<string, string>) => void, 
-    defaultValues: Map<string, string>, 
-    setDefaultValues: (map: Map<string, string>) => void) => {
+  oqes: RoutingTypeOqe[],
+  parentOQEsWithJSON: React.MutableRefObject<Map<string, JSONObject>>,
+  parentOQEsValues: Map<string, string>,
+  setParentOQEsValues: (map: Map<string, string>) => void,
+  defaultValues: Map<string, string>,
+  setDefaultValues: (map: Map<string, string>) => void
+) => {
   {
     oqes &&
       oqes.map((oqe, index) => {
@@ -138,3 +139,40 @@ export const getOQEsWithAdditionalReqs = (
   }
   return Promise.resolve();
 };
+
+export interface GroupAttributes {
+  values: string[];
+  action: string;
+  childOQES: string[];
+}
+
+export function getAttributeGroups(additionalRequirements: string | null): GroupAttributes[] {
+  if (additionalRequirements) {
+    return JSON.parse(additionalRequirements)?.attributeGroups || [];
+  }
+  return [];
+}
+
+export function getParentOQE(additionalRequirements: string | null): string | undefined {
+  if (additionalRequirements) {
+    return JSON.parse(additionalRequirements)?.parentOQE;
+  }
+  return undefined;
+}
+
+export function isOQERequiredBasedOnParent(oqe: RoutingTypeOqe, oqes: RoutingTypeOqe[]): boolean{
+    const parentOqe = getParentOQE(oqe.additionalRequirements);
+    if(parentOqe){
+      const parentOQEObj = oqes.find(oqe=>oqe.oqe === parentOqe );
+      if(parentOQEObj){
+        const attributeGroups = getAttributeGroups(parentOQEObj.additionalRequirements);
+        const childOqeAttribute =  attributeGroups.find(att=>att.childOQES?.includes(oqe.oqe));
+        if(childOqeAttribute){
+          if(!(childOqeAttribute.action === 'ENABLE' && childOqeAttribute.values?.includes(parentOQEObj.value))){
+              return false;
+          }
+        }
+      }
+    }
+    return true;
+}

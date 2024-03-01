@@ -48,7 +48,7 @@ import {
 import { DispatchType, RootState } from '../../../redux/store';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import { CORRECTION_FACTOR_VALUES, NON_STRUCTURAL_OQE_TYPES, OQE_COLLECTIONS, P1_IS_CONSUMABLE_INSERT_COMPATIBLE, P1_TACK, P1_WELDROOT, PROCESS_TYPES } from '../../../constants/Strings';
+import { CORRECTION_FACTOR_VALUES, DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, KICK_IDENTIFIER, NON_STRUCTURAL_OQE_TYPES, OQE_COLLECTIONS, P1_IS_CONSUMABLE_INSERT_COMPATIBLE, P1_TACK, P1_WELDROOT, PROCESS_TYPES } from '../../../constants/Strings';
 import getProcessType, { getCurrentRouting } from '../../../utils/ers';
 import {
   gatherAllProcessData,
@@ -79,7 +79,7 @@ import DisplayOQE from './oqes/DisplayOQE';
 import AttachmentOQE from './oqes/AttachmentOQE';
 import DropDownStructuralOQE from './oqes/structural/DropDownStructuralOQE';
 import RadioButtonOQE from './oqes/structural/RadioButtonOQE';
-import { checkForDefault, getOQEsWithAdditionalReqs } from './oqes/additionalRequirements';
+import { checkForDefault, getAttributeGroups, getOQEsWithAdditionalReqs, getParentOQE, isOQERequiredBasedOnParent } from './oqes/additionalRequirements';
 import {
   SpecialConditionsP1Type,
   checkForCorrectiveSignAdditionalReqs,
@@ -147,10 +147,15 @@ export interface LastEventTriggeredType {
   eventObject: null | React.ChangeEvent<HTMLInputElement>;
 }
 
+export interface ErrorType{
+  [key: string]: string
+}
+
 export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const dispatch: DispatchType = useDispatch();
   const open = useSelector((state: RootState) => selectSignDrawerState(state)) as boolean;
   const setOpen = (open: boolean) => dispatch(setSignDrawerOpen(open));
+  const [errors, setErrors] = React.useState<ErrorType>({}); // {key: 'error message'}
 
   const [signatureType, setSignatureType] = React.useState<SignType>('Sign');
   const [signatureStructuralForm, setSignatureStructuralForm] = React.useState<PostCpjSignOffParameters>({
@@ -528,6 +533,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <TextFieldOQE
+              setErrors={setErrors}
+              errors ={errors}
               fieldObj={field}
               disableComponent={disableComponent}
               oqeRequiredBool={oqeRequiredBool}
@@ -552,6 +559,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <NumberOQE
+              setErrors={setErrors}
+              errors ={errors}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
@@ -566,6 +575,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <BooleanOQE
+              setErrors={setErrors}
+              errors ={errors}
               id={uniqueOQEName}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
@@ -587,6 +598,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <DropDownOQE
+              setErrors={setErrors}
+              errors ={errors}
               specialConditions={specialConditions}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
@@ -615,6 +628,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <DropDownOQE
+              setErrors={setErrors}
+              errors ={errors}
               specialConditions={specialConditions as SpecialConditionsP1Type}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
@@ -644,6 +659,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <BooleanSingleEntryOQE
+              setErrors={setErrors}
+              errors ={errors}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
@@ -744,6 +761,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     open: true,
     onClose: handleCloseAlertDialog,
     variant: 'error',
+    action:'Close'
   };
 
   function isStructuralPayloadValid() {
@@ -800,8 +818,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             handleClose();
           })
           .catch((error) => {
-            alertDialogProps.title = 'OQE Sign Error';
-            alertDialogProps.message = error.message || 'Unknown Error!';
+            alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+            alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
             dispatch(setAlertDialogProps(alertDialogProps));
             console.log(error, 'error');
           });
@@ -832,7 +850,30 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     return null;
   }
 
+  function validateErrorsForNonStructural(){
+    // TODO make sure to handle permissions on signature drawer (user should not be able to open the drawer if he does not have permissions to do so)
+    let isValid = true;
+    signatureNonStructuralForm.forEach(oqe=>{
+     
+      if(signatureType !== 'Kick' && oqe.oqe.startsWith(KICK_IDENTIFIER)){
+          return;
+      }
+      
+      if(!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)) return;
+     
+      if(isOqeRequired(oqe) && !oqe.value){
+        isValid = false;
+        setErrors(prev=>({...prev, [oqe.oqe]:'This field is required'}));
+      }
+    })
+    return isValid;
+  }
+
+  console.log(errors,'error')
+
   function handleSignNonStructuralRouting() {
+    if(!validateErrorsForNonStructural()) return;
+    // signatureNonStructuralFormCollections
     dispatch(
       postExecuteSign(
         { cancelTokenSource: null, forceRefresh: true },
@@ -868,8 +909,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       })
       .catch((error) => {
         const errorMessage = error?.response?.data?.message;
-        alertDialogProps.title = 'OQE Sign Error';
-        alertDialogProps.message = errorMessage || error.message || 'Unknown Error!';
+        alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+        alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
         dispatch(setAlertDialogProps(alertDialogProps));
         console.log(error, 'error');
       });

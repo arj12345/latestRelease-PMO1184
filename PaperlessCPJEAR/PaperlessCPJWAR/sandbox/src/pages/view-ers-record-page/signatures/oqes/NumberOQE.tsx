@@ -3,6 +3,8 @@ import { RoutingTypeOqe } from '../../../../model';
 import { TextField } from '@mui/material';
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
 import {isNumber} from "../../../../utils/Strings";
+import { ErrorType } from '../SignRoutingStepDrawer';
+import { getParentOQE } from './additionalRequirements';
 
 interface NumberOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -10,14 +12,21 @@ interface NumberOQEProps {
   onChange: (key: string, value: any) => void;
   disableComponent: boolean;
   oqeRequiredBool: boolean;
+  errors:ErrorType;
+  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>
 }
 
-export default function NumberOQE({ fieldObj, oqes, onChange, disableComponent, oqeRequiredBool }: NumberOQEProps) {
+export default function NumberOQE({ fieldObj, oqes, onChange, disableComponent, oqeRequiredBool, errors, setErrors}: NumberOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
+  const error = errors[fieldObj.oqe];
+  const isOQEConditional =  getParentOQE(fieldObj.additionalRequirements);
+
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+ 
     isNumber(e.target.value) && onChange(fieldObj.oqe, e.target.value);
+    setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
   }
 
   if (fieldObj.displayType2 === 'DECIMAL') {
@@ -28,7 +37,8 @@ export default function NumberOQE({ fieldObj, oqes, onChange, disableComponent, 
   return (
     <TextField
       autoComplete='off'
-      helperText=' '
+      helperText={error?error:isOQEConditional?'Conditionally required':' '}
+      error={!!error}
       fullWidth
       variant='filled'
       value={fieldObj.value || ''}

@@ -1,9 +1,11 @@
 import React from 'react';
 import { RoutingTypeOqe } from '../../../../model';
-import { FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, Typography } from '@mui/material';
+import { FormControl, FormControlLabel, FormHelperText, FormLabel, Radio, RadioGroup, Typography } from '@mui/material';
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
 import { PROCESS_TYPES } from '../../../../constants/Strings';
-import { LastEventTriggeredType } from '../SignRoutingStepDrawer';
+import { ErrorType, LastEventTriggeredType } from '../SignRoutingStepDrawer';
+import { getParentOQE } from './additionalRequirements';
+// import { JSONArray, JSONArray, JSONObject } from './additionalRequirements';
 
 interface BooleanOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -17,6 +19,8 @@ interface BooleanOQEProps {
   processType: string;
   setDisableCollections: (val: boolean) => void;
   lastEventTriggered: React.MutableRefObject<LastEventTriggeredType>;
+  errors:ErrorType;
+  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>
 }
 
 export default function BooleanOQE({
@@ -31,9 +35,33 @@ export default function BooleanOQE({
   setDefaultValues,
   processType,
   lastEventTriggered,
+  errors,
+  setErrors,
+  
 }: BooleanOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
+  const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
+  const isOQEConditional =  getParentOQE(fieldObj.additionalRequirements);
+  const error = errors[fieldObj.oqe];
+
+  // const getChildOQE = () => {
+  //   // console.log("RUnning Use EFFECT " + id );
+
+  //   let childOQEs: string[] = [];
+
+  //   const attGroups = additionalReqsObj && additionalReqsObj.attributeGroups;
+  //   attGroups &&
+  //     attGroups.map((ag: JSONObject) => {
+  //       if (ag.childOQES as JSONArray) {
+  //         const copy = [...(ag.childOQES as JSONArray)];
+  //         copy?.map((childOQE) => {
+  //           childOQEs.push(childOQE as string);
+  //         });
+  //       }
+  //     });
+  //   return childOQEs;
+  // };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     // const { value } = e.target;
@@ -52,7 +80,7 @@ export default function BooleanOQE({
     // }
 
     // if (lastOQETriggered) {
-    //   const childOQEs = childOQEs();
+    //   const childOQEs = getChildOQE();
 
     //   lastOQETriggered.current = {
     //     id: id,
@@ -65,11 +93,13 @@ export default function BooleanOQE({
     // setRadioSelectionValue(value);
 
     onChange(fieldObj.oqe, e.target.value);
+    setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
   };
 
   React.useEffect(() => {
     if (defaultValues.has(id)) {
       onChange(fieldObj.oqe, defaultValues.get(id));
+      setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
 
       const map = new Map(defaultValues);
       map.delete(id);
@@ -80,14 +110,16 @@ export default function BooleanOQE({
   //TODO MAKE sure to fix the "WORK_PERFORMED_TODAY" OQE after swaping from dropdown to boolean type
 
   return (
-    <FormControl disabled={isDisabled}>
+    <FormControl disabled={isDisabled} error={!!error} >
       <FormLabel component={'div'}>
         <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
       </FormLabel>
+      <FormHelperText style={{marginLeft:'0'}}>{error?error:isOQEConditional?'Conditionally required':' '}</FormHelperText>
       <RadioGroup value={fieldObj.value || 'NO'} defaultValue={defaultValues.get(fieldObj.oqe) || 'NO'} onChange={handleChange}>
         <FormControlLabel value='YES' control={<Radio />} label='YES' />
         <FormControlLabel value='NO' control={<Radio />} label='NO' />
       </RadioGroup>
+      
     </FormControl>
   );
 }

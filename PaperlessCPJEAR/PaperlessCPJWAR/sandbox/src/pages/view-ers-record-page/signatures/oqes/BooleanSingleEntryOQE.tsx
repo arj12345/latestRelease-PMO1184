@@ -3,22 +3,29 @@ import { RoutingTypeOqe } from '../../../../model';
 import { FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
 import { DEFAULT_OQE_LENGTH } from '../../../../constants/Numbers';
+import { ErrorType } from '../SignRoutingStepDrawer';
+import { getParentOQE } from './additionalRequirements';
 
 interface BooleanSingleEntryOQEProps {
   fieldObj: RoutingTypeOqe;
   oqes: RoutingTypeOqe[];
   onChange: (key: string, value: any) => void;
+  errors: ErrorType;
+  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
 }
 
 type RadioButtonString = 'YES' | 'NO';
 
-export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange }: BooleanSingleEntryOQEProps) {
+export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors, setErrors }: BooleanSingleEntryOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const [radio, setRadio] = React.useState<RadioButtonString>('NO');
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
+  const isOQEConditional =  getParentOQE(fieldObj.additionalRequirements);
+  const error = errors[fieldObj.oqe];
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onChange(fieldObj.oqe, e.target.value);
+    setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
   };
 
   //TODO make sure to pass in a empty string value for payload if this radio is set to NO
@@ -38,7 +45,7 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange }: Bool
       {radio === 'YES' ? (
         <TextField
           autoComplete='off'
-          helperText=' '
+          helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
           fullWidth
           variant='filled'
           value={fieldObj.value || ''}

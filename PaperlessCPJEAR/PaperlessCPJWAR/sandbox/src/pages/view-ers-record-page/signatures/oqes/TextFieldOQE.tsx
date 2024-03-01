@@ -5,8 +5,8 @@ import { TextField, Theme, useMediaQuery } from '@mui/material';
 import { DesktopDatePicker, LocalizationProvider, MobileDatePicker } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
-import { JSONObject } from './additionalRequirements';
-import { LastOQETriggeredType } from '../SignRoutingStepDrawer';
+import { JSONObject, getParentOQE, isOQERequiredBasedOnParent } from './additionalRequirements';
+import { ErrorType, LastOQETriggeredType } from '../SignRoutingStepDrawer';
 
 interface TextFieldOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -24,6 +24,8 @@ interface TextFieldOQEProps {
   setCurrentWeldCountValue: (value: string) => void;
   disableComponent: boolean;
   oqeRequiredBool: boolean;
+  errors: ErrorType;
+  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
 }
 
 export default function TextFieldOQE({
@@ -42,12 +44,18 @@ export default function TextFieldOQE({
   disableComponent,
   oqeRequiredBool,
   setCurrentWeldCountValue,
+  errors,
+  setErrors,
 }: TextFieldOQEProps) {
   const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'));
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
+  const error = errors[fieldObj.oqe];
+
+  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements);
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
     onChange(fieldObj.oqe, e.target.value);
     if (id === 'WELDER_COUNT') {
       setCurrentWeldCountValue(e.target.value);
@@ -69,6 +77,7 @@ export default function TextFieldOQE({
   }
 
   function handleDateChange(newValue: Dayjs | null) {
+    setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
     onChange(fieldObj.oqe, newValue);
   }
 
@@ -127,7 +136,17 @@ export default function TextFieldOQE({
               inputFormat='MM/DD/YYYY'
               value={fieldObj.value || dayjs()}
               onChange={handleDateChange}
-              renderInput={(params: any) => <TextField  fullWidth {...params} autoComplete='off' helperText=' ' variant='filled' required={isRequired} />}
+              renderInput={(params) => (
+                <TextField
+                  fullWidth
+                  {...params}
+                  autoComplete='off'
+                  error={!!error}
+                  helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
+                  variant='filled'
+                  required={isRequired}
+                />
+              )}
             />
           </LocalizationProvider>
         ) : (
@@ -139,14 +158,25 @@ export default function TextFieldOQE({
               inputFormat='MM/DD/YYYY'
               value={fieldObj.value || dayjs()}
               onChange={handleDateChange}
-              renderInput={(params: any) => <TextField fullWidth {...params} autoComplete='off' helperText=' ' variant='filled' required={isRequired} />}
+              renderInput={(params) => (
+                <TextField
+                  fullWidth
+                  {...params}
+                  autoComplete='off'
+                  error={!!error}
+                  helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
+                  variant='filled'
+                  required={isRequired}
+                />
+              )}
             />
           </LocalizationProvider>
         )
       ) : (
         <TextField
           autoComplete='off'
-          helperText=' '
+          helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
+          error={!!error}
           variant='filled'
           value={fieldObj.value || ''}
           key={fieldObj.oqe}

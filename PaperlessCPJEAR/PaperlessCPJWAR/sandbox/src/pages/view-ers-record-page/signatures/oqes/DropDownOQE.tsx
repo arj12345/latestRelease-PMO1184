@@ -2,8 +2,8 @@ import React from 'react';
 import { RoutingTypeOqe } from '../../../../model';
 import { Autocomplete, TextField } from '@mui/material';
 import { SpecialConditionsP1Type, isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
-import { JSONArray, JSONObject } from './additionalRequirements';
-import { Condition, LastOQETriggeredType } from '../SignRoutingStepDrawer';
+import { JSONArray, JSONObject, getParentOQE } from './additionalRequirements';
+import { Condition, ErrorType, LastOQETriggeredType } from '../SignRoutingStepDrawer';
 import { COMMENT_REQ_TYPE_ENTRY, COMMENT_REQ_TYPE_SELECT, CONDITION_TYPE_APPEND, CONDITION_TYPE_FILTER, CONDITION_TYPE_REPLACE, LIST_ITEM_DELIMITER } from '../../../../constants/Strings';
 
 interface DropDownOQEProps {
@@ -26,6 +26,8 @@ interface DropDownOQEProps {
   disableComponent: boolean;
   oqeRequiredBool: boolean;
   oqeRequiredString: string;
+  errors:ErrorType;
+  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>
 }
 
 export default function DropDownOQE({
@@ -48,16 +50,19 @@ export default function DropDownOQE({
   oqeRequiredBool,
   disableComponent,
   oqeRequiredString,
+  errors,
+  setErrors,
 }: DropDownOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   let optionsList =
     id === 'LOCATION' ? (checkForFitLocation(leadTrade) ? fieldObj.dropdownList.replace(',NNS', '').split(',') || [] : fieldObj.dropdownList.split(',')) : fieldObj.dropdownList.split(',');
-
+  const error = errors[fieldObj.oqe]
   //TODO do we woant to enable error on required oqes ask Sean
   const [inputValue, setInputValue] = React.useState('');
 
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
+  const isOQEConditional =  getParentOQE(fieldObj.additionalRequirements);
 
   const handleCommentRequired = (newVal: string) => {
     let commentRequired = false;
@@ -287,6 +292,7 @@ export default function DropDownOQE({
   };
 
   const setTextfieldValue = (selectedValueFromList: string) => {
+    setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
     if (lastOQETriggered) {
       const childOQEs = getChildOQE();
 
@@ -345,7 +351,8 @@ export default function DropDownOQE({
       renderInput={(params) => (
         <TextField
           autoComplete='off'
-          helperText=' '
+          helperText={error?error:isOQEConditional?'Conditionally required':' '}
+          error={!!error}
           variant='filled'
           {...params}
           required={isRequired}

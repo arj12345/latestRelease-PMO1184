@@ -5,7 +5,6 @@ import {
     Divider,
     Grid,
     IconButton,
-    Skeleton,
     Tooltip,
     Typography,
     useMediaQuery,
@@ -14,14 +13,9 @@ import {
 import PersonOffOutlinedIcon from "@mui/icons-material/PersonOffOutlined";
 import CategoryIcon from "@mui/icons-material/Category";
 import {D604DateFormat} from "../../../utils/DateFormatter";
-import React, {useEffect} from "react";
+import React from "react";
 import {OverrideCardProps} from "./OverrideCardProps";
-import {DispatchType, RootState} from "../../../redux/store";
-import {useDispatch, useSelector} from "react-redux";
-import {selectUserProfileRequest} from "../../../redux/selectors";
-import {UserProfile} from "../../../model";
-import {getUserProfile} from "../../../redux/actions";
-import axios from "axios";
+import {UserFullNameAndBadge} from "../../../components/user/UserFullNameAndBadge";
 
 
 export function OverrideCard(props: OverrideCardProps) {
@@ -32,17 +26,6 @@ export function OverrideCard(props: OverrideCardProps) {
 
     const {index, item, onDisableOverride} = props
 
-    const badge = item.id.badge
-
-    const dispatch: DispatchType = useDispatch()
-    const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, badge))
-    const userInfo: UserProfile | null = useSelector((state: RootState) => selectUserProfileRequest(state, badge))?.data
-
-    useEffect(() => {
-        dispatch(getUserProfile({cancelTokenSource: axios.CancelToken.source()}, badge))
-            .then()
-            .catch(Error)
-    }, [badge])
 
     return  <Grid key={index} item xs={isMobile ? 12 : 4} sx={{paddingTop: "0"}}>
         <Card style={{height: "100%"}}>
@@ -60,9 +43,7 @@ export function OverrideCard(props: OverrideCardProps) {
                 title={
                     <Typography variant={"subtitle1"}
                                 color={item.active == "N" ? "text.disabled" : ""}>
-                        {userInfoResponse?.isFetching ?
-                            <Skeleton/> : userInfo ? userInfo.fullName : "User Not Found"}
-                        {` (${badge})`}
+                        <UserFullNameAndBadge badge={item.id.badge}/>
                     </Typography>
                 }
                 subheader={
@@ -114,7 +95,8 @@ export function OverrideCard(props: OverrideCardProps) {
                             {"Created: " + (item.enabledTime ? D604DateFormat(item.enabledTime) : "--")}
                         </Typography>
                         <Typography variant="caption" color="text.disabled">
-                            {"Creator Badge: " + (item.enabledBadge || "--")}
+                            {"Creator: "}
+                            <UserFullNameAndBadge badge={item.enabledBadge}/>
                         </Typography>
                     </div>
 
@@ -129,7 +111,8 @@ export function OverrideCard(props: OverrideCardProps) {
                         </Typography>
 
                         <Typography variant="caption" color="text.disabled">
-                            {"Disabled by badge: " + (item.disabledBadge || "--")}
+                            {"Disabled by: "}
+                            <UserFullNameAndBadge badge={item.disabledBadge ?? ""}/>
                         </Typography>
                     </div>
                 </div>

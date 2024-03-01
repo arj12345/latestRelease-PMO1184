@@ -9,19 +9,12 @@ import {PersonOutlineOutlined} from "@mui/icons-material";
 import {Avatar, Divider, ListItem, Skeleton, Typography} from "@mui/material";
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {CommentListItemProps} from "./CommentListItemProps";
+import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
 
 
 export const CommentListItem: (props: CommentListItemProps) => JSX.Element = (({comment, last}) => {
 
-    const dispatch: DispatchType = useDispatch()
-    const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, comment.badge))
     const userInfo: UserProfile | null = useSelector((state: RootState) => selectUserProfileRequest(state, comment.badge))?.data
-
-    useEffect(() => {
-        dispatch(getUserProfile({cancelTokenSource: axios.CancelToken.source()}, comment.badge))
-            .then()
-            .catch(Error)
-    }, [comment.badge])
 
     const avatar = (() => {
 
@@ -46,8 +39,8 @@ export const CommentListItem: (props: CommentListItemProps) => JSX.Element = (({
                 </Avatar>
                 <div>
                     <Typography variant={'subtitle1'}>
-                        {userInfoResponse?.isFetching ? <Skeleton animation="pulse"/> : userInfo ? userInfo.fullName : "User Not Found"}
-                        {` (${comment.badge})`}</Typography>
+                       <UserFullNameAndBadge badge={comment.badge}/>
+                    </Typography>
                     <Typography variant={"body2"} color={'text.secondary'}>
                         {D604DateFormat(comment.createdTime)}
                     </Typography>

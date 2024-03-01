@@ -20,6 +20,23 @@ export interface RoutingSignature {
     subRoute: number | null
 }
 
+
+export interface RoutingSignatureOQESign {
+    id?: number | null,
+    badge: string,
+    comments: string,
+    dateTime?: string | null,
+    routingType: string,
+    xrefSeq: string,
+    signType: string,
+    username: string,
+    xrefId: string,
+    correctiveSignerId?:string
+    correctiveSignerBadge?:string
+    subRoute?: number |null
+    changeNumber?:number
+}
+
 export interface SignatureOqeId {
     name: string,
     signatureId: number,
@@ -37,14 +54,23 @@ export interface SignatureOqe {
     value: string
 }
 
+export interface SignatureOQESID{
+	signatureId: number
+    counter1?: number
+    counter2?: number
+    xrefSeq:string
+    xrefId: string
+    attachmentId?: number
+}
+
 export interface SignatureOQESId {
     signatureId: number
     counter1: number,
-    counter2: number,
+    counter2?: number,
     xrefSeq: string,
     xrefId: string,
-    attachmentId: number,
-    _persistence_fetchGroup: string | null
+    attachmentId?: number,
+    _persistence_fetchGroup?: string | null
 }
 export interface SignaturesOQES {
     id: SignatureOQESId,
@@ -107,23 +133,39 @@ export interface Attachment {
 
 export interface SignWithOQESRequestParams {
     processType: string,
-    originalSignatureId: number | null,
+    originalSignatureId?: number | null,
     condition: string,
     jointNumber: string,
     hull: string,
-    routingSignatureRecord: RoutingSignature,
+    routingSignatureRecord: RoutingSignatureOQESign,
     oqeCollections: SignaturesOQES[],
+    adminUpdatePrevsList?: AdminUpdateRecord[],
     attachmentOQEs: Attachment[],
-    adminUpdatePrevsList: AdminUpdateRecord[],
     signDetails: string,
     foremanCode: string,
     leadTrade: string,
     workOrder: string,
     deptNumber: string,
-    stopLightStatus: string,
+    stopLightStatus?: string | null,
     correctiveSign: boolean,
-    exclusionInspection: boolean,
+    exclusionInspection?: boolean | null,
     lastModified: string
+}
+
+export interface SpecialConditions {
+    info: ErsInfo,
+    rtType: string,
+    opto: boolean,
+    note4016: boolean,
+    note4042: boolean
+}
+
+export interface SpecialConditions {
+    info: ErsInfo,
+    rtType: string,
+    opto: boolean,
+    note4016: boolean,
+    note4042: boolean
 }
 
 export interface SpecialConditions {
@@ -169,6 +211,91 @@ export interface GetNextStateWithConditionCheckParams {
     action: string
 }
 
+export interface ExecuteSignPayload {
+    processType: string
+    condition: string
+    jointNumber: string
+    hull: string
+    routingSignatureRecord: RoutingSignatureRecord
+    oqeCollections: OqeCollection[]
+    attachmentOQEs: AttachmentOQE[]
+    adminUpdatePrevsList: AdminUpdatePrevsList[]
+    signDetails: string
+    foremanCode: string
+    leadTrade: string
+    workOrder: string
+    deptNumber: string
+    stopLightStatus: string | null
+    correctiveSign: boolean
+    exclusionInspection: null | boolean
+    lastModified: string
+  }
+
+  export interface AttachmentOQEId {
+    xrefId: string
+    attachmentId: number
+  }
+  export interface AttachmentOQE {
+        id: AttachmentOQEId
+        xrefSeq: string
+        routingType: string
+        processType: string
+        attachmentTitle: string
+        attachmentFilename: string
+        attachment: null,
+        attachmentBlob: string
+        attachmentType: string
+        badge: string
+        createdTime: string
+        securityType: string
+        attachmentComment:string
+        username: string
+        status: string
+        modifiedBadge: string
+        modifiedComment: string
+        modifiedTime: string | null
+    };
+
+
+
+  export interface RoutingSignatureRecord {
+    xrefId: string
+    xrefSeq: string
+    signType: string
+    username: string
+    badge: string
+    routingType: string
+    subRoute: any
+    comments: string
+    dateTime: any
+    id: any
+  }
+
+  export interface OqeCollection {
+    id: Id
+    collectionName: string
+    displayName: string
+    name: string
+    value: string
+    oqeType: string
+    listItems?: string
+    additionalReqs?: string
+  }
+
+  export interface Id {
+    signatureId: number
+    counter1: number
+    xrefSeq: string
+    xrefId: string
+  }
+
+  export interface AdminUpdatePrevsList {
+    id: number
+    signType: string
+    routingType: string
+    condition: string
+  }
+
 export interface ValidateMultipleSignersResponse {
     condition: string,
     remainingSignCount: string,
@@ -193,7 +320,7 @@ export interface CutChitSignaturesState extends Omit<ReduxCache, 'data'> {
 }
 
 export interface ExecuteSignState extends Omit<ReduxCache, 'data'> {
-    data: any | null
+    data: ExecuteSignPayload | null
 }
 
 export interface AdminUpdateReworkState extends Omit<ReduxCache, 'data'> {

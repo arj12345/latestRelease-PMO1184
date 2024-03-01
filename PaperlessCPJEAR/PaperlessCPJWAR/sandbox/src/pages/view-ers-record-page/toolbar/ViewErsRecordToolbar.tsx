@@ -23,18 +23,19 @@ import {
     MoreVert,
     Restore
 } from "@mui/icons-material";
-import {getERSInfo, getERSOverallData, updateFavoriteErslist} from "../../../redux/actions";
+import {getERSInfo, getERSOverallData, setSignDrawerOpen, updateFavoriteErslist} from "../../../redux/actions";
 import {DispatchType, RootState} from "../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
-import {selectErsInfo, selectERSOverallData, selectPreferences} from "../../../redux/selectors";
-import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
+import {selectErsInfo, selectPreferences} from "../../../redux/selectors";
 import {useNavigate, useParams} from "react-router-dom";
 import {ROUTES} from "../../../constants/Urls";
+import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
 import {CutChitDrawer} from "./drawer/CutChitDrawer";
 import {InitializeXREF} from "./adminActions/InitializeXREF";
 import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
 import getProcessType from "../../../utils/ers";
 import {paperlessProcessType} from "../../../utils/processTypeChecks";
+import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
 
 
 const IconWrapper = styled(Icon)(({theme}) => ({
@@ -130,11 +131,11 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     }
 
     function handleManageOverridesClick() {
-        nav(ROUTES.MANAGE_OVERRIDES)
+        xref && nav(ROUTES.MANAGE_OVERRIDES_FUNC(xref))
     }
 
     function handleSignRecordClick() {
-
+        dispatch(setSignDrawerOpen(true))
     }
 
     const SequenceMenuItems = (() => {
@@ -186,6 +187,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF} />
         <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop} />
         <Grid item style={{display: 'flex', gap: '.5rem', alignItems: 'center'}}>
+            <SignRoutingStepDrawer/>
             {!isMobile && <>
                 <Chip
                     label={`Sequence ${selectedSequence}`}
@@ -282,6 +284,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 </MenuItem>
                 <Divider/>
                 <MenuItem
+                    //TODO: DO NOT SHOW IF NOT ADMIN?
                     onClick={handleManageOverridesClick}
                 >
                     Manage Overrides...

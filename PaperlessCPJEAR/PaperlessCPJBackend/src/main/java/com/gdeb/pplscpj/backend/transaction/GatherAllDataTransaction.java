@@ -131,12 +131,12 @@ public class GatherAllDataTransaction extends Transaction {
 	}
 
 	private SimpleResponse createResponse(GatherAllDataJson results) {
-		Gson gsonB = new GsonBuilder().setDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").create();
+		//Gson gsonB = new GsonBuilder().setDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").create();
 
-		String json = gsonB.toJson(results, GatherAllDataJson.class);
+		//String json = gsonB.toJson(results, GatherAllDataJson.class);
 
-		JsonElement jsonE = gsonB.fromJson(json, JsonElement.class);
-		return new SimpleResponse(true, GENERIC_SUCCESS, jsonE);
+		//JsonElement jsonE = gsonB.fromJson(json, JsonElement.class);
+		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
 	}
 
 	private void setOutput(SimpleResponse response) {

@@ -33,8 +33,8 @@ import {ViewErsRecordSkeleton} from "./skeleton/ViewErsRecordSkeleton";
 import {DispatchType, RootState} from "../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
 import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
-import {selectErsDetails, selectErsInfo} from "../../redux/selectors";
-import {getAttachments, setAlertDialogProps} from "../../redux/actions";
+import {selectCPJSignatures, selectErsDetails, selectErsInfo} from "../../redux/selectors";
+import {getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
 import {AlertDialogProps, AlertProps, AlertStack} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
 import getProcessType from "../../utils/ers";
@@ -108,7 +108,7 @@ export default function ViewErsRecordPage() {
     const [value, setValue] = React.useState(0);
     const [selectedSequence, setSelectedSequence] = useState(ersDetails?.sequence || '')
     const [isCurrentSequence, setIsCurrentSequence] = useState(true)
-
+    const cpjSignaturesState = useSelector((state: RootState) => selectCPJSignatures(state, xref || ""))
     const ersInfoState = useSelector((state: RootState) => isCurrentSequence ? selectErsInfo(state, xref || "") : selectErsInfo(state, xref || "", selectedSequence));
     const ersInfoData = ersInfoState?.data;
 
@@ -154,6 +154,22 @@ export default function ViewErsRecordPage() {
 
     useEffect(() => {
         (async () => {
+            const isStructural = processType === PROCESS_TYPES.OTHER
+            if (!isStructural && ersDetails?.sequence && xref) {
+                try {
+                    // ERS
+                    await dispatch(getAllCPJSignatures({cancelTokenSource: null}, xref.toUpperCase(), ersDetails.sequence));
+                } catch (error) {
+                    const title = "Signatures failed to load!"
+                    handleAddAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
+                }
+            }
+            // If it is structural or EDT routing, you already get the data from ErsDetails
+        })()
+    }, [ersDetails])
+
+    useEffect(() => {
+        (async () => {
             if (processType && xref) {
                 try {
                     await dispatch(getAttachments({cancelTokenSource: null}, xref.toUpperCase(), processType));
@@ -188,9 +204,23 @@ export default function ViewErsRecordPage() {
         }
     }, [isCurrentSequence])
 
-
     useEffect(() => {
         if (ersDetails) {
+            switch (loc.hash) {
+                case Anchors.ROUTINGS:
+                    setValue(LIST_OF_TABS.ROUTINGS);
+                    break;
+                case Anchors.PROCEDURES:
+                    setValue(LIST_OF_TABS.PROCEDURES)
+                    break;
+                case Anchors.ATTACHMENTS:
+                    setValue(LIST_OF_TABS.ATTACHMENTS)
+                    break;
+                default:
+                    setValue(0);
+                    break;
+            }
+
             const processType = getProcessType(ersDetails);
 
             if (loc.hash === Anchors.PROCEDURES && processType === PROCESS_TYPES.POLY) {
@@ -207,26 +237,6 @@ export default function ViewErsRecordPage() {
                     variant: "error"
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));
-            }
-        }
-
-    }, [ersDetails])
-
-    useEffect(() => {
-        if (ersDetails) {
-            switch (loc.hash) {
-                case Anchors.ROUTINGS:
-                    setValue(LIST_OF_TABS.ROUTINGS);
-                    break;
-                case Anchors.PROCEDURES:
-                    setValue(LIST_OF_TABS.PROCEDURES)
-                    break;
-                case Anchors.ATTACHMENTS:
-                    setValue(LIST_OF_TABS.ATTACHMENTS)
-                    break;
-                default:
-                    setValue(0);
-                    break;
             }
         }
     }, [loc, ersDetails])
@@ -274,7 +284,7 @@ export default function ViewErsRecordPage() {
         setValue(newValue);
     };
 
-    return (ersDetails && ersInfoData && selectedSequence ?
+    return (ersDetails && ersInfoData && selectedSequence && cpjSignaturesState?.data ?
             <>
                 <PageHeader
                     title={Labels.VIEW_ERS_RECORD_TITLE}
@@ -286,8 +296,8 @@ export default function ViewErsRecordPage() {
                         setSelectedSequence={setSelectedSequence}/>}
                 />
                 <AlertStack style={{marginBottom: '1.5rem'}} alerts={alerts}/>
-                <ErsRecordDetailsCard processType={processType} seq={selectedSequence} ersInfoData={ersInfoData}
-                                      isCurrentSequence={isCurrentSequence}/>
+                {ersDetails?<ErsRecordDetailsCard processType={processType} seq={selectedSequence} ersInfoData={ersInfoData}
+                                      isCurrentSequence={isCurrentSequence} ersDetails={ersDetails}/>:null}
                 {isMobile ? <BottomNavigationContainer elevation={3}>
                         <BottomNavigation value={value} onChange={handleChange}>
                             <BottomNavigationAction

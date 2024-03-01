@@ -12,6 +12,7 @@ export interface Preferences {
     isStretched?: boolean,
     recentlyViewedErs?: ErsPreference[],
     favoritesErs?: ErsPreference[],
+    signRoutingStepDrawerPinned?: boolean,
     editorialDrawerPinned?: boolean,
     reworkDrawerPinned?: boolean
 }

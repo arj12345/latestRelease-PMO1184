@@ -21,6 +21,8 @@ import {
     InitializeState,
     IsERSUpToDateState,
     OverridesState,
+    PostOverrideState,
+    PostDisableOverrideState,
     PostKafkaEventState,
     RequiredValidationsState,
     UpdateAdminAuditorialState,
@@ -30,6 +32,8 @@ import {
     ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES,
     GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES,
     GET_CURRENT_LAYER_ACTION_TYPES,
+    DISABLE_OVERRIDE_TYPES,
+    INSERT_OVERRIDE_TYPES,
     GET_ERS_OVERALL_DATA_ACTION_TYPES,
     GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES,
     GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES,
@@ -58,7 +62,6 @@ import {
 } from "../../actions";
 import { NET_STATUS } from "../../common";
 
-
 interface InsertAttachmentByXrefAndProcessTypeState {
     [key: string]: InsertAttachmentState
 }
@@ -81,6 +84,12 @@ interface AttachmentsByXrefAndProcessTypeState{
 
 interface OverridesByXrefState{
     [key: string]: OverridesState
+}
+interface InsertOverrideState{
+    [key: string]: PostOverrideState
+}
+interface DisableOverrideState{
+    [key: string]: PostDisableOverrideState
 }
 
 interface RequiredValidationsByProcessTypeState {
@@ -201,6 +210,8 @@ interface IDefaultState {
     finalLayerOqeRequests: GetOqeForFinalLayerByXrefSeqLayerState,
     requiredValidations: RequiredValidationsByProcessTypeState,
     overrides: OverridesByXrefState
+    insertOverrides: InsertOverrideState
+    disableOverrides: DisableOverrideState
 }
 
 const defaultState: IDefaultState = {
@@ -232,8 +243,10 @@ const defaultState: IDefaultState = {
     checkWelderCountRequests: {},
     finalLayerOqeRequests: {},
     requiredValidations:{},
-    overrides:{}
-};
+    overrides:{},
+    insertOverrides: {},
+    disableOverrides: {}
+}
 
 export default function miscellaneousReducer(state: IDefaultState = defaultState, action: any) {
     const xrefSeqKey = `${action?.xref}_${action?.seq}`;
@@ -441,6 +454,20 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
             return {...state, overrides: {...state.overrides, [xrefSeqPTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_OVERRIDES_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, overrides: {...state.overrides, [xrefSeqPTKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
+
+        case INSERT_OVERRIDE_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, insertOverrides: {...state.insertOverrides, [action.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+        case INSERT_OVERRIDE_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, insertOverrides: {...state.insertOverrides, [action.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+        case INSERT_OVERRIDE_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, insertOverrides: {...state.insertOverrides, [action.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
+
+        case DISABLE_OVERRIDE_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, disableOverrides: {...state.disableOverrides, [action.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+        case DISABLE_OVERRIDE_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, disableOverrides: {...state.disableOverrides, [action.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+        case DISABLE_OVERRIDE_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, disableOverrides: {...state.disableOverrides, [action.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
 
         default:
             return state;

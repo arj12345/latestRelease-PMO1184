@@ -106,3 +106,161 @@ export const KICK_ATTACHMENT_MESSAGE = "Kicked attachments are not deleted but a
 export const DELETE_ATTACHMENT_TITLE = "Delete Attachment?";
 export const DELETE_ATTACHMENT_MESSAGE = "This will permanently delete the Attachment from the ERS record. " +
                                          "This action can't be undone.";
+
+
+   //  1.  TEXTFIELD (default)
+    //  2.  BOOLEAN   - display radio button question with yes/no options.
+    //  3.  DROPDOWN              - display question with list of dropdown choices that come from this record.  Entry must come from dropdown list.
+    //  4.  DROPDOWN_ENTRY        - display question with list of dropdown choices that come from this record.  Entry can come from dropdown list or user entry.
+    //  5.  BOOLEAN_SINGLE_ENTRY - display radio button yes/no option that will then enable/disable a TEXTFIELD ENTRY
+    //  6.  BOOLEAN_MULTI_ENTRY - display radio button yes/no option that will then enable/disable multiple TEXTFIELD Entries that are grouped
+
+export const NON_STRUCTURAL_OQE_TYPES = {
+    ATTACHMENT:'ATTACHMENT',
+    BOOLEAN:'BOOLEAN',
+    BOOLEAN_SINGLE_ENTRY:'BOOLEAN_SINGLE_ENTRY',
+    COLLECTION:'COLLECTION',
+    DISPLAY:'DISPLAY',
+    DROPDOWN:'DROPDOWN',
+    DROPDOWN_ENTRY:'DROPDOWN_ENTRY',
+    NUMBER:'NUMBER',
+    TEXTFIELD:'TEXTFIELD'
+}
+
+
+
+export const OQE_COLLECTIONS = {
+    FILLERS_COLLECTION: "FILLERS_COLLECTION",
+    RT_STATIONS_COLLECTION: "RT_STATIONS_COLLECTION",
+    SHT_LAND_VT_COLLECTION: "SHT_LAND_VT_COLLECTION",
+    FINAL_DMG_VT_COLLECTION: "SHT_LAND_VT_COLLECTION",
+    SHEET_FAB_VT_INSP_COLLECTION: "SHT_LAND_VT_COLLECTION"
+}
+
+export const COMMENT_REQ_TYPE_ENTRY = "ENTRY";
+export const COMMENT_REQ_TYPE_SELECT = "SELECT";
+
+export const CONDITION_TYPE_REPLACE = "REPLACE";
+export const CONDITION_TYPE_APPEND = "APPEND";
+export const CONDITION_TYPE_FILTER = "FILTER";
+
+export const LIST_ITEM_DELIMITER = ",";
+
+//3 Types of RT used below
+export const RT = "RT";
+export const NOT_RT = "NOTRT";
+export const RT4042 = "RT4042";
+
+export const JFP1 = "JFP1"
+export const JFP2 = "JFP2"
+export const COMPLM = "COMPLM" //nextJob when a mobile xref is complete
+export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
+
+
+// P1 routings as defined in the CPJ Routings Table. REFIT only occurs on sequence > 1
+export const P1_REFIT = "REFIT";
+export const P1_FIT = "FIT";
+export const P1_CONSUMABLE_INSERT = "CONSUMABLE INSERT";
+export const P1_PRETACK = "PRE-TACK INSP";
+export const P1_GRADE_A = "GRADE A";
+export const P1_TACK = "TACK";
+export const P1_POSTTACK = "POST TACK INSP";
+export const P1_BUDDYCHECK = "BUDDY CHECK";
+export const P1_WELDROOT = "WELD ROOT";
+export const P1_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X VT
+export const P1_ROOT_KICK_CORRECTED = "ROOT KICK REWORK";
+export const P1_WELDINT_OR_FINAL = "WELD INT OR FINAL";
+export const P1_INT_LAYER_INSPECTION = "INT LAYER INSPECTION";
+export const P1_INT_KICK_CORRECTED = "INT KICK REWORK";
+export const P1_FINAL_LAYER_VT = "FINAL LAYER VT";
+export const P1_FVT_KICK_CORRECTED = "FVT KICK REWORK";
+export const P1_RT_SHOOTER = "RT SHOOTER";
+export const P1_RT_VIEWER = "RT VIEWER";
+export const P1_RT_KICK_CORRECTED = "RT KICK REWORK";
+export const P1_RT_KICK_5XVT = "RT KICK 5XVT";
+export const P1_FINAL_PT_MT_INSP = "FINAL PT MT INSP";
+export const P1_PT_MT_KICK_CORRECTED = "PT MT KICK REWORK";
+export const P1_RECORDS_REVIEW = "RECORDS REVIEW";
+export const P1_FILE_RT_FILM_PACKS = "FILE RT FILM PACKS";
+
+//P1 Special OQE checks
+export const P1_WELD_ENG_REQ_OQE = "WELDING_ENGINEERING_REQUIRED";
+export const P1_IS_CONSUMABLE_INSERT_COMPATIBLE = "CONS_INS_COMPATIBLE";
+export const P1_NDT_PROCEDURE = "NDT_PROCEDURE";
+
+//P1 Kafka Event Codes from KAFKA_CODES DB table
+export const P1_REFIT_EVENT_CODE = "P1_REFIT_NOT_QUAL";
+export const P1_FIT_EVENT_CODE = "P1_FIT_NOT_QUAL";
+export const P1_PRETACK_EVENT_CODE = "P1_PRE_TACK_NOT_QUAL";
+export const P1_TACK_EVENT_CODE = "P1_TACK_NOT_QUAL";
+export const P1_POSTTACK_EVENT_CODE = "P1_POST_TACK_NOT_QUAL";
+export const P1_WELDROOT_EVENT_CODE = "P1_WELD_ROOT_NOT_QUAL";
+export const P1_ROOTNDT_EVENT_CODE = "P1_ROOT_NDT_NOT_QUAL";
+export const P1_ROOT_KICK_CORRECTED_EVENT_CODE = "P1_ROOT_KICK_REWORK_NOT_QUAL";
+
+//P2 Joints currently contains one routing where SSP Work Activity PQS validation is needed.  FINAL NDT
+//13 P2 routings as defined in the CPJ Routings Table.  4 are optional, REFIT only occurs on sequence > 1
+export const P2_REFIT = "REFIT";
+export const P2_FIT = "FIT";
+export const P2_GRADE_A = "GRADE A";
+export const P2_PRETACK = "PRE-TACK INSP";
+export const P2_TACK = "TACK";
+export const P2_POSTTACK = "POST TACK INSP";
+export const P2_BUDDYCHECK = "BUDDY CHECK";
+export const P2_WELDROOT = "WELD ROOT";
+export const P2_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X VT
+export const P2_ROOT_UNSAT_CORRECTED = "ROOT UNSAT CORRECTED"  //Formerly REMOVE INDICATIONS;
+export const P2_WELDINT_OR_FINAL = "WELD INT OR FINAL";
+export const P2_FINAL_NDT = "FINAL NDT";
+export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
+export const NORMAL_OQE = "NORMAL";
+
+// Used for P2 Special Regular Kick scenarios.
+export const KICK_TO_GRADE_A = "KICK_TO_GRADE_A";  //Special condition field for P2 TACK routing only where we state transition to GRADE A if valid. Must match condition in State Transition table.
+export const KICK_TO_WELD_ROOT = "KICK_TO_WELD_ROOT";  //Special condition field for P2 ROOT NDT routing only where if one of the selected kick reasons is 20, 21, or 22 then we transition to WELD ROOT.
+export const DO_NOT_CLEAR = "DO_NOT_CLEAR";        //Special condition field for P2 WELD INT OR FINAL routing where a kick signature is created but we leave the kicked signatures alone. Must match with value on executeSign service code.
+
+
+//P1 and P2 Special OQE checks
+export const FIT_SHIP_SHOP = "SHIP_SHOP";
+export const FIT_SHIP_WELD_OQE = "SHIP JOINT";
+export const FIT_SHOP_WELD_OQE = "SHOP JOINT";
+export const FIT_FRAME_COMP_LVL_CLOCK_OQE = "FRAME_COMP_LVL_CLOCK";
+
+//P1 and P2 Special Condtion for transition from POST TACK to BUDDY CHECK ROUTINGS.
+//CGOLDM-2003 = auto transition to BUDDY CHECK if Lead Trade is 904 else ask user oqe question to determine special condition transition
+export const BUDDY_CHECK_REQUIRED = "BUDDY_CHECK_REQUIRED";
+
+//P2 Kafka Event Codes from KAFKA_CODES DB table
+export const P2_REFIT_EVENT_CODE = "P2_REFIT_NOT_QUAL";
+export const P2_FIT_EVENT_CODE = "P2_FIT_NOT_QUAL";
+export const P2_PRETACK_EVENT_CODE = "P2_PRE_TACK_NOT_QUAL";
+export const P2_TACK_EVENT_CODE = "P2_TACK_NOT_QUAL";
+export const P2_POSTTACK_EVENT_CODE = "P2_POST_TACK_NOT_QUAL";
+export const P2_WELDROOT_EVENT_CODE = "P2_WELD_ROOT_NOT_QUAL";
+export const P2_ROOTNDT_EVENT_CODE = "P2_ROOT_NDT_NOT_QUAL";
+export const P2_ROOT_UNSAT_CORRECTED_EVENT_CODE = "P2_ROOT_UNSAT_CORRECTED_NOT_QUAL";
+
+//Common CSS Styles
+export const DISABLED_COLOR = "#EBEBE4";  //default disabled font color
+
+export const KICK_IDENTIFIER = "KICKREASON";   //All CPJ routings include 3 Kick Reason OQEs that all starts with KICKREASON in oqe ID.
+export const KICK_ONLY = "KICKONLY";
+export const ALL_SIGN_TYPES = "SIGN_PARTIAL_KICK";
+
+
+export const CORRECTION_FACTOR_VALUES = [
+    {label:"N/A", value:1},
+    {label:"0.62", value:0.62},
+    {label:"0.65", value:0.65}
+]
+
+export const DEFAULT_ERROR_ALERT_TITLE = "Oops, something went wrong!";
+export const DEFAULT_ERROR_ALERT_MESSAGE = "An error occurred while processing your request. " +
+                                           "Please wait a few minutes and try again. " +
+                                           "If this problem persists please contact Production Support " +
+                                           "at (860) 433-LUNG for assistance.";
+
+export const DISCARD_CHANGES_TITLE = "Discard Changes?";
+export const DISCARD_CHANGES_MESSAGE = "You have made changes that will be lost if you navigate away from this page. " +
+                                       "Are you sure you want to discard these changes?";

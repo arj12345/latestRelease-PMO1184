@@ -28,7 +28,7 @@ import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {AttachmentMetaData} from "../../../../../../../model/internal/Miscellaneous";
 import {GET_ATTACHMENT_BLOB} from "../../../../../../../constants/Urls";
 import axios from "axios";
-import {GENERIC_ERROR_ALERT_MESSAGE, GENERIC_ERROR_ALERT_TITLE} from "../../../../../../../constants/Strings";
+import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE} from "../../../../../../../constants/Strings";
 import {AlertDialogProps} from "@d604/origin-ui";
 import {getUserProfile, setAlertDialogProps} from "../../../../../../../redux/actions";
 import {useDispatch, useSelector} from "react-redux";
@@ -107,8 +107,7 @@ export function SignatureCard(props: SignatureCardProps) {
                     String.fromCharCode(byte)).join("");
 
                 // replace spaces with underscores for download
-                const formattedFileName = attachment.attachmentTitle.replace(/ /g, "_") +
-                                          `.${attachment.attachmentType}`;
+                const formattedFileName = attachment.attachmentTitle.replace(/ /g, "_");
 
                 const a = document.createElement("a"); //Create <a>
                 a.href = binaryString; //Base64 Goes here
@@ -127,8 +126,8 @@ export function SignatureCard(props: SignatureCardProps) {
                 }
 
                 const alertDialogProps: AlertDialogProps = {
-                    title: GENERIC_ERROR_ALERT_TITLE,
-                    message: GENERIC_ERROR_ALERT_MESSAGE,
+                    title: DEFAULT_ERROR_ALERT_TITLE,
+                    message: DEFAULT_ERROR_ALERT_MESSAGE,
                     open: true,
                     onClose: handleCloseAlertDialog,
                     variant: "error",
@@ -184,16 +183,16 @@ export function SignatureCard(props: SignatureCardProps) {
     })
 
     return <Paper
+        variant={'outlined'}
         sx={({palette}) => ({backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.100', boxShadow: "none"})}>
         <div style={{
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
             width: '100%',
+            alignItems: 'center',
             padding: '1rem'
         }}>
-            <div style={{display: "flex", alignItems: 'center'}}>
-                <Avatar>
+            <div style={{display: "flex", alignItems: 'center', width: '100%'}}>
+                <Avatar sx={{backgroundColor: 'grey.600'}}>
                     {avatar}
                 </Avatar>
                 <div style={{display: 'flex', flexDirection: 'column', marginLeft: '1rem'}}>
@@ -208,13 +207,15 @@ export function SignatureCard(props: SignatureCardProps) {
                 </div>
             </div>
             <StatusChip/>
-            <Tooltip title={"OWL Phonebook"}>
-                <span>
-                    <IconButton target="_blank" href="https://ebdtw-prd.ebnet.gdeb.com/OWL/Phonebook">
-                        <ImportContactsOutlined/>
-                    </IconButton>
-                </span>
-            </Tooltip>
+            <div style={{width: '100%', justifyContent: 'flex-end', display: 'flex'}}>
+                <Tooltip title={"OWL Phonebook"}>
+                    <span>
+                        <IconButton target="_blank" href="https://ebdtw-prd.ebnet.gdeb.com/OWL/Phonebook">
+                            <ImportContactsOutlined/>
+                        </IconButton>
+                    </span>
+                </Tooltip>
+            </div>
         </div>
         <Accordion
             sx={({palette}) => ({

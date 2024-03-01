@@ -1,5 +1,6 @@
 import { ErsDetails, Info } from "../model";
 import { PROCESS_TYPES } from "../constants/Strings";
+import { GatherAllData } from "../model/internal/Miscellaneous";
 
 export  const isNewportNews = (leadTrade: string) => {
 
@@ -210,3 +211,82 @@ export default function getProcessType(ersDetails: ErsDetails) {
 
     return jointType;
 }
+
+export const getOverrideTypesForProcessType = (processType: string) => {
+
+    //Override types. Name is what's displayed in the UI. Value must match
+    //value appended to OVERRIDE in the corresponding permission ACTION value.
+    //E.g. the Cornerstone override permission's ACTION value is OVERRIDE_CORNERSTONE,
+    //so the Cornerstone Override must have value: "CORNERSTONE"
+
+    //Universal override types.
+    const overrideTypes = [
+        {
+            name: "CORNERSTONE",
+            value: "CORNERSTONE"
+        },
+        {
+            name: "EDITORIAL",
+            value: "EDITORIAL"
+        }
+    ];
+
+    //P1-specific override types
+    if(processType === PROCESS_TYPES.P1){
+
+        //For CGOLDM-2100 - New RT Kick Validation Override Needed If Welding Eng Required
+        overrideTypes.push(
+            {
+                name: "WELDING ENGINEERING",
+                value: "WELDING ENGINEERING"
+            }
+        );
+
+        // If a user selects "Other" for a cut chit reason, this override is required for them to execute the cut chit
+        overrideTypes.push(
+            {
+                name: "SUPER INTENDENT",
+                value: "SUPER INTENDENT"
+            }
+        );
+
+        overrideTypes.push(
+            {
+                name: "MIC PART 1",
+                value: "MIC PART 1"
+            }
+        );
+
+        overrideTypes.push(
+            {
+                name: "MIC PART 2",
+                value: "MIC PART 2"
+            }
+        );
+
+        //Added for CGOLDM-2112. Required to allow a non-standard NDT Procedure
+        //to be used for any route step that has an NDT Procedure OQE
+        //Disabled for CGOLDM-2183. Customer has stated that this feature
+        //is no longer required.
+        // overrideTypes.push(
+        //   {
+        //     name: "SUPERVISOR",
+        //     value: "SUPERVISOR"
+        //   }
+        // );
+    }
+
+
+
+    return overrideTypes
+}
+
+
+  export function getCurrentRouting(processType:string, overallData:GatherAllData, ersDetails: ErsDetails){
+    if (processType !== PROCESS_TYPES.OTHER) {
+        if (overallData?.overallData?.length) {
+          return overallData?.overallData[0].currentRouting;
+        }
+      }
+      return ersDetails?.nextJob;
+  }

@@ -15,6 +15,9 @@ const MainDiv = styled("div")((_) => ({
     alignSelf: "flex-start",
     maxHeight: "100%",
     overflowY: "inherit",
+    '&::-webkit-scrollbar': {
+        display: 'none',
+      },
 }));
 
 export default function Navigation() {

@@ -331,7 +331,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             },
             '&.Mui-disabled': {
                 backgroundColor: palette.mode === 'dark' ? alpha(palette.grey[100], .04) : 'grey.100'
-            },
+            }
         })}
         style={{
             display: hideCompleted && routing.status === "S" || routing.status === "P" || routing.status === "Z" ?
@@ -353,7 +353,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 <div style={{display: "flex", alignItems: 'center'}}>
                     {StatusIcon(routing, index)}
                     <div style={{display: 'flex', flexDirection: 'column', marginLeft: '1rem'}}>
-                        <Typography variant={isExpanded ? 'h5' : 'subtitle1'}>
+                        <Typography variant={isExpanded ? 'h5' : 'subtitle2'}>
                             {`${routing.routingType} ${routing.currentRouting === "Y" ? "(Current Routing)" : ""}`}
                             {currentLayer && " • Layer " + currentLayer}
                         </Typography>

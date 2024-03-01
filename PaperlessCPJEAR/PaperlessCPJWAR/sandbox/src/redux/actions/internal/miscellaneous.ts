@@ -1,6 +1,8 @@
 import {
     ADD_COMMENT_TO_ERS_CPJ, DELETE_ATTACHMENT,
     DELETE_PPPLS_RECORDS,
+    DISABLE_OVERRIDE,
+    INSERT_OVERRIDE,
     GET_ALL_ERS_DATA_FOR_PROCESS,
     GET_ATTACHMENT_BLOB,
     GET_ATTACHMENTS,
@@ -30,6 +32,8 @@ import {
 import {
     AttachmentParams,
     CutChitRequestParams,
+    Overrides,
+    DisableOverride,
     DeleteOrDeactivateAttachmentParams,
     ERSUpToDateParams,
     GetAttachmentBlobsParams,
@@ -53,6 +57,8 @@ import {
     selectLeadThickness,
     selectNumberOfLeadLayers,
     selectOverrides,
+    selectDisableOverride,
+    selectInsertOverride,
     selectPolyFirstLayerType,
     selectPostedKafkaEvent,
     selectProcessData,
@@ -158,6 +164,41 @@ export const getOverrides = (userOptions: Options, xref: string, seq: string, pr
             return selectCachedDataOnceResolved(cache);
         }
     }
+}
+
+export const INSERT_OVERRIDE_TYPES = createActionTypes('INSERT_OVERRIDE_TYPES');
+export const insertOverride = (userOptions: Options, insertOverrideParams: Overrides, xref: string) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectInsertOverride(getState(), xref);
+        const shouldExecute = shouldReload(cache, options);
+        if(shouldExecute) {
+            return dispatch(genericRequest(INSERT_OVERRIDE_TYPES,
+                options,
+                {method: 'post', url: INSERT_OVERRIDE, data: insertOverrideParams}, {xref}));
+        }
+        else{
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+export const DISABLE_OVERRIDE_TYPES = createActionTypes('DISABLE_OVERRIDE_TYPES');
+export const disableOverride = (userOptions: Options, disableOverrideParams: DisableOverride, xref: string) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectDisableOverride(getState(), xref);
+        const shouldExecute = shouldReload(cache, options);
+        if(shouldExecute) {
+            return dispatch(genericRequest(DISABLE_OVERRIDE_TYPES,
+                options,
+                {method: 'post', url: DISABLE_OVERRIDE, data: disableOverrideParams}, {xref}));
+        }
+        else{
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
 };
 
 export const GET_REQUIRED_VALIDATIONS_TYPES = createActionTypes('GET_REQUIRED_VALIDATIONS_TYPES');
@@ -266,7 +307,10 @@ export const getThicknessSummary = (userOptions: Options, xref: string, seq: str
             return dispatch(genericRequest(GET_THICKNESS_SUMMARY_ACTION_TYPES,
                                            options,
                                            {method: 'get', url: GET_THICKNESS_SUMMARY(xref, seq)},
-                                           {xref, seq}));
+                                           {xref, seq}))
+                                           .catch((error)=>{
+                                            console.log(error)
+                                           })
         } else {
             return selectCachedDataOnceResolved(cache);
         }

@@ -61,8 +61,8 @@ import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import {
     AdminActions,
     DEFICIENCY_DROP_DOWN_VALUES, DISCARD_CHANGES_MESSAGE, DISCARD_CHANGES_TITLE,
-    GENERIC_ERROR_ALERT_MESSAGE,
-    GENERIC_ERROR_ALERT_TITLE,
+    DEFAULT_ERROR_ALERT_MESSAGE,
+    DEFAULT_ERROR_ALERT_TITLE,
     PROCESS_DROP_DOWN_VALUES,
     PROCESS_TYPES
 } from "../../../../../../../constants/Strings";
@@ -308,7 +308,7 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
                 return routingTypeIndex <= index &&
                        reworkSignature.signature.xrefSeq === xrefSeq &&
                        reworkSignature.signature.signType !== "K" &&
-                       reworkSignature.signature.kicked === null;
+                       reworkSignature.signature.kicked === "";
             }).map((reworkSignature: SignatureWithOQESAndFiller) => {
                 return oneAURecord(reworkSignature, userInfo, "K", ersInfo, processType, stopLightStatus);
             });
@@ -347,13 +347,14 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
                 setDeficiency("");
                 setReworkReason("");
                 setSignaturesToPrev([]);
+                onClose?.()
             }).catch((_: any) => {
                 const alertDialogProps: AlertDialogProps = {
                     open: true,
                     onClose: handleCancelClick,
                     variant: "error",
-                    title: GENERIC_ERROR_ALERT_TITLE,
-                    message: GENERIC_ERROR_ALERT_MESSAGE,
+                    title: DEFAULT_ERROR_ALERT_TITLE,
+                    message: DEFAULT_ERROR_ALERT_MESSAGE,
                     action: 'Close'
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));
@@ -406,8 +407,8 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
                         open: true,
                         onClose: handleCancelClick,
                         variant: "error",
-                        title: GENERIC_ERROR_ALERT_TITLE,
-                        message: GENERIC_ERROR_ALERT_MESSAGE,
+                        title: DEFAULT_ERROR_ALERT_TITLE,
+                        message: DEFAULT_ERROR_ALERT_MESSAGE,
                         action: 'Close'
                     };
                     dispatch(setAlertDialogProps(alertDialogProps));

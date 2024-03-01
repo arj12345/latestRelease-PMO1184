@@ -6,7 +6,9 @@ interface Status {
 }
 
 export interface LeadInstallRequirements {
-    leadInstallReq: string,
+    leadInstallReq: {
+        exclusionInspPanelSide:string
+    },
     status: Status
 }
 
@@ -15,8 +17,18 @@ export interface PolyInstallRequirements {
     status: Status
 }
 
+export interface RelatedXref {
+    secId: string
+    xref: string
+    seq: string
+    joint:string
+    level:string
+    secIdExt:string
+    status:string
+}
+
 export interface RelatedShielding {
-    relatedXref: string[],
+    relatedXref: RelatedXref[],
     status: Status
 }
 

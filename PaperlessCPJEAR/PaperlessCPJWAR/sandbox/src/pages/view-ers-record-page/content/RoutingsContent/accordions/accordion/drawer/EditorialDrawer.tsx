@@ -18,8 +18,8 @@ import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import React, {useContext, useEffect, useState} from "react";
 import {REASON_INPUT_MAX_LENGTH} from "../../../../../../../constants/Numbers";
 import {
-    DEFICIENCY_DROP_DOWN_VALUES, DISCARD_CHANGES_MESSAGE, DISCARD_CHANGES_TITLE, GENERIC_ERROR_ALERT_MESSAGE,
-    GENERIC_ERROR_ALERT_TITLE,
+    DEFICIENCY_DROP_DOWN_VALUES, DISCARD_CHANGES_MESSAGE, DISCARD_CHANGES_TITLE, DEFAULT_ERROR_ALERT_MESSAGE,
+    DEFAULT_ERROR_ALERT_TITLE,
     PROCESS_DROP_DOWN_VALUES
 } from "../../../../../../../constants/Strings";
 import {useDispatch, useSelector} from "react-redux";
@@ -257,7 +257,7 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
                 return cpjSignature.routingType.toUpperCase() === routingType.toUpperCase() &&
                        cpjSignature.xrefSeq === xrefSeq &&
                        cpjSignature.signType !== "K" &&
-                       cpjSignature.kicked === null ;
+                       cpjSignature.kicked === "" ;
             }).map((cpjSignature: AccordionRoutingSignature) => {
                 return oneAURecord(cpjSignature, userInfo, "K", ersInfo, processType, stopLightStatus);
             });
@@ -292,13 +292,14 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
                 setDeficiency("");
                 setEditorialReason("");
                 //setSignaturesToKick([]);
+                onClose?.()
             }).catch((_: any) => {
                 const alertDialogProps: AlertDialogProps = {
                     open: true,
                     onClose: handleCancelClick,
                     variant: "error",
-                    title: GENERIC_ERROR_ALERT_TITLE,
-                    message: GENERIC_ERROR_ALERT_MESSAGE,
+                    title: DEFAULT_ERROR_ALERT_TITLE,
+                    message: DEFAULT_ERROR_ALERT_MESSAGE,
                     action: 'Close'
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));

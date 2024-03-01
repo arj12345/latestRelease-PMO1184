@@ -14,13 +14,20 @@ export interface ErsSignoffResponse {
     responseMsg: string
 }
 
+
+interface OQEStructuralOption {
+    oqeOption: string
+}
 export interface OqeField {
+    dropDown?: OQEStructuralOption[],
     labelName: string,
     legacyName: string,
     required: string,
     value: string,
-    length: number,
-    precision: number,
+    length: string,
+    precision: string,
+    radioButton?:OQEStructuralOption[],
+    readOnly?:string,
     type: string,
     sequence: string,
     correctionFactor: string,
@@ -40,15 +47,16 @@ export interface OqeFieldList {
     oqeField: OqeField[]
 }
 
+
 export interface PostSignOffParameters {
     signOffOption: string,
     comment: string
 }
 
 export interface PostCpjSignOffParameters {
-    signOffOption: string,
+    signoffOption: string,
     comment: string,
-    oqeFieldList: OqeFieldShortened[]
+    oqeFieldList: OqeFieldList
 }
 
 export interface GetMyInfoOqeState extends Omit<ReduxCache, 'data'> {

@@ -24,7 +24,6 @@ export function RoutingsContent(props: ContentProps) {
     // Routings.signatures
     const {xref, sequence, rev, jointNum, hull, drawing, routings} = ersDetails
 
-    const dispatch: DispatchType = useDispatch();
     const processType = getProcessType(ersDetails)
     const isStructural = processType === PROCESS_TYPES.OTHER
     const gatherAllData: GatherAllData = useSelector((state: RootState) => selectProcessData(state, xref, sequence, processType))?.data || []
@@ -47,32 +46,17 @@ export function RoutingsContent(props: ContentProps) {
         ]
     }, [ersDetails.comments, gatherAllData.comments, routings, cpjSignatures])
 
-    useEffect(() => {
-        (async () => {
-            if (!isStructural) {
-                try {
-                    // ERS
-                    await dispatch(getAllCPJSignatures({cancelTokenSource: null}, xref.toUpperCase(), sequence));
-                } catch (error) {
-                    const title = "Signatures failed to load!"
-                    addAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
-                }
-            }
-            // If it is structural or EDT routing, you already get the data from ErsDetails
-        })()
-    }, [])
-
     return <Grid container spacing={3}>
         <Grid xs={12} md={8} item>
             <div style={{gap: '1.5rem', display: 'flex', flexDirection: "column"}}>
-                <RoutingAccordions
+                {cpjRoutings.length ? <RoutingAccordions
                     routings={cpjRoutings}
                     title={`${processType} (${cpjRoutings.length})`}
-                />
-                {routings && <RoutingAccordions
+                /> : <></>}
+                <RoutingAccordions
                     routings={desktopRoutings}
                     title={`Electronic Desktop (${desktopRoutings.length})`}
-                />}
+                />
             </div>
         </Grid>
         <Grid xs={12} md={4} item>

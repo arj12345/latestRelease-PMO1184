@@ -5,7 +5,7 @@ import axios from "axios";
 import {Options} from "../../../redux/common";
 import {loadPmiViews} from "../../../redux/actions/super-thunks";
 import {ErsInfoState, ModelView, PmiViewsState, View, ViewKey} from "../../../model";
-import {RootState} from "../../../redux/store";
+import {DispatchType, RootState} from "../../../redux/store";
 import {selectErsInfo, selectPmiViews, selectPmiViewsRequest} from "../../../redux/selectors";
 import {
     Box,
@@ -44,7 +44,7 @@ export function InformationContent(props: ContentProps) {
     const {ersDetails, selectedSequence, addAlert} = props;
     const {xref, sequence} = ersDetails;
     const theme = useTheme();
-    const dispatch = useDispatch();
+    const dispatch: DispatchType = useDispatch();
     const cancelToken = axios.CancelToken.source();
     const [showWorkOrderViews, setShowWorkOrderViews] = useState<boolean>(false);
     const [showGeneralInfo, setShowGeneralInfo] = useState<boolean>(true);
@@ -74,12 +74,6 @@ export function InformationContent(props: ContentProps) {
     const views = useSelector<RootState, View[]>((state: RootState) => selectPmiViews(state, viewKeys));
 
     useEffect(() => {
-        return () => {
-            cancelToken.cancel();
-        }
-    }, []);
-
-    useEffect(() => {
         const options: Options = {
             cancelTokenSource: cancelToken
         };
@@ -100,7 +94,11 @@ export function InformationContent(props: ContentProps) {
            }
         })();
 
-        dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence));
+        dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence))
+        .catch(error=>{
+            //TODO display Dialog
+            console.log(error) 
+        })
         dispatch(getERSInfo(options, xref, selectedSequence));
     }, [cancelToken, dispatch, showWorkOrderViews, xref, sequence, selectedSequence]);
 

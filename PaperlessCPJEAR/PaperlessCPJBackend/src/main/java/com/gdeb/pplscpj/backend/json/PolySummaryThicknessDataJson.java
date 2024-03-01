@@ -47,18 +47,18 @@ public class PolySummaryThicknessDataJson {
 			overallT2 += layer.T2Number;
 			overallT3 += layer.T3Number;
 
-			if(layer.kind.contentEquals("PPC")) {
+			if(layer.kind != null && layer.kind.contentEquals("PPC")) {
 				PPCT1 += layer.T1Number;
 				PPCT2 += layer.T2Number;
 				PPCT3 += layer.T3Number;
 				
 			}
-			if(layer.type.contentEquals("HDPE")) {
+			if(layer.type != null && layer.type.contentEquals("HDPE")) {
 				HDPET1 += layer.T1Number;
 				HDPET2 += layer.T2Number;
 				HDPET3 += layer.T3Number;
 			}
-			else if(layer.type.contentEquals("BEAD")) {
+			else if(layer.type != null && layer.type.contentEquals("BEAD")) {
 				beadT1 += layer.T1Number;
 				beadT2 += layer.T2Number;
 				beadT3 += layer.T3Number;

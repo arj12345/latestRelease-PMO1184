@@ -1,5 +1,5 @@
 import axios from '../utils/axiosInstance';
-import { AxiosRequestConfig, CancelTokenSource } from 'axios';
+import { AxiosAdapter, AxiosRequestConfig, CancelTokenSource } from 'axios';
 import {enqueueSnackbar} from './actions';
 import Parser from 'fast-xml-parser';
 import React from 'react';
@@ -259,7 +259,10 @@ interface StatusMap {
         isCase: Function
     }
 }
-export const jankServiceAdapter = (statusMap: StatusMap) => {
+
+type AxiosAdapterConfig = AxiosAdapter | AxiosAdapter;
+
+export const jankServiceAdapter = (statusMap: StatusMap) : AxiosAdapterConfig => {
     return (config: any) => {
         return new Promise((resolve, reject) => {
             // Go make the actual request pulling this adapter function
@@ -294,7 +297,7 @@ export const jankServiceAdapter = (statusMap: StatusMap) => {
                         resolve({
                             ...response,
                             status: statusMap[code].actualCode || 200,
-                            statusText: null,
+                            statusText: '',
                             data: value
                         })
                     }else{
@@ -334,8 +337,9 @@ export const jankServiceAdapter = (statusMap: StatusMap) => {
                     }
                     resolve({
                         config: error.config,
+                        headers: config.headers,
                         status: statusMap[code].actualCode || 200,
-                        statusText: null,
+                        statusText: '',
                         data: value
                     });
                 }else{

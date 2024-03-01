@@ -475,12 +475,8 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
     function handleOnSuccessClose() {
         setCutChitSuccessMessage('')
 
-        try {
-            dispatch(getERSDetails({cancelTokenSource: null, forceRefresh: true}, xref?.toUpperCase() || ""));
-            dispatch(getERSInfo({cancelTokenSource: null, forceRefresh: true}, xref?.toUpperCase() || ""));
-
-        } catch (error) {
-        }
+        dispatch(getERSDetails({cancelTokenSource: null, forceRefresh: true}, xref?.toUpperCase() || ""));
+        dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", ersDetails.sequence));
     }
 
     const toggleDrawer =

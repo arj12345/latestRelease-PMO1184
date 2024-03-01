@@ -12,8 +12,7 @@ export const getPreferences = (userOptions: Options) => {
         const cache = selectPreferences(getState());
         const shouldExecute = shouldReload(cache, options);
         if(shouldExecute){
-            //TODO: REMOVE, DONT PUSH
-            //return dispatch(genericRequest(GET_PREFERENCES_ACTION_TYPES, options, {method: 'get', url: MOBILE_ERS_PREFERENCES}));
+             return dispatch(genericRequest(GET_PREFERENCES_ACTION_TYPES, options, {method: 'get', url: MOBILE_ERS_PREFERENCES})); 
         }else{
             return await selectCachedDataOnceResolved(cache);
         }
@@ -27,8 +26,7 @@ export const updatePreferences = (userOptions: Options, prefs: Preferences) => {
         const options = {...userOptions, ignoreData: true};
         const cache = selectPreferences(getState());
         const newData = {...cache.data, ...prefs};
-        //TODO: REMOVE, DONT PUSH
-        //return dispatch(genericRequest(POST_PREFERENCES_ACTION_TYPES, options, {method: 'post', url: MOBILE_ERS_PREFERENCES, data: newData}));
+         return dispatch(genericRequest(POST_PREFERENCES_ACTION_TYPES, options, {method: 'post', url: MOBILE_ERS_PREFERENCES, data: newData})); 
     }
 }
 

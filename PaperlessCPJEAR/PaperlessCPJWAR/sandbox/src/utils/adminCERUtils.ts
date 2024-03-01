@@ -35,11 +35,6 @@ export const oneAURecord = (record: AccordionRoutingSignature | SignatureWithOQE
       comments: "",
       dateTime: null,
       id: null,
-      changeNumber: null,
-      modifiedTime: null,
-      adminSignType: null,
-      pending: null,
-      kicked: null
     },
     attachmentOQEs: [],
     oqeCollections: getCollectionOQEsFormattedList(record.oqesCollection),

@@ -206,7 +206,7 @@ export default function ViewErsRecordPage() {
 
     useEffect(() => {
         if (ersDetails) {
-            switch (loc.hash) {
+            switch (window.location.hash) {
                 case Anchors.ROUTINGS:
                     setValue(LIST_OF_TABS.ROUTINGS);
                     break;
@@ -223,7 +223,7 @@ export default function ViewErsRecordPage() {
 
             const processType = getProcessType(ersDetails);
 
-            if (loc.hash === Anchors.PROCEDURES && processType === PROCESS_TYPES.POLY) {
+            if (window.location.hash === Anchors.PROCEDURES && processType === PROCESS_TYPES.POLY) {
                 const alertDialogProps: AlertDialogProps = {
                     title: NO_PROCEDURES_TITLE,
                     message: NO_PROCEDURES_MESSAGE,

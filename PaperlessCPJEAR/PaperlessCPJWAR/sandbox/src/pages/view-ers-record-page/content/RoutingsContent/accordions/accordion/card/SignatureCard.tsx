@@ -107,7 +107,8 @@ export function SignatureCard(props: SignatureCardProps) {
                     String.fromCharCode(byte)).join("");
 
                 // replace spaces with underscores for download
-                const formattedFileName = attachment.attachmentTitle.replace(/ /g, "_");
+                const formattedFileName = attachment.attachmentTitle.replace(/ /g, "_") +
+                                          `.${attachment.attachmentType}`;
 
                 const a = document.createElement("a"); //Create <a>
                 a.href = binaryString; //Base64 Goes here

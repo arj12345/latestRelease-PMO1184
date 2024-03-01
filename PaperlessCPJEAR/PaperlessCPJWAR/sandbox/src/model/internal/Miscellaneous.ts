@@ -35,6 +35,53 @@ export interface AttachmentMetaData {
     xrefSeq: string
 }
 
+export interface AttachmentParams {
+    id: {
+        xrefId: string,
+        attachmentId: number
+    },
+    attachment: string,
+    attachmentComment: string,
+    attachmentFilename: string,
+    attachmentTitle: string,
+    attachmentType: string | null,
+    badge: string,
+    createdTime: string | null,
+    modifiedBadge: string | null,
+    modifiedComment: string | null,
+    modifiedTime: string | null,
+    processType: string,
+    routingType: string | null,
+    securityType: string | null,
+    status: string,
+    username: string,
+    xrefSeq: string,
+}
+
+export interface GetAttachmentBlobsParams {
+    xrefId: string,
+    attachmentIds: number[]
+}
+
+export interface AttachmentBlobAndInfo {
+    xrefSeq: string,
+    attachmentId: string,
+    attachment: string
+}
+
+export interface AttachmentBlobs {
+    xrefId: string,
+    blobAndInfoList: AttachmentBlobAndInfo[]
+}
+
+export interface DeleteOrDeactivateAttachmentParams {
+    xrefId: string,
+    attachmentId: number,
+    modifiedBadge: string,
+    modifiedComment: string,
+    processType: string
+}
+
 export interface ERSOverallSeqData {
     xrefId: string,
     xrefSeq: string,
@@ -236,6 +283,21 @@ export interface Overrides {
     overrideComment: string
 }
 
+export interface KickAttachmentState extends Omit<ReduxCache, 'data'> {
+    data: string | null
+}
+
+export interface DeleteAttachmentState extends Omit<ReduxCache, 'data'>{
+    data: string | null
+}
+
+export interface InsertAttachmentState extends Omit<ReduxCache, 'data'> {
+    data: null
+}
+
+export interface AttachmentBlobsState extends Omit<ReduxCache, 'data'> {
+    data: AttachmentBlobs | null
+}
 
 export interface AttachmentsState extends Omit<ReduxCache, 'data'> {
     data: AttachmentMetaData[] | null

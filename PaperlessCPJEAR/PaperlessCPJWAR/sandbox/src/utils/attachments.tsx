@@ -3,13 +3,7 @@ import { FileTypeImageIcon } from "../svg/FileTypeImageIcon";
 import { FileTypePDFIcon } from "../svg/FileTypePDFIcon";
 
 export function isValidFileType (fileType: string){
-    if(fileType === 'image/png') return true;
-    if(fileType === 'application/pdf') return true;
-    if(fileType === 'application/vnd.ms-excel') return true;
-    if(fileType === 'image/jpeg') return true;
-    if(fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') return true;
-    if(fileType === 'application/xls') return true;
-    return false;
+    return fileType === 'application/pdf';
 }
 
 

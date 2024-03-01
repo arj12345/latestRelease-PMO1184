@@ -1,6 +1,11 @@
 import { CircularProgress, Dialog, DialogContent, Typography } from "@mui/material";
 
-export function ThisMayTakeFewMinutes(props: any) {
+interface LoaderDialogProps {
+    open: boolean,
+    message: string
+}
+
+export function ThisMayTakeFewMinutes(props: LoaderDialogProps) {
 
     const {open, message} = props;
 

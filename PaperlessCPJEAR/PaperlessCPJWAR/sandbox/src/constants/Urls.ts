@@ -1,7 +1,7 @@
 const subdomain = window.location.hostname.split('.')[0];
 
 const isLocal = subdomain === 'localhost';
-const isDev = subdomain.indexOf('-dev') === (subdomain.length - 4)
+const isDev = subdomain.indexOf('-dev') === (subdomain.length - 4);
 const isStage = subdomain.indexOf('-stg') === (subdomain.length - 4);
 const isProd = subdomain.indexOf('-prd') === (subdomain.length - 4);
 
@@ -22,17 +22,17 @@ export const GET_ERS_INFO = (xref: string, seq?: string) => {
     let url = `${EBDTW_EJB_BASE}/rest/ersso/info/${xref}`;
     if(seq) return url + `?seq=${seq}`;
     return url;
-} 
+};
 export const GET_ERS_SHIELDING_POLY_REQ = (xref: string, seq?: string) => {
     let url = `${EBDTW_EJB_BASE}/rest/shielding/poly/${xref}/requirements`; 
     if(seq) return url + `?seq=${seq}`;
     return url;
-}
+};
 export const GET_ERS_SHIELDING_LEAD_REQ = (xref: string, seq?: string) => {
     let url = `${EBDTW_EJB_BASE}/rest/shielding/lead/${xref}/requirements`; 
     if(seq) return url + `?seq=${seq}`;
     return url;
-} 
+};
 export const GET_ERS_SHIELDING_RELATED = (xref: string) =>`${EBDTW_EJB_BASE}/rest/shielding/${xref}/related`; 
 export const GET_MY_INFO_OQE = (xref:string) =>`${EBDTW_EJB_BASE}/rest/ersso/signature/${xref}`;
 export const POST_ERS_SIGNATURE_SIGN_OFF = (xref: string) => `${EBDTW_EJB_BASE}/rest/ersso/signature/signoff/${xref}`;
@@ -50,7 +50,7 @@ export const GET_ERS_SEARCH_HULL_OR_JOINT = (hull:string, joint:string) => {
 
     return queryObject.query;
 
-}
+};
 export const ADD_COMMENT_TO_ERS = (xref:string) =>`${EBDTW_EJB_BASE}/rest/ersso/comments/add/${xref}`; 
 export const CONVERT_SHIELDING_POLY = `${EBDTW_EJB_BASE}/rest/shielding/poly/convert`;
 export const CONVERT_SHIELDING_LEAD = `${EBDTW_EJB_BASE}/rest/shielding/lead/convert`;
@@ -70,8 +70,11 @@ export const POST_WELD_PROCEDURE_ACTION =  (xref: string, action: string) => `${
 
 
 //Mobile ERS
-export const GET_ATTACHMENTS = (xref: string, processType: string) => `${MOBILE_ERS_BASE}/getAttachments/${xref}/${processType}`
-export const GET_ATTACHMENT_BLOB = `${MOBILE_ERS_BASE}/getAttachmentBlobs`
+export const GET_ATTACHMENTS = (xref: string, processType: string) => `${MOBILE_ERS_BASE}/getAttachments/${xref}/${processType}`;
+export const INSERT_ATTACHMENT = `${MOBILE_ERS_BASE}/insertAttachment`;
+export const DELETE_ATTACHMENT = `${MOBILE_ERS_BASE}/deleteAttachment`;
+export const KICK_ATTACHMENT = `${MOBILE_ERS_BASE}/deactivateAttachment`;
+export const GET_ATTACHMENT_BLOB = `${MOBILE_ERS_BASE}/getAttachmentBlobs`;
 export const GET_CURRENT_ROUTING = (xref:string, xrefSequence:string) => `${MOBILE_ERS_BASE}/getCurrentRouting/${xref}/${xrefSequence}`; //getPendingSignatures
 export const GET_PENDING_SIGNATURES = (xref:string, xrefSequence:string) => `${MOBILE_ERS_BASE}/getPendingSignatures/${xref}/${xrefSequence}`; 
 export const GET_ERS_OVERALL_DATA = (xref:string) => `${MOBILE_ERS_BASE}/getOverallData/${xref}`; 
@@ -83,65 +86,53 @@ export const GET_ALL_CPJ_SIGNATURES = (xref:string, seq?: string) => {
     let url = `${MOBILE_ERS_BASE}/getSignatures/${xref}`; 
     if(seq) return url + `/${seq}`;
     return url;
-}
+};
 export const GET_ALL_CPJ_ROUTINGS_SUMMARY = (xref:string, seq?: string) => {
     let url =  `${MOBILE_ERS_BASE}/getRoutingsSummary/${xref}`; 
     if(seq) return url + `/${seq}`;
     return url;
-}
+};
 export const GET_REQUIRED_VALIDATIONS = (processType:string, routing: string) => {
-    let url =  `${MOBILE_ERS_BASE}/getRequiredValidations/${processType}/${routing}`; 
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/getRequiredValidations/${processType}/${routing}`;
+};
 export const GET_OVERRIDES = (xref:string, seq: string, processType: string) => {
-    let url =  `${MOBILE_ERS_BASE}/getOverrides/${xref}/${seq}/${processType}`; 
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/getOverrides/${xref}/${seq}/${processType}`;
+};
 export const GET_THICKNESS_SUMMARY = (xref:string, seq: string) => {
-    let url =  `${MOBILE_ERS_BASE}/getThicknessSummary/${xref}/${seq}`;
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/getThicknessSummary/${xref}/${seq}`;
+};
 export const GET_THICKNESS_SUMMARYS = (xref:string, seq: string) => {
-    let url =  `${MOBILE_ERS_BASE}/getAllThicknessSummarys/${xref}/${seq}`;
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/getAllThicknessSummarys/${xref}/${seq}`;
+};
 export const GET_STOP_LIGHT_STATUS = (xref:string, seq: string) => {
-    let url =  `${MOBILE_ERS_BASE}/getStopLightStatus/${xref}/${seq}`;
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/getStopLightStatus/${xref}/${seq}`;
+};
 export const GET_STOP_LIGHT_STATUSES = (xref:string) => {
     return `${MOBILE_ERS_BASE}/getAllStopLightStatuses/${xref}`;
-}
+};
 export const GET_NUMBER_OF_LEAD_LAYERS = (xref:string, seq: string) => {
-    let url = `${MOBILE_ERS_BASE}/getNumberOfLeadLayers/${xref}/${seq}`
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/getNumberOfLeadLayers/${xref}/${seq}`;
+};
 export const GET_POLY_FIRST_LAYER_TYPE = (xref:string, seq: string) => {
-    let url = `${MOBILE_ERS_BASE}/getPolyFirstLayerType/${xref}/${seq}`
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/getPolyFirstLayerType/${xref}/${seq}`;
+};
 export const GET_LEAD_THICKNESS = (xref:string, seq: string, processType: string) => {
-    let url =  `${MOBILE_ERS_BASE}/getLeadThickness/${xref}/${seq}/${processType}`; 
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/getLeadThickness/${xref}/${seq}/${processType}`;
+};
 export const GET_ALL_ERS_DATA_FOR_PROCESS = (xref:string, seq: string, processType: string) => {
-    let url =  `${MOBILE_ERS_BASE}/gatherAllData/${xref}/${seq}/${processType}`; 
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/gatherAllData/${xref}/${seq}/${processType}`;
+};
 export const GET_SIGNATURES_FOR_REWORK = (xref:string, seq: string, processType: string) => {
-    let url =  `${MOBILE_ERS_BASE}/getSignaturesForRework/${xref}/${seq}/${processType}`; 
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/getSignaturesForRework/${xref}/${seq}/${processType}`;
+};
 
 export const GET_SIGNATURES_FOR_CUT_CHIT = (xref:string, seq: string, processType: string) => {
-    let url =  `${MOBILE_ERS_BASE}/getSignaturesForCutChit/${xref}/${seq}/${processType}`; 
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/getSignaturesForCutChit/${xref}/${seq}/${processType}`;
+};
 
 export const GET_CURRENT_LAYER = (xref:string, seq: string, processType: string, currentRouting:string) => {
-    let url =  `${MOBILE_ERS_BASE}/getCurrentLayer/${xref}/${seq}/${processType}/${currentRouting}`; 
-    return url;
-}
+    return `${MOBILE_ERS_BASE}/getCurrentLayer/${xref}/${seq}/${processType}/${currentRouting}`;
+};
 export const POST_KAFKA_EVENT = `${MOBILE_ERS_BASE}/postKafkaEvent`;
 export const GET_KAFKA_CODE_FOR_EVENT = `${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
 export const POST_EXECUTE_SIGN = `${MOBILE_ERS_BASE}/executeSign`;
@@ -167,12 +158,11 @@ export const GET_PMI_VIEWS = (xref:string, woSpecific: boolean)=>{
     let url =`${PMI_BASE}/xref/${xref}`; 
     if(!woSpecific) return url + `?work-order-specific=false`;
     return url;
-}
+};
 
 export const GET_PMI_VIEW_IMAGE = (viewName:string, disclosure: string, disclosureRev: string)=>{
-    let url =`${PMI_BASE}/${viewName}/${disclosure}/${disclosureRev}/image`; 
-    return url;
-}
+    return `${PMI_BASE}/${viewName}/${disclosure}/${disclosureRev}/image`;
+};
     
 
 export const THROTTLED_SUBDIRECTORIES : string [] = [
@@ -196,7 +186,7 @@ function appendQueryParamToUrl (queryObject: QueryObject, paramKey: string, para
 export const MapRoutes = {
     VIEW_ERS_RECORD: (xref: string) => `${process.env.PUBLIC_URL}/${xref}`,
     MANAGE_OVERRIDES: (xref: string) => `${process.env.PUBLIC_URL}/${xref}/manage-overrides`
-}
+};
 
 export const ROUTES = {
     HOME: process.env.PUBLIC_URL,

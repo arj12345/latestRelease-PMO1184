@@ -1,11 +1,12 @@
 import {
     Alert,
+    AlertProps,
     Avatar,
     AvatarGroup,
     Button,
     Card,
     CardContent,
-    CardHeader,
+    CardHeader, Chip,
     Divider,
     Grid,
     IconButton,
@@ -19,9 +20,13 @@ import {
     useMediaQuery,
     useTheme
 } from "@mui/material";
-import {AttachmentMetaData} from "../../../model/internal/Miscellaneous";
+import {
+    AttachmentMetaData,
+    AttachmentParams,
+    DeleteOrDeactivateAttachmentParams, InsertAttachmentState
+} from "../../../model/internal/Miscellaneous";
 import {ContentProps} from "./ContentProps";
-import React, {useEffect} from "react";
+import React, {useCallback, useEffect, useState} from "react";
 import DoNotStepIcon from '@mui/icons-material/DoNotStep';
 import DriveFileRenameOutlineIcon from '@mui/icons-material/DriveFileRenameOutline';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -30,11 +35,40 @@ import AttachFileIcon from '@mui/icons-material/AttachFile';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import {isValidFileType, mapFileTypeToIcon, mapFileTypeToString} from "../../../utils/attachments";
 import {useDispatch, useSelector} from "react-redux";
-import {RootState} from "../../../redux/store";
-import {selectAttachments} from "../../../redux/selectors";
-import {getAttachments} from "../../../redux/actions";
-import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
+import {DispatchType, RootState} from "../../../redux/store";
+import {
+    selectAttachments,
+    selectInsertAttachmentRequest,
+    selectMyInfo,
+    selectPermissions,
+    selectUserProfileRequests
+} from "../../../redux/selectors";
+import {
+    deleteAttachment,
+    getAttachments,
+    getUserProfile,
+    insertAttachment,
+    kickAttachment,
+    openAlertSnackbar,
+    setAlertDialogProps
+} from "../../../redux/actions";
+import {
+    AttachmentStatuses,
+    DELETE_ATTACHMENT_MESSAGE,
+    DELETE_ATTACHMENT_TITLE,
+    GENERIC_ERROR_ALERT_MESSAGE,
+    GENERIC_ERROR_ALERT_TITLE,
+    KICK_ATTACHMENT_MESSAGE,
+    KICK_ATTACHMENT_TITLE
+} from "../../../constants/Strings";
 import {D604DateFormat} from "../../../utils/DateFormatter";
+import {ErsDetails, Permissions, UserProfile, UserProfileState, UserState} from "../../../model";
+import {Options} from "../../../redux/common";
+import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
+import axios from "axios";
+import {GET_ATTACHMENT_BLOB} from "../../../constants/Urls";
+import {ThisMayTakeFewMinutes} from "../../../utils/ThisMayTakeFewMinutes";
+import {DEFAULT_MOBILE_WIDTH} from "../../../constants/Numbers";
 
 const AvatarRed = styled(Avatar)(({theme}) => ({
     backgroundColor: theme.palette.error.main
@@ -78,7 +112,6 @@ const DropContainer = styled('div')(({theme}) => ({
     flexDirection: 'column',
     padding: '2rem 1.5rem',
     border: '.125rem dashed',
-    borderColor: theme.palette.primary.main,
     borderRadius: '1rem',
     textAlign: 'center',
     alignItems: 'center',
@@ -86,13 +119,187 @@ const DropContainer = styled('div')(({theme}) => ({
 
 
 export function AttachmentsContent({ersDetails, processType = "", addAlert, selectedSequence}: ContentProps) {
-    const {xref} = ersDetails
-    const dispatch = useDispatch()
+    const {xref} = ersDetails;
+    const dispatch: DispatchType = useDispatch();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
-    const attachments: AttachmentMetaData[] = useSelector((state: RootState) => selectAttachments(state, xref, processType))?.data || []
+    const [badges, setBadges] = useState<string[]>([]);
+    const attachments: AttachmentMetaData[] = useSelector(
+        (state: RootState) => selectAttachments(state, xref, processType)
+    )?.data?.filter((attachment: AttachmentMetaData) => attachment.status !== AttachmentStatuses.DELETED) || [];
+    const userInfoRequest = useSelector((state: RootState) => selectMyInfo(state));
+    const userInfo = userInfoRequest?.data;
+    const permissionsRequest = useSelector((state: RootState) => selectPermissions(state, processType));
+    const permissions = permissionsRequest?.data;
+    const currentSeqAttachments = attachments.filter((att) => att.xrefSeq === selectedSequence);
+    const userProfileRequests = useSelector((state: RootState) => selectUserProfileRequests(state, badges));
+    const userProfiles = userProfileRequests.map((userProfileRequest: UserProfileState) => userProfileRequest.data);
 
-    const currentSeqAttachments = attachments.filter((att) => att.xrefSeq === selectedSequence)
+    const fetchAttachments = useCallback((forceRefresh: boolean = false) => {
+        const options: Options = {
+            cancelTokenSource: null,
+            forceRefresh: forceRefresh
+        };
+        dispatch(getAttachments(options, xref, processType)).then((attachments) => {
+            const userBadges = attachments.map((attachment: AttachmentMetaData) => attachment.badge);
+            setBadges(userBadges);
+            userBadges.forEach((userBadge: string) => {
+               dispatch(getUserProfile(options, userBadge));
+            });
+        });
+    }, [xref, processType]);
+
+    useEffect(() => {
+        fetchAttachments()
+    }, [fetchAttachments]);
+
+    function handleCloseDialog() {
+        const alertDialogProps: AlertDialogProps = {
+            open: false,
+            onClose: () => {}
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
+    }
+
+    function handleDialogKick(attachmentId: number) {
+        if (userInfo) {
+            const options: Options = {
+                cancelTokenSource: null
+            };
+            const kickParams: DeleteOrDeactivateAttachmentParams = {
+                xrefId: xref,
+                modifiedBadge: userInfo.badge,
+                modifiedComment: "",
+                attachmentId: attachmentId,
+                processType: processType
+            };
+            dispatch(kickAttachment(options, kickParams)).then(() => {
+                const alertProps: AlertProps = {
+                    severity: "success"
+                };
+                dispatch(openAlertSnackbar("Attachment kicked!", alertProps));
+                fetchAttachments(true);
+            }).catch(() => {
+                const alertDialogProps: AlertDialogProps = {
+                    open: true,
+                    onClose: handleCloseDialog,
+                    variant: "error",
+                    message: GENERIC_ERROR_ALERT_MESSAGE,
+                    title: GENERIC_ERROR_ALERT_TITLE
+                };
+                dispatch(setAlertDialogProps(alertDialogProps));
+            });
+        }
+    }
+
+    function handleDialogDelete(attachmentId: number) {
+        if (userInfo) {
+            const options: Options = {
+                cancelTokenSource: null
+            };
+            const deleteParams: DeleteOrDeactivateAttachmentParams = {
+                xrefId: xref,
+                modifiedBadge: userInfo.badge,
+                modifiedComment: "",
+                attachmentId: attachmentId,
+                processType: processType
+            };
+            dispatch(deleteAttachment(options, deleteParams)).then(() => {
+                const alertProps: AlertProps = {
+                    severity: "success"
+                };
+                dispatch(openAlertSnackbar("Attachment deleted!", alertProps));
+                fetchAttachments(true);
+            }).catch(() => {
+                const alertDialogProps: AlertDialogProps = {
+                    open: true,
+                    onClose: handleCloseDialog,
+                    variant: "error",
+                    message: GENERIC_ERROR_ALERT_MESSAGE,
+                    title: GENERIC_ERROR_ALERT_TITLE
+                };
+                dispatch(setAlertDialogProps(alertDialogProps));
+            });
+        }
+    }
+
+    function handleKickAttachment(attachmentId: number) {
+        const alertDialogProps: AlertDialogProps = {
+            open: true,
+            onClose: handleCloseDialog,
+            variant: "warning",
+            message: KICK_ATTACHMENT_MESSAGE,
+            title: KICK_ATTACHMENT_TITLE,
+            action: "Cancel",
+            secondaryAction: "Kick",
+            onAction: handleCloseDialog,
+            onSecondaryAction: () => handleDialogKick(attachmentId)
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
+    }
+
+    function handleDeleteAttachment(attachmentId: number) {
+        const alertDialogProps: AlertDialogProps = {
+            open: true,
+            onClose: handleCloseDialog,
+            variant: "warning",
+            message: DELETE_ATTACHMENT_MESSAGE,
+            title: DELETE_ATTACHMENT_TITLE,
+            action: "Cancel",
+            secondaryAction: "Delete",
+            onAction: handleCloseDialog,
+            onSecondaryAction: () => handleDialogDelete(attachmentId)
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
+    }
+
+    function handleDownloadAttachment(attachment: AttachmentMetaData) {
+        (async () => {
+            const {id, attachmentTitle, attachmentType} = attachment;
+            const {xrefId, attachmentId} = id;
+            try {
+                const payload = {
+                    xrefId: xrefId,
+                    attachmentIds: [attachmentId],
+                };
+
+                const responseData = (await axios.post(GET_ATTACHMENT_BLOB, payload)).data.data;
+
+                const binaryString = Array.from(new Uint8Array(responseData.blobAndInfoList[0].attachment), byte =>
+                    String.fromCharCode(byte)).join("");
+
+                // replace spaces with underscores for download
+                const formattedFileName = attachmentTitle.replace(/ /g, "_") +
+                                          `.${attachmentType}`;
+
+                const a = document.createElement("a"); //Create <a>
+                a.href = binaryString; //Base64 Goes here
+                a.download = formattedFileName; //File name Here
+                a.click();
+
+            } catch (error) {
+
+                function handleCloseAlertDialog() {
+                    const alertDialogProps: AlertDialogProps = {
+                        open: false,
+                        onClose: () => {
+                        }
+                    };
+                    dispatch(setAlertDialogProps(alertDialogProps));
+                }
+
+                const alertDialogProps: AlertDialogProps = {
+                    title: GENERIC_ERROR_ALERT_TITLE,
+                    message: GENERIC_ERROR_ALERT_MESSAGE,
+                    open: true,
+                    onClose: handleCloseAlertDialog,
+                    variant: "error",
+                    action: "Close"
+                };
+                dispatch(setAlertDialogProps(alertDialogProps));
+            }
+        })()
+    }
 
     return <React.Fragment>
         <Grid
@@ -100,40 +307,51 @@ export function AttachmentsContent({ersDetails, processType = "", addAlert, sele
             columnSpacing={3}
         >
             <Grid item xs={12} md={12} lg={8} xl={8}>
-                <TypographyWithMargin children={`Current Sequence(${currentSeqAttachments.length})`}
+                <TypographyWithMargin children={`Current Sequence (${currentSeqAttachments.length})`}
                                       variant="subtitle1"/>
                 <div style={{display: 'flex', flexDirection: 'column', gap: '.5rem'}}>
-                    {currentSeqAttachments.length ? currentSeqAttachments.map((att) => (<AttachmentListItem
-                        key={att.id.attachmentId} attachmentMetaData={att} onAttachmentDelete={() => {
-                        //TODO
-                    }}
-                        onAttachmentKick={() => {
-                            //TODO
-                        }} onAttachmentDownload={() => {
-                        //TO DO
-                    }}/>)) : <BlankCanvas>No Attachments yet!</BlankCanvas>}
+                    {currentSeqAttachments.length ? currentSeqAttachments.map((att) => {
+                        const userProfile: UserProfile | null | undefined = userProfiles.find((userProfile: UserProfile | null) => {
+                            return userProfile?.badgeNumber === att.badge;
+                        });
+                        return (
+                            <AttachmentListItem
+                                key={att.id.attachmentId}
+                                attachmentMetaData={att}
+                                onAttachmentDelete={handleDeleteAttachment}
+                                onAttachmentKick={handleKickAttachment}
+                                onAttachmentDownload={handleDownloadAttachment}
+                                permissions={permissions}
+                                userProfile={userProfile}
+                            />
+                        );
+                    }) : <BlankCanvas>No Attachments yet!</BlankCanvas>}
+
                 </div>
 
-                <TypographyWithMargin style={{marginTop: '1.5rem'}} children={`All Attachments(${attachments.length})`}
+                <TypographyWithMargin style={{marginTop: '1.5rem'}} children={`All Attachments (${attachments.length})`}
                                       variant="subtitle1"/>
 
                 <div style={{display: 'flex', flexDirection: 'column', gap: '.5rem'}}>
-                    {currentSeqAttachments.length ? attachments?.map((att: AttachmentMetaData) => {
-                        return <AttachmentListItem key={att.id.attachmentId}
-                                                   attachmentMetaData={att} onAttachmentDelete={() => {
-                            //TODO
-                        }}
-                                                   onAttachmentKick={() => {
-                                                       //TODO
-                                                   }} onAttachmentDownload={() => {
-                            //TO DO
-                        }}/>
+                    {attachments.length ? attachments?.map((att: AttachmentMetaData) => {
+                        const userProfile: UserProfile | null | undefined = userProfiles.find((userProfile: UserProfile | null) => {
+                            return userProfile?.badgeNumber === att.badge;
+                        });
+                        return <AttachmentListItem
+                                    key={att.id.attachmentId}
+                                    attachmentMetaData={att}
+                                    onAttachmentDelete={handleDeleteAttachment}
+                                    onAttachmentKick={handleKickAttachment}
+                                    onAttachmentDownload={handleDownloadAttachment}
+                                    permissions={permissions}
+                                    userProfile={userProfile}
+                        />
                     }) : <BlankCanvas>No Attachments yet!</BlankCanvas>}
                 </div>
             </Grid>
             <Grid xs={12} md={12} lg={4} xl={4} item>
                 {isMobile ? <div style={{height: '1rem'}}/> : undefined}
-                <AddAttachmentCard/>
+                <AddAttachmentCard ersDetails={ersDetails} processType={processType} permissions={permissions}/>
             </Grid>
 
         </Grid>
@@ -142,26 +360,40 @@ export function AttachmentsContent({ersDetails, processType = "", addAlert, sele
 }
 
 interface AddAttachmentCardProps {
-    onAttachmentAdd?: Function
+    permissions: Permissions | null
+    onAttachmentAdd?: Function,
+    ersDetails: ErsDetails,
+    processType: string
 }
 
-function AddAttachmentCard({onAttachmentAdd}: AddAttachmentCardProps) {
+function AddAttachmentCard(props: AddAttachmentCardProps) {
+    const {onAttachmentAdd, ersDetails, processType, permissions} = props;
     const drop = React.useRef<any>();
+    const dispatch: DispatchType = useDispatch();
     const [dragging, setDragging] = React.useState(false);
     const [file, setFile] = React.useState<File | null>(null);
+    const [open, setOpen] = React.useState<boolean>(false);
+    const [uploadError, setUploadError] = React.useState<boolean>(false);
     const inputRef = React.useRef<HTMLInputElement>(null);
     const [name, setName] = React.useState('');
     const [description, setDescription] = React.useState('');
+    const userInfoRequest = useSelector<RootState, UserState>(
+        (state: RootState) => selectMyInfo(state)
+    );
+    const userInfo = userInfoRequest?.data;
+    const insertAttachmentRequest = useSelector<RootState, InsertAttachmentState>(
+        (state: RootState) => selectInsertAttachmentRequest(state, ersDetails.xref, processType)
+    );
     const theme = useTheme();
-
-    const uploadDisabled = !file || !name || !description;
+    const hasUploadPermissions = permissions?.isAuthorizedForAttAdd === "Y";
+    const uploadDisabled = !file || !name || !description || !hasUploadPermissions;
 
     const handleClearFileSelection = () => setFile(null);
 
     function handleDragOver(e: any) {
         e.preventDefault();
         e.stopPropagation();
-    };
+    }
 
     function handleDrop(e: any) {
         e.preventDefault();
@@ -175,15 +407,18 @@ function AddAttachmentCard({onAttachmentAdd}: AddAttachmentCardProps) {
             setDragging(false);
             if (isValidFileType(fileType)) {
                 setFile(files[0]);
+                setUploadError(false);
+            } else {
+                setUploadError(true);
             }
         }
-    };
+    }
 
     function handleDragEnter(e: any) {
         e.preventDefault();
         e.stopPropagation();
         setDragging(true);
-    };
+    }
 
     function handleDragLeave(e: any) {
         e.preventDefault();
@@ -193,7 +428,9 @@ function AddAttachmentCard({onAttachmentAdd}: AddAttachmentCardProps) {
 
     function handleBrowseClick(event: React.MouseEvent<HTMLElement>) {
         event.stopPropagation();
-        inputRef?.current?.click();
+        if (hasUploadPermissions) {
+            inputRef?.current?.click();
+        }
     }
 
     function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -202,6 +439,7 @@ function AddAttachmentCard({onAttachmentAdd}: AddAttachmentCardProps) {
             const fileType = fileList[0].type.toLowerCase();
             if (isValidFileType(fileType)) {
                 setFile(fileList[0]);
+                setUploadError(false);
             }
         }
     }
@@ -210,36 +448,109 @@ function AddAttachmentCard({onAttachmentAdd}: AddAttachmentCardProps) {
         (event?.target as HTMLInputElement).value = '';
     }
 
-    function handleUploadClick() {
-        //TODO update this function to dispatch the action thunk to upload file and iis matadata via rest call
-        const formData: any = new FormData();
-        formData.append('file', file);
-
-        //This might be different depending on what service takes as the body
-        //dispatch(uploadAttachment({}, {
-        // name: name,
-        // description: description,
-        // content: file    
-        //}))
+    function closeAlertDialog() {
+        const alertDialogProps = {
+            open: false,
+            onClose: () => {}
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
     }
 
+    function handleUploadClick() {
+        if (userInfo && file) {
+            const options: Options = {
+                cancelTokenSource: null,
+                forceRefresh: true
+            };
+            const fileReader = new FileReader();
+            const {xref, sequence} = ersDetails;
+            const {badge, userid} = userInfo;
+            const {name: filename} = file;
+            const [_, fileType] = filename.split(".");
+            fileReader.onloadend = ((event: ProgressEvent<FileReader>) => {
+                const attachmentSourceB64 = event.target?.result;
+                if (attachmentSourceB64 && typeof attachmentSourceB64 === "string") {
+                    const attachmentSource = btoa(attachmentSourceB64);
+                    const attachment: AttachmentParams = {
+                        id: {
+                            xrefId: xref,
+                            attachmentId: 0
+                        },
+                        attachment: attachmentSource,
+                        attachmentComment: description,
+                        attachmentFilename: filename,
+                        attachmentTitle: name,
+                        attachmentType: fileType,
+                        badge: badge,
+                        createdTime: null,
+                        modifiedBadge: null,
+                        modifiedComment: null,
+                        modifiedTime: null,
+                        processType: processType,
+                        routingType: null,
+                        securityType: null,
+                        status: AttachmentStatuses.ACTIVE,
+                        username: userid,
+                        xrefSeq: sequence
+                    };
+                    dispatch(insertAttachment(options, attachment)).then(() => {
+                        dispatch(getAttachments(options, xref, processType));
+                        const alertProps: AlertProps = {
+                            severity: "success"
+                        };
+                        dispatch(openAlertSnackbar("Attachment Uploaded!", alertProps));
+                        setName("");
+                        setDescription("");
+                        setFile(null);
+                    }).catch(() => {
+                        const alertDialogProps: AlertDialogProps = {
+                            open: true,
+                            onClose: closeAlertDialog,
+                            variant: "error",
+                            message: GENERIC_ERROR_ALERT_MESSAGE,
+                            title: GENERIC_ERROR_ALERT_TITLE
+                        };
+                        dispatch(setAlertDialogProps(alertDialogProps));
+                    });
+                }
+            });
+            fileReader.readAsDataURL(file);
+        }
+    }
 
     React.useEffect(() => {
-        drop?.current?.addEventListener('dragover', handleDragOver);
-        drop?.current?.addEventListener('drop', handleDrop);
-        drop?.current?.addEventListener('dragenter', handleDragEnter);
-        drop?.current?.addEventListener('dragleave', handleDragLeave);
+        if (insertAttachmentRequest) {
+            const isOpen = insertAttachmentRequest.isFetching.valueOf();
+            setOpen(isOpen);
+        }
+    }, [insertAttachmentRequest]);
 
-        return () => {
-            drop?.current?.removeEventListener('dragover', handleDragOver);
-            drop?.current?.removeEventListener('drop', handleDrop);
-            drop?.current?.removeEventListener('dragenter', handleDragEnter);
-            drop?.current?.removeEventListener('dragleave', handleDragLeave);
-        };
+    React.useEffect(() => {
+        if (hasUploadPermissions) {
+            drop?.current?.addEventListener('dragover', handleDragOver);
+            drop?.current?.addEventListener('drop', handleDrop);
+            drop?.current?.addEventListener('dragenter', handleDragEnter);
+            drop?.current?.addEventListener('dragleave', handleDragLeave);
+
+            return () => {
+                drop?.current?.removeEventListener('dragover', handleDragOver);
+                drop?.current?.removeEventListener('drop', handleDrop);
+                drop?.current?.removeEventListener('dragenter', handleDragEnter);
+                drop?.current?.removeEventListener('dragleave', handleDragLeave);
+            };
+        }
     }, [drop]);
 
+    function getBackgroundColorForDropZone() {
+        if (uploadError) {
+            return dragging? 'rgba(51, 102, 255, .16)' : 'rgba(255, 72, 66, .04)';
+        } else {
+            return dragging? 'rgba(51, 102, 255, .16)' : 'rgba(51, 102, 255, .04)';
+        }
+    }
 
     return <Card style={{width: '100%',}}>
+        <ThisMayTakeFewMinutes open={open} message={"Uploading Attachment..."}/>
         <CardHeader title='Add Attachments'/>
         <CardContent>
             <input
@@ -247,7 +558,7 @@ function AddAttachmentCard({onAttachmentAdd}: AddAttachmentCardProps) {
                 onChange={handleFileChange}
                 onClick={onInputClick}
                 id='filePickerComponentWrapper'
-                accept={'image/png, image/jpeg, application/pdf, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/xls'}
+                accept={'application/pdf'}
                 type="file"
                 ref={inputRef}/>
 
@@ -260,18 +571,27 @@ function AddAttachmentCard({onAttachmentAdd}: AddAttachmentCardProps) {
             >
                 <Grid item>
                     <DropContainer
-                        style={{backgroundColor: dragging ? 'rgba(51, 102, 255, .16)' : 'rgba(51, 102, 255, .04)'}}
-                        ref={drop}>
+                        style={{
+                            backgroundColor: getBackgroundColorForDropZone(),
+                            borderColor: uploadError? theme.palette.error.main : theme.palette.primary.main
+                        }}
+                        ref={drop}
+                    >
                         <DropzoneIcon style={{marginBottom: '1rem', pointerEvents: 'none'}}/>
                         <Typography
                             style={{display: 'flex', fontWeight: 'bold', textWrap: 'nowrap', pointerEvents: 'none'}}
-                            component={'div'}>
+                            component={'div'}
+                            color={hasUploadPermissions? theme.palette.text.primary : theme.palette.text.disabled}
+                        >
                             Drop your file here, or&nbsp;
                             <Link
                                 onClick={handleBrowseClick}
-                                underline="hover"
+                                underline={hasUploadPermissions? "hover" : "none"}
                                 style={{fontWeight: 'bold', cursor: 'pointer', pointerEvents: 'fill'}}
-                                color={'primary'}>browse</Link>
+                                color={hasUploadPermissions? 'primary' : theme.palette.text.disabled}
+                            >
+                                browse
+                            </Link>
                         </Typography>
                         <Typography style={{pointerEvents: 'none'}} variant="body2" color={'textSecondary'}>Supports
                             PDF</Typography>
@@ -288,6 +608,7 @@ function AddAttachmentCard({onAttachmentAdd}: AddAttachmentCardProps) {
 
                 <Grid item>
                     <TextField
+                        value={name}
                         onChange={(e) => setName(e.target.value)}
                         fullWidth
                         required
@@ -329,19 +650,32 @@ function AddAttachmentCard({onAttachmentAdd}: AddAttachmentCardProps) {
 }
 
 interface AttachmentListItem {
+    permissions: Permissions | null,
+    userProfile?: UserProfile | null,
     attachmentMetaData: AttachmentMetaData
     onAttachmentDelete: (id: number) => void
     onAttachmentKick: (id: number) => void
-    onAttachmentDownload: (id: number) => void
+    onAttachmentDownload: (attachment: AttachmentMetaData) => void
 }
 
 
-function AttachmentListItem({attachmentMetaData, onAttachmentDelete, onAttachmentKick, onAttachmentDownload}: AttachmentListItem) {
+function AttachmentListItem(props: AttachmentListItem) {
 
+    const {attachmentMetaData, onAttachmentDelete, onAttachmentKick, onAttachmentDownload,
+           permissions, userProfile} = props;
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
+    const isPhoneScreen = useMediaQuery(theme.breakpoints.between("xs", DEFAULT_MOBILE_WIDTH + 1));
+    const {isAuthorizedForAttAdd, isAuthorizedForAttDelete} = {...permissions};
+    const isAttachmentKicked = attachmentMetaData.routingType === "K" ||
+                               attachmentMetaData.status === AttachmentStatuses.INACTIVE;
+    const userProfileName = userProfile && (
+        userProfile.middleInitial !== "!!NOT_SET!!"? `${userProfile.firstName} ${userProfile.middleInitial}. ${userProfile.lastName}`:
+                                                     `${userProfile.firstName} ${userProfile.lastName}`
+    );
+    const uploadUser = userProfile? userProfileName : attachmentMetaData.username;
 
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -350,28 +684,28 @@ function AttachmentListItem({attachmentMetaData, onAttachmentDelete, onAttachmen
         setAnchorEl(null);
     };
 
-    function handleDelete(event: React.MouseEvent<HTMLElement>) {
-        //TODO
+    function handleDelete() {
         onAttachmentDelete(attachmentMetaData.id.attachmentId);
         handleClose();
     }
 
-    function handleKick(event: React.MouseEvent<HTMLElement>) {
-        //TODO
+    function handleKick() {
         onAttachmentKick(attachmentMetaData.id.attachmentId);
         handleClose();
     }
 
-    function handleDownload(event: React.MouseEvent<HTMLElement>) {
-        //TODO
-        onAttachmentDownload(attachmentMetaData.id.attachmentId);
+    function handleDownload() {
+        onAttachmentDownload(attachmentMetaData);
         handleClose();
-
     }
 
     return <Paper style={{width: '100%', padding: '1rem 1.5rem'}}>
-        <Grid container columnSpacing={1} rowSpacing={isMobile ? 2 : undefined}>
-            <Grid item xs={12} md={4} justifyContent={'center'}>
+        <Grid
+            container
+            columnSpacing={1}
+            rowSpacing={isMobile ? 2 : undefined}
+        >
+            <Grid item xs={12} sm={6} justifyContent={'center'}>
                 <div style={{display: 'flex', justifyItems: 'center', alignItems: 'center', gap: '1rem'}}>
                     <div style={{
                         minWidth: '1rem',
@@ -380,29 +714,52 @@ function AttachmentListItem({attachmentMetaData, onAttachmentDelete, onAttachmen
                         alignItems: 'center'
                     }}>{mapFileTypeToIcon(attachmentMetaData.attachmentType || "")}  </div>
                     <div>
+                        <Typography variant="subtitle2">
+                            {`${attachmentMetaData.attachmentTitle} (${mapFileTypeToString(attachmentMetaData.attachmentType || "")})`}
+                        </Typography>
                         <Typography
-                            variant="subtitle2">{`${attachmentMetaData.attachmentTitle} (${mapFileTypeToString(attachmentMetaData.attachmentType || "")})`}</Typography>
-                        <Typography variant="body2"
-                                    color={'textSecondary'}>{attachmentMetaData.attachmentComment} </Typography>
+                            variant="caption"
+                            color='textSecondary'
+                            style={{alignSelf: 'center'}}
+                        >
+                            {`Uploaded ${D604DateFormat(attachmentMetaData.createdTime)} by ${uploadUser}`}
+                        </Typography>
+                        {isPhoneScreen &&
+                            <Typography variant="caption" color={theme.palette.text.disabled}>
+                                <br/>
+                                {attachmentMetaData.attachmentComment}
+                            </Typography>
+                        }
                     </div>
                 </div>
             </Grid>
-            <Grid item xs={12} md={6}
-                  container
-                  direction="row"
-                  justifyContent="flex-start"
-                  alignItems="center">
-                <Typography variant="caption" color='textSecondary'
-                            style={{alignSelf: 'center', marginLeft: isMobile ? '2.25rem' : undefined}}>
-                    {`Uploaded ${D604DateFormat(attachmentMetaData.createdTime)} by ${attachmentMetaData.username}`}
-                </Typography>
-
-            </Grid>
-            <Grid container item xs={12} md={2} justifyContent="flex-end" alignItems={'center'}>
+            {!isPhoneScreen &&
+                <Grid
+                    item
+                    sm={2}
+                    container
+                    direction="row"
+                    justifyContent="flex-start"
+                    alignItems="center"
+                >
+                    <Typography variant="caption" color={theme.palette.text.disabled}>
+                        {attachmentMetaData.attachmentComment}
+                    </Typography>
+                </Grid>
+            }
+            <Grid container item xs={12} sm={4} justifyContent="flex-end" alignItems={'center'}>
                 {(attachmentMetaData.routingType !== "O") ?
                     <Grid item>
                         <AvatarGroup size='small'>
-                            {attachmentMetaData.routingType === "K" ?
+                            <Chip
+                                sx={{
+                                    alignSelf: "center",
+                                    marginRight: "1rem"
+                                }}
+                                size={"small"}
+                                label={`Seq ${attachmentMetaData.xrefSeq}`}
+                            />
+                            {isAttachmentKicked ?
                                 <AvatarRed><DoNotStepIcon fontSize="small"/></AvatarRed> : undefined}
                             {attachmentMetaData.routingType !== "O" && attachmentMetaData.routingType !== "K" ?
                                 <AvatarBlue><DriveFileRenameOutlineIcon fontSize="small"/></AvatarBlue> : undefined}
@@ -427,10 +784,12 @@ function AttachmentListItem({attachmentMetaData, onAttachmentDelete, onAttachmen
                 vertical: 'top',
                 horizontal: 'right',
             }}>
-            <MenuItem onClick={handleDelete}>Download Attachment</MenuItem>
-            <MenuItem onClick={handleKick}>Kick Attachment</MenuItem>
-            <Divider sx={{my: 0.5}}/>
-            <MenuItem onClick={handleDownload}>Delete Attachment</MenuItem>
+            <MenuItem onClick={handleDownload}>Download Attachment</MenuItem>
+            {isAuthorizedForAttAdd === "Y" &&
+                <MenuItem onClick={handleKick} disabled={isAttachmentKicked}>Kick Attachment</MenuItem>
+            }
+            {isAuthorizedForAttDelete === "Y" && <Divider sx={{my: 0.5}}/>}
+            {isAuthorizedForAttDelete === "Y" && <MenuItem onClick={handleDelete}>Delete Attachment</MenuItem>}
         </Menu>
     </Paper>
 }

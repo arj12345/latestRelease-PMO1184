@@ -1,45 +1,68 @@
 import {
-    ADD_COMMENT_TO_ERS_CPJ, DELETE_PPPLS_RECORDS, GET_ALL_ERS_DATA_FOR_PROCESS, GET_CURRENT_LAYER,
-    GET_ERS_OVERALL_DATA, GET_ERS_OVERALL_SEQ_DATA, GET_LEAD_THICKNESS, GET_NUMBER_OF_LEAD_LAYERS,
-    GET_OQE_FOR_FINAL_LAYER, GET_POLY_FIRST_LAYER_TYPE, GET_STOP_LIGHT_STATUS, GET_STOP_LIGHT_STATUSES,
-    GET_THICKNESS_SUMMARY, GET_THICKNESS_SUMMARYS, GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN, INITIATE_CPJ_JOINT,
-    INITIATE_CPJ_PROPERTIES, IS_ERS_UP_TO_DATE, POST_CPJ_CUT_CHIT, POST_KAFKA_EVENT, UPDATE_ADMIN_AUDITORIAL,
-    GET_REQUIRED_VALIDATIONS, GET_OVERRIDES, GET_ATTACHMENTS
+    ADD_COMMENT_TO_ERS_CPJ, DELETE_ATTACHMENT,
+    DELETE_PPPLS_RECORDS,
+    GET_ALL_ERS_DATA_FOR_PROCESS,
+    GET_ATTACHMENT_BLOB,
+    GET_ATTACHMENTS,
+    GET_CURRENT_LAYER,
+    GET_ERS_OVERALL_DATA,
+    GET_ERS_OVERALL_SEQ_DATA,
+    GET_LEAD_THICKNESS,
+    GET_NUMBER_OF_LEAD_LAYERS,
+    GET_OQE_FOR_FINAL_LAYER,
+    GET_OVERRIDES,
+    GET_POLY_FIRST_LAYER_TYPE,
+    GET_REQUIRED_VALIDATIONS,
+    GET_STOP_LIGHT_STATUS,
+    GET_STOP_LIGHT_STATUSES,
+    GET_THICKNESS_SUMMARY,
+    GET_THICKNESS_SUMMARYS,
+    GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN,
+    INITIATE_CPJ_JOINT,
+    INITIATE_CPJ_PROPERTIES,
+    INSERT_ATTACHMENT,
+    IS_ERS_UP_TO_DATE,
+    KICK_ATTACHMENT,
+    POST_CPJ_CUT_CHIT,
+    POST_KAFKA_EVENT,
+    UPDATE_ADMIN_AUDITORIAL
 } from "../../../constants/Urls";
 import {
-    AttachmentMetaData,
-    CommentParam,
+    AttachmentParams,
     CutChitRequestParams,
+    DeleteOrDeactivateAttachmentParams,
     ERSUpToDateParams,
+    GetAttachmentBlobsParams,
     GetKafkaCodeRequest,
     InitializeJointRequestParams,
     KafkaMessageRequest,
     UpdateAdminAuditorialParams
 } from "../../../model/internal/Miscellaneous";
-import { Options, createActionTypes, genericRequest, selectCachedDataOnceResolved, shouldReload } from "../../common";
+import {createActionTypes, genericRequest, Options, selectCachedDataOnceResolved, shouldReload} from "../../common";
 import {
+    selectAttachmentBlobs,
+    selectAttachments,
     selectCheckWelderCountRequest,
     selectCurrentLayer,
-    selectCutChitRequest,
+    selectCutChitRequest, selectDeleteAttachmentRequest,
     selectERSOverallData,
     selectERSOverallSeqData,
     selectFinalLayerOqeRequest,
     selectIsERSUpToDate,
-    selectKafkaCodeForEvent,
+    selectKafkaCodeForEvent, selectKickAttachmentRequest,
     selectLeadThickness,
     selectNumberOfLeadLayers,
+    selectOverrides,
     selectPolyFirstLayerType,
     selectPostedKafkaEvent,
     selectProcessData,
+    selectRequiredValidations,
     selectStopLightStatus,
     selectStopLightStatuses,
     selectSummaryThicknessData,
-    selectThicknessSummarysData,
-    selectRequiredValidations,
-    selectOverrides,
-    selectAttachments
+    selectThicknessSummarysData
 } from "../../selectors";
-import { DispatchType, RootState } from "../../store";
+import {DispatchType, RootState} from "../../store";
 import {AddCommentToErsCpjParameters} from "../../../model/ers/Ers";
 
 export const GET_ATTACHMENTS_ACTION_TYPES = createActionTypes('GET_ATTACHMENT_ACTION_TYPES');
@@ -57,7 +80,68 @@ export const getAttachments = (userOptions: Options, xref: string, processType:s
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
+
+export const GET_ATTACHMENT_BLOBS_ACTION_TYPES = createActionTypes('GET_ATTACHMENT_BLOBS_ACTION_TYPES');
+export const getAttachmentBlobs = (userOptions: Options, params: GetAttachmentBlobsParams) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const {xrefId: xref} = params;
+        const options = userOptions;
+        const cache = selectAttachmentBlobs(getState(), xref);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_ATTACHMENTS_ACTION_TYPES,
+                                           options,
+                             {method: 'post', url: GET_ATTACHMENT_BLOB, data: params},
+                          {xref}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+};
+
+export const INSERT_ATTACHMENT_ACTION_TYPES = createActionTypes('INSERT_ATTACHMENT_ACTION_TYPES');
+export const insertAttachment = (userOptions: Options, attachment: AttachmentParams) => {
+    return async (dispatch: DispatchType) => {
+        const {xrefId: xref} = attachment.id;
+        const {processType} = attachment;
+        return dispatch(genericRequest(INSERT_ATTACHMENT_ACTION_TYPES,
+                                       userOptions,
+                         {method: "post", url: INSERT_ATTACHMENT, data: attachment},
+                      {xref, processType}));
+    }
+};
+
+export const KICK_ATTACHMENT_ACTION_TYPES = createActionTypes('KICK_ATTACHMENT_ACTION_TYPES');
+export const kickAttachment = (userOptions: Options, params: DeleteOrDeactivateAttachmentParams) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const {attachmentId} = params;
+        const attachmentIdString = attachmentId.toString();
+        const cache = selectKickAttachmentRequest(getState(), attachmentId);
+        if (!cache) {
+            return dispatch(genericRequest(KICK_ATTACHMENT_ACTION_TYPES,
+                                           userOptions,
+                             {method: "post", url: KICK_ATTACHMENT, data: params},
+                          {attachmentId: attachmentIdString}));
+        }
+    }
+};
+
+export const DELETE_ATTACHMENT_ACTION_TYPES = createActionTypes('DELETE_ATTACHMENT_ACTION_TYPES');
+export const deleteAttachment = (userOptions: Options, params: DeleteOrDeactivateAttachmentParams) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const {attachmentId} = params;
+        const attachmentIdString = attachmentId.toString();
+        const cache = selectDeleteAttachmentRequest(getState(), attachmentId);
+        if (!cache) {
+            return dispatch(genericRequest(DELETE_ATTACHMENT_ACTION_TYPES,
+                                           userOptions,
+                             {method: "post", url: DELETE_ATTACHMENT, data: params},
+                          {attachmentId: attachmentIdString}));
+        }
+
+    }
+};
 
 export const GET_OVERRIDES_TYPES = createActionTypes('GET_OVERRIDES_TYPES');
 export const getOverrides = (userOptions: Options, xref: string, seq: string, processType:string) => {
@@ -74,7 +158,7 @@ export const getOverrides = (userOptions: Options, xref: string, seq: string, pr
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_REQUIRED_VALIDATIONS_TYPES = createActionTypes('GET_REQUIRED_VALIDATIONS_TYPES');
 export const getRequiredValidations = (userOptions: Options, processType: string, routing: string) => {
@@ -91,7 +175,7 @@ export const getRequiredValidations = (userOptions: Options, processType: string
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_ERS_OVERALL_DATA_ACTION_TYPES = createActionTypes('GET_ERS_OVERALL_DATA_ACTION_TYPES');
 export const getERSOverallData = (userOptions: Options, xref: string) => {
@@ -108,7 +192,7 @@ export const getERSOverallData = (userOptions: Options, xref: string) => {
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES = createActionTypes('GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES');
 export const getERSOverallSeqData = (userOptions: Options, xref: string) => {
@@ -125,7 +209,7 @@ export const getERSOverallSeqData = (userOptions: Options, xref: string) => {
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES = createActionTypes('UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES');
 export const updateAdminAuditorial = (userOptions: Options, userId: string, postBody: UpdateAdminAuditorialParams) => {
@@ -135,7 +219,7 @@ export const updateAdminAuditorial = (userOptions: Options, userId: string, post
                                        {method: 'post', url: UPDATE_ADMIN_AUDITORIAL, data: postBody},
                                        {userId}));
     }
-}
+};
 
 export const DELETE_PPPLS_RECORDS_ACTION_TYPES = createActionTypes('DELETE_PPLS_RECORDS_ACTION_TYPES');
 export const deletePPLSRecords = (userOptions: Options, xref: string, seq: string, processType: string) => {
@@ -152,7 +236,7 @@ export const deletePPLSRecords = (userOptions: Options, xref: string, seq: strin
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const IS_ERS_UP_TO_DATE_ACTION_TYPES = createActionTypes('IS_ERS_UP_TO_DATE_ACTION_TYPES');
 export const isERSUpToDate = (userOptions: Options, postBody: ERSUpToDateParams) => {
@@ -170,7 +254,7 @@ export const isERSUpToDate = (userOptions: Options, postBody: ERSUpToDateParams)
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_THICKNESS_SUMMARY_ACTION_TYPES = createActionTypes('GET_THICKNESS_SUMMARY_ACTION_TYPES');
 export const getThicknessSummary = (userOptions: Options, xref: string, seq: string) => {
@@ -187,7 +271,7 @@ export const getThicknessSummary = (userOptions: Options, xref: string, seq: str
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_THICKNESS_SUMMARYS_ACTION_TYPES = createActionTypes('GET_THICKNESS_SUMMARYS_ACTION_TYPES');
 export const getThicknessSummarys = (userOptions: Options, xref: string, seq: string) => {
@@ -204,7 +288,7 @@ export const getThicknessSummarys = (userOptions: Options, xref: string, seq: st
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_STOP_LIGHT_STATUS_ACTION_TYPES = createActionTypes('GET_STOP_LIGHT_STATUS_ACTION_TYPES');
 export const getStopLightStatus = (userOptions: Options, xref: string, seq: string) => {
@@ -221,7 +305,7 @@ export const getStopLightStatus = (userOptions: Options, xref: string, seq: stri
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_STOP_LIGHT_STATUSES_ACTION_TYPES = createActionTypes('GET_STOP_LIGHT_STATUSES_ACTION_TYPES');
 export const getStopLightStatuses = (userOptions: Options, xref: string) => {
@@ -238,7 +322,7 @@ export const getStopLightStatuses = (userOptions: Options, xref: string) => {
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES = createActionTypes('GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES');
 export const getNumberOfLeadLayers = (userOptions: Options, xref: string, seq: string) => {
@@ -255,7 +339,7 @@ export const getNumberOfLeadLayers = (userOptions: Options, xref: string, seq: s
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES = createActionTypes('GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES');
 export const getPolyFirstLayerType = (userOptions: Options, xref: string, seq: string) => {
@@ -272,7 +356,7 @@ export const getPolyFirstLayerType = (userOptions: Options, xref: string, seq: s
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_LEAD_THICKNESS_ACTION_TYPES = createActionTypes('GET_LEAD_THICKNESS_ACTION_TYPES');
 export const getLeadThickness = (userOptions: Options, xref: string, seq: string, processType: string) => {
@@ -289,7 +373,7 @@ export const getLeadThickness = (userOptions: Options, xref: string, seq: string
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES = createActionTypes('GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES');
 export const gatherAllProcessData = (userOptions: Options, xref: string, seq: string, processType: string) => {
@@ -306,7 +390,7 @@ export const gatherAllProcessData = (userOptions: Options, xref: string, seq: st
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_CURRENT_LAYER_ACTION_TYPES = createActionTypes('GET_CURRENT_LAYER_ACTION_TYPES');
 export const getCurrentLayer = (userOptions: Options, xref: string, seq: string, processType: string, currentRouting: string) => {
@@ -323,7 +407,7 @@ export const getCurrentLayer = (userOptions: Options, xref: string, seq: string,
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const POST_KAFKA_EVENT_ACTION_TYPES = createActionTypes('POST_KAFKA_EVENT_ACTION_TYPES');
 export const postKafkaEvent = (userOptions: Options, kafkaEventParams: KafkaMessageRequest) => {
@@ -341,7 +425,7 @@ export const postKafkaEvent = (userOptions: Options, kafkaEventParams: KafkaMess
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES = createActionTypes('GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES');
 export const getKafkaCodeForEvent = (userOptions: Options, kafkaEventCodeRequestParams: GetKafkaCodeRequest) => {
@@ -359,7 +443,7 @@ export const getKafkaCodeForEvent = (userOptions: Options, kafkaEventCodeRequest
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES = createActionTypes('ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES');
 export const addCommentToErsCpj = (userOptions: Options, addCommentToErsCpjParameters: AddCommentToErsCpjParameters) => {
@@ -371,7 +455,7 @@ export const addCommentToErsCpj = (userOptions: Options, addCommentToErsCpjParam
                                        {method: 'post', url: ADD_COMMENT_TO_ERS_CPJ(xref), data: addCommentToErsCpjParameters},
                                        {xref, seq}));
     }
-}
+};
 
 export const INITIATE_CPJ_JOINT_ACTION_TYPES = createActionTypes('INITIATE_CPJ_JOINT_ACTION_TYPES');
 export const initiateCPJJoint = (userOptions: Options, initializeJointRequestParams: InitializeJointRequestParams) => {
@@ -383,7 +467,7 @@ export const initiateCPJJoint = (userOptions: Options, initializeJointRequestPar
                                        {method: 'post', url: INITIATE_CPJ_JOINT, data: initializeJointRequestParams},
                                        {xref, seq}));
     }
-}
+};
 
 export const INITIATE_CPJ_PROPERTIES_ACTION_TYPES = createActionTypes('INITIATE_CPJ_PROPERTIES_ACTION_TYPES');
 export const initializeProperties = (userOptions: Options) => {
@@ -393,7 +477,7 @@ export const initializeProperties = (userOptions: Options) => {
                                        options,
                                        {method: 'get', url: INITIATE_CPJ_PROPERTIES}));
     }
-}
+};
 
 export const POST_CPJ_CUT_CHIT_ACTION_TYPES = createActionTypes('POST_CPJ_CUT_CHIT_ACTION_TYPES');
 export const postCPJCutChit = (userOptions: Options, cutChitRequestParams: CutChitRequestParams) => {
@@ -411,7 +495,7 @@ export const postCPJCutChit = (userOptions: Options, cutChitRequestParams: CutCh
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES = createActionTypes('GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES');
 export const checkWelderCountAndFinalSign = (userOptions: Options, xref: string, seq: string, welderCount: string, currentLayer: string) => {
@@ -428,7 +512,7 @@ export const checkWelderCountAndFinalSign = (userOptions: Options, xref: string,
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES = createActionTypes('GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES');
 export const getOqeForFinalLayer = (userOptions: Options, xref: string, seq: string, currentLayer: string) => {
@@ -445,4 +529,4 @@ export const getOqeForFinalLayer = (userOptions: Options, xref: string, seq: str
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};

@@ -6,6 +6,12 @@ export enum StorageKeys {
     VIEW_ERS_RECORD_HISTORICAL_VIEW_ALERT = 'view-ers-record-historical-view-alert'
 }
 
+export enum AttachmentStatuses {
+    ACTIVE = "ACTIVE",
+    INACTIVE = "DEACTIVATED",
+    DELETED = "DELETED"
+}
+
 export const Labels = {
     HOME_TITLE: "Home",
     MANAGE_OVERRIDES_TITLE: "Manage Overrides",
@@ -91,3 +97,12 @@ export const GENERIC_ERROR_ALERT_MESSAGE = "An error occurred while processing y
 export const DISCARD_CHANGES_TITLE = "Discard Changes?";
 export const DISCARD_CHANGES_MESSAGE = "You have made changes that will be lost if you navigate away from this page. " +
                                        "Are you sure you want to discard these changes?";
+
+export const KICK_ATTACHMENT_TITLE = "Kick Attachment?";
+export const KICK_ATTACHMENT_MESSAGE = "Kicked attachments are not deleted but are marked as invalid OQE. " +
+                                       "They will continue to be accessible in the app. This action can't " +
+                                       "be undone." ;
+
+export const DELETE_ATTACHMENT_TITLE = "Delete Attachment?";
+export const DELETE_ATTACHMENT_MESSAGE = "This will permanently delete the Attachment from the ERS record. " +
+                                         "This action can't be undone.";

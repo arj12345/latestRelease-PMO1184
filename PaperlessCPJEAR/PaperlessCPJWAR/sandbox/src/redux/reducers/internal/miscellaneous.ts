@@ -24,28 +24,69 @@ import {
     PostKafkaEventState,
     RequiredValidationsState,
     UpdateAdminAuditorialState,
-    AttachmentsState
+    AttachmentsState, InsertAttachmentState, AttachmentBlobsState, KickAttachmentState, DeleteAttachmentState
 } from "../../../model/internal/Miscellaneous";
-import { ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES, GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES, GET_CURRENT_LAYER_ACTION_TYPES, 
-        GET_ERS_OVERALL_DATA_ACTION_TYPES, GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES, GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES, 
-        GET_LEAD_THICKNESS_ACTION_TYPES, GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES, GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES, 
-        GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES, GET_STOP_LIGHT_STATUSES_ACTION_TYPES, GET_STOP_LIGHT_STATUS_ACTION_TYPES, 
-        GET_THICKNESS_SUMMARYS_ACTION_TYPES, GET_THICKNESS_SUMMARY_ACTION_TYPES, GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES, 
-        INITIATE_CPJ_JOINT_ACTION_TYPES, INITIATE_CPJ_PROPERTIES_ACTION_TYPES, IS_ERS_UP_TO_DATE_ACTION_TYPES, POST_CPJ_CUT_CHIT_ACTION_TYPES, 
-        POST_KAFKA_EVENT_ACTION_TYPES, UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES, GET_REQUIRED_VALIDATIONS_TYPES, GET_OVERRIDES_TYPES, GET_ATTACHMENTS_ACTION_TYPES } from "../../actions";
+import {
+    ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES,
+    GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES,
+    GET_CURRENT_LAYER_ACTION_TYPES,
+    GET_ERS_OVERALL_DATA_ACTION_TYPES,
+    GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES,
+    GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES,
+    GET_LEAD_THICKNESS_ACTION_TYPES,
+    GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES,
+    GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES,
+    GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES,
+    GET_STOP_LIGHT_STATUSES_ACTION_TYPES,
+    GET_STOP_LIGHT_STATUS_ACTION_TYPES,
+    GET_THICKNESS_SUMMARYS_ACTION_TYPES,
+    GET_THICKNESS_SUMMARY_ACTION_TYPES,
+    GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES,
+    INITIATE_CPJ_JOINT_ACTION_TYPES,
+    INITIATE_CPJ_PROPERTIES_ACTION_TYPES,
+    IS_ERS_UP_TO_DATE_ACTION_TYPES,
+    POST_CPJ_CUT_CHIT_ACTION_TYPES,
+    POST_KAFKA_EVENT_ACTION_TYPES,
+    UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES,
+    GET_REQUIRED_VALIDATIONS_TYPES,
+    GET_OVERRIDES_TYPES,
+    GET_ATTACHMENTS_ACTION_TYPES,
+    INSERT_ATTACHMENT_ACTION_TYPES,
+    GET_ATTACHMENT_BLOBS_ACTION_TYPES,
+    KICK_ATTACHMENT_ACTION_TYPES,
+    DELETE_ATTACHMENT_ACTION_TYPES
+} from "../../actions";
 import { NET_STATUS } from "../../common";
-import {GET_ATTACHMENTS} from "../../../constants/Urls";
 
+
+interface InsertAttachmentByXrefAndProcessTypeState {
+    [key: string]: InsertAttachmentState
+}
+
+interface AttachmentBlobsByXrefState {
+    [key: string]: AttachmentBlobsState
+}
+
+interface KickAttachmentByAttachmentIdState {
+    [key: string]: KickAttachmentState
+}
+
+interface DeleteAttachmentByAttachmentIdState {
+    [key: string]: DeleteAttachmentState
+}
 
 interface AttachmentsByXrefAndProcessTypeState{
     [key: string]: AttachmentsState
 }
+
 interface OverridesByXrefState{
     [key: string]: OverridesState
 }
+
 interface RequiredValidationsByProcessTypeState {
     [key:string]: RequiredValidationsState
 }
+
 interface ERSOverallDataByXrefState {
     [key: string]: ERSOverallDataState
 }
@@ -132,6 +173,10 @@ interface GetOqeForFinalLayerByXrefSeqLayerState {
 
 interface IDefaultState {
     attachments: AttachmentsByXrefAndProcessTypeState,
+    attachmentBlobs: AttachmentBlobsByXrefState,
+    insertAttachmentRequests: InsertAttachmentByXrefAndProcessTypeState,
+    kickAttachmentRequests: KickAttachmentByAttachmentIdState,
+    deleteAttachmentRequests: DeleteAttachmentByAttachmentIdState,
     ersOverallData: ERSOverallDataByXrefState
     ersOverallSeqData: ERSOverallSeqDataByXrefState,
     updateAdminAuditorial: UpdateAdminAuditorialByUserState,
@@ -160,6 +205,10 @@ interface IDefaultState {
 
 const defaultState: IDefaultState = {
     attachments: {},
+    attachmentBlobs: {},
+    insertAttachmentRequests: {},
+    kickAttachmentRequests: {},
+    deleteAttachmentRequests: {},
     ersOverallData: {},
     ersOverallSeqData: {},
     updateAdminAuditorial: {},
@@ -184,7 +233,7 @@ const defaultState: IDefaultState = {
     finalLayerOqeRequests: {},
     requiredValidations:{},
     overrides:{}
-}
+};
 
 export default function miscellaneousReducer(state: IDefaultState = defaultState, action: any) {
     const xrefSeqKey = `${action?.xref}_${action?.seq}`;
@@ -198,137 +247,165 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
 
     switch(action.type) {
         case GET_ATTACHMENTS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, attachments: {...state.attachments, [xrefProcessTypeKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, attachments: {...state.attachments, [xrefProcessTypeKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ATTACHMENTS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, attachments: {...state.attachments, [xrefProcessTypeKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, attachments: {...state.attachments, [xrefProcessTypeKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ATTACHMENTS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, attachments: {...state.attachments, [xrefProcessTypeKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
-        
+            return {...state, attachments: {...state.attachments, [xrefProcessTypeKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
+
+        case GET_ATTACHMENT_BLOBS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, attachmentBlobs: {...state.attachmentBlobs, [action.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
+        case GET_ATTACHMENT_BLOBS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, attachmentBlobs: {...state.attachmentBlobs, [action.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
+        case GET_ATTACHMENT_BLOBS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, attachmentBlobs: {...state.attachmentBlobs, [action.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
+
+        case INSERT_ATTACHMENT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, insertAttachmentRequests: {...state.insertAttachmentRequests, [xrefProcessTypeKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
+        case INSERT_ATTACHMENT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, insertAttachmentRequests: {...state.insertAttachmentRequests, [xrefProcessTypeKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
+        case INSERT_ATTACHMENT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, insertAttachmentRequests: {...state.insertAttachmentRequests, [xrefProcessTypeKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
+
+        case KICK_ATTACHMENT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, insertAttachmentRequests: {...state.kickAttachmentRequests, [action.attachmentId]: {...DEFAULT_REQUEST_PROPS(action)}}};
+        case KICK_ATTACHMENT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, insertAttachmentRequests: {...state.kickAttachmentRequests, [action.attachmentId]: {...DEFAULT_SUCCESS_PROPS(action)}}};
+        case KICK_ATTACHMENT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, insertAttachmentRequests: {...state.kickAttachmentRequests, [action.attachmentId]: {...DEFAULT_FAILURE_PROPS(action)}}};
+
+        case DELETE_ATTACHMENT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, deleteAttachmentRequests: {...state.deleteAttachmentRequests, [action.attachmentId]: {...DEFAULT_REQUEST_PROPS(action)}}};
+        case DELETE_ATTACHMENT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, deleteAttachmentRequests: {...state.deleteAttachmentRequests, [action.attachmentId]: {...DEFAULT_SUCCESS_PROPS(action)}}};
+        case DELETE_ATTACHMENT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, deleteAttachmentRequests: {...state.deleteAttachmentRequests, [action.attachmentId]: {...DEFAULT_FAILURE_PROPS(action)}}};
+
         case GET_ERS_OVERALL_DATA_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, ersOverallData: {...state.ersOverallData, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, ersOverallData: {...state.ersOverallData, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_OVERALL_DATA_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, ersOverallData: {...state.ersOverallData, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, ersOverallData: {...state.ersOverallData, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_OVERALL_DATA_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, ersOverallData: {...state.ersOverallData, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, ersOverallData: {...state.ersOverallData, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, ersOverallSeqData: {...state.ersOverallSeqData, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, ersOverallSeqData: {...state.ersOverallSeqData, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, ersOverallSeqData: {...state.ersOverallSeqData, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, ersOverallSeqData: {...state.ersOverallSeqData, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_OVERALL_SEQ_DATA_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, ersOverallSeqData: {...state.ersOverallSeqData, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, ersOverallSeqData: {...state.ersOverallSeqData, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, updateAdminAuditorial: {...state.updateAdminAuditorial, [action?.userId]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, updateAdminAuditorial: {...state.updateAdminAuditorial, [action?.userId]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, updateAdminAuditorial: {...state.updateAdminAuditorial, [action?.userId]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, updateAdminAuditorial: {...state.updateAdminAuditorial, [action?.userId]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case UPDATE_ADMIN_AUDITORIAL_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, updateAdminAuditorial: {...state.updateAdminAuditorial, [action?.userId]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, updateAdminAuditorial: {...state.updateAdminAuditorial, [action?.userId]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case IS_ERS_UP_TO_DATE_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, isERSUpToDate: {...state.isERSUpToDate, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, isERSUpToDate: {...state.isERSUpToDate, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case IS_ERS_UP_TO_DATE_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, isERSUpToDate: {...state.isERSUpToDate, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, isERSUpToDate: {...state.isERSUpToDate, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case IS_ERS_UP_TO_DATE_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, isERSUpToDate: {...state.isERSUpToDate, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, isERSUpToDate: {...state.isERSUpToDate, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_THICKNESS_SUMMARY_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, summaryThicknessData: {...state.summaryThicknessData, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, summaryThicknessData: {...state.summaryThicknessData, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_THICKNESS_SUMMARY_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:  
-            return {...state, summaryThicknessData: {...state.summaryThicknessData, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}  
+            return {...state, summaryThicknessData: {...state.summaryThicknessData, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_THICKNESS_SUMMARY_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:    
-            return {...state, summaryThicknessData: {...state.summaryThicknessData, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, summaryThicknessData: {...state.summaryThicknessData, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
         
         case GET_THICKNESS_SUMMARYS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, thicknessSummarysData: {...state.thicknessSummarysData, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, thicknessSummarysData: {...state.thicknessSummarysData, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_THICKNESS_SUMMARYS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:  
-            return {...state, thicknessSummarysData: {...state.thicknessSummarysData, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}  
+            return {...state, thicknessSummarysData: {...state.thicknessSummarysData, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_THICKNESS_SUMMARYS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:    
-            return {...state, thicknessSummarysData: {...state.thicknessSummarysData, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, thicknessSummarysData: {...state.thicknessSummarysData, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_STOP_LIGHT_STATUS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, stopLightStatus: {...state.stopLightStatus, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, stopLightStatus: {...state.stopLightStatus, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_STOP_LIGHT_STATUS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:  
-            return {...state, stopLightStatus: {...state.stopLightStatus, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}  
+            return {...state, stopLightStatus: {...state.stopLightStatus, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_STOP_LIGHT_STATUS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, stopLightStatus: {...state.stopLightStatus, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, stopLightStatus: {...state.stopLightStatus, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_STOP_LIGHT_STATUSES_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, stopLightStatuses: {...state.stopLightStatuses, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, stopLightStatuses: {...state.stopLightStatuses, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_STOP_LIGHT_STATUSES_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:  
-            return {...state, stopLightStatuses: {...state.stopLightStatuses, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}  
+            return {...state, stopLightStatuses: {...state.stopLightStatuses, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_STOP_LIGHT_STATUSES_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, stopLightStatuses: {...state.stopLightStatuses, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, stopLightStatuses: {...state.stopLightStatuses, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, numberOfLeadLayers: {...state.numberOfLeadLayers, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, numberOfLeadLayers: {...state.numberOfLeadLayers, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, numberOfLeadLayers: {...state.numberOfLeadLayers, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, numberOfLeadLayers: {...state.numberOfLeadLayers, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, numberOfLeadLayers: {...state.numberOfLeadLayers, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}    
+            return {...state, numberOfLeadLayers: {...state.numberOfLeadLayers, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, polyFirstLayerType: {...state.polyFirstLayerType, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, polyFirstLayerType: {...state.polyFirstLayerType, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, polyFirstLayerType: {...state.polyFirstLayerType, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}    
+            return {...state, polyFirstLayerType: {...state.polyFirstLayerType, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, polyFirstLayerType: {...state.polyFirstLayerType, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, polyFirstLayerType: {...state.polyFirstLayerType, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_LEAD_THICKNESS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, leadThickness: {...state.leadThickness, [xrefSeqPTKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, leadThickness: {...state.leadThickness, [xrefSeqPTKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_LEAD_THICKNESS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, leadThickness: {...state.leadThickness, [xrefSeqPTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, leadThickness: {...state.leadThickness, [xrefSeqPTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_LEAD_THICKNESS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, leadThickness: {...state.leadThickness, [xrefSeqPTKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, leadThickness: {...state.leadThickness, [xrefSeqPTKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, processData: {...state.processData, [xrefSeqPTKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, processData: {...state.processData, [xrefSeqPTKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, processData: {...state.processData, [xrefSeqPTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, processData: {...state.processData, [xrefSeqPTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ALL_ERS_DATA_FOR_PROCESS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, processData: {...state.processData, [xrefSeqPTKey]: {...DEFAULT_FAILURE_PROPS(action)}}}   
+            return {...state, processData: {...state.processData, [xrefSeqPTKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_CURRENT_LAYER_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, currentLayer: {...state.currentLayer, [xrefSeqPTCurrentRTKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, currentLayer: {...state.currentLayer, [xrefSeqPTCurrentRTKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_CURRENT_LAYER_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, currentLayer: {...state.currentLayer, [xrefSeqPTCurrentRTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, currentLayer: {...state.currentLayer, [xrefSeqPTCurrentRTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_CURRENT_LAYER_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, currentLayer: {...state.currentLayer, [xrefSeqPTCurrentRTKey]: {...DEFAULT_FAILURE_PROPS(action)}}}        
+            return {...state, currentLayer: {...state.currentLayer, [xrefSeqPTCurrentRTKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case POST_KAFKA_EVENT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, postKafaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, postKafaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case POST_KAFKA_EVENT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:  
-            return {...state, postKafaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}  
+            return {...state, postKafaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case POST_KAFKA_EVENT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, postKafaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, postKafaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, kafkaCodeForEvent: {...state.kafkaCodeForEvent, [actionPTKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, kafkaCodeForEvent: {...state.kafkaCodeForEvent, [actionPTKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, kafkaCodeForEvent: {...state.kafkaCodeForEvent, [actionPTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, kafkaCodeForEvent: {...state.kafkaCodeForEvent, [actionPTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:   
-            return {...state, kafkaCodeForEvent: {...state.kafkaCodeForEvent, [actionPTKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, kafkaCodeForEvent: {...state.kafkaCodeForEvent, [actionPTKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, addCommentToErsCpj: {...state.addCommentToErsCpj, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, addCommentToErsCpj: {...state.addCommentToErsCpj, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, addCommentToErsCpj: {...state.addCommentToErsCpj, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, addCommentToErsCpj: {...state.addCommentToErsCpj, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, addCommentToErsCpj: {...state.addCommentToErsCpj, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}        
+            return {...state, addCommentToErsCpj: {...state.addCommentToErsCpj, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case INITIATE_CPJ_JOINT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, initializeJointRequests: {...state.initializeJointRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, initializeJointRequests: {...state.initializeJointRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case INITIATE_CPJ_JOINT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, initializeJointRequests: {...state.initializeJointRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, initializeJointRequests: {...state.initializeJointRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case INITIATE_CPJ_JOINT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:   
-            return {...state, initializeJointRequests: {...state.initializeJointRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}    
+            return {...state, initializeJointRequests: {...state.initializeJointRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case INITIATE_CPJ_PROPERTIES_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, initializePropertiesRequest: {...DEFAULT_REQUEST_PROPS(action)}}
+            return {...state, initializePropertiesRequest: {...DEFAULT_REQUEST_PROPS(action)}};
         case INITIATE_CPJ_PROPERTIES_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, initializePropertiesRequest: {...DEFAULT_SUCCESS_PROPS(action)}}
+            return {...state, initializePropertiesRequest: {...DEFAULT_SUCCESS_PROPS(action)}};
         case INITIATE_CPJ_PROPERTIES_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:   
-            return {...state, initializePropertiesRequest: {...DEFAULT_FAILURE_PROPS(action)}}  
+            return {...state, initializePropertiesRequest: {...DEFAULT_FAILURE_PROPS(action)}};
             
         case POST_CPJ_CUT_CHIT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, cutChitRequests: {...state.cutChitRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
@@ -338,32 +415,32 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
             return {...state, cutChitRequests: {...state.cutChitRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, checkWelderCountRequests: {...state.checkWelderCountRequests, [xrefSeqWCLayerKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, checkWelderCountRequests: {...state.checkWelderCountRequests, [xrefSeqWCLayerKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, checkWelderCountRequests: {...state.checkWelderCountRequests, [xrefSeqWCLayerKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, checkWelderCountRequests: {...state.checkWelderCountRequests, [xrefSeqWCLayerKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, checkWelderCountRequests: {...state.checkWelderCountRequests, [xrefSeqWCLayerKey]: {...DEFAULT_FAILURE_PROPS(action)}}}       
+            return {...state, checkWelderCountRequests: {...state.checkWelderCountRequests, [xrefSeqWCLayerKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, finalLayerOqeRequests: {...state.finalLayerOqeRequests, [xrefSeqLayerKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, finalLayerOqeRequests: {...state.finalLayerOqeRequests, [xrefSeqLayerKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, finalLayerOqeRequests: {...state.finalLayerOqeRequests, [xrefSeqLayerKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}    
+            return {...state, finalLayerOqeRequests: {...state.finalLayerOqeRequests, [xrefSeqLayerKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_OQE_FOR_FINAL_LAYER_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, finalLayerOqeRequests: {...state.finalLayerOqeRequests, [xrefSeqLayerKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, finalLayerOqeRequests: {...state.finalLayerOqeRequests, [xrefSeqLayerKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_REQUIRED_VALIDATIONS_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, requiredValidations: {...state.requiredValidations, [processTypeRouting]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, requiredValidations: {...state.requiredValidations, [processTypeRouting]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_REQUIRED_VALIDATIONS_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, requiredValidations: {...state.requiredValidations, [processTypeRouting]: {...DEFAULT_SUCCESS_PROPS(action)}}}    
+            return {...state, requiredValidations: {...state.requiredValidations, [processTypeRouting]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_REQUIRED_VALIDATIONS_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, requiredValidations: {...state.requiredValidations, [processTypeRouting]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, requiredValidations: {...state.requiredValidations, [processTypeRouting]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_OVERRIDES_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, overrides: {...state.overrides, [xrefSeqPTKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, overrides: {...state.overrides, [xrefSeqPTKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_OVERRIDES_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, overrides: {...state.overrides, [xrefSeqPTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}    
+            return {...state, overrides: {...state.overrides, [xrefSeqPTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_OVERRIDES_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, overrides: {...state.overrides, [xrefSeqPTKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, overrides: {...state.overrides, [xrefSeqPTKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         default:
             return state;

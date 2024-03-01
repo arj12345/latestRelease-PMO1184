@@ -88,7 +88,6 @@ export function SignatureCard(props: SignatureCardProps) {
             .catch(Error)
     }, [badge])
 
-
     function handleExpand(_: any, expanded: boolean) {
         props.onExpand?.(id, expanded)
     }

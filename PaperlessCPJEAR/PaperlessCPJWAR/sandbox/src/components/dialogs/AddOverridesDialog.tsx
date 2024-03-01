@@ -31,7 +31,7 @@ import {Options} from "../../redux/common";
 import axios from "../../utils/axiosInstance";
 import {AlertDialogProps} from "@d604/origin-ui";
 import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, PROCESS_TYPES} from "../../constants/Strings";
-import {GatherAllData, Overrides} from "../../model/internal/Miscellaneous";
+import {GatherAllData, Override} from "../../model/internal/Miscellaneous";
 import {getOverrideTypesForProcessType} from "../../utils/ers";
 import {isNumber} from "../../utils/Strings";
 
@@ -240,7 +240,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                 forceRefresh: true
             };
 
-            const payload: Overrides = {
+            const payload: Override = {
                 id: {
                     counter: 0,
                     xrefId: xref,

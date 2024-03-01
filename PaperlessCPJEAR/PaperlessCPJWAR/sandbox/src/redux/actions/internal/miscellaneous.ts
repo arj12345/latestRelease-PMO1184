@@ -40,6 +40,7 @@ import {
     GetKafkaCodeRequest,
     InitializeJointRequestParams,
     KafkaMessageRequest,
+    Override,
     UpdateAdminAuditorialParams
 } from "../../../model/internal/Miscellaneous";
 import {createActionTypes, genericRequest, Options, selectCachedDataOnceResolved, shouldReload} from "../../common";
@@ -167,7 +168,7 @@ export const getOverrides = (userOptions: Options, xref: string, seq: string, pr
 }
 
 export const INSERT_OVERRIDE_TYPES = createActionTypes('INSERT_OVERRIDE_TYPES');
-export const insertOverride = (userOptions: Options, insertOverrideParams: Overrides, xref: string) => {
+export const insertOverride = (userOptions: Options, insertOverrideParams: Override, xref: string) => {
     return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectInsertOverride(getState(), xref);

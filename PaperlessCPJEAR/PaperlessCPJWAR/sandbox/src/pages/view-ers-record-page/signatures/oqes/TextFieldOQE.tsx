@@ -127,7 +127,7 @@ export default function TextFieldOQE({
               inputFormat='MM/DD/YYYY'
               value={fieldObj.value || dayjs()}
               onChange={handleDateChange}
-              renderInput={(params) => <TextField  fullWidth {...params} autoComplete='off' helperText=' ' variant='filled' required={isRequired} />}
+              renderInput={(params: any) => <TextField  fullWidth {...params} autoComplete='off' helperText=' ' variant='filled' required={isRequired} />}
             />
           </LocalizationProvider>
         ) : (
@@ -139,7 +139,7 @@ export default function TextFieldOQE({
               inputFormat='MM/DD/YYYY'
               value={fieldObj.value || dayjs()}
               onChange={handleDateChange}
-              renderInput={(params) => <TextField fullWidth {...params} autoComplete='off' helperText=' ' variant='filled' required={isRequired} />}
+              renderInput={(params: any) => <TextField fullWidth {...params} autoComplete='off' helperText=' ' variant='filled' required={isRequired} />}
             />
           </LocalizationProvider>
         )

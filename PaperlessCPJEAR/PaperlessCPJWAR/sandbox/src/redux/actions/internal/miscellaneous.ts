@@ -32,7 +32,7 @@ import {
 import {
     AttachmentParams,
     CutChitRequestParams,
-    Overrides,
+    Override,
     DisableOverride,
     DeleteOrDeactivateAttachmentParams,
     ERSUpToDateParams,
@@ -40,7 +40,6 @@ import {
     GetKafkaCodeRequest,
     InitializeJointRequestParams,
     KafkaMessageRequest,
-    Override,
     UpdateAdminAuditorialParams
 } from "../../../model/internal/Miscellaneous";
 import {createActionTypes, genericRequest, Options, selectCachedDataOnceResolved, shouldReload} from "../../common";
@@ -200,7 +199,6 @@ export const disableOverride = (userOptions: Options, disableOverrideParams: Dis
         }
     }
 }
-};
 
 export const GET_REQUIRED_VALIDATIONS_TYPES = createActionTypes('GET_REQUIRED_VALIDATIONS_TYPES');
 export const getRequiredValidations = (userOptions: Options, processType: string, routing: string) => {

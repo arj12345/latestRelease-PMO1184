@@ -77,9 +77,6 @@ export const DEFICIENCY_DROP_DOWN_VALUES = [
     "O - OTHER"
 ];
 
-export const DEFAULT_ERROR_ALERT_MESSAGE = "Please try again in a few minutes. If this problem persists please contact Production" +
-    " Support at (860) 433-LUNG for assistance";
-
 export const SEARCH_ERROR_ALERT_TITLE = "Oops, no matches found!";
 export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching your entry. " +
                                           "Please ensure that the information you entered is correct and try again.";
@@ -260,7 +257,3 @@ export const DEFAULT_ERROR_ALERT_MESSAGE = "An error occurred while processing y
                                            "Please wait a few minutes and try again. " +
                                            "If this problem persists please contact Production Support " +
                                            "at (860) 433-LUNG for assistance.";
-
-export const DISCARD_CHANGES_TITLE = "Discard Changes?";
-export const DISCARD_CHANGES_MESSAGE = "You have made changes that will be lost if you navigate away from this page. " +
-                                       "Are you sure you want to discard these changes?";

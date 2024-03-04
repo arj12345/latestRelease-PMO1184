@@ -8,6 +8,7 @@ import {ErsInfoState, ModelView, PmiViewsState, View, ViewKey} from "../../../mo
 import {DispatchType, RootState} from "../../../redux/store";
 import {selectErsInfo, selectPmiViews, selectPmiViewsRequest} from "../../../redux/selectors";
 import {
+    Alert, AlertTitle,
     Box,
     Card,
     CardContent,
@@ -33,6 +34,7 @@ import {DEFAULT_ERROR_ALERT_MESSAGE, PROCESS_TYPES} from "../../../constants/Str
 import ThicknessSummaryTable from "../../../components/thicknessSumary/ThicknessSummaryTable";
 import {getERSInfo, getThicknessSummary} from "../../../redux/actions";
 import {AlertProps} from "@d604/origin-ui/dist/components/stack/AlertStackProps";
+import useStorage from "../../../custom-hooks/useStorage";
 
 const ErsInfoCard = styled(Card)(({theme}) => ({
     padding: "1.5rem",
@@ -52,6 +54,7 @@ export function InformationContent(props: ContentProps) {
     const [lightBoxImage, setLightBoxImage] = useState<string>("");
     const [isLightBoxOpen, setIsLightBoxOpen] = useState<boolean>(false);
     const [lightBoxTitle, setLightBoxTitle] = useState<string>("");
+    const [displayPmiAlert, setDisplayPmiAlert] = useStorage("displayPmiAlert", true);
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
     const processType = getProcessType(ersDetails);
     const ersInfoRequest = useSelector<RootState, ErsInfoState | undefined>(
@@ -98,7 +101,7 @@ export function InformationContent(props: ContentProps) {
         .catch(error=>{
             //TODO display Dialog
             console.log(error) 
-        })
+        });
         dispatch(getERSInfo(options, xref, selectedSequence));
     }, [cancelToken, dispatch, showWorkOrderViews, xref, sequence, selectedSequence]);
 
@@ -141,6 +144,10 @@ export function InformationContent(props: ContentProps) {
         }
 
         return allViewsHaveLoaded;
+    }
+
+    function handleCloseWarning() {
+        setDisplayPmiAlert(false);
     }
 
     function generateInformationCardRow(fieldName: string, fieldValue?: string) {
@@ -363,6 +370,19 @@ export function InformationContent(props: ContentProps) {
                 />
                 <Collapse in={showPmiViews} timeout={"auto"}>
                     <CardContent>
+                        {displayPmiAlert &&
+                            <Alert
+                                sx={{
+                                    margin: '0 1rem',
+                                    padding: '.5rem 1rem 0rem'
+                                }}
+                                onClose={handleCloseWarning}
+                                severity={"warning"}
+                            >
+                                <AlertTitle>Warning</AlertTitle>
+                                Only data that was successfully captured is displayed. Additional views may exist.
+                            </Alert>
+                        }
                         {pmiViewsRequest && !pmiViewsRequest.isFetching && views.length === 0 &&
                             <Grid
                                 container

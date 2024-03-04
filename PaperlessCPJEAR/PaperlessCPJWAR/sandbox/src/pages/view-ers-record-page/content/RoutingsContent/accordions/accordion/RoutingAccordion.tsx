@@ -192,7 +192,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     })
 
     const StatusSubheader = ((signature: AccordionRoutingSignature, expanded: boolean) => {
-        
+
         const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, signature.badge))
 
         if (expanded) return

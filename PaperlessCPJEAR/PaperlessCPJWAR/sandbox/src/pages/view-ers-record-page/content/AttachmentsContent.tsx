@@ -543,7 +543,7 @@ function AddAttachmentCard(props: AddAttachmentCardProps) {
                 drop?.current?.removeEventListener('dragleave', handleDragLeave);
             };
         }
-    }, [drop]);
+    }, [drop, hasUploadPermissions]);
 
     function getBackgroundColorForDropZone() {
         if (uploadError) {
@@ -729,14 +729,14 @@ function AttachmentListItem(props: AttachmentListItem) {
                         >
                             {`Uploaded ${D604DateFormat(attachmentMetaData.createdTime)} by ${uploadUser}`}
                         </Typography>
-                        {isMobile &&
-                        <Typography variant="caption" color={theme.palette.text.disabled}>
-                            <br/>
-                            {attachmentMetaData.attachmentComment}
-                        </Typography>
-                        }
                     </div>
                 </div>
+                {isMobile && <div style={{marginLeft: '2rem', marginTop: '.5rem'}}>
+                    <Typography variant="caption" color={theme.palette.text.disabled}>
+                        {attachmentMetaData.attachmentComment}
+                    </Typography>
+                </div>
+                }
             </Grid>
             {!isMobile &&
             <Grid
@@ -752,7 +752,7 @@ function AttachmentListItem(props: AttachmentListItem) {
                 </Typography>
             </Grid>
             }
-            <Grid container item xs={12} sm={4} justifyContent="flex-end" alignItems={'center'}>
+            <Grid container item xs={12} md={4} justifyContent="flex-end" alignItems={'center'}>
                 {(attachmentMetaData.routingType !== "O") ?
                     <Grid item>
                         <AvatarGroup size='small'>

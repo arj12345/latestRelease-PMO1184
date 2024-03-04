@@ -159,14 +159,14 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         const ersStatusTrimmed = ersInfo?.soStatus?.trim();
         const nextJobTrimmed = ersInfo?.nextJob?.trim();
 
-        return currentRouting === INITIAL_CPJ_ROUTING ||
-               currentRouting === FINAL_CPJ_ROUTING ||
-               (cpjStatusTrimmed === "SOLD" && currentRouting !== "FILE RT FILM PACKS") ||
-               (ersStatusTrimmed === "SOLD"  && currentRouting !== "FILE RT FILM PACKS") ||
-               cpjStatusTrimmed === INITIAL_CPJ_ROUTING ||
-               nextJobTrimmed === JFP1 ||
-               nextJobTrimmed === JFP2 ||
-               nextJobTrimmed === COMPLM;
+        return currentRouting === INITIAL_CPJ_ROUTING ||
+            currentRouting === FINAL_CPJ_ROUTING ||
+            (cpjStatusTrimmed === "SOLD" && currentRouting !== "FILE RT FILM PACKS") ||
+            (ersStatusTrimmed === "SOLD" && currentRouting !== "FILE RT FILM PACKS") ||
+            cpjStatusTrimmed === INITIAL_CPJ_ROUTING ||
+            nextJobTrimmed === JFP1 ||
+            nextJobTrimmed === JFP2 ||
+            nextJobTrimmed === COMPLM;
     }
 
     const SequenceMenuItems = (() => {
@@ -198,7 +198,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const disableConvertToDesktop = () => {
 
-        if(!paperlessProcessType(processType)){
+        if (!paperlessProcessType(processType)) {
             return true
         }
 
@@ -210,9 +210,10 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     };
 
     return <>
-        <CutChitDrawer open={isCutChitDrawerOpen} ersDetails={ersDetails} setIsCutChitDrawerOpen={setIsCutChitDrawerOpen} />
-        <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF} />
-        <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop} />
+        <CutChitDrawer open={isCutChitDrawerOpen} ersDetails={ersDetails}
+                       setIsCutChitDrawerOpen={setIsCutChitDrawerOpen}/>
+        <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF}/>
+        <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop}/>
         <Grid item style={{display: 'flex', gap: '.5rem', alignItems: 'center'}}>
             <SignRoutingStepDrawer/>
             {!isMobile && <>
@@ -309,13 +310,14 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 >
                     Convert to Desktop
                 </MenuItem>
-                <Divider/>
-                {permissions?.isSuperUser === "Y" &&
+                {permissions?.isSuperUser === "Y" && <>
+                    <Divider/>
                     <MenuItem
                         onClick={handleManageOverridesClick}
                     >
                         Manage Overrides...
                     </MenuItem>
+                </>
                 }
             </Menu>
         </Grid>

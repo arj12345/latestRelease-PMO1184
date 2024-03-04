@@ -44,8 +44,6 @@ import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
 import getProcessType from "../../../utils/ers";
 import {paperlessProcessType} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
-import {RoutingsSummary} from "../../../model";
-
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary

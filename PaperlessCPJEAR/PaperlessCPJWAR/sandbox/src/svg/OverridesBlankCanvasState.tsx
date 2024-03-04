@@ -3,7 +3,7 @@ export const OverridesBlankCanvasState = (() => <svg xmlns="http://www.w3.org/20
         <filter id="Rectangle_446" x="65" y="51.001" width="193" height="67" filterUnits="userSpaceOnUse">
             <feOffset dy="2"/>
             <feGaussianBlur stdDeviation="3" result="blur"/>
-            <feFlood flood-opacity="0.078"/>
+            <feFlood floodOpacity="0.078"/>
             <feComposite operator="in" in2="blur"/>
             <feComposite in="SourceGraphic"/>
         </filter>

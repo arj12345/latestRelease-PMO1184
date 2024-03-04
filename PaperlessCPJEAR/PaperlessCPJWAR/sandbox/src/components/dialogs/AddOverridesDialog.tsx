@@ -90,6 +90,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
     const [badgeError, setBadgeError] = useState(false);
     const [routingTypeError, setRoutingTypeError] = useState(false);
     const [allFieldsPopulated, setAllFieldsPopulated] = useState(false);
+  
 
     const gatherAllRoutings = () => {
         const routings = [];
@@ -159,6 +160,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
 
     const handleBadgeInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const newBadgeValue = event.target.value;
+        setBadgeError(false);
 
         if (isNumber(newBadgeValue)) {
             setBadgeNumber(newBadgeValue);
@@ -170,7 +172,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
         }
     };
 
-    const handleChangeRoutingType = (event: SelectChangeEvent) => {
+    const handleChangeRoutingType = (event: React.ChangeEvent<HTMLInputElement>) => {
         const newRoutingTypeValue = event.target.value;
         setRoutingType(newRoutingTypeValue);
         if (overrideType && overrideReason && badgeNumber && newRoutingTypeValue) {
@@ -180,7 +182,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
         }
     };
 
-    const handleChangeOverrideType = (event: SelectChangeEvent) => {
+    const handleChangeOverrideType = (event: React.ChangeEvent<HTMLInputElement>) => {
         const newOverrideTypeValue = event.target.value;
         setOverrideType(newOverrideTypeValue);
         if (newOverrideTypeValue && overrideReason && badgeNumber && routingType) {
@@ -218,8 +220,10 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
         setBadgeError(false);
         setRoutingTypeError(false);
 
+        
 
-        if (overrideType && overrideReason && badgeNumber && routingType) {
+
+        if (overrideType && overrideReason && badgeNumber && routingType && badgeNumber.length === 6 ) {
             setIsVerifyLoading(true);
 
             const alertDialogProps: AlertDialogProps = {
@@ -303,6 +307,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
             if (!overrideReason) setOverrideReasonError(true);
             if (!routingType) setRoutingTypeError(true);
             if (!badgeNumber) setBadgeError(true);
+            if(badgeNumber.length !== 6) setBadgeError(true);
         }
 
     };
@@ -334,14 +339,19 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                     marginTop={isMobile ? "1.5rem" : "0"}
                     container
                     columnSpacing={2}
-                    rowGap={"1.5rem"}
+                    rowGap={".5rem"}
                     paddingTop={"0.5rem"}
                 >
                     <Grid item xs={12}>
-                        <FormControl error={routingTypeError} fullWidth variant="filled">
-                            <InputLabel required>Routing Type</InputLabel>
-                            <Select
-
+                     
+                           
+                            <TextField
+                                helperText = {routingTypeError?'This field is required': ' '}
+                                select
+                                fullWidth 
+                                required
+                                error={routingTypeError}
+                                variant="filled"
                                 value={routingType}
                                 label="Routing Type"
                                 onChange={handleChangeRoutingType}
@@ -351,16 +361,17 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                                         <MenuItem value={item} key={index}>{item}</MenuItem>
                                     )
                                 })}
-                            </Select
-                            >
-                            {routingTypeError ?
-                                <FormHelperText error={true}>This field is required</FormHelperText> : null}
-                        </FormControl>
+                            </TextField>
+                       
                     </Grid>
-                    <Grid item xs={12}>
-                        <FormControl error={overrideTypeError} fullWidth variant="filled">
-                            <InputLabel required>Override Type</InputLabel>
-                            <Select
+                    <Grid item xs={12}>                   
+                            <TextField
+                                helperText = {overrideTypeError?'This field is required': ' '}
+                                select
+                                required
+                                fullWidth 
+                                variant="filled"
+                                error={routingTypeError}
                                 value={overrideType}
                                 label="Override Type"
                                 onChange={handleChangeOverrideType}
@@ -370,35 +381,34 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                                         <MenuItem key={index} value={item.value}>{item.name}</MenuItem>
                                     );
                                 })}
-                            </Select>
-                            {overrideTypeError ?
-                                <FormHelperText error={true}>This field is required</FormHelperText> : null}
-                        </FormControl>
+                            </TextField>
+    
                     </Grid>
                     <Grid item xs={12}>
                         <TextField
-                            //TODO: ASK SEAN HOW TO DEAL WITH MIN CHAR LIMIT UX
                             required
+                            autoComplete="off"
                             variant={"filled"}
                             error={badgeError}
                             value={badgeNumber}
 
                             onChange={handleBadgeInputChange}
                             label={"Employee Badge Number"}
-                            inputProps={{maxLength: 6}}
-                            helperText={badgeError ? "This field is required" : `${badgeNumber.length}/6`}
+                            inputProps={{maxLength: 6, required:false}}
+                            helperText={badgeError ? badgeNumber.length !==6 ?"Invalid Badge Number": "This field is required" : `${badgeNumber.length}/6`}
                             fullWidth
                         />
                     </Grid>
                     <Grid item xs={12}>
                         <TextField
                             required
+                            autoComplete="off"
                             variant={"filled"}
                             error={overrideReasonError}
                             value={overrideReason}
                             onChange={handleOverrideReasonChange}
                             label={"Override Reason"}
-                            inputProps={{maxLength: 255}}
+                            inputProps={{maxLength: 255, required:false}}
                             helperText={overrideReasonError ? "This field is required" : overrideReason.length + "/255"}
                             fullWidth
                         />
@@ -418,7 +428,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                     <Button onClick={() => handleClose(false)}>
                         Cancel
                     </Button>
-                    <Button disabled={!allFieldsPopulated || isVerifyLoading || badgeNumber.length !== 6}
+                    <Button disabled={!allFieldsPopulated || isVerifyLoading || !badgeNumber.length}
                             onClick={handleAddOverride}>
                         Add {isVerifyLoading ? <CircularProgress sx={{marginLeft: '.25rem'}} size={25}/> : ""}
                     </Button>

@@ -75,9 +75,9 @@ interface AddOverridesDialogProps {
 export default function AddOverridesDialog({isOpen, setIsOpen, processType, gatherAllData, sequence, setOpenSnackBar, setSnackBarMessage}: AddOverridesDialogProps) {
     const dispatch: DispatchType = useDispatch();
     const {xref = ""} = useParams();
-    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.between("xs", "md"))
-    const [routings, setRoutings] = React.useState([""])
-    const [overrideTypeList, setOverrideTypeList] = React.useState([{name: "", value: ""}])
+    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.between("xs", "md"));
+    const [routings, setRoutings] = React.useState([""]);
+    const [overrideTypeList, setOverrideTypeList] = React.useState([{name: "", value: ""}]);
     const [overrideType, setOverrideType] = useState<string>("");
     const [routingType, setRoutingType] = useState<string>("");
     const [badgeNumber, setBadgeNumber] = useState<string>("");
@@ -85,33 +85,33 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
     const cancelTokenSource = axios.CancelToken.source();
     const userInfo = useSelector((state: RootState) => selectMyInfo(state));
     const [isVerifyLoading, setIsVerifyLoading] = useState(false);
-    const [overrideTypeError, setOverrideTypeError] = useState(false)
-    const [overrideReasonError, setOverrideReasonError] = useState(false)
-    const [badgeError, setBadgeError] = useState(false)
-    const [routingTypeError, setRoutingTypeError] = useState(false)
-    const [allFieldsPopulated, setAllFieldsPopulated] = useState(false)
+    const [overrideTypeError, setOverrideTypeError] = useState(false);
+    const [overrideReasonError, setOverrideReasonError] = useState(false);
+    const [badgeError, setBadgeError] = useState(false);
+    const [routingTypeError, setRoutingTypeError] = useState(false);
+    const [allFieldsPopulated, setAllFieldsPopulated] = useState(false);
 
     const gatherAllRoutings = () => {
-        const routings = []
+        const routings = [];
 
         if (gatherAllData) {
-            let i
+            let i;
             for (i of gatherAllData.routingsSummary) {
                 routings.push(i.routingType)
             }
         }
 
-        if (processType == PROCESS_TYPES.P1) {
+        if (processType === PROCESS_TYPES.P1) {
             routings.push("CUT CHIT")
         }
 
         setRoutings(routings)
-    }
+    };
 
 
     useEffect(() => {
-        gatherAllRoutings()
-        setOverrideTypeList(getOverrideTypesForProcessType(processType))
+        gatherAllRoutings();
+        setOverrideTypeList(getOverrideTypesForProcessType(processType));
 
         return () => {
             cancelTokenSource.cancel();
@@ -120,7 +120,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
 
 
     function handleCloseAlertDialog() {
-        setIsOpen(true)
+        setIsOpen(true);
 
         const alertDialogProps: AlertDialogProps = {
             open: false,
@@ -132,7 +132,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
 
     function handleClose(error: boolean) {
         setIsOpen(false);
-        setIsVerifyLoading(false)
+        setIsVerifyLoading(false);
         if (!error) {
             setOverrideType("");
             setRoutingType("");
@@ -155,7 +155,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
         } else {
             setAllFieldsPopulated(false)
         }
-    }
+    };
 
     const handleBadgeInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const newBadgeValue = event.target.value;
@@ -168,7 +168,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                 setAllFieldsPopulated(false)
             }
         }
-    }
+    };
 
     const handleChangeRoutingType = (event: SelectChangeEvent) => {
         const newRoutingTypeValue = event.target.value;
@@ -178,7 +178,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
         } else {
             setAllFieldsPopulated(false)
         }
-    }
+    };
 
     const handleChangeOverrideType = (event: SelectChangeEvent) => {
         const newOverrideTypeValue = event.target.value;
@@ -188,7 +188,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
         } else {
             setAllFieldsPopulated(false)
         }
-    }
+    };
 
     const MobileScreenDialogHeader = () => {
         return (
@@ -220,7 +220,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
 
 
         if (overrideType && overrideReason && badgeNumber && routingType) {
-            setIsVerifyLoading(true)
+            setIsVerifyLoading(true);
 
             const alertDialogProps: AlertDialogProps = {
                 title: DEFAULT_ERROR_ALERT_TITLE,
@@ -258,24 +258,24 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                 overrideComment: overrideReason
 
 
-            }
+            };
             dispatch(insertOverride(getOptions, payload, xref)).then((value) => {
                 if (value?.success) {
-                    setIsVerifyLoading(false)
-                    setSnackBarMessage("Override added!")
-                    setOpenSnackBar(true)
-                    handleClose(false)
-                    dispatch(getOverrides(getOptions, xref, sequence, processType)).then((value) => {
+                    setIsVerifyLoading(false);
+                    setSnackBarMessage("Override added!");
+                    setOpenSnackBar(true);
+                    handleClose(false);
+                    dispatch(getOverrides(getOptions, xref, sequence, processType)).then((_) => {
                     }).catch((_) => {
                         throw Error
                     });
                 } else {
-                    handleClose(true)
+                    handleClose(true);
                     dispatch(setAlertDialogProps(alertDialogProps));
                 }
             }).catch((error) => {
                 if (error?.response.data.message === "The override you are trying to add already exists and is active for the badge entered") {
-                    handleClose(true)
+                    handleClose(true);
                     const alertDialogPropsOverrideDuplicate: AlertDialogProps = {
                         title: "Duplicate Override!",
                         message: "It looks like an Override already exists for this User, Routing, and Type. Please fix any conflicts and try again.",
@@ -286,7 +286,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                     };
                     dispatch(setAlertDialogProps(alertDialogPropsOverrideDuplicate));
                 } else {
-                    handleClose(true)
+                    handleClose(true);
                     const alertDialogPropsOverrideDuplicate: AlertDialogProps = {
                         title: DEFAULT_ERROR_ALERT_TITLE,
                         message: DEFAULT_ERROR_ALERT_MESSAGE,
@@ -299,13 +299,13 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                 }
             });
         } else {
-            if (!overrideType) setOverrideTypeError(true)
-            if (!overrideReason) setOverrideReasonError(true)
-            if (!routingType) setRoutingTypeError(true)
-            if (!badgeNumber) setBadgeError(true)
+            if (!overrideType) setOverrideTypeError(true);
+            if (!overrideReason) setOverrideReasonError(true);
+            if (!routingType) setRoutingTypeError(true);
+            if (!badgeNumber) setBadgeError(true);
         }
 
-    }
+    };
 
     return (
         <Dialog
@@ -386,7 +386,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                             onChange={handleBadgeInputChange}
                             label={"Employee Badge Number"}
                             inputProps={{maxLength: 6}}
-                            helperText={badgeError ? "This field is required" : ""}
+                            helperText={badgeError ? "This field is required" : `${badgeNumber.length}/6`}
                             fullWidth
                         />
                     </Grid>

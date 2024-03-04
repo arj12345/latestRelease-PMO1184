@@ -257,7 +257,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
         const prevRoutings: any[] = [];
 
         if (prevRoutingsDesktop.current.length <= 0 && processType === "Other") {
-            prevRoutings.push(<Typography variant="body2" display="block" marginTop="1rem">• No Signatures selected for
+            prevRoutings.push(<Typography key={"No sigs desktop"} variant="body2" display="block" marginTop="1rem">• No Signatures selected for
                 PREV</Typography>)
         }
 
@@ -265,19 +265,19 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
             const record = prevRouting?.signatures?.[0]
 
             const desktopSignatureLabel = record && `signed by ${record.name} (${record.badge}) on ${record.date}`
-            prevRoutings.push(<Typography variant="body2" display="block"
+            prevRoutings.push(<Typography key={prevRouting.routingType} variant="body2" display="block"
                                           marginTop="1rem">• {prevRouting.operation} ({prevRouting.status}) {desktopSignatureLabel}</Typography>
             )
         })
 
         if (prevRoutingsCPJ.current.length <= 0 && processType !== "Other") {
-            prevRoutings.push(<Typography variant="body2" display="block" marginTop="1rem">• No Signatures selected for
+            prevRoutings.push(<Typography key={"No sigs cpj"} variant="body2" display="block" marginTop="1rem">• No Signatures selected for
                 PREV</Typography>)
         }
 
         prevRoutingsCPJ.current.map((prevRouting: any) => {
             const record = prevRouting?.signature;
-            prevRoutings.push(<Typography variant="body2" display="block"
+            prevRoutings.push(<Typography key={prevRouting.routingType} variant="body2" display="block"
                                           marginTop="1rem">• {record.routingType} ({record.signType}) signed
                 by {record.username} ({record.badge}) on {record.dateTime}</Typography>)
         })
@@ -540,7 +540,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
         return (
             routings?.map((routing: any, index: number) => {
                 if (routing.status === "S")
-                    return <Paper elevation={0} style={{
+                    return <Paper key={routing.routingType} elevation={0} style={{
                         marginTop: ".5rem",
                         padding: "1rem",
                         backgroundColor: theme.palette.grey[greyColor]

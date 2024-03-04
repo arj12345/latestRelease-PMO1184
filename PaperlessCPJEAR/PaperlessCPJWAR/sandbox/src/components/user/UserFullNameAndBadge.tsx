@@ -8,17 +8,20 @@ import {getUserProfile} from "../../redux/actions";
 import axios from "axios";
 import {Skeleton} from "@mui/material";
 
+
 export function UserFullNameAndBadge(props: UserFullNameAndBadgeProps): JSX.Element {
     const {badge} = props
 
     const dispatch: DispatchType = useDispatch()
     const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, badge))
-    const userInfo: UserProfile | null = useSelector((state: RootState) => selectUserProfileRequest(state, badge))?.data
+    const userInfo: UserProfile | null = userInfoResponse?.data
 
     useEffect(() => {
-        dispatch(getUserProfile({cancelTokenSource: axios.CancelToken.source()}, badge))
-            .then()
-            .catch(Error)
+        if(!userInfoResponse) {
+            dispatch(getUserProfile({cancelTokenSource: axios.CancelToken.source()}, badge))
+                .then()
+                .catch(Error)
+        }
     }, [badge])
 
     return <>

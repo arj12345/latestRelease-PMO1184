@@ -14,12 +14,11 @@ import {
     IconButton,
     Paper,
     styled,
-    TextField,
-    Typography
+    TextField, Theme,
+    Typography, useMediaQuery
 } from "@mui/material";
 import {searchErsByHullOrJoint, setAlertDialogProps} from "../../redux/actions";
 import useWindowSize from "../../custom-hooks/useWindowSize";
-import {DEFAULT_MOBILE_WIDTH} from "../../constants/Numbers";
 import CloseIcon from '@mui/icons-material/Close';
 import {useNavigate} from "react-router-dom";
 import {Options} from "../../redux/common";
@@ -64,8 +63,7 @@ interface AdvancedSearchDialogProps {
 export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearchDialogProps) {
     const dispatch: DispatchType = useDispatch();
     const nav = useNavigate();
-    const {width} = useWindowSize();
-    const isMobile = width <= DEFAULT_MOBILE_WIDTH;
+    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.between("xs", "md"));
     const [joint, setJoint] = useState<string>("");
     const [hull, setHull] = useState<string>("");
     const [hullError, setHullError] = useState<boolean>(false);

@@ -257,7 +257,7 @@ export function SignatureCard(props: SignatureCardProps) {
                     }
                 }}>
                 <Grid container spacing={3}>
-                    <Grid item direction={"column"} xs>
+                    <Grid item xs>
                         <SectionContainer>
                             <HeaderText>
                                 Addition Signature Details
@@ -300,7 +300,7 @@ export function SignatureCard(props: SignatureCardProps) {
                             </HeaderText>
                             {oqesCollection.length ?
                                 oqesCollection.map((oqe) => (
-                                    oqe.name ? <KeyValueContainer>
+                                    oqe.name ? <KeyValueContainer key={oqe.name}>
                                         <BodyKeyText>
                                             {oqe.displayName}
                                         </BodyKeyText>

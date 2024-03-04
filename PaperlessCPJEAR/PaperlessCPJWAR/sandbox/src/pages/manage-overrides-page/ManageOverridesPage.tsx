@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useCallback, useEffect, useState} from "react";
 import {AlertDialogProps, PillTab} from "@d604/origin-ui";
 import {useNavigate, useParams} from "react-router-dom";
 import {ROUTES} from "../../constants/Urls";
@@ -11,12 +11,18 @@ import {
     SEARCH_ERROR_ALERT_TITLE
 } from "../../constants/Strings";
 import {Alert, Button, Grid, Snackbar, Tabs, Typography, useMediaQuery, useTheme} from "@mui/material";
-import {selectErsDetails, selectMyInfo, selectOverrides, selectProcessData} from "../../redux/selectors";
+import {
+    selectErsDetails,
+    selectMyInfo,
+    selectOverrides,
+    selectPermissions,
+    selectProcessData
+} from "../../redux/selectors";
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../../redux/store";
 import AddIcon from '@mui/icons-material/Add';
 import getProcessType from "../../utils/ers";
-import {ErsDetails} from "../../model/ers/ersDetails";
+import {ErsDetails} from "../../model";
 
 import {DisableOverride, GatherAllData, Override} from "../../model/internal/Miscellaneous";
 import AddOverridesDialog from "../../components/dialogs/AddOverridesDialog";
@@ -34,48 +40,67 @@ export default function ManageOverridesPage() {
 
     const dispatch: DispatchType = useDispatch();
 
-    const theme = useTheme()
+    const theme = useTheme();
 
-    const nav = useNavigate()
+    const nav = useNavigate();
 
-    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
+    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
 
     const {xref = ""} = useParams();
 
-    const userInfoState = useSelector((state: RootState) => selectMyInfo(state))
+    const userInfoState = useSelector((state: RootState) => selectMyInfo(state));
 
-    const userInfo: User | null = userInfoState?.data
+    const userInfo: User | null = userInfoState?.data;
 
-    const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref))
+    const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref));
 
-    const ersDetails: ErsDetails | null = ersDetailsState?.data
+    const ersDetails: ErsDetails | null = ersDetailsState?.data;
 
-    const processType = ersDetails ? getProcessType(ersDetails) : ""
+    const processType = ersDetails ? getProcessType(ersDetails) : "";
 
-    const sequence = ersDetails ? ersDetails.sequence : ""
+    const sequence = ersDetails ? ersDetails.sequence : "";
 
-    const gatherAllDataState = useSelector((state: RootState) => selectProcessData(state, xref, sequence, processType))
+    const gatherAllDataState = useSelector((state: RootState) => selectProcessData(state, xref, sequence, processType));
 
-    const gatherAllData: GatherAllData | null = gatherAllDataState?.data
+    const gatherAllData: GatherAllData | null = gatherAllDataState?.data;
+
+    const permissionState = useSelector((state: RootState) => selectPermissions(state, processType));
+
+    const permissions = permissionState?.data;
 
     const overridesState = useSelector((state: RootState) => selectOverrides(state, xref, sequence, processType));
 
-    const overrides: Override[] | null = overridesState?.data
+    const overrides: Override[] | null = overridesState?.data;
 
     const [isOpenAdd, setIsOpenAdd] = useState<boolean>(false);
 
-    const [displayOverrides, setDisplayOverrides] = React.useState(overrides)
+    const [displayOverrides, setDisplayOverrides] = React.useState(overrides);
 
-    const isLoading = (ersDetailsState?.isFetching || gatherAllDataState?.isFetching || overridesState?.isFetching) || (!ersDetailsState || !gatherAllDataState || !overridesState)
+    const isLoading = (ersDetailsState?.isFetching || gatherAllDataState?.isFetching || overridesState?.isFetching) || (!ersDetailsState || !gatherAllDataState || !overridesState);
 
 
-    const [openSnackBar, setOpenSnackBar] = React.useState(false)
+    const [openSnackBar, setOpenSnackBar] = React.useState(false);
 
-    const [snackBarMessage, setSnackBarMessage] = React.useState("")
+    const [snackBarMessage, setSnackBarMessage] = React.useState("");
 
     const [valuePillTabs, setValuePillTabs] = React.useState('0');
 
     const cancelTokenSource = axios.CancelToken.source();
+
+    const handleCloseAlertDialog = useCallback(() => {
+        const alertDialogProps: AlertDialogProps = {
+            open: false,
+            onClose: () => {
+            }
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
+    }, [dispatch]);
+
+    useEffect(() => {
+        if (!permissions || permissions?.isSuperUser === "N") {
+            nav(ROUTES.HOME);
+        }
+    }, [nav, permissions]);
 
     useEffect(() => {
         (async () => {
@@ -98,40 +123,31 @@ export default function ManageOverridesPage() {
                 }
             }
         })()
-    }, [])
+    }, [dispatch, ersDetails, handleCloseAlertDialog, nav, xref]);
 
     useEffect(() => {
         setDisplayOverrides(overrides)
     }, [overrides]);
 
-    function handleCloseAlertDialog() {
-        const alertDialogProps: AlertDialogProps = {
-            open: false,
-            onClose: () => {
-            }
-        };
-        dispatch(setAlertDialogProps(alertDialogProps));
-    }
-
     const handleAllClick = () => {
         setDisplayOverrides(overrides)
-    }
+    };
 
     const handleActiveClick = () => {
-        const activeOverrides = overrides?.filter(override => override.active === "Y")
+        const activeOverrides = overrides?.filter(override => override.active === "Y");
 
         if (activeOverrides) {
             setDisplayOverrides(activeOverrides)
         }
-    }
+    };
 
     const handleInactiveClick = () => {
-        const inactiveOverrides = overrides?.filter(override => override.active === "N")
+        const inactiveOverrides = overrides?.filter(override => override.active === "N");
 
         if (inactiveOverrides) {
             setDisplayOverrides(inactiveOverrides)
         }
-    }
+    };
 
     const handleDisableOverrideService = (item: Override) => {
 
@@ -144,7 +160,7 @@ export default function ManageOverridesPage() {
             validationType: item.id.validationType,
             disabledUsername: userInfo?.userid || "",
             disabledBadge: userInfo?.badge || ""
-        }
+        };
 
         const alertDialogProps: AlertDialogProps = {
             title: DEFAULT_ERROR_ALERT_TITLE,
@@ -162,9 +178,9 @@ export default function ManageOverridesPage() {
 
         dispatch(disableOverride(getOptions, payload, xref)).then((value) => {
             if (value?.success) {
-                setSnackBarMessage("Override disabled!")
-                setOpenSnackBar(true)
-                dispatch(getOverrides(getOptions, xref, sequence, processType)).then((value) => {
+                setSnackBarMessage("Override disabled!");
+                setOpenSnackBar(true);
+                dispatch(getOverrides(getOptions, xref, sequence, processType)).then((_) => {
                 }).catch((_) => {
                     throw Error
                 });
@@ -176,7 +192,7 @@ export default function ManageOverridesPage() {
         });
 
 
-    }
+    };
 
 
     const handleDisableOverride = (item: Override) => {
@@ -196,15 +212,15 @@ export default function ManageOverridesPage() {
         };
 
         dispatch(setAlertDialogProps(alertDialogProps));
-    }
+    };
 
     const handleSnackBarClose = () => {
         setOpenSnackBar(false)
-    }
+    };
 
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
         setValuePillTabs(newValue)
-    }
+    };
 
     return (
         <>
@@ -235,15 +251,15 @@ export default function ManageOverridesPage() {
                             <Tabs TabIndicatorProps={{
                                 style: {display: 'none'}
                             }} value={valuePillTabs} onChange={handleChange}>
-                                <PillTab value={"0"} label={"All " + "(" + overrides?.length + ")"}
+                                <PillTab value={"0"} label={`All (${overrides?.length})`}
                                          onClick={handleAllClick}/>
                                 <PillTab
                                     value={"1"}
-                                    label={"Active " + "(" + overrides?.filter(override => override.active === "Y").length + ")"}
+                                    label={`Active (${overrides?.filter(override => override.active === "Y").length})`}
                                     onClick={handleActiveClick}/>
                                 <PillTab
                                     value={"2"}
-                                    label={"Inactive " + "(" + overrides?.filter(override => override.active === "N").length + ")"}
+                                    label={`Inactive (${overrides?.filter(override => override.active === "N").length})`}
                                     onClick={handleInactiveClick}/>
                             </Tabs>
                             <Grid container spacing={3}>

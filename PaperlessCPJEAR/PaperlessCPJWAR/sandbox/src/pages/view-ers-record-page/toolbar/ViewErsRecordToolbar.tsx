@@ -87,7 +87,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 }
             }
         })()
-    }, []);
+    }, [xref, dispatch]);
 
     const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setEllipseAnchorEl(event.currentTarget);
@@ -155,9 +155,9 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         }
 
         const currentRouting = processData?.overallData[0].currentRouting;
-        const cpjStatusTrimmed = ersInfo?.cpjStatus.trim();
-        const ersStatusTrimmed = ersInfo?.soStatus.trim();
-        const nextJobTrimmed = ersInfo?.nextJob.trim();
+        const cpjStatusTrimmed = ersInfo?.cpjStatus?.trim();
+        const ersStatusTrimmed = ersInfo?.soStatus?.trim();
+        const nextJobTrimmed = ersInfo?.nextJob?.trim();
 
         return currentRouting === INITIAL_CPJ_ROUTING ||
                currentRouting === FINAL_CPJ_ROUTING ||
@@ -179,7 +179,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         );
 
         return sequences.map((sequence: string) => {
-            return <MenuItem key={sequence} selected={sequence == selectedSequence}
+            return <MenuItem key={sequence} selected={sequence === selectedSequence}
                              onClick={() => handleMenuItemClick(sequence)}>
                 {SequenceMenuItemContent(sequence)}
             </MenuItem>
@@ -310,12 +310,13 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     Convert to Desktop
                 </MenuItem>
                 <Divider/>
-                <MenuItem
-                    //TODO: DO NOT SHOW IF NOT ADMIN?
-                    onClick={handleManageOverridesClick}
-                >
-                    Manage Overrides...
-                </MenuItem>
+                {permissions?.isSuperUser === "Y" &&
+                    <MenuItem
+                        onClick={handleManageOverridesClick}
+                    >
+                        Manage Overrides...
+                    </MenuItem>
+                }
             </Menu>
         </Grid>
         <Grid item xs={isMobile ? 12 : undefined}

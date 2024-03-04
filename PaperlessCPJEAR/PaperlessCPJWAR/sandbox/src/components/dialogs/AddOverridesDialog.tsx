@@ -20,13 +20,13 @@ import {
     SelectChangeEvent,
     styled,
     TextField,
-    Typography
+    Theme,
+    Typography,
+    useMediaQuery
 } from "@mui/material";
 import {getOverrides, insertOverride, setAlertDialogProps} from "../../redux/actions";
-import useWindowSize from "../../custom-hooks/useWindowSize";
-import {DEFAULT_MOBILE_WIDTH} from "../../constants/Numbers";
 import CloseIcon from '@mui/icons-material/Close';
-import {useNavigate, useParams} from "react-router-dom";
+import {useParams} from "react-router-dom";
 import {Options} from "../../redux/common";
 import axios from "../../utils/axiosInstance";
 import {AlertDialogProps} from "@d604/origin-ui";
@@ -74,10 +74,8 @@ interface AddOverridesDialogProps {
 
 export default function AddOverridesDialog({isOpen, setIsOpen, processType, gatherAllData, sequence, setOpenSnackBar, setSnackBarMessage}: AddOverridesDialogProps) {
     const dispatch: DispatchType = useDispatch();
-    const nav = useNavigate();
     const {xref = ""} = useParams();
-    const {width} = useWindowSize();
-    const isMobile = width <= DEFAULT_MOBILE_WIDTH;
+    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.between("xs", "md"));
     const [routings, setRoutings] = React.useState([""]);
     const [overrideTypeList, setOverrideTypeList] = React.useState([{name: "", value: ""}]);
     const [overrideType, setOverrideType] = useState<string>("");

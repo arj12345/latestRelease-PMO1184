@@ -192,7 +192,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     })
 
     const StatusSubheader = ((signature: AccordionRoutingSignature, expanded: boolean) => {
-
+        
         const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, signature.badge))
 
         if (expanded) return
@@ -247,7 +247,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         <div style={{display: 'flex', flexDirection: 'column', gap: '1.5rem'}}>
             {/*For every layer, print title of layer*/}
             {layers.map((layer) => (
-                <div>
+                <div key={layer}>
                     {signatures.some((x) => x.subRoute === layer) &&
                     <Typography style={{display: 'flex', alignItems: 'center', gap: '.5rem'}} variant={'subtitle2'}
                                 color={'text.disabled'}>
@@ -256,7 +256,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </Typography>}
                     {/*Underneath generate the signatures that match that layer*/}
                     {signatures.map((signature) => signature?.subRoute === layer ?
-                        <div style={{marginTop: ".5rem"}}>
+                        <div key={signature.id} style={{marginTop: ".5rem"}}>
                             <SignatureCard
                                 onExpand={handleSignatureExpand}
                                 isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
@@ -299,7 +299,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         } else {
             // Are there any normal, unlayered, signatures
             if (signatures.length && signatures.length - 1) {
-                return signatures.map((signature, i) => i ? <div style={{marginTop: ".5rem"}}>
+                return signatures.map((signature, i) => i ? <div key={signature.id} style={{marginTop: ".5rem"}}>
                         <SignatureCard
                             onExpand={handleSignatureExpand}
                             isExpanded={!!signaturesExpanded.find(x => signature.id === x)}

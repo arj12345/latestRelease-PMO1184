@@ -8,7 +8,7 @@ import {ErsInfoState, ModelView, PmiViewsState, View, ViewKey} from "../../../mo
 import {DispatchType, RootState} from "../../../redux/store";
 import {selectErsInfo, selectPmiViews, selectPmiViewsRequest} from "../../../redux/selectors";
 import {
-    Alert, AlertTitle,
+    Alert,
     Box,
     Card,
     CardContent,
@@ -38,7 +38,7 @@ import useStorage from "../../../custom-hooks/useStorage";
 
 const ErsInfoCard = styled(Card)(({theme}) => ({
     padding: "1.5rem",
-    backgroundColor: theme.palette.mode === 'light'? theme.palette.grey[200] : theme.palette.grey[900],
+    backgroundColor: theme.palette.mode === 'light' ? theme.palette.grey[200] : theme.palette.grey[900],
     height: "100%"
 }));
 
@@ -55,7 +55,7 @@ export function InformationContent(props: ContentProps) {
     const [isLightBoxOpen, setIsLightBoxOpen] = useState<boolean>(false);
     const [lightBoxTitle, setLightBoxTitle] = useState<string>("");
     const [displayPmiAlert, setDisplayPmiAlert] = useStorage("displayPmiAlert", true);
-    const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
     const processType = getProcessType(ersDetails);
     const ersInfoRequest = useSelector<RootState, ErsInfoState | undefined>(
         (state: RootState) => selectErsInfo(state, xref)
@@ -63,7 +63,7 @@ export function InformationContent(props: ContentProps) {
     const ersInfoSelectedSequenceRequest = useSelector<RootState, ErsInfoState | undefined>(
         (state: RootState) => selectErsInfo(state, xref, selectedSequence)
     );
-    const ersInfo = ersInfoSelectedSequenceRequest?.data? ersInfoSelectedSequenceRequest.data : ersInfoRequest?.data;
+    const ersInfo = ersInfoSelectedSequenceRequest?.data ? ersInfoSelectedSequenceRequest.data : ersInfoRequest?.data;
     const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
         (state: RootState) => selectPmiViewsRequest(state, xref, showWorkOrderViews)
     );
@@ -82,26 +82,26 @@ export function InformationContent(props: ContentProps) {
         };
 
         (async () => {
-           try {
-               await dispatch(loadPmiViews(options, xref, showWorkOrderViews));
-           } catch (error: any) {
-               if (error.response.status !== 400) {
-                   const alertProps: AlertProps = {
-                       key: "PMI_ERROR",
-                       severity: "error",
-                       title: "PMI Views failed to load!",
-                       message: DEFAULT_ERROR_ALERT_MESSAGE
-                   };
-                   addAlert(alertProps);
-               }
-           }
+            try {
+                await dispatch(loadPmiViews(options, xref, showWorkOrderViews));
+            } catch (error: any) {
+                if (error.response.status !== 400) {
+                    const alertProps: AlertProps = {
+                        key: "PMI_ERROR",
+                        severity: "error",
+                        title: "PMI Views failed to load!",
+                        message: DEFAULT_ERROR_ALERT_MESSAGE
+                    };
+                    addAlert(alertProps);
+                }
+            }
         })();
 
         dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence))
-        .catch(error=>{
-            //TODO display Dialog
-            console.log(error) 
-        });
+            .catch(error => {
+                //TODO display Dialog
+                console.log(error)
+            });
         dispatch(getERSInfo(options, xref, selectedSequence));
     }, [cancelToken, dispatch, showWorkOrderViews, xref, sequence, selectedSequence]);
 
@@ -144,10 +144,6 @@ export function InformationContent(props: ContentProps) {
         }
 
         return allViewsHaveLoaded;
-    }
-
-    function handleCloseWarning() {
-        setDisplayPmiAlert(false);
     }
 
     function generateInformationCardRow(fieldName: string, fieldValue?: string) {
@@ -370,80 +366,70 @@ export function InformationContent(props: ContentProps) {
                 />
                 <Collapse in={showPmiViews} timeout={"auto"}>
                     <CardContent>
-                        {displayPmiAlert &&
-                            <Alert
-                                sx={{
-                                    margin: '0 1rem',
-                                    padding: '.5rem 1rem 0rem'
-                                }}
-                                onClose={handleCloseWarning}
-                                severity={"warning"}
-                            >
-                                <AlertTitle>Warning</AlertTitle>
-                                Only data that was successfully captured is displayed. Additional views may exist.
-                            </Alert>
-                        }
+                        <Alert severity={"warning"}>
+                            Only data that was successfully captured is displayed. Additional views may exist.
+                        </Alert>
                         {pmiViewsRequest && !pmiViewsRequest.isFetching && views.length === 0 &&
-                            <Grid
-                                container
-                                marginTop={"15rem"}
-                                marginBottom={"10rem"}
-                                textAlign={"center"}
-                                justifyContent={"center"}
-                                alignItems={"center"}
-                                direction={"column"}
-                            >
-                                <Grid item>
-                                    <PmiViewsBlankCanvasState/>
-                                </Grid>
-                                <Grid item>
-                                    <Typography variant={"h5"}>
-                                        No PMI Views!
-                                    </Typography>
-                                </Grid>
-                                <Grid item>
-                                    <Typography variant={"subtitle2"} color={"textSecondary"}>
-                                        There are no PMI Views associated with this record.
-                                    </Typography>
-                                </Grid>
+                        <Grid
+                            container
+                            marginTop={"15rem"}
+                            marginBottom={"10rem"}
+                            textAlign={"center"}
+                            justifyContent={"center"}
+                            alignItems={"center"}
+                            direction={"column"}
+                        >
+                            <Grid item>
+                                <PmiViewsBlankCanvasState/>
                             </Grid>
+                            <Grid item>
+                                <Typography variant={"h5"}>
+                                    No PMI Views!
+                                </Typography>
+                            </Grid>
+                            <Grid item>
+                                <Typography variant={"subtitle2"} color={"textSecondary"}>
+                                    There are no PMI Views associated with this record.
+                                </Typography>
+                            </Grid>
+                        </Grid>
                         }
                         {pmiViewsRequest && !pmiViewsRequest.isFetching && views.length > 0 &&
-                            <Grid container columnSpacing={2} rowSpacing={2}>
-                                {views.map((view: View) => {
-                                    const {viewName, image} = view;
-                                    return (
-                                        <Grid item sm={12} md={4} lg={3}>
-                                            <ImageListItem>
-                                                <img
-                                                    onClick={() => handleOpenLightBox(image, viewName)}
-                                                    style={{height: "10rem", borderRadius: "1rem", cursor: "pointer"}}
-                                                    src={image}
-                                                    alt={viewName}
-                                                />
-                                                <ImageListItemBar
-                                                    title={viewName}
-                                                    position={"below"}
-                                                />
-                                            </ImageListItem>
-                                        </Grid>
-                                    );
-                                })}
-                            </Grid>
+                        <Grid container columnSpacing={2} rowSpacing={2}>
+                            {views.map((view: View) => {
+                                const {viewName, image} = view;
+                                return (
+                                    <Grid item sm={12} md={4} lg={3}>
+                                        <ImageListItem>
+                                            <img
+                                                onClick={() => handleOpenLightBox(image, viewName)}
+                                                style={{height: "10rem", borderRadius: "1rem", cursor: "pointer"}}
+                                                src={image}
+                                                alt={viewName}
+                                            />
+                                            <ImageListItemBar
+                                                title={viewName}
+                                                position={"below"}
+                                            />
+                                        </ImageListItem>
+                                    </Grid>
+                                );
+                            })}
+                        </Grid>
                         }
                         {pmiViewsRequest?.isFetching && !areAllViewsLoaded() &&
-                            <Grid
-                                container
-                                marginTop={"15rem"}
-                                marginBottom={"10rem"}
-                                alignItems={"center"}
-                                justifyContent={"center"}
-                                direction={"column"}
-                            >
-                                <Box sx={{width: "6.25rem"}}>
-                                    <LinearProgress/>
-                                </Box>
-                            </Grid>
+                        <Grid
+                            container
+                            marginTop={"15rem"}
+                            marginBottom={"10rem"}
+                            alignItems={"center"}
+                            justifyContent={"center"}
+                            direction={"column"}
+                        >
+                            <Box sx={{width: "6.25rem"}}>
+                                <LinearProgress/>
+                            </Box>
+                        </Grid>
                         }
                     </CardContent>
                 </Collapse>

@@ -182,7 +182,19 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
         setDeficiency("");
         setEditorialReason("");
         //setSignaturesToKick([]);
-        onClose?.()
+        onClose?.();
+        if (userPreferences?.editorialDrawerPinned) {
+            const options: Options = {
+                cancelTokenSource: cancelTokenSource
+            };
+            const preferences: Preferences = {
+                ...userPreferences,
+                editorialDrawerPinned: false
+            };
+            dispatch(updatePreferences(options, preferences));
+            setRightDrawerPinned({isPinned: false, width: "0"});
+            setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
+        }
     }
 
     function handlePin() {
@@ -192,6 +204,7 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
             cancelTokenSource: cancelTokenSource
         };
         const preferences: Preferences = {
+            ...userPreferences,
             editorialDrawerPinned: newValue
         };
         dispatch(updatePreferences(options, preferences));
@@ -358,9 +371,9 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
 
     function getDrawerVariant() {
         if (isMobile) {
-            return "temporary"
+            return "temporary";
         }
-        return userPreferences?.editorialDrawerPinned? "permanent" : "temporary"
+        return open && userPreferences?.editorialDrawerPinned? "permanent" : "temporary";
     }
 
     return (
@@ -375,6 +388,7 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
             open={open}
             onClose={handleCloseDrawer}
             anchor={"right"}
+            elevation={userPreferences?.editorialDrawerPinned? 0 : 16}
         >
             <AppBar
                 position={"sticky"}

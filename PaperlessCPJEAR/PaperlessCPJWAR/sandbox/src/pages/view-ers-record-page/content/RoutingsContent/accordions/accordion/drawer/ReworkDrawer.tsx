@@ -237,6 +237,18 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
         setProcess("");
         setDeficiency("");
         setReworkReason("");
+        if (userPreferences?.reworkDrawerPinned) {
+            const options: Options = {
+                cancelTokenSource: cancelTokenSource
+            };
+            const preferences: Preferences = {
+                ...userPreferences,
+                reworkDrawerPinned: false
+            };
+            dispatch(updatePreferences(options, preferences));
+            setRightDrawerPinned({isPinned: false, width: "0"});
+            setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
+        }
     }
 
     function handlePin() {
@@ -246,6 +258,7 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
             cancelTokenSource: cancelTokenSource
         };
         const preferences: Preferences = {
+            ...userPreferences,
             reworkDrawerPinned: newValue
         };
         dispatch(updatePreferences(options, preferences));
@@ -449,9 +462,9 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
 
     function getDrawerVariant() {
         if (isMobile) {
-            return "temporary"
+            return "temporary";
         }
-        return userPreferences?.reworkDrawerPinned? "permanent" : "temporary"
+        return open && userPreferences?.reworkDrawerPinned? "permanent" : "temporary";
     }
 
     function formatRoutingName(routing: string) {
@@ -500,6 +513,7 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
             onClose={handleCloseDrawer}
             variant={getDrawerVariant()}
             anchor={"right"}
+            elevation={userPreferences?.reworkDrawerPinned? 0 : 16}
         >
             <AppBar
                 position={"sticky"}

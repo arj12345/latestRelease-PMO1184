@@ -33,6 +33,7 @@ import {selectUserProfileRequest} from "../../../../../../redux/selectors";
 import {UserProfile} from "../../../../../../model";
 import {getUserProfile} from "../../../../../../redux/actions";
 import {EmptySignatureCard} from "./card/EmptySignatureCard";
+import {UserFullNameAndBadge} from "../../../../../../components/user/UserFullNameAndBadge";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
@@ -192,15 +193,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
 
     const StatusSubheader = ((signature: AccordionRoutingSignature, expanded: boolean) => {
 
-        const dispatch: DispatchType = useDispatch()
         const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, signature.badge))
-        const userInfo: UserProfile | null = useSelector((state: RootState) => selectUserProfileRequest(state, signature.badge))?.data
-
-        useEffect(() => {
-            dispatch(getUserProfile({cancelTokenSource: axios.CancelToken.source()}, signature.badge))
-                .then()
-                .catch(Error)
-        }, [signature.badge])
 
         if (expanded) return
 
@@ -210,8 +203,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
 
         const subheader = <>
             <b>{D604DateFormat(signature.dateTime)}</b> by <b>
-            {userInfo ? userInfo.fullName : "User Not Found"}
-            {` (${signature.badge})`}
+            <UserFullNameAndBadge badge={signature.badge}/>
         </b>
         </>
 

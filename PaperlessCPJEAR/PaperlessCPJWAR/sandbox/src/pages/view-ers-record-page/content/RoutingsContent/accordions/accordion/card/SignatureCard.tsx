@@ -35,6 +35,7 @@ import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../../../../../../../redux/store";
 import {selectUserProfileRequest} from "../../../../../../../redux/selectors";
 import {UserProfile} from "../../../../../../../model";
+import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
 
 
 const HeaderText = ((props: TypographyProps) => (
@@ -73,20 +74,14 @@ const KeyValueContainer = styled("div")({
 
 export function SignatureCard(props: SignatureCardProps) {
 
+    const dispatch = useDispatch()
+
     const {
         badge, dateTime, signType, adminSignType, modifiedTime, kicked,
         oqesCollection, comments, attachments, id
     } = props.signature
 
-    const dispatch: DispatchType = useDispatch()
-    const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, badge))
-    const userInfo: UserProfile | null = useSelector((state: RootState) => selectUserProfileRequest(state, badge))?.data
-
-    useEffect(() => {
-        dispatch(getUserProfile({cancelTokenSource: axios.CancelToken.source()}, badge))
-            .then()
-            .catch(Error)
-    }, [badge])
+    const userData = useSelector((state: RootState) => selectUserProfileRequest(state, badge))?.data
 
     function handleExpand(_: any, expanded: boolean) {
         props.onExpand?.(id, expanded)
@@ -139,10 +134,10 @@ export function SignatureCard(props: SignatureCardProps) {
 
     const avatar = (() => {
 
-        if (userInfo?.firstName) {
+        if (userData?.firstName) {
 
-            const firstLetter = userInfo.firstName.charAt(0)
-            const secondLetter = userInfo.lastName.charAt(0)
+            const firstLetter = userData.firstName.charAt(0)
+            const secondLetter = userData.lastName.charAt(0)
 
             return firstLetter + secondLetter
 
@@ -196,9 +191,7 @@ export function SignatureCard(props: SignatureCardProps) {
                 </Avatar>
                 <div style={{display: 'flex', flexDirection: 'column', marginLeft: '1rem'}}>
                     <Typography variant={'subtitle1'}>
-                        {userInfoResponse?.isFetching ?
-                            <Skeleton/> : userInfo ? userInfo.fullName : "User Not Found"}
-                        {` (${badge})`}
+                        <UserFullNameAndBadge badge={badge}/>
                     </Typography>
                     <Typography variant={"caption"} color={'text.secondary'}>
                         {D604DateFormat(dateTime)}

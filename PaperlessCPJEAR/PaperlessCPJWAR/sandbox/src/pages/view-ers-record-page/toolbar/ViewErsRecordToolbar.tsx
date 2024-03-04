@@ -14,7 +14,7 @@ import {
     useMediaQuery,
     useTheme
 } from "@mui/material";
-import {useEffect, useState} from "react";
+import React, {useEffect, useState} from "react";
 import {
     ArrowDropDown,
     DriveFileRenameOutlineOutlined,
@@ -26,45 +26,58 @@ import {
 import {getERSInfo, getERSOverallData, setSignDrawerOpen, updateFavoriteErslist} from "../../../redux/actions";
 import {DispatchType, RootState} from "../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
-import {selectErsInfo, selectPreferences} from "../../../redux/selectors";
+import {selectErsInfo, selectPermissions, selectPreferences, selectProcessData} from "../../../redux/selectors";
 import {useNavigate, useParams} from "react-router-dom";
 import {ROUTES} from "../../../constants/Urls";
-import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../constants/Strings";
+import {
+    COMPLM,
+    DEFAULT_ERROR_ALERT_MESSAGE,
+    FINAL_CPJ_ROUTING,
+    INITIAL_CPJ_ROUTING,
+    JFP1,
+    JFP2,
+    PROCESS_TYPES
+} from "../../../constants/Strings";
 import {CutChitDrawer} from "./drawer/CutChitDrawer";
 import {InitializeXREF} from "./adminActions/InitializeXREF";
 import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
 import getProcessType from "../../../utils/ers";
 import {paperlessProcessType} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
+import {RoutingsSummary} from "../../../model";
 
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary
-}))
+}));
 
 export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const dispatch: DispatchType = useDispatch();
-    const nav = useNavigate()
+    const nav = useNavigate();
     let {xref} = useParams();
 
-    const {ersDetails, setSelectedSequence, selectedSequence, isCurrentSequence, addAlert} = props
+    const {ersDetails, setSelectedSequence, selectedSequence, isCurrentSequence, addAlert} = props;
     const processType = getProcessType(ersDetails);
 
-    const theme = useTheme()
-    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
-    const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
+    const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data;
     const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
+    const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
+    const processData = useSelector(
+        (state: RootState) => selectProcessData(state, ersDetails.xref, ersDetails.sequence, processType)
+    )?.data;
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
-    const [isCutChitDrawerOpen, setIsCutChitDrawerOpen] = useState(false)
-    const [initializeXREF, setInitializeXREF] = useState(false)
-    const [convertToDesktop, setConvertToDesktop] = useState(false)
+    const [isCutChitDrawerOpen, setIsCutChitDrawerOpen] = useState(false);
+    const [initializeXREF, setInitializeXREF] = useState(false);
+    const [convertToDesktop, setConvertToDesktop] = useState(false);
     const favoriteERS = preferencesData?.favoritesErs || [];
 
     const sequences: string[] = (() => {
         return [...(Array(+ersDetails.sequence).keys())].map(k => (k + 1).toString().padStart(2, '0')).reverse()
-    })()
+    })();
 
     useEffect(() => {
         (async () => {
@@ -76,7 +89,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 }
             }
         })()
-    }, [])
+    }, []);
 
     const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setEllipseAnchorEl(event.currentTarget);
@@ -101,7 +114,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 await dispatch(getERSInfo({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
                 setSelectedSequence(sequence)
             } catch (error) {
-                const title = "Sequence failed to load!"
+                const title = "Sequence failed to load!";
                 addAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
             }
         })()
@@ -138,6 +151,26 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         dispatch(setSignDrawerOpen(true))
     }
 
+    function canUserSignRecord() {
+        if (processType !== PROCESS_TYPES.OTHER && permissions?.isSuperUser) {
+            return true;
+        }
+
+        const currentRouting = processData?.overallData[0].currentRouting;
+        const cpjStatusTrimmed = ersInfo?.cpjStatus.trim();
+        const ersStatusTrimmed = ersInfo?.soStatus.trim();
+        const nextJobTrimmed = ersInfo?.nextJob.trim();
+
+        return currentRouting === INITIAL_CPJ_ROUTING ||
+               currentRouting === FINAL_CPJ_ROUTING ||
+               (cpjStatusTrimmed === "SOLD" && currentRouting !== "FILE RT FILM PACKS") ||
+               (ersStatusTrimmed === "SOLD"  && currentRouting !== "FILE RT FILM PACKS") ||
+               cpjStatusTrimmed === INITIAL_CPJ_ROUTING ||
+               nextJobTrimmed === JFP1 ||
+               nextJobTrimmed === JFP2 ||
+               nextJobTrimmed === COMPLM;
+    }
+
     const SequenceMenuItems = (() => {
 
         const SequenceMenuItemContent = ((sequence: string) =>
@@ -145,7 +178,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     <IconWrapper children={<Restore/>}/>
                     {`Sequence ${sequence}`}
                 </div>
-        )
+        );
 
         return sequences.map((sequence: string) => {
             return <MenuItem key={sequence} selected={sequence == selectedSequence}
@@ -153,19 +186,17 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 {SequenceMenuItemContent(sequence)}
             </MenuItem>
         })
-    })
+    });
 
     const disableInitializeXREF = () => {
 
         const cpjStatusT = ersInfo?.cpjStatus.trim();
         const nextJob = ersInfo?.nextJob.trim();
 
-        if(nextJob !== "NONWELD" && (cpjStatusT !== "NOT ISSUED" || !isCurrentSequence)){
-            return true;
-        }
+        return nextJob !== "NONWELD" && (cpjStatusT !== "NOT ISSUED" || !isCurrentSequence);
 
-        return false;
-    }
+
+    };
 
     const disableConvertToDesktop = () => {
 
@@ -175,12 +206,10 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
         const nextJobT = ersDetails?.nextJob?.trim();
 
-        if(nextJobT === "JFP1" || nextJobT === "JFP2" || nextJobT === "NONWELD" || !isCurrentSequence){
-           return true
-        }
+        return nextJobT === "JFP1" || nextJobT === "JFP2" || nextJobT === "NONWELD" || !isCurrentSequence;
 
-        return false;
-    }
+
+    };
 
     return <>
         <CutChitDrawer open={isCutChitDrawerOpen} ersDetails={ersDetails} setIsCutChitDrawerOpen={setIsCutChitDrawerOpen} />
@@ -297,7 +326,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             <Button
                 style={{width: '100%'}}
                 onClick={handleSignRecordClick}
-                disabled={!isCurrentSequence}
+                disabled={!isCurrentSequence || !canUserSignRecord()}
                 startIcon={<DriveFileRenameOutlineOutlined/>}
                 variant={'contained'}
             >

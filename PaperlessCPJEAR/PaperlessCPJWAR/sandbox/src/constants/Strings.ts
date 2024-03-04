@@ -148,10 +148,12 @@ export const RT = "RT";
 export const NOT_RT = "NOTRT";
 export const RT4042 = "RT4042";
 
-export const JFP1 = "JFP1"
-export const JFP2 = "JFP2"
-export const COMPLM = "COMPLM" //nextJob when a mobile xref is complete
-export const BUTT_WELD = "WB"  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
+export const JFP1 = "JFP1";
+export const JFP2 = "JFP2";
+export const INITIAL_CPJ_ROUTING = "NOT ISSUED";
+export const FINAL_CPJ_ROUTING = "COMPLETE";
+export const COMPLM = "COMPLM"; //nextJob when a mobile xref is complete
+export const BUTT_WELD = "WB";  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
 
 
 // P1 routings as defined in the CPJ Routings Table. REFIT only occurs on sequence > 1

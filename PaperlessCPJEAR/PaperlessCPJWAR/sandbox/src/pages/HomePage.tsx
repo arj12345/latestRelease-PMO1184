@@ -1,25 +1,35 @@
 import React, {useEffect, useState} from "react";
-import {useSelector, useDispatch} from "react-redux";
+import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../redux/store";
 import {selectErsDetailsBulk, selectMyInfo, selectPreferences} from "../redux/selectors";
 import {PageHeader} from "../components/header/PageHeader";
 import {Labels, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE, StorageKeys} from "../constants/Strings";
 import useStorage from "../custom-hooks/useStorage";
-import {Alert, Autocomplete, Button, Card, CardContent, CardHeader, CircularProgress, Collapse, TextField} from "@mui/material";
+import {
+    Alert,
+    Autocomplete,
+    Button,
+    Card,
+    CardContent,
+    CardHeader,
+    CircularProgress,
+    Collapse,
+    TextField
+} from "@mui/material";
 import {useNavigate} from "react-router-dom";
-import {RecentlyViewedAndFavoritesSection, WelcomeCard, AlertDialogProps} from "@d604/origin-ui";
+import {AlertDialogProps, RecentlyViewedAndFavoritesSection, WelcomeCard} from "@d604/origin-ui";
 import {ErsRecordIcon} from "../svg/ErsRecordIcon";
 import {
-    getERSDetailsBulk,
     getERSDetails,
+    getERSDetailsBulk,
+    setAlertDialogProps,
     updateFavoriteErslist,
-    updateRecentErslist,
-    setAlertDialogProps
+    updateRecentErslist
 } from "../redux/actions";
 import axios from "axios";
-import { ErsDetails, ErsPreference } from "../model";
+import {ErsDetails, ErsPreference} from "../model";
 import usePrevious from "../custom-hooks/usePrevious";
-import { containSameElements } from "../utils/lists";
+import {containSameElements} from "../utils/lists";
 
 
 export default function HomePage() {
@@ -31,7 +41,7 @@ export default function HomePage() {
     const [xref, setXref] = useState('');
     const [xrefInputValue, setXrefInputValue] = useState('');
     const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
-    const preferencesData = useSelector((state:RootState) => selectPreferences(state)).data;
+    const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
     const [isVerifyLoading, setIsVerifyLoading] = useState(false);
 
     const [sourceToken] = useState(axios.CancelToken.source());
@@ -39,41 +49,41 @@ export default function HomePage() {
     const recentERS = preferencesData?.recentlyViewedErs || [];
     const favoriteERS = preferencesData?.favoritesErs || [];
 
-    const previousRecentErs = usePrevious<ErsPreference[]>(recentERS||[]);
-    const previousFavoriteERS = usePrevious<ErsPreference[]>(favoriteERS||[]);
-    
+    const previousRecentErs = usePrevious<ErsPreference[]>(recentERS || []);
+    const previousFavoriteERS = usePrevious<ErsPreference[]>(favoriteERS || []);
 
-    const recentErsState = useSelector((state: RootState)=> selectErsDetailsBulk(state, recentERS.map(ers=>ers.xref)));
-    const favoriteErsState = useSelector((state: RootState)=> selectErsDetailsBulk(state, favoriteERS.map(ers=>ers.xref)));
-    const recentErsData : ErsDetails[] = recentErsState?.map(ersState=> ersState.data)?.filter(Boolean) as ErsDetails[] || [];
-    const favoriteErsData: ErsDetails[] = favoriteErsState?.map(ersState=> ersState.data)?.filter(Boolean)  as ErsDetails[] || [];
+
+    const recentErsState = useSelector((state: RootState) => selectErsDetailsBulk(state, recentERS.map(ers => ers.xref)));
+    const favoriteErsState = useSelector((state: RootState) => selectErsDetailsBulk(state, favoriteERS.map(ers => ers.xref)));
+    const recentErsData: ErsDetails[] = recentErsState?.map(ersState => ersState.data)?.filter(Boolean) as ErsDetails[] || [];
+    const favoriteErsData: ErsDetails[] = favoriteErsState?.map(ersState => ersState.data)?.filter(Boolean) as ErsDetails[] || [];
 
     const isRecentErsLoading = recentErsState.reduce((acc, wu) => (acc || wu?.isFetching), false);
     const isFavoriteErsLoading = favoriteErsState.reduce((acc, wu) => (acc || wu?.isFetching), false);
 
-    const ersToFetch = [...new Set(recentERS.concat(favoriteERS).map(ers=> ers.xref))];
+    const ersToFetch = [...new Set(recentERS.concat(favoriteERS).map(ers => ers.xref))];
 
 
-    useEffect(()=>{
+    useEffect(() => {
 
-            if(ersToFetch.length){
-                //check if elements changed
-                if(!containSameElements<ErsPreference>(previousRecentErs||[], recentERS, (obj1, obj2)=>obj1.xref === obj2.xref) ||
-                    !containSameElements<ErsPreference>(previousFavoriteERS||[], favoriteERS, (obj1, obj2)=>obj1.xref === obj2.xref)){
+        if (ersToFetch.length) {
+            //check if elements changed
+            if (!containSameElements<ErsPreference>(previousRecentErs || [], recentERS, (obj1, obj2) => obj1.xref === obj2.xref) ||
+                !containSameElements<ErsPreference>(previousFavoriteERS || [], favoriteERS, (obj1, obj2) => obj1.xref === obj2.xref)) {
 
-                        dispatch(getERSDetailsBulk({cancelTokenSource:sourceToken}, ersToFetch))
-                        .catch((error)=>{
-                            //Back up in case the bulk getter fails like in local env
-                            console.log(error);
-                            ersToFetch.map((xref)=>{
-                                dispatch(getERSDetails({cancelTokenSource:sourceToken}, xref))
-                            })
+                dispatch(getERSDetailsBulk({cancelTokenSource: sourceToken}, ersToFetch))
+                    .catch((error) => {
+                        //Back up in case the bulk getter fails like in local env
+                        console.log(error);
+                        ersToFetch.map((xref) => {
+                            dispatch(getERSDetails({cancelTokenSource: sourceToken}, xref)).catch(Error)
                         })
-                }
+                    })
+            }
 
-                
-            }     
-    },[recentERS, favoriteERS]);
+
+        }
+    }, [recentERS, favoriteERS]);
 
     function handleAlertOnClose() {
         setShowAlert(false)
@@ -86,11 +96,11 @@ export default function HomePage() {
     async function handleSearchOnClick() {
         setIsVerifyLoading(true);
 
-        try{
-            await dispatch(getERSDetails({cancelTokenSource:sourceToken}, xrefInputValue.toUpperCase()));
-            await dispatch(updateRecentErslist({cancelTokenSource:null}, xrefInputValue.toUpperCase()));
+        try {
+            await dispatch(getERSDetails({cancelTokenSource: sourceToken}, xrefInputValue.toUpperCase()));
+            await dispatch(updateRecentErslist({cancelTokenSource: null}, xrefInputValue.toUpperCase()));
             nav(xrefInputValue);
-        }catch(error){
+        } catch (error) {
             const alertDialogProps: AlertDialogProps = {
                 title: SEARCH_ERROR_ALERT_TITLE,
                 message: SEARCH_ERROR_ALERT_MESSAGE,
@@ -106,18 +116,19 @@ export default function HomePage() {
     function handleCloseAlertDialog() {
         const alertDialogProps: AlertDialogProps = {
             open: false,
-            onClose: () => {}
+            onClose: () => {
+            }
         };
         dispatch(setAlertDialogProps(alertDialogProps));
     }
 
     function handleErsItemClick(xref: string) {
-        dispatch(updateRecentErslist({cancelTokenSource:null}, xref));
+        dispatch(updateRecentErslist({cancelTokenSource: null}, xref));
         nav(xref);
     }
 
-    function onFavoriteClick(xref: string){
-        dispatch(updateFavoriteErslist({cancelTokenSource:sourceToken}, xref));
+    function onFavoriteClick(xref: string) {
+        dispatch(updateFavoriteErslist({cancelTokenSource: sourceToken}, xref));
     }
 
     return (
@@ -138,13 +149,13 @@ export default function HomePage() {
                     </Collapse>
 
                     <Autocomplete
-                        disabled = {isVerifyLoading}
+                        disabled={isVerifyLoading}
                         style={{marginTop: '1.5rem'}}
                         freeSolo //TODO remove this once we have services to pull the list of xrefs by first few characters
                         autoComplete
                         autoHighlight
                         fullWidth
-                        options={ersToFetch||[]}
+                        options={ersToFetch || []}
                         value={xref}
                         onChange={(event, newValue) => {
                             handleXrefOnChange(newValue ?? "")
@@ -158,7 +169,11 @@ export default function HomePage() {
 
                                 variant={"filled"}
                                 helperText='Example: 6F276'
-                                inputProps={{...params.inputProps, maxLength: 5, style:{...params.inputProps.style, textTransform:'uppercase'}}}
+                                inputProps={{
+                                    ...params.inputProps,
+                                    maxLength: 5,
+                                    style: {...params.inputProps.style, textTransform: 'uppercase'}
+                                }}
                                 label="XREF"
                             />
                         )}
@@ -166,16 +181,17 @@ export default function HomePage() {
                     <div style={{display: "flex", marginTop: '1.5rem'}}>
                         <div style={{flex: 1}}/>
                         <Button onClick={handleSearchOnClick} variant={"contained"}
-                                disabled={xrefInputValue.length < 5 || isVerifyLoading}>Search {isVerifyLoading?<CircularProgress sx={{marginLeft:'.25rem'}} size={25}/>:''}</Button>
+                                disabled={xrefInputValue.length < 5 || isVerifyLoading}>Search {isVerifyLoading ?
+                            <CircularProgress sx={{marginLeft: '.25rem'}} size={25}/> : ''}</Button>
                     </div>
                 </CardContent>
             </Card>
             <RecentlyViewedAndFavoritesSection
                 recentlyViewedListCardProps={
                     {
-                        listItems: recentERS.map((ers)=>{
+                        listItems: recentERS.map((ers) => {
                             const xref = ers.xref;
-                            const ersData = recentErsData.find(ers=> ers.xref === xref);
+                            const ersData = recentErsData.find(ers => ers.xref === xref);
                             return {
                                 key: xref || '',
                                 primaryText: `${ersData?.xref} / Seq ${ersData?.sequence}`,
@@ -184,7 +200,7 @@ export default function HomePage() {
                                 onFavoriteClick: onFavoriteClick,
                                 onClick: handleErsItemClick,
                                 SvgIcon: <ErsRecordIcon style={{height: '1.5rem'}}/>,
-                                isFavorited: favoriteERS.findIndex(ers=> ers.xref ===xref) !== -1
+                                isFavorited: favoriteERS.findIndex(ers => ers.xref === xref) !== -1
 
                             }
                         }),
@@ -192,22 +208,22 @@ export default function HomePage() {
                     }}
                 favoritesListCardProps={
                     {
-                    listItems: favoriteERS.map((ers)=>{
-                        const xref = ers.xref;
-                        const ersData = favoriteErsData.find(ers=> ers.xref === xref);
-                        return {
-                            key: xref || '',
-                            primaryText: `${ersData?.xref} / Seq ${ersData?.sequence}`,
-                            secondaryText: `Hull: ${ersData?.hull} • Joint: ${ersData?.jointNum} • Drawing: ${ersData?.drawing} • Rev: ${ersData?.rev} `,
-                            dateCreated: new Date(ers.dateCreated),
-                            onFavoriteClick: onFavoriteClick,
-                            onClick: handleErsItemClick,
-                            SvgIcon: <ErsRecordIcon style={{height: '1.5rem'}}/>,
-                            isFavorited: true
-                        }
-                    }),
-                    isLoading: isFavoriteErsLoading
-                }}
+                        listItems: favoriteERS.map((ers) => {
+                            const xref = ers.xref;
+                            const ersData = favoriteErsData.find(ers => ers.xref === xref);
+                            return {
+                                key: xref || '',
+                                primaryText: `${ersData?.xref} / Seq ${ersData?.sequence}`,
+                                secondaryText: `Hull: ${ersData?.hull} • Joint: ${ersData?.jointNum} • Drawing: ${ersData?.drawing} • Rev: ${ersData?.rev} `,
+                                dateCreated: new Date(ers.dateCreated),
+                                onFavoriteClick: onFavoriteClick,
+                                onClick: handleErsItemClick,
+                                SvgIcon: <ErsRecordIcon style={{height: '1.5rem'}}/>,
+                                isFavorited: true
+                            }
+                        }),
+                        isLoading: isFavoriteErsLoading
+                    }}
             />
         </>
     )

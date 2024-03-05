@@ -310,14 +310,15 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 >
                     Convert to Desktop
                 </MenuItem>
-                {permissions?.isSuperUser === "Y" && <>
+                {permissions?.isSuperUser === "Y" &&
                     <Divider/>
+                }
+                {permissions?.isSuperUser === "Y" &&
                     <MenuItem
                         onClick={handleManageOverridesClick}
                     >
                         Manage Overrides...
                     </MenuItem>
-                </>
                 }
             </Menu>
         </Grid>

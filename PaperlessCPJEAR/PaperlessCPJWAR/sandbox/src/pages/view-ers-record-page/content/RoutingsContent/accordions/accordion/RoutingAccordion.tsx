@@ -38,17 +38,17 @@ import {UserFullNameAndBadge} from "../../../../../../components/user/UserFullNa
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
 
-    const {index, onEllipseClick, routing, onExpand, borderRadius, hideCompleted} = props
+    const {index, onEllipseClick, routing, onExpand, borderRadius, hideCompleted} = props;
 
-    const {signatures, xrefSeq, xrefId, currentRouting, processType} = routing
+    const {signatures, xrefSeq, xrefId, currentRouting, processType} = routing;
 
-    const [signaturesExpanded, setSignaturesExpanded] = useState<number[]>([])
-    const [currentLayer, setCurrentLayer] = useState('')
-    const [isExpanded, setIsExpanded] = useState(false)
+    const [signaturesExpanded, setSignaturesExpanded] = useState<number[]>([]);
+    const [currentLayer, setCurrentLayer] = useState('');
+    const [isExpanded, setIsExpanded] = useState(false);
 
     const layers: number[] = (() => {
 
-        const temp: number[] = []
+        const temp: number[] = [];
 
         if (currentLayer) {
             signatures.forEach(x => {
@@ -58,10 +58,10 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             })
         }
         return [...new Set(temp)].sort().reverse()
-    })()
+    })();
 
-    const layeredCurrentSignatures = signatures.filter(x => x.subRoute && !x.kicked)
-    const layeredPreviousSignatures = signatures.filter(x => x.subRoute && x.kicked)
+    const layeredCurrentSignatures = signatures.filter(x => x.subRoute && !x.kicked);
+    const layeredPreviousSignatures = signatures.filter(x => x.subRoute && x.kicked);
 
     useEffect(() => {
         if (routing.routingType === 'WELD INT OR FINAL' ||
@@ -70,18 +70,18 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         ) {
             (async () => {
                 try {
-                    const response = await axios.get(GET_CURRENT_LAYER(xrefId, xrefSeq, processType, currentRouting))
-                    setCurrentLayer(response.data.data)
+                    const response = await axios.get(GET_CURRENT_LAYER(xrefId, xrefSeq, processType, currentRouting));
+                    setCurrentLayer(response.data.data);
                 } catch (error: any) {
 
                 }
             })()
         }
-    }, [])
+    }, []);
 
     function handleChange(_: any, expanded: boolean) {
-        onExpand(index, expanded)
-        setIsExpanded(expanded)
+        onExpand(index, expanded);
+        setIsExpanded(expanded);
     }
 
     function handleSignatureExpand(id: number, expanded: boolean) {
@@ -118,7 +118,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 </span>
             </Tooltip>
         </div>
-    )
+    );
 
     const StatusIcon = ((routing: AccordionRouting, index: number) => {
 
@@ -131,7 +131,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             }}
         >
             {index + 1}
-        </Avatar>
+        </Avatar>;
 
         if (routing.signatures.length) {
             if (routing.currentRouting === "Y") {
@@ -146,19 +146,19 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
 
             switch (routing.status) {
                 case ("S" || "P" || "Z"):
-                    return <CheckCircleOutlined sx={{color: 'success.main'}}/>
+                    return <CheckCircleOutlined sx={{color: 'success.main'}}/>;
                 case "K":
-                    return <ArrowCircleLeftOutlined sx={{color: 'error.main'}}/>
+                    return <ArrowCircleLeftOutlined sx={{color: 'error.main'}}/>;
                 default:
                     return openAvatar
             }
         }
         return routing.currentRouting === "Y" ? <BuildCircleOutlined sx={{color: 'warning.main'}}/> : openAvatar
-    })
+    });
 
     const StatusAlert = ((signature: AccordionRoutingSignature) => {
 
-        let show = false
+        let show = false;
 
         if (routing.currentRouting === "Y") {
 
@@ -189,13 +189,13 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             This Routing has been Kicked. The Signature that initiated the Kick will remain the "Current Signature"
             until the record is signed again, at which point, we will move it to "Previous Signatures."
         </Alert> : <></>
-    })
+    });
 
     const StatusSubheader = ((signature: AccordionRoutingSignature, expanded: boolean) => {
 
-        const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, signature.badge))
+        const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, signature.badge));
 
-        if (expanded) return
+        if (expanded) return;
 
         if (userInfoResponse?.isFetching) {
             return <Skeleton animation={'pulse'} style={{width: '12.5rem'}}/>
@@ -205,17 +205,17 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             <b>{D604DateFormat(signature.dateTime)}</b> by <b>
             <UserFullNameAndBadge badge={signature.badge}/>
         </b>
-        </>
+        </>;
 
         if (routing.currentRouting === "Y") {
 
             switch (signature.adminSignType) {
                 case "Editorial":
-                    return <>Kick for Editorial {subheader}</>
+                    return <>Kick for Editorial {subheader}</>;
                 case "CutChit":
-                    return <>Kicked for Cut Chit {subheader}</>
+                    return <>Kicked for Cut Chit {subheader}</>;
                 case "Rework":
-                    return <>Kicked for Rework {subheader}</>
+                    return <>Kicked for Rework {subheader}</>;
                 default:
                     return routing.status === "K" ? <>Kicked {subheader}</> : <i>In Progress</i>
             }
@@ -223,23 +223,23 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
 
         switch (routing.status) {
             case ("S" || "P" || "Z"):
-                return <>Signed {subheader}</>
+                return <>Signed {subheader}</>;
             case "K":
-                return <>Kicked {subheader}</>
+                return <>Kicked {subheader}</>;
         }
-    })
+    });
 
     function isDisabled(routing: AccordionRouting): boolean {
 
         if (routing.currentRouting === "Y") {
-            return false
+            return false;
         }
 
         switch (routing.status) {
             case ("S" || "P" || "Z" || "K"):
-                return false
+                return false;
             default:
-                return true
+                return true;
         }
     }
 
@@ -266,7 +266,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 </div>
             ))}
         </div>
-    ))
+    ));
 
     const CurrentSignatures = (() => {
         // Are their any current layered signatures
@@ -283,7 +283,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             }
             return <EmptySignatureCard/>
         }
-    })()
+    })();
 
     const PreviousSignatures = (() => {
         // Does routing have layers
@@ -313,7 +313,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 return <EmptySignatureCard/>
             }
         }
-    })()
+    })();
 
     return <Accordion
         onChange={handleChange}

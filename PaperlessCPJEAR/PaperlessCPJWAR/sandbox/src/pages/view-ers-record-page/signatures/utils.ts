@@ -1,9 +1,10 @@
 import { getChildsParent, getCollectionType, getRTType } from './helpers';
-import { ErsInfo, RoutingSignature, RoutingTypeOqe, SignatureWithOQESAndFiller, User, UserState, Permissions, ErsDetails, SignWithOQESRequestParams, SignaturesOQES } from '../../../model';
+import { ErsInfo, RoutingSignature, RoutingTypeOqe, SignatureWithOQESAndFiller, User, UserState, Permissions, ErsDetails, SignWithOQESRequestParams, SignaturesOQES, Attachment } from '../../../model';
 import { OqeField, OqeFieldList } from '../../../model/ers/ErsSignoff';
 import { BUTT_WELD, NORMAL_OQE, P2_WELDINT_OR_FINAL } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import { ERSOverallData, Override } from '../../../model/internal/Miscellaneous';
+import { AttachmentOQEType } from './oqes/AttachmentOQE';
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -186,9 +187,11 @@ export function getIsJointButtWeld(info: ErsInfo) {
 }
 
 const removeFieldFromArray = (array: string[], value: string) => {
-  const index = array && array.indexOf(value);
-  if (index > -1) {
-    array.splice(index, 1);
+  const stringIndex = array.findIndex((oqe) => oqe === value);
+  if (stringIndex !== -1) {
+    return [...new Set(array.filter((item) => item !== value))];
+  } else {
+    return [...new Set(array)];
   }
 };
 
@@ -241,7 +244,7 @@ export const disableBasedOnAdditionalReqs = (
                 //console.log("found a valid value")
                 // enable field
 
-                removeFieldFromArray(disabledFields.current, oqe);
+                disabledFields.current = removeFieldFromArray(disabledFields.current, oqe);
                 return false;
               }
             }
@@ -249,19 +252,21 @@ export const disableBasedOnAdditionalReqs = (
           // disable the field, no valid values
           // also return the field to default
 
-          disabledFields.current.push(oqe);
+          if (!disabledFields.current?.includes(oqe)) {
+            disabledFields.current.push(oqe);
+          }
           return true;
         } else {
           //in this case the parent has attribute groups, but none of them are the enable/disable type
 
-          removeFieldFromArray(disabledFields.current, oqe);
+          disabledFields.current = removeFieldFromArray(disabledFields.current, oqe);
           return false;
         }
       }
     }
   }
   // keep field enabled, this oqe doesnt need to look at enable/disable logic since it has no additional requirements
-  removeFieldFromArray(disabledFields?.current, oqe);
+  disabledFields.current = removeFieldFromArray(disabledFields?.current, oqe);
   return false;
 };
 
@@ -546,7 +551,7 @@ function generateOqesCollectionsForPayload(
   ersDetails: ErsDetails,
   numberOfLayers: number,
   signatureType: string,
-  currentLayer:string
+  currentLayer: string
 ) {
   const payloadObj: { [key: string]: SignaturesOQES } = {};
   let index = 0;
@@ -677,21 +682,19 @@ function generateOqesCollectionsForPayload(
   });
 
   if (currentRouting === P2_WELDINT_OR_FINAL) {
-   
-      payloadObj[index] = {
-        id: {
-          signatureId: 0,
-          counter1: index+1,
-          xrefSeq: ersDetails.sequence,
-          xrefId: ersDetails.xref,
-        },
-        collectionName: currentRouting,
-        displayName: `Weld Layer ${currentLayer}`,
-        name: 'WELD_LAYER',
-        value: currentLayer,
-        oqeType: NORMAL_OQE,
-      };
-    
+    payloadObj[index] = {
+      id: {
+        signatureId: 0,
+        counter1: index + 1,
+        xrefSeq: ersDetails.sequence,
+        xrefId: ersDetails.xref,
+      },
+      collectionName: currentRouting,
+      displayName: `Weld Layer ${currentLayer}`,
+      name: 'WELD_LAYER',
+      value: currentLayer,
+      oqeType: NORMAL_OQE,
+    };
   }
 
   return Object.values(payloadObj) as SignaturesOQES[];
@@ -779,6 +782,42 @@ export function generateNonStructuralOQEsPayload(
   const processTypeT = signatureNonStructuralForm.concat(signatureNonStructuralFormCollections)?.[0]?.processType || processType;
   const routingTypeT = signatureNonStructuralForm.concat(signatureNonStructuralFormCollections)?.[0]?.routingType || routingType;
 
+  const attachments: Attachment[] = [];
+  signatureNonStructuralForm.forEach((oqe) => {
+    if (oqe.displayType === 'ATTACHMENT') {
+      if (oqe.value && Object.values(oqe.value).length > 0) {
+        const attachmentObjs = Object.values(oqe.value) as AttachmentOQEType[];
+        attachmentObjs.forEach((att) => {
+          if (att.file) {
+            attachments.push({
+              id: {
+                xrefId: ersDetails.xref,
+                attachmentId: 0
+              },
+              attachment: null,
+              attachmentBlob: att.blobContent,
+              attachmentType: 'pdf', //TODO make sure to grab official file types example application/pdf
+              badge: userInfo.badge,
+              createdTime: null,
+              securityType: 'Unclassified',
+              username: userInfo.surname,
+              xrefSeq: ersDetails.sequence,
+              routingType: routingTypeT,
+              processType: processTypeT,
+              attachmentTitle: att.name,
+              attachmentComment: att.description,
+              attachmentFilename: att.file.name,
+              status: 'ACTIVE',
+              modifiedBadge: null,
+              modifiedComment: null,
+              modifiedTime: null,
+            });
+          }
+        });
+      }
+    }
+  });
+
   let payload: SignWithOQESRequestParams = {
     processType: processTypeT || '',
     condition: specialCondition || '', //P2 might need to add extra logic for other process types
@@ -796,8 +835,8 @@ export function generateNonStructuralOQEsPayload(
       dateTime: null,
       id: null,
     },
-    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer||''), //TODO
-    attachmentOQEs: [], //TODO
+    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || ''), //TODO
+    attachmentOQEs:attachments, 
     adminUpdatePrevsList: adminUpdatePrevsList,
     signDetails: signDetails,
     foremanCode: ersInfo.foremanCode,

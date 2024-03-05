@@ -528,7 +528,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
 
     const desktopRoutings = (routings: any) => {
 
-        if (routings.filter((r: { status: string; }) => r.status === "S").length === 0) {
+        if (routings?.filter((r: { status: string; }) => r.status === "S").length === 0) {
             return (<>
                 <Paper elevation={0}
                        style={{padding: "1.5rem", border: "1px dashed", borderColor: theme.palette.grey[500]}}>

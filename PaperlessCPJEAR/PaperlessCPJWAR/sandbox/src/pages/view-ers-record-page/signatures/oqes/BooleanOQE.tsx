@@ -4,7 +4,7 @@ import { FormControl, FormControlLabel, FormHelperText, FormLabel, Radio, RadioG
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
 import { PROCESS_TYPES } from '../../../../constants/Strings';
 import { ErrorType, LastEventTriggeredType } from '../SignRoutingStepDrawer';
-import { getParentOQE } from './additionalRequirements';
+import { JSONObject, getParentOQE } from './additionalRequirements';
 // import { JSONArray, JSONArray, JSONObject } from './additionalRequirements';
 
 interface BooleanOQEProps {
@@ -21,6 +21,11 @@ interface BooleanOQEProps {
   lastEventTriggered: React.MutableRefObject<LastEventTriggeredType>;
   errors:ErrorType;
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>
+  parentOQEsValues: Map<string, string>;
+  setParentOQEsValues: (map: Map<string, string>) => void;
+  parentOQEsWithJSON: React.MutableRefObject<Map<string, JSONObject>>;
+  setParentOQEsDefaults: (map: Map<string, string>) => void;
+  parentOQEsDefaults: Map<string, string>;
 }
 
 export default function BooleanOQE({
@@ -31,12 +36,17 @@ export default function BooleanOQE({
   oqeRequiredString,
   defaultValues = new Map(),
   setDisableCollections,
+  parentOQEsValues,
   id,
   setDefaultValues,
+  setParentOQEsValues,
   processType,
   lastEventTriggered,
   errors,
+  parentOQEsWithJSON,
   setErrors,
+  setParentOQEsDefaults,
+  parentOQEsDefaults
   
 }: BooleanOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
@@ -91,6 +101,20 @@ export default function BooleanOQE({
     // }
 
     // setRadioSelectionValue(value);
+
+    if (parentOQEsWithJSON) {
+      if (parentOQEsWithJSON.current.size > 0) {
+        const keys = parentOQEsWithJSON.current.keys();
+        let i;
+        for (i of keys) {
+          if (i === id) {
+            //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
+            setParentOQEsValues(new Map(parentOQEsValues.set(id, e.target.value)));
+            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, e.target.value)));
+          }
+        }
+      }
+    }
 
     onChange(fieldObj.oqe, e.target.value);
     setErrors(prev=>({...prev, [fieldObj.oqe]:''}));

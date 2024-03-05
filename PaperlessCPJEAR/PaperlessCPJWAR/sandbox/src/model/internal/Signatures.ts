@@ -108,11 +108,11 @@ export interface AdminUpdateRecord {
 export interface AttachmentID {
     xrefId: string,
     attachmentId: number
-    attachment: Blob,
+    attachment: Blob | null,
     attachmentBlob: string,
     attachmentType: string,
     badge: string,
-    createdTime: string,
+    createdTime: string | null,
     securityType: string,
     username: string,
     xrefSeq: string,
@@ -122,13 +122,33 @@ export interface AttachmentID {
     attachmentComment: string,
     attachmentFilename: string,
     status: string,
-    modifiedBadge: string,
-    modifiedComment: string,
-    modifiedTime: string
+    modifiedBadge: string | null,
+    modifiedComment: string | null,
+    modifiedTime: string | null
 }
 
 export interface Attachment {
-    id: AttachmentID
+    id: {
+        xrefId: string,
+        attachmentId: number
+    },
+    attachment: Blob | null,
+    attachmentBlob: string,
+    attachmentType: string,
+    badge: string,
+    createdTime: string | null,
+    securityType: string,
+    username: string,
+    xrefSeq: string,
+    routingType: string,
+    processType: string,
+    attachmentTitle: string,
+    attachmentComment: string,
+    attachmentFilename: string,
+    status: string,
+    modifiedBadge: string | null,
+    modifiedComment: string | null,
+    modifiedTime: string | null
 }
 
 export interface SignWithOQESRequestParams {

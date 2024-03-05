@@ -256,7 +256,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </Typography>}
                     {/*Underneath generate the signatures that match that layer*/}
                     {signatures.map((signature) => signature?.subRoute === layer ?
-                        <div key={signature.id} style={{marginTop: ".5rem"}}>
+                        <div key={`layer-signature-${signature.id}`} style={{marginTop: ".5rem"}}>
                             <SignatureCard
                                 onExpand={handleSignatureExpand}
                                 isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
@@ -299,7 +299,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         } else {
             // Are there any normal, unlayered, signatures
             if (signatures.length && signatures.length - 1) {
-                return signatures.map((signature, i) => i ? <div key={signature.id} style={{marginTop: ".5rem"}}>
+                return signatures.map((signature, i) => i ? <div key={`unlayered-signature-${signature.id}`} style={{marginTop: ".5rem"}}>
                         <SignatureCard
                             onExpand={handleSignatureExpand}
                             isExpanded={!!signaturesExpanded.find(x => signature.id === x)}

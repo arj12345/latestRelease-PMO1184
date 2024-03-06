@@ -81,7 +81,8 @@ const AvatarBlue = styled(Avatar)(({theme}) => ({
 }));
 
 const AlertWrapper = styled(Alert)(({theme}) => ({
-    backgroundColor: theme.palette.background.default
+    backgroundColor: theme.palette.background.default,
+    marginBottom:'1.5rem'
 }));
 
 const AttachFileIconWrapper = styled(AttachFileIcon)(({theme}) => ({
@@ -98,12 +99,13 @@ const TypographyWithMargin = styled(Typography)(({theme}) => ({
     marginBottom: '1rem'
 }));
 
-const BlankCanvas = styled("div")(({theme}) => ({
-    border: `.125rem dashed ${theme.palette.text.disabled}`,
+export const BlankCanvas = styled("div")(({theme}) => ({
+    border: `2px dashed ${theme.palette.grey[300]}`,
     height: '4.5rem',
     justifyContent: 'center',
     alignItems: 'center',
     display: 'flex',
+    textAlign:'center',
     color: theme.palette.text.disabled,
     borderRadius: '1rem',
 }));
@@ -113,10 +115,11 @@ export const DropContainer = styled('div')(({theme}) => ({
     display: 'flex',
     flexDirection: 'column',
     padding: '2rem 1.5rem',
-    border: '.125rem dashed',
+    border: '2px dashed',
     borderRadius: '1rem',
     textAlign: 'center',
     alignItems: 'center',
+    marginBottom:'1.5rem',
 }));
 
 
@@ -329,7 +332,7 @@ export function AttachmentsContent({ersDetails, processType = "", addAlert, sele
                                 userProfile={userProfile}
                             />
                         );
-                    }) : <BlankCanvas>No Attachments yet!</BlankCanvas>}
+                    }) : <BlankCanvas><Typography variant='body2'> No Attachments yet!</Typography></BlankCanvas>}
 
                 </div>
 
@@ -350,7 +353,7 @@ export function AttachmentsContent({ersDetails, processType = "", addAlert, sele
                             permissions={permissions}
                             userProfile={userProfile}
                         />
-                    }) : <BlankCanvas>No Attachments yet!</BlankCanvas>}
+                    }) : <BlankCanvas><Typography variant='body2'> No Attachments yet!</Typography></BlankCanvas>}
                 </div>
             </Grid>
             <Grid xs={12} lg={4} item>
@@ -553,7 +556,7 @@ function AddAttachmentCard(props: AddAttachmentCardProps) {
             <Grid
                 container
                 direction="column"
-                rowSpacing={4}
+                rowSpacing={1}
                 justifyContent="flex-start"
                 alignItems="stretch"
             >
@@ -592,7 +595,7 @@ function AddAttachmentCard(props: AddAttachmentCardProps) {
                     icon={<AttachFileIconWrapper fontSize="inherit"/>}
                     action={<IconButton size="small"
                                         onClick={handleClearFileSelection}><HighlightOffIconWrapper/></IconButton>}>
-                    <Typography variant="body1" style={{fontWeight: '500'}}
+                    <Typography variant='subtitle2' style={{fontWeight: '500'}}
                                 color={'textPrimary'}>{file.name} </Typography>
                 </AlertWrapper>
                 </Grid> : undefined}
@@ -603,6 +606,8 @@ function AddAttachmentCard(props: AddAttachmentCardProps) {
                         onChange={(e) => setName(e.target.value)}
                         fullWidth
                         required
+                        inputProps={{maxLength: 50}}
+                        helperText={`${name.length}/50`}
                         autoComplete='off'
                         variant="filled"
                         label='Name'/>

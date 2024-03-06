@@ -33,7 +33,7 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors
 
   return (
     <>
-      <FormControl disabled={isDisabled}>
+      <FormControl sx ={{marginBottom:'1rem'}} disabled={isDisabled}>
         <FormLabel component={'div'}>
           <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
         </FormLabel>

@@ -444,7 +444,7 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
                         </Typography>
                         <Typography
                             sx={{
-                                color: theme.palette.primary.darker,
+                                color: theme.palette.mode === "light"? theme.palette.primary.darker : theme.palette.primary.lighter,
                                 textTransform: "capitalize"
                             }}
                             marginBottom={".5rem"}

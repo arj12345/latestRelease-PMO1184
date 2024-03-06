@@ -6,7 +6,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import { isValidFileType } from '../../../../utils/attachments';
-import { DropContainer } from '../../content/AttachmentsContent';
+import { BlankCanvas, DropContainer } from '../../content/AttachmentsContent';
 import { DropzoneIcon } from '../../../../svg/DropzoneIcon';
 import { RootState } from '../../../../redux/store';
 import { selectPermissions } from '../../../../redux/selectors';
@@ -14,6 +14,14 @@ import { useSelector } from 'react-redux';
 import SmartTypography from '../../../../components/custom-components/SmartTypography';
 
 const AlertWrapper = styled(Alert)(({ theme }) => ({
+  backgroundColor: theme.palette.background.default,
+  alignItems: 'center',
+  marginBottom:'1.5rem'
+
+}));
+
+
+const AlertWrapperTwo = styled(Alert)(({ theme }) => ({
   backgroundColor: theme.palette.background.default,
   alignItems: 'center',
 }));
@@ -50,19 +58,17 @@ export default function AttachmentOQE({ fieldObj, oqes, onChange, processType }:
   const [open, setOpen] = React.useState(false);
   const [attachments, setAttachments] = React.useState<AttachmentOQEMap>(fieldObj.value || {});
 
-  
-
-  React.useEffect(()=>{
+  React.useEffect(() => {
     onChange(fieldObj.oqe, attachments);
-  },[Object.entries(attachments).length])
+  }, [Object.entries(attachments).length]);
 
-  console.log(attachments, 'attachments')
+  console.log(attachments, 'attachments');
 
   function handleAddAttachmentDialogOpen(event: React.MouseEvent<HTMLButtonElement>): void {
     setOpen(true);
   }
 
-  function handleRemoveAttachment(index: number): void {
+  function handleRemoveAttachment(index: string): void {
     setAttachments((prev) => {
       const prevCopy = { ...prev };
       delete prevCopy[index];
@@ -82,35 +88,38 @@ export default function AttachmentOQE({ fieldObj, oqes, onChange, processType }:
 
   return (
     <>
-      <Typography  variant='subtitle1'>Attachments</Typography>
+      <Typography sx ={{marginBottom:'1rem', marginTop:'1.5rem'}} variant='subtitle1'>Attachments</Typography>
       {open ? <AddAttachmentDialog open={open} onClose={() => setOpen(false)} onAdd={handleAttachmentAdd} processType={processType} /> : null}
 
-      <div style={{display:'flex', flexDirection:'column', gap:'1.5rem', marginTop:'1rem'}}>
-            {Object.values(attachments).map((item, index) => {
-              return (
-                <AlertWrapper
-                  key={index}
-                  icon={<AttachFileIconWrapper fontSize='inherit' />}
-                  action={
-                    <IconButton size='small' onClick={() => handleRemoveAttachment(index)}>
-                      <HighlightOffIconWrapper />
-                    </IconButton>
-                  }
-                >
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '.125rem' }}>
-                    
-                    <SmartTypography lines={1} variant='h6' style={{ fontWeight: '500', maxWidth: 'inherit' }} color={'textPrimary'}>
-                      {item.name}
-                    </SmartTypography>
-                    <SmartTypography lines={1} variant='body1' style={{ fontWeight: '500', maxWidth: 'inherit' }} color={'textSecondary'}>
-                      {item.description}
-                    </SmartTypography>
-                  </div>
-                </AlertWrapper>
-              );
-            })}
-
-      </div>
+      {Object.values(attachments).length === 0 ? (
+        <BlankCanvas><Typography variant='body2'> There are no Attachments for this Signature yet. </Typography></BlankCanvas>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '1rem' }}>
+          {Object.entries(attachments).map((value) => {
+            const [index, item] = value;
+            return (
+              <AlertWrapperTwo
+                key={index}
+                icon={<AttachFileIconWrapper fontSize='inherit' />}
+                action={
+                  <IconButton size='small' onClick={() => handleRemoveAttachment(index)}>
+                    <HighlightOffIconWrapper />
+                  </IconButton>
+                }
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '.125rem' }}>
+                  <SmartTypography lines={1} variant='subtitle2' style={{ fontWeight: '500', maxWidth: 'inherit' }} color={'textPrimary'}>
+                    {item.name}
+                  </SmartTypography>
+                  <SmartTypography lines={1} variant='caption' style={{ fontWeight: '500', maxWidth: 'inherit' }} color={'textSecondary'}>
+                    {item.description}
+                  </SmartTypography>
+                </div>
+              </AlertWrapperTwo>
+            );
+          })}
+        </div>
+      )}
 
       <Button disabled={isDisabled} fullWidth variant='outlined' style={{ margin: '1.5rem 0rem' }} onClick={handleAddAttachmentDialogOpen}>
         <AddOutlinedIcon style={{ marginRight: '.5rem' }} /> Add Attachment
@@ -222,7 +231,6 @@ function AddAttachmentDialog({ open, onClose, onAdd, processType }: AddAttachmen
     }
   }
 
-
   function updateFileContent(file: File) {
     const fileReader = new FileReader();
     const { name: filename } = file;
@@ -244,7 +252,7 @@ function AddAttachmentDialog({ open, onClose, onAdd, processType }: AddAttachmen
       <DialogTitle>Add Attachment</DialogTitle>
       <DialogContent>
         <input hidden onChange={handleFileChange} onClick={onInputClick} id='filePickerComponentWrapper' accept={'application/pdf'} type='file' ref={inputRef} />
-        <Grid container direction='column' rowSpacing={4} justifyContent='flex-start' alignItems='stretch'>
+        <Grid container direction='column' rowSpacing={1} justifyContent='flex-start' alignItems='stretch'>
           <Grid item>
             <DropContainer
               onDragEnter={hasUploadPermissions ? handleDragEnter : undefined}
@@ -289,7 +297,7 @@ function AddAttachmentDialog({ open, onClose, onAdd, processType }: AddAttachmen
                   </IconButton>
                 }
               >
-                <Typography variant='body1' style={{ fontWeight: '500' }} color={'textPrimary'}>
+                <Typography variant='subtitle2' style={{ fontWeight: '500' }} color={'textPrimary'}>
                   {attachment.file.name}{' '}
                 </Typography>
               </AlertWrapper>

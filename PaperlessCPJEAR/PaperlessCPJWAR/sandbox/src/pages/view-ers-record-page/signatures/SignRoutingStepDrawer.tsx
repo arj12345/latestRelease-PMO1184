@@ -48,7 +48,20 @@ import {
 import { DispatchType, RootState } from '../../../redux/store';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import { CORRECTION_FACTOR_VALUES, DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, KICK_IDENTIFIER, NON_STRUCTURAL_OQE_TYPES, OQE_COLLECTIONS, P1_IS_CONSUMABLE_INSERT_COMPATIBLE, P1_TACK, P1_WELDROOT, PROCESS_TYPES } from '../../../constants/Strings';
+import {
+  CORRECTION_FACTOR_VALUES,
+  DEFAULT_ERROR_ALERT_MESSAGE,
+  DEFAULT_ERROR_ALERT_TITLE,
+  DISCARD_CHANGES_MESSAGE,
+  DISCARD_CHANGES_TITLE,
+  KICK_IDENTIFIER,
+  NON_STRUCTURAL_OQE_TYPES,
+  OQE_COLLECTIONS,
+  P1_IS_CONSUMABLE_INSERT_COMPATIBLE,
+  P1_TACK,
+  P1_WELDROOT,
+  PROCESS_TYPES,
+} from '../../../constants/Strings';
 import getProcessType, { getCurrentRouting } from '../../../utils/ers';
 import {
   gatherAllProcessData,
@@ -95,7 +108,7 @@ import {
   isOqeRequired,
 } from './utils';
 import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE } from './helpers';
-import { AlertDialogProps } from '@d604/origin-ui';
+import { AlertDialog, AlertDialogProps, ThemeProviderContext } from '@d604/origin-ui';
 import { GatherAllData } from '../../../model/internal/Miscellaneous';
 
 interface DrawerStyles {
@@ -147,8 +160,8 @@ export interface LastEventTriggeredType {
   eventObject: null | React.ChangeEvent<HTMLInputElement>;
 }
 
-export interface ErrorType{
-  [key: string]: string
+export interface ErrorType {
+  [key: string]: string;
 }
 
 export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
@@ -185,12 +198,22 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref));
   const ersInfo = ersInfoResponse?.data as ErsInfo;
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
+  const [discardOpen, setDiscardOpen] = React.useState(false);
 
-  const allSignatures = signaturesResponse?.data as SignatureWithOQESAndFiller[] || [];
-  const signatures = React.useMemo(()=>allSignatures.filter(item => item.signature.xrefSeq === ersDetails.sequence),[allSignatures, ersDetails]);
+  const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
+  const signatures = React.useMemo(() => allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence), [allSignatures, ersDetails]);
 
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
 
+  const shouldShowDiscardDialog =
+    !!signatureNonStructuralForm.find((oqe) => !!oqe?.value) ||
+    !!signatureNonStructuralFormCollections.find((oqe) => !!oqe?.value) ||
+    !!signatureStructuralForm.oqeFieldList.oqeField.find((oqe) => !!oqe.value) ||
+    !!nonStructuralComment ||
+    !!signatureStructuralForm.comment
+
+
+    console.log(shouldShowDiscardDialog,'shouldShowDiscardDialog')
   const oqeStructuralData = oqeStructuralResponse?.data?.oqeField || [];
   const oqeNonStructuralData = oqeNonStructuralResponse?.data;
 
@@ -269,6 +292,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const theme = useTheme();
 
   const { setRightDrawerPinned, rightDrawerPinned } = React.useContext(AppContext);
+  const themeContext = React.useContext(ThemeProviderContext);
+  const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
 
   console.log(signaturesResponse, 'signaturesResponse');
 
@@ -308,7 +333,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         }
       }
     }
-  }, [ersDetails, relatedXrefs, signatures]);
+  }, [ersDetails, relatedXrefs, signatures, open]);
 
   React.useEffect(() => {
     if (numberOfLayers !== 0) {
@@ -338,7 +363,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         setSignatureNonStructuralFormCollections([...allChildrenLayers, ...collectionParents]);
       }
     }
-  }, [numberOfLayers, oqeNonStructuralData]);
+  }, [numberOfLayers, oqeNonStructuralData, open]);
 
   React.useEffect(() => {
     let i;
@@ -351,7 +376,55 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         }
       }
     }
-  }, [parentOQEsValues]);
+  }, [parentOQEsValues, open]);
+
+  function handleCancelClick() {
+    const alertDialogProps: AlertDialogProps = {
+        open: false,
+        onClose: () => {}
+    };
+    dispatch(setAlertDialogProps(alertDialogProps));
+}
+
+
+  function handleCloseDrawer() {
+    if (shouldShowDiscardDialog) {
+      console.log('dialog')
+        const alertDialogProps: AlertDialogProps = {
+            title: DISCARD_CHANGES_TITLE,
+            message: DISCARD_CHANGES_MESSAGE,
+            open: true,
+            onClose: handleCancelClick,
+            action: "Cancel",
+            secondaryAction: "Discard",
+            onAction: handleCancelClick,
+            onSecondaryAction: handleClose,
+            variant: "warning"
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
+    } else {
+        handleClose();
+    }
+}
+
+function handleClose() {
+    setOpen(false);
+    setSignatureType('Sign')
+    setSignatureStructuralForm({
+      signoffOption: 'Sign',
+      oqeFieldList: {
+        oqeField: [],
+      },
+      comment: '',
+    });
+    setSignatureNonStructuralForm([]);
+    setSignatureNonStructuralFormCollections([]);
+    setNonStructuralComment('');
+    
+    setRightDrawerPinned({isPinned: false, width: "0"});
+    setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
+    
+}
 
   const handleStructuralSignatureFieldChange = React.useCallback((labelName: string, value: string) => {
     setSignatureStructuralForm((previous: PostCpjSignOffParameters) => {
@@ -400,13 +473,10 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     [signatureNonStructuralFormCollections.length]
   );
 
-  function handleClose() {
-    setOpen(false);
-    setRightDrawerPinned({ isPinned: false, width: '0' });
-  }
 
   function handleSignTypeChange(event: React.MouseEvent, value: SignType) {
     setSignatureType(value);
+    setErrors({});
   }
 
   function getDrawerVariant() {
@@ -420,6 +490,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     const currentValue = rightDrawerPinned?.isPinned ?? false;
 
     setRightDrawerPinned({ isPinned: !currentValue, width: !currentValue ? '20rem' : '0' });
+    setRightDrawerPinnedForTheme({isPinned: !currentValue, width: !currentValue ? '20rem' : '0'})
 
     // dispatch(
     //   updatePreferences(
@@ -536,7 +607,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             {displayCollectionLayer}
             <TextFieldOQE
               setErrors={setErrors}
-              errors ={errors}
+              errors={errors}
               fieldObj={field}
               disableComponent={disableComponent}
               oqeRequiredBool={oqeRequiredBool}
@@ -562,7 +633,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             {displayCollectionLayer}
             <NumberOQE
               setErrors={setErrors}
-              errors ={errors}
+              errors={errors}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
@@ -593,8 +664,9 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
               setDefaultValues={setDefaultValues}
               processType={processType}
               setDisableCollections={setDisableCollections}
-              lastEventTriggered={lastEventTriggered} 
-              parentOQEsDefaults={parentOQEsDefaults}  />
+              lastEventTriggered={lastEventTriggered}
+              parentOQEsDefaults={parentOQEsDefaults}
+            />
           </div>
         );
       }
@@ -605,7 +677,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             {displayCollectionLayer}
             <DropDownOQE
               setErrors={setErrors}
-              errors ={errors}
+              errors={errors}
               specialConditions={specialConditions}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
@@ -635,7 +707,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             {displayCollectionLayer}
             <DropDownOQE
               setErrors={setErrors}
-              errors ={errors}
+              errors={errors}
               specialConditions={specialConditions as SpecialConditionsP1Type}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
@@ -666,7 +738,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             {displayCollectionLayer}
             <BooleanSingleEntryOQE
               setErrors={setErrors}
-              errors ={errors}
+              errors={errors}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
@@ -717,7 +789,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     if (processType === PROCESS_TYPES.OTHER) {
       return generateStructuralTypeSatFields(signatureStructuralForm?.oqeFieldList.oqeField || []);
     } else {
-      return generateNonStructuralTypeSatFields(signatureNonStructuralForm);
+      return generateNonStructuralTypeSatFields(signatureNonStructuralForm.filter((oqe) => oqe.displayType !== 'ATTACHMENT'));
     }
   }
 
@@ -742,7 +814,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         </>
       );
     } else {
-      return generateNonStructuralTypeSatFields(signatureNonStructuralForm);
+      return generateNonStructuralTypeSatFields(signatureNonStructuralForm.filter((oqe) => oqe.displayType !== 'ATTACHMENT'));
     }
   }
 
@@ -750,7 +822,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     if (processType === PROCESS_TYPES.OTHER) {
       return generateStructuralTypeSatFields(signatureStructuralForm?.oqeFieldList.oqeField || []);
     } else {
-      return generateNonStructuralTypeSatFields(signatureNonStructuralForm);
+      return generateNonStructuralTypeSatFields(signatureNonStructuralForm.filter((oqe) => oqe.displayType !== 'ATTACHMENT'));
     }
   }
 
@@ -768,7 +840,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     open: true,
     onClose: handleCloseAlertDialog,
     variant: 'error',
-    action:'Close'
+    action: 'Close',
   };
 
   function isStructuralPayloadValid() {
@@ -857,29 +929,31 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     return null;
   }
 
-  function validateErrorsForNonStructural(){
+  function validateErrorsForNonStructural() {
     // TODO make sure to handle permissions on signature drawer (user should not be able to open the drawer if he does not have permissions to do so)
     let isValid = true;
-    signatureNonStructuralForm.forEach(oqe=>{
-     
-      if(signatureType !== 'Kick' && oqe.oqe.startsWith(KICK_IDENTIFIER)){
-          return;
+    signatureNonStructuralForm.forEach((oqe) => {
+      if (signatureType !== 'Kick' && oqe.oqe.startsWith(KICK_IDENTIFIER)) {
+        return;
       }
-      
-      if(!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)) return;
-     
-      if(isOqeRequired(oqe) && !oqe.value){
+      if (signatureType === 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER)) {
+        return;
+      }
+
+      if (!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)) return;
+
+      if (isOqeRequired(oqe) && !oqe.value) {
         isValid = false;
-        setErrors(prev=>({...prev, [oqe.oqe]:'This field is required'}));
+        setErrors((prev) => ({ ...prev, [oqe.oqe]: 'This field is required' }));
       }
-    })
+    });
     return isValid;
   }
 
-  console.log(errors,'error')
+  console.log(errors, 'error');
 
   function handleSignNonStructuralRouting() {
-    if(!validateErrorsForNonStructural()) return;
+    if (!validateErrorsForNonStructural()) return;
     // signatureNonStructuralFormCollections
     dispatch(
       postExecuteSign(
@@ -907,11 +981,11 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       )
     )
       .then((data) => {
-        dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence,processType));
+        dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType));
         dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
         dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
         dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, currentRouting));
-        dispatch(getAllCPJSignatures({forceRefresh: true, cancelTokenSource: null}, xref.toUpperCase(), ersDetails.sequence));
+        dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase(), ersDetails.sequence));
         handleClose();
       })
       .catch((error) => {
@@ -972,7 +1046,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     return () => {
       cancelTokenSource.cancel();
     };
-  }, [processType, overallDataResponse]);
+  }, [processType, overallDataResponse, open]);
 
   // React.useEffect(() => {
   //   if (userPreferencesData?.signRoutingStepDrawerPinned && !rightDrawerPinned) {
@@ -1013,10 +1087,11 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
   return (
     <Drawer
+      elevation={rightDrawerPinned?.isPinned ? 0 : undefined}
       hideBackdrop
       open={open}
       variant={getDrawerVariant()}
-      onClose={handleClose}
+      onClose={handleCloseDrawer}
       anchor={'right'}
       PaperProps={{
         sx: { height: '100%', overflowY: 'auto' },
@@ -1055,7 +1130,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             </Tooltip>
           )}
           <Tooltip title={'Cancel'}>
-            <IconButton onClick={handleClose}>
+            <IconButton onClick={handleCloseDrawer}>
               <CloseIcon />
             </IconButton>
           </Tooltip>
@@ -1087,6 +1162,9 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
               {PROCESS_TYPES.OTHER !== processType ? (
                 <>
                   {generateNonStructuralTypeSatFields(signatureNonStructuralFormCollections, handleNonStructuralSignatureFieldChangeCollections)}
+                  <Typography sx={{ marginBottom: '1rem', marginTop: '1.5rem' }} variant='subtitle1'>
+                    Do you have any further comments?{' '}
+                  </Typography>
                   <TextField
                     variant='filled'
                     label='Comment'
@@ -1098,6 +1176,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
                     onChange={(e) => setNonStructuralComment(e.target.value)}
                     value={nonStructuralComment || ''}
                   />
+                  {generateNonStructuralTypeSatFields(signatureNonStructuralForm.filter((oqe) => oqe.displayType === 'ATTACHMENT'))}
                 </>
               ) : null}
             </div>

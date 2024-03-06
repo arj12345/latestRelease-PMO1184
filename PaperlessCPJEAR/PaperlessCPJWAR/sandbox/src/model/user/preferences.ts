@@ -14,7 +14,8 @@ export interface Preferences {
     favoritesErs?: ErsPreference[],
     signRoutingStepDrawerPinned?: boolean,
     editorialDrawerPinned?: boolean,
-    reworkDrawerPinned?: boolean
+    reworkDrawerPinned?: boolean,
+    cutChitDrawerPinned?: boolean
 }
 
 export interface PreferencesStateType extends Omit<ReduxCache, 'data'>{

@@ -8,7 +8,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   favoritesErs: [],
   signRoutingStepDrawerPinned: false,
   editorialDrawerPinned: false,
-  reworkDrawerPinned: false
+  reworkDrawerPinned: false,
+  cutChitDrawerPinned: false
 };
 
 export const DEFAULT_FILLERS_COLLECTION_STATE = (processType: string, counter:number = 1) => {

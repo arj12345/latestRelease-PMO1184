@@ -1,24 +1,21 @@
-import {AlertDialog} from "@d604/origin-ui";
+import {AlertDialog, ThemeProviderContext} from "@d604/origin-ui";
 import {PushPinOutlined} from "@mui/icons-material";
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CloseIcon from '@mui/icons-material/Close';
 import {
+    alpha,
     AppBar,
     CircularProgress,
-    Dialog,
-    DialogContent,
-    DialogTitle,
     Grid,
     IconButton,
     Paper,
+    styled,
     TextField,
     Theme,
     Toolbar,
     Tooltip,
     Typography,
-    alpha,
-    styled,
-    useTheme, Skeleton
+    useTheme
 } from "@mui/material";
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
@@ -28,16 +25,19 @@ import FormGroup from '@mui/material/FormGroup';
 import MenuItem from '@mui/material/MenuItem';
 import axios from "axios";
 import * as React from 'react';
-import {useEffect, useRef, useState} from "react";
+import {useContext, useEffect, useRef, useState} from 'react';
 import {useDispatch, useSelector} from "react-redux";
 import {useParams} from "react-router-dom";
 import {AdminActions, DISCARD_CHANGES_MESSAGE, DISCARD_CHANGES_TITLE} from "../../../../constants/Strings";
 import {
     CutChitSignaturesState,
     GetNextStateWithConditionCheckParams,
-    GetNextStateWithConditionCheckState, RoutingSignature,
+    GetNextStateWithConditionCheckState,
+    Preferences,
+    PreferencesStateType,
+    Routing,
     SignatureWithOQESAndFiller,
-    SignatureWithOQESFillersAndProcessType, UserProfile
+    SignatureWithOQESFillersAndProcessType
 } from "../../../../model";
 import {PostCpjRoutingParameters, PrintCpjCardParameters, PutCpjRoutingParameters} from "../../../../model/ers/Ers";
 import {CutChitRequestParams} from "../../../../model/internal/Miscellaneous";
@@ -45,37 +45,41 @@ import {
     getCutChitSignatures,
     getERSDetails,
     getERSInfo,
-    getNextStateWithConditionCheck, getUserProfile,
+    getNextStateWithConditionCheck,
     postCPJCutChit,
     postCpjRouting,
     printCpjCard,
-    putCpjRouting
+    putCpjRouting,
+    updatePreferences
 } from "../../../../redux/actions";
 import {Options} from "../../../../redux/common";
-import {selectErsInfo, selectMyInfo, selectProcessData, selectUserProfileRequest} from "../../../../redux/selectors";
 import {
     selectCutChitSignatures,
-    selectGetNextStateWithConditionCheckRequest
-} from "../../../../redux/selectors/internal/signatures";
+    selectErsInfo,
+    selectGetNextStateWithConditionCheckRequest,
+    selectMyInfo,
+    selectPreferences,
+    selectProcessData
+} from "../../../../redux/selectors";
 import {DispatchType, RootState} from "../../../../redux/store";
 import {ThisMayTakeFewMinutes} from "../../../../utils/ThisMayTakeFewMinutes";
 import {oneAURecord} from "../../../../utils/adminCERUtils";
 import getProcessType from "../../../../utils/ers";
 import {DrawerProps} from "./DrawerProps";
-import {D604DateFormat} from "../../../../utils/DateFormatter";
 import {RoutingsLabel} from "./Label/RoutingsLabel";
+import {AppContext} from "../../../../utils/LayoutWrapper";
 
 interface DrawerStyles {
     $width: string;
 }
 
-const TexfieldWrapper = styled(TextField)(({theme}) => ({
+const TexfieldWrapper = styled(TextField)(({}) => ({
     width: '100%'
 }));
 
 const DrawerContainer = styled('div', {
     shouldForwardProp: (propName: string) => !propName.startsWith('$'),
-})<DrawerStyles>(({$width}) => ({
+})<DrawerStyles>(({}) => ({
     width: '20rem',
     height: '100%',
     overflowY: 'auto',
@@ -86,7 +90,7 @@ const DrawerContainer = styled('div', {
 const AppBarStyled = styled(AppBar)(({theme}) => ({
     backdropFilter: "blur(.375rem)",
     backgroundColor: alpha(theme.palette.background.paper, .8)
-})) as typeof AppBar
+})) as typeof AppBar;
 
 type Anchor = 'top' | 'left' | 'bottom' | 'right';
 
@@ -94,13 +98,17 @@ type Event = React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
 
 export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: DrawerProps) {
 
+    const dataContext = useContext(AppContext);
+    const themeContext = useContext(ThemeProviderContext);
+    const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
+    const {setRightDrawerPinned} = dataContext;
     let {xref} = useParams();
-    const theme = useTheme()
+    const theme = useTheme();
     const dispatch: DispatchType = useDispatch();
     const processType = getProcessType(ersDetails);
     const drawerWidth = "20rem";
     const mode = theme.palette.mode;
-    const greyColor = mode === "light" ? 200 : 900
+    const greyColor = mode === "light" ? 200 : 900;
     const cancelTokenSource = axios.CancelToken.source();
 
     const [cutChitReviewOpen, setCutChitReviewOpen] = useState(false);
@@ -112,43 +120,45 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
     const [cutChitErrorMessage, setCutChitErrorMessage] = useState<string>('');
     const [isCutting, setIsCutting] = useState<boolean>(false);
 
-    const prevRoutingsDesktop = useRef<any>([])
-    const prevRoutingsCPJ = useRef<any>([])
-    const cutOpenRouting = useRef<string>('NOT ISSUED')
+    const prevRoutingsDesktop = useRef<any>([]);
+    const prevRoutingsCPJ = useRef<any>([]);
+    const cutOpenRouting = useRef<string>('NOT ISSUED');
 
-    const userInfo = useSelector((state: RootState) => selectMyInfo(state)).data
-    const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data
-    const overallData = useSelector((state: RootState) => selectProcessData(state, xref || "", ersDetails.sequence || "", processType || ""))?.data
+    const userInfo = useSelector((state: RootState) => selectMyInfo(state)).data;
+    const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data;
+    const overallData = useSelector((state: RootState) => selectProcessData(state, xref || "", ersDetails.sequence || "", processType || ""))?.data;
     const getNexStateRequest = useSelector<RootState, GetNextStateWithConditionCheckState | undefined>(
         (state: RootState) => selectGetNextStateWithConditionCheckRequest(state, ersInfo?.jointType ?? "", ersInfo?.leadTrade ?? "")
     );
     const nextState = getNexStateRequest?.data;
 
-    const cutChitSignatures : CutChitSignaturesState = useSelector((state: RootState) => selectCutChitSignatures(state, xref || "", ersDetails.sequence || "", processType || ""))
+    const cutChitSignatures : CutChitSignaturesState = useSelector((state: RootState) => selectCutChitSignatures(state, xref || "", ersDetails.sequence || "", processType || ""));
 
     const getNextSequenceAsString = (seq: string) => {
         const nextSequenceI = parseInt(seq) + 1;
-        const updatedSeq = nextSequenceI < 10 ? `0${nextSequenceI.toString()}` : nextSequenceI.toString();
-        return updatedSeq;
-    }
-
+        return nextSequenceI < 10 ? `0${nextSequenceI.toString()}` : nextSequenceI.toString();
+    };
+    const userPreferencesRequest = useSelector<RootState, PreferencesStateType>(
+        (state: RootState) => selectPreferences(state)
+    );
+    const userPreferences = userPreferencesRequest.data;
     const sequence = ersDetails.sequence;
-    const nextSequence = getNextSequenceAsString(ersDetails.sequence)
+    const nextSequence = getNextSequenceAsString(ersDetails.sequence);
     const routings = ersDetails.routings;
-    const openFirstRouting = ersDetails?.routings?.[0].operation || ""
+    const openFirstRouting = ersDetails?.routings?.[0].operation || "";
 
     const DEFAULT_CC_NEXTJOB: PostCpjRoutingParameters = {
         xref: ersDetails.xref,
         seq: nextSequence,
         cpj_status: cutOpenRouting.current,
         next_job: "REFIT"
-    }
+    };
 
     const DEFAULT_CC_UPDATE_WELD_PROCEDURES: PrintCpjCardParameters = {
         xref: ersDetails.xref,
         seq: nextSequence,
         action: "W"
-    }
+    };
 
     const DEFAULT_CPJ_CUTCHIT: CutChitRequestParams = {
         signaturesWithOqesAndFillers: [],
@@ -172,7 +182,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
         lastPrev: "FIT",
         rtType: "",
         info: JSON.stringify(ersInfo),
-    }
+    };
 
     const DEFAULT_CUTCHIT: PutCpjRoutingParameters = {
         xref: ersDetails.xref,
@@ -184,7 +194,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
         reason_and_cause: "",
         change_reason: "",
         routing: [{operation: openFirstRouting, status: "OPEN"}]  //Default if nothing gets PREV'd.  CC will deprogress and open up this first routing
-    }
+    };
 
     const [cutChit, setCutChit] = useState<PutCpjRoutingParameters>(DEFAULT_CUTCHIT);
     const [nextJob, setNextJob] = useState<PostCpjRoutingParameters>(DEFAULT_CC_NEXTJOB);
@@ -209,7 +219,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                 }
             }
         })()
-    }, [])
+    }, []);
 
     useEffect(() => {  //Anytime there is a checkbox update we need to check for new next state routing with special conditions
         if (ersInfo && prevRoutingsCPJ.current.length > 0) {
@@ -253,7 +263,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
 
     function getCutChitReviewMessage(): JSX.Element {
 
-        const mainMessage = (prevRoutingsCPJ.current.length > 0 || prevRoutingsDesktop.current.length > 0) ? `This will deprogress the record to the next sequence and Prev the following signatures.` : `This will deprogress the record to the next Sequence and PREV the following signatures.`
+        const mainMessage = (prevRoutingsCPJ.current.length > 0 || prevRoutingsDesktop.current.length > 0) ? `This will deprogress the record to the next sequence and Prev the following signatures.` : `This will deprogress the record to the next Sequence and PREV the following signatures.`;
         const prevRoutings: any[] = [];
 
         if (prevRoutingsDesktop.current.length <= 0 && processType === "Other") {
@@ -262,13 +272,13 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
         }
 
         prevRoutingsDesktop.current.map((prevRouting: any) => {
-            const record = prevRouting?.signatures?.[0]
+            const record = prevRouting?.signatures?.[0];
 
-            const desktopSignatureLabel = record && `signed by ${record.name} (${record.badge}) on ${record.date}`
+            const desktopSignatureLabel = record && `signed by ${record.name} (${record.badge}) on ${record.date}`;
             prevRoutings.push(<Typography key={prevRouting.routingType} variant="body2" display="block"
                                           marginTop="1rem">• {prevRouting.operation} ({prevRouting.status}) {desktopSignatureLabel}</Typography>
             )
-        })
+        });
 
         if (prevRoutingsCPJ.current.length <= 0 && processType !== "Other") {
             prevRoutings.push(<Typography key={"No sigs cpj"} variant="body2" display="block" marginTop="1rem">• No Signatures selected for
@@ -280,7 +290,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
             prevRoutings.push(<Typography key={prevRouting.routingType} variant="body2" display="block"
                                           marginTop="1rem">• {record.routingType} ({record.signType}) signed
                 by {record.username} ({record.badge}) on {record.dateTime}</Typography>)
-        })
+        });
 
         return (<>
                 <Typography variant="body2" display="block">{mainMessage}</Typography>
@@ -292,7 +302,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
 
     const handleProcessChange = (event: Event) => {
         const processSelected = event.target.value;
-        const reasonCauseCombined = combineReasonAndCause(processSelected, deficiency)
+        const reasonCauseCombined = combineReasonAndCause(processSelected, deficiency);
         const processDescription = processSelected.substring(3, processSelected.length).trim();
 
         setProcessChange(processSelected);
@@ -300,7 +310,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
             ...cutChit,
             cause_code: getFirstCharacterCode(processSelected),
             reason_and_cause: reasonCauseCombined
-        })
+        });
         setCutChitCPJ({
             ...cutChitCPJ,
             processCode: getFirstCharacterCode(processSelected),
@@ -311,7 +321,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
     const handleDeficiencyChange = (event: Event) => {
 
         const deficiencySelected = event.target.value;
-        const reasonCauseCombined = combineReasonAndCause(process, event.target.value)
+        const reasonCauseCombined = combineReasonAndCause(process, event.target.value);
         const deficiencyDescription = deficiencySelected.substring(3, deficiencySelected.length).trim();
 
         setDeficiency(deficiencySelected);
@@ -319,7 +329,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
             ...cutChit,
             reason_code: getFirstCharacterCode(event.target.value),
             reason_and_cause: reasonCauseCombined
-        })
+        });
         setCutChitCPJ({
             ...cutChitCPJ,
             deficiencyCode: getFirstCharacterCode(deficiencySelected),
@@ -342,7 +352,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
         // const formattedPrevsList = prevRoutingsDesktop.current.map((routing: any) => { return JSON.parse(`{operation: "${routing.operation}", status: "PREV"}`) })
         const formattedPrevsList = prevRoutingsDesktop.current.map((routing: any) => {
             return JSON.parse(`{"operation": "${routing.operation}", "status": "PREV"}`)
-        })
+        });
 
 
         // const formattedPrevsList = prevRoutingsDesktop.current.map((routing: any) => {
@@ -366,28 +376,42 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
             //Create map of Admin Cut Records
             const formattedPrevsList = prevRoutingsCPJ.current.map((routing: any) => {
                 return oneAURecord(routing, userInfo, "P", ersInfo, processType, "")
-            })
-            nextState && (cutOpenRouting.current = nextState)
+            });
+            nextState && (cutOpenRouting.current = nextState);
             setCutChitCPJ({...cutChitCPJ, signaturesWithOqesAndFillers: formattedPrevsList})
         }
     }
 
     function handleCutChitChange(event: Event) {
         const reasonEntry = event.target.value;
-        setCutChit({...cutChit, change_reason: reasonEntry})
+        setCutChit({...cutChit, change_reason: reasonEntry});
         setCutChitCPJ({...cutChitCPJ, comment: reasonEntry})
     }
 
     function handleCutChitReviewOpen() {
         if (nextState) {
-            setCutChitCPJ({...cutChitCPJ, cutChitRouting: nextState})
+            setCutChitCPJ({...cutChitCPJ, cutChitRouting: nextState});
             setNextJob({...nextJob, cpj_status: nextState, next_job: nextState})
         }
         setCutChitReviewOpen(true)
     }
 
+    function handlePin() {
+        const currentValue = userPreferences?.cutChitDrawerPinned?? false;
+        const newValue = !currentValue;
+        const options: Options = {
+            cancelTokenSource: cancelTokenSource
+        };
+        const preferences: Preferences = {
+            cutChitDrawerPinned: newValue
+        };
+        dispatch(updatePreferences(options, preferences));
+        setRightDrawerPinned({isPinned: newValue, width: newValue? "20rem" : "0"});
+        setRightDrawerPinnedForTheme({isPinned: newValue, width: newValue? "20rem" : "0"});
+    }
+
     function handleCloseDrawer() {
-        const anythingChanged = process.length > 0 || deficiency.length > 0
+        const anythingChanged = process.length > 0 || deficiency.length > 0;
         if (anythingChanged) {
             setDiscardOpen(true)
         } else {
@@ -397,12 +421,23 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
 
     function handleCancelClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
         if (reason !== 'backdropClick') {
-            setIsCutChitDrawerOpen(false)
+            setIsCutChitDrawerOpen(false);
             setCutChit(DEFAULT_CUTCHIT);
-            setProcessChange('')
-            setDeficiency('')
+            setProcessChange('');
+            setDeficiency('');
             prevRoutingsCPJ.current = [];
             prevRoutingsDesktop.current = [];
+            if (userPreferences?.cutChitDrawerPinned) {
+                const options: Options = {
+                    cancelTokenSource: cancelTokenSource
+                };
+                const preferences: Preferences = {
+                    cutChitDrawerPinned: false
+                };
+                dispatch(updatePreferences(options, preferences));
+                setRightDrawerPinned({isPinned: false, width: "0"});
+                setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
+            }
         }
     }
 
@@ -425,7 +460,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                     setCutChitErrorMessage(data.status.description);
                 } else {
                     setCutChitSuccessMessage(
-                        `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${cutOpenRouting}.`)
+                        `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${cutOpenRouting}.`);
                     handleCancelClick();
                 }
             })
@@ -433,7 +468,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                 const errorMessage = error?.response?.data?.responseMsg || error?.message || "Failed to Cut Chit!";
                 setCutChitErrorMessage(errorMessage);
             })
-    }
+    };
 
 
     function handleCutChitSubmitNotStructural() {
@@ -448,9 +483,9 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
 
                 try {
 
-                    await dispatch(putCpjRouting(options, cutChit))
-                    await dispatch(postCpjRouting(options, nextJob))
-                    await dispatch(postCPJCutChit({cancelTokenSource: null, forceRefresh: true}, cutChitCPJ))
+                    await dispatch(putCpjRouting(options, cutChit));
+                    await dispatch(postCpjRouting(options, nextJob));
+                    await dispatch(postCPJCutChit({cancelTokenSource: null, forceRefresh: true}, cutChitCPJ));
 
                     //Only run the update Weld Procedures if there are Prev'd records and XREF not preved up to COMPLETE else 622 error will occur on the service call.
                     // if (prevRoutingsCPJ.current.length > 0 && this.notIssuedOrNewRouting !== "COMPLETE" && this.notIssuedOrNewRouting !== "FILE RT FILM PACKS") {
@@ -459,7 +494,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                     }
 
                     setCutChitSuccessMessage(
-                        `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${cutOpenRouting.current}.`)
+                        `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${cutOpenRouting.current}.`);
                     handleCancelClick();
                 } catch (error) {
                     // const errorMessage = error?.response?.data?.responseMsg || error?.message || "Failed to Cut Chit!";
@@ -473,7 +508,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
     }
 
     function handleOnSuccessClose() {
-        setCutChitSuccessMessage('')
+        setCutChitSuccessMessage('');
 
         dispatch(getERSDetails({cancelTokenSource: null, forceRefresh: true}, xref?.toUpperCase() || ""));
         dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", ersDetails.sequence));
@@ -524,9 +559,9 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                     )
             })
         )
-    }
+    };
 
-    const desktopRoutings = (routings: any) => {
+    const desktopRoutings = (routings: Routing[] | null) => {
 
         if (routings?.filter((r: { status: string; }) => r.status === "S").length === 0) {
             return (<>
@@ -538,9 +573,9 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
             </>)
         }
         return (
-            routings?.map((routing: any, index: number) => {
+            routings?.map((routing: Routing) => {
                 if (routing.status === "S")
-                    return <Paper key={routing.routingType} elevation={0} style={{
+                    return <Paper key={routing.operation} elevation={0} style={{
                         marginTop: ".5rem",
                         padding: "1rem",
                         backgroundColor: theme.palette.grey[greyColor]
@@ -549,10 +584,10 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                         />} label={<RoutingsLabel routing={routing} processType={processType}/>}/></Paper>
             })
         )
-    }
+    };
 
 
-    const list = (anchor: Anchor) => (
+    const list = () => (
         <>
             <Typography variant="overline">Sequence Progression</Typography>
             <Grid container>
@@ -718,8 +753,11 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                         <Typography variant={'h6'}>Cut Chit</Typography>
                         <div style={{gap: "1rem"}}>
               <span>
-                <Tooltip title={'Pinned'}>
-                  <IconButton onClick={undefined}>
+                <Tooltip title={userPreferences?.cutChitDrawerPinned? 'Unpin' : 'Pin'}>
+                  <IconButton
+                      color={userPreferences?.cutChitDrawerPinned? "primary" : "default"}
+                      onClick={handlePin}
+                  >
                     <PushPinOutlined/>
                       {/* <PushPinOutlined style={{ transform: 'scale(-1)' }} /> */}
                   </IconButton>
@@ -734,7 +772,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                     </Toolbar>
                 </AppBarStyled>
                 <DrawerContainer $width={"100%"}>
-                    {list('right')}
+                    {list()}
                 </DrawerContainer>
                 <div style={{padding: '1rem 1.5rem'}}>
                     <Button

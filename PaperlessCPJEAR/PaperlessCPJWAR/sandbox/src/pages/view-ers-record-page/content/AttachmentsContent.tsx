@@ -108,7 +108,7 @@ const BlankCanvas = styled("div")(({theme}) => ({
     borderRadius: '1rem',
 }));
 
-const DropContainer = styled('div')(({theme}) => ({
+export const DropContainer = styled('div')(({theme}) => ({
     transition: 'background-color .2s ease-in-out',
     display: 'flex',
     flexDirection: 'column',
@@ -371,7 +371,6 @@ interface AddAttachmentCardProps {
 
 function AddAttachmentCard(props: AddAttachmentCardProps) {
     const {onAttachmentAdd, ersDetails, processType, permissions} = props;
-    const drop = React.useRef<any>();
     const dispatch: DispatchType = useDispatch();
     const [dragging, setDragging] = React.useState(false);
     const [file, setFile] = React.useState<File | null>(null);
@@ -529,21 +528,6 @@ function AddAttachmentCard(props: AddAttachmentCardProps) {
         }
     }, [insertAttachmentRequest]);
 
-    React.useEffect(() => {
-        if (hasUploadPermissions) {
-            drop?.current?.addEventListener('dragover', handleDragOver);
-            drop?.current?.addEventListener('drop', handleDrop);
-            drop?.current?.addEventListener('dragenter', handleDragEnter);
-            drop?.current?.addEventListener('dragleave', handleDragLeave);
-
-            return () => {
-                drop?.current?.removeEventListener('dragover', handleDragOver);
-                drop?.current?.removeEventListener('drop', handleDrop);
-                drop?.current?.removeEventListener('dragenter', handleDragEnter);
-                drop?.current?.removeEventListener('dragleave', handleDragLeave);
-            };
-        }
-    }, [drop, hasUploadPermissions]);
 
     function getBackgroundColorForDropZone() {
         if (uploadError) {
@@ -575,11 +559,14 @@ function AddAttachmentCard(props: AddAttachmentCardProps) {
             >
                 <Grid item>
                     <DropContainer
+                        onDragEnter={hasUploadPermissions?handleDragEnter:undefined}
+                        onDragOver={hasUploadPermissions?handleDragOver:undefined}
+                        onDragLeave={hasUploadPermissions?handleDragLeave:undefined}
+                        onDrop={hasUploadPermissions?handleDrop:undefined}
                         style={{
                             backgroundColor: getBackgroundColorForDropZone(),
                             borderColor: uploadError ? theme.palette.error.main : theme.palette.primary.main
                         }}
-                        ref={drop}
                     >
                         <DropzoneIcon style={{marginBottom: '1rem', pointerEvents: 'none'}}/>
                         <Typography

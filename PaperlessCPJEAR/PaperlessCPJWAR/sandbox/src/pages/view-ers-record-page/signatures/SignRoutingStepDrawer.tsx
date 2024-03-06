@@ -186,7 +186,9 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const ersInfo = ersInfoResponse?.data as ErsInfo;
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
 
-  const signatures = signaturesResponse?.data as SignatureWithOQESAndFiller[];
+  const allSignatures = signaturesResponse?.data as SignatureWithOQESAndFiller[] || [];
+  const signatures = React.useMemo(()=>allSignatures.filter(item => item.signature.xrefSeq === ersDetails.sequence),[allSignatures, ersDetails]);
+
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
 
   const oqeStructuralData = oqeStructuralResponse?.data?.oqeField || [];
@@ -575,8 +577,12 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <BooleanOQE
+              parentOQEsValues={parentOQEsValues}
+              setParentOQEsValues={setParentOQEsValues}
+              parentOQEsWithJSON={parentOQEsWithJSON}
+              setParentOQEsDefaults={setParentOQEsDefaults}
               setErrors={setErrors}
-              errors ={errors}
+              errors={errors}
               id={uniqueOQEName}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
@@ -587,8 +593,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
               setDefaultValues={setDefaultValues}
               processType={processType}
               setDisableCollections={setDisableCollections}
-              lastEventTriggered={lastEventTriggered}
-            />
+              lastEventTriggered={lastEventTriggered} 
+              parentOQEsDefaults={parentOQEsDefaults}  />
           </div>
         );
       }
@@ -696,6 +702,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <AttachmentOQE
+              processType={processType}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
@@ -920,13 +927,13 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     if (processType === PROCESS_TYPES.OTHER) {
       dispatch(getMyInfoOqe({ cancelTokenSource: cancelTokenSource, forceRefresh: true }, xref || ''))
         .then((data) => {
-          const isCorrectionFactor = (data.oqeField as OqeField[]).find((oqe) => oqe.correctionFactor === 'T' && !!oqe.value);
+          const isCorrectionFactor = (data.oqeField as OqeField[])?.find((oqe) => oqe.correctionFactor === 'T' && !!oqe.value);
 
           if (!!isCorrectionFactor) {
             setSelectCfOpen(true);
           }
 
-          const roundedOqes = (data.oqeField as OqeField[]).map((oqe) => {
+          const roundedOqes = (data.oqeField as OqeField[])?.map((oqe) => {
             return { ...oqe, value: checkOnLengthAndRounding(oqe) };
           });
 

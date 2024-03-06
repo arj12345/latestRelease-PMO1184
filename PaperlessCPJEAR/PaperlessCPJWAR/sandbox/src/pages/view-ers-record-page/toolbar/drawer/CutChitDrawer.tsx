@@ -33,8 +33,6 @@ import {
     CutChitSignaturesState,
     GetNextStateWithConditionCheckParams,
     GetNextStateWithConditionCheckState,
-    Preferences,
-    PreferencesStateType,
     Routing,
     SignatureWithOQESAndFiller,
     SignatureWithOQESFillersAndProcessType
@@ -49,8 +47,7 @@ import {
     postCPJCutChit,
     postCpjRouting,
     printCpjCard,
-    putCpjRouting,
-    updatePreferences
+    putCpjRouting
 } from "../../../../redux/actions";
 import {Options} from "../../../../redux/common";
 import {
@@ -58,7 +55,6 @@ import {
     selectErsInfo,
     selectGetNextStateWithConditionCheckRequest,
     selectMyInfo,
-    selectPreferences,
     selectProcessData
 } from "../../../../redux/selectors";
 import {DispatchType, RootState} from "../../../../redux/store";
@@ -68,6 +64,7 @@ import getProcessType from "../../../../utils/ers";
 import {DrawerProps} from "./DrawerProps";
 import {RoutingsLabel} from "./Label/RoutingsLabel";
 import {AppContext} from "../../../../utils/LayoutWrapper";
+import useStorage from "../../../../custom-hooks/useStorage";
 
 interface DrawerStyles {
     $width: string;
@@ -100,6 +97,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
 
     const dataContext = useContext(AppContext);
     const themeContext = useContext(ThemeProviderContext);
+    const [cutChitDrawerPinned, setCutChitDrawerPinned] = useStorage("cutChitDrawerPinned", false);
     const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
     const {setRightDrawerPinned} = dataContext;
     let {xref} = useParams();
@@ -138,10 +136,6 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
         const nextSequenceI = parseInt(seq) + 1;
         return nextSequenceI < 10 ? `0${nextSequenceI.toString()}` : nextSequenceI.toString();
     };
-    const userPreferencesRequest = useSelector<RootState, PreferencesStateType>(
-        (state: RootState) => selectPreferences(state)
-    );
-    const userPreferences = userPreferencesRequest.data;
     const sequence = ersDetails.sequence;
     const nextSequence = getNextSequenceAsString(ersDetails.sequence);
     const routings = ersDetails.routings;
@@ -397,15 +391,8 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
     }
 
     function handlePin() {
-        const currentValue = userPreferences?.cutChitDrawerPinned?? false;
-        const newValue = !currentValue;
-        const options: Options = {
-            cancelTokenSource: cancelTokenSource
-        };
-        const preferences: Preferences = {
-            cutChitDrawerPinned: newValue
-        };
-        dispatch(updatePreferences(options, preferences));
+        const newValue = !cutChitDrawerPinned;
+        setCutChitDrawerPinned(newValue);
         setRightDrawerPinned({isPinned: newValue, width: newValue? "20rem" : "0"});
         setRightDrawerPinnedForTheme({isPinned: newValue, width: newValue? "20rem" : "0"});
     }
@@ -427,14 +414,8 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
             setDeficiency('');
             prevRoutingsCPJ.current = [];
             prevRoutingsDesktop.current = [];
-            if (userPreferences?.cutChitDrawerPinned) {
-                const options: Options = {
-                    cancelTokenSource: cancelTokenSource
-                };
-                const preferences: Preferences = {
-                    cutChitDrawerPinned: false
-                };
-                dispatch(updatePreferences(options, preferences));
+            if (cutChitDrawerPinned) {
+                setCutChitDrawerPinned(false);
                 setRightDrawerPinned({isPinned: false, width: "0"});
                 setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
             }
@@ -730,7 +711,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                         // width: '20rem'
                     }
                 }}
-
+                elevation={cutChitDrawerPinned? 0 : 16}
                 anchor={'right'}
                 open={open}
                 onClose={toggleDrawer('right', false)}
@@ -753,9 +734,9 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                         <Typography variant={'h6'}>Cut Chit</Typography>
                         <div style={{gap: "1rem"}}>
               <span>
-                <Tooltip title={userPreferences?.cutChitDrawerPinned? 'Unpin' : 'Pin'}>
+                <Tooltip title={cutChitDrawerPinned? 'Unpin' : 'Pin'}>
                   <IconButton
-                      color={userPreferences?.cutChitDrawerPinned? "primary" : "default"}
+                      color={cutChitDrawerPinned? "primary" : "default"}
                       onClick={handlePin}
                   >
                     <PushPinOutlined/>

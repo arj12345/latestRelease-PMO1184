@@ -27,8 +27,6 @@ import {
     ErsInfoState,
     GetNextStateWithConditionCheckParams,
     GetNextStateWithConditionCheckState,
-    Preferences,
-    PreferencesStateType,
     ReworkSignaturesState,
     SignatureWithOQESAndFiller,
     SignatureWithOQESFillersAndProcessType,
@@ -39,7 +37,6 @@ import {
     selectErsInfo,
     selectGetNextStateWithConditionCheckRequest,
     selectMyInfo,
-    selectPreferences,
     selectProcessData,
     selectReworkSignatures,
     selectStopLightStatus
@@ -48,21 +45,23 @@ import axios from "axios";
 import {Options} from "../../../../../../../redux/common";
 import {
     getNextStateWithConditionCheck,
-    getReworkSignatures, openAlertSnackbar,
+    getReworkSignatures,
+    openAlertSnackbar,
     postAdminUpdateRework,
     postCpjRouting,
     putCpjRouting,
-    setAlertDialogProps,
-    updatePreferences
+    setAlertDialogProps
 } from "../../../../../../../redux/actions";
 import CloseIcon from "@mui/icons-material/Close";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import {
     AdminActions,
-    DEFICIENCY_DROP_DOWN_VALUES, DISCARD_CHANGES_MESSAGE, DISCARD_CHANGES_TITLE,
     DEFAULT_ERROR_ALERT_MESSAGE,
     DEFAULT_ERROR_ALERT_TITLE,
+    DEFICIENCY_DROP_DOWN_VALUES,
+    DISCARD_CHANGES_MESSAGE,
+    DISCARD_CHANGES_TITLE,
     PROCESS_DROP_DOWN_VALUES,
     PROCESS_TYPES
 } from "../../../../../../../constants/Strings";
@@ -75,6 +74,7 @@ import {AppContext} from "../../../../../../../utils/LayoutWrapper";
 import {ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRouting} from "../../../../../../../model/general/AccordionRouting";
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
+import useStorage from "../../../../../../../custom-hooks/useStorage";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -111,6 +111,7 @@ const InputsContainer = styled("div")(() => ({
 export function ReworkDrawer(props: ReworkDrawerProps) {
     const dataContext = useContext(AppContext);
     const themeContext = useContext(ThemeProviderContext);
+    const [reworkDrawerPinned, setReworkDrawerPinned] = useStorage("reworkDrawerPinned", false);
     const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
     const {setRightDrawerPinned} = dataContext;
     const dispatch: DispatchType = useDispatch();
@@ -122,9 +123,6 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
     const [process, setProcess] = useState<string>("");
     const [deficiency, setDeficiency] = useState<string>("");
     const [signaturesToPrev, setSignaturesToPrev] = useState<SignatureWithOQESAndFiller[]>([]);
-    const userPreferencesRequest = useSelector<RootState, PreferencesStateType>(
-        (state: RootState) => selectPreferences(state)
-    );
     const userInfoRequest = useSelector<RootState, UserState>(
         (state: RootState) => selectMyInfo(state)
     );
@@ -148,7 +146,6 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
     const overallData = overallDataRequest?.data?.overallData;
     const stopLightStatus = stopLightStatusRequest?.data;
     const userInfo = userInfoRequest.data;
-    const userPreferences = userPreferencesRequest.data;
     const reworkSignatures = reworkSignaturesRequest?.data;
     const cancelTokenSource = axios.CancelToken.source();
     const isStructural = processType === PROCESS_TYPES.OTHER;
@@ -237,31 +234,16 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
         setProcess("");
         setDeficiency("");
         setReworkReason("");
-        if (userPreferences?.reworkDrawerPinned) {
-            const options: Options = {
-                cancelTokenSource: cancelTokenSource
-            };
-            const preferences: Preferences = {
-                ...userPreferences,
-                reworkDrawerPinned: false
-            };
-            dispatch(updatePreferences(options, preferences));
+        if (reworkDrawerPinned) {
+            setReworkDrawerPinned(false);
             setRightDrawerPinned({isPinned: false, width: "0"});
             setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
         }
     }
 
     function handlePin() {
-        const currentValue = userPreferences?.reworkDrawerPinned?? false;
-        const newValue = !currentValue;
-        const options: Options = {
-            cancelTokenSource: cancelTokenSource
-        };
-        const preferences: Preferences = {
-            ...userPreferences,
-            reworkDrawerPinned: newValue
-        };
-        dispatch(updatePreferences(options, preferences));
+        const newValue = !reworkDrawerPinned;
+        setReworkDrawerPinned(newValue);
         setRightDrawerPinned({isPinned: newValue, width: newValue? "20rem" : "0"});
         setRightDrawerPinnedForTheme({isPinned: newValue, width: newValue? "20rem" : "0"});
     }
@@ -464,7 +446,7 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
         if (isMobile) {
             return "temporary";
         }
-        return open && userPreferences?.reworkDrawerPinned? "permanent" : "temporary";
+        return open && reworkDrawerPinned? "permanent" : "temporary";
     }
 
     function formatRoutingName(routing: string) {
@@ -513,7 +495,7 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
             onClose={handleCloseDrawer}
             variant={getDrawerVariant()}
             anchor={"right"}
-            elevation={userPreferences?.reworkDrawerPinned? 0 : 16}
+            elevation={reworkDrawerPinned? 0 : 16}
         >
             <AppBar
                 position={"sticky"}
@@ -541,9 +523,9 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
                         Rework
                     </Typography>
                     {!isMobile &&
-                    <Tooltip title={userPreferences?.reworkDrawerPinned? "Unpin" : "Pin"}>
+                    <Tooltip title={reworkDrawerPinned? "Unpin" : "Pin"}>
                         <IconButton
-                            color={userPreferences?.reworkDrawerPinned? "primary" : "default"}
+                            color={reworkDrawerPinned? "primary" : "default"}
                             onClick={handlePin}
                         >
                             <PushPinOutlinedIcon/>

@@ -1,16 +1,19 @@
 import {EditorialDrawerProps} from "./EditorialDrawerProps";
 import {
     AlertProps,
-    alpha, AppBar,
+    alpha,
+    AppBar,
     Button,
-    //Checkbox,
-    //Divider,
     Drawer,
     IconButton,
     MenuItem,
     styled,
-    TextField, Theme, Toolbar, Tooltip,
-    Typography, useMediaQuery,
+    TextField,
+    Theme,
+    Toolbar,
+    Tooltip,
+    Typography,
+    useMediaQuery,
     useTheme
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -18,31 +21,31 @@ import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import React, {useContext, useEffect, useState} from "react";
 import {REASON_INPUT_MAX_LENGTH} from "../../../../../../../constants/Numbers";
 import {
-    DEFICIENCY_DROP_DOWN_VALUES, DISCARD_CHANGES_MESSAGE, DISCARD_CHANGES_TITLE, DEFAULT_ERROR_ALERT_MESSAGE,
+    DEFAULT_ERROR_ALERT_MESSAGE,
     DEFAULT_ERROR_ALERT_TITLE,
+    DEFICIENCY_DROP_DOWN_VALUES,
+    DISCARD_CHANGES_MESSAGE,
+    DISCARD_CHANGES_TITLE,
     PROCESS_DROP_DOWN_VALUES
 } from "../../../../../../../constants/Strings";
 import {useDispatch, useSelector} from "react-redux";
 import {
     gatherAllProcessData,
-    getAllCPJSignatures, openAlertSnackbar, postCpjRouting,
+    getAllCPJSignatures,
+    openAlertSnackbar,
+    postCpjRouting,
     setAlertDialogProps,
-    updateAdminAuditorial,
-    updatePreferences
+    updateAdminAuditorial
 } from "../../../../../../../redux/actions";
 import axios from "axios";
 import {Options} from "../../../../../../../redux/common";
 import {DispatchType, RootState} from "../../../../../../../redux/store";
-import {
-    ErsInfoState,
-    Preferences,
-    PreferencesStateType,
-    UserState
-} from "../../../../../../../model";
+import {ErsInfoState, UserState} from "../../../../../../../model";
 import {
     selectErsInfo,
     selectMyInfo,
-    selectPreferences, selectProcessData, selectStopLightStatus,
+    selectProcessData,
+    selectStopLightStatus,
 } from "../../../../../../../redux/selectors";
 //import {SignatureComment} from "../../../../../../model";
 import {
@@ -56,6 +59,7 @@ import {PostCpjRoutingParameters} from "../../../../../../../model/ers/Ers";
 import {AppContext} from "../../../../../../../utils/LayoutWrapper";
 import {ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRoutingSignature} from "../../../../../../../model/general/AccordionRouting";
+import useStorage from "../../../../../../../custom-hooks/useStorage";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -95,6 +99,7 @@ const SignatureControlContainer = styled("span")(() => ({
 export function EditorialDrawer(props: EditorialDrawerProps) {
     const dataContext = useContext(AppContext);
     const themeContext = useContext(ThemeProviderContext);
+    const [editorialDrawerPinned, setEditorialDrawerPinned] = useStorage("editorialDrawerPinned", false);
     const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
     const {setRightDrawerPinned} = dataContext;
     const dispatch: DispatchType = useDispatch();
@@ -107,9 +112,6 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
     const [deficiency, setDeficiency] = useState<string>("");
     /*const [signaturesToKick, setSignaturesToKick] = useState<SignatureWithOQESAndFiller[]>([]);
     const [signatureComments, setSignatureComments] = useState<SignatureComment[]>([]);*/
-    const userPreferencesRequest = useSelector<RootState, PreferencesStateType>(
-        (state: RootState) => selectPreferences(state)
-    );
     const userInfoRequest = useSelector<RootState, UserState>(
         (state: RootState) => selectMyInfo(state)
     );
@@ -126,7 +128,6 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
     const stopLightStatus = stopLightStatusRequest?.data;
     const ersInfo = ersInfoRequest?.data;
     const userInfo = userInfoRequest.data;
-    const userPreferences = userPreferencesRequest?.data;
     /*const signaturesThatCanBeKicked = signatures?.filter((dummySignature: SignatureWithOQESAndFiller) => {
         const {kicked} = dummySignature.signature;
         return kicked?.toUpperCase() !== "K";
@@ -183,31 +184,16 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
         setEditorialReason("");
         //setSignaturesToKick([]);
         onClose?.();
-        if (userPreferences?.editorialDrawerPinned) {
-            const options: Options = {
-                cancelTokenSource: cancelTokenSource
-            };
-            const preferences: Preferences = {
-                ...userPreferences,
-                editorialDrawerPinned: false
-            };
-            dispatch(updatePreferences(options, preferences));
+        if (editorialDrawerPinned) {
+            setEditorialDrawerPinned(false);
             setRightDrawerPinned({isPinned: false, width: "0"});
             setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
         }
     }
 
     function handlePin() {
-        const currentValue = userPreferences?.editorialDrawerPinned?? false;
-        const newValue = !currentValue;
-        const options: Options = {
-            cancelTokenSource: cancelTokenSource
-        };
-        const preferences: Preferences = {
-            ...userPreferences,
-            editorialDrawerPinned: newValue
-        };
-        dispatch(updatePreferences(options, preferences));
+        const newValue = !editorialDrawerPinned;
+        setEditorialDrawerPinned(newValue);
         setRightDrawerPinned({isPinned: newValue, width: newValue? "20rem" : "0"});
         setRightDrawerPinnedForTheme({isPinned: newValue, width: newValue? "20rem" : "0"});
     }
@@ -373,7 +359,7 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
         if (isMobile) {
             return "temporary";
         }
-        return open && userPreferences?.editorialDrawerPinned? "permanent" : "temporary";
+        return open && editorialDrawerPinned? "permanent" : "temporary";
     }
 
     return (
@@ -388,7 +374,7 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
             open={open}
             onClose={handleCloseDrawer}
             anchor={"right"}
-            elevation={userPreferences?.editorialDrawerPinned? 0 : 16}
+            elevation={editorialDrawerPinned? 0 : 16}
         >
             <AppBar
                 position={"sticky"}
@@ -416,9 +402,9 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
                         Editorial
                     </Typography>
                     {!isMobile &&
-                    <Tooltip title={userPreferences?.editorialDrawerPinned? "Unpin" : "Pin"}>
+                    <Tooltip title={editorialDrawerPinned? "Unpin" : "Pin"}>
                         <IconButton
-                            color={userPreferences?.editorialDrawerPinned? "primary" : "default"}
+                            color={editorialDrawerPinned? "primary" : "default"}
                             onClick={handlePin}
                         >
                             <PushPinOutlinedIcon/>

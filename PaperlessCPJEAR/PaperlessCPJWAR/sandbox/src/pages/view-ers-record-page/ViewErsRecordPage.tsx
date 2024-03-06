@@ -53,7 +53,7 @@ const BottomNavigationContainer = styled(Paper)(({theme}) => ({
     left: 0,
     right: 0,
     zIndex: 1
-})) as typeof Paper
+})) as typeof Paper;
 
 function TabPanel(props: TabPanelProps) {
     const {children, value, index, ...other} = props;
@@ -94,21 +94,21 @@ export default function ViewErsRecordPage() {
     const dispatch: DispatchType = useDispatch();
 
     let {xref} = useParams();
-    xref = xref?.toUpperCase()
+    xref = xref?.toUpperCase();
 
-    const loc = useLocation()
-    const nav = useNavigate()
-    const theme = useTheme()
-    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
+    const loc = useLocation();
+    const nav = useNavigate();
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
 
-    const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref || ""))
-    const ersDetails: ErsDetails | null = ersDetailsState?.data
+    const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref || ""));
+    const ersDetails: ErsDetails | null = ersDetailsState?.data;
     const processType = ersDetails ? getProcessType(ersDetails) : '';
-    const [alerts, setAlerts] = useState<AlertProps[]>([])
+    const [alerts, setAlerts] = useState<AlertProps[]>([]);
     const [value, setValue] = React.useState(0);
-    const [selectedSequence, setSelectedSequence] = useState(ersDetails?.sequence || '')
-    const [isCurrentSequence, setIsCurrentSequence] = useState(true)
-    const cpjSignaturesState = useSelector((state: RootState) => selectCPJSignatures(state, xref || ""))
+    const [selectedSequence, setSelectedSequence] = useState(ersDetails?.sequence || '');
+    const [isCurrentSequence, setIsCurrentSequence] = useState(true);
+    const cpjSignaturesState = useSelector((state: RootState) => selectCPJSignatures(state, xref || ""));
     const ersInfoState = useSelector((state: RootState) => isCurrentSequence ? selectErsInfo(state, xref || "") : selectErsInfo(state, xref || "", selectedSequence));
     const ersInfoData = ersInfoState?.data;
 
@@ -117,17 +117,17 @@ export default function ViewErsRecordPage() {
         ROUTINGS: 1,
         PROCEDURES: processType === PROCESS_TYPES.POLY ? 0 : 2,
         ATTACHMENTS: processType === PROCESS_TYPES.POLY ? 2 : 3
-    }
+    };
 
     useEffect(() => {
         if (ersDetails?.sequence) {
             setSelectedSequence(ersDetails?.sequence)
         }
-    }, [ersDetails])
+    }, [ersDetails]);
 
     useEffect(() => {
         if (selectedSequence) setIsCurrentSequence(ersDetails?.sequence === selectedSequence)
-    }, [selectedSequence])
+    }, [selectedSequence]);
 
     useEffect(() => {
         (async () => {
@@ -150,23 +150,23 @@ export default function ViewErsRecordPage() {
                 }
             }
         })()
-    }, [])
+    }, [xref]);
 
     useEffect(() => {
         (async () => {
-            const isStructural = processType === PROCESS_TYPES.OTHER
+            const isStructural = processType === PROCESS_TYPES.OTHER;
             if (!isStructural && ersDetails?.sequence && xref) {
                 try {
                     // ERS
                     await dispatch(getAllCPJSignatures({cancelTokenSource: null}, xref.toUpperCase(), ersDetails.sequence));
                 } catch (error) {
-                    const title = "Signatures failed to load!"
+                    const title = "Signatures failed to load!";
                     handleAddAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
                 }
             }
             // If it is structural or EDT routing, you already get the data from ErsDetails
         })()
-    }, [ersDetails])
+    }, [ersDetails]);
 
     useEffect(() => {
         (async () => {
@@ -176,7 +176,7 @@ export default function ViewErsRecordPage() {
                 } catch (error: any) {
 
                     if (error.response.status !== 404) {
-                        const title = "Attachments failed to load!"
+                        const title = "Attachments failed to load!";
                         handleAddAlert({
                             key: title,
                             severity: "error",
@@ -187,10 +187,10 @@ export default function ViewErsRecordPage() {
                 }
             }
         })()
-    }, [processType])
+    }, [processType]);
 
     useEffect(() => {
-        const title = "Historical View!"
+        const title = "Historical View!";
         if (isCurrentSequence) {
             setAlerts(alerts.filter(alert => alert.title !== title))
         } else {
@@ -202,7 +202,7 @@ export default function ViewErsRecordPage() {
                     "Please be aware that interactions will be limited."
             })
         }
-    }, [isCurrentSequence])
+    }, [isCurrentSequence]);
 
     useEffect(() => {
         if (ersDetails) {
@@ -211,10 +211,10 @@ export default function ViewErsRecordPage() {
                     setValue(LIST_OF_TABS.ROUTINGS);
                     break;
                 case Anchors.PROCEDURES:
-                    setValue(LIST_OF_TABS.PROCEDURES)
+                    setValue(LIST_OF_TABS.PROCEDURES);
                     break;
                 case Anchors.ATTACHMENTS:
-                    setValue(LIST_OF_TABS.ATTACHMENTS)
+                    setValue(LIST_OF_TABS.ATTACHMENTS);
                     break;
                 default:
                     setValue(0);
@@ -239,13 +239,13 @@ export default function ViewErsRecordPage() {
                 dispatch(setAlertDialogProps(alertDialogProps));
             }
         }
-    }, [loc, ersDetails])
+    }, [loc, ersDetails]);
 
     useEffect(() => {
         if (ersDetails) {
             switch (value) {
                 case 1:
-                    window.history.replaceState("", "", loc.pathname + Anchors.ROUTINGS)
+                    window.history.replaceState("", "", loc.pathname + Anchors.ROUTINGS);
                     break;
                 case 2:
                     if (processType === PROCESS_TYPES.POLY) {
@@ -256,15 +256,15 @@ export default function ViewErsRecordPage() {
                     }
                     break;
                 case 3:
-                    window.history.replaceState("", "", loc.pathname + Anchors.ATTACHMENTS)
+                    window.history.replaceState("", "", loc.pathname + Anchors.ATTACHMENTS);
                     break;
                 default:
-                    window.history.replaceState("", "", loc.pathname)
+                    window.history.replaceState("", "", loc.pathname);
                     break;
             }
             window.scrollTo(0, 0);
         }
-    }, [value, ersDetails])
+    }, [value, ersDetails]);
 
     function handleCloseAlertDialog() {
         const alertDialogProps: AlertDialogProps = {
@@ -276,7 +276,7 @@ export default function ViewErsRecordPage() {
     }
 
     function handleAddAlert(alert: AlertProps) {
-        const tempClosedAlerts = structuredClone(alerts)
+        const tempClosedAlerts = structuredClone(alerts);
         setAlerts([...tempClosedAlerts, alert])
     }
 

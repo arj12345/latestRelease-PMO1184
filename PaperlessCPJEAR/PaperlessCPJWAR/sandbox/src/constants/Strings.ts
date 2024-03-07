@@ -95,8 +95,8 @@ export const DISCARD_CHANGES_TITLE = "Discard Changes?";
 export const DISCARD_CHANGES_MESSAGE = "You have made changes that will be lost if you navigate away from this page. " +
                                        "Are you sure you want to discard these changes?";
 
-export const KICK_ATTACHMENT_TITLE = "Kick Attachment?";
-export const KICK_ATTACHMENT_MESSAGE = "Kicked attachments are not deleted but are marked as invalid OQE. " +
+export const KICK_ATTACHMENT_TITLE = "Disable Attachment?";
+export const KICK_ATTACHMENT_MESSAGE = "Disabled attachments are not deleted but are marked as invalid OQE. " +
                                        "They will continue to be accessible in the app. This action can't " +
                                        "be undone." ;
 

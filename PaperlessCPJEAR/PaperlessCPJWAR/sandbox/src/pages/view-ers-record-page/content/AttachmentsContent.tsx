@@ -30,7 +30,7 @@ import {
 } from "../../../model/internal/Miscellaneous";
 import {ContentProps} from "./ContentProps";
 import React, {useCallback, useEffect, useState} from "react";
-import DoNotStepIcon from '@mui/icons-material/DoNotStep';
+import ReportGmailerrorredIcon from '@mui/icons-material/ReportGmailerrorred';
 import DriveFileRenameOutlineIcon from '@mui/icons-material/DriveFileRenameOutline';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {DropzoneIcon} from "../../../svg/DropzoneIcon";
@@ -237,7 +237,7 @@ export function AttachmentsContent({ersDetails, processType = "", addAlert, sele
             message: KICK_ATTACHMENT_MESSAGE,
             title: KICK_ATTACHMENT_TITLE,
             action: "Cancel",
-            secondaryAction: "Kick",
+            secondaryAction: "Disable",
             onAction: handleCloseDialog,
             onSecondaryAction: () => handleDialogKick(attachmentId)
         };
@@ -666,7 +666,7 @@ function AttachmentListItem(props: AttachmentListItem) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
     const {isAuthorizedForAttAdd, isAuthorizedForAttDelete} = {...permissions};
-    const isAttachmentKicked = attachmentMetaData.routingType === "K" ||
+    const isAttachmentDisabled = attachmentMetaData.routingType === "K" ||
         attachmentMetaData.status === AttachmentStatuses.INACTIVE;
     const userProfileName = userProfile && (
         userProfile.middleInitial !== "!!NOT_SET!!" ? `${userProfile.firstName} ${userProfile.middleInitial}. ${userProfile.lastName}` :
@@ -756,9 +756,9 @@ function AttachmentListItem(props: AttachmentListItem) {
                                 size={"small"}
                                 label={`Seq ${attachmentMetaData.xrefSeq}`}
                             />
-                            {isAttachmentKicked ? <Tooltip title={"Kicked"}>
+                            {isAttachmentDisabled ? <Tooltip title={"Disabled"}>
                                 <AvatarRed>
-                                    <DoNotStepIcon fontSize="small"/>
+                                    <ReportGmailerrorredIcon fontSize="small"/>
                                 </AvatarRed>
                             </Tooltip> : undefined}
                             {attachmentMetaData.routingType !== "O" && attachmentMetaData.routingType !== "K" ?
@@ -797,7 +797,7 @@ function AttachmentListItem(props: AttachmentListItem) {
             }}>
             <MenuItem onClick={handleDownload}>Download Attachment</MenuItem>
             {isAuthorizedForAttAdd === "Y" &&
-            <MenuItem onClick={handleKick} disabled={isAttachmentKicked}>Kick Attachment</MenuItem>
+            <MenuItem onClick={handleKick} disabled={isAttachmentDisabled}>Disable Attachment</MenuItem>
             }
             {isAuthorizedForAttDelete === "Y" && <Divider sx={{my: 0.5}}/>}
             {isAuthorizedForAttDelete === "Y" && <MenuItem onClick={handleDelete}>Delete Attachment</MenuItem>}

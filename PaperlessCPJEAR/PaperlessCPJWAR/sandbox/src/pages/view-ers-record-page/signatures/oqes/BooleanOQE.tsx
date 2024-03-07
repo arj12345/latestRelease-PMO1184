@@ -134,11 +134,11 @@ export default function BooleanOQE({
   //TODO MAKE sure to fix the "WORK_PERFORMED_TODAY" OQE after swaping from dropdown to boolean type
 
   return (
-    <FormControl disabled={isDisabled} error={!!error} >
+    <FormControl sx ={{marginBottom:'1rem'}} disabled={isDisabled} error={!!error} >
       <FormLabel component={'div'}>
         <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
       </FormLabel>
-      <FormHelperText style={{marginLeft:'0'}}>{error?error:isOQEConditional?'Conditionally required':' '}</FormHelperText>
+      {error?error:isOQEConditional?<FormHelperText style={{marginLeft:'0'}}>{error?error:isOQEConditional?'Conditionally required':' '}</FormHelperText>:null}
       <RadioGroup value={fieldObj.value || 'NO'} defaultValue={defaultValues.get(fieldObj.oqe) || 'NO'} onChange={handleChange}>
         <FormControlLabel value='YES' control={<Radio />} label='YES' />
         <FormControlLabel value='NO' control={<Radio />} label='NO' />

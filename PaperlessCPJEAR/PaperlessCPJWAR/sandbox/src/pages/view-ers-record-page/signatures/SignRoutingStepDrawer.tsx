@@ -23,7 +23,7 @@ import {
   ListItem,
   MenuItem,
 } from '@mui/material';
-import React from 'react';
+import React, { useContext } from 'react';
 import CloseIcon from '@mui/icons-material/Close';
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import { useDispatch, useSelector } from 'react-redux';
@@ -212,8 +212,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     !!nonStructuralComment ||
     !!signatureStructuralForm.comment
 
-
-    console.log(shouldShowDiscardDialog,'shouldShowDiscardDialog')
   const oqeStructuralData = oqeStructuralResponse?.data?.oqeField || [];
   const oqeNonStructuralData = oqeNonStructuralResponse?.data;
 
@@ -291,9 +289,11 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'));
   const theme = useTheme();
 
-  const { setRightDrawerPinned, rightDrawerPinned } = React.useContext(AppContext);
-  const themeContext = React.useContext(ThemeProviderContext);
+
+  const dataContext = useContext(AppContext);
+  const themeContext = useContext(ThemeProviderContext);
   const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
+  const {setRightDrawerPinned, rightDrawerPinned} = dataContext;
 
   console.log(signaturesResponse, 'signaturesResponse');
 
@@ -483,7 +483,7 @@ function handleClose() {
     if (isMobile) {
       return 'temporary';
     }
-    return userPreferencesData?.signRoutingStepDrawerPinned ? 'permanent' : 'temporary';
+    return  rightDrawerPinned?.isPinned ? 'permanent' : 'temporary';
   }
 
   function handlePin() {
@@ -492,14 +492,6 @@ function handleClose() {
     setRightDrawerPinned({ isPinned: !currentValue, width: !currentValue ? '20rem' : '0' });
     setRightDrawerPinnedForTheme({isPinned: !currentValue, width: !currentValue ? '20rem' : '0'})
 
-    // dispatch(
-    //   updatePreferences(
-    //     { cancelTokenSource: cancelTokenSource },
-    //     {
-    //       signRoutingStepDrawerPinned: !currentValue,
-    //     }
-    //   )
-    // );
   }
 
   function generateStructuralTypeSatFields(list: OqeField[]) {
@@ -1048,11 +1040,6 @@ function handleClose() {
     };
   }, [processType, overallDataResponse, open]);
 
-  // React.useEffect(() => {
-  //   if (userPreferencesData?.signRoutingStepDrawerPinned && !rightDrawerPinned) {
-  //     setRightDrawerPinned({ isPinned: true, width: '20rem' });
-  //   }
-  // }, [userPreferencesData?.signRoutingStepDrawerPinned]);
 
   function handleOnCfClose(reason: string) {
     if (reason === 'backdropClick') return;

@@ -94,7 +94,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     }
 
     const Toolbar = ((routing: AccordionRouting) => <div style={{display: 'flex', alignItems: 'center', gap: '.5rem'}}>
-            {routing.signatures.some(signature => signature.attachments?.length) &&
+            {routing.signatures.some(signature => {
+                return signature.attachments?.filter(attachment => attachment.status !== "DELETED").length;
+            }) &&
             <Tooltip title={"Has Attachment(s)"}>
                 <span>
                     <Icon sx={{color: 'text.disabled'}}>

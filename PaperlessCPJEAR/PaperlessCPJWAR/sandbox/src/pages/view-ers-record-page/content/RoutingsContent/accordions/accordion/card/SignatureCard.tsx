@@ -43,7 +43,7 @@ const HeaderText = ((props: TypographyProps) => (
         variant={'subtitle2'}
         {...props}
     />
-))
+));
 
 const BodyKeyText = ((props: TypographyProps) => (
     <Typography
@@ -51,7 +51,7 @@ const BodyKeyText = ((props: TypographyProps) => (
         variant={'body2'}
         {...props}
     />
-))
+));
 
 const BodyValueText = ((props: TypographyProps) => (
     <Typography
@@ -59,7 +59,7 @@ const BodyValueText = ((props: TypographyProps) => (
         variant={'body2'}
         {...props}
     />
-))
+));
 
 const SectionContainer = styled("div")({
     display: 'flex',
@@ -74,14 +74,16 @@ const KeyValueContainer = styled("div")({
 
 export function SignatureCard(props: SignatureCardProps) {
 
-    const dispatch = useDispatch()
+    const dispatch = useDispatch();
 
     const {
         badge, dateTime, signType, adminSignType, modifiedTime, kicked,
-        oqesCollection, comments, attachments, id
-    } = props.signature
+        oqesCollection, comments, id
+    } = props.signature;
 
-    const userData = useSelector((state: RootState) => selectUserProfileRequest(state, badge))?.data
+    const attachments = props.signature.attachments?.filter((attachment) => attachment.status !== "DELETED");
+
+    const userData = useSelector((state: RootState) => selectUserProfileRequest(state, badge))?.data;
 
     function handleExpand(_: any, expanded: boolean) {
         props.onExpand?.(id, expanded)
@@ -95,7 +97,7 @@ export function SignatureCard(props: SignatureCardProps) {
                     attachmentIds: [attachment.id.attachmentId],
                 };
 
-                const responseData = (await axios.post(GET_ATTACHMENT_BLOB, payload)).data.data
+                const responseData = (await axios.post(GET_ATTACHMENT_BLOB, payload)).data.data;
 
                 const binaryString = Array.from(new Uint8Array(responseData.blobAndInfoList[0].attachment), byte =>
                     String.fromCharCode(byte)).join("");
@@ -136,8 +138,8 @@ export function SignatureCard(props: SignatureCardProps) {
 
         if (userData?.firstName) {
 
-            const firstLetter = userData.firstName.charAt(0)
-            const secondLetter = userData.lastName.charAt(0)
+            const firstLetter = userData.firstName.charAt(0);
+            const secondLetter = userData.lastName.charAt(0);
 
             return firstLetter + secondLetter
 
@@ -161,7 +163,7 @@ export function SignatureCard(props: SignatureCardProps) {
                 return "SAT";
 
         }
-    })()
+    })();
 
     const StatusChip = (() => {
         switch (signType) {
@@ -174,7 +176,7 @@ export function SignatureCard(props: SignatureCardProps) {
             default:
                 return <Chip color={"success"} variant={"ghost"} label={statusString}/>;
         }
-    })
+    });
 
     return <Paper
         variant={'outlined'}

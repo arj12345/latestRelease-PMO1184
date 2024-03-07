@@ -110,6 +110,7 @@ import {
 import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE } from './helpers';
 import { AlertDialog, AlertDialogProps, ThemeProviderContext } from '@d604/origin-ui';
 import { GatherAllData } from '../../../model/internal/Miscellaneous';
+import useStorage from "../../../custom-hooks/useStorage";
 
 interface DrawerStyles {
   $width: string;
@@ -289,11 +290,11 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'));
   const theme = useTheme();
 
-
+  const [signDrawerPinned, setSignDrawerPinned] = useStorage("signDrawerPinned", false);
   const dataContext = useContext(AppContext);
   const themeContext = useContext(ThemeProviderContext);
   const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
-  const {setRightDrawerPinned, rightDrawerPinned} = dataContext;
+  const {setRightDrawerPinned} = dataContext;
 
   console.log(signaturesResponse, 'signaturesResponse');
 
@@ -420,7 +421,7 @@ function handleClose() {
     setSignatureNonStructuralForm([]);
     setSignatureNonStructuralFormCollections([]);
     setNonStructuralComment('');
-    
+    setSignDrawerPinned(false);
     setRightDrawerPinned({isPinned: false, width: "0"});
     setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
     
@@ -483,12 +484,12 @@ function handleClose() {
     if (isMobile) {
       return 'temporary';
     }
-    return  rightDrawerPinned?.isPinned ? 'permanent' : 'temporary';
+    return  open && signDrawerPinned? 'permanent' : 'temporary';
   }
 
   function handlePin() {
-    const currentValue = rightDrawerPinned?.isPinned ?? false;
-
+    const currentValue = signDrawerPinned;
+    setSignDrawerPinned(!currentValue);
     setRightDrawerPinned({ isPinned: !currentValue, width: !currentValue ? '20rem' : '0' });
     setRightDrawerPinnedForTheme({isPinned: !currentValue, width: !currentValue ? '20rem' : '0'})
 
@@ -1074,7 +1075,7 @@ function handleClose() {
 
   return (
     <Drawer
-      elevation={rightDrawerPinned?.isPinned ? 0 : undefined}
+      elevation={signDrawerPinned ? 0 : 16}
       hideBackdrop
       open={open}
       variant={getDrawerVariant()}
@@ -1110,8 +1111,8 @@ function handleClose() {
             Sign Record
           </Typography>
           {!isMobile && (
-            <Tooltip title={rightDrawerPinned?.isPinned ? 'Unpin' : 'Pin'}>
-              <IconButton color={rightDrawerPinned?.isPinned ? 'primary' : 'default'} onClick={handlePin}>
+            <Tooltip title={signDrawerPinned? 'Unpin' : 'Pin'}>
+              <IconButton color={signDrawerPinned ? 'primary' : 'default'} onClick={handlePin}>
                 <PushPinOutlinedIcon />
               </IconButton>
             </Tooltip>

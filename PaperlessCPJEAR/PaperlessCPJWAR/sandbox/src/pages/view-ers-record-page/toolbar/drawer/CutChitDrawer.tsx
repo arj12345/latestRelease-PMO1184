@@ -14,7 +14,7 @@ import {
     Theme,
     Toolbar,
     Tooltip,
-    Typography,
+    Typography, useMediaQuery,
     useTheme
 } from "@mui/material";
 import Button from '@mui/material/Button';
@@ -108,7 +108,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
     const mode = theme.palette.mode;
     const greyColor = mode === "light" ? 200 : 900;
     const cancelTokenSource = axios.CancelToken.source();
-
+    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
     const [cutChitReviewOpen, setCutChitReviewOpen] = useState(false);
     const [discardOpen, setDiscardOpen] = useState(false);
 
@@ -660,6 +660,13 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
         </>
     );
 
+    function getDrawerVariant() {
+        if (isMobile) {
+            return "temporary";
+        }
+        return open && cutChitDrawerPinned? "permanent" : "temporary";
+    }
+
     return (
         <>
             <ThisMayTakeFewMinutes open={isCutting} message={"Executing Cut Chit"}/>
@@ -714,6 +721,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                 elevation={cutChitDrawerPinned? 0 : 16}
                 anchor={'right'}
                 open={open}
+                variant={getDrawerVariant()}
                 onClose={toggleDrawer('right', false)}
             >
                 <AppBarStyled position="sticky"

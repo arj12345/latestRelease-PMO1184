@@ -1,4 +1,3 @@
-import {EditorialDrawerProps} from "./EditorialDrawerProps";
 import {
     AlertProps,
     alpha,
@@ -35,16 +34,17 @@ import {
     openAlertSnackbar,
     postCpjRouting,
     setAlertDialogProps,
-    updateAdminAuditorial
+    updateAdminAuditorial, closeEditorialDrawer
 } from "../../../../../../../redux/actions";
 import axios from "axios";
 import {Options} from "../../../../../../../redux/common";
 import {DispatchType, RootState} from "../../../../../../../redux/store";
 import {ErsInfoState, UserState} from "../../../../../../../model";
 import {
+    selectEditorialDrawerOpenState,
     selectErsInfo,
     selectMyInfo,
-    selectProcessData,
+    selectProcessData, selectSelectedRouting,
     selectStopLightStatus,
 } from "../../../../../../../redux/selectors";
 //import {SignatureComment} from "../../../../../../model";
@@ -96,15 +96,16 @@ const SignatureControlContainer = styled("span")(() => ({
 /*
 *TODO: Commented out logic is for the additional signatures to kick functionality which will be implemented eventually.
 */
-export function EditorialDrawer(props: EditorialDrawerProps) {
+export function EditorialDrawer() {
     const dataContext = useContext(AppContext);
     const themeContext = useContext(ThemeProviderContext);
+    const open = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
+    const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state));
     const [editorialDrawerPinned, setEditorialDrawerPinned] = useStorage("editorialDrawerPinned", false);
     const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
     const {setRightDrawerPinned} = dataContext;
     const dispatch: DispatchType = useDispatch();
     const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
-    const {open, onClose, selectedRouting} = props;
     const {xrefId, xrefSeq, processType, routingType, currentRouting, signatures} = selectedRouting;
     const theme = useTheme();
     const [editorialReason, setEditorialReason] = useState<string>("");
@@ -183,7 +184,7 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
         setDeficiency("");
         setEditorialReason("");
         //setSignaturesToKick([]);
-        onClose?.();
+        dispatch(closeEditorialDrawer());
         if (editorialDrawerPinned) {
             setEditorialDrawerPinned(false);
             setRightDrawerPinned({isPinned: false, width: "0"});
@@ -291,7 +292,7 @@ export function EditorialDrawer(props: EditorialDrawerProps) {
                 setDeficiency("");
                 setEditorialReason("");
                 //setSignaturesToKick([]);
-                onClose?.()
+                dispatch(closeEditorialDrawer());
             }).catch((_: any) => {
                 const alertDialogProps: AlertDialogProps = {
                     open: true,

@@ -1,4 +1,3 @@
-import {ReworkDrawerProps} from "./ReworkDrawerProps";
 import {
     AlertProps,
     alpha,
@@ -38,12 +37,16 @@ import {
     selectGetNextStateWithConditionCheckRequest,
     selectMyInfo,
     selectProcessData,
+    selectReworkDrawerOpenState,
+    selectReworkRoutings,
     selectReworkSignatures,
+    selectSelectedRouting,
     selectStopLightStatus
 } from "../../../../../../../redux/selectors";
 import axios from "axios";
 import {Options} from "../../../../../../../redux/common";
 import {
+    closeReworkDrawer,
     getNextStateWithConditionCheck,
     getReworkSignatures,
     openAlertSnackbar,
@@ -108,15 +111,17 @@ const InputsContainer = styled("div")(() => ({
     marginTop: "1rem"
 }));
 
-export function ReworkDrawer(props: ReworkDrawerProps) {
+export function ReworkDrawer() {
     const dataContext = useContext(AppContext);
     const themeContext = useContext(ThemeProviderContext);
+    const open = useSelector((state: RootState) => selectReworkDrawerOpenState(state));
+    const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state));
+    const routings = useSelector((state: RootState) => selectReworkRoutings(state));
     const [reworkDrawerPinned, setReworkDrawerPinned] = useStorage("reworkDrawerPinned", false);
     const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
     const {setRightDrawerPinned} = dataContext;
     const dispatch: DispatchType = useDispatch();
     const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
-    const {open, onClose, selectedRouting, routings} = props;
     const {xrefId, xrefSeq, processType, routingType} = selectedRouting;
     const theme = useTheme();
     const [reworkReason, setReworkReason] = useState<string>("");
@@ -230,7 +235,7 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
     }
 
     function handleClose() {
-        onClose?.();
+        dispatch(closeReworkDrawer());
         setProcess("");
         setDeficiency("");
         setReworkReason("");
@@ -342,7 +347,7 @@ export function ReworkDrawer(props: ReworkDrawerProps) {
                 setDeficiency("");
                 setReworkReason("");
                 setSignaturesToPrev([]);
-                onClose?.()
+                dispatch(closeReworkDrawer());
             }).catch((_: any) => {
                 const alertDialogProps: AlertDialogProps = {
                     open: true,

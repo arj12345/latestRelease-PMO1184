@@ -38,7 +38,8 @@ import {getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../re
 import {AlertDialogProps, AlertProps, AlertStack} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
 import getProcessType from "../../utils/ers";
-import {AxiosError} from "axios";
+import {ReworkDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/ReworkDrawer";
+import {EditorialDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/EditorialDrawer";
 
 
 interface TabPanelProps {
@@ -47,7 +48,7 @@ interface TabPanelProps {
     value: number;
 }
 
-const BottomNavigationContainer = styled(Paper)(({theme}) => ({
+const BottomNavigationContainer = styled(Paper)(({}) => ({
     position: 'fixed',
     bottom: 0,
     left: 0,
@@ -296,6 +297,8 @@ export default function ViewErsRecordPage() {
                         setSelectedSequence={setSelectedSequence}/>}
                 />
                 <AlertStack style={{marginBottom: '1.5rem'}} alerts={alerts}/>
+                <ReworkDrawer/>
+                <EditorialDrawer/>
                 {ersDetails?<ErsRecordDetailsCard processType={processType} seq={selectedSequence} ersInfoData={ersInfoData}
                                       isCurrentSequence={isCurrentSequence} ersDetails={ersDetails}/>:null}
                 {isMobile ? <BottomNavigationContainer elevation={3}>

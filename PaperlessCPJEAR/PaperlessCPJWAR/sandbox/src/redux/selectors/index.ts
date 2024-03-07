@@ -10,4 +10,4 @@ export * from './permissions';
 export * from './snackbars/snackbars';
 export * from './userProfiles';
 export * from './ui';
-
+export * from './drawers';

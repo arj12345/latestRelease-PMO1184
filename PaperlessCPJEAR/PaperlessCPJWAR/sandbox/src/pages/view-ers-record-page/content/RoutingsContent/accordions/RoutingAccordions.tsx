@@ -11,10 +11,10 @@ import {
 import {RoutingAccordionsProps} from "./RoutingAccordionsProps";
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {ExpandMore} from "@mui/icons-material";
-import {ReworkDrawer} from "./accordion/drawer/ReworkDrawer";
-import {EditorialDrawer} from "./accordion/drawer/EditorialDrawer";
 import {RoutingAccordion} from "./accordion/RoutingAccordion";
 import {AccordionRouting} from "../../../../../model/general/AccordionRouting";
+import {useDispatch} from "react-redux";
+import {openEditorialDrawer, openReworkDrawer} from "../../../../../redux/actions";
 
 const defaultRouting: AccordionRouting = {
     activated: "",
@@ -33,16 +33,14 @@ const defaultRouting: AccordionRouting = {
 export function RoutingAccordions(props: RoutingAccordionsProps) {
 
     const {routings, title} = props;
-
-    const [openReworkDrawer, setOpenReworkDrawer] = useState(false);
-    const [openEditorialDrawer, setOpenEditorialDrawer] = useState(false);
+    const dispatch = useDispatch();
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [hideCompleted, setHideCompleted] = useState(false);
     const [isExpanded, setIsExpanded] = useState(!!routings?.length);
-    const [routingsExpanded, setRoutingsExpanded] = useState<(number)[]>([])
+    const [routingsExpanded, setRoutingsExpanded] = useState<(number)[]>([]);
     const [clickedRouting, setClickedRouting] = useState<AccordionRouting>(defaultRouting);
 
-    const isFirstAccordionExpanded = routingsExpanded.find(x => 0 === x) !== undefined
+    const isFirstAccordionExpanded = routingsExpanded.find(x => 0 === x) !== undefined;
 
     const filteredRoutings = useMemo(() => {
         return hideCompleted ?
@@ -52,10 +50,10 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
 
     useEffect(() => {
         if(routings?.length) {
-            setRoutingsExpanded(new Array(routings?.length).fill(-1))
+            setRoutingsExpanded(new Array(routings?.length).fill(-1));
             setIsExpanded(true)
         }
-    },[routings?.length])
+    },[routings?.length]);
 
     function handleAccordionHeaderClick(_: any, expanded: boolean) {
 
@@ -67,7 +65,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
 
     function handleAccordionExpand(index: number, expanded: boolean){
 
-        let temp = structuredClone(routingsExpanded)
+        let temp = structuredClone(routingsExpanded);
         if(expanded) {
             temp[index] = index
 
@@ -88,21 +86,13 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     };
 
     function handleReworkDrawerMenuItemClick() {
-        setOpenReworkDrawer(true);
+        dispatch(openReworkDrawer(clickedRouting, routings || []));
         setEllipseAnchorEl(null);
     }
 
     function handleEditorialDrawerMenuItemClick() {
-        setOpenEditorialDrawer(true);
+        dispatch(openEditorialDrawer(clickedRouting));
         setEllipseAnchorEl(null);
-    }
-
-    function handleReworkDrawerClose() {
-        setOpenReworkDrawer(false)
-    }
-
-    function handleEditorialDrawerClose() {
-        setOpenEditorialDrawer(false)
     }
 
     function handleHideCompletedClick(e:  React.SyntheticEvent<Element, Event>) {
@@ -112,7 +102,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
 
     const borderRadius = useCallback((index: number, lastRouting?: boolean) => {
 
-        const isExpanded = routingsExpanded.find(x => index === x) !== undefined
+        const isExpanded = routingsExpanded.find(x => index === x) !== undefined;
 
         if (index === 0) {
 
@@ -149,27 +139,20 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             return isExpanded ? '1rem' : '1rem 1rem 0 0'
         }
         return isExpanded ? '1rem' : ''
-    }, [hideCompleted, isExpanded, routingsExpanded])
+    }, [hideCompleted, isExpanded, routingsExpanded]);
 
     const GetCurrentIndex = useCallback((index: number) => {
 
-        let i = index
+        let i = index;
 
         if(hideCompleted && filteredRoutings && routings) {
 
             i = filteredRoutings.findIndex(x=> x.routingType === routings[index].routingType)
         }
         return i
-    }, [hideCompleted, filteredRoutings])
+    }, [hideCompleted, filteredRoutings]);
 
     return <>
-        <ReworkDrawer
-            open={openReworkDrawer}
-            onClose={handleReworkDrawerClose}
-            selectedRouting={clickedRouting}
-            routings={routings || []}
-        />
-        <EditorialDrawer open={openEditorialDrawer} onClose={handleEditorialDrawerClose} selectedRouting={clickedRouting}/>
         <Menu
             anchorEl={ellipseAnchorEl}
             open={Boolean(ellipseAnchorEl)}

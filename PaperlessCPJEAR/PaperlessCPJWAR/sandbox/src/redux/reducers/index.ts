@@ -12,6 +12,7 @@ import permissions from './permissions';
 import snackbarsReducer from "./snackbars/snackbars";
 import userProfilesReducer from "./userProfiles";
 import signDrawerReducer from './ui/';
+import {drawersReducer} from "./drawers";
 
 export default combineReducers({
     myInfo,
@@ -25,7 +26,8 @@ export default combineReducers({
     permissions,
     snackbarsReducer,
     userProfilesReducer,
-    signDrawerReducer
+    signDrawerReducer,
+    drawersReducer
 });
 
 

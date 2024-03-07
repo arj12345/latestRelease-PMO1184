@@ -149,7 +149,7 @@ export function AttachmentsContent({ersDetails, processType = "", addAlert, sele
             const userBadges = attachments.map((attachment: AttachmentMetaData) => attachment.badge);
             setBadges(userBadges);
             userBadges.forEach((userBadge: string) => {
-                dispatch(getUserProfile(options, userBadge));
+                dispatch(getUserProfile(options, userBadge)).catch(Error);
             });
         });
     }, [xref, processType]);

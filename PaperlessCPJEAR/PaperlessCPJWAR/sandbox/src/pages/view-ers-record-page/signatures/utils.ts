@@ -690,9 +690,9 @@ function generateOqesCollectionsForPayload(
         xrefId: ersDetails.xref,
       },
       collectionName: currentRouting,
-      displayName: `Weld Layer ${currentLayer}`,
+      displayName: `Weld Layer ${currentLayer}`,
       name: 'WELD_LAYER',
-      value: currentLayer,
+      value: currentLayer ? currentLayer: ' ',
       oqeType: NORMAL_OQE,
     };
   }
@@ -850,4 +850,14 @@ export function generateNonStructuralOQEsPayload(
   };
 
   return payload;
+}
+
+
+export function getUpdatedSequence (seq: string) {
+
+  const nextSequenceI = parseInt(seq) + 1;
+
+  const updatedSeq = nextSequenceI < 10 ? `0${nextSequenceI.toString()}` : nextSequenceI.toString();
+
+  return updatedSeq;
 }

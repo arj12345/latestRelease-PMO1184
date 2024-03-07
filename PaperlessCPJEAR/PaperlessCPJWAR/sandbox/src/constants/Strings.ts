@@ -103,6 +103,9 @@ export const KICK_ATTACHMENT_MESSAGE = "Disabled attachments are not deleted but
 export const DELETE_ATTACHMENT_TITLE = "Delete Attachment?";
 export const DELETE_ATTACHMENT_MESSAGE = "This will permanently delete the Attachment from the ERS record. " +
                                          "This action can't be undone.";
+export const SUCCESS_TITLE = "Success!";
+export const SUCCESS_SIGNATURE_MESSAGE = "Your Signature has been submitted successfully.";
+                                      
 
 
    //  1.  TEXTFIELD (default)

@@ -47,6 +47,19 @@ export interface OqeFieldList {
     oqeField: OqeField[]
 }
 
+export interface OqeFieldCPJ{
+    labelName: string
+    legacyName: string
+    required: string
+    value: string
+    length: string
+    sequence: string
+}
+
+export interface OqeFieldListCPJSignOff {
+    oqeField: OqeFieldCPJ[]
+}
+
 
 export interface PostSignOffParameters {
     signOffOption: string,
@@ -54,6 +67,12 @@ export interface PostSignOffParameters {
 }
 
 export interface PostCpjSignOffParameters {
+    signoffOption: string,
+    comment: string,
+    oqeFieldList: OqeFieldListCPJSignOff
+}
+
+export interface PostOtherSignOffParameters {
     signoffOption: string,
     comment: string,
     oqeFieldList: OqeFieldList

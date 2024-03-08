@@ -142,7 +142,7 @@ export const genericRequest = (actionTypes: ActionTypes, options: Options, reque
                 const errorCode = error&&error.response&&error.response.status;
                 // Check that the error code was not passed a suppression arg, otherwise we want to restore the promise chain with null
                 if(!options || !options.suppressedErrorCodes || (errorCode&&!options.suppressedErrorCodes.includes(errorCode))){
-                    dispatch(enqueueSnackbar({message:errorMessage||'Network request failed!',options:{variant:'error', content:( key: string | number, message: string) : any => <Alert severity={'error'}>{message}</Alert>}}));
+                    dispatch(enqueueSnackbar({message: errorCode||'Network request failed!',options:{variant:'error', content:( key: string | number, message: string) : any => <Alert severity={'error'}>{message}</Alert>}}));
                 }else{
                     return null;
                 }

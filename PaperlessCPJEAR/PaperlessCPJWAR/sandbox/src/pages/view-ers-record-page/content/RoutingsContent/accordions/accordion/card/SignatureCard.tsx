@@ -301,8 +301,8 @@ export function SignatureCard(props: SignatureCardProps) {
                                 Objective Quality Evidence (OQE)
                             </HeaderText>
                             {oqesCollection.length ?
-                                oqesCollection.map((oqe) => (
-                                    oqe.name ? <KeyValueContainer key={oqe.name}>
+                                oqesCollection.map((oqe, index: number) => (
+                                    oqe.name ? <KeyValueContainer key={`${id}-${oqe.name}-${index}`}>
                                         <BodyKeyText>
                                             {oqe.displayName}
                                         </BodyKeyText>
@@ -330,7 +330,7 @@ export function SignatureCard(props: SignatureCardProps) {
                             </HeaderText>
                             <div style={{display: 'flex', flexDirection: 'column', gap: '.5rem'}}>
                                 {attachments?.length ? attachments.map((attachment) => (
-                                        <Tooltip key={attachment.id.attachmentId} title={"Download"}>
+                                        <Tooltip key={`attachment-${attachment.id.attachmentId}`} title={"Download"}>
                                             <span>
                                                 <Chip
                                                     style={{cursor: "pointer"}}

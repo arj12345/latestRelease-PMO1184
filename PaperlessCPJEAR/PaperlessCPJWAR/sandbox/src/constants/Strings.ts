@@ -259,3 +259,11 @@ export const DEFAULT_ERROR_ALERT_MESSAGE = "An error occurred while processing y
                                            "Please wait a few minutes and try again. " +
                                            "If this problem persists please contact Production Support " +
                                            "at (860) 433-LUNG for assistance.";
+
+export enum Drawers {
+    REWORK = "REWORK",
+    EDITORIAL = "EDITORIAL",
+    CUT_CHIT = "CUT_CHIT",
+    SIGN = "SIGN",
+    NONE = ""
+}

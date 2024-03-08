@@ -35,6 +35,8 @@ import {
 import {
     selectErsInfo,
     selectGetNextStateWithConditionCheckRequest,
+    selectIncomingDrawer,
+    selectIncomingSelectedRouting,
     selectMyInfo,
     selectProcessData,
     selectReworkDrawerOpenState,
@@ -50,10 +52,14 @@ import {
     getNextStateWithConditionCheck,
     getReworkSignatures,
     openAlertSnackbar,
+    openEditorialDrawer,
     postAdminUpdateRework,
     postCpjRouting,
     putCpjRouting,
-    setAlertDialogProps
+    setAlertDialogProps,
+    setCutChitDrawerOpen,
+    setIncomingDrawer,
+    setSignDrawerOpen
 } from "../../../../../../../redux/actions";
 import CloseIcon from "@mui/icons-material/Close";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
@@ -65,6 +71,7 @@ import {
     DEFICIENCY_DROP_DOWN_VALUES,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
+    Drawers,
     PROCESS_DROP_DOWN_VALUES,
     PROCESS_TYPES
 } from "../../../../../../../constants/Strings";
@@ -78,6 +85,7 @@ import {ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRouting} from "../../../../../../../model/general/AccordionRouting";
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import useStorage from "../../../../../../../custom-hooks/useStorage";
+import {getDrawerVariant} from "../../../../../../../utils/drawers";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -116,6 +124,8 @@ export function ReworkDrawer() {
     const themeContext = useContext(ThemeProviderContext);
     const open = useSelector((state: RootState) => selectReworkDrawerOpenState(state));
     const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state));
+    const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
+    const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
     const routings = useSelector((state: RootState) => selectReworkRoutings(state));
     const [reworkDrawerPinned, setReworkDrawerPinned] = useStorage("reworkDrawerPinned", false);
     const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
@@ -186,6 +196,12 @@ export function ReworkDrawer() {
     }, [open, xrefId, xrefSeq, processType]);
 
     useEffect(() => {
+        if (open && incomingDrawer !== Drawers.NONE) {
+            handleCloseDrawer();
+        }
+    }, [open, incomingDrawer, dispatch]);
+
+    useEffect(() => {
         if (ersInfo && signaturesToPrev.length > 0) {
             const {jointType, leadTrade} = ersInfo;
             const isPolyXref = processType === PROCESS_TYPES.POLY;
@@ -225,7 +241,7 @@ export function ReworkDrawer() {
                 action: "Cancel",
                 secondaryAction: "Discard",
                 onAction: handleCancelClick,
-                onSecondaryAction: handleClose,
+                onSecondaryAction: handleCloseDiscardDialog,
                 variant: "warning"
             };
             dispatch(setAlertDialogProps(alertDialogProps));
@@ -243,6 +259,20 @@ export function ReworkDrawer() {
             setReworkDrawerPinned(false);
             setRightDrawerPinned({isPinned: false, width: "0"});
             setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
+        }
+        if (incomingDrawer !== Drawers.NONE) {
+            switch (incomingDrawer) {
+                case Drawers.EDITORIAL:
+                    dispatch(openEditorialDrawer(incomingSelectedRouting));
+                    break;
+                case Drawers.SIGN:
+                    dispatch(setSignDrawerOpen(true));
+                    break;
+                case Drawers.CUT_CHIT:
+                    dispatch(setCutChitDrawerOpen(true));
+                    break;
+            }
+            dispatch(setIncomingDrawer(Drawers.NONE));
         }
     }
 
@@ -276,6 +306,16 @@ export function ReworkDrawer() {
             onClose: () => {}
         };
         dispatch(setAlertDialogProps(alertDialogProps));
+        dispatch(setIncomingDrawer(Drawers.NONE));
+    }
+
+    function handleCloseDiscardDialog() {
+        const alertDialogProps: AlertDialogProps = {
+            open: false,
+            onClose: () => {}
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
+        handleClose();
     }
 
     function handleSubmitClick() {
@@ -447,13 +487,6 @@ export function ReworkDrawer() {
         }
     }
 
-    function getDrawerVariant() {
-        if (isMobile) {
-            return "temporary";
-        }
-        return open && reworkDrawerPinned? "permanent" : "temporary";
-    }
-
     function formatRoutingName(routing: string) {
         const firstCharacter = routing.slice(0, 1);
         const rest = routing.slice(1);
@@ -498,7 +531,7 @@ export function ReworkDrawer() {
             hideBackdrop
             open={open}
             onClose={handleCloseDrawer}
-            variant={getDrawerVariant()}
+            variant={getDrawerVariant(open, reworkDrawerPinned, isMobile)}
             anchor={"right"}
             elevation={reworkDrawerPinned? 0 : 16}
         >

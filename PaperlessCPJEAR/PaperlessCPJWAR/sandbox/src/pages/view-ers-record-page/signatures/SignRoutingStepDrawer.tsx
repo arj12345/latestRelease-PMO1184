@@ -1,86 +1,100 @@
 import {
-  Drawer,
-  styled,
-  IconButton,
-  useMediaQuery,
-  Theme,
-  Typography,
-  ToggleButtonGroup,
-  ToggleButton,
-  TextField,
-  Skeleton,
-  Button,
-  AppBar,
-  alpha,
-  Toolbar,
-  Tooltip,
-  useTheme,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  ListItem,
-  MenuItem,
+    alpha,
+    AppBar,
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+    DialogTitle,
+    Drawer,
+    IconButton,
+    MenuItem,
+    Skeleton,
+    styled,
+    TextField,
+    Theme,
+    ToggleButton,
+    ToggleButtonGroup,
+    Toolbar,
+    Tooltip,
+    Typography,
+    useMediaQuery,
+    useTheme,
 } from '@mui/material';
-import React, { useContext } from 'react';
+import React, {useContext, useEffect} from 'react';
 import CloseIcon from '@mui/icons-material/Close';
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
-import { useDispatch, useSelector } from 'react-redux';
-import { ErsDetails, ErsInfo, GetOqeState, LeadInstallRequirements, RelatedXref, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from '../../../model';
+import {useDispatch, useSelector} from 'react-redux';
 import {
-  selectCPJSignatures,
-  selectCurrentLayer,
-  selectErsDetails,
-  selectErsInfo,
-  selectErsLeadInstallRequirements,
-  selectErsRelatedShielding,
-  selectGetMyInfoOqeRequest,
-  selectMyInfo,
-  selectNumberOfLeadLayers,
-  selectPendingSignatures,
-  selectPolyFirstLayerType,
-  selectPreferences,
-  selectProcessData,
-  selectRoutingOqe,
-  selectSignDrawerState,
+    ErsDetails,
+    ErsInfo,
+    LeadInstallRequirements,
+    RelatedXref,
+    RoutingTypeOqe,
+    SignatureWithOQESAndFiller,
+    User
+} from '../../../model';
+import {
+    selectCPJSignatures,
+    selectCurrentLayer,
+    selectErsDetails,
+    selectErsInfo,
+    selectErsLeadInstallRequirements,
+    selectErsRelatedShielding,
+    selectGetMyInfoOqeRequest,
+    selectIncomingDrawer,
+    selectIncomingReworkRoutings,
+    selectIncomingSelectedRouting,
+    selectMyInfo,
+    selectNumberOfLeadLayers,
+    selectPendingSignatures,
+    selectPolyFirstLayerType,
+    selectPreferences,
+    selectProcessData,
+    selectRoutingOqe,
+    selectSignDrawerState,
 } from '../../../redux/selectors';
-import { DispatchType, RootState } from '../../../redux/store';
-import { useParams } from 'react-router-dom';
+import {DispatchType, RootState} from '../../../redux/store';
+import {useParams} from 'react-router-dom';
 import axios from 'axios';
 import {
-  CORRECTION_FACTOR_VALUES,
-  DEFAULT_ERROR_ALERT_MESSAGE,
-  DEFAULT_ERROR_ALERT_TITLE,
-  DISCARD_CHANGES_MESSAGE,
-  DISCARD_CHANGES_TITLE,
-  KICK_IDENTIFIER,
-  NON_STRUCTURAL_OQE_TYPES,
-  OQE_COLLECTIONS,
-  P1_IS_CONSUMABLE_INSERT_COMPATIBLE,
-  P1_TACK,
-  P1_WELDROOT,
-  PROCESS_TYPES,
+    CORRECTION_FACTOR_VALUES,
+    DEFAULT_ERROR_ALERT_MESSAGE,
+    DEFAULT_ERROR_ALERT_TITLE,
+    DISCARD_CHANGES_MESSAGE,
+    DISCARD_CHANGES_TITLE,
+    Drawers,
+    KICK_IDENTIFIER,
+    NON_STRUCTURAL_OQE_TYPES,
+    OQE_COLLECTIONS,
+    P1_IS_CONSUMABLE_INSERT_COMPATIBLE,
+    P1_TACK,
+    P1_WELDROOT,
+    PROCESS_TYPES,
 } from '../../../constants/Strings';
-import getProcessType, { getCurrentRouting } from '../../../utils/ers';
+import getProcessType, {getCurrentRouting} from '../../../utils/ers';
 import {
-  gatherAllProcessData,
-  getAllCPJSignatures,
-  getCurrentLayer,
-  getERSDetails,
-  getERSInfo,
-  getMyInfoOqe,
-  getNumberOfLeadLayers,
-  getOqe,
-  getPendingSignatures,
-  postErsSignatureSignOff,
-  postExecuteSign,
-  setAlertDialogProps,
-  setSignDrawerOpen,
-  updatePreferences,
+    gatherAllProcessData,
+    getAllCPJSignatures,
+    getCurrentLayer,
+    getERSDetails,
+    getERSInfo,
+    getMyInfoOqe,
+    getNumberOfLeadLayers,
+    getOqe,
+    getPendingSignatures,
+    openEditorialDrawer,
+    openReworkDrawer,
+    postErsSignatureSignOff,
+    postExecuteSign,
+    setAlertDialogProps,
+    setCutChitDrawerOpen,
+    setIncomingDrawer,
+    setSignDrawerOpen,
 } from '../../../redux/actions';
-import { AppContext } from '../../../utils/LayoutWrapper';
-import { OqeField, PostCpjSignOffParameters } from '../../../model/ers/ErsSignoff';
+import {AppContext} from '../../../utils/LayoutWrapper';
+import {OqeField, PostCpjSignOffParameters} from '../../../model/ers/ErsSignoff';
 import TextFieldOQE from './oqes/TextFieldOQE';
 import NumberOQE from './oqes/NumberOQE';
 import BooleanOQE from './oqes/BooleanOQE';
@@ -92,25 +106,34 @@ import DisplayOQE from './oqes/DisplayOQE';
 import AttachmentOQE from './oqes/AttachmentOQE';
 import DropDownStructuralOQE from './oqes/structural/DropDownStructuralOQE';
 import RadioButtonOQE from './oqes/structural/RadioButtonOQE';
-import { checkForDefault, getAttributeGroups, getOQEsWithAdditionalReqs, getParentOQE, isOQERequiredBasedOnParent } from './oqes/additionalRequirements';
+import {checkForDefault, getOQEsWithAdditionalReqs, isOQERequiredBasedOnParent} from './oqes/additionalRequirements';
 import {
-  SpecialConditionsP1Type,
-  checkForCorrectiveSignAdditionalReqs,
-  checkIfTempOqeRequired,
-  checkOnLengthAndRounding,
-  disableBasedOnAdditionalReqs,
-  findPendingSigns,
-  generateCollectionLabel,
-  generateNonStructuralOQEsPayload,
-  getIsJointButtWeld,
-  getSpecialConditions,
-  isOQEDisabled,
-  isOqeRequired,
+    checkForCorrectiveSignAdditionalReqs,
+    checkIfTempOqeRequired,
+    checkOnLengthAndRounding,
+    disableBasedOnAdditionalReqs,
+    findPendingSigns,
+    generateCollectionLabel,
+    generateNonStructuralOQEsPayload,
+    getIsJointButtWeld,
+    getSpecialConditions,
+    isOQEDisabled,
+    isOqeRequired,
+    SpecialConditionsP1Type,
 } from './utils';
-import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE } from './helpers';
-import { AlertDialog, AlertDialogProps, ThemeProviderContext } from '@d604/origin-ui';
-import { GatherAllData } from '../../../model/internal/Miscellaneous';
+import {
+    enablePtOqe,
+    getChildsParent,
+    getCollectionMembers,
+    getCollectionType,
+    getRelatedXREFAndSeqAtStatusLevel,
+    handleF1,
+    verifyValidOQE
+} from './helpers';
+import {AlertDialogProps, ThemeProviderContext} from '@d604/origin-ui';
+import {GatherAllData} from '../../../model/internal/Miscellaneous';
 import useStorage from "../../../custom-hooks/useStorage";
+import {getDrawerVariant} from "../../../utils/drawers";
 
 interface DrawerStyles {
   $width: string;
@@ -169,6 +192,9 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const dispatch: DispatchType = useDispatch();
   const open = useSelector((state: RootState) => selectSignDrawerState(state)) as boolean;
   const setOpen = (open: boolean) => dispatch(setSignDrawerOpen(open));
+    const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
+    const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
+    const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
   const [errors, setErrors] = React.useState<ErrorType>({}); // {key: 'error message'}
 
   const [signatureType, setSignatureType] = React.useState<SignType>('Sign');
@@ -379,12 +405,19 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     }
   }, [parentOQEsValues, open]);
 
+    useEffect(() => {
+        if (open && incomingDrawer !== Drawers.NONE) {
+            handleCloseDrawer();
+        }
+    }, [open, incomingDrawer, dispatch]);
+
   function handleCancelClick() {
     const alertDialogProps: AlertDialogProps = {
         open: false,
         onClose: () => {}
     };
     dispatch(setAlertDialogProps(alertDialogProps));
+    dispatch(setIncomingDrawer(Drawers.NONE));
 }
 
 
@@ -424,7 +457,20 @@ function handleClose() {
     setSignDrawerPinned(false);
     setRightDrawerPinned({isPinned: false, width: "0"});
     setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
-    
+    if (incomingDrawer !== Drawers.NONE) {
+        switch (incomingDrawer) {
+            case Drawers.REWORK:
+                dispatch(openReworkDrawer(incomingSelectedRouting, incomingReworkRoutings));
+                break;
+            case Drawers.CUT_CHIT:
+                dispatch(setCutChitDrawerOpen(true));
+                break;
+            case Drawers.EDITORIAL:
+                dispatch(openEditorialDrawer(incomingSelectedRouting));
+                break;
+        }
+        dispatch(setIncomingDrawer(Drawers.NONE));
+    }
 }
 
   const handleStructuralSignatureFieldChange = React.useCallback((labelName: string, value: string) => {
@@ -478,13 +524,6 @@ function handleClose() {
   function handleSignTypeChange(event: React.MouseEvent, value: SignType) {
     setSignatureType(value);
     setErrors({});
-  }
-
-  function getDrawerVariant() {
-    if (isMobile) {
-      return 'temporary';
-    }
-    return  open && signDrawerPinned? 'permanent' : 'temporary';
   }
 
   function handlePin() {
@@ -1078,7 +1117,7 @@ function handleClose() {
       elevation={signDrawerPinned ? 0 : 16}
       hideBackdrop
       open={open}
-      variant={getDrawerVariant()}
+      variant={getDrawerVariant(open, signDrawerPinned, isMobile)}
       onClose={handleCloseDrawer}
       anchor={'right'}
       PaperProps={{

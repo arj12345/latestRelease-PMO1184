@@ -285,7 +285,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
             const record = prevRouting?.signature;
             prevRoutings.push(<Typography key={prevRouting.routingType} variant="body2" display="block"
                                           marginTop="1rem">• {record.routingType} ({record.signType}) signed
-                by {UserFullNameAndBadge(record.badge)} on {D604DateFormat(record.dateTime)}</Typography>)
+                by  <UserFullNameAndBadge badge={record.badge}/> on {D604DateFormat(record.dateTime)}</Typography>)
         });
 
         return (<>

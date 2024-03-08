@@ -285,7 +285,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
             const record = prevRouting?.signature;
             prevRoutings.push(<Typography key={prevRouting.routingType} variant="body2" display="block"
                                           marginTop="1rem">• {record.routingType} ({record.signType}) signed
-                by {UserFullNameAndBadge(record.badge)} on {D604DateFormat(record.dateTime)}</Typography>)
+                by  <UserFullNameAndBadge badge={record.badge}/> on {D604DateFormat(record.dateTime)}</Typography>)
         });
 
         return (<>
@@ -451,6 +451,9 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                 const errorMessage = error?.response?.data?.responseMsg || error?.message || "Failed to Cut Chit!";
                 setCutChitErrorMessage(errorMessage);
             })
+            .finally(()=>{
+                setIsCutting(false);
+            })
     };
 
 
@@ -479,11 +482,12 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                     setCutChitSuccessMessage(
                         `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${cutOpenRouting.current}.`);
                     handleCancelClick();
-                } catch (error) {
-                    // const errorMessage = error?.response?.data?.responseMsg || error?.message || "Failed to Cut Chit!";
-                    setCutChitErrorMessage("ERROR");
+                } catch (error: any) {
+                    const errorMessage = error?.response?.data?.responseMsg || error?.message || "Failed to Cut Chit!";
+                    setCutChitErrorMessage(errorMessage);
 
-                    throw error
+                }finally{
+                    setIsCutting(false);
                 }
             }
         })()

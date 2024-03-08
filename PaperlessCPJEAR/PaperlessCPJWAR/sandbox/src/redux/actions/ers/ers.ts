@@ -340,7 +340,14 @@ export const postCpjRouting = (userOptions: Options, postCpjRoutingParameters: P
         if (shouldExecute) {
             return (dispatch(genericRequest(POST_CPJ_ROUTING_ACTION_TYPES,
                                             options,
-                                            {method: 'post', url: POST_CPJ_ROUTING, data: postCpjRoutingParameters},
+                                            {method: 'post', url: POST_CPJ_ROUTING, data: postCpjRoutingParameters,
+                                            adapter: jankServiceAdapter({
+                                                200: {
+                                                    isCase: (response: any) => response?.data?.status?.status === 'Failed',
+                                                    actualCode: 400,
+                                                    extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred'
+                                                }
+                                            })},
                                             {xref, seq})));
         } else {
             return selectCachedDataOnceResolved(cache);
@@ -358,7 +365,15 @@ export const putCpjRouting = (userOptions: Options, putCpjRoutingParameters: Put
         if (shouldExecute) {
             return (dispatch(genericRequest(PUT_CPJ_ROUTING_ACTION_TYPES,
                                             options,
-                                            {method: 'put', url: POST_CPJ_ROUTING, data: putCpjRoutingParameters},
+                                            {method: 'put', url: POST_CPJ_ROUTING,
+                                             data: putCpjRoutingParameters,
+                                             adapter: jankServiceAdapter({
+                                                200: {
+                                                    isCase: (response: any) => response?.data?.status?.status === 'Failed',
+                                                    actualCode: 400,
+                                                    extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred'
+                                                }
+                                            })},
                                             {xref, seq})));
         } else {
             return selectCachedDataOnceResolved(cache);

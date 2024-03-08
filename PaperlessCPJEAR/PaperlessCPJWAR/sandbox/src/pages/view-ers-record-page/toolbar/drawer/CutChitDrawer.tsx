@@ -65,6 +65,8 @@ import {DrawerProps} from "./DrawerProps";
 import {RoutingsLabel} from "./Label/RoutingsLabel";
 import {AppContext} from "../../../../utils/LayoutWrapper";
 import useStorage from "../../../../custom-hooks/useStorage";
+import {D604DateFormat} from "../../../../utils/DateFormatter";
+import {UserFullNameAndBadge} from "../../../../components/user/UserFullNameAndBadge";
 
 interface DrawerStyles {
     $width: string;
@@ -268,7 +270,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
         prevRoutingsDesktop.current.map((prevRouting: any) => {
             const record = prevRouting?.signatures?.[0];
 
-            const desktopSignatureLabel = record && `signed by ${record.name} (${record.badge}) on ${record.date}`;
+            const desktopSignatureLabel = record && `signed by ${UserFullNameAndBadge(record.badge)} on ${D604DateFormat(record.date)}`;
             prevRoutings.push(<Typography key={prevRouting.routingType} variant="body2" display="block"
                                           marginTop="1rem">• {prevRouting.operation} ({prevRouting.status}) {desktopSignatureLabel}</Typography>
             )
@@ -283,7 +285,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
             const record = prevRouting?.signature;
             prevRoutings.push(<Typography key={prevRouting.routingType} variant="body2" display="block"
                                           marginTop="1rem">• {record.routingType} ({record.signType}) signed
-                by {record.username} ({record.badge}) on {record.dateTime}</Typography>)
+                by {UserFullNameAndBadge(record.badge)} on {D604DateFormat(record.dateTime)}</Typography>)
         });
 
         return (<>

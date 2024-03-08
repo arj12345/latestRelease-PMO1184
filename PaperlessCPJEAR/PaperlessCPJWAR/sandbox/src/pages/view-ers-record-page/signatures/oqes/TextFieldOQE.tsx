@@ -104,6 +104,12 @@ export default function TextFieldOQE({
     }
   }, [defaultValues.size]);
 
+
+  React.useEffect(()=>{
+    if(fieldObj.displayType2 === 'DATE'&& fieldObj?.value === undefined){
+      handleDateChange(dayjs())
+    }
+  },[fieldObj])
   // React.useEffect(() => {
   //   collectionCount&&console.log(collectionCount)
 

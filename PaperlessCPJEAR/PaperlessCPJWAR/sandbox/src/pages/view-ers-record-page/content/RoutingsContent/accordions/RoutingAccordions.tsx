@@ -6,7 +6,7 @@ import {
     Menu,
     MenuItem,
     Switch,
-    Typography
+    Typography, useMediaQuery, useTheme
 } from "@mui/material";
 import {RoutingAccordionsProps} from "./RoutingAccordionsProps";
 import React, {useCallback, useEffect, useMemo, useState} from "react";
@@ -47,6 +47,8 @@ const defaultRouting: AccordionRouting = {
 export function RoutingAccordions(props: RoutingAccordionsProps) {
 
     const {routings, title} = props;
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
     const dispatch = useDispatch();
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [hideCompleted, setHideCompleted] = useState(false);
@@ -239,7 +241,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                             onClick={handleHideCompletedClick}
                             value={hideCompleted}
                             control={<Switch sx={{marginLeft: '.5rem'}} color="primary"/>}
-                            label={<Typography color={'text.secondary'}>Hide completed</Typography>}
+                            label={<Typography color={'text.secondary'}>{isMobile ? '' : 'Hide completed'}</Typography>}
                             labelPlacement="start"
                         />
                     </div>

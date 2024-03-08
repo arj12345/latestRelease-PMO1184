@@ -131,6 +131,14 @@ export default function BooleanOQE({
     }
   }, [defaultValues.size]);
 
+
+  React.useEffect(()=>{
+    if(fieldObj?.value === undefined && !defaultValues.has(id)){
+      onChange(fieldObj.oqe, 'NO');
+      setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
+    }
+  },[fieldObj, defaultValues.size])
+
   //TODO MAKE sure to fix the "WORK_PERFORMED_TODAY" OQE after swaping from dropdown to boolean type
 
   return (

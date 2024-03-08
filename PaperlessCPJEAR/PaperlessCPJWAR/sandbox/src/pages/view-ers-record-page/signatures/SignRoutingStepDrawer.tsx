@@ -72,6 +72,8 @@ import {
     P1_TACK,
     P1_WELDROOT,
     PROCESS_TYPES,
+    SUCCESS_SIGNATURE_MESSAGE,
+    SUCCESS_TITLE,
 } from '../../../constants/Strings';
 import getProcessType, {getCurrentRouting} from '../../../utils/ers';
 import {
@@ -92,9 +94,12 @@ import {
     setCutChitDrawerOpen,
     setIncomingDrawer,
     setSignDrawerOpen,
+    postCpjRouting,
+    postCpjSignOff,
+    updatePreferences
 } from '../../../redux/actions';
 import {AppContext} from '../../../utils/LayoutWrapper';
-import {OqeField, PostCpjSignOffParameters} from '../../../model/ers/ErsSignoff';
+import {OqeField, PostCpjSignOffParameters, PostOtherSignOffParameters} from '../../../model/ers/ErsSignoff';
 import TextFieldOQE from './oqes/TextFieldOQE';
 import NumberOQE from './oqes/NumberOQE';
 import BooleanOQE from './oqes/BooleanOQE';
@@ -120,6 +125,7 @@ import {
     isOQEDisabled,
     isOqeRequired,
     SpecialConditionsP1Type,
+    getUpdatedSequence
 } from './utils';
 import {
     enablePtOqe,
@@ -130,10 +136,11 @@ import {
     handleF1,
     verifyValidOQE
 } from './helpers';
-import {AlertDialogProps, ThemeProviderContext} from '@d604/origin-ui';
+import {AlertDialog, AlertDialogProps, ThemeProviderContext} from '@d604/origin-ui';
 import {GatherAllData} from '../../../model/internal/Miscellaneous';
 import useStorage from "../../../custom-hooks/useStorage";
 import {getDrawerVariant} from "../../../utils/drawers";
+import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 
 interface DrawerStyles {
   $width: string;
@@ -198,7 +205,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const [errors, setErrors] = React.useState<ErrorType>({}); // {key: 'error message'}
 
   const [signatureType, setSignatureType] = React.useState<SignType>('Sign');
-  const [signatureStructuralForm, setSignatureStructuralForm] = React.useState<PostCpjSignOffParameters>({
+  const [signatureStructuralForm, setSignatureStructuralForm] = React.useState<PostOtherSignOffParameters>({
     signoffOption: 'Sign',
     oqeFieldList: {
       oqeField: [],
@@ -225,7 +232,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref));
   const ersInfo = ersInfoResponse?.data as ErsInfo;
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
-  const [discardOpen, setDiscardOpen] = React.useState(false);
 
   const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
   const signatures = React.useMemo(() => allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence), [allSignatures, ersDetails]);
@@ -237,7 +243,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     !!signatureNonStructuralFormCollections.find((oqe) => !!oqe?.value) ||
     !!signatureStructuralForm.oqeFieldList.oqeField.find((oqe) => !!oqe.value) ||
     !!nonStructuralComment ||
-    !!signatureStructuralForm.comment
+    !!signatureStructuralForm.comment;
 
   const oqeStructuralData = oqeStructuralResponse?.data?.oqeField || [];
   const oqeNonStructuralData = oqeNonStructuralResponse?.data;
@@ -295,6 +301,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const pendingSignaturesResponse = useSelector((state: RootState) => selectPendingSignatures(state, xref, ersDetails.sequence));
   const pendingSignatures = pendingSignaturesResponse?.data;
 
+  console.log(currentLayerData, 'currentLayerData');
+
   const generalLoader = !!ersInfoResponse?.isFetching || !ersInfoResponse || !!ersDetailsResponse?.isFetching || !ersDetailsResponse;
   const isLoading =
     (processType === PROCESS_TYPES.OTHER
@@ -316,11 +324,11 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'));
   const theme = useTheme();
 
-  const [signDrawerPinned, setSignDrawerPinned] = useStorage("signDrawerPinned", false);
+  const [signDrawerPinned, setSignDrawerPinned] = useStorage('signDrawerPinned', false);
   const dataContext = useContext(AppContext);
   const themeContext = useContext(ThemeProviderContext);
-  const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
-  const {setRightDrawerPinned} = dataContext;
+  const { setRightDrawerPinned: setRightDrawerPinnedForTheme } = themeContext;
+  const { setRightDrawerPinned } = dataContext;
 
   console.log(signaturesResponse, 'signaturesResponse');
 
@@ -413,37 +421,35 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
   function handleCancelClick() {
     const alertDialogProps: AlertDialogProps = {
-        open: false,
-        onClose: () => {}
+      open: false,
+      onClose: () => {},
     };
     dispatch(setAlertDialogProps(alertDialogProps));
     dispatch(setIncomingDrawer(Drawers.NONE));
-}
-
+  }
 
   function handleCloseDrawer() {
     if (shouldShowDiscardDialog) {
-      console.log('dialog')
-        const alertDialogProps: AlertDialogProps = {
-            title: DISCARD_CHANGES_TITLE,
-            message: DISCARD_CHANGES_MESSAGE,
-            open: true,
-            onClose: handleCancelClick,
-            action: "Cancel",
-            secondaryAction: "Discard",
-            onAction: handleCancelClick,
-            onSecondaryAction: handleClose,
-            variant: "warning"
-        };
-        dispatch(setAlertDialogProps(alertDialogProps));
+      const alertDialogProps: AlertDialogProps = {
+        title: DISCARD_CHANGES_TITLE,
+        message: DISCARD_CHANGES_MESSAGE,
+        open: true,
+        onClose: handleCancelClick,
+        action: 'Cancel',
+        secondaryAction: 'Discard',
+        onAction: handleCancelClick,
+        onSecondaryAction: handleClose,
+        variant: 'warning',
+      };
+      dispatch(setAlertDialogProps(alertDialogProps));
     } else {
-        handleClose();
+      handleClose();
     }
-}
+  }
 
-function handleClose() {
+  function handleClose() {
     setOpen(false);
-    setSignatureType('Sign')
+    setSignatureType('Sign');
     setSignatureStructuralForm({
       signoffOption: 'Sign',
       oqeFieldList: {
@@ -471,10 +477,10 @@ function handleClose() {
         }
         dispatch(setIncomingDrawer(Drawers.NONE));
     }
-}
+  }
 
   const handleStructuralSignatureFieldChange = React.useCallback((labelName: string, value: string) => {
-    setSignatureStructuralForm((previous: PostCpjSignOffParameters) => {
+    setSignatureStructuralForm((previous: PostOtherSignOffParameters) => {
       return {
         ...previous,
         oqeFieldList: {
@@ -520,7 +526,6 @@ function handleClose() {
     [signatureNonStructuralFormCollections.length]
   );
 
-
   function handleSignTypeChange(event: React.MouseEvent, value: SignType) {
     setSignatureType(value);
     setErrors({});
@@ -530,8 +535,7 @@ function handleClose() {
     const currentValue = signDrawerPinned;
     setSignDrawerPinned(!currentValue);
     setRightDrawerPinned({ isPinned: !currentValue, width: !currentValue ? '20rem' : '0' });
-    setRightDrawerPinnedForTheme({isPinned: !currentValue, width: !currentValue ? '20rem' : '0'})
-
+    setRightDrawerPinnedForTheme({ isPinned: !currentValue, width: !currentValue ? '20rem' : '0' });
   }
 
   function generateStructuralTypeSatFields(list: OqeField[]) {
@@ -924,9 +928,17 @@ function handleClose() {
           })
         )
           .then((data) => {
-            dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
-            dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
-            handleClose();
+            alertDialogProps.title = SUCCESS_TITLE;
+            alertDialogProps.message = SUCCESS_SIGNATURE_MESSAGE;
+            alertDialogProps.action = 'Close';
+            alertDialogProps.variant = 'success';
+            alertDialogProps.onAction = () => {
+              dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
+              dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
+              handleClose();
+              handleCloseAlertDialog();
+            };
+            dispatch(setAlertDialogProps(alertDialogProps));
           })
           .catch((error) => {
             alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
@@ -984,6 +996,41 @@ function handleClose() {
 
   console.log(errors, 'error');
 
+  async function executeCPJFinalSignOff() {
+    const cpjFinalSignoff = new CPJFinalSignoff(
+      xref,
+      getUpdatedSequence(ersDetails.sequence),
+      'Sign',
+      processType === PROCESS_TYPES.P1 ? 'Mobile P1 Records Review Signoff' : 'Mobile P2 Final NDT Signoff',
+      isJointButtWeld,
+      currentRouting,
+      processType
+    );
+
+    try {
+      const signatures = (await dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase(), ersDetails.sequence))) as SignatureWithOQESAndFiller[];
+      if (signatures) {
+        const payload = cpjFinalSignoff.getCpjPayload(signatures);
+
+        await dispatch(postCpjSignOff({ forceRefresh: true, cancelTokenSource: null }, xref, payload));
+        await dispatch(
+          postCpjRouting(
+            { forceRefresh: true, cancelTokenSource: null },
+            {
+              xref: xref,
+              seq: ersDetails.sequence,
+              cpj_status: 'SOLD',
+              next_job: 'COMPLM',
+            }
+          )
+        );
+      }
+      return Promise.resolve()
+    } catch (error) {
+      return Promise.reject()
+    }
+  }
+
   function handleSignNonStructuralRouting() {
     if (!validateErrorsForNonStructural()) return;
     // signatureNonStructuralFormCollections
@@ -1012,13 +1059,30 @@ function handleClose() {
         )
       )
     )
-      .then((data) => {
-        dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType));
-        dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
-        dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
-        dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, currentRouting));
-        dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase(), ersDetails.sequence));
-        handleClose();
+      .then(async(data) => {
+        if(signatureType === 'Sign'){
+          if (currentRouting === 'FINAL NDT') {
+            //TODO add other routings for P1 and P2
+            if (processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
+              await executeCPJFinalSignOff();
+            }
+          }
+        }
+        const newRouting = data;
+        alertDialogProps.title = SUCCESS_TITLE;
+        alertDialogProps.message = SUCCESS_SIGNATURE_MESSAGE;
+        alertDialogProps.action = 'Close';
+        alertDialogProps.variant = 'success';
+        alertDialogProps.onAction = () => {
+          dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType));
+          dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
+          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
+          dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting));
+          dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase(), ersDetails.sequence));
+          handleClose();
+          handleCloseAlertDialog();
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
       })
       .catch((error) => {
         const errorMessage = error?.response?.data?.message;
@@ -1080,14 +1144,13 @@ function handleClose() {
     };
   }, [processType, overallDataResponse, open]);
 
-
   function handleOnCfClose(reason: string) {
     if (reason === 'backdropClick') return;
     setSelectCfOpen(false);
   }
 
   function onCfSelectClick() {
-    setSignatureStructuralForm((prev: PostCpjSignOffParameters) => {
+    setSignatureStructuralForm((prev: PostOtherSignOffParameters) => {
       const prevCopy = {
         ...prev,
         oqeFieldList: {
@@ -1150,7 +1213,7 @@ function handleClose() {
             Sign Record
           </Typography>
           {!isMobile && (
-            <Tooltip title={signDrawerPinned? 'Unpin' : 'Pin'}>
+            <Tooltip title={signDrawerPinned ? 'Unpin' : 'Pin'}>
               <IconButton color={signDrawerPinned ? 'primary' : 'default'} onClick={handlePin}>
                 <PushPinOutlinedIcon />
               </IconButton>
@@ -1273,11 +1336,25 @@ function isStructuralSubmitDisabled(payload: PostCpjSignOffParameters, signature
 function isNonStructuralSubmitDisabled(signatureNonStructuralForm: RoutingTypeOqe[], signatureNonStructuralFormCollections: RoutingTypeOqe[], signatureType: SignType, nonStructuralComment: string) {
   if (signatureType === 'Partial' && !nonStructuralComment) return true;
 
-  // if(signatureType === 'Kick'){
-  //   if (signatureNonStructuralForm.filter(oqe=>oqe.oqe?.startsWith("KICKREASON")).some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) return true;
-  // }
+  if (signatureType === 'Kick') {
+    if (signatureNonStructuralForm.filter((oqe) => oqe.oqe?.startsWith('KICKREASON')).some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) {
+      return true;
+    } else {
+      return false;
+    }
+  }
 
-  // if (signatureNonStructuralForm.filter(oqe=>!oqe.oqe?.startsWith("KICKREASON")).some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) return true;
+  console.log(
+    signatureNonStructuralForm.filter((oqe) => !oqe.oqe?.startsWith('KICKREASON')).filter((oqe) => isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)),
+    'TEST'
+  );
+  if (
+    signatureNonStructuralForm
+      .filter((oqe) => !oqe.oqe?.startsWith('KICKREASON'))
+      .filter((oqe) => isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm))
+      .some((oqe) => isOqeRequired(oqe) && !!!oqe.value)
+  )
+    return true;
 
   // if (signatureNonStructuralFormCollections.some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) return true;
 

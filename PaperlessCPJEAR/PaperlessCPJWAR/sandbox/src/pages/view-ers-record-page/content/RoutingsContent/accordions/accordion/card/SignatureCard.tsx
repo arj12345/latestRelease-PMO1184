@@ -10,11 +10,12 @@ import {
     Icon,
     IconButton,
     Paper,
-    Skeleton,
     styled,
     Tooltip,
     Typography,
     TypographyProps,
+    useMediaQuery,
+    useTheme,
 } from "@mui/material";
 import {
     AttachFileOutlined,
@@ -23,23 +24,23 @@ import {
     ImportContactsOutlined,
     PersonOutlineOutlined
 } from "@mui/icons-material";
-import React, {useEffect} from "react";
+import React from "react";
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {AttachmentMetaData} from "../../../../../../../model/internal/Miscellaneous";
 import {GET_ATTACHMENT_BLOB} from "../../../../../../../constants/Urls";
 import axios from "axios";
 import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE} from "../../../../../../../constants/Strings";
 import {AlertDialogProps} from "@d604/origin-ui";
-import {getUserProfile, setAlertDialogProps} from "../../../../../../../redux/actions";
+import {setAlertDialogProps} from "../../../../../../../redux/actions";
 import {useDispatch, useSelector} from "react-redux";
-import {DispatchType, RootState} from "../../../../../../../redux/store";
+import {RootState} from "../../../../../../../redux/store";
 import {selectUserProfileRequest} from "../../../../../../../redux/selectors";
-import {UserProfile} from "../../../../../../../model";
 import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
 
 
 const HeaderText = ((props: TypographyProps) => (
     <Typography
+        style={{marginBottom: '.5rem'}}
         variant={'subtitle2'}
         {...props}
     />
@@ -74,12 +75,14 @@ const KeyValueContainer = styled("div")({
 
 export function SignatureCard(props: SignatureCardProps) {
 
-    const dispatch = useDispatch();
-
     const {
         badge, dateTime, signType, adminSignType, modifiedTime, kicked,
         oqesCollection, comments, id
     } = props.signature;
+
+    const dispatch = useDispatch();
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
 
     const attachments = props.signature.attachments?.filter((attachment) => attachment.status !== "DELETED");
 
@@ -166,28 +169,37 @@ export function SignatureCard(props: SignatureCardProps) {
     })();
 
     const StatusChip = (() => {
+
+        // Use of any here since variant ghost is a custom Origin-UI variant
+        const chipProps: any = {
+            style: {
+                width: isMobile ? '100%' : '',
+            },
+            variant: 'ghost',
+            label: statusString
+        }
+
         switch (signType) {
             case("Z"):
-                return <Chip color={'warning'} variant={"ghost"} label={statusString}/>;
+                return <Chip color={'warning'} {...chipProps}/>;
             case("K"):
-                return <Chip color={'error'} variant={"ghost"} label={statusString}/>;
+                return <Chip color={'error'} {...chipProps}/>;
             case("A"):
-                return <Chip color={'secondary'} variant={"ghost"} label={statusString}/>;
+                return <Chip color={'secondary'} {...chipProps}/>;
             default:
-                return <Chip color={"success"} variant={"ghost"} label={statusString}/>;
+                return <Chip color={"success"} {...chipProps}/>;
         }
     });
 
     return <Paper
         variant={'outlined'}
         sx={({palette}) => ({backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.100', boxShadow: "none"})}>
-        <div style={{
+        <Grid container spacing={2} style={{
             display: 'flex',
-            width: '100%',
             alignItems: 'center',
             padding: '1rem'
         }}>
-            <div style={{display: "flex", alignItems: 'center', width: '100%'}}>
+            <Grid xs={12} md={6} item style={{display: "flex", alignItems: 'center'}}>
                 <Avatar sx={{backgroundColor: 'grey.600'}}>
                     {avatar}
                 </Avatar>
@@ -199,9 +211,11 @@ export function SignatureCard(props: SignatureCardProps) {
                         {D604DateFormat(dateTime)}
                     </Typography>
                 </div>
-            </div>
-            <StatusChip/>
-            <div style={{width: '100%', justifyContent: 'flex-end', display: 'flex'}}>
+            </Grid>
+            <Grid xs={12} md item style={{display: "flex", justifyContent: 'center'}}>
+                <StatusChip/>
+            </Grid>
+            <Grid xs={12} md={2}  item style={{justifyContent: 'flex-end', display: 'flex'}}>
                 <Tooltip title={"OWL Phonebook"}>
                     <span>
                         <IconButton target="_blank" href="https://ebdtw-prd.ebnet.gdeb.com/OWL/Phonebook">
@@ -209,9 +223,10 @@ export function SignatureCard(props: SignatureCardProps) {
                         </IconButton>
                     </span>
                 </Tooltip>
-            </div>
-        </div>
+            </Grid>
+        </Grid>
         <Accordion
+            disableGutters
             sx={({palette}) => ({
                 backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.100',
                 borderRadius: '1rem',
@@ -259,7 +274,7 @@ export function SignatureCard(props: SignatureCardProps) {
                     }
                 }}>
                 <Grid container spacing={3}>
-                    <Grid item xs>
+                    <Grid item xs={12} md={8}>
                         <SectionContainer>
                             <HeaderText>
                                 Addition Signature Details
@@ -316,19 +331,19 @@ export function SignatureCard(props: SignatureCardProps) {
                                 </BodyKeyText>}
                         </SectionContainer>
                     </Grid>
-                    <Grid item xs>
+                    <Grid item xs={12} md={4}>
                         <SectionContainer>
                             <HeaderText>
                                 Comments
                             </HeaderText>
-                            <BodyValueText>
+                            <BodyValueText style={{width: '100%'}}>
                                 {comments || "--"}
                             </BodyValueText>
                             <div style={{height: '1rem'}}/>
                             <HeaderText>
                                 Attachments
                             </HeaderText>
-                            <div style={{display: 'flex', flexDirection: 'column', gap: '.5rem'}}>
+                            <div style={{display: 'flex', gap: '.5rem'}}>
                                 {attachments?.length ? attachments.map((attachment) => (
                                         <Tooltip key={`attachment-${attachment.id.attachmentId}`} title={"Download"}>
                                             <span>
@@ -340,9 +355,8 @@ export function SignatureCard(props: SignatureCardProps) {
                                                     label={attachment.attachmentTitle}/>
                                             </span>
                                         </Tooltip>
-
                                     )) :
-                                    <BodyKeyText fontStyle={"italic"}>
+                                    <BodyKeyText fontStyle={"italic"} style={{width: '100%'}}>
                                         This signature doesn't have any attachments.
                                     </BodyKeyText>}
                             </div>

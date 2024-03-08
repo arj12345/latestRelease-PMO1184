@@ -14,7 +14,7 @@ import { ADD_COMMENT_TO_ERS, CONVERT_SHIELDING_LEAD, CONVERT_SHIELDING_POLY, GET
     selectPutCpjRoutingRequest, selectUpdateCpjTestConsumable, selectUpdateWelderQualRequest, selectValidateCpjPqsRequest,
     selectCpjAssignments} from '../../selectors';
 import { ConvertShieldingParameters } from '../../../model';
-import { PostCpjSignOffParameters, PostSignOffParameters } from '../../../model/ers/ErsSignoff';
+import { PostCpjSignOffParameters, PostOtherSignOffParameters, PostSignOffParameters } from '../../../model/ers/ErsSignoff';
 import { AddCommentToErsParameters, PostCpjRoutingParameters, PostWeldProcedureParameters, PqsUpdateParameters, PrintCpjCardParameters, PutCpjRoutingParameters, UpdateCpjTestConsumableParameters, ValidateCpjPqsParameters, WelderQualParameters } from '../../../model/ers/Ers';
 import chunk from '../../../utils/chunk';
 import { ErsDetails, ErsDetailsState } from '../../../model';
@@ -270,7 +270,7 @@ export const getMyInfoOqe = (userOptions: Options, xref: string) => {
 }
 
 export const POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES = createActionTypes('POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES');
-export const postErsSignatureSignOff = (userOptions: Options, xref: string, postSignOffParameters: PostCpjSignOffParameters) => {
+export const postErsSignatureSignOff = (userOptions: Options, xref: string, postSignOffParameters: PostOtherSignOffParameters) => {
     return async (dispatch: DispatchType, getState: () => RootState) => {
         const options = userOptions;
         const cache = selectErsSignOffRequest(getState(), xref);
@@ -340,7 +340,14 @@ export const postCpjRouting = (userOptions: Options, postCpjRoutingParameters: P
         if (shouldExecute) {
             return (dispatch(genericRequest(POST_CPJ_ROUTING_ACTION_TYPES,
                                             options,
-                                            {method: 'post', url: POST_CPJ_ROUTING, data: postCpjRoutingParameters},
+                                            {method: 'post', url: POST_CPJ_ROUTING, data: postCpjRoutingParameters,
+                                            adapter: jankServiceAdapter({
+                                                200: {
+                                                    isCase: (response: any) => response?.data?.status?.status === 'Failed',
+                                                    actualCode: 400,
+                                                    extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred'
+                                                }
+                                            })},
                                             {xref, seq})));
         } else {
             return selectCachedDataOnceResolved(cache);
@@ -358,7 +365,15 @@ export const putCpjRouting = (userOptions: Options, putCpjRoutingParameters: Put
         if (shouldExecute) {
             return (dispatch(genericRequest(PUT_CPJ_ROUTING_ACTION_TYPES,
                                             options,
-                                            {method: 'put', url: POST_CPJ_ROUTING, data: putCpjRoutingParameters},
+                                            {method: 'put', url: POST_CPJ_ROUTING,
+                                             data: putCpjRoutingParameters,
+                                             adapter: jankServiceAdapter({
+                                                200: {
+                                                    isCase: (response: any) => response?.data?.status?.status === 'Failed',
+                                                    actualCode: 400,
+                                                    extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred'
+                                                }
+                                            })},
                                             {xref, seq})));
         } else {
             return selectCachedDataOnceResolved(cache);

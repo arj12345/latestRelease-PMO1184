@@ -336,7 +336,7 @@ export function SignatureCard(props: SignatureCardProps) {
                             <HeaderText>
                                 Comments
                             </HeaderText>
-                            <BodyValueText>
+                            <BodyValueText style={{width: '100%'}}>
                                 {comments || "--"}
                             </BodyValueText>
                             <div style={{height: '1rem'}}/>
@@ -356,7 +356,7 @@ export function SignatureCard(props: SignatureCardProps) {
                                             </span>
                                         </Tooltip>
                                     )) :
-                                    <BodyKeyText fontStyle={"italic"}>
+                                    <BodyKeyText fontStyle={"italic"} style={{width: '100%'}}>
                                         This signature doesn't have any attachments.
                                     </BodyKeyText>}
                             </div>

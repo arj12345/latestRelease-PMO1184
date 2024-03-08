@@ -328,7 +328,7 @@ export function SignatureCard(props: SignatureCardProps) {
                             <HeaderText>
                                 Attachments
                             </HeaderText>
-                            <div style={{display: 'flex', flexDirection: 'column', gap: '.5rem'}}>
+                            <div style={{display: 'flex', gap: '.5rem'}}>
                                 {attachments?.length ? attachments.map((attachment) => (
                                         <Tooltip key={attachment.id.attachmentId} title={"Download"}>
                                             <span>
@@ -340,7 +340,6 @@ export function SignatureCard(props: SignatureCardProps) {
                                                     label={attachment.attachmentTitle}/>
                                             </span>
                                         </Tooltip>
-
                                     )) :
                                     <BodyKeyText fontStyle={"italic"}>
                                         This signature doesn't have any attachments.

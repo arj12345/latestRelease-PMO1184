@@ -1,8 +1,7 @@
 import { ErsDetails } from "../../../../model"
 
 export interface DrawerProps {
+    open?: boolean
     ersDetails: ErsDetails
-    open: boolean
-    setIsCutChitDrawerOpen: any
     onClose?: (open: boolean) => {}
 }

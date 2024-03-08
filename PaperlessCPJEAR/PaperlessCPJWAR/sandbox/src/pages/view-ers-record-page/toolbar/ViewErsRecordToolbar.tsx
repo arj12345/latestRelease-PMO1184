@@ -23,15 +23,31 @@ import {
     MoreVert,
     Restore
 } from "@mui/icons-material";
-import {getERSInfo, getERSOverallData, setSignDrawerOpen, updateFavoriteErslist} from "../../../redux/actions";
+import {
+    getERSInfo,
+    getERSOverallData,
+    setCutChitDrawerOpen,
+    setIncomingDrawer,
+    setSignDrawerOpen,
+    updateFavoriteErslist
+} from "../../../redux/actions";
 import {DispatchType, RootState} from "../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
-import {selectErsInfo, selectPermissions, selectPreferences, selectProcessData} from "../../../redux/selectors";
+import {
+    selectCutChitDrawerOpenState,
+    selectEditorialDrawerOpenState,
+    selectErsInfo,
+    selectPermissions,
+    selectPreferences,
+    selectProcessData,
+    selectReworkDrawerOpenState, selectSignDrawerState
+} from "../../../redux/selectors";
 import {useNavigate, useParams} from "react-router-dom";
 import {ROUTES} from "../../../constants/Urls";
 import {
     COMPLM,
     DEFAULT_ERROR_ALERT_MESSAGE,
+    Drawers,
     FINAL_CPJ_ROUTING,
     INITIAL_CPJ_ROUTING,
     JFP1,
@@ -68,7 +84,6 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     )?.data;
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
-    const [isCutChitDrawerOpen, setIsCutChitDrawerOpen] = useState(false);
     const [initializeXREF, setInitializeXREF] = useState(false);
     const [convertToDesktop, setConvertToDesktop] = useState(false);
     const favoriteERS = preferencesData?.favoritesErs || [];
@@ -76,6 +91,11 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const sequences: string[] = (() => {
         return [...(Array(+ersDetails.sequence).keys())].map(k => (k + 1).toString().padStart(2, '0')).reverse()
     })();
+
+    const reworkDrawerOpen = useSelector((state: RootState) => selectReworkDrawerOpenState(state));
+    const editorialDrawerOpen = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
+    const cutChitDrawerOpen = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
+    const signDrawerOpen = useSelector((state: RootState) => selectSignDrawerState(state));
 
     useEffect(() => {
         (async () => {
@@ -128,7 +148,11 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     function handleCutChitClick() {
         handleEllipseClose();
-        setIsCutChitDrawerOpen(true)
+        if (reworkDrawerOpen || editorialDrawerOpen || signDrawerOpen) {
+            dispatch(setIncomingDrawer(Drawers.CUT_CHIT));
+        } else {
+            dispatch(setCutChitDrawerOpen(true));
+        }
     }
 
     function handleInitializeJointClick() {
@@ -146,7 +170,11 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     }
 
     function handleSignRecordClick() {
-        dispatch(setSignDrawerOpen(true))
+        if (reworkDrawerOpen || editorialDrawerOpen || cutChitDrawerOpen) {
+            dispatch(setIncomingDrawer(Drawers.SIGN));
+        } else {
+            dispatch(setSignDrawerOpen(true));
+        }
     }
 
     function canUserSignRecord() {
@@ -210,8 +238,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     };
 
     return <>
-        <CutChitDrawer open={isCutChitDrawerOpen} ersDetails={ersDetails}
-                       setIsCutChitDrawerOpen={setIsCutChitDrawerOpen}/>
+        <CutChitDrawer ersDetails={ersDetails}/>
         <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF}/>
         <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop}/>
         <Grid item style={{display: 'flex', gap: '.5rem', alignItems: 'center'}}>

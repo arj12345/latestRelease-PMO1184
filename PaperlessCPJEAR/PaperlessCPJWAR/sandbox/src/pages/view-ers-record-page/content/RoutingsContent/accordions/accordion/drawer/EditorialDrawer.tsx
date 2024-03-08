@@ -25,16 +25,22 @@ import {
     DEFICIENCY_DROP_DOWN_VALUES,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
+    Drawers,
     PROCESS_DROP_DOWN_VALUES
 } from "../../../../../../../constants/Strings";
 import {useDispatch, useSelector} from "react-redux";
 import {
+    closeEditorialDrawer,
     gatherAllProcessData,
     getAllCPJSignatures,
     openAlertSnackbar,
+    openReworkDrawer,
     postCpjRouting,
     setAlertDialogProps,
-    updateAdminAuditorial, closeEditorialDrawer
+    setCutChitDrawerOpen,
+    setIncomingDrawer,
+    setSignDrawerOpen,
+    updateAdminAuditorial
 } from "../../../../../../../redux/actions";
 import axios from "axios";
 import {Options} from "../../../../../../../redux/common";
@@ -43,8 +49,12 @@ import {ErsInfoState, UserState} from "../../../../../../../model";
 import {
     selectEditorialDrawerOpenState,
     selectErsInfo,
+    selectIncomingDrawer,
+    selectIncomingReworkRoutings,
+    selectIncomingSelectedRouting,
     selectMyInfo,
-    selectProcessData, selectSelectedRouting,
+    selectProcessData,
+    selectSelectedRouting,
     selectStopLightStatus,
 } from "../../../../../../../redux/selectors";
 //import {SignatureComment} from "../../../../../../model";
@@ -60,6 +70,7 @@ import {AppContext} from "../../../../../../../utils/LayoutWrapper";
 import {ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRoutingSignature} from "../../../../../../../model/general/AccordionRouting";
 import useStorage from "../../../../../../../custom-hooks/useStorage";
+import {getDrawerVariant} from "../../../../../../../utils/drawers";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -101,6 +112,9 @@ export function EditorialDrawer() {
     const themeContext = useContext(ThemeProviderContext);
     const open = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
     const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state));
+    const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
+    const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
+    const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
     const [editorialDrawerPinned, setEditorialDrawerPinned] = useStorage("editorialDrawerPinned", false);
     const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
     const {setRightDrawerPinned} = dataContext;
@@ -159,6 +173,12 @@ export function EditorialDrawer() {
         }
     }, [open, xrefId, xrefSeq]);
 
+    useEffect(() => {
+        if (open && incomingDrawer !== Drawers.NONE) {
+            handleCloseDrawer();
+        }
+    }, [open, incomingDrawer, dispatch]);
+
     function handleCloseDrawer() {
         const anythingChanged = process.length > 0 || deficiency.length > 0 || editorialReason.length > 0;
         if (anythingChanged) {
@@ -189,6 +209,20 @@ export function EditorialDrawer() {
             setEditorialDrawerPinned(false);
             setRightDrawerPinned({isPinned: false, width: "0"});
             setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
+        }
+        if (incomingDrawer !== Drawers.NONE) {
+            switch (incomingDrawer) {
+                case Drawers.REWORK:
+                    dispatch(openReworkDrawer(incomingSelectedRouting, incomingReworkRoutings));
+                    break;
+                case Drawers.SIGN:
+                    dispatch(setSignDrawerOpen(true));
+                    break;
+                case Drawers.CUT_CHIT:
+                    dispatch(setCutChitDrawerOpen(true));
+                    break;
+            }
+            dispatch(setIncomingDrawer(Drawers.NONE));
         }
     }
 
@@ -222,6 +256,7 @@ export function EditorialDrawer() {
             onClose: () => {}
         };
         dispatch(setAlertDialogProps(alertDialogProps));
+        dispatch(setIncomingDrawer(Drawers.NONE));
     }
 
     function handleSubmitClick() {
@@ -356,13 +391,6 @@ export function EditorialDrawer() {
         return firstCharacter.toUpperCase() + rest.toLowerCase();
     }
 
-    function getDrawerVariant() {
-        if (isMobile) {
-            return "temporary";
-        }
-        return open && editorialDrawerPinned? "permanent" : "temporary";
-    }
-
     return (
         <Drawer
             PaperProps={{
@@ -371,7 +399,7 @@ export function EditorialDrawer() {
                 }
             }}
             hideBackdrop
-            variant={getDrawerVariant()}
+            variant={getDrawerVariant(open, editorialDrawerPinned, isMobile)}
             open={open}
             onClose={handleCloseDrawer}
             anchor={"right"}

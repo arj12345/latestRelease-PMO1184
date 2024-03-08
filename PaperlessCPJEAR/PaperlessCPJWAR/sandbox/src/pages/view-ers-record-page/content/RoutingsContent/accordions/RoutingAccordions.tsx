@@ -13,8 +13,22 @@ import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {ExpandMore} from "@mui/icons-material";
 import {RoutingAccordion} from "./accordion/RoutingAccordion";
 import {AccordionRouting} from "../../../../../model/general/AccordionRouting";
-import {useDispatch} from "react-redux";
-import {openEditorialDrawer, openReworkDrawer} from "../../../../../redux/actions";
+import {useDispatch, useSelector} from "react-redux";
+import {
+    openEditorialDrawer,
+    openReworkDrawer,
+    setIncomingDrawer,
+    setIncomingReworkRoutings,
+    setIncomingSelectedRouting
+} from "../../../../../redux/actions";
+import {RootState} from "../../../../../redux/store";
+import {
+    selectCutChitDrawerOpenState,
+    selectEditorialDrawerOpenState,
+    selectReworkDrawerOpenState,
+    selectSignDrawerState
+} from "../../../../../redux/selectors";
+import {Drawers} from "../../../../../constants/Strings";
 
 const defaultRouting: AccordionRouting = {
     activated: "",
@@ -50,6 +64,11 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             : routings
     }, [routings, hideCompleted]);
 
+    const reworkDrawerOpen = useSelector((state: RootState) => selectReworkDrawerOpenState(state));
+    const editorialDrawerOpen = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
+    const cutChitDrawerOpen = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
+    const signDrawerOpen = useSelector((state: RootState) => selectSignDrawerState(state));
+
     useEffect(() => {
         if(routings?.length) {
             setRoutingsExpanded(new Array(routings?.length).fill(-1));
@@ -80,7 +99,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>, routing: AccordionRouting) => {
         event.stopPropagation();
         setEllipseAnchorEl(event.currentTarget);
-        setClickedRouting(routing)
+        setClickedRouting(routing);
     };
 
     const handleEllipseClose = () => {
@@ -88,12 +107,23 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     };
 
     function handleReworkDrawerMenuItemClick() {
-        dispatch(openReworkDrawer(clickedRouting, routings || []));
+        if (editorialDrawerOpen || cutChitDrawerOpen || signDrawerOpen) {
+            dispatch(setIncomingDrawer(Drawers.REWORK));
+            dispatch(setIncomingSelectedRouting(clickedRouting));
+            dispatch(setIncomingReworkRoutings(routings || []));
+        } else {
+            dispatch(openReworkDrawer(clickedRouting, routings || []));
+        }
         setEllipseAnchorEl(null);
     }
 
     function handleEditorialDrawerMenuItemClick() {
-        dispatch(openEditorialDrawer(clickedRouting));
+        if (reworkDrawerOpen ||cutChitDrawerOpen || signDrawerOpen) {
+            dispatch(setIncomingDrawer(Drawers.EDITORIAL));
+            dispatch(setIncomingSelectedRouting(clickedRouting));
+        } else {
+            dispatch(openEditorialDrawer(clickedRouting));
+        }
         setEllipseAnchorEl(null);
     }
 
@@ -218,14 +248,20 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 </div>
             </AccordionSummary>
             <AccordionDetails sx={{padding: 0, backgroundColor: 'none'}}>
-                {routings?.map((routing, i) => <RoutingAccordion
-                    onEllipseClick={handleEllipseClick}
-                    routing={routing}
-                    index={GetCurrentIndex(i)}
-                    onExpand={handleAccordionExpand}
-                    hideCompleted={hideCompleted}
-                    borderRadius={borderRadius(GetCurrentIndex(i),filteredRoutings ? GetCurrentIndex(i) === filteredRoutings.length - 1 : false)}
-                />)}
+                {routings?.map((routing, i) => {
+                    return (
+                       <React.Fragment key={`${routing.routingType}-${i}`}>
+                           <RoutingAccordion
+                               onEllipseClick={handleEllipseClick}
+                               routing={routing}
+                               index={GetCurrentIndex(i)}
+                               onExpand={handleAccordionExpand}
+                               hideCompleted={hideCompleted}
+                               borderRadius={borderRadius(GetCurrentIndex(i),filteredRoutings ? GetCurrentIndex(i) === filteredRoutings.length - 1 : false)}
+                           />
+                       </React.Fragment>
+                    );
+                })}
             </AccordionDetails>
         </Accordion>
     </>

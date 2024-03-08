@@ -28,7 +28,7 @@ import * as React from 'react';
 import {useContext, useEffect, useRef, useState} from 'react';
 import {useDispatch, useSelector} from "react-redux";
 import {useParams} from "react-router-dom";
-import {AdminActions, DISCARD_CHANGES_MESSAGE, DISCARD_CHANGES_TITLE} from "../../../../constants/Strings";
+import {AdminActions, DISCARD_CHANGES_MESSAGE, DISCARD_CHANGES_TITLE, Drawers} from "../../../../constants/Strings";
 import {
     CutChitSignaturesState,
     GetNextStateWithConditionCheckParams,
@@ -43,17 +43,21 @@ import {
     getCutChitSignatures,
     getERSDetails,
     getERSInfo,
-    getNextStateWithConditionCheck,
+    getNextStateWithConditionCheck, openEditorialDrawer, openReworkDrawer,
     postCPJCutChit,
     postCpjRouting,
     printCpjCard,
-    putCpjRouting
+    putCpjRouting, setCutChitDrawerOpen, setIncomingDrawer, setSignDrawerOpen
 } from "../../../../redux/actions";
 import {Options} from "../../../../redux/common";
 import {
+    selectCutChitDrawerOpenState,
     selectCutChitSignatures,
     selectErsInfo,
     selectGetNextStateWithConditionCheckRequest,
+    selectIncomingDrawer,
+    selectIncomingReworkRoutings,
+    selectIncomingSelectedRouting,
     selectMyInfo,
     selectProcessData
 } from "../../../../redux/selectors";
@@ -65,6 +69,7 @@ import {DrawerProps} from "./DrawerProps";
 import {RoutingsLabel} from "./Label/RoutingsLabel";
 import {AppContext} from "../../../../utils/LayoutWrapper";
 import useStorage from "../../../../custom-hooks/useStorage";
+import {getDrawerVariant} from "../../../../utils/drawers";
 import {D604DateFormat} from "../../../../utils/DateFormatter";
 import {UserFullNameAndBadge} from "../../../../components/user/UserFullNameAndBadge";
 
@@ -95,10 +100,14 @@ type Anchor = 'top' | 'left' | 'bottom' | 'right';
 
 type Event = React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
 
-export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: DrawerProps) {
+export function CutChitDrawer({ersDetails}: DrawerProps) {
 
+    const open = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
     const dataContext = useContext(AppContext);
     const themeContext = useContext(ThemeProviderContext);
+    const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
+    const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
+    const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
     const [cutChitDrawerPinned, setCutChitDrawerPinned] = useStorage("cutChitDrawerPinned", false);
     const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
     const {setRightDrawerPinned} = dataContext;
@@ -243,6 +252,12 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
             dispatch(getNextStateWithConditionCheck(options, postBody));
         }
     }, [ersInfo, processType, prevRoutingsCPJ.current, cutChitCPJ]);
+
+    useEffect(() => {
+        if (open && incomingDrawer !== Drawers.NONE) {
+            handleCloseDrawer();
+        }
+    }, [open, incomingDrawer, dispatch]);
 
     const getFirstCharacterCode = (completeString: string) => {
         return completeString ? completeString.substring(0, 1).trim() : "";
@@ -410,7 +425,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
 
     function handleCancelClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
         if (reason !== 'backdropClick') {
-            setIsCutChitDrawerOpen(false);
+            dispatch(setCutChitDrawerOpen(false));
             setCutChit(DEFAULT_CUTCHIT);
             setProcessChange('');
             setDeficiency('');
@@ -421,7 +436,26 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                 setRightDrawerPinned({isPinned: false, width: "0"});
                 setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
             }
+            if (incomingDrawer !== Drawers.NONE) {
+                switch (incomingDrawer) {
+                    case Drawers.REWORK:
+                        dispatch(openReworkDrawer(incomingSelectedRouting, incomingReworkRoutings));
+                        break;
+                    case Drawers.SIGN:
+                        dispatch(setSignDrawerOpen(true));
+                        break;
+                    case Drawers.EDITORIAL:
+                        dispatch(openEditorialDrawer(incomingSelectedRouting));
+                        break;
+                }
+                dispatch(setIncomingDrawer(Drawers.NONE));
+            }
         }
+    }
+
+    function handleCancelDiscard() {
+        setDiscardOpen(false);
+        dispatch(setIncomingDrawer(Drawers.NONE));
     }
 
     function handleCutChitSubmit() {
@@ -666,13 +700,6 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
         </>
     );
 
-    function getDrawerVariant() {
-        if (isMobile) {
-            return "temporary";
-        }
-        return open && cutChitDrawerPinned? "permanent" : "temporary";
-    }
-
     return (
         <>
             <ThisMayTakeFewMinutes open={isCutting} message={"Executing Cut Chit"}/>
@@ -695,7 +722,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                 onClose={() => setDiscardOpen(false)}
                 action="Cancel"
                 secondaryAction="Discard"
-                onAction={() => setDiscardOpen(false)}
+                onAction={handleCancelDiscard}
                 onSecondaryAction={handleCancelClick}
             />
             <AlertDialog
@@ -727,7 +754,7 @@ export function CutChitDrawer({ersDetails, open, setIsCutChitDrawerOpen}: Drawer
                 elevation={cutChitDrawerPinned? 0 : 16}
                 anchor={'right'}
                 open={open}
-                variant={getDrawerVariant()}
+                variant={getDrawerVariant(open, cutChitDrawerPinned, isMobile)}
                 onClose={toggleDrawer('right', false)}
             >
                 <AppBarStyled position="sticky"

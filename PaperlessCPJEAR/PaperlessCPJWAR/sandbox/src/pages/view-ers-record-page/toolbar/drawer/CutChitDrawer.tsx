@@ -415,7 +415,8 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
     }
 
     function handleCloseDrawer() {
-        const anythingChanged = process.length > 0 || deficiency.length > 0;
+        const anythingChanged = process.length || deficiency.length || cutChit.change_reason.length ||
+            prevRoutingsDesktop.current.length || prevRoutingsCPJ.current.length;
         if (anythingChanged) {
             setDiscardOpen(true)
         } else {

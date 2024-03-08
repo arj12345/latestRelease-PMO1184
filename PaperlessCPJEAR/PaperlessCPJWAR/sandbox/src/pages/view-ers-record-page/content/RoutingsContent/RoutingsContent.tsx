@@ -1,11 +1,10 @@
 import {ContentProps} from "../ContentProps";
-import {useDispatch, useSelector} from "react-redux";
-import {DispatchType, RootState} from "../../../../redux/store";
+import {useSelector} from "react-redux";
+import {RootState} from "../../../../redux/store";
 import {selectAttachments, selectCPJSignatures, selectProcessData} from "../../../../redux/selectors";
 import getProcessType from "../../../../utils/ers";
-import {DEFAULT_ERROR_ALERT_MESSAGE, PROCESS_TYPES} from "../../../../constants/Strings";
-import React, {useEffect, useMemo} from "react";
-import {getAllCPJSignatures} from "../../../../redux/actions";
+import {PROCESS_TYPES} from "../../../../constants/Strings";
+import React, {useMemo} from "react";
 import {Grid} from "@mui/material";
 import {RoutingAccordions} from "./accordions/RoutingAccordions";
 import {CommentsCard} from "./card/CommentsCard";
@@ -22,7 +21,7 @@ export function RoutingsContent(props: ContentProps) {
 
     const {ersDetails, addAlert, isCurrentSequence} = props
     // Routings.signatures
-    const {xref, sequence, rev, jointNum, hull, drawing, routings} = ersDetails
+    const {xref, sequence, routings} = ersDetails
 
     const processType = getProcessType(ersDetails)
     const isStructural = processType === PROCESS_TYPES.OTHER
@@ -47,7 +46,7 @@ export function RoutingsContent(props: ContentProps) {
     }, [ersDetails.comments, gatherAllData.comments, routings, cpjSignatures])
 
     return <Grid container spacing={3}>
-        <Grid xs={12} md={8} item>
+        <Grid xs={12} lg={8} item>
             <div style={{gap: '1.5rem', display: 'flex', flexDirection: "column"}}>
                 {cpjRoutings.length ? <RoutingAccordions
                     routings={cpjRoutings}
@@ -59,7 +58,7 @@ export function RoutingsContent(props: ContentProps) {
                 />
             </div>
         </Grid>
-        <Grid xs={12} md={4} item>
+        <Grid xs={12} lg={4} item>
             <CommentsCard
                 comments={comments}
                 isStructural={isStructural}

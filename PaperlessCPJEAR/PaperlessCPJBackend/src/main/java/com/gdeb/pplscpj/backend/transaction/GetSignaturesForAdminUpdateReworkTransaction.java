@@ -12,18 +12,14 @@ import javax.persistence.Query;
 import javax.ws.rs.BadRequestException;
 
 import com.gdeb.chason.Chason;
-import com.gdeb.pplscpj.backend.json.FillerOqeJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
-import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SignatureWithOqesAndFillersJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
-import com.gdeb.pplscpj.db.model.FillerOqe;
 import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.RoutingSignatureComparator;
 import com.gdeb.pplscpj.util.RoutingSignatureWithRoutingNumber;
 import com.google.common.collect.Lists;
@@ -50,12 +46,13 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			List<SignatureWithOqesAndFillersJson> signsWithOQEsFillersList = Lists.newArrayList();
 			
 			Query query = em.createQuery(
-					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and a.kicked = null order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and b.id.processType = :arg3 and a.kicked = null order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
 	
 			
 			
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
+			query.setParameter("arg3", processType);
 	
 			List<RoutingSignature> resultList = query.getResultList();
 			
@@ -65,45 +62,17 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 	
 			for (RoutingSignature rs : currentSequenceLastOfRoutingType) {
 				long signatureId = rs.getId();
-		
-				// Create query to find all the matching signature OQE records using this
-				// foreign key id
-				Query signatureOQEQuery = em
-						.createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
-				signatureOQEQuery.setParameter("arg1", signatureId);
-	
-				// Create query to find all the matching signature Filler records using this
-				// foreign key id
-				Query signatureFillerQuery = em
-						.createQuery("Select a from FillerOqe a where a.id.signatureId = :arg1 order by a.id.counter");
-				signatureFillerQuery.setParameter("arg1", signatureId);
 	
 				Query signatureOQESQuery = em
 						.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
 				signatureOQESQuery.setParameter("arg1", signatureId);
 
-				List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
-
-				List<FillerOqe> signatureFillers = signatureFillerQuery.getResultList();
-				
 				List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList();
 
-
-//				for (SignatureOqe signOQE : signatureOQEs) {
-//					System.out.println(signOQE.toString());
-//				}
-	//
-//				for (FillerOqe signFillers : signatureFillers) {
-//					System.out.println(signFillers.toString());
-//				}
-
-				List<SignatureOqeJson> convertedSignatureOQE = convertSignatureOQE(signatureOQEs);
-				List<FillerOqeJson> convertedSignatureFiller = convertSignatureFiller(signatureFillers);
 				List<SignatureOQESJson> convertedSignatureOQES = convertSignatureOQES(signatureOQES);
 
-				
 				SignatureWithOqesAndFillersJson signatureWithOQEsAndFillers = new SignatureWithOqesAndFillersJson(
-						new RoutingSignatureJson(rs), convertedSignatureOQE, convertedSignatureFiller, convertedSignatureOQES);
+						new RoutingSignatureJson(rs), convertedSignatureOQES);
 	
 				signsWithOQEsFillersList.add(signatureWithOQEsAndFillers);
 			}
@@ -129,16 +98,18 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			}
 
 			Query query = em.createQuery(
-					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and a.kicked = null order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and b.id.processType = :arg3 and a.kicked = null order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
 
 			query.setParameter("arg1", xrefId);
 			query.setParameter("arg2", xrefSeq);
+			query.setParameter("arg3", processType);
 			
 			Query queryPrev = em.createQuery(
-					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and a.kicked = null and a.signType != 'K' order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
+					"Select a from RoutingSignature a, Routing b where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = b.id.routingType and b.id.processType = :arg3 and a.kicked = null and a.signType != 'K' order by b.routingOrder, a.subRoute, b.routingOrderSecondary, a.changeNumber, a.dateTime");
 	
 			queryPrev.setParameter("arg1", xrefId);
 			queryPrev.setParameter("arg2", pastSeq);
+			queryPrev.setParameter("arg3", processType);
 	
 			List<RoutingSignature> resultList = query.getResultList();
 			List<RoutingSignature> prevSeqResultList = queryPrev.getResultList();
@@ -199,44 +170,17 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			for (RoutingSignature rs : sortedSignatureList) {
 				long signatureId = rs.getId();
 	
-				// Create query to find all the matching signature OQE records using this
-				// foreign key id
-				Query signatureOQEQuery = em
-						.createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
-				signatureOQEQuery.setParameter("arg1", signatureId);
-	
-				// Create query to find all the matching signature Filler records using this
-				// foreign key id
-				Query signatureFillerQuery = em
-						.createQuery("Select a from FillerOqe a where a.id.signatureId = :arg1 order by a.id.counter");
-				signatureFillerQuery.setParameter("arg1", signatureId);
-	
 				Query signatureOQESQuery = em
 						.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
 				signatureOQESQuery.setParameter("arg1", signatureId);
 
-				List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
-
-				List<FillerOqe> signatureFillers = signatureFillerQuery.getResultList();
-				
 				List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList();
 
-
-//				for (SignatureOqe signOQE : signatureOQEs) {
-//					System.out.println(signOQE.toString());
-//				}
-	//
-//				for (FillerOqe signFillers : signatureFillers) {
-//					System.out.println(signFillers.toString());
-//				}
-
-				List<SignatureOqeJson> convertedSignatureOQE = convertSignatureOQE(signatureOQEs);
-				List<FillerOqeJson> convertedSignatureFiller = convertSignatureFiller(signatureFillers);
 				List<SignatureOQESJson> convertedSignatureOQES = convertSignatureOQES(signatureOQES);
 
 				
 				SignatureWithOqesAndFillersJson signatureWithOQEsAndFillers = new SignatureWithOqesAndFillersJson(
-						new RoutingSignatureJson(rs), convertedSignatureOQE, convertedSignatureFiller, convertedSignatureOQES);
+						new RoutingSignatureJson(rs), convertedSignatureOQES);
 	
 				signsWithOQEsFillersList.add(signatureWithOQEsAndFillers);
 				
@@ -261,7 +205,7 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 		for(SignatureWithOqesAndFillersJson sig : signsWithOQEsFillersList) {
 			RoutingSignatureJson signature = sig.getSignature();
 			
-			HashMap<String, String> conditionAndValue = checkForConditionAndValue(signature, sig.getOqes());
+			HashMap<String, String> conditionAndValue = checkForConditionAndValue(signature, sig.getOqesCollection());
 
 			for(String conditionName : conditionAndValue.keySet()) {
 				String conditionValue = conditionAndValue.get(conditionName);
@@ -274,7 +218,11 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 						//System.out.println("comparing " + sign.getSignature().getRoutingType().trim() + " to " + nextRouting.trim());
 						if(sign.getSignature().getRoutingType().trim().equals(nextRouting.trim())) {
 							//System.out.println("FOUND A MATCH");
-							signaturesToRemove.add(sign);
+							// For ROOT NDT (P1) if our first sign said more ROOT NDT needed, but the second sign said NO this code was filtering both signs out of the list, skipping over ROOT NDT here to avoid this scenario
+							// This does not happen for a routing like WELD INT OR FINAL because the FINAL_LAYER oqe is not a true "CONDITION" in the ROUTING_TYPE_OQES table, we derive that condition in the front end code
+							if(!(processType.equals("P1") && signature.getRoutingType().equals("ROOT NDT"))) { 
+								signaturesToRemove.add(sign);
+							}
 						}
 					}
 				}
@@ -294,7 +242,7 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 
 		Query queryId = em.createQuery(
 				"select a.id.nextRoutingType from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2"
-						+ " and a.action = :arg3 and a.condition = :arg4");
+						+ " and a.id.action = :arg3 and a.id.condition = :arg4");
 
 		queryId.setParameter("arg1", routingType);
 		queryId.setParameter("arg2", processType);
@@ -321,7 +269,7 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 	 * @param oqes
 	 * @return
 	 */
-	private HashMap<String, String> checkForConditionAndValue(RoutingSignatureJson signature, List<SignatureOqeJson> oqes) {
+	private HashMap<String, String> checkForConditionAndValue(RoutingSignatureJson signature, List<SignatureOQESJson> oqes) {
 		String oqeName = "";
 		String conditionValue = "";
 		String conditionName = "";
@@ -345,8 +293,8 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 		}
 		
 		if(routingTypeHasCondition) {
-			for(SignatureOqeJson oqe : oqes) {
-				if(oqe.getId().getName().equals(oqeName)) {
+			for(SignatureOQESJson oqe : oqes) {
+				if(oqe.getName().equals(oqeName)) {
 					conditionValue = oqe.getValue();
 				}
 			}
@@ -358,7 +306,7 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by the state transition table.
 //		else if(routingType.equalsIgnoreCase("WELD INT OR FINAL")) {
 //			conditionName = "FINAL_LAYER_NO";
-//			for(SignatureOqeJson oqe : oqes) {
+//			for(SignatureOQESJson oqe : oqes) {
 //				if(oqe.getId().getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating that it can only be YES.
 //					conditionName = "FINAL_LAYER_YES";
 //				}
@@ -450,7 +398,6 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 	private List<RoutingSignature> filterDownToLastOfRoutingType(List<RoutingSignature> routingList){
 		List<RoutingSignature> filteredList = Lists.newArrayList();
 		
-		
 		RoutingSignature previousRouting = null;
 		for(int i = 0; i < routingList.size(); i++) {//RoutingSignatureJson routing : routingList) {
 			// do this for the first in the list
@@ -466,14 +413,24 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 				continue;
 			}
 			
-			
-			
-			
 			// If the current routing = the previous, then we have not yet gotten to the last in a routing type group
 			if(routing.getRoutingType().equals(previousRouting.getRoutingType()) //&& routing.getChangeNumber().equals(previousRouting.getChangeNumber()) 
 					&& subRoutesMatch(routing, previousRouting)) {
 				if(!routing.getRoutingType().equals("WELD INT OR FINAL")) {
-					previousRouting = routing;
+					//special case for PIP TRADE RTI to check on change number since it is the only case (so far) that has multiple signs of the same routing name with no subroutes
+					//P1 ROOT NDT also falls under this category
+					if((processType.equals("P1") && routing.getRoutingType().equals("ROOT NDT")) || routing.getRoutingType().equals("PIP TRADE RTI") || routing.getRoutingType().equals("BURN JS RTI") || routing.getRoutingType().equals("CAULK JS RTI")) { 
+						if(routing.getChangeNumber().equals(previousRouting.getChangeNumber())){
+							previousRouting = routing;
+						}
+						else {
+							filteredList.add(previousRouting);
+							previousRouting = routing;
+						}
+					}
+					else {
+						previousRouting = routing;
+					}
 				}
 				else if(routing.getRoutingType().equals("WELD INT OR FINAL") && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) ) {
 					previousRouting = routing;
@@ -528,21 +485,12 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 		return output;
 	}
 
-	private List<SignatureOqeJson> convertSignatureOQE(List<SignatureOqe> results) {
-		List<SignatureOqeJson> output = new ArrayList<>();
-		for (SignatureOqe signatureOQE : results) {
-			output.add(new SignatureOqeJson(signatureOQE));
+	private List<SignatureOQESJson> convertSignatureOQE(List<SignatureOQES> results) {
+		List<SignatureOQESJson> output = new ArrayList<>();
+		for (SignatureOQES signatureOQE : results) {
+			output.add(new SignatureOQESJson(signatureOQE));
 		}
 
-		return output;
-	}
-	
-	private List<FillerOqeJson> convertSignatureFiller(List<FillerOqe> results) {
-		List<FillerOqeJson> output = new ArrayList<>();
-		for (FillerOqe signatureFiller : results) {
-			output.add(new FillerOqeJson(signatureFiller));
-		}
-		
 		return output;
 	}
 	

@@ -18,7 +18,12 @@ export default function SignNumberField({
     defaultValues,
     setDefaultValues,
     parentOQEsDefaults,
-    setParentOQEsDefaults
+    setParentOQEsDefaults,
+    displayType2,
+    additionalRequirements,
+    collectionCount,
+    originalID,
+    lastEventTriggered,
 }) {
 
     if (!defaultValues) {
@@ -30,6 +35,14 @@ export default function SignNumberField({
     const textFieldInitialState = correctiveSign === true ? previousOQEValue : defaultTodaysDate ? defaultTodaysDate : (oqeRecordValue ? oqeRecordValue.toUpperCase() : "")
 
     const [textFieldValue, setTextFieldValue] = React.useState(textFieldInitialState);
+    const numberFieldValue = React.useRef(textFieldInitialState)
+    const [pattern, setPattern] = React.useState()
+    const [additonalRequirementsJSON, setAdditionalRequirementsJSON] = React.useState()
+    const [maxBeforeDecimal, setMaxBeforeDecimal] = React.useState(100)
+    const [maxAfterDecimal, setMaxAfterDecimal] = React.useState(100)
+    const [allowZero, setAllowZero] = React.useState(true)
+    const [allowNegative, setAllowNegative] = React.useState(true)
+
 
     React.useEffect(() => {
         if (defaultValues.has(id)) {
@@ -42,22 +55,152 @@ export default function SignNumberField({
         }
     }, [defaultValues.size]);
 
-    const updateNumber = value => {
-        if (value.toString().includes(".")) {
-            const newValue = value.toString().split(".").map((el, i) => i ? el.split("").slice(0, 4).join("") : el).join(".")
-            setTextFieldValue(newValue)
+    //Collection side effects for setting default values.
+    React.useEffect(() => {
+        if (collectionCount > 0) {
+
+            if (defaultValues.has(originalID)&&lastEventTriggered) {
+
+                //If initial sign drawer load eventType is null then load the defaults from DB tables. Else we check on what collection user is trying to update and we only default OQE collections children.
+                if (!lastEventTriggered.current.eventObject || collectionCount === lastEventTriggered.current.collectionCount) {
+
+                    setTextFieldValue(defaultValues.get(originalID))
+
+                    const map = new Map(defaultValues)
+                    map.delete(originalID)
+                    setDefaultValues(new Map(map))
+
+                }
+            }
+        }
+    }, [defaultValues.size]);
+
+    React.useEffect(() => {
+        if (additionalRequirements && !additonalRequirementsJSON) {
+            const parsedJSON = JSON.parse(additionalRequirements)
+            setMaxBeforeDecimal(getMaxBeforeDecimal(parsedJSON))
+            setMaxAfterDecimal(getMaxAfterDecimal(parsedJSON))
+            setAllowNegative(getAllowNegative(parsedJSON))
+            setAllowZero(getAllowZero(parsedJSON))
+            setAdditionalRequirementsJSON(parsedJSON)
+        }
+    }, [additionalRequirements]);
+
+    React.useEffect(() => {
+        setPattern(getPattern)
+
+    }, [additonalRequirementsJSON, displayType2]);
+
+    const getMaxBeforeDecimal = (parsedJSON) => {
+        if (parsedJSON && parsedJSON.maxCharsBeforeDecimal) {
+            return parsedJSON.maxCharsBeforeDecimal
         }
         else {
-            setTextFieldValue(value)
+            return 100
         }
+    }
+
+    const getMaxAfterDecimal = (parsedJSON) => {
+        if (parsedJSON && parsedJSON.maxCharsAfterDecimal) {
+            return parsedJSON.maxCharsAfterDecimal
+        }
+        else {
+            return 100
+        }
+    }
+
+    const getAllowNegative = (parsedJSON) => {
+        if (parsedJSON && parsedJSON.allowZero) {
+            return parsedJSON.allowZero
+        }
+        else {
+            return true
+        }
+    }
+
+    const getAllowZero = (parsedJSON) => {
+        if (parsedJSON && parsedJSON.allowZero) {
+            return parsedJSON.allowZero
+        }
+        else {
+            return true
+        }
+    }
+
+    const checkLength = (value) => {
+        let check = false
+        if (value.includes(".")) {
+            const splitValue = value.split(".")
+            if (splitValue[1].length <= maxAfterDecimal) {
+                check = true
+            }
+        }
+        else if (value.includes(" ") || (value[0] !== "-" && value.includes("-")) || (value[0] === "-" && value.substring(value.indexOf("-") + 1).includes("-"))) {
+            check = true
+        }
+        else if (value.includes("/")) {
+            check = true
+        }
+        else if (value[0] && value[0] === "-" && allowNegative) {
+            if (value.length <= maxBeforeDecimal + 1) {
+                check = true
+            }
+        }
+        else {
+            if (value.length <= maxBeforeDecimal) {
+                check = true
+            }
+        }
+        return check
+    }
+
+    const getPattern = () => {
+        let pattern
+        switch (displayType2) {
+            case "INTEGER":
+                if (!allowZero) {
+                    if (!allowNegative) {
+                        pattern = new RegExp(/^(\s*|[1-9][0-9]*)?$/)
+                    }
+                    else {
+                        pattern = new RegExp(/^-?(\s*|[1-9][0-9]*)?$/)
+                    }
+                }
+                else {
+                    if (!allowNegative) {
+                        pattern = new RegExp(/^(\s*|[1-9][0-9]*)?$/)
+                    }
+                    else {
+                        pattern = new RegExp(/^-?(\s*|[1-9][0-9]*)?$/)
+                    }
+                }
+                break
+            case "FRACTION":
+                pattern = new RegExp(/^-?(\s*|(([1-9][0-9]*))|((([1-9][0-9]*)[\s-]?)|(([1-9][0-9]*)[\s-]([1-9][0-9]*)[\/]?)|(([1-9][0-9]*)[\s-]([1-9][0-9]*)[\/]([1-9][0-9]*))|(([1-9][0-9]*)[\/]?([1-9][0-9]*)?)))?$/)
+
+                break
+            case "DECIMAL":
+                if (!allowNegative) {
+                    pattern = new RegExp(/^(\s*|\d*)(?:[.]+\d*)?$/)
+                }
+                else {
+                    pattern = new RegExp(/^-?(\s*|\d*)(?:[.]+\d*)?$/)
+                }
+                break
+            default:
+                pattern = new RegExp(/^-?(\s*|(([1-9][0-9]*))|(\d*[\.]?\d*)|((([1-9][0-9]*)[\s-]?)|(([1-9][0-9]*)[\s-]([1-9][0-9]*)[\/]?)|(([1-9][0-9]*)[\s-]([1-9][0-9]*)[\/]([1-9][0-9]*))|(([1-9][0-9]*)[\/]?([1-9][0-9]*)?)))?$/)
+                break
+        }
+        return pattern
     }
 
     const handleChange = event => {
 
         const { name, value } = event.target;
 
-        //setTextFieldValue(value);
-        updateNumber(value)
+        if (pattern.test(value) && checkLength(value)) {
+            setTextFieldValue(value.trimStart())
+        }
 
         if (parentOQEsWithJSON) {
             if (parentOQEsWithJSON.current.size > 0) {
@@ -79,9 +222,10 @@ export default function SignNumberField({
         <>
             <TextField
                 //key={index}
-                type={specialDisplayType}  //Currently only used to switch to MUI textfield of type Date
+                type="text"
                 multiline={label.length > 42 && true}  //If the label for textfield is too long go to multiline 2 rows to prevent UI cropping
-                rows={label.length > 42 && 2}
+                // minRows ={label.length > 42 && 2}
+                // minRows ={2}
                 error={disableComponent ? false : requiredTextFieldRed}
                 inputProps={{ style: { textTransform: "uppercase" }, maxLength: oqeMaxSize }}
                 margin="dense"

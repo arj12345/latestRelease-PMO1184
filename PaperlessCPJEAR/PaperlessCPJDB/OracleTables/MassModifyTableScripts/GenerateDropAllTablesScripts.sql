@@ -1,0 +1,1 @@
+select 'drop table ' || table_name || ';' from USER_TABLES;

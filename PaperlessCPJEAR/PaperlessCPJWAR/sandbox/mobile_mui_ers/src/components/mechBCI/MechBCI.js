@@ -1,6 +1,6 @@
 import Box from "@material-ui/core/Box";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import Grid from "@material-ui/core/Grid";
 import Typography from "@material-ui/core/Typography";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
@@ -30,8 +30,8 @@ export default function mechBCI(props) {
   if (mechJoint) {
     return (
       <>
-        <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-          <ExpansionPanelSummary
+        <Accordion defaultExpanded style={{ marginTop: "10px" }}>
+          <AccordionSummary
             expandIcon={
               <Tooltip title="Hide/Show" placement="bottom">
                 <ExpandMoreIcon />
@@ -40,7 +40,7 @@ export default function mechBCI(props) {
           >
             <BuildOutlinedIcon style={{ marginRight: "10px" }} />
             <Typography variant="h6" >MECH-BCI</Typography>
-          </ExpansionPanelSummary>
+          </AccordionSummary>
 
           <Grid container direction="row">
             <Box p={1}>
@@ -82,7 +82,7 @@ export default function mechBCI(props) {
               <CustomLabelDataRow label="Bolting Sequence" labelData={mechJoint.boltingSequence} />
             </Box>
           </Grid>
-        </ExpansionPanel>
+        </Accordion>
       </>
     );
   } else {

@@ -29,6 +29,7 @@ const HomeOrDashboard = props => {
         propsData={props.propsData}
         handleSubmit={props.handleSubmit}
         fetchMyInfoOQE={props.fetchMyInfoOQE}
+        updateOverrides={props.updateOverrides}
         />
     ) : (joint && hull) ? (
       <SearchResultsPage

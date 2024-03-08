@@ -13,9 +13,39 @@ import com.gdeb.pplscpj.db.model.KafkaCode;
 import com.gdeb.rest.client.HttpResponse;
 import com.gdeb.rest.client.RestClient;
 import com.gdeb.rest.client.auth.BasicAuth;
+import com.gdeb.rest.client.auth.SSOAuth;
 import com.gdeb.rest.client.constants.MethodType;
 
 public class KafkaUtilities {
+	
+	public static HttpResponse getConsumerData(EntityManager em, String url, String auth) {
+		CPJProperties.loadPropertiesFile();
+		
+		String user = CPJProperties.getUser();
+		
+		String pw = CPJProperties.getPw();
+		
+		RestClient client = new RestClient(new BasicAuth(user, pw));
+//		RestClient client = new RestClient(new SSOAuth(true));  //Default
+		
+		if(auth.equals("SSO")) {
+			client = new RestClient(new SSOAuth(true)); 
+		}
+		
+		System.out.println("KAFKA CREDENTIALS");
+		System.out.println("USER " + user);
+//		System.out.println("PW " + pw);
+		
+//		HttpResponse response = client.newRequest(url).setContentType("application/json; charset=utf-8").setMethodType(MethodType.POST).setAcceptHeader("application/json").setBody(body).execute();
+//		HttpResponse response = client.newRequest(url).setContentType("application/json; charset=utf-8").setMethodType(MethodType.GET).setAcceptHeader("application/json").execute();
+		
+		HttpResponse response = client.newRequest(url).setMethodType(MethodType.GET).execute();
+
+		
+		System.out.println("Response code " + response.getResponseCode());
+		
+		return response;
+	}
 	
 	public static HttpResponse createKafkaMessage(EntityManager em, KafkaMessageRequestJson req, String url) {
 		CPJProperties.loadPropertiesFile();

@@ -1,9 +1,12 @@
 import axios from "axios";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS } from "../../Constants";
+import { MOBILE_ERS_BASE, EBDT_BASE, CREDS_LOCAL, CREDS_ERS, P2_FINAL_NDT } from "../../Constants";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
 import { cpjP2, polyOrLead, allLEADTypes, poly } from "../helpers/processTypeCheck";
+import LeadFinalSignoff from '../sign/finalSignOffERS/LEAD/LeadFinalSignoff';
+import PolyFinalSignoff from '../sign/finalSignOffERS/POLY/PolyFinalSignoff';
+import CPJFinalSignoff from '../sign/finalSignOffERS/P2/CPJFinalSignoff';
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -15,51 +18,6 @@ const displayErrors = error => {
   console.log("Code: " + error.response.status);
   console.log("Status: " + error.response.statusText);
   console.log(error.response.data);
-};
-
-const getOQEFormattedList = oqes => {
-  const cpjSignOQEData = [];
-  // const cpjSignFillerData = [];
-
-  oqes.map((oqe, index) => {
-    const name = oqe.id.name;
-    const value = oqe.value.toUpperCase();
-
-    // console.log(`Signing ${name}=${value}`);
-
-    const oqeRecord = {
-      id: {
-        name: name,
-        signatureId: 0
-      },
-      counter: index,
-      value: value
-    };
-
-    cpjSignOQEData.push(oqeRecord);
-  });
-
-  return cpjSignOQEData;
-};
-
-const getFillersFormattedList = fillers => {
-  const cpjSignFillerData = [];
-
-  fillers.map((filler, index) => {
-    const fillerOqeRecord = {
-      id: {
-        counter: filler.id.counter,
-        signatureId: 0
-      },
-      fillerMatSize: filler.fillerMatSize,
-      fillerMatType: filler.fillerMatType,
-      fillerMic: filler.fillerMic
-    };
-
-    cpjSignFillerData.push(fillerOqeRecord);
-  });
-
-  return cpjSignFillerData;
 };
 
 const getCollectionOQEsFormattedList = collectionOQEs => {
@@ -74,11 +32,13 @@ const getCollectionOQEsFormattedList = collectionOQEs => {
         counter2: oqes.id.counter2,
         xrefSeq: oqes.id.xrefSeq,
         xrefId: oqes.id.xrefId,
+        attachmentId: oqes.id.attachmentId,
       },
       collectionName: oqes.collectionName,
       displayName: oqes.displayName,
       name: oqes.name,
-      value: oqes.value
+      value: oqes.value,
+      oqeType: oqes.oqeType
     };
 
     collectionOQEsData.push(oqeCollectionRecord)
@@ -111,8 +71,8 @@ const oneAURecord = (record, userID, userBadge, signTypeAU, jointNumber, hull, p
       dateTime: null,
       id: null,
     },
-    routingOqeList: getOQEFormattedList(record.oqes),
-    fillerOqeList: getFillersFormattedList(record.fillers),
+    routingOqeList: [],
+    fillerOqeList: [],
     oqeCollections: getCollectionOQEsFormattedList(record.oqesCollection)
   };
 };
@@ -144,7 +104,9 @@ const initPrevAndKickRecordsPayload = (
   jointNumber,
   hull,
   openRecordForPrevs,
-  processType
+  processType,
+  lastModified,
+  lastPrevRouting
 ) => {
   const allRecords = [];
 
@@ -176,7 +138,9 @@ const initPrevAndKickRecordsPayload = (
     userId: userID,
     userBadge: userBadge,
     previousSeq: previousSeq,
-    openRecordForPrevs: openRecordForPrevs
+    openRecordForPrevs: openRecordForPrevs,
+    lastModified: lastModified,
+    lastPrev: lastPrevRouting
   };
 };
 
@@ -200,7 +164,10 @@ export default class AdminUpdateReworkSignAllJoints {
     hull,
     dxcNextJob,
     dxcCPJStatus,
-    processType
+    processType,
+    overallData,
+    isJointButtWeld,
+    lastPrevRouting
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -225,6 +192,9 @@ export default class AdminUpdateReworkSignAllJoints {
     this.dxcNextJob = dxcNextJob;
     this.dxcCPJStatus = dxcCPJStatus;
     this.processType = processType;
+    this.overallData = overallData;
+    this.isJointButtWeld = isJointButtWeld;
+    this.lastPrevRouting = lastPrevRouting;
   }
   executeSign() {
 
@@ -243,17 +213,28 @@ export default class AdminUpdateReworkSignAllJoints {
 
     // need to trim off the layer part of the string here so we can convert it accordingly
     if (this.openDisplayRecord.startsWith("WELD INT OR FINAL")) {
-      cpjStatus = convertRouting2ERS("WELD INT OR FINAL");
+      cpjStatus = convertRoutingNameToDesktop("WELD INT OR FINAL", this.processType);
       nextJob = convertRoutingNameToDesktop("WELD INT OR FINAL", this.processType);
     }
+    // need to trim off the layer part of the string
     else if (this.openDisplayRecord.startsWith("PLY LAYER")) {
       nextJob = "PLY LAYER"
     }
+    // need to trim off the layer part of the string
     else if (this.openDisplayRecord.startsWith("PLY CHECK")) {
       nextJob = "PLY CHECK"
     }
+    else if(this.openDisplayRecord === "COMPLETE"){
+      cpjStatus = "SOLD"
+      nextJob = "COMPLM"
+    }
+    else if(this.openDisplayRecord === "FILE RT FILM PACKS"){
+      // in this case, we have preved up to RECORDS REVIEW with RT, we will transition to FILE RT FILM PACKS and set cpj status to SOLD
+        cpjStatus = "SOLD"
+        nextJob = "RTFILE"
+    }
     else {
-      cpjStatus = convertRouting2ERS(this.openDisplayRecord);
+      cpjStatus = convertRoutingNameToDesktop(this.openDisplayRecord, this.processType);
       nextJob = convertRoutingNameToDesktop(this.openDisplayRecord, this.processType);
     }
 
@@ -285,6 +266,36 @@ export default class AdminUpdateReworkSignAllJoints {
     }
   }
 
+  finalOQESignoff_DXCS(routingFromAUR) {
+    let finalSignOff;
+
+    if(this.processType === "P1"){
+      finalSignOff = new CPJFinalSignoff(this.xref, this.xrefSequence, "Sign", "Mobile P1 Records Review Signoff", this.isJointButtWeld, routingFromAUR, this.processType);
+    }
+    else if(this.processType === "P2"){
+      finalSignOff = new CPJFinalSignoff(this.xref, this.xrefSequence, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, routingFromAUR, this.processType);
+    }
+    else if(allLEADTypes(this.processType)){
+      finalSignOff = new LeadFinalSignoff(this.xref, this.xrefSequence, "Sign", "Mobile LEAD Final Signoff", false, routingFromAUR);
+    }
+    else if(poly(this.processType)){
+      finalSignOff = new PolyFinalSignoff(this.xref, this.xrefSequence, "Sign", "Mobile POLY Final Signoff", false, routingFromAUR);
+    }
+
+    finalSignOff&&finalSignOff.sign().then(() => {
+      console.log("Final OQE Signoff Completed.")
+      this.setLoadingAction(false);
+      this.handleClose();
+      this.handleSubmit(this.xref);
+    }).catch(error => {
+      console.log("Final OQE Signoff Failed.")
+      notify("Final OQE Signoff Failed.", ERROR);
+      this.setLoadingAction(false);
+      this.handleClose();
+      this.handleSubmit(this.xref);
+    })
+  }
+
   //This CPJ Side service will only execute if the CPJ Status/NextJob DXC Service passed.
   executeCPJReworkService() {
 
@@ -295,6 +306,8 @@ export default class AdminUpdateReworkSignAllJoints {
 
     const deficiencyCode = this.deficiency.substring(0, 1).trim()
     const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
+
+    const lastModified = this.overallData[0].lastModified;
 
     const payload = initPrevAndKickRecordsPayload(
       this.kickedRecords,
@@ -312,7 +325,9 @@ export default class AdminUpdateReworkSignAllJoints {
       this.jointNumber,
       this.hull,
       this.openDisplayRecord,
-      this.processType
+      this.processType,
+      lastModified,
+      this.lastPrevRouting
     );
 
     const url = `${MOBILE_ERS_BASE}/adminUpdateRework`;
@@ -323,11 +338,16 @@ export default class AdminUpdateReworkSignAllJoints {
         response => {
           if (response.data.success) {
             notify(response.data.message, SUCCESS);
-
-            this.handleClose();
-            this.handleSubmit(this.xref);
             displaySuccessfulResults(response);
-            this.setLoadingAction(false);
+            
+            if(this.openDisplayRecord === "COMPLETE" || this.openDisplayRecord === "FILE RT FILM PACKS"){
+              this.finalOQESignoff_DXCS(this.openDisplayRecord)
+            }
+            else{
+              this.setLoadingAction(false);
+              this.handleClose();
+              this.handleSubmit(this.xref);
+            }
           }
         },
         error => {
@@ -338,8 +358,8 @@ export default class AdminUpdateReworkSignAllJoints {
           else {
             notify(error.toString(), ERROR);
           }
-          this.handleClose();
-          this.handleSubmit(this.xref);
+          //this.handleClose();
+          //this.handleSubmit(this.xref);
           this.setLoadingAction(false);
         }
       );

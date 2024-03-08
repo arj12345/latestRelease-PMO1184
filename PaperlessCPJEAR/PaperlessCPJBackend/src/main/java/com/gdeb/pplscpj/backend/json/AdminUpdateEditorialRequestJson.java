@@ -14,8 +14,11 @@ public class AdminUpdateEditorialRequestJson {
 	private String userDept;
 	private String userId;
 	private String userBadge;
+	private String lastModified;
+	private boolean exclusionInspection;
+	private String currentRouting;
 	
-	public AdminUpdateEditorialRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge) {
+	public AdminUpdateEditorialRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge, String lastModified, boolean exclusionInspection, String currentRouting) {
 		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
 		this.comment = comment;
 		this.processCode = processCode;
@@ -25,6 +28,9 @@ public class AdminUpdateEditorialRequestJson {
 		this.userDept = userDept;
 		this.userId = userId;
 		this.userBadge = userBadge;
+		this.lastModified = lastModified;
+		this.exclusionInspection = exclusionInspection;
+		this.currentRouting = currentRouting;
 	}
 
 	public List<SignWithOqesRequestJson> getSignaturesWithOqesAndFillers() {
@@ -97,6 +103,30 @@ public class AdminUpdateEditorialRequestJson {
 
 	public void setUserBadge(String userBadge) {
 		this.userBadge = userBadge;
+	}
+
+	public String getLastModified() {
+		return lastModified;
+	}
+
+	public void setLastModified(String lastModified) {
+		this.lastModified = lastModified;
+	}
+
+	public boolean isExclusionInspection() {
+		return exclusionInspection;
+	}
+
+	public void setExclusionInspection(boolean exclusionInspection) {
+		this.exclusionInspection = exclusionInspection;
+	}
+
+	public String getCurrentRouting() {
+		return currentRouting;
+	}
+
+	public void setCurrentRouting(String currentRouting) {
+		this.currentRouting = currentRouting;
 	}
 
 }

@@ -11,7 +11,7 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -35,7 +35,7 @@ public class GetAllStopLightStatus extends Transaction {
 				"Select a from RoutingSignature a where a.xrefId = :arg1 and (a.signType = 'S' or a.signType = 'P') and a.kicked = null and a.routingType = 'PLY PRE'");
 
 		Query redGreenYellowOQE = em.createQuery(
-				"Select a from SignatureOqe a where a.id.signatureId = :arg3 and a.id.name = 'POLY_STOPLIGHT_STATUS'");
+				"Select a from SignatureOQES a where a.id.signatureId = :arg3 and a.name = 'POLY_STOPLIGHT_STATUS'");
 
 		signatures.setParameter("arg1", xrefId);
 
@@ -53,7 +53,7 @@ public class GetAllStopLightStatus extends Transaction {
 
 				redGreenYellowOQE.setParameter("arg3", signatureID);
 
-				List<SignatureOqe> redYelloGreenOQEValues = redGreenYellowOQE.getResultList();
+				List<SignatureOQES> redYelloGreenOQEValues = redGreenYellowOQE.getResultList();
 
 				if (redYelloGreenOQEValues.size() == 1) {
 

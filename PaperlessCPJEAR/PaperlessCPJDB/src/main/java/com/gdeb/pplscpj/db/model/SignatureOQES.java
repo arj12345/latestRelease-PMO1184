@@ -3,7 +3,6 @@ package com.gdeb.pplscpj.db.model;
 import java.io.Serializable;
 import javax.persistence.*;
 
-
 /**
  * The persistent class for the SIGNATURE_OQES database table.
  * 
@@ -27,6 +26,23 @@ public class SignatureOQES implements Serializable {
 
 	@Column(name="\"VALUE\"")
 	private String value;
+	
+	@Column(name="OQE_TYPE")
+	private String oqeType;
+
+	/**
+	 * @return the oqeType
+	 */
+	public String getOqeType() {
+		return oqeType;
+	}
+
+	/**
+	 * @param oqeType the oqeType to set
+	 */
+	public void setOqeType(String oqeType) {
+		this.oqeType = oqeType;
+	}
 
 	public SignatureOQES() {
 	}

@@ -11,13 +11,13 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.json.ValidateMultipleSignersResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
 
 public class ValidateMultipleSignersTransaction extends Transaction{
 
 	private final String ROASSIGN_SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'ROASSIGN' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String EXISTING_SIGNS_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
-	private final String OQE_QUERY = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1";// and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
+	private final String OQE_QUERY = "SELECT a from SignatureOQES a where  a.id.signatureId = :arg1";// and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
 	private String output;
 	private String xrefId;
 	private String xrefSeq;
@@ -50,6 +50,8 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 		
 		List<RoutingSignature> resultList = query.getResultList();
 		
+		System.out.println("FOUND " + resultList.size() + " SIGNATURES");
+		
 		verifyBadgesAndSignCount(resultList, isSuperUser);
 		
 		SimpleResponse response = createResponse(jsonResponse);
@@ -71,31 +73,39 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 			long signatureId = result.getId();
 			Query query = em.createQuery(OQE_QUERY);
 			query.setParameter("arg1", signatureId);
-			List<SignatureOqe> resultListOqe = query.getResultList();
+			List<SignatureOQES> resultListOqe = query.getResultList();
 			
-			for(SignatureOqe oqe : resultListOqe) {
-				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER1")) {
-					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
+			for(SignatureOQES oqe : resultListOqe) {
+				if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER1")) {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						//badge1 = oqe.getValue();
 						badges.add(oqe.getValue());
+						
+						System.out.println("BADGE #1 found! Value: " + oqe.getValue());
 					}
 				}
-				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER2")) {
-					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
+				else if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER2")) {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						//badge2 = oqe.getValue();
 						badges.add(oqe.getValue());
+						
+						System.out.println("BADGE #2 found! Value: " + oqe.getValue());
 					}
 				}
-				else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("BADGE_NUMBER3")) {
-					if(oqe.getValue() != null && oqe.getValue().trim() != "") {
+				else if(oqe.getName() !=null && oqe.getName().trim().equals("BADGE_NUMBER3")) {
+					if(oqe.getValue() != null && !oqe.getValue().trim().isEmpty()) {
 						//badge3 = oqe.getValue();
 						badges.add(oqe.getValue());
+						
+						System.out.println("BADGE #3 found! Value: " + oqe.getValue());
 					}
 				}
 			}
 		}
 		
 		int roAssignBadgesSize = badges.size();
+		
+		System.out.println("SIZE OF THE BADGE ARRAY IS " + roAssignBadgesSize);
 		
 		List<String> badgesToRemove = new ArrayList<>();
 		//List<String> filteredDownBadges = new ArrayList<>();
@@ -108,10 +118,12 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 		query.setParameter("arg3", routingType);
 		
 		List<RoutingSignature> resultList = query.getResultList();
+		System.out.println("Existing signs list size is: " + resultList.size());
 		boolean foundMatch = false;
 		
 		for(RoutingSignature sig : resultList) {
 			String badge = sig.getBadge();
+			System.out.println("Removing badge from list " + badge);
 			badgesToRemove.add(badge);
 		}
 		
@@ -130,16 +142,19 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 		
 		if(!foundMatch && !isSuperUser) {
 			jsonResponse.setCondition("NO_BADGE_MATCHED");
+			jsonResponse.setCurrentValidSignCount(Integer.toString(existingSignsSize));
 		}
 		if(!foundMatch && isSuperUser) {
 			jsonResponse.setCondition("NO_BADGE_MATCHED_SUPERUSER");
 			String remainingSignsString  = calculateRemainingSigns(roAssignBadgesSize, existingSignsSize);
 			jsonResponse.setRemainingSignCount(remainingSignsString);
+			jsonResponse.setCurrentValidSignCount(Integer.toString(existingSignsSize));
 		}
 		if(foundMatch){
 			jsonResponse.setCondition("MATCH_FOUND");
 			String remainingSignsString  = calculateRemainingSigns(roAssignBadgesSize, existingSignsSize);
 			jsonResponse.setRemainingSignCount(remainingSignsString);
+			jsonResponse.setCurrentValidSignCount(Integer.toString(existingSignsSize));
 		}
 	}
 	

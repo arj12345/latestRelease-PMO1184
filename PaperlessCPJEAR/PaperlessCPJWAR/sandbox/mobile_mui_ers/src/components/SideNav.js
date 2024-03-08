@@ -34,7 +34,8 @@ import scrollToComponent from 'react-scroll-to-component';
 import { Link } from "react-router-dom";
 import HelpERS from "./HelpERS";
 import Tooltip from "@material-ui/core/Tooltip";
-import { P2, POLY } from "../Constants"
+import { P2, POLY, P1 } from "../Constants"
+import { allLEADTypes } from "../components/helpers/processTypeCheck"
 
 
 const drawerWidth = 474;
@@ -96,7 +97,7 @@ const useStyles = makeStyles(theme => ({
   toolbar: {
     display: 'flex',
     //alignItems: 'left',
-    justifyContent: 'flex-start',
+    // justifyContent: 'flex-start',
     padding: theme.spacing(0, 1),
     ...theme.mixins.toolbar,
   },
@@ -151,7 +152,6 @@ export default function SideNav(props) {
 
 
 
-
   const isOpenArrow = () => {
     if (open) {
       return (
@@ -196,7 +196,7 @@ export default function SideNav(props) {
 
   const isOpenLabels = () => {
     if (open) {
-      if (processType === P2) {
+      if (processType === P2 || processType === P1) {
         if (currentRouting === "WELD INT OR FINAL") {
           return (
             <div>
@@ -247,7 +247,7 @@ export default function SideNav(props) {
       }
     }
     else {
-      if (processType === P2) {
+      if (processType === P2 || processType === P1) {
         if (currentRouting === "WELD INT OR FINAL") {
           return (
             <div>
@@ -340,7 +340,7 @@ export default function SideNav(props) {
   }
 
   const listButtonsClosed = (index) => {
-    if (processType === P2) {
+    if (processType === P2 || processType === P1 || processType === "Other") {
       if (index === 0) {
         return (
           <Tooltip title="Info" placement="right">
@@ -387,7 +387,7 @@ export default function SideNav(props) {
         );
       }
     }
-    else if (processType === POLY) {
+    else if (processType === POLY || allLEADTypes(processType)) {
       if (index === 0) {
         return (
           <Tooltip title="Info" placement="right">
@@ -438,7 +438,7 @@ export default function SideNav(props) {
   }
 
   const listButtonsOpen = (text, index) => {
-    if (processType === P2) {
+    if (processType === P2 || processType === P1 || processType === "Other") {
       if (index === 0) {
         return (
           <ListItem button key={text} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
@@ -490,7 +490,7 @@ export default function SideNav(props) {
         );
       }
     }
-    else if (processType === POLY) {
+    else if (processType === POLY || allLEADTypes(processType)) {
       if (index === 0) {
         return (
           <ListItem button key={text} onClick={() => scrollToComponent(infoRef.current, { align: 'top' })}>
@@ -560,7 +560,7 @@ export default function SideNav(props) {
         );
       }
       else {
-        if (processType === P2) {
+        if (processType === P2 || processType === P1 || processType === "Other") {
           return (
             <List>
               {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
@@ -575,6 +575,17 @@ export default function SideNav(props) {
           return (
             <List>
               {['Important Info', 'Routings', 'Comments', 'Thickness Summary'].map((text, index) => (
+                <div>
+                  {listButtonsOpen(text, index)}
+                </div>
+              ))}
+            </List>
+          );
+        }
+        else if (allLEADTypes(processType)) {
+          return (
+            <List>
+              {['Important Info', 'Routings', 'Comments'].map((text, index) => (
                 <div>
                   {listButtonsOpen(text, index)}
                 </div>
@@ -598,7 +609,7 @@ export default function SideNav(props) {
         );
       }
       else {
-        if (processType === P2) {
+        if (processType === P2 || processType === P1 || processType === "Other") {
           return (
             <List>
               {['Important Info', 'Routings', 'Comments', 'Weld Procs'].map((text, index) => (
@@ -613,6 +624,17 @@ export default function SideNav(props) {
           return (
             <List>
               {['Important Info', 'Routings', 'Comments', 'Thickness Summary'].map((text, index) => (
+                <ListItem button key={text} button={false}>
+                  {listButtonsClosed(index)}
+                </ListItem>
+              ))}
+            </List>
+          );
+        }
+        else if (allLEADTypes(processType)) {
+          return (
+            <List>
+              {['Important Info', 'Routings', 'Comments'].map((text, index) => (
                 <ListItem button key={text} button={false}>
                   {listButtonsClosed(index)}
                 </ListItem>
@@ -657,7 +679,7 @@ export default function SideNav(props) {
 
         <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />
 
-        <Grid container justify="center">
+        <Grid container justifyContent="center">
           {isOpenButtons()}
         </Grid>
         <Box borderTop={1} style={{ color: "#ffffff", opacity: "0.24" }} />

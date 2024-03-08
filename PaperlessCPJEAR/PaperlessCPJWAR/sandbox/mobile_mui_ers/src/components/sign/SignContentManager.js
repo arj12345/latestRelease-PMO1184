@@ -2,10 +2,12 @@ import React from "react";
 import ResignSignatureAlert from "./ResignSignatureAlert";
 import SignatureContent from "./SignatureContent";
 import SignatureContentCPJ from "./SignatureContentCPJ";
-import SignatureContentCPJ_AU from "./SignatureContentCPJ_AU";
+import SignatureContentP1 from "./P1/SignatureContentP1";
 import SignatureContentPolyLead from "./SignatureContentPolyLead";
-import { P2 } from "../../Constants";
+import { LEAD, LEADC4, LEADF1, LEADF4, LEADL3, LEADL6, LEADP1, MECHANICAL, NAVS, P1, P2, P3, POLY, LEADB4, MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 import { allLEADTypes } from '../helpers/processTypeCheck';
+import axios from "axios";
+import { checkForEditorialOverride } from '../overridesManagement/OverrideChecker';
 import {
   Box,
   CircularProgress,
@@ -49,10 +51,25 @@ const SignContentManager = ({
   stopLightStatus,
   thicknessSummaryData,
   bayDesignReqs,
-  relatedXREFS
+  relatedXREFS,
+  isTrainingOutOfDate,
+  setOpenValidationReport,
+  overrides,
+  requiredValidations,
+  specialConditions,
+  heatNumbers,
+  allSeqSignatures
 }) => {
 
-  console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
+  React.useEffect(() => {
+    checkForPendings()
+  }, []);
+
+  // console.log(`Sign Drawer Check for is Butt Weld Joint (WB) ${isJointButtWeld}`)
+
+  const [overrideFound, setOverrideFound] = React.useState(false)
+  const [pendingNoMatch, setPendingNoMatch] = React.useState(false) //if there is a pending sign and the current users badge does not match
+  const [pendingSign, setPendingSign] = React.useState([])
 
   const findPendingSigns = () => {
     // console.log("Current Routing: " + currentRouting)
@@ -70,37 +87,39 @@ const SignContentManager = ({
     return routingPendingSign;
   };
 
-  //List of all signatures for this xref/seq.  If we find a Pending "P" sign for this routing then we know this is a administrative update
-  // Editoral, Rework or Cut Chit scenario.
-  const pendingSign = cpjSignatures && (processType === P2 || processType === "POLY" || allLEADTypes(processType)) ? findPendingSigns() : 0;
 
-  if ((processType === P2 || processType === "POLY" || allLEADTypes(processType)) && pendingSign.length > 0) {
-    console.log(
-      "Corrective Signer=" + pendingSign[0].signature.correctiveSignerId
-    );
-    console.log(
-      "Corrective Signer Badge=" +
-      pendingSign[0].signature.correctiveSignerBadge
-    );
-    console.log("Admin Sign Type=" + pendingSign[0].signature.adminSignType);
-    console.log(
-      "Current SS User/badge " + userInfo.surname.toUpperCase() + "/" + userInfo.badge
-    );
+  const checkForPendings = () => {
+    //List of all signatures for this xref/seq.  If we find a Pending "P" sign for this routing then we know this is a administrative update
+    // Editoral, Rework or Cut Chit scenario.
+    const pendingSigns = cpjSignatures && (processType === P2 || processType === P1 || processType === "POLY" || allLEADTypes(processType)) ? findPendingSigns() : 0;
 
-    console.log("Pendings: " + pendingSign);
+    setPendingSign(pendingSigns)
 
-    // console.log("Pending Length: " + pendingSign.length)
-
-    //Validate that the current user from SS is the same person by badge as the required corrective signer.
-    if (pendingSign[0].signature.correctiveSignerBadge !== userInfo.badge && !isCPJSuperUser) {
-      //for superuser allow to sign otherwise show alert
-      return (
-        <ResignSignatureAlert
-          pendingSign={pendingSign[0]}
-          openCloseSignDrawer={openCloseSignDrawer}
-        />
+    if (pendingSigns.length > 0 && (processType === P2 || processType === P1 || processType === "POLY" || allLEADTypes(processType))) {
+      console.log(
+        "Corrective Signer=" + pendingSigns[0].signature.correctiveSignerId
+      );
+      console.log(
+        "Corrective Signer Badge=" +
+        pendingSigns[0].signature.correctiveSignerBadge
+      );
+      console.log("Admin Sign Type=" + pendingSigns[0].signature.adminSignType);
+      console.log(
+        "Current SS User/badge " + userInfo.surname.toUpperCase() + "/" + userInfo.badge
       );
 
+      console.log("Pendings: " + pendingSigns);
+
+      // console.log("Pending Length: " + pendingSign.length)
+
+      //Validate that the current user from SS is the same person by badge as the required corrective signer.
+      if (pendingSigns[0].signature.correctiveSignerBadge !== userInfo.badge && !isCPJSuperUser) {
+        setPendingNoMatch(true)
+        // if we are on a non structural case and there are pendings, and the badges dont match up, check for overrides
+        const foundEditorial = checkForEditorialOverride(userInfo.badge, currentRouting, overrides)
+
+        setOverrideFound(foundEditorial)
+      }
     }
   }
 
@@ -117,13 +136,15 @@ const SignContentManager = ({
     return "F";
   }
 
-  const content =
-    (processType === "P2") ? (
-      pendingSign.length > 0 ? (
-        <SignatureContentCPJ_AU
+  const getSignDrawer = (processType) => {
+
+    switch (processType) {
+      case P1:
+        return <SignatureContentP1
           oqeData={oqeData}
           userInfo={userInfo}
           ebGatherAllData={ebGatherAllData}
+          cpjSignatures={cpjSignatures}
           xref={xref}
           xrefSequence={xrefSequence}
           processType={processType}
@@ -134,79 +155,99 @@ const SignContentManager = ({
           nextJob={nextJob}
           openCloseSignDrawer={openCloseSignDrawer}
           currentLayer={currentLayer}
-          pendingSign={pendingSign}
-          cpjSignatures={cpjSignatures}
           Info={Info}
           infoCPJDetails={infoCPJDetails}
-          isCPJSuperUser={isCPJSuperUser}
           weldProcedures={weldProcedures}
           isJointButtWeld={isJointButtWeld}
+          isCPJSuperUser={isCPJSuperUser}
           dxcNextJob={dxcNextJob}
           dxcCPJStatus={dxcCPJStatus}
           foremanCode={foremanCode}
           leadTrade={leadTrade}
           workOrder={workOrder}
+          pendingSign={pendingSign}
+          requiredValidations={requiredValidations}
+          specialConditions={specialConditions}
+          overrides={overrides}
+          heatNumbers={heatNumbers}
+          allSeqSignatures={allSeqSignatures}
+          isTrainingOutOfDate={isTrainingOutOfDate}
+          setOpenValidationReport={setOpenValidationReport}
         />
-      ) : (
-          <SignatureContentCPJ
-            oqeData={oqeData}
-            userInfo={userInfo}
-            ebGatherAllData={ebGatherAllData}
-            cpjSignatures={cpjSignatures}
-            xref={xref}
-            xrefSequence={xrefSequence}
-            processType={processType}
-            hull={hull}
-            jointNumber={jointNumber}
-            drawingRev={drawingRev}
-            handleSubmit={handleSubmit}
-            nextJob={nextJob}
-            openCloseSignDrawer={openCloseSignDrawer}
-            currentLayer={currentLayer}
-            Info={Info}
-            infoCPJDetails={infoCPJDetails}
-            weldProcedures={weldProcedures}
-            isJointButtWeld={isJointButtWeld}
-            isCPJSuperUser={isCPJSuperUser}
-            dxcNextJob={dxcNextJob}
-            dxcCPJStatus={dxcCPJStatus}
-            foremanCode={foremanCode}
-            leadTrade={leadTrade}
-            workOrder={workOrder}
-          />
-        )
-    ) : (processType === "POLY"  || allLEADTypes(processType)) ? (
-      <SignatureContentPolyLead
-        oqeData={oqeData}
-        userInfo={userInfo}
-        ebGatherAllData={ebGatherAllData}
-        ersRoutings={ersRoutings}
-        cpjSignatures={cpjSignatures}
-        xref={xref}
-        xrefSequence={xrefSequence}
-        processType={processType}
-        hull={hull}
-        jointNumber={jointNumber}
-        drawingRev={drawingRev}
-        handleSubmit={handleSubmit}
-        nextJob={nextJob}
-        openCloseSignDrawer={openCloseSignDrawer}
-        currentLayer={currentLayer}
-        Info={Info}
-        infoCPJDetails={infoCPJDetails}
-        isCPJSuperUser={isCPJSuperUser}
-        dxcNextJob={dxcNextJob}
-        dxcCPJStatus={dxcCPJStatus}
-        foremanCode={foremanCode}
-        leadTrade={leadTrade}
-        workOrder={workOrder}
-        pendingSign={pendingSign}
-        stopLightStatus={stopLightStatus}
-        thicknessSummaryData={thicknessSummaryData}
-        bayDesignReqs={bayDesignReqs}
-        relatedXREFS={relatedXREFS}
-      />
-    ) : (
+      case P2:
+        return <SignatureContentCPJ
+          oqeData={oqeData}
+          userInfo={userInfo}
+          ebGatherAllData={ebGatherAllData}
+          cpjSignatures={cpjSignatures}
+          xref={xref}
+          xrefSequence={xrefSequence}
+          processType={processType}
+          hull={hull}
+          jointNumber={jointNumber}
+          drawingRev={drawingRev}
+          handleSubmit={handleSubmit}
+          nextJob={nextJob}
+          openCloseSignDrawer={openCloseSignDrawer}
+          currentLayer={currentLayer}
+          Info={Info}
+          infoCPJDetails={infoCPJDetails}
+          weldProcedures={weldProcedures}
+          isJointButtWeld={isJointButtWeld}
+          isCPJSuperUser={isCPJSuperUser}
+          dxcNextJob={dxcNextJob}
+          dxcCPJStatus={dxcCPJStatus}
+          foremanCode={foremanCode}
+          leadTrade={leadTrade}
+          workOrder={workOrder}
+          pendingSign={pendingSign}
+          isTrainingOutOfDate={isTrainingOutOfDate}
+          setOpenValidationReport={setOpenValidationReport}
+          requiredValidations={requiredValidations}
+          overrides={overrides}
+        />
+      case POLY:
+      case LEAD:
+      case LEADF1:
+      case LEADP1:
+      case LEADL3:
+      case LEADC4:
+      case LEADF4:
+      case LEADB4:
+      case LEADL6:
+        return <SignatureContentPolyLead
+          oqeData={oqeData}
+          userInfo={userInfo}
+          ebGatherAllData={ebGatherAllData}
+          ersRoutings={ersRoutings}
+          signatures={cpjSignatures}
+          xref={xref}
+          xrefSequence={xrefSequence}
+          processType={processType}
+          hull={hull}
+          jointNumber={jointNumber}
+          drawingRev={drawingRev}
+          handleSubmit={handleSubmit}
+          nextJob={nextJob}
+          openCloseSignDrawer={openCloseSignDrawer}
+          currentLayer={currentLayer}
+          Info={Info}
+          infoCPJDetails={infoCPJDetails}
+          isCPJSuperUser={isCPJSuperUser}
+          dxcNextJob={dxcNextJob}
+          dxcCPJStatus={dxcCPJStatus}
+          foremanCode={foremanCode}
+          leadTrade={leadTrade}
+          workOrder={workOrder}
+          pendingSign={pendingSign}
+          stopLightStatus={stopLightStatus}
+          thicknessSummaryData={thicknessSummaryData}
+          bayDesignReqs={bayDesignReqs}
+          relatedXREFS={relatedXREFS}
+        />
+
+      default:
+        return (
           !oqeLoading
             ? (
               <SignatureContent
@@ -225,12 +266,28 @@ const SignContentManager = ({
                 </Box>
                 <Box style={{ marginTop: "5px", marginLeft: "50%" }}>
                   Loading....
-          </Box>
+        </Box>
               </Container>
             )
         );
+        break;
+    };
+  }
 
-  return <>{content}</>;
+  return (
+    <>
+      {
+        //if the badge signing does not match the corrective signer badge field and there is no override
+        //we already check if they are super user in the checkForPendings function, so we do not need to check here
+        (pendingNoMatch && !overrideFound) ?
+          <ResignSignatureAlert
+            pendingSign={pendingSign[0]}
+            openCloseSignDrawer={openCloseSignDrawer}
+          />
+          :
+          getSignDrawer(processType)
+      }
+    </>)
 };
 
 

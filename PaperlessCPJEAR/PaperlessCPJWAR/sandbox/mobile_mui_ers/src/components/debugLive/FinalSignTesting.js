@@ -9,14 +9,15 @@ import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
 import notify, { ERROR, SUCCESS, INFORMATION } from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import CPJFinalSignoff from "../sign/finalSignOffERS/P2/CPJFinalSignoff";
-
+import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
 
 const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
 const USER_SEQ_ENTRY_KEY = "UXEK_SEQ";
-const USER_SIGN_KEY = "UXEK_SIGN";
 const USER_COMMENT_KEY = "UXEK_COMMENT";
+
+const processTypes = "P1, P2";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -59,15 +60,19 @@ const FinalSignTesting = props => {
 
   const handleFinalSignoff = () => {
 
+    // setSignType(document.getElementById("SIGN_TYPE").value.toUpperCase());
+
+    const signType = document.getElementById("SIGN_TYPE").value.toUpperCase()
+    const processType = document.getElementById("PROCESS_TYPE").value.toUpperCase()
+    const routingID = document.getElementById("ROUTING_ID").value.toUpperCase()
+
     const xrefInput = document.getElementById(USER_XREF_ENTRY_KEY).value;
     const sequenceInput = document.getElementById(USER_SEQ_ENTRY_KEY).value;
-    const signTypeInput = document.getElementById(USER_SIGN_KEY).value;
     const commentInput = document.getElementById(USER_COMMENT_KEY).value;
     // notify(`${xrefInput} - ${signTypeInput} - ${commentInput}`)
 
-    const finalERSSignOff = new CPJFinalSignoff(xrefInput, sequenceInput, signTypeInput, commentInput, true, "TACK", "P2");
-
-    finalERSSignOff.sign().then((response)=>{
+    const finalERSSignOff = new CPJFinalSignoff(xrefInput, sequenceInput, signType, commentInput, true, routingID, processType, null);
+    finalERSSignOff.sign().then((response) => {
       // notify("ERS Final Signoff Completed");
       notify("ERS Final Signoff Completed - " + response.data.description, SUCCESS);
     }).catch(error => {
@@ -104,16 +109,17 @@ const FinalSignTesting = props => {
 
   return (
     <>
-      <CustomButton text="Final Sign Off Test" onClick={handleClickOpen} />
+      <CustomButtonDebugLive text="ERS Sign Off" toolTipText="ERS Sign Off (Sign, Partial, Kick)" onClick={handleClickOpen} />
 
       <Dialog
-        fullScreen
+        // fullScreen
+        maxWidth="xl"
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"
       >
         <DialogTitle id="form-dialog-title">
-          Test FINAL ERS Signoff
+          Test ERS Signoff (Sign, Partial, Kick)
           </DialogTitle>
         <DialogContent>
           <Container
@@ -126,6 +132,30 @@ const FinalSignTesting = props => {
             }}
           >
             <Grid container direction="column">
+
+
+              <CustomCPJDropDrown
+                id={"PROCESS_TYPE"}
+                title={"Process Type"}
+                dropdownList={processTypes}
+                maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+              />
+
+              <CustomCPJDropDrown
+                id={"SIGN_TYPE"}
+                title={"Sign Type"}
+                dropdownList={"Sign, Partial,Kick"}
+                maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+                disableTextField={true} //Disables the user entry for textfield. Entry will have to come from dropdown list or default value.
+              />
+
+              <CustomCPJDropDrown
+                id={"ROUTING_ID"}
+                title={"Mobile Routing"}
+                dropdownList={"REFIT, FIT, TACK, WELD INT OR FINAL, FINAL NDT, FINAL LAYER VT, FINAL PT MT INSP, RECORDS REVIEW"}
+                maxNumberCharacters="10" //We know that ERS Cut Chit will fail if user enters in more than 40 characters.  Do not allow this.
+              />
 
               <Grid item>
                 <TextField
@@ -147,16 +177,7 @@ const FinalSignTesting = props => {
                   inputProps={{ maxLength: 200 }}
                 />
               </Grid>
-              <Grid item>
-                <TextField
-                  autoFocus
-                  variant="outlined"
-                  margin="dense"
-                  id={USER_SIGN_KEY}
-                  label="Sign, Partial, or Kick"
-                  inputProps={{ maxLength: 200 }}
-                />
-              </Grid>
+
               <Grid item>
                 <TextField
                   autoFocus
@@ -168,7 +189,7 @@ const FinalSignTesting = props => {
                 />
               </Grid>
               <Grid item>
-                <CustomButton text="FINAL ERS SIGNOFF" onClick={handleFinalSignoff} />
+                <CustomButtonDebugLive text="ERS SIGNOFF" onClick={handleFinalSignoff} />
               </Grid>
             </Grid>
           </Container>

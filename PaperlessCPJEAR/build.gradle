@@ -1,9 +1,22 @@
 plugins {
-	id 'seg.project-plugin' version '0.0.5'
 	id 'ear'
-	id 'seg.weblogic-deployment-plugin' version '0.2.3'
-	id 'seg.cm-plugin' version '0.2.3'
+	id 'seg.weblogic-deployment-plugin' version '1.0.0'
+	id 'seg.cm-plugin' version '1.0.0'
 }
+
+
+
+allprojects {
+
+	group 'gdeb.seg'
+
+}
+
+
+// In order to properly assess the 'project(":AwesomeWAR").war' property we need to let gradle know that
+// we are dependent on our children being evaluated first
+project.evaluationDependsOn(':PaperlessCPJWAR')
+
 
 ear {
 	deploymentDescriptor {
@@ -11,6 +24,7 @@ ear {
 		displayName = "PaperlessCPJEAR"
 
 		webModule(project(":PaperlessCPJWAR").war.archiveName, "Mobile_ERS")
+
 	}
 }
 
@@ -43,5 +57,6 @@ dependencies {
 	earlib project(path: ':PaperlessCPJDB')
 	earlib project(path: ':PaperlessCPJBackend')
 }
+
 
 

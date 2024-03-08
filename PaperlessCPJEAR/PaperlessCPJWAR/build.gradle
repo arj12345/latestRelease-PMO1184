@@ -1,12 +1,11 @@
 plugins {
-	id 'seg.project-plugin'
-	id 'seg.war-project-plugin' version '0.0.2'
+	id 'seg.war-project-plugin' version '1.0.0'
 }
 
 version '0.0.0'
 
 segArtifact {
-    showVersion = false
+    showVersion = true
 }
 
 war {

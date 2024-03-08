@@ -46,7 +46,7 @@ export default function ResignSignatureAlert({
           </DialogContentText>
         </DialogContent> */}
         <DialogActions>
-          <Button onClick={handleClose} color="primary" autoFocus>
+          <Button onClick={handleClose} style={{ color: '#3498db' }} autoFocus>
             Close
           </Button>
         </DialogActions>

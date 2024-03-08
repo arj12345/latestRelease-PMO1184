@@ -31,7 +31,7 @@ const Home = props => {
 
   return (
     <div className={classes.bgc}>
-      <Grid container justify="center" style={{ paddingTop: "5%" }}>
+      <Grid container justifyContent="center" style={{ paddingTop: "5%" }}>
         <img
           src={Feather}
           style={{ marginLeft: "2.5%", width: "150px", height: "5.5rem" }}
@@ -54,7 +54,7 @@ const Home = props => {
         for and hit the "enter" key
       </Typography>
 
-      <Grid container justify="center" style={{ paddingTop: "15px" }}>
+      <Grid container justifyContent="center" style={{ paddingTop: "15px" }}>
         <XREF handleChange={props.handleChange} />
       </Grid>
 
@@ -65,7 +65,7 @@ const Home = props => {
         OR
       </Typography>
 
-      <Grid container justify="center" style={{ paddingTop: "25px" }}>
+      <Grid container justifyContent="center" style={{ paddingTop: "25px" }}>
         <JointAndHullSearch
           handleSubmit={props.handleSubmit}
           setXREFState={props.setXREFState}
@@ -75,7 +75,7 @@ const Home = props => {
           setXREFState={props.setXREFState}
         />
       </Grid>
-      <Grid container justify="center" style={{ paddingTop: "600px" }}>
+      <Grid container justifyContent="center" style={{ paddingTop: "500px" }}>
         <ActivateTesting />
       </Grid>
     </div>

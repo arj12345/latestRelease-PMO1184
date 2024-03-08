@@ -47,7 +47,9 @@ public interface PPLSCPJLocal {
 	Response executeSign(byte[] body);
 	
 	Response getNextState(String processType, String routingType, String action, String condition);
-	
+
+	Response getStateTransition(String processType, String routingType);
+
 	Response getCurrentLayer(String xref, String sequence, String processType, String currentRouting);
 	
 	Response verifyWelderCount(String xref, String sequence, String welderCount, String currentLayer);
@@ -59,14 +61,20 @@ public interface PPLSCPJLocal {
 	Response getOQEForFinalLayer(String xref, String sequence, String weldLayer);
 	
 	Response getSignaturesForRework(String xref, String sequence, String processType);
-	
+
+	Response getSignaturesForCutChit(String xref, String sequence, String processType);
+
 	Response getPreviousSequenceStatus(String xref, String sequence);
 	
 	Response adminUpdateRework(byte[] body);
 	
 	Response getKafkaCodeForEvent(byte[] body);
 	
-	Response checkForSuperUser(String processType);
+	Response getAllKafkaCodes();
+	
+	Response getKafkaConsumerData(String environment, String auth);
+	
+	Response checkForPermissions(String processType);
 
 	Response getOverallSeqDataForXref(String xref);
 	
@@ -95,4 +103,30 @@ public interface PPLSCPJLocal {
 	Response getLeadThickness(String xref, String sequence, String processType);
 	
 	Response getPolyFirstLayerType(String xref, String sequence);
+	
+	Response isXrefUpToDate(byte[] body);
+	
+	Response getOqeForProcessType(String processType);
+	
+	Response insertOverride(byte[] body);
+	
+	Response disableOverride(byte[] body);
+	
+	Response getOverrides(String xref, String sequence, String processType);
+	
+	Response insertAttachment(byte[] body);
+	
+	Response deleteAttachment(byte[] body);
+	
+	Response getAttachments(String xref, String processType);
+	
+	Response deactivateAttachment(byte[] body);
+	
+	Response getCornerstoneExpired(String badge);
+	
+	Response getRequiredValidations(String processType, String routingType);
+	
+	Response criticalDataChange(String xref);
+	
+	Response getAttachmentBlobs(byte[] body);
 }

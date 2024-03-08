@@ -8,7 +8,8 @@ import React from "react";
 import GenerateP2PDF from "./GenerateP2PDF";
 import GeneratePolyPDF from "./GeneratePolyPDF"
 import GenerateLeadPDF from "./GenerateLeadPDF"
-import { P2, POLY, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6} from '../../Constants';
+import axios from "axios";
+import { P1, P2, POLY, LEADF1, LEADP1, LEADL3, LEADC4, LEADF4, LEADL6, LEADB4, MOBILE_ERS_BASE, CREDS_LOCAL } from '../../Constants';
 
 
 export default function ConfirmOpenPDF(
@@ -16,73 +17,94 @@ export default function ConfirmOpenPDF(
         openPDFDialog,
         setOpenPDFDialog,
         allJSONData,
-        allCPJSignatures,
         allCPJRoutingsSummary,
         allSeqERSInfo,
         allSeqWeldProcs,
         allThicknessSummaryData,
         allSeqBayData,
-        allStopLightStatus
+        allStopLightStatus,
+        allAttachments,
+        pmiViews
     }) {
 
-    const handleClose = () => {
-        setOpenPDFDialog(false)
-    }
-
-    const handleYes = () => {
-
+        const handleClose = () => {
+            setOpenPDFDialog(false)
+        }
+        
+        const handleYes = () => {
+            
         handleClose()
+        
+        //web service call to get all oqes sorted in alphabetical order for OQES DEFINITION PAGE
+        const wsURL = MOBILE_ERS_BASE + "/getOqeForProcessType/" + allJSONData.processType;
 
-        if (allJSONData) {
-            switch (allJSONData.processType) {
-                case P2:
-                    GenerateP2PDF(
-                        allJSONData.userInfo,
-                        allJSONData.ersInfo,
-                        allJSONData.ersWeldProcedures,
-                        allJSONData.comments,
-                        allJSONData.cpjSignatures,
-                        allJSONData.ebGatherAllData,
-                        allJSONData.drawing,
-                        allJSONData.hull,
-                        allJSONData.jointNum,
-                        allJSONData.rev,
-                        allJSONData.sequence,
-                        allJSONData.xref,
-                        allJSONData.nextJob,
-                        allJSONData.extraDetails,
-                        allCPJSignatures,
-                        allCPJRoutingsSummary,
-                        allSeqERSInfo,
-                        allSeqWeldProcs
-                    );
-
-                    break
-                case POLY:
-                    GeneratePolyPDF(
-                        allJSONData.userInfo,
-                        allJSONData.ersInfo,
-                        allJSONData.ersWeldProcedures,
-                        allJSONData.comments,
-                        allJSONData.cpjSignatures,
-                        allJSONData.ebGatherAllData,
-                        allJSONData.drawing,
-                        allJSONData.hull,
-                        allJSONData.jointNum,
-                        allJSONData.rev,
-                        allJSONData.sequence,
-                        allJSONData.xref,
-                        allJSONData.nextJob,
-                        allJSONData.extraDetails,
-                        allCPJSignatures,
-                        allCPJRoutingsSummary,
-                        allSeqERSInfo,
-                        allThicknessSummaryData,
-                        allSeqBayData,
-                        allStopLightStatus
-                    )
-                    break
-                    case (LEADF1 || LEADP1 || LEADL3 || LEADC4 || LEADF4 || LEADL6):
+        axios
+        .get(wsURL, CREDS_LOCAL)
+        .then(response => {
+            const oqeProcessTypeData = response.data.data
+            if (allJSONData) {
+                switch (allJSONData.processType) {
+                    case P1:
+                    case P2:
+                        GenerateP2PDF(
+                            allJSONData.userInfo,
+                            allJSONData.ersInfo,
+                            allJSONData.ersWeldProcedures,
+                            allJSONData.comments,
+                            allJSONData.cpjSignatures,
+                            allJSONData.ebGatherAllData,
+                            allJSONData.drawing,
+                            allJSONData.hull,
+                            allJSONData.jointNum,
+                            allJSONData.rev,
+                            allJSONData.sequence,
+                            allJSONData.xref,
+                            allJSONData.nextJob,
+                            allJSONData.extraDetails,
+                            allJSONData.allSeqSignatures,
+                            allCPJRoutingsSummary,
+                            allSeqERSInfo,
+                            allSeqWeldProcs,
+                            oqeProcessTypeData,
+                            allAttachments,
+                            pmiViews,
+                        );
+    
+                        break
+                    case POLY:
+                        GeneratePolyPDF(
+                            allJSONData.userInfo,
+                            allJSONData.ersInfo,
+                            allJSONData.ersWeldProcedures,
+                            allJSONData.comments,
+                            allJSONData.cpjSignatures,
+                            allJSONData.ebGatherAllData,
+                            allJSONData.drawing,
+                            allJSONData.hull,
+                            allJSONData.jointNum,
+                            allJSONData.rev,
+                            allJSONData.sequence,
+                            allJSONData.xref,
+                            allJSONData.nextJob,
+                            allJSONData.extraDetails,
+                            allJSONData.allSeqSignatures,
+                            allCPJRoutingsSummary,
+                            allSeqERSInfo,
+                            allThicknessSummaryData,
+                            allSeqBayData,
+                            allStopLightStatus,
+                            oqeProcessTypeData,
+                            allAttachments,
+                            pmiViews,
+                        )
+                        break
+                    case (LEADF1):
+                    case (LEADP1):
+                    case (LEADL3):
+                    case (LEADC4):
+                    case (LEADF4):
+                    case (LEADB4):
+                    case (LEADL6):
                         GenerateLeadPDF(
                             allJSONData.userInfo,
                             allJSONData.ersInfo,
@@ -98,18 +120,24 @@ export default function ConfirmOpenPDF(
                             allJSONData.xref,
                             allJSONData.nextJob,
                             allJSONData.extraDetails,
-                            allCPJSignatures,
+                            allJSONData.allSeqSignatures,
                             allCPJRoutingsSummary,
-                            allSeqERSInfo
+                            allSeqERSInfo,
+                            allSeqBayData,
+                            oqeProcessTypeData,
+                            allAttachments,
+                            pmiViews,
                         );
-                    break
-                default:
-
+                        break
+                    default:
+    
+                }
+    
             }
-
-        }
-
-
+        })
+        .catch(function (error) {
+            console.log(error);
+        });
 
     }
 
@@ -125,7 +153,7 @@ export default function ConfirmOpenPDF(
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
             >
-                <DialogTitle id="alert-dialog-title">PAPERLESS CPJ REPORT</DialogTitle>
+                <DialogTitle id="alert-dialog-title">PAPERLESS REPORT</DialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
                         Do you wish to open the report in a new window?

@@ -4,7 +4,7 @@ import ListItemIcon from "@material-ui/core/ListItemIcon";
 import ListItemText from "@material-ui/core/ListItemText";
 import Menu from "@material-ui/core/Menu";
 import MenuItem from "@material-ui/core/MenuItem";
-import { fade, withStyles } from "@material-ui/core/styles";
+import { alpha, withStyles } from "@material-ui/core/styles";
 import Help from "@material-ui/icons/HelpOutline";
 import PictureAsPdf from "@material-ui/icons/PictureAsPdf";
 import React from "react";
@@ -13,7 +13,7 @@ import {
   GDEB_ERROR_MESSAGE,
   SHIPYARD_SP_22_01_URL,
   MOBILE_ERS_TRAINING_GUIDE
-} from "../Constants";
+} from "../Configs";
 import BuildVersion from "./customShared/BuildVersion";
 import Tooltip from "@material-ui/core/Tooltip";
 
@@ -26,6 +26,7 @@ const StyledMenu = withStyles({
   <Menu
     elevation={0}
     getContentAnchorEl={null}
+    disableScrollLock={true}
     anchorOrigin={{
       vertical: "bottom",
       horizontal: "center"

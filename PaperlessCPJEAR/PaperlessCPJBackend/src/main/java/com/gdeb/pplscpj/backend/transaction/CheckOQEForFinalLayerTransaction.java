@@ -9,7 +9,7 @@ import javax.persistence.EntityManager;
 
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
 
 public class CheckOQEForFinalLayerTransaction extends Transaction{
 
@@ -29,6 +29,7 @@ public class CheckOQEForFinalLayerTransaction extends Transaction{
 	public void execute() {
 		String finalLayerAnswer = "N";
 		
+		
 		// We need to get the oqe from the pending kick sign from the current layer we are on. This signature will have the final layer oqe if it is the final layer
 		Query query = em.createQuery(
 				"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.routingType = 'WELD INT OR FINAL' and a.signType = 'K' and a.pending = 'P'");
@@ -42,13 +43,13 @@ public class CheckOQEForFinalLayerTransaction extends Transaction{
 		List<Long> resultList = (List<Long>)query.getResultList();
 		
 		for(Long sigId : resultList){
-			Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", sigId);
 			
-			List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+			List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 			
-			for(SignatureOqe oqe : resultListOqe){
-				if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("FINAL_LAYER")) {
+			for(SignatureOQES oqe : resultListOqe){
+				if(oqe.getName() !=null && oqe.getName().trim().equals("FINAL_LAYER")) {
 					String finalLayer = oqe.getValue();
 					if(finalLayer!=null && finalLayer.equals("YES")){
 						finalLayerAnswer = "Y";

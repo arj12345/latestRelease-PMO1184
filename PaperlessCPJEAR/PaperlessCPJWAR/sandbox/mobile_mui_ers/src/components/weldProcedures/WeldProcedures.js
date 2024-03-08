@@ -1,7 +1,7 @@
 import { Typography } from "@material-ui/core";
 import { Divider, Grid } from "@material-ui/core/";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import Fab from "@material-ui/core/Fab";
 import Tooltip from "@material-ui/core/Tooltip";
 import { Edit, MenuBook } from "@material-ui/icons/";
@@ -26,7 +26,7 @@ const useStyles = makeStyles((theme) => ({
     color: "white",
     backgroundColor: "#3498db",
     "&:hover": {
-      backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
+      backgroundColor: "#1f74ad" //alpha("#3498db", 0.7)
     }
   },
 }));
@@ -35,7 +35,8 @@ const WeldProcedures = ({
   weldProcedures,
   xref,
   handleSubmit,
-  setLoadingState
+  setLoadingState,
+  setOpenSignDrawer
 }) => {
   const classes = useStyles();
 
@@ -48,15 +49,15 @@ const WeldProcedures = ({
   return (
     <>
       <Divider />
-      <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={
+      <Accordion defaultExpanded style={{ marginTop: "10px" }}>
+        <AccordionSummary expandIcon={
           <Tooltip title="Hide/Show" placement="bottom">
             <ExpandMoreIcon />
           </Tooltip>
         }>
           <AccountTreeOutlinedIcon style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {title}</Typography>
-        </ExpansionPanelSummary>
+        </AccordionSummary>
         {weldProcedures ? (
           <Grid container direction="column">
             {activateSelect ? (
@@ -95,15 +96,17 @@ const WeldProcedures = ({
               handleSubmit={handleSubmit}
               setLoadingState={setLoadingState}
               activateSelect={activateSelect}
+              setOpenSignDrawer={setOpenSignDrawer}
             />
           </Grid>
         ) : null}
         <AddWeldProcedure
           xref={xref}
           handleSubmit={handleSubmit}
+          setOpenSignDrawer={setOpenSignDrawer}
           style={{ marginTop: "10px", marginBottom: "10px" }}
         />
-      </ExpansionPanel>
+      </Accordion>
     </>
   );
 };

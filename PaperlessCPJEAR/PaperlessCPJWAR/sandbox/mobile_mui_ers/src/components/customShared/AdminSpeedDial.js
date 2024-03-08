@@ -1,28 +1,26 @@
 import { makeStyles } from "@material-ui/core/styles";
-import ClosedCaption from "@material-ui/icons/ClosedCaption";
 import DeviceHub from "@material-ui/icons/DeviceHub";
 import EditIcon from "@material-ui/icons/Edit";
 import SpeedDial from "@material-ui/lab/SpeedDial";
 import SpeedDialAction from "@material-ui/lab/SpeedDialAction";
 import SpeedDialIcon from "@material-ui/lab/SpeedDialIcon";
 import React from "react";
-import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP2, POLY, P2, POLY_INITIAL_ERS_ROUTING } from "../../Constants";
+import { FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP1, JFP2, P1, P2, POLY } from "../../Constants";
 import AdminUpdateUI from "../adminUpdateEditorial/AdminUpdateUI";
+import OverridesPage from "../overridesManagement/OverridesPage";
 import AdminUpdateReworkUI from "../adminUpdateRework/AdminUpdateReworkUI";
+import notify, { ERROR, SUCCESS, WARNING } from "../alerts/notifier";
 import CutChitUI from "../cutChit/CutChitUI";
-import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import { allCPJ, polyOrLead } from "../helpers/processTypeCheck";
+import {paperlessProcessType, allCPJ, polyOrLead } from "../helpers/processTypeCheck";
+import ConvertPPLSToDesktop from "./ConvertPPLSToDesktop";
 import CPJJoint from "./CPJJoint";
 import PolyLeadXREF from "./PolyLeadXREF";
-import SuperUserConvertToJFP2 from "./SuperUserConvertToJFP2"
-import ConvertPolyToDesktop from "./ConvertPolyToDesktop"
-import ConvertPPLSToDesktop from "./ConvertPPLSToDesktop"
-import convertStringToNumber from "../helpers/ConvertStringToNumber"
 
 const INIT_JOINT_KEY = "IJK";
 const UPDATE_WELD_PROC_KEY = "UWPK";
 const ADMIN_UPDATE_EDITORIAL_KEY = "AUE";
 const ADMIN_UPDATE_REWORK_KEY = "AUR";
+const OVERRIDES_MANAGEMENT_KEY = "OVM";
 
 const useStyles = makeStyles(theme => ({
   speedDial: {
@@ -75,7 +73,11 @@ const AdminSpeedDial = ({
   isJointButtWeld,
   dxcNextJob,
   dxcCPJStatus,
-  stopLightStatus
+  stopLightStatus,
+  bayDesignReqs,
+  overrides,
+  updateOverrides,
+  specialConditions,
 }) => {
 
   const joint = new CPJJoint(
@@ -86,7 +88,10 @@ const AdminSpeedDial = ({
     jointNumber,
     userInfo,
     handleSubmit,
-    info
+    info,
+    ebGatherAllData,
+    specialConditions,
+    info,
   );
 
   const polyOrLeadXREF = new PolyLeadXREF(
@@ -97,7 +102,10 @@ const AdminSpeedDial = ({
     jointNumber,
     userInfo,
     handleSubmit,
-    info
+    info,
+    bayDesignReqs,
+    ebGatherAllData,
+    specialConditions,
   );
 
   const classes = useStyles();
@@ -105,10 +113,15 @@ const AdminSpeedDial = ({
   const [open, setOpen] = React.useState(false);
   const [openPopUp, setOpenPopUp] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
-  let actions = [];
+  const [actions, setActions] = React.useState([]);
   const cpjStatus = getCPJStatus()
   const nextJobDefined = getNextJob()
   const ersStatus = getERSStatus()
+
+  // Similar to componentDidMount and componentDidUpdate:
+  React.useEffect(() => {
+    setActions(determineActions());
+  }, [cpjSignatures]);
 
   const handleVisibility = () => {
     setHidden(prevHidden => !prevHidden);
@@ -142,19 +155,20 @@ const AdminSpeedDial = ({
       } else if (allCPJ(processType)) {
 
         joint.initialize().then((response) => {
+
+          const responseMessage = response.data ? response.data.status.description : response;
+
           handleSubmit(xref);
-          notify("Initialize Joint (PrintCPJ Card) Completed - " + response.data.status.description, SUCCESS);
+          response.data ?
+            notify(`Initialize Joint (PrintCPJ Card) Completed - ${responseMessage}`, SUCCESS)
+            : notify(`Initialize Joint (PrintCPJ Card) Completed - ${responseMessage}`, WARNING)
         }).catch(error => {
+          handleSubmit(xref);
           notify(error.toString(), ERROR);
         })
       }
     } else if (operation == UPDATE_WELD_PROC_KEY) {
       joint.updateWeldProcedures_DXCS("W");
-    }
-    else if (operation == "JFP2" || operation == "Desktop") {
-      if (openPopUp === false) {
-        openDialog()
-      }
     }
     setOpen(!open); // to close the speed dial, remove this line if not needed.
   }
@@ -183,13 +197,6 @@ const AdminSpeedDial = ({
     return nextJobDefined.trim()
   }
 
-  function openDialog() {
-    setOpenPopUp(true)
-  }
-  function closeDialog() {
-    setOpenPopUp(false)
-  }
-
   function lengthCheck(data) {
 
     let length = 0
@@ -202,37 +209,37 @@ const AdminSpeedDial = ({
   function getConvertToDesktop() {
     if (
       isCPJSuperUser &&
+      nextJobDefined !== JFP1 &&
       nextJobDefined !== JFP2 &&
       nextJobDefined !== "NONWELD" &&
+      nextJobDefined !== "" &&
       lengthCheck(comments) === 0 &&
       lengthCheck(cpjSignatures) === 0
     ) {
-      if (processType === POLY && xrefSequence === "01") {
+      if ((processType === POLY || processType.startsWith("LEAD")) && xrefSequence === "01") {
         return ({
           icon: (
             <ConvertPPLSToDesktop
               xref={xref}
               xrefSequence={xrefSequence}
-              openDialog={openPopUp}
-              closeDialog={closeDialog}
               handleSubmit={handleSubmit}
               processType={processType}
+              ebGatherAllData={ebGatherAllData}
             />
           ),
           name: "Convert To Desktop",
           operation: "Desktop"
         })
       }
-      else if(processType!==POLY){
+      else if (processType !== POLY && !processType.startsWith("LEAD")) {
         return ({
           icon: (
             <ConvertPPLSToDesktop
               xref={xref}
               xrefSequence={xrefSequence}
-              openDialog={openPopUp}
-              closeDialog={closeDialog}
               handleSubmit={handleSubmit}
               processType={processType}
+              ebGatherAllData={ebGatherAllData}
             />
           ),
           name: "Convert To Desktop",
@@ -244,33 +251,13 @@ const AdminSpeedDial = ({
   }
 
   function getCutChit() {
-    if (processType === P2 || processType === "Other" || processType === "Unknown") {
-      if (nextJobDefined === JFP2 ||
-        cpjStatus !== INITIAL_CPJ_ROUTING) {
+    if (paperlessProcessType(processType) || processType === "Other" || processType === "Unknown") {
+      if (nextJobDefined === JFP1 || nextJobDefined === JFP2 || cpjStatus !== INITIAL_CPJ_ROUTING) {
         return ({
           icon: (
             < CutChitUI
-              allJSONData={allJSONData}
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRouting}
-              nextJob={nextJob}
-              routings={routings}
-              userInfo={userInfo}
               handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
-              weldProcedures={weldProcedures}
               joint={joint}
-              routingsSummary={
-                ebGatherAllData ? ebGatherAllData.routingsSummary : null
-              }
-              jointNumber={jointNumber}
-              hull={hull}
-              isJointButtWeld={isJointButtWeld}
-              stopLightStatus={stopLightStatus}
             />
           ),
           name: "Cut Chit",
@@ -278,80 +265,15 @@ const AdminSpeedDial = ({
         })
       }
     }
-    else if (processType === POLY) {
-      if (currentRouting !== INITIAL_CPJ_ROUTING) {
-        return ({
-          icon: (
-            < CutChitUI
-              allJSONData={allJSONData}
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRouting}
-              nextJob={nextJob}
-              routings={routings}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
-              weldProcedures={weldProcedures}
-              joint={joint}
-              routingsSummary={
-                ebGatherAllData ? ebGatherAllData.routingsSummary : null
-              }
-              jointNumber={jointNumber}
-              hull={hull}
-              isJointButtWeld={isJointButtWeld}
-              stopLightStatus={stopLightStatus}
-            />
-          ),
-          name: "Cut Chit",
-          operation: "CC"
-        })
-      }
-    }
-    else if (processType === "LEADF1" || processType === "LEADP1" || processType === "LEADL3"
-      || processType === "LEADF4" || processType === "LEADC4" || processType === "LEADL6") {
-      if (currentRouting !== INITIAL_CPJ_ROUTING) {
-        return ({
-          icon: (
-            < CutChitUI
-              allJSONData={allJSONData}
-              xref={xref}
-              xrefSequence={xrefSequence}
-              processType={processType}
-              currentRouting={currentRouting}
-              nextJob={nextJob}
-              routings={routings}
-              userInfo={userInfo}
-              handleSubmit={handleSubmit}
-              info={info}
-              comments={comments}
-              cpjComments={ebGatherAllData ? ebGatherAllData.comments : null}
-              weldProcedures={weldProcedures}
-              joint={joint}
-              routingsSummary={
-                ebGatherAllData ? ebGatherAllData.routingsSummary : null
-              }
-              jointNumber={jointNumber}
-              hull={hull}
-              isJointButtWeld={isJointButtWeld}
-              stopLightStatus={stopLightStatus}
-            />
-          ),
-          name: "Cut Chit",
-          operation: "CC"
-        })
-      }
-    }
-
   }
 
   function getAdminUpdateRework() {
-    if (nextJobDefined !== JFP2
+    if (
+      nextJobDefined !== JFP1
+      && nextJobDefined !== JFP2
       && cpjStatus !== "SOLD"
-      && ersStatus !== "SOLD") {
+      && ersStatus !== "SOLD"
+      && currentRouting !== "FILE RT FILM PACKS") {
       return (
         {
           icon: (
@@ -377,6 +299,11 @@ const AdminSpeedDial = ({
               dxcNextJob={dxcNextJob}
               dxcCPJStatus={dxcCPJStatus}
               stopLightStatus={stopLightStatus}
+              overallData={
+                ebGatherAllData ? ebGatherAllData.overallData : null
+              }
+              bayDesignReqs={bayDesignReqs}
+              specialConditions={specialConditions}
             />
           ),
           name: "Admin Update Rework",
@@ -387,9 +314,11 @@ const AdminSpeedDial = ({
 
   }
   function getAdminUpdateEditorial() {
-    if (nextJobDefined !== JFP2
+    if (nextJobDefined !== JFP1
+      && nextJobDefined !== JFP2
       && cpjStatus !== "SOLD"
-      && ersStatus !== "SOLD") {
+      && ersStatus !== "SOLD"
+      && currentRouting !== "FILE RT FILM PACKS") {
       return (
         {
           icon: (
@@ -411,6 +340,10 @@ const AdminSpeedDial = ({
               dxcNextJob={dxcNextJob}
               dxcCPJStatus={dxcCPJStatus}
               stopLightStatus={stopLightStatus}
+              overallData={
+                ebGatherAllData ? ebGatherAllData.overallData : null
+              }
+              bayDesignReqs={bayDesignReqs}
             />
           ),
 
@@ -422,6 +355,28 @@ const AdminSpeedDial = ({
 
   }
 
+  function getOverridesManagement() {
+    return (
+      {
+        icon: (
+          <OverridesPage
+            allJSONData={allJSONData}
+            xref={xref}
+            xrefSequence={xrefSequence}
+            processType={processType}
+            userInfo={userInfo}
+            handleSubmit={handleSubmit}
+            overrides={overrides}
+            updateOverrides={updateOverrides}
+          />
+        ),
+
+        name: "Manage Overrides",
+        operation: OVERRIDES_MANAGEMENT_KEY
+      }
+    )
+  }
+
   function getInitializeJoint() {
     if (cpjStatus === INITIAL_CPJ_ROUTING || currentRouting === INITIAL_CPJ_ROUTING) {
       return (
@@ -431,8 +386,10 @@ const AdminSpeedDial = ({
   }
 
   function getUpdateWeldProcedures() {
-    if (processType === P2) {
-      if (nextJobDefined !== JFP2
+    if (allCPJ(processType)) {
+      if (
+        nextJobDefined !== JFP1
+        && nextJobDefined !== JFP2
         && cpjStatus !== "SOLD"
         && cpjStatus !== INITIAL_CPJ_ROUTING
         && currentRouting !== INITIAL_CPJ_ROUTING
@@ -453,6 +410,7 @@ const AdminSpeedDial = ({
 
   const determineActions = () => {
     const totalActions = [
+      getOverridesManagement(),
       getAdminUpdateEditorial(),
       getAdminUpdateRework(),
       getCutChit(),
@@ -460,27 +418,26 @@ const AdminSpeedDial = ({
       getUpdateWeldProcedures(),
       getConvertToDesktop()
     ]
+
     const newActions = []
+
     for (let i = 0; i < totalActions.length; i++) {
       if (totalActions[i] !== undefined) {
         newActions.push(totalActions[i])
       }
     }
-    actions = newActions
-
+    return newActions
   };
 
   return (
-    // <div className={classes.speedDial}>
-    <div>
-      {determineActions()}
+    <>
       <SpeedDial
         ariaLabel="CPJ SpeedDial Administrator Functions"
         className={classes.speedDial}
         hidden={hidden}
         // direction="left"
         icon={<SpeedDialIcon openIcon={<EditIcon />} />}
-        onBlur={handleClose}
+        // onBlur={handleClose}
         onClick={handleClick}
         onClose={handleClose}
         onFocus={handleOpen}
@@ -503,7 +460,7 @@ const AdminSpeedDial = ({
           />
         ))}
       </SpeedDial>
-    </div>
+    </>
   );
 };
 

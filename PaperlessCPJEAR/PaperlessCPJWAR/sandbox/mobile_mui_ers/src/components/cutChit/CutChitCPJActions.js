@@ -38,7 +38,7 @@ const CutChitCPJActions = ({
   const handleChange = event => {
 
     const choice = event.target.value ? event.target.value : OPEN_VALUE;
-    console.log(choice);
+    // console.log(choice);
 
     setSelection(choice);
 

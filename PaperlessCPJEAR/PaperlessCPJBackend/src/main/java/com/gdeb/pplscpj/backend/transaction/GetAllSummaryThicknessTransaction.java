@@ -13,7 +13,7 @@ import com.gdeb.pplscpj.backend.json.RoutingsSummaryJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
 
 public class GetAllSummaryThicknessTransaction extends Transaction {
 
@@ -47,7 +47,7 @@ public class GetAllSummaryThicknessTransaction extends Transaction {
 			query.setParameter("arg2", currentSequence);
 
 			List<RoutingSignature> resultList = query.getResultList();
-			List<List<SignatureOqe>> allSignatureOQes = new ArrayList<>();
+			List<List<SignatureOQES>> allSignatureOQes = new ArrayList<>();
 			
 			for (RoutingSignature rs : resultList) {
 				long signatureId = rs.getId();
@@ -55,10 +55,10 @@ public class GetAllSummaryThicknessTransaction extends Transaction {
 				// Create query to find all the matching signature OQE records using this
 				// foreign key id
 				Query signatureOQEQuery = em
-						.createQuery("Select a from SignatureOqe a where a.id.signatureId = :arg1 order by a.counter");
+						.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
 				signatureOQEQuery.setParameter("arg1", signatureId);
 
-				List<SignatureOqe> signatureOQEs = signatureOQEQuery.getResultList();
+				List<SignatureOQES> signatureOQEs = signatureOQEQuery.getResultList();
 				allSignatureOQes.add(signatureOQEs);
 			}
 			

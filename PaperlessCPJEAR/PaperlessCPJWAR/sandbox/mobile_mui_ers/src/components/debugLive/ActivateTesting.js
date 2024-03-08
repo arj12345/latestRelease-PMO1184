@@ -1,4 +1,4 @@
-import { CircularProgress } from "@material-ui/core/";
+import { Grid, CircularProgress } from "@material-ui/core/";
 import Button from "@material-ui/core/Button";
 import ButtonGroup from "@material-ui/core/ButtonGroup";
 import Dialog from "@material-ui/core/Dialog";
@@ -11,16 +11,19 @@ import Typography from "@material-ui/core/Typography";
 import axios from "axios";
 import React, { useState } from "react";
 import { useHistory } from "react-router-dom";
-import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, ENABLE_DEBUG_LIVE_MODE} from "../../Constants";
+import { ENABLE_DEBUG_LIVE_MODE } from "../../Configs";
+import { EBDT_BASE, CREDS_ERS, CREDS_LOCAL, MOBILE_ERS_BASE } from "../../Constants";
 import ERSAlerts from "../alerts/ERSAlerts";
-import notify, { ERROR } from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
+import notify, { ERROR, SUCCESS } from "../alerts/notifier";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import ExtraQuestions from "./ExtraQuestions";
 import Base64DecodeTest from "./Base64DecodeTest";
 import PostKafkaEventTest from "./PostKafkaEventTest";
 import FinalSignTesting from "./FinalSignTesting";
 import NextJobCPJStatusTest from "./NextJobCPJStatusTest";
 import PolyConvertERS3to1 from "./PolyConvertERS3to1";
+import GetMakeFromeNounName from "./GetMakeFromeNounName";
+import GetMakeFromMaterialUsingMIC from "./GetMakeFromMaterialUsingMIC";
 import PolyNextJobTest from "./PolyNextJobTest";
 import GetWeldProcsBySequence from "./GetWeldProcsBySequence";
 import GenerateXREFpdf_2 from "./GenerateXREFpdf_2";
@@ -28,9 +31,11 @@ import PrepAndShowTable from "./PrepAndShowTable";
 // import ServicesReport from "./ServicesReport";
 import stopWatch from "./stopWatch";
 import WebServiceList from "./WebServiceList";
-import TestPDFGenerator from "./TestPDFGenerator"
-import testNumberInput from "./TestNumberInput"
+// import TestPDFGenerator from "./TestPDFGenerator"
 import TestNumberInput from "./TestNumberInput";
+import PMI_Services_Test from "./PMI_Services_Test";
+import Attachments_Test from "./Attachments_Test";
+import StateTransTest from "./StateTransTest";
 
 const useStyles = makeStyles(theme => ({
   cssOutlinedInput: {
@@ -52,9 +57,9 @@ const useStyles = makeStyles(theme => ({
 
 const ActivateTesting = () => {
 
-if(!ENABLE_DEBUG_LIVE_MODE){
-  return null;
-}
+  if (!ENABLE_DEBUG_LIVE_MODE) {
+    return null;
+  }
 
   const classes = useStyles();
   const [allRecords, setTableMap] = useState([]);
@@ -214,6 +219,15 @@ if(!ENABLE_DEBUG_LIVE_MODE){
         ship: "071",
         joint: "SG-JHTEST2"
       },
+      //Below example verifies that this service can take a really long time to complete
+      //example run in Stage seems to take at least 10 seconds to finish, maybe up to 30 seconds?!
+      {
+        welderbadge: "136911",
+        weldtechniquesheet: "S08A18",
+        weldrevision: "F",
+        ship: "032",
+        joint: "SWIS-30295"
+      },
       /*{
         welderbadge: "070508",
         weldtechniquesheet: "S42E05",
@@ -275,6 +289,23 @@ if(!ENABLE_DEBUG_LIVE_MODE){
       });
   };
 
+  
+
+  const testTemperatureService = () => {
+    const axios = require("axios");
+
+    const url = EBDT_BASE + "/rest/cpj/temperatures/ND0A01/0";
+
+    return axios
+      .get(url, CREDS_ERS)
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
   const bodyPayloadKafka = {
     action: "FIT",
     signType: "S",
@@ -298,6 +329,89 @@ if(!ENABLE_DEBUG_LIVE_MODE){
         console.log(e);
       });
   };
+
+  const bodyPayloadOverride = {
+    id: {
+      xrefId: "TESTX",
+      xrefSeq: "1",
+      routingType: "FINAL NDT",
+      processType: "P2",
+      badge: "153226",
+      validationType: "CORNERSTONE",
+      counter: 0
+    },
+    active: "Y",
+    enabledBadge: "222222",
+    enabledUsername: "SUPERV",
+    enabledTime: null,
+    overrideComment: "OVERRIDE TEST",
+    disabledUsername: null,
+    disabledBadge: null,
+    disabledTime: null
+  }
+
+  const testInsertOverrideService = () => {
+    const axios = require("axios");
+
+    //const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
+
+    const url = "/Mobile_ERS/rest/insertOverride";
+
+    return axios
+      .post(url, bodyPayloadOverride, CREDS_LOCAL)
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
+  const bodyDisableOverride = {
+
+    xrefId: "TESTX",
+    xrefSeq: "1",
+    routingType: "FINAL NDT",
+    processType: "P2",
+    badge: "153226",
+    validationType: "CORNERSTONE",
+    disabledUsername: "superDisable",
+    disabledBadge: "333333",
+  }
+
+  const testDisableOverrideService = () => {
+    const axios = require("axios");
+
+    //const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
+
+    const url = "/Mobile_ERS/rest/disableOverride";
+
+    return axios
+      .post(url, bodyDisableOverride, CREDS_LOCAL)
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
+  const testGetOverridesService = () => {
+    const axios = require("axios");
+
+    //const url = EBDT_BASE + "/rest/cpj/md/GN160001-XX";
+
+    const url = "/Mobile_ERS/rest/getOverrides/TESTX/1/P2";
+
+    return axios
+      .get(url, CREDS_LOCAL)
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  }
 
   const testKafkaService = () => {
     const axios = require("axios");
@@ -343,17 +457,99 @@ if(!ENABLE_DEBUG_LIVE_MODE){
       });
   };
 
+  const testPQSValidationService = () => {
+
+    const payloadPQS = {
+      badge: "153226",
+      leadtrade: "000",
+      qualidlist: [
+        {
+          qualid: "LO14",
+          attribute: "D", //P = Process and D = Procedure
+          position: "F"
+        }
+      ]
+    };
+
+    const url = EBDT_BASE + "/rest/cpj/validwa";
+
+    return axios
+      .post(url, payloadPQS)
+      .then(response => {
+        console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
+        console.log(response.data);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  }
+
+  const testPQSUpdateService = () => {
+    const payloadPQS = {
+      leadTrade: "000",
+      badge: "153226",
+      qualId: "LO14",
+      position: "F",
+      type: "D"
+    };
+
+    const url = EBDT_BASE + "/rest/shielding/lead/qual/date";
+
+    return axios
+      .post(url, payloadPQS)
+      .then(response => {
+        console.log("***** PQS Update Service call check ******")
+        console.log(response.data);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  }
+
   const showResults = response => {
     console.log("Show results from service call");
     console.log(response.data);
     notify(JSON.stringify(response.data));
   };
 
+  const testCornerstoneTrainingService = () => {
+    const badge = "153226" //"107885"// WAS HARDCODED FOR TESTING IN DEV
+
+    const url = `${MOBILE_ERS_BASE}/getCornerstoneExpired/${badge}`
+
+    axios
+      .get(url, CREDS_LOCAL)
+      .then(response => {
+        if (response.data.data) {
+          notify("Successfully Hit Web Service, F12 and check response to see details", SUCCESS);
+        }
+      })
+      .catch(e => {
+        console.log(e);
+        notify(e.toString(), ERROR);
+      });
+  }
+
+  const testCriticalDataChangeService = () => {
+    const axios = require("axios");
+
+    const url = "/Mobile_ERS/rest/criticalDataChange/9ZU8Y";
+
+    return axios
+      .get(url, CREDS_LOCAL)
+      .then(res => {
+        showResults(res);
+      })
+      .catch(e => {
+        console.log(e);
+      });
+  };
+
   return (
     <>
-      {/* <CustomButton text="" onClick={handleClickOpen} /> */}
+      {/* <CustomButtonDebugLive text="" onClick={handleClickOpen} /> */}
       <Button size="small" onClick={handleClickOpen}>.</Button>
-      
+
       {loadingAction ? (
         <Dialog
           fullScreen
@@ -377,59 +573,131 @@ if(!ENABLE_DEBUG_LIVE_MODE){
               <Typography color="secondary" variant="h6">
                 1. Miscellaneous Tests
             </Typography>
-              <PolyConvertERS3to1 />
-              <PolyNextJobTest />
-              <PostKafkaEventTest />
-              <Base64DecodeTest />
-              <FinalSignTesting />
-              <ExtraQuestions />
-              <GenerateXREFpdf_2 />
-              <TestNumberInput />
+
+              <Grid container rowSpacing={1} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
+                <Grid item xs={'auto'}>
+                  <FinalSignTesting />
+                </Grid>
+                <Grid item xs={'auto'}>
+                  <PolyConvertERS3to1 />
+                </Grid>
+                <Grid item xs={'auto'}>
+                  <PolyNextJobTest />
+                </Grid>
+                <Grid item xs={'auto'}>
+                  <PostKafkaEventTest />
+                </Grid>
+                <Grid item xs={'auto'}>
+                  <Base64DecodeTest />
+                </Grid>
+                <Grid item xs={'auto'}>
+                  <ExtraQuestions />
+                </Grid>
+                {/* <Grid item xs={2}>
+                  <GenerateXREFpdf_2 />   //This test no longer works, fix or update needed
+                </Grid> */}
+                {/* <Grid item xs={'auto'}>
+                  <TestNumberInputOld />  //Replaced and updated, original test archived as TestNumberInputOld
+                </Grid> */}
+                <Grid item xs={'auto'}>
+                  <TestNumberInput />
+                </Grid>
+                <Grid item xs={'auto'}>
+                  <PMI_Services_Test />
+                </Grid>
+                <Grid item xs={'auto'}>
+                  <Attachments_Test />
+                </Grid>
+                <Grid item xs={'auto'}>
+                  <StateTransTest />
+                </Grid>
+              </Grid>
+
               <Typography color="secondary" variant="h6">
                 2. DXC Services Tests
             </Typography>
-              <ButtonGroup
-                size="large"
-                color="primary"
-                aria-label="large outlined primary button group"
-              >
+              <Grid container rowSpacing={.5} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
+
+                <Grid item xs={'auto'}>
+                  <GetMakeFromeNounName />
+                </Grid>
+
+                <Grid item xs={'auto'}>
+                  <GetMakeFromMaterialUsingMIC />
+                </Grid>
                 <GetWeldProcsBySequence />
 
                 <NextJobCPJStatusTest />
 
-                <CustomButton
-                  text="Test DXC Welder Quals"
+                <CustomButtonDebugLive
+                  text="DXC Welder Quals"
                   onClick={() => testDXCWelderQual()}
                 />
-                <CustomButton
-                  text="Test DXC Mic Service"
+                <CustomButtonDebugLive
+                  text="DXC Mic Service"
                   onClick={() => testDXCMicService()}
                 />
-                <CustomButton
-                  text="Test DXC Cut Chit"
+                <CustomButtonDebugLive
+                  text="DXC Cut Chit"
                   onClick={() => testDXCCutChitService()}
                 />
-                <CustomButton
-                  text="DXC Update Weld Procedures"
+                <CustomButtonDebugLive
+                  text="Update Weld Procedures"
                   onClick={() => testUpdateWeldProcedures()}
                 />
-                <CustomButton
-                  text="DXC ConsumableInsert"
+                <CustomButtonDebugLive
+                  text="ConsumableInsert"
                   onClick={() => testConsumableInsert()}
                 />
-                <CustomButton
-                  text="Test Kafka Service"
+                <CustomButtonDebugLive
+                  text="Kafka Service"
                   onClick={() => testKafkaService()}
                 />
-                <CustomButton
-                  text="Test Kafka Service With URL Encoded Spaces"
+                <CustomButtonDebugLive
+                  text="Kafka Service w/Spaces"
+                  toolTipText="Kafka Service With URL Encoded Spaces"
                   onClick={() => testKafkaServiceWithSpaces()}
                 />
-                <CustomButton
-                  text="Test Get Kafka Code From Tables"
+                <CustomButtonDebugLive
+                  text="Kafka FIT Code"
                   onClick={() => testGetKafkaEventCodeService()}
                 />
-              </ButtonGroup>
+                <CustomButtonDebugLive
+                  text="PQS Validation Service"
+                  onClick={() => testPQSValidationService()}
+                />
+                <CustomButtonDebugLive
+                  text="PQS Update Service"
+                  onClick={() => testPQSUpdateService()}
+                />
+                <CustomButtonDebugLive
+                  text="Insert Override"
+                  onClick={() => testInsertOverrideService()}
+                />
+                <CustomButtonDebugLive
+                  text="Disable Override"
+                  onClick={() => testDisableOverrideService()}
+                />
+                <CustomButtonDebugLive
+                  text="Cornerstone Training"
+                  onClick={() => testCornerstoneTrainingService()}
+                />
+                <CustomButtonDebugLive
+                  text="Critical Data Change Partial"
+                  onClick={() => testCriticalDataChangeService()}
+                />
+                <CustomButtonDebugLive
+                  text="DXC Temperature Service"
+                  onClick={() => testTemperatureService()}
+                />
+                <Grid item xs={2}>
+
+                  <CustomButtonDebugLive
+                    text="Get Overrides"
+                    onClick={() => testGetOverridesService()}
+                  />
+                </Grid>
+              </Grid>
               <Typography color="error" variant="h6">
                 3. Paperless CPJ Services Tests
             </Typography>

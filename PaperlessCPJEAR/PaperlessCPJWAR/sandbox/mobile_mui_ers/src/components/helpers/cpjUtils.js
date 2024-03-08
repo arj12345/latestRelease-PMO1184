@@ -1,7 +1,11 @@
 import Grid from "@material-ui/core/Grid";
 import React from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import { P2_BUDDYCHECK, P2_PRETACK, P2_POSTTACK, P2_ROOT_UNSAT_CORRECTED, P2_UNSAT_CORRECTED, P2_WELDINT_OR_FINAL, LEADP1, SHEET_FAB_RTI_F1, SHEET_FAB_VT_INSP_F1, QA_NQC_REVIEW_F1, LEADF1, PIP_SCRIBE_LINE_INSP_P1, ROASSIGN_P1, PIP_TRADE_RTI_P1, PIP_VT_INSP_P1, PIP_UT_IV_INSP_P1, LEADL3, SHT_LAND_RTI_L3, SHT_LAND_VT_INSP_L3, QA_NQC_REVIEW_L3, LEADC4, CAULK_JS_NQI_FA_C4, ROASSIGN_C4, CAULK_JS_RTI_C4, CAULK_JS_VT_INSP_C4, QA_NQC_REVIEW_C4, LEADF4, CAULK_JS_VT_INSP_F4, QA_NQC_REVIEW_F4, LEADL6, FINAL_DMG_RTI_L6, FINAL_DMG_VT_INSP_L6, QA_NQC_REVIEW_L6, P2 } from "../../Constants";
+import { P2_BUDDYCHECK, P2_PRETACK, P2_POSTTACK, P2_ROOT_UNSAT_CORRECTED, P2_UNSAT_CORRECTED, P2_WELDINT_OR_FINAL, LEADP1, SHEET_FAB_RTI_F1, SHEET_FAB_VT_INSP_F1, QA_NQC_REVIEW_F1,
+   LEADF1, PIP_SCRIBE_LINE_INSP_P1, ROASSIGN_P1, PIP_TRADE_RTI_P1, PIP_VT_INSP_P1, PIP_UT_IV_INSP_P1, LEADL3, SHT_LAND_RTI_L3, SHT_LAND_VT_INSP_L3, QA_NQC_REVIEW_L3, LEADC4, CAULK_JS_NQI_FA_C4, ROASSIGN_C4, CAULK_JS_RTI_C4, CAULK_JS_VT_INSP_C4, QA_NQC_REVIEW_C4, LEADF4,
+    CAULK_JS_VT_INSP_F4, QA_NQC_REVIEW_F4, LEADL6, FINAL_DMG_RTI_L6, FINAL_DMG_VT_INSP_L6, QA_NQC_REVIEW_L6, P2, LEADB4, ROASSIGN_B4, BURN_JS_TFA_B4, BURN_JS_RTI_B4, BURN_JS_VT_UT_INSP_B4, QA_NQC_REVIEW_B4,
+    P1, P1_REFIT, P1_FIT, P1_CONSUMABLE_INSERT, P1_PRETACK, P1_GRADE_A, P1_TACK, P1_POSTTACK, P1_BUDDYCHECK, P1_WELDROOT, P1_ROOT_NDT, P1_ROOT_KICK_CORRECTED, P1_WELDINT_OR_FINAL, P1_INT_LAYER_INSPECTION, P1_INT_KICK_CORRECTED, P1_FINAL_LAYER_VT, P1_FVT_KICK_CORRECTED, P1_RT_SHOOTER, P1_RT_VIEWER, P1_RT_KICK_CORRECTED, P1_RT_KICK_5XVT, P1_FINAL_PT_MT_INSP, P1_PT_MT_KICK_CORRECTED, P1_RECORDS_REVIEW, P1_FILE_RT_FILM_PACKS
+  } from "../../Constants";
 
 // Here is a revised list of the CPJ Status and Next Job values to be used by Paperless CPJ app.  
 //The 9 characters on the right column is what is written to ERS in the CPJ Status and Next Job.  Paperless CPJ will always use the full string on the left column.  
@@ -164,6 +168,25 @@ export const convertRoutingNameToDesktop = (routingName, processType) => {
           break
       }
       break
+    case LEADB4:
+      switch (routingName) {
+        case ROASSIGN_B4:
+          nineCharacterRoutingName = `OPERASGN`
+          break
+        case BURN_JS_TFA_B4:
+          nineCharacterRoutingName = `BURNTRD`
+          break
+        case BURN_JS_RTI_B4:
+          nineCharacterRoutingName = `BURNRDY`
+          break
+        case BURN_JS_VT_UT_INSP_B4:
+          nineCharacterRoutingName = `BURNINSP`
+          break
+        case QA_NQC_REVIEW_B4:
+          nineCharacterRoutingName = `REVJT`
+          break
+      }
+      break
     case LEADL6:
       switch (routingName) {
         case FINAL_DMG_RTI_L6:
@@ -177,6 +200,60 @@ export const convertRoutingNameToDesktop = (routingName, processType) => {
           break
       }
       break
+    case P1:
+      switch (routingName) {
+        case P1_CONSUMABLE_INSERT:
+          nineCharacterRoutingName = `CONS INS`
+          break
+        case P1_PRETACK:
+          nineCharacterRoutingName = `PRE TK I`
+          break
+        case P1_POSTTACK:
+          nineCharacterRoutingName = `POST TK I`
+          break
+        case P1_BUDDYCHECK:
+          nineCharacterRoutingName = `BUDDY CHK`
+          break
+        case P1_ROOT_KICK_CORRECTED:
+          nineCharacterRoutingName = `ROOT FIX`
+          break
+        case P1_WELDINT_OR_FINAL:
+          nineCharacterRoutingName = `WELD I/F`
+          break
+        case P1_INT_LAYER_INSPECTION:
+          nineCharacterRoutingName = `I/F INSP`
+          break
+        case P1_INT_KICK_CORRECTED:
+          nineCharacterRoutingName = `I/F INSPK`
+          break
+        case P1_FINAL_LAYER_VT:
+          nineCharacterRoutingName = `FINAL VT`
+          break
+        case P1_FVT_KICK_CORRECTED:
+          nineCharacterRoutingName = `FINAL FIX`
+          break
+        case P1_RT_SHOOTER:
+          nineCharacterRoutingName = `RT SHOOT`
+          break
+        case P1_RT_KICK_CORRECTED:
+          nineCharacterRoutingName = `RT KICK`
+          break
+        case P1_RT_KICK_5XVT:
+          nineCharacterRoutingName = `RT 5XVT`
+          break
+        case P1_FINAL_PT_MT_INSP:
+          nineCharacterRoutingName = `FIN INSP`
+          break
+        case P1_PT_MT_KICK_CORRECTED:
+          nineCharacterRoutingName = `PTMT KICK`
+          break
+        case P1_RECORDS_REVIEW:
+          nineCharacterRoutingName = `RECORDS`
+          break
+        case P1_FILE_RT_FILM_PACKS:
+          nineCharacterRoutingName = `FILE RT`
+          break
+      }
     default:
 
   }
@@ -203,7 +280,7 @@ export const convertToERSMainFrameFormat = (dateString, oqeType) => {
   let mainFrameTypeDate = dateString;
 
   if (oqeType === "NDT_DISPOSITION_DATE") {
-    console.log(dateString);
+    // console.log(dateString);
     //Convert YYYY-MM-DD format to MM/DD/YYYY
 
     const dd = dateString.substring(8, 10)
@@ -241,8 +318,8 @@ export const getLayer = signature => {
   let layerName = "";
 
   if (signature.signature.routingType === P2_WELDINT_OR_FINAL) {
-    const weldLayerCount = signature.oqes
-      ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
+    const weldLayerCount = signature.oqesCollection 
+      ? signature.oqesCollection .filter(oqe => oqe.name === "WELD_LAYER")
       : null;
 
     if (weldLayerCount !== null) {
@@ -261,85 +338,212 @@ export const getLayer = signature => {
   return layerName;
 };
 
+export const isN834InspectionRouting = (routingType) =>{
 
-//Function to show nicely formatted Signature OQEs in a grid layout.  Proper formatting of a signature record is required.
-// export const showOQEDetails = signature => {
-//   const oqesList = [];
-//   signature.oqes
-//     ? signature.oqes.map((oqe, index) =>
-//       oqesList.push(
-//         <Grid key={index} item xs={3}>
-//           <RoutingsOQERow
-//             key={index}
-//             label={oqe.id.name}
-//             labelData={oqe.value}
-//           />
-//         </Grid>
-//       )
-//     )
+  let inspRouting = false;  //default unless one of below conditions is true
+
+  switch (routingType) {
+    case "SHEET FAB VT INSP":
+      inspRouting = true;
+      break;
+    case "PIP IV INSP":
+      inspRouting = true;
+      break;
+    case "PIP VT INSP":
+      inspRouting = true;
+      break;
+    case "SHT LAND VT INSP":
+      inspRouting = true;
+      break;
+    case "CAULK JS VT INSP":
+      inspRouting = true;
+      break;
+    case "BURN JS IV INSP":
+      inspRouting = true;
+      break;
+    case "BURN JS VT INSP":
+      inspRouting = true;
+      break;
+    case "FINAL DMG VT INSP":
+      inspRouting = true
+      break;
+
+    default:
+      break;
+  }
+
+  return inspRouting;
+}
+
+export const isN811InspectionRouting = (routingType) =>{
+
+  let inspRouting = false;  //default unless one of below conditions is true
+
+  switch (routingType) {
+    case "PIP UT INSP":
+      inspRouting = true;
+      break;
+    case "BURN JS UT INSP":
+      inspRouting = true;
+      break;
+
+    default:
+      break;
+  }
+  
+  return inspRouting;
+}
+
+export const getSpecialRoutingName = (routingName, signature) => {
+
+  let specialRoutingName = routingName;
+
+  if (routingName === P1_WELDINT_OR_FINAL ) {  //P1 and P2 have the same routing name
+    specialRoutingName = specialRoutingName + getWeldLayer(signature);
+  }
+  else if (routingName === P1_INT_LAYER_INSPECTION || routingName === P1_INT_KICK_CORRECTED ) {
+    specialRoutingName = `${getSubRouteLayer(signature, true)}  ${specialRoutingName}`
+  }
+  else if (routingName === "PLY LAYER" || routingName === "PLY CHECK") {
+    specialRoutingName = specialRoutingName + getSubRouteLayer(signature);
+  }
+
+  return specialRoutingName;
+}
+
+
+export const getWeldLayer = (signature) => {
+  let weldLayerName = "";
+
+  const weldLayerCount = signature.oqesCollection && signature.oqesCollection .filter(oqe => oqe.name === "WELD_LAYER");
+
+  weldLayerCount[0] && (weldLayerName = ` - Layer ${weldLayerCount[0].value}`);
+
+  return weldLayerName;
+};
+
+export const getSubRouteLayer = (signature, indent) => {
+  let layerName = "";
+
+  //CGOLDM-2028 P1 Special grouping display for WELD INT OR FINAL, INT LAYER INSPECTION, and INT KICK CORRECTED
+  // const dashesDisplayed = showLongDashes ? " ------ " : " - ";
+  const preFixDisplay = indent ? "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0" : " - "; //Force spaces in table display to mimic children indent records.
+  const layerCount = signature.signature.subRoute
+
+  layerName = `${preFixDisplay} Layer ${layerCount}`
+
+  return layerName;
+};
+
+// function for P1 FIT routing, hide Part 1 or Part 2 Mic and associated oqes based on material level 1 and material level 2 values
+export const hideBasedOnMatLevel = (oqe, currentRouting, materialLevel1, materialLevel2) => {
+  let hideMe = true
+
+  // if material level 1 = 1, show the part 1 oqes, if material level 2 = 1, show the part 2 oqes
+  if(currentRouting === "FIT" && (oqe.oqe === "PART_1_MIC" || oqe.oqe === "PART_1_RMR_NUM" || oqe.oqe === "PART_1_NOT_RECORDED_MQS")){
+    if(materialLevel1 && materialLevel1 == "1"){
+      hideMe = false
+    }
+  }
+  else if(currentRouting === "FIT" && (oqe.oqe === "PART_2_MIC" || oqe.oqe === "PART_2_RMR_NUM" || oqe.oqe === "PART_2_NOT_RECORDED_MQS")){
+    if(materialLevel2 && materialLevel2 == "1"){
+      hideMe = false
+    }
+  }
+  else{
+      hideMe = false
+  }
+
+  return hideMe
+}
+
+export const getFinalDispKickedRtViewer = (cpjSignatures) =>{
+  let finalDispOqeValue = ""
+
+  const validRTViewerSigns = cpjSignatures.filter(s => s.signature.routingType === P1_RT_VIEWER && s.signature.signType === "K");
+
+  const oqes = validRTViewerSigns && (validRTViewerSigns.length > 0) && validRTViewerSigns[validRTViewerSigns.length - 1].oqesCollection
+
+
+  let finalDispOqe
+
+  if(oqes){
+    finalDispOqe = oqes.filter(oqe => oqe.name.includes("FINAL_DISPOSITION"));
+  }
+
+  if(finalDispOqe && finalDispOqe[0]){
+    finalDispOqeValue = finalDispOqe[0].value
+  }
+
+  return finalDispOqeValue
+}
+
+export const hideBasedOnFinalDispAndOqes = (oqe, currentRouting, cpjSignatures, rtKickCorrectedOqes) => {
+  let hideMe = true
+
+  if(currentRouting === "RT KICK REWORK"){
+    const finalDispOqeValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+    if(finalDispOqeValue){
+
+      // if(finalDispOqeValue === "V"){
+      //   if(oqe.oqe === "BLEND_REQUIRED" || oqe.oqe === "BLEND_COMPLETE"){
+      //     hideMe = false;
+      //   }
+      // }
+      if(finalDispOqeValue === "B"){
+        if(oqe.oqe === "BASE_MAT_INDICATION_NOT_FOUND"){
+          hideMe = false;
+        }
+        else if(oqe.oqe === "BASE_MAT_INDICATION_WZ" ||
+          oqe.oqe === "ALLOWABLE_INDICATION_SAT" || oqe.oqe === "DEPTH_OF_EXCAVATION_DISP_B" || oqe.oqe === "REPAIR_WELDING_REQ_DISP_B"){
+            if(rtKickCorrectedOqes.get("BASE_MAT_INDICATION_NOT_FOUND") === "YES"){
+              hideMe = false
+            }
+          }
+      }
+      else if(finalDispOqeValue === "R" || finalDispOqeValue === "V"){
+        if(oqe.oqe === "WELDING_ENGINEERING_REQUIRED" || oqe.oqe === "BLEND_REQUIRED" || oqe.oqe === "BLEND_COMPLETE"){
+          hideMe = false;
+        }
+        else if(oqe.oqe === "REMOVE_INDICATIONS" || oqe.oqe === "DEPTH_OF_EXCAVATION" || oqe.oqe === "REPAIR_WELDING_REQ" || oqe.oqe === "ADDT_WELDING_REQ"){
+          if(rtKickCorrectedOqes.get("BLEND_REQUIRED") === "NO"){
+            hideMe = false
+          }
+        }
+      }
+    }
+  }
+  else{
+    hideMe = false
+  }
+
+  return hideMe
+}
+
+
+//Old Methods 
+// const getWeldLayer = signature => {
+//   let weldLayerName = "";
+
+//   const weldLayerCount = signature.oqesCollection
+//     ? signature.oqesCollection.filter(oqe => oqe.name === "WELD_LAYER")
 //     : null;
 
-//   signature.oqesCollection
-//     ? signature.oqesCollection.map((oqe, index) => {
-//       oqesList.push(
-//         <Grid key={index} item xs={3}>
-//           <RoutingsOQERow
-//             key={index}
-//             label={oqe.displayName}
-//             labelData={oqe.value}
-//           />
-//         </Grid>
-//       )
-//     }
-//     )
+//   weldLayerCount[0]
+//     ? (weldLayerName = ` - Layer ${weldLayerCount[0].value}`)
 //     : null;
 
-//   let keyIndexCounter = 1000;
-
-//   signature.fillers
-//     ? signature.fillers.map((oqe, index) => {
-//       const fillerCounter = index + 1;
-//       keyIndexCounter = keyIndexCounter + 10; //Used to generate a unique key for react mapping and avoid react unique key warning message.
-//       oqesList.push(
-//         <Grid key={keyIndexCounter} item xs={3}>
-//           <RoutingsOQERow
-//             key={keyIndexCounter + 1}
-//             label={`Filler ${fillerCounter} MIC`}
-//             labelData={oqe.fillerMic}
-//           />
-//           <RoutingsOQERow
-//             key={keyIndexCounter + 2}
-//             label={`Filler ${fillerCounter} Material Type`}
-//             labelData={oqe.fillerMatType}
-//           />
-//           <RoutingsOQERow
-//             key={keyIndexCounter + 3}
-//             label={`Filler ${fillerCounter} Material Size`}
-//             labelData={oqe.fillerMatSize}
-//           />
-//         </Grid>
-//       );
-//     })
-//     : null;
-
-//   // console.log(
-//   //   `Routing Type=${signature.signature.routingType} OQE List Size=${oqesList.length}`
-//   // );
-
-//   if (oqesList.length === 0) {
-//     return null;
-//   }
-
-//   return (
-//     <>
-//       <Grid item xs={12}>
-//         <Grid container item xs={12} spacing={1}>
-//           {oqesList}
-//         </Grid>
-//       </Grid>
-//     </>
-//   );
-
-
-
+//   return weldLayerName;
 // };
+
+// const getPlyLayer = signature => {
+//   let layerName = "";
+
+//   const layerCount = signature.signature.subRoute
+
+//   layerName = ` - Layer ${layerCount}`
+
+//   return layerName;
+// };
+

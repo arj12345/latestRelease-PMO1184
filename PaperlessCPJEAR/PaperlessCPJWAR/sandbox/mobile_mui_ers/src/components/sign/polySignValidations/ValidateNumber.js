@@ -1,4 +1,5 @@
 import convertStringToNumber from "../../helpers/ConvertStringToNumber"
+import {HIDDEN_OQE} from "../../../Constants"
 
 function checkFraction(name, value, errorMessages) {
     let number = 0
@@ -54,21 +55,28 @@ function checkIfZero(name, value, errorMessages) {
     }
 }
 
-function createHiddenOQE(name, value, signOQEData, hiddenOQEIndex) {
+function createHiddenOQE(xref, xrefSequence, currentRouting, name, value, oqeCollections, hiddenOQEIndex) {
 
     const oqeRecord = {
         id: {
-            name: name + "_H",
-            signatureId: 0
+          signatureId: 0,
+          counter1: hiddenOQEIndex.current,
+          xrefSeq: xrefSequence,
+          xrefId: xref,
         },
-        counter: hiddenOQEIndex.current,
-        value: convertStringToNumber(value)
-    };
-    signOQEData.push(oqeRecord)
+        collectionName: currentRouting,
+        displayName: HIDDEN_OQE,
+        name: name + "_H",
+        value: convertStringToNumber(value),
+        oqeType: HIDDEN_OQE
+      };
+
+    oqeCollections.push(oqeRecord);
+
     hiddenOQEIndex.current = hiddenOQEIndex.current + 1
 }
 
-export default function validateNumber(name, value, displayType2, additionalRequirements, errorMessages, signOQEData, hiddenOQEIndex) {
+export default function validateNumber(xref, xrefSequence, currentRouting, name, value, displayType2, additionalRequirements, errorMessages, oqeCollections, hiddenOQEIndex) {
     const parsedAdditionalReqs = JSON.parse(additionalRequirements)
     let allowZero = true
     if (value && value !== undefined && value !== null && value.trim() !== "") {
@@ -94,7 +102,7 @@ export default function validateNumber(name, value, displayType2, additionalRequ
                     else {
                         checkDecimal(name, value, errorMessages)
                     }
-                    createHiddenOQE(name, value, signOQEData, hiddenOQEIndex)
+                    createHiddenOQE(xref, xrefSequence, currentRouting, name, value, oqeCollections, hiddenOQEIndex)
                     break
                 case null:
                     if (value.includes("/")) {
@@ -103,11 +111,11 @@ export default function validateNumber(name, value, displayType2, additionalRequ
                     else {
                         checkDecimal(name, value, errorMessages)
                     }
-                    createHiddenOQE(name, value, signOQEData, hiddenOQEIndex)
+                    createHiddenOQE(xref, xrefSequence, currentRouting, name, value, oqeCollections, hiddenOQEIndex)
                     break
                 case "FRACTION":
                     checkFraction(name, value, errorMessages)
-                    createHiddenOQE(name, value, signOQEData, hiddenOQEIndex)
+                    createHiddenOQE(xref, xrefSequence, currentRouting, name, value, oqeCollections, hiddenOQEIndex)
                     break
                 case "INTEGER":
                     checkInt(name, value, errorMessages)

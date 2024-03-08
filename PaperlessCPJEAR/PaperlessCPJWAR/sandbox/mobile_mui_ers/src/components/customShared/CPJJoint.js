@@ -1,5 +1,5 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, JFP2, INITIAL_CPJ_ROUTING, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, P1, JFP1, JFP2, INITIAL_CPJ_ROUTING, CREDS_ERS, CREDS_LOCAL } from "../../Constants";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import getURLAndPayload from "../helpers/GetURLAndPayload"
@@ -11,9 +11,11 @@ const displaySuccessfulResults = response => {
 };
 
 const displayErrors = error => {
-  console.log("Code: " + error.response.status);
-  console.log("Status: " + error.response.statusText);
-  console.log(error.response.data);
+  if (error && error.response) {
+    console.log("Code: " + error.response.status);
+    console.log("Status: " + error.response.statusText);
+    console.log(error.response.data);
+  }
 };
 
 export default class CPJJoint {
@@ -25,7 +27,9 @@ export default class CPJJoint {
     jointNumber,
     userInfo,
     handleSubmit,
-    info
+    info,
+    ebGatherAllData,
+    specialConditions,
   ) {
     this.xrefId = xrefId;
     this.currentXrefSeq = currentXrefSeq;
@@ -35,6 +39,8 @@ export default class CPJJoint {
     this.userID = userInfo ? userInfo.surname.toUpperCase() : null;
     this.handleSubmit = handleSubmit;
     this.info = info;
+    this.ebGatherAllData = ebGatherAllData;
+    this.specialConditions = specialConditions;
   }
 
   showResults(response) {
@@ -63,7 +69,7 @@ export default class CPJJoint {
     return axios
       .get(url, CREDS_LOCAL)
       .then(response => {
-        displaySuccessfulResults(response);
+        // displaySuccessfulResults(response);
 
         const pendingKickSigns = response.data.data;
 
@@ -76,7 +82,7 @@ export default class CPJJoint {
         // response.data.data.length > 0 ? setOpen(false) : setOpen(true);
         pendingKickSigns.length > 0
           ? notify(
-            `There are Pending Kick Signatures. Cut Chit cannot be used until these are all cleared. Pendings Left: ${pendingKickSigns.length}`,
+            `There are Pending Kick Signatures. Clear all before proceeding. Pendings Left: ${pendingKickSigns.length}`,
             ERROR
           )
           : null;
@@ -105,9 +111,10 @@ export default class CPJJoint {
 
     console.log("***** BEGIN Initializing Joint  *******")
     console.log(`Next Job ${this.info.nextJob}`)
+    console.log(`RT ${this.specialConditions.getRTType()}`)
 
-    //If the nextJob is JFP2, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
-    if (this.info.nextJob === JFP2) {
+    //If the nextJob is JFP2 or JFP1, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
+    if (this.info.nextJob === JFP2 || this.info.nextJob === JFP1) {
 
       const forceCompatiblePayload = {
         xref: this.xrefId,
@@ -116,24 +123,37 @@ export default class CPJJoint {
         next_job: "FIT"
       };
 
-      const forceJFP2toFITResponse = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload, CREDS_ERS)
+      const forceToFITResponse = await axios.post(`${EBDT_BASE}/rest/cpj/routing`, forceCompatiblePayload, CREDS_ERS)
 
       //Have to be careful since a Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
-      if (forceJFP2toFITResponse.data.status.status !== "Success") {
-        throw new Error(forceJFP2toFITResponse.data.description);
+      if (forceToFITResponse.data.status.status !== "Success") {
+        throw new Error(forceToFITResponse.data.description);
+      }
+    }
+
+    let lastModifiedString = ""
+
+    if (this.ebGatherAllData.overallData) {
+      if (this.ebGatherAllData.overallData[0]) {
+        lastModifiedString = this.ebGatherAllData.overallData[0].lastModified;
       }
     }
 
     const initializeJointPayload = {
-      xrefId: this.xrefId,
-      currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
-      hull: this.hull,
-      jointNo: this.jointNumber,
-      lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
-      lastModifiedUser: this.userID,
-      processType: this.processType,
-      status: "O", //Initial Joint Record inserted should always be Open = "O"
-      currentXrefSeq: this.currentXrefSeq
+      overallData: {
+        xrefId: this.xrefId,
+        currentRouting: null, //Handled on web service end.  Current Routing needs to be queried from the state transition table.
+        hull: this.hull,
+        jointNo: this.jointNumber,
+        lastModified: null, //Timestamp handled on web service end.  Should be timestamped and persisted to DB at the very last moment.
+        lastModifiedUser: this.userID,
+        processType: this.processType,
+        status: "O", //Initial Joint Record inserted should always be Open = "O"
+        currentXrefSeq: this.currentXrefSeq
+      },
+      lastModifiedString: lastModifiedString,
+      rtType: this.specialConditions.getRTType(),
+      info: JSON.stringify(this.info)
     };
 
     const initJointCPJService = await axios
@@ -153,7 +173,9 @@ export default class CPJJoint {
       // action: "R"  //R action input does NOT update weld procedures.  It will return a report?
     };
 
-    const printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload)
+    let printCPJCardResponse;
+
+    printCPJCardResponse = await axios.put(`${EBDT_BASE}/rest/cpj/weldproc`, printCPJCardPayload)
     console.log("Step 2: PrintCPJCard DXC Service Completed")
     console.log(printCPJCardResponse);
 
@@ -161,6 +183,7 @@ export default class CPJJoint {
     if (printCPJCardResponse.data.status.status !== "Success") {
       throw new Error(printCPJCardResponse.data.status.description);
     }
+
 
     const urlAndPayload = getURLAndPayload(this.processType, this.xrefId, this.currentXrefSeq, convertRoutingNameToDesktop(cpjStatusAndNextJob, this.processType), convertRoutingNameToDesktop(cpjStatusAndNextJob, this.processType))
     const url = urlAndPayload.url

@@ -11,9 +11,9 @@ import { EBDT_BASE } from "../../Constants";
 import CustomAlert from "../customShared/CustomAlert";
 import {SUCCESS, WARNING, ERROR} from "../alerts/notifier";
 import notify from "../alerts/notifier";
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 
 const MANUAL_WP_SELECT = "M";
 const MANUAL_WP_DESLECTED = "X";
@@ -123,7 +123,8 @@ const sendSelectDeselect = (
   position6,
   sql_org_valu,
   selectPreviousState,
-  handleSubmit
+  handleSubmit,
+  setOpenSignDrawer
 ) => {
   const postURL =
     EBDT_BASE + "/rest/ersso/weldprocedure/set/" + xref + "/" + action;
@@ -166,12 +167,14 @@ const sendSelectDeselect = (
           act == AWPPS_WP_DESELECTED ? setACT(AWPPS_WP_SELECT) : act;
           setLoadingAction(false);
           handleSubmit(xref)
+          setOpenSignDrawer(false)
           notify(response.data.responseMsg, SUCCESS);
         } else {
           //If post failed set it back to the previous state it was at.
           setCheck({ weldProcedureSelected: selectPreviousState });
           setLoadingAction(false);
           handleSubmit(xref)
+          setOpenSignDrawer(false)
           notify(response.data.responseMsg, ERROR);
         }
       },
@@ -179,6 +182,7 @@ const sendSelectDeselect = (
         //If post failed set it back to the previous state it was at.
         setCheck({ weldProcedureSelected: selectPreviousState });
         handleSubmit(xref)
+        setOpenSignDrawer(false)
         notify(error.toString(), ERROR);
         setLoadingAction(false);
       }
@@ -203,7 +207,8 @@ const WeldProceduresCard = props => {
     position6,
     sql_org_valu,
     activateSelect,
-    handleSubmit
+    handleSubmit,
+    setOpenSignDrawer
   } = props;
 
   const classes = useStyles();
@@ -250,7 +255,8 @@ const WeldProceduresCard = props => {
       position6,
       act,
       selectPreviousState,
-      handleSubmit
+      handleSubmit,
+      setOpenSignDrawer
     );
   };
 

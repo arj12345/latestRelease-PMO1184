@@ -5,16 +5,12 @@ import java.util.List;
 public class SignatureWithOqesAndFillersJson {
 
 	private RoutingSignatureJson signature;
-	private List<SignatureOqeJson> oqes;
 	private List<SignatureOQESJson> oqesCollection;
 
-	private List<FillerOqeJson> fillers;
 	
-	public SignatureWithOqesAndFillersJson(RoutingSignatureJson signature, List<SignatureOqeJson> oqes, List<FillerOqeJson> fillers, List<SignatureOQESJson> oqesCollection) {
+	public SignatureWithOqesAndFillersJson(RoutingSignatureJson signature,  List<SignatureOQESJson> oqesCollection) {
 
 		this.setSignature(signature);
-		this.setOqes(oqes);
-		this.setFillers(fillers);
 		this.setOqesCollection(oqesCollection);
 	}
 
@@ -33,20 +29,6 @@ public class SignatureWithOqesAndFillersJson {
 	}
 
 	/**
-	 * @return the oqes
-	 */
-	public List<SignatureOqeJson> getOqes() {
-		return oqes;
-	}
-
-	/**
-	 * @param oqes the oqes to set
-	 */
-	public void setOqes(List<SignatureOqeJson> oqes) {
-		this.oqes = oqes;
-	}
-
-	/**
 	 * @return the oqesCollection
 	 */
 	public List<SignatureOQESJson> getOqesCollection() {
@@ -60,20 +42,4 @@ public class SignatureWithOqesAndFillersJson {
 		this.oqesCollection = oqesCollection;
 	}
 
-	/**
-	 * @return the fillers
-	 */
-	public List<FillerOqeJson> getFillers() {
-		return fillers;
-	}
-
-	/**
-	 * @param fillers the fillers to set
-	 */
-	public void setFillers(List<FillerOqeJson> fillers) {
-		this.fillers = fillers;
-	}
-
-
-	
 }

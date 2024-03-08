@@ -10,6 +10,7 @@ public class SignatureOQESJson {
 	private String displayName;
 	private String name;
 	private String value;
+	private String oqeType;
 	
 	
 	public SignatureOQESJson(SignatureOQES jpa) {
@@ -19,7 +20,25 @@ public class SignatureOQESJson {
 		this.displayName = jpa.getDisplayName();
 		this.name = jpa.getName();
 		this.value = jpa.getValue();
+		this.oqeType = jpa.getOqeType();
 	}
+
+
+	/**
+	 * @return the oqeType
+	 */
+	public String getOqeType() {
+		return oqeType;
+	}
+
+
+	/**
+	 * @param oqeType the oqeType to set
+	 */
+	public void setOqeType(String oqeType) {
+		this.oqeType = oqeType;
+	}
+
 
 
 	@Override

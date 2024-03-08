@@ -8,7 +8,7 @@ import notify, { ERROR } from "../components/alerts/notifier";
 import { Link } from "react-router-dom";
 import Feather from '../images/Feather.svg';
 import CustomButton from "../components/customShared/CustomButton";
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 import ERSAlerts from "../components/alerts/ERSAlerts";
 import {
   Box,
@@ -22,7 +22,7 @@ import {
   TextField
 } from "@material-ui/core/";
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 
 theme.overrides = {
   MuiOutlinedInput: {
@@ -190,7 +190,7 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
         axios
           .get(jointHullServiceDXC)
           .then(response => {
-            console.log("TESTING RESPONSE TO SERVICE HERE")
+            console.log("Joint and Hull Advance Search Invoked")
             console.log(response.data.result);
     
             const data = response.data.result;
@@ -291,7 +291,6 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
             <section className={classes.rightToolbar}>
             <Toolbar>
             <TextField
-              autoFocus
               variant="outlined"
               id="jointEntry"
               label="Joint Number"
@@ -301,7 +300,6 @@ const SearchResultsPage = ({joint, hull, handleSubmit})=> {
             />
 
             <TextField
-              autoFocus
               variant="outlined"
               id="hullEntry"
               label="Hull Number"

@@ -13,6 +13,8 @@ import notify, { ERROR, WARNING } from "../alerts/notifier";
 import AdminUpdateReworkSignAllJoints from "./AdminUpdateReworkSignAllJoints";
 import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants"
 import axios from "axios";
+import { checkForRTPerformed } from '../helpers/rtChecker';
+import { getNextRoutingFromPrev} from '../helpers/P1StateTransitionLogic';
 
 
 const useStyles = makeStyles(theme => ({
@@ -54,7 +56,16 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   dxcNextJob,
   dxcCPJStatus,
   processType,
-  stopLightStatus
+  stopLightStatus,
+  overallData,
+  bayDesignReqs,
+  leadTrade,
+  jointType,
+  signatures,
+  isJointButtWeld,
+  info,
+  specialConditions,
+  allSeqSignatures,
 }) => {
   const classes = useStyles();
 
@@ -64,74 +75,29 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
   const [process, setProcess] = useState("");
   const [deficiency, setDeficiency] = useState("");
   const [changeReason, setChangeReason] = useState("");
+  const [lastPrevRouting, setLastPrevRouting] = useState("")
 
-  function getNextRoutingFromPrev() {
-    const allRecords = []
-
-    prevRecords.map((prevRecord, index) => {
-      allRecords.push(oneSignatureRecord(prevRecord));
-    });
-
-    const payload = {
-      listOfSignatures: allRecords,
-      stopLightStatus: stopLightStatus
-    }
-
-    //console.log("LAST PREV IS " + lastPrev)
-    const wsURL = `${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`;
-
-    axios
-      .post(wsURL, payload, CREDS_LOCAL)
-      .then(
-        response => {
-          setOpenDisplayRecord(response.data.data)
-        })
-      .catch(error => {
-        console.log(error);
-      })
-  };
-
-  const oneSignatureRecord = (record) => {
-    return {
-      signature: {
-        xrefId: record.xrefId,
-        xrefSeq: record.xrefSeq,
-        signType: "S",
-        username: record.username,
-        badge: record.badge,
-        routingType: record.routingTypeRaw,
-        subRoute: record.subRoute,
-        comments: record.comments,
-        dateTime: record.rawDate,
-        changeNumber: record.changeNumber,
-        id: null
-      },
-      oqes: record.oqes,
-      fillers: record.fillers,
-      processType: processType
-    };
-
-  }
-
-
-  // console.log(process)
-  // console.log(deficiency)
-  console.log(currentRouting)
-  const handleClickOpen = () => {
+  const handleClickOpen = async () => {
     setPreviewOn(true);
 
     let prevsContainWeldIntOrFinal = false;
 
     if (prevRecords.length > 0) {
-      console.log("TEST")
       console.log(prevRecords[prevRecords.length - 1])
       //
       prevsContainWeldIntOrFinal = checkForWeldIntOrFinal()
       //const lastPrev = prevRecords[prevRecords.length - 1]
-      getNextRoutingFromPrev()
+      // getNextRoutingFromPrev()
+      const response = await getNextRoutingFromPrev("REWORK", allSeqSignatures, processType, xrefSequence, prevRecords, setLastPrevRouting, bayDesignReqs, userInfo, info, specialConditions, stopLightStatus, leadTrade, jointType)
+      const resData = await response.data
+      // openRouting = await response.data.data
+
+       //Set the nextRouting data if correct
+       setOpenDisplayRecord(resData.data)
+
+      // resData.success ? setCutChitRouting(resData.data) : (failureMessage = resData.message)
 
     }
-
 
     if (prevRecords.length > 0 && !isCurrentRoutingInPrevs()) {
       notify("You cannot prev ahead until the current routing " + currentRouting + " has been signed (or preved if available)", WARNING);
@@ -370,9 +336,9 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       console.log(prevRecord)
       if (prevRecord.routingTypeRaw === "PLY PRE") {
         let oqe
-        const oqes = prevRecord.oqes
-        for(oqe of oqes){
-           if(oqe.id.name === "POLY_STOPLIGHT_STATUS"){
+        const oqesCollection  = prevRecord.oqesCollection 
+        for(oqe of oqesCollection ){
+           if(oqe.name === "POLY_STOPLIGHT_STATUS"){
              status = oqe.value
            }
         }
@@ -399,7 +365,7 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     for (record in fullListOfRecords) {
       if (fullListOfRecords[record].routingTypeRaw === "WELD INT OR FINAL") {
         const layerNumber = fullListOfRecords[record].subRoute
-        const welderCountOQE = fullListOfRecords[record].oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
+        const welderCountOQE = fullListOfRecords[record].oqesCollection.filter(oqe => (oqe.name === "WELDER_COUNT"))
         const welderCountValue = welderCountOQE[0].value;
         const allWeldIntOrFinalLayerSignatures = fullListOfRecords.filter(sig => (sig.subRoute === layerNumber));
         // Only want to pull good signatures from current sequence, in case of cut chit > rework > preving from last seq, we dont want to consider those good sigs
@@ -428,8 +394,8 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
         passedWeldIntOrFinal = true
 
         const layerNumber = prevRecords[prevRecord].subRoute
-        const welderCountOQE = prevRecords[prevRecord].oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
-        const finalLayerYesOQE = prevRecords[prevRecord].oqes.filter(oqe => (oqe.id.name === "FINAL_LAYER"))
+        const welderCountOQE = prevRecords[prevRecord].oqesCollection.filter(oqe => (oqe.name === "WELDER_COUNT"))
+        const finalLayerYesOQE = prevRecords[prevRecord].oqesCollection.filter(oqe => (oqe.name === "FINAL_LAYER"))
         let finalLayerValue = ""
         if (finalLayerYesOQE[0]) {
           finalLayerValue = finalLayerYesOQE[0].value;
@@ -676,12 +642,23 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
 
     return (
       <div>
+        {openDisplayRecord === "COMPLETE" 
+        ? 
         <Typography
-          variant="h6"
-          style={{ paddingLeft: "10px", paddingBottom: "7px" }}
-        >
-          The routing {openDisplayRecord} will be opened
-        </Typography>
+        variant="h6"
+        style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+      >
+        The xref will be set to COMPLETE
+      </Typography>
+        :
+        <Typography
+        variant="h6"
+        style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+      >
+        The routing {openDisplayRecord} will be opened
+      </Typography>
+        }
+        
         <Typography variant="body2" style={{ paddingLeft: "10px" }}>
           Process: {process}
         </Typography>
@@ -732,8 +709,6 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     // badge: signature.signature.badge,
     // signType: signature.signature.signType,
     // details: oqesList,
-    // oqes: signature.oqes,
-    // fillers: signature.fillers,
     // signatureID: signature.signature.id,
     // xrefId: signature.signature.xrefId,
     // xrefSeq: signature.signature.xrefSeq
@@ -746,17 +721,17 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
     // get service before we have the data available here.
     kickedRecords.map((kickRecord, index) => {
       console.log(
-        `KICK: ${kickRecord.signatureID} , ${kickRecord.xrefId} , ${kickRecord.xrefSeq}, ${kickRecord.routingTypeRaw}, ${kickRecord.dateTime} ${kickRecord.oqes}`
+        `KICK: ${kickRecord.signatureID} , ${kickRecord.xrefId} , ${kickRecord.xrefSeq}, ${kickRecord.routingTypeRaw}, ${kickRecord.dateTime} ${kickRecord.oqesCollection}`
       );
       console.log(
-        `Kick Records OQE Length ${kickRecord.oqes.length}`
+        `Kick Records OQE Length ${kickRecord.oqesCollection&&kickRecord.oqesCollection.length}`
       );
     });
 
     //Show Prev Records
     prevRecords.map((prevRecord, index) => {
       console.log(
-        `PREV: ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingTypeRaw}, ${prevRecord.dateTime} ${prevRecord.oqes}`
+        `PREV: ${prevRecord.signatureID} , ${prevRecord.xrefId} ,  ${prevRecord.xrefSeq},  ${prevRecord.routingTypeRaw}, ${prevRecord.dateTime} ${prevRecord.oqesCollection}`
       );
     });
 
@@ -779,7 +754,10 @@ const ReviewAndSubmitPrevsAndKicksRework = ({
       hull,
       dxcNextJob,
       dxcCPJStatus,
-      processType
+      processType,
+      overallData,
+      isJointButtWeld,
+      lastPrevRouting
     );
 
     prevAndKickedRecords.executeSign();

@@ -1,8 +1,16 @@
 import axios from "axios";
-import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT } from "../../Constants";
+import { EBDT_BASE, MOBILE_ERS_BASE, P2_TACK, P2_WELDROOT, P2_PRETACK, P2_FIT, CREDS_ERS, CREDS_LOCAL, P2_ROOT_NDT, P2_FINAL_NDT, P1_NDT_PROCEDURE, PQS, P1, P2 } from "../../Constants";
 import notify, { ERROR, INFORMATION, SUCCESS } from "../alerts/notifier";
 import { getDistinctList, convertRouting2ERS, convertRoutingNameToDesktop } from "../helpers/cpjUtils";
 import CPJFinalSignoff from "./finalSignOffERS/P2/CPJFinalSignoff";
+import Kafka from "../kafka/Kafka";
+// import {checkForBuddyCheckTransition} from "./specialConditions/BuddyCheck";
+import { checkForRTPerformed } from '../helpers/rtChecker';
+import { checkForCorrectiveSignAdditionalReqs } from "./additionalRequirements/oqeAdditionalRequirements";
+
+//Disabled for CGOLDM-2183. Customer has stated that this feature
+//is no longer required.
+//import { checkForSupervisorOverride } from "../overridesManagement/OverrideChecker";
 
 const displaySuccessfulResults = response => {
   console.log("Code: " + response.status);
@@ -16,6 +24,29 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
+//Note that special conditions other than "NONE" could also be calculated in SignaturesContent area specific to CPJ rules, e.g. P1 vs P2
+const getSpecialConditions = (condition, signatureType, processType, routingType, cpjSignatures, leadTrade, warningMessages) => {
+
+  let sCondition = condition;
+
+  //CGOLDM-2003  If leadTrade 904 for certain scenario we auto transition and open up Buddy Check Routing. 
+  // sCondition = checkForBuddyCheckTransition(processType, routingType, condition, leadTrade)
+
+  if (routingType === "RECORDS REVIEW" && processType === "P1" && signatureType === "SAT") {  //These conditions do not exist in state trans for Partials or Kicks
+    if (checkForRTPerformed(cpjSignatures)) {
+      sCondition = "RT_YES"
+    }
+    else {
+      sCondition = "RT_NO"
+    }
+  }
+
+  // if (sCondition !== "NONE") {
+  //   warningMessages.current.push(`Special Condition: ${sCondition}`)
+  // }
+  return sCondition;
+};
+
 const getSignAction = signatureType => {
   // "Sign", "Partial", "Kick"
 
@@ -27,6 +58,8 @@ const getSignAction = signatureType => {
     return "Z";
   } else if (signatureType === "Kick") {
     return "K";
+  } else if (signatureType === "Audit") {
+    return "A";
   } else {
     return "?"; //Should never get here, unless signatureTypes are defined incorrectly.
   }
@@ -165,13 +198,329 @@ function getPlugOQEValue(cpjSignatures) {
     s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === P2_FIT)
   );
 
-  const plugSerialNumber = fitSignature[0] ? fitSignature[0].oqes.find(oqe => oqe.id.name.trim() === "PLUG_SERIAL_NUMBER") : "";
+  const plugSerialNumber = fitSignature[0] ? fitSignature[0].oqesCollection.find(oqe => oqe.name.trim() === "PLUG_SERIAL_NUMBER") : "";
 
   console.log(`Fit Plug Serial Number to check against: ${plugSerialNumber.value}`)
 
   return plugSerialNumber.value.trim()
 }
 
+const pqsWebServiceCall = (badge, pqsQualList, signCPJ) =>{
+  let qualidlist = [];
+
+  pqsQualList.forEach(element => {
+    qualidlist.push({
+      qualid: element.qualid,
+      attribute: element.attribute
+    });
+  });
+
+  //TODO make sure we have the right quals being checked here
+  const payloadPQS = {
+    badge: badge,
+    leadtrade: "000",
+    qualidlist: qualidlist
+  };
+
+  const url = EBDT_BASE + "/rest/cpj/validwa";
+
+  return axios
+    .post(url, payloadPQS)
+    .then(response => {
+      console.log("***** Work Activity PQS Service call check (rest/cpj/validwa) ******")
+      console.log(response.data);
+      // Will have to take response here and determine if installer is qualified or not
+      // if not, add an errorMessage and super user stop
+      if(response.data.status.status === "Success"){
+
+        for(let i = 0; i < pqsQualList.length; ++i){
+          if(!response.data.isqualifiedoutput.isqualifiedlist[i].isqualified){
+            signCPJ.errorMessages.current.push("Badge " + badge + " is not qualified for procedure " + pqsQualList[i].procName + " in PQS.")
+          }
+        }
+
+      }
+      else if (response.data.status.status === "Failed"){
+        //polyLeadSign.errorMessages.current.push("Error validating badge " + badge + ": " + response.data.status.description);
+        if(response.data.status.description === "null: BADGE ID NOT ON DATABASE."){
+          signCPJ.errorMessages.current.push("Badge " + badge + " does not exist in PQS.");
+        }
+        else{
+          signCPJ.errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+        }
+      }
+
+      checkForErrorsAndExecute(signCPJ)
+    })
+    .catch(e => {
+      signCPJ.errorMessages.current.push("There was an error validating against badge " + badge + " in PQS.")
+      checkForErrorsAndExecute(signCPJ)
+      console.log(e);
+    });
+}
+
+function runRequiredValidationsAndExecute(signType, requiredValidations, oqeData, userBadge, overrides, signCPJ){
+  let validations;
+  let oqeDependencies;
+  let pqsQualList;
+  let pqsDynamicOQEList;
+  //signCPJ.errorMessages.current.push("TEST STOP")
+
+  if(requiredValidations){
+    for(let i of requiredValidations){
+      if(i.id.signType === signType && i.validationChecks){
+        const json = JSON.parse(i.validationChecks);
+        validations = json.validations;
+        oqeDependencies = json.oqeDependencies;
+        pqsQualList = json.pqsQualList;
+        pqsDynamicOQEList = json.pqsDynamicOqes;
+        // const validationsRaw = json.validations
+        // validations = validationsRaw.split(",")
+      }
+    }
+  }
+  
+  // if validations required, perform them
+  let pqsValidationRequired = false;
+
+  if(validations){
+    for(let val of validations){
+      if(val.trim() === PQS){
+        pqsValidationRequired = true;
+        break;
+      }
+    }
+  }
+
+  if(pqsValidationRequired){
+    let dependenciesFulfilled = true;
+
+    if(oqeDependencies){
+      let pqsOqeDependencies = [];
+
+      oqeDependencies.forEach(element => {
+        if(element.validation === PQS){
+          pqsOqeDependencies.push(element);
+        }
+      });
+
+      for(let dependency of pqsOqeDependencies){
+        let match = false;
+
+        //loop through the oqe data to find a match on the required name and value
+        for(let oqeDataItem of oqeData){
+          if(dependency.oqeName === oqeDataItem.name && dependency.oqeValue === oqeDataItem.value){
+            match = true;
+            break;
+          }
+        }
+
+        if(!match){
+          dependenciesFulfilled = false;
+          break;
+        }
+      }
+    }
+
+    if(dependenciesFulfilled){
+      //This covers both the case of all OQE depencies (including 0) being fulfilled
+      
+      //We want to call the web service, so construct the final PQS qual list
+      if(!pqsQualList) pqsQualList = [];
+
+      if(pqsDynamicOQEList){
+
+        //Encapsulated here to make route step-specific logic easier to implement
+        let getOQEPQSData = ((oqe, procName) => {
+          let addlReqs;
+          let addlDataItemMatch = null;
+          if(oqe.additionalReqs){
+            //Read in list item Additional Data
+            try{
+              addlReqs = JSON.parse(oqe.additionalReqs);
+            }
+            catch(e){
+              throw "Could not parse OQE PQS config data";
+            }
+
+            //Find the matching Additional Data object
+            if(addlReqs.listItemsAdditionalData){
+              for(const data of addlReqs.listItemsAdditionalData){
+                if(data.name === procName){
+                  addlDataItemMatch = data;                  
+                  break;
+                }
+              }
+            }
+          }
+
+          let retVal = {
+            configFound: false,
+            pqsValidation: null,
+            qualID: null
+          };
+
+          if(addlDataItemMatch){
+            if(typeof addlDataItemMatch.pqsValidation !== 'undefined'){
+              retVal.pqsValidation = addlDataItemMatch.pqsValidation;
+              retVal.configFound = true;
+            }
+
+            if(typeof addlDataItemMatch.qualid !== 'undefined'){
+              retVal.qualID = addlDataItemMatch.qualid;
+              retVal.configFound = true;
+            }
+          }
+
+          return retVal;
+        });
+
+        pqsDynamicOQEList.forEach(element => {
+          try{
+            let oqeMatch;
+            let procName;
+
+            //Find the OQE with the matching name
+            for(let oqeDataItem of oqeData){
+              if(element === oqeDataItem.name){
+                oqeMatch = oqeDataItem;
+                break;
+              }
+            }
+
+            if(!oqeMatch){
+              throw "Could not find OQE PQS config data";
+            }
+
+            //Get the procedure name from the OQE
+            procName = oqeMatch.value;
+            
+            if(!procName){
+              throw "OQE PQS config data missing name";
+            }
+
+            let pqsData = getOQEPQSData(oqeMatch, procName);
+
+            //This is the correct value for NDT Procedure checks, but may
+            //need to be updated if other types of PQS checks are needed
+            let attribute = "D";
+
+            if(pqsData.configFound){
+              //Found PQS config data. We should have either:
+              //(pqsValidation = true, qualid = <Some Value>)
+              //OR
+              //(pqsValidation = false)
+
+              if(pqsData.pqsValidation === null){
+                //PQS settings for this OQE are misconfigured
+                throw "OQE PQS config data missing validation parameter"
+              }
+              else if(pqsData.pqsValidation){
+                //PQS test should occur
+
+                if(pqsData.qualID === null){
+                  //PQS settings for this OQE are misconfigured
+                  throw "OQE PQS config data missing validation parameter"
+                }
+                else{
+                  //Success! Add a test to the list
+                  pqsQualList.push({
+                    qualid: pqsData.qualID,
+                    attribute: attribute,
+                    procName: procName
+                  });
+                }
+              } 
+              else{
+                //No PQS validation required. Do not add a test to the list
+              }
+            }
+            else{
+              //No PQS config data found
+
+              if(oqeMatch.name === P1_NDT_PROCEDURE){
+                //Disabled for CGOLDM-2183. Customer has stated that this feature
+                //is no longer required. Default behavior is now to require a
+                //sinature comment in this case, which is implemented through
+                //OQE configuration
+
+                //Default behavior for NDT Procedure - check for supervisor override
+                //If there is one, no PQS validation required. Otherwise throw an error
+
+                // if(!checkForSupervisorOverride(userBadge, oqeMatch.collectionName, overrides)){
+                //   throw{
+                //     type: "override",
+                //     msg: "No matching PQS information for " + oqeMatch.displayName +
+                //     " " + oqeMatch.value + ". Supervisor override required."
+                //   }
+                // }
+              }
+              else{
+                //Standard default behavior - reject sign due to PQS validation failure
+                throw "OQE PQS config data missing Qual ID";
+              }
+            }
+          }
+          catch(e){
+            let msg;
+            let superUserStop;
+
+            //Disabled for CGOLDM-2183. Customer has stated that this feature
+            //is no longer required.
+            // if(e.type === "override"){
+            //   msg = e.msg;
+            //   superUserStop = false;
+            // }
+            // else{
+            msg = "Problem encountered with PQS configuration: " + e +
+              ". Contact IT for support."
+            superUserStop = true;
+            //}
+
+            signCPJ.errorMessages.current.push(msg);
+            if(superUserStop){
+              signCPJ.setSuperuserStop(true);
+            }
+          }
+        });
+      }
+
+      if(pqsQualList.length > 0){
+        pqsWebServiceCall(userBadge, pqsQualList, signCPJ);
+      }
+      else{
+        checkForErrorsAndExecute(signCPJ);
+      }
+    }
+    else{
+      //This occurs if there are OQE dependencies that are not fulfilled
+      checkForErrorsAndExecute(signCPJ);
+    }
+  }
+  else{
+    //If there are no validations on this routing, check for warning/errors and executeSign
+    checkForErrorsAndExecute(signCPJ)
+  }
+}
+
+function checkForErrorsAndExecute(signCPJ) {
+
+  if (signCPJ.warningMessages.current.length > 0 || signCPJ.errorMessages.current.length > 0) {
+    signCPJ.setOpenOverride(true)
+  }
+  else {
+    if(signCPJ.processType === P2){
+      signCPJ.executeSignValidated();
+    }
+    else if (signCPJ.processType === P1)
+     if(signCPJ.action === "S"){
+      signCPJ.setOpenConfirmSign(true)
+     }
+     else{
+      signCPJ.executeSignValidated();
+     }
+  }
+}
 
 
 export default class SignCPJJoint {
@@ -212,7 +561,16 @@ export default class SignCPJJoint {
     workOrder,
     oqeCollections,
     setOpenSignProgressIndicator,
-    correctiveSign
+    ebGatherAllData,
+    info,
+    correctiveSign,
+    attachmentOQEs,
+    requiredValidations,
+    overrides,
+    oqesRequiringComment,
+    setOqesRequiringComment,
+    openConfirmSign,
+    setOpenConfirmSign
   ) {
     // console.log(cpjSignOQEData);
 
@@ -222,7 +580,7 @@ export default class SignCPJJoint {
     this.action = getSignAction(signatureType);
     this.routingType = routingType;
     this.processType = processType;
-    this.condition = condition;
+    this.condition = getSpecialConditions(condition, signatureType, processType, routingType, cpjSignatures, leadTrade, warningMessages);
     this.hull = hull;
     this.jointNumber = jointNumber;
     this.drawingRev = drawingRev ? drawingRev.trim() : "";
@@ -255,32 +613,40 @@ export default class SignCPJJoint {
     this.leadTrade = leadTrade
     this.workOrder = workOrder
     this.setOpenSignProgressIndicator = setOpenSignProgressIndicator
+    this.ebGatherAllData = ebGatherAllData
+    this.info = info
+    this.kafka = new Kafka(xrefId, xrefSeq, routingType, this.action, "Regular", processType, userInfo, ebGatherAllData, info);
     this.correctiveSign = correctiveSign
+    this.attachmentOQEs = attachmentOQEs
+    this.requiredValidations = requiredValidations
+    this.overrides = overrides;
+    this.openConfirmSign = openConfirmSign
+    this.setOpenConfirmSign = setOpenConfirmSign
   }
 
   executeSign() {
-
+    
     //if tech sheet required
     let techSheetValue = undefined
     let techSheetRevValue = undefined
     let fillerMaterialValue = undefined
     let plugRemoved = undefined
     let enteredDrawingRev = undefined
-    for (let i = 0; i < this.cpjSignOQEData.length; i++) {
-      const data = this.cpjSignOQEData[i]
-      if (data.id.name === "TECH_SHEET") {
+    for (let i = 0; i < this.oqeCollections.length; i++) {
+      const data = this.oqeCollections[i]
+      if (data.name === "TECH_SHEET") {
         techSheetValue = data.value.trim();
       }
-      if (data.id.name === "TECH_SHEET_REV") {
+      if (data.name === "TECH_SHEET_REV") {
         techSheetRevValue = data.value.trim();
       }
-      if (data.id.name === "FILLER_MATERIAL_TYPE") {
+      if (data.name === "FILLER_MATERIAL_TYPE") {
         fillerMaterialValue = data.value.trim();
       }
-      if (data.id.name === "PLUG_REMOVED") {
+      if (data.name === "PLUG_REMOVED") {
         plugRemoved = data.value.trim();
       }
-      if (data.id.name === "DRAWING_REV") {
+      if (data.name === "DRAWING_REV") {
         enteredDrawingRev = data.value.trim();
       }
     }
@@ -294,8 +660,11 @@ export default class SignCPJJoint {
     if (this.cpjFillerData.length > 0) {
       //check filler list
       for (let i = 0; i < this.cpjFillerData.length; i++) {
-        const fillerMaterial = this.cpjFillerData[i].fillerMatType
-        validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterial, "", 0, false, i + 1, this.errorMessages)
+        const fillerMaterial = this.cpjFillerData[i].FillerMatType
+
+        if(fillerMaterial){
+          validateWeldProcedures(this.weldProcedures, "Filler Material Type", fillerMaterial, "", 0, false, i + 1, this.errorMessages)
+        }
       }
     }
 
@@ -320,14 +689,13 @@ export default class SignCPJJoint {
     else if (this.routingType === P2_FINAL_NDT && this.action !== "K") {  //Check should not be done on KICK signs
 
       //get the Final ID Accessible OQE record
-      const finalIDAccessible = this.cpjSignOQEData.filter(oqe => oqe.id.name === "FINAL_ID_ACCESSIBILE");
+      const finalIDAccessible = this.oqeCollections.filter(oqe => oqe.name === "FINAL_ID_ACCESSIBILE");
 
       // console.log("FINAL ID ACCESSIBLE VALUE: " + finalIDAccessible[0].value)
       // console.log("FINAL ID ACCESSIBLE VALUE Length: " + finalIDAccessible[0].value.length)
 
       if (finalIDAccessible[0].value.trim().length > 0) {
         const fidAccessI = parseInt(finalIDAccessible[0].value)
-
         //Convert value to a number and see if it is between 0 and 100 percent.  Error if not true
         if (fidAccessI >= 0 && fidAccessI <= 100) {
           console.log("Percent Entered for Final Accessbile Value is Valid.")
@@ -344,10 +712,10 @@ export default class SignCPJJoint {
     if (this.isJointButtWeld) {
 
       //Now get a list of INSERT MATERIAL TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
-      const userEnteredInsertTypes = this.getInsertMaterialTypeOQEs(this.cpjSignOQEData);
+      const userEnteredInsertTypes = this.getInsertMaterialTypeOQEs(this.oqeCollections);
 
       //Now get a list of INSERT MATERIAL TYPE OQES, if at least one then we need to verify that each one user types is valid consumable insert type
-      const userEnteredInsertSizes = this.getInsertSizeOQEs(this.cpjSignOQEData);
+      const userEnteredInsertSizes = this.getInsertSizeOQEs(this.oqeCollections);
 
       // console.log("User Entered INSERT MAT TYPES: " + userEnteredInsertTypes);
       // console.log("User Entered INSERT SIZES: " + userEnteredInsertSizes);
@@ -362,12 +730,7 @@ export default class SignCPJJoint {
       } else {
         //Valid P2 Butt Weld Joint but the routing does not have any INSERT MATERIAL TYPE OR SIZE OQES to validate against.
         // Still need to sign this routing.
-        if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-          this.setOpenOverride(true)
-        }
-        else {
-          this.executeSignValidated();
-        }
+        runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this.overrides, this)
       }
     }
     else {
@@ -375,25 +738,26 @@ export default class SignCPJJoint {
       console.log("ERRORS CURRENT " + this.errorMessages.current.length)
       console.log("WARNINGS CURRENT " + this.warningMessages.current.length)
 
-      if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-        this.setOpenOverride(true)
-      }
-      else {
-        this.executeSignValidated();
-      }
+      runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this.overrides, this)
     }
+
+    // alert(this.condition)  //Debug to see the condition that is being passed through
+
   }
 
 
 
   executeSignValidated() {
-    
-    this.setOpenSignProgressIndicator(true)
-    // alert(this.condition)  //Debug to see the condition that is being passed through
 
+    this.setOpenSignProgressIndicator(true)
+
+    let lastModified = ""
+    if (this.ebGatherAllData) {
+      lastModified = this.ebGatherAllData.overallData[0].lastModified;
+    }
     const payload = {
       processType: this.processType,
-      action: this.action,
+      //action: this.action,
       condition: this.condition,
       jointNumber: this.jointNumber,
       hull: this.hull,
@@ -409,16 +773,20 @@ export default class SignCPJJoint {
         dateTime: null,
         id: null
       },
-      routingOqeList: this.cpjSignOQEData,
+      //routingOqeList: this.cpjSignOQEData,
       oqeCollections: this.oqeCollections,
-      fillerOqeList: this.cpjFillerData,
+      attachmentOQEs: this.attachmentOQEs,
+      //fillerOqeList: this.cpjFillerData,
       adminUpdatePrevsList: this.allAdminUpdatePendingRecords,
       signDetails: this.signDetails,
       foremanCode: this.foremanCode,
       leadTrade: this.leadTrade,
       workOrder: this.workOrder,
       deptNumber: this.deptNumber,
-      correctiveSign: this.correctiveSign
+      stopLightStatus: null, // this field only applies to POLY/LEAD
+      correctiveSign: this.correctiveSign,
+      exclusionInspection: null,  // this field only applies to POLY/LEAD
+      lastModified: lastModified
     };
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/executeSign`;
@@ -437,8 +805,20 @@ export default class SignCPJJoint {
 
               currentRouting = response;
 
-              if (currentRouting === "COMPLETE") { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
-                const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", "Mobile P2 Final NDT Signoff", this.isJointButtWeld, currentRouting, this.processType);
+              // if we are signing off from FILE RT FILM PACKS -> COMPLETE, we do not want to write to ers
+              // if we signed off RECORDS REVIEW and transitioned to FILE RT FILM PACKS, then we do want to write to ers
+              if ((currentRouting === "COMPLETE" && this.routingType !== "FILE RT FILM PACKS") || (currentRouting === "FILE RT FILM PACKS" && this.processType === "P1")) { //P2 Final NDT successful sign will go to COMPLETE, branch off to handle differently since it is final
+                
+                let finalSignComment = ""
+
+                if(this.processType === "P2"){
+                  finalSignComment = "Mobile P2 Final NDT Signoff"
+                }
+                else if (this.processType === "P1"){
+                  finalSignComment = "Mobile P1 Records Review Signoff"
+                }
+                
+                const finalERSSignOff = new CPJFinalSignoff(this.xrefId, this.xrefSeq, "Sign", finalSignComment, this.isJointButtWeld, currentRouting, this.processType, null);
 
                 finalERSSignOff.sign().then((response) => {
                   this.openCloseSignDrawer();
@@ -451,6 +831,7 @@ export default class SignCPJJoint {
                   this.setOpenSignProgressIndicator(false)
                   this.openCloseSignDrawer();
                   this.handleSubmit(this.xrefId);
+                  console.log(error)
                   notify(error.toString(), ERROR);
                 })
               }
@@ -459,14 +840,14 @@ export default class SignCPJJoint {
                 let cpjStatus
                 let nextJob
 
-                if (currentRouting === "COMPLETE") {
+                if (currentRouting === "COMPLETE" && this.routingType === "FILE RT FILM PACKS") {
                   cpjStatus = "SOLD";
+                  nextJob = "COMPLM";
                 }
                 else {
-                  cpjStatus = convertRouting2ERS(currentRouting);
+                  cpjStatus = convertRoutingNameToDesktop(currentRouting, this.processType);
+                  nextJob = convertRoutingNameToDesktop(currentRouting, this.processType)
                 }
-
-                nextJob = convertRoutingNameToDesktop(currentRouting, this.processType)
 
                 if (this.dxcCPJStatus == cpjStatus && this.dxcNextJob == nextJob) {
                   //SKIP THE WEB SERVICE CALL, NO CHANGES TO BE MADE
@@ -487,6 +868,11 @@ export default class SignCPJJoint {
                 }
               }
             })
+
+            //Successful S, Z, K sign.  Async call to post to Kafka site and console log and relevant data.
+            //Independent call and currently no need to log to our DBs or notify user of errors.  
+            //Will run silently in the background and verify/debug using console log response data or go to Kafka consumer site.
+            this.kafka.postSignEvent();
           }
         },
         error => {
@@ -604,14 +990,14 @@ export default class SignCPJJoint {
   //This function is meant to help with the Consumable Insert Validation Check on Insert Type validation.
   //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all INSERT_MATERIAL_TYPE and values
   //entered in by the user.  This list will then be validated before signing is allowed.
-  getInsertMaterialTypeOQEs(cpjSignOQEData) {
+  getInsertMaterialTypeOQEs(oqeCollections) {
     const listOfMaterialTypes = [];
 
-    if (cpjSignOQEData) {
-      console.log(cpjSignOQEData);
+    if (oqeCollections) {
+      console.log(oqeCollections);
 
-      cpjSignOQEData.map(oqeRecord => {
-        if (oqeRecord.id.name === "INSERT_MATERIAL_TYPE") {
+      oqeCollections.map(oqeRecord => {
+        if (oqeRecord.name === "INSERT_MATERIAL_TYPE") {
           console.log(oqeRecord.value), listOfMaterialTypes.push(oqeRecord.value);
         }
       });
@@ -622,14 +1008,14 @@ export default class SignCPJJoint {
   //This function is meant to help with the Consumable Insert Validation Check on Insert Size validation.
   //It will query the user OQE entered in values for the routing to be signed.  It will return a list of all INSERT_SIZE and values
   //entered in by the user.  This list will then be validated before signing is allowed.
-  getInsertSizeOQEs(cpjSignOQEData) {
+  getInsertSizeOQEs(oqeCollections) {
     const listOfInsertSizes = [];
 
-    if (cpjSignOQEData) {
-      console.log(cpjSignOQEData);
+    if (oqeCollections) {
+      console.log(oqeCollections);
 
-      cpjSignOQEData.map(oqeRecord => {
-        if (oqeRecord.id.name === "INSERT_SIZE") {
+      oqeCollections.map(oqeRecord => {
+        if (oqeRecord.name === "INSERT_SIZE") {
           console.log(oqeRecord.value), listOfInsertSizes.push(oqeRecord.value);
         }
       });
@@ -736,12 +1122,7 @@ export default class SignCPJJoint {
               )
             }
 
-            if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-              this.setOpenOverride(true)
-            }
-            else {
-              this.executeSignValidated();
-            }
+            runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this.overrides, this)
           }
           )
           .catch(e => {
@@ -749,9 +1130,7 @@ export default class SignCPJJoint {
           });
       } else {
         this.errorMessages.current.push("No Weld Procedures to validate Consumable Insert Material Type and Insert Size. Check to see if one was selected (ACT = 'S' or 'M')")
-        if (this.warningMessages.current.length > 0 || this.errorMessages.current.length > 0) {
-          this.setOpenOverride(true)
-        }
+        runRequiredValidationsAndExecute(this.action, this.requiredValidations, this.oqeCollections, this.userBadge, this.overrides, this)
       }
     }
   }

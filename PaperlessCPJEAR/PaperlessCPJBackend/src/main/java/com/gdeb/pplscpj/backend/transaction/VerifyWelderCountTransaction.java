@@ -9,12 +9,13 @@ import javax.persistence.Query;
 import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
+
 
 public class VerifyWelderCountTransaction extends Transaction{
 
 	private final String SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
-	private final String OQE_QUERY = "SELECT a from SignatureOqe a where  a.id.signatureId = :arg1 and (a.id.name = 'WELD_LAYER' or a.id.name = 'WELDER_COUNT')";
+	private final String OQE_QUERY = "SELECT a from SignatureOQES a where  a.id.signatureId = :arg1 and (a.name = 'WELD_LAYER' or a.name = 'WELDER_COUNT')";
 	private String output;
 	private String xrefId;
 	private String xrefSeq;
@@ -62,18 +63,18 @@ public class VerifyWelderCountTransaction extends Transaction{
 				long signatureId = result.getId();
 				Query query = em.createQuery(OQE_QUERY);
 				query.setParameter("arg1", signatureId);
-				List<SignatureOqe> resultListOqe = query.getResultList();
+				List<SignatureOQES> resultListOqe = query.getResultList();
 				String weldCount = "";
 				String layer = "";
 				
 				System.out.println("SIgnature ID= " + signatureId );
 
 				
-				for(SignatureOqe oqe : resultListOqe) {
-					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("WELDER_COUNT")) {
+				for(SignatureOQES oqe : resultListOqe) {
+					if(oqe.getName() !=null && oqe.getName().trim().equals("WELDER_COUNT")) {
 						weldCount = oqe.getValue();
 					}
-					else if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("WELD_LAYER")) {
+					else if(oqe.getName() !=null && oqe.getName().trim().equals("WELD_LAYER")) {
 						layer = oqe.getValue();
 					}
 				}

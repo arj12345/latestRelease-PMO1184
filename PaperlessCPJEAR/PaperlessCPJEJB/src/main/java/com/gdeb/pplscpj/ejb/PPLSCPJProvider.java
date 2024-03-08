@@ -21,31 +21,45 @@ import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.query.types.RoutingSummaryQueryTypes;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateEditorialTransaction;
 import com.gdeb.pplscpj.backend.transaction.AdminUpdateReworkTransaction;
-import com.gdeb.pplscpj.backend.transaction.CheckForSuperUserTransaction;
+import com.gdeb.pplscpj.backend.transaction.CheckForPermissionsTransaction;
 import com.gdeb.pplscpj.backend.transaction.CheckOQEForFinalLayerTransaction;
+import com.gdeb.pplscpj.backend.transaction.CriticalDataChangeTransaction;
+import com.gdeb.pplscpj.backend.transaction.DeactivateAttachmentTransaction;
+import com.gdeb.pplscpj.backend.transaction.DeleteAttachmentTransaction;
 import com.gdeb.pplscpj.backend.transaction.DeleteForJFP2Transaction;
+import com.gdeb.pplscpj.backend.transaction.DisableOverrideTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.ExecuteSignTransaction;
 import com.gdeb.pplscpj.backend.transaction.GatherAllDataTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetAllKafkaCodsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetAllRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetAllStopLightStatus;
 import com.gdeb.pplscpj.backend.transaction.GetAllSummaryThicknessTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetAttachmentBlobsTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetAttachmentsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCommentsForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetCornerstoneExpiredTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetCurrentLayerTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetKafkaCodeForEventTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetKafkaConsumerData;
 import com.gdeb.pplscpj.backend.transaction.GetLeadThicknessTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetStateTransitionTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNextStateWithConditionCheckTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetNumberOfLeadLayersTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetOqeForProcessTypeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOqeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallDataForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetOverallSeqDataForXrefTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetOverridesTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPendingSignsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPolyFirstLayerTypeTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetPreviousSequenceStatusTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetRequiredValidationsTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsSummaryTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetRoutingsTransactions;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForAdminUpdateReworkTransaction;
+import com.gdeb.pplscpj.backend.transaction.GetSignaturesForCutChitTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefAndSeqTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetSignaturesForXrefTransaction;
 import com.gdeb.pplscpj.backend.transaction.GetStopLightStatus;
@@ -55,15 +69,20 @@ import com.gdeb.pplscpj.backend.transaction.GetUsefulInfoTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeCPJ;
 import com.gdeb.pplscpj.backend.transaction.InitializeJointTransaction;
 import com.gdeb.pplscpj.backend.transaction.InitializeRoutingsSummaryTransaction;
+import com.gdeb.pplscpj.backend.transaction.InsertAttachmentTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertCommentTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertOrUpdateRoutingSummaryTransactionMethod2;
+import com.gdeb.pplscpj.backend.transaction.InsertOverrideTransaction;
 import com.gdeb.pplscpj.backend.transaction.InsertRoutingTransaction;
+import com.gdeb.pplscpj.backend.transaction.IsXrefUpToDateTransaction;
 import com.gdeb.pplscpj.backend.transaction.PostKafkaEventCode;
 import com.gdeb.pplscpj.backend.transaction.TestKafkaServiceTransaction;
 import com.gdeb.pplscpj.backend.transaction.Transaction;
 import com.gdeb.pplscpj.backend.transaction.ValidateMultipleSignersTransaction;
 import com.gdeb.pplscpj.backend.transaction.VerifyWelderCountTransaction;
+import com.gdeb.pplscpj.util.AlreadyExistsException;
+import com.gdeb.pplscpj.util.OutOfSyncException;
 import com.gdeb.pplscpj.util.UserAuthException;
 
 
@@ -282,6 +301,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		return executeTransaction(transaction);
 	}
+
+	@Override
+	public Response getStateTransition(String processType, String routingType) {
+
+		GetStateTransitionTransaction transaction = new GetStateTransitionTransaction(em,sc, processType, routingType);
+
+		return executeTransaction(transaction);
+	}
 	
 
 	@Override
@@ -325,6 +352,12 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		return executeTransaction(transaction);
 	}
+	@Override
+	public Response getSignaturesForCutChit(String xref, String sequence, String processType) {
+		GetSignaturesForCutChitTransaction transaction = new GetSignaturesForCutChitTransaction(em,sc, xref, sequence, processType);
+
+		return executeTransaction(transaction);
+	}
 	
 	@Override
 	public Response getPreviousSequenceStatus(String xref, String sequence) {
@@ -346,10 +379,24 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		
 		return executeTransaction(transaction);
 	}
+	
+	@Override
+	public Response getAllKafkaCodes() {
+		GetAllKafkaCodsTransaction transaction = new GetAllKafkaCodsTransaction(em, sc);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getKafkaConsumerData(String environment, String auth) {
+		GetKafkaConsumerData transaction = new GetKafkaConsumerData(em, sc, environment, auth);
+		
+		return executeTransaction(transaction);
+	}
 
 	@Override
-	public Response checkForSuperUser(String processType) {
-		CheckForSuperUserTransaction transaction = new CheckForSuperUserTransaction(em,sc, processType);
+	public Response checkForPermissions(String processType) {
+		CheckForPermissionsTransaction transaction = new CheckForPermissionsTransaction(em,sc, processType);
 		
 		return executeTransaction(transaction);
 	}
@@ -444,7 +491,102 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 		return executeTransaction(transaction);
 	}
+	
+	@Override
+	public Response isXrefUpToDate(byte[] body) {
+		IsXrefUpToDateTransaction transaction = new IsXrefUpToDateTransaction(em,sc,body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getOqeForProcessType(String processType) {
+		GetOqeForProcessTypeTransaction transaction = new GetOqeForProcessTypeTransaction(em,sc,processType);
+		
+		return executeTransaction(transaction);
+	}
 
+	@Override
+	public Response insertOverride(byte[] body) {
+		InsertOverrideTransaction transaction = new InsertOverrideTransaction(em, sc, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response disableOverride(byte[] body) {
+		DisableOverrideTransaction transaction = new DisableOverrideTransaction(em, sc, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getOverrides(String xref, String sequence, String processType) {
+
+		GetOverridesTransaction transaction = new GetOverridesTransaction(em,sc,xref, sequence, processType);
+
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response insertAttachment(byte[] body) {
+		InsertAttachmentTransaction transaction = new InsertAttachmentTransaction(em, sc, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response deleteAttachment(byte[] body) {
+		DeleteAttachmentTransaction transaction = new DeleteAttachmentTransaction(em, sc, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getAttachments(String xref, String processType) {
+
+		GetAttachmentsTransaction transaction = new GetAttachmentsTransaction(em,sc,xref, processType);
+
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response deactivateAttachment(byte[] body) {
+		DeactivateAttachmentTransaction transaction = new DeactivateAttachmentTransaction(em, sc, body);
+		
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getCornerstoneExpired(String badge) {
+
+		GetCornerstoneExpiredTransaction transaction = new GetCornerstoneExpiredTransaction(em,sc, badge);
+
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getRequiredValidations(String processType, String routingType) {
+
+		GetRequiredValidationsTransaction transaction = new GetRequiredValidationsTransaction(em,sc, processType, routingType);
+
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response criticalDataChange(String xref) {
+
+		CriticalDataChangeTransaction transaction = new CriticalDataChangeTransaction(em,sc, xref);
+
+		return executeTransaction(transaction);
+	}
+	
+	@Override
+	public Response getAttachmentBlobs(byte[] body) {
+		GetAttachmentBlobsTransaction transaction = new GetAttachmentBlobsTransaction(em, sc, body);
+		
+		return executeTransaction(transaction);
+	}
 	//--------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());
@@ -467,7 +609,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		catch(UserAuthException e){
 			transaction.setRollback();
 			return Response.status(500).entity(getUserUnauth(e)).build();
-		} catch (Throwable e){
+		}
+		catch(OutOfSyncException e){
+			transaction.setRollback();
+			return Response.status(500).entity(getOutOfSync(e)).build();
+		}catch(AlreadyExistsException e){
+			transaction.setRollback();
+			return Response.status(500).entity(getAlreadyExists(e)).build();
+		}
+		catch (Throwable e){
 			transaction.setRollback();
 			StringWriter sw = new StringWriter();
 			PrintWriter pw = new PrintWriter(sw);
@@ -478,6 +628,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 		}
 	}
 
+	//Error thrown when a PK is violated and a record already exists
+	private String getAlreadyExists(AlreadyExistsException e) {
+		return Chason.toString(new SimpleResponse(false, e.getMessage()).generateJson());
+	}
+	//Error thrown when an xref is not in sync with the database
+	private String getOutOfSync(OutOfSyncException e) {
+		return Chason.toString(new SimpleResponse(false, e.getMessage()).generateJson());
+	}
+	//Error thrown when a user does not have the required roles to perform an action based on our AUTHORIZATION table
 	private String getUserUnauth(UserAuthException e) {
 		return Chason.toString(new SimpleResponse(false, e.getMessage()).generateJson());
 	}

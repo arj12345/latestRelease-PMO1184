@@ -1,6 +1,6 @@
 import Box from "@material-ui/core/Box";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import Grid from "@material-ui/core/Grid";
 import Typography from "@material-ui/core/Typography";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
@@ -9,222 +9,212 @@ import React from "react";
 import CustomLabelDataRow from "../customShared/CustomLabelDataRow";
 import Tooltip from "@material-ui/core/Tooltip";
 
-const InformationCPJ = ({ infoPlusCPJ }) => {
+const InformationCPJ = ({ InfoExtra }) => {
 
-  if (infoPlusCPJ) {
+  if (InfoExtra) {
     return (
       <>
-        <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-          <ExpansionPanelSummary expandIcon={
-            <Tooltip title="Hide/Show" placement="bottom">
-              <ExpandMoreIcon />
-            </Tooltip>
-          }>
-            <InfoOutlined style={{ marginRight: "10px" }} />
-            <Typography variant="h6">Information</Typography>
-          </ExpansionPanelSummary>
-
-<Box p={1.5}>
+        <Box p={1.5}>
           <Grid container direction="row" >
             <Box p={.25}>
               <CustomLabelDataRow
                 label="Lead Trade"
-                labelData={infoPlusCPJ.leadTrade}
+                labelData={InfoExtra.leadTrade}
               />
               <CustomLabelDataRow
                 label="Order"
-                labelData={infoPlusCPJ.order}
+                labelData={InfoExtra.order}
               />
               <CustomLabelDataRow
                 label="Parent Part"
-                labelData={infoPlusCPJ.parentPart}
+                labelData={InfoExtra.parentPart}
               />
               <CustomLabelDataRow
                 label="Quantity"
-                labelData={infoPlusCPJ.quantity}
+                labelData={InfoExtra.quantity}
               />
               <CustomLabelDataRow
                 label="Weld Spec"
-                labelData={infoPlusCPJ.weldSpec}
+                labelData={InfoExtra.weldSpec}
               />
               <CustomLabelDataRow
                 label="NQC/NON"
-                labelData={infoPlusCPJ.nqcnon}
+                labelData={InfoExtra.nqcnon}
               />
               <CustomLabelDataRow
                 label="Joint Design"
-                labelData={infoPlusCPJ.jointDesignation}
+                labelData={InfoExtra.jointDesignation}
               />
               <CustomLabelDataRow
                 label="Joint Type"
-                labelData={infoPlusCPJ.jointType}
+                labelData={InfoExtra.jointType}
               />
               <CustomLabelDataRow
                 label="Joint Rev"
-                labelData={infoPlusCPJ.jointRev}
+                labelData={InfoExtra.jointRev}
               />
               <CustomLabelDataRow
                 label="IC1"
-                labelData={infoPlusCPJ.ic1}
+                labelData={InfoExtra.ic1}
               />
               <CustomLabelDataRow
                 label="IC2"
-                labelData={infoPlusCPJ.ic2}
+                labelData={InfoExtra.ic2}
               />
               <CustomLabelDataRow
                 label="Subsafe"
-                labelData={infoPlusCPJ.subSafe}
+                labelData={InfoExtra.subSafe}
               />
               <CustomLabelDataRow
                 label="DSS-SOC"
-                labelData={infoPlusCPJ.dsssoc}
+                labelData={InfoExtra.dsssoc}
               />
             </Box>
             <Box p={.25}>
               <CustomLabelDataRow
                 label="Part 1"
-                labelData={infoPlusCPJ.part1}
+                labelData={InfoExtra.part1}
               />
               <CustomLabelDataRow
                 label="Thickness 1/ Pipe Size"
-                labelData={infoPlusCPJ.thickness1}
+                labelData={InfoExtra.thickness1}
               />
               <CustomLabelDataRow
                 label="Material Type 1"
-                labelData={infoPlusCPJ.matlType1}
+                labelData={InfoExtra.matlType1}
               />
               <CustomLabelDataRow
                 label="UF Material Type 1"
-                labelData={infoPlusCPJ.ufMatlType1}
+                labelData={InfoExtra.ufMatlType1}
               />
               <CustomLabelDataRow
                 label="Material Level 1"
-                labelData={infoPlusCPJ.matlLevel1}
+                labelData={InfoExtra.matlLevel1}
               />
               <CustomLabelDataRow
                 label="Joint MIC Level"
-                labelData={infoPlusCPJ.jointMicLevel}
+                labelData={InfoExtra.jointMicLevel}
               />
               <CustomLabelDataRow
                 label="Secondary ID"
-                labelData={infoPlusCPJ.secondaryId}
+                labelData={InfoExtra.secondaryId}
               />
               <CustomLabelDataRow
                 label="Sec ID Ext"
-                labelData={infoPlusCPJ.secondaryIdExt}
+                labelData={InfoExtra.secondaryIdExt}
               />
               <CustomLabelDataRow
                 label="SWSS Status"
-                labelData={infoPlusCPJ.swssStatus}
+                labelData={InfoExtra.swssStatus}
               />
               <CustomLabelDataRow
                 label="ERS Status"
-                labelData={infoPlusCPJ.openStatus}
+                labelData={InfoExtra.openStatus}
               />
               <CustomLabelDataRow
                 label="CPJ Status"
-                labelData={infoPlusCPJ.cpjStatus}
+                labelData={InfoExtra.cpjStatus}
               />
               <CustomLabelDataRow
                 label="Next Job"
-                labelData={infoPlusCPJ.nextJob}
+                labelData={InfoExtra.nextJob}
               />
               <CustomLabelDataRow
                 label="SAT Date"
-                labelData={infoPlusCPJ.satDate}
+                labelData={InfoExtra.satDate}
               />
             </Box>
             <Box p={.25}>
               <CustomLabelDataRow
                 label="Part 2"
-                labelData={infoPlusCPJ.part2}
+                labelData={InfoExtra.part2}
               />
               <CustomLabelDataRow
                 label="Thickness 2/ Wall Dmt"
-                labelData={infoPlusCPJ.thickness2}
+                labelData={InfoExtra.thickness2}
               />
               <CustomLabelDataRow
                 label="Material Type 2"
-                labelData={infoPlusCPJ.matlType2}
+                labelData={InfoExtra.matlType2}
               />
               <CustomLabelDataRow
                 label="UF Material Type 2"
-                labelData={infoPlusCPJ.ufMatlType2}
+                labelData={InfoExtra.ufMatlType2}
               />
               <CustomLabelDataRow
                 label="Material Level 2"
-                labelData={infoPlusCPJ.matlLevel2}
+                labelData={InfoExtra.matlLevel2}
               />
               <CustomLabelDataRow
                 label="ER 1/LIA 1/DET DWG"
-                labelData={infoPlusCPJ.er1 ? infoPlusCPJ.er1 : infoPlusCPJ.drawing}
+                labelData={InfoExtra.er1 ? InfoExtra.er1 : InfoExtra.drawing}
               />
               <CustomLabelDataRow
                 label="ER/LIA 2"
-                labelData={infoPlusCPJ.er2}
+                labelData={InfoExtra.er2}
               />
               <CustomLabelDataRow
                 label="ER/LIA 3"
-                labelData={infoPlusCPJ.er3}
+                labelData={InfoExtra.er3}
               />
               <CustomLabelDataRow
                 label="ER/LIA 4"
-                labelData={infoPlusCPJ.er4}
+                labelData={InfoExtra.er4}
               />
               <CustomLabelDataRow
                 label="FR-1"
-                labelData={infoPlusCPJ.fr1}
+                labelData={InfoExtra.fr1}
               />
               <CustomLabelDataRow
                 label="FR-2"
-                labelData={infoPlusCPJ.fr2}
+                labelData={InfoExtra.fr2}
               />
               <CustomLabelDataRow
                 label="LOC"
-                labelData={infoPlusCPJ.loc}
+                labelData={InfoExtra.loc}
               />
               <CustomLabelDataRow
                 label="Level"
-                labelData={infoPlusCPJ.level}
+                labelData={InfoExtra.level}
               />
 
             </Box>
             <Box p={.25}>
               <CustomLabelDataRow
                 label="VT"
-                labelData={infoPlusCPJ.vtNdt}
+                labelData={InfoExtra.vtNdt}
               />
               <CustomLabelDataRow
                 label="VT Root"
-                labelData={infoPlusCPJ.vtroot}
+                labelData={InfoExtra.vtroot}
               />
               <CustomLabelDataRow
                 label="VT Final"
-                labelData={infoPlusCPJ.vtfinal}
+                labelData={InfoExtra.vtfinal}
               />
               <CustomLabelDataRow
                 label="MT"
-                labelData={infoPlusCPJ.mtNdt}
+                labelData={InfoExtra.mtNdt}
               />
               <CustomLabelDataRow
                 label="MT Root"
-                labelData={infoPlusCPJ.mtroot}
+                labelData={InfoExtra.mtroot}
               />
               <CustomLabelDataRow
                 label="MT Final"
-                labelData={infoPlusCPJ.mtfinal}
+                labelData={InfoExtra.mtfinal}
               />
               <CustomLabelDataRow
                 label="PT"
-                labelData={infoPlusCPJ.ptNdt}
+                labelData={InfoExtra.ptNdt}
               />
               <CustomLabelDataRow
                 label="PT Root"
-                labelData={infoPlusCPJ.ptroot}
+                labelData={InfoExtra.ptroot}
               />
               <CustomLabelDataRow
                 label="PT Final"
-                labelData={infoPlusCPJ.ptfinal}
+                labelData={InfoExtra.ptfinal}
               />
               {/*<CustomLabelDataRow
                 label=""//"5X"
@@ -232,79 +222,82 @@ const InformationCPJ = ({ infoPlusCPJ }) => {
               />*/}
               <CustomLabelDataRow
                 label="5X Root"
-                labelData={infoPlusCPJ.fiveXroot}
+                labelData={InfoExtra.fiveXroot}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="5X Final"
-                labelData={infoPlusCPJ.fiveXfinal}
+                labelData={InfoExtra.fiveXfinal}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="Intermediate"
-                labelData={infoPlusCPJ.intermediate}
+                labelData={InfoExtra.intermediate}
               />
 
             </Box>
             <Box p={.25}>
               <CustomLabelDataRow
                 label="RT"
-                labelData={infoPlusCPJ.rt}
+                labelData={InfoExtra.rtNdt}
+              />
+              <CustomLabelDataRow
+                label="RT Final"
+                labelData={InfoExtra.rt}
               />
               <CustomLabelDataRow
                 label="RT Deg"
-                labelData={infoPlusCPJ.rtdeg}
+                labelData={InfoExtra.rtdeg}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="UT"
-                labelData={infoPlusCPJ.ut}
+                labelData={InfoExtra.ut}
               />
               <CustomLabelDataRow
                 label="JSI Remarks 1"
-                labelData={infoPlusCPJ.jsiRemarks1}
+                labelData={InfoExtra.jsiRemarks1}
               />
               <CustomLabelDataRow
                 label="JSI Remarks 2"
-                labelData={infoPlusCPJ.jsiRemarks2}
+                labelData={InfoExtra.jsiRemarks2}
               />
               <CustomLabelDataRow
                 label="JSI Remarks 3"
-                labelData={infoPlusCPJ.jsiRemarks3}
+                labelData={InfoExtra.jsiRemarks3}
               />
               <CustomLabelDataRow
                 label="Special Attribute 1"
-                labelData={infoPlusCPJ.textAttr1}
+                labelData={InfoExtra.textAttr1}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="Special Attribute 2"
-                labelData={infoPlusCPJ.textAttr2}
+                labelData={InfoExtra.textAttr2}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="Special Attribute 3"
-                labelData={infoPlusCPJ.textAttr3}
+                labelData={InfoExtra.textAttr3}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="Special Attribute 4"
-                labelData={infoPlusCPJ.textAttr4}
+                labelData={InfoExtra.textAttr4}
               //hideIfEmpty="true"
               />
               <CustomLabelDataRow
                 label="Additional Requirements"
-                labelData={infoPlusCPJ.additionalReq}
+                labelData={InfoExtra.additionalReq}
               />
               <CustomLabelDataRow
                 label="System Type"
-                labelData={infoPlusCPJ.systemType}
+                labelData={InfoExtra.systemType}
               />
             </Box>
 
           </Grid>
-          </Box>
-        </ExpansionPanel>
+        </Box>
       </>
     );
   } else {

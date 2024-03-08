@@ -1,7 +1,7 @@
 import { Typography } from "@material-ui/core";
 import { Grid } from "@material-ui/core/";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
@@ -30,8 +30,8 @@ const Routings = ({ routings }) => {
 
   return (
     <>
-      <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary
+      <Accordion defaultExpanded style={{ marginTop: "10px" }}>
+        <AccordionSummary
           expandIcon={
             <Tooltip title="Hide/Show" placement="bottom">
               <ExpandMoreIcon />
@@ -40,11 +40,11 @@ const Routings = ({ routings }) => {
         >
           <CallSplitIcon style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {title}</Typography>
-        </ExpansionPanelSummary>
+        </AccordionSummary>
         {routings ? (
           <PrepAndShowRoutingsTable routings={routings} />
         ) : null}
-      </ExpansionPanel>
+      </Accordion>
     </>
   );
 };

@@ -16,8 +16,10 @@ public class AdminUpdateReworkRequestJson {
 	private String previousSeq;
 	private String processType;
 	private String openRecordForPrevs;
+	private String lastModified;
+	private String lastPrev;
 	
-	public AdminUpdateReworkRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge, String previousSeq, String processType, String openRecordForPrevs) {
+	public AdminUpdateReworkRequestJson(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge, String previousSeq, String processType, String openRecordForPrevs, String lastModified, String lastPrev) {
 		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
 		this.comment = comment;
 		this.processCode = processCode;
@@ -29,7 +31,9 @@ public class AdminUpdateReworkRequestJson {
 		this.userBadge = userBadge;
 		this.previousSeq = previousSeq;
 		this.processType = processType;
-		this.setOpenRecordForPrevs(openRecordForPrevs);
+		this.openRecordForPrevs = openRecordForPrevs;
+		this.lastModified = lastModified;
+		this.lastPrev = lastPrev;
 	}
 
 	public List<SignWithOqesRequestJson> getSignaturesWithOqesAndFillers() {
@@ -126,5 +130,21 @@ public class AdminUpdateReworkRequestJson {
 
 	public void setOpenRecordForPrevs(String openRecordForPrevs) {
 		this.openRecordForPrevs = openRecordForPrevs;
+	}
+
+	public String getLastModified() {
+		return lastModified;
+	}
+
+	public void setLastModified(String lastModified) {
+		this.lastModified = lastModified;
+	}
+
+	public String getLastPrev() {
+		return lastPrev;
+	}
+
+	public void setLastPrev(String lastPrev) {
+		this.lastPrev = lastPrev;
 	}
 }

@@ -40,16 +40,19 @@ public class RootService {
     public static final String INITIALIZE_JOINT = "/initializeJoint";
     public static final String EXECUTE_SIGN = "/executeSign";
     public static final String GET_NEXT_STATE = "/getNextState/{processType}/{routingType}/{action}/{condition}";
-    public static final String GET_CURRENT_LAYER = "/getCurrentLayer/{xref}/{sequence}/{processType}/{currentRouting}";
+	public static final String GET_CURRENT_LAYER = "/getCurrentLayer/{xref}/{sequence}/{processType}/{currentRouting}";
     public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
     public static final String ADMIN_UPDATE_EDITORIAL = "/adminUpdateEditorial";
     public static final String EXECUTE_CUTCHIT = "/cutChit";
     public static final String GET_OQE_FOR_FINAL_LAYER = "/getOQEForFinalLayer/{xref}/{sequence}/{weldLayer}";
     public static final String GET_SIGNATURES_FOR_REWORK = "/getSignaturesForRework/{xref}/{sequence}/{processType}";
+    public static final String GET_SIGNATURES_FOR_CUTCHIT = "/getSignaturesForCutChit/{xref}/{sequence}/{processType}";
     public static final String GET_PREVIOUS_SEQUENCE_STATUS = "/getPreviousSeqStatus/{xref}/{sequence}";
     public static final String ADMIN_UPDATE_REWORK = "/adminUpdateRework";
     public static final String GET_KAFKA_CODE_FOR_EVENT = "/getKafkaCodeForEvent";
-    public static final String CHECK_FOR_SUPER_USER = "/checkForSuperUser/{processType}";
+    public static final String GET_ALL_KAFKA_CODES = "/getAllKafkaCodes";
+    public static final String GET_KAFKA_CONSUMER_DATA = "/getKafkaConsumerData/{environment}/{auth}";
+    public static final String CHECK_FOR_PERMISSIONS = "/checkForPermissions/{processType}";
     public static final String GET_OVERALL_SEQ_DATA = "/getOverallSeqData/{xref}";
     public static final String DELETE_FOR_JFP2 = "/deleteForJFP2/{xref}/{sequence}/{processType}";
     public static final String INITIALIZE = "/initialize";
@@ -64,6 +67,20 @@ public class RootService {
     public static final String GET_NUMBER_OF_LEAD_LAYERS="/getNumberOfLeadLayers/{xref}/{sequence}";
 	public static final String GET_LEAD_THICKNESS="/getLeadThickness/{xref}/{sequence}/{processType}";
 	public static final String GET_POLY_FIRST_LAYER_TYPE="/getPolyFirstLayerType/{xref}/{sequence}";
+	public static final String IS_XREF_UP_TO_DATE="/isXrefUpToDate";
+	public static final String GET_OQE_FOR_PROCESS_TYPE = "/getOqeForProcessType/{processType}";
+	public static final String INSERT_OVERRIDE = "/insertOverride";
+	public static final String DISABLE_OVERRIDE = "/disableOverride";
+	public static final String GET_OVERRIDES = "/getOverrides/{xref}/{sequence}/{processType}";
+	public static final String INSERT_ATTACHMENT = "/insertAttachment";
+	public static final String DELETE_ATTACHMENT = "/deleteAttachment";
+	public static final String GET_ATTACHMENTS = "/getAttachments/{xref}/{processType}";
+	public static final String DEACTIVATE_ATTACHMENT = "/deactivateAttachment";
+	public static final String GET_CORNERSTONE_EXPIRED = "/getCornerstoneExpired/{badge}";
+	public static final String GET_REQUIRED_VALIDATIONS = "/getRequiredValidations/{processType}/{routingType}";
+	public static final String CRITICAL_DATA_CHANGE = "/criticalDataChange/{xref}";
+	public static final String GET_ATTACHMENT_BLOBS = "/getAttachmentBlobs";
+    public static final String GET_STATE_TRANSITION = "/getStateTransition/{processType}/{routingType}";
 
 
 
@@ -242,6 +259,13 @@ public class RootService {
 		
 		return resource.getNextState(processType, routingType, action, condition);
 	}
+	@GET
+	@Path(GET_STATE_TRANSITION)
+	@Produces("application/json")
+	public Response getStateTransition(@PathParam("processType") String processType, @PathParam("routingType") String routingType){
+
+		return resource.getStateTransition(processType, routingType);
+	}
 	
 	@GET
 	@Path(GET_CURRENT_LAYER)
@@ -286,7 +310,14 @@ public class RootService {
 	public Response getSignaturesForRework(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
 		return resource.getSignaturesForRework(xref, sequence, processType);
 	}
-	
+
+	@GET
+	@Path(GET_SIGNATURES_FOR_CUTCHIT)
+	@Produces("application/json")
+	public Response getSignaturesForCutChit(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
+		return resource.getSignaturesForCutChit(xref, sequence, processType);
+	}
+
 	@GET
 	@Path(GET_STOP_LIGHT_STATUS)
 	@Produces("application/json")
@@ -323,10 +354,24 @@ public class RootService {
 	}
 	
 	@GET
-	@Path(CHECK_FOR_SUPER_USER)
+	@Path(GET_ALL_KAFKA_CODES)
 	@Produces("application/json")
-	public Response checkForSuperUser(@PathParam("processType") String processType){
-		return resource.checkForSuperUser(processType);
+	public Response getAllKafkaCodes(){
+		return resource.getAllKafkaCodes();
+	}
+	
+	@GET
+	@Path(GET_KAFKA_CONSUMER_DATA)
+	@Produces("application/json")
+	public Response getKafkaConsumerData(@PathParam("environment") String environment, @PathParam("auth") String auth){
+		return resource.getKafkaConsumerData(environment, auth);
+	}
+	
+	@GET
+	@Path(CHECK_FOR_PERMISSIONS)
+	@Produces("application/json")
+	public Response checkForPermissions(@PathParam("processType") String processType){
+		return resource.checkForPermissions(processType);
 	}
 	
 	@GET
@@ -404,6 +449,108 @@ public class RootService {
 	public Response getPolyFirstLayerType(@PathParam("xref") String xref, @PathParam("sequence") String sequence){
 		
 		return resource.getPolyFirstLayerType(xref, sequence);
+	}
+	@POST
+	@Path(IS_XREF_UP_TO_DATE)
+	@Produces("application/json")
+	public Response isXrefUpToDate(byte[] body){
+		
+		return resource.isXrefUpToDate(body);
+	}
+	
+	@GET
+	@Path(GET_OQE_FOR_PROCESS_TYPE)
+	@Produces("application/json")
+	public Response getOqeForProcessType(@PathParam("processType") String processType){
+		return resource.getOqeForProcessType(processType);
+	}
+	
+	@POST
+	@Path(INSERT_OVERRIDE)
+	@Produces("application/json")
+	public Response insertOverride(byte[] body){
+		
+		return resource.insertOverride(body);
+	}
+	
+	@POST
+	@Path(DISABLE_OVERRIDE)
+	@Produces("application/json")
+	public Response disableOverride(byte[] body){
+		
+		return resource.disableOverride(body);
+	}
+	
+	@GET
+	@Path(GET_OVERRIDES)
+	@Produces("application/json")
+	public Response getOverrides(@PathParam("xref") String xref, @PathParam("sequence") String sequence, @PathParam("processType") String processType){
+		
+		return resource.getOverrides(xref, sequence, processType);
+	}
+	
+	@POST
+	@Path(INSERT_ATTACHMENT)
+	@Produces("application/json")
+	public Response insertAttachment(byte[] body){
+		
+		return resource.insertAttachment(body);
+	}
+	
+	@POST
+	@Path(DELETE_ATTACHMENT)
+	@Produces("application/json")
+	public Response deleteAttachment(byte[] body){
+		
+		return resource.deleteAttachment(body);
+	}
+	
+	@GET
+	@Path(GET_ATTACHMENTS)
+	@Produces("application/json")
+	public Response getAttachments(@PathParam("xref") String xref, @PathParam("processType") String processType){
+		
+		return resource.getAttachments(xref, processType);
+	}
+	
+	@POST
+	@Path(DEACTIVATE_ATTACHMENT)
+	@Produces("application/json")
+	public Response deactivateAttachment(byte[] body){
+		
+		return resource.deactivateAttachment(body);
+	}
+	
+	@GET
+	@Path(GET_CORNERSTONE_EXPIRED)
+	@Produces("application/json")
+	public Response getCornerstoneExpired(@PathParam("badge") String badge){
+		
+		return resource.getCornerstoneExpired(badge);
+	}
+	
+	@GET
+	@Path(GET_REQUIRED_VALIDATIONS)
+	@Produces("application/json")
+	public Response getRequiredValidations(@PathParam("processType") String processType, @PathParam("routingType") String routingType){
+		
+		return resource.getRequiredValidations(processType, routingType);
+	}
+	
+	@GET
+	@Path(CRITICAL_DATA_CHANGE)
+	@Produces("application/json")
+	public Response criticalDataChange(@PathParam("xref") String xref){
+		
+		return resource.criticalDataChange(xref);
+	}
+	
+	@POST
+	@Path(GET_ATTACHMENT_BLOBS)
+	@Produces("application/json")
+	public Response getAttachmentBlobs(byte[] body){
+		
+		return resource.getAttachmentBlobs(body);
 	}
 }
 

@@ -2,21 +2,21 @@ package com.gdeb.pplscpj.backend.json;
 
 import java.math.BigDecimal;
 import java.util.List;
+import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
+
 
 public class SignatureWithOqesFillersAndProcessTypeJson {
 
 	private RoutingSignatureJson signature;
-	private List<SignatureOqeJson> oqes;
-	private List<FillerOqeJson> fillers;
+	private List<SignatureOQESJson> oqesCollection;
 	private String processType;
 	private BigDecimal routingNumber;
 	private BigDecimal secondaryRoutingNumber;
-	
-	public SignatureWithOqesFillersAndProcessTypeJson(RoutingSignatureJson signature, List<SignatureOqeJson> oqes, List<FillerOqeJson> fillers, String processType, BigDecimal routingNumber, BigDecimal secondaryRoutingNumber) {
+
+	public SignatureWithOqesFillersAndProcessTypeJson(RoutingSignatureJson signature, List<SignatureOQESJson> oqesCollection, String processType, BigDecimal routingNumber, BigDecimal secondaryRoutingNumber) {
 
 		this.setSignature(signature);
-		this.setOqes(oqes);
-		this.setFillers(fillers);
+		this.setOqes(oqesCollection);
 		this.setProcessType(processType);
 		this.setRoutingNumber(routingNumber);
 		this.setSecondaryRoutingNumber(secondaryRoutingNumber);
@@ -39,29 +39,15 @@ public class SignatureWithOqesFillersAndProcessTypeJson {
 	/**
 	 * @return the oqes
 	 */
-	public List<SignatureOqeJson> getOqes() {
-		return oqes;
+	public List<SignatureOQESJson> getOqes() {
+		return oqesCollection;
 	}
 
 	/**
-	 * @param oqes the oqes to set
+	 * @param oqesCollection the oqesCollection to set
 	 */
-	public void setOqes(List<SignatureOqeJson> oqes) {
-		this.oqes = oqes;
-	}
-
-	/**
-	 * @return the fillers
-	 */
-	public List<FillerOqeJson> getFillers() {
-		return fillers;
-	}
-
-	/**
-	 * @param fillers the fillers to set
-	 */
-	public void setFillers(List<FillerOqeJson> fillers) {
-		this.fillers = fillers;
+	public void setOqes(List<SignatureOQESJson> oqesCollection) {
+		this.oqesCollection = oqesCollection;
 	}
 
 	public String getProcessType() {
@@ -89,5 +75,5 @@ public class SignatureWithOqesFillersAndProcessTypeJson {
 	}
 
 
-	
+
 }

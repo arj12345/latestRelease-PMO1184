@@ -22,6 +22,12 @@ import addDateAndPageHeader from "./common/AddDateAndPageHeader"
 import createPolyInfoPage from "./common/CreatePages/CreatePolyInfoPage"
 import parseThicknessSummary from "./common/ParseData/ParseTicknessSummary";
 import createThicknessSummaryPage from "./common/CreatePages/CreateThicknessSummaryPage";
+import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
+import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
+import parseAttachments from "./common/ParseData/parseAttachments"
+import createAttachmentsPage from './common/CreatePages/createAttachmentsPage'
+import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
+import appendAttachmentPDFS from './common/AppendAttachmentPDFs'
 
 function GeneratePolyPDF(
     userInfo,
@@ -43,7 +49,10 @@ function GeneratePolyPDF(
     allSeqERSInfo,
     allThicknessSummaryData,
     allSeqBayData,
-    allStopLightStatus
+    allStopLightStatus,
+    oqeProcessTypeData,
+    allAttachments,
+    pmiViews,
 ) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
@@ -115,6 +124,7 @@ function GeneratePolyPDF(
         }
         createPolyInfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, bayDesignReqs, stopLightStatus, currentSequence)
 
+        CreatePMIViewsPage(documentProperties, headerInfo, currentSequence, pmiViews)
         //parse and create thickness summary
         const thicknessSummary = parseThicknessSummary(allThicknessSummaryData, currentSequence)
         createThicknessSummaryPage(documentProperties, headerInfo, currentSequence, thicknessSummary)
@@ -124,20 +134,32 @@ function GeneratePolyPDF(
         const signatures = parseSignatures(allCPJSignatures, currentSequence)
         createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
     }
+    const attachments = parseAttachments(allAttachments)
+    createAttachmentsPage(documentProperties, headerInfo, attachments)
     const comments = parseAllComments(ersComments, rawCPJComments)
     createCommentsPage(documentProperties, headerInfo, 0, comments)
+    const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData)
+    createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData)
     addDateAndPageHeader(documentProperties, today, userInfo)
 
+    //NOTE: Disabling the below code that appends the contents of attachments to the output PDF.
+    //This is because of heap overflow errors when retrieving attachments with web service. This
+    //appears to be related to trying to use JSON to pass large files by stringifying their contents.
+    //This can probably be fixed this by using a better transfer protocol for the attachment files,
+    //but for now we're going to disable the feature.
 
+    // appendAttachmentPDFS(doc, allAttachments, xref).then(
+    //     pdfBlob => {
+    //         console.log("PDF generated successfully")
+    //         window.open(URL.createObjectURL(pdfBlob));  // will open a new tab
+    //     },
+    //     reason => {
+    //         console.log("PDF generation failed")
+    //     }
+    // );
 
-    console.log("DATA URL NEW WINDOW")
-    //document output
-    //doc.save("testPDF" + '_' + dateCreated + '.pdf')
+    console.log("Opening output PDF in new window");
     doc.output("dataurlnewwindow", { filename: xref + "_report.pdf" });
 };
-
-
-
-
 
 export default GeneratePolyPDF

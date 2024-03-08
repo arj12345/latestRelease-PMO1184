@@ -8,9 +8,9 @@ import TableRow from "@material-ui/core/TableRow";
 import axios from "axios";
 import React, { useState } from "react";
 import { EBDT_BASE } from "../../Constants";
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 
 const StyledTableCell = withStyles(theme => ({
     head: {

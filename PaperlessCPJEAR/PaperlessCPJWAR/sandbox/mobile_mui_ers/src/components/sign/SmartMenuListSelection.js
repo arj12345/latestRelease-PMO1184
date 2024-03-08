@@ -92,6 +92,7 @@ export default function SmartMenuListSelection({id, anchorEl, setAnchorEl, open,
           vertical: "top",
           horizontal: "left"
         }}
+        disableScrollLock={true}
         getContentAnchorEl={null}
         anchorEl={anchorEl}
         keepMounted

@@ -5,10 +5,11 @@ import { makeStyles } from "@material-ui/core/styles";
 import React from "react";
 import CommentsTableBySeq from "./CommentsTableBySeq";
 import ImportantHeaderInfo from "./ImportantHeaderInfo";
-import InformationPolyBySeq from "./InformationPolyBySeq";
+import InformationLeadBySeq from "./InformationLeadBySeq";
 import SignaturesTableBySeq from "./SignaturesTableBySeq";
 import RoutingsSummaryBySeq from "./RoutingsSummaryBySeq";
 import ThicknessSummary from "../thicknessSummary/ThicknessSummary";
+import AttachmentsBySeq from "./AttachmentsBySeq";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -187,6 +188,14 @@ export default function LEADSequenceCard({
             records={signaturesBySeq}
             showOQEs={showOQEs}
           />
+          <AttachmentsBySeq
+            tableTitle="Attachments"
+            tableHeader=""
+            sequence={xrefSequenceDisplay}
+            attachments={allJSONData.attachments}
+            signaturesBySeq={signaturesBySeq}
+            showOQEs={showOQEs}
+          />
           <CommentsTableBySeq
             tableTitle="Comments"
             tableHeader=""
@@ -202,7 +211,7 @@ export default function LEADSequenceCard({
           <ThicknessSummary thicknessSummaryData={thicknessSummaryDataBySeq}/>
           </Paper>
 
-          <InformationPolyBySeq info={extraDetailsInformation} bayDesignReq={bayDesignDataBySeq} stopLightStatusBySeq={stopLightStatusBySeq}/>
+          <InformationLeadBySeq info={extraDetailsInformation} bayDesignReq={bayDesignDataBySeq}/>
 
         </Grid>
       </Paper>

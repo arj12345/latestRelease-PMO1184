@@ -9,6 +9,7 @@ import InformationBySeq from "./InformationBySeq";
 import SignaturesTableBySeq from "./SignaturesTableBySeq";
 import WeldProceduresBySeq from "./WeldProceduresBySeq";
 import RoutingsSummaryBySeq from "./RoutingsSummaryBySeq";
+import AttachmentsBySeq from "./AttachmentsBySeq";
 
 const useStyles = makeStyles(theme => ({
   spacing: {
@@ -183,6 +184,14 @@ export default function CPJSequenceCard({
             tableTitle="CPJ Signatures"
             tableHeader=""
             records={signaturesBySeq}
+            showOQEs={showOQEs}
+          />
+          <AttachmentsBySeq
+            tableTitle="Attachments"
+            tableHeader=""
+            sequence={xrefSequenceDisplay}
+            attachments={allJSONData.attachments}
+            signaturesBySeq={signaturesBySeq}
             showOQEs={showOQEs}
           />
           <CommentsTableBySeq

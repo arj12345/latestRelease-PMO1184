@@ -4,15 +4,26 @@ import java.util.List;
 
 public class SignWithOqesRequestJson {
 
+	@Override
+	public String toString() {
+		return "SignWithOqesRequestJson [processType=" + processType + ", originalSignatureId=" + originalSignatureId
+				+ ", condition=" + condition + ", jointNumber=" + jointNumber + ", hull=" + hull
+				+ ", routingSignatureRecord=" + routingSignatureRecord + ", oqeCollections=" + oqeCollections
+				+ ", attachmentOQEs=" + attachmentOQEs + ", adminUpdatePrevsList=" + adminUpdatePrevsList
+				+ ", signDetails=" + signDetails + ", foremanCode=" + foremanCode + ", leadTrade=" + leadTrade
+				+ ", workOrder=" + workOrder + ", deptNumber=" + deptNumber + ", stopLightStatus=" + stopLightStatus
+				+ ", correctiveSign=" + correctiveSign + ", exclusionInspection=" + exclusionInspection
+				+ ", lastModified=" + lastModified + "]";
+	}
+	
 	private String processType;
 	private long originalSignatureId; //for admin update scenarios
 	private String condition;
 	private String jointNumber;
 	private String hull;
 	private RoutingSignatureJson routingSignatureRecord;
-	private List<SignatureOqeJson> routingOqeList;
 	private List<SignatureOQESJson> oqeCollections;
-	private List<FillerOqeJson> fillerOqeList;
+	private List<AttachmentJson> attachmentOQEs;
 	private List<AdminUpdateRecordJson> adminUpdatePrevsList;
 	private String signDetails;
 	private String foremanCode;
@@ -21,17 +32,19 @@ public class SignWithOqesRequestJson {
 	private String deptNumber;
 	private String stopLightStatus;
 	private boolean correctiveSign;
+	private boolean exclusionInspection;
+	//Need to pass in lastModified as String instead of Timestamp so that Gson does not handle the conversion
+	private String lastModified; 
 	
 	public SignWithOqesRequestJson(
 			RoutingSignatureJson routingSignatureRecord, 
-			List<SignatureOqeJson> routingOqeList, 
 			List<SignatureOQESJson> oqeCollections, 
+			List<AttachmentJson> attachmentOQEs,
 			String processType, 
 			long originalSignatureId, 
 			String condition, 
 			String jointNumber, 
 			String hull, 
-			List<FillerOqeJson> fillerOqeList, 
 			List<AdminUpdateRecordJson> adminUpdatePrevsList, 
 			String signDetails, 
 			String foremanCode, 
@@ -39,7 +52,9 @@ public class SignWithOqesRequestJson {
 			String workOrder, 
 			String deptNumber, 
 			String stopLightStatus,
-			boolean correctiveSign
+			boolean correctiveSign,
+			boolean exclusionInspection,
+			String lastModified
 			) {
 
 		this.processType = processType;
@@ -47,11 +62,10 @@ public class SignWithOqesRequestJson {
 		this.condition = condition;
 		this.jointNumber = jointNumber;
 		this.hull = hull;
-		this.setRoutingSignatureRecord(routingSignatureRecord);
-		this.setRoutingOqeList(routingOqeList);
-		this.setOqeCollections(oqeCollections);
-		this.setFillerOqeList(fillerOqeList);
-		this.setAdminUpdatePrevsList(adminUpdatePrevsList);
+		this.routingSignatureRecord = routingSignatureRecord;
+		this.oqeCollections = oqeCollections;
+		this.attachmentOQEs = attachmentOQEs;
+		this.adminUpdatePrevsList =adminUpdatePrevsList;
 		this.signDetails = signDetails;
 		this.foremanCode = foremanCode;
 		this.leadTrade = leadTrade;
@@ -59,7 +73,23 @@ public class SignWithOqesRequestJson {
 		this.deptNumber = deptNumber;
 		this.stopLightStatus = stopLightStatus;
 		this.correctiveSign = correctiveSign;
+		this.exclusionInspection = exclusionInspection;
+		this.lastModified = lastModified;
 		
+	}
+
+	/**
+	 * @return the attachmentOQEs
+	 */
+	public List<AttachmentJson> getAttachmentOQEs() {
+		return attachmentOQEs;
+	}
+
+	/**
+	 * @param attachmentOQEs the attachmentOQEs to set
+	 */
+	public void setAttachmentOQEs(List<AttachmentJson> attachmentOQEs) {
+		this.attachmentOQEs = attachmentOQEs;
 	}
 
 	/**
@@ -82,14 +112,6 @@ public class SignWithOqesRequestJson {
 
 	public void setRoutingSignatureRecord(RoutingSignatureJson routingSignatureRecord) {
 		this.routingSignatureRecord = routingSignatureRecord;
-	}
-
-	public List<SignatureOqeJson> getRoutingOqeList() {
-		return routingOqeList;
-	}
-
-	public void setRoutingOqeList(List<SignatureOqeJson> routingOqeList) {
-		this.routingOqeList = routingOqeList;
 	}
 
 	public String getProcessType() {
@@ -130,14 +152,6 @@ public class SignWithOqesRequestJson {
 
 	public void setHull(String hull) {
 		this.hull = hull;
-	}
-
-	public List<FillerOqeJson> getFillerOqeList() {
-		return fillerOqeList;
-	}
-
-	public void setFillerOqeList(List<FillerOqeJson> fillerOqeList) {
-		this.fillerOqeList = fillerOqeList;
 	}
 
 	public List<AdminUpdateRecordJson> getAdminUpdatePrevsList() {
@@ -196,12 +210,28 @@ public class SignWithOqesRequestJson {
 		this.stopLightStatus = stopLightStatus;
 	}
 
-	public boolean getCorrectiveSign() {
+	public boolean isCorrectiveSign() {
 		return correctiveSign;
 	}
 
 	public void setCorrectiveSign(boolean correctiveSign) {
 		this.correctiveSign = correctiveSign;
+	}
+
+	public boolean isExclusionInspection() {
+		return exclusionInspection;
+	}
+
+	public void setExclusionInspection(boolean exclusionInspection) {
+		this.exclusionInspection = exclusionInspection;
+	}
+	
+	public String getLastModified() {
+		return lastModified;
+	}
+
+	public void setLastModified(String lastModified) {
+		this.lastModified = lastModified;
 	}
 	
 }

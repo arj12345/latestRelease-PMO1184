@@ -5,7 +5,6 @@ import { Typography } from '@material-ui/core';
 import React from "react";
 import DetailedOQEInformation from "./DetailedOQEInformation";
 import SmartMenuListSelection from "./SmartMenuListSelection";
-import { P2_FIT_SHIP_WELD_OQE, P2_FIT_SHOP_WELD_OQE, P2_FIT_FRAME_COMP_LVL_CLOCK_OQE } from "../../Constants";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -26,6 +25,15 @@ const useStyles = makeStyles(theme => ({
     margin: 4
   }
 }));
+
+const COMMENT_REQ_TYPE_ENTRY = "ENTRY";
+const COMMENT_REQ_TYPE_SELECT = "SELECT";
+
+const CONDITION_TYPE_REPLACE = "REPLACE";
+const CONDITION_TYPE_APPEND = "APPEND";
+const CONDITION_TYPE_FILTER = "FILTER";
+
+const LIST_ITEM_DELIMITER = ",";
 
 const checkForDefaults = (id) => {
   if (id === "5X_VT_PERF_MEMBER1" || id === "5X_VT_PERF_MEMBER2" || id === "NEW_MATERIAL_MEMBER1" || id === "NEW_MATERIAL_MEMBER2") {
@@ -58,11 +66,9 @@ export default function SignDropDownInput({
   oqeDetails,
   oqeRequired,
   oqeMaxSize,
-  disableTextField,
+  allowUserEntry,
   previousOQEValue,
   setCheckForKickReasonOther,
-  setNDTProcedureOther,
-  setHideSpecialOQECases,
   infoCPJDetails,
   parentOQEsValues,
   setParentOQEsValues,
@@ -71,10 +77,15 @@ export default function SignDropDownInput({
   defaultValues,
   setDefaultValues,
   parentOQEsDefaults,
-  setParentOQEsDefaults
+  setParentOQEsDefaults,
+  additionalRequirements,
+  oqesRequiringComment,
+  setOqesRequiringComment,
+  specialConditions,
+  lastOQETriggered,
 }) {
 
-  if(!defaultValues){
+  if (!defaultValues) {
     defaultValues = new Map()
   }
 
@@ -90,6 +101,8 @@ export default function SignDropDownInput({
 
   const updatedTitle = (oqeRequired === "Y") ? title + " *" : title;
 
+  const additionalReqsObj = (additionalRequirements) ? JSON.parse(additionalRequirements) : null;
+
   let modifiableDropDownList = JSON.parse(JSON.stringify(dropdownList))
 
   //Below anchor open values used to pass to SmartMenuListSelection in order to open Dropdown list when user clicks anywhwere on TextField area.
@@ -100,24 +113,38 @@ export default function SignDropDownInput({
   //   setFieldValue(defaultValue)
   // }
 
-  console.log(id)
-  console.log(fieldValue)
+  // console.log(id)
+  // console.log(fieldValue)
   //console.log(defaultValue)
 
   React.useEffect(() => {
-    //Check previousOQEValue for special case SHIP JOINT, if so show the FRAME OQE
-    previousOQEValue === P2_FIT_SHIP_WELD_OQE && setHideSpecialOQECases([""])
+    if (lastOQETriggered&&lastOQETriggered.current && defaultValues.has(id)) {
+      lastOQETriggered.current.children.map((childOfLastOQEEvent) => {
+        if (childOfLastOQEEvent === id) {
+          // console.log(
+          //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
+          // );
+          setFieldValue(defaultValues.get(id));
 
-  }, []);
+          handleCommentRequired(defaultValues.get(id));
 
-  React.useEffect(() => {
-    if(defaultValues.has(id)){
-      setFieldValue(defaultValues.get(id))
+          const map = new Map(defaultValues);
+          map.delete(id);
+          setDefaultValues(new Map(map));
+        }
+      });
+    } else if (defaultValues.has(id)) {
+      // console.log(
+      //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
+      // );
 
-      const map = new Map(defaultValues)
-      map.delete(id)
-      setDefaultValues(new Map(map))
+      setFieldValue(defaultValues.get(id));
 
+      handleCommentRequired(defaultValues.get(id));
+
+      const map = new Map(defaultValues);
+      map.delete(id);
+      setDefaultValues(new Map(map));
     }
   }, [defaultValues.size]);
 
@@ -125,34 +152,266 @@ export default function SignDropDownInput({
     setAnchorEl(document.getElementById(id))
   }
 
+  const handleCommentRequired = (newVal) => {
+    let commentRequired = false;
+
+    if(newVal && additionalReqsObj && additionalReqsObj.commentReqs){
+      let type = additionalReqsObj.commentReqs.type.trim();
+      let selectedVal = newVal.trim();
+
+      if(type === COMMENT_REQ_TYPE_ENTRY){
+        //Comment required for any no-empty value other than the set list vals
+        if(selectedVal){
+          commentRequired = true;
+          let listValues = modifiableDropDownList.split(LIST_ITEM_DELIMITER);
+
+          for(let listVal of listValues){
+            if(listVal.trim() == selectedVal){
+              commentRequired = false;
+              break;
+            }
+          }
+        }
+      }
+      else if(type === COMMENT_REQ_TYPE_SELECT){
+        //Comment required if configured list of vals contains selected val
+
+        for(let value of additionalReqsObj.commentReqs.values){
+          if(value.trim() == selectedVal){
+            commentRequired = true;
+            break;
+          }
+        }
+      }
+    }
+
+    if(commentRequired){
+      //Comment required. Add oqe to the oqesRequiringComment array if it's not already there
+      if(oqesRequiringComment.indexOf(id) == -1){
+        setOqesRequiringComment([...oqesRequiringComment, id]);
+      }
+    }
+    else{
+      //Comment not required. Remove oqe from the oqesRequiringComment array if it's already there
+      let indexToRemove = oqesRequiringComment.indexOf(id);
+
+      if(indexToRemove != -1){
+        setOqesRequiringComment(oqesRequiringComment.filter((value, index) => {
+            return index != indexToRemove;
+        }));
+      }
+    }
+  }
+
   const handleChange = event => {
     const { value } = event.target;
-    // console.log(` Selected Option is: ${value}`);
-    setFieldValue(value);
-    
+
+    let upperCaseValue = "" 
+
+    if(value){
+      upperCaseValue = value.toUpperCase();
+    }
+
+    console.log(` Selected Option is: ${upperCaseValue}`);
+
+    setFieldValue(upperCaseValue);
+
+    if (parentOQEsWithJSON) {
+      if (parentOQEsWithJSON.current.size > 0) {
+        const keys = parentOQEsWithJSON.current.keys()
+        let i
+        for (i of keys) {
+          if (i === id) { //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
+            setParentOQEsValues(new Map(parentOQEsValues.set(id, upperCaseValue)))
+            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, upperCaseValue)))
+          }
+        }
+      }
+    }
+
+    handleCommentRequired(value);
   };
 
   if (id === "LOCATION") {
     const ebLocation = checkForFitLocation(infoCPJDetails.leadTrade)
     if (ebLocation) {
-      
+
       modifiableDropDownList = modifiableDropDownList.replace(",NNS", "")
     }
 
   }
 
-  const setTextfieldValue = selectedValueFromList => {
-    // console.log(selectedValueFromList)
+  //Handle conditional modification of the list of options presented to the user
+  if(additionalReqsObj && additionalReqsObj.conditions && additionalReqsObj.conditions.length > 0){
+
+    //Functions containing the logic for whether or not a condition applies
+    const conditionFunctions = {
+      Test_Condition_Function_True: () => {
+        return true;
+      },
+
+      Test_Condition_Function_False: () => {
+        return false;
+      },
+
+      RootNDT_NDTType_Opto: () => {
+        return specialConditions.opto();
+      },
+
+      All_NDTProcedure_HasNDTType: () => {
+        return parentOQEsValues.has("NDT_TYPE");
+      }
+    }
+
+    //Functions containing the logic for filtering the dropdown list values in filter cases
+    //Input and output should both be an array of strings
+    const filterFunctions = {
+      Test_Filter_Function_1: (values) => {
+        return ["A", "B", "C"];
+      },
+
+      Test_Filter_Function_2: (values) => {
+        values.shift();
+        values.pop();
+        return values;
+      },
+
+      All_NDTProcedure_FilterByNDTType: (values) => {
+        let filteredValues = [];
+        let ndtType = parentOQEsValues.get("NDT_TYPE").trim();
+
+        if(ndtType && additionalReqsObj && additionalReqsObj.listItemsAdditionalData){
+
+          values.forEach(val => {
+            val = val.trim();
+
+            for(let itemData of additionalReqsObj.listItemsAdditionalData){
+              if(val === itemData.name.trim()){
+                if(ndtType === itemData.ndtType.trim()){
+                  filteredValues.push(val);
+                }
+
+                break;
+              }
+            }
+          });
+        }
+
+        return filteredValues;
+      }
+    }
+
+    additionalReqsObj.conditions.forEach(condition => {
+      try{
+        if(!condition.condition) throw "no condition function specified";
+        if(!condition.type) throw "no condition type specified";
+
+        //This is the function that checks whether the condition is applicable to the OQE
+        let conditionFunction = conditionFunctions[condition.condition];
+        if(!conditionFunction) throw "no condition logic found";
+
+        if(conditionFunction()){
+          let conditionType = condition.type.toUpperCase();
+
+          if(conditionType === CONDITION_TYPE_REPLACE){
+            if(condition.values){
+              modifiableDropDownList = condition.values.join(LIST_ITEM_DELIMITER).trim();
+              console.log(title + " list values replaced");
+            }
+            else{
+              throw "no values found for replace";
+            }
+          }
+
+          else if(conditionType === CONDITION_TYPE_APPEND){
+            if(condition.values){
+              let origValues = modifiableDropDownList.trim();
+              let appendValues = condition.values.join(LIST_ITEM_DELIMITER).trim();
+              let addComma = (origValues.length > 0 && appendValues.length > 0);
+
+              modifiableDropDownList = origValues + (addComma ? "," : "") + appendValues;
+
+              console.log(title + " list values appended");
+            }
+            else{
+              throw "no values found for append";
+            }
+          }
+
+          else if(conditionType === CONDITION_TYPE_FILTER){
+            if(!condition.filter) throw "no filter function specified";
+
+            //This is the function that does the filtering of the default values list
+            let filterFunction = filterFunctions[condition.filter];
+            if(!filterFunction) throw "no filter logic found";
+
+            //Turns CSV string of dropdown list values into an array, passes it to the filter
+            //function, and converts returned array of filtered values back into a CSV string
+            let inputValuesArray = modifiableDropDownList.split(LIST_ITEM_DELIMITER);
+            let filteredValuesArray = filterFunction(inputValuesArray);
+            let filteredValues = filteredValuesArray.join(LIST_ITEM_DELIMITER);
+
+            //Note: We use different logic here to check if filteredValues
+            //exists because we don't want it to fail for an empty string
+            if(typeof filteredValues === "string"){
+              modifiableDropDownList = filteredValues;
+              console.log(title + " list values filtered");
+            }
+            else{
+              throw "invalid result from filter";
+            }
+          }
+
+          else{
+            throw "unrecognized condition type";
+          }
+        }
+      }
+      catch(ex){
+        console.error(title + " list value conditional update failed: " + ex);
+      }
+    });
+  }
+
+  const getChildOQE = () => {
+    // console.log("RUnning Use EFFECT " + id );
+
+    let childOQEs = [];
+
+    const attGroups = additionalReqsObj && additionalReqsObj.attributeGroups;
+    attGroups &&
+      attGroups.map((ag) => {
+        if (ag.childOQES) {
+          ag.childOQES.map((childOQE) => {
+            childOQEs.push(childOQE);
+          });
+        }
+      });
+    return childOQEs;
+  };
+
+  const setTextfieldValue = (selectedValueFromList) => {
+
+    if (lastOQETriggered) {
+      const childOQEs = getChildOQE();
+
+      lastOQETriggered.current = {
+        id: id,
+        displayType: "DROPDOWN",
+        selection: selectedValueFromList,
+        children: childOQEs,
+      };
+    }
 
     //Set the actual value for this OQE
     setFieldValue(selectedValueFromList)
 
-    if(parentOQEsWithJSON){
-      if(parentOQEsWithJSON.current.size>0){
+    if (parentOQEsWithJSON) {
+      if (parentOQEsWithJSON.current.size > 0) {
         const keys = parentOQEsWithJSON.current.keys()
         let i
-        for(i of keys){
-          if(i === id){ //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
+        for (i of keys) {
+          if (i === id) { //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map  
             setParentOQEsValues(new Map(parentOQEsValues.set(id, selectedValueFromList)))
             setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, selectedValueFromList)))
           }
@@ -160,25 +419,7 @@ export default function SignDropDownInput({
       }
     }
 
-
-    //Should be made more flexible if more special scenarios comes up in the future.  For now we will hard code for the one know case on
-    // P2 FIT routing for SHI WELD or SHOP WELD dropdown selection
-    if (selectedValueFromList === P2_FIT_SHIP_WELD_OQE) {
-      setHideSpecialOQECases([""])  //If the user selects SHIP JOINT then we show as required Frame, Comp, Deck Level, Clock Location
-    } else if (selectedValueFromList === P2_FIT_SHOP_WELD_OQE) {
-      setHideSpecialOQECases([P2_FIT_FRAME_COMP_LVL_CLOCK_OQE])
-    }
-
-    if (id === "NDT_PROCEDURE") {
-      if (selectedValueFromList === "OTHER") {
-        setNDTProcedureOther(true)
-      }
-      else {
-        setNDTProcedureOther(false)
-      }
-    }
-
-
+    handleCommentRequired(selectedValueFromList);
 
     //Set value in order for kick sign page to know to show/hide the Comments field for regular CPJ kicks.
     setCheckForKickReasonOther ? setCheckForKickReasonOther(`{"oqe": "${id}","reason": "${selectedValueFromList}"}`) : null;
@@ -190,7 +431,7 @@ export default function SignDropDownInput({
         <Paper component="form" className={classes.root}>
           <TextField
             error={requiredTextFieldRed}
-            disabled={disableTextField}
+            disabled={disableComponent || !allowUserEntry}
             variant="outlined"
             inputProps={{ style: { textTransform: "uppercase" }, maxLength: maxCharacters }}
             margin="dense"
@@ -199,10 +440,10 @@ export default function SignDropDownInput({
             label={updatedTitle}
             fullWidth
             onChange={handleChange}
-            onClick={disableComponent ? null : openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield
+            onClick={disableComponent ? null : allowUserEntry ? null : openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield, if allowUserEntry is false, allow user to click for drop down, if allowUserEntry is true (textfield enabled) dont allow user to click for dropdown
             value={fieldValue}
             multiline
-            rows={textFieldRows}
+            minRows={textFieldRows}
           />
           <SmartMenuListSelection
             id={id}
@@ -231,7 +472,7 @@ export default function SignDropDownInput({
           <Paper component="form" className={classes.root}>
             <TextField
               error={requiredTextFieldRed}
-              disabled={disableTextField}
+              disabled={disableComponent || !allowUserEntry}
               variant="outlined"
               inputProps={{ style: { textTransform: "uppercase" }, maxLength: maxCharacters }}
               margin="dense"
@@ -240,11 +481,11 @@ export default function SignDropDownInput({
               //label=""
               fullWidth
               onChange={handleChange}
-              onClick={disableComponent ? null : openSmartMenuListItems} //Used to open up dropdown menu when user clicks anywhere in textfield
+              onClick={disableComponent ? null : allowUserEntry ? null : openSmartMenuListItems}  //Used to open up dropdown menu when user clicks anywhere in textfield, if allowUserEntry is false, allow user to click for drop down, if allowUserEntry is true (textfield enabled) dont allow user to click for dropdown
               value={fieldValue}
               // defaultValue={previousOQEValue}
               multiline
-              rows={textFieldRows}
+              minRows={textFieldRows}
             />
             <SmartMenuListSelection
               id={id}

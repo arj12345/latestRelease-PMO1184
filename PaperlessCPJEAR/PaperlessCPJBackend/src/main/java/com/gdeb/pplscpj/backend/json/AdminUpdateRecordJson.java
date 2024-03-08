@@ -1,8 +1,5 @@
 package com.gdeb.pplscpj.backend.json;
 
-import com.gdeb.pplscpj.db.model.FillerOqe;
-import com.gdeb.pplscpj.db.model.FillerOqePK;
-
 public class AdminUpdateRecordJson {
 
 	private String id;

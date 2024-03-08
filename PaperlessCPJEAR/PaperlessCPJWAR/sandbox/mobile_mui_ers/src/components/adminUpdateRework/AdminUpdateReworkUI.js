@@ -17,8 +17,8 @@ import notify, { ERROR } from "../alerts/notifier";
 import TextField from "@material-ui/core/TextField";
 import RoutingsSummary from "../routings/RoutingsSummary";
 import CustomCPJDropDrown from "../customShared/CustomCPJDropDrown";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import InformationBySeq from "../xrefHistory/InformationBySeq";
 import axios from "axios";
@@ -26,6 +26,7 @@ import { MOBILE_ERS_BASE, CREDS_LOCAL } from "../../Constants";
 import CommentsSimple from "../comments/CommentsSimple";
 import HistoryPreviousSequencesLight from "../xrefHistory/HistoryPreviousSequencesLight";
 import Tooltip from "@material-ui/core/Tooltip";
+import AdminPageHeader from "../adminShared/AdminPageHeader";
 
 const useStyles = makeStyles(theme => ({
   buttonColor: {
@@ -72,8 +73,12 @@ const AdminUpdateReworkUI = ({
   hull,
   dxcNextJob,
   dxcCPJStatus,
-  stopLightStatus
+  stopLightStatus,
+  overallData,
+  bayDesignReqs,
+  specialConditions,
 }) => {
+
   const classes = useStyles();
   const [open, setOpen] = useState(false);
   const [fullListOfRecords, setFullListOfRecords] = React.useState([]);
@@ -88,6 +93,8 @@ const AdminUpdateReworkUI = ({
   const [section, setSection] = React.useState(() => []);
   const [pendingSignatures, setPendingSignatures] = React.useState([]);
   const [validated, setValidate] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
+  const [signatures, setSignatures] = React.useState(null);
 
   const processDropDownList =
     "1 - DESIGN, 2 - PLANNING, 3 - MATERIAL, 4 - MACHINING, 5 - WELD, 6 - RECORD ENTRY ERROR, 7 - FABRICATION ERROR, 8 - INSTALLATION ERROR, 9 - OTHER";
@@ -254,9 +261,10 @@ const AdminUpdateReworkUI = ({
 
   const handleClickOpen = () => {
     setOpen(true);
+    setLoading(true);
 
     //Admin Update Rework is only allowed to proceed if there are no pending AU kicked signatures.
-    joint.getPendingSignatures(setPendingSignatures, setValidate);
+    joint.getPendingSignatures(setPendingSignatures, setValidate, setLoading, setOpen );
 
     if (pendingSignatures) {
       //Number of pending signatures
@@ -354,24 +362,16 @@ const AdminUpdateReworkUI = ({
               style={{ font: "18px", color: "#6D80B6" }}
               id="form-dialog-title"
             >
-              <Typography variant="h5" align="center">
-                Welcome {userInfo.givenname} to ADMIN UPDATE REWORK
-            </Typography>
-              <Typography variant="h6" align="center">
-                {xref} Sequence {xrefSequence}
-              </Typography>
-              <Typography variant="h6" align="center">
-                Current Routing: {currentRouting ? currentRouting : nextJob}
-              </Typography>
+              <AdminPageHeader pageTitle={"Admin Update Rework"}/>
 
-              <ExpansionPanel defaultExpanded style={{ marginTop: "5px" }}>
-                <ExpansionPanelSummary expandIcon={
+              <Accordion defaultExpanded style={{ marginTop: "5px" }}>
+                <AccordionSummary expandIcon={
                   <Tooltip title="Hide/Show" placement="bottom">
                     <ExpandMoreIcon />
                   </Tooltip>
                 }>
                   {/* <Typography variant="b1">Minimize Control Area</Typography> */}
-                </ExpansionPanelSummary>
+                </AccordionSummary>
 
                 <Container
                   maxWidth="md"
@@ -436,7 +436,7 @@ const AdminUpdateReworkUI = ({
                     </Grid>
                   </Grid>
                 </Container>
-              </ExpansionPanel>
+              </Accordion>
               <DialogActions>
                 <ReviewAndSubmitPrevsAndKicksRework
                   xref={xref}
@@ -460,6 +460,15 @@ const AdminUpdateReworkUI = ({
                   dxcCPJStatus={dxcCPJStatus}
                   processType={processType}
                   stopLightStatus={stopLightStatus}
+                  overallData={overallData}
+                  bayDesignReqs={bayDesignReqs}
+                  leadTrade={info.leadTrade}
+                  jointType={info.jointType}
+                  signatures={signatures}
+                  isJointButtWeld={allJSONData.isJointButtWeld}
+                  info={info}
+                  specialConditions={specialConditions}
+                  allSeqSignatures={allJSONData.allSeqSignatures}
                 />
                 <Button
                   onClick={handleClose}
@@ -482,7 +491,7 @@ const AdminUpdateReworkUI = ({
                 <Grid item xs={3}>
                   <>
                     {routingsSummary ? (
-                      <RoutingsSummary routingsSummary={routingsSummary} />
+                      <RoutingsSummary routingsSummary={routingsSummary} processType={processType} bayDesignReqs={bayDesignReqs} />
                     ) : null}
                   </>
                 </Grid>
@@ -502,6 +511,8 @@ const AdminUpdateReworkUI = ({
                     previousSeqSummary={previousSeqSummary}
                     highestWeldID={highestWeldID}
                     setHighestWeldID={setHighestWeldID}
+                    signatures={signatures}
+                    setSignatures={setSignatures}
                   />
                 </Grid>
               </Grid>

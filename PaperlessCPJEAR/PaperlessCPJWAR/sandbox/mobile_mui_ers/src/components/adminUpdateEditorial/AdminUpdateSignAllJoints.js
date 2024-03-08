@@ -18,56 +18,12 @@ const displayErrors = error => {
   console.log(error.response.data);
 };
 
-const getOQEFormattedList = oqes => {
-  const cpjSignOQEData = [];
-  // const cpjSignFillerData = [];
-
-  oqes.map((oqe, index) => {
-    const name = oqe.id.name;
-    const value = oqe.value.toUpperCase();
-
-    // console.log(`Signing ${name}=${value}`);
-
-    const oqeRecord = {
-      id: {
-        name: name,
-        signatureId: 0
-      },
-      counter: index,
-      value: value
-    };
-
-    cpjSignOQEData.push(oqeRecord);
-  });
-
-  return cpjSignOQEData;
-};
-
-const getFillersFormattedList = fillers => {
-  const cpjSignFillerData = [];
-
-  fillers.map((filler, index) => {
-    const fillerOqeRecord = {
-      id: {
-        counter: filler.id.counter,
-        signatureId: 0
-      },
-      fillerMatSize: filler.fillerMatSize,
-      fillerMatType: filler.fillerMatType,
-      fillerMic: filler.fillerMic
-    };
-
-    cpjSignFillerData.push(fillerOqeRecord);
-  });
-
-  return cpjSignFillerData;
-};
-
 const getCollectionOQEsFormattedList = collectionOQEs => {
   const collectionOQEsData = [];
 
+  
   collectionOQEs.map((oqes, index) => {
-
+    
     const oqeCollectionRecord = {
       id: {
         signatureId: oqes.id.signatureId,
@@ -75,16 +31,18 @@ const getCollectionOQEsFormattedList = collectionOQEs => {
         counter2: oqes.id.counter2,
         xrefSeq: oqes.id.xrefSeq,
         xrefId: oqes.id.xrefId,
+        attachmentId: oqes.id.attachmentId,
       },
       collectionName: oqes.collectionName,
       displayName: oqes.displayName,
       name: oqes.name,
-      value: oqes.value
+      value: oqes.value,
+      oqeType: oqes.oqeType
     };
-
+    
     collectionOQEsData.push(oqeCollectionRecord)
   })
-
+  
   return collectionOQEsData
 }
 
@@ -112,8 +70,8 @@ const oneAURecord = (record, prevKickComment, userID, userBadge, signTypeAU, joi
       id: null,
     },
     stopLightStatus: stopLightStatus,
-    routingOqeList: getOQEFormattedList(record.oqes),
-    fillerOqeList: getFillersFormattedList(record.fillers),
+    routingOqeList: [],
+    fillerOqeList: [],
     oqeCollections: getCollectionOQEsFormattedList(record.oqesCollection)
   };
 };
@@ -132,7 +90,10 @@ const initPrevAndKickRecordsPayload = (
   jointNumber,
   hull,
   processType,
-  stopLightStatus
+  stopLightStatus,
+  lastModified,
+  exclusionInspection,
+  currentRouting
 ) => {
   const allRecords = [];
 
@@ -156,7 +117,10 @@ const initPrevAndKickRecordsPayload = (
     deficiencyDescription: deficiencyDescription,
     userDept: userDept,
     userId: userID,
-    userBadge: userBadge
+    userBadge: userBadge,
+    lastModified: lastModified,
+    exclusionInspection: exclusionInspection,
+    currentRouting: currentRouting
   };
 };
 
@@ -205,7 +169,10 @@ export default class AdminUpdateSignAllJoints {
     dxcNextJob,
     dxcCPJStatus,
     processType,
-    stopLightStatus
+    stopLightStatus,
+    overallData,
+    bayDesignReqs,
+    currentRouting
   ) {
     this.xref = xref;
     this.xrefSequence = xrefSequence;
@@ -228,6 +195,9 @@ export default class AdminUpdateSignAllJoints {
     this.dxcCPJStatus = dxcCPJStatus;
     this.processType = processType;
     this.stopLightStatus = stopLightStatus;
+    this.overallData = overallData;
+    this.bayDesignReqs = bayDesignReqs;
+    this.currentRouting = currentRouting;
   }
 
   cleanup() {
@@ -246,7 +216,7 @@ export default class AdminUpdateSignAllJoints {
       console.log("Step 3 AUE: Set ERS CPJ Status and NextJob")
       console.log("Get Current Routing Function returned value: " + statusNextJob2ERS)
 
-      let cpjStatus = convertRouting2ERS(statusNextJob2ERS);
+      let cpjStatus = convertRoutingNameToDesktop(statusNextJob2ERS, this.processType);
       let nextJob = convertRoutingNameToDesktop(statusNextJob2ERS, this.processType);
 
       //Check to see if there are no changes to cpjStatus and NextJob, skip ERS service, cleanup and display notifications
@@ -293,6 +263,17 @@ export default class AdminUpdateSignAllJoints {
     const deficiencyCode = this.deficiency.substring(0, 1).trim()
     const deficiencyDescription = this.deficiency.substring(3, this.deficiency.length).trim()
 
+    const lastModified = this.overallData[0].lastModified;
+
+    let exclusionInspection = false;
+
+    if (this.processType === "LEADP1") {
+      const exclusionValue = this.bayDesignReqs.leadInstallReq.exclusionInspPanelSide
+      if (exclusionValue) {
+        exclusionInspection = true
+      }
+    }
+
     const payload = initPrevAndKickRecordsPayload(
       this.kickedRecords,
       this.prevRecords,
@@ -307,7 +288,10 @@ export default class AdminUpdateSignAllJoints {
       this.jointNumber,
       this.hull,
       this.processType,
-      this.stopLightStatus
+      this.stopLightStatus,
+      lastModified,
+      exclusionInspection,
+      this.currentRouting
     );
 
     const url = `${EBDT_BASE}${MOBILE_ERS_BASE}/adminUpdateEditorial`;
@@ -329,7 +313,8 @@ export default class AdminUpdateSignAllJoints {
           else {
             notify(error.toString(), ERROR);
           }
-          this.cleanup();
+          //this.cleanup();
+          this.setLoadingAction(false);
         }
       );
   }

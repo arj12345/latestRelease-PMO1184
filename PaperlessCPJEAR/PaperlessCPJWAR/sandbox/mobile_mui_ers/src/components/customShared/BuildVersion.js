@@ -10,7 +10,7 @@ import Close from "@material-ui/icons/Close";
 import HelpOutline from "@material-ui/icons/HelpOutline";
 import React, { useState } from "react";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import { BUILD_VERSION } from "../../Constants";
+import { BUILD_VERSION } from "../../Configs";
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -67,11 +67,11 @@ const BuildVersion = ({
         <Paper className={classes.paper}>
           <Grid container wrap="nowrap" spacing={2} direction="column">
             <RoutingsOQERow label={"Build"} labelData={BUILD_VERSION} />
-            <RoutingsOQERow label={"Copyright"} labelData={"Electric Boat 2021-2022"} />
-            <RoutingsOQERow label={"Product Management"} labelData="Victor Niezrecki, Rashmi Shrestha, Sarah Johnson" />
-            <RoutingsOQERow label={"Software Engineering"} labelData={"Nguyen La, Callhan Luzzi, Jordan Hakes, Walter Mercier Sr."} />
-            <RoutingsOQERow label={"Systems Engineering"} labelData={"Joseph Saccoccia, Brandon Markiewicz"} />
-            <RoutingsOQERow label={"Quality Control Eng."} labelData={"Keith Gagne, Laurie Schleck, Bob Ruffo"} />
+            <RoutingsOQERow label={"Copyright"} labelData={"Electric Boat 2021-2024"} />
+            <RoutingsOQERow label={"Product Management"} labelData="Victor Niezrecki, Rashmi Shrestha, Brian Clang" />
+            <RoutingsOQERow label={"Software Engineering"} labelData={"Nguyen La, Callhan Luzzi, Jordan Hakes, Timothy Wicks, Walter Mercier Sr."} />
+            <RoutingsOQERow label={"Systems Engineering"} labelData={"Brandon Markiewicz, Joshua Dugas"} />
+            <RoutingsOQERow label={"Quality Control Engineering"} labelData={"Keith \"QA Guru\" Gagne, Jason Taylor, Christine Davies, Bob Ruffo"} />
           </Grid>
         </Paper>
       </Dialog>

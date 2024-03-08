@@ -5,7 +5,7 @@ import FormControlLabel from "@material-ui/core/FormControlLabel";
 import IconButton from "@material-ui/core/IconButton";
 import Radio from "@material-ui/core/Radio";
 import RadioGroup from "@material-ui/core/RadioGroup";
-import { fade, makeStyles } from "@material-ui/core/styles";
+import { alpha, makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import Toolbar from "@material-ui/core/Toolbar";
 import Tooltip from "@material-ui/core/Tooltip";
@@ -22,7 +22,7 @@ import FormControl from '@material-ui/core/FormControl';
 import InputLabel from '@material-ui/core/InputLabel';
 import Select from '@material-ui/core/Select';
 import MenuItem from '@material-ui/core/MenuItem';
-import { MuiThemeProvider, createMuiTheme } from "@material-ui/core/styles";
+import { MuiThemeProvider, createTheme } from "@material-ui/core/styles";
 import Divider from '@material-ui/core/Divider';
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
@@ -30,7 +30,7 @@ import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import ConfirmSignPopUp from "../alerts/ConfirmSignPopUp"
 
-const theme = createMuiTheme({});
+const theme = createTheme({});
 theme.overrides = {
   MuiOutlinedInput: {
     root: {
@@ -100,7 +100,7 @@ const useStyles = makeStyles(theme => ({
     paddingBottom: "10px",
     backgroundColor: "#3498db",
     "&:hover": {
-      backgroundColor: "#1f74ad" //fade("#3498db", 0.7)
+      backgroundColor: "#1f74ad" //alpha("#3498db", 0.7)
 
       // border: "1px solid",
       // boxShadow: "inset 0 0 20px rgba(255, 255, 255, .5), 0 0 20px rgba(255, 255, 255, .2)",
@@ -119,7 +119,7 @@ const useStyles = makeStyles(theme => ({
   icon: {
     backgroundColor: "#103859",
     "&:hover": {
-      backgroundColor: fade("#103859", 0.8)
+      backgroundColor: alpha("#103859", 0.8)
     }
   },
   formControl: {
@@ -385,7 +385,7 @@ export default function SignatureContent({
     //   }
   };
 
-  const getOQESignForm = oqeData => {
+  const getOQESignForm = (value, oqeData) => {
     if (oqeData) {
       return (
         <>
@@ -393,7 +393,7 @@ export default function SignatureContent({
             <Grid container item xs={12} spacing={1}>
               {oqeData.map((oqe, index) => (
                 <Grid key={index} item xs={12}>
-                  {oqeFieldMap(oqe, index)}
+                  {oqeFieldMap(value, oqe, index)}
                 </Grid>
               ))}
             </Grid>
@@ -428,7 +428,15 @@ export default function SignatureContent({
 
   }
 
-  const oqeFieldMap = (data, index) => {
+  const oqeFieldMap = (value, data, index) => {
+
+    //CGOLDM-2058 Mobile ERS - Comment vs. Comments Odd Behavior
+    //value represents Sign, Partial, Kick
+    if (data.labelName === "Comments" && value ==="Partial") {
+      // console.log("Comments OQE found from oqe dxc service.  Special Case so ignore here and handle specifically in our getComments Area")
+      return;
+    }
+
     //console.log(data)
     if (data.required === "F") {
       if ((data.dropDown != null && data.dropDown != undefined) && data.dropDown.length > 0) {
@@ -595,6 +603,8 @@ export default function SignatureContent({
     } else {
       return null;
     }
+
+
   };
 
   const oqeListPayload = oqeList => {
@@ -643,13 +653,19 @@ export default function SignatureContent({
     const precision = data.precision;
     let value = "";
 
+    //CGOLDM-2058 Mobile ERS - Comment vs. Comments Odd Behavior
+    // if (labelName === "Comments") {
+    //   // console.log("Comments OQE found from oqe dxc service.  This oqe is specially handled in comments function. No value to process here.")
+    //   return;
+    // }
+
     if (((data.radioButton != null && data.radioButton != undefined) && data.radioButton.length > 0) || ((data.dropDown != null && data.dropDown != undefined) && data.dropDown.length > 0)) {
       if (dynamicObjectsArray[data.labelName]) {
         value = dynamicObjectsArray[data.labelName];
       }
     }
     else {
-      value = document.getElementById(data.labelName).value;
+      value = document.getElementById(data.labelName)&&document.getElementById(data.labelName).value;
     }
     const length = data.length;
     const sequence = data.sequence;
@@ -683,10 +699,14 @@ export default function SignatureContent({
 
     if (oqeData) {
       const oqeList = oqeData.map(oqeData => createOQEList(oqeData));
-      setoqeListPL(oqeListPayload(oqeList));
+      //CGOLDM-2058 Mobile ERS - Comment vs. Comments Odd Behavior
+      //Skipped over Comments oqe and map returns undefined record so it needs to be cleaned up in payload prior to service call.
+      const oqeListCleaned = oqeList.filter(Boolean);
+
+      setoqeListPL(oqeListPayload(oqeListCleaned));
 
       if (precisionErrorCount === 0) {
-        console.log("GOING THROUGH WITH SIGN")
+        // console.log("GOING THROUGH WITH SIGN")
         //createSignoffPayload(oqeListPL);
         setOpenConfirmSign(true)
       }
@@ -704,8 +724,8 @@ export default function SignatureContent({
     const postURL = EBDT_BASE + "/rest/ersso/signature/signoff/" + xref;
 
     const signoffOption = value;
-    const comment = document.getElementById("comment").value;
-
+    const comment = document.getElementById("comment") ? document.getElementById("comment").value : "";
+    
     axios
       .post(
         postURL,
@@ -740,7 +760,17 @@ export default function SignatureContent({
 
   //Gets the proper Textfield based on sign or partial radio selection.
   //Comments are required for Partial Signs but not for Full Signs.
-  const getProperComments = value => {
+  const getProperComments = (value, oqeData) => {
+    //value passed in is Sign, Partial or Kick
+
+    //CGOLM-2058 - Mobile ERS - Comment vs. Comments Odd Behavior
+    // const commentsOQEs = oqeData && oqeData.filter(oqe => (oqe.labelName === "Comments"))
+
+    if ((value !== "Partial")) {
+      // console.log(`CGOLDM-2058 - Sign/Kick when there is no comments oqes from dxc service.  Do not show comments oqe field.`)
+      return;
+    }
+
     let requiredProp = null;
 
     value === "Partial" ? (requiredProp = true) : null;
@@ -902,10 +932,10 @@ export default function SignatureContent({
             This XREF is complete.
           </Typography>
         ) : (
-            getProperComments(value)
+            getProperComments(value, oqeData)
           )}
 
-        {getOQESignForm(oqeData)}
+        {getOQESignForm(value, oqeData)}
       </Container>
       {openConfirmSign ? (<ConfirmSignPopUp processType={"Structural"} userInfo={userInfo} openConfirmSign={openConfirmSign} setOpenConfirmSign={setOpenConfirmSign} setDisableButton={setDisableButton} createSignoffPayload={createSignoffPayload} oqeListPL={oqeListPL} />) : null}
     </div>

@@ -1,4 +1,4 @@
-import { CircularProgress } from "@material-ui/core/";
+import { CircularProgress, TextField } from "@material-ui/core/";
 import Button from "@material-ui/core/Button";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
@@ -10,25 +10,34 @@ import Typography from "@material-ui/core/Typography";
 import React, { useState } from "react";
 import CustomButton from "../customShared/CustomButton";
 import CutChitSignService from "./CutChitSignService";
-import { MOBILE_ERS_BASE, CREDS_LOCAL, POLY } from "../../Constants"
-import axios from "axios";
+import { MOBILE_ERS_BASE, CREDS_LOCAL, POLY } from "../../Constants";
+import { RepeatOneSharp } from "@material-ui/icons";
+import notify, { ERROR, SUCCESS } from "../../components/alerts/notifier";
+import { checkForRTPerformed } from "../helpers/rtChecker";
+import { checkForSuperIntendentOverride } from "../overridesManagement/OverrideChecker";
+import { allCPJ, cpjP2, cpjP1NN } from "../helpers/processTypeCheck";
 
-const useStyles = makeStyles(theme => ({
+import {
+  determineRtViewerTransition,
+  getNextRoutingFromPrev,
+} from "../helpers/P1StateTransitionLogic";
+
+const useStyles = makeStyles((theme) => ({
   cssOutlinedInput: {
     "&$cssFocused $notchedOutline": {
-      borderColor: "#3498db !important"
-    }
+      borderColor: "#3498db !important",
+    },
   },
   cssFocused: {},
   notchedOutline: {
-    borderWidth: "1px"
+    borderWidth: "1px",
   },
   cssLabel: {
-    "&$cssFocused": { color: "#3498db !important" }
+    "&$cssFocused": { color: "#3498db !important" },
   },
   buttonColor: {
-    color: "#3498db !important"
-  }
+    color: "#3498db !important",
+  },
 }));
 
 const ReviewAndSubmitCutChit = ({
@@ -48,7 +57,15 @@ const ReviewAndSubmitCutChit = ({
   nextJob,
   fullListOfRecords,
   processType,
-  stopLightStatus
+  stopLightStatus,
+  overallData,
+  bayDesignReqs,
+  leadTrade,
+  jointType,
+  info,
+  specialConditions,
+  overrides,
+  allSeqSignatures,
 }) => {
   const classes = useStyles();
 
@@ -59,7 +76,17 @@ const ReviewAndSubmitCutChit = ({
   const [deficiency, setDeficiency] = useState("");
   const [changeReason, setChangeReason] = useState("");
 
+  const validWorkOrder = React.useRef("")
+  const validWorkOrderRequired = React.useRef(false)
+
+
+  const [ccNumber, setCCNumber] = useState("");
+  const [ccReason, setCCReason] = useState("");
+  const [ccDate, setCCDate] = useState("");
+  const [ccRemarks, setCCRemarks] = useState("");
+
   const [cutChitRouting, setCutChitRouting] = useState("");
+  const [lastPrevRouting, setLastPrevRouting] = useState("");
 
   const numberOfPrevRecords = prevRecords.length;
 
@@ -67,7 +94,6 @@ const ReviewAndSubmitCutChit = ({
   const PREV = "PREV";
 
   const invalidOpenPrevOrdering = () => {
-
     if (numberOfPrevRecords === 0) {
       //Nothing was PREVd and everything is left open. OK
       return false;
@@ -75,7 +101,6 @@ const ReviewAndSubmitCutChit = ({
       //Everything was PREVd. OK
       return false;
     } else {
-      
       let invalidConditionFound = false;
 
       let firstOpenFound = false;
@@ -83,7 +108,6 @@ const ReviewAndSubmitCutChit = ({
       let lastAction = "";
 
       for (const signature of fullListOfRecords) {
-        
         //console.log(fullListOfRecords)
         //console.log(signature)
         //console.log(signature.routingTypeRaw)
@@ -94,10 +118,10 @@ const ReviewAndSubmitCutChit = ({
             firstPrevFound = true;
           }
         }
-        
+
         if (firstOpenFound && firstPrevFound) {
           //If both have been found then we need to make sure that the next routing Type will always match the last.
-          
+
           if (isRoutingOpen(processType, signature)) {
             if (lastAction !== OPEN) {
               invalidConditionFound = true;
@@ -129,14 +153,20 @@ const ReviewAndSubmitCutChit = ({
     let routingIsPrevd = false;
 
     prevRecords.map((prevRecord, index) => {
-      const currentSignatureRouting = (processType === POLY) ? signature.routingTypeDisplay : signature.routingTypeRaw;
-      const prevRoutingType = (processType === POLY) ? prevRecord[0].record.routingTypeDisplay : prevRecord[0].record.routingTypeRaw;
-      
+      const currentSignatureRouting =
+        processType === POLY
+          ? signature.routingTypeDisplay
+          : signature.routingTypeRaw;
+      const prevRoutingType =
+        processType === POLY
+          ? prevRecord[0].record.routingTypeDisplay
+          : prevRecord[0].record.routingTypeRaw;
+
       if (prevRoutingType === currentSignatureRouting) {
         routingIsPrevd = true;
       }
     });
-    
+
     if (routingIsPrevd) {
       return false;
     } else {
@@ -155,7 +185,7 @@ const ReviewAndSubmitCutChit = ({
       let openRoutingType = currentRouting;
 
       for (const signature of fullListOfRecords) {
-        console.log(fullListOfRecords)
+        console.log(fullListOfRecords);
         if (isRoutingOpen(processType, signature)) {
           openRoutingType = signature.routingTypeRaw;
           break;
@@ -166,100 +196,86 @@ const ReviewAndSubmitCutChit = ({
     }
   };
 
-
-  function getNextRoutingFromPrev() {
-    const allRecords = []
-
-    prevRecords.map((prevRecord, index) => {
-      allRecords.push(oneSignatureRecord(prevRecord[0].record));
-    });
-
-    const payload = {
-      listOfSignatures: allRecords,
-      stopLightStatus: stopLightStatus
-    }
-
-    //console.log("LAST PREV IS " + lastPrev)
-    const wsURL = `${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`;
-
-    axios
-      .post(wsURL, payload, CREDS_LOCAL)
-      .then(
-        response => {
-          setCutChitRouting(response.data.data)
-        })
-      .catch(error => {
-        console.log(error);
-      })
-  };
-
-  const oneSignatureRecord = (record) => {
-    return {
-      signature: {
-        xrefId: record.xrefId,
-        xrefSeq: record.xrefSeq,
-        signType: "S",
-        username: record.username,
-        badge: record.badge,
-        routingType: record.routingTypeRaw,
-        subRoute: record.subRoute,
-        comments: record.comments,
-        dateTime: record.rawDate,
-        changeNumber: record.changeNumber,
-        id: null
-      },
-      oqes: record.oqes,
-      fillers: record.fillers,
-      processType: processType
-    };
-
-  }
-
-  const handleClickOpen = () => {
+  const handleClickOpen = async () => {
     setPreviewOn(true);
 
-    //let openRouting = "";
+    let failureMessage;
 
     if (numberOfPrevRecords === 0) {
       setCutChitRouting("NOT ISSUED");
-    }
-    else if (numberOfPrevRecords > 0) {
-      console.log(prevRecords)
-      console.log(prevRecords[prevRecords.length - 1])
-      console.log(prevRecords[prevRecords.length - 1][0])
-      //const lastPrev = prevRecords[prevRecords.length - 1][0].record
-      getNextRoutingFromPrev()
-      
+    } else if (numberOfPrevRecords > 0) {
+      // console.log(prevRecords)
+      // console.log(prevRecords[prevRecords.length - 1])
+      // console.log(prevRecords[prevRecords.length - 1][0])
+
+      const response = await getNextRoutingFromPrev(
+        "CUT_CHIT",
+        allSeqSignatures,
+        processType,
+        xrefSequence,
+        prevRecords,
+        setLastPrevRouting,
+        bayDesignReqs,
+        userInfo,
+        info,
+        specialConditions,
+        stopLightStatus,
+        leadTrade,
+        jointType
+      );
+      const resData = await response.data;
+
+      resData.success
+        ? setCutChitRouting(resData.data)
+        : (failureMessage = resData.message);
     }
 
     //const openRouting = getFirstOpenRouting();
+    if (failureMessage) {
+      notify(failureMessage, ERROR);
+    } else {
+      //Below element ids MUST match up with dropdown selection IDs in order to get user values.
+      setProcess(document.getElementById("CC_PROCESS_DD").value.toUpperCase());
+      setDeficiency(
+        document.getElementById("CC_DEFICIENCY_DD").value.toUpperCase()
+      );
+      setChangeReason(
+        document.getElementById("CC_CHANGEREASON_DD").value.toUpperCase()
+      );
 
-    console.log("THIS IS THE ROUTING TO OPEN TO " + cutChitRouting)
+      setCCNumber(document.getElementById("CC_NUMBER").value.toUpperCase());
+      setCCReason(document.getElementById("CC_REASON").value.toUpperCase());
+      setCCDate(document.getElementById("CC_DATE").value.toUpperCase());
+      setCCRemarks(document.getElementById("CC_REMARKS").value.toUpperCase());
 
-    //setCutChitRouting(openRouting);
-
-    //Below element ids MUST match up with dropdown selection IDs in order to get user values.
-    setProcess(document.getElementById("CC_PROCESS_DD").value.toUpperCase());
-    setDeficiency(document.getElementById("CC_DEFICIENCY_DD").value.toUpperCase());
-    setChangeReason(document.getElementById("CC_CHANGEREASON_DD").value.toUpperCase());
-
-    setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
+      setOpen(true); //Only open up the dialog if there are at least one kick records or if we have kick and prev records.  Zero prevs with at least one kick is allowed.
+    }
   };
 
   const handleCloseReviewSubmitPage = () => {
     setOpen(false);
   };
 
+  const otherSelectedWithoutOverride = () => {
+    if (changeReason && changeReason.trim() === "OTHER") {
+      if (checkForSuperIntendentOverride(userInfo.badge, overrides)) {
+        return false;
+      } else {
+        return true; // if no override found return true
+      }
+    }
+
+    return false;
+  };
+
   const showExecuteButton = () => {
     let disableExecuteButton = false;
 
-    if (
-      process.length === 0 ||
-      deficiency.length === 0 ||
-      changeReason.length === 0
-    ) {
+    if (missingRequiredFields()) {
       disableExecuteButton = true;
     } else if (invalidOpenPrevOrdering()) {
+      disableExecuteButton = true;
+    } else if (processType === "P1" && otherSelectedWithoutOverride()) {
       disableExecuteButton = true;
     } else {
       disableExecuteButton = false;
@@ -287,12 +303,21 @@ const ReviewAndSubmitCutChit = ({
         >
           {xref} sequence {xrefSequence} will be deprogressed.
         </Typography>
-        <Typography
-          variant="h6"
-          style={{ paddingLeft: "10px", paddingBottom: "7px" }}
-        >
-          New Sequence will open to {cutChitRouting}
-        </Typography>
+        {cutChitRouting === "COMPLETE" ? (
+          <Typography
+            variant="h6"
+            style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+          >
+            New Sequence will be created and the xref will be set to COMPLETE
+          </Typography>
+        ) : (
+          <Typography
+            variant="h6"
+            style={{ paddingLeft: "10px", paddingBottom: "7px" }}
+          >
+            New Sequence will open to {cutChitRouting}
+          </Typography>
+        )}
         <Typography variant="body2" style={{ paddingLeft: "10px" }}>
           Process: {process}
         </Typography>
@@ -326,36 +351,104 @@ const ReviewAndSubmitCutChit = ({
           variant="body2"
           style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
         >
-          {process.length === 0 ? "*Process field cannot be empty." : null}
+          {process.length === 0 && "*Process field cannot be empty."}
         </Typography>
         <Typography
           variant="body2"
           style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
         >
-          {deficiency.length === 0 ? "*Deficiency field cannot be empty" : null}
+          {deficiency.length === 0 && "*Deficiency field cannot be empty"}
         </Typography>
         <Typography
           variant="body2"
           style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
         >
-          {changeReason.length === 0
-            ? "*Change Reason field cannot be empty"
-            : null}
+          {changeReason.length === 0 && "*Change Reason field cannot be empty"}
+        </Typography>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {cpjP1NN(processType) &&
+            ccNumber.length === 0 &&
+            "*CC Number field cannot be empty"}
+        </Typography>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {cpjP1NN(processType) &&
+            ccReason.length === 0 &&
+            "*CC Reason Code field cannot be empty"}
+        </Typography>
+
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {cpjP1NN(processType) &&
+            ccDate.length === 0 &&
+            "*CC Date field cannot be empty"}
+        </Typography>
+
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          {cpjP1NN(processType) &&
+            ccRemarks.length === 0 &&
+            "*CC Remarks field cannot be empty"}
         </Typography>
       </>
     );
   };
 
-  const showSummary = () => {
+  const showMissingOverrideMessage = () => {
+    return (
+      <>
+        <Typography
+          variant="body2"
+          style={{ paddingLeft: "10px", paddingBottom: "5px", color: "red" }}
+        >
+          You cannot select "Other" as a reason for change without a super
+          intendent override.
+        </Typography>
+      </>
+    );
+  };
+
+  const missingRequiredFields = () => {
+    let check = false;
 
     if (
+      cpjP1NN(processType) &&
+      (process.length === 0 ||
+        deficiency.length === 0 ||
+        changeReason.length === 0 ||
+        ccNumber.length === 0 ||
+        ccReason.length === 0 ||
+        ccDate.length === 0 ||
+        ccRemarks.length === 0)
+    ) {
+      check = true;
+    } else if (
       process.length === 0 ||
       deficiency.length === 0 ||
       changeReason.length === 0
     ) {
+      check = true;
+    }
+
+    return check;
+  };
+
+  const showSummary = () => {
+    if (missingRequiredFields()) {
       return showMissingInputErrorMessage();
     } else if (invalidOpenPrevOrdering()) {
       return showOutOfOrderErrorMessage();
+    } else if (processType === "P1" && otherSelectedWithoutOverride()) {
+      return showMissingOverrideMessage();
     } else {
       return showDetails();
     }
@@ -370,10 +463,11 @@ const ReviewAndSubmitCutChit = ({
 
     previewPrevDetails.push(
       <DialogContentText
+        key={numberOfPrevRecords}
         style={{
           paddingTop: "15px",
           paddingBottom: "0px",
-          marginBottom: "0px"
+          marginBottom: "0px",
         }}
       >
         {numberOfPrevRecords} PREVS
@@ -382,11 +476,7 @@ const ReviewAndSubmitCutChit = ({
 
     prevRecords.map((prevRecord, index) => {
       previewPrevDetails.push(
-        <Typography
-          key={prevRecord}
-          variant="body2"
-          style={{ paddingLeft: "20px" }}
-        >
+        <Typography key={index} variant="body2" style={{ paddingLeft: "20px" }}>
           {prevRecord[0].record.routingTypeRaw}
         </Typography>
       );
@@ -395,10 +485,35 @@ const ReviewAndSubmitCutChit = ({
     return previewPrevDetails;
   };
 
+  const showWorkOrderRequired = () => {
+
+    if (!validWorkOrderRequired.current) {
+      return null
+    }
+
+    const content = [];
+
+    content.push(
+      <Typography variant="body2" style={{ color: "red", paddingTop: "10px", paddingLeft: "5px" }}>
+        Enter Valid Work Order
+      </Typography>,
+      <TextField id="VALID_WO" label="Work Order" inputProps={{ style: { textTransform: "uppercase" } }} />
+    );
+
+    return content;
+  };
+
   //Web Service call code goes here to execute kick and prev signs
   const executeCutChit = () => {
-    setLoadingAction(true);
 
+    if (validWorkOrderRequired.current) {
+      validWorkOrder.current = document.getElementById("VALID_WO").value.toUpperCase()
+    }
+    else {
+      validWorkOrder.current = "";
+    }
+
+    setLoadingAction(true);
     const cutChit = new CutChitSignService(
       xref,
       xrefSequence,
@@ -409,6 +524,10 @@ const ReviewAndSubmitCutChit = ({
       deficiency,
       process,
       changeReason,
+      ccNumber,
+      ccReason,
+      ccDate,
+      ccRemarks,
       prevRecords,
       openRecords,
       handleClose,
@@ -418,7 +537,13 @@ const ReviewAndSubmitCutChit = ({
       hull,
       isJointButtWeld,
       nextJob,
-      processType
+      processType,
+      overallData,
+      lastPrevRouting,
+      info,
+      specialConditions,
+      validWorkOrderRequired,
+      validWorkOrder,
     );
 
     cutChit.execute();
@@ -430,10 +555,15 @@ const ReviewAndSubmitCutChit = ({
 
       {loadingAction ? (
         <Dialog
-          disableBackdropClick
+          // disableBackdropClick
           disableEscapeKeyDown
           open={open}
-          onClose={handleCloseReviewSubmitPage}
+          // onClose={handleCloseReviewSubmitPage}
+          // onClose={(event, reason) => {
+          //   if (reason !== 'backdropClick') {
+          //       onClose(event, reason)
+          //   }
+          // }}
           aria-labelledby="form-dialog-title"
         >
           <DialogTitle id="form-dialog-title">
@@ -444,23 +574,24 @@ const ReviewAndSubmitCutChit = ({
           </DialogContent>
         </Dialog>
       ) : (
-          <Dialog
-            open={open}
-            onClose={handleCloseReviewSubmitPage}
-            aria-labelledby="form-dialog-title"
-          >
-            <DialogContent>
-              {previewOn ? showSummary() : null}
-              {previewOn ? showPrevDetails() : null}
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={handleCloseReviewSubmitPage} color="primary">
-                Cancel
+        <Dialog
+          open={open}
+          onClose={handleCloseReviewSubmitPage}
+          aria-labelledby="form-dialog-title"
+        >
+          <DialogContent>
+            {previewOn && showSummary()}
+            {previewOn && showPrevDetails()}
+            {showWorkOrderRequired()}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleCloseReviewSubmitPage} color="primary">
+              Cancel
             </Button>
-              {showExecuteButton()}
-            </DialogActions>
-          </Dialog>
-        )}
+            {showExecuteButton()}
+          </DialogActions>
+        </Dialog>
+      )}
     </>
   );
 };

@@ -1,6 +1,6 @@
 import { Typography } from "@material-ui/core";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
 import CallSplitIcon from "@material-ui/icons/CallSplit";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
@@ -12,18 +12,14 @@ import Tooltip from "@material-ui/core/Tooltip";
 const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToPrev, clearUnnecessaryRecords, signatures, setSignatures, setFullListOfRecords }) => {
   CutChitCPJSignatures
   let signatureCount = 0;
-  // const [signatures, setSignatures] = React.useState(null);
 
-  // Similar to componentDidMount and componentDidUpdate:
   React.useEffect(() => {
     setSignatures
     getSignatures();
   }, []);
 
   const getSignatures = () => {
-    const url = `getSignatures/${xref}/${xrefSequence}`;
-    // const url = `getSignatures/9BPQU/01`;
-
+    const url = `getSignaturesForCutChit/${xref}/${xrefSequence}/${processType}`;
     loadWebServiceCall(url);
   };
 
@@ -43,31 +39,20 @@ const CutChitCPJSignatures = ({ xref, xrefSequence, processType, updateRecordToP
       });
   };
 
-
-  // if (signatures) {
-  //   // signatures = ebGatherAllData.signatures;
-  //   // console.log(signatures);
-  //   signatureCount = signatures ? signatures.length : 0;
-  // }
-  // const title = `${processType} Signatures (${signatureCount})`;
-
   const title = `${processType} Signatures`;
 
   return (
     <>
-      <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={
+      <Accordion defaultExpanded style={{ marginTop: "10px" }}>
+        <AccordionSummary expandIcon={
           <Tooltip title="Hide/Show" placement="bottom">
             <ExpandMoreIcon />
           </Tooltip>
         }>
-          {/* <CallSplitIcon style={{ marginRight: "10px" }} /> */}
           <Typography variant="h6"> {title}</Typography>
-        </ExpansionPanelSummary>
-        {signatures ? (
-          <PrepAndShowCutChitCPJSignaturesTable signatures={signatures} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords} setFullListOfRecords={setFullListOfRecords} />
-        ) : null}
-      </ExpansionPanel>
+        </AccordionSummary>
+        {signatures && <PrepAndShowCutChitCPJSignaturesTable signatures={signatures} updateRecordToPrev={updateRecordToPrev} clearUnnecessaryRecords={clearUnnecessaryRecords} setFullListOfRecords={setFullListOfRecords} />}
+      </Accordion>
     </>
   );
 };

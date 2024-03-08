@@ -1,5 +1,5 @@
 import React from "react";
-import { P2, POLY, LEADL3 } from "../../Constants";
+import {P1,  P2, POLY, LEADL3 } from "../../Constants";
 import CPJSequenceCard from "./CPJSequenceCard";
 import POLYSequenceCard from "./POLYSequenceCard";
 import LEADSequenceCard from "./LEADSequenceCard";
@@ -38,6 +38,7 @@ const SequenceViewerManager = ({
     }
 
     switch (processType) {
+        case P1:
         case P2: return <CPJSequenceCard
             xrefSequenceDisplay={xrefSequenceDisplay}
             allJSONData={allJSONData}

@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import AdminUpdateReworkTable from "./AdminUpdateReworkTable";
 import { Grid } from "@material-ui/core/";
 import RoutingsOQERow from "../routings/RoutingsOQERow";
-import { convertUTCDateToLocalDate } from "../helpers/cpjUtils";
+import { convertUTCDateToLocalDate, getSpecialRoutingName } from "../helpers/cpjUtils";
 import {showOQEDetails} from "../helpers/UI/signatureUI";
 
 const propTypes = {};
@@ -11,7 +11,9 @@ const defaultProps = {};
 const signaturesTableHeader = [
   {
     title: "Routing",
-    field: "routingTypeDisplay"
+    field: "routingTypeDisplay",
+    width: 300,
+    maxWidth: 400,
   },
   {
     title: "Sequence",
@@ -40,31 +42,6 @@ const signaturesTableHeader = [
   }
 ];
 
-const getWeldLayer = signature => {
-  let weldLayerName = "";
-
-  const weldLayerCount = signature.oqes
-    ? signature.oqes.filter(oqe => oqe.id.name === "WELD_LAYER")
-    : null;
-
-  weldLayerCount[0]
-    ? (weldLayerName = ` - Layer ${weldLayerCount[0].value}`)
-    : null;
-
-  return weldLayerName;
-};
-
-const getPlyLayer = signature => {
-  let layerName = "";
-
-  const layerCount = signature.signature.subRoute
-
-  layerName = ` - Layer ${layerCount}`
-
-  return layerName;
-};
-
-
 const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
   let signatureRows = [];
 
@@ -76,12 +53,11 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
 
     let routingName = signature.signature.routingType; //Default, next check if it's in WELD INT OR FINAL routing and if so append with Layer count".
 
-    if (routingName === "WELD INT OR FINAL") {
-      routingName = routingName + getWeldLayer(signature);
-    }
-    else if (routingName === "PLY LAYER" || routingName === "PLY CHECK") {
-      routingName = routingName + getPlyLayer(signature);
-    }
+    /*    
+       CGOLDM-2028 P1 Special grouping display for WELD INT OR FINAL, INT LAYER INSPECTION, and INT KICK CORRECTED
+       Consolidated to common cpjUtil function to handle all special cases that need Layer numbers added to name.  This includes PLY LAYER and PLY CHECK routings
+    */
+   routingName = getSpecialRoutingName(routingName, signature)
 
     let previousSignatureStatus = "N/A"
 
@@ -124,7 +100,6 @@ const prepareRows = (signaturesMap, previousSeqSummary, previousSeq) => {
         details: oqesList,
         oqes: signature.oqes,
         oqesCollection: signature.oqesCollection,
-        fillers: signature.fillers,
         signatureID: signature.signature.id,
         correctiveSignerId: signature.signature.correctiveSignerId,
         correctiveSignerBadge: signature.signature.correctiveSignerBadge,
@@ -151,7 +126,7 @@ const weldIntOrFinalCorrupted = (signature, signaturesMap) => {
   if (s.routingType === "WELD INT OR FINAL" && s.signType === "K") {
     // console.log((signature))
 
-    const welderCountOQE = signature.oqes.filter(oqe => (oqe.id.name === "WELDER_COUNT"))
+    const welderCountOQE = signature.oqesCollection .filter(oqe => (oqe.name === "WELDER_COUNT"))
     const welderCountValue = welderCountOQE[0].value;
 
     // 

@@ -3,11 +3,12 @@ import notify, { ERROR, SUCCESS } from "../alerts/notifier";
 import { EBDT_BASE } from "../../Constants";
 
 export default class CommentDXC {
-  constructor(xrefId, comments, cleanup, closeLoadingDialog) {
+  constructor(xrefId, comments, cleanup, closeLoadingDialog, setOpenSignDrawer) {
     this.xrefId = xrefId;
     this.comments = comments;
     this.cleanup = cleanup;
     this.closeLoadingDialog = closeLoadingDialog;
+    this.setOpenSignDrawer = setOpenSignDrawer;
   }
 
   insert() {
@@ -39,6 +40,7 @@ export default class CommentDXC {
             //If the submission of the comments was successful then reload dashboard xref value to show updated Comments List
             // this.handleSubmit();
             // this.closeLoadingDialog();
+            this.setOpenSignDrawer(false)
             this.cleanup();
           } else {
             this.closeLoadingDialog();

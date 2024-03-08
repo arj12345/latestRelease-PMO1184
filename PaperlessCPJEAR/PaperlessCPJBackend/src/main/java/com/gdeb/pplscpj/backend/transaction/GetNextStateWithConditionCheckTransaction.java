@@ -13,16 +13,18 @@ import com.gdeb.chason.Chason;
 import com.gdeb.pplscpj.backend.json.ListOfSignaturesWithOqesFillersProcessTypeJson;
 import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
-import com.gdeb.pplscpj.backend.json.SignatureOqeJson;
 import com.gdeb.pplscpj.backend.json.SignatureWithOqesFillersAndProcessTypeJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
-import com.gdeb.pplscpj.db.model.SignatureOqe;
 import com.gdeb.pplscpj.util.RoutingSignatureWithProcessTypeComparator;
 import com.gdeb.pplscpj.util.RoutingSignatureWithRoutingNumber;
 import com.google.common.collect.Lists;
+import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
+import com.gdeb.pplscpj.db.model.SignatureOQES;
+import com.gdeb.pplscpj.lead.LeadType;
+
 
 public class GetNextStateWithConditionCheckTransaction extends Transaction{
 	//SignatureWithOqesAndFillersJson
@@ -50,6 +52,11 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		
 		List<SignatureWithOqesFillersAndProcessTypeJson> signatures = json.getListOfSignatures();
 		String stopLightStatus = json.getStopLightStatus();
+		boolean exclusionInspection = json.isExclusionInspection();
+		String action = json.getAction();
+		String jointType = json.getJointType();
+		String leadTrade = json.getLeadTrade();
+		String specialCondition = json.getSpecialCondition();
 		
 		SignatureWithOqesFillersAndProcessTypeJson lastPrev = getLastPrevFromSortedList(signatures);
 		
@@ -57,7 +64,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		String processType = lastPrev.getProcessType();
 		String routingType = signature.getRoutingType();
 		String signType = signature.getSignType();	
-		List<SignatureOqeJson> oqes = lastPrev.getOqes();
+		List<SignatureOQESJson> oqes = lastPrev.getOqes();
 		
 		// This is for a special case where the PLY PRE had been kicked, and is now preved through an admin update
 		// This service will not know what the stoplight status is since ply pre was kicked, so we
@@ -65,9 +72,9 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		if(processType.equals("POLY") && stopLightStatus.equals("NA")) {
 			for(SignatureWithOqesFillersAndProcessTypeJson sig : signatures) {
 				if(sig.getSignature().getRoutingType().equals("PLY PRE")) {
-					List<SignatureOqeJson> plyPreOqes = sig.getOqes();
-					for(SignatureOqeJson oqe : plyPreOqes) {
-						if(oqe.getId().getName().equals("POLY_STOPLIGHT_STATUS")) {
+					List<SignatureOQESJson> plyPreOqes = sig.getOqes();
+					for(SignatureOQESJson oqe : plyPreOqes) {
+						if(oqe.getName().equals("POLY_STOPLIGHT_STATUS")) {
 							stopLightStatus = oqe.getValue();
 						}
 					}
@@ -75,13 +82,28 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			}
 		}
 		
-		String condition = checkForConditions(signature, oqes, stopLightStatus);
+		String condition = "NONE";  //default special condition
+		
+		//For Lead Process Types figure out in Lead class if any special conditions for state transition is needed outside of NONE.
+		if(processType.contains("LEAD")) {
+			LeadType lead = new LeadType(em, signatures, signature, oqes, exclusionInspection, action);
+			condition = lead.getSpecialConditon();
+		}
+		else if(processType.equals("P1") && specialCondition != null) {
+			condition = specialCondition;
+		}
+		else {
+		    condition = checkForConditions(signature, oqes, stopLightStatus, jointType, leadTrade, processType, routingType);
+		}
+		
 		String nextRouting = getNextRouting(routingType, processType, signType, condition);
 		
-		SimpleResponse response = createResponse(nextRouting);
-		
-		setOutput(response);
-		
+		if(nextRouting.contains("ERROR:")) {
+			setOutput(new SimpleResponse(false, nextRouting));
+		}
+		else {
+			setOutput(createResponse(nextRouting));
+		}
 	}
 	
 	private SignatureWithOqesFillersAndProcessTypeJson getLastPrevFromSortedList(List<SignatureWithOqesFillersAndProcessTypeJson> signatures) {
@@ -135,13 +157,11 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		output = Chason.toString(response.generateJson());
 	}
 	
-	private String checkForConditions(RoutingSignatureJson signature, List<SignatureOqeJson> oqes, String stopLightStatus) {
+	private String checkForConditions(RoutingSignatureJson signature, List<SignatureOQESJson> oqes, String stopLightStatus, String jointType, String leadTrade, String processType, String routingType) {
 		String oqeName = "";
 		String conditionValue = "";
 		String conditionName = "";
 		boolean routingTypeHasCondition = false;
-
-		String routingType = signature.getRoutingType();
 		
 		Query conditionQuery = em.createQuery("Select a from RoutingTypeOqe a where a.id.routingType = :arg1");
 		conditionQuery.setParameter("arg1", routingType);
@@ -156,24 +176,39 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			}
 		}
 		
-		if(routingTypeHasCondition) {
-			for(SignatureOqeJson oqe : oqes) {
-				if(oqe.getId().getName().equals(oqeName)) {
+		
+		
+		// for POST TACK INSP if lead trade is 904, do not check the oqes for the condition. Set it to buddy check required
+		if(routingTypeHasCondition && !(routingType.equalsIgnoreCase("POST TACK INSP") && leadTrade !=null && leadTrade.equals("904"))) {
+			
+			for(SignatureOQESJson oqe : oqes) {
+				if(oqe.getName().equals(oqeName)) {
 					conditionValue = oqe.getValue();
 				}
 			}
 		}
-		
-		
 		 //Special Scenario for WELD INT OR FINAL P2 Routing.  We Still need to get the Signature OQE records for the last good signature.
 		//  If one of the OQE records is FINAL_LAYER = YES then we go to FINAL NDT.  Else if there is no FINAL LAYER OQE record then the condition should 
 		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by the state transition table.
 		else if(routingType.equalsIgnoreCase("WELD INT OR FINAL")) {
-			conditionName = "FINAL_LAYER_NO";
-			for(SignatureOqeJson oqe : oqes) {
-				if(oqe.getId().getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating that it can only be YES.
-					conditionName = "FINAL_LAYER_YES";
+			for(SignatureOQESJson oqe : oqes) {
+				// if there is an intermediate inspection oqe, we grab it here and break out of the loop
+				if(oqe.getName().equals("INT_INSPECTION")) { 
+					if(oqe.getValue() != null && oqe.getValue().equals("YES")) {
+						conditionName = "INSPECTION_REQUIRED";
+						break; //break here because if we have inspection required, that is the condition that matters, and we dont want to keep looping through and find a FINAL_LAYER condition
+					}
 				}
+				
+				if(oqe.getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating final layer question was answered
+					if(oqe.getValue() != null && oqe.getValue().equals("YES")) {
+						conditionName = "FINAL_LAYER_YES";
+					}
+					else if(oqe.getValue() != null && oqe.getValue().equals("NO")) {
+						conditionName = "FINAL_LAYER_NO";
+					}
+				}
+				
 			}
 		}
 		else if(routingType.equalsIgnoreCase("PLY LAYER")) {
@@ -192,8 +227,8 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 	        }
 	      }
 	      if(conditionName.equals("")){
-				for(SignatureOqeJson oqe : oqes) {
-					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+				for(SignatureOQESJson oqe : oqes) {
+					if(oqe.getName() !=null && oqe.getName().trim().equals("LAST_LAYER")) {
 						String lastLayer = oqe.getValue();
 						if(lastLayer!=null && lastLayer.equals("YES")){
 							conditionName = "FINAL_LAYER=YES";
@@ -220,13 +255,13 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			List<Long> resultListSigsForLayer = (List<Long>)sigsForLayerQuery.getResultList();
 			
 			for(Long sigId : resultListSigsForLayer){
-				Query oqeQuery = em.createQuery("SELECT a from SignatureOqe a where  a.id.signatureId = :arg1");
+				Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 				oqeQuery.setParameter("arg1", sigId);
 				
-				List<SignatureOqe> resultListOqe = oqeQuery.getResultList();
+				List<SignatureOQES> resultListOqe = oqeQuery.getResultList();
 				
-				for(SignatureOqe oqe : resultListOqe){
-					if(oqe.getId().getName() !=null && oqe.getId().getName().trim().equals("LAST_LAYER")) {
+				for(SignatureOQES oqe : resultListOqe){
+					if(oqe.getName() !=null && oqe.getName().trim().equals("LAST_LAYER")) {
 						String lastLayer = oqe.getValue();
 						if(lastLayer!=null && lastLayer.equals("YES")){
 							conditionName = "FINAL_LAYER=YES";
@@ -236,15 +271,22 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 			
 			}
 		}
-		
+		else if(routingType.equalsIgnoreCase("FIT") && processType.equals("P1")) {
+			if(jointType !=null && jointType.equals("WB")) {
+				conditionName = "WB";
+			}
+		}
+
 		System.out.println("ROUTING TYPE IS: " + routingType);
 		System.out.println("CONDITION VALUE IS: " + conditionValue);
 		System.out.println("CONDITION NAME IS: " + conditionName);
 		
-		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO")
+		if(conditionValue.equalsIgnoreCase("YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_YES") || conditionName.equalsIgnoreCase("FINAL_LAYER_NO") || conditionName.equalsIgnoreCase("INSPECTION_REQUIRED")
 				|| conditionName.equalsIgnoreCase("FINAL_LAYER=YES") || conditionName.equalsIgnoreCase("FINAL_LAYER=NO") || conditionName.equalsIgnoreCase("RED")
 				|| conditionName.equalsIgnoreCase("YELLOW")
-				|| conditionName.equalsIgnoreCase("GREEN")) {
+				|| conditionName.equalsIgnoreCase("GREEN")
+				|| conditionName.equalsIgnoreCase("WB")
+				|| conditionName.equalsIgnoreCase("BUDDY_CHECK_REQUIRED")) {
 			System.out.println("Special Scenario Conditions: " + conditionName);
 			return conditionName;
 		}
@@ -258,7 +300,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 
 		Query queryId = em.createQuery(
 				"select a.id.nextRoutingType from StateTransition a where a.id.currentRoutingType = :arg1 and a.id.processType = :arg2"
-						+ " and a.action = :arg3 and a.condition = :arg4");
+						+ " and a.id.action = :arg3 and a.id.condition = :arg4");
 
 		queryId.setParameter("arg1", routingType);
 		queryId.setParameter("arg2", processType);
@@ -275,7 +317,8 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		if (nextRoutingList != null && nextRoutingList.size() > 0) {
 			nextRouting = nextRoutingList.get(0);
 		} else {
-			throw new BadRequestException("Unable to find next routing/state in the state transition table");
+			nextRouting = "ERROR: Unable to find next routing/state in the state transition table";
+//			throw new BadRequestException("Unable to find next routing/state in the state transition table");
 		}
 
 		return nextRouting;

@@ -35,7 +35,7 @@ const useStyles = makeStyles({
   }
 });
 
-const WeldProceduresTable = ({weldProcedures, xref, handleSubmit, setLoadingState, activateSelect}) => {
+const WeldProceduresTable = ({weldProcedures, xref, handleSubmit, setLoadingState, activateSelect, setOpenSignDrawer}) => {
 
   const classes = useStyles();
 
@@ -52,7 +52,7 @@ const WeldProceduresTable = ({weldProcedures, xref, handleSubmit, setLoadingStat
             <StyledTableCell align="left">Technique Sheet</StyledTableCell>
             <StyledTableCell align="left">Rev</StyledTableCell>
             <StyledTableCell align="left">Electrode</StyledTableCell>
-            <StyledTableCell align="left">Procedure</StyledTableCell>
+            <StyledTableCell align="left">Process</StyledTableCell>
             <StyledTableCell align="left">Position 1</StyledTableCell>
             <StyledTableCell align="left">Position 2</StyledTableCell>
             <StyledTableCell align="left">Position 3</StyledTableCell>
@@ -82,6 +82,7 @@ const WeldProceduresTable = ({weldProcedures, xref, handleSubmit, setLoadingStat
                 setLoadingState={setLoadingState}
                 activateSelect={activateSelect}
                 handleSubmit={handleSubmit}
+                setOpenSignDrawer={setOpenSignDrawer}
                 />
           ))}
         </TableBody>

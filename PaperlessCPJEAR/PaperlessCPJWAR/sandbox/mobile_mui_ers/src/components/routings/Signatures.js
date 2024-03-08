@@ -1,11 +1,11 @@
-import { Typography } from "@material-ui/core";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
-import CallSplitIcon from "@material-ui/icons/CallSplit";
+import { Checkbox, Typography } from "@material-ui/core";
+import Accordion from "@material-ui/core/Accordion";
+import AccordionSummary from "@material-ui/core/AccordionSummary";
+import Tooltip from "@material-ui/core/Tooltip";
+import AssignmentOutlinedIcon from '@material-ui/icons/AssignmentOutlined';
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import React from "react";
 import PrepAndShowSignaturesTable from "./PrepAndShowSignaturesTable";
-import Tooltip from "@material-ui/core/Tooltip";
 
 const Signatures = ({
   processType,
@@ -15,31 +15,60 @@ const Signatures = ({
   let signatureCount = 0;
 
   const [tableCount, setTableCount] = React.useState(signatureCount); //Open the Dialog when it is called.
+  const [signaturesShown, setSignaturesShown] = React.useState(cpjSignatures); //Open the Dialog when it is called.
+  const [checked, setChecked] = React.useState(false);
 
-  // console.log("Signatures: " + cpjSignatures);
+  React.useEffect(() => {
+    setSignaturesShown(cpjSignatures);
+  }, [cpjSignatures]);
 
-  if (cpjSignatures) {
-    // signatures = ebGatherAllData.signatures;
-    // console.log(cpjSignatures);
-    signatureCount = cpjSignatures ? cpjSignatures.length : 0;
+  React.useEffect(() => {
+    setChecked(false);
+  }, []);
+
+  const toggleKickFilter = () => {
+    let signaturesKicksFiltered;
+
+    const checkToggle = !checked;
+
+    setChecked(checkToggle);
+    if (checkToggle) {
+      signaturesKicksFiltered = cpjSignatures.filter(sig => ((sig.signature.signType === "S" || sig.signature.signType === "P") && sig.signature.kicked !== "K"));
+    }
+    else {
+      signaturesKicksFiltered = cpjSignatures;
+    }
+
+    setSignaturesShown(signaturesKicksFiltered);
   }
+
+  if (signaturesShown) {
+    signatureCount = signaturesShown ? signaturesShown.length : 0;
+  }
+
   const title = `${processType} Signatures (${tableCount})  \u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0`;
   const titleRouting = `Current Routing: ${currentRouting}`
+
   return (
     <>
-      <ExpansionPanel defaultExpanded style={{ marginTop: "10px" }}>
-        <ExpansionPanelSummary expandIcon={
+      <Accordion defaultExpanded style={{ marginTop: "10px" }}>
+        <AccordionSummary expandIcon={
           <Tooltip title="Hide/Show" placement="bottom">
             <ExpandMoreIcon />
           </Tooltip>
         }>
-          <CallSplitIcon style={{ marginRight: "10px" }} />
+          <AssignmentOutlinedIcon style={{ marginRight: "10px" }} />
           <Typography variant="h6"> {title}</Typography><Typography variant="h6" style={{ fontSize: "1rem", color: "#7F8C8D", textAlign: "center", verticalAlign: 'center' }}>{titleRouting}</Typography>
-        </ExpansionPanelSummary>
-        {cpjSignatures ? (
-          <PrepAndShowSignaturesTable signatures={cpjSignatures} setTableCount={setTableCount} />
-        ) : null}
-      </ExpansionPanel>
+        </AccordionSummary>
+        <Tooltip title={checked ? "Show All" : "Hide Kicks"} placement="bottom">
+          <Checkbox
+            checked={checked}
+            onChange={toggleKickFilter}
+            color="default"
+          />
+        </Tooltip>
+        {signaturesShown && <PrepAndShowSignaturesTable signatures={signaturesShown} setTableCount={setTableCount} />}
+      </Accordion>
     </>
   );
 };

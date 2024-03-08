@@ -4,158 +4,246 @@ import java.util.List;
 
 public class CutChitRequestJson {
 
-	
-	private List<SignWithOqesRequestJson> signaturesWithOqesAndFillers;
-	private String xrefSeq;
-	private String xrefId;
-	private String cutChitRouting; //This will be the routing that the new sequence will start with.
-	private String comment;
-	private String processCode;
-	private String processDescription;
-	private String deficiencyCode;
-	private String deficiencyDescription;
-	private String userDept;
-	private String userId;
-	private String userBadge;
-	private String processType;
-	
-	
-	public CutChitRequestJson(String xrefId, String xrefSeq, String cutChitRouting, List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode, String processDescription, String deficiencyCode, String deficiencyDescription, String userDept, String userId, String userBadge, String processType) {
-		this.xrefId = xrefId;
-		this.xrefSeq = xrefSeq;
-		this.cutChitRouting = cutChitRouting;
-		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
-		this.processCode = processCode;
-		this.processDescription = processDescription;
-		this.deficiencyCode = deficiencyCode;
-		this.deficiencyDescription = deficiencyDescription;
-		this.userDept = userDept;
-		this.userId = userId;
-		this.userBadge = userBadge;
-		this.processType = processType;
-	}
+    @Override
+    public String toString() {
+        return "CutChitRequestJson [signaturesWithOqesAndFillers=" + signaturesWithOqesAndFillers + ", xrefSeq="
+                + xrefSeq + ", xrefId=" + xrefId + ", cutChitRouting=" + cutChitRouting + ", comment=" + comment
+                + ", processCode=" + processCode + ", processDescription=" + processDescription + ", deficiencyCode="
+                + deficiencyCode + ", deficiencyDescription=" + deficiencyDescription + ", userDept=" + userDept
+                + ", userId=" + userId + ", userBadge=" + userBadge + ", processType=" + processType + ", lastModified="
+                + lastModified + "]";
+    }
 
-	public List<SignWithOqesRequestJson> getSignaturesWithOqesAndFillers() {
-		return signaturesWithOqesAndFillers;
-	}
+    private List<SignWithOqesRequestJson> signaturesWithOqesAndFillers;
+    private String xrefSeq;
+    private String xrefId;
+    private String cutChitRouting; // This will be the routing that the new sequence will start with.
+    private String comment;
+    private String processCode;
+    private String processDescription;
+    private String deficiencyCode;
+    private String deficiencyDescription;
+    private String ccNumber;
+    private String ccReason;
+    private String ccDate;
+    private String ccRemarks;
+    private String userDept;
+    private String userId;
+    private String userBadge;
+    private String processType;
+    private String lastModified;
+    private String lastPrev;
+    private String rtType;
+    private String info;
 
-	public void setSignaturesWithOqesAndFillers(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers) {
-		this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
-	}
+    public CutChitRequestJson(String xrefId, String xrefSeq, String cutChitRouting,
+                              List<SignWithOqesRequestJson> signaturesWithOqesAndFillers, String comment, String processCode,
+                              String processDescription, String deficiencyCode, String deficiencyDescription, String ccNumber, String ccReason,
+                              String ccDate, String ccRemarks, String userDept, String userId, String userBadge, String processType,
+                              String lastModified, String lastPrev, String rtType, String info) {
+        this.xrefId = xrefId;
+        this.xrefSeq = xrefSeq;
+        this.cutChitRouting = cutChitRouting;
+        this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
+        this.processCode = processCode;
+        this.processDescription = processDescription;
+        this.deficiencyCode = deficiencyCode;
+        this.ccNumber = ccNumber;
+        this.ccReason = ccReason;
+        this.ccDate = ccDate;
+        this.ccRemarks = ccRemarks;
+        this.userDept = userDept;
+        this.userId = userId;
+        this.userBadge = userBadge;
+        this.processType = processType;
+        this.lastModified = lastModified;
+        this.lastPrev = lastPrev;
+        this.rtType = rtType;
+        this.info = info;
+    }
 
-	/**
-	 * @return the xrefSeq
-	 */
-	public String getXrefSeq() {
-		return xrefSeq;
-	}
+    /**
+     * @return the rtType
+     */
+    public String getRtType() {
+        return rtType;
+    }
 
-	/**
-	 * @param xrefSeq the xrefSeq to set
-	 */
-	public void setXrefSeq(String xrefSeq) {
-		this.xrefSeq = xrefSeq;
-	}
+    /**
+     * @return the info
+     */
+    public String getInfo() {
+        return info;
+    }
 
-	/**
-	 * @return the xrefId
-	 */
-	public String getXrefId() {
-		return xrefId;
-	}
+    public List<SignWithOqesRequestJson> getSignaturesWithOqesAndFillers() {
+        return signaturesWithOqesAndFillers;
+    }
 
-	/**
-	 * @param xrefId the xrefId to set
-	 */
-	public void setXrefId(String xrefId) {
-		this.xrefId = xrefId;
-	}
+    public void setSignaturesWithOqesAndFillers(List<SignWithOqesRequestJson> signaturesWithOqesAndFillers) {
+        this.signaturesWithOqesAndFillers = signaturesWithOqesAndFillers;
+    }
 
-	/**
-	 * @return the cutChitRouting
-	 */
-	public String getCutChitRouting() {
-		return cutChitRouting;
-	}
+    /**
+     * @return the xrefSeq
+     */
+    public String getXrefSeq() {
+        return xrefSeq;
+    }
 
-	/**
-	 * @param cutChitRouting the cutChitRouting to set
-	 */
-	public void setCutChitRouting(String cutChitRouting) {
-		this.cutChitRouting = cutChitRouting;
-	}
+    /**
+     * @param xrefSeq the xrefSeq to set
+     */
+    public void setXrefSeq(String xrefSeq) {
+        this.xrefSeq = xrefSeq;
+    }
 
-	public String getComment() {
-		return comment;
-	}
+    /**
+     * @return the xrefId
+     */
+    public String getXrefId() {
+        return xrefId;
+    }
 
-	public void setComment(String comment) {
-		this.comment = comment;
-	}
+    /**
+     * @param xrefId the xrefId to set
+     */
+    public void setXrefId(String xrefId) {
+        this.xrefId = xrefId;
+    }
 
-	public String getProcessCode() {
-		return processCode;
-	}
+    /**
+     * @return the cutChitRouting
+     */
+    public String getCutChitRouting() {
+        return cutChitRouting;
+    }
 
-	public void setProcessCode(String processCode) {
-		this.processCode = processCode;
-	}
+    /**
+     * @param cutChitRouting the cutChitRouting to set
+     */
+    public void setCutChitRouting(String cutChitRouting) {
+        this.cutChitRouting = cutChitRouting;
+    }
 
-	public String getProcessDescription() {
-		return processDescription;
-	}
+    public String getComment() {
+        return comment;
+    }
 
-	public void setProcessDescription(String processDescription) {
-		this.processDescription = processDescription;
-	}
+    public void setComment(String comment) {
+        this.comment = comment;
+    }
 
-	public String getDeficiencyCode() {
-		return deficiencyCode;
-	}
+    public String getProcessCode() {
+        return processCode;
+    }
 
-	public void setDeficiencyCode(String deficiencyCode) {
-		this.deficiencyCode = deficiencyCode;
-	}
+    public void setProcessCode(String processCode) {
+        this.processCode = processCode;
+    }
 
-	public String getDeficiencyDescription() {
-		return deficiencyDescription;
-	}
+    public String getProcessDescription() {
+        return processDescription;
+    }
 
-	public void setDeficiencyDescription(String deficiencyDescription) {
-		this.deficiencyDescription = deficiencyDescription;
-	}
+    public void setProcessDescription(String processDescription) {
+        this.processDescription = processDescription;
+    }
 
-	public String getUserDept() {
-		return userDept;
-	}
+    public String getDeficiencyCode() {
+        return deficiencyCode;
+    }
 
-	public void setUserDept(String userDept) {
-		this.userDept = userDept;
-	}
+    public void setDeficiencyCode(String deficiencyCode) {
+        this.deficiencyCode = deficiencyCode;
+    }
 
-	public String getUserId() {
-		return userId;
-	}
+    public String getDeficiencyDescription() {
+        return deficiencyDescription;
+    }
 
-	public void setUserId(String userId) {
-		this.userId = userId;
-	}
+    public void setDeficiencyDescription(String deficiencyDescription) {
+        this.deficiencyDescription = deficiencyDescription;
+    }
 
-	public String getUserBadge() {
-		return userBadge;
-	}
+    public String getUserDept() {
+        return userDept;
+    }
 
-	public void setUserBadge(String userBadge) {
-		this.userBadge = userBadge;
-	}
+    public void setUserDept(String userDept) {
+        this.userDept = userDept;
+    }
 
-	public String getProcessType() {
-		return processType;
-	}
+    public String getUserId() {
+        return userId;
+    }
 
-	public void setProcessType(String processType) {
-		this.processType = processType;
-	}
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
 
+    public String getUserBadge() {
+        return userBadge;
+    }
+
+    public void setUserBadge(String userBadge) {
+        this.userBadge = userBadge;
+    }
+
+    public String getProcessType() {
+        return processType;
+    }
+
+    public void setProcessType(String processType) {
+        this.processType = processType;
+    }
+
+    public String getLastModified() {
+        return lastModified;
+    }
+
+    public void setLastModified(String lastModified) {
+        this.lastModified = lastModified;
+    }
+
+    public String getLastPrev() {
+        return lastPrev;
+    }
+
+    public void setLastPrev(String lastPrev) {
+        this.lastPrev = lastPrev;
+    }
+
+    public String getCcNumber() {
+        return ccNumber;
+    }
+
+    public void setCcNumber(String ccNumber) {
+        this.ccNumber = ccNumber;
+    }
+
+    public String getCcReason() {
+        return ccReason;
+    }
+
+    public void setCcReason(String ccReason) {
+        this.ccReason = ccReason;
+    }
+
+    public String getCcDate() {
+        return ccDate;
+    }
+
+    public void setCcDate(String ccDate) {
+        this.ccDate = ccDate;
+    }
+
+    public String getCcRemarks() {
+        return ccRemarks;
+    }
+
+    public void setCcRemarks(String ccRemarks) {
+        this.ccRemarks = ccRemarks;
+    }
 
 }

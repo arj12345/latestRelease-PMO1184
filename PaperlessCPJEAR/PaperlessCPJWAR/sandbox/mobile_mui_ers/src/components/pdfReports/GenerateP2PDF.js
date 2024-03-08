@@ -18,9 +18,15 @@ import createP2InfoPage from "./common/CreatePages/CreateP2InfoPage"
 import createRoutingsSummaryPage from "./common/CreatePages/CreateRoutingsSummaryPage"
 import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage"
 import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
+import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
 import addDateAndPageHeader from "./common/AddDateAndPageHeader"
+import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
+import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
+import parseAttachments from "./common/ParseData/parseAttachments"
+import createAttachmentsPage from './common/CreatePages/createAttachmentsPage'
+import appendAttachmentPDFS from './common/AppendAttachmentPDFs'
 
-function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs) {
+function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs, oqeProcessTypeData, allAttachments, pmiViews) {
     const today = new Date();
     const rawCPJComments = cpjGatherAllData.comments
 
@@ -72,26 +78,39 @@ function GenerateP2PDF(userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSig
         const currentSequence = allSequences[j]
         createP2InfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)
         const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence)
+        CreatePMIViewsPage(documentProperties, headerInfo, currentSequence, pmiViews)
         createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures)
         const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)
         createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary)
         const signatures = parseSignatures(allCPJSignatures, currentSequence)
         createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
     }
+    const attachments = parseAttachments(allAttachments)
+    createAttachmentsPage(documentProperties, headerInfo, attachments)
     const comments = parseAllComments(ersComments, rawCPJComments)
     createCommentsPage(documentProperties, headerInfo, 0, comments)
+    const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData)
+    createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData)
     addDateAndPageHeader(documentProperties, today, userInfo)
 
+    //NOTE: Disabling the below code that appends the contents of attachments to the output PDF.
+    //This is because of heap overflow errors when retrieving attachments with web service. This
+    //appears to be related to trying to use JSON to pass large files by stringifying their contents.
+    //This can probably be fixed this by using a better transfer protocol for the attachment files,
+    //but for now we're going to disable the feature.
 
+    // appendAttachmentPDFS(doc, allAttachments, xref).then(
+    //     pdfBlob => {
+    //         console.log("PDF generated successfully")
+    //         window.open(URL.createObjectURL(pdfBlob));  // will open a new tab
+    //     },
+    //     reason => {
+    //         console.log("PDF generation failed")
+    //     }
+    // );
 
-    console.log("DATA URL NEW WINDOW")
-    //document output
-    //doc.save("testPDF" + '_' + dateCreated + '.pdf')
+    console.log("Opening output PDF in new window");
     doc.output("dataurlnewwindow", { filename: xref + "_report.pdf" });
 };
-
-
-
-
 
 export default GenerateP2PDF

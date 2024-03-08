@@ -9,10 +9,10 @@ import { makeStyles } from "@material-ui/core/styles";
 import TextField from "@material-ui/core/TextField";
 import React, { useState } from "react";
 import notify, { ERROR, SUCCESS } from "../alerts/notifier";
-import CustomButton from "../customShared/CustomButton";
+import CustomButtonDebugLive from "./CustomButtonDebugLive";
 import { EBDT_BASE } from "../../Constants";
 import axios from "axios";
-import {convertRouting2ERS} from "../helpers/cpjUtils";
+import { convertRouting2ERS } from "../helpers/cpjUtils";
 
 const USER_XREF_ENTRY_KEY = "UXEK_FINALSIGN";
 const USER_SEQ_ENTRY_KEY = "UXEK_SEQ";
@@ -51,7 +51,7 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-const NextJobCPJStatusTest = props => {
+const PolyNextJobTest = props => {
   const classes = useStyles();
   const [open, setOpen] = useState(false);
 
@@ -78,16 +78,17 @@ const NextJobCPJStatusTest = props => {
 
   return (
     <>
-      <CustomButton text="Test DXC NextJob on Poly/Lead XREFs" onClick={handleClickOpen} />
+      <CustomButtonDebugLive text="Set NextJob Only" toolTipText="Set NextJob on Poly/Lead XREFs (DXC)" onClick={handleClickOpen} />
 
       <Dialog
-        fullScreen
+        // fullScreen
+        maxWidth="xl"
         open={open}
         onClose={handleClose}
         aria-labelledby="form-dialog-title"
       >
         <DialogTitle id="form-dialog-title">
-        Test DXC NextJob on Poly/Lead XREFs
+          Test DXC NextJob on Poly/Lead XREFs
           </DialogTitle>
         <DialogContent>
           <Container
@@ -142,7 +143,7 @@ const NextJobCPJStatusTest = props => {
                 />
               </Grid> */}
               <Grid item>
-                <CustomButton text="Set NextJob on the POLY/LEAD XREF" onClick={handleClick} />
+                <CustomButtonDebugLive text="Set NextJob on the POLY/LEAD XREF" onClick={handleClick} />
               </Grid>
             </Grid>
           </Container>
@@ -160,4 +161,4 @@ const NextJobCPJStatusTest = props => {
   );
 };
 
-export default NextJobCPJStatusTest;
+export default PolyNextJobTest;

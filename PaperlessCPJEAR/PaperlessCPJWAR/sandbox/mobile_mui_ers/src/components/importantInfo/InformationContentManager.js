@@ -1,5 +1,5 @@
 import React from "react";
-import { P2, POLY, LEADL3 } from "../../Constants";
+import { P1, P2, POLY, LEADL3, LEADP1, LEADF1, LEADF4, LEADB4, LEADC4, LEADL6 } from "../../Constants";
 import Information from "./Information";
 import InformationCPJ from "./InformationCPJ";
 import InformationPoly from "./InformationPoly";
@@ -11,15 +11,24 @@ import InformationLead from "./InformationLead";
 const InformationContentManager = ({
     processType,
     Info,
-    cpjInfo,
+    InfoExtra,
     bayDesignReqs,
     stopLightStatus
 }) => {
 
     switch (processType) {
-        case P2: return <InformationCPJ infoPlusCPJ={cpjInfo} />
-        case POLY: return <InformationPoly infoPlusCPJ={cpjInfo} bayDesignReq={bayDesignReqs} stopLightStatus={stopLightStatus}/>
-        case LEADL3: return <InformationLead infoPlusCPJ={cpjInfo}/>
+        // case P1: 
+        case P1: 
+        case P2: return <InformationCPJ InfoExtra={InfoExtra} />
+        case POLY: return <InformationPoly InfoExtra={InfoExtra} bayDesignReq={bayDesignReqs} stopLightStatus={stopLightStatus} />
+        case LEADP1:
+        case LEADF1:
+        case LEADL3:
+        case LEADF4:
+        case LEADB4:
+        case LEADC4:
+        case LEADL6:
+            return <InformationLead InfoExtra={InfoExtra} bayDesignReq={bayDesignReqs} />
         default:
             return <Information Info={Info} />  //Structural will be the default card
     }

@@ -2,12 +2,11 @@ import {ErsRecordDetailsCardProps} from "./ErsRecordDetailsCardProps";
 import {Grid, Paper, styled, Typography, useMediaQuery, useTheme} from "@mui/material";
 import {ErsRecordIcon} from "../../../svg/ErsRecordIcon";
 import {ErsRecordIconDisabled} from "../../../svg/ErsRecordIconDisabled";
-import getProcessType, { getCurrentRouting } from "../../../utils/ers";
+import {getCurrentRouting} from "../../../utils/ers";
 import {useSelector} from "react-redux";
 import {RootState} from "../../../redux/store";
-import {selectERSOverallData, selectProcessData} from "../../../redux/selectors";
-import {PROCESS_TYPES} from "../../../constants/Strings";
-import { GatherAllData } from "../../../model/internal/Miscellaneous";
+import {selectProcessData} from "../../../redux/selectors";
+import {GatherAllData} from "../../../model/internal/Miscellaneous";
 
 
 const PaperStyled = styled(Paper)(({theme}) => ({
@@ -35,7 +34,9 @@ export function ErsRecordDetailsCard(props: ErsRecordDetailsCardProps) {
 
     return <PaperStyled
         sx={(theme) => ({
-            backgroundColor: isCurrentSequence ? 'primary.lighter' : theme.palette.mode === 'dark' ? 'grey.800' : 'grey.300',
+            backgroundColor: isCurrentSequence ?
+                theme.palette.mode === 'dark' ? 'primary.darker' : 'primary.lighter'
+                : theme.palette.mode === 'dark' ? 'grey.800' : 'grey.300',
             flexDirection: isMobile ? 'column' : '',
             justifyContent: isMobile ? 'flex-start' : 'space-between',
             marginBottom: isMobile ? '1.5rem' : ".5rem",
@@ -55,10 +56,14 @@ export function ErsRecordDetailsCard(props: ErsRecordDetailsCardProps) {
         }}>
             <Grid item>
                 <TextContainer>
-                    <Typography variant={'h6'} color={isCurrentSequence ? 'primary.darker' : 'text.primary'}>
+                    <Typography variant={'h6'} sx={(theme) => ({color: isCurrentSequence ?
+                        theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'
+                        : 'text.primary'})}>
                         {`XREF ${xref} / Seq ${seq}`}
                     </Typography>
-                    <Typography variant={'body2'} color={isCurrentSequence ? 'primary.dark' : 'text.secondary'}>
+                    <Typography variant={'body2'}  sx={(theme) => ({color: isCurrentSequence ?
+                            theme.palette.mode === 'dark' ? 'primary.light' : 'primary.darker'
+                            : 'text.primary'})}>
                         {`Hull: ${hull} • Joint: ${jointNum} • Drawing: ${drawing} • Rev: ${rev}`}
                     </Typography>
                 </TextContainer>
@@ -66,8 +71,10 @@ export function ErsRecordDetailsCard(props: ErsRecordDetailsCardProps) {
             </Grid>
             <Grid item style={{paddingTop: isMobile ? '1rem' : ''}}>
                 <Typography variant={'subtitle1'} fontStyle={'italic'}
-                            color={isCurrentSequence ? 'primary.darker' : 'text.primary'}>
-                    {`Routing: ${currentRouting}`}
+                            sx={(theme) => ({color: isCurrentSequence ?
+                                    theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'
+                                    : 'text.primary'})}>
+                    {`Current Routing: ${currentRouting}`}
                 </Typography>
             </Grid>
         </Grid>

@@ -113,10 +113,11 @@ export default function ViewErsRecordPage() {
     const ersInfoState = useSelector((state: RootState) => isCurrentSequence ? selectErsInfo(state, xref || "") : selectErsInfo(state, xref || "", selectedSequence));
     const ersInfoData = ersInfoState?.data;
     const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
-    const isLoading = (!overallDataResponse || overallDataResponse.isFetching)
+    const isLoading = processType!== PROCESS_TYPES.OTHER ? (!overallDataResponse || overallDataResponse.isFetching)
                     ||(!ersDetailsState || ersDetailsState.isFetching)
-                    ||(!ersInfoState || ersInfoState.isFetching)
-                    ||(!cpjSignaturesState || cpjSignaturesState.isFetching);
+                    ||(!ersInfoState || ersInfoState.isFetching):
+                    (!ersDetailsState || ersDetailsState.isFetching)
+                    ||(!ersInfoState || ersInfoState.isFetching);
 
     const LIST_OF_TABS = {
         INFORMATION: 0,

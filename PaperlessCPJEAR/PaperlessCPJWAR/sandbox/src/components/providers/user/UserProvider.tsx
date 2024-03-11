@@ -19,7 +19,7 @@ export default function UserProvider(props: UserProviderProps) {
     //const isLoading = myInfo.isFetching || preferences.isFetching || myRoles.isFetching;
     const isLoading = myInfo.isFetching || preferences.isFetching;
     //const error = myInfo.error || preferences.error || myRoles.error
-    const error = myInfo.error || preferences.error;
+    const error = myInfo.error;
 
     useEffect(() => {
         if (debounceTimeout !== undefined)

@@ -135,7 +135,7 @@ export default function ViewErsRecordPage() {
             if (xref) {
                 try {
                     await dispatch(loadAllErsRelatedData({cancelTokenSource: null}, xref.toUpperCase()));
-                    await dispatch(updateRecentErslist({cancelTokenSource: null}, xref.toUpperCase()));
+                    await dispatch(updateRecentErslist({cancelTokenSource: null}, xref.toUpperCase())).catch(Error);
 
                 } catch (error) {
                     const alertDialogProps: AlertDialogProps = {

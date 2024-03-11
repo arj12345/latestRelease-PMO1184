@@ -85,8 +85,8 @@ export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching
 export const NO_PROCEDURES_TITLE = "No Procedures!";
 export const NO_PROCEDURES_MESSAGE = "This record type doesn't have Procedures associated with it.";
 
-export const GENERIC_ERROR_ALERT_TITLE = "Oops, something went wrong!";
-export const GENERIC_ERROR_ALERT_MESSAGE = "An error occurred while processing your request. " +
+export const DEFAULT_ERROR_ALERT_TITLE = "Oops, something went wrong!";
+export const DEFAULT_ERROR_ALERT_MESSAGE = "An error occurred while processing your request. " +
                                            "Please wait a few minutes and try again. " +
                                            "If this problem persists please contact Production Support " +
                                            "at (860) 433-LUNG for assistance.";
@@ -256,12 +256,6 @@ export const CORRECTION_FACTOR_VALUES = [
     {label:"0.62", value:0.62},
     {label:"0.65", value:0.65}
 ]
-
-export const DEFAULT_ERROR_ALERT_TITLE = "Oops, something went wrong!";
-export const DEFAULT_ERROR_ALERT_MESSAGE = "An error occurred while processing your request. " +
-                                           "Please wait a few minutes and try again. " +
-                                           "If this problem persists please contact Production Support " +
-                                           "at (860) 433-LUNG for assistance.";
 
 export enum Drawers {
     REWORK = "REWORK",

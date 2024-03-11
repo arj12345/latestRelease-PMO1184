@@ -59,8 +59,8 @@ import {
     AttachmentStatuses,
     DELETE_ATTACHMENT_MESSAGE,
     DELETE_ATTACHMENT_TITLE,
-    GENERIC_ERROR_ALERT_MESSAGE,
-    GENERIC_ERROR_ALERT_TITLE,
+    DEFAULT_ERROR_ALERT_MESSAGE,
+    DEFAULT_ERROR_ALERT_TITLE,
     KICK_ATTACHMENT_MESSAGE,
     KICK_ATTACHMENT_TITLE
 } from "../../../constants/Strings";
@@ -190,8 +190,8 @@ export function AttachmentsContent({ersDetails, processType = "", addAlert, sele
                     open: true,
                     onClose: handleCloseDialog,
                     variant: "error",
-                    message: GENERIC_ERROR_ALERT_MESSAGE,
-                    title: GENERIC_ERROR_ALERT_TITLE
+                    message: DEFAULT_ERROR_ALERT_MESSAGE,
+                    title: DEFAULT_ERROR_ALERT_TITLE
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));
             });
@@ -221,8 +221,8 @@ export function AttachmentsContent({ersDetails, processType = "", addAlert, sele
                     open: true,
                     onClose: handleCloseDialog,
                     variant: "error",
-                    message: GENERIC_ERROR_ALERT_MESSAGE,
-                    title: GENERIC_ERROR_ALERT_TITLE
+                    message: DEFAULT_ERROR_ALERT_MESSAGE,
+                    title: DEFAULT_ERROR_ALERT_TITLE
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));
             });
@@ -295,8 +295,8 @@ export function AttachmentsContent({ersDetails, processType = "", addAlert, sele
                 }
 
                 const alertDialogProps: AlertDialogProps = {
-                    title: GENERIC_ERROR_ALERT_TITLE,
-                    message: GENERIC_ERROR_ALERT_MESSAGE,
+                    title: DEFAULT_ERROR_ALERT_TITLE,
+                    message: DEFAULT_ERROR_ALERT_MESSAGE,
                     open: true,
                     onClose: handleCloseAlertDialog,
                     variant: "error",
@@ -513,8 +513,8 @@ function AddAttachmentCard(props: AddAttachmentCardProps) {
                             open: true,
                             onClose: closeAlertDialog,
                             variant: "error",
-                            message: GENERIC_ERROR_ALERT_MESSAGE,
-                            title: GENERIC_ERROR_ALERT_TITLE
+                            message: DEFAULT_ERROR_ALERT_MESSAGE,
+                            title: DEFAULT_ERROR_ALERT_TITLE
                         };
                         dispatch(setAlertDialogProps(alertDialogProps));
                     });

@@ -28,7 +28,13 @@ import * as React from 'react';
 import {useContext, useEffect, useRef, useState} from 'react';
 import {useDispatch, useSelector} from "react-redux";
 import {useParams} from "react-router-dom";
-import {AdminActions, DISCARD_CHANGES_MESSAGE, DISCARD_CHANGES_TITLE, Drawers} from "../../../../constants/Strings";
+import {
+    AdminActions,
+    DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE,
+    DISCARD_CHANGES_MESSAGE,
+    DISCARD_CHANGES_TITLE,
+    Drawers
+} from "../../../../constants/Strings";
 import {
     CutChitSignaturesState,
     GetNextStateWithConditionCheckParams,
@@ -475,16 +481,15 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
         dispatch(putCpjRouting(options, cutChit))
             .then(data => {
                 if (data.status.status === "Failed") {
-                    setCutChitErrorMessage(data.status.description);
+                    setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);
                 } else {
                     setCutChitSuccessMessage(
                         `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${cutOpenRouting}.`);
                     handleCancelClick();
                 }
             })
-            .catch(error => {
-                const errorMessage = error?.response?.data?.responseMsg || error?.message || "Failed to Cut Chit!";
-                setCutChitErrorMessage(errorMessage);
+            .catch(_ => {
+                setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);
             })
             .finally(()=>{
                 setIsCutting(false);
@@ -517,10 +522,8 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
                     setCutChitSuccessMessage(
                         `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${cutOpenRouting.current}.`);
                     handleCancelClick();
-                } catch (error: any) {
-                    const errorMessage = error?.response?.data?.responseMsg || error?.message || "Failed to Cut Chit!";
-                    setCutChitErrorMessage(errorMessage);
-
+                } catch (_: any) {
+                    setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);
                 }finally{
                     setIsCutting(false);
                 }
@@ -728,7 +731,7 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
             />
             <AlertDialog
                 variant="error"
-                title="Error!"
+                title={DEFAULT_ERROR_ALERT_TITLE}
                 message={cutChitErrorMessage}
                 open={!!cutChitErrorMessage}
                 onClose={() => setCutChitErrorMessage('')}/>

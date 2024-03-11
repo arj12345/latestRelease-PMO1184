@@ -256,7 +256,7 @@ export function getCurrentRouting(processType: string, overallData: GatherAllDat
   if (processType !== PROCESS_TYPES.OTHER) {
     if (ersDetails.nextJob.startsWith(COMPLM)) return FINAL_CPJ_ROUTING;
     if (overallData?.overallData?.length) {
-      return overallData?.overallData[0].currentRouting;
+      return overallData?.overallData[0]?.currentRouting;
     }
   }
   return ersDetails?.nextJob;

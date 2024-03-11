@@ -33,7 +33,7 @@ import {ViewErsRecordSkeleton} from "./skeleton/ViewErsRecordSkeleton";
 import {DispatchType, RootState} from "../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
 import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
-import {selectCPJSignatures, selectErsDetails, selectErsInfo} from "../../redux/selectors";
+import {selectCPJSignatures, selectErsDetails, selectErsInfo, selectProcessData} from "../../redux/selectors";
 import {getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
 import {AlertDialogProps, AlertProps, AlertStack} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
@@ -112,6 +112,11 @@ export default function ViewErsRecordPage() {
     const cpjSignaturesState = useSelector((state: RootState) => selectCPJSignatures(state, xref || ""));
     const ersInfoState = useSelector((state: RootState) => isCurrentSequence ? selectErsInfo(state, xref || "") : selectErsInfo(state, xref || "", selectedSequence));
     const ersInfoData = ersInfoState?.data;
+    const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
+    const isLoading = (!overallDataResponse || overallDataResponse.isFetching)
+                    ||(!ersDetailsState || ersDetailsState.isFetching)
+                    ||(!ersInfoState || ersInfoState.isFetching)
+                    ||(!cpjSignaturesState || cpjSignaturesState.isFetching);
 
     const LIST_OF_TABS = {
         INFORMATION: 0,
@@ -285,7 +290,7 @@ export default function ViewErsRecordPage() {
         setValue(newValue);
     };
 
-    return (ersDetails && ersInfoData && selectedSequence && cpjSignaturesState?.data ?
+    return (!isLoading && ersDetails && ersInfoData && selectedSequence && cpjSignaturesState?.data ?
             <>
                 <PageHeader
                     title={Labels.VIEW_ERS_RECORD_TITLE}

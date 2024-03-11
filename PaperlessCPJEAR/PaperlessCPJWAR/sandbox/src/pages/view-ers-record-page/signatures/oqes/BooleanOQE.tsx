@@ -50,7 +50,7 @@ export default function BooleanOQE({
   
 }: BooleanOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
   const isOQEConditional =  getParentOQE(fieldObj.additionalRequirements);
   const error = errors[fieldObj.oqe];
@@ -147,7 +147,7 @@ export default function BooleanOQE({
         <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
       </FormLabel>
       {error?error:isOQEConditional?<FormHelperText style={{marginLeft:'0'}}>{error?error:isOQEConditional?'Conditionally required':' '}</FormHelperText>:null}
-      <RadioGroup value={fieldObj.value || 'NO'} defaultValue={defaultValues.get(fieldObj.oqe) || 'NO'} onChange={handleChange}>
+      <RadioGroup  value={fieldObj.value || 'NO'} defaultValue={defaultValues.get(fieldObj.oqe) || 'NO'} onChange={handleChange}>
         <FormControlLabel value='YES' control={<Radio />} label='YES' />
         <FormControlLabel value='NO' control={<Radio />} label='NO' />
       </RadioGroup>

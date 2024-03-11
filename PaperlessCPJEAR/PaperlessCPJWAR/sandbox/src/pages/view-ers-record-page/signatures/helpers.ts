@@ -41,7 +41,7 @@ export const getRTType = ({ rtNdt, jointNum, rtdeg, ic2, jsiRemarks1, jsiRemarks
   return rtType;
 };
 
-const gtaUsedOnAllLayers = (cpjSignatures: SignatureWithOQESAndFiller[]) => {
+export const gtaUsedOnAllLayers = (cpjSignatures: SignatureWithOQESAndFiller[]) => {
   let gtaUsedOnAll = true;
 
   const goodWeldIFSignatures = cpjSignatures.filter(
@@ -258,9 +258,12 @@ export function checkForExistingSignsOnLayer(signatures: SignatureWithOQESAndFil
 
   // need to filter down signatures to be just S, P and kicked = null
   const weldIntOrFinalLayerSignatures = signatures.filter(
-    (sig) => sig.signature.subRoute === parseInt(currentLayer) && (sig.signature.signType == 'P' || sig.signature.signType == 'S') && sig.signature.kicked == null
+    (sig) =>
+      sig.signature.routingType === 'WELD INT OR FINAL' &&
+      sig.signature.subRoute === parseInt(currentLayer) &&
+      (sig.signature.signType == 'P' || sig.signature.signType == 'S') &&
+      sig.signature.kicked == null
   );
-console.log(signatures, currentLayer)
   console.log('WELD INT OR FINAL SIGNS LENGTH = ' + weldIntOrFinalLayerSignatures.length);
 
   if (weldIntOrFinalLayerSignatures && weldIntOrFinalLayerSignatures.length > 0) {
@@ -324,7 +327,7 @@ export const hideFinalLayer = (
 ) => {
   let hideMe = true;
 
-  console.log(currentWeldCountValue,'currentWeldCountValue', currentLayer)
+  console.log(currentWeldCountValue, 'currentWeldCountValue', currentLayer);
   if (currentRouting === 'WELD INT OR FINAL' && oqe.oqe === 'FINAL_LAYER') {
     if (checkForExistingSignsOnLayer(signatures, currentLayer)) {
       if (determineFinalSignForLayer(signatures, currentLayer)) {
@@ -532,14 +535,14 @@ export function getCollectionMembers(additionalRequirements: string | null) {
   if (additionalRequirements) {
     let json = JSON.parse(additionalRequirements);
     if (json.collectionMembers) {
-      collectionMembers = json.collectionMembers as string [];
+      collectionMembers = json.collectionMembers as string[];
     }
   }
 
   return collectionMembers;
 }
 
-export function getCollectionType(additionalRequirements: string | null) : string []{
+export function getCollectionType(additionalRequirements: string | null): string[] {
   let collectionType = [];
 
   if (additionalRequirements) {
@@ -563,42 +566,35 @@ export function getCollectionTitle(currentRouting: string) {
   return collectionTitle;
 }
 
+export function getRelatedXREFAndSeqAtStatusLevel(statusLevel: string, relatedXREFS: RelatedXref[]) {
+  let statusLevelXrefs: { xref: string; seq: string }[] = [];
 
-export  function getRelatedXREFAndSeqAtStatusLevel(statusLevel: string, relatedXREFS:RelatedXref[]) {
-    let statusLevelXrefs: {xref:string, seq: string}[] = [];
-
-    if (relatedXREFS) {
-        relatedXREFS.map(xref => {
-            const level = xref.secId.slice(-2)
-            if (level === statusLevel) {
-                statusLevelXrefs.push({
-                    xref: xref.xref,
-                    seq: xref.seq
-                })
-            }
-        })
-    }
-    return statusLevelXrefs;
+  if (relatedXREFS) {
+    relatedXREFS.map((xref) => {
+      const level = xref.secId.slice(-2);
+      if (level === statusLevel) {
+        statusLevelXrefs.push({
+          xref: xref.xref,
+          seq: xref.seq,
+        });
+      }
+    });
+  }
+  return statusLevelXrefs;
 }
 
-
-
-
-export function handleF1(signatures:SignatureWithOQESAndFiller[] ): number {
-    
-    for (let i = 0; i < signatures.length; i++) {
-        //Need to account for P (Prevs) as well from CC.  Whether S or P there should always be at most one valid un kicked record else it is in a corrupted state.
-        if ((signatures[i].signature.signType === "S" || signatures[i].signature.signType === "P") && signatures[i].signature.kicked === null && signatures[i].signature.routingType === "SHEET FAB RTI") {
-            const oqes = signatures[i].oqesCollection
-            for (let j = 0; j < oqes.length; j++) {
-                if (oqes[j].name.includes("NUMBER_OF_LAYERS")) {
-                    return parseInt(oqes[j].value);
-                }
-            }
-
+export function handleF1(signatures: SignatureWithOQESAndFiller[]): number {
+  for (let i = 0; i < signatures.length; i++) {
+    //Need to account for P (Prevs) as well from CC.  Whether S or P there should always be at most one valid un kicked record else it is in a corrupted state.
+    if ((signatures[i].signature.signType === 'S' || signatures[i].signature.signType === 'P') && signatures[i].signature.kicked === null && signatures[i].signature.routingType === 'SHEET FAB RTI') {
+      const oqes = signatures[i].oqesCollection;
+      for (let j = 0; j < oqes.length; j++) {
+        if (oqes[j].name.includes('NUMBER_OF_LAYERS')) {
+          return parseInt(oqes[j].value);
         }
+      }
     }
+  }
 
-    return 0;
+  return 0;
 }
-

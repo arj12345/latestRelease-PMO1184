@@ -14,9 +14,11 @@ interface NumberOQEProps {
   oqeRequiredBool: boolean;
   errors:ErrorType;
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>
+  id: string;
+  setCurrentWeldCountValue: (value: string) => void;
 }
 
-export default function NumberOQE({ fieldObj, oqes, onChange, disableComponent, oqeRequiredBool, errors, setErrors}: NumberOQEProps) {
+export default function NumberOQE({ fieldObj, oqes, onChange, disableComponent, oqeRequiredBool, errors, setErrors, setCurrentWeldCountValue, id}: NumberOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
   const error = errors[fieldObj.oqe];
@@ -26,6 +28,10 @@ export default function NumberOQE({ fieldObj, oqes, onChange, disableComponent, 
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
  
     isNumber(e.target.value) && onChange(fieldObj.oqe, e.target.value);
+    if (id === 'WELDER_COUNT') {
+      setCurrentWeldCountValue(e.target.value);
+    }
+
     setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
   }
 

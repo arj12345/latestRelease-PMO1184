@@ -136,13 +136,13 @@ export const genericRequest = (actionTypes: ActionTypes, options: Options, reque
                 console.error('Config:', requestConfig);
             }
             const errorMessage = (error.response&&error.response.data&&error.response.data.message)||(error.response&&error.response.data&&error.response.data.length < 200&&error.response.data)||error.message;
-            dispatch(createAction(actionTypes[NET_STATUS.FAILURE_TYPE], {...passThroughArgs, url: requestConfig.url, params: requestConfig.params, body: requestConfig.data, error: errorMessage}));
+            const errorCode = error&&error.response&&error.response.status;
+            dispatch(createAction(actionTypes[NET_STATUS.FAILURE_TYPE], {...passThroughArgs, url: requestConfig.url, params: requestConfig.params, body: requestConfig.data, error: errorCode}));
             options&&options.onError&&options.onError(error);
             if(!options||(!options.suppressSnackbar)){
-                const errorCode = error&&error.response&&error.response.status;
                 // Check that the error code was not passed a suppression arg, otherwise we want to restore the promise chain with null
                 if(!options || !options.suppressedErrorCodes || (errorCode&&!options.suppressedErrorCodes.includes(errorCode))){
-                    dispatch(enqueueSnackbar({message: errorCode||'Network request failed!',options:{variant:'error', content:( key: string | number, message: string) : any => <Alert severity={'error'}>{message}</Alert>}}));
+                    dispatch(enqueueSnackbar({message: errorMessage||'Network request failed!',options:{variant:'error', content:( key: string | number, message: string) : any => <Alert severity={'error'}>{message}</Alert>}}));
                 }else{
                     return null;
                 }

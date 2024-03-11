@@ -348,7 +348,7 @@ export function ReworkDrawer() {
                 return routingTypeIndex <= index &&
                        reworkSignature.signature.xrefSeq === xrefSeq &&
                        reworkSignature.signature.signType !== "K" &&
-                       reworkSignature.signature.kicked === "";
+                       !reworkSignature.signature.kicked;
             }).map((reworkSignature: SignatureWithOQESAndFiller) => {
                 return oneAURecord(reworkSignature, userInfo, "K", ersInfo, processType, stopLightStatus);
             });

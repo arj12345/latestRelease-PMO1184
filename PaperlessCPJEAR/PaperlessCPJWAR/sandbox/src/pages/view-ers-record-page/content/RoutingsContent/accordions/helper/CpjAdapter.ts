@@ -61,7 +61,7 @@ export function CpjAdapter(ersDetails: ErsDetails, desktopRoutings: Routing[]): 
                 processType: "Other",
                 routingType: desktopRouting.operation,
                 status: desktopRouting.status,
-                currentRouting: (desktopRoutings.length === 1) || (isFirstOpen) ? "Y" : "N",
+                currentRouting: isFirstOpen ? "Y" : "N",
                 displayOrder: desktopRouting.screenNum,
                 details: "",
                 creationDate: desktopRouting.dateCompleted,

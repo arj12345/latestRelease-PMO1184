@@ -21,7 +21,6 @@ interface TextFieldOQEProps {
   setParentOQEsDefaults: (map: Map<string, string>) => void;
   onChange: (key: string, value: any) => void;
   id: string;
-  setCurrentWeldCountValue: (value: string) => void;
   disableComponent: boolean;
   oqeRequiredBool: boolean;
   errors: ErrorType;
@@ -43,7 +42,6 @@ export default function TextFieldOQE({
   id,
   disableComponent,
   oqeRequiredBool,
-  setCurrentWeldCountValue,
   errors,
   setErrors,
 }: TextFieldOQEProps) {
@@ -57,10 +55,7 @@ export default function TextFieldOQE({
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
     onChange(fieldObj.oqe, e.target.value);
-    if (id === 'WELDER_COUNT') {
-      setCurrentWeldCountValue(e.target.value);
-    }
-
+ 
     if (parentOQEsWithJSON) {
       if (parentOQEsWithJSON.current.size > 0) {
         const keys = parentOQEsWithJSON.current.keys();

@@ -1,4 +1,4 @@
-import { getChildsParent, getCollectionType, getRTType } from './helpers';
+import { getChildsParent, getCollectionType, getFinalDispKickedRtViewer, getRTType, gtaUsedOnAllLayers } from './helpers';
 import { ErsInfo, RoutingSignature, RoutingTypeOqe, SignatureWithOQESAndFiller, User, UserState, Permissions, ErsDetails, SignWithOQESRequestParams, SignaturesOQES, Attachment } from '../../../model';
 import { OqeField, OqeFieldList } from '../../../model/ers/ErsSignoff';
 import { BUTT_WELD, NORMAL_OQE, P2_WELDINT_OR_FINAL } from '../../../constants/Strings';
@@ -86,7 +86,7 @@ export function generateCollectionLabel(oqeName: string) {
   return label;
 }
 
-const getOpto = (info: ErsInfo): boolean => {
+export const getOpto = (info: ErsInfo): boolean => {
   const ic2 = info.ic2 && info.ic2.trim();
   const jointNumber = info.jointNum && info.jointNum.trim();
   const finalJointNumChar = jointNumber.charAt(jointNumber.length - 1);
@@ -98,7 +98,7 @@ const getOpto = (info: ErsInfo): boolean => {
   }
 };
 
-const jsiNoteInvoked = (info: ErsInfo, note: string): boolean => {
+export const jsiNoteInvoked = (info: ErsInfo, note: string): boolean => {
   const jsi1 = info.jsiRemarks1;
   const jsi2 = info.jsiRemarks2;
   const jsi3 = info.jsiRemarks3;
@@ -685,14 +685,14 @@ function generateOqesCollectionsForPayload(
     payloadObj[index] = {
       id: {
         signatureId: 0,
-        counter1: index + 1,
+        counter1: nonCollelectionIndex + 1,
         xrefSeq: ersDetails.sequence,
         xrefId: ersDetails.xref,
       },
       collectionName: currentRouting,
       displayName: `Weld Layer ${currentLayer}`,
       name: 'WELD_LAYER',
-      value: currentLayer ? currentLayer: ' ',
+      value: currentLayer ? currentLayer : ' ',
       oqeType: NORMAL_OQE,
     };
   }
@@ -708,6 +708,45 @@ function getSignType(sign: string) {
   console.log(sign, 'sss');
   return '';
 }
+
+export const doesWelderCountMatch = (signatures: SignatureWithOQESAndFiller[], currentLayer: string, welderCount: string) => {
+  let weldCount = '';
+
+  const weldIntOrFinalLayerSignatures = signatures.filter(
+    (sig) =>
+      sig.signature.routingType === 'WELD INT OR FINAL' &&
+      sig.signature.subRoute == parseInt(currentLayer) &&
+      (sig.signature.signType == 'P' || sig.signature.signType == 'S') &&
+      sig.signature.kicked == null
+  );
+
+  let sig;
+
+  for (sig of weldIntOrFinalLayerSignatures) {
+    // check the welder count in the oqes, and based on that determine if we can show the final sign for layer oqe
+
+    if (sig.oqesCollection) {
+      let oqe;
+      for (oqe of sig.oqesCollection) {
+        if (oqe.collectionName === 'WELD INT OR FINAL') {
+          if (oqe.name === 'WELDER_COUNT') {
+            weldCount = oqe.value;
+          }
+        }
+      }
+    }
+  }
+
+  console.log(weldIntOrFinalLayerSignatures, 'weldIntOrFinalLayerSignatures');
+  if (weldIntOrFinalLayerSignatures.length === 0) {
+    // if there are no signs on this layer yet, there is nothing to compare to
+    return true;
+  } else if (weldCount !== welderCount) {
+    return false;
+  } else {
+    return true;
+  }
+};
 
 export function generateNonStructuralOQEsPayload(
   signatureNonStructuralForm: RoutingTypeOqe[],
@@ -729,13 +768,14 @@ export function generateNonStructuralOQEsPayload(
   pendingSignatures?: RoutingSignature[] | null,
   allSignatures?: SignatureWithOQESAndFiller[] | null
 ) {
+  const allSeqSignatures = allSignatures?.filter((item) => item.signature.xrefSeq === ersDetails.sequence) || [];
   let adminUpdatePrevsList: any = [];
   if (pendingSignatures && pendingSignatures.length > 0) {
     const pendingSignChangeNumber = pendingSignatures ? pendingSignatures[0].changeNumber || 0 : 0;
 
     console.log('Pending Sign Change Number: ' + pendingSignChangeNumber); //Filter out based on the current routing and if it is a Pending.
 
-    const allPendingPrevs = allSignatures?.filter(
+    const allPendingPrevs = allSeqSignatures?.filter(
       (signature) =>
         (((signature.signature.signType === 'P' || signature.signature.signType === 'K') && signature.signature.pending === 'P') ||
           ((signature.signature.signType === 'S' || signature.signature.signType === 'P') && signature.signature.kicked !== 'K')) &&
@@ -754,19 +794,9 @@ export function generateNonStructuralOQEsPayload(
     }
   }
 
-  const currentRouting = overallData?.[0].currentRouting || '';
+  const currentRouting = overallData?.[0]?.currentRouting || '';
 
   let specialCondition = 'NONE';
-  if (currentRouting === 'WELD INT OR FINAL') {
-    const finalOqe = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'FINAL_LAYER');
-    if (finalOqe && finalOqe?.value === 'YES') {
-      specialCondition = 'FINAL_LAYER_YES';
-    }
-    if (!finalOqe || finalOqe?.value === 'NO' || !finalOqe?.value) {
-      specialCondition = 'FINAL_LAYER_NO';
-    }
-  }
-
   signatureNonStructuralForm.concat(signatureNonStructuralFormCollections).forEach((oqe) => {
     //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
     // For this case we check that the user selected YES in radio option, if so then set condition.
@@ -778,6 +808,23 @@ export function generateNonStructuralOQEsPayload(
       }
     }
   });
+  if (currentRouting === 'WELD INT OR FINAL') {
+    const finalOqe = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'FINAL_LAYER');
+    if (finalOqe && finalOqe?.value === 'YES') {
+      specialCondition = 'FINAL_LAYER_YES';
+    }
+    if (!finalOqe || finalOqe?.value === 'NO' || !finalOqe?.value) {
+      specialCondition = 'FINAL_LAYER_NO';
+    }
+  }
+  if(currentRouting === 'FINAL LAYER VT'){
+    specialCondition = determineFinalVTTransition(allSignatures||[], allSeqSignatures, ersInfo, signatureNonStructuralForm);
+  }
+  if(currentRouting === 'RT VIEWER'){
+    specialCondition = determineRtViewerTransition(allSeqSignatures||[], userInfo, ersInfo);
+  }
+
+  
 
   const processTypeT = signatureNonStructuralForm.concat(signatureNonStructuralFormCollections)?.[0]?.processType || processType;
   const routingTypeT = signatureNonStructuralForm.concat(signatureNonStructuralFormCollections)?.[0]?.routingType || routingType;
@@ -792,7 +839,7 @@ export function generateNonStructuralOQEsPayload(
             attachments.push({
               id: {
                 xrefId: ersDetails.xref,
-                attachmentId: 0
+                attachmentId: 0,
               },
               attachment: null,
               attachmentBlob: att.blobContent,
@@ -836,7 +883,7 @@ export function generateNonStructuralOQEsPayload(
       id: null,
     },
     oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || ''), //TODO
-    attachmentOQEs:attachments, 
+    attachmentOQEs: attachments,
     adminUpdatePrevsList: adminUpdatePrevsList,
     signDetails: signDetails,
     foremanCode: ersInfo.foremanCode,
@@ -852,12 +899,291 @@ export function generateNonStructuralOQEsPayload(
   return payload;
 }
 
-
-export function getUpdatedSequence (seq: string) {
-
+export function getUpdatedSequence(seq: string) {
   const nextSequenceI = parseInt(seq) + 1;
 
   const updatedSeq = nextSequenceI < 10 ? `0${nextSequenceI.toString()}` : nextSequenceI.toString();
 
   return updatedSeq;
 }
+
+
+const setTransitionBasedOnFinalDisp = (cpjSignatures: SignatureWithOQESAndFiller[]) => {
+
+  //new req as of 3/16/23 check on RT VIEWER final disp, if B, skip to RT VIEWER, if not go to RT SHOOTER
+
+  const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+  if(finalDispValue && finalDispValue === "B"){
+    return "RT_VIEWER"
+  }
+  else{
+    return "RT_SHOOTER"
+  }
+}
+
+// gta used on all steps
+const gtaUsedOnAllSteps = (cpjSignatures: SignatureWithOQESAndFiller[]) => {
+  
+  let gtaUsedOnAll = true
+
+  const goodWeldProcessSignatures = cpjSignatures.filter(
+    s =>
+      (s.signature.routingType === "WELD INT OR FINAL" || s.signature.routingType === "TACK" || s.signature.routingType === "WELD ROOT") && (s.signature.signType === "S" || s.signature.signType === "P") &&
+      s.signature.kicked !== "K"
+  );
+
+  let sig
+
+  for(sig of goodWeldProcessSignatures){
+    let nonGtaFound = false
+    const oqes = sig.oqesCollection
+      let oqe
+      for(oqe of oqes){
+        if(oqe.name && oqe.name === "WELD_PROCESS"){
+          // if we find a non gta value on a weld process oqe, set the flag to true
+          if(oqe.value && !oqe.value.toUpperCase().includes("GTA")){ // set it to UpperCase because .includes is case sensitive
+            nonGtaFound = true
+            break
+          }
+        }
+      }
+      if(nonGtaFound){
+        gtaUsedOnAll = false
+        break
+      }
+  }
+
+  //console.log("GTA used on all steps " + gtaUsedOnAll)
+  return gtaUsedOnAll
+}
+
+// check for heat treated off of final layer vt oqe = N
+// check for cryogenic material off of final layer vt oqe = N
+const heatTreatedOrCryogenicMat = (cpjSignatures: SignatureWithOQESAndFiller[]) => {
+  let heatTreatedOrCryogenic = false;
+ 
+  const goodFinalVTSignatures = cpjSignatures.filter(
+    s =>
+      s.signature.routingType === "FINAL LAYER VT" && (s.signature.signType === "S" || s.signature.signType === "P") &&
+      s.signature.kicked !== "K"
+  );
+
+  let sig
+
+  for(sig of goodFinalVTSignatures){
+    const oqes = sig.oqesCollection
+      let oqe
+      for(oqe of oqes){
+        if(oqe.name && oqe.name === "HEAT_TREATED" || oqe.name && oqe.name === "CRYOGENIC_MATERIAL"){
+          // if we find a heat treated or cryogenic value that is Y, set it to true
+          //console.log("oqe value is " + oqe.value)
+          if(oqe.value && oqe.value.toUpperCase() === "YES"){
+            heatTreatedOrCryogenic = true
+            //console.log("HEAT_TREATED or CRYOGENIC_MATERIAL true")
+            break
+          }
+        }
+      }
+  }
+
+  return heatTreatedOrCryogenic
+}
+
+// check that welder is EB (Badge # does not begin with an ‘8’)
+const isEbWelder = (userInfo: User) => {
+  const badge = userInfo.badge
+
+  if(!badge.startsWith("8")){
+    //console.log("IS EB Welder")
+    return true
+  }
+  else{
+    //console.log("IS not EB Welder")
+    return false
+  }
+}
+
+// weld performed at EB (Lead Trade begins with 1-9)
+const isEbWeld = (infoCPJDetails: ErsInfo) => {
+  const leadTrade = infoCPJDetails.leadTrade
+
+  if(leadTrade.startsWith("1") || leadTrade.startsWith("2") || leadTrade.startsWith("3") || leadTrade.startsWith("4") || leadTrade.startsWith("5") || leadTrade.startsWith("6") || leadTrade.startsWith("7") || leadTrade.startsWith("8") || leadTrade.startsWith("9")){
+    //console.log("IS EB Weld")
+    return true
+  }
+  else{
+    //console.log("IS not EB Weld")
+    return false
+  }
+}
+
+export const determineRtViewerTransition = (cpjSignatures: SignatureWithOQESAndFiller[], userInfo:User, infoCPJDetails:ErsInfo) => {
+  let condition = "FINAL PT MT";
+  const specialConditions = getSpecialConditions(infoCPJDetails);
+  
+  // CONDITIONS FOR QAR transition
+  
+  // GTA is used on all steps (weld i/f, tack, and weld root)
+
+  // check for heat treated off of final layer vt oqe = N
+
+  // check for cryogenic material off of final layer vt oqe = N
+
+  // check that welder is EB (Badge # does not begin with an ‘8’)
+
+  // weld performed at EB (Lead Trade begins with 1-9)
+
+  // not opto joint
+
+  // ELSE transition to FINAL PT/MT INSP
+ //console.log("OPTO?? " + specialConditions.opto())
+  if(gtaUsedOnAllSteps(cpjSignatures) && !heatTreatedOrCryogenicMat(cpjSignatures) && isEbWelder(userInfo) && isEbWeld(infoCPJDetails) && !specialConditions.opto()){
+    condition = "RECORDS REVIEW"
+  }
+
+  return condition
+}
+
+//CGOLDM-2204 - Function added for specific use in AUR and CC for P1 Final Layer VT transition logic.  This needs to always be in sync with standard sign transtion logic fucntion "determineFinalVTTransition"
+export const determineFinalVTTransition = (cpjSignatures: SignatureWithOQESAndFiller[], allSeqSignatures:SignatureWithOQESAndFiller[], ersInfo:ErsInfo, oqes: RoutingTypeOqe[]) => {
+  let determine60Degree = false
+  //let determineRepairWelding = false
+  let determineGtaUsed = false
+
+  let specialCondition:string = '';
+
+  const specialConditions = getSpecialConditions(ersInfo);
+
+  if(specialConditions.getRTType() === "NOTRT"){
+    specialCondition = "FINAL_PT_MT";
+  }
+  else{
+    determineGtaUsed = true
+  }
+
+  if(determineGtaUsed){
+    //DETERMINE: Is GTA Used for all layers? (Check to see if the ‘Procedure’ on the Technique Sheets selected for ALL welding 
+    //done prior to this point contains ‘GTA’. If Yes for all layers, then Yes to this question.) 
+    //console.log("DETERMINING IF GTA USED ON ALL LAYERS")
+    if (gtaUsedOnAllLayers(cpjSignatures)) {
+      //console.log("GTA USED ALL LAYERS YES")
+      //if Y: is note 4016 invoked?
+      if (specialConditions.note4016()) {
+        //console.log("NOTE 4016 YES")
+        //if Y: is this opto joint?
+        if (specialConditions.opto()) {
+          //if Y: Determine 60 degree RT ID
+          //console.log("OPTO YES")
+          determine60Degree = true
+        }
+        else {
+          //console.log("OPTO NO")
+          // Nothing else is required, a Sign will close/sat this record completly
+          specialCondition = "RECORDS_REVIEW";
+        }
+      }
+      else { //if N: Determine 60 degree RT ID
+        //console.log("NOTE 4016 NO")
+        determine60Degree = true
+      }
+    }
+    else { //if N: Determine 60 degree RT ID
+      //console.log("GTA USED ALL LAYERS NO")
+      determine60Degree = true
+    }
+  }
+
+
+  if (determine60Degree) {
+    //console.log("DETERMINING IF 60 DEGREE/NOTE 4042")
+    // if it is 60 degree rt
+    if (specialConditions.getRTType() === "RT4042") { //if(specialConditions.note4042()){ changed 12/21/22 to check on RT Type to be more specific than just note 4042. This checks on Rt, Rt Deg, and Jsi remarks
+      //console.log("60 DEGREE/NOTE 4042 YES")
+
+      if (oqes) { // in the case of Cut Chit and AUR the oqes will be passed in
+        const ptOqe = oqes.find(oqe => oqe.oqe === "ACCESSIBLE_FOR_PT")
+
+        if (ptOqe && ptOqe.value === "YES") {
+          specialCondition = "FINAL_PT_MT";
+
+        }
+        else if (ptOqe && ptOqe.value === "NO") {
+          //new req as of 3/16/23 check on RT VIEWER final disp, if B, skip to RT VIEWER, if not go to RT SHOOTER
+
+          specialCondition = setTransitionBasedOnFinalDisp(cpjSignatures)
+
+          // const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+          // if(finalDispValue && finalDispValue === "B"){
+          //   specialCondition = "RT_VIEWER"
+          // }
+          // else{
+          //   specialCondition = "RT_SHOOTER"
+          // }
+        }
+      }
+
+    }
+    else {
+       //new req as of 3/16/23 check on RT VIEWER final disp, if B, skip to RT VIEWER, if not go to RT SHOOTER
+
+       specialCondition = setTransitionBasedOnFinalDisp(cpjSignatures)
+
+      // const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+      // if(finalDispValue && finalDispValue === "B"){
+      //   specialCondition = "RT_VIEWER"
+      // }
+      // else{
+      //   specialCondition = "RT_SHOOTER"
+      // }
+    }
+  }
+
+  //REPAIR WELDING SECTION REMOVED PER UPDATED REQUIREMENTS 5/8/23, see UAT-2319 in jira for reference
+  // if (determineRepairWelding) {
+  //    //console.log("DETERMINING IF REPAIR WELDING WAS PERFORMED")
+  //   if (rtKickRepairWelding(cpjSignatures, allSeqSignatures, xrefSequence)) {
+  //     //console.log("REPAIR WELDING PERFORMED YES")
+  //     // IF WE DETERMINE THAT THE YES/NO RT QUESTION IS GOING TO DETERMINE OUR TRANSITIONING, SET TRANSITION TO "CHECK_RT_REPAIR_OQES" AND WE WILL CHECK LATER IN EXECUTESIGN
+
+  //     if (oqes) { // in the case of Cut Chit and AUR the oqes will be passed in
+  //       const rtRepairOqe = oqes.find(oqe => oqe.name === "RT_REPAIR_20_MIN")
+
+  //       if (rtRepairOqe && rtRepairOqe.value === "YES") {
+  //         specialCondition = "FINAL_PT_MT";
+
+  //       }
+  //       else if (rtRepairOqe && rtRepairOqe.value === "NO") {
+
+  //         const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+
+  //         if(finalDispValue && finalDispValue === "B"){
+  //           specialCondition = "RT_VIEWER";
+  //         }
+  //         else{
+  //           specialCondition = "RT_SHOOTER";
+  //         }
+  //       }
+  //     }
+  //   }
+  //   else {
+  //     //console.log("REPAIR WELDING PERFORMED NO")
+
+  //     const finalDispValue = getFinalDispKickedRtViewer(cpjSignatures)
+      
+  //     //console.log("FINAL DISP VALUE " + finalDispValue)
+
+  //     if(finalDispValue && finalDispValue === "B"){
+  //       specialCondition = "RT_VIEWER";
+  //     }
+  //     else{
+  //       specialCondition = "RT_SHOOTER";
+  //     }
+  //   }
+  // }
+
+  return specialCondition;
+
+}   

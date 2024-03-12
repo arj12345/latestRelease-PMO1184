@@ -3,29 +3,37 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { ConvertShieldingParameters } from "../../../../model";
+import { ConvertShieldingParameters, ErsDetails } from "../../../../model";
 import { PostCpjRoutingParameters } from "../../../../model/ers/Ers";
 import { convertShieldingPoly, deletePPLSRecords, gatherAllProcessData, getERSDetails, getERSInfo, postCpjRouting } from "../../../../redux/actions";
 import { Options } from "../../../../redux/common";
 import { DispatchType } from "../../../../redux/store";
 import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
 import getProcessType from "../../../../utils/ers";
+import { INITIAL_CPJ_ROUTING, JFP1, JFP2, PROCESS_TYPES } from "../../../../constants/Strings";
+import { poly } from "../../../../utils/processTypeChecks";
+
+interface ConvertToDesktopProps {
+  ersDetails: ErsDetails
+  open: boolean
+  setConvertToDesktop: React.Dispatch<React.SetStateAction<boolean>>
+}
 
 const getProcessTypeNextJob = (processType: string) => {
 
   switch (processType) {
-    case "P1":
-      return "JFP1"
-    case "P2":
-      return "JFP2"
-    case "POLY":
+    case PROCESS_TYPES.P1:
+      return JFP1
+    case PROCESS_TYPES.P2:
+      return JFP2
+    case PROCESS_TYPES.POLY:
       return "NONWELD"
     default:
       return "Unknown"
   }
 }
 
-export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: any) {
+export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: ConvertToDesktopProps) {
 
   const dispatch: DispatchType = useDispatch();
 
@@ -42,7 +50,7 @@ export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: any)
   const SET_INITIALIZE_NEXTJOB: PostCpjRoutingParameters = {
     xref: ersDetails.xref,
     seq: ersDetails.sequence,
-    cpj_status: "NOT ISSUED",
+    cpj_status: INITIAL_CPJ_ROUTING,
     next_job: processTypeNextJob
   }
 
@@ -69,10 +77,7 @@ export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: any)
     };
 
     try {
-      // if (processType === "P1" || processType === "P2") {
-      // }
-
-      if (processType === "POLY") {
+      if (poly(processType)) {
         await dispatch(convertShieldingPoly(options, convertPoly))
       }
 

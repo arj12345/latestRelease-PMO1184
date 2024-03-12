@@ -71,7 +71,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const nav = useNavigate();
     let {xref} = useParams();
 
-    const {ersDetails, setSelectedSequence, selectedSequence, isCurrentSequence, addAlert} = props;
+    const {ersDetails, setSelectedSequence, cpjSignaturesState, selectedSequence, isCurrentSequence, addAlert} = props;
     const processType = getProcessType(ersDetails);
 
     const theme = useTheme();
@@ -85,7 +85,9 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [initializeXREF, setInitializeXREF] = useState(false);
+    const [disableInitializeXREF, setDisableInitializeXREF] = useState(false);
     const [convertToDesktop, setConvertToDesktop] = useState(false);
+    const [disableConvertToDesktop, setShowConvertToDesktop] = useState(false);
     const favoriteERS = preferencesData?.favoritesErs || [];
 
     const sequences: string[] = (() => {
@@ -96,6 +98,18 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const editorialDrawerOpen = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
     const cutChitDrawerOpen = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
     const signDrawerOpen = useSelector((state: RootState) => selectSignDrawerState(state));
+
+    useEffect(() => {
+
+        if(checkDisableConvertToDesktopStates()){
+            setShowConvertToDesktop(true)
+        }
+
+        if(checkDisableInitializeXREFStates()){
+            setDisableInitializeXREF(true)
+        }
+
+    }, [initializeXREF, convertToDesktop ]);
 
     useEffect(() => {
         (async () => {
@@ -214,27 +228,28 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         })
     });
 
-    const disableInitializeXREF = () => {
-
-        const cpjStatusT = ersInfo?.cpjStatus.trim();
-        const nextJob = ersInfo?.nextJob.trim();
-
-        return nextJob !== "NONWELD" && (cpjStatusT !== "NOT ISSUED" || !isCurrentSequence);
-
-
-    };
-
-    const disableConvertToDesktop = () => {
+    const checkDisableInitializeXREFStates = () => {
 
         if (!paperlessProcessType(processType)) {
+            return true
+        }
+
+        const cpjStatusT = ersInfo?.cpjStatus.trim();
+        const nextJobT = ersDetails?.nextJob?.trim();
+
+        return nextJobT !== "NONWELD" && ((nextJobT !== "JFP1" && nextJobT !== "JFP2" ) || !isCurrentSequence);  //disable conditions
+    };
+    
+    const checkDisableConvertToDesktopStates = () => {
+
+        //Disable if Structural or if we have any cpj signatures already.
+        if (!paperlessProcessType(processType) || cpjSignaturesState?.data) {
             return true
         }
 
         const nextJobT = ersDetails?.nextJob?.trim();
 
         return nextJobT === "JFP1" || nextJobT === "JFP2" || nextJobT === "NONWELD" || !isCurrentSequence;
-
-
     };
 
     return <>
@@ -326,13 +341,13 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 </MenuItem>
                 <Divider/>
                 <MenuItem
-                    disabled={disableInitializeXREF()}
+                    disabled={disableInitializeXREF}
                     onClick={handleInitializeJointClick}
                 >
                     Initialize Joint
                 </MenuItem>
                 <MenuItem
-                    disabled={disableConvertToDesktop()}
+                    disabled={disableConvertToDesktop}
                     onClick={handleConvertToDesktopClick}
                 >
                     Convert to Desktop

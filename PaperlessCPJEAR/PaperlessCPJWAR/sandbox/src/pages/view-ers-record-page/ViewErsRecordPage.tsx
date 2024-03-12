@@ -299,6 +299,7 @@ export default function ViewErsRecordPage() {
                         addAlert={handleAddAlert}
                         ersDetails={ersDetails}
                         isCurrentSequence={isCurrentSequence}
+                        cpjSignaturesState={cpjSignaturesState}
                         selectedSequence={selectedSequence}
                         setSelectedSequence={setSelectedSequence}/>}
                 />

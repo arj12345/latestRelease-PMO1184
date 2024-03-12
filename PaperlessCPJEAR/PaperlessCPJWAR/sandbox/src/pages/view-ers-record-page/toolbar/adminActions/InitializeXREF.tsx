@@ -4,7 +4,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
-import { ConvertShieldingParameters } from "../../../../model";
+import { ConvertShieldingParameters, ErsDetails } from "../../../../model";
 import { PostCpjRoutingParameters, PrintCpjCardParameters } from "../../../../model/ers/Ers";
 import { ERSOverallData, InitializeJointRequestParams } from "../../../../model/internal/Miscellaneous";
 import { convertShieldingPoly, gatherAllProcessData, getERSDetails, getERSInfo, initiateCPJJoint, postCpjRouting, printCpjCard } from "../../../../redux/actions";
@@ -13,17 +13,26 @@ import { selectMyInfo, selectProcessData } from "../../../../redux/selectors";
 import { DispatchType, RootState } from "../../../../redux/store";
 import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
 import getProcessType from "../../../../utils/ers";
+import { INITIAL_CPJ_ROUTING, JFP1, JFP2, P1_REFIT, P2_FIT, P2_REFIT, PROCESS_TYPES } from "../../../../constants/Strings";
+import { allCPJ, poly } from "../../../../utils/processTypeChecks";
 
-export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }: any) {
+
+interface InitializeProps {
+  ersDetails : ErsDetails
+  initializeXREF : boolean
+  setInitializeXREF : React.Dispatch<React.SetStateAction<boolean>>
+}
+
+export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }: InitializeProps) {
 
   const getProcessTypeNextJob = (processType: string) => {
 
     switch (processType) {
-      case "P1":
-        return "REFIT"
-      case "P2":
-        return "REFIT"
-      case "POLY":
+      case PROCESS_TYPES.P1:
+        return P1_REFIT
+      case PROCESS_TYPES.P2:
+        return P2_REFIT
+      case PROCESS_TYPES.POLY:
         return "PLY PRE"
       default:
         return "Unknown"
@@ -45,8 +54,8 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
   const FORCE_TO_FIT: PostCpjRoutingParameters = {
     xref: ersDetails.xref,
     seq: ersDetails.sequence,
-    cpj_status: "NOT ISSUED",
-    next_job: "FIT"
+    cpj_status: INITIAL_CPJ_ROUTING,
+    next_job: P2_FIT
   }
 
   const SET_INITIALIZE_NEXTJOB: PostCpjRoutingParameters = {
@@ -112,7 +121,7 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
           };
 
           //If the nextJob is JFP2 or JFP1, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
-          if (ersDetails?.nextJob?.trim() === "JFP1" || ersDetails?.nextJob?.trim() === "JFP2") {
+          if (ersDetails?.nextJob?.trim() === JFP1 || ersDetails?.nextJob?.trim() === JFP2) {
             const forceToFITResponse = await dispatch(postCpjRouting(options, forceToFit))
 
             //A Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
@@ -123,10 +132,10 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
 
           await dispatch(initiateCPJJoint(options, cpjInitialize))
 
-          if (processType === "POLY") {
+          if (poly(processType)) {
             await dispatch(convertShieldingPoly(options, convertPoly))
           }
-          else if (processType === "P1" || processType === "P2") {
+          else if (allCPJ(processType)) {
 
             successMessage = `Initialize joint (PrintCPJ Card) completed for ${xref} (${processType})`
 

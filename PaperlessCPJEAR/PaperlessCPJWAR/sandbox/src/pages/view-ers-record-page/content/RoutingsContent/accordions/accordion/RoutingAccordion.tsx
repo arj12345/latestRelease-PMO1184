@@ -326,8 +326,6 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             }
         })}
         style={{
-            display: hideCompleted && routing.status === "S" || routing.status === "P" || routing.status === "Z" ?
-                'none' : '',
             borderRadius: borderRadius,
             marginTop: index === 0 && isExpanded ? '1rem' : ''
         }}

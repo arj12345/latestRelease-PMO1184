@@ -130,7 +130,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 fontWeight: 'bold'
             }}
         >
-            {index + (hideCompleted ? 2 : 1)}
+            {index + 1}
         </Avatar>;
 
         if (routing.signatures.length) {

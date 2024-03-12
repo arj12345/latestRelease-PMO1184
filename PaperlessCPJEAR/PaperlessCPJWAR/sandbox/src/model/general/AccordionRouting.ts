@@ -5,6 +5,7 @@ import {AttachmentMetaData} from "../internal/Miscellaneous";
 export interface AccordionRouting {
     xrefId: string,
     xrefSeq: string,
+    nextJob: string
     processType: string,
     routingType:string,
     status: string,

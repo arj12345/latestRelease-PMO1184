@@ -29,9 +29,10 @@ import {GET_CURRENT_LAYER} from "../../../../../../constants/Urls";
 import axios from "axios";
 import {RootState} from "../../../../../../redux/store";
 import {useSelector} from "react-redux";
-import {selectUserProfileRequest} from "../../../../../../redux/selectors";
+import {selectPermissions, selectUserProfileRequest} from "../../../../../../redux/selectors";
 import {EmptySignatureCard} from "./card/EmptySignatureCard";
 import {UserFullNameAndBadge} from "../../../../../../components/user/UserFullNameAndBadge";
+import {isSuperUser} from "../../../../signatures/utils";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
@@ -39,7 +40,8 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const {index, onEllipseClick, routing, onExpand, borderRadius, hideCompleted} = props;
 
     const {signatures, xrefSeq, xrefId, currentRouting, processType} = routing;
-
+    const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
+    const isSuperUser = permissions?.isSuperUser === 'Y'
     const [signaturesExpanded, setSignaturesExpanded] = useState<number[]>([]);
     const [currentLayer, setCurrentLayer] = useState('');
     const [isExpanded, setIsExpanded] = useState(false);
@@ -109,14 +111,17 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </Icon>
                 </span>
             </Tooltip>}
-            <Tooltip title={"More"} onClickCapture={() => {
+            {isSuperUser && <Tooltip title={routing.nextJob === 'COMPLM' ? "" : "More"} onClickCapture={() => {
             }}>
                 <span>
-                    <IconButton onClick={(e) => onEllipseClick(e, routing)}>
+                    <IconButton
+                        disabled={routing.nextJob === 'COMPLM'}
+                        onClick={(e) => onEllipseClick(e, routing)}
+                    >
                         <MoreVert/>
                     </IconButton>
                 </span>
-            </Tooltip>
+            </Tooltip>}
         </div>
     );
 

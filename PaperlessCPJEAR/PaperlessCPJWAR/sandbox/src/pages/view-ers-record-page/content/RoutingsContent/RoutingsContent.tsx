@@ -32,8 +32,13 @@ export function RoutingsContent(props: ContentProps) {
         routingsSummary: gatherAllData.routingsSummary,
         cpjSignatures: cpjSignatures,
         attachments: attachments,
+        nextJob: ersDetails.nextJob
     })
-    const desktopRoutings: AccordionRouting[] = AccordionAdapter(CpjAdapter(ersDetails, routings || []))
+
+    const desktopRoutings: AccordionRouting[] = AccordionAdapter({
+        ...CpjAdapter(ersDetails, routings || []),
+        nextJob: ersDetails.nextJob
+    })
 
     const comments = useMemo(() => {
 

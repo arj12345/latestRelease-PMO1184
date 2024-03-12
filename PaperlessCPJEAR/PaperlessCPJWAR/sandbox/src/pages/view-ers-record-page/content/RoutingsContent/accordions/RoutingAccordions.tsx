@@ -34,6 +34,7 @@ import {Drawers} from "../../../../../constants/Strings";
 
 const defaultRouting: AccordionRouting = {
     activated: "",
+    nextJob: "",
     creationDate: "",
     currentRouting: "",
     displayOrder: 0,

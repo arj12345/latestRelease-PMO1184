@@ -48,7 +48,7 @@ import {
 import axios from "axios";
 import {Options} from "../../../../../../../redux/common";
 import {
-    closeReworkDrawer,
+    closeReworkDrawer, gatherAllProcessData,
     getNextStateWithConditionCheck,
     getReworkSignatures,
     openAlertSnackbar,
@@ -338,6 +338,10 @@ export function ReworkDrawer() {
             const options: Options = {
                 cancelTokenSource: cancelTokenSource
             };
+            const optionsB: Options = {
+                cancelTokenSource: cancelTokenSource,
+                forceRefresh: true
+            };
             const {badge, userid, departmentnumber} = userInfo;
             const [processCode, processDescription] = process.split(" - ");
             const [deficiencyCode, deficiencyDescription] = deficiency.split(" - ");
@@ -383,6 +387,7 @@ export function ReworkDrawer() {
                     next_job: signaturesToPrev.length > 0? nextState ?? "" : routingType,
                 };
                 dispatch(postCpjRouting(options, postBody2));
+                dispatch(gatherAllProcessData(optionsB, xrefId, xrefSeq, processType));
                 setProcess("");
                 setDeficiency("");
                 setReworkReason("");
@@ -406,6 +411,10 @@ export function ReworkDrawer() {
         if (routings) {
             const options: Options = {
                 cancelTokenSource: cancelTokenSource
+            };
+            const optionsB: Options = {
+                cancelTokenSource: cancelTokenSource,
+                forceRefresh: true
             };
             const [processCode] = process.split(" - ");
             const [deficiencyCode] = deficiency.split(" - ");
@@ -438,6 +447,7 @@ export function ReworkDrawer() {
                         severity: "success"
                     };
                     dispatch(openAlertSnackbar(successDialogMessage, alertProps));
+                    dispatch(gatherAllProcessData(optionsB, xrefId, xrefSeq, processType));
                     setProcess("");
                     setDeficiency("");
                     setReworkReason("");

@@ -81,8 +81,6 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         setIsExpanded(expanded)
     }
 
-    //TODO ASK SEAN IF WE CAN JUST RESET OPENED
-    // STATES ON HIDE COMPLETE SWITCH!!!!!!!!!!!!!!!!!!!!!!!!!!
 
     function handleAccordionExpand(index: number, expanded: boolean){
 
@@ -238,6 +236,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                     </Typography>
                     <div style={{display: 'flex', marginRight: '1.5rem'}}>
                         <FormControlLabel
+                            disabled={!(routings || []).some((routing) => routing.status === "S" || routing.status === "P" || routing.status === "Z")}
                             onClick={handleHideCompletedClick}
                             value={hideCompleted}
                             control={<Switch sx={{marginLeft: '.5rem'}} color="primary"/>}

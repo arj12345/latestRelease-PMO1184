@@ -13,7 +13,7 @@ import {
     selectSnackbarAlertProps,
     selectSnackbarIsOpen
 } from "../redux/selectors";
-import { RootState } from "../redux/store";
+import {DispatchType, RootState} from "../redux/store";
 import {closeAlertSnackbar, updatePreferences} from "../redux/actions";
 import axios from "axios";
 import useEffectOnce from "../custom-hooks/useEffectOnce";
@@ -57,7 +57,7 @@ export default function LayoutWrapper(): JSX.Element {
     const alertProps = useSelector<RootState, AlertProps>((state: RootState) => selectSnackbarAlertProps(state));
     const alertMessage = useSelector<RootState, string>((state: RootState) => selectSnackbarAlertMessage(state));
     const theme = useTheme();
-    const dispatch = useDispatch();
+    const dispatch: DispatchType = useDispatch();
     const colorMode = useContext(ThemeProviderContext);
     const { mode } = theme.palette;
 
@@ -74,7 +74,7 @@ export default function LayoutWrapper(): JSX.Element {
             if(preferencesMode !== mode){
                 dispatch(updatePreferences({cancelTokenSource:source},{
                     mode
-                }))
+                })).catch(Error)
             }
         }
     },[mode]);

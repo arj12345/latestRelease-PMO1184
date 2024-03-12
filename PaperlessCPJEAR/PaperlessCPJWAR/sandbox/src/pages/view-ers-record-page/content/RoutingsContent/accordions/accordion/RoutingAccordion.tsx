@@ -27,11 +27,9 @@ import {D604DateFormat} from "../../../../../../utils/DateFormatter";
 import {SignatureCard} from "./card/SignatureCard";
 import {GET_CURRENT_LAYER} from "../../../../../../constants/Urls";
 import axios from "axios";
-import {DispatchType, RootState} from "../../../../../../redux/store";
-import {useDispatch, useSelector} from "react-redux";
+import {RootState} from "../../../../../../redux/store";
+import {useSelector} from "react-redux";
 import {selectUserProfileRequest} from "../../../../../../redux/selectors";
-import {UserProfile} from "../../../../../../model";
-import {getUserProfile} from "../../../../../../redux/actions";
 import {EmptySignatureCard} from "./card/EmptySignatureCard";
 import {UserFullNameAndBadge} from "../../../../../../components/user/UserFullNameAndBadge";
 
@@ -132,7 +130,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 fontWeight: 'bold'
             }}
         >
-            {index + 1}
+            {index + (hideCompleted ? 2 : 1)}
         </Avatar>;
 
         if (routing.signatures.length) {

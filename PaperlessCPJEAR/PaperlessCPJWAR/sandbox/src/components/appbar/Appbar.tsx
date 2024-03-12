@@ -32,6 +32,7 @@ export const Appbar = ((props: AppbarProps) => {
     const isRightDrawerPinned = rightDrawerPinned?.isPinned ?? false;
     const {data: userData} = useSelector((state: RootState) => selectMyInfo(state));
     const alertDialogProps = useSelector((state: RootState) => selectAlertDialogProps(state));
+    const [xref, setXref] = useState("");
 
     const isOnline = useOnlineStatus();
 
@@ -50,6 +51,13 @@ export const Appbar = ((props: AppbarProps) => {
 
     function getOnlineStatusTooltip() {
         return isOnline? "Online" : "Offline";
+    }
+
+    function handleEnterKeyPress(event: React.KeyboardEvent<HTMLDivElement> & { defaultMuiPrevented?: boolean }) {
+        if (event.key === "Enter") {
+            event.defaultMuiPrevented = true;
+            nav(MapRoutes.VIEW_ERS_RECORD(xref));
+        }
     }
 
     return (
@@ -90,7 +98,10 @@ export const Appbar = ((props: AppbarProps) => {
                 }}
                 searchProps={{
                     isEnabled: true,
-                    ...getSearchBarProps(setIsOpen, nav, options, setOptions)
+                    ...getSearchBarProps(setIsOpen, nav, options, setOptions, setXref),
+                    autocompleteProps: {
+                        onKeyDown: handleEnterKeyPress
+                    }
                 }}
             />
         </>
@@ -128,9 +139,14 @@ export const helpPopoverProps: HelpPopoverProps = (() => {
     }
 })();
 
-export function getSearchBarProps(setIsOpen: (isOpen: boolean) => void, nav: any, options: string[], setOptions: (options: string[]) => void): AppBarSearchProps<string> {
+export function getSearchBarProps(setIsOpen: (isOpen: boolean) => void,
+                                  nav: any,
+                                  options: string[],
+                                  setOptions: (options: string[]) => void,
+                                  setXref: (xref: string) => void): AppBarSearchProps<string> {
     function handleSeachInputChange(value: string) {
         setOptions([value.toUpperCase()]);
+        setXref(value.toUpperCase());
     }
 
     function handleSearchClick(option: string) {

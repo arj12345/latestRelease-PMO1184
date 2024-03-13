@@ -1,16 +1,17 @@
 import {ContentProps} from "./ContentProps";
 import CachedIcon from '@mui/icons-material/Cached';
 import AddIcon from '@mui/icons-material/Add';
-import { Grid, Button, styled, Card, Paper, Typography, Chip, useTheme, Dialog, DialogTitle, DialogContent, TextField, DialogActions, CircularProgress } from "@mui/material";
+import { Grid, Button, styled, Card, Paper, Typography, Chip, useTheme, Dialog, DialogTitle, DialogContent, TextField, DialogActions, CircularProgress, AlertProps } from "@mui/material";
 import { WeldProc } from "../../../model";
 import { useDispatch, useSelector } from "react-redux";
-import { getERSDetails, postWeldProcedure, postWeldProcedureAction, printCpjCard } from "../../../redux/actions";
+import { getERSDetails, openAlertSnackbar, postWeldProcedure, postWeldProcedureAction, printCpjCard, setAlertDialogProps } from "../../../redux/actions";
 import { DispatchType, RootState } from "../../../redux/store";
 import { useState } from "react";
 import { PostWeldProcedureParameters } from "../../../model/ers/Ers";
 import { selectPostWeldProcedureRequest } from "../../../redux/selectors";
-import { AlertDialog } from "@d604/origin-ui";
+import { AlertDialog, AlertDialogProps } from "@d604/origin-ui";
 import { ProceduresBlankCanvasState } from "../../../svg/ProceduresBlankCanvasState";
+import { DEFAULT_ERROR_ALERT_MESSAGE } from "../../../constants/Strings";
 
 const CachedIconWrapper = styled(CachedIcon)(({theme}) => ({
     transform:'rotate(90deg)',
@@ -63,7 +64,6 @@ interface AddProcedureDialogProps {
     open: boolean,
     onClose: () => void
     xref: string
-    onProcedureAddSuccess:()=>void
 }
 
 type Event = React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
@@ -83,7 +83,7 @@ const DEFAULT_PROCEDURE: PostWeldProcedureParameters = {
     wp_pos6:  ""
 }
 
-function AddProcedureDialog({open, onClose, xref, onProcedureAddSuccess}: AddProcedureDialogProps){
+function AddProcedureDialog({open, onClose, xref}: AddProcedureDialogProps){
     const [procedure, setProcedure] = useState<PostWeldProcedureParameters>(DEFAULT_PROCEDURE);
     const [error, setError] = useState<string>('');
     const dispatch: DispatchType = useDispatch();
@@ -102,23 +102,43 @@ function AddProcedureDialog({open, onClose, xref, onProcedureAddSuccess}: AddPro
         }
     }
 
+    function handleCloseAlertDialog() {
+        const alertDialogProps: AlertDialogProps = {
+          open: false,
+          onClose: () => {},
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
+      }
+    
+      const alertDialogProps: AlertDialogProps = {
+        title: '',
+        message: '',
+        open: true,
+        onClose: handleCloseAlertDialog,
+        variant: 'error',
+        action: 'Close',
+      };
+
     function handleAddClick(){
         dispatch(postWeldProcedure({cancelTokenSource:null, forceRefresh:true}, xref, procedure))
         .then(data=>{
-            onProcedureAddSuccess();
             handleCancelClick();
+            const alertProps: AlertProps = {
+                severity: 'success',
+              };
+              dispatch(openAlertSnackbar('Procedure added!', alertProps));
         })
         .catch(error=>{
             const errorMessage = error?.response?.data?.responseMsg || error?.message || "Failed to Add Procedure!";
-            setError(errorMessage);
-
+            alertDialogProps.title = "Oops, couldn't add Procedure!";
+            alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE
+            dispatch(setAlertDialogProps(alertDialogProps));
             console.log(error)
         })
     }
 
 
     return <Dialog fullWidth maxWidth='sm' onClose = {handleCancelClick} open={open}>
-            <AlertDialog title="Procedure Add Error" message={error} open={!!error} onClose={()=> setError('')}/>
             <DialogTitle>Add Procedure</DialogTitle>
             <DialogContent>
                 <Grid
@@ -306,14 +326,37 @@ export function ProceduresContent({ersDetails}: ContentProps) {
     const dispatch: DispatchType = useDispatch();
 
     const [addProcedureOpen, setAddProcedureOpen] = useState(false);
-    const [procedureAddSuccessDialog, setProcedureAddSuccessDialog] = useState(false);
+
+    function handleCloseAlertDialog() {
+        const alertDialogProps: AlertDialogProps = {
+          open: false,
+          onClose: () => {},
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
+      }
+    
+      const alertDialogProps: AlertDialogProps = {
+        title: '',
+        message: '',
+        open: true,
+        onClose: handleCloseAlertDialog,
+        variant: 'error',
+        action: 'Close',
+      };
 
     function handleWeldProcedureClick (weldProcedure: WeldProc, action: ProcedureAction){
         dispatch(postWeldProcedureAction({cancelTokenSource:null, forceRefresh:true}, xref, action,  weldProcedure))
         .then(data=>{
+            const alertProps: AlertProps = {
+                severity: 'success',
+            };
+            dispatch(openAlertSnackbar(action ==='D'?'Procedure diselected!':'Procedure selected!', alertProps));
             dispatch(getERSDetails({cancelTokenSource:null, forceRefresh:true}, xref))
         })
         .catch(error=>{
+            alertDialogProps.title = `Oops, couldn't ${action ==='D'?'deselect':'select'} Procedure!`;
+            alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE
+            dispatch(setAlertDialogProps(alertDialogProps));
             console.log(error)
         })
     }
@@ -340,13 +383,7 @@ export function ProceduresContent({ersDetails}: ContentProps) {
             direction="column"
             justifyContent="flex-start"
             alignItems="flex-start">
-                <AlertDialog 
-                    variant="success" 
-                    title="Success!" 
-                    message="Your Weld Procedure was added successfuly."
-                    open ={procedureAddSuccessDialog} 
-                    onClose={handleOnSuccessClose} />
-                <AddProcedureDialog onProcedureAddSuccess={()=> setProcedureAddSuccessDialog(true)} xref = {xref} open={addProcedureOpen} onClose={()=> setAddProcedureOpen(false)}/>
+                <AddProcedureDialog  xref = {xref} open={addProcedureOpen} onClose={()=> setAddProcedureOpen(false)}/>
                 <Grid 
                     item 
                     container

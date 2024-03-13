@@ -32,7 +32,6 @@ import {useSelector} from "react-redux";
 import {selectPermissions, selectUserProfileRequest} from "../../../../../../redux/selectors";
 import {EmptySignatureCard} from "./card/EmptySignatureCard";
 import {UserFullNameAndBadge} from "../../../../../../components/user/UserFullNameAndBadge";
-import {isSuperUser} from "../../../../signatures/utils";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
@@ -111,11 +110,10 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </Icon>
                 </span>
             </Tooltip>}
-            {isSuperUser && <Tooltip title={routing.nextJob === 'COMPLM' ? "" : "More"} onClickCapture={() => {
+            {isSuperUser && <Tooltip title={"More"} onClickCapture={() => {
             }}>
                 <span>
                     <IconButton
-                        disabled={routing.nextJob === 'COMPLM'}
                         onClick={(e) => onEllipseClick(e, routing)}
                     >
                         <MoreVert/>
@@ -320,11 +318,19 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         }
     })();
 
+    const border = ((borderRadius: string) => {
+        switch(borderRadius) {
+            case '1rem': return 'transparent';
+            case '1rem 1rem 0 0': return 'transparent'
+            default: return '';
+        }
+    })
+
     return <Accordion
         onChange={handleChange}
         sx={({palette}) => ({
             '::before': {
-                backgroundColor: 'transparent'
+                backgroundColor: border(borderRadius),
             },
             '&.Mui-disabled': {
                 backgroundColor: palette.mode === 'dark' ? alpha(palette.grey[100], .04) : 'grey.100'

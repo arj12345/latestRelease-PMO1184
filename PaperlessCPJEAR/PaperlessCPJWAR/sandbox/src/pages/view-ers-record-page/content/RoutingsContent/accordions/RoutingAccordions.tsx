@@ -183,6 +183,8 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         return i
     }, [hideCompleted, filteredRoutings]);
 
+    const isMenuItemsDisabled = routings?.some((x)=> x.nextJob === 'COMPLM')
+
     return <>
         <Menu
             anchorEl={ellipseAnchorEl}
@@ -197,8 +199,8 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 horizontal: 'right',
             }}
         >
-            <MenuItem onClick={handleReworkDrawerMenuItemClick}>Rework...</MenuItem>
-            <MenuItem onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
+            <MenuItem disabled={isMenuItemsDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework...</MenuItem>
+            <MenuItem disabled={isMenuItemsDisabled} onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
         </Menu>
         <Accordion
             disableGutters

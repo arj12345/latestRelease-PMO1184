@@ -310,3 +310,5 @@ export enum Drawers {
     SIGN = "SIGN",
     NONE = ""
 }
+
+export const ERS_FINAL_SOLD_DATE = 'ERS_FINAL_SOLD_DATE';

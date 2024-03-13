@@ -14,6 +14,7 @@ import {
   FINAL_DMG_VT_INSP_L6,
   KICK_TO_WELD_ROOT,
   NORMAL_OQE,
+  OQE_COLLECTIONS,
   P1_BUDDYCHECK,
   P1_CONSUMABLE_INSERT,
   P1_FILE_RT_FILM_PACKS,
@@ -616,7 +617,7 @@ function generateOqesCollectionsForPayload(
   console.log(signatureNonStructuralForm, 'INSIDE PAYLOAD');
 
   signatureNonStructuralForm.forEach((oqe) => {
-    if (oqe.oqe === 'FILLERS_COLLECTION') {
+    if (oqe.oqe === OQE_COLLECTIONS.FILLERS_COLLECTION) {
       console.log(oqe, 'oqeFILLERS');
       const value = oqe.value;
       if (value) {
@@ -641,7 +642,7 @@ function generateOqesCollectionsForPayload(
                   xrefSeq: ersDetails.sequence,
                   xrefId: ersDetails.xref,
                 },
-                collectionName: 'FILLERS_COLLECTION',
+                collectionName: OQE_COLLECTIONS.FILLERS_COLLECTION,
                 displayName: displayName,
                 name: name,
                 value: fillerValue || ' ',
@@ -684,7 +685,7 @@ function generateOqesCollectionsForPayload(
   });
 
   signatureNonStructuralFormCollections.forEach((oqe) => {
-    if (oqe.displayType === 'COLLECTION' && oqe.oqe !== 'FILLERS_COLLECTION') {
+    if (oqe.displayType === 'COLLECTION' && oqe.oqe !== OQE_COLLECTIONS.FILLERS_COLLECTION) {
       const collectionType = getCollectionType(oqe?.additionalRequirements || '');
 
       for (let nonFilersCollectionCounter = 1; nonFilersCollectionCounter <= numberOfLayers; nonFilersCollectionCounter++) {

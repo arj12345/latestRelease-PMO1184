@@ -1,7 +1,9 @@
 import {
+  AlertProps,
   alpha,
   AppBar,
   Button,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -90,6 +92,7 @@ import {
   postCpjRouting,
   postCpjSignOff,
   updatePreferences,
+  openAlertSnackbar,
 } from '../../../redux/actions';
 import { AppContext } from '../../../utils/LayoutWrapper';
 import { OqeField, PostCpjSignOffParameters, PostOtherSignOffParameters } from '../../../model/ers/ErsSignoff';
@@ -190,6 +193,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
   const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
   const [errors, setErrors] = React.useState<ErrorType>({}); // {key: 'error message'}
+  const [isSignOffLoading, setIsSignOffLoading] = React.useState(false);
 
   const [signatureType, setSignatureType] = React.useState<SignType>('Sign');
   const [signatureStructuralForm, setSignatureStructuralForm] = React.useState<PostOtherSignOffParameters>({
@@ -222,8 +226,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
   const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
   const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
-
-  console.log(allSignatures, signatures, 'SIGNATURES');
 
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
 
@@ -285,8 +287,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const pendingSignaturesResponse = useSelector((state: RootState) => selectPendingSignatures(state, xref, ersDetails.sequence));
   const pendingSignatures = pendingSignaturesResponse?.data;
 
-  console.log(currentLayerData, 'currentLayerData');
-
   const generalLoader = !!ersInfoResponse?.isFetching || !ersInfoResponse || !!ersDetailsResponse?.isFetching || !ersDetailsResponse;
   const isLoading =
     (processType === PROCESS_TYPES.OTHER
@@ -313,8 +313,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const themeContext = useContext(ThemeProviderContext);
   const { setRightDrawerPinned: setRightDrawerPinnedForTheme } = themeContext;
   const { setRightDrawerPinned } = dataContext;
-
-  console.log(signaturesResponse, 'signaturesResponse');
 
   const isSubmitDisabled =
     PROCESS_TYPES.OTHER === processType
@@ -934,32 +932,26 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             signoffOption: signatureType,
           })
         )
-          .then((data) => {
-            alertDialogProps.title = SUCCESS_TITLE;
-            alertDialogProps.message = SUCCESS_SIGNATURE_MESSAGE;
-            alertDialogProps.action = 'Close';
-            alertDialogProps.variant = 'success';
-            alertDialogProps.onAction = () => {
-              dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
-              dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
-              handleClose();
-              handleCloseAlertDialog();
-            };
-            dispatch(setAlertDialogProps(alertDialogProps));
-          })
-          .catch((error) => {
-            alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
-            alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
-            dispatch(setAlertDialogProps(alertDialogProps));
-            console.log(error, 'error');
-          });
+        .then((data) => {
+          dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
+          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
+          handleClose();
+          handleCloseAlertDialog();
+          const alertProps: AlertProps = {
+            severity: 'success',
+          };
+          dispatch(openAlertSnackbar('Signature submitted!', alertProps));
+        })
+        .catch((error) => {
+          alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+          alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
+          dispatch(setAlertDialogProps(alertDialogProps));
+          console.log(error, 'error');
+        });
       } else {
       }
     }
   }
-
-  const cond = getSpecialConditions(ersInfo);
-  console.log(cond.getRTType(), 'RT TYPE HERERERERRERERERE');
 
   function handleExecuteSign() {
     if (PROCESS_TYPES.OTHER === processType) {
@@ -1028,7 +1020,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
   console.log(errors, 'error');
 
-  async function executeCPJFinalSignOff() {
+  async function executeCPJFinalSignOff(newRouting?: string) {
     const cpjFinalSignoff = new CPJFinalSignoff(
       xref,
       getUpdatedSequence(ersDetails.sequence),
@@ -1045,17 +1037,31 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         const payload = cpjFinalSignoff.getCpjPayload(signatures);
 
         await dispatch(postCpjSignOff({ forceRefresh: true, cancelTokenSource: null }, xref, payload));
-        await dispatch(
-          postCpjRouting(
-            { forceRefresh: true, cancelTokenSource: null },
-            {
-              xref: xref,
-              seq: ersDetails.sequence,
-              cpj_status: 'SOLD',
-              next_job: 'COMPLM',
-            }
-          )
-        );
+        if (newRouting === 'FILE RT FILM PACKS' && currentRouting === 'RECORDS REVIEW') {
+          await dispatch(
+            postCpjRouting(
+              { forceRefresh: true, cancelTokenSource: null },
+              {
+                xref: xref,
+                seq: ersDetails.sequence,
+                cpj_status: 'SOLD',
+                next_job: 'RTFILE',
+              }
+            )
+          );
+        } else {
+          await dispatch(
+            postCpjRouting(
+              { forceRefresh: true, cancelTokenSource: null },
+              {
+                xref: xref,
+                seq: ersDetails.sequence,
+                cpj_status: 'SOLD',
+                next_job: 'COMPLM',
+              }
+            )
+          );
+        }
       }
       return Promise.resolve();
     } catch (error) {
@@ -1095,6 +1101,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       dispatch(setAlertDialogProps(alertDialogProps));
       return;
     }
+    setIsSignOffLoading(true);
     dispatch(postExecuteSign({ cancelTokenSource: null, forceRefresh: true }, payload))
       .then(async (data) => {
         const newRouting = data;
@@ -1110,60 +1117,46 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           }
 
           if (processType === PROCESS_TYPES.P1) {
-            if (currentRouting === 'FILE RT FILM PACKS') {
-              await dispatch(
-                postCpjRouting(
-                  { forceRefresh: true, cancelTokenSource: null },
-                  {
-                    xref: xref,
-                    seq: ersDetails.sequence,
-                    cpj_status: 'SOLD',
-                    next_job: 'RTFile',
-                  }
-                )
-              );
-              isPostCpjRoutingExecuted = true;
-            }
-            if (currentRouting === 'RECORDS REVIEW') {
-              await executeCPJFinalSignOff();
+            if (currentRouting === 'RECORDS REVIEW' || currentRouting === 'FILE RT FILM PACKS') {
+              await executeCPJFinalSignOff(newRouting);
               isPostCpjRoutingExecuted = true;
             }
           }
         }
 
         if (!isPostCpjRoutingExecuted && (signatureType === 'Sign' || signatureType === 'Kick')) {
-          if (!(ersInfo.cpjStatus === status && ersInfo.nextJob === status)) {
-            await dispatch(
-              postCpjRouting(
-                { forceRefresh: true, cancelTokenSource: null },
-                {
-                  xref: xref,
-                  seq: ersDetails.sequence,
-                  cpj_status: status,
-                  next_job: status,
-                }
-              )
-            );
+          if (!(signatureType === 'Kick' && currentRouting === 'FILE RT FILM PACKS')) {
+            if (!(ersInfo.cpjStatus === status && ersInfo.nextJob === status)) {
+              await dispatch(
+                postCpjRouting(
+                  { forceRefresh: true, cancelTokenSource: null },
+                  {
+                    xref: xref,
+                    seq: ersDetails.sequence,
+                    cpj_status: status,
+                    next_job: status,
+                  }
+                )
+              );
+            }
           }
         }
 
-        alertDialogProps.title = SUCCESS_TITLE;
-        alertDialogProps.message = SUCCESS_SIGNATURE_MESSAGE;
-        alertDialogProps.action = 'Close';
-        alertDialogProps.variant = 'success';
-        alertDialogProps.onAction = () => {
-          dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType));
-          dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
-          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence));
-          dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting));
-          dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase()));
-          handleClose();
-          handleCloseAlertDialog();
+        setIsSignOffLoading(false);
+
+        dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType));
+        dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
+        dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence));
+        dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting));
+        dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase()));
+        handleClose();
+        handleCloseAlertDialog();
+        const alertProps: AlertProps = {
+          severity: 'success',
         };
-        dispatch(setAlertDialogProps(alertDialogProps));
+        dispatch(openAlertSnackbar('Signature submitted!', alertProps));
       })
       .catch((error) => {
-        console.log(error, 'errror')
         const errorMessage = error?.response?.data?.message;
         alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
         alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
@@ -1210,7 +1203,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
             setSignatureNonStructuralForm(oqes);
             getOQEsWithAdditionalReqs(data, parentOQEsWithJSON, parentOQEsValues, setParentOQEsValues, defaultValues, setDefaultValues);
-            console.log(data);
           })
           .catch((error) => {
             console.log(error);
@@ -1321,9 +1313,11 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             </Typography>
             <ToggleButtonGroupWrapped fullWidth color='primary' value={signatureType} exclusive size='small' onChange={handleSignTypeChange}>
               <ToggleButton value='Sign'>SAT</ToggleButton>
-              <ToggleButton disabled={processType === PROCESS_TYPES.P1 && currentRouting !== 'RECORDS REVIEW'} value='Partial'>PARTIAL</ToggleButton>
+              <ToggleButton disabled={processType === PROCESS_TYPES.P1 && currentRouting !== 'RECORDS REVIEW'} value='Partial'>
+                PARTIAL
+              </ToggleButton>
               <ToggleButton value='Kick'>KICK</ToggleButton>
-              {processType === PROCESS_TYPES.P1 && currentRouting === 'RECORDS REVIEW' ?<ToggleButton value='Audit'>AUDIT</ToggleButton>:undefined}
+              {processType === PROCESS_TYPES.P1 && currentRouting === 'RECORDS REVIEW' ? <ToggleButton value='Audit'>AUDIT</ToggleButton> : undefined}
             </ToggleButtonGroupWrapped>
 
             <div style={{ gap: '.5rem', display: 'flex', flexDirection: 'column', margin: '1.5rem 0rem' }}>
@@ -1355,7 +1349,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       </DrawerContainer>
       <div style={{ padding: '1rem 1.5rem' }}>
         <Button disabled={isSubmitDisabled} variant='contained' fullWidth onClick={handleExecuteSign}>
-          Submit
+          Submit {isSignOffLoading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ''}
         </Button>
       </div>
 
@@ -1439,10 +1433,6 @@ function isNonStructuralSubmitDisabled(
     }
   }
 
-  console.log(
-    signatureNonStructuralForm.filter((oqe) => !oqe.oqe?.startsWith('KICKREASON')).filter((oqe) => isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)),
-    'TEST'
-  );
   if (
     signatureNonStructuralForm
       .filter((oqe) => !oqe.oqe?.startsWith('KICKREASON'))

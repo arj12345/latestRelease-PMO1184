@@ -28,13 +28,16 @@ const OfflineIcon = styled(WifiOffOutlinedIcon)(({theme}) => ({
 
 export const Appbar = ((props: AppbarProps) => {
 
+    let {xref: urlXref} = useParams();
+    urlXref = urlXref?.toUpperCase();
+
     const nav = useNavigate();
     const dataContext = useContext(AppContext);
     const {rightDrawerPinned} = dataContext;
     const width = rightDrawerPinned?.width;
     const isRightDrawerPinned = rightDrawerPinned?.isPinned ?? false;
-    const [xref, setXref] = useState("");
-    const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref || ""));
+    const [xref, setXref] = useState(urlXref || "");
+    const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, urlXref || ""));
     const ersDetails: ErsDetails | null = ersDetailsState?.data;
     const processType = ersDetails ? getProcessType(ersDetails) : '';
     const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;

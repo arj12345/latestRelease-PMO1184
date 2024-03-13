@@ -1,4 +1,6 @@
 import {
+    ERS_FINAL_SOLD_DATE,
+  OQE_COLLECTIONS,
   P1_CONSUMABLE_INSERT,
   P1_FINAL_LAYER_VT,
   P1_FINAL_PT_MT_INSP,
@@ -229,7 +231,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
     console.log(signature[0] ? 'Sold Date: ' + signature[0].signature.dateTime : 'Sold Date: ');
 
-    return convertToERSMainFrameFormat(signature?.[0]?.signature?.dateTime || '', 'ERS_FINAL_SOLD_DATE');
+    return convertToERSMainFrameFormat(signature?.[0]?.signature?.dateTime || '', ERS_FINAL_SOLD_DATE);
   }
 
   //Filler Material 1 – for BW this is the consumable insert MIC Number from FIT.  For non-BW, this is the first Filler Mic from TACK routing step.
@@ -248,7 +250,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
       let fillerMICRecords = [];
 
       fillerMICRecords =
-        tackSignatures[0] && tackSignatures[0].oqesCollection && tackSignatures[0].oqesCollection.filter((oqe) => oqe.collectionName === 'FILLERS_COLLECTION' && oqe.name === 'FILLER_MIC');
+        tackSignatures[0] && tackSignatures[0].oqesCollection && tackSignatures[0].oqesCollection.filter((oqe) => oqe.collectionName === OQE_COLLECTIONS.FILLERS_COLLECTION && oqe.name === 'FILLER_MIC');
 
       //Potentially could be multiple FILLER_MIC values but reqs say get value of first MIC filler record
       fillerMaterial1 = fillerMICRecords && fillerMICRecords?.[0]?.value;

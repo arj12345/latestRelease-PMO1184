@@ -254,7 +254,7 @@ export const getOverrideTypesForProcessType = (processType: string) => {
 
 export function getCurrentRouting(processType: string, overallData: GatherAllData, ersDetails: ErsDetails) {
   if (processType !== PROCESS_TYPES.OTHER) {
-    if ((ersDetails.nextJob.startsWith(COMPLM) && overallData?.overallData?.[0]?.currentRouting !== P1_FILE_RT_FILM_PACKS) || (ersDetails.nextJob.startsWith(RTFILE) && overallData?.overallData?.[0]?.currentRouting === P1_FILE_RT_FILM_PACKS)) return FINAL_CPJ_ROUTING;
+    if (ersDetails.nextJob.startsWith(COMPLM)) return FINAL_CPJ_ROUTING;
     if (overallData?.overallData?.length) {
       return overallData?.overallData?.[0]?.currentRouting;
     }

@@ -57,7 +57,7 @@ import {
 import {CutChitDrawer} from "./drawer/CutChitDrawer";
 import {InitializeXREF} from "./adminActions/InitializeXREF";
 import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
-import getProcessType from "../../../utils/ers";
+import getProcessType, { getCurrentRouting } from "../../../utils/ers";
 import {paperlessProcessType} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
 
@@ -192,11 +192,15 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     }
 
     function canUserSignRecord() {
+        const currentRouting = getCurrentRouting(processType, processData, ersDetails)
+        if(currentRouting === 'COMPLETE'){
+            return false;
+        }
+
         if (processType !== PROCESS_TYPES.OTHER && permissions?.isSuperUser) {
             return true;
         }
 
-        const currentRouting = processData?.overallData[0].currentRouting;
         const cpjStatusTrimmed = ersInfo?.cpjStatus?.trim();
         const ersStatusTrimmed = ersInfo?.soStatus?.trim();
         const nextJobTrimmed = ersInfo?.nextJob?.trim();

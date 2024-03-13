@@ -251,7 +251,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
         tackSignatures[0] && tackSignatures[0].oqesCollection && tackSignatures[0].oqesCollection.filter((oqe) => oqe.collectionName === 'FILLERS_COLLECTION' && oqe.name === 'FILLER_MIC');
 
       //Potentially could be multiple FILLER_MIC values but reqs say get value of first MIC filler record
-      fillerMaterial1 = fillerMICRecords && fillerMICRecords[0].value;
+      fillerMaterial1 = fillerMICRecords && fillerMICRecords?.[0]?.value;
     }
     console.log('Filler Material 1: ' + fillerMaterial1);
 

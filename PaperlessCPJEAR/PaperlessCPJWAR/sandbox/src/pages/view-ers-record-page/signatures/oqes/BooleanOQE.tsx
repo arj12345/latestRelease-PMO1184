@@ -153,8 +153,8 @@ export default function BooleanOQE({
       </FormLabel>
       {error ? error : isOQEConditional ? <FormHelperText style={{ marginLeft: '0' }}>{error ? error : isOQEConditional ? 'Conditionally required' : ' '}</FormHelperText> : null}
       <RadioGroup value={fieldObj.value || 'NO'} defaultValue={defaultValues.get(fieldObj.oqe) || 'NO'} onChange={handleChange}>
-        <FormControlLabel value='YES' control={<Radio />} label='YES' />
         <FormControlLabel value='NO' control={<Radio />} label='NO' />
+        <FormControlLabel value='YES' control={<Radio />} label='YES' />
       </RadioGroup>
     </FormControl>
   );

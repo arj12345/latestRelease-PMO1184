@@ -176,8 +176,8 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType }:
                     defaultValue='NO'
                     onChange={(e) => handleInputChange(key, 'FillerNotRecordedMQS', e.target.value)}
                   >
-                    <FormControlLabel value='YES' control={<Radio />} label='YES' />
                     <FormControlLabel value='NO' control={<Radio />} label='NO' />
+                    <FormControlLabel value='YES' control={<Radio />} label='YES' />
                   </RadioGroup>
                 </FormControl>
               )}

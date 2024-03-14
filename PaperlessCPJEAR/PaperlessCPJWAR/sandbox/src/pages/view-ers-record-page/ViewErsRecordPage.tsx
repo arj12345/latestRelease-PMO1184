@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState} from "react";
+import React, {useContext, useEffect, useLayoutEffect, useState} from "react";
 import {PageHeader} from "../../components/header/PageHeader";
 import {
     DEFAULT_ERROR_ALERT_MESSAGE,
@@ -127,7 +127,7 @@ export default function ViewErsRecordPage() {
         ATTACHMENTS: processType === PROCESS_TYPES.POLY ? 2 : 3
     };
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (ersDetails?.sequence) {
             setSelectedSequence(ersDetails?.sequence)
         }

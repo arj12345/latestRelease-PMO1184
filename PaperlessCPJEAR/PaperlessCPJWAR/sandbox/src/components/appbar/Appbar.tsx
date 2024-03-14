@@ -64,13 +64,6 @@ export const Appbar = ((props: AppbarProps) => {
         return isOnline? "Online" : "Offline";
     }
 
-    function handleEnterKeyPress(event: React.KeyboardEvent<HTMLDivElement> & { defaultMuiPrevented?: boolean }) {
-        if (event.key === "Enter") {
-            event.defaultMuiPrevented = true;
-            nav(MapRoutes.VIEW_ERS_RECORD(xref));
-        }
-    }
-
     return (
         <>
             <AdvancedSearchDialog isOpen={isOpen} setIsOpen={setIsOpen}/>
@@ -110,10 +103,7 @@ export const Appbar = ((props: AppbarProps) => {
                 }}
                 searchProps={{
                     isEnabled: true,
-                    ...getSearchBarProps(setIsOpen, nav, options, setOptions, setXref),
-                    autocompleteProps: {
-                        onKeyDown: handleEnterKeyPress
-                    }
+                    ...getSearchBarProps(xref, setIsOpen, nav, options, setOptions, setXref),
                 }}
             />
         </>
@@ -151,7 +141,7 @@ export const helpPopoverProps: HelpPopoverProps = (() => {
     }
 })();
 
-export function getSearchBarProps(setIsOpen: (isOpen: boolean) => void,
+export function getSearchBarProps(xref: string, setIsOpen: (isOpen: boolean) => void,
                                   nav: any,
                                   options: string[],
                                   setOptions: (options: string[]) => void,
@@ -169,6 +159,13 @@ export function getSearchBarProps(setIsOpen: (isOpen: boolean) => void,
         setIsOpen(true);
     }
 
+    function handleEnterKeyPress(event: React.KeyboardEvent<HTMLDivElement> & { defaultMuiPrevented?: boolean }) {
+        if (event.key === "Enter") {
+            setOptions([])
+            nav(MapRoutes.VIEW_ERS_RECORD(xref));
+        }
+    }
+
     return {
         options: options,
         onInputChange: handleSeachInputChange,
@@ -176,6 +173,9 @@ export function getSearchBarProps(setIsOpen: (isOpen: boolean) => void,
         listItemTextPrimaryMapper: (option: string) => option,
         minSuggestion: 1,
         inputBasePlaceholder: "Search by XREF...",
-        onAdvanceSearch: handleAdvancedSearchClick
+        onAdvanceSearch: handleAdvancedSearchClick,
+        autocompleteProps: {
+            onKeyDown: handleEnterKeyPress
+        }
     }
 }

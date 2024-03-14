@@ -102,10 +102,13 @@ export function InformationContent(props: ContentProps) {
         dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence))
             .catch(error => {
                 //TODO display Dialog
-                console.log(error)
+
             });
-        dispatch(getERSInfo(options, xref, selectedSequence));
-    }, [cancelToken, dispatch, showWorkOrderViews, xref, sequence, selectedSequence]);
+        dispatch(getERSInfo(options, xref, selectedSequence)).catch(error => {
+            //TODO handle error
+
+        });
+    }, [cancelToken, dispatch, showWorkOrderViews, ersDetails, selectedSequence]);
 
     function handleToggleShowWorkOrderViews() {
         setShowWorkOrderViews(!showWorkOrderViews);

@@ -4,7 +4,7 @@ import {RootState} from "../../../../redux/store";
 import {selectAttachments, selectCPJSignatures, selectProcessData} from "../../../../redux/selectors";
 import getProcessType from "../../../../utils/ers";
 import {PROCESS_TYPES} from "../../../../constants/Strings";
-import React, {useMemo} from "react";
+import React, {useContext, useMemo} from "react";
 import {Grid} from "@mui/material";
 import {RoutingAccordions} from "./accordions/RoutingAccordions";
 import {CommentsCard} from "./card/CommentsCard";
@@ -15,11 +15,12 @@ import {CpjAdapter} from "./accordions/helper/CpjAdapter";
 import {AccordionRouting} from "../../../../model/general/AccordionRouting";
 import {CardCommentAdapter} from "./card/helper/CardCommentAdapter";
 import {AccordionRoutingToCardCommentAdapter} from "./card/helper/AccordionRoutingToCardCommentAdapter";
+import {AppContext} from "../../../../utils/LayoutWrapper";
 
 
 export function RoutingsContent(props: ContentProps) {
-
-    const {ersDetails, addAlert, isCurrentSequence} = props
+    const {handleAddAlert} = useContext(AppContext)
+    const {ersDetails, isCurrentSequence} = props
     // Routings.signatures
     const {xref, sequence, routings} = ersDetails
 
@@ -68,7 +69,6 @@ export function RoutingsContent(props: ContentProps) {
                 comments={comments}
                 isStructural={isStructural}
                 ersDetails={ersDetails}
-                addAlert={addAlert}
                 isCurrentSequence={isCurrentSequence}
                 processType={processType}
             />

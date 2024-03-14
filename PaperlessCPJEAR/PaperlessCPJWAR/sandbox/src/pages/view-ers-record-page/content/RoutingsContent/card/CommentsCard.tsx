@@ -1,13 +1,14 @@
 import {Button, Card, CardContent, CardHeader, CircularProgress, styled, TextField, Typography} from "@mui/material";
 import {CommentsCardProps} from "./CommentsCardProps";
 import {CommentsBlankCanvasIcon} from "../../../../../svg/CommentsBlankCanvasIcon";
-import React, {useState} from "react";
+import React, {useContext, useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../../../../../redux/store";
 import {selectMyInfo} from "../../../../../redux/selectors";
 import {addCommentToErs, addCommentToErsCpj, gatherAllProcessData, getERSDetails} from "../../../../../redux/actions";
 import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../../../constants/Strings";
 import {CommentsList} from "./list/CommentsList";
+import {AppContext} from "../../../../../utils/LayoutWrapper";
 
 
 const BlankCanvasContainer = styled('div')({
@@ -21,10 +22,10 @@ const BlankCanvasContainer = styled('div')({
 const MAX_LENGTH = 44
 
 export function CommentsCard(props: CommentsCardProps) {
-
+    const {handleAddAlert} = useContext(AppContext)
     const dispatch: DispatchType = useDispatch()
 
-    const {isStructural, comments = [], ersDetails, isCurrentSequence, addAlert, processType} = props
+    const {isStructural, comments = [], ersDetails, isCurrentSequence, processType} = props
 
     const {xref, sequence} = ersDetails
 
@@ -68,7 +69,7 @@ export function CommentsCard(props: CommentsCardProps) {
 
             } catch (err) {
                 const title = "Comment failed to post!"
-                addAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
+                handleAddAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
             } finally {
                 setIsCommentUploading(false)
                 setInputValue("")

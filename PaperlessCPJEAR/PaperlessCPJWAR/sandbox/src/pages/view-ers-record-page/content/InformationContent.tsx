@@ -1,6 +1,6 @@
 import {ContentProps} from "./ContentProps";
 import {useDispatch, useSelector} from "react-redux";
-import React, {useEffect, useState} from "react";
+import React, {useContext, useEffect, useState} from "react";
 import axios from "axios";
 import {Options} from "../../../redux/common";
 import {loadPmiViews} from "../../../redux/actions/super-thunks";
@@ -35,6 +35,7 @@ import ThicknessSummaryTable from "../../../components/thicknessSumary/Thickness
 import {getERSInfo, getThicknessSummary} from "../../../redux/actions";
 import {AlertProps} from "@d604/origin-ui/dist/components/stack/AlertStackProps";
 import useStorage from "../../../custom-hooks/useStorage";
+import {AppContext} from "../../../utils/LayoutWrapper";
 
 const ErsInfoCard = styled(Card)(({theme}) => ({
     padding: "1.5rem",
@@ -43,7 +44,8 @@ const ErsInfoCard = styled(Card)(({theme}) => ({
 }));
 
 export function InformationContent(props: ContentProps) {
-    const {ersDetails, selectedSequence, addAlert} = props;
+    const {ersDetails, selectedSequence} = props;
+    const {handleAddAlert} = useContext(AppContext)
     const {xref, sequence} = ersDetails;
     const theme = useTheme();
     const dispatch: DispatchType = useDispatch();
@@ -92,7 +94,7 @@ export function InformationContent(props: ContentProps) {
                         title: "PMI Views failed to load!",
                         message: DEFAULT_ERROR_ALERT_MESSAGE
                     };
-                    addAlert(alertProps);
+                    handleAddAlert(alertProps);
                 }
             }
         })();

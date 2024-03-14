@@ -344,23 +344,22 @@ export default function ViewErsRecordPage() {
                 }
                 <TabPanel value={value} index={0}>
                     <InformationContent
-                        addAlert={handleAddAlert}
                         ersDetails={ersDetails}
                         selectedSequence={selectedSequence}
                     />
                 </TabPanel>
                 <TabPanel value={value} index={1}>
-                    <RoutingsContent addAlert={handleAddAlert} ersDetails={ersDetails}
+                    <RoutingsContent ersDetails={ersDetails}
                                      isCurrentSequence={isCurrentSequence}/>
                 </TabPanel>
                 <TabPanel value={value} index={2}>
                     {processType === PROCESS_TYPES.POLY ?
-                        <AttachmentsContent addAlert={handleAddAlert} ersDetails={ersDetails}/> :
-                        <ProceduresContent addAlert={handleAddAlert} ersDetails={ersDetails}/>}
+                        <AttachmentsContent ersDetails={ersDetails}/> :
+                        <ProceduresContent ersDetails={ersDetails}/>}
                 </TabPanel>
                 <TabPanel value={value} index={3}>
                     <AttachmentsContent selectedSequence={selectedSequence} processType={processType}
-                                        addAlert={handleAddAlert} ersDetails={ersDetails}/>
+                                        ersDetails={ersDetails}/>
                 </TabPanel>
             </>
             :

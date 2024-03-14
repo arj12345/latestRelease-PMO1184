@@ -7,7 +7,6 @@ export interface CommentsCardProps {
     comments?: CardComment[]
     isStructural: boolean
     ersDetails: ErsDetails
-    addAlert: (alert: AlertProps) => void
     isCurrentSequence?: boolean
     processType: string
 }

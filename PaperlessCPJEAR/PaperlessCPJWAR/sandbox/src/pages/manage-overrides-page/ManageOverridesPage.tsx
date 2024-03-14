@@ -1,29 +1,40 @@
-import React, {useCallback, useContext, useEffect, useState} from 'react';
-import {AlertDialogProps, AlertProps, AlertStack, PillTab} from '@d604/origin-ui';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ROUTES } from '../../constants/Urls';
-import { PageHeader } from '../../components/header/PageHeader';
-import { DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, Labels, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE } from '../../constants/Strings';
-import { Alert, Button, Grid, Snackbar, Tabs, Typography, useMediaQuery, useTheme } from '@mui/material';
-import { selectErsDetails, selectMyInfo, selectOverrides, selectPermissions, selectProcessData } from '../../redux/selectors';
-import { useDispatch, useSelector } from 'react-redux';
-import { DispatchType, RootState } from '../../redux/store';
+import React, {useCallback, useEffect, useState} from 'react';
+import {AlertDialogProps, PillTab} from '@d604/origin-ui';
+import {useNavigate, useParams} from 'react-router-dom';
+import {ROUTES} from '../../constants/Urls';
+import {PageHeader} from '../../components/header/PageHeader';
+import {
+  DEFAULT_ERROR_ALERT_MESSAGE,
+  DEFAULT_ERROR_ALERT_TITLE,
+  Labels,
+  SEARCH_ERROR_ALERT_MESSAGE,
+  SEARCH_ERROR_ALERT_TITLE
+} from '../../constants/Strings';
+import {Alert, Button, Grid, Snackbar, Tabs, Typography, useMediaQuery, useTheme} from '@mui/material';
+import {
+  selectErsDetails,
+  selectMyInfo,
+  selectOverrides,
+  selectPermissions,
+  selectProcessData
+} from '../../redux/selectors';
+import {useDispatch, useSelector} from 'react-redux';
+import {DispatchType, RootState} from '../../redux/store';
 import AddIcon from '@mui/icons-material/Add';
 import getProcessType from '../../utils/ers';
-import { ErsDetails } from '../../model';
+import {ErsDetails, User} from '../../model';
 
-import { DisableOverride, GatherAllData, Override } from '../../model/internal/Miscellaneous';
+import {DisableOverride, GatherAllData, Override} from '../../model/internal/Miscellaneous';
 import AddOverridesDialog from '../../components/dialogs/AddOverridesDialog';
 
-import { loadAllErsRelatedData, updateRecentErslist } from '../../redux/actions/super-thunks';
-import { disableOverride, getOverrides, setAlertDialogProps } from '../../redux/actions';
-import { User } from '../../model';
-import { Options } from '../../redux/common';
+import {loadAllErsRelatedData, updateRecentErslist} from '../../redux/actions/super-thunks';
+import {disableOverride, getOverrides, setAlertDialogProps} from '../../redux/actions';
+import {Options} from '../../redux/common';
 import axios from '../../utils/axiosInstance';
-import { OverridesBlankCanvasState } from '../../svg/OverridesBlankCanvasState';
-import { OverrideCard } from './card/OverrideCard';
-import { ManageOverridesSkeleton } from './skeleton/ManageOverridesSkeleton';
-import {AppContext} from "../../utils/LayoutWrapper";
+import {OverridesBlankCanvasState} from '../../svg/OverridesBlankCanvasState';
+import {OverrideCard} from './card/OverrideCard';
+import {ManageOverridesSkeleton} from './skeleton/ManageOverridesSkeleton';
+
 
 export default function ManageOverridesPage() {
   const dispatch: DispatchType = useDispatch();

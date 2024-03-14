@@ -1,10 +1,55 @@
 import { NET_STATUS, ActionArgs} from '../../common';
 import { ConvertShieldingLeadState, ConvertShieldingPolyState, ErsDetailsState, ErsInfoState, LeadInstallRequirementsState, PolyInstallRequirementsState, RelatedShieldingState, ErsDetails } from '../../../model';
-import { ADD_COMMENT_TO_ERS_ACTION_TYPES, CONVERT_SHIELDING_LEAD_ACTION_TYPES, CONVERT_SHIELDING_POLY_ACTION_TYPES, GET_CPJ_MIC_ACTION_TYPES, GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES, GET_ERS_DETAILS_TYPES, GET_ERS_INFO_TYPES, GET_ERS_RELATED_SHIELDING_TYPES, GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES, GET_ERS_SHIELDING_LEAD_REQ_TYPES, GET_ERS_SHIELDING_POLY_REQ_TYPES, GET_MY_INFO_OQE_ACTION_TYPES, GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES, POST_CPJ_ROUTING_ACTION_TYPES, POST_CPJ_SIGN_OFF_ACTION_TYPES, POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES, POST_LEAD_SIGN_OFF_ACTION_TYPES, POST_POLY_SIGN_OFF_ACTION_TYPES, POST_WELD_PROCEDURE_ACTION_ACTION_TYPES, POST_WELD_PROCEDURE_ACTION_TYPES, PQS_UPDATE_ACTION_TYPES, PRINT_CPJ_CARD_ACTION_TYPES, PUT_CPJ_ROUTING_ACTION_TYPES, UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES, UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES, VALIDATE_CPJ_PQS_ACTION_TYPES, BULK_ERS_INFO_ACTION_TYPES, GET_CPJ_ASSIGNMENTS_TYPES } from '../../actions';
-import {DEFAULT_SUCCESS_PROPS, DEFAULT_FAILURE_PROPS, DEFAULT_REQUEST_PROPS} from '../../reducers';
+import {
+    ADD_COMMENT_TO_ERS_ACTION_TYPES,
+    CONVERT_SHIELDING_LEAD_ACTION_TYPES,
+    CONVERT_SHIELDING_POLY_ACTION_TYPES,
+    GET_CPJ_MIC_ACTION_TYPES,
+    GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES,
+    GET_ERS_DETAILS_TYPES,
+    GET_ERS_INFO_TYPES,
+    GET_ERS_RELATED_SHIELDING_TYPES,
+    GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES,
+    GET_ERS_SHIELDING_LEAD_REQ_TYPES,
+    GET_ERS_SHIELDING_POLY_REQ_TYPES,
+    GET_MY_INFO_OQE_ACTION_TYPES,
+    GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES,
+    POST_CPJ_ROUTING_ACTION_TYPES,
+    POST_CPJ_SIGN_OFF_ACTION_TYPES,
+    POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES,
+    POST_LEAD_SIGN_OFF_ACTION_TYPES,
+    POST_POLY_SIGN_OFF_ACTION_TYPES,
+    POST_WELD_PROCEDURE_ACTION_ACTION_TYPES,
+    POST_WELD_PROCEDURE_ACTION_TYPES,
+    PQS_UPDATE_ACTION_TYPES,
+    PRINT_CPJ_CARD_ACTION_TYPES,
+    PUT_CPJ_ROUTING_ACTION_TYPES,
+    UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES,
+    UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES,
+    VALIDATE_CPJ_PQS_ACTION_TYPES,
+    BULK_ERS_INFO_ACTION_TYPES,
+    GET_CPJ_ASSIGNMENTS_TYPES,
+    DEPROGRESS_ACTION_TYPES
+} from '../../actions';
+import {DEFAULT_SUCCESS_PROPS, DEFAULT_FAILURE_PROPS, DEFAULT_REQUEST_PROPS} from '../index';
 import { HullAndJointSearchResultsState, HullOrJointSearchResultsState } from '../../../model/ers/ErsSearch';
 import { ErsSignoffState, GetMyInfoOqeState, PostCpjSignOffState, PostLeadSignOffState, PostPolySignOffState } from '../../../model/ers/ErsSignoff';
-import { AddCommentToErsState, CpjAssignmentState, GetCpjMicState, GetWeldProcedureBySequenceState, PostCpjRoutingState, PostWeldProcedureActionState, PostWeldProcedureState, PqsUpdateState, PrintCpjCardState, PutCpjRoutingState, UpdateCpjTestConsumableState, UpdateCpjWelderQualState, ValidateCpjPqsState } from '../../../model/ers/Ers';
+import {
+    AddCommentToErsState,
+    CpjAssignmentState,
+    DeprogressState,
+    GetCpjMicState,
+    GetWeldProcedureBySequenceState,
+    PostCpjRoutingState,
+    PostWeldProcedureActionState,
+    PostWeldProcedureState,
+    PqsUpdateState,
+    PrintCpjCardState,
+    PutCpjRoutingState,
+    UpdateCpjTestConsumableState,
+    UpdateCpjWelderQualState,
+    ValidateCpjPqsState
+} from '../../../model/ers/Ers';
 
 
 interface CpjAssignmentStateByXref {
@@ -112,6 +157,10 @@ interface UpdateCpjTestConsumableStateByTSRev {
     [key: string]: UpdateCpjTestConsumableState
 }
 
+interface DeprogressStateByXrefSeq {
+    [key: string]: DeprogressState
+}
+
 interface IDefaultState {
     ersDetails: ErsDetailsStateByXref,
     ersInfo: ErsInfoStateByXrefSeq,
@@ -139,11 +188,12 @@ interface IDefaultState {
     getCpjMicRequests: GetCpjMicStateByMic,
     validateCpjPqsRequests: ValidateCpjPqsStateByBadgeLT,
     updateCpjTestConsumableRequests: UpdateCpjTestConsumableStateByTSRev,
-    cpjAssignments: CpjAssignmentStateByXref
+    cpjAssignments: CpjAssignmentStateByXref,
+    deprogressRequests: DeprogressStateByXrefSeq
 }
 
 const defaultState : IDefaultState = {
-    ersDetails:{},
+    ersDetails: {},
     ersInfo: {},
     ersLeadInstallRequirements: {},
     ersPolyInstallRequirements: {},
@@ -169,8 +219,9 @@ const defaultState : IDefaultState = {
     getCpjMicRequests: {},
     validateCpjPqsRequests: {},
     updateCpjTestConsumableRequests: {},
-    cpjAssignments:{}     
-}
+    cpjAssignments: {},
+    deprogressRequests: {}
+};
 
 export default function ersReducer(state = defaultState, action: ActionArgs): IDefaultState  {
     const xrefSeqKey = action?.seq? `${action?.xref}_${action?.seq}` : `${action?.xref}`;
@@ -182,18 +233,18 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
     let newState: IDefaultState;
     switch (action.type) {
         case GET_ERS_DETAILS_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_REQUEST_PROPS(action)}}} 
+            return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_DETAILS_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_SUCCESS_PROPS(action)}}} 
+            return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_DETAILS_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_FAILURE_PROPS(action)}}} 
+            return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_CPJ_ASSIGNMENTS_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_REQUEST_PROPS(action)}}} 
+            return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_CPJ_ASSIGNMENTS_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_SUCCESS_PROPS(action)}}} 
+            return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_CPJ_ASSIGNMENTS_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_FAILURE_PROPS(action)}}} 
+            return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_FAILURE_PROPS(action)}}};
 
         case BULK_ERS_INFO_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             newState = {...state, ersDetails: {...state.ersDetails}};
@@ -220,179 +271,186 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
             return newState;
             
         case GET_ERS_INFO_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, ersInfo: {...state.ersInfo, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, ersInfo: {...state.ersInfo, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_INFO_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, ersInfo: {...state.ersInfo, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, ersInfo: {...state.ersInfo, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_INFO_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, ersInfo: {...state.ersInfo, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, ersInfo: {...state.ersInfo, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_ERS_SHIELDING_LEAD_REQ_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, ersLeadInstallRequirements: {...state.ersLeadInstallRequirements, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, ersLeadInstallRequirements: {...state.ersLeadInstallRequirements, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_SHIELDING_LEAD_REQ_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, ersLeadInstallRequirements: {...state.ersLeadInstallRequirements, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, ersLeadInstallRequirements: {...state.ersLeadInstallRequirements, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_SHIELDING_LEAD_REQ_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, ersLeadInstallRequirements: {...state.ersLeadInstallRequirements, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, ersLeadInstallRequirements: {...state.ersLeadInstallRequirements, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_ERS_SHIELDING_POLY_REQ_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, ersPolyInstallRequirements: {...state.ersPolyInstallRequirements, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, ersPolyInstallRequirements: {...state.ersPolyInstallRequirements, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_SHIELDING_POLY_REQ_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, ersPolyInstallRequirements: {...state.ersPolyInstallRequirements, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, ersPolyInstallRequirements: {...state.ersPolyInstallRequirements, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_SHIELDING_POLY_REQ_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, ersPolyInstallRequirements: {...state.ersPolyInstallRequirements, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}    
+            return {...state, ersPolyInstallRequirements: {...state.ersPolyInstallRequirements, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_ERS_RELATED_SHIELDING_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, ersRelatedShielding: {...state.ersRelatedShielding, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, ersRelatedShielding: {...state.ersRelatedShielding, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_RELATED_SHIELDING_TYPES[NET_STATUS.SUCCESS_TYPE]: 
-            return {...state, ersRelatedShielding: {...state.ersRelatedShielding, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, ersRelatedShielding: {...state.ersRelatedShielding, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_RELATED_SHIELDING_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, ersRelatedShielding: {...state.ersRelatedShielding, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, ersRelatedShielding: {...state.ersRelatedShielding, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
            
         case CONVERT_SHIELDING_LEAD_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, convertShieldingLeadRequests: {...state.convertShieldingLeadRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, convertShieldingLeadRequests: {...state.convertShieldingLeadRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case CONVERT_SHIELDING_LEAD_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]: 
-            return {...state, convertShieldingLeadRequests: {...state.convertShieldingLeadRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}            
+            return {...state, convertShieldingLeadRequests: {...state.convertShieldingLeadRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case CONVERT_SHIELDING_LEAD_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, convertShieldingLeadRequests: {...state.convertShieldingLeadRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, convertShieldingLeadRequests: {...state.convertShieldingLeadRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
                 
         case CONVERT_SHIELDING_POLY_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, convertShieldingPolyRequests: {...state.convertShieldingPolyRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, convertShieldingPolyRequests: {...state.convertShieldingPolyRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case CONVERT_SHIELDING_POLY_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]: 
-            return {...state, convertShieldingPolyRequests: {...state.convertShieldingPolyRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, convertShieldingPolyRequests: {...state.convertShieldingPolyRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case CONVERT_SHIELDING_POLY_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, convertShieldingPolyRequests: {...state.convertShieldingPolyRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, convertShieldingPolyRequests: {...state.convertShieldingPolyRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, hullAndJointSearchRequests: {...state.hullAndJointSearchRequests, [hullJointKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, hullAndJointSearchRequests: {...state.hullAndJointSearchRequests, [hullJointKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:    
-            return {...state, hullAndJointSearchRequests: {...state.hullAndJointSearchRequests, [hullJointKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, hullAndJointSearchRequests: {...state.hullAndJointSearchRequests, [hullJointKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, hullAndJointSearchRequests: {...state.hullAndJointSearchRequests, [hullJointKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, hullAndJointSearchRequests: {...state.hullAndJointSearchRequests, [hullJointKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
         
         case GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, hullOrJointSearchRequests: {...state.hullOrJointSearchRequests, [hullJointKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, hullOrJointSearchRequests: {...state.hullOrJointSearchRequests, [hullJointKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:    
-            return {...state, hullOrJointSearchRequests: {...state.hullOrJointSearchRequests, [hullJointKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, hullOrJointSearchRequests: {...state.hullOrJointSearchRequests, [hullJointKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, hullOrJointSearchRequests: {...state.hullOrJointSearchRequests, [hullJointKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, hullOrJointSearchRequests: {...state.hullOrJointSearchRequests, [hullJointKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case POST_LEAD_SIGN_OFF_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, postLeadSignOffRequests: {...state.postLeadSignOffRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, postLeadSignOffRequests: {...state.postLeadSignOffRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case POST_LEAD_SIGN_OFF_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, postLeadSignOffRequests: {...state.postLeadSignOffRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, postLeadSignOffRequests: {...state.postLeadSignOffRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case POST_LEAD_SIGN_OFF_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, postLeadSignOffRequests: {...state.postLeadSignOffRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}    
+            return {...state, postLeadSignOffRequests: {...state.postLeadSignOffRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case POST_POLY_SIGN_OFF_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, postPolySignOffRequests: {...state.postPolySignOffRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, postPolySignOffRequests: {...state.postPolySignOffRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case POST_POLY_SIGN_OFF_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, postPolySignOffRequests: {...state.postPolySignOffRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, postPolySignOffRequests: {...state.postPolySignOffRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case POST_POLY_SIGN_OFF_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, postPolySignOffRequests: {...state.postPolySignOffRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}  
+            return {...state, postPolySignOffRequests: {...state.postPolySignOffRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case POST_CPJ_SIGN_OFF_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, postCpjSignOffRequests: {...state.postCpjSignOffRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, postCpjSignOffRequests: {...state.postCpjSignOffRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case POST_CPJ_SIGN_OFF_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, postCpjSignOffRequests: {...state.postCpjSignOffRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, postCpjSignOffRequests: {...state.postCpjSignOffRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case POST_CPJ_SIGN_OFF_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, postCpjSignOffRequests: {...state.postCpjSignOffRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}  
+            return {...state, postCpjSignOffRequests: {...state.postCpjSignOffRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
         
         case GET_MY_INFO_OQE_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, getMyInfoOqeRequests: {...state.getMyInfoOqeRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, getMyInfoOqeRequests: {...state.getMyInfoOqeRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_MY_INFO_OQE_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, getMyInfoOqeRequests: {...state.getMyInfoOqeRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, getMyInfoOqeRequests: {...state.getMyInfoOqeRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_MY_INFO_OQE_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, getMyInfoOqeRequests: {...state.getMyInfoOqeRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}  
+            return {...state, getMyInfoOqeRequests: {...state.getMyInfoOqeRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, ersSignOffRequests: {...state.ersSignOffRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, ersSignOffRequests: {...state.ersSignOffRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, ersSignOffRequests: {...state.ersSignOffRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, ersSignOffRequests: {...state.ersSignOffRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, ersSignOffRequests: {...state.ersSignOffRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}  
+            return {...state, ersSignOffRequests: {...state.ersSignOffRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case ADD_COMMENT_TO_ERS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, addCommentToErsRequests: {...state.addCommentToErsRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, addCommentToErsRequests: {...state.addCommentToErsRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case ADD_COMMENT_TO_ERS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, addCommentToErsRequests: {...state.addCommentToErsRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, addCommentToErsRequests: {...state.addCommentToErsRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case ADD_COMMENT_TO_ERS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, addCommentToErsRequests: {...state.addCommentToErsRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, addCommentToErsRequests: {...state.addCommentToErsRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
             
         case PQS_UPDATE_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, pqsUpdateRequests: {...state.pqsUpdateRequests, [action?.qualId]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, pqsUpdateRequests: {...state.pqsUpdateRequests, [action?.qualId]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case PQS_UPDATE_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, pqsUpdateRequests: {...state.pqsUpdateRequests, [action?.qualId]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, pqsUpdateRequests: {...state.pqsUpdateRequests, [action?.qualId]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case PQS_UPDATE_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, pqsUpdateRequests: {...state.pqsUpdateRequests, [action?.qualId]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, pqsUpdateRequests: {...state.pqsUpdateRequests, [action?.qualId]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case POST_CPJ_ROUTING_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, postCpjRoutingRequests: {...state.postCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, postCpjRoutingRequests: {...state.postCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case POST_CPJ_ROUTING_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, postCpjRoutingRequests: {...state.postCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, postCpjRoutingRequests: {...state.postCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case POST_CPJ_ROUTING_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, postCpjRoutingRequests: {...state.postCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, postCpjRoutingRequests: {...state.postCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case PUT_CPJ_ROUTING_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, putCpjRoutingRequests: {...state.putCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, putCpjRoutingRequests: {...state.putCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case PUT_CPJ_ROUTING_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, putCpjRoutingRequests: {...state.putCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, putCpjRoutingRequests: {...state.putCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case PUT_CPJ_ROUTING_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, putCpjRoutingRequests: {...state.putCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, putCpjRoutingRequests: {...state.putCpjRoutingRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case PRINT_CPJ_CARD_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, printCpjCardRequests: {...state.printCpjCardRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, printCpjCardRequests: {...state.printCpjCardRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case PRINT_CPJ_CARD_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, printCpjCardRequests: {...state.printCpjCardRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, printCpjCardRequests: {...state.printCpjCardRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case PRINT_CPJ_CARD_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, printCpjCardRequests: {...state.printCpjCardRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, printCpjCardRequests: {...state.printCpjCardRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, updateWelderQualRequest: {...DEFAULT_REQUEST_PROPS(action)}}
+            return {...state, updateWelderQualRequest: {...DEFAULT_REQUEST_PROPS(action)}};
         case UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, updateWelderQualRequest: {...DEFAULT_SUCCESS_PROPS(action)}}
+            return {...state, updateWelderQualRequest: {...DEFAULT_SUCCESS_PROPS(action)}};
         case UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, updateWelderQualRequest: {...DEFAULT_FAILURE_PROPS(action)}}
+            return {...state, updateWelderQualRequest: {...DEFAULT_FAILURE_PROPS(action)}};
 
         case POST_WELD_PROCEDURE_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, postWeldProcedureRequests: {...state.postWeldProcedureRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, postWeldProcedureRequests: {...state.postWeldProcedureRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case POST_WELD_PROCEDURE_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, postWeldProcedureRequests: {...state.postWeldProcedureRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, postWeldProcedureRequests: {...state.postWeldProcedureRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case POST_WELD_PROCEDURE_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, postWeldProcedureRequests: {...state.postWeldProcedureRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}}    
+            return {...state, postWeldProcedureRequests: {...state.postWeldProcedureRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case POST_WELD_PROCEDURE_ACTION_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, postWeldProcedureActionRequests: {...state.postWeldProcedureActionRequests, [xrefActionKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, postWeldProcedureActionRequests: {...state.postWeldProcedureActionRequests, [xrefActionKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case POST_WELD_PROCEDURE_ACTION_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, postWeldProcedureActionRequests: {...state.postWeldProcedureActionRequests, [xrefActionKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, postWeldProcedureActionRequests: {...state.postWeldProcedureActionRequests, [xrefActionKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case POST_WELD_PROCEDURE_ACTION_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, postWeldProcedureActionRequests: {...state.postWeldProcedureActionRequests, [xrefActionKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, postWeldProcedureActionRequests: {...state.postWeldProcedureActionRequests, [xrefActionKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, getWeldProcedureBySequenceRequests: {...state.getWeldProcedureBySequenceRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, getWeldProcedureBySequenceRequests: {...state.getWeldProcedureBySequenceRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, getWeldProcedureBySequenceRequests: {...state.getWeldProcedureBySequenceRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, getWeldProcedureBySequenceRequests: {...state.getWeldProcedureBySequenceRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, getWeldProcedureBySequenceRequests: {...state.getWeldProcedureBySequenceRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, getWeldProcedureBySequenceRequests: {...state.getWeldProcedureBySequenceRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_CPJ_MIC_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, getCpjMicRequests: {...state.getCpjMicRequests, [action?.mic]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, getCpjMicRequests: {...state.getCpjMicRequests, [action?.mic]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_CPJ_MIC_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, getCpjMicRequests: {...state.getCpjMicRequests, [action?.mic]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, getCpjMicRequests: {...state.getCpjMicRequests, [action?.mic]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_CPJ_MIC_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, getCpjMicRequests: {...state.getCpjMicRequests, [action?.mic]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, getCpjMicRequests: {...state.getCpjMicRequests, [action?.mic]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case VALIDATE_CPJ_PQS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, validateCpjPqsRequests: {...state.validateCpjPqsRequests, [badgeLTKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, validateCpjPqsRequests: {...state.validateCpjPqsRequests, [badgeLTKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case VALIDATE_CPJ_PQS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, validateCpjPqsRequests: {...state.validateCpjPqsRequests, [badgeLTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, validateCpjPqsRequests: {...state.validateCpjPqsRequests, [badgeLTKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case VALIDATE_CPJ_PQS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, validateCpjPqsRequests: {...state.validateCpjPqsRequests, [badgeLTKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, validateCpjPqsRequests: {...state.validateCpjPqsRequests, [badgeLTKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, updateCpjTestConsumableRequests: {...state.updateCpjTestConsumableRequests, [techSheetRevKey]: {...DEFAULT_REQUEST_PROPS(action)}}}
+            return {...state, updateCpjTestConsumableRequests: {...state.updateCpjTestConsumableRequests, [techSheetRevKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, updateCpjTestConsumableRequests: {...state.updateCpjTestConsumableRequests, [techSheetRevKey]: {...DEFAULT_SUCCESS_PROPS(action)}}}
+            return {...state, updateCpjTestConsumableRequests: {...state.updateCpjTestConsumableRequests, [techSheetRevKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, updateCpjTestConsumableRequests: {...state.updateCpjTestConsumableRequests, [techSheetRevKey]: {...DEFAULT_FAILURE_PROPS(action)}}}
+            return {...state, updateCpjTestConsumableRequests: {...state.updateCpjTestConsumableRequests, [techSheetRevKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
+
+        case DEPROGRESS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, deprogressRequests: {...state.deprogressRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
+        case DEPROGRESS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, deprogressRequests: {...state.deprogressRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
+        case DEPROGRESS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, deprogressRequests: {...state.deprogressRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         default:
             return state;

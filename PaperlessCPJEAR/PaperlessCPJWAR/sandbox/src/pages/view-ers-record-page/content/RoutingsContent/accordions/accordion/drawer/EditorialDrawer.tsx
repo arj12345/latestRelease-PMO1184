@@ -26,11 +26,11 @@ import {
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
     Drawers,
-    PROCESS_DROP_DOWN_VALUES
+    PROCESS_DROP_DOWN_VALUES, PROCESS_TYPES
 } from "../../../../../../../constants/Strings";
 import {useDispatch, useSelector} from "react-redux";
 import {
-    closeEditorialDrawer,
+    closeEditorialDrawer, deprogress,
     gatherAllProcessData,
     getAllCPJSignatures,
     openAlertSnackbar,
@@ -65,10 +65,10 @@ import {
 } from "../../../../../../../model/internal/Miscellaneous";
 import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
 import {oneAURecord} from "../../../../../../../utils/adminCERUtils";
-import {PostCpjRoutingParameters} from "../../../../../../../model/ers/Ers";
+import {CpjRouting, DeprogressParameters, PostCpjRoutingParameters} from "../../../../../../../model/ers/Ers";
 import {AppContext} from "../../../../../../../utils/LayoutWrapper";
 import {ThemeProviderContext} from "@d604/origin-ui";
-import {AccordionRoutingSignature} from "../../../../../../../model/general/AccordionRouting";
+import {AccordionRouting, AccordionRoutingSignature} from "../../../../../../../model/general/AccordionRouting";
 import useStorage from "../../../../../../../custom-hooks/useStorage";
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
 
@@ -276,7 +276,7 @@ export function EditorialDrawer() {
         }
     }
 
-    function handleAlertDialogSubmitClick() {
+    function handleCPJSubmit() {
         if (signatures && userInfo && overallData && overallData.length > 0 && ersInfo && xrefId && xrefSeq) {
             const options: Options = {
                 cancelTokenSource: cancelTokenSource
@@ -290,9 +290,9 @@ export function EditorialDrawer() {
             const [deficiencyCode, deficiencyDescription] = deficiency.split(" - ");
             const signaturesToKick = signatures.filter((cpjSignature: AccordionRoutingSignature) => {
                 return cpjSignature.routingType.toUpperCase() === routingType.toUpperCase() &&
-                       cpjSignature.xrefSeq === xrefSeq &&
-                       cpjSignature.signType !== "K" &&
-                       cpjSignature.kicked === "" ;
+                    cpjSignature.xrefSeq === xrefSeq &&
+                    cpjSignature.signType !== "K" &&
+                    cpjSignature.kicked === "" ;
             }).map((cpjSignature: AccordionRoutingSignature) => {
                 return oneAURecord(cpjSignature, userInfo, "K", ersInfo, processType, stopLightStatus);
             });
@@ -339,6 +339,73 @@ export function EditorialDrawer() {
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));
             });
+        }
+    }
+
+    function handleStructuralSubmit() {
+        const options: Options = {
+            cancelTokenSource: cancelTokenSource
+        };
+        const optionsB: Options = {
+            cancelTokenSource: cancelTokenSource,
+            forceRefresh: true
+        };
+        const [processCode] = process.split(" - ");
+        const [deficiencyCode] = deficiency.split(" - ");
+        const routing: CpjRouting = {
+            operation: selectedRouting.routingType,
+            status: "KICK"
+        };
+        const postBody: DeprogressParameters = {
+            xref: xrefId,
+            seq: xrefSeq,
+            event_code: "AE",
+            cause_code: processCode,
+            reason_code: deficiencyCode,
+            reason_and_cause: "",
+            change_reason: editorialReason,
+            routing: [routing]
+        };
+        dispatch(deprogress(options, postBody)).then((response: any) => {
+            const {status} = response.status;
+            if (status !== "Failed") {
+                const alertProps: AlertProps = {
+                    severity: "success"
+                };
+                dispatch(openAlertSnackbar(successDialogMessage, alertProps));
+                dispatch(gatherAllProcessData(optionsB, xrefId, xrefSeq, processType));
+                setProcess("");
+                setDeficiency("");
+                setEditorialReason("");
+            } else {
+                const alertDialogProps: AlertDialogProps = {
+                    open: true,
+                    onClose: handleCancelClick,
+                    variant: "error",
+                    title: DEFAULT_ERROR_ALERT_TITLE,
+                    message: DEFAULT_ERROR_ALERT_MESSAGE,
+                    action: 'Close'
+                };
+                dispatch(setAlertDialogProps(alertDialogProps));
+            }
+        }).catch((_: any) => {
+            const alertDialogProps: AlertDialogProps = {
+                open: true,
+                onClose: handleCancelClick,
+                variant: "error",
+                title: DEFAULT_ERROR_ALERT_TITLE,
+                message: DEFAULT_ERROR_ALERT_MESSAGE,
+                action: 'Close'
+            };
+            dispatch(setAlertDialogProps(alertDialogProps));
+        });
+    }
+
+    function handleAlertDialogSubmitClick() {
+        if (processType === PROCESS_TYPES.OTHER) {
+            handleStructuralSubmit();
+        } else {
+            handleCPJSubmit();
         }
     }
 

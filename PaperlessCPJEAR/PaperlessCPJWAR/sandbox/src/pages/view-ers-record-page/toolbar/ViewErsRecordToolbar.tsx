@@ -196,7 +196,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             return true;
         }
 
-        const currentRouting = processData?.overallData[0].currentRouting;
+        const currentRouting = processData?.overallData?.[0]?.currentRouting;
         const cpjStatusTrimmed = ersInfo?.cpjStatus?.trim();
         const ersStatusTrimmed = ersInfo?.soStatus?.trim();
         const nextJobTrimmed = ersInfo?.nextJob?.trim();

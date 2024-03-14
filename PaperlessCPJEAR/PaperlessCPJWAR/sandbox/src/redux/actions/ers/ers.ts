@@ -1,11 +1,35 @@
 import {genericRequest, selectCachedDataOnceResolved, reportAndReject, shouldReload, createActionTypes, Options, extractFromJson, genericChunkedRequest, jankServiceAdapter } from '../../common';
 import { DispatchType, RootState } from "../../store";
-import { ADD_COMMENT_TO_ERS, CONVERT_SHIELDING_LEAD, CONVERT_SHIELDING_POLY, GET_CPJ_MIC, GET_ERS_BY_HULL_AND_JOINT, 
-    GET_ERS_DETAILS, GET_ERS_INFO, GET_ERS_SEARCH_HULL_OR_JOINT, GET_ERS_SHIELDING_LEAD_REQ, GET_ERS_SHIELDING_POLY_REQ,
-    GET_ERS_SHIELDING_RELATED, GET_MY_INFO_OQE, GET_WELD_PROCEDURE_BY_SEQUENCE, POST_CPJ_ROUTING, POST_CPJ_SIGN_OFF, 
-    POST_ERS_SIGNATURE_SIGN_OFF, POST_LEAD_SIGN_OFF, POST_POLY_SIGN_OFF, POST_WELD_PROCEDURE, POST_WELD_PROCEDURE_ACTION, 
-    PQS_UPDATE, PRINT_CPJ_CARD_RESPONSE, UPDATE_CPJ_TEST_CONSUMABLE, UPDATE_CPJ_WELDER_QUAL, VALIDATE_CPJ_PQS, 
-    GET_ERS_DETAILS_BULK, GET_CPJ_ASSIGNMENTS } from '../../../constants/Urls';
+import {
+    ADD_COMMENT_TO_ERS,
+    CONVERT_SHIELDING_LEAD,
+    CONVERT_SHIELDING_POLY,
+    GET_CPJ_MIC,
+    GET_ERS_BY_HULL_AND_JOINT,
+    GET_ERS_DETAILS,
+    GET_ERS_INFO,
+    GET_ERS_SEARCH_HULL_OR_JOINT,
+    GET_ERS_SHIELDING_LEAD_REQ,
+    GET_ERS_SHIELDING_POLY_REQ,
+    GET_ERS_SHIELDING_RELATED,
+    GET_MY_INFO_OQE,
+    GET_WELD_PROCEDURE_BY_SEQUENCE,
+    POST_CPJ_ROUTING,
+    POST_CPJ_SIGN_OFF,
+    POST_ERS_SIGNATURE_SIGN_OFF,
+    POST_LEAD_SIGN_OFF,
+    POST_POLY_SIGN_OFF,
+    POST_WELD_PROCEDURE,
+    POST_WELD_PROCEDURE_ACTION,
+    PQS_UPDATE,
+    PRINT_CPJ_CARD_RESPONSE,
+    UPDATE_CPJ_TEST_CONSUMABLE,
+    UPDATE_CPJ_WELDER_QUAL,
+    VALIDATE_CPJ_PQS,
+    GET_ERS_DETAILS_BULK,
+    GET_CPJ_ASSIGNMENTS,
+    DEPROGRESS
+} from '../../../constants/Urls';
  import { selectAddCommentToErsRequest, selectConvertShieldingLeadRequest, selectConvertShieldingPolyRequest, selectErsDetails, selectErsInfo, 
     selectErsLeadInstallRequirements, selectErsPolyInstallRequirements, selectErsRelatedShielding, selectErsSignOffRequest, selectGetCpjMicRequest, 
     selectGetMyInfoOqeRequest, selectGetWeldProcedureBySequenceRequest, selectHullAndJointSearchRequest, selectHullOrJointSearchRequest, 
@@ -15,7 +39,18 @@ import { ADD_COMMENT_TO_ERS, CONVERT_SHIELDING_LEAD, CONVERT_SHIELDING_POLY, GET
     selectCpjAssignments} from '../../selectors';
 import { ConvertShieldingParameters } from '../../../model';
 import { PostCpjSignOffParameters, PostOtherSignOffParameters, PostSignOffParameters } from '../../../model/ers/ErsSignoff';
-import { AddCommentToErsParameters, PostCpjRoutingParameters, PostWeldProcedureParameters, PqsUpdateParameters, PrintCpjCardParameters, PutCpjRoutingParameters, UpdateCpjTestConsumableParameters, ValidateCpjPqsParameters, WelderQualParameters } from '../../../model/ers/Ers';
+import {
+    AddCommentToErsParameters,
+    DeprogressParameters,
+    PostCpjRoutingParameters,
+    PostWeldProcedureParameters,
+    PqsUpdateParameters,
+    PrintCpjCardParameters,
+    PutCpjRoutingParameters,
+    UpdateCpjTestConsumableParameters,
+    ValidateCpjPqsParameters,
+    WelderQualParameters
+} from '../../../model/ers/Ers';
 import chunk from '../../../utils/chunk';
 import { ErsDetails, ErsDetailsState } from '../../../model';
 
@@ -34,7 +69,7 @@ export const getERSDetails = (userOptions: Options, xref: string) => {
             return await selectCachedDataOnceResolved(cache);
         }
     }   
-}
+};
 
 export const GET_ERS_INFO_TYPES = createActionTypes('GET_ERS_INFO_TYPES');
 export const getERSInfo = (userOptions: Options, xref: string, seq?: string) => {
@@ -54,7 +89,7 @@ export const getERSInfo = (userOptions: Options, xref: string, seq?: string) => 
             return await selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_CPJ_ASSIGNMENTS_TYPES = createActionTypes('GET_CPJ_ASSIGNMENTS_TYPES');
 export const getCpjAssignments = (userOptions: Options, xref: string) => {
@@ -69,7 +104,7 @@ export const getCpjAssignments = (userOptions: Options, xref: string) => {
             return await selectCachedDataOnceResolved(cache);
         }
     }   
-}
+};
 
 export const GET_ERS_SHIELDING_LEAD_REQ_TYPES = createActionTypes('GET_ERS_SHIELDING_LEAD_REQ_TYPES');
 export const getERSShieldingLeadReq = (userOptions: Options, xref: string, seq?: string) => {
@@ -89,7 +124,7 @@ export const getERSShieldingLeadReq = (userOptions: Options, xref: string, seq?:
             return await selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_ERS_SHIELDING_POLY_REQ_TYPES = createActionTypes('GET_ERS_SHIELDING_POLY_REQ_TYPES');
 export const getERSShieldingPolyReq = (userOptions: Options, xref: string, seq?: string) => {
@@ -109,7 +144,7 @@ export const getERSShieldingPolyReq = (userOptions: Options, xref: string, seq?:
             return await selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_ERS_RELATED_SHIELDING_TYPES = createActionTypes('GET_ERS_RELATED_SHIELDING_TYPES');
 export const getERSRelatedShielding = (userOptions: Options, xref: string) => {
@@ -129,7 +164,7 @@ export const getERSRelatedShielding = (userOptions: Options, xref: string) => {
             return await selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const CONVERT_SHIELDING_LEAD_ACTION_TYPES = createActionTypes('CONVERT_SHIELDING_LEAD_ACTION_TYPES');
 export const convertShieldingLead = (userOptions: Options, convertShieldingParameters: ConvertShieldingParameters) => {
@@ -147,7 +182,7 @@ export const convertShieldingLead = (userOptions: Options, convertShieldingParam
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const CONVERT_SHIELDING_POLY_ACTION_TYPES = createActionTypes('CONVERT_SHIELDING_POLY_ACTION_TYPES');
 export const convertShieldingPoly = (userOptions: Options, convertShieldingParameters: ConvertShieldingParameters) => {
@@ -165,7 +200,7 @@ export const convertShieldingPoly = (userOptions: Options, convertShieldingParam
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES = createActionTypes('GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES');
 export const searchErsByHullAndJoint = (userOptions: Options, hull: string, joint: string) => {
@@ -182,7 +217,7 @@ export const searchErsByHullAndJoint = (userOptions: Options, hull: string, join
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES = createActionTypes('GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES');
 export const searchErsByHullOrJoint = (userOptions: Options, hull: string, joint: string) => {
@@ -199,7 +234,7 @@ export const searchErsByHullOrJoint = (userOptions: Options, hull: string, joint
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const POST_LEAD_SIGN_OFF_ACTION_TYPES = createActionTypes('POST_LEAD_SIGN_OFF_ACTION_TYPES');
 export const postLeadSignOff = (userOptions: Options, xref: string, postSignOffParameters: PostSignOffParameters) => {
@@ -216,7 +251,7 @@ export const postLeadSignOff = (userOptions: Options, xref: string, postSignOffP
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const POST_POLY_SIGN_OFF_ACTION_TYPES = createActionTypes('POST_POLY_SIGN_OFF_ACTION_TYPES');
 export const postPolySignOff = (userOptions: Options, xref: string, postSignOffParameters: PostSignOffParameters) => {
@@ -233,7 +268,7 @@ export const postPolySignOff = (userOptions: Options, xref: string, postSignOffP
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const POST_CPJ_SIGN_OFF_ACTION_TYPES = createActionTypes('POST_CPJ_SIGN_OFF_ACTION_TYPES');
 export const postCpjSignOff = (userOptions: Options, xref: string, postSignOffParameters: PostCpjSignOffParameters) => {
@@ -250,7 +285,7 @@ export const postCpjSignOff = (userOptions: Options, xref: string, postSignOffPa
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_MY_INFO_OQE_ACTION_TYPES = createActionTypes('GET_MY_INFO_OQE_ACTION_TYPES');
 export const getMyInfoOqe = (userOptions: Options, xref: string) => {
@@ -267,7 +302,7 @@ export const getMyInfoOqe = (userOptions: Options, xref: string) => {
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES = createActionTypes('POST_ERS_SIGNATURE_SIGN_OFF_ACTION_TYPES');
 export const postErsSignatureSignOff = (userOptions: Options, xref: string, postSignOffParameters: PostOtherSignOffParameters) => {
@@ -293,7 +328,7 @@ export const postErsSignatureSignOff = (userOptions: Options, xref: string, post
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const ADD_COMMENT_TO_ERS_ACTION_TYPES = createActionTypes('ADD_COMMENT_TO_ERS_ACTION_TYPES');
 export const addCommentToErs = (userOptions: Options, xref: string, addCommentToErsParameters: AddCommentToErsParameters) => {
@@ -310,7 +345,7 @@ export const addCommentToErs = (userOptions: Options, xref: string, addCommentTo
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const PQS_UPDATE_ACTION_TYPES = createActionTypes('PQS_UPDATE_ACTION_TYPES');
 export const pqsUpdate = (userOptions: Options, pqsUpdateParameters: PqsUpdateParameters) => {
@@ -328,7 +363,7 @@ export const pqsUpdate = (userOptions: Options, pqsUpdateParameters: PqsUpdatePa
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const POST_CPJ_ROUTING_ACTION_TYPES = createActionTypes('POST_CPJ_ROUTING_ACTION_TYPES');
 export const postCpjRouting = (userOptions: Options, postCpjRoutingParameters: PostCpjRoutingParameters) => {
@@ -353,7 +388,7 @@ export const postCpjRouting = (userOptions: Options, postCpjRoutingParameters: P
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const PUT_CPJ_ROUTING_ACTION_TYPES = createActionTypes('PUT_CPJ_ROUTING_ACTION_TYPES');
 export const putCpjRouting = (userOptions: Options, putCpjRoutingParameters: PutCpjRoutingParameters) => {
@@ -379,12 +414,12 @@ export const putCpjRouting = (userOptions: Options, putCpjRoutingParameters: Put
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const PRINT_CPJ_CARD_ACTION_TYPES = createActionTypes('PRINT_CPJ_CARD_ACTION_TYPES');
 export const printCpjCard = (userOptions: Options, printCpjCardParameters: PrintCpjCardParameters) => {
     return async (dispatch: DispatchType, getState: () => RootState) => {
-        const {xref, seq} = printCpjCardParameters
+        const {xref, seq} = printCpjCardParameters;
         const options = userOptions;
         const cache = selectPrintCpjCardRequest(getState(), xref, seq);
         const shouldExecute = shouldReload(cache, options);
@@ -397,7 +432,7 @@ export const printCpjCard = (userOptions: Options, printCpjCardParameters: Print
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES = createActionTypes('UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES');
 export const updateCpjWeldQual = (userOptions: Options, welderQualParameters: WelderQualParameters) => {
@@ -413,7 +448,7 @@ export const updateCpjWeldQual = (userOptions: Options, welderQualParameters: We
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const POST_WELD_PROCEDURE_ACTION_TYPES = createActionTypes('POST_WELD_PROCEDURE_ACTION_TYPES');
 export const postWeldProcedure = (userOptions: Options, xref: string, postWeldProcedureParameters: PostWeldProcedureParameters) => {
@@ -430,7 +465,7 @@ export const postWeldProcedure = (userOptions: Options, xref: string, postWeldPr
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const POST_WELD_PROCEDURE_ACTION_ACTION_TYPES = createActionTypes('POST_WELD_PROCEDURE_ACTION_ACTION_TYPES');
 export const postWeldProcedureAction = (userOptions: Options, xref: string, action: string, postWeldProcedureParameters: PostWeldProcedureParameters) => {
@@ -447,7 +482,7 @@ export const postWeldProcedureAction = (userOptions: Options, xref: string, acti
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES = createActionTypes('GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES');
 export const getWeldProcedureBySequence = (userOptions: Options, xref: string, seq: string) => {
@@ -464,7 +499,7 @@ export const getWeldProcedureBySequence = (userOptions: Options, xref: string, s
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_CPJ_MIC_ACTION_TYPES = createActionTypes('GET_CPJ_MIC_ACTION_TYPES');
 export const getCpjMic = (userOptions: Options, mic: string) => {
@@ -481,12 +516,12 @@ export const getCpjMic = (userOptions: Options, mic: string) => {
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const VALIDATE_CPJ_PQS_ACTION_TYPES = createActionTypes('VALIDATE_CPJ_PQS_ACTION_TYPES');
 export const validateCpjPqs = (userOptions: Options, validateCpjPqsParameters: ValidateCpjPqsParameters) => {
     return async (dispatch: DispatchType, getState: () => RootState) => {
-        const {badge, leadtrade} = validateCpjPqsParameters
+        const {badge, leadtrade} = validateCpjPqsParameters;
         const options = userOptions;
         const cache = selectValidateCpjPqsRequest(getState(), badge, leadtrade);
         const shouldExecute = shouldReload(cache, options);
@@ -499,7 +534,7 @@ export const validateCpjPqs = (userOptions: Options, validateCpjPqsParameters: V
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES = createActionTypes('UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES');
 export const updateCpjTestConsumable = (userOptions: Options, updateCpjTestConsumableParameters: UpdateCpjTestConsumableParameters) => {
@@ -517,7 +552,7 @@ export const updateCpjTestConsumable = (userOptions: Options, updateCpjTestConsu
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 
 interface ErsDetailsStateWithXref  {
@@ -562,4 +597,15 @@ export const getERSDetailsBulk = (userOptions: Options, xrefs: string[]) => {
             return Promise.resolve(cached);
         }
     }
-}
+};
+
+export const DEPROGRESS_ACTION_TYPES = createActionTypes("DEPROGRESS_ACTION_TYPES");
+export const deprogress = (userOptions: Options, parameters: DeprogressParameters) => {
+    return async (dispatch: DispatchType) => {
+        const {xref, seq} = parameters;
+        return dispatch(genericRequest(DEPROGRESS_ACTION_TYPES,
+                                       userOptions,
+                         {method: "put", url: DEPROGRESS, data: parameters},
+                      {xref, seq}));
+    };
+};

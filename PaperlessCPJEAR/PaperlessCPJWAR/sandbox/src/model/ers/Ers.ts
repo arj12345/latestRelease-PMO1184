@@ -71,6 +71,16 @@ export interface PostCutChitParameters {
   next_job: string
 }
 
+export interface DeprogressParameters {
+  xref: string,
+  seq: string,
+  event_code: "AU" | "CC" | "AE",
+  cause_code: string,
+  reason_code: string,
+  reason_and_cause: string,
+  change_reason: string,
+  routing: CpjRouting[]
+}
 
 //action: "A"   //A action will do All or everything. equivalent of a ERS PrintCPJ card action?
 // action: "W"  //W action will ONLY update weld procedures
@@ -235,5 +245,9 @@ export interface ValidateCpjPqsState extends Omit<ReduxCache, 'data'> {
 }
 
 export interface UpdateCpjTestConsumableState extends Omit<ReduxCache, 'data'> {
+  data: any
+}
+
+export interface DeprogressState extends Omit<ReduxCache, 'data'> {
   data: any
 }

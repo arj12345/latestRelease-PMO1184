@@ -67,7 +67,7 @@ export const POST_POLY_SIGN_OFF = (xref: string) =>  `${EBDTW_EJB_BASE}/rest/shi
 export const POST_CPJ_SIGN_OFF = (xref: string) =>  `${EBDTW_EJB_BASE}/rest/cpj/signature/signoff/${xref}`;
 export const POST_WELD_PROCEDURE = (xref: string) => `${EBDTW_EJB_BASE}/rest/ersso/weldprocedure/add/${xref}`;
 export const POST_WELD_PROCEDURE_ACTION =  (xref: string, action: string) => `${EBDTW_EJB_BASE}/rest/ersso/weldprocedure/set/${xref}/${action}`;
-
+export const DEPROGRESS = `${EBDTW_EJB_BASE}/rest/ersso/deprogress`;
 
 //Mobile ERS
 export const GET_ATTACHMENTS = (xref: string, processType: string) => `${MOBILE_ERS_BASE}/getAttachments/${xref}/${processType}`;

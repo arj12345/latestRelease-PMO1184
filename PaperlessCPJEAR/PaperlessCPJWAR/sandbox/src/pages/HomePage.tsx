@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useContext, useEffect, useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../redux/store";
 import {selectErsDetailsBulk, selectMyInfo, selectPreferences} from "../redux/selectors";
@@ -17,7 +17,13 @@ import {
     TextField
 } from "@mui/material";
 import {useNavigate} from "react-router-dom";
-import {AlertDialogProps, RecentlyViewedAndFavoritesSection, WelcomeCard} from "@d604/origin-ui";
+import {
+    AlertDialogProps,
+    AlertProps,
+    AlertStack,
+    RecentlyViewedAndFavoritesSection,
+    WelcomeCard
+} from "@d604/origin-ui";
 import {ErsRecordIcon} from "../svg/ErsRecordIcon";
 import {
     getERSDetails,
@@ -30,6 +36,7 @@ import axios from "axios";
 import {ErsDetails, ErsPreference} from "../model";
 import usePrevious from "../custom-hooks/usePrevious";
 import {containSameElements} from "../utils/lists";
+import {AppContext} from "../utils/LayoutWrapper";
 
 
 export default function HomePage() {

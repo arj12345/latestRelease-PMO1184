@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useContext, useEffect, useState} from "react";
 import {PageHeader} from "../../components/header/PageHeader";
 import {
     DEFAULT_ERROR_ALERT_MESSAGE,
@@ -35,11 +35,12 @@ import {useDispatch, useSelector} from "react-redux";
 import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
 import {selectCPJSignatures, selectErsDetails, selectErsInfo, selectProcessData} from "../../redux/selectors";
 import {getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
-import {AlertDialogProps, AlertProps, AlertStack} from "@d604/origin-ui";
+import {AlertDialogProps, AlertStack} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
 import getProcessType from "../../utils/ers";
 import {ReworkDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/ReworkDrawer";
 import {EditorialDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/EditorialDrawer";
+import {AppContext} from "../../utils/LayoutWrapper";
 
 
 interface TabPanelProps {
@@ -93,7 +94,7 @@ enum Anchors {
 export default function ViewErsRecordPage() {
 
     const dispatch: DispatchType = useDispatch();
-
+    const {handleAddAlert} = useContext(AppContext)
     let {xref} = useParams();
     xref = xref?.toUpperCase();
 
@@ -105,7 +106,7 @@ export default function ViewErsRecordPage() {
     const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref || ""));
     const ersDetails: ErsDetails | null = ersDetailsState?.data;
     const processType = ersDetails ? getProcessType(ersDetails) : '';
-    const [alerts, setAlerts] = useState<AlertProps[]>([]);
+
     const [value, setValue] = React.useState(0);
     const [selectedSequence, setSelectedSequence] = useState(ersDetails?.sequence || '');
     const [isCurrentSequence, setIsCurrentSequence] = useState(true);
@@ -199,7 +200,7 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
         const title = "Historical View!";
         if (isCurrentSequence) {
-            setAlerts(alerts.filter(alert => alert.title !== title))
+
         } else {
             handleAddAlert({
                 severity: 'info',
@@ -282,11 +283,6 @@ export default function ViewErsRecordPage() {
         dispatch(setAlertDialogProps(alertDialogProps));
     }
 
-    function handleAddAlert(alert: AlertProps) {
-        const tempClosedAlerts = structuredClone(alerts);
-        setAlerts([...tempClosedAlerts, alert])
-    }
-
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);
     };
@@ -303,7 +299,6 @@ export default function ViewErsRecordPage() {
                         selectedSequence={selectedSequence}
                         setSelectedSequence={setSelectedSequence}/>}
                 />
-                <AlertStack style={{marginBottom: '1.5rem'}} alerts={alerts}/>
                 <ReworkDrawer/>
                 <EditorialDrawer/>
                 {ersDetails?<ErsRecordDetailsCard processType={processType} seq={selectedSequence} ersInfoData={ersInfoData}

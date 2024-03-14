@@ -197,7 +197,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             return false;
         }
 
-        if (processType !== PROCESS_TYPES.OTHER && permissions?.isSuperUser) {
+        if (!paperlessProcessType(processType) || (paperlessProcessType(processType) && permissions?.isSuperUser)) {
             return true;
         }
 

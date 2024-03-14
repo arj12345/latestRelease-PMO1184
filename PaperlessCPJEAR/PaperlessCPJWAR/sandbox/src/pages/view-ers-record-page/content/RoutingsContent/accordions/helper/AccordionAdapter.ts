@@ -7,11 +7,12 @@ export interface AccordionAdapterProps {
     routingsSummary: RoutingsSummary[],
     cpjSignatures: SignatureWithOQESAndFiller[],
     attachments?: AttachmentMetaData[],
+    nextJob?: string
 }
 
 export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting[] {
 
-    const {routingsSummary = [], cpjSignatures = [], attachments = []} = props;
+    const {routingsSummary = [], cpjSignatures = [], attachments = [], nextJob = ""} = props;
 
     const routings: AccordionRouting[] = [];
 
@@ -22,6 +23,7 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
                     routings.push({
                         xrefId: routing.xrefId,
                         xrefSeq: routing.xrefSeq,
+                        nextJob: nextJob.trim(),
                         processType: routing.processType,
                         routingType: routing.routingType,
                         status: routing.status,
@@ -69,6 +71,7 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
             routings.push({
                 xrefId: routing.xrefId,
                 xrefSeq: routing.xrefSeq,
+                nextJob: nextJob.trim(),
                 processType: routing.processType,
                 routingType: routing.routingType,
                 status: routing.status,

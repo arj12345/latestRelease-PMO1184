@@ -1,21 +1,25 @@
-import React, { useState } from "react";
-import {AlertDialogProps, HeadCell, Row} from "@d604/origin-ui";
+import React, {useContext, useState} from "react";
+import {AlertDialogProps, AlertStack, HeadCell, OriginTable, Row} from "@d604/origin-ui";
 import {ROUTES} from "../constants/Urls";
 import {PageHeader} from "../components/header/PageHeader";
 import {Labels, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE} from "../constants/Strings";
 import useQuery from "../custom-hooks/useQuery";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../redux/store";
-import { selectHullOrJointSearchRequest, selectPreferences } from "../redux/selectors";
-import { searchErsByHullOrJoint, setAlertDialogProps, updateFavoriteErslist, updateRecentErslist } from "../redux/actions";
-import { useNavigate } from "react-router-dom";
-import { Checkbox, Skeleton, Typography } from "@mui/material";
-import { HullOrJointResult } from "../model/ers/ErsSearch";
-import { Favorite, FavoriteBorder } from "@mui/icons-material";
-import { ErsRecordIcon } from "../svg/ErsRecordIcon";
-import { OriginTable } from "@d604/origin-ui";
+import {useDispatch, useSelector} from "react-redux";
+import {RootState} from "../redux/store";
+import {selectHullOrJointSearchRequest, selectPreferences} from "../redux/selectors";
+import {
+    searchErsByHullOrJoint,
+    setAlertDialogProps,
+    updateFavoriteErslist,
+    updateRecentErslist
+} from "../redux/actions";
+import {useNavigate} from "react-router-dom";
+import {Checkbox, Skeleton, Typography} from "@mui/material";
+import {HullOrJointResult} from "../model/ers/ErsSearch";
+import {Favorite, FavoriteBorder} from "@mui/icons-material";
+import {ErsRecordIcon} from "../svg/ErsRecordIcon";
 import ersDataAdapter from "../utils/ersDataAdapter";
-
+import {AppContext} from "../utils/LayoutWrapper";
 
 
 const COLUMN_ITEMS: HeadCell[] =  [
@@ -28,20 +32,19 @@ const COLUMN_ITEMS: HeadCell[] =  [
     {id: 'cpjStatus', label: 'CPJ Status', variant: "data"}
 ]
 
-
-
 export default function SearchResultsPage() {
+
     const query = useQuery();
     const dispatch = useDispatch();
     const nav = useNavigate();
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [columns, setColumns] = useState(COLUMN_ITEMS);
-    
+
     const hull = query.get('hull') ||'', joint = query.get('joint') ||'';
 
     const ersRecords = useSelector((state: RootState)=> selectHullOrJointSearchRequest(state, hull, joint));
     const ersRecordsData = ersRecords?.data?.result || [];
-    const isLoading = !!ersRecords?.isFetching && !!!ersRecords?.data;
+    const isLoading = !!ersRecords?.isFetching && !ersRecords?.data;
     const ersRecordsQuantity = ersRecordsData.length;
 
     const preferencesData = useSelector((state:RootState) => selectPreferences(state))?.data;
@@ -58,7 +61,7 @@ export default function SearchResultsPage() {
 
     function displayFavoriteCell(ers: HullOrJointResult): JSX.Element{
         const isFavorited = favoriteERS.findIndex(fav=> fav.xref === ers.xref) !== -1;
-        return <Checkbox checked={!!isFavorited}
+        return <Checkbox checked={isFavorited}
             onClick={() => onFavoriteClick(ers.xref)}
             icon={
             <FavoriteBorder/>}
@@ -119,7 +122,6 @@ export default function SearchResultsPage() {
     function onFavoriteClick(xref: string){
         dispatch(updateFavoriteErslist({cancelTokenSource:null}, xref));
     }
-
 
     return (
         <React.Fragment>

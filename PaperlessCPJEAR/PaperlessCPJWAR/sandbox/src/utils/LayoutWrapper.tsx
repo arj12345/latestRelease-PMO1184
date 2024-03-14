@@ -1,8 +1,8 @@
 import React, {createContext, useContext, useState} from "react";
 import {Outlet} from "react-router-dom";
-import {OriginFooterBar, PinnedDrawer, ThemeProviderContext} from "@d604/origin-ui";
+import {AlertProps, OriginFooterBar, PinnedDrawer, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../constants/Urls";
-import {Alert, AlertProps, Container, Snackbar, styled, Theme, useTheme} from "@mui/material";
+import {Alert, Container, Snackbar, styled, Theme, useTheme} from "@mui/material";
 import {Appbar, helpPopoverProps} from "../components/appbar/Appbar";
 import {IAppContext} from "../model/AppContext";
 import {StorageKeys} from "../constants/Strings";
@@ -13,7 +13,7 @@ import {
     selectSnackbarAlertProps,
     selectSnackbarIsOpen
 } from "../redux/selectors";
-import { RootState } from "../redux/store";
+import {DispatchType, RootState} from "../redux/store";
 import {closeAlertSnackbar, updatePreferences} from "../redux/actions";
 import axios from "axios";
 import useEffectOnce from "../custom-hooks/useEffectOnce";
@@ -43,7 +43,9 @@ export const AppContext = createContext<IAppContext>({
     setRightDrawerPinned: () => {
     },
     setLeftDrawerPinned: () => {
-    }
+    },
+    alerts: [],
+    handleAddAlert: () => {}
 });
 
 export default function LayoutWrapper(): JSX.Element {
@@ -52,12 +54,13 @@ export default function LayoutWrapper(): JSX.Element {
     const preferencesMode = useSelector((state:RootState) => selectPreferences(state)?.data?.mode) || 'system';
     const [rightDrawerPinned, setRightDrawerPinned] = useState<PinnedDrawer | undefined>(JSON.parse(localStorage.getItem(StorageKeys.DETAILS_DRAWER_PINNED) as string));
     const [leftDrawerPinned, setLeftDrawerPinned] = useState<PinnedDrawer | undefined>(JSON.parse(localStorage.getItem(StorageKeys.NAVIGATION_DRAWER_PINNED) as string));
+    const [alerts, setAlerts] = useState<AlertProps[]>([]);
     const [source] = useState(axios.CancelToken.source());
     const snackbarOpen = useSelector<RootState, boolean>((state: RootState) => selectSnackbarIsOpen(state));
     const alertProps = useSelector<RootState, AlertProps>((state: RootState) => selectSnackbarAlertProps(state));
     const alertMessage = useSelector<RootState, string>((state: RootState) => selectSnackbarAlertMessage(state));
     const theme = useTheme();
-    const dispatch = useDispatch();
+    const dispatch: DispatchType = useDispatch();
     const colorMode = useContext(ThemeProviderContext);
     const { mode } = theme.palette;
 
@@ -74,7 +77,7 @@ export default function LayoutWrapper(): JSX.Element {
             if(preferencesMode !== mode){
                 dispatch(updatePreferences({cancelTokenSource:source},{
                     mode
-                }))
+                })).catch(Error)
             }
         }
     },[mode]);
@@ -86,13 +89,20 @@ export default function LayoutWrapper(): JSX.Element {
         }))
     }
 
+    function handleAddAlert(alert: AlertProps) {
+        const tempClosedAlerts = structuredClone(alerts);
+        setAlerts([...tempClosedAlerts, alert])
+    }
+
     const dataContext = {
         handleOnStretch,
         isStretched,
         rightDrawerPinned,
         setRightDrawerPinned,
         leftDrawerPinned,
-        setLeftDrawerPinned
+        setLeftDrawerPinned,
+        alerts,
+        handleAddAlert
     };
 
     return (

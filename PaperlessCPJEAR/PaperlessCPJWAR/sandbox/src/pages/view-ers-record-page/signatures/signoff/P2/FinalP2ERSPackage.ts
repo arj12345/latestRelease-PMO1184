@@ -1,4 +1,4 @@
-import { P2_FINAL_NDT, P2_FIT, P2_ROOT_NDT, P2_TACK } from '../../../../../constants/Strings';
+import { ERS_FINAL_SOLD_DATE, OQE_COLLECTIONS, P2_FINAL_NDT, P2_FIT, P2_ROOT_NDT, P2_TACK } from '../../../../../constants/Strings';
 import { SignatureWithOQESAndFiller } from '../../../../../model';
 import { convertToERSMainFrameFormat } from '../../cpjUtils';
 import FinalERSPackage from '../FinalErsPackage';
@@ -126,7 +126,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
 
     console.log(signature[0] ? 'Sold Date: ' + signature[0].signature.dateTime : 'Sold Date: ');
 
-    return convertToERSMainFrameFormat(signature?.[0]?.signature?.dateTime || '', 'ERS_FINAL_SOLD_DATE');
+    return convertToERSMainFrameFormat(signature?.[0]?.signature?.dateTime || '', ERS_FINAL_SOLD_DATE);
   }
 
   //Filler Material 1 – for BW this is the consumable insert MIC Number from FIT.  For non-BW, this is the first Filler Mic from TACK routing step.
@@ -142,7 +142,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
       const tackSignatures = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P2_TACK);
       let fillerMICRecords = [];
 
-      fillerMICRecords = tackSignatures?.[0]?.oqesCollection?.filter((oqe) => oqe.collectionName === 'FILLERS_COLLECTION' && oqe.name === 'FILLER_MIC');
+      fillerMICRecords = tackSignatures?.[0]?.oqesCollection?.filter((oqe) => oqe.collectionName === OQE_COLLECTIONS.FILLERS_COLLECTION && oqe.name === 'FILLER_MIC');
 
       //Potentially could be multiple FILLER_MIC values but reqs say get value of first MIC filler record
       fillerMaterial1 = fillerMICRecords?.[0]?.value;

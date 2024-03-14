@@ -19,13 +19,14 @@ interface BooleanOQEProps {
   processType: string;
   setDisableCollections: (val: boolean) => void;
   lastEventTriggered: React.MutableRefObject<LastEventTriggeredType>;
-  errors:ErrorType;
-  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>
+  errors: ErrorType;
+  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   parentOQEsValues: Map<string, string>;
   setParentOQEsValues: (map: Map<string, string>) => void;
   parentOQEsWithJSON: React.MutableRefObject<Map<string, JSONObject>>;
   setParentOQEsDefaults: (map: Map<string, string>) => void;
   parentOQEsDefaults: Map<string, string>;
+  setRtKickCorrectedOqeValues: (map: Map<string, string>) => void;
 }
 
 export default function BooleanOQE({
@@ -46,13 +47,13 @@ export default function BooleanOQE({
   parentOQEsWithJSON,
   setErrors,
   setParentOQEsDefaults,
-  parentOQEsDefaults
-  
+  parentOQEsDefaults,
+  setRtKickCorrectedOqeValues,
 }: BooleanOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
-  const isOQEConditional =  getParentOQE(fieldObj.additionalRequirements);
+  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements);
   const error = errors[fieldObj.oqe];
 
   // const getChildOQE = () => {
@@ -84,7 +85,7 @@ export default function BooleanOQE({
     //     setDisableCollections(true);
     //   }
     // }
-  
+
     // if (lastEventTriggered ){
     //   lastEventTriggered.current =  { collectionCount: collectionCount, eventObject: event.target };
     // }
@@ -116,14 +117,19 @@ export default function BooleanOQE({
       }
     }
 
+    // We need to do hide/showing based on values for rt kick corrected radio buttons, set those values here
+    if (id === 'BLEND_REQUIRED' || id === 'BASE_MAT_INDICATION_NOT_FOUND') {
+      setRtKickCorrectedOqeValues(new Map(parentOQEsValues.set(id, e.target.value)));
+    }
+
     onChange(fieldObj.oqe, e.target.value);
-    setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
+    setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
   };
 
   React.useEffect(() => {
     if (defaultValues.has(id)) {
       onChange(fieldObj.oqe, defaultValues.get(id));
-      setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
+      setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
 
       const map = new Map(defaultValues);
       map.delete(id);
@@ -131,27 +137,25 @@ export default function BooleanOQE({
     }
   }, [defaultValues.size]);
 
-
-  React.useEffect(()=>{
-    if(fieldObj?.value === undefined && !defaultValues.has(id)){
+  React.useEffect(() => {
+    if (fieldObj?.value === undefined && !defaultValues.has(id)) {
       onChange(fieldObj.oqe, 'NO');
-      setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
+      setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
     }
-  },[fieldObj, defaultValues.size])
+  }, [fieldObj, defaultValues.size]);
 
   //TODO MAKE sure to fix the "WORK_PERFORMED_TODAY" OQE after swaping from dropdown to boolean type
 
   return (
-    <FormControl sx ={{marginBottom:'1rem'}} disabled={isDisabled} error={!!error} >
+    <FormControl sx={{ marginBottom: '1rem' }} disabled={isDisabled} error={!!error}>
       <FormLabel component={'div'}>
         <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
       </FormLabel>
-      {error?error:isOQEConditional?<FormHelperText style={{marginLeft:'0'}}>{error?error:isOQEConditional?'Conditionally required':' '}</FormHelperText>:null}
-      <RadioGroup  value={fieldObj.value || 'NO'} defaultValue={defaultValues.get(fieldObj.oqe) || 'NO'} onChange={handleChange}>
-        <FormControlLabel value='YES' control={<Radio />} label='YES' />
+      {error ? error : isOQEConditional ? <FormHelperText style={{ marginLeft: '0' }}>{error ? error : isOQEConditional ? 'Conditionally required' : ' '}</FormHelperText> : null}
+      <RadioGroup value={fieldObj.value || 'NO'} defaultValue={defaultValues.get(fieldObj.oqe) || 'NO'} onChange={handleChange}>
         <FormControlLabel value='NO' control={<Radio />} label='NO' />
+        <FormControlLabel value='YES' control={<Radio />} label='YES' />
       </RadioGroup>
-      
     </FormControl>
   );
 }

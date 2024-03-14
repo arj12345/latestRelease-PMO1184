@@ -3,6 +3,7 @@ import {AccordionRouting} from "../../model/general/AccordionRouting";
 
 const defaultRouting: AccordionRouting = {
     activated: "",
+    nextJob: "",
     creationDate: "",
     currentRouting: "",
     displayOrder: 0,

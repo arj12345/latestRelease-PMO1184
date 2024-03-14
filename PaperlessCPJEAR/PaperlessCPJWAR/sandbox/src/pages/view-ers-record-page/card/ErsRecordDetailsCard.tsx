@@ -29,8 +29,7 @@ export function ErsRecordDetailsCard(props: ErsRecordDetailsCardProps) {
     const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
     const overallData = overallDataResponse?.data as GatherAllData;
 
-
-    const currentRouting = overallData? getCurrentRouting(processType, overallData, ersDetails) || '': nextJob;
+    const currentRouting = overallData ? getCurrentRouting(processType, overallData, ersDetails) || '': nextJob;
 
     return <PaperStyled
         sx={(theme) => ({

@@ -1,5 +1,5 @@
 import { ErsDetails, Info } from '../model';
-import { COMPLM, FINAL_CPJ_ROUTING, PROCESS_TYPES } from '../constants/Strings';
+import { COMPLM, FINAL_CPJ_ROUTING, P1_FILE_RT_FILM_PACKS, PROCESS_TYPES, RTFILE } from '../constants/Strings';
 import { GatherAllData } from '../model/internal/Miscellaneous';
 
 export const isNewportNews = (leadTrade: string) => {
@@ -256,7 +256,7 @@ export function getCurrentRouting(processType: string, overallData: GatherAllDat
   if (processType !== PROCESS_TYPES.OTHER) {
     if (ersDetails.nextJob.startsWith(COMPLM)) return FINAL_CPJ_ROUTING;
     if (overallData?.overallData?.length) {
-      return overallData?.overallData[0]?.currentRouting;
+      return overallData?.overallData?.[0]?.currentRouting;
     }
   }
   return ersDetails?.nextJob;

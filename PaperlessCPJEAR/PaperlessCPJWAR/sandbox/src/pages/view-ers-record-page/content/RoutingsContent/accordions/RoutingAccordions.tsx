@@ -6,7 +6,9 @@ import {
     Menu,
     MenuItem,
     Switch,
-    Typography, useMediaQuery, useTheme
+    Typography,
+    useMediaQuery,
+    useTheme
 } from "@mui/material";
 import {RoutingAccordionsProps} from "./RoutingAccordionsProps";
 import React, {useCallback, useEffect, useMemo, useState} from "react";
@@ -32,6 +34,7 @@ import {Drawers} from "../../../../../constants/Strings";
 
 const defaultRouting: AccordionRouting = {
     activated: "",
+    nextJob: "",
     creationDate: "",
     currentRouting: "",
     displayOrder: 0,
@@ -70,24 +73,20 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const signDrawerOpen = useSelector((state: RootState) => selectSignDrawerState(state));
 
     useEffect(() => {
-        if(routings?.length) {
-            setRoutingsExpanded(new Array(routings?.length).fill(-1));
+        if (filteredRoutings?.length) {
+            setRoutingsExpanded(new Array(filteredRoutings?.length).fill(-1));
             setIsExpanded(true)
         }
-    },[routings?.length]);
+    }, [filteredRoutings?.length]);
 
     function handleAccordionHeaderClick(_: any, expanded: boolean) {
-
         setIsExpanded(expanded)
     }
 
-    //TODO ASK SEAN IF WE CAN JUST RESET OPENED
-    // STATES ON HIDE COMPLETE SWITCH!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-    function handleAccordionExpand(index: number, expanded: boolean){
+    function handleAccordionExpand(index: number, expanded: boolean) {
 
         let temp = structuredClone(routingsExpanded);
-        if(expanded) {
+        if (expanded) {
             temp[index] = index
 
         } else {
@@ -118,7 +117,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     }
 
     function handleEditorialDrawerMenuItemClick() {
-        if (reworkDrawerOpen ||cutChitDrawerOpen || signDrawerOpen) {
+        if (reworkDrawerOpen || cutChitDrawerOpen || signDrawerOpen) {
             dispatch(setIncomingDrawer(Drawers.EDITORIAL));
             dispatch(setIncomingSelectedRouting(clickedRouting));
         } else {
@@ -127,7 +126,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         setEllipseAnchorEl(null);
     }
 
-    function handleHideCompletedClick(e:  React.SyntheticEvent<Element, Event>) {
+    function handleHideCompletedClick(e: React.SyntheticEvent<Element, Event>) {
         e.stopPropagation();
         setHideCompleted((e as React.ChangeEvent<HTMLInputElement>).target.checked)
     }
@@ -138,17 +137,17 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
 
         if (index === 0) {
 
-            if(lastRouting) {
+            if (lastRouting) {
                 return isExpanded ? '1rem' : '0 0 1rem 1rem'
             }
 
             if (routingsExpanded[index + 1] === (index + 1)) {
-                return '0 0 1rem 1rem'
+                return isExpanded ? '1rem' : '0 0 1rem 1rem'
             }
-            return isExpanded ? '1rem' : ''
+            return isExpanded ? '1rem' : '0'
         }
 
-        if(lastRouting) {
+        if (lastRouting) {
             if (routingsExpanded[index - 1] === (index - 1)) {
                 return '1rem'
             }
@@ -160,7 +159,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             if (routingsExpanded[index - 1] === (index - 1)) {
                 return '1rem'
             }
-            return '0 0 1rem 1rem'
+            return isExpanded ? '1rem' : '0 0 1rem 1rem'
         }
 
         if (routingsExpanded[index - 1] === (index - 1)) {
@@ -170,19 +169,21 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             }
             return isExpanded ? '1rem' : '1rem 1rem 0 0'
         }
-        return isExpanded ? '1rem' : ''
+        return isExpanded ? '1rem' : '0'
     }, [hideCompleted, isExpanded, routingsExpanded]);
 
     const GetCurrentIndex = useCallback((index: number) => {
 
         let i = index;
 
-        if(hideCompleted && filteredRoutings && routings) {
+        if (hideCompleted && filteredRoutings?.length) {
 
-            i = filteredRoutings.findIndex(x=> x.routingType === routings[index].routingType)
+            i = filteredRoutings.findIndex(x => x.routingType === filteredRoutings[index].routingType)
         }
         return i
     }, [hideCompleted, filteredRoutings]);
+
+    const isMenuItemsDisabled = routings?.some((x)=> x.nextJob === 'COMPLM')
 
     return <>
         <Menu
@@ -198,8 +199,8 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 horizontal: 'right',
             }}
         >
-            <MenuItem onClick={handleReworkDrawerMenuItemClick}>Rework...</MenuItem>
-            <MenuItem onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
+            <MenuItem disabled={isMenuItemsDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework...</MenuItem>
+            <MenuItem disabled={isMenuItemsDisabled} onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
         </Menu>
         <Accordion
             disableGutters
@@ -238,6 +239,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                     </Typography>
                     <div style={{display: 'flex', marginRight: '1.5rem'}}>
                         <FormControlLabel
+                            disabled={!(routings || []).some((routing) => routing.status === "S" || routing.status === "P" || routing.status === "Z")}
                             onClick={handleHideCompletedClick}
                             value={hideCompleted}
                             control={<Switch sx={{marginLeft: '.5rem'}} color="primary"/>}
@@ -248,18 +250,18 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 </div>
             </AccordionSummary>
             <AccordionDetails sx={{padding: 0, backgroundColor: 'none'}}>
-                {routings?.map((routing, i) => {
+                {filteredRoutings?.map((routing, i) => {
                     return (
-                       <React.Fragment key={`${routing.routingType}-${i}`}>
-                           <RoutingAccordion
-                               onEllipseClick={handleEllipseClick}
-                               routing={routing}
-                               index={GetCurrentIndex(i)}
-                               onExpand={handleAccordionExpand}
-                               hideCompleted={hideCompleted}
-                               borderRadius={borderRadius(GetCurrentIndex(i),filteredRoutings ? GetCurrentIndex(i) === filteredRoutings.length - 1 : false)}
-                           />
-                       </React.Fragment>
+                        <React.Fragment key={`${routing.routingType}-${i}`}>
+                            <RoutingAccordion
+                                onEllipseClick={handleEllipseClick}
+                                routing={routing}
+                                index={GetCurrentIndex(i)}
+                                onExpand={handleAccordionExpand}
+                                hideCompleted={hideCompleted}
+                                borderRadius={borderRadius(GetCurrentIndex(i), filteredRoutings?.length ? GetCurrentIndex(i) === filteredRoutings.length - 1 : false)}
+                            />
+                        </React.Fragment>
                     );
                 })}
             </AccordionDetails>

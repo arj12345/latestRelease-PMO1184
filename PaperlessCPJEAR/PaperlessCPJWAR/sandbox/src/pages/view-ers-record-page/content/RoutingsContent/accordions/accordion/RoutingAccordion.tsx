@@ -27,11 +27,9 @@ import {D604DateFormat} from "../../../../../../utils/DateFormatter";
 import {SignatureCard} from "./card/SignatureCard";
 import {GET_CURRENT_LAYER} from "../../../../../../constants/Urls";
 import axios from "axios";
-import {DispatchType, RootState} from "../../../../../../redux/store";
-import {useDispatch, useSelector} from "react-redux";
-import {selectUserProfileRequest} from "../../../../../../redux/selectors";
-import {UserProfile} from "../../../../../../model";
-import {getUserProfile} from "../../../../../../redux/actions";
+import {RootState} from "../../../../../../redux/store";
+import {useSelector} from "react-redux";
+import {selectPermissions, selectUserProfileRequest} from "../../../../../../redux/selectors";
 import {EmptySignatureCard} from "./card/EmptySignatureCard";
 import {UserFullNameAndBadge} from "../../../../../../components/user/UserFullNameAndBadge";
 
@@ -41,7 +39,8 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const {index, onEllipseClick, routing, onExpand, borderRadius, hideCompleted} = props;
 
     const {signatures, xrefSeq, xrefId, currentRouting, processType} = routing;
-
+    const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
+    const isSuperUser = permissions?.isSuperUser === 'Y'
     const [signaturesExpanded, setSignaturesExpanded] = useState<number[]>([]);
     const [currentLayer, setCurrentLayer] = useState('');
     const [isExpanded, setIsExpanded] = useState(false);
@@ -111,14 +110,16 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </Icon>
                 </span>
             </Tooltip>}
-            <Tooltip title={"More"} onClickCapture={() => {
+            {isSuperUser && <Tooltip title={"More"} onClickCapture={() => {
             }}>
                 <span>
-                    <IconButton onClick={(e) => onEllipseClick(e, routing)}>
+                    <IconButton
+                        onClick={(e) => onEllipseClick(e, routing)}
+                    >
                         <MoreVert/>
                     </IconButton>
                 </span>
-            </Tooltip>
+            </Tooltip>}
         </div>
     );
 
@@ -317,19 +318,25 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         }
     })();
 
+    const border = ((borderRadius: string) => {
+        switch(borderRadius) {
+            case '1rem': return 'transparent';
+            case '1rem 1rem 0 0': return 'transparent'
+            default: return '';
+        }
+    })
+
     return <Accordion
         onChange={handleChange}
         sx={({palette}) => ({
             '::before': {
-                backgroundColor: 'transparent'
+                backgroundColor: border(borderRadius),
             },
             '&.Mui-disabled': {
                 backgroundColor: palette.mode === 'dark' ? alpha(palette.grey[100], .04) : 'grey.100'
             }
         })}
         style={{
-            display: hideCompleted && routing.status === "S" || routing.status === "P" || routing.status === "Z" ?
-                'none' : '',
             borderRadius: borderRadius,
             marginTop: index === 0 && isExpanded ? '1rem' : ''
         }}

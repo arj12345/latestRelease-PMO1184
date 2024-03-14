@@ -38,8 +38,8 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors
           <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
         </FormLabel>
         <RadioGroup value={radio} onChange={(e) => setRadio(e.target.value as RadioButtonString)}>
-          <FormControlLabel value='YES' control={<Radio />} label='YES' />
           <FormControlLabel value='NO' control={<Radio />} label='NO' />
+          <FormControlLabel value='YES' control={<Radio />} label='YES' />
         </RadioGroup>
       </FormControl>
       {radio === 'YES' ? (

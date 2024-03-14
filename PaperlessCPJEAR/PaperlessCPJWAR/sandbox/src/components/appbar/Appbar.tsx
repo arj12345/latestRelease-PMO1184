@@ -6,15 +6,17 @@ import React, {useContext, useState} from "react";
 import {styled} from "@mui/material";
 import {useSelector} from "react-redux";
 import {RootState} from "../../redux/store";
-import {selectAlertDialogProps, selectMyInfo} from "../../redux/selectors";
+import {selectAlertDialogProps, selectErsDetails, selectMyInfo, selectPermissions} from "../../redux/selectors";
 import {MapRoutes, ROUTES, SHIPYARD_SP_22_01_URL} from "../../constants/Urls";
 import {AppbarProps} from "./AppbarProps";
 import WifiIcon from '@mui/icons-material/Wifi';
 import WifiOffOutlinedIcon from '@mui/icons-material/WifiOffOutlined';
 import useOnlineStatus from "../../custom-hooks/useOnlineStatus";
-import {useNavigate} from "react-router-dom";
+import {useNavigate, useParams} from "react-router-dom";
 import AdvancedSearchDialog from "../dialogs/AdvancedSearchDialog";
 import { AppContext } from "../../utils/LayoutWrapper";
+import {ErsDetails} from "../../model";
+import getProcessType from "../../utils/ers";
 
 const OnlineIcon = styled(WifiIcon)(({theme}) => ({
     color:theme.palette.success.main
@@ -25,14 +27,23 @@ const OfflineIcon = styled(WifiOffOutlinedIcon)(({theme}) => ({
 }));
 
 export const Appbar = ((props: AppbarProps) => {
+
+    let {xref: urlXref} = useParams();
+    urlXref = urlXref?.toUpperCase();
+
     const nav = useNavigate();
     const dataContext = useContext(AppContext);
     const {rightDrawerPinned} = dataContext;
     const width = rightDrawerPinned?.width;
     const isRightDrawerPinned = rightDrawerPinned?.isPinned ?? false;
+    const [xref, setXref] = useState(urlXref || "");
+    const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, urlXref || ""));
+    const ersDetails: ErsDetails | null = ersDetailsState?.data;
+    const processType = ersDetails ? getProcessType(ersDetails) : '';
+    const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
+    const isSuperUser = permissions?.isSuperUser === 'Y'
     const {data: userData} = useSelector((state: RootState) => selectMyInfo(state));
     const alertDialogProps = useSelector((state: RootState) => selectAlertDialogProps(state));
-    const [xref, setXref] = useState("");
 
     const isOnline = useOnlineStatus();
 
@@ -76,10 +87,11 @@ export const Appbar = ((props: AppbarProps) => {
                     helpPopoverProps: helpPopoverProps,
                     userInfoProps: {
                         isEnabled: true,
-                        firstName: userData?.givenname ?? "",
-                        lastName: userData?.surname ?? "",
-                        badge: userData?.badge ?? "",
-                        title: userData?.title ?? ""
+                        isAdmin: isSuperUser,
+                        firstName: userData?.givenname || "",
+                        lastName: userData?.surname || "",
+                        badge: userData?.badge || "",
+                        title: userData?.title || " "
                     },
                     settingsMenuProps: {
                         stretchModeProps: {

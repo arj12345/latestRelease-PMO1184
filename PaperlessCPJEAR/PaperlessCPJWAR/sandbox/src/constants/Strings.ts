@@ -105,6 +105,9 @@ export const DELETE_ATTACHMENT_MESSAGE = "This will permanently delete the Attac
                                          "This action can't be undone.";
 export const SUCCESS_TITLE = "Success!";
 export const SUCCESS_SIGNATURE_MESSAGE = "Your Signature has been submitted successfully.";
+
+
+export const ERROR_TITLE = "Error!";
                                       
 
 
@@ -157,7 +160,7 @@ export const INITIAL_CPJ_ROUTING = "NOT ISSUED";
 export const FINAL_CPJ_ROUTING = "COMPLETE";
 export const COMPLM = "COMPLM"; //nextJob when a mobile xref is complete
 export const BUTT_WELD = "WB";  //Used for special validation and oqes.  e.g.  Consumbable Insert only required on WB Joints.
-
+export const RTFILE = "RTFILE";
 
 // P1 routings as defined in the CPJ Routings Table. REFIT only occurs on sequence > 1
 export const P1_REFIT = "REFIT";
@@ -217,6 +220,49 @@ export const P2_FINAL_NDT = "FINAL NDT";
 export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
 export const NORMAL_OQE = "NORMAL";
 
+//All LEAD Routings
+export const SHEET_FAB_RTI_F1 = "SHEET FAB RTI"
+export const SHEET_FAB_VT_INSP_F1 = "SHEET FAB VT INSP"
+export const QA_NQC_REVIEW_F1 = "QA NQC REVIEW"
+
+export const PIP_SCRIBE_LINE_INSP_P1 = "PIP SCRIBE LINE INSP"
+export const ROASSIGN_P1 = "ROASSIGN"
+export const PIP_TRADE_RTI_P1 = "PIP TRADE RTI"
+export const PIP_VT_INSP_P1 = "PIP VT INSP"
+export const PIP_UT_IV_INSP_P1 = "PIP UT IV INSP"
+
+export const SHT_LAND_RTI_L3 = "SHT LAND RTI"
+export const SHT_LAND_VT_INSP_L3 = "SHT LAND VT INSP"
+export const QA_NQC_REVIEW_L3 = "QA NQC REVIEW"
+
+export const CAULK_JS_NQI_FA_C4 = "CAULK JS NQI FA"
+export const ROASSIGN_C4 = "ROASSIGN"
+export const CAULK_JS_RTI_C4 = "CAULK JS RTI"
+export const CAULK_JS_VT_INSP_C4 = "CAULK JS VT INSP"
+export const QA_NQC_REVIEW_C4 = "QA NQC REVIEW"
+
+export const CAULK_JS_VT_INSP_F4 = "CAULK JS VT INSP"
+export const QA_NQC_REVIEW_F4 = "QA NQC REVIEW"
+
+export const ROASSIGN_B4 = 'ROASSIGN'
+export const BURN_JS_TFA_B4 = 'BURN JS TFA'
+export const BURN_JS_RTI_B4 = 'BURN JS RTI'
+export const BURN_JS_VT_UT_INSP_B4 = 'BURN JS VT UT INSP'
+export const QA_NQC_REVIEW_B4 = 'QA NQC REVIEW'
+
+export const FINAL_DMG_RTI_L6 = "FINAL DMG RTI"
+export const FINAL_DMG_VT_INSP_L6 = "FINAL DMG VT INSP"
+export const QA_NQC_REVIEW_L6 = "QA NQC REVIEW"
+//POLY Routings
+export const POLY_PRE = "PLY PRE";
+export const POLY_LAYER = "PLY LAYER"
+export const NQCI = "NQCI"
+export const NQCE = "NQCE"  //Final POLY routing
+
+//There should be only one POLY ERS routing when initialized through Mobile.  Important for Final Signoff of NQCE and mark ERS xref to SOLD.
+export const POLY_INITIAL_ERS_ROUTING = "MOBILE POLY"
+export const POLY_FINAL_ERS_ROUTING = "MOBILE POLY"
+
 // Used for P2 Special Regular Kick scenarios.
 export const KICK_TO_GRADE_A = "KICK_TO_GRADE_A";  //Special condition field for P2 TACK routing only where we state transition to GRADE A if valid. Must match condition in State Transition table.
 export const KICK_TO_WELD_ROOT = "KICK_TO_WELD_ROOT";  //Special condition field for P2 ROOT NDT routing only where if one of the selected kick reasons is 20, 21, or 22 then we transition to WELD ROOT.
@@ -264,3 +310,5 @@ export enum Drawers {
     SIGN = "SIGN",
     NONE = ""
 }
+
+export const ERS_FINAL_SOLD_DATE = 'ERS_FINAL_SOLD_DATE';

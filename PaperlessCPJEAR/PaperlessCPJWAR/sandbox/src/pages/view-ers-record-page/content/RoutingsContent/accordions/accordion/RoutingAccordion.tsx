@@ -32,6 +32,7 @@ import {useSelector} from "react-redux";
 import {selectPermissions, selectUserProfileRequest} from "../../../../../../redux/selectors";
 import {EmptySignatureCard} from "./card/EmptySignatureCard";
 import {UserFullNameAndBadge} from "../../../../../../components/user/UserFullNameAndBadge";
+import { POLY_CHECK, POLY_LAYER, WELDINT_OR_FINAL } from "../../../../../../constants/Strings";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
@@ -59,14 +60,13 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         return [...new Set(temp)].sort().reverse()
     })();
 
-    // TODO: Patching up to check if currentLayer is truthy due to existent bug if subRoute is truthy when it shouldn't be. Consult Wynn.
-    const layeredCurrentSignatures = currentLayer ? signatures.filter(x => x.subRoute && !x.kicked) : [];
-    const layeredPreviousSignatures = currentLayer ? signatures.filter(x => x.subRoute && x.kicked) : [];
+    const layeredCurrentSignatures = signatures.filter(x => x.subRoute && !x.kicked);
+    const layeredPreviousSignatures = signatures.filter(x => x.subRoute && x.kicked);
 
     useEffect(() => {
-        if (routing.routingType === 'WELD INT OR FINAL' ||
-            routing.routingType === 'PLY LAYER' ||
-            routing.routingType === 'PLY CHECK'
+        if (routing.routingType === WELDINT_OR_FINAL ||
+            routing.routingType === POLY_LAYER ||
+            routing.routingType === POLY_CHECK
         ) {
             (async () => {
                 try {
@@ -274,8 +274,10 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
 
     const CurrentSignatures = (() => {
         // Are their any current layered signatures
-        if (layeredCurrentSignatures.length) {
-            return layeredSignaturesElement(layeredCurrentSignatures)
+        if(currentLayer) {
+            if (layeredCurrentSignatures.length) {
+                return layeredSignaturesElement(layeredCurrentSignatures)
+            }
             // Else display first signature as current
         } else {
             if (signatures[0]) {
@@ -285,8 +287,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     isExpanded={!!signaturesExpanded.find(x => signatures[0].id === x)}
                 />
             }
-            return <EmptySignatureCard isCurrent/>
         }
+        // Else show empty canvas
+        return <EmptySignatureCard isCurrent/>
     })();
 
     const PreviousSignatures = (() => {
@@ -295,9 +298,6 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             // Are their any previous layered signatures
             if (layeredPreviousSignatures.length) {
                 return layeredSignaturesElement(layeredPreviousSignatures)
-                // Else show empty canvas
-            } else {
-                return <EmptySignatureCard/>
             }
             // Else display normal, unlayered, signatures
         } else {
@@ -312,11 +312,10 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </div>
                     // For every iteration, map expects a return, returning empty fragment
                     : <></>)
-            } else {
-                // Else show empty canvas
-                return <EmptySignatureCard/>
             }
         }
+        // Else show empty canvas
+        return <EmptySignatureCard/>
     })();
 
     const border = ((borderRadius: string) => {

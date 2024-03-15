@@ -32,17 +32,18 @@ import {
   P1_RT_KICK_5XVT,
   P1_RT_KICK_CORRECTED,
   P1_RT_SHOOTER,
-  P1_WELDINT_OR_FINAL,
   P2_BUDDYCHECK,
   P2_POSTTACK,
   P2_PRETACK,
   P2_ROOT_UNSAT_CORRECTED,
   P2_UNSAT_CORRECTED,
-  P2_WELDINT_OR_FINAL,
+  WELDINT_OR_FINAL,
   PIP_SCRIBE_LINE_INSP_P1,
   PIP_TRADE_RTI_P1,
   PIP_UT_IV_INSP_P1,
   PIP_VT_INSP_P1,
+  POLY_CHECK,
+  POLY_LAYER,
   PROCESS_TYPES,
   QA_NQC_REVIEW_B4,
   QA_NQC_REVIEW_C4,
@@ -704,6 +705,7 @@ function generateOqesCollectionsForPayload(
           value: displayName,
           oqeType: oqe.oqe,
         };
+        index++
       }
     }
 
@@ -715,7 +717,7 @@ function generateOqesCollectionsForPayload(
       const parentOQEObj = signatureNonStructuralFormCollections.find((oqe) => oqe.oqe === parentOqeName);
       console.log(parentOQEObj, 'parentOQEObj');
       const collectionType = getCollectionType(parentOQEObj?.additionalRequirements || '');
-      const collectionName = collectionType.length === 0 ? parentOqeName + '=)' + 'Layer ' + counter1 : parentOqeName + 'STATION ' + counter1; //TODO determine LEAD joint collections
+      const collectionName = collectionType.length === 0 ? parentOqeName + '=)' + 'Layer ' + counter1 : parentOqeName +  '=)' + 'STATION ' + counter1; //TODO determine LEAD joint collections
 
       payloadObj[index] = {
         id: {
@@ -737,7 +739,7 @@ function generateOqesCollectionsForPayload(
     }
   });
 
-  if (currentRouting === P2_WELDINT_OR_FINAL) {
+  if (currentRouting === WELDINT_OR_FINAL) {
     payloadObj[index] = {
       id: {
         signatureId: 0,
@@ -771,7 +773,7 @@ export const doesWelderCountMatch = (signatures: SignatureWithOQESAndFiller[], c
 
   const weldIntOrFinalLayerSignatures = signatures.filter(
     (sig) =>
-      sig.signature.routingType === 'WELD INT OR FINAL' &&
+      sig.signature.routingType === WELDINT_OR_FINAL &&
       sig.signature.subRoute == parseInt(currentLayer) &&
       (sig.signature.signType == 'P' || sig.signature.signType == 'S') &&
       sig.signature.kicked == null
@@ -785,7 +787,7 @@ export const doesWelderCountMatch = (signatures: SignatureWithOQESAndFiller[], c
     if (sig.oqesCollection) {
       let oqe;
       for (oqe of sig.oqesCollection) {
-        if (oqe.collectionName === 'WELD INT OR FINAL') {
+        if (oqe.collectionName === WELDINT_OR_FINAL) {
           if (oqe.name === 'WELDER_COUNT') {
             weldCount = oqe.value;
           }
@@ -816,6 +818,16 @@ export const checkForRTPerformed = (signatures: SignatureWithOQESAndFiller[]) =>
   }
   return rtFound;
 };
+
+
+function getSubRoute(currentRouting:string, currentLayer:string):number|null{
+  if (currentRouting === WELDINT_OR_FINAL || currentRouting === P1_INT_LAYER_INSPECTION || currentRouting === P1_INT_KICK_CORRECTED
+    || currentRouting === POLY_LAYER || currentRouting === POLY_CHECK) {
+      return currentLayer ? parseInt(currentLayer) : null
+  } else {
+    return null
+  }
+}
 
 export function generateNonStructuralOQEsPayload(
   signatureNonStructuralForm: RoutingTypeOqe[],
@@ -881,7 +893,7 @@ export function generateNonStructuralOQEsPayload(
 
   if (signatureType !== 'Kick') {
     const finalOqe = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'FINAL_LAYER');
-    if (currentRouting === 'WELD INT OR FINAL') {
+    if (currentRouting === WELDINT_OR_FINAL) {
       if (finalOqe && finalOqe?.value === 'YES') {
         specialCondition = 'FINAL_LAYER_YES';
       }
@@ -970,6 +982,8 @@ export function generateNonStructuralOQEsPayload(
     }
   });
 
+  let subRoute = getSubRoute(currentRouting, currentLayer ||'');
+
   let payload: SignWithOQESRequestParams = {
     processType: processTypeT || '',
     condition: specialCondition || '', //P2 might need to add extra logic for other process types
@@ -982,7 +996,7 @@ export function generateNonStructuralOQEsPayload(
       username: userInfo.userid,
       badge: userInfo.badge,
       routingType: routingTypeT || '',
-      subRoute: currentLayer ? parseInt(currentLayer) : null,
+      subRoute: subRoute,
       comments: comment,
       dateTime: null,
       id: null,
@@ -1030,7 +1044,7 @@ const gtaUsedOnAllSteps = (cpjSignatures: SignatureWithOQESAndFiller[]) => {
 
   const goodWeldProcessSignatures = cpjSignatures.filter(
     (s) =>
-      (s.signature.routingType === 'WELD INT OR FINAL' || s.signature.routingType === 'TACK' || s.signature.routingType === 'WELD ROOT') &&
+      (s.signature.routingType === WELDINT_OR_FINAL || s.signature.routingType === 'TACK' || s.signature.routingType === 'WELD ROOT') &&
       (s.signature.signType === 'S' || s.signature.signType === 'P') &&
       s.signature.kicked !== 'K'
   );
@@ -1313,7 +1327,7 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
         case P2_UNSAT_CORRECTED:
           nineCharacterRoutingName = `FINAL FIX`;
           break;
-        case P2_WELDINT_OR_FINAL:
+        case WELDINT_OR_FINAL:
           nineCharacterRoutingName = `WELD I/F`;
           break;
         default:
@@ -1444,7 +1458,7 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
         case P1_ROOT_KICK_CORRECTED:
           nineCharacterRoutingName = `ROOT FIX`;
           break;
-        case P1_WELDINT_OR_FINAL:
+        case WELDINT_OR_FINAL:
           nineCharacterRoutingName = `WELD I/F`;
           break;
         case P1_INT_LAYER_INSPECTION:
@@ -1572,3 +1586,21 @@ export function checkForUnderWeldedKickReasons (oqeCollections: RoutingTypeOqe[]
 
   return underWeldedKickReason;
 };
+
+
+// CGOLDM-2127 get number of Stations for P1 NN from RT SHOOTER routing.  Use for RT Viewer collections oqe processing.
+export const getNumberOfStations = (signatures: SignatureWithOQESAndFiller[]) => {
+
+  const validRTShooterSigns = signatures.filter(s => s.signature.routingType === P1_RT_SHOOTER && (s.signature.signType === "S" || s.signature.signType === "P") && s.signature.kicked !== "K");
+
+  //If there are more than one valid RT Shooter routings we only want to get the value of the last good sign per criteria rules
+  // const lastValidSignIndex = validRTShooterSigns && (validRTShooterSigns.length > 0) ? (validRTShooterSigns.length - 1) : 0;
+
+  const oqes = validRTShooterSigns && (validRTShooterSigns.length > 0) && validRTShooterSigns[validRTShooterSigns.length - 1].oqesCollection
+
+  const numberOfStationsOQE = oqes && oqes.filter(o => o.name === "NUM_STATIONS");
+  // console.log("Number of Stations: " + numberOfStations)
+
+  return numberOfStationsOQE ? numberOfStationsOQE?.[0]?.value&&parseInt(numberOfStationsOQE?.[0]?.value) || 0 : 0;
+}
+

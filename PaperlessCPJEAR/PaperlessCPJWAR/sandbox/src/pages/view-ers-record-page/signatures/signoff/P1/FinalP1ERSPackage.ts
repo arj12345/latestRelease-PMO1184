@@ -10,7 +10,7 @@ import {
   P1_RT_SHOOTER,
   P1_RT_VIEWER,
   P1_TACK,
-  P1_WELDINT_OR_FINAL,
+  WELDINT_OR_FINAL,
 } from '../../../../../constants/Strings';
 import { SignatureWithOQESAndFiller } from '../../../../../model';
 import { convertToERSMainFrameFormat } from '../../cpjUtils';
@@ -96,7 +96,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
   //Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
   getMotherHoodRev() {
     const signatureWeldIntOrFinal = this.allCPJSignatures.filter(
-      (signature) => (signature.signature.signType === 'P' || signature.signature.signType === 'S') && signature.signature.kicked !== 'K' && signature.signature.routingType === P1_WELDINT_OR_FINAL
+      (signature) => (signature.signature.signType === 'P' || signature.signature.signType === 'S') && signature.signature.kicked !== 'K' && signature.signature.routingType === WELDINT_OR_FINAL
     );
 
     const weldIntOrFinalSignCount = signatureWeldIntOrFinal && signatureWeldIntOrFinal.length;

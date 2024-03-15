@@ -1,4 +1,4 @@
-import { P1_INT_KICK_CORRECTED, P1_INT_LAYER_INSPECTION, P2_WELDINT_OR_FINAL, PROCESS_TYPES } from '../../../constants/Strings';
+import { P1_INT_KICK_CORRECTED, P1_INT_LAYER_INSPECTION, POLY_CHECK, POLY_LAYER, PROCESS_TYPES, WELDINT_OR_FINAL } from '../../../constants/Strings';
 import { ErsDetails, ModelView } from '../../../model';
 import { GatherAllData } from '../../../model/internal/Miscellaneous';
 import getProcessType, { allLEADTypes } from '../../../utils/ers';
@@ -95,11 +95,11 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
             await dispatch(getRequiredValidations(userOptions, processType, currentRouting));
 
           if (
-            currentRouting === P2_WELDINT_OR_FINAL ||
+            currentRouting === WELDINT_OR_FINAL ||
             currentRouting === P1_INT_LAYER_INSPECTION ||
             currentRouting === P1_INT_KICK_CORRECTED ||
-            currentRouting === 'PLY LAYER' ||
-            currentRouting === 'PLY CHECK'
+            currentRouting === POLY_LAYER ||
+            currentRouting === POLY_CHECK
           ) {
             await dispatch(getCurrentLayer(userOptions, xref, ersDetails.sequence, processType, currentRouting));
           }

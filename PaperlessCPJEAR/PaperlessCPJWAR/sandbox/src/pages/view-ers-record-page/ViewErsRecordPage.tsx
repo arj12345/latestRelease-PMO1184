@@ -331,13 +331,17 @@ export default function ViewErsRecordPage() {
                     <Box sx={{borderBottom: 1, borderColor: 'divider', mb: "1.5rem"}}>
                         <Tabs value={value} onChange={handleChange}>
                             <Tab icon={<InfoOutlined/>} iconPosition="start"
+                                 href={loc.pathname}
                                  label={Labels.VIEW_ERS_RECORD_INFORMATION} {...a11yProps(0)} />
                             <Tab icon={<ListAltOutlined/>} iconPosition="start"
+                                 href={loc.pathname + Anchors.ROUTINGS}
                                  label={Labels.VIEW_ERS_RECORD_ROUTINGS} {...a11yProps(1)} />
                             {processType !== PROCESS_TYPES.POLY ?
                                 <Tab icon={<ContentPasteOutlined/>} iconPosition="start"
+                                     href={loc.pathname + Anchors.PROCEDURES}
                                      label={Labels.VIEW_ERS_RECORD_PROCEDURES} {...a11yProps(2)} /> : undefined}
                             <Tab icon={<AttachFileOutlined/>} iconPosition="start"
+                                 href={loc.pathname + Anchors.ATTACHMENTS}
                                  label={Labels.VIEW_ERS_RECORD_ATTACHMENTS} {...a11yProps(3)} />
                         </Tabs>
                     </Box>

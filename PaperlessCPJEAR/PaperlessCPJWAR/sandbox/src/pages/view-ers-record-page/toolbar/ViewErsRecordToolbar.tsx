@@ -60,6 +60,7 @@ import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
 import getProcessType, { getCurrentRouting } from "../../../utils/ers";
 import {paperlessProcessType} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
+import { PrintPDFReport } from "../../../pdfReports/PrintPDFReport";
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary
@@ -84,6 +85,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     )?.data;
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const [printReport, setPrintReport] = useState(false);
     const [initializeXREF, setInitializeXREF] = useState(false);
     const [disableInitializeXREF, setDisableInitializeXREF] = useState(false);
     const [convertToDesktop, setConvertToDesktop] = useState(false);
@@ -157,7 +159,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     }
 
     function handlePrintReportClick() {
-
+        handleEllipseClose();
+        setPrintReport(true);
     }
 
     function handleCutChitClick() {
@@ -257,6 +260,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     };
 
     return <>
+        <PrintPDFReport printReport={printReport} ersDetails={ersDetails} setPrintReport={setPrintReport}/>
         <CutChitDrawer ersDetails={ersDetails}/>
         <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF}/>
         <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop}/>

@@ -59,8 +59,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         return [...new Set(temp)].sort().reverse()
     })();
 
-    const layeredCurrentSignatures = signatures.filter(x => x.subRoute && !x.kicked);
-    const layeredPreviousSignatures = signatures.filter(x => x.subRoute && x.kicked);
+    // TODO: Patching up to check if currentLayer is truthy due to existent bug if subRoute is truthy when it shouldn't be. Consult Wynn.
+    const layeredCurrentSignatures = currentLayer ? signatures.filter(x => x.subRoute && !x.kicked) : [];
+    const layeredPreviousSignatures = currentLayer ? signatures.filter(x => x.subRoute && x.kicked) : [];
 
     useEffect(() => {
         if (routing.routingType === 'WELD INT OR FINAL' ||

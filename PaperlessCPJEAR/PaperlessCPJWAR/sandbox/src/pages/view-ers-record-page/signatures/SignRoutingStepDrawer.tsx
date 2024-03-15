@@ -1012,6 +1012,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     // TODO make sure to handle permissions on signature drawer (user should not be able to open the drawer if he does not have permissions to do so)
     let isValid = true;
     let superUserStop = false;
+    let isKickReasonOther = false;
     signatureNonStructuralForm.forEach((oqe) => {
       if (
         !verifyValidOQE(
@@ -1037,6 +1038,12 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       }
       if (signatureType === 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && currentRouting !== 'RT VIEWER') {
         return;
+      }
+
+      if(signatureType === 'Kick' && oqe.oqe.startsWith(KICK_IDENTIFIER)){
+        if(oqe.value?.includes('Other')){
+          isKickReasonOther = true;
+        }
       }
 
       if (!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)) return;
@@ -1124,11 +1131,22 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));
     }
 
-    if (!doesIncludeRStation && signatureType === 'Kick') {
+    if (currentRouting === 'RT VIEWER' && !doesIncludeRStation && signatureType === 'Kick') {
       isValid = false;
       superUserStop = true;
       alertDialogProps.title = 'Error';
       alertDialogProps.message = 'At least one Station must be Rejected.';
+      alertDialogProps.action = 'Close';
+      alertDialogProps.variant = 'error';
+      dispatch(setAlertDialogProps(alertDialogProps));
+    }
+
+    // if any of the kick reason oqes are other and comment is blank
+    if (signatureType === 'Kick' && isKickReasonOther && !nonStructuralComment) {
+      isValid = false;
+      superUserStop = true;
+      alertDialogProps.title = 'Error';
+      alertDialogProps.message = 'Other Kick Reason (Code 06) requires that you type in a reason in the comments.';
       alertDialogProps.action = 'Close';
       alertDialogProps.variant = 'error';
       dispatch(setAlertDialogProps(alertDialogProps));

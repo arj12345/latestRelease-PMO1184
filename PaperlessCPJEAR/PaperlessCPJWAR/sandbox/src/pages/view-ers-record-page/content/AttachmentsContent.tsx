@@ -40,7 +40,7 @@ import {isValidFileType, mapFileTypeToIcon, mapFileTypeToString} from "../../../
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../../../redux/store";
 import {
-    selectAttachments,
+    selectAttachments, selectCPJSignatures,
     selectInsertAttachmentRequest,
     selectMyInfo,
     selectPermissions,
@@ -65,7 +65,15 @@ import {
     KICK_ATTACHMENT_TITLE
 } from "../../../constants/Strings";
 import {D604DateFormat} from "../../../utils/DateFormatter";
-import {ErsDetails, Permissions, UserProfile, UserProfileState, UserState} from "../../../model";
+import {
+    CPJSignaturesState,
+    ErsDetails,
+    Permissions, SignaturesOQES,
+    SignatureWithOQESAndFiller,
+    UserProfile,
+    UserProfileState,
+    UserState
+} from "../../../model";
 import {Options} from "../../../redux/common";
 import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
 import axios from "axios";
@@ -429,7 +437,7 @@ function AddAttachmentCard(props: AddAttachmentCardProps) {
         e.preventDefault();
         e.stopPropagation();
         setDragging(false);
-    };
+    }
 
     function handleBrowseClick(event: React.MouseEvent<HTMLElement>) {
         event.stopPropagation();
@@ -661,6 +669,7 @@ function AttachmentListItem(props: AttachmentListItem) {
         attachmentMetaData, onAttachmentDelete, onAttachmentKick, onAttachmentDownload,
         permissions, userProfile
     } = props;
+    const {xrefId, attachmentId} = attachmentMetaData.id;
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
     const theme = useTheme();
@@ -673,6 +682,10 @@ function AttachmentListItem(props: AttachmentListItem) {
             `${userProfile.firstName} ${userProfile.lastName}`
     );
     const uploadUser = userProfile ? userProfileName : attachmentMetaData.username;
+    const cpjSignaturesRequest = useSelector<RootState, CPJSignaturesState | undefined>(
+        (state: RootState) => selectCPJSignatures(state, xrefId)
+    );
+    const cpjSignatures = cpjSignaturesRequest?.data;
 
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -694,6 +707,26 @@ function AttachmentListItem(props: AttachmentListItem) {
     function handleDownload() {
         onAttachmentDownload(attachmentMetaData);
         handleClose();
+    }
+
+    function wasAttachmentUploadedBySignature() {
+        let isSignatureAttachment = false;
+
+        if (cpjSignatures) {
+            cpjSignatures.forEach((cpjSignature: SignatureWithOQESAndFiller) => {
+               const {routingType} = cpjSignature.signature;
+               cpjSignature.oqesCollection.forEach((oqe: SignaturesOQES) => {
+                   const {collectionName} = oqe;
+                   const isAttachmentFound = parseInt(oqe.value) === attachmentId &&
+                                             routingType === attachmentMetaData.routingType;
+                   if (collectionName === "ATTACHMENT_COLLECTION" && isAttachmentFound) {
+                       isSignatureAttachment = true;
+                   }
+               });
+            });
+        }
+
+        return isSignatureAttachment;
     }
 
     return <Paper style={{width: '100%', padding: '1rem 1.5rem'}}>
@@ -751,7 +784,7 @@ function AttachmentListItem(props: AttachmentListItem) {
                             <Chip
                                 sx={{
                                     alignSelf: "center",
-                                    marginRight: "1rem"
+                                    marginRight: isAttachmentDisabled || wasAttachmentUploadedBySignature()? "1rem" : "0"
                                 }}
                                 size={"small"}
                                 label={`Seq ${attachmentMetaData.xrefSeq}`}
@@ -761,7 +794,7 @@ function AttachmentListItem(props: AttachmentListItem) {
                                     <ReportGmailerrorredIcon fontSize="small"/>
                                 </AvatarRed>
                             </Tooltip> : undefined}
-                            {attachmentMetaData.routingType !== "O" && attachmentMetaData.routingType !== "K" ?
+                            {wasAttachmentUploadedBySignature() ?
                                 <Tooltip title={"Signature Attachment"}>
                                     <AvatarBlue>
                                         <DriveFileRenameOutlineIcon fontSize="small"/>

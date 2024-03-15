@@ -64,6 +64,7 @@ interface AddProcedureDialogProps {
     open: boolean,
     onClose: () => void
     xref: string
+    handleOnSuccessClose: ()=>void
 }
 
 type Event = React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
@@ -83,7 +84,7 @@ const DEFAULT_PROCEDURE: PostWeldProcedureParameters = {
     wp_pos6:  ""
 }
 
-function AddProcedureDialog({open, onClose, xref}: AddProcedureDialogProps){
+function AddProcedureDialog({open, onClose, xref, handleOnSuccessClose}: AddProcedureDialogProps){
     const [procedure, setProcedure] = useState<PostWeldProcedureParameters>(DEFAULT_PROCEDURE);
     const [error, setError] = useState<string>('');
     const dispatch: DispatchType = useDispatch();
@@ -122,7 +123,7 @@ function AddProcedureDialog({open, onClose, xref}: AddProcedureDialogProps){
     function handleAddClick(){
         dispatch(postWeldProcedure({cancelTokenSource:null, forceRefresh:true}, xref, procedure))
         .then(data=>{
-            handleCancelClick();
+            handleOnSuccessClose();
             const alertProps: AlertProps = {
                 severity: 'success',
               };
@@ -383,7 +384,7 @@ export function ProceduresContent({ersDetails}: ContentProps) {
             direction="column"
             justifyContent="flex-start"
             alignItems="flex-start">
-                <AddProcedureDialog  xref = {xref} open={addProcedureOpen} onClose={()=> setAddProcedureOpen(false)}/>
+                <AddProcedureDialog  xref = {xref} open={addProcedureOpen} onClose={()=> setAddProcedureOpen(false)} handleOnSuccessClose ={handleOnSuccessClose}/>
                 <Grid 
                     item 
                     container

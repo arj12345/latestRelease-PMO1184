@@ -20,7 +20,7 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors
   const isRequired = isOqeRequired(fieldObj);
   const [radio, setRadio] = React.useState<RadioButtonString>('NO');
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
-  const isOQEConditional =  getParentOQE(fieldObj.additionalRequirements);
+  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
   const error = errors[fieldObj.oqe];
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

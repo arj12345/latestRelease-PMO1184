@@ -43,6 +43,7 @@ import {
   selectMyInfo,
   selectNumberOfLeadLayers,
   selectPendingSignatures,
+  selectPermissions,
   selectPolyFirstLayerType,
   selectPreferences,
   selectProcessData,
@@ -124,6 +125,8 @@ import {
   getUpdatedSequence,
   doesWelderCountMatch,
   convertRoutingNameToDesktop,
+  getNumberOfStations,
+  isSuperUser,
 } from './utils';
 import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE } from './helpers';
 import { AlertDialog, AlertDialogProps, ThemeProviderContext } from '@d604/origin-ui';
@@ -208,6 +211,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const [signatureNonStructuralFormCollections, setSignatureNonStructuralFormCollections] = React.useState<RoutingTypeOqe[]>([]);
   const [nonStructuralComment, setNonStructuralComment] = React.useState('');
   const cancelTokenSource = axios.CancelToken.source();
+  const [superUserStop, setSuperUserStop] = React.useState(false);
 
   let { xref = '' } = useParams();
   xref = xref?.toUpperCase();
@@ -286,6 +290,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data as User;
   const pendingSignaturesResponse = useSelector((state: RootState) => selectPendingSignatures(state, xref, ersDetails.sequence));
   const pendingSignatures = pendingSignaturesResponse?.data;
+  const permissions = useSelector((state: RootState) => selectPermissions(state, processType));
+  const isSuper = permissions?.data ? isSuperUser(permissions?.data) : false;
 
   const generalLoader = !!ersInfoResponse?.isFetching || !ersInfoResponse || !!ersDetailsResponse?.isFetching || !ersDetailsResponse;
   const isLoading =
@@ -331,7 +337,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           isJointButtWeld,
           processType,
           polyFirstLayer,
-          leadInstallRequirements
+          leadInstallRequirements,
+          disableCollections
         );
 
   //Handling number of layers
@@ -343,6 +350,9 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       }
       if (PROCESS_TYPES.LEADF1 === processType) {
         signatures && setNumberOfLayers(handleF1(signatures));
+      }
+      if (PROCESS_TYPES.P1 === processType) {
+        signatures && setNumberOfLayers(getNumberOfStations(signatures));
       }
       if (processType === PROCESS_TYPES.LEADL3) {
         if (relatedXrefs && relatedXrefs.length > 0) {
@@ -389,6 +399,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
               return {
                 ...oqeObj,
                 oqe: oqeObj.oqe + `_${i + 1}`,
+                value: oqeObj.oqe.includes('STATION_NAME') ? `STATION ${i + 1}` : '',
               };
             });
 
@@ -564,7 +575,6 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   function generateNonStructuralTypeSatFields(list: RoutingTypeOqe[], handleNonStructuralSignatureFieldChangeCollections?: (oqe: string, value: any) => void) {
     return list.map((field) => {
       // const uniqueOQEName = childMember ? (oqeRecord.oqe + "_" + collectionCount) : oqeRecord.oqe; //If this is a childMember OQE then the UI component needs to be tagged with count/layer to make it unique.
-
       if (
         !verifyValidOQE(
           signatureType,
@@ -578,7 +588,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           isJointButtWeld,
           processType,
           polyFirstLayer,
-          leadInstallRequirements
+          leadInstallRequirements,
+          disableCollections
         )
       ) {
         return;
@@ -643,7 +654,11 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       if (field.displayType === NON_STRUCTURAL_OQE_TYPES.TEXTFIELD) {
         return (
           <div key={field.oqe}>
-            {displayCollectionLayer}
+            {displayCollectionLayer ? (
+              <Typography style={{ marginBottom: '1rem' }} variant='h6'>
+                {displayCollectionLayer}
+              </Typography>
+            ) : null}
             <TextFieldOQE
               setErrors={setErrors}
               errors={errors}
@@ -670,6 +685,10 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <NumberOQE
+              defaultValues={defaultValues}
+              setDefaultValues={setDefaultValues}
+              parentOQEsDefaults={parentOQEsDefaults}
+              setParentOQEsDefaults={setParentOQEsDefaults}
               id={uniqueOQEName}
               setCurrentWeldCountValue={setCurrentWeldCountValue}
               setErrors={setErrors}
@@ -679,6 +698,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
               disableComponent={disableComponent}
               oqeRequiredBool={oqeRequiredBool}
+              lastOQETriggered={lastOQETriggered}
             />
           </div>
         );
@@ -932,22 +952,22 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             signoffOption: signatureType,
           })
         )
-        .then((data) => {
-          dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
-          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
-          handleClose();
-          handleCloseAlertDialog();
-          const alertProps: AlertProps = {
-            severity: 'success',
-          };
-          dispatch(openAlertSnackbar('Signature submitted!', alertProps));
-        })
-        .catch((error) => {
-          alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
-          alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
-          dispatch(setAlertDialogProps(alertDialogProps));
-          console.log(error, 'error');
-        });
+          .then((data) => {
+            dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
+            dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
+            handleClose();
+            handleCloseAlertDialog();
+            const alertProps: AlertProps = {
+              severity: 'success',
+            };
+            dispatch(openAlertSnackbar('Signature submitted!', alertProps));
+          })
+          .catch((error) => {
+            alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+            alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
+            dispatch(setAlertDialogProps(alertDialogProps));
+            console.log(error, 'error');
+          });
       } else {
       }
     }
@@ -967,8 +987,16 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     const parentOqe = oqes.find((item) => item.oqe === childsHasParent);
     if (parentOqe) {
       const members = getCollectionMembers(parentOqe.additionalRequirements);
+      const collectionType = getCollectionType(parentOqe.additionalRequirements);
+
       if (oqe.oqe.includes(members?.[0])) {
-        let title = 'Layer ' + oqe.oqe.slice(-1) + '. ' + generateCollectionLabel(parentOqe.oqe).toUpperCase();
+        let title = '';
+
+        if (collectionType.length === 0) {
+          title = 'Layer ' + oqe.oqe.slice(-1) + '. ' + generateCollectionLabel(parentOqe.oqe).toUpperCase();
+        } else {
+          title = 'Station ' + oqe.oqe.slice(-1) + '.';
+        }
         return <Typography variant='h5'>{title}</Typography>;
       }
     }
@@ -978,6 +1006,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   function validateErrorsForNonStructural() {
     // TODO make sure to handle permissions on signature drawer (user should not be able to open the drawer if he does not have permissions to do so)
     let isValid = true;
+    let superUserStop = false;
     signatureNonStructuralForm.forEach((oqe) => {
       if (
         !verifyValidOQE(
@@ -992,22 +1021,96 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           isJointButtWeld,
           processType,
           polyFirstLayer,
-          leadInstallRequirements
+          leadInstallRequirements,
+          disableCollections
         )
       )
         return;
+
       if (signatureType !== 'Kick' && oqe.oqe.startsWith(KICK_IDENTIFIER)) {
         return;
       }
-      if (signatureType === 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER)) {
+      if (signatureType === 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && currentRouting !== 'RT VIEWER') {
         return;
       }
 
       if (!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)) return;
 
       if (isOqeRequired(oqe) && !oqe.value) {
+        superUserStop = true;
         isValid = false;
         setErrors((prev) => ({ ...prev, [oqe.oqe]: 'This field is required' }));
+      }
+
+      if (currentRouting === 'RT VIEWER') {
+        if (signatureType === 'Sign' && oqe.oqe.startsWith('FINAL_DISPOSITION') && oqe.value !== 'A') {
+          isValid = false;
+          superUserStop = true;
+          setErrors((prev) => ({ ...prev, [oqe.oqe]: 'A Kick sign must be done if Final Disposition is not A.' }));
+        }
+        if (signatureType === 'Kick' && oqe.oqe.startsWith('FINAL_DISPOSITION') && oqe.value === 'A') {
+          isValid = false;
+          superUserStop = true;
+          setErrors((prev) => ({ ...prev, [oqe.oqe]: 'A Sat sign must be done if Final Disposition is A.' }));
+        }
+        if (signatureType === 'Kick' && oqe.oqe.startsWith('FINAL_DISPOSITION') && oqe.value !== 'A') {
+          const defect1OqeVal = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'DEFECT_CODE_1')?.value;
+          if (!defect1OqeVal) {
+            isValid = false;
+            superUserStop = true;
+            setErrors((prev) => ({ ...prev, ['DEFECT_CODE_1']: `Final Disposition ${oqe.value} requires a Defect Code 1 entry.` }));
+          }
+        }
+        if (oqe.oqe.startsWith('SHOT_QUAL_SAT') && (oqe.value === 'NO' || !oqe.value) && signatureType === 'Sign') {
+          isValid = false;
+          superUserStop = true;
+          setErrors((prev) => ({ ...prev, [oqe.oqe]: 'A Kick sign must be done if RT Shot Quality is not SAT.' }));
+        }
+        if (oqe.oqe === 'RT_DEGREE') {
+          const rtDegree = ersInfo.rtdeg ? parseInt(ersInfo.rtdeg) : 0;
+          if (rtDegree > parseInt(oqe?.value)) {
+            superUserStop = true;
+            isValid = false;
+            setErrors((prev) => ({ ...prev, [oqe.oqe]: `RT Degree value ${oqe?.value} must be greater than or equal to Joint Design RT Degree value ${rtDegree}` }));
+          }
+        }
+      }
+    });
+
+    let doesIncludeRStation = false;
+    signatureNonStructuralFormCollections.forEach((oqe) => {
+      if (
+        !verifyValidOQE(
+          signatureType,
+          oqe,
+          currentRouting,
+          signatures,
+          rtKickCorrectedOqeValues,
+          ersInfo,
+          currentLayerData,
+          currentWeldCountValue,
+          isJointButtWeld,
+          processType,
+          polyFirstLayer,
+          leadInstallRequirements,
+          disableCollections
+        )
+      )
+        return;
+
+      if (currentRouting === 'RT VIEWER') {
+        if (signatureType === 'Kick') {
+          if (oqe.oqe.startsWith('STATION_DISP') && oqe.value == 'R') {
+            doesIncludeRStation = true;
+          }
+        }
+        if (signatureType === 'Sign') {
+          if (oqe.oqe.startsWith('STATION_DISP') && oqe.value === 'R') {
+            isValid = false;
+            superUserStop = true;
+            setErrors((prev) => ({ ...prev, [oqe.oqe]: 'This station must be approved.' }));
+          }
+        }
       }
     });
 
@@ -1015,6 +1118,19 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       isValid = false;
       setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));
     }
+
+    if (!doesIncludeRStation && signatureType === 'Kick') {
+      isValid = false;
+      superUserStop = true;
+      alertDialogProps.title = 'Error';
+      alertDialogProps.message = 'At least one Station must be Rejected.';
+      alertDialogProps.action = 'Close';
+      alertDialogProps.variant = 'error';
+      dispatch(setAlertDialogProps(alertDialogProps));
+    }
+
+    if (isSuper && !superUserStop) return true;
+
     return isValid;
   }
 
@@ -1421,7 +1537,8 @@ function isNonStructuralSubmitDisabled(
   isJointButtWeld: boolean,
   processType: string,
   polyFirstLayer?: string,
-  leadInstallReqObj?: LeadInstallRequirements
+  leadInstallReqObj?: LeadInstallRequirements,
+  disableCollections?: boolean
 ) {
   if ((signatureType === 'Partial' || signatureType === 'Audit') && !nonStructuralComment) return true;
 
@@ -1453,13 +1570,36 @@ function isNonStructuralSubmitDisabled(
             isJointButtWeld,
             processType,
             polyFirstLayer,
-            leadInstallReqObj
+            leadInstallReqObj,
+            disableCollections
           )
       )
   )
     return true;
 
-  // if (signatureNonStructuralFormCollections.some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) return true;
+  if (
+    signatureNonStructuralFormCollections.some(
+      (oqe) =>
+        isOqeRequired(oqe) &&
+        !!!oqe.value &&
+        verifyValidOQE(
+          signatureType,
+          oqe,
+          currentRouting,
+          cpjSignatures,
+          rtKickCorrectedOqeValues,
+          ersInfo,
+          currentLayer,
+          currentWeldCountValue,
+          isJointButtWeld,
+          processType,
+          polyFirstLayer,
+          leadInstallReqObj,
+          disableCollections
+        )
+    )
+  )
+    return true;
 
   return false;
 }

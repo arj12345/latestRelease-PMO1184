@@ -1,3 +1,4 @@
+import { truncate } from 'fs';
 import { ALL_SIGN_TYPES, KICK_IDENTIFIER, KICK_ONLY, NOT_RT, P1_FIT, P1_RT_KICK_CORRECTED, P1_RT_VIEWER, P2_FIT, PROCESS_TYPES, RT, RT4042 } from '../../../constants/Strings';
 import { ErsInfo, LeadInstallRequirements, RelatedXref, RoutingTypeOqe, SignatureWithOQESAndFiller } from '../../../model';
 import { allLEADTypes } from '../../../utils/ers';
@@ -147,7 +148,7 @@ export function validKickOQE(oqe: RoutingTypeOqe) {
   return valid;
 }
 
-export function oqeIsChildOfCollection(oqe: RoutingTypeOqe) {
+export function oqeIsChildOfCollection(oqe: RoutingTypeOqe, disableCollections?:boolean) {
   let validation = false;
 
   let collectionParent;
@@ -160,6 +161,13 @@ export function oqeIsChildOfCollection(oqe: RoutingTypeOqe) {
 
     //If a collection Parent was found in additional req. field
     collectionParent && (validation = true);
+  }
+  if(validation){
+    if(disableCollections){
+      return true
+    }else{
+      return false
+    }
   }
 
   return validation;
@@ -482,7 +490,9 @@ export function verifyValidOQE(
   isJointButtWeld: boolean,
   processType: string,
   polyFirstLayer?: string,
-  leadInstallReqObj?: LeadInstallRequirements
+  leadInstallReqObj?: LeadInstallRequirements,
+  disableCollections?:boolean
+  
 ): boolean {
   const hideOQEsList: string[] = getHideOqeList(processType, isJointButtWeld, currentRouting, polyFirstLayer, leadInstallReqObj);
 
@@ -497,7 +507,7 @@ export function verifyValidOQE(
   if (processType === PROCESS_TYPES.P1) {
     if (
       signatureType !== 'Kick' &&
-      !oqeIsChildOfCollection(oqe) &&
+      !oqeIsChildOfCollection(oqe, disableCollections) &&
       validSignOQE(oqe) &&
       !hideBasedOnFinalDispAndOqes(oqe, currentRouting, cpjSignatures, rtKickCorrectedOqeValues) &&
       !hideBasedOnMatLevel(oqe, currentRouting, ersInfo.matlLevel1, ersInfo.matlLevel2) &&
@@ -542,8 +552,8 @@ export function getCollectionMembers(additionalRequirements: string | null) {
   return collectionMembers;
 }
 
-export function getCollectionType(additionalRequirements: string | null): string[] {
-  let collectionType = [];
+export function getCollectionType(additionalRequirements: string | null): string {
+  let collectionType = '';
 
   if (additionalRequirements) {
     let json = JSON.parse(additionalRequirements);

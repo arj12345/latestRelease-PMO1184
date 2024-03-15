@@ -62,7 +62,14 @@ export default function DropDownOQE({
   const [inputValue, setInputValue] = React.useState('');
 
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
-  const isOQEConditional =  getParentOQE(fieldObj.additionalRequirements);
+  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
+
+
+  React.useEffect(()=>{
+    if(isDisabled && isOQEConditional && !!fieldObj.value){
+      onChange(fieldObj.oqe, defaultValues.get(id)||'');
+    }
+  },[isDisabled, isOQEConditional])
 
   const handleCommentRequired = (newVal: string) => {
     let commentRequired = false;

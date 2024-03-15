@@ -64,12 +64,17 @@ import {
   KICK_IDENTIFIER,
   NON_STRUCTURAL_OQE_TYPES,
   OQE_COLLECTIONS,
+  P1_INT_KICK_CORRECTED,
+  P1_INT_LAYER_INSPECTION,
   P1_IS_CONSUMABLE_INSERT_COMPATIBLE,
   P1_TACK,
   P1_WELDROOT,
+  POLY_CHECK,
+  POLY_LAYER,
   PROCESS_TYPES,
   SUCCESS_SIGNATURE_MESSAGE,
   SUCCESS_TITLE,
+  WELDINT_OR_FINAL,
 } from '../../../constants/Strings';
 import getProcessType, { getCurrentRouting } from '../../../utils/ers';
 import {
@@ -1114,7 +1119,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       }
     });
 
-    if (currentRouting === 'WELD INT OR FINAL' && !doesWelderCountMatch(allSignatures, currentLayerData, currentWeldCountValue)) {
+    if (currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(allSignatures, currentLayerData, currentWeldCountValue)) {
       isValid = false;
       setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));
     }
@@ -1263,7 +1268,16 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType));
         dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
         dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence));
-        dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting));
+
+        if (
+          currentRouting === WELDINT_OR_FINAL ||
+          currentRouting === P1_INT_LAYER_INSPECTION ||
+          currentRouting === P1_INT_KICK_CORRECTED ||
+          currentRouting === POLY_LAYER||
+          currentRouting === POLY_CHECK
+        ) {
+          dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting));
+        }
         dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase()));
         handleClose();
         handleCloseAlertDialog();

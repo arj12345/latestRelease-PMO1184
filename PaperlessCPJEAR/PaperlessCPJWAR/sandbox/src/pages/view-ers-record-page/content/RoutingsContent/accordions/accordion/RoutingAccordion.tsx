@@ -32,6 +32,7 @@ import {useSelector} from "react-redux";
 import {selectPermissions, selectUserProfileRequest} from "../../../../../../redux/selectors";
 import {EmptySignatureCard} from "./card/EmptySignatureCard";
 import {UserFullNameAndBadge} from "../../../../../../components/user/UserFullNameAndBadge";
+import { POLY_CHECK, POLY_LAYER, WELDINT_OR_FINAL } from "../../../../../../constants/Strings";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
@@ -64,9 +65,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const layeredPreviousSignatures = currentLayer ? signatures.filter(x => x.subRoute && x.kicked) : [];
 
     useEffect(() => {
-        if (routing.routingType === 'WELD INT OR FINAL' ||
-            routing.routingType === 'PLY LAYER' ||
-            routing.routingType === 'PLY CHECK'
+        if (routing.routingType === WELDINT_OR_FINAL ||
+            routing.routingType === POLY_LAYER ||
+            routing.routingType === POLY_CHECK
         ) {
             (async () => {
                 try {

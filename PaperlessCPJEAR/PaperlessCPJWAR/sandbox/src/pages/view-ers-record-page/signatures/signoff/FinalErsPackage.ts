@@ -1,4 +1,4 @@
-import { FIT_SHIP_SHOP, FIT_SHIP_WELD_OQE, FIT_SHOP_WELD_OQE, P1_FIT, P1_POSTTACK, P1_TACK, P1_WELDINT_OR_FINAL, P1_WELDROOT } from '../../../../constants/Strings';
+import { FIT_SHIP_SHOP, FIT_SHIP_WELD_OQE, FIT_SHOP_WELD_OQE, P1_FIT, P1_POSTTACK, P1_TACK, WELDINT_OR_FINAL, P1_WELDROOT } from '../../../../constants/Strings';
 import { RoutingTypeOqe, SignatureWithOQESAndFiller } from '../../../../model';
 
 // Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
@@ -44,7 +44,7 @@ const getAllWeldIntOrFinalSigns = (allCPJSignatures: SignatureWithOQESAndFiller[
 
   //Filter out WELD INT or FINAL signatures
   const weldIntOrFinalSignatures = allCPJSignatures.filter(
-    (s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_WELDINT_OR_FINAL
+    (s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === WELDINT_OR_FINAL
   );
 
   //Build the list of all welder signature badges

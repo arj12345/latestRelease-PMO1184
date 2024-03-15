@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState} from "react";
+import React, {useContext, useEffect, useLayoutEffect, useState} from "react";
 import {PageHeader} from "../../components/header/PageHeader";
 import {
     DEFAULT_ERROR_ALERT_MESSAGE,
@@ -127,7 +127,7 @@ export default function ViewErsRecordPage() {
         ATTACHMENTS: processType === PROCESS_TYPES.POLY ? 2 : 3
     };
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (ersDetails?.sequence) {
             setSelectedSequence(ersDetails?.sequence)
         }
@@ -331,36 +331,39 @@ export default function ViewErsRecordPage() {
                     <Box sx={{borderBottom: 1, borderColor: 'divider', mb: "1.5rem"}}>
                         <Tabs value={value} onChange={handleChange}>
                             <Tab icon={<InfoOutlined/>} iconPosition="start"
+                                 href={loc.pathname}
                                  label={Labels.VIEW_ERS_RECORD_INFORMATION} {...a11yProps(0)} />
                             <Tab icon={<ListAltOutlined/>} iconPosition="start"
+                                 href={loc.pathname + Anchors.ROUTINGS}
                                  label={Labels.VIEW_ERS_RECORD_ROUTINGS} {...a11yProps(1)} />
                             {processType !== PROCESS_TYPES.POLY ?
                                 <Tab icon={<ContentPasteOutlined/>} iconPosition="start"
+                                     href={loc.pathname + Anchors.PROCEDURES}
                                      label={Labels.VIEW_ERS_RECORD_PROCEDURES} {...a11yProps(2)} /> : undefined}
                             <Tab icon={<AttachFileOutlined/>} iconPosition="start"
+                                 href={loc.pathname + Anchors.ATTACHMENTS}
                                  label={Labels.VIEW_ERS_RECORD_ATTACHMENTS} {...a11yProps(3)} />
                         </Tabs>
                     </Box>
                 }
                 <TabPanel value={value} index={0}>
                     <InformationContent
-                        addAlert={handleAddAlert}
                         ersDetails={ersDetails}
                         selectedSequence={selectedSequence}
                     />
                 </TabPanel>
                 <TabPanel value={value} index={1}>
-                    <RoutingsContent addAlert={handleAddAlert} ersDetails={ersDetails}
+                    <RoutingsContent ersDetails={ersDetails}
                                      isCurrentSequence={isCurrentSequence}/>
                 </TabPanel>
                 <TabPanel value={value} index={2}>
                     {processType === PROCESS_TYPES.POLY ?
-                        <AttachmentsContent addAlert={handleAddAlert} ersDetails={ersDetails}/> :
-                        <ProceduresContent addAlert={handleAddAlert} ersDetails={ersDetails}/>}
+                        <AttachmentsContent ersDetails={ersDetails}/> :
+                        <ProceduresContent ersDetails={ersDetails}/>}
                 </TabPanel>
                 <TabPanel value={value} index={3}>
                     <AttachmentsContent selectedSequence={selectedSequence} processType={processType}
-                                        addAlert={handleAddAlert} ersDetails={ersDetails}/>
+                                        ersDetails={ersDetails}/>
                 </TabPanel>
             </>
             :

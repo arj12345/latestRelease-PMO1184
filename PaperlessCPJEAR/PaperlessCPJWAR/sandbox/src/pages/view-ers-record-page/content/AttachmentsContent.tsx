@@ -131,7 +131,7 @@ export const DropContainer = styled('div')(({theme}) => ({
 }));
 
 
-export function AttachmentsContent({ersDetails, processType = "", addAlert, selectedSequence}: ContentProps) {
+export function AttachmentsContent({ersDetails, processType = "", selectedSequence}: ContentProps) {
     const {xref} = ersDetails;
     const dispatch: DispatchType = useDispatch();
     const theme = useTheme();

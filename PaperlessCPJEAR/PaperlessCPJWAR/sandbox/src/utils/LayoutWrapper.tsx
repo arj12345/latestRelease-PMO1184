@@ -1,5 +1,5 @@
-import React, {createContext, useContext, useState} from "react";
-import {Outlet} from "react-router-dom";
+import React, {createContext, useContext, useEffect, useState} from "react";
+import {Outlet, useLocation, useNavigate} from "react-router-dom";
 import {AlertProps, OriginFooterBar, PinnedDrawer, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../constants/Urls";
 import {Alert, Container, Snackbar, styled, Theme, useTheme} from "@mui/material";
@@ -49,6 +49,7 @@ export const AppContext = createContext<IAppContext>({
 });
 
 export default function LayoutWrapper(): JSX.Element {
+    const location = useLocation()
     const preferencesResponse = useSelector((state: RootState)=> selectPreferences(state));
     const isStretched = useSelector((state: RootState)=> selectPreferences(state))?.data?.isStretched || false;
     const preferencesMode = useSelector((state:RootState) => selectPreferences(state)?.data?.mode) || 'system';
@@ -64,13 +65,15 @@ export default function LayoutWrapper(): JSX.Element {
     const colorMode = useContext(ThemeProviderContext);
     const { mode } = theme.palette;
 
-    
     useEffectOnce(()=>{
         if(preferencesMode !== mode){
             colorMode.setColorMode(preferencesMode|| 'system');
         }
     });
 
+    useEffect(() => {
+        setAlerts([])
+    }, [location])
 
     React.useEffect(()=>{
         if(preferencesResponse && !preferencesResponse?.isFetching){
@@ -81,7 +84,6 @@ export default function LayoutWrapper(): JSX.Element {
             }
         }
     },[mode]);
-
 
     function handleOnStretch(value: boolean) {
         dispatch(updatePreferences({cancelTokenSource:source},{

@@ -20,6 +20,6 @@ export function PageHeader(props: PageHeaderProps) {
             <Grid item flex={1}/>
             {toolbar}
         </Grid>
-        <AlertStack style={{marginBottom: alerts.length ? '1.5rem' : ''}} alerts={alerts}/>
+        <AlertStack style={{marginBottom: '1.5rem'}} alerts={alerts}/>
         </>
 }

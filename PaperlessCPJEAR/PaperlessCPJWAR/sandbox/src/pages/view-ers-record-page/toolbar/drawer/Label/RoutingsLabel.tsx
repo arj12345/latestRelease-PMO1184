@@ -14,7 +14,7 @@ export const RoutingsLabel = (props: RoutingsLabelProps) => {
 
     const {routing, processType} = props;
     const dispatch: DispatchType = useDispatch();
-    const badge = (processType === "Other") ? routing.signatures[0].badge : routing.signature.badge;
+    const badge = (processType === "Other") ? !!routing.signatures && routing.signatures[0].badge : routing.signature.badge;
     const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, badge));
     const userInfo: UserProfile | null = useSelector((state: RootState) => selectUserProfileRequest(state, badge))?.data;
 
@@ -25,8 +25,6 @@ export const RoutingsLabel = (props: RoutingsLabelProps) => {
             .then()
             .catch(Error)
     }, [badge]);
-
-
 
     //Some Desktop Routings have no signatures
     const desktopSignMessage = (!!routing.signatures ? `Signed ${routing?.signatures?.[0].date} by ${fullName} (${routing?.signatures?.[0].badge})` : ``);

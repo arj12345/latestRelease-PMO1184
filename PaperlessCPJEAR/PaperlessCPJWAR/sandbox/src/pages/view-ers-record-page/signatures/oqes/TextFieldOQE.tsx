@@ -50,7 +50,7 @@ export default function TextFieldOQE({
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const error = errors[fieldObj.oqe];
 
-  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements);
+  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
@@ -105,6 +105,13 @@ export default function TextFieldOQE({
       handleDateChange(dayjs())
     }
   },[fieldObj])
+
+
+  React.useEffect(()=>{
+    if(isDisabled && isOQEConditional && !!fieldObj.value){
+      onChange(fieldObj.oqe, defaultValues.get(id)||'');
+    }
+  },[isDisabled, isOQEConditional])
   // React.useEffect(() => {
   //   collectionCount&&console.log(collectionCount)
 

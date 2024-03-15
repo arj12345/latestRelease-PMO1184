@@ -704,6 +704,7 @@ function generateOqesCollectionsForPayload(
           value: displayName,
           oqeType: oqe.oqe,
         };
+        index++
       }
     }
 
@@ -715,7 +716,7 @@ function generateOqesCollectionsForPayload(
       const parentOQEObj = signatureNonStructuralFormCollections.find((oqe) => oqe.oqe === parentOqeName);
       console.log(parentOQEObj, 'parentOQEObj');
       const collectionType = getCollectionType(parentOQEObj?.additionalRequirements || '');
-      const collectionName = collectionType.length === 0 ? parentOqeName + '=)' + 'Layer ' + counter1 : parentOqeName + 'STATION ' + counter1; //TODO determine LEAD joint collections
+      const collectionName = collectionType.length === 0 ? parentOqeName + '=)' + 'Layer ' + counter1 : parentOqeName +  '=)' + 'STATION ' + counter1; //TODO determine LEAD joint collections
 
       payloadObj[index] = {
         id: {
@@ -1572,3 +1573,21 @@ export function checkForUnderWeldedKickReasons (oqeCollections: RoutingTypeOqe[]
 
   return underWeldedKickReason;
 };
+
+
+// CGOLDM-2127 get number of Stations for P1 NN from RT SHOOTER routing.  Use for RT Viewer collections oqe processing.
+export const getNumberOfStations = (signatures: SignatureWithOQESAndFiller[]) => {
+
+  const validRTShooterSigns = signatures.filter(s => s.signature.routingType === P1_RT_SHOOTER && (s.signature.signType === "S" || s.signature.signType === "P") && s.signature.kicked !== "K");
+
+  //If there are more than one valid RT Shooter routings we only want to get the value of the last good sign per criteria rules
+  // const lastValidSignIndex = validRTShooterSigns && (validRTShooterSigns.length > 0) ? (validRTShooterSigns.length - 1) : 0;
+
+  const oqes = validRTShooterSigns && (validRTShooterSigns.length > 0) && validRTShooterSigns[validRTShooterSigns.length - 1].oqesCollection
+
+  const numberOfStationsOQE = oqes && oqes.filter(o => o.name === "NUM_STATIONS");
+  // console.log("Number of Stations: " + numberOfStations)
+
+  return numberOfStationsOQE ? numberOfStationsOQE?.[0]?.value&&parseInt(numberOfStationsOQE?.[0]?.value) || 0 : 0;
+}
+

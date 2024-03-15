@@ -53,7 +53,7 @@ export default function BooleanOQE({
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
-  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements);
+  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
   const error = errors[fieldObj.oqe];
 
   // const getChildOQE = () => {
@@ -75,16 +75,16 @@ export default function BooleanOQE({
   // };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // const { value } = e.target;
-    // if (processType === PROCESS_TYPES.P1 && fieldObj.oqe === 'SHOT_QUAL_SAT') {
-    //   if (value === 'YES') {
-    //     console.log('Activating RT Viewer Stations');
-    //     setDisableCollections(false);
-    //   } else {
-    //     console.log('Deactivati RT Viewer Stations');
-    //     setDisableCollections(true);
-    //   }
-    // }
+    const { value } = e.target;
+    if (processType === PROCESS_TYPES.P1 && fieldObj.oqe === 'SHOT_QUAL_SAT') {
+      if (value === 'YES') {
+        console.log('Activating RT Viewer Stations');
+        setDisableCollections(false);
+      } else {
+        console.log('Deactivati RT Viewer Stations');
+        setDisableCollections(true);
+      }
+    }
 
     // if (lastEventTriggered ){
     //   lastEventTriggered.current =  { collectionCount: collectionCount, eventObject: event.target };

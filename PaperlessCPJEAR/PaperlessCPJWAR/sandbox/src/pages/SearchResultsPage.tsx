@@ -1,5 +1,5 @@
-import React, {useContext, useState} from "react";
-import {AlertDialogProps, AlertStack, HeadCell, OriginTable, Row} from "@d604/origin-ui";
+import React, {useState} from "react";
+import {AlertDialogProps, HeadCell, OriginTable, Row} from "@d604/origin-ui";
 import {ROUTES} from "../constants/Urls";
 import {PageHeader} from "../components/header/PageHeader";
 import {Labels, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE} from "../constants/Strings";
@@ -19,7 +19,6 @@ import {HullOrJointResult} from "../model/ers/ErsSearch";
 import {Favorite, FavoriteBorder} from "@mui/icons-material";
 import {ErsRecordIcon} from "../svg/ErsRecordIcon";
 import ersDataAdapter from "../utils/ersDataAdapter";
-import {AppContext} from "../utils/LayoutWrapper";
 
 
 const COLUMN_ITEMS: HeadCell[] =  [

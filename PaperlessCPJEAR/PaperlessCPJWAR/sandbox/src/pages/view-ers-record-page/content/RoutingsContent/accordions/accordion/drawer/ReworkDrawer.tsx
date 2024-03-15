@@ -48,7 +48,7 @@ import {
 import axios from "axios";
 import {Options} from "../../../../../../../redux/common";
 import {
-    closeReworkDrawer, gatherAllProcessData,
+    closeReworkDrawer, deprogress, gatherAllProcessData,
     getNextStateWithConditionCheck,
     getReworkSignatures,
     openAlertSnackbar,
@@ -77,7 +77,12 @@ import {
 } from "../../../../../../../constants/Strings";
 import {REASON_INPUT_MAX_LENGTH} from "../../../../../../../constants/Numbers";
 import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
-import {CpjRouting, PostCpjRoutingParameters, PutCpjRoutingParameters} from "../../../../../../../model/ers/Ers";
+import {
+    CpjRouting,
+    DeprogressParameters,
+    PostCpjRoutingParameters,
+    PutCpjRoutingParameters
+} from "../../../../../../../model/ers/Ers";
 import {GatherAllDataState, GetStopLightStatusState} from "../../../../../../../model/internal/Miscellaneous";
 import {oneAURecord} from "../../../../../../../utils/adminCERUtils";
 import {AppContext} from "../../../../../../../utils/LayoutWrapper";
@@ -429,10 +434,9 @@ export function ReworkDrawer() {
                         status: "KICK"
                     }
             });
-            const postBody: PutCpjRoutingParameters = {
+            const postBody: DeprogressParameters = {
                 xref: xrefId,
                 seq: xrefSeq,
-                dialog_work_order: "",
                 event_code: "AU",
                 cause_code: processCode,
                 reason_code: deficiencyCode,
@@ -440,7 +444,7 @@ export function ReworkDrawer() {
                 change_reason: reworkReason,
                 routing: cpjRoutings
             };
-            dispatch(putCpjRouting(options, postBody)).then((response: any) => {
+            dispatch(deprogress(options, postBody)).then((response: any) => {
                 const {status} = response.status;
                 if (status !== "Failed") {
                     const alertProps: AlertProps = {
@@ -463,6 +467,16 @@ export function ReworkDrawer() {
                     };
                     dispatch(setAlertDialogProps(alertDialogProps));
                 }
+            }).catch((_: any) => {
+                const alertDialogProps: AlertDialogProps = {
+                    open: true,
+                    onClose: handleCancelClick,
+                    variant: "error",
+                    title: DEFAULT_ERROR_ALERT_TITLE,
+                    message: DEFAULT_ERROR_ALERT_MESSAGE,
+                    action: 'Close'
+                };
+                dispatch(setAlertDialogProps(alertDialogProps));
             });
         }
     }

@@ -28,6 +28,7 @@ import {
   VALIDATE_CPJ_PQS,
   GET_ERS_DETAILS_BULK,
   GET_CPJ_ASSIGNMENTS,
+    DEPROGRESS
 } from '../../../constants/Urls';
 import {
   selectAddCommentToErsRequest,
@@ -62,6 +63,7 @@ import { ConvertShieldingParameters } from '../../../model';
 import { PostCpjSignOffParameters, PostOtherSignOffParameters, PostSignOffParameters } from '../../../model/ers/ErsSignoff';
 import {
   AddCommentToErsParameters,
+    DeprogressParameters,
   PostCpjRoutingParameters,
   PostWeldProcedureParameters,
   PqsUpdateParameters,
@@ -612,4 +614,15 @@ export const getERSDetailsBulk = (userOptions: Options, xrefs: string[]) => {
       return Promise.resolve(cached);
     }
   };
+};
+
+export const DEPROGRESS_ACTION_TYPES = createActionTypes("DEPROGRESS_ACTION_TYPES");
+export const deprogress = (userOptions: Options, parameters: DeprogressParameters) => {
+    return async (dispatch: DispatchType) => {
+        const {xref, seq} = parameters;
+        return dispatch(genericRequest(DEPROGRESS_ACTION_TYPES,
+                                       userOptions,
+                         {method: "put", url: DEPROGRESS, data: parameters},
+                      {xref, seq}));
+    };
 };

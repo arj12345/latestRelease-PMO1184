@@ -285,7 +285,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     isExpanded={!!signaturesExpanded.find(x => signatures[0].id === x)}
                 />
             }
-            return <EmptySignatureCard/>
+            return <EmptySignatureCard isCurrent/>
         }
     })();
 

@@ -1,10 +1,11 @@
 import {Paper} from "@mui/material";
+import {EmptySignatureCardProps} from "./EmptySignatureCardProps";
 
-export function EmptySignatureCard() {
+export function EmptySignatureCard({isCurrent}: EmptySignatureCardProps) {
     return <Paper
         variant="outlined"
         style={{display: "flex", alignItems: "center", justifyContent: 'center', height: '10rem'}}
     >
-        No Previous Signatures yet!
+        No {isCurrent ? 'Current' : 'Previous'} Signatures yet!
     </Paper>
 }

@@ -242,7 +242,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         const cpjStatusT = ersInfo?.cpjStatus.trim();
         const nextJobT = ersDetails?.nextJob?.trim();
 
-        return nextJobT !== "NONWELD" && ((nextJobT !== "JFP1" && nextJobT !== "JFP2" ) || !isCurrentSequence);  //disable conditions
+        return ((cpjStatusT !== INITIAL_CPJ_ROUTING ) || !isCurrentSequence);  //disable conditions
     };
     
     const checkDisableConvertToDesktopStates = () => {

@@ -82,7 +82,7 @@ import {
   SUCCESS_TITLE,
   WELDINT_OR_FINAL,
 } from '../../../constants/Strings';
-import getProcessType, { getCurrentRouting } from '../../../utils/ers';
+import getProcessType, { allLEADTypes, getCurrentRouting } from '../../../utils/ers';
 import {
   gatherAllProcessData,
   getAllCPJSignatures,
@@ -146,6 +146,11 @@ import { GatherAllData } from '../../../model/internal/Miscellaneous';
 import useStorage from '../../../custom-hooks/useStorage';
 import { getDrawerVariant } from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
+import { cpjP1NN, cpjP2, poly } from '../../../utils/processTypeChecks';
+import { validateP2 } from './validations/validateP2';
+import { validateP1 } from './validations/validateP1';
+import { validateLEAD } from './validations/validateLEAD';
+import { validatePOLY } from './validations/validatePOLY';
 
 interface DrawerStyles {
   $width: string;
@@ -1068,7 +1073,32 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         setErrors((prev) => ({ ...prev, [oqe.oqe]: 'This field is required' }));
       }
 
-      if (currentRouting === P1_RT_VIEWER) {
+      if (cpjP2(processType)) {
+        if (validateP2(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
+          superUserStop = true;
+          isValid = false;
+        }
+      }
+      else if (cpjP1NN(processType)) {
+        if (validateP1(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
+          superUserStop = true;
+          isValid = false;
+        }
+      }
+      else if (poly(processType)) {
+        if (validatePOLY(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
+          superUserStop = true;
+          isValid = false;
+        }
+      }
+      else if (allLEADTypes(processType)) {
+        if (validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
+          superUserStop = true;
+          isValid = false;
+        }
+      }
+
+      if (currentRouting === 'RT VIEWER') {
         if (signatureType === 'Sign' && oqe.oqe.startsWith('FINAL_DISPOSITION') && oqe.value !== 'A') {
           isValid = false;
           superUserStop = true;

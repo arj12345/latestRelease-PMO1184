@@ -148,10 +148,10 @@ export default function BooleanOQE({
 
   return (
     <FormControl sx={{ marginBottom: '1rem' }} disabled={isDisabled} error={!!error}>
-      <FormLabel component={'div'}>
+      <FormLabel sx ={{marginTop:'1rem'}} component={'div'}>
         <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
       </FormLabel>
-      {error ? error : isOQEConditional ? <FormHelperText style={{ marginLeft: '0' }}>{error ? error : isOQEConditional ? 'Conditionally required' : ' '}</FormHelperText> : null}
+      {(error  || isOQEConditional)? <FormHelperText error ={!!error}  sx={{ marginLeft: '0' }}>{error ? error : isOQEConditional ? 'Conditionally required' : ' '}</FormHelperText> : null}
       <RadioGroup value={fieldObj.value || 'NO'} defaultValue={defaultValues.get(fieldObj.oqe) || 'NO'} onChange={handleChange}>
         <FormControlLabel value='NO' control={<Radio />} label='NO' />
         <FormControlLabel value='YES' control={<Radio />} label='YES' />

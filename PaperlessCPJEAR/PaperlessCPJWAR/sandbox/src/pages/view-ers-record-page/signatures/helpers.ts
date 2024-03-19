@@ -1,5 +1,5 @@
 import { truncate } from 'fs';
-import { ALL_SIGN_TYPES, KICK_IDENTIFIER, KICK_ONLY, NOT_RT, P1_FIT, P1_RT_KICK_CORRECTED, P1_RT_VIEWER, P2_FIT, PROCESS_TYPES, RT, RT4042, WELDINT_OR_FINAL } from '../../../constants/Strings';
+import { ALL_SIGN_TYPES, CAULK_JS_VT_INSP_F4, KICK_IDENTIFIER, KICK_ONLY, NOT_RT, NQCE, NQCI, P1_FIT, P1_RT_KICK_CORRECTED, P1_RT_VIEWER, P2_FIT, PROCESS_TYPES, RT, RT4042, WELDINT_OR_FINAL } from '../../../constants/Strings';
 import { ErsInfo, LeadInstallRequirements, RelatedXref, RoutingTypeOqe, SignatureWithOQESAndFiller } from '../../../model';
 import { allLEADTypes } from '../../../utils/ers';
 import { SpecialConditionsP1Type } from './utils';
@@ -211,7 +211,7 @@ export function getFinalDispKickedRtViewer(cpjSignatures: SignatureWithOQESAndFi
 export function hideBasedOnFinalDispAndOqes(oqe: RoutingTypeOqe, currentRouting: string, cpjSignatures: SignatureWithOQESAndFiller[], rtKickCorrectedOqes: Map<string, string>) {
   let hideMe = true;
 
-  if (currentRouting === 'RT KICK REWORK') {
+  if (currentRouting === P1_RT_KICK_CORRECTED) {
     const finalDispOqeValue = getFinalDispKickedRtViewer(cpjSignatures);
 
     if (finalDispOqeValue) {
@@ -245,11 +245,11 @@ export function hideBasedOnMatLevel(oqe: RoutingTypeOqe, currentRouting: string,
   let hideMe = true;
 
   // if material level 1 = 1, show the part 1 oqes, if material level 2 = 1, show the part 2 oqes
-  if (currentRouting === 'FIT' && (oqe.oqe === 'PART_1_MIC' || oqe.oqe === 'PART_1_RMR_NUM' || oqe.oqe === 'PART_1_NOT_RECORDED_MQS')) {
+  if (currentRouting === P1_FIT && (oqe.oqe === 'PART_1_MIC' || oqe.oqe === 'PART_1_RMR_NUM' || oqe.oqe === 'PART_1_NOT_RECORDED_MQS')) {
     if (materialLevel1 && materialLevel1 == '1') {
       hideMe = false;
     }
-  } else if (currentRouting === 'FIT' && (oqe.oqe === 'PART_2_MIC' || oqe.oqe === 'PART_2_RMR_NUM' || oqe.oqe === 'PART_2_NOT_RECORDED_MQS')) {
+  } else if (currentRouting === P1_FIT && (oqe.oqe === 'PART_2_MIC' || oqe.oqe === 'PART_2_RMR_NUM' || oqe.oqe === 'PART_2_NOT_RECORDED_MQS')) {
     if (materialLevel2 && materialLevel2 == '1') {
       hideMe = false;
     }
@@ -422,13 +422,13 @@ export const hideOQEs = (oqe: RoutingTypeOqe, ersInfo: ErsInfo) => {
 };
 
 function determineOqesToHideFromType(polyFirstLayer: string, currentRouting: string) {
-  if (currentRouting === 'NQCI') {
+  if (currentRouting === NQCI) {
     if (polyFirstLayer === 'HDPE' || polyFirstLayer === 'V') {
       return ['RIGID_BOARD_INSTALLED', 'PANEL_SURVEILLANCE_PERFORMED'];
     } else if (polyFirstLayer === 'BEAD') {
       return ['BACKING_BAR_INSTALLED', 'LAST_LAYER_CHAMFERED'];
     }
-  } else if (currentRouting === 'NQCE') {
+  } else if (currentRouting === NQCE) {
     if (polyFirstLayer === 'HDPE' || polyFirstLayer === 'V') {
       return ['VERIFIED_BEAD_TOTAL_THK'];
     } else if (polyFirstLayer === 'BEAD') {
@@ -456,10 +456,10 @@ export function getHideOqeList(processType: string, isJointButtWeld: boolean, cu
   }
 
   if (processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) {
-    if (currentRouting === 'NQCI' || currentRouting === 'NQCE') {
+    if (currentRouting === NQCI || currentRouting === NQCE) {
       if (polyFirstLayer) determineOqesToHideFromType(polyFirstLayer, currentRouting);
     }
-    if (processType === 'LEADF4' && currentRouting === 'CAULK JS VT INSP') {
+    if (processType === PROCESS_TYPES.LEADF4 && currentRouting === CAULK_JS_VT_INSP_F4) {
       if (leadInstallReqObj) {
         determineOqesToHideFromDesignData(leadInstallReqObj);
       }
@@ -524,7 +524,7 @@ export function verifyValidOQE(
     if (
       signatureType !== 'Kick' &&
       !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, '') &&
-      !oqe.oqe.startsWith('KICKREASON') &&
+      !oqe.oqe.startsWith(KICK_IDENTIFIER) &&
       !hideOQEs(oqe, ersInfo) &&
       ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)
     ) {
@@ -533,7 +533,7 @@ export function verifyValidOQE(
   }
 
   if (processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) {
-    return signatureType !== 'Kick' && !oqe.oqe.startsWith('KICKREASON') && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe);
+    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe);
   }
 
   return false;

@@ -52,6 +52,7 @@ import {
     INITIAL_CPJ_ROUTING,
     JFP1,
     JFP2,
+    P1_FILE_RT_FILM_PACKS,
     PROCESS_TYPES
 } from "../../../constants/Strings";
 import {CutChitDrawer} from "./drawer/CutChitDrawer";
@@ -207,8 +208,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
         return currentRouting === INITIAL_CPJ_ROUTING ||
             currentRouting === FINAL_CPJ_ROUTING ||
-            (cpjStatusTrimmed === "SOLD" && currentRouting !== "FILE RT FILM PACKS") ||
-            (ersStatusTrimmed === "SOLD" && currentRouting !== "FILE RT FILM PACKS") ||
+            (cpjStatusTrimmed === "SOLD" && currentRouting !== P1_FILE_RT_FILM_PACKS) ||
+            (ersStatusTrimmed === "SOLD" && currentRouting !== P1_FILE_RT_FILM_PACKS) ||
             cpjStatusTrimmed === INITIAL_CPJ_ROUTING ||
             nextJobTrimmed === JFP1 ||
             nextJobTrimmed === JFP2 ||

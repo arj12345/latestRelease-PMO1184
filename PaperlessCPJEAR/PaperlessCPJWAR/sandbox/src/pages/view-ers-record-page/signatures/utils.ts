@@ -58,10 +58,17 @@ import {
   SHEET_FAB_VT_INSP_F1,
   SHT_LAND_RTI_L3,
   SHT_LAND_VT_INSP_L3,
+  KICK_IDENTIFIER,
+  CONDITION_TYPE_REPLACE,
+  CONDITION_TYPE_APPEND,
+  LIST_ITEM_DELIMITER,
+  CONDITION_TYPE_FILTER,
+  P1_RT_VIEWER,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import { ERSOverallData, Override } from '../../../model/internal/Miscellaneous';
 import { AttachmentOQEType } from './oqes/AttachmentOQE';
+import { Condition } from './SignRoutingStepDrawer';
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -659,7 +666,7 @@ function generateOqesCollectionsForPayload(
       return;
     }
 
-    if ((signatureType === 'Partial' || signatureType === 'Sign') && oqe.oqe.startsWith('KICKREASON')) return;
+    if ((signatureType === 'Partial' || signatureType === 'Sign') && oqe.oqe.startsWith(KICK_IDENTIFIER)) return;
 
     if (signatureType === 'Kick' && !validKickOQE(oqe)) return;
 
@@ -705,7 +712,7 @@ function generateOqesCollectionsForPayload(
           value: displayName,
           oqeType: oqe.oqe,
         };
-        index++
+        index++;
       }
     }
 
@@ -717,7 +724,7 @@ function generateOqesCollectionsForPayload(
       const parentOQEObj = signatureNonStructuralFormCollections.find((oqe) => oqe.oqe === parentOqeName);
       console.log(parentOQEObj, 'parentOQEObj');
       const collectionType = getCollectionType(parentOQEObj?.additionalRequirements || '');
-      const collectionName = collectionType.length === 0 ? parentOqeName + '=)' + 'Layer ' + counter1 : parentOqeName +  '=)' + 'STATION ' + counter1; //TODO determine LEAD joint collections
+      const collectionName = collectionType.length === 0 ? parentOqeName + '=)' + 'Layer ' + counter1 : parentOqeName + '=)' + 'STATION ' + counter1; //TODO determine LEAD joint collections
 
       payloadObj[index] = {
         id: {
@@ -812,20 +819,18 @@ export const checkForRTPerformed = (signatures: SignatureWithOQESAndFiller[]) =>
   let i;
   for (i of signatures) {
     // if there is a good (not kicked) Sign or Prev for RTVIEWER, then we know RT has been performed
-    if (i.signature.routingType === 'RT VIEWER' && (i.signature.signType === 'S' || i.signature.signType === 'P') && (i.signature.kicked === null || !i.signature.kicked)) {
+    if (i.signature.routingType === P1_RT_VIEWER && (i.signature.signType === 'S' || i.signature.signType === 'P') && (i.signature.kicked === null || !i.signature.kicked)) {
       rtFound = true;
     }
   }
   return rtFound;
 };
 
-
-function getSubRoute(currentRouting:string, currentLayer:string):number|null{
-  if (currentRouting === WELDINT_OR_FINAL || currentRouting === P1_INT_LAYER_INSPECTION || currentRouting === P1_INT_KICK_CORRECTED
-    || currentRouting === POLY_LAYER || currentRouting === POLY_CHECK) {
-      return currentLayer ? parseInt(currentLayer) : null
+function getSubRoute(currentRouting: string, currentLayer: string): number | null {
+  if (currentRouting === WELDINT_OR_FINAL || currentRouting === P1_INT_LAYER_INSPECTION || currentRouting === P1_INT_KICK_CORRECTED || currentRouting === POLY_LAYER || currentRouting === POLY_CHECK) {
+    return currentLayer ? parseInt(currentLayer) : null;
   } else {
-    return null
+    return null;
   }
 }
 
@@ -916,21 +921,21 @@ export function generateNonStructuralOQEsPayload(
         }
       }
     }
-    if (currentRouting === 'FINAL LAYER VT') {
+    if (currentRouting === P1_FINAL_LAYER_VT) {
       specialCondition = determineFinalVTTransition(allSignatures || [], allSeqSignatures, ersInfo, signatureNonStructuralForm);
     }
-    if (currentRouting === 'RT VIEWER') {
+    if (currentRouting === P1_RT_VIEWER) {
       specialCondition = determineRtViewerTransition(allSeqSignatures || [], userInfo, ersInfo);
     }
 
-    if (currentRouting === 'RECORDS REVIEW' && processType === 'P1' && signatureType === 'Sign') {
+    if (currentRouting === P1_RECORDS_REVIEW && processType === 'P1' && signatureType === 'Sign') {
       if (checkForRTPerformed(allSeqSignatures)) {
         specialCondition = 'RT_YES';
       } else {
         specialCondition = 'RT_NO';
       }
     }
-    if (currentRouting === 'RT KICK REWORK') {
+    if (currentRouting === P1_RT_KICK_CORRECTED) {
       const { error, stateTransitionValue } = determineRtKickCorrectedTransition(allSeqSignatures, signatureNonStructuralForm);
       if (error) return error;
       specialCondition = stateTransitionValue;
@@ -982,7 +987,7 @@ export function generateNonStructuralOQEsPayload(
     }
   });
 
-  let subRoute = getSubRoute(currentRouting, currentLayer ||'');
+  let subRoute = getSubRoute(currentRouting, currentLayer || '');
 
   let payload: SignWithOQESRequestParams = {
     processType: processTypeT || '',
@@ -1081,7 +1086,7 @@ const heatTreatedOrCryogenicMat = (cpjSignatures: SignatureWithOQESAndFiller[]) 
   let heatTreatedOrCryogenic = false;
 
   const goodFinalVTSignatures = cpjSignatures.filter(
-    (s) => s.signature.routingType === 'FINAL LAYER VT' && (s.signature.signType === 'S' || s.signature.signType === 'P') && s.signature.kicked !== 'K'
+    (s) => s.signature.routingType === P1_FINAL_LAYER_VT && (s.signature.signType === 'S' || s.signature.signType === 'P') && s.signature.kicked !== 'K'
   );
 
   let sig;
@@ -1162,7 +1167,7 @@ export const determineRtViewerTransition = (cpjSignatures: SignatureWithOQESAndF
   // ELSE transition to FINAL PT/MT INSP
   //console.log("OPTO?? " + specialConditions.opto())
   if (gtaUsedOnAllSteps(cpjSignatures) && !heatTreatedOrCryogenicMat(cpjSignatures) && isEbWelder(userInfo) && isEbWeld(infoCPJDetails) && !specialConditions.opto()) {
-    condition = 'RECORDS REVIEW';
+    condition = P1_RECORDS_REVIEW;
   }
 
   return condition;
@@ -1563,44 +1568,150 @@ export const determineRtKickCorrectedTransition = (cpjSignatures: SignatureWithO
 };
 
 //Function for special kick on ROOT NDT of P2.  If any of the Under Welded Kick Reasons is valid then return true
-export function checkForUnderWeldedKickReasons (oqeCollections: RoutingTypeOqe[]) {
-
+export function checkForUnderWeldedKickReasons(oqeCollections: RoutingTypeOqe[]) {
   let underWeldedKickReason = false;
 
   if (oqeCollections) {
     console.log(oqeCollections);
 
-    oqeCollections.forEach(oqeRecord => {
-
+    oqeCollections.forEach((oqeRecord) => {
       //If there is a value then get the first 2 char code values and trim just in case
-      const kickReasonCode = oqeRecord.value && oqeRecord.value.substring(0, 2).trim()
+      const kickReasonCode = oqeRecord.value && oqeRecord.value.substring(0, 2).trim();
 
-      console.log(`NAME: ${oqeRecord.oqe} VALUE: ${oqeRecord.value} CODE: ${kickReasonCode}`)
+      console.log(`NAME: ${oqeRecord.oqe} VALUE: ${oqeRecord.value} CODE: ${kickReasonCode}`);
       //At least one of the 2 user selected Kick Reasons was 20,21
-      if (kickReasonCode === "20" || kickReasonCode === "21") {
+      if (kickReasonCode === '20' || kickReasonCode === '21') {
         underWeldedKickReason = true;
-        console.log(`Under Welded Kick Reason was selected, go to WELD ROOT.  Reason code: ${kickReasonCode}`)
+        console.log(`Under Welded Kick Reason was selected, go to WELD ROOT.  Reason code: ${kickReasonCode}`);
       }
     });
   }
 
   return underWeldedKickReason;
-};
-
+}
 
 // CGOLDM-2127 get number of Stations for P1 NN from RT SHOOTER routing.  Use for RT Viewer collections oqe processing.
 export const getNumberOfStations = (signatures: SignatureWithOQESAndFiller[]) => {
-
-  const validRTShooterSigns = signatures.filter(s => s.signature.routingType === P1_RT_SHOOTER && (s.signature.signType === "S" || s.signature.signType === "P") && s.signature.kicked !== "K");
+  const validRTShooterSigns = signatures.filter((s) => s.signature.routingType === P1_RT_SHOOTER && (s.signature.signType === 'S' || s.signature.signType === 'P') && s.signature.kicked !== 'K');
 
   //If there are more than one valid RT Shooter routings we only want to get the value of the last good sign per criteria rules
   // const lastValidSignIndex = validRTShooterSigns && (validRTShooterSigns.length > 0) ? (validRTShooterSigns.length - 1) : 0;
 
-  const oqes = validRTShooterSigns && (validRTShooterSigns.length > 0) && validRTShooterSigns[validRTShooterSigns.length - 1].oqesCollection
+  const oqes = validRTShooterSigns && validRTShooterSigns.length > 0 && validRTShooterSigns[validRTShooterSigns.length - 1].oqesCollection;
 
-  const numberOfStationsOQE = oqes && oqes.filter(o => o.name === "NUM_STATIONS");
+  const numberOfStationsOQE = oqes && oqes.filter((o) => o.name === 'NUM_STATIONS');
   // console.log("Number of Stations: " + numberOfStations)
 
-  return numberOfStationsOQE ? numberOfStationsOQE?.[0]?.value&&parseInt(numberOfStationsOQE?.[0]?.value) || 0 : 0;
+  return numberOfStationsOQE ? (numberOfStationsOQE?.[0]?.value && parseInt(numberOfStationsOQE?.[0]?.value)) || 0 : 0;
+};
+
+export function isCommentRequiredBasedOnOtherKick(oqes: RoutingTypeOqe[]) {
+  return oqes.some((oqe) => oqe.oqe.startsWith(KICK_IDENTIFIER) && (oqe.value as string | undefined)?.toUpperCase().includes('OTHER'));
 }
 
+export function isCommentRequiredBasedOnOtherKickOqe(currentOqe:RoutingTypeOqe) {
+  return !!(currentOqe.oqe.startsWith(KICK_IDENTIFIER) && (currentOqe.value as string | undefined)?.toUpperCase().includes('OTHER'));
+}
+
+export function updateDropdownOptionsBasedOnConditions(additionalReqsObj: any, specialConditions: SpecialConditionsP1Type, parentOQEsValues: Map<string, string>, fieldObj: RoutingTypeOqe) {
+  let optionsList: string[] = [];
+
+  //Handle conditional modification of the list of options presented to the user
+  if (additionalReqsObj?.conditions?.length > 0) {
+    //Functions containing the logic for whether or not a condition applies
+    const conditionFunctions: { [key: string]: () => boolean } = {
+      RootNDT_NDTType_Opto: () => {
+        return specialConditions.opto();
+      },
+
+      All_NDTProcedure_HasNDTType: () => {
+        return parentOQEsValues.has('NDT_TYPE');
+      },
+    };
+
+    //Functions containing the logic for filtering the dropdown list values in filter cases
+    //Input and output should both be an array of strings
+    const filterFunctions: { [key: string]: (values?: string[]) => string[] } = {
+      All_NDTProcedure_FilterByNDTType: (values: string[] | undefined) => {
+        let filteredValues: string[] = [];
+        let ndtType = parentOQEsValues.get('NDT_TYPE')?.trim();
+
+        if (ndtType && additionalReqsObj && additionalReqsObj.listItemsAdditionalData) {
+          values?.forEach((val) => {
+            val = val.trim();
+
+            for (let itemData of additionalReqsObj.listItemsAdditionalData) {
+              if (val === itemData.name.trim()) {
+                if (ndtType === itemData.ndtType.trim()) {
+                  filteredValues.push(val);
+                }
+
+                break;
+              }
+            }
+          });
+        }
+
+        return filteredValues;
+      },
+    };
+
+    additionalReqsObj.conditions.forEach((condition: Condition) => {
+      try {
+        if (!condition.condition) throw 'no condition function specified';
+        if (!condition.type) throw 'no condition type specified';
+
+        //This is the function that checks whether the condition is applicable to the OQE
+        let conditionFunction = conditionFunctions[condition.condition];
+        if (!conditionFunction) throw 'no condition logic found';
+
+        if (conditionFunction()) {
+          let conditionType = condition.type.toUpperCase();
+
+          if (conditionType === CONDITION_TYPE_REPLACE) {
+            if (condition.values) {
+              optionsList = condition.values || [];
+            } else {
+              throw 'no values found for replace';
+            }
+          } else if (conditionType === CONDITION_TYPE_APPEND) {
+            if (condition.values) {
+              let origValues = fieldObj.dropdownList.trim();
+              let appendValues = condition.values.join(LIST_ITEM_DELIMITER).trim();
+              let addComma = origValues.length > 0 && appendValues.length > 0;
+
+              optionsList = (origValues + (addComma ? ',' : '') + appendValues).split(',');
+            } else {
+              throw 'no values found for append';
+            }
+          } else if (conditionType === CONDITION_TYPE_FILTER) {
+            if (!condition.filter) throw 'no filter function specified';
+
+            //This is the function that does the filtering of the default values list
+            let filterFunction = filterFunctions[condition.filter];
+            if (!filterFunction) throw 'no filter logic found';
+
+            //Turns CSV string of dropdown list values into an array, passes it to the filter
+            //function, and converts returned array of filtered values back into a CSV string
+            let inputValuesArray = optionsList;
+            let filteredValuesArray = filterFunction(inputValuesArray);
+            let filteredValues = filteredValuesArray.join(LIST_ITEM_DELIMITER);
+
+            //Note: We use different logic here to check if filteredValues
+            //exists because we don't want it to fail for an empty string
+            if (typeof filteredValues === 'string') {
+              optionsList = filteredValues.split(',');
+            } else {
+              throw 'invalid result from filter';
+            }
+          } else {
+            throw 'unrecognized condition type';
+          }
+        }
+      } catch (ex) {
+        console.error(' list value conditional update failed: ' + ex);
+      }
+    });
+  }
+  return optionsList || [];
+}

@@ -117,10 +117,8 @@ export default function parseSignatures(cpjSignatures: SignatureWithOQESAndFille
                             const value = oqesCollection[j].value;
                             
                             const newLine = totalOQEs[line];
-                            // newLine.push({
-                            //     content: oqeName + ": " + value,
-                            //     colSpan: 2
-                            // })
+                            // @ts-ignore
+                            newLine.push({content: oqeName + ": " + value, colSpan: 2});
                             if ((j + 1) % 3 === 0) {
                                 line++
                             }
@@ -170,8 +168,8 @@ export default function parseSignatures(cpjSignatures: SignatureWithOQESAndFille
                 { content: "Material Size: " + prevMatSize[0].value },
                 { content: "Material Type: " + prevMaterialType[0].value },
                 { content: "MIC: " + prevMIC[0].value },
-            ];
-            signatures.push(fillerOQELine)
+              ];
+              signatures.push(fillerOQELine)
         
             });
 
@@ -228,10 +226,8 @@ export default function parseSignatures(cpjSignatures: SignatureWithOQESAndFille
                             const value = oqesCollection[j].value;
 
                             const newLine = totalCollectionOQEs[line];
-                            // newLine.push({
-                            //     content: oqeName + ": " + value,
-                            //     colSpan: 2
-                            // })
+                             // @ts-ignore
+                            newLine.push({content: oqeName + ": " + value, colSpan: 2});
                             if ((j + 1) % 3 === 0) {
                                 line++
                             }

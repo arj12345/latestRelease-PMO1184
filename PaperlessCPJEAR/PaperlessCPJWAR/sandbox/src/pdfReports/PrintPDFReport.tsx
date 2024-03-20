@@ -42,14 +42,16 @@ import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, PROCESS_TYPES} f
 import GeneratePolyPDF, {PolyPdfProps} from "./GeneratePolyPDF";
 import GenerateLeadPDF, {LeadPdfProps} from "./GenerateLeadPDF";
 import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
+import {AlertProps} from "@d604/origin-ui/dist/components/stack/AlertStackProps";
 
 interface PrintPDFReportProps {
   ersDetails: ErsDetails
   printReport: boolean
   setPrintReport: React.Dispatch<React.SetStateAction<boolean>>
+  addAlert: (alert: AlertProps) => void
 }
 
-export function PrintPDFReport({printReport, ersDetails, setPrintReport }: PrintPDFReportProps) {
+export function PrintPDFReport({printReport, ersDetails, setPrintReport, addAlert}: PrintPDFReportProps) {
 
   const dispatch: DispatchType = useDispatch();
   const {xref, sequence} = ersDetails;
@@ -161,7 +163,21 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport }: Print
       dispatch(loadErsInfoForAllSequences(options, xref, sequence));
       dispatch(getOqeForProcessType(options, processType));
       if (!pmiViewsRequest) {
-        dispatch(loadPmiViews(options, xref, true));
+        (async () => {
+          try {
+            await dispatch(loadPmiViews(options, xref, true));
+          } catch (error: any) {
+            if (error.response.status !== 400) {
+              const alertProps: AlertProps = {
+                key: "PMI_ERROR",
+                severity: "error",
+                title: "PMI Views failed to load!",
+                message: DEFAULT_ERROR_ALERT_MESSAGE
+              };
+              addAlert(alertProps);
+            }
+          }
+        })();
       }
       setShouldPrint(true);
     }

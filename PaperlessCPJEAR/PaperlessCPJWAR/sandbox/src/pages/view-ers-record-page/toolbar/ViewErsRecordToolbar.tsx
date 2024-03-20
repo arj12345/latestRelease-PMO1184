@@ -260,7 +260,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     };
 
     return <>
-        <PrintPDFReport printReport={printReport} ersDetails={ersDetails} setPrintReport={setPrintReport}/>
+        <PrintPDFReport printReport={printReport} ersDetails={ersDetails} setPrintReport={setPrintReport} addAlert={addAlert}/>
         <CutChitDrawer ersDetails={ersDetails}/>
         <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF}/>
         <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop}/>

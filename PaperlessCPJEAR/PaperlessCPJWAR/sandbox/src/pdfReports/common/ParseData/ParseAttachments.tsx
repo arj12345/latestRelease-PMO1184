@@ -1,8 +1,8 @@
 import {AttachmentMetaData} from "../../../model/internal/Miscellaneous";
+import {D604DateFormat} from "../../../utils/DateFormatter";
 
 export default function parseAttachments(attachmentsData: AttachmentMetaData[]) {
     const attachments = [];
-    let j = 1;
 
     for (let i = 0; i < attachmentsData.length; i++) {
         const newLine = [];
@@ -11,26 +11,21 @@ export default function parseAttachments(attachmentsData: AttachmentMetaData[]) 
         const sequence = attachmentsData[i].xrefSeq;
         const badge = attachmentsData[i].badge;
         const fileType = attachmentsData[i].attachmentType;
-        const timeAdded =  attachmentsData[i].createdTime;
+        const timeAdded =  D604DateFormat(attachmentsData[i].createdTime);
         const modifiedTime = (attachmentsData[i].modifiedTime ? attachmentsData[i].modifiedTime : "");
         const modifiedBadge = (attachmentsData[i].modifiedBadge ? attachmentsData[i].modifiedBadge : "");
         const attachmentComment = attachmentsData[i].attachmentComment;
         const modifiedComment = (attachmentsData[i].modifiedComment ? attachmentsData[i].modifiedComment : "");
         const status = attachmentsData[i].status;
 
-        // const formattedTimeAdded = convertUTCDateToLocalDate(
-        //     new Date(timeAdded)
-        // );
-
-        const formattedTimeAdded = "";
         let formattedModifiedTime;
         
-        // if(modifiedTime){
-        //     formattedModifiedTime = convertUTCDateToLocalDate(new Date(modifiedTime));
-        // }
-        // else{
-        //     formattedModifiedTime = ""
-        // }
+        if(modifiedTime){
+             formattedModifiedTime = D604DateFormat(modifiedTime);
+        }
+        else{
+             formattedModifiedTime = ""
+        }
 
         newLine.push(
             {
@@ -41,7 +36,7 @@ export default function parseAttachments(attachmentsData: AttachmentMetaData[]) 
             { content: sequence, styles: { fontStyle: 'bold' } },
             { content: badge, styles: { fontStyle: 'bold' } },
             { content: fileType, styles: { fontStyle: 'bold' } },
-            { content: formattedTimeAdded, styles: { fontStyle: 'bold' } },
+            { content: timeAdded, styles: {fontStyle: 'bold'} },
             { content: status, styles: { fontStyle: 'bold' } },
             { content: formattedModifiedTime, styles: { fontStyle: 'bold' } },
             { content: modifiedBadge, styles: { fontStyle: 'bold' } },

@@ -219,7 +219,7 @@ export const loadWeldProcedureDataForAllSequences = (userOptions: Options, xref:
     const currentSequenceInt = parseInt(currentSequence);
     for (let i = 1; i <= currentSequenceInt; ++i) {
       const sequence = i < 10? `0${i}` : i.toString();
-      dispatch(getWeldProcedureBySequence(userOptions, xref, sequence));
+      dispatch(getWeldProcedureBySequence(userOptions, xref, sequence)).catch();
     }
   }
 };
@@ -229,7 +229,7 @@ export const loadErsInfoForAllSequences = (userOptions: Options, xref: string, c
     const currentSequenceInt = parseInt(currentSequence);
     for (let i = 1; i < currentSequenceInt; ++i) {
       const sequence = i < 10? `0${i}` : i.toString();
-      dispatch(getERSInfo(userOptions, xref, sequence));
+      dispatch(getERSInfo(userOptions, xref, sequence)).catch();
     }
   }
 };
@@ -239,7 +239,7 @@ export const loadPolyInstallRequirementsForAllSequences = (userOptions: Options,
     const currentSequenceInt = parseInt(currentSequence);
     for (let i = 1; i < currentSequenceInt; ++i) {
       const sequence = i < 10? `0${i}` : i.toString();
-      dispatch(getERSShieldingPolyReq(userOptions, xref, sequence));
+      dispatch(getERSShieldingPolyReq(userOptions, xref, sequence)).catch();
     }
   }
 };
@@ -249,7 +249,7 @@ export const loadLeadInstallRequirementsForAllSequences = (userOptions: Options,
     const currentSequenceInt = parseInt(currentSequence);
     for (let i = 1; i < currentSequenceInt; ++i) {
       const sequence = i < 10? `0${i}` : i.toString();
-      dispatch(getERSShieldingLeadReq(userOptions, xref, sequence));
+      dispatch(getERSShieldingLeadReq(userOptions, xref, sequence)).catch();
     }
   }
 };

@@ -12,11 +12,12 @@ interface BooleanSingleEntryOQEProps {
   onChange: (key: string, value: any) => void;
   errors: ErrorType;
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
+  previousOQEValue:string|undefined;
 }
 
 type RadioButtonString = 'YES' | 'NO';
 
-export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors, setErrors }: BooleanSingleEntryOQEProps) {
+export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors, setErrors, previousOQEValue }: BooleanSingleEntryOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const [radio, setRadio] = React.useState<RadioButtonString>('NO');
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
@@ -27,6 +28,16 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors
     onChange(fieldObj.oqe, e.target.value);
     setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
   };
+
+
+  React.useEffect(()=>{
+    if(!previousOQEValue) return;
+
+    if(fieldObj?.value === undefined){
+      onChange(fieldObj.oqe, previousOQEValue);
+    }
+
+  },[previousOQEValue, fieldObj])
 
   //TODO make sure to pass in a empty string value for payload if this radio is set to NO
   //TODO ask Sean about tooltip on radio buttons

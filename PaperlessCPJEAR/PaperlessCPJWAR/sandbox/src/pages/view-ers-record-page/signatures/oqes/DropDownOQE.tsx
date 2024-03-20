@@ -7,6 +7,7 @@ import { Condition, ErrorType, LastOQETriggeredType } from '../SignRoutingStepDr
 import { COMMENT_REQ_TYPE_ENTRY, COMMENT_REQ_TYPE_SELECT, CONDITION_TYPE_APPEND, CONDITION_TYPE_FILTER, CONDITION_TYPE_REPLACE, LIST_ITEM_DELIMITER } from '../../../../constants/Strings';
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 import Collapse from '@mui/material/Collapse';
+import usePrevious from '../../../../custom-hooks/usePrevious';
 
 interface DropDownOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -32,6 +33,7 @@ interface DropDownOQEProps {
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   setOqesRequiringComment: React.Dispatch<React.SetStateAction<string[]>>;
   oqesRequiringComment: string[];
+  previousOQEValue:string|undefined;
 }
 
 export default function DropDownOQE({
@@ -58,19 +60,22 @@ export default function DropDownOQE({
   setErrors,
   setOqesRequiringComment,
   oqesRequiringComment,
+  previousOQEValue,
 }: DropDownOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
+  const prevPreviousOQEValue = usePrevious(previousOQEValue);
+  const oqeDefaultValue =  defaultValues.get(id);
+
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
   //TODO make sure to move fit location logic into conditions additional requironments;
   let optionsList =
      (id === 'LOCATION' && (checkForFitLocation(leadTrade)) ? fieldObj.dropdownList.replace(',NNS', '').split(',') || [] : fieldObj.dropdownList.split(','));
 
-  // if(additionalReqsObj){
-  //   debugger;
-  //   const newList = updateDropdownOptionsBasedOnConditions(additionalReqsObj, specialConditions, parentOQEsValues, fieldObj)
-  //   optionsList = newList?.length === 0 ? fieldObj.dropdownList.split(',') : newList;
-  // }
+  if(additionalReqsObj){
+    const newList = updateDropdownOptionsBasedOnConditions(additionalReqsObj, specialConditions, parentOQEsValues, fieldObj, optionsList)
+    optionsList = newList?.length === 0 ? fieldObj.dropdownList.split(',') : newList;
+  }
 
 
   const isCommentRequiredBasedOnKick = isCommentRequiredBasedOnOtherKickOqe(fieldObj)
@@ -141,6 +146,16 @@ export default function DropDownOQE({
     }
   };
 
+  React.useEffect(()=>{
+    if(!previousOQEValue) return;
+    
+    if(fieldObj?.value === undefined){
+
+      setTextfieldValue(previousOQEValue);
+    }
+
+  },[previousOQEValue, fieldObj])
+
   React.useEffect(() => {
     if (lastOQETriggered && lastOQETriggered.current && defaultValues.has(id)) {
       lastOQETriggered.current.children.map((childOfLastOQEEvent: string) => {
@@ -157,7 +172,7 @@ export default function DropDownOQE({
           setDefaultValues(new Map(map));
         }
       });
-    } else if (defaultValues.has(id)) {
+    } else if (defaultValues.has(id) && prevPreviousOQEValue === previousOQEValue) {
       // console.log(
       //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
       // );
@@ -170,7 +185,7 @@ export default function DropDownOQE({
       map.delete(id);
       setDefaultValues(new Map(map));
     }
-  }, [defaultValues.size]);
+  }, [oqeDefaultValue]);
 
   function handleInputChange(value: string) {
     let upperCaseValue = '';

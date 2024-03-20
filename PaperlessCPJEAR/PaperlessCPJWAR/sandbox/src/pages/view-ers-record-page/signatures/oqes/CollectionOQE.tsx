@@ -54,6 +54,8 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType }:
     const keys = Object.keys(collectionMap);
     const key = keys.length === 0 ? 0 : parseInt(keys.at(-1) as string) + 1;
 
+    console.log(keys.length+1)
+
     setCollectionMap((prev) => ({
       ...prev,
       [key]: getCollectionArrayDefaultState(fieldObj, processType, keys.length+1 ),

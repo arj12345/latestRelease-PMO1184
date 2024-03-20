@@ -21,6 +21,7 @@ interface NumberOQEProps {
   setParentOQEsDefaults: (map: Map<string, string>) => void;
   defaultValues: Map<string, string>;
   setDefaultValues: (map: Map<string, string>) => void;
+  previousOQEValue:string|undefined;
 }
 
 export default function NumberOQE({
@@ -37,13 +38,23 @@ export default function NumberOQE({
   setParentOQEsDefaults,
   lastOQETriggered,
   defaultValues,
-  setDefaultValues
+  setDefaultValues,
+  previousOQEValue
 }: NumberOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes]);
   const error = errors[fieldObj.oqe];
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
 
+
+  React.useEffect(()=>{
+    if(!previousOQEValue) return;
+
+    if(fieldObj?.value === undefined){
+      onChange(fieldObj.oqe, previousOQEValue);
+    }
+
+  },[previousOQEValue, fieldObj])
 
   React.useEffect(()=>{
     if(isDisabled && isOQEConditional && !!fieldObj.value){

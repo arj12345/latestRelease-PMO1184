@@ -139,6 +139,7 @@ import {
   getNumberOfStations,
   isSuperUser,
   isCommentRequiredBasedOnOtherKick,
+  getOQEPendingPreviousValues,
 } from './utils';
 import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE } from './helpers';
 import { AlertDialog, AlertDialogProps, ThemeProviderContext } from '@d604/origin-ui';
@@ -311,6 +312,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const pendingSignatures = pendingSignaturesResponse?.data;
   const permissions = useSelector((state: RootState) => selectPermissions(state, processType));
   const isSuper = permissions?.data ? isSuperUser(permissions?.data) : false;
+  //Filter out based on the current routing and if it is a Pending.
+  const routingPendingSign = signatures?.filter((signature) => signature.signature.routingType === currentRouting && signature.signature.pending === 'P');
 
   const generalLoader = !!ersInfoResponse?.isFetching || !ersInfoResponse || !!ersDetailsResponse?.isFetching || !ersDetailsResponse;
   const isLoading =
@@ -496,6 +499,10 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     setSignatureNonStructuralFormCollections([]);
     setNonStructuralComment('');
     setSignDrawerPinned(false);
+    setParentOQEsDefaults(new Map());
+    setParentOQEsValues(new Map());
+    setCurrentWeldCountValue('');
+    setDefaultValues(new Map())
     setRightDrawerPinned({ isPinned: false, width: '0' });
     setRightDrawerPinnedForTheme({ isPinned: false, width: '0' });
     if (incomingDrawer !== Drawers.NONE) {
@@ -626,6 +633,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
       const uniqueOQEName = field.oqe;
 
+      const previousOQEValue = getOQEPendingPreviousValues(field.oqe, routingPendingSign || []);
+
       //Define any conditions for which to disable an OQE here. Functions must have no inputs
       //and return a boolean for whether or not the condition is met (True = disable the OQE)
       const disableOQEChecks = [
@@ -679,6 +688,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <TextFieldOQE
+              previousOQEValue={previousOQEValue}
               setErrors={setErrors}
               errors={errors}
               fieldObj={field}
@@ -704,6 +714,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <NumberOQE
+              previousOQEValue={previousOQEValue}
               defaultValues={defaultValues}
               setDefaultValues={setDefaultValues}
               parentOQEsDefaults={parentOQEsDefaults}
@@ -727,6 +738,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <BooleanOQE
+              previousOQEValue={previousOQEValue}
               parentOQEsValues={parentOQEsValues}
               setParentOQEsValues={setParentOQEsValues}
               parentOQEsWithJSON={parentOQEsWithJSON}
@@ -756,6 +768,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <DropDownOQE
+              previousOQEValue={previousOQEValue}
               setErrors={setErrors}
               errors={errors}
               specialConditions={specialConditions}
@@ -788,6 +801,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <DropDownOQE
+              previousOQEValue={previousOQEValue}
               setErrors={setErrors}
               errors={errors}
               specialConditions={specialConditions as SpecialConditionsP1Type}
@@ -821,6 +835,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <BooleanSingleEntryOQE
+              previousOQEValue={previousOQEValue}
               setErrors={setErrors}
               errors={errors}
               fieldObj={field}
@@ -848,7 +863,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         return (
           <div key={field.oqe}>
             {displayCollectionLayer}
-            <DisplayOQE fieldObj={field} />
+            <DisplayOQE fieldObj={field}/>
           </div>
         );
       }
@@ -1078,20 +1093,17 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           superUserStop = true;
           isValid = false;
         }
-      }
-      else if (cpjP1NN(processType)) {
+      } else if (cpjP1NN(processType)) {
         if (validateP1(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
           superUserStop = true;
           isValid = false;
         }
-      }
-      else if (poly(processType)) {
+      } else if (poly(processType)) {
         if (validatePOLY(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
           superUserStop = true;
           isValid = false;
         }
-      }
-      else if (allLEADTypes(processType)) {
+      } else if (allLEADTypes(processType)) {
         if (validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
           superUserStop = true;
           isValid = false;
@@ -1127,7 +1139,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           if (rtDegree > parseInt(oqe?.value)) {
             superUserStop = true;
             isValid = false;
-            setErrors((prev) => ({ ...prev, [oqe.oqe]: `Value must be greater than or equal to ${rtDegree}`}));
+            setErrors((prev) => ({ ...prev, [oqe.oqe]: `Value must be greater than or equal to ${rtDegree}` }));
           }
         }
       }
@@ -1245,6 +1257,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     if (!validateErrorsForNonStructural()) return;
     // signatureNonStructuralFormCollections
 
+    const correctiveSign =  routingPendingSign?.length > 0 ? true :false;
+
     const payload = generateNonStructuralOQEsPayload(
       signatureNonStructuralForm,
       signatureNonStructuralFormCollections,
@@ -1254,7 +1268,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       userInfo,
       signatureType,
       'Regular',
-      false,
+      correctiveSign,
       overallData.overallData,
       numberOfLayers,
       processType,
@@ -1316,18 +1330,18 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
         setIsSignOffLoading(false);
 
-        dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType));
+        dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
         dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
         dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence));
 
         if (
-          currentRouting === WELDINT_OR_FINAL ||
-          currentRouting === P1_INT_LAYER_INSPECTION ||
-          currentRouting === P1_INT_KICK_CORRECTED ||
-          currentRouting === POLY_LAYER ||
-          currentRouting === POLY_CHECK
+          newRouting === WELDINT_OR_FINAL ||
+          newRouting === P1_INT_LAYER_INSPECTION ||
+          newRouting === P1_INT_KICK_CORRECTED ||
+          newRouting === POLY_LAYER ||
+          newRouting === POLY_CHECK
         ) {
-          dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting));
+          dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting)).catch(Error)
         }
         dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase()));
         handleClose();
@@ -1373,21 +1387,24 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         });
     } else {
       if (overallDataResponse?.data) {
-        dispatch(getOqe({ cancelTokenSource: cancelTokenSource, forceRefresh: true }, currentRouting || '', processType))
-          .then((data) => {
-            const copy = [...data] as RoutingTypeOqe[];
-            const oqes = copy.filter((oqe) => {
-              const childsHasParent = getChildsParent(oqe.additionalRequirements);
-              if (childsHasParent.length > 0) return false;
-              return !(oqe.displayType === NON_STRUCTURAL_OQE_TYPES.COLLECTION && oqe.oqe !== OQE_COLLECTIONS.FILLERS_COLLECTION);
+        if(signatureNonStructuralForm.length === 0){
+          dispatch(getOqe({ cancelTokenSource: cancelTokenSource, forceRefresh: true }, currentRouting || '', processType))
+            .then((data) => {
+              const copy = [...data] as RoutingTypeOqe[];
+              const oqes = copy.filter((oqe) => {
+                const childsHasParent = getChildsParent(oqe.additionalRequirements);
+                if (childsHasParent.length > 0) return false;
+                return !(oqe.displayType === NON_STRUCTURAL_OQE_TYPES.COLLECTION && oqe.oqe !== OQE_COLLECTIONS.FILLERS_COLLECTION);
+              });
+  
+              setSignatureNonStructuralForm(oqes);
+  
+              getOQEsWithAdditionalReqs(data, parentOQEsWithJSON, parentOQEsValues, setParentOQEsValues, defaultValues, setDefaultValues);
+            })
+            .catch((error) => {
+              console.log(error);
             });
-
-            setSignatureNonStructuralForm(oqes);
-            getOQEsWithAdditionalReqs(data, parentOQEsWithJSON, parentOQEsValues, setParentOQEsValues, defaultValues, setDefaultValues);
-          })
-          .catch((error) => {
-            console.log(error);
-          });
+        }
       }
     }
 

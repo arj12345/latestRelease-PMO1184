@@ -33,6 +33,8 @@ import {
     closeEditorialDrawer, deprogress,
     gatherAllProcessData,
     getAllCPJSignatures,
+    getERSDetails,
+    getERSInfo,
     openAlertSnackbar,
     openReworkDrawer,
     postCpjRouting,
@@ -48,6 +50,7 @@ import {DispatchType, RootState} from "../../../../../../../redux/store";
 import {ErsInfoState, UserState} from "../../../../../../../model";
 import {
     selectEditorialDrawerOpenState,
+    selectErsDetails,
     selectErsInfo,
     selectIncomingDrawer,
     selectIncomingReworkRoutings,
@@ -59,6 +62,7 @@ import {
 } from "../../../../../../../redux/selectors";
 //import {SignatureComment} from "../../../../../../model";
 import {
+    GatherAllData,
     GatherAllDataState,
     GetStopLightStatusState,
     UpdateAdminAuditorialParams
@@ -71,6 +75,7 @@ import {ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRouting, AccordionRoutingSignature} from "../../../../../../../model/general/AccordionRouting";
 import useStorage from "../../../../../../../custom-hooks/useStorage";
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
+import { getCurrentRouting } from "../../../../../../../utils/ers";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -121,6 +126,7 @@ export function EditorialDrawer() {
     const dispatch: DispatchType = useDispatch();
     const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
     const {xrefId, xrefSeq, processType, routingType, currentRouting, signatures} = selectedRouting;
+    console.log(currentRouting,'currentRouting')
     const theme = useTheme();
     const [editorialReason, setEditorialReason] = useState<string>("");
     const [process, setProcess] = useState<string>("");
@@ -140,6 +146,7 @@ export function EditorialDrawer() {
         (state: RootState) => selectProcessData(state, xrefId, xrefSeq, processType)
     );
     const overallData = overallDataRequest?.data?.overallData;
+    const overallGatherData = overallDataRequest?.data as GatherAllData;
     const stopLightStatus = stopLightStatusRequest?.data;
     const ersInfo = ersInfoRequest?.data;
     const userInfo = userInfoRequest.data;
@@ -147,6 +154,9 @@ export function EditorialDrawer() {
         const {kicked} = dummySignature.signature;
         return kicked?.toUpperCase() !== "K";
     });*/
+    const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xrefId || ''));
+    const ersDetails = ersDetailsResponse?.data
+    const actualCurrentRouting = (ersDetails && processType)? getCurrentRouting(processType, overallGatherData ||[], ersDetails) : '';
     const cancelTokenSource = axios.CancelToken.source();
     const routingName = formatRoutingName(routingType);
     const confirmationDialogMessage: JSX.Element = (
@@ -162,6 +172,8 @@ export function EditorialDrawer() {
             cancelTokenSource.cancel();
         }
     }, []);
+
+    console.log(actualCurrentRouting,'actualCurrentRouting')
 
     useEffect(() => {
         if (open && xrefId && xrefSeq) {
@@ -308,7 +320,7 @@ export function EditorialDrawer() {
                 userId: userid,
                 lastModified: overallData[0].lastModified ?? "",
                 exclusionInspection: false,
-                currentRouting: currentRouting
+                currentRouting: actualCurrentRouting || ''
             };
             dispatch(updateAdminAuditorial(options, userid, postBody)).then((_: any) => {
                 const alertProps: AlertProps = {
@@ -323,6 +335,9 @@ export function EditorialDrawer() {
                 };
                 dispatch(postCpjRouting(options, postBody2));
                 dispatch(gatherAllProcessData(optionsB, xrefId, xrefSeq, processType));
+                dispatch(getERSDetails(optionsB, xrefId));
+                dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
+                dispatch(getAllCPJSignatures(optionsB, xrefId));
                 setProcess("");
                 setDeficiency("");
                 setEditorialReason("");

@@ -4,7 +4,8 @@ import { FormControl, FormControlLabel, FormHelperText, FormLabel, Radio, RadioG
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
 import { PROCESS_TYPES } from '../../../../constants/Strings';
 import { ErrorType, LastEventTriggeredType } from '../SignRoutingStepDrawer';
-import { JSONObject, getParentOQE } from './additionalRequirements';
+import { JSONArray, JSONObject, getParentOQE } from './additionalRequirements';
+import usePrevious from '../../../../custom-hooks/usePrevious';
 // import { JSONArray, JSONArray, JSONObject } from './additionalRequirements';
 
 interface BooleanOQEProps {
@@ -27,6 +28,7 @@ interface BooleanOQEProps {
   setParentOQEsDefaults: (map: Map<string, string>) => void;
   parentOQEsDefaults: Map<string, string>;
   setRtKickCorrectedOqeValues: (map: Map<string, string>) => void;
+  previousOQEValue:string|undefined;
 }
 
 export default function BooleanOQE({
@@ -49,33 +51,38 @@ export default function BooleanOQE({
   setParentOQEsDefaults,
   parentOQEsDefaults,
   setRtKickCorrectedOqeValues,
+  previousOQEValue
 }: BooleanOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
   const error = errors[fieldObj.oqe];
+  const prevPreviousOQEValue = usePrevious(previousOQEValue);
+  const oqeDefaultValue =  defaultValues.get(id);
 
-  // const getChildOQE = () => {
-  //   // console.log("RUnning Use EFFECT " + id );
+  const getChildOQE = () => {
+    // console.log("RUnning Use EFFECT " + id );
 
-  //   let childOQEs: string[] = [];
+    let childOQEs: string[] = [];
 
-  //   const attGroups = additionalReqsObj && additionalReqsObj.attributeGroups;
-  //   attGroups &&
-  //     attGroups.map((ag: JSONObject) => {
-  //       if (ag.childOQES as JSONArray) {
-  //         const copy = [...(ag.childOQES as JSONArray)];
-  //         copy?.map((childOQE) => {
-  //           childOQEs.push(childOQE as string);
-  //         });
-  //       }
-  //     });
-  //   return childOQEs;
-  // };
+    const attGroups = additionalReqsObj && additionalReqsObj.attributeGroups;
+    attGroups &&
+      attGroups?.forEach((ag: JSONObject) => {
+        if (ag.childOQES as JSONArray) {
+          const copy = [...(ag.childOQES as JSONArray)];
+          copy?.map((childOQE) => {
+            childOQEs.push(childOQE as string);
+          });
+        }
+      });
+    return childOQEs;
+  };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { value } = e.target;
+  const isParentOqe = getChildOQE().length > 0;
+
+  const handleChange = (value: string) => {
+
     if (processType === PROCESS_TYPES.P1 && fieldObj.oqe === 'SHOT_QUAL_SAT') {
       if (value === 'YES') {
         console.log('Activating RT Viewer Stations');
@@ -110,8 +117,8 @@ export default function BooleanOQE({
         for (i of keys) {
           if (i === id) {
             //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
-            setParentOQEsValues(new Map(parentOQEsValues.set(id, e.target.value)));
-            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, e.target.value)));
+            setParentOQEsValues(new Map(parentOQEsValues.set(id, value)));
+            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)));
           }
         }
       }
@@ -119,32 +126,40 @@ export default function BooleanOQE({
 
     // We need to do hide/showing based on values for rt kick corrected radio buttons, set those values here
     if (id === 'BLEND_REQUIRED' || id === 'BASE_MAT_INDICATION_NOT_FOUND') {
-      setRtKickCorrectedOqeValues(new Map(parentOQEsValues.set(id, e.target.value)));
+      setRtKickCorrectedOqeValues(new Map(parentOQEsValues.set(id, value)));
     }
 
-    onChange(fieldObj.oqe, e.target.value);
+    onChange(fieldObj.oqe, value);
     setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
   };
 
+  React.useEffect(()=>{
+    if(previousOQEValue === null || previousOQEValue === undefined) return;
+
+    if(fieldObj?.value === undefined){
+      handleChange(previousOQEValue);
+    }
+
+  },[previousOQEValue, fieldObj])
+
   React.useEffect(() => {
-    if (defaultValues.has(id)) {
-      onChange(fieldObj.oqe, defaultValues.get(id));
+    if (typeof oqeDefaultValue === 'string' && prevPreviousOQEValue === previousOQEValue) {
+      onChange(fieldObj.oqe, oqeDefaultValue);
       setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
 
       const map = new Map(defaultValues);
       map.delete(id);
       setDefaultValues(new Map(map));
     }
-  }, [defaultValues.size]);
+  }, [oqeDefaultValue]);
 
   React.useEffect(() => {
-    if (fieldObj?.value === undefined && !defaultValues.has(id)) {
+
+    if (fieldObj?.value === undefined && !oqeDefaultValue && !previousOQEValue) {
       onChange(fieldObj.oqe, 'NO');
       setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
     }
-  }, [fieldObj, defaultValues.size]);
-
-  //TODO MAKE sure to fix the "WORK_PERFORMED_TODAY" OQE after swaping from dropdown to boolean type
+  }, [fieldObj, oqeDefaultValue]);
 
   return (
     <FormControl sx={{ marginBottom: '1rem' }} disabled={isDisabled} error={!!error}>
@@ -152,7 +167,7 @@ export default function BooleanOQE({
         <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
       </FormLabel>
       {(error  || isOQEConditional)? <FormHelperText error ={!!error}  sx={{ marginLeft: '0' }}>{error ? error : isOQEConditional ? 'Conditionally required' : ' '}</FormHelperText> : null}
-      <RadioGroup value={fieldObj.value || 'NO'} defaultValue={defaultValues.get(fieldObj.oqe) || 'NO'} onChange={handleChange}>
+      <RadioGroup value={fieldObj.value || 'NO'} defaultValue={previousOQEValue || defaultValues.get(fieldObj.oqe) || 'NO'} onChange={(e)=>handleChange(e.target.value)}>
         <FormControlLabel value='NO' control={<Radio />} label='NO' />
         <FormControlLabel value='YES' control={<Radio />} label='YES' />
       </RadioGroup>

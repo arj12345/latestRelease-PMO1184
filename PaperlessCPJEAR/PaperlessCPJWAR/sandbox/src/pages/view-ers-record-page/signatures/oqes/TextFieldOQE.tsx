@@ -7,6 +7,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
 import { JSONObject, getParentOQE, isOQERequiredBasedOnParent } from './additionalRequirements';
 import { ErrorType, LastOQETriggeredType } from '../SignRoutingStepDrawer';
+import usePrevious from '../../../../custom-hooks/usePrevious';
 
 interface TextFieldOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -25,6 +26,7 @@ interface TextFieldOQEProps {
   oqeRequiredBool: boolean;
   errors: ErrorType;
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
+  previousOQEValue:string|undefined;
 }
 
 export default function TextFieldOQE({
@@ -44,17 +46,20 @@ export default function TextFieldOQE({
   oqeRequiredBool,
   errors,
   setErrors,
+  previousOQEValue
 }: TextFieldOQEProps) {
   const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'));
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const error = errors[fieldObj.oqe];
+  const prevPreviousOQEValue = usePrevious(previousOQEValue);
+  const oqeDefaultValue =  defaultValues.get(id);
 
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
 
-  function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  function handleInputChange(value: string) {
     setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
-    onChange(fieldObj.oqe, e.target.value);
+    onChange(fieldObj.oqe, value);
  
     if (parentOQEsWithJSON) {
       if (parentOQEsWithJSON.current.size > 0) {
@@ -63,8 +68,8 @@ export default function TextFieldOQE({
         for (i of keys) {
           if (i === id) {
             //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
-            setParentOQEsValues(new Map(parentOQEsValues.set(id, e.target.value)));
-            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, e.target.value)));
+            setParentOQEsValues(new Map(parentOQEsValues.set(id, value)));
+            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)));
           }
         }
       }
@@ -89,7 +94,7 @@ export default function TextFieldOQE({
           setDefaultValues(new Map(map));
         }
       });
-    } else if (defaultValues.has(id)) {
+    } else if (typeof oqeDefaultValue === 'string' && prevPreviousOQEValue === previousOQEValue) {
       // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
       onChange(fieldObj.oqe, defaultValues.get(id));
 
@@ -97,7 +102,7 @@ export default function TextFieldOQE({
       map.delete(id);
       setDefaultValues(new Map(map));
     }
-  }, [defaultValues.size]);
+  }, [oqeDefaultValue]);
 
 
   React.useEffect(()=>{
@@ -105,6 +110,21 @@ export default function TextFieldOQE({
       handleDateChange(dayjs())
     }
   },[fieldObj])
+
+  React.useEffect(()=>{
+    if(!previousOQEValue) return;
+
+   
+    console.log(previousOQEValue,'previousOQEValue')
+
+    if(fieldObj.displayType2 === 'DATE' && fieldObj?.value === undefined){
+      handleDateChange(dayjs(previousOQEValue))
+    }
+    if(fieldObj.displayType2 !== 'DATE' && fieldObj?.value === undefined ){
+      handleInputChange(previousOQEValue);
+    }
+
+  },[previousOQEValue, fieldObj])
 
 
   React.useEffect(()=>{
@@ -194,7 +214,7 @@ export default function TextFieldOQE({
           maxRows={fieldObj.maxLength > 25 ? 2 : 1}
           multiline
           fullWidth
-          onChange={handleInputChange}
+          onChange={(e)=>handleInputChange(e.target.value)}
           required={isRequired}
           label={fieldObj.oqeDisplayname}
         />

@@ -757,7 +757,7 @@ function generateOqesCollectionsForPayload(
       collectionName: currentRouting,
       displayName: `Weld Layer ${currentLayer}`,
       name: 'WELD_LAYER',
-      value: currentLayer ? currentLayer : ' ',
+      value: currentLayer ? currentLayer : '1',
       oqeType: NORMAL_OQE,
     };
   }
@@ -858,7 +858,7 @@ export function generateNonStructuralOQEsPayload(
   const allSeqSignatures = allSignatures?.filter((item) => item.signature.xrefSeq === ersDetails.sequence) || [];
   let adminUpdatePrevsList: any = [];
   if (pendingSignatures && pendingSignatures.length > 0) {
-    const pendingSignChangeNumber = pendingSignatures ? pendingSignatures[0].changeNumber || 0 : 0;
+    const pendingSignChangeNumber =  pendingSignatures?.[0]?.changeNumber || 0;
 
     console.log('Pending Sign Change Number: ' + pendingSignChangeNumber); //Filter out based on the current routing and if it is a Pending.
 
@@ -1613,8 +1613,8 @@ export function isCommentRequiredBasedOnOtherKickOqe(currentOqe:RoutingTypeOqe) 
   return !!(currentOqe.oqe.startsWith(KICK_IDENTIFIER) && (currentOqe.value as string | undefined)?.toUpperCase().includes('OTHER'));
 }
 
-export function updateDropdownOptionsBasedOnConditions(additionalReqsObj: any, specialConditions: SpecialConditionsP1Type, parentOQEsValues: Map<string, string>, fieldObj: RoutingTypeOqe) {
-  let optionsList: string[] = [];
+export function updateDropdownOptionsBasedOnConditions(additionalReqsObj: any, specialConditions: SpecialConditionsP1Type, parentOQEsValues: Map<string, string>, fieldObj: RoutingTypeOqe, originalList:string[]) {
+  let optionsList: string[] = originalList;
 
   //Handle conditional modification of the list of options presented to the user
   if (additionalReqsObj?.conditions?.length > 0) {
@@ -1715,3 +1715,12 @@ export function updateDropdownOptionsBasedOnConditions(additionalReqsObj: any, s
   }
   return optionsList || [];
 }
+
+
+export const getOQEPendingPreviousValues = (find_OQE_ID: string, pendingSign:SignatureWithOQESAndFiller[]):string|undefined => {
+  const matchingOQEValue = pendingSign?.[0]?.oqesCollection?.filter(oqe => oqe.name === find_OQE_ID)?.[0]?.value;
+ 
+  console.log("FIND OQE ID: " + find_OQE_ID + " Value=" + matchingOQEValue);
+
+  return matchingOQEValue;
+};

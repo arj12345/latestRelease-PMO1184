@@ -51,6 +51,9 @@ import {
     closeReworkDrawer,
     deprogress,
     gatherAllProcessData,
+    getAllCPJSignatures,
+    getERSDetails,
+    getERSInfo,
     getNextStateWithConditionCheck,
     getReworkSignatures,
     openAlertSnackbar,
@@ -382,6 +385,9 @@ export function ReworkDrawer() {
                 };
                 dispatch(postCpjRouting(options, postBody2));
                 dispatch(gatherAllProcessData(optionsB, xrefId, xrefSeq, processType));
+                dispatch(getERSDetails(optionsB, xrefId));
+                dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
+                dispatch(getAllCPJSignatures(optionsB, xrefId));
                 setProcess("");
                 setDeficiency("");
                 setReworkReason("");

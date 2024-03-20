@@ -74,11 +74,11 @@ export const selectOverrides = (state: RootState, xref:string, seq: string, proc
 
 export const selectInsertOverride = (state: RootState, xref:string) => {
     return state.miscellaneousReducer.insertOverrides[xref];
-}
+};
 
 export const selectDisableOverride = (state: RootState, xref:string) => {
     return state.miscellaneousReducer.disableOverrides[xref];
-}
+};
 
 export const selectNumberOfLeadLayers = (state: RootState, xref: string, seq: string) => {
     const key = `${xref}_${seq}`;
@@ -142,4 +142,8 @@ export const selectCheckWelderCountRequest = (state: RootState, xref: string, se
 export const selectFinalLayerOqeRequest = (state: RootState, xref: string, seq: string, currentLayer: string) => {
     const key = `${xref}_${seq}_${currentLayer}`;
     return state.miscellaneousReducer.finalLayerOqeRequests[key];
+};
+
+export const selectGetOqeForProcessTypeRequest = (state: RootState, processType: string) => {
+    return state.miscellaneousReducer.getOqeForProcessTypeRequests[processType];
 };

@@ -2,13 +2,14 @@
 import { number } from "prop-types";
 import { NORMAL_OQE, P2_WELDINT_OR_FINAL } from "../../../constants/Strings";
 import { D604DateFormat } from "../../../utils/DateFormatter";
+import {SignatureWithOQESAndFiller} from "../../../model";
 
 function getWeldLayer(oqes: string | any[]) {
-    let layer = 0
+    let layer = 0;
     for (let j = 0; j < oqes.length; j++) {
-        const oqeName = oqes[j].name
+        const oqeName = oqes[j].name;
         if (oqeName === "WELD_LAYER") {
-            layer = oqes[j].value
+            layer = oqes[j].value;
             break
         }
     }
@@ -23,57 +24,57 @@ const getFillerCollectionCounts = (allPreviousFillers: any[]) => {
     //   uniqueCollectionCount.push(prevFiller.id.counter1)
     // })
     return [...new Set(uniqueCollectionCount)]
-  }
+  };
 
-export default function parseSignatures({cpjSignatures, sequence} : any) {
-    const signatures = []
+export default function parseSignatures(cpjSignatures: SignatureWithOQESAndFiller[], sequence: string) {
+    const signatures = [];
     let j = 1;
     for (let i = 0; i < cpjSignatures.length; i++) {
-        const rawSignatures = cpjSignatures[i].signature
+        const rawSignatures = cpjSignatures[i].signature;
         // const oqes = cpjSignatures[i].oqes
-        const oqesCollection = cpjSignatures[i].oqesCollection
+        const oqesCollection = cpjSignatures[i].oqesCollection;
         // const oqesFillers = cpjSignatures[i].fillers
 
-        const xrefSeq = rawSignatures.xrefSeq
+        const xrefSeq = rawSignatures.xrefSeq;
         if (xrefSeq.trim() === sequence.trim()) {
-            let routingType = rawSignatures.routingType
+            let routingType = rawSignatures.routingType;
             if (routingType === P2_WELDINT_OR_FINAL) {
                 //get the weld layer and append it to the end of the routing type
-                const layer = " - Layer " + getWeldLayer(oqesCollection)
+                const layer = " - Layer " + getWeldLayer(oqesCollection);
                 routingType += layer
             }
             else if (routingType === "PLY LAYER" || routingType === "PLY CHECK") {
-                const layer = " - Layer " + rawSignatures.subRoute
+                const layer = " - Layer " + rawSignatures.subRoute;
                 routingType += layer
             }
-            const adminSignType = rawSignatures.adminSignType
-            const sigBadge = rawSignatures.badge
-            const changeNumber = rawSignatures.changeNumber
+            const adminSignType = rawSignatures.adminSignType;
+            const sigBadge = rawSignatures.badge;
+            const changeNumber = rawSignatures.changeNumber;
             // 
-            let comments = rawSignatures.comments
+            let comments = rawSignatures.comments;
             if (comments === null || comments === undefined) {
                 comments = ""
             }
             //const correctiveSignerBadge = rawSignatures.correctiveSignerBadge
             //const correctiveSignerId = rawSignatures.correctiveSignerId
-            const dateTime = D604DateFormat(rawSignatures.dateTime)
-            const id = rawSignatures.id
-            let kicked = rawSignatures.kicked
+            const dateTime = D604DateFormat(rawSignatures.dateTime);
+            const id = rawSignatures.id;
+            let kicked = rawSignatures.kicked;
             if (kicked === null || kicked === undefined) {
                 kicked = ""
             }
-            let rawModifiedTime = rawSignatures.modifiedTime
+            let rawModifiedTime = rawSignatures.modifiedTime;
             if (rawModifiedTime === null || rawModifiedTime === undefined) {
                 rawModifiedTime = ""
             }
-            let modifiedTime = ""
+            let modifiedTime = "";
             if (rawModifiedTime.trim() !== "") {
                 modifiedTime = D604DateFormat(rawModifiedTime)
             }
             //const pending = rawSignatures.pending
-            const signType = rawSignatures.signType
+            const signType = rawSignatures.signType;
             //const subRoute = rawSignatures.subRoute
-            const username = rawSignatures.username
+            const username = rawSignatures.username;
             //const xrefId = rawSignatures.xrefId
 
             const newLine = [
@@ -86,15 +87,15 @@ export default function parseSignatures({cpjSignatures, sequence} : any) {
                 { content: sigBadge, styles: { fontStyle: 'bold' } },
                 { content: dateTime, styles: { fontStyle: 'bold' } },
                 { content: modifiedTime, styles: { fontStyle: 'bold' } }
-            ]
-            signatures.push(newLine)
-            j++
+            ];
+            signatures.push(newLine);
+            j++;
             //130 characters across to work with
-            const totalOQEs = []
+            const totalOQEs = [];
             if (oqesCollection.length > 0) {
-                const OQELabel = ["", { content: "OQES:", styles: { halign: 'right' } }]
-                totalOQEs.push(OQELabel)
-                let numberOfDisplayOQEs = oqesCollection.length
+                const OQELabel = ["", { content: "OQES:", styles: { halign: 'right' } }];
+                totalOQEs.push(OQELabel);
+                let numberOfDisplayOQEs = oqesCollection.length;
                 for (let q = 0; q < oqesCollection.length; q++) {
                     if (oqesCollection[q].name.slice(-2) === "_H") {
                         numberOfDisplayOQEs = numberOfDisplayOQEs - 1
@@ -102,20 +103,20 @@ export default function parseSignatures({cpjSignatures, sequence} : any) {
                 }
                 if (numberOfDisplayOQEs > 1) {
                     for (let k = 1; k < Math.ceil(numberOfDisplayOQEs / 3); k++) {
-                        const oqeLine = ["", ""]
+                        const oqeLine = ["", ""];
                         totalOQEs.push(oqeLine)
                     }
                 }
-                let line = 0
+                let line = 0;
 
                 for (let j = 0; j < numberOfDisplayOQEs; j++) {
                     if(oqesCollection[j].oqeType === NORMAL_OQE){  //-1 distinguishes a regular single OQE vs collection oqes 
-                        const oqeName = oqesCollection[j].name
+                        const oqeName = oqesCollection[j].name;
                         if (oqeName.slice(-2) !== "_H") {
-                            const oqeSignatureId = oqesCollection[j].id.signatureId
-                            const value = oqesCollection[j].value
+                            const oqeSignatureId = oqesCollection[j].id.signatureId;
+                            const value = oqesCollection[j].value;
                             
-                            const newLine = totalOQEs[line]
+                            const newLine = totalOQEs[line];
                             // newLine.push({
                             //     content: oqeName + ": " + value,
                             //     colSpan: 2
@@ -127,7 +128,7 @@ export default function parseSignatures({cpjSignatures, sequence} : any) {
                     }
                 }
                 for (let k = 0; k < totalOQEs.length; k++) {
-                    const newLine = totalOQEs[k]
+                    const newLine = totalOQEs[k];
                     signatures.push(newLine)
                 }
             }
@@ -169,10 +170,10 @@ export default function parseSignatures({cpjSignatures, sequence} : any) {
                 { content: "Material Size: " + prevMatSize[0].value },
                 { content: "Material Type: " + prevMaterialType[0].value },
                 { content: "MIC: " + prevMIC[0].value },
-            ]
+            ];
             signatures.push(fillerOQELine)
         
-            })
+            });
 
             const allAttachments = oqesCollection && oqesCollection.filter((oqe: { collectionName: string; }) => oqe.collectionName === "ATTACHMENT_COLLECTION");
 
@@ -180,9 +181,9 @@ export default function parseSignatures({cpjSignatures, sequence} : any) {
             allAttachments.map((attachment: { displayName: string | { content: string; styles: { halign: string; }; }; }) => {
               
               if(attachmentNumber===0){
-                const attachmentsLabel = ["", { content: "ATTACHMENTS:", styles: { halign: 'right' } }]
+                const attachmentsLabel = ["", { content: "ATTACHMENTS:", styles: { halign: 'right' } }];
 
-                attachmentsLabel.push(attachment.displayName)
+                attachmentsLabel.push(attachment.displayName);
                 signatures.push(attachmentsLabel)
               }
               else{
@@ -190,20 +191,20 @@ export default function parseSignatures({cpjSignatures, sequence} : any) {
                     "",
                     "",
                     { content: attachment.displayName, styles: { halign: 'left' } },
-                ]
+                ];
 
                 signatures.push(attachmentLine)
               }
               
               attachmentNumber++
-            })
+            });
 
             //130 characters across to work with
-            const totalCollectionOQEs = []
+            const totalCollectionOQEs = [];
             if (oqesCollection && oqesCollection.length > 0) {
-                const OQELabel = ["", { content: "COLLECTION OQES:", styles: { halign: 'right' } }]
-                totalCollectionOQEs.push(OQELabel)
-                let numberOfDisplayOQEs = oqesCollection.length
+                const OQELabel = ["", { content: "COLLECTION OQES:", styles: { halign: 'right' } }];
+                totalCollectionOQEs.push(OQELabel);
+                let numberOfDisplayOQEs = oqesCollection.length;
 
                 for (let q = 0; q < oqesCollection.length; q++) {
                     if (oqesCollection[q].name.slice(-2) === "_H") {
@@ -212,21 +213,21 @@ export default function parseSignatures({cpjSignatures, sequence} : any) {
                 }
                 if (numberOfDisplayOQEs > 1) {
                     for (let k = 1; k < Math.ceil(numberOfDisplayOQEs / 3); k++) {
-                        const oqeLine = ["", ""]
+                        const oqeLine = ["", ""];
                         totalCollectionOQEs.push(oqeLine)
                     }
                 }
-                let line = 0
+                let line = 0;
 
                 for (let j = 0; j < numberOfDisplayOQEs; j++) {
                     if (oqesCollection[j].name.includes("_COLLECTION")) {  //-1 distinguishes a regular single OQE vs collection oqes 
-                        const oqeName = oqesCollection[j].name
+                        const oqeName = oqesCollection[j].name;
 
                         if (oqeName.slice(-2) !== "_H") {
-                            const oqeSignatureId = oqesCollection[j].id.signatureId
-                            const value = oqesCollection[j].value
+                            const oqeSignatureId = oqesCollection[j].id.signatureId;
+                            const value = oqesCollection[j].value;
 
-                            const newLine = totalCollectionOQEs[line]
+                            const newLine = totalCollectionOQEs[line];
                             // newLine.push({
                             //     content: oqeName + ": " + value,
                             //     colSpan: 2
@@ -238,7 +239,7 @@ export default function parseSignatures({cpjSignatures, sequence} : any) {
                     }
                 }
                 for (let k = 0; k < totalCollectionOQEs.length; k++) {
-                    const newLine = totalCollectionOQEs[k]
+                    const newLine = totalCollectionOQEs[k];
                     signatures.push(newLine)
                 }
             }

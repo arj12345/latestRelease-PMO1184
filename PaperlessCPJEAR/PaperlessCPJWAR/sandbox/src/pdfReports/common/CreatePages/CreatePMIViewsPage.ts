@@ -1,6 +1,8 @@
 import ParsePMIViews from "../ParseData/ParsePMIViews";
+import {DocumentProperties, HeaderInfo, ViewKey} from "../../../model";
 
-export default function CreatePMIViewsPage({ documentProperties, headerInfo, currentSequence, pmiViews }: any) {
+export default function CreatePMIViewsPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
+                                           currentSequence: string, pmiViews: ViewKey[]) {
 
     const pmiViewsDisplay = ParsePMIViews(pmiViews);
 

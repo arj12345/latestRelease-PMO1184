@@ -130,6 +130,12 @@ export interface ErsDetails {
     wad1: string,
     wad2: string
   }
+
+  export interface SequenceErsInfo {
+    xrefSequence: number,
+    info?: ErsInfo | null
+    isLoading: boolean
+  }
   
   export interface DesktopComment {
     sequence: string

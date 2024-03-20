@@ -1,6 +1,8 @@
+import {DocumentProperties, ErsInfo, HeaderInfo} from "../../../model";
 
 
-export default function createP2InfoPage({documentProperties, headerInfo, sequenceInfo, currentSequence} : any) {
+export default function createP2InfoPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
+                                         sequenceInfo: ErsInfo, currentSequence: string) {
 
     //const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     //const pageNumber = pageInfo.pageNumber;
@@ -48,7 +50,7 @@ export default function createP2InfoPage({documentProperties, headerInfo, sequen
             ]
         ]
     });
-    let er1 = headerInfo.drawing
+    let er1 = headerInfo.drawing;
     if (sequenceInfo.er1 !== "" && sequenceInfo.er1 !== null && sequenceInfo.er1 !== undefined) {
         er1 = sequenceInfo.er1
     }
@@ -75,7 +77,7 @@ export default function createP2InfoPage({documentProperties, headerInfo, sequen
                 "THICKNESS1/PIPESIZE: " + sequenceInfo.thickness1,
                 "THICKNESS2/WALLDMT: " + sequenceInfo.thickness2,
                 "VT ROOT: " + sequenceInfo.vtroot,
-                "RT DEG:" + sequenceInfo.rtDeg
+                "RT DEG:" + sequenceInfo.rtdeg
             ],
             [
                 "PARENT PART: " + sequenceInfo.parentPart,

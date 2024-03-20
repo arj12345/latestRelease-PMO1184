@@ -1,18 +1,47 @@
-import { AlertDialog } from "@d604/origin-ui";
 import axios from "axios";
-import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
-import { useParams } from "react-router-dom";
-import getProcessType from "../utils/ers";
-import { Options } from "../redux/common";
-import { ThisMayTakeFewMinutes } from "../utils/ThisMayTakeFewMinutes";
-import { ErsDetails } from "../model";
-import { DispatchType } from "../redux/store";
-// import { Options } from "../../../../redux/common";
-// import { DispatchType } from "../../../../redux/store";
-// import getProcessType from "../../../../utils/ers";
-// import { INITIAL_CPJ_ROUTING, JFP1, JFP2, PROCESS_TYPES } from "../../../../constants/Strings";
-// import { poly } from "../../../../utils/processTypeChecks";
+import React, {useCallback, useEffect, useState} from "react";
+import {useDispatch, useSelector} from "react-redux";
+import getProcessType, {allLEADTypes} from "../utils/ers";
+import {Options} from "../redux/common";
+import {ThisMayTakeFewMinutes} from "../utils/ThisMayTakeFewMinutes";
+import {
+  ErsDetails,
+  ModelView,
+  PmiViewsState,
+  SequenceErsInfo,
+  SequenceLeadInstallRequirementsData,
+  SequencePolyInstallRequirementsData,
+  ViewKey
+} from "../model";
+import {DispatchType, RootState} from "../redux/store";
+import {
+  loadErsInfoForAllSequences,
+  loadLeadInstallRequirementsForAllSequences, loadPmiViews,
+  loadPolyInstallRequirementsForAllSequences,
+  loadWeldProcedureDataForAllSequences
+} from "../redux/actions/super-thunks";
+import {getOqeForProcessType, getStopLightStatuses, getThicknessSummarys, setAlertDialogProps} from "../redux/actions";
+import {
+  selectAllSequencesErsInfo,
+  selectAllSequencesLeadInstallRequirements,
+  selectAllSequencesPolyInstallRequirements,
+  selectAllSequencesWeldProcedures,
+  selectAttachments,
+  selectCpjRoutings,
+  selectCPJSignatures,
+  selectGetOqeForProcessTypeRequest,
+  selectMyInfo,
+  selectPmiViewsRequest,
+  selectProcessData,
+  selectStopLightStatuses,
+  selectThicknessSummarysData
+} from "../redux/selectors";
+import {SequenceWeldProcedure} from "../model/ers/Ers";
+import GenerateP2PDF, {P2PdfProps} from "./GenerateP2PDF";
+import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, PROCESS_TYPES} from "../constants/Strings";
+import GeneratePolyPDF, {PolyPdfProps} from "./GeneratePolyPDF";
+import GenerateLeadPDF, {LeadPdfProps} from "./GenerateLeadPDF";
+import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
 
 interface PrintPDFReportProps {
   ersDetails: ErsDetails
@@ -23,14 +52,87 @@ interface PrintPDFReportProps {
 export function PrintPDFReport({printReport, ersDetails, setPrintReport }: PrintPDFReportProps) {
 
   const dispatch: DispatchType = useDispatch();
-
-  let { xref } = useParams();
+  const {xref, sequence} = ersDetails;
   const cancelTokenSource = axios.CancelToken.source();
-
   const processType = getProcessType(ersDetails);
-  const [successMessage, setSuccessMessage] = useState<string>('');
-  const [errorMessage, setErrorMessage] = useState<string>('');
-  const [printPDF, setPrintPDF] = useState<boolean>(false);
+  const [shouldPrint, setShouldPrint] = useState(false);
+  const allSequencesWeldProcedures = useSelector(
+      (state: RootState) => selectAllSequencesWeldProcedures(state, xref, sequence)
+  );
+  const allSequencesErsInfo = useSelector(
+      (state: RootState) => selectAllSequencesErsInfo(state, xref, sequence)
+  );
+  const userInfo = useSelector((state: RootState) => selectMyInfo(state)).data;
+  const processDataRequest = useSelector((state: RootState) =>
+      selectProcessData(state, xref, sequence, processType)
+  );
+  const processData = processDataRequest?.data;
+  const cpjSignaturesRequest = useSelector((state: RootState) => selectCPJSignatures(state, xref));
+  const cpjSignatures = cpjSignaturesRequest?.data;
+  const routingSummariesRequest = useSelector((state: RootState) => selectCpjRoutings(state, xref));
+  const routingSummaries = routingSummariesRequest?.data;
+  const oqeProcessTypeRequest = useSelector((state: RootState) =>
+      selectGetOqeForProcessTypeRequest(state, processType)
+  );
+  const oqeProcessTypeData = oqeProcessTypeRequest?.data;
+  const attachments = useSelector((state: RootState) => selectAttachments(state, xref, processType))?.data;
+  const allSequencesPolyInstallRequirements = useSelector(
+      (state: RootState) => selectAllSequencesPolyInstallRequirements(state, xref, sequence)
+  );
+  const allSequencesLeadInstallRequirements = useSelector(
+      (state: RootState) => selectAllSequencesLeadInstallRequirements(state, xref, sequence)
+  );
+  const thicknessSummariesRequest = useSelector(
+      (state: RootState) => selectThicknessSummarysData(state, xref, sequence)
+  );
+  const thicknessSummaries = thicknessSummariesRequest?.data;
+  const stopLightStatusesRequest = useSelector((state: RootState) => selectStopLightStatuses(state, xref));
+  const stopLightStatuses = stopLightStatusesRequest?.data;
+  const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
+      (state: RootState) => selectPmiViewsRequest(state, xref, true)
+  );
+  const viewKeys: ViewKey[] = pmiViewsRequest?.data?.map((modelView: ModelView) => {
+    return {
+      viewName: modelView.viewName,
+      owningModelId: modelView.owningModelId,
+      owningModelRev: modelView.owningModelRev
+    };
+  }) || [];
+
+  const hasAllDataLoaded = useCallback(() => {
+    let allDataLoaded = !(oqeProcessTypeRequest?.isFetching.valueOf() ?? true) &&
+                        !(routingSummariesRequest?.isFetching.valueOf() ?? true) &&
+                        !(cpjSignaturesRequest?.isFetching.valueOf() ?? true) &&
+                        !(processDataRequest?.isFetching.valueOf() ?? true) &&
+                        !(pmiViewsRequest?.isFetching.valueOf() ?? true);
+    allSequencesErsInfo.forEach((sequenceErsInfo: SequenceErsInfo) => {
+      allDataLoaded = allDataLoaded && !sequenceErsInfo.isLoading;
+    });
+    if (processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
+      allSequencesWeldProcedures.forEach((sequenceWeldProcedure: SequenceWeldProcedure) => {
+        allDataLoaded = allDataLoaded && !sequenceWeldProcedure.isLoading;
+      });
+    }
+    else if (allLEADTypes(processType)) {
+      allSequencesWeldProcedures.forEach((sequenceWeldProcedure: SequenceWeldProcedure) => {
+        allDataLoaded = allDataLoaded && !sequenceWeldProcedure.isLoading;
+      });
+      allSequencesLeadInstallRequirements.forEach((sequenceLeadInstallRequirements: SequenceLeadInstallRequirementsData) => {
+        allDataLoaded = allDataLoaded && !sequenceLeadInstallRequirements.isLoading;
+      });
+    }
+    else if (processType === PROCESS_TYPES.POLY) {
+      allDataLoaded = allDataLoaded && !(thicknessSummariesRequest?.isFetching.valueOf() ?? true);
+      allDataLoaded = allDataLoaded && !(stopLightStatusesRequest?.isFetching.valueOf() ?? true);
+      allSequencesPolyInstallRequirements.forEach((sequencePolyInstallRequirements: SequencePolyInstallRequirementsData) => {
+        allDataLoaded = allDataLoaded && !sequencePolyInstallRequirements.isLoading;
+      });
+    }
+    return allDataLoaded;
+  }, [oqeProcessTypeRequest, cpjSignaturesRequest, pmiViewsRequest, processDataRequest,
+             routingSummariesRequest, allSequencesErsInfo, allSequencesWeldProcedures,
+             allSequencesLeadInstallRequirements, allSequencesPolyInstallRequirements, stopLightStatusesRequest,
+             thicknessSummariesRequest]);
 
   useEffect(() => {
     return () => {
@@ -38,68 +140,202 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport }: Print
     }
   }, []);
 
+  useEffect(() => {
+    if (printReport) {
+      const options: Options = {
+        cancelTokenSource: cancelTokenSource,
+        forceRefresh: true
+      };
+      if (processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
+        dispatch(loadWeldProcedureDataForAllSequences(options, xref, sequence));
+      }
+      if (allLEADTypes(processType)) {
+        dispatch(loadWeldProcedureDataForAllSequences(options, xref, sequence));
+        dispatch(loadLeadInstallRequirementsForAllSequences(options, xref, sequence));
+      }
+      if (processType === PROCESS_TYPES.POLY) {
+        dispatch(loadPolyInstallRequirementsForAllSequences(options, xref, sequence));
+        dispatch(getStopLightStatuses(options, xref));
+        dispatch(getThicknessSummarys(options, xref, sequence));
+      }
+      dispatch(loadErsInfoForAllSequences(options, xref, sequence));
+      dispatch(getOqeForProcessType(options, processType));
+      if (!pmiViewsRequest) {
+        dispatch(loadPmiViews(options, xref, true));
+      }
+      setShouldPrint(true);
+    }
+  }, [dispatch, xref, sequence, printReport, processType]);
 
-  const executePrintPDFReport = async () => {
-    setPrintPDF(true);
-    const options: Options = {
-      cancelTokenSource: cancelTokenSource,
-      forceRefresh: true
-    };
+  useEffect(() => {
+    if (printReport && shouldPrint && hasAllDataLoaded()) {
+      executePrintPDFReport();
+    }
+  }, [printReport, shouldPrint, hasAllDataLoaded]);
 
+  const executePrintPDFReport = () => {
+    setShouldPrint(false);
     try {
-      setPrintPDF(false);
-      setSuccessMessage(`${xref} (${processType}) pdf opened.`)
+      if (processType === PROCESS_TYPES.POLY) {
+        printPolyReport();
+      }
+      else if (allLEADTypes(processType)) {
+        printLeadReport();
+      }
+      else if (processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
+        printP2Report();
+      }
     } catch (error) {
-      setPrintPDF(false);
-      setErrorMessage(`${xref} (${processType}) pdf failed.`)
+      const alertDialogProps: AlertDialogProps = {
+        open: true,
+        onClose: handleCloseDialog,
+        variant: "error",
+        title: DEFAULT_ERROR_ALERT_TITLE,
+        message: DEFAULT_ERROR_ALERT_MESSAGE,
+        action: "close",
+      };
+      dispatch(setAlertDialogProps(alertDialogProps));
+    } finally {
+      setPrintReport(false);
     }
+  };
 
-    setPrintPDF(false);
-    setPrintReport(false)
+  function handleCloseDialog() {
+    const alertDialogProps: AlertDialogProps = {
+      open: false,
+      onClose: () => {}
+    };
+    dispatch(setAlertDialogProps(alertDialogProps));
   }
 
-  function handleCancelClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
-    if (reason !== 'backdropClick') {
-      setPrintReport(false)
+  function printP2Report() {
+    const noNullsOrUndefined = userInfo && cpjSignatures && routingSummaries && oqeProcessTypeData && processData &&
+                               attachments && viewKeys;
+    if (noNullsOrUndefined && hasSufficientDataForP2()) {
+      const props: P2PdfProps = {
+        userInfo: userInfo,
+        ersDetails: ersDetails,
+        cpjGatherAllData: processData,
+        allCPJSignatures: cpjSignatures,
+        allCPJRoutingsSummary: routingSummaries,
+        allSeqERSInfo: allSequencesErsInfo,
+        allSeqWeldProcs: allSequencesWeldProcedures,
+        oqeProcessTypeData: oqeProcessTypeData,
+        allAttachments: attachments,
+        pmiViews: viewKeys
+      };
+      GenerateP2PDF(props);
+    } else {
+      throw(Error("error"));
     }
   }
 
-  function handleOnSuccessClose() {
-    setSuccessMessage('')
+  function printPolyReport() {
+    const noNullsOrUndefineds = userInfo && cpjSignatures && routingSummaries && oqeProcessTypeData &&
+                                processData && attachments;
+    if (noNullsOrUndefineds && hasSufficientDataForPoly() && Array.isArray(stopLightStatuses)) {
+      const props: PolyPdfProps = {
+        userInfo: userInfo,
+        ersDetails: ersDetails,
+        cpjGatherAllData: processData,
+        allCPJSignatures: cpjSignatures,
+        allCPJRoutingsSummary: routingSummaries,
+        allSeqERSInfo: allSequencesErsInfo,
+        allThicknessSummaryData: thicknessSummaries,
+        allSeqBayData: allSequencesPolyInstallRequirements,
+        allAttachments: attachments,
+        allStopLightStatus: stopLightStatuses,
+        oqeProcessTypeData: oqeProcessTypeData,
+        pmiViews: viewKeys
+      };
+      GeneratePolyPDF(props);
+    } else {
+      throw (Error("error"));
+    }
+  }
 
-    // dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
-    // dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", ersDetails.sequence));
-    // dispatch(gatherAllProcessData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", ersDetails.sequence || "", processType || ""));
+  function printLeadReport() {
+    const noNullsOrUndefineds = userInfo && cpjSignatures && routingSummaries && oqeProcessTypeData &&
+                                processData && attachments;
+    if (noNullsOrUndefineds && hasSufficientDataForLead()) {
+      const props: LeadPdfProps = {
+        userInfo: userInfo,
+        ersDetails: ersDetails,
+        cpjGatherAllData: processData,
+        allCPJSignatures: cpjSignatures,
+        allCPJRoutingsSummary: routingSummaries,
+        allSeqERSInfo: allSequencesErsInfo,
+        allSeqWeldProcs: allSequencesWeldProcedures,
+        allSeqBayData: allSequencesLeadInstallRequirements,
+        allAttachments: attachments,
+        oqeProcessTypeData: oqeProcessTypeData,
+        pmiViews: viewKeys
+      };
+      GenerateLeadPDF(props);
+    } else {
+      throw (Error("error"));
+    }
+  }
+
+  function hasSufficientDataForP2() {
+    let allSequenceDataThere = true;
+
+    allSequencesErsInfo.forEach((sequenceErsInfo: SequenceErsInfo) => {
+      if (!sequenceErsInfo.info) {
+        allSequenceDataThere = false;
+      }
+    });
+    allSequencesWeldProcedures.forEach((sequenceWeldProcedures: SequenceWeldProcedure) => {
+      if (!sequenceWeldProcedures) {
+        allSequenceDataThere = false;
+      }
+    });
+
+    return allSequenceDataThere;
+  }
+
+  function hasSufficientDataForPoly() {
+    let allSequenceDataThere = true;
+
+    allSequencesErsInfo.forEach((sequenceErsInfo: SequenceErsInfo) => {
+      if (!sequenceErsInfo.info) {
+        allSequenceDataThere = false;
+      }
+    });
+    allSequencesPolyInstallRequirements.forEach((sequencePolyInstallRequirements: SequencePolyInstallRequirementsData) => {
+      if (!sequencePolyInstallRequirements.bayData) {
+        allSequenceDataThere = false;
+      }
+    });
+
+    return allSequenceDataThere;
+  }
+
+  function hasSufficientDataForLead() {
+    let allSequenceDataThere = true;
+
+    allSequencesErsInfo.forEach((sequenceErsInfo: SequenceErsInfo) => {
+      if (!sequenceErsInfo.info) {
+        allSequenceDataThere = false;
+      }
+    });
+    allSequencesLeadInstallRequirements.forEach((sequenceLeadInstallRequirements: SequenceLeadInstallRequirementsData) => {
+      if (!sequenceLeadInstallRequirements.bayData) {
+        allSequenceDataThere = false;
+      }
+    });
+    allSequencesWeldProcedures.forEach((sequenceWeldProcedures: SequenceWeldProcedure) => {
+      if (!sequenceWeldProcedures) {
+        allSequenceDataThere = false;
+      }
+    });
+
+    return allSequenceDataThere;
   }
 
   return (
     <>
-      <ThisMayTakeFewMinutes open={printPDF} message={"Printing PDF..."} />
-      <AlertDialog
-        variant="warning"
-        title="Paperless ERS Report?"
-        message={`Open the PDF report in a new window?`}
-        open={printReport}
-        onClose={() => setErrorMessage('')}
-        action="Cancel"
-        secondaryAction="Print"
-        onAction={handleCancelClick}
-        onSecondaryAction={executePrintPDFReport}
-      />
-      <AlertDialog
-        variant="error"
-        title="Error!"
-        message={errorMessage}
-        open={!!errorMessage}
-        onClose={() => setErrorMessage('')}
-      />
-      <AlertDialog
-        variant="success"
-        title="Success!"
-        message={successMessage}
-        open={!!successMessage}
-        onClose={handleOnSuccessClose}
-      />
+      <ThisMayTakeFewMinutes open={printReport} message={"Generating Report..."} />
     </>
   );
 }

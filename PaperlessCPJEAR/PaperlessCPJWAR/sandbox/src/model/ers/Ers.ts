@@ -159,6 +159,12 @@ export interface WeldProcedureResults {
   weldProcedure: WeldProcedure[]
 }
 
+export interface SequenceWeldProcedure {
+  xrefSequence: string,
+  weldProcedures?: WeldProcedureResults | null,
+  isLoading: boolean
+}
+
 export interface MicData {
   materialdesign: string,
   nounname: string,

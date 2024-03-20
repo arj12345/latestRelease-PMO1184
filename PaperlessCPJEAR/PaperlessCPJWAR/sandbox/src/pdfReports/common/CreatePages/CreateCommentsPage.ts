@@ -1,6 +1,8 @@
+import {DocumentProperties, HeaderInfo} from "../../../model";
 
 
-export default function createCommentsPage({documentProperties, headerInfo, currentSequence, comments} : any) {
+export default function createCommentsPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
+                                           currentSequence: string, comments: any) {
     //Comments Tabel
     documentProperties.doc.addPage("a4", "p");
 

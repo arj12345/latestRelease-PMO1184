@@ -1,10 +1,12 @@
 
 import { D604DateFormat } from "../../../utils/DateFormatter";
+import {DesktopComment} from "../../../model";
+import {Comment} from "../../../model/internal/Miscellaneous";
 
-export default function parseAllComments(ersComments: any, cpjComments: any) {
+export default function parseAllComments(ersComments: DesktopComment[] | null, cpjComments: Comment[]) {
     const comments: any[] = [];
-    parseERSComments(comments, ersComments)
-    parseCPJComments(comments, cpjComments)
+    parseERSComments(comments, ersComments?? []);
+    parseCPJComments(comments, cpjComments);
     function sortFunction(a: number[], b: number[]) {
         if (a[1] === b[1]) {
             return 0
@@ -13,12 +15,12 @@ export default function parseAllComments(ersComments: any, cpjComments: any) {
             return (a[1] < b[1] ? -1 : 1)
         }
     }
-    comments.sort(sortFunction)
-    checkForProcessOrDeficiency(comments)
+    comments.sort(sortFunction);
+    checkForProcessOrDeficiency(comments);
     return comments
 }
 
-function parseERSComments(comments: any[], ersComments: string | any[]) {
+function parseERSComments(comments: any[], ersComments: DesktopComment[]) {
     //parse comments into table array
 
     for (let i = 0; i < ersComments.length; i++) {
@@ -41,7 +43,7 @@ function parseERSComments(comments: any[], ersComments: string | any[]) {
 
     }
 }
-function parseCPJComments(comments: any[], cpjComments: string | any[]) {
+function parseCPJComments(comments: any[], cpjComments: Comment[]) {
     //parse CPJ comments
     for (let i = 0; i < cpjComments.length; i++) {
         const badge = cpjComments[i].badge;
@@ -82,25 +84,25 @@ function parseCPJComments(comments: any[], cpjComments: string | any[]) {
 
 function checkForProcessOrDeficiency(comments: any[]) {
     for (let i = 0; i < comments.length; i++) {
-        let spliceModifier = 0
+        let spliceModifier = 0;
         if (comments[i][8] !== null && comments[i][8] !== undefined && comments[i][8] !== "") {
             //processcode
-            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Process Code:", styles: { halign: 'right' } }, comments[i][8]])
+            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Process Code:", styles: { halign: 'right' } }, comments[i][8]]);
             spliceModifier++
         }
         if (comments[i][9] !== null && comments[i][9] !== undefined && comments[i][9] !== "") {
             //processdescription
-            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Process Description:", styles: { halign: 'right' } }, comments[i][9]])
+            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Process Description:", styles: { halign: 'right' } }, comments[i][9]]);
             spliceModifier++
         }
         if (comments[i][6] !== null && comments[i][6] !== undefined && comments[i][6] !== "") {
             //deficiencycode
-            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Deficiency Code:", styles: { halign: 'right' } }, comments[i][6]])
+            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Deficiency Code:", styles: { halign: 'right' } }, comments[i][6]]);
             spliceModifier++
         }
         if (comments[i][7] !== null && comments[i][7] !== undefined && comments[i][7] !== "") {
             //deficiencydescription
-            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Deficiency Description:", styles: { halign: 'right' } }, comments[i][7]])
+            comments.splice(i + 1 + spliceModifier, 0, [{ content: "Deficiency Description:", styles: { halign: 'right' } }, comments[i][7]]);
             spliceModifier++
         }
     }

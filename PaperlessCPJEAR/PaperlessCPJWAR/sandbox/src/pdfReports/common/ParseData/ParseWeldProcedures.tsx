@@ -1,12 +1,12 @@
+import {SequenceWeldProcedure} from "../../../model/ers/Ers";
 
-
-export default function parseWeldProcedures({allSeqWeldProcs, sequence} : any) {
+export default function parseWeldProcedures(allSeqWeldProcs: SequenceWeldProcedure[], sequence: string) {
     //parse weldProcs into table array
 
     const weldProcs = [];
     for (let k = 0; k < allSeqWeldProcs.length; k++) {
         if (sequence.trim() === allSeqWeldProcs[k].xrefSequence.trim()) {
-            const weldProcedure = allSeqWeldProcs[k].weldProcedures.weldProcedure
+            const weldProcedure = allSeqWeldProcs[k].weldProcedures?.weldProcedure;
             if (weldProcedure) {
                 for (let i = 0; i < weldProcedure.length; i++) {
                     const sel = weldProcedure[i].wp_selected;

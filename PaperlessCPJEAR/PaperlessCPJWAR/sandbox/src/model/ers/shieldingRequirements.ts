@@ -5,15 +5,65 @@ interface Status {
     description: string
 }
 
+export interface SequenceLeadInstallRequirementsData {
+    xrefSequence: string,
+    bayData?: LeadInstallRequirements | null,
+    isLoading: boolean
+}
+
+export interface LeadRequirements {
+    exclusionInspPanelSide: string,
+    panelNum: string,
+    side1DetailNum: string,
+    castLeadThickness: string,
+    side1Jsi: string,
+    side2DetailNum: string,
+    side2Jsi: string,
+    side3DetailNum: string,
+    side3Jsi: string,
+    side4DetailNum: string,
+    side4Jsi: string,
+    side5DetailNum: string,
+    side5Jsi: string,
+    side6DetailNum: string,
+    teAlloyLeadThickness: string,
+    quantity: string,
+    changeDoc: string,
+    side6Jsi: string,
+    lastModUser: string,
+    lastModDate: string,
+    comment: string,
+    remarks: string
+}
+
 export interface LeadInstallRequirements {
-    leadInstallReq: {
-        exclusionInspPanelSide:string
-    },
+    leadInstallReq: LeadRequirements,
     status: Status
 }
 
+export interface SequencePolyInstallRequirementsData {
+    xrefSequence: string,
+    bayData?: PolyInstallRequirements | null,
+    isLoading: boolean
+}
+
+export interface PolyRequirements {
+    designSpace1: string,
+    minNeutronShieldThickness1: string,
+    washerLayers1: string,
+    designSpace2: string,
+    minNeutronShieldThickness2: string,
+    washerLayers2: string,
+    designSpace3: string,
+    minNeutronShieldThickness3: string,
+    washerLayers3: string,
+    installMethod: string,
+    ppcCode: string,
+    remarks: string
+}
+
 export interface PolyInstallRequirements {
-    polyInstallReq: string,
+    polyInstallReq: PolyRequirements,
     status: Status
 }
 

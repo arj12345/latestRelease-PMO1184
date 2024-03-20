@@ -27,7 +27,7 @@ import {
     KICK_ATTACHMENT,
     POST_CPJ_CUT_CHIT,
     POST_KAFKA_EVENT,
-    UPDATE_ADMIN_AUDITORIAL
+    UPDATE_ADMIN_AUDITORIAL, GET_OQE_FOR_PROCESS_TYPE
 } from "../../../constants/Urls";
 import {
     AttachmentParams,
@@ -66,7 +66,7 @@ import {
     selectStopLightStatus,
     selectStopLightStatuses,
     selectSummaryThicknessData,
-    selectThicknessSummarysData
+    selectThicknessSummarysData, selectGetOqeForProcessTypeRequest
 } from "../../selectors";
 import {DispatchType, RootState} from "../../store";
 import {AddCommentToErsCpjParameters} from "../../../model/ers/Ers";
@@ -181,7 +181,7 @@ export const insertOverride = (userOptions: Options, insertOverrideParams: Overr
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const DISABLE_OVERRIDE_TYPES = createActionTypes('DISABLE_OVERRIDE_TYPES');
 export const disableOverride = (userOptions: Options, disableOverrideParams: DisableOverride, xref: string) => {
@@ -198,7 +198,7 @@ export const disableOverride = (userOptions: Options, disableOverrideParams: Dis
             return selectCachedDataOnceResolved(cache);
         }
     }
-}
+};
 
 export const GET_REQUIRED_VALIDATIONS_TYPES = createActionTypes('GET_REQUIRED_VALIDATIONS_TYPES');
 export const getRequiredValidations = (userOptions: Options, processType: string, routing: string) => {
@@ -357,7 +357,7 @@ export const getStopLightStatuses = (userOptions: Options, xref: string) => {
         const cache = selectStopLightStatuses(getState(), xref);
         const shouldExecute = shouldReload(cache, options);
         if (shouldExecute) {
-            return dispatch(genericRequest(GET_STOP_LIGHT_STATUS_ACTION_TYPES,
+            return dispatch(genericRequest(GET_STOP_LIGHT_STATUSES_ACTION_TYPES,
                                            options,
                                            {method: 'get', url: GET_STOP_LIGHT_STATUSES(xref)},
                                            {xref}));
@@ -568,6 +568,23 @@ export const getOqeForFinalLayer = (userOptions: Options, xref: string, seq: str
                                            options,
                                            {method: 'get', url: GET_OQE_FOR_FINAL_LAYER(xref, seq, currentLayer)},
                                            {xref, seq, currentLayer}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+};
+
+export const GET_OQE_FOR_PROCESS_TYPE_ACTION_TYPES = createActionTypes("GET_OQE_FOR_PROCESS_TYPE_ACTION_TYPES");
+export const getOqeForProcessType = (userOptions: Options, processType: string) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectGetOqeForProcessTypeRequest(getState(), processType);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_OQE_FOR_PROCESS_TYPE_ACTION_TYPES,
+                                           options,
+                             {method: "get", url: GET_OQE_FOR_PROCESS_TYPE(processType)},
+                          {processType}));
         } else {
             return selectCachedDataOnceResolved(cache);
         }

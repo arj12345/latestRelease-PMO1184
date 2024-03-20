@@ -1,4 +1,4 @@
-export default function createAttachmentsPage({documentProperties, headerInfo, attachments }: any) {
+export default function createAttachmentsPage(documentProperties: any, headerInfo: any, attachments: any) {
     documentProperties.doc.addPage("a4",  "l");
     //Routing Signatures for given XREF
     //get what page this is

@@ -1,6 +1,9 @@
+import {DocumentProperties, ErsInfo, HeaderInfo, PolyRequirements} from "../../../model";
 
 
-export default function createPolyInfoPage({documentProperties, headerInfo, sequenceInfo, polyInstallReq, stoplightStatus, currentSequence} : any) {
+export default function createPolyInfoPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
+                                           sequenceInfo: ErsInfo, polyInstallReq: PolyRequirements,
+                                           currentSequence: string, stoplightStatus?: string) {
 
     //const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     //const pageNumber = pageInfo.pageNumber;
@@ -48,11 +51,11 @@ export default function createPolyInfoPage({documentProperties, headerInfo, sequ
             ]
         ]
     });
-    let er1 = headerInfo.drawing
+    let er1 = headerInfo.drawing;
     if (sequenceInfo.er1 !== "" && sequenceInfo.er1 !== null && sequenceInfo.er1 !== undefined) {
         er1 = sequenceInfo.er1
     }
-    const stopLightVerification = stoplightStatus ? (stoplightStatus) : ""
+    const stopLightVerification = stoplightStatus ? (stoplightStatus) : "";
 
     //General Info
     documentProperties.doc.autoTable({

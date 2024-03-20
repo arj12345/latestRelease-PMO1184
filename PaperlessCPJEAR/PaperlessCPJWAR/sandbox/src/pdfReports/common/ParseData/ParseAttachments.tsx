@@ -1,28 +1,29 @@
+import {AttachmentMetaData} from "../../../model/internal/Miscellaneous";
 
-export default function ParseAttachments(attachmentsData: string | any[]) {
-    const attachments = []
+export default function parseAttachments(attachmentsData: AttachmentMetaData[]) {
+    const attachments = [];
     let j = 1;
 
     for (let i = 0; i < attachmentsData.length; i++) {
-        const newLine = []
-        const commentLine = []
-        const attachmentTitle = attachmentsData[i].attachmentTitle
-        const sequence = attachmentsData[i].xrefSeq
-        const badge = attachmentsData[i].badge
-        const fileType = attachmentsData[i].attachmentType
-        const timeAdded =  attachmentsData[i].createdTime
-        const modifiedTime = (attachmentsData[i].modifiedTime ? attachmentsData[i].modifiedTime : "")
-        const modifiedBadge = (attachmentsData[i].modifiedBadge ? attachmentsData[i].modifiedBadge : "")
-        const attachmentComment = attachmentsData[i].attachmentComment
-        const modifiedComment = (attachmentsData[i].modifiedComment ? attachmentsData[i].modifiedComment : "")
-        const status = attachmentsData[i].status
+        const newLine = [];
+        const commentLine = [];
+        const attachmentTitle = attachmentsData[i].attachmentTitle;
+        const sequence = attachmentsData[i].xrefSeq;
+        const badge = attachmentsData[i].badge;
+        const fileType = attachmentsData[i].attachmentType;
+        const timeAdded =  attachmentsData[i].createdTime;
+        const modifiedTime = (attachmentsData[i].modifiedTime ? attachmentsData[i].modifiedTime : "");
+        const modifiedBadge = (attachmentsData[i].modifiedBadge ? attachmentsData[i].modifiedBadge : "");
+        const attachmentComment = attachmentsData[i].attachmentComment;
+        const modifiedComment = (attachmentsData[i].modifiedComment ? attachmentsData[i].modifiedComment : "");
+        const status = attachmentsData[i].status;
 
         // const formattedTimeAdded = convertUTCDateToLocalDate(
         //     new Date(timeAdded)
         // );
 
-        const formattedTimeAdded = ""
-        let formattedModifiedTime 
+        const formattedTimeAdded = "";
+        let formattedModifiedTime;
         
         // if(modifiedTime){
         //     formattedModifiedTime = convertUTCDateToLocalDate(new Date(modifiedTime));
@@ -44,7 +45,7 @@ export default function ParseAttachments(attachmentsData: string | any[]) {
             { content: status, styles: { fontStyle: 'bold' } },
             { content: formattedModifiedTime, styles: { fontStyle: 'bold' } },
             { content: modifiedBadge, styles: { fontStyle: 'bold' } },
-            )
+        );
       
         if(modifiedComment){
             if(status === "DELETED"){

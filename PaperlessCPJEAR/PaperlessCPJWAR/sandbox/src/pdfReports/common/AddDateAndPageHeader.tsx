@@ -1,6 +1,7 @@
+import {User} from "../../model";
 
 
-export default function addDateAndPageHeader({documentProperties, today, userInfo} : any) {
+export default function addDateAndPageHeader(documentProperties: any, today: Date, userInfo: User) {
     //const dateCreated = today.toDateString();
     //const timeCreated = today.toLocaleTimeString();
     //const utcDate = today.getUTCDate()
@@ -11,8 +12,8 @@ export default function addDateAndPageHeader({documentProperties, today, userInf
     //add the page numbering at the top right
     const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     const totalPages = pageInfo.pageNumber;
-    const username = userInfo.givenname + " " + userInfo.surname
-    const badgeNumber = userInfo.badge
+    const username = userInfo.givenname + " " + userInfo.surname;
+    const badgeNumber = userInfo.badge;
     for (let i = 0; i < totalPages; i++) {
         documentProperties.doc.setPage(i + 1);
         const docWidth = documentProperties.doc.internal.pageSize.getWidth();

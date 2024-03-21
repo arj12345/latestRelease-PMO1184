@@ -1,12 +1,24 @@
-import { ViewErsRecordToolbarProps } from './ViewErsRecordToolbarProps';
+import { AlertProps } from '@d604/origin-ui/dist/components/stack/AlertStackProps';
+import { ArrowDropDown, DriveFileRenameOutlineOutlined, Favorite, FavoriteBorder, MoreVert, Restore } from '@mui/icons-material';
 import { Button, Checkbox, Chip, Divider, Grid, Icon, IconButton, Menu, MenuItem, styled, Tooltip, useMediaQuery, useTheme } from '@mui/material';
 import React, { useContext, useEffect, useState } from 'react';
-import { ArrowDropDown, DriveFileRenameOutlineOutlined, Favorite, FavoriteBorder, MoreVert, Restore } from '@mui/icons-material';
-import { getCornerStoneExpired, getERSInfo, getERSOverallData, setCutChitDrawerOpen, setIncomingDrawer, setSignDrawerOpen, updateFavoriteErslist } from '../../../redux/actions';
-import { DispatchType, RootState } from '../../../redux/store';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate, useParams } from "react-router-dom";
 import {
-    selectCornerStoneExpired,
+  COMPLM,
+  DEFAULT_ERROR_ALERT_MESSAGE,
+  Drawers,
+  FINAL_CPJ_ROUTING,
+  INITIAL_CPJ_ROUTING,
+  JFP1,
+  JFP2,
+  P1_FILE_RT_FILM_PACKS
+} from "../../../constants/Strings";
+import { ROUTES } from "../../../constants/Urls";
+import { PrintPDFReport } from "../../../pdfReports/PrintPDFReport";
+import { getCornerStoneExpired, getERSInfo, getERSOverallData, setCutChitDrawerOpen, setIncomingDrawer, setSignDrawerOpen, updateFavoriteErslist } from '../../../redux/actions';
+import {
+  selectCornerStoneExpired,
   selectCutChitDrawerOpenState,
   selectEditorialDrawerOpenState,
   selectErsInfo,
@@ -14,20 +26,17 @@ import {
   selectPermissions,
   selectPreferences,
   selectProcessData,
-  selectReworkDrawerOpenState,
-  selectSignDrawerState,
-} from '../../../redux/selectors';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ROUTES } from '../../../constants/Urls';
-import { COMPLM, DEFAULT_ERROR_ALERT_MESSAGE, Drawers, FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, JFP1, JFP2, P1_FILE_RT_FILM_PACKS, PROCESS_TYPES } from '../../../constants/Strings';
-import { CutChitDrawer } from './drawer/CutChitDrawer';
-import { InitializeXREF } from './adminActions/InitializeXREF';
-import { ConvertToDesktop } from './adminActions/ConvertToDesktop';
-import getProcessType, { getCurrentRouting } from '../../../utils/ers';
-import { paperlessProcessType } from '../../../utils/processTypeChecks';
-import SignRoutingStepDrawer from '../signatures/SignRoutingStepDrawer';
-import { AlertProps } from '@d604/origin-ui/dist/components/stack/AlertStackProps';
+  selectReworkDrawerOpenState, selectSignDrawerState
+} from "../../../redux/selectors";
+import { DispatchType, RootState } from '../../../redux/store';
+import getProcessType, { getCurrentRouting } from "../../../utils/ers";
 import { AppContext } from '../../../utils/LayoutWrapper';
+import { paperlessProcessType } from "../../../utils/processTypeChecks";
+import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
+import { ConvertToDesktop } from "./adminActions/ConvertToDesktop";
+import { InitializeXREF } from "./adminActions/InitializeXREF";
+import { CutChitDrawer } from "./drawer/CutChitDrawer";
+import { ViewErsRecordToolbarProps } from './ViewErsRecordToolbarProps';
 
 const IconWrapper = styled(Icon)(({ theme }) => ({
   color: theme.palette.text.secondary,
@@ -43,24 +52,28 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
   const {ersDetails, setSelectedSequence, cpjSignaturesState, selectedSequence, isCurrentSequence, addAlert } = props;
   const processType = getProcessType(ersDetails);
 
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.between('xs', 'md'));
-  const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
-  const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || '', ersDetails.sequence))?.data;
-  const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
-  const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
-  const processData = useSelector((state: RootState) => selectProcessData(state, ersDetails.xref, ersDetails.sequence, processType))?.data;
-  const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
-  const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const [initializeXREF, setInitializeXREF] = useState(false);
-  const [disableInitializeXREF, setDisableInitializeXREF] = useState(false);
-  const [convertToDesktop, setConvertToDesktop] = useState(false);
-  const [disableConvertToDesktop, setShowConvertToDesktop] = useState(false);
-  const favoriteERS = preferencesData?.favoritesErs || [];
-  // const userBadge = "107885"  //Test badge with many expired courses
-  const userBadge = userData?.badge || "";  
+    const theme = useTheme();
 
-  const sequences: string[] = (() => {
+    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
+    const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
+    const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data;
+    const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
+    const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
+    const processData = useSelector(
+        (state: RootState) => selectProcessData(state, ersDetails.xref, ersDetails.sequence, processType)
+    )?.data;
+    const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
+    const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const [printReport, setPrintReport] = useState(false);
+    const [initializeXREF, setInitializeXREF] = useState(false);
+    const [disableInitializeXREF, setDisableInitializeXREF] = useState(false);
+    const [convertToDesktop, setConvertToDesktop] = useState(false);
+    const [disableConvertToDesktop, setShowConvertToDesktop] = useState(false);
+    const favoriteERS = preferencesData?.favoritesErs || [];
+    // const userBadge = "107885"  //Test badge with many expired courses
+    const userBadge = userData?.badge || "";
+
+    const sequences: string[] = (() => {
     return [...Array(+ersDetails.sequence).keys()].map((k) => (k + 1).toString().padStart(2, '0')).reverse();
   })();
 
@@ -162,7 +175,10 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     dispatch(updateFavoriteErslist({ cancelTokenSource: null }, ersDetails.xref));
   }
 
-  function handlePrintReportClick() {}
+    function handlePrintReportClick() {
+        handleEllipseClose();
+        setPrintReport(true);
+    }
 
   function handleCutChitClick() {
     handleEllipseClose();
@@ -263,6 +279,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
   return (
     <>
+        <PrintPDFReport printReport={printReport} ersDetails={ersDetails} setPrintReport={setPrintReport}/>
       <CutChitDrawer ersDetails={ersDetails} />
       <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF} />
       <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop} />

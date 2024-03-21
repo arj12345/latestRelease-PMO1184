@@ -1,5 +1,3 @@
-
-import { number } from "prop-types";
 import { NORMAL_OQE, WELDINT_OR_FINAL } from "../../../constants/Strings";
 import { D604DateFormat } from "../../../utils/DateFormatter";
 import {SignatureWithOQESAndFiller} from "../../../model";
@@ -38,7 +36,7 @@ export default function parseSignatures(cpjSignatures: SignatureWithOQESAndFille
         const xrefSeq = rawSignatures.xrefSeq;
         if (xrefSeq.trim() === sequence.trim()) {
             let routingType = rawSignatures.routingType;
-            if (routingType === P2_WELDINT_OR_FINAL) {
+            if (routingType === WELDINT_OR_FINAL) {
                 //get the weld layer and append it to the end of the routing type
                 const layer = " - Layer " + getWeldLayer(oqesCollection);
                 routingType += layer

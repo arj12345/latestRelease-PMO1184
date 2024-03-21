@@ -1,6 +1,6 @@
 import { ReduxCache } from "../../redux/common";
 import {RoutingSignature, SignatureWithOQESAndFiller, SignWithOQESRequestParams} from "./Signatures";
-import { RoutingsSummary } from "./Routings";
+import {RoutingsSummary, RoutingTypeOqe} from "./Routings";
 import { SimpleResponse } from "./SimpleResponse";
 
 export interface ERSOverallData {
@@ -420,4 +420,8 @@ export interface CheckWelderCountState extends Omit<ReduxCache, 'data'> {
 
 export interface GetOqeForFinalLayerState extends Omit<ReduxCache, 'data'> {
     data: string | null
+}
+
+export interface GetOqeForProcessTypeState extends Omit<ReduxCache, 'data'> {
+    data: RoutingTypeOqe[]
 }

@@ -147,6 +147,7 @@ export const INITIATE_CPJ_JOINT = `${MOBILE_ERS_BASE}/initializeJoint`;
 export const INITIATE_CPJ_PROPERTIES = `${MOBILE_ERS_BASE}/initialize`;
 export const POST_CPJ_CUT_CHIT = `${MOBILE_ERS_BASE}/cutChit`;
 export const GET_OQE = (processType:string, currentRouting:string) => `${MOBILE_ERS_BASE}/getOqe/${processType}/${currentRouting}`;
+export const GET_OQE_FOR_PROCESS_TYPE = (processType: string) => `${MOBILE_ERS_BASE}/getOqeForProcessType/${processType}`;
 export const GET_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN = (xref:string, xrefSequence:string, welderCount:string, currentLayer:string) => `${MOBILE_ERS_BASE}/verifyWelderCountAndCheckForFinalSign/${xref}/${xrefSequence}/${welderCount}/${currentLayer}`;
 export const GET_OQE_FOR_FINAL_LAYER = (xref:string, xrefSequence:string, currentLayer: string ) => `${MOBILE_ERS_BASE}/getOQEForFinalLayer/${xref}/${xrefSequence}/${currentLayer}`;
 export const GET_VALIDATE_MULTIPLE_SIGNS = (xref:string, xrefSequence:string, processType:string, currentRouting:string, userBadge:string) => `${MOBILE_ERS_BASE}/validateMultipleSigners/${xref}/${xrefSequence}/${processType}/${currentRouting}/${userBadge}`;

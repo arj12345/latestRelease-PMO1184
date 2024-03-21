@@ -1,4 +1,7 @@
-export default function createOQEsDefinitionPage({ documentProperties, headerInfo, oqeDefinitionsData }: any) {
+import {DocumentProperties, HeaderInfo} from "../../../model";
+
+export default function createOQEsDefinitionPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
+                                                 oqeDefinitionsData: any) {
     documentProperties.doc.addPage("a4", "p");
     //Routing Signatures for given XREF
     //get what page this is

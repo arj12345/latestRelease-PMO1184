@@ -1,19 +1,46 @@
-import { P1_INT_KICK_CORRECTED, P1_INT_LAYER_INSPECTION, POLY_CHECK, POLY_LAYER, PROCESS_TYPES, WELDINT_OR_FINAL } from '../../../constants/Strings';
-import { ErsDetails, ModelView } from '../../../model';
-import { GatherAllData } from '../../../model/internal/Miscellaneous';
-import getProcessType, { allLEADTypes } from '../../../utils/ers';
-import { Options, executeOption, reportAndReject } from '../../common';
+import {
+  P1_INT_KICK_CORRECTED,
+  P1_INT_LAYER_INSPECTION,
+  P2_WELDINT_OR_FINAL,
+  POLY_CHECK, 
+  POLY_LAYER,
+  PROCESS_TYPES,
+  WELDINT_OR_FINAL
+} from '../../../constants/Strings';
+import {ErsDetails, ModelView} from '../../../model';
+import {GatherAllData} from '../../../model/internal/Miscellaneous';
+import getProcessType, {allLEADTypes} from '../../../utils/ers';
+import {executeOption, Options, reportAndReject} from '../../common';
+import {selectPmiViewsRequest, selectPreferences} from '../../selectors';
+import {DispatchType, RootState} from '../../store';
+import {
+  gatherAllProcessData,
+  getAllCPJSignatures,
+  getCpjAssignments,
+  getCPJRoutings,
+  getCurrentLayer,
+  getCurrentRouting,
+  getERSDetails,
+  getERSDetailsBulk,
+  getERSInfo,
+  getERSRelatedShielding,
+  getERSShieldingLeadReq,
+  getERSShieldingPolyReq,
+  getLeadThickness,
+  getOverrides,
+  getPmiViewImage,
+  getPmiViews,
+  getPolyFirstLayerType,
+  getRequiredValidations,
+  getStopLightStatus,
+  getThicknessSummary,
+  getWeldProcedureBySequence,
+  searchErsByHullAndJoint
+} from '..';
+import {getPermissions} from '../permissions';
+import {updatePreferences} from '../preferences';
+import {Result} from '../../../model/ers/ErsSearch';
 import preferences from '../../reducers/preferences';
-import { selectPmiViewsRequest, selectPreferences } from '../../selectors';
-import { DispatchType, RootState } from '../../store';
-import { getCpjAssignments, getERSDetails, getERSDetailsBulk, getERSInfo, getERSRelatedShielding, getERSShieldingLeadReq, getERSShieldingPolyReq, searchErsByHullAndJoint } from '../ers/ers';
-import { gatherAllProcessData, getCurrentLayer, getLeadThickness, getOverrides, getPolyFirstLayerType, getRequiredValidations, getStopLightStatus, getThicknessSummary } from '../internal/miscellaneous';
-import {getCPJRoutings, getCurrentRouting} from '../internal/routings';
-import { getAllCPJSignatures } from '../internal/signatures';
-import { getPermissions } from '../permissions';
-import { updatePreferences } from '../preferences';
-import { getPmiViewImage, getPmiViews } from '..';
-import { Result } from '../../../model/ers/ErsSearch';
 
 const MAX_LIST_SIZE = 25;
 export const updateFavoriteErslist = (userOptions: Options, xref: string) => {
@@ -69,7 +96,7 @@ export const updateRecentErslist = (userOptions: Options, xref: string) => {
 };
 
 export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
-  return async (dispatch: DispatchType, getState: () => RootState) => {
+  return async (dispatch: DispatchType) => {
     if (!xref) return reportAndReject(dispatch, 'Cannot pull Ers Data for unknown xref');
     let ersDetails;
     let ersInfo;
@@ -130,16 +157,16 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
         await dispatch(getLeadThickness(userOptions, xref, ersDetails.sequence, processType));
       }
 
-            await dispatch(getCurrentRouting(userOptions, xref, ersDetails.sequence));
-            return ersDetails;
+      await dispatch(getCurrentRouting(userOptions, xref, ersDetails.sequence));
+      return ersDetails;
 
 
-        }catch(error){
-            executeOption('onError', userOptions, error);
-            throw error
-        }
-        
+    }catch(error){
+      executeOption('onError', userOptions, error);
+      throw error
     }
+        
+  }
 };
 
 export const loadPmiViews = (userOptions: Options, xref: string, workOrderSpecific: boolean) => {
@@ -189,4 +216,44 @@ export const getErsDetailsFromJointAndHullSearch = (userOptions: Options, hull: 
       }
     });
   };
+};
+
+export const loadWeldProcedureDataForAllSequences = (userOptions: Options, xref: string, currentSequence: string) => {
+  return async (dispatch: DispatchType) => {
+    const currentSequenceInt = parseInt(currentSequence);
+    for (let i = 1; i <= currentSequenceInt; ++i) {
+      const sequence = i < 10? `0${i}` : i.toString();
+      dispatch(getWeldProcedureBySequence(userOptions, xref, sequence)).catch();
+    }
+  }
+};
+
+export const loadErsInfoForAllSequences = (userOptions: Options, xref: string, currentSequence: string) => {
+  return async (dispatch: DispatchType) => {
+    const currentSequenceInt = parseInt(currentSequence);
+    for (let i = 1; i < currentSequenceInt; ++i) {
+      const sequence = i < 10? `0${i}` : i.toString();
+      dispatch(getERSInfo(userOptions, xref, sequence)).catch();
+    }
+  }
+};
+
+export const loadPolyInstallRequirementsForAllSequences = (userOptions: Options, xref: string, currentSequence: string) => {
+  return async (dispatch: DispatchType) => {
+    const currentSequenceInt = parseInt(currentSequence);
+    for (let i = 1; i < currentSequenceInt; ++i) {
+      const sequence = i < 10? `0${i}` : i.toString();
+      dispatch(getERSShieldingPolyReq(userOptions, xref, sequence)).catch();
+    }
+  }
+};
+
+export const loadLeadInstallRequirementsForAllSequences = (userOptions: Options, xref: string, currentSequence: string) => {
+  return async (dispatch: DispatchType) => {
+    const currentSequenceInt = parseInt(currentSequence);
+    for (let i = 1; i < currentSequenceInt; ++i) {
+      const sequence = i < 10? `0${i}` : i.toString();
+      dispatch(getERSShieldingLeadReq(userOptions, xref, sequence)).catch();
+    }
+  }
 };

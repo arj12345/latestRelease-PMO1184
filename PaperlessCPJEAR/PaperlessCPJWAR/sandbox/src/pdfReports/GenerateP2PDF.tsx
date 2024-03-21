@@ -1,116 +1,136 @@
-// import React, { useState } from "react";
-// import axios from "axios";
-// // import { jsPDF } from "jspdf";
-// import autoTable from "jspdf-autotable";
-// import { domainToASCII } from "url";
-// import parseAllComments from "./common/ParseData/ParseComments"
-// import parseRoutingsSummary from "./common/ParseData/ParseRoutingsSummary"
-// import parseSignatures from "./common/ParseData/ParseSignatures"
-// import parseWeldProcedures from "./common/ParseData/ParseWeldProcedures"
-// import createCommentsPage from "./common/CreatePages/CreateCommentsPage"
-// import createP2InfoPage from "./common/CreatePages/CreateP2InfoPage"
-// import createRoutingsSummaryPage from "./common/CreatePages/CreateRoutingsSummaryPage"
-// import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage"
-// import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
-// import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
-// import addDateAndPageHeader from "./common/AddDateAndPageHeader"
-// import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
-// import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
-// import createAttachmentsPage from './common/CreatePages/CreateAttachmentsPage'
+import {jsPDF} from "jspdf";
+import parseAllComments from "./common/ParseData/ParseComments"
+import parseRoutingsSummary from "./common/ParseData/ParseRoutingsSummary"
+import parseSignatures from "./common/ParseData/ParseSignatures"
+import parseWeldProcedures from "./common/ParseData/ParseWeldProcedures"
+import createCommentsPage from "./common/CreatePages/CreateCommentsPage"
+import createP2InfoPage from "./common/CreatePages/CreateP2InfoPage"
+import createRoutingsSummaryPage from "./common/CreatePages/CreateRoutingsSummaryPage"
+import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage"
+import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
+import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
+import addDateAndPageHeader from "./common/AddDateAndPageHeader"
+import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
+import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
+import createAttachmentsPage from './common/CreatePages/CreateAttachmentsPage'
+import {
+    ErsDetails, HeaderInfo,
+    RoutingsSummary,
+    RoutingTypeOqe,
+    SequenceErsInfo,
+    SignatureWithOQESAndFiller,
+    User,
+    ViewKey
+} from "../model";
+import parseAttachments from "./common/ParseData/ParseAttachments";
+import appendAttachmentPDFS from "./common/AppendAttachmentPDFs";
+import {SequenceWeldProcedure} from "../model/ers/Ers";
+import {AttachmentMetaData, GatherAllData} from "../model/internal/Miscellaneous";
+import {DocumentProperties} from "../model";
+import {applyPlugin} from "jspdf-autotable";
 
-export const GenerateP2PDF = () => {
-    
+export interface P2PdfProps {
+    userInfo: User,
+    ersDetails: ErsDetails,
+    cpjGatherAllData: GatherAllData,
+    allCPJSignatures: SignatureWithOQESAndFiller[],
+    allCPJRoutingsSummary: RoutingsSummary[],
+    allSeqERSInfo: SequenceErsInfo[],
+    allSeqWeldProcs: SequenceWeldProcedure[],
+    oqeProcessTypeData: RoutingTypeOqe[],
+    allAttachments: AttachmentMetaData[],
+    pmiViews: ViewKey[]
 }
 
-// function GenerateP2PDF({userInfo, ersInfo, ersWeldProcedures, ersComments, cpjSignatures, cpjGatherAllData, drawing, hull, jointNum, rev, sequence, xref, nextJob, extraDetails, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo, allSeqWeldProcs, oqeProcessTypeData, allAttachments, pmiViews} : any) {
-//     const today = new Date();
-//     const rawCPJComments = cpjGatherAllData.comments
+function GenerateP2PDF(props: P2PdfProps) {
+    const {userInfo, ersDetails, cpjGatherAllData, allCPJSignatures, allCPJRoutingsSummary, allSeqERSInfo,
+           allSeqWeldProcs, oqeProcessTypeData, allAttachments, pmiViews} = props;
+    const {xref, drawing, hull, jointNum, rev, comments: ersComments} = ersDetails;
+    const today = new Date();
+    const rawCPJComments = cpjGatherAllData.comments;
+    applyPlugin(jsPDF);
+    let doc = new jsPDF('portrait');
 
-//     //document constants
-//     let doc = new jsPDF('portrait');
+    const leftMargin = 5;
+    const lineHeight = 10;
+    const docWidth = doc.internal.pageSize.getWidth();
+    const docHeight = doc.internal.pageSize.getHeight();
+    const tab = "    ";
+    const documentProperties: DocumentProperties = {
+        doc: doc,
+        leftMargin: leftMargin,
+        lineHeight: lineHeight,
+        docWidth: docWidth,
+        docHeight: docHeight,
+        tab: tab
+    };
+    doc.deletePage(1);
 
-//     const leftMargin = 5;
-//     const lineHeight = 10;
-//     const docWidth = doc.internal.pageSize.getWidth();
-//     const docHeight = doc.internal.pageSize.getHeight();
-//     const tab = "    ";
-//     const documentProperties = {
-//         doc: doc,
-//         leftMargin: leftMargin,
-//         lineHeight: lineHeight,
-//         docWidth: docWidth,
-//         docHeight: docHeight,
-//         tab: tab
-//     }
-//     doc.deletePage(1)
+    const headerInfo: HeaderInfo = {
+        xref: xref,
+        hull: hull,
+        drawing: drawing,
+        rev: rev,
+        jointNum: jointNum
+    };
 
-//     const headerInfo = {
-//         xref: xref,
-//         hull: hull,
-//         drawing: drawing,
-//         rev: rev,
-//         jointNum: jointNum
-//     }
+    const allSequences = [];
 
-//     const allSequences = []
+    function sortFunction(a: number, b: number) {
+        if (a === b) {
+            return 0
+        } else {
+            return (a > b ? -1 : 1)
+        }
+    }
 
-//     function sortFunction(a: number, b: number) {
-//         if (a === b) {
-//             return 0
-//         }
-//         else {
-//             return (a > b ? -1 : 1)
-//         }
-//     }
+    for (let i = 0; i < allSeqERSInfo.length; i++) {
+        const currentSequence = allSeqERSInfo[i].xrefSequence;
+        allSequences.push(currentSequence/*parseInt(currentSequence, 10)*/);
+    }
 
-//     for (let i = 0; i < allSeqERSInfo.length; i++) {
-//         const currentSequence = allSeqERSInfo[i].xrefSequence
-//         allSequences.push(currentSequence/*parseInt(currentSequence, 10)*/)
-//     }
+    allSequences.sort(sortFunction);
 
-//     allSequences.sort(sortFunction)
+    for (let j = 0; j < allSequences.length; j++) {
+        const currentSequence = allSequences[j].toString();
+        const sequenceErsInfo = allSeqERSInfo[j].info;
+        if (sequenceErsInfo) {
+            createP2InfoPage(documentProperties, headerInfo, sequenceErsInfo, currentSequence);
+        }
+        const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence);
+        CreatePMIViewsPage(documentProperties, headerInfo, currentSequence, pmiViews);
+        createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures);
+        const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence);
+        createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary);
+        const signatures = parseSignatures(allCPJSignatures, currentSequence);
+        createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures);
+    }
 
-//     for (let j = 0; j < allSequences.length; j++) {
-//         const currentSequence = allSequences[j]
-//         //TODO: fix errors below
-//         // createP2InfoPage(documentProperties, headerInfo, allSeqERSInfo[j].info, currentSequence)
-//         // const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence)
-//         // CreatePMIViewsPage(documentProperties, headerInfo, currentSequence, pmiViews)
-//         // createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures)
-//         // const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence)
-//         // createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary)
-//         // const signatures = parseSignatures(allCPJSignatures, currentSequence)
-//         // createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
-//     }
+    const attachments = parseAttachments(allAttachments);
+    createAttachmentsPage(documentProperties, headerInfo, attachments);
+    const comments = parseAllComments(ersComments, rawCPJComments);
+    createCommentsPage(documentProperties, headerInfo, "0", comments);
+    const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData);
+    createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData);
+    addDateAndPageHeader(documentProperties, today, userInfo);
 
-//             //TODO: fix errors below
+    //NOTE: Disabling the below code that appends the contents of attachments to the output PDF.
+    //This is because of heap overflow errors when retrieving attachments with web service. This
+    //appears to be related to trying to use JSON to pass large files by stringifying their contents.
+    //This can probably be fixed this by using a better transfer protocol for the attachment files,
+    //but for now we're going to disable the feature.
 
-//     // const attachments = parseAttachments(allAttachments)
-//     // createAttachmentsPage(documentProperties, headerInfo, attachments)
-//     // const comments = parseAllComments(ersComments, rawCPJComments)
-//     // createCommentsPage(documentProperties, headerInfo, 0, comments)
-//     // const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData)
-//     // createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData)
-//     // addDateAndPageHeader(documentProperties, today, userInfo)
+    // appendAttachmentPDFS(doc, allAttachments, xref).then(
+    //     pdfBlob => {
+    //         console.log("PDF generated successfully")
+    //         window.open(URL.createObjectURL(pdfBlob));  // will open a new tab
+    //     },
+    //     reason => {
+    //         console.log("PDF generation failed")
+    //     }
+    // );
 
-//     //NOTE: Disabling the below code that appends the contents of attachments to the output PDF.
-//     //This is because of heap overflow errors when retrieving attachments with web service. This
-//     //appears to be related to trying to use JSON to pass large files by stringifying their contents.
-//     //This can probably be fixed this by using a better transfer protocol for the attachment files,
-//     //but for now we're going to disable the feature.
+    doc.output("dataurlnewwindow", {filename: xref + "_report.pdf"});
+}
 
-//     // appendAttachmentPDFS(doc, allAttachments, xref).then(
-//     //     pdfBlob => {
-//     //         console.log("PDF generated successfully")
-//     //         window.open(URL.createObjectURL(pdfBlob));  // will open a new tab
-//     //     },
-//     //     reason => {
-//     //         console.log("PDF generation failed")
-//     //     }
-//     // );
-
-//     console.log("Opening output PDF in new window");
-//     doc.output("dataurlnewwindow", { filename: xref + "_report.pdf" });
-// };
-
-// export default GenerateP2PDF
+export default GenerateP2PDF

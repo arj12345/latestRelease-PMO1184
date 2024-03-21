@@ -1,5 +1,7 @@
+import {PolySummaryThicknessData} from "../../../model/internal/Miscellaneous";
+
 function createTotalLine(totals: { T1Display: any; T2Display: any; T3Display: any; }, totalName: string) {
-    const newLine = [
+    return [
         {
             content: totalName + " : ",
             colSpan: 2,
@@ -10,17 +12,16 @@ function createTotalLine(totals: { T1Display: any; T2Display: any; T3Display: an
         totals.T3Display,
         "",
         ""
-    ]
-    return newLine
+    ];
 }
 
-export default function parseThicknessSummary(allThicknessSummary: string | any[], sequence: string) {
+export default function parseThicknessSummary(allThicknessSummary: PolySummaryThicknessData[], sequence: string) {
     //parse weldProcs into table array
 
     const thicknessSummary = [];
     for (let k = 0; k < allThicknessSummary.length; k++) {
         if (parseInt(sequence.trim()) - 1 === k) {
-            const layers = allThicknessSummary[k].layers
+            const layers = allThicknessSummary[k].layers;
             if (layers) {
                 for (let i = 0; i < layers.length; i++) {
                     const t1 = layers[i].T1;
@@ -41,14 +42,14 @@ export default function parseThicknessSummary(allThicknessSummary: string | any[
                     thicknessSummary.push(newLine);
                 }
             }
-            const overallTotal = allThicknessSummary[k].overallTotal
-            thicknessSummary.push(createTotalLine(overallTotal, "Overall Total"))
-            const HDPETotal = allThicknessSummary[k].HDPETotal
-            thicknessSummary.push(createTotalLine(HDPETotal, "HDPE Total"))
-            const PPCTotal = allThicknessSummary[k].PPCTotal
-            thicknessSummary.push(createTotalLine(PPCTotal, "PPC Total"))
-            const beadsTotal = allThicknessSummary[k].beadsTotal
-            thicknessSummary.push(createTotalLine(beadsTotal, "Beads Total"))
+            const overallTotal = allThicknessSummary[k].overallTotal;
+            thicknessSummary.push(createTotalLine(overallTotal, "Overall Total"));
+            const HDPETotal = allThicknessSummary[k].HDPETotal;
+            thicknessSummary.push(createTotalLine(HDPETotal, "HDPE Total"));
+            const PPCTotal = allThicknessSummary[k].PPCTotal;
+            thicknessSummary.push(createTotalLine(PPCTotal, "PPC Total"));
+            const beadsTotal = allThicknessSummary[k].beadsTotal;
+            thicknessSummary.push(createTotalLine(beadsTotal, "Beads Total"));
 
             break
         }

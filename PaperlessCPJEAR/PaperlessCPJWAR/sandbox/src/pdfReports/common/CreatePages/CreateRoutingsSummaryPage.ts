@@ -1,5 +1,7 @@
+import {DocumentProperties, HeaderInfo} from "../../../model";
 
-export default function createRoutingsSummaryPage({documentProperties, headerInfo, currentSequence, routings} : any) {
+export default function createRoutingsSummaryPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
+                                                  currentSequence: string, routings: any) {
     documentProperties.doc.addPage("a4", "p");
     //Routing Summary for given XREF
     //this info always lives on its own seperate page

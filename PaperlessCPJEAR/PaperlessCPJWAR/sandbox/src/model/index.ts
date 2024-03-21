@@ -20,3 +20,4 @@ export * from './internal/Signatures';
 export * from './pmi/Pmi';
 export * from './user/preferences';
 export * from './user/permissions';
+export * from './pdf/Pdf';

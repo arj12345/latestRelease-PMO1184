@@ -277,17 +277,65 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     return nextJobT === 'JFP1' || nextJobT === 'JFP2' || nextJobT === 'NONWELD' || !isCurrentSequence;
   };
 
-  return (
-    <>
-        <PrintPDFReport printReport={printReport} ersDetails={ersDetails} setPrintReport={setPrintReport}/>
-      <CutChitDrawer ersDetails={ersDetails} />
-      <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF} />
-      <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop} />
-      <Grid item style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}>
-        <SignRoutingStepDrawer />
-        {!isMobile && (
-          <>
-            <Chip label={`Sequence ${selectedSequence}`} onClick={handleChipClick} icon={<Restore />} onDelete={handleChipClick} deleteIcon={<ArrowDropDown />} variant='outlined' />
+        return nextJobT === "JFP1" || nextJobT === "JFP2" || nextJobT === "NONWELD" || !isCurrentSequence;
+    };
+
+    return <>
+        <PrintPDFReport printReport={printReport} ersDetails={ersDetails} setPrintReport={setPrintReport} addAlert={addAlert}/>
+        <CutChitDrawer ersDetails={ersDetails}/>
+        <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails} setInitializeXREF={setInitializeXREF}/>
+        <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails} setConvertToDesktop={setConvertToDesktop}/>
+        <Grid item style={{display: 'flex', gap: '.5rem', alignItems: 'center'}}>
+            <SignRoutingStepDrawer/>
+            {!isMobile && <>
+                <Chip
+                    label={`Sequence ${selectedSequence}`}
+                    onClick={handleChipClick}
+                    icon={<Restore/>}
+                    onDelete={handleChipClick}
+                    deleteIcon={<ArrowDropDown/>}
+                    variant="outlined"
+                />
+                <Menu
+                    style={{minWidth: '8.875rem'}}
+                    anchorEl={menuAnchorEl}
+                    anchorOrigin={{
+                        vertical: 'bottom',
+                        horizontal: 'right',
+                    }}
+                    transformOrigin={{
+                        vertical: 'top',
+                        horizontal: 'right',
+                    }}
+                    open={Boolean(menuAnchorEl)}
+                    onClose={handleMenuClose}
+                >
+                    {SequenceMenuItems()}
+                </Menu>
+            </>
+            }
+            <Tooltip
+                title={"Favorite"}
+            >
+            <span>
+                <Checkbox checked={favoriteERS.findIndex(ers => ers.xref === ersDetails.xref) !== -1}
+                          onClick={handleFavoriteClick}
+                          icon={<FavoriteBorder/>}
+                          color={"error"}
+                          checkedIcon={<Favorite/>}
+                />
+            </span>
+            </Tooltip>
+            <Divider orientation={'vertical'} variant={'middle'} flexItem/>
+            <Tooltip
+                title={"More"}
+            >
+            <span>
+                <IconButton onClick={handleEllipseClick}>
+                    <MoreVert/>
+                </IconButton>
+            </span>
+            </Tooltip>
             <Menu
               style={{ minWidth: '8.875rem' }}
               anchorEl={menuAnchorEl}

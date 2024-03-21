@@ -1,6 +1,9 @@
+import {DocumentProperties, ErsInfo, HeaderInfo, LeadRequirements} from "../../../model";
 
 
-export default function createLeadInfoPage({documentProperties, headerInfo, sequenceInfo, leadInstallReq, currentSequence} : any) {
+export default function createLeadInfoPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
+                                           sequenceInfo: ErsInfo, leadInstallReq: LeadRequirements,
+                                           currentSequence: string) {
 
     //const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     //const pageNumber = pageInfo.pageNumber;
@@ -48,7 +51,7 @@ export default function createLeadInfoPage({documentProperties, headerInfo, sequ
             ]
         ]
     });
-    let er1 = headerInfo.drawing
+    let er1 = headerInfo.drawing;
     if (sequenceInfo.er1 !== "" && sequenceInfo.er1 !== null && sequenceInfo.er1 !== undefined) {
         er1 = sequenceInfo.er1
     }

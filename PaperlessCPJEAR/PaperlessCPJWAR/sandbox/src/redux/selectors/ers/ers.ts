@@ -1,5 +1,11 @@
-import { ErsDetailsState } from "../../../model";
+import {
+    ErsDetailsState,
+    SequencePolyInstallRequirementsData,
+    SequenceErsInfo,
+    SequenceLeadInstallRequirementsData
+} from "../../../model";
 import { RootState } from "../../store";
+import {SequenceWeldProcedure} from "../../../model/ers/Ers";
 export const selectErsDetails = (state: RootState, xref: string) => state.ers.ersDetails[xref];
 
 export const selectCpjAssignments = (state: RootState, xref: string) => state.ers.cpjAssignments[xref];
@@ -122,4 +128,82 @@ export const selectErsDetailsBulk = (state: RootState, ids: string[]) =>{
         cache&&ersList.push(cache)
     });
     return ersList;
+};
+
+export const selectAllSequencesWeldProcedures = (state: RootState, xref: string, currentSequence: string) => {
+  const allSequencesWeldProcedures: SequenceWeldProcedure[] = [];
+  const currentSequenceInt = parseInt(currentSequence);
+
+  for (let i = 1; i <= currentSequenceInt; ++i) {
+      const sequence = i < 10? `0${i}` : i.toString();
+      const sequenceWeldProceduresRequest = selectGetWeldProcedureBySequenceRequest(state, xref, sequence);
+      const sequenceWeldProcedures: SequenceWeldProcedure = {
+          xrefSequence: sequence,
+          weldProcedures: sequenceWeldProceduresRequest?.data,
+          isLoading: sequenceWeldProceduresRequest?.isFetching
+      };
+      allSequencesWeldProcedures.push(sequenceWeldProcedures);
+  }
+
+  return allSequencesWeldProcedures;
+};
+
+export const selectAllSequencesErsInfo = (state: RootState, xref: string, currentSequence: string) => {
+    const allSequencesErsInfo: SequenceErsInfo[] = [];
+    const currentSequenceInt = parseInt(currentSequence);
+
+    for (let i = 1; i <= currentSequenceInt; ++i) {
+        const sequence = i < 10? `0${i}` : i.toString();
+        const sequenceErsInfoRequest = i === currentSequenceInt?
+                                                        selectErsInfo(state, xref) :
+                                                        selectErsInfo(state, xref, sequence);
+        const sequenceErsInfo: SequenceErsInfo = {
+            xrefSequence: i,
+            info: sequenceErsInfoRequest?.data,
+            isLoading: sequenceErsInfoRequest?.isFetching
+        };
+        allSequencesErsInfo.push(sequenceErsInfo);
+    }
+
+    return allSequencesErsInfo;
+};
+
+export const selectAllSequencesPolyInstallRequirements = (state: RootState, xref: string, currentSequence: string) => {
+    const allSequencesPolyInstallRequirements: SequencePolyInstallRequirementsData[] = [];
+    const currentSequenceInt = parseInt(currentSequence);
+
+    for (let i = 1; i <= currentSequenceInt; ++i) {
+        const sequence = i < 10? `0${i}` : i.toString();
+        const sequencePolyInstallRequirementsRequest = i === currentSequenceInt?
+                                                                selectErsPolyInstallRequirements(state, xref) :
+                                                                selectErsPolyInstallRequirements(state, xref, sequence);
+        const sequencePolyInstallRequirements: SequencePolyInstallRequirementsData = {
+            xrefSequence: sequence,
+            bayData: sequencePolyInstallRequirementsRequest?.data,
+            isLoading: sequencePolyInstallRequirementsRequest?.isFetching
+        };
+        allSequencesPolyInstallRequirements.push(sequencePolyInstallRequirements);
+    }
+
+    return allSequencesPolyInstallRequirements;
+};
+
+export const selectAllSequencesLeadInstallRequirements = (state: RootState, xref: string, currentSequence: string) => {
+    const allSequencesLeadInstallRequirements: SequenceLeadInstallRequirementsData[] = [];
+    const currentSequenceInt = parseInt(currentSequence);
+
+    for (let i = 1; i <= currentSequenceInt; ++i) {
+        const sequence = i < 10? `0${i}` : i.toString();
+        const sequenceLeadInstallRequirementsRequest = i === currentSequenceInt?
+                                                                selectErsLeadInstallRequirements(state, xref) :
+                                                                selectErsLeadInstallRequirements(state, xref, sequence);
+        const sequencePolyInstallRequirements: SequenceLeadInstallRequirementsData = {
+            xrefSequence: sequence,
+            bayData: sequenceLeadInstallRequirementsRequest?.data,
+            isLoading: sequenceLeadInstallRequirementsRequest?.isFetching
+        };
+        allSequencesLeadInstallRequirements.push(sequencePolyInstallRequirements);
+    }
+
+    return allSequencesLeadInstallRequirements;
 };

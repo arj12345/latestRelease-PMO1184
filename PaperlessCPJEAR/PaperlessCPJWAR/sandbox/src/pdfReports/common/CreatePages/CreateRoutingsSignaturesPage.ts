@@ -1,5 +1,7 @@
+import {DocumentProperties, HeaderInfo} from "../../../model";
 
-export default function createRoutingsSignaturesPage({documentProperties, headerInfo, currentSequence, signatures} : any) {
+export default function createRoutingsSignaturesPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
+                                                     currentSequence: string, signatures: any) {
     documentProperties.doc.addPage("a4", "l");
     //Routing Signatures for given XREF
     //get what page this is
